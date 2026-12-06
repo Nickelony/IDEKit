@@ -26,7 +26,7 @@ Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.IsAvailable.g
 Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.StartupFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs!>?
 Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.WorkspaceFileWatchFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailedEventArgs!>?
 Nickelony.Lsp.Provider.Abstractions.ISemanticTokensRangeTarget
-Nickelony.Lsp.Provider.Abstractions.ISemanticTokensRangeTarget.RequestSemanticTokensForRangeAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, int startOffset, int endOffset, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.Lsp.Provider.Abstractions.ISemanticTokensRangeTarget.RequestSemanticTokensForRangeAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.TextRange range, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget
 Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget.AddWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget.RemoveWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!

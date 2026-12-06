@@ -232,15 +232,8 @@ internal sealed class StubFeatureProvider
 	public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri) =>
 		Run(nameof(GetSemanticTokens), [documentUri], SemanticTokensSnapshot.Empty);
 
-	public Task RequestSemanticTokensForRangeAsync(
-		DocumentUri documentUri,
-		int startOffset,
-		int endOffset,
-		CancellationToken cancellationToken = default
-	)
-	{
-		return Run(nameof(RequestSemanticTokensForRangeAsync), [documentUri, startOffset, endOffset, cancellationToken], Task.CompletedTask);
-	}
+	public Task RequestSemanticTokensForRangeAsync(DocumentUri documentUri, TextRange range, CancellationToken cancellationToken = default) =>
+		Run(nameof(RequestSemanticTokensForRangeAsync), [documentUri, range, cancellationToken], Task.CompletedTask);
 
 	public void OpenDocument(DocumentUri documentUri, string documentText, long? documentVersion = null) =>
 		Run<object?>(nameof(OpenDocument), [documentUri, documentText, documentVersion], null);

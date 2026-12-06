@@ -18,7 +18,9 @@ using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
+using Nickelony.Lsp.Provider.Abstractions;
 using Nickelony.Toolkit.ColorSpaces;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
@@ -400,6 +402,45 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TimeSpan.FromSeconds(10)));
 
 		Assert.AreSequenceEqual(["}", "\n"], [.. ((IOnTypeFormattingTriggerCharacters)provider).TriggerCharacters]);
+	}
+
+	[TestMethod]
+	public async Task RequestSemanticTokensForRangeAsync_SendsTheRangeRequestOfTheOffsetsOfTheRange()
+	{
+		var requests = new List<SemanticTokensRangeParams>();
+
+		using var client = new FakeLanguageServerClient
+		{
+			IsReady = false,
+			ConnectionGeneration = 1,
+			SupportsSemanticTokensRange = true,
+			SemanticTokenTypes = ["keyword"],
+
+			SendRequestHandler = (_, parameters, _) =>
+			{
+				if (parameters is SemanticTokensRangeParams range)
+				{
+					lock (requests)
+						requests.Add(range);
+				}
+
+				return Task.FromResult<object?>(null);
+			},
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		DocumentUri document = TestDocumentUris.Of(s_filePath);
+
+		provider.OpenDocument(document, Content);
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TimeSpan.FromSeconds(10)));
+
+		await ((ISemanticTokensRangeTarget)provider).RequestSemanticTokensForRangeAsync(document, new TextRange(2, 3), CancellationToken.None);
+
+		SemanticTokensRangeParams sent = Assert.ContainsSingle(requests);
+
+		Assert.AreEqual(new PositionPayload(0, 2), sent.Range.Start);
+		Assert.AreEqual(new PositionPayload(0, 5), sent.Range.End);
 	}
 
 	[TestMethod]

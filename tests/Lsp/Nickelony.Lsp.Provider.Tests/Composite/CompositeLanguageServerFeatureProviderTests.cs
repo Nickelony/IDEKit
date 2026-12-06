@@ -445,6 +445,31 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	public async Task RequestSemanticTokensForRangeAsync_HandsTheRangeToTheMembersThatOfferRangeTokens()
+	{
+		var seen = new List<(DocumentUri Document, TextRange Range)>();
+
+		StubFeatureProvider ranged = Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsSemanticTokensRange = true })
+			.Handle(
+				"RequestSemanticTokensForRangeAsync",
+				arguments =>
+				{
+					seen.Add(((DocumentUri)arguments[0]!, (TextRange)arguments[1]!));
+					return Task.CompletedTask;
+				}
+			);
+
+		StubFeatureProvider plain = Member(isAvailable: true);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([plain, ranged]);
+
+		await composite.RequestSemanticTokensForRangeAsync(s_document, new TextRange(4, 12), TestContext.CancellationToken);
+
+		Assert.AreEqual((s_document, new TextRange(4, 12)), Assert.ContainsSingle(seen));
+		Assert.DoesNotContain("RequestSemanticTokensForRangeAsync", plain.Calls);
+	}
+
+	[TestMethod]
 	public async Task GetCodeActionsAsync_ResolvesAndRunsThroughTheMemberThatOfferedTheAction()
 	{
 		var command = new CodeActionCommand("Fix", "second.fix");

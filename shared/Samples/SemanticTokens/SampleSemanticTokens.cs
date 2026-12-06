@@ -64,7 +64,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 
 		_styles = new FunctionTokenStyleResolver(theme);
 
-		SemanticTokensControllerOptions options = SemanticTokensControllerOptions.Default;
+		var hooks = new SemanticTokensControllerHooks();
 
 		// A language server publishes for the text it was told about; the in-process source tokenizes the text it is given.
 		if (source is FunctionSemanticTokensSource tokenizer)
@@ -72,7 +72,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 			_tokenizer = tokenizer;
 			_changes = new EditorChangeTracker(editor.GetCodeEditor());
 
-			options = options with
+			hooks = new SemanticTokensControllerHooks
 			{
 				Changes = _changes.ChangeTracker,
 				RequestRangeAsync = (range, cancellationToken) => tokenizer.RequestRangeAsync(documentUri, range, cancellationToken),
@@ -80,15 +80,9 @@ internal sealed class SampleSemanticTokens : IDisposable
 		}
 		else if (source is ISemanticTokensRangeTarget rangeTarget)
 		{
-			options = options with
+			hooks = new SemanticTokensControllerHooks
 			{
-				RequestRangeAsync = (range, cancellationToken) =>
-					rangeTarget.RequestSemanticTokensForRangeAsync(
-						documentUri,
-						startOffset: range.Offset,
-						endOffset: range.EndOffset,
-						cancellationToken
-					),
+				RequestRangeAsync = (range, cancellationToken) => rangeTarget.RequestSemanticTokensForRangeAsync(documentUri, range, cancellationToken),
 			};
 
 			if (serverVersions is not null)
@@ -97,7 +91,13 @@ internal sealed class SampleSemanticTokens : IDisposable
 
 				var versions = new SampleEditorVersions(editor, _changes.ChangeTracker);
 				_serverWatch = serverVersions.Watch(documentUri, versions.Note);
-				options = options with { Changes = _changes.ChangeTracker, GetChangesVersion = versions.Resolve };
+
+				hooks = new SemanticTokensControllerHooks
+				{
+					Changes = _changes.ChangeTracker,
+					GetChangesVersion = versions.Resolve,
+					RequestRangeAsync = hooks.RequestRangeAsync,
+				};
 			}
 		}
 
@@ -108,7 +108,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 			identityPolicy: SampleDocuments.IdentityPolicy,
 			source,
 			styleResolver: _styles,
-			options
+			hooks
 		);
 
 		if (_tokenizer is not null)

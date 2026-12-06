@@ -686,15 +686,10 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public Task RequestSemanticTokensForRangeAsync(
-		DocumentUri documentUri,
-		int startOffset,
-		int endOffset,
-		CancellationToken cancellationToken = default
-	)
+	public Task RequestSemanticTokensForRangeAsync(DocumentUri documentUri, TextRange range, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
-		return Composition.SemanticTokensSource.RequestRangeAsync(documentUri, startOffset, endOffset, cancellationToken);
+		return Composition.SemanticTokensSource.RequestRangeAsync(documentUri, range.Offset, range.EndOffset, cancellationToken);
 	}
 
 	/// <inheritdoc/>

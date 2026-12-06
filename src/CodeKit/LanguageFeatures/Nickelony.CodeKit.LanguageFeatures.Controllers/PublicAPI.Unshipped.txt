@@ -616,19 +616,15 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.G
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokenSet.SemanticTokenSet(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticToken!>! tokens, int textLength) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions!
-Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.Changes.get -> Nickelony.CodeKit.Text.Editing.ChangeTracker?
-Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.Changes.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.GetChangesVersion.get -> System.Func<long, long?>?
-Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.GetChangesVersion.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.MaxMappedChanges.get -> int
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.MaxMappedChanges.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.RangeDebounceDelay.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.RangeDebounceDelay.init -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.RequestRangeAsync.get -> System.Func<Nickelony.CodeKit.Text.TextRange, System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
-Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.RequestRangeAsync.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerOptions.SemanticTokensControllerOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensSourceExtensions
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerHooks
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerHooks.SemanticTokensControllerHooks() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController
 Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.CancelInFlightRequest() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp.SignatureHelpController.CancelScheduledRequest() -> void
@@ -1361,3 +1357,9 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.WordDocumentHi
 static Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.WordDocumentHighlightOptions.Default.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights.WordDocumentHighlightOptions!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.ImplementationNavigationResult.Navigated.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.ImplementationNavigationResult.Locations.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Navigation.DefinitionLocation!>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerHooks.GetChangesVersion.get -> System.Func<long, long?>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerHooks.GetChangesVersion.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerHooks.RequestRangeAsync.get -> System.Func<Nickelony.CodeKit.Text.TextRange, System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerHooks.RequestRangeAsync.init -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerHooks.Changes.get -> Nickelony.CodeKit.Text.Editing.ChangeTracker?
+Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens.SemanticTokensControllerHooks.Changes.init -> void

@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Refresh;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -111,12 +112,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public async Task RequestSemanticTokensForRangeAsync(
-		DocumentUri documentUri,
-		int startOffset,
-		int endOffset,
-		CancellationToken cancellationToken = default
-	)
+	public async Task RequestSemanticTokensForRangeAsync(DocumentUri documentUri, TextRange range, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
@@ -126,7 +122,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 				askAsync: async member =>
 				{
-					await member.RequestSemanticTokensForRangeAsync(documentUri, startOffset, endOffset, cancellationToken).ConfigureAwait(false);
+					await member.RequestSemanticTokensForRangeAsync(documentUri, range, cancellationToken).ConfigureAwait(false);
 					return true;
 				},
 

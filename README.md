@@ -485,7 +485,7 @@ Toolkit quick-pick packages:
 
 Lsp packages:
   Lsp.Protocol                          -> Logging (no editor dependency)
-  Lsp.Provider.Abstractions             -> CodeKit.LanguageFeatures, Toolkit.LocalPaths
+  Lsp.Provider.Abstractions             -> CodeKit.LanguageFeatures, CodeKit.Text, Toolkit.LocalPaths
   Lsp.Client                            -> Lsp.Protocol, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.Subprocess, StreamJsonRpc, Logging (no editor dependency)
   Lsp.Provider                          -> Lsp.Provider.Abstractions, Lsp.Client, Lsp.Protocol, CodeKit.Text, Toolkit.FileWatching, Toolkit.FileEnumeration, CodeKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextFiles, Logging
   Lsp.Lua                               -> Lsp.Provider, Lsp.Client, CodeKit.Text, Toolkit.FileWatching

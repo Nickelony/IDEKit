@@ -54,7 +54,7 @@ public sealed class SemanticTokensControllerCarryTests
 		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
-			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.ChangeTracker });
+			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerHooks { Changes = changes.ChangeTracker });
 
 			Brush? unstyledForeground = GetForegroundAt(editor, 0);
 
@@ -81,7 +81,7 @@ public sealed class SemanticTokensControllerCarryTests
 		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
-			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.ChangeTracker });
+			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerHooks { Changes = changes.ChangeTracker });
 
 			long version = VersionOf(changes);
 
@@ -105,7 +105,7 @@ public sealed class SemanticTokensControllerCarryTests
 		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
-			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.ChangeTracker });
+			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerHooks { Changes = changes.ChangeTracker });
 
 			long version = VersionOf(changes);
 
@@ -139,7 +139,8 @@ public sealed class SemanticTokensControllerCarryTests
 			using SemanticTokensController controller = Create(
 				editor,
 				source,
-				new SemanticTokensControllerOptions { Changes = changes.ChangeTracker, MaxMappedChanges = 2 }
+				new SemanticTokensControllerHooks { Changes = changes.ChangeTracker },
+				new SemanticTokensControllerOptions { MaxMappedChanges = 2 }
 			);
 
 			// The set for the current text is shown first, and follows the typing that comes after it.
@@ -171,7 +172,7 @@ public sealed class SemanticTokensControllerCarryTests
 		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
-			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.ChangeTracker });
+			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerHooks { Changes = changes.ChangeTracker });
 
 			editor.Document.Insert(0, "x ");
 
@@ -197,7 +198,7 @@ public sealed class SemanticTokensControllerCarryTests
 		using (window)
 		{
 			var source = new RecordingSource();
-			using SemanticTokensController controller = Create(editor, source, options: null);
+			using SemanticTokensController controller = Create(editor, source, hooks: null);
 
 			editor.Document.Insert(0, "x ");
 			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), version: 0);
@@ -215,7 +216,7 @@ public sealed class SemanticTokensControllerCarryTests
 		using (var changes = new EditorChangeTracker(editor.GetCodeEditor()))
 		{
 			var source = new RecordingSource();
-			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerOptions { Changes = changes.ChangeTracker });
+			using SemanticTokensController controller = Create(editor, source, new SemanticTokensControllerHooks { Changes = changes.ChangeTracker });
 
 			source.Raise(new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable), VersionOf(changes) + 5);
 			DispatcherTestHelpers.PumpUntilIdle();
@@ -242,7 +243,7 @@ public sealed class SemanticTokensControllerCarryTests
 				editor,
 				source,
 
-				new SemanticTokensControllerOptions
+				new SemanticTokensControllerHooks
 				{
 					Changes = changes.ChangeTracker,
 
@@ -279,7 +280,7 @@ public sealed class SemanticTokensControllerCarryTests
 			using SemanticTokensController controller = Create(
 				editor,
 				source,
-				new SemanticTokensControllerOptions { Changes = changes.ChangeTracker, GetChangesVersion = static number => number == 40 ? 0L : null }
+				new SemanticTokensControllerHooks { Changes = changes.ChangeTracker, GetChangesVersion = static number => number == 40 ? 0L : null }
 			);
 
 			source.Raise(new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable), version: 40);
@@ -309,7 +310,7 @@ public sealed class SemanticTokensControllerCarryTests
 				editor,
 				source,
 
-				new SemanticTokensControllerOptions
+				new SemanticTokensControllerHooks
 				{
 					Changes = changes.ChangeTracker,
 
@@ -345,16 +346,16 @@ public sealed class SemanticTokensControllerCarryTests
 				editor,
 				source,
 
-				new SemanticTokensControllerOptions
+				new SemanticTokensControllerHooks
 				{
-					RangeDebounceDelay = TimeSpan.Zero,
-
 					RequestRangeAsync = (range, _) =>
 					{
 						requested.Add(range);
 						return Task.CompletedTask;
 					},
-				}
+				},
+
+				new SemanticTokensControllerOptions { RangeDebounceDelay = TimeSpan.Zero }
 			);
 
 			DispatcherTestHelpers.PumpUntil(() => requested.Count > 0);
@@ -384,17 +385,17 @@ public sealed class SemanticTokensControllerCarryTests
 				editor,
 				source,
 
-				new SemanticTokensControllerOptions
+				new SemanticTokensControllerHooks
 				{
-					RangeDebounceDelay = TimeSpan.Zero,
-
 					// The request never completes by itself, so it is still in flight when the next one supersedes it.
 					RequestRangeAsync = (range, token) =>
 					{
 						requested.Add((range, token));
 						return Task.Delay(Timeout.Infinite, token);
 					},
-				}
+				},
+
+				new SemanticTokensControllerOptions { RangeDebounceDelay = TimeSpan.Zero }
 			);
 
 			DispatcherTestHelpers.PumpUntil(() => requested.Count >= 1);
@@ -432,16 +433,16 @@ public sealed class SemanticTokensControllerCarryTests
 				editor,
 				source,
 
-				new SemanticTokensControllerOptions
+				new SemanticTokensControllerHooks
 				{
-					RangeDebounceDelay = TimeSpan.FromMilliseconds(50.0),
-
 					RequestRangeAsync = (range, _) =>
 					{
 						requested.Add(range);
 						return Task.CompletedTask;
 					},
-				}
+				},
+
+				new SemanticTokensControllerOptions { RangeDebounceDelay = TimeSpan.FromMilliseconds(50.0) }
 			);
 
 			DispatcherTestHelpers.PumpUntil(() => requested.Count > 0);
@@ -478,16 +479,16 @@ public sealed class SemanticTokensControllerCarryTests
 				editor,
 				source,
 
-				new SemanticTokensControllerOptions
+				new SemanticTokensControllerHooks
 				{
-					RangeDebounceDelay = TimeSpan.FromMilliseconds(50.0),
-
 					RequestRangeAsync = (range, _) =>
 					{
 						requested.Add(range);
 						return Task.CompletedTask;
 					},
-				}
+				},
+
+				new SemanticTokensControllerOptions { RangeDebounceDelay = TimeSpan.FromMilliseconds(50.0) }
 			);
 
 			DispatcherTestHelpers.PumpUntil(() => requested.Count > 0);
@@ -520,16 +521,16 @@ public sealed class SemanticTokensControllerCarryTests
 				editor,
 				source,
 
-				new SemanticTokensControllerOptions
+				new SemanticTokensControllerHooks
 				{
-					RangeDebounceDelay = TimeSpan.Zero,
-
 					RequestRangeAsync = (_, _) =>
 					{
 						calls++;
 						return Task.FromException(new InvalidOperationException("The server failed."));
 					},
-				}
+				},
+
+				new SemanticTokensControllerOptions { RangeDebounceDelay = TimeSpan.Zero }
 			);
 
 			source.Raise(new SemanticToken(new TextRange(4, 3), SemanticTokenTypes.Variable), version: null);
@@ -543,7 +544,12 @@ public sealed class SemanticTokensControllerCarryTests
 
 	private static long VersionOf(EditorChangeTracker changes) => changes.ChangeTracker.Version;
 
-	private static SemanticTokensController Create(TextEditor editor, ISemanticTokensSource source, SemanticTokensControllerOptions? options)
+	private static SemanticTokensController Create(
+		TextEditor editor,
+		ISemanticTokensSource source,
+		SemanticTokensControllerHooks? hooks,
+		SemanticTokensControllerOptions? options = null
+	)
 	{
 		return SemanticTokensControllerFactory.Create(
 			textArea: editor.TextArea,
@@ -551,6 +557,7 @@ public sealed class SemanticTokensControllerCarryTests
 			identityPolicy: new DocumentIdentityPolicy(),
 			source,
 			styleResolver: new StubSemanticTokenStyleResolver(),
+			hooks,
 			options
 		);
 	}

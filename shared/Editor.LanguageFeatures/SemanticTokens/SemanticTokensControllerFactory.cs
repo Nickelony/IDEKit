@@ -37,9 +37,13 @@ public static class SemanticTokensControllerFactory
 	/// </param>
 	/// <param name="source">The source that pushes the semantic tokens of every document it knows.</param>
 	/// <param name="styleResolver">The resolver that maps tokens to visual styles each time a line is drawn.</param>
+	/// <param name="hooks">
+	/// The changes of the text that map a late set through the typing since and the request for the lines on show,
+	/// or <see langword="null"/> for a controller that applies each set to the current text and asks for nothing.
+	/// </param>
 	/// <param name="options">
-	/// The changes of the text that map a late set through the typing since, the request for the lines on show
-	/// and their limits, or <see langword="null"/> for <see cref="SemanticTokensControllerOptions.Default"/>.
+	/// The limits of the mapping and the delay of the request for the lines on show,
+	/// or <see langword="null"/> for <see cref="SemanticTokensControllerOptions.Default"/>.
 	/// </param>
 	/// <param name="logger">An optional logger for the failure of a range request.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the colorizer from the text view.</returns>
@@ -61,6 +65,7 @@ public static class SemanticTokensControllerFactory
 		DocumentIdentityPolicy identityPolicy,
 		ISemanticTokensSource source,
 		ISemanticTokenStyleResolver styleResolver,
+		SemanticTokensControllerHooks? hooks = null,
 		SemanticTokensControllerOptions? options = null,
 		ILogger? logger = null
 	)
@@ -80,6 +85,7 @@ public static class SemanticTokensControllerFactory
 			identityPolicy,
 			source,
 			styleResolver,
+			hooks: hooks ?? new SemanticTokensControllerHooks(),
 			options: options ?? SemanticTokensControllerOptions.Default,
 			logger
 		);
