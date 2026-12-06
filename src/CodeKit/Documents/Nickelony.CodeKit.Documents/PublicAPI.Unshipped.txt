@@ -517,11 +517,13 @@ Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome.Unknown = 0 -> Nickelony
 Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome.Written = 1 -> Nickelony.CodeKit.Documents.Drafts.DocumentDraftOutcome
 Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult
 Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.<Clone>$() -> Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult!
-Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Drafts.DocumentDraft!>! Drafts, out System.Collections.Generic.IReadOnlyList<string!>! UnreadableFilePaths) -> void
-Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.DocumentDraftReadResult(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Drafts.DocumentDraft!>! Drafts, System.Collections.Generic.IReadOnlyList<string!>! UnreadableFilePaths) -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Drafts.DocumentDraft!>! Drafts, out System.Collections.Generic.IReadOnlyList<string!>! UnreadableFilePaths, out Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure) -> void
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.DocumentDraftReadResult(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Drafts.DocumentDraft!>! Drafts, System.Collections.Generic.IReadOnlyList<string!>! UnreadableFilePaths, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
 Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Drafts.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Drafts.DocumentDraft!>!
 Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Drafts.init -> void
 Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Equals(Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult? other) -> bool
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
+Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.Failure.init -> void
 Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.UnreadableFilePaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.CodeKit.Documents.Drafts.DocumentDraftReadResult.UnreadableFilePaths.init -> void
 Nickelony.CodeKit.Documents.Drafts.DocumentDraftResult

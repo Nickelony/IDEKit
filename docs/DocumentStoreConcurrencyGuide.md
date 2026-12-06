@@ -277,6 +277,10 @@ draft.
   when both names hold a draft of one document, the read returns only the one under the new name.
 - **A file that does not parse stays.** `ReadAllAsync` lists the drafts oldest first and the paths it could not read,
   and deletes none of them.
+- **A folder that cannot be listed reports a failure.** An absent folder, and one that vanishes during the read,
+  holds no draft. A permission failure or another I/O error of the listing sets `DocumentDraftReadResult.Failure`
+  (`AccessDenied` or `ReadFailed`) and leaves the drafts read before it in `Drafts`, as a write and a delete report
+  theirs.
 
 `DocumentDraftSynchronizer`, `DocumentDraftRestorer` and `DocumentAutosaver` of
 `Nickelony.CodeKit.Documents.Views` keep the drafts current, offer them back and save the files. The [document

@@ -1,6 +1,7 @@
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using Nickelony.CodeKit.Documents.Drafts;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.CodeKit.Text;
@@ -131,6 +132,49 @@ public sealed class DocumentStorePermissionTests
 		Assert.IsTrue(File.Exists(filePath));
 		Assert.IsFalse(Directory.Exists(destinationDirectory));
 		Assert.IsTrue(store.TryGetSnapshot(opened.DocumentUri, out _));
+	}
+
+	[TestMethod]
+	public async Task DraftReadAll_FolderTheUserMayNotList_ReportsAccessDeniedInsteadOfThrowing()
+	{
+		using var temp = new TemporaryFolder();
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+
+		string draftsFolder = Path.Combine(temp.Path, "drafts");
+		var drafts = new DocumentDraftStore(store, draftsFolder);
+
+		await drafts.WriteAsync(store.CreateUntitled("typed").Snapshot!, TestContext.CancellationToken);
+
+		using (AccessDenial.Apply(draftsFolder, FileSystemRights.ListDirectory, () => Directory.GetFiles(draftsFolder)))
+		{
+			DocumentDraftReadResult read = await drafts.ReadAllAsync(TestContext.CancellationToken);
+
+			Assert.IsEmpty(read.Drafts);
+			Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, read.Failure!.Code);
+			Assert.IsInstanceOfType<UnauthorizedAccessException>(read.Failure.Exception);
+		}
+
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+	}
+
+	[TestMethod]
+	public async Task DraftWrite_FolderTheUserMayNotCreateFilesIn_ReportsAccessDenied()
+	{
+		using var temp = new TemporaryFolder();
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+
+		string draftsFolder = Path.Combine(temp.Path, "drafts");
+		Directory.CreateDirectory(draftsFolder);
+
+		var drafts = new DocumentDraftStore(store, draftsFolder);
+
+		using (AccessDenial.Apply(draftsFolder, FileSystemRights.CreateFiles, () => File.WriteAllText(Path.Combine(draftsFolder, "probe.tmp"), "probe")))
+		{
+			DocumentDraftResult result = await drafts.WriteAsync(store.CreateUntitled("typed").Snapshot!, TestContext.CancellationToken);
+
+			Assert.AreEqual(DocumentDraftOutcome.Failed, result.Outcome);
+			Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
+		}
 	}
 
 	public required TestContext TestContext { get; set; }

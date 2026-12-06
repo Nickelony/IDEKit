@@ -184,7 +184,9 @@ public sealed class DocumentDraftStore
 	/// <summary>Reads every draft in the folder.</summary>
 	/// <param name="cancellationToken">A token that can cancel the read.</param>
 	/// <returns>
-	/// The drafts oldest first, and the draft files that could not be read; an absent folder holds no draft.
+	/// The drafts oldest first, and the draft files that could not be read; an absent folder holds no draft, and a
+	/// folder that vanishes during the read holds none either. A folder that cannot be listed reports its
+	/// <see cref="DocumentDraftReadResult.Failure"/>, with the drafts that were read before the listing failed.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">The read was canceled.</exception>
 	public async Task<DocumentDraftReadResult> ReadAllAsync(CancellationToken cancellationToken = default)
@@ -194,7 +196,43 @@ public sealed class DocumentDraftStore
 
 		List<(DocumentDraft Draft, bool IsCurrentName)> read = [];
 		List<string> unreadable = [];
+		DocumentOperationFailure? failure = null;
 
+		try
+		{
+			await ReadFolderAsync(read, unreadable, cancellationToken).ConfigureAwait(false);
+		}
+		catch (DirectoryNotFoundException)
+		{
+			// The folder vanished after the existence probe, so it holds no draft.
+			read.Clear();
+			unreadable.Clear();
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			failure = DocumentOperationFailure.FromException(exception, DocumentOperationFailureCodes.ReadFailed);
+		}
+
+		unreadable.Sort(StringComparer.Ordinal);
+
+		// A draft that an earlier version wrote stays until a write or a delete replaces it, so a document that was edited
+		// after the upgrade has two files, and only the one under the current name holds its newer text.
+		HashSet<string> current = [.. read.Where(static entry => entry.IsCurrentName).Select(entry => GetIdentityKey(entry.Draft))];
+
+		IEnumerable<DocumentDraft> drafts = read
+			.Where(entry => entry.IsCurrentName || !current.Contains(GetIdentityKey(entry.Draft)))
+			.Select(static entry => entry.Draft)
+			.OrderBy(static draft => draft.WrittenAt);
+
+		return new DocumentDraftReadResult([.. drafts], unreadable, failure);
+	}
+
+	private async Task ReadFolderAsync(
+		List<(DocumentDraft Draft, bool IsCurrentName)> read,
+		List<string> unreadable,
+		CancellationToken cancellationToken
+	)
+	{
 		foreach (string path in Directory.EnumerateFiles(_folderPath, "*" + DraftFileSuffix))
 		{
 			cancellationToken.ThrowIfCancellationRequested();
@@ -211,19 +249,6 @@ public sealed class DocumentDraftStore
 
 			read.Add((draft, isCurrentName));
 		}
-
-		unreadable.Sort(StringComparer.Ordinal);
-
-		// A draft that an earlier version wrote stays until a write or a delete replaces it, so a document that was edited
-		// after the upgrade has two files, and only the one under the current name holds its newer text.
-		HashSet<string> current = [.. read.Where(static entry => entry.IsCurrentName).Select(entry => GetIdentityKey(entry.Draft))];
-
-		IEnumerable<DocumentDraft> drafts = read
-			.Where(entry => entry.IsCurrentName || !current.Contains(GetIdentityKey(entry.Draft)))
-			.Select(static entry => entry.Draft)
-			.OrderBy(static draft => draft.WrittenAt);
-
-		return new DocumentDraftReadResult([.. drafts], unreadable);
 	}
 
 	private static async Task<DocumentDraft?> ReadFileAsync(string path, CancellationToken cancellationToken)

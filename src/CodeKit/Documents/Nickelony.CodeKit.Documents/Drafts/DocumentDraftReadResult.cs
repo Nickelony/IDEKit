@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Documents.Failures;
+
 namespace Nickelony.CodeKit.Documents.Drafts;
 
 /// <summary>Contains the drafts that a store found, oldest first, and the draft files that it could not read.</summary>
@@ -6,4 +8,14 @@ namespace Nickelony.CodeKit.Documents.Drafts;
 /// The draft files that did not parse or that name an encoding the process cannot resolve; the store leaves
 /// them in place, so the host reports them and decides.
 /// </param>
-public sealed record DocumentDraftReadResult(IReadOnlyList<DocumentDraft> Drafts, IReadOnlyList<string> UnreadableFilePaths);
+/// <param name="Failure">
+/// Explains a folder that could not be listed, with <see cref="DocumentOperationFailureCodes.AccessDenied"/> for a
+/// permission failure or <see cref="DocumentOperationFailureCodes.ReadFailed"/> for another I/O failure, and then
+/// <paramref name="Drafts"/> holds the drafts that were read before the listing failed; <see langword="null"/> when
+/// the folder was read to its end.
+/// </param>
+public sealed record DocumentDraftReadResult(
+	IReadOnlyList<DocumentDraft> Drafts,
+	IReadOnlyList<string> UnreadableFilePaths,
+	DocumentOperationFailure? Failure = null
+);
