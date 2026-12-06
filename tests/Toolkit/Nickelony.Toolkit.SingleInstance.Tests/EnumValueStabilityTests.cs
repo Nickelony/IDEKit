@@ -19,6 +19,17 @@ public sealed class EnumValueStabilityTests
 	public void SingleInstanceSendOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(6, Enum.GetValues<SingleInstanceSendOutcome>());
 
 	[TestMethod]
+	[DataRow(SingleInstanceAcquireOutcome.Unknown, 0)]
+	[DataRow(SingleInstanceAcquireOutcome.Owner, 1)]
+	[DataRow(SingleInstanceAcquireOutcome.AlreadyOwned, 2)]
+	[DataRow(SingleInstanceAcquireOutcome.Unavailable, 3)]
+	public void SingleInstanceAcquireOutcome_Member_KeepsItsValue(SingleInstanceAcquireOutcome outcome, int value) =>
+		Assert.AreEqual(value, (int)outcome);
+
+	[TestMethod]
+	public void SingleInstanceAcquireOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(4, Enum.GetValues<SingleInstanceAcquireOutcome>());
+
+	[TestMethod]
 	[DataRow(SingleInstanceCloseOutcome.Unknown, 0)]
 	[DataRow(SingleInstanceCloseOutcome.NotRunning, 1)]
 	[DataRow(SingleInstanceCloseOutcome.Closed, 2)]

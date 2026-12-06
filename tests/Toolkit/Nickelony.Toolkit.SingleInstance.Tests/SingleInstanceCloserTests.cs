@@ -110,6 +110,39 @@ public sealed class SingleInstanceCloserTests
 	}
 
 	[TestMethod]
+	public async Task CloseAsync_WhenTheLockFileOfOneNameCannotBeProbed_AnswersFailedForThatNameAndStillAnswersTheOthers()
+	{
+		string blockedName = FakeApplicationProcess.NewAppName();
+		string freeName = FakeApplicationProcess.NewAppName();
+
+		using var blocked = new BlockedLockFile(blockedName);
+
+		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(blockedName, freeName), Token);
+
+		Assert.HasCount(2, result.Answers);
+		Assert.AreEqual(SingleInstanceCloseOutcome.Failed, result.Answers[0].Outcome);
+		Assert.IsInstanceOfType<UnauthorizedAccessException>(result.Answers[0].Exception);
+		Assert.AreEqual(SingleInstanceCloseOutcome.NotRunning, result.Answers[1].Outcome);
+		Assert.IsFalse(result.CanProceed);
+	}
+
+	[TestMethod]
+	public async Task WaitForExitAsync_WhenTheLockFileCannotBeProbed_AnswersFailedWithTheException()
+	{
+		var denied = new UnauthorizedAccessException("The lock file belongs to another user.");
+
+		SingleInstanceCloseAnswer answer = await SingleInstanceCloser.WaitForExitAsync(
+			"app",
+			TimeSpan.FromSeconds(5),
+			isHeld: _ => throw denied,
+			Token
+		);
+
+		Assert.AreEqual(SingleInstanceCloseOutcome.Failed, answer.Outcome);
+		Assert.AreSame(denied, answer.Exception);
+	}
+
+	[TestMethod]
 	[Timeout(60_000, CooperativeCancellation = true)]
 	[OSCondition(OperatingSystems.Windows)]
 	[SupportedOSPlatform("windows")]
@@ -118,7 +151,7 @@ public sealed class SingleInstanceCloserTests
 		string name = FakeApplicationProcess.NewAppName();
 
 		// The application runs, so its name is held, but a process of low integrity of the same user serves the pipe that takes the request.
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? gate));
+		SingleInstanceGate gate = OwnedGate.Acquire(name);
 
 		using (gate)
 		{
@@ -150,7 +183,7 @@ public sealed class SingleInstanceCloserTests
 		{
 			string name = FakeApplicationProcess.NewAppName();
 
-			Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? gate));
+			SingleInstanceGate gate = OwnedGate.Acquire(name);
 
 			using (gate)
 			{

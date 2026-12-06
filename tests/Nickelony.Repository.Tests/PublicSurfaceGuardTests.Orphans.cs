@@ -449,6 +449,21 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.SingleInstance: SingleInstanceGateOptions",
+			"scenario: A desktop host passes the handlers of a hand-over and of a request to close, its dispatcher and its fault report when it takes the name (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.SingleInstance: SingleInstanceAcquireResult",
+			"scenario: A desktop host reads whether it owns the name, and takes the gate of the owner, from the result of taking the name (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.SingleInstance: SingleInstanceAcquireOutcome",
+			"scenario: A desktop host decides whether to run, to hand its command line over or to start without the gate from how taking the name ended (SingleInstanceGuide)."
+		),
+
+		(
 			"Toolkit.SingleInstance: SingleInstanceSendOutcome",
 			"scenario: A later instance of a host decides whether to exit or to start from how the hand-over ended (SingleInstanceGuide)."
 		),

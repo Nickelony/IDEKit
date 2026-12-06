@@ -11,13 +11,15 @@ The pipe comes from `Nickelony.Toolkit.UserPipes`.
 ```csharp
 using Nickelony.Toolkit.SingleInstance;
 
-bool isOwner = SingleInstanceGate.TryAcquire(
+SingleInstanceAcquireResult acquired = SingleInstanceGate.Acquire(
     "tomb-editor",
-    out SingleInstanceGate? gate,
-    handleArguments: arguments => OpenFiles(arguments),
-    dispatcher: uiDispatcher);
+    new SingleInstanceGateOptions
+    {
+        HandleArguments = arguments => OpenFiles(arguments),
+        Dispatcher = uiDispatcher,
+    });
 
-if (!isOwner)
+if (acquired.Outcome is SingleInstanceAcquireOutcome.AlreadyOwned)
 {
     SingleInstanceSendOutcome outcome = await SingleInstanceGate.SendAsync("tomb-editor", args);
 
@@ -25,14 +27,23 @@ if (!isOwner)
         return;
 }
 
-using (gate)
+using (acquired.Gate)
     RunApplication();
 ```
 
 ## Ownership
 
-`TryAcquire` takes an exclusive lock on a file named for the application and the current user. The first instance
-that gets the lock is the owner, and it creates the pipe before `TryAcquire` returns.
+`Acquire` takes an exclusive lock on a file named for the application and the current user. The first instance
+that gets the lock is the owner, and it creates the pipe before `Acquire` returns. The result says how the attempt
+ended:
+
+| `SingleInstanceAcquireOutcome` | Meaning |
+| --- | --- |
+| `Owner` | This instance owns the name, and `Gate` holds the gate that the caller disposes when the application exits. |
+| `AlreadyOwned` | Another instance owns the name, or a process that holds no lock of this user serves its pipe. The instance hands its command line over and exits. |
+| `Unavailable` | The lock cannot be taken, and `Exception` holds the failure. The instance decides whether to start without the gate. |
+
+A host that switches over the outcome keeps a default branch, because the enum can grow.
 
 - **The lock dies with the process.** The operating system releases it when the owner exits or crashes, so a stale
   lock never keeps the next start out.
@@ -41,11 +52,12 @@ that gets the lock is the owner, and it creates the pipe before `TryAcquire` ret
   the gate creates the folder with mode 0700 and the file with mode 0600, so no other user can hold the name or plant a
   file of that name.
 - **A folder or file of another user is refused.** Only the owner of a file can change its mode, so a folder or lock
-  file whose mode the gate cannot set belongs to another user. `TryAcquire` then throws `UnauthorizedAccessException`
-  with the path, and it throws the same exception when the user has no home folder.
+  file whose mode the gate cannot set belongs to another user. `Acquire` then ends as `Unavailable`, and `Exception` is an
+  `UnauthorizedAccessException` with the path. The user who has no home folder gets the same outcome. A name that is
+  not valid is the one failure that still throws, an `ArgumentException`.
 - **Another user has a lock and a pipe of its own.** The name holds a tag of the user.
-- **A name that another process of the user already serves is not taken.** The instance is then a later instance
-  whatever the lock said.
+- **A name that another process already serves is not taken.** The instance ends as `AlreadyOwned` whatever the lock
+  said, and `SendAsync` then reports a pipe of another user as `HeldByAnotherOwner`.
 - **The caller disposes the gate.** Disposing the owner stops the listener and releases the lock.
 
 ### The pipe on Unix
@@ -68,7 +80,7 @@ and writes one byte back, and `SendAsync` ends as `Delivered` when it reads that
 | `SingleInstanceSendOutcome` | Meaning |
 | --- | --- |
 | `Delivered` | The owner received the arguments, queued its handler, and acknowledged them. |
-| `Unavailable` | No owner answered within a few seconds. The later instance can call `TryAcquire` again. |
+| `Unavailable` | No owner answered within a few seconds. The later instance can call `Acquire` again. |
 | `Failed` | The connection broke, the owner refused the message, or the integrity of the server could not be read. |
 | `Canceled` | The token canceled the hand-over. |
 | `HeldByAnotherOwner` | A pipe of the name belongs to another user, to an elevated process, or to a process of this user with a lower integrity level than this one trusts, so no owner this instance may reach runs. The instance can start without the gate. |
@@ -82,8 +94,8 @@ and writes one byte back, and `SendAsync` ends as `Delivered` when it reads that
   `SingleInstanceGate.MaxArgumentBytes` bytes each. `SendAsync` rejects a larger one, and the owner refuses it before
   it allocates.
 - **The handler runs once per message, in order, and never twice at once.** It runs on the dispatcher thread when
-  `TryAcquire` got a dispatcher and on a thread-pool thread otherwise, and an exception it throws goes to the fault
-  report.
+  the options carry a `Dispatcher` and on a thread-pool thread otherwise, and an exception it throws goes to the
+  `ReportFault` hook.
 - **The acknowledgment does not wait for the handler.** The owner writes the byte once the handler is posted, so a
   slow handler never turns a delivered hand-over into `Unavailable`, and a message that arrives meanwhile waits its turn.
 - **A client that does not close its end is dropped.** On Windows the owner waits a bounded time for the client to
@@ -97,13 +109,15 @@ application of the install:
 
 ```csharp
 // In each application: answer after the work is saved or the user decided.
-SingleInstanceGate.TryAcquire(
+SingleInstanceAcquireResult acquired = SingleInstanceGate.Acquire(
     "tomb-editor",
-    out SingleInstanceGate? gate,
-    handleCloseRequestAsync: async (reason, cancellationToken) =>
-        await SaveOrAskAsync(reason, cancellationToken)
-            ? SingleInstanceCloseDecision.Agree(exit: () => Application.Exit())
-            : SingleInstanceCloseDecision.Refuse("level.prj2 has unsaved work"));
+    new SingleInstanceGateOptions
+    {
+        HandleCloseRequestAsync = async (reason, cancellationToken) =>
+            await SaveOrAskAsync(reason, cancellationToken)
+                ? SingleInstanceCloseDecision.Agree(exit: () => Application.Exit())
+                : SingleInstanceCloseDecision.Refuse("level.prj2 has unsaved work"),
+    });
 
 // In the updater: ask all of them at once.
 SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(
@@ -123,17 +137,17 @@ Each `SingleInstanceCloseAnswer` of the result names an application and carries 
 | `StillRunning` | The application agreed and was still running when `ExitTimeout` ended. |
 | `Unanswered` | A process owns the name and did not answer within `AnswerTimeout`. |
 | `Unreachable` | A process owns the name and passes no handler, so it listens for no request. |
-| `Failed` | The connection broke or the answer broke the protocol. |
+| `Failed` | The connection broke, the answer broke the protocol, or the lock of the name could not be probed. |
 | `Canceled` | The token canceled the request. |
 
 - **The close pipe is a pipe of its own.** A hand-over of a command line never waits behind a user who decides, and the
   handler runs for one request at a time.
-- **The handler may take as long as the user does.** It runs on the dispatcher thread when `TryAcquire` got a dispatcher and
-  on a thread-pool thread otherwise, and its token is canceled when the gate is disposed. `AnswerTimeout` bounds the wait of
+- **The handler may take as long as the user does.** It runs on the dispatcher thread when the options carry a `Dispatcher`
+  and on a thread-pool thread otherwise, and its token is canceled when the gate is disposed. `AnswerTimeout` bounds the wait of
   the requester, two minutes by default.
 - **`Agree` carries the action that ends the application.** The gate runs it once, after the answer has left, so the requester
   reads the answer before the process ends. An agreement that nobody received, because the requester gave up, does not end the application.
-- **A handler that throws refuses.** The exception message is the reason and the fault goes to `reportFault`, because an
+- **A handler that throws refuses.** The exception message is the reason and the fault goes to `ReportFault`, because an
   application that cannot say whether it is safe to end must not be ended.
 - **The requester waits for the lock to go.** `Closed` means the name is free, which is what an updater needs before it replaces
   the files. `NotRunning` is decided by a look at the lock without taking it; an instance that starts in that instant finds the

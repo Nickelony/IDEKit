@@ -10,7 +10,7 @@ public sealed record SingleInstanceCloseRequest
 	private readonly TimeSpan _exitTimeout = TimeSpan.FromSeconds(30);
 
 	/// <summary>
-	/// The names of the applications, as each gave them to <see cref="SingleInstanceGate.TryAcquire"/>; at least one.
+	/// The names of the applications, as each gave them to <see cref="SingleInstanceGate.Acquire"/>; at least one.
 	/// </summary>
 	public required IReadOnlyList<string> AppNames { get; init; }
 
@@ -94,7 +94,10 @@ public enum SingleInstanceCloseOutcome
 	/// </summary>
 	Unreachable = 6,
 
-	/// <summary>The connection broke or the application sent an answer that breaks the protocol.</summary>
+	/// <summary>
+	/// The connection broke, the application sent an answer that breaks the protocol, or the lock of the name could not be
+	/// probed, such as when its file belongs to another user.
+	/// </summary>
 	Failed = 7,
 
 	/// <summary>The token canceled the request.</summary>

@@ -38,11 +38,12 @@ public sealed class SingleInstanceGateTests
 		string name = UniqueName();
 		ConcurrentQueue<IReadOnlyList<string>> received = [];
 
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner, received.Enqueue));
-		using SingleInstanceGate gate = owner;
+		using SingleInstanceGate gate = OwnedGate.Acquire(name, new SingleInstanceGateOptions { HandleArguments = received.Enqueue });
 
-		Assert.IsFalse(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? second));
-		Assert.IsNull(second);
+		SingleInstanceAcquireResult second = SingleInstanceGate.Acquire(name);
+
+		Assert.AreEqual(SingleInstanceAcquireOutcome.AlreadyOwned, second.Outcome);
+		Assert.IsNull(second.Gate);
 
 		SingleInstanceSendOutcome outcome = await SingleInstanceGate.SendAsync(name, ["--open", "level one.map", "ünïcode"], Token);
 
@@ -60,8 +61,10 @@ public sealed class SingleInstanceGateTests
 		string name = UniqueName();
 		ConcurrentQueue<string> received = [];
 
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner, arguments => received.Enqueue(string.Join('|', arguments))));
-		using SingleInstanceGate gate = owner;
+		using SingleInstanceGate gate = OwnedGate.Acquire(
+			name,
+			new SingleInstanceGateOptions { HandleArguments = arguments => received.Enqueue(string.Join('|', arguments)) }
+		);
 
 		await SingleInstanceGate.SendAsync(name, ["a"], Token);
 		await SingleInstanceGate.SendAsync(name, [], Token);
@@ -79,8 +82,7 @@ public sealed class SingleInstanceGateTests
 		var dispatcher = new RecordingUiDispatcher();
 		int handled = 0;
 
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(appName: name, gate: out SingleInstanceGate? owner, handleArguments: _ => handled++, dispatcher));
-		using SingleInstanceGate gate = owner;
+		using SingleInstanceGate gate = OwnedGate.Acquire(name, new SingleInstanceGateOptions { HandleArguments = _ => handled++, Dispatcher = dispatcher });
 
 		await SingleInstanceGate.SendAsync(name, ["x"], Token);
 
@@ -98,21 +100,18 @@ public sealed class SingleInstanceGateTests
 
 		ConcurrentQueue<string> handled = [];
 
-		Assert.IsTrue(
-			SingleInstanceGate.TryAcquire(
-				name,
-				out SingleInstanceGate? owner,
-
-				arguments =>
+		using SingleInstanceGate gate = OwnedGate.Acquire(
+			name,
+			new SingleInstanceGateOptions
+			{
+				HandleArguments = arguments =>
 				{
 					entered.Set();
 					release.Wait(TimeSpan.FromSeconds(30));
 					handled.Enqueue(arguments[0]);
-				}
-			)
+				},
+			}
 		);
-
-		using SingleInstanceGate gate = owner;
 
 		try
 		{
@@ -140,8 +139,7 @@ public sealed class SingleInstanceGateTests
 		string name = UniqueName();
 		int handled = 0;
 
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner, _ => Interlocked.Increment(ref handled)));
-		using SingleInstanceGate gate = owner;
+		using SingleInstanceGate gate = OwnedGate.Acquire(name, new SingleInstanceGateOptions { HandleArguments = _ => Interlocked.Increment(ref handled) });
 
 		await using NamedPipeClientStream lingering = UserPipeOperations.CreateClient(UserPipeOperations.PipeName("nsi", name));
 
@@ -163,22 +161,19 @@ public sealed class SingleInstanceGateTests
 		ConcurrentQueue<Exception> faults = [];
 		int calls = 0;
 
-		Assert.IsTrue(
-			SingleInstanceGate.TryAcquire(
-				appName: name,
-				gate: out SingleInstanceGate? owner,
-
-				handleArguments: _ =>
+		using SingleInstanceGate gate = OwnedGate.Acquire(
+			name,
+			new SingleInstanceGateOptions
+			{
+				HandleArguments = _ =>
 				{
 					if (calls++ == 0)
 						throw new InvalidOperationException("A bad handler.");
 				},
 
-				reportFault: faults.Enqueue
-			)
+				ReportFault = faults.Enqueue,
+			}
 		);
-
-		using SingleInstanceGate gate = owner;
 
 		Assert.AreEqual(SingleInstanceSendOutcome.Delivered, await SingleInstanceGate.SendAsync(name, ["one"], Token));
 		Assert.AreEqual(SingleInstanceSendOutcome.Delivered, await SingleInstanceGate.SendAsync(name, ["two"], Token));
@@ -194,15 +189,14 @@ public sealed class SingleInstanceGateTests
 	{
 		string name = UniqueName();
 
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? first));
+		SingleInstanceGate first = OwnedGate.Acquire(name);
 
 		first.Dispose();
 		first.Dispose();
 
 		Assert.AreEqual(SingleInstanceSendOutcome.Unavailable, await SingleInstanceGate.SendAsync(name, ["x"], Token));
 
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? next));
-		next.Dispose();
+		OwnedGate.Acquire(name).Dispose();
 	}
 
 	[TestMethod]
@@ -214,8 +208,10 @@ public sealed class SingleInstanceGateTests
 
 		using NamedPipeServerStream squatter = CreatePipeClosedToTheCurrentUser(SingleInstanceGate.PipeNameOf(name));
 
-		Assert.IsFalse(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? gate));
-		Assert.IsNull(gate);
+		SingleInstanceAcquireResult acquired = SingleInstanceGate.Acquire(name);
+
+		Assert.AreEqual(SingleInstanceAcquireOutcome.AlreadyOwned, acquired.Outcome);
+		Assert.IsNull(acquired.Gate);
 
 		Assert.AreEqual(SingleInstanceSendOutcome.HeldByAnotherOwner, await SingleInstanceGate.SendAsync(name, ["x"], Token));
 	}
@@ -300,8 +296,8 @@ public sealed class SingleInstanceGateTests
 	[TestMethod]
 	public void TwoNames_AreTwoOwners()
 	{
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(UniqueName(), out SingleInstanceGate? one));
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(UniqueName(), out SingleInstanceGate? other));
+		SingleInstanceGate one = OwnedGate.Acquire(UniqueName());
+		SingleInstanceGate other = OwnedGate.Acquire(UniqueName());
 
 		one.Dispose();
 		other.Dispose();
@@ -311,9 +307,7 @@ public sealed class SingleInstanceGateTests
 	public async Task SendAsync_WithACanceledToken_ReportsCanceled()
 	{
 		string name = UniqueName();
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner));
-
-		using SingleInstanceGate gate = owner;
+		using SingleInstanceGate gate = OwnedGate.Acquire(name);
 		using var canceled = new CancellationTokenSource();
 
 		await canceled.CancelAsync();
@@ -344,8 +338,7 @@ public sealed class SingleInstanceGateTests
 		string name = UniqueName();
 		int handled = 0;
 
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner, _ => handled++));
-		using SingleInstanceGate gate = owner;
+		using SingleInstanceGate gate = OwnedGate.Acquire(name, new SingleInstanceGateOptions { HandleArguments = _ => handled++ });
 
 		await using (NamedPipeClientStream raw = UserPipeOperations.CreateClient(UserPipeOperations.PipeName("nsi", name)))
 		{
@@ -375,9 +368,9 @@ public sealed class SingleInstanceGateTests
 	}
 
 	[TestMethod]
-	public void TryAcquire_WithABadName_Throws()
+	public void Acquire_WithABadName_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => SingleInstanceGate.TryAcquire("a b", out _));
-		Assert.ThrowsExactly<ArgumentException>(() => SingleInstanceGate.TryAcquire("", out _));
+		Assert.ThrowsExactly<ArgumentException>(() => SingleInstanceGate.Acquire("a b"));
+		Assert.ThrowsExactly<ArgumentException>(() => SingleInstanceGate.Acquire(""));
 	}
 }
