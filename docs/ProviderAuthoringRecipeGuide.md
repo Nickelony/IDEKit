@@ -232,8 +232,11 @@ its own work. The call asks the server for its edit first (`workspace/willCreate
 `willDeleteFiles`). It hands the edit to the host's apply delegate, runs the operation, and then tells the
 server (`didCreateFiles`, `didRenameFiles` or `didDeleteFiles`). The server states by glob which files it
 wants to hear about, so the provider sends only the files that its filters select. It sends nothing when no
-file is left or when the server is not ready. A rename is selected by its old URI. A host that wants the steps
-apart calls `WillRunFileOperationAsync` and `DidRunFileOperationAsync` itself.
+file is left or when the server is not ready. A rename is selected by its old URI. The call throws before the
+operation runs for a `null` file, a rename entry without a new URI (`ArgumentException`), a kind that is not defined
+(`ArgumentOutOfRangeException`), and a token that is canceled while the server is asked
+(`OperationCanceledException`). A host that wants the steps apart calls `WillRunFileOperationAsync` and
+`DidRunFileOperationAsync` itself.
 
 A host reports a written file with `MarkDocumentSaved`. The provider sends `textDocument/didSave` only when the
 server asked for it through the `save` option of `textDocumentSync`. The notification carries the tracked text

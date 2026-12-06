@@ -194,6 +194,39 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 	}
 
 	[TestMethod]
+	public async Task RunFileOperationAsync_ForAnInvalidArgumentOrACanceledToken_ThrowsBeforeTheOperationRuns()
+	{
+		using FakeLanguageServerClient client = CreateClient(Everything);
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
+		using var canceled = new CancellationTokenSource();
+
+		await canceled.CancelAsync();
+
+		bool performed = false;
+
+		Task Perform(CancellationToken cancellationToken)
+		{
+			performed = true;
+			return Task.CompletedTask;
+		}
+
+		static Task<bool> Apply(WorkspaceEdit edit, CancellationToken cancellationToken) => Task.FromResult(true);
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() => provider.RunFileOperationAsync(FileOperationKind.Create, [null!], Apply, Perform));
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() => provider.RunFileOperationAsync(FileOperationKind.Rename, [Lua("a.lua")], Apply, Perform));
+		await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() =>
+			provider.RunFileOperationAsync((FileOperationKind)99, [Lua("a.lua")], Apply, Perform)
+		);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() =>
+			provider.RunFileOperationAsync(FileOperationKind.Create, [Lua("a.lua")], Apply, Perform, canceled.Token)
+		);
+
+		Assert.IsFalse(performed);
+		Assert.IsEmpty(client.GetSentMethodNames());
+	}
+
+	[TestMethod]
 	public async Task WillRunFileOperationAsync_WhenTheServerAnswersNull_ReturnsNull()
 	{
 		using FakeLanguageServerClient client = CreateClient(Everything);
