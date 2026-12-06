@@ -14,6 +14,12 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// A mutex belongs to the thread that took it, so the thread that calls <see cref="Enter"/> also disposes the turn, which a
 /// synchronous section does naturally. The wait is cancelable.
 /// </para>
+/// <para>
+/// The gate has no awaitable form, because a mutex cannot move between threads, so an awaitable wait would need a thread of
+/// its own. A caller that takes turns across processes from asynchronous code, and cannot keep one thread through the
+/// section, uses <c>ExclusiveFileLock.AcquireAsync</c> of <c>Nickelony.Toolkit.AtomicFiles</c>, which retries with an
+/// asynchronous delay and reports a timeout through its result.
+/// </para>
 /// </remarks>
 public sealed class CrossProcessGate
 {
@@ -58,6 +64,13 @@ public sealed class CrossProcessGate
 	/// dispose on another thread throws <see cref="InvalidOperationException"/> and keeps the turn.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">The token was canceled before the turn came.</exception>
+	/// <exception cref="WaitHandleCannotBeOpenedException">The name belongs to an object of another kind, such as an event or a file mapping.</exception>
+	/// <exception cref="UnauthorizedAccessException">The mutex of the name exists and the caller may not use it, such as one that another user created.</exception>
+	/// <exception cref="IOException">The system could not create or open the mutex.</exception>
+	/// <remarks>
+	/// The three exceptions after cancellation come from the creation of the mutex and leave no turn held. They are
+	/// environmental, and no result carries them, so a caller that cannot let them escape catches them around the call.
+	/// </remarks>
 	public IDisposable Enter(CancellationToken cancellationToken = default)
 	{
 		cancellationToken.ThrowIfCancellationRequested();

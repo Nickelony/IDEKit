@@ -101,6 +101,9 @@ Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.InvokeAs
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.VerifyAccess() -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.DispatchedProgress<T>
+Nickelony.Toolkit.AsyncCoordination.Threading.DispatchedProgress<T>.DispatchedProgress(Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, System.Action<T>! handler) -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.DispatchedProgress<T>.Report(T value) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.Arm(System.Action! callback) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.DispatcherDebouncer.Arm(System.Action! callback, System.TimeSpan delay) -> void

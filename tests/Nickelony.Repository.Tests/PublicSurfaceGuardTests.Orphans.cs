@@ -28,6 +28,7 @@ public sealed partial class PublicSurfaceGuardTests
 		("Toolkit.QuickPick.Avalonia: QuickPickRowList", "scenario: A host restyles the rows and the list of a quick pick box with a style or a control theme for this type (QuickPickGuide)."),
 
 		("Toolkit.AsyncCoordination: ImmediateProgress", "scenario: A host that wants the reports of an operation in order, on the reporting thread, passes it where Progress would post them (AsyncCoordinationGuide)."),
+		("Toolkit.AsyncCoordination: DispatchedProgress", "scenario: A host that wants the reports of an operation in order, run on its UI thread after the report returns, passes it where Progress would post them (AsyncCoordinationGuide)."),
 
 		("Toolkit.ArchiveExtraction: ArchiveExtractionOptions", "scenario: A host that unpacks a downloaded engine or a plugin trims a prefix and filters the entries through this record (ArchiveExtractionGuide)."),
 

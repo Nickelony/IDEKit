@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Nickelony.Toolkit.AtomicFiles;
 
 /// <summary>Holds a lock file that only one process can hold at a time, and that goes away when the lock is released or the process ends.</summary>
@@ -20,6 +22,8 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// </remarks>
 public sealed class ExclusiveFileLock : IDisposable
 {
+	private static readonly TimeSpan s_retryInterval = TimeSpan.FromMilliseconds(100.0);
+
 	private readonly FileStream _stream;
 
 	private ExclusiveFileLock(string path, FileStream stream)
@@ -76,7 +80,7 @@ public sealed class ExclusiveFileLock : IDisposable
 		}
 		catch (IOException exception) when (SharingViolationRetry.IsSharingViolation(exception) || (!OperatingSystem.IsWindows() && File.Exists(full)))
 		{
-			return new ExclusiveFileLockResult(ExclusiveFileLockOutcome.HeldByOther, HolderData: ReadHolder(full));
+			return new ExclusiveFileLockResult(ExclusiveFileLockOutcome.HeldByOther, HolderData: ReadHolder(full), Exception: exception);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
 		{
@@ -84,8 +88,96 @@ public sealed class ExclusiveFileLock : IDisposable
 		}
 	}
 
+	/// <summary>
+	/// Takes the lock as <see cref="Acquire"/> does, and while another process holds it, tries again with an asynchronous delay
+	/// until the lock is free or the time is up.
+	/// </summary>
+	/// <param name="path">The path of the lock file, whose folder is created when it is absent.</param>
+	/// <param name="timeout">
+	/// How long to keep trying while another process holds the lock; <see cref="TimeSpan.Zero"/> tries once, and
+	/// <see cref="Timeout.InfiniteTimeSpan"/> tries until the token is canceled.
+	/// </param>
+	/// <param name="holderData">
+	/// What a contender reads to learn who holds the lock, such as a JSON document with a process id and a user name; empty for none.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the wait.</param>
+	/// <returns>
+	/// The lock, as <see cref="Acquire"/> reports it. <see cref="ExclusiveFileLockOutcome.HeldByOther"/> says that the time was
+	/// up while another process held the lock, with the holder data and the error of the last attempt;
+	/// <see cref="ExclusiveFileLockOutcome.Unavailable"/> ends the wait at once, because a delay cannot fix it; and
+	/// <see cref="ExclusiveFileLockOutcome.Canceled"/> says that the token ended the wait.
+	/// </returns>
+	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="timeout"/> is negative and is not <see cref="Timeout.InfiniteTimeSpan"/>.
+	/// </exception>
+	/// <remarks>
+	/// A timeout is a result and not an exception. Use this member where code awaits and cannot hold a thread for the wait, as it
+	/// can with <c>Nickelony.Toolkit.AsyncCoordination.Threading.CrossProcessGate</c>, whose mutex belongs to the thread that
+	/// took it. Each attempt opens the file on the calling thread, which is quick, and the delays between attempts are
+	/// asynchronous. The call never throws for an I/O or an authorization error, and never for the token.
+	/// </remarks>
+	public static Task<ExclusiveFileLockResult> AcquireAsync(
+		string path,
+		TimeSpan timeout,
+		ReadOnlyMemory<byte> holderData = default,
+		CancellationToken cancellationToken = default
+	)
+	{
+		// The arguments are checked here and not in the async body, so a bad one throws from the call and does not fault the returned task.
+		ArgumentException.ThrowIfNullOrWhiteSpace(path);
+
+		if (timeout < TimeSpan.Zero && timeout != Timeout.InfiniteTimeSpan)
+			throw new ArgumentOutOfRangeException(nameof(timeout), timeout, "The timeout is not negative, and the infinite timeout is Timeout.InfiniteTimeSpan.");
+
+		return AcquireCoreAsync(path, timeout, holderData, cancellationToken);
+	}
+
 	/// <summary>Releases the lock and deletes the lock file; releasing again does nothing.</summary>
 	public void Dispose() => _stream.Dispose();
+
+	private static async Task<ExclusiveFileLockResult> AcquireCoreAsync(
+		string path,
+		TimeSpan timeout,
+		ReadOnlyMemory<byte> holderData,
+		CancellationToken cancellationToken
+	)
+	{
+		long start = Stopwatch.GetTimestamp();
+
+		while (true)
+		{
+			if (cancellationToken.IsCancellationRequested)
+				return new ExclusiveFileLockResult(ExclusiveFileLockOutcome.Canceled);
+
+			ExclusiveFileLockResult attempt = Acquire(path, holderData.Span);
+
+			// Another process holds the lock, which a delay can fix; any other end is final.
+			if (attempt.Outcome is not ExclusiveFileLockOutcome.HeldByOther)
+				return attempt;
+
+			TimeSpan delay = s_retryInterval;
+
+			if (timeout != Timeout.InfiniteTimeSpan)
+			{
+				TimeSpan remaining = timeout - Stopwatch.GetElapsedTime(start);
+
+				if (remaining <= TimeSpan.Zero)
+					return attempt;
+
+				delay = remaining < delay ? remaining : delay;
+			}
+
+			try
+			{
+				await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
+			}
+			catch (OperationCanceledException)
+			{
+				return new ExclusiveFileLockResult(ExclusiveFileLockOutcome.Canceled);
+			}
+		}
+	}
 
 	private static ReadOnlyMemory<byte>? ReadHolder(string path)
 	{
@@ -124,6 +216,9 @@ public enum ExclusiveFileLockOutcome
 
 	/// <summary>No lock could be made, such as for a folder that refuses a new file.</summary>
 	Unavailable = 3,
+
+	/// <summary>The token that <see cref="ExclusiveFileLock.AcquireAsync"/> received ended the wait before the lock was taken.</summary>
+	Canceled = 4,
 }
 
 /// <summary>Contains the outcome of an attempt to take an <see cref="ExclusiveFileLock"/>.</summary>
@@ -133,7 +228,10 @@ public enum ExclusiveFileLockOutcome
 /// The bytes that the holder wrote into the file for <see cref="ExclusiveFileLockOutcome.HeldByOther"/>, or <see langword="null"/>
 /// when the holder has not written yet or wrote nothing, or the lock refuses the read, as it does on a Unix-like system.
 /// </param>
-/// <param name="Exception">The error for <see cref="ExclusiveFileLockOutcome.Unavailable"/>; otherwise, <see langword="null"/>.</param>
+/// <param name="Exception">
+/// The error for <see cref="ExclusiveFileLockOutcome.Unavailable"/>, or the sharing error that showed the lock held for
+/// <see cref="ExclusiveFileLockOutcome.HeldByOther"/>; otherwise, <see langword="null"/>.
+/// </param>
 public sealed record ExclusiveFileLockResult(
 	ExclusiveFileLockOutcome Outcome,
 	ExclusiveFileLock? Lock = null,
