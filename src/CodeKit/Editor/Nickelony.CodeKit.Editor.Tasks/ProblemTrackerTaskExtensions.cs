@@ -23,7 +23,7 @@ public static class ProblemTrackerTaskExtensions
 	/// and a problem with no file lists under the task name.
 	/// </para>
 	/// <para>
-	/// The problems of the task live beside those that <see cref="ProblemTracker.SetDocumentProblems"/>
+	/// The problems of the task live beside those that <see cref="ProblemTracker.SetDocumentProblems(Toolkit.LocalPaths.DocumentUri, IReadOnlyList{ProblemEntry})"/>
 	/// sets for a document, and replace none of them. A line and a column become zero-based, and a problem with no end
 	/// is an empty range at its start.
 	/// </para>

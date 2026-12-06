@@ -26,12 +26,19 @@ foreach (ProblemGroup source in tracker.Groups)
 - **A set replaces one document.** `SetDocumentProblems` replaces the problems of a document, and an empty
   list removes it. `RemoveDocumentProblems` and `Clear` drop problems as well. A problem is filed under the document
   that the call names, whatever its own `DocumentUri` says.
+- **A batch replaces many documents at once.** `SetDocumentProblems(IReadOnlyDictionary<DocumentUri,
+  IReadOnlyList<ProblemEntry>>)` replaces the problems of every listed document under one lock and raises `Changed`
+  once, and an empty list removes that document. A workspace analysis that publishes many documents calls it, so a
+  view lists the groups once and the host coalesces nothing.
 - **A source set replaces one source.** `SetSourceProblems` replaces every problem that a tool reported, in
   whatever documents, and stamps each with the source name. A build that reports in many files therefore
   replaces its earlier report as a whole. An empty list removes the source.
 - **The two kinds of set live side by side.** A build and a language server can both report on one document,
   because `SetDocumentProblems` replaces no problem of a source, and `SetSourceProblems` replaces no problem
   of a document. `RemoveDocumentProblems` leaves the problems of a source alone, and `Clear` drops them.
+- **The tracker never merges a source problem with a document problem.** A build and an analysis that report one
+  problem both hold it, so `Groups`, `TotalCounts` and `ShownCounts` count it twice. A host that wants one row merges
+  before it sets, because which fields make two problems the same is the host's choice.
 - **The identity policy tells documents apart.** `ProblemTrackerOptions.IdentityPolicy` is the
   `DocumentIdentityPolicy` of the host. So two spellings of one `file` URI share a document under the case
   rule of its volume, and a document group holds the problems of a document set and of a source set together.
@@ -48,10 +55,15 @@ foreach (ProblemGroup source in tracker.Groups)
 - **Only the last level holds problems.** That level holds `Entries`, ordered by severity, line and character,
   with a problem of no severity last. A problem with no source or no project falls under the group
   `(no source)` or `(no project)`.
+- **A flat read ignores the filter.** `Entries` lists every problem in the order that `Groups` visits them, and
+  `GetEntries(documentUri)` lists the problems of one document, a document set and the source sets together, under
+  the identity policy, ordered by severity, line and character. Both are copies that a later change leaves as they
+  were, so a host walks them without the recursive walk over the groups.
 - **The filter cuts the groups and not the total.** `ProblemFilter.Severities` keeps the severities that it
   lists, and `Text` keeps the problems that hold it, ignoring case, in the message, code, source, project or
   file name. `ShownCounts` follows the filter and `TotalCounts` ignores it, so a header can say that three of
-  twelve problems show.
+  twelve problems show. The filter equals another when its text and its `Severities` set, compared by
+  reference, are the same, so `SetFilter` with an equal but new set raises `Changed`.
 - **One event tells a view to list again.** `Changed` is raised on the thread that made a change, and a call
   that changes nothing, such as `Clear` on an empty tracker, raises nothing. The tracker is safe to call from
   any thread, and a `Groups` list stays as it was when a later change comes.

@@ -460,6 +460,150 @@ public sealed class ProblemTrackerTests
 	}
 
 	[TestMethod]
+	public void Entries_EveryProblemWhateverTheFilter_InTheOrderOfTheGroups()
+	{
+		var tracker = new ProblemTracker();
+
+		tracker.SetDocumentProblems(
+			s_second,
+			[Entry(documentUri: s_second, severity: DiagnosticSeverity.Hint, message: "style", project: "Tools")]
+		);
+
+		tracker.SetDocumentProblems(
+			s_first,
+
+			[
+				Entry(documentUri: s_first, severity: DiagnosticSeverity.Warning, message: "unused", line: 3),
+				Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "undefined", line: 7),
+			]
+		);
+
+		tracker.SetFilter(new ProblemFilter { Text = "unused" });
+
+		Assert.AreEqual(1, tracker.ShownCounts.Total);
+
+		// The project Game comes before Tools, and the error before the warning, as the groups list them.
+		Assert.AreSequenceEqual(["undefined", "unused", "style"], [.. tracker.Entries.Select(entry => entry.Message)]);
+	}
+
+	[TestMethod]
+	public void Entries_AListTakenBeforeAChange_IsLeftAsItWas()
+	{
+		var tracker = new ProblemTracker();
+
+		tracker.SetDocumentProblems(s_first, [Entry(s_first, DiagnosticSeverity.Error, "a")]);
+
+		IReadOnlyList<ProblemEntry> before = tracker.Entries;
+
+		tracker.SetDocumentProblems(s_second, [Entry(s_second, DiagnosticSeverity.Error, "b")]);
+
+		Assert.HasCount(1, before);
+		Assert.HasCount(2, tracker.Entries);
+
+		tracker.Clear();
+
+		Assert.IsEmpty(tracker.Entries);
+	}
+
+	[TestMethod]
+	public void GetEntries_TheProblemsOfOneDocumentFromTheDocumentSetAndTheSourceSets_UnderTheIdentityPolicy()
+	{
+		var options = new ProblemTrackerOptions
+		{
+			IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = new LocalPathComparisonPolicy(IgnoreCase: true) },
+		};
+
+		var tracker = new ProblemTracker(options);
+
+		var lower = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "case.lua"));
+		var upper = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "CASE.lua"));
+
+		tracker.SetDocumentProblems(lower, [Entry(lower, DiagnosticSeverity.Warning, "analysis")]);
+		tracker.SetSourceProblems("build", [Entry(upper, DiagnosticSeverity.Error, "build"), Entry(s_second, DiagnosticSeverity.Error, "other")]);
+		tracker.SetFilter(new ProblemFilter { Text = "nothing matches" });
+
+		Assert.AreSequenceEqual(["build", "analysis"], [.. tracker.GetEntries(lower).Select(entry => entry.Message)]);
+		Assert.AreSequenceEqual(["build", "analysis"], [.. tracker.GetEntries(upper).Select(entry => entry.Message)]);
+		Assert.AreSequenceEqual(["other"], [.. tracker.GetEntries(s_second).Select(entry => entry.Message)]);
+		Assert.IsEmpty(tracker.GetEntries(s_first));
+	}
+
+	[TestMethod]
+	public void GetEntries_ANullDocument_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new ProblemTracker().GetEntries(null!));
+
+	[TestMethod]
+	public void SetDocumentProblems_ManyDocuments_ReplacesEachUnderOneChange()
+	{
+		var tracker = new ProblemTracker();
+		int raised = 0;
+
+		tracker.SetDocumentProblems(s_first, [Entry(s_first, DiagnosticSeverity.Error, "old")]);
+		tracker.SetDocumentProblems(s_second, [Entry(s_second, DiagnosticSeverity.Error, "gone")]);
+		tracker.Changed += (_, _) => raised++;
+
+		var third = DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "problems", "third.lua"));
+
+		tracker.SetDocumentProblems(
+			new Dictionary<DocumentUri, IReadOnlyList<ProblemEntry>>
+			{
+				[s_first] = [Entry(s_first, DiagnosticSeverity.Warning, "new")],
+				[s_second] = [],
+				[third] = [Entry(third, DiagnosticSeverity.Hint, "added")],
+			}
+		);
+
+		Assert.AreEqual(1, raised);
+		Assert.AreSequenceEqual(["new", "added"], [.. tracker.Entries.Select(entry => entry.Message)]);
+		Assert.IsEmpty(tracker.GetEntries(s_second));
+	}
+
+	[TestMethod]
+	public void SetDocumentProblems_ManyDocumentsThatChangeNothing_RaisesNothing()
+	{
+		var tracker = new ProblemTracker();
+		int raised = 0;
+
+		tracker.Changed += (_, _) => raised++;
+
+		tracker.SetDocumentProblems(new Dictionary<DocumentUri, IReadOnlyList<ProblemEntry>>());
+		tracker.SetDocumentProblems(new Dictionary<DocumentUri, IReadOnlyList<ProblemEntry>> { [s_first] = [] });
+
+		Assert.AreEqual(0, raised);
+	}
+
+	[TestMethod]
+	public void SetDocumentProblems_ManyDocumentsWithANullList_ThrowsAndChangesNothing()
+	{
+		var tracker = new ProblemTracker();
+
+		tracker.SetDocumentProblems(s_first, [Entry(s_first, DiagnosticSeverity.Error, "kept")]);
+
+		var problems = new Dictionary<DocumentUri, IReadOnlyList<ProblemEntry>>
+		{
+			[s_second] = [Entry(s_second, DiagnosticSeverity.Error, "new")],
+			[s_first] = null!,
+		};
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => tracker.SetDocumentProblems(problems));
+		Assert.ThrowsExactly<ArgumentNullException>(() => tracker.SetDocumentProblems((IReadOnlyDictionary<DocumentUri, IReadOnlyList<ProblemEntry>>)null!));
+		Assert.AreSequenceEqual(["kept"], [.. tracker.Entries.Select(entry => entry.Message)]);
+	}
+
+	[TestMethod]
+	public void SetFilter_AnEqualFilterWithANewSetOfSeverities_RaisesChanged()
+	{
+		var tracker = new ProblemTracker();
+		int raised = 0;
+
+		tracker.Changed += (_, _) => raised++;
+
+		tracker.SetFilter(new ProblemFilter { Severities = new HashSet<DiagnosticSeverity> { DiagnosticSeverity.Error } });
+		tracker.SetFilter(new ProblemFilter { Severities = new HashSet<DiagnosticSeverity> { DiagnosticSeverity.Error } });
+
+		Assert.AreEqual(2, raised);
+	}
+
+	[TestMethod]
 	public void Options_GroupingThatIsEmptyOrRepeats_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => new ProblemTrackerOptions { Grouping = [] });
