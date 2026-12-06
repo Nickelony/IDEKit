@@ -269,11 +269,14 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// <see cref="LanguageServerFeatureProviderOptions.ClientInfo"/>,
 	/// <see cref="LanguageServerFeatureProviderOptions.GetWorkspaceFolderName"/>,
 	/// <see cref="LanguageServerFeatureProviderOptions.HonorDynamicRegistration"/>,
-	/// <see cref="LanguageServerFeatureProviderOptions.HangReport"/>
+	/// <see cref="LanguageServerFeatureProviderOptions.HangReport"/>,
+	/// <see cref="LanguageServerFeatureProviderOptions.InitializeRequestTimeout"/>,
+	/// <see cref="LanguageServerFeatureProviderOptions.ShutdownRequestTimeout"/>,
+	/// <see cref="LanguageServerFeatureProviderOptions.DisposeWaitTimeout"/>
 	/// and <see cref="LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits"/>
 	/// reach only a client that the provider creates, and so do the document identity and the output bounds of the client,
 	/// which a client that the host built itself takes from its own <see cref="LanguageServerClientOptions"/>. Every other
-	/// member reaches the provider itself and applies to any client it drives, such as the timeouts, the restart limits,
+	/// member reaches the provider itself and applies to any client it drives, such as the request timeouts, the restart limits,
 	/// the file watching, <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/>
 	/// and <see cref="LanguageServerFeatureProviderOptions.FileUriAuthority"/>.
 	/// <see cref="LanguageServerFeatureProviderOptions.ApplyResourceOperations"/> decides how the provider plans an edit for any

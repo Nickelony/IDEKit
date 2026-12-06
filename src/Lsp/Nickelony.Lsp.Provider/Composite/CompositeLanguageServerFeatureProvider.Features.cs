@@ -34,7 +34,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// took it is ready afterwards, and <see langword="false"/> for a composite without such a member.
 	/// </para>
 	/// <para>
-	/// A member that throws counts as not ready. A canceled token of the caller makes the call throw.
+	/// A member that throws counts as not ready, and a disposed composite returns <see langword="false"/>. A canceled
+	/// token of the caller makes the call throw once a member observes it.
 	/// </para>
 	/// </remarks>
 	public async Task<bool> RestartServerAsync(CancellationToken cancellationToken = default)
@@ -55,7 +56,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <inheritdoc/>
 	/// <remarks>
 	/// Every member that implements <see cref="ILanguageServerLifecycleTarget"/> is told the level at once, and a member that
-	/// does not is left alone. A member that throws is logged, and the other members are told anyway.
+	/// does not is left alone. A member that throws is logged, and the other members are told anyway. A disposed composite
+	/// ignores the call.
 	/// </remarks>
 	public async Task SetTraceAsync(ServerTraceMode level, CancellationToken cancellationToken = default)
 	{

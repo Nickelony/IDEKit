@@ -31,8 +31,7 @@ public sealed record RoslynLanguageServerOptions
 	public static RoslynLanguageServerOptions Default { get; } = new();
 
 	/// <summary>
-	/// The maximum number of projects loaded automatically; defaults to <c>200</c>. <see langword="null"/> puts no cap
-	/// on the projects the profile asks the server to open, and passes the bare <c>--autoLoadProjects</c> switch.
+	/// The maximum number of projects loaded automatically; defaults to <c>200</c>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
 	/// <remarks>

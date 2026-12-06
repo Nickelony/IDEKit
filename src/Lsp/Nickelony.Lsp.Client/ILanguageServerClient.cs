@@ -406,7 +406,8 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// The typed payload. A JSON <c>null</c> answer reads as <see langword="default"/> of <typeparamref name="TResult"/>,
-	/// so pass a nullable <typeparamref name="TResult"/> for a request the server may answer with <c>null</c>.
+	/// so pass a nullable <typeparamref name="TResult"/> for a request the server may answer with <c>null</c>; a
+	/// non-nullable value type, such as <see cref="int"/>, cannot read it and throws <see cref="System.Text.Json.JsonException"/>.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> is canceled before the request completes.

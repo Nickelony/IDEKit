@@ -86,7 +86,7 @@ A feature folder, such as `Completion/`, `Hover/` or `Navigation/`, holds the in
 feature, its response parser and its converters. `Markup/`, `Ranges/` and `TriggerCharacters/` hold only the rules
 that several features share. `Composite/` holds the provider that serves a document from several providers. It talks to
 them only through the provider contracts, so it names no feature folder, only the shared rules of `TriggerCharacters/`
-and the lifecycle contract of the root, `ILanguageServerLifecycleTarget`.
+and the lifecycle contract of the root, `ILanguageServerLifecycleTarget` with its `ServerTraceMode`.
 
 ```text
 Globs, Markup, Ranges, Tracking, TriggerCharacters

@@ -1480,7 +1480,6 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that holds the provider interface tests for the target to offer a restart command (ConsumerIntegration)."
 		),
 
-
 		(
 			"Lsp.Provider: ProtocolPositionConversion",
 			"scenario: A host that holds a protocol position converts it to and from the text model (TextGuide)."

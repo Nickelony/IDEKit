@@ -41,7 +41,9 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 	/// <summary>Creates a provider that wraps an on-type formatting provider and sends the request through a target.</summary>
 	/// <param name="provider">
 	/// The provider that answers every on-type request except the characters of <see cref="AutoInsertTriggerCharacters"/>.
-	/// When it also implements <see cref="IOnTypeFormattingTriggerCharacters"/>, its characters join the list of this provider.
+	/// The trigger characters stay an optional sibling of the provider: when it also implements
+	/// <see cref="IOnTypeFormattingTriggerCharacters"/>, its characters join the list of this provider, and a provider that
+	/// does not adds none.
 	/// </param>
 	/// <param name="target">
 	/// The target that sends <c>textDocument/_vs_onAutoInsert</c> to the Roslyn server, usually the provider of the Roslyn

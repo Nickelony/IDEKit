@@ -297,6 +297,23 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task SendRequestAsync_WhenTheAnswerIsJsonNullAndTheResultIsANonNullableValueType_ThrowsJsonExceptionAndKeepsConnectionReady()
+	{
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
+
+		LanguageServerClient client = scripted.Client;
+
+		Task<int> requestTask = client.SendRequestAsync<int>("workspace/configuration", new WorkspaceConfigurationParams([]), CancellationToken.None);
+
+		int requestId = await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "workspace/configuration").ConfigureAwait(false);
+		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "null"));
+
+		await Assert.ThrowsAsync<JsonException>(async () => await requestTask.ConfigureAwait(false)).ConfigureAwait(false);
+
+		Assert.IsTrue(client.IsReady);
+	}
+
+	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	public async Task SendNotificationAsync_WhenStartupHandshakeIsInProgress_ThrowsConnectionUnavailableException()
 	{

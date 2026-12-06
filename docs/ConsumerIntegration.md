@@ -199,7 +199,9 @@ with the tracked documents opened on the new session, so the provider is not rec
 whether the server is ready afterwards, and a failure of the new start is reported again. A host that holds the
 `ILanguageServerFeatureProvider` interface tests for `ILanguageServerLifecycleTarget`, which
 `LanguageServerFeatureProvider` implements with `RestartServerAsync` and `SetTraceAsync`, and the composite provider
-implements by telling each member that does.
+implements by telling each member that does. The composite restarts every such member, including the healthy ones, and
+reports ready when at least one member took the call and every member that took it is ready; a member whose executable
+path was blank never is.
 
 `Exception` holds the cause of the failed attempt, when there was one: the exception of the transport for a launch
 or connect failure, a `LanguageServerConnectionUnavailableException` for a server that exits or a connection that

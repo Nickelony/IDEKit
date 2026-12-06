@@ -127,8 +127,8 @@ public sealed class LanguageServerFeatureProviderHooks
 	public Func<WorkspaceEdit, CancellationToken, Task<bool>>? ApplyWorkspaceEditAsync { get; init; }
 
 	/// <summary>
-	/// Shows a document or resource that the server asks the host to show,
-	/// and answers whether it did, or is <see langword="null"/> to leave the request unhandled.
+	/// Shows a document or resource that the server asks the host to show, and answers whether it did; when the hook is
+	/// <see langword="null"/>, the client answers that it did not.
 	/// </summary>
 	/// <remarks>
 	/// A set hook advertises <c>window.showDocument</c> to the server; without it the client advertises no support.

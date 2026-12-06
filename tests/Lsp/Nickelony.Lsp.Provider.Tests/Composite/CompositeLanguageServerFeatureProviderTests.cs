@@ -798,6 +798,48 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	public async Task RestartServerAsync_AMemberWithoutTheLifecycleTarget_IsLeftAlone()
+	{
+		StubFeatureProvider ready = Member().Answer("RestartServerAsync", true);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([new PlainMember(), ready]);
+
+		Assert.IsTrue(await composite.RestartServerAsync(TestContext.CancellationToken));
+		Assert.Contains("RestartServerAsync", ready.Calls);
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_WithOnlyMembersWithoutTheLifecycleTarget_IsNotReady()
+	{
+		using var composite = new CompositeLanguageServerFeatureProvider([new PlainMember()]);
+
+		Assert.IsFalse(await composite.RestartServerAsync(TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task SetTraceAsync_AMemberWithoutTheLifecycleTarget_IsLeftAloneAndTheOtherIsTold()
+	{
+		StubFeatureProvider member = Member();
+
+		using var composite = new CompositeLanguageServerFeatureProvider([new PlainMember(), member]);
+
+		await composite.SetTraceAsync(ServerTraceMode.Messages, TestContext.CancellationToken);
+
+		Assert.Contains("SetTraceAsync", member.Calls);
+	}
+
+	[TestMethod]
+	public async Task DisposeAsync_DisposesAMemberThatOverridesOnlyDispose()
+	{
+		var member = new PlainMember();
+		var composite = new CompositeLanguageServerFeatureProvider([member]);
+
+		await composite.DisposeAsync();
+
+		Assert.AreEqual(1, member.DisposeCount);
+	}
+
+	[TestMethod]
 	public async Task RestartServerAsync_WithoutAMember_IsNotReady()
 	{
 		using var composite = new CompositeLanguageServerFeatureProvider([]);
@@ -1173,6 +1215,18 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsRename = true });
 
 	private static RenameRequest RenameRequestOf() => new(s_document, "abc", symbolOffset: 1, newName: "renamed");
+
+	// A member that serves nothing and implements no lifecycle target, which overrides only the synchronous disposal.
+	private sealed class PlainMember : LanguageServerFeatureProviderBase
+	{
+		internal int DisposeCount { get; private set; }
+
+		public override void Dispose()
+		{
+			DisposeCount++;
+			base.Dispose();
+		}
+	}
 
 	private static StubFeatureProvider Member(bool isAvailable = false, LanguageServerFeatureProviderCapabilities? capabilities = null) =>
 		new() { IsAvailable = isAvailable, Capabilities = capabilities ?? LanguageServerFeatureProviderCapabilities.None };
