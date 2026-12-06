@@ -117,8 +117,10 @@ Nickelony.Toolkit.QuickPick.QuickPickGroup.Equals(Nickelony.Toolkit.QuickPick.Qu
 Nickelony.Toolkit.QuickPick.QuickPickGroup.Id.get -> string!
 Nickelony.Toolkit.QuickPick.QuickPickGroup.Label.get -> string?
 Nickelony.Toolkit.QuickPick.QuickPickGroup.Order.get -> int
-Nickelony.Toolkit.QuickPick.QuickPickGroup.QuickPickGroup(string! id, string? label = null, bool showCount = false, int order = 0) -> void
+Nickelony.Toolkit.QuickPick.QuickPickGroup.Order.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickGroup.QuickPickGroup(string! id, string? label = null) -> void
 Nickelony.Toolkit.QuickPick.QuickPickGroup.ShowCount.get -> bool
+Nickelony.Toolkit.QuickPick.QuickPickGroup.ShowCount.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickItem
 Nickelony.Toolkit.QuickPick.QuickPickItem.<Clone>$() -> Nickelony.Toolkit.QuickPick.QuickPickItem!
 Nickelony.Toolkit.QuickPick.QuickPickItem.Description.get -> string?

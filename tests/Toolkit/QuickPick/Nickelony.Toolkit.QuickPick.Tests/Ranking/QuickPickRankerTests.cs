@@ -145,7 +145,7 @@ public sealed class QuickPickRankerTests
 	public void Rank_Groups_AreOrderedByTheirFirstItemAndShowTheirCounts()
 	{
 		var provider = new ScriptedQuickPickProvider();
-		var functions = new QuickPickGroup("function", "Functions", showCount: true);
+		var functions = new QuickPickGroup("function", "Functions") { ShowCount = true };
 		var variables = new QuickPickGroup("variable", "Variables");
 
 		QuickPickItem[] items =
@@ -176,7 +176,7 @@ public sealed class QuickPickRankerTests
 	public void Rank_GroupCount_FollowsTheFilter()
 	{
 		var provider = new ScriptedQuickPickProvider();
-		var group = new QuickPickGroup("function", "Functions", showCount: true);
+		var group = new QuickPickGroup("function", "Functions") { ShowCount = true };
 
 		QuickPickItem[] items =
 		[
@@ -195,7 +195,7 @@ public sealed class QuickPickRankerTests
 	public void Rank_MoreItemsThanTheBound_DropsTheLowestRankedAndCountsWhatIsShown()
 	{
 		var provider = new ScriptedQuickPickProvider();
-		var group = new QuickPickGroup("g", "Group", showCount: true);
+		var group = new QuickPickGroup("g", "Group") { ShowCount = true };
 
 		QuickPickItem[] items = [.. Enumerable.Range(0, 10).Select(index => new QuickPickItem($"i{index}", $"i{index}") { Group = group })];
 
@@ -245,8 +245,8 @@ public sealed class QuickPickRankerTests
 	public void Rank_ScoredQueryWithGroupsOverMoreItemsThanTheBound_ListsThePrefixOfTheFullRankingGroupByGroup()
 	{
 		var provider = new ScriptedQuickPickProvider { FilterMode = QuickPickFilterMode.Fuzzy };
-		var second = new QuickPickGroup("second", "Second", order: 2);
-		var first = new QuickPickGroup("first", "First", order: 1);
+		var second = new QuickPickGroup("second", "Second") { Order = 2 };
+		var first = new QuickPickGroup("first", "First") { Order = 1 };
 
 		QuickPickItem[] items = ManyFilePaths(3000, groups: [second, first, null]);
 
@@ -263,8 +263,8 @@ public sealed class QuickPickRankerTests
 	public void Rank_ScoredQueryWithGroupsAndNoPracticalBound_ListsEveryMatch()
 	{
 		var provider = new ScriptedQuickPickProvider { FilterMode = QuickPickFilterMode.Fuzzy };
-		var first = new QuickPickGroup("first", "First", order: 1);
-		var second = new QuickPickGroup("second", "Second", order: 2);
+		var first = new QuickPickGroup("first", "First") { Order = 1 };
+		var second = new QuickPickGroup("second", "Second") { Order = 2 };
 
 		QuickPickItem[] items = ManyFilePaths(200, groups: [second, first, null]);
 
@@ -485,8 +485,8 @@ public sealed class QuickPickRankerTests
 	public void Rank_GroupOrder_ListsTheGroupsByOrderWhateverThePositionOfTheirItems()
 	{
 		var provider = new ScriptedQuickPickProvider();
-		var later = new QuickPickGroup("later", "Later", order: 2);
-		var first = new QuickPickGroup("first", "First", order: 1);
+		var later = new QuickPickGroup("later", "Later") { Order = 2 };
+		var first = new QuickPickGroup("first", "First") { Order = 1 };
 
 		QuickPickItem[] items = [new("a", "alpha") { Group = later }, new("b", "alphabet") { Group = first }, new("c", "alp") { Group = later }];
 

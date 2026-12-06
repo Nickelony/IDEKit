@@ -116,7 +116,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		Action<Exception> reportFault
 	)
 	{
-		RecentGroup = new QuickPickGroup("recent", options.RecentGroupLabel, order: 0);
+		RecentGroup = new QuickPickGroup("recent", options.RecentGroupLabel) { Order = 0 };
 
 		_tracker = tracker;
 		_openFileAsync = openFileAsync;
@@ -236,7 +236,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 			honorsGitIgnore: options.HonorGitIgnore,
 			entryFilter: options.EntryFilter,
 			pathComparison,
-			fileGroup: new QuickPickGroup("files", options.FileGroupLabel, order: 1),
+			fileGroup: new QuickPickGroup("files", options.FileGroupLabel) { Order = 1 },
 			timeProvider: TimeProvider.System,
 			reportFault
 		);
