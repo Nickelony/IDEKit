@@ -292,6 +292,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 			if (!matcher.MatchesContainerWords(symbol.Name, description))
 				continue;
 
+			// The key of an entry is unique within its document in the merged list, so no two rows share an item key.
 			items.Add(
 				new QuickPickItem($"{symbol.Location.DocumentUri}|{entry.Key}", symbol.Name)
 				{

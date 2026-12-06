@@ -7,7 +7,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 /// <param name="Provider">The provider that listed the symbol.</param>
 /// <param name="Symbol">The symbol as the provider listed it.</param>
 /// <param name="Key">
-/// The duplicate key of the symbol within its document: its kind, container, name and range start. A host keys its rows
-/// by the document and this value, so a row keeps its key between queries.
+/// The key of the symbol within its document: its kind, container, name and range start, and an occurrence suffix when
+/// the same provider lists another symbol with the same four. The key is unique among the entries of one document in the
+/// merged list, and stable between queries while the order of the provider holds. A host keys its rows by the document and
+/// this value.
 /// </param>
 public sealed record WorkspaceSymbolEntry(IWorkspaceSymbolProvider Provider, WorkspaceSymbol Symbol, string Key);

@@ -262,6 +262,21 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetItemsAsync_TwoSymbolsWithoutARangeThatOneProviderListsAlike_KeepTheirOwnRowsAndItemKeys()
+	{
+		var server = new RecordingWorkspaceSymbolProvider(
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("util.lua")),
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("util.lua"))
+		);
+
+		IReadOnlyList<QuickPickItem> items = await ListAsync(ProviderOver([server]), "u", TestContext.CancellationToken);
+
+		// The key of an item names the active row and the recent choices, so two rows cannot share one.
+		Assert.HasCount(2, items);
+		Assert.HasCount(2, items.Select(item => item.Key).Distinct());
+	}
+
+	[TestMethod]
 	public async Task GetItemsAsync_SymbolsThatDifferInTheStartTheKindTheContainerOrTheDocument_AreNotDuplicates()
 	{
 		var server = new RecordingWorkspaceSymbolProvider(
@@ -477,7 +492,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 			.GetItemsAsync(new QuickPickRequest("ut", []) { ReportInterimItems = reported.Add }, TestContext.CancellationToken);
 
 		server.Progress!.Report([util]);
-		server.Progress!.Report([utility, util]);
+		server.Progress!.Report([utility]);
 
 		Assert.HasCount(2, reported);
 		Assert.AreSequenceEqual(["Util"], Labels(reported[0]));

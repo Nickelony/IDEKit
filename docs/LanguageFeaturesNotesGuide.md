@@ -236,12 +236,14 @@ from diagnostics to semantic tokens.
   the workspaces of several languages. It asks them in parallel with one token, so canceling the token cancels
   them all, and it lists the symbols of the first provider first.
 - The merger lists a symbol that two providers give alike (the same document, kind, container, name and start)
-  once, and a provider that throws costs only its own symbols.
+  once, under the first provider. The rule holds across providers only, so two symbols that one provider lists alike,
+  as it does for symbols without a range, both stay, and the later one takes an occurrence suffix in its `Key`, which
+  keeps the key unique within the document. A provider that throws costs only its own symbols.
 - `WorkspaceSymbolMerger.MergeAsync` answers with the provider of each symbol, so the host resolves a symbol
   with the provider that listed it. The failures go to the `reportFault` callback of
   `GetWorkspaceSymbolsAsync` instead.
-- `MergeStreamingAsync` of `WorkspaceSymbolMerger` reports the entries that arrived so far, without
-  duplicates, and the quick pick lists them.
+- `MergeStreamingAsync` of `WorkspaceSymbolMerger` reports the entries that arrived so far, without what another
+  provider listed first, and the quick pick lists them.
 
 #### Symbols and ranges
 
