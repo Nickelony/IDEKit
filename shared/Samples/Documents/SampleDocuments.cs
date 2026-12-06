@@ -543,6 +543,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// </summary>
 	/// <param name="edit">The edits of the language server.</param>
 	/// <returns>The number of documents the edit changed.</returns>
+	/// <exception cref="SampleEditDeclinedException">The user declined the confirmation that the edit asks for.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// The edit cannot be applied as asked, or the store refused a replacement.
 	/// </exception>
@@ -559,7 +560,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		WorkspaceEditApplyResult applied = await _applier.ApplyAsync(edit);
 
 		if (applied.Confirmation is WorkspaceEditConfirmationOutcome.Declined or WorkspaceEditConfirmationOutcome.NoHook)
-			throw new InvalidOperationException("The user did not confirm the edit, so it changed nothing.");
+			throw new SampleEditDeclinedException();
 
 		// A saved document is clean, so the store need not keep the ones the apply opened; a document whose save failed or that stayed
 		// unsaved keeps its text, and a document the store tracked before the apply stays tracked.

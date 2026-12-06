@@ -14,8 +14,8 @@ public interface IDocumentSymbolProvider
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// The document symbols in provider order, an empty list when the document has no symbols, or
-	/// <see langword="null"/> when the provider has no answer (no server, a rejected, failed or timed-out request),
-	/// so a host keeps the symbols it shows.
+	/// <see langword="null"/> when the provider has no answer (no server, the capability missing, a rejected, failed or
+	/// timed-out request), so a host keeps the symbols it shows.
 	/// </returns>
 	Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default);
 }

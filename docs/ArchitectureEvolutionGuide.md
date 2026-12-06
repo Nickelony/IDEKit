@@ -68,11 +68,6 @@ where the type differs from the route below.
   never by a positional parameter and never by a `required` member.
 - **Wire records.** A record of `Nickelony.Lsp.Protocol` grows the same way, because most of its public types
   are positional records.
-- **Positional records that hosts construct.** A positional record or record struct that a host builds, such as
-  `CompletionCommitPlanRequest` or `HierarchyCall`, keeps its positional list. A later member arrives as an optional
-  init-only property beside the positional ones, so positional construction and deconstruction keep compiling, and
-  the remarks of the record say so. A new positional parameter is breaking, and a member whose omission is a
-  mistake takes no default value.
 - **Markdown nodes.** The `MarkdownBlock` and `MarkdownInline` records of the content model and the
   `MarkdownBlockPlan` and `MarkdownInlinePlan` records of the render plan are open families. A new node type
   is additive, and a host `switch` over one keeps a default branch.

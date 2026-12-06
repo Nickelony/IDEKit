@@ -208,7 +208,8 @@ public sealed partial class InlineCompletionController : IDisposable
 		_lifetime.AdvanceGeneration();
 		_requestCaret = null;
 
-		if (change.Range.Length == 0 && change.Range.Offset == _caret && TryContinue(change.NewText))
+		// A default edit holds no text, which reads as an edit that inserted nothing.
+		if (change.Range.Length == 0 && change.Range.Offset == _caret && TryContinue(change.NewText ?? string.Empty))
 		{
 			_debouncer.Cancel();
 			return;

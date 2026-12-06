@@ -45,6 +45,9 @@ public static class CodeEditorWorkspaceEditExtensions
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
 	/// <remarks>
+	/// Without an <paramref name="identityPolicy"/>, the document edits are matched to <paramref name="documentUri"/> by the identity
+	/// policy of the platform, not by the spelling of the URI, so on a platform that ignores the case of a path an edit that spells the path
+	/// in another case applies.
 	/// The edits address the editor's current text, so a host rejects an edit that was computed for older
 	/// text before it applies it. One edit that ends before it starts, or two that overlap, change nothing. The caret,
 	/// the selection and the scroll position stay with the text around them, as they do when the document is formatted.

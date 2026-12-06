@@ -20,7 +20,7 @@ public sealed class MarkdownHeadingSymbolProviderTests
 			new DocumentSymbolRequest(TestDocumentUris.Of("notes.md"), text)
 		);
 
-		return DocumentSymbolFilter.FilterByName(outline!, filter);
+		return DocumentSymbolFilter.FilterByName(outline ?? throw new InvalidOperationException("The provider answered nothing."), filter);
 	}
 
 	private static string Describe(IReadOnlyList<DocumentSymbol> symbols, int depth = 0) =>

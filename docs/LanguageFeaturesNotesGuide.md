@@ -52,8 +52,8 @@ from diagnostics to semantic tokens.
 
 - `IDocumentSymbolProvider` answers the whole outline of a document, and `DocumentSymbolRequest` carries no filter.
   The answer is a list of symbols, an empty list when the document has no symbols, or `null` when the provider has no
-  answer (no server, a rejected, failed or timed-out request), so a host keeps the symbols it shows, as for the folding
-  ranges. `DocumentSymbolFilter.FilterByName` is the shared rule for a host that narrows the outline by a name: a blank
+  answer (no server, the capability missing, a rejected, failed or timed-out request), so a host keeps the symbols it
+  shows, as for the folding ranges. `DocumentSymbolFilter.FilterByName` is the shared rule for a host that narrows the outline by a name: a blank
   filter keeps every symbol, a symbol matches when its name contains the filter without regard to case, and a symbol
   stays visible when a descendant matches.
 - Unlike the protocol's document symbol, both ranges are optional, and deprecation annotations are not

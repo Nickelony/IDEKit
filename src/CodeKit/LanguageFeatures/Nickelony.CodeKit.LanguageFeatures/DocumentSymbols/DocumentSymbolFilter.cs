@@ -1,6 +1,6 @@
 namespace Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 
-/// <summary>Narrows the outline that a <see cref="IDocumentSymbolProvider"/> answers by the name of its symbols.</summary>
+/// <summary>Narrows the outline that an <see cref="IDocumentSymbolProvider"/> answers by the name of its symbols.</summary>
 public static class DocumentSymbolFilter
 {
 	/// <summary>Keeps the symbols whose name contains the filter text, and the ancestors of such symbols.</summary>

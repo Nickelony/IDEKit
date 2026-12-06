@@ -63,8 +63,8 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// An answer that holds no edit and one that names a range outside the text answer an empty list. A JSON
-	/// <c>null</c> and a server that does not know the request are no answer, which is <see langword="null"/>.
+	/// An answer that holds no edit answers an empty list. A JSON <c>null</c>, an answer whose range ends before it
+	/// starts and a server that does not know the request are no usable answer, which is <see langword="null"/>.
 	/// </remarks>
 	public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
@@ -99,10 +99,13 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 		};
 	}
 
-	private static IReadOnlyList<TextEdit> ToTextEdits(JsonElement answer, RequestedDocument document, OnTypeFormattingRequest request)
+	private static IReadOnlyList<TextEdit>? ToTextEdits(JsonElement answer, RequestedDocument document, OnTypeFormattingRequest request)
 	{
-		if (AutoInsertAnswerParser.Parse(answer) is not { } edit || !document.LineMap.TryGetOffsetRange(edit.Range, out TextRange range))
+		if (AutoInsertAnswerParser.Parse(answer) is not { } edit)
 			return [];
+
+		if (!document.LineMap.TryGetOffsetRange(edit.Range, out TextRange range))
+			return null;
 
 		// The server counts lines its own way, so the range goes through offsets into the line numbering of the host.
 		TextPositionRange hostRange = TextLineMap.Build(request.DocumentText).GetPositionRange(range);

@@ -165,7 +165,9 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			describeLastResult: symbols => "Last symbol names: " + string.Join(", ", (symbols ?? []).Select(symbol => symbol.Name))
 		);
 
-		DocumentSymbol localSymbol = documentSymbols!.First(symbol => string.Equals(symbol.Name, "updated_local", StringComparison.Ordinal));
+		Assert.IsNotNull(documentSymbols);
+
+		DocumentSymbol localSymbol = documentSymbols.First(symbol => string.Equals(symbol.Name, "updated_local", StringComparison.Ordinal));
 
 		Assert.AreEqual(DocumentSymbolKind.Variable, localSymbol.Kind);
 		Assert.IsNotNull(localSymbol.SelectionRange);

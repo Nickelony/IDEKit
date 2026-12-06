@@ -9,7 +9,7 @@ internal static class CompletionTriggerResolver
 	/// The scope the character landed in, or <see cref="CompletionScopeKinds.None"/> where completion is off.
 	/// </param>
 	/// <param name="triggerCharacters">
-	/// The provider's trigger characters, compared verbatim with the typed character.
+	/// The provider's trigger characters, which the typed character is looked up in.
 	/// </param>
 	/// <param name="policy">The rule that decides which characters open completion, and in which scopes.</param>
 	/// <returns>

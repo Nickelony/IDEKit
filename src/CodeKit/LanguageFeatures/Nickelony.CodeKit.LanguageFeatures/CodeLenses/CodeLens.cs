@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 /// Represents a line of text shown above a declaration, such as a reference count or a link that runs something.
 /// </summary>
 /// <remarks>
-/// A lens that carries a <see cref="Command"/> takes the title of the command when it is given no text of its own.
+/// A lens that carries a <see cref="Command"/> takes the trimmed title of the command when it is given no text of its own.
 /// A provider that computes the text on demand lists a lens with neither a <see cref="Title"/> nor a command,
 /// and <see cref="ICodeLensResolver"/> completes it. Instances use reference equality, and <see cref="Data"/> carries
 /// an opaque provider payload that the resolver reads.
@@ -21,7 +21,7 @@ public sealed class CodeLens
 	/// </param>
 	/// <param name="title">
 	/// The text of the lens; a blank value is treated as absent and any other is trimmed. When it is absent, the lens
-	/// takes the title of <paramref name="command"/>, and a lens with neither has no text and awaits its resolution.
+	/// takes the trimmed title of <paramref name="command"/>, and a lens with neither has no text and awaits its resolution.
 	/// </param>
 	/// <param name="command">
 	/// The command that a click on the lens runs, or <see langword="null"/> when the lens only shows its text.
@@ -37,7 +37,7 @@ public sealed class CodeLens
 	public TextRange Range { get; }
 
 	/// <summary>
-	/// The text of the lens: the title that the provider gave, else the title of <see cref="Command"/>, or
+	/// The text of the lens: the title that the provider gave, else the trimmed title of <see cref="Command"/>, or
 	/// <see langword="null"/> when the lens has neither and the provider resolves it through <see cref="ICodeLensResolver"/>.
 	/// </summary>
 	public string? Title { get; }

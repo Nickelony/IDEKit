@@ -703,6 +703,21 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetRenameEditsAsync_ARejectionOfALaterMember_IsNotMaskedByAnEarlierAnswerThatSaysNothing()
+	{
+		StubFeatureProvider failed = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Failed());
+		StubFeatureProvider nothing = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.NothingToChange());
+		StubFeatureProvider rejecting = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Rejected("A keyword."));
+
+		using var composite = new CompositeLanguageServerFeatureProvider([failed, nothing, rejecting]);
+
+		Assert.AreEqual(
+			RenameResult.Rejected("A keyword."),
+			await composite.GetRenameEditsAsync(RenameRequestOf(), TestContext.CancellationToken)
+		);
+	}
+
+	[TestMethod]
 	public async Task GetRenameEditsAsync_ACanceledAnswer_EndsTheSearch()
 	{
 		StubFeatureProvider canceled = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Canceled());

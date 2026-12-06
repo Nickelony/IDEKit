@@ -320,7 +320,8 @@ token that was canceled before the call, which leaves the state and the request 
 reports an outcome returns the outcome instead: `CodeActionController.RunAsync` reports
 `CodeActionRunOutcome.Canceled`. The controller contains the other cancellations of its own requests: a request that a
 newer request superseded, `CancelInFlightRequest`, a dismissal and the disposal complete normally with the
-result that the member documents for them, and `Dispose` cancels the resolve and the host call of a running
+result that the member documents for them, and that holds even when the caller's token was canceled too while a newer
+request superseded the run. `Dispose` cancels the resolve and the host call of a running
 `CodeLensController.RunAsync`, `DocumentLinkController.OpenAsync` and `CodeActionController.RunAsync`, and the
 presenter of a running `DocumentColorController.GetPresentationsAsync`.
 

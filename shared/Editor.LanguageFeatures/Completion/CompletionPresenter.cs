@@ -596,7 +596,8 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		_isDisposed = true;
 
 		// Canceled and not disposed: a registration of the host that throws on cancellation must not skip the teardown below, and a
-		// command still running holds the token, which stays readable. The source owns no timer or wait handle.
+		// command still running holds the token, which stays readable. The source owns no timer or wait handle. The fault of such a
+		// registration is dropped: it belongs to the host's own callback, and the disposal has no one to report it to and no way to act on it.
 		CallbackContainment.TryCancel(_disposal, static _ => { });
 
 		PopupPresenter.PopupClosed -= HandleTrackedPopupClosed;

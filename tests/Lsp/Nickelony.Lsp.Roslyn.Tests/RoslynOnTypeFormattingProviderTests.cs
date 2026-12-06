@@ -109,6 +109,26 @@ public sealed class RoslynOnTypeFormattingProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetOnTypeFormattingEditsAsync_AnAnswerWhoseRangeEndsBeforeItStarts_ReturnsNull()
+	{
+		JsonElement reversed = JsonSerializer.SerializeToElement(
+			new
+			{
+				_vs_textEdit = new
+				{
+					range = new { start = new { line = 2, character = 5 }, end = new { line = 1, character = 0 } },
+					newText = "x",
+				},
+			}
+		);
+
+		using FakeStatefulLanguageServerClient client = CreateClient(reversed, out _);
+		using LanguageServerFeatureProvider provider = CreateProvider(client);
+
+		Assert.IsNull(await AskAsync(new RoslynOnTypeFormattingProvider(provider), '/'));
+	}
+
+	[TestMethod]
 	public void Constructor_WithoutAProvider_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new RoslynOnTypeFormattingProvider(null!));
 
 	[TestMethod]

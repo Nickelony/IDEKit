@@ -121,8 +121,9 @@ public sealed class DocumentSymbolProviderTests
 		);
 
 		// The request names no filter, so the provider answers every symbol and a host narrows them by name.
-		Assert.AreSequenceEqual(["alpha", "beta"], [.. symbols!.Select(symbol => symbol.Name)]);
-		Assert.AreEqual("alpha", Assert.ContainsSingle(DocumentSymbolFilter.FilterByName(symbols!, "alp")).Name);
+		Assert.IsNotNull(symbols);
+		Assert.AreSequenceEqual(["alpha", "beta"], [.. symbols.Select(symbol => symbol.Name)]);
+		Assert.AreEqual("alpha", Assert.ContainsSingle(DocumentSymbolFilter.FilterByName(symbols, "alp")).Name);
 	}
 
 	[TestMethod]
@@ -171,6 +172,7 @@ public sealed class DocumentSymbolProviderTests
 		);
 
 		// The pipeline hands the normalized path of the requested document, which decides which flat entry belongs to it.
-		Assert.AreEqual("alpha", Assert.ContainsSingle(symbols!).Name);
+		Assert.IsNotNull(symbols);
+		Assert.AreEqual("alpha", Assert.ContainsSingle(symbols).Name);
 	}
 }

@@ -80,6 +80,43 @@ public sealed class SampleWindowServerEditTests
 	}
 
 	[TestMethod]
+	public async Task AnAnnotatedEditTheUserDeclines_IsNotApplied_ForTheServerAndForTheQuickFixHook()
+	{
+		using var directory = new TemporaryFolder("sample-");
+
+		await SampleTestHost.RunWindowAsync(
+			directory,
+
+			async window =>
+			{
+				SampleWorkbench workbench = window.Workbench;
+				SamplePane pane = workbench.LuaPane();
+				string before = pane.Editor.Text;
+
+				var reports = new List<string>();
+
+				workbench.StatusBar.StatusChanged += (_, e) => reports.Add(e.Message);
+				workbench.EditApplier.ConfirmAnnotatedEditAsync = (_, _) => Task.FromResult(false);
+
+				var annotation = new ChangeAnnotation("Changes in comments") { NeedsConfirmation = true };
+
+				var edit = new WorkspaceEdit([
+					new TextDocumentEdit(
+						TestDocumentUris.Of(pane.FilePath),
+						[new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)), "-- annotated\n") { Annotation = annotation }]
+					),
+				]);
+
+				// The quick fix hook answers false, which ends the run as refused, and the language server hears the same.
+				Assert.IsFalse(await workbench.EditApplier.ApplyAsync(edit));
+				Assert.IsFalse(await Task.Run(() => workbench.Servers.ApplyServerEditAsync(edit)));
+				Assert.AreEqual(before, pane.Editor.Text);
+				Assert.Contains(static report => report.Contains("did not confirm", StringComparison.Ordinal), reports);
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task ApplyServerEditAsync_ForAFileOutsideTheSampleFolder_AnswersNotAppliedAndTouchesNothing()
 	{
 		using var directory = new TemporaryFolder("sample-");

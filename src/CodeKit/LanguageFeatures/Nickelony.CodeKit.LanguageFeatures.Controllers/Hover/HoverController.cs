@@ -382,16 +382,17 @@ public sealed partial class HoverController : IDisposable
 		if (_pointerSource.GetHoveredOffset() is not { } currentHoveredOffset)
 			return false;
 
+		// A host that supplies the hook owns the hover targeting decision, and a null answer means the host vetoed the position. The hook is asked
+		// first, so the decision is built only for a match, which is the saving of the hook.
+		if (_resolveRequestOffset is not null && _resolveRequestOffset(currentHoveredOffset) != state.Decision.RequestOffset)
+			return false;
+
 		// The earlier evaluation state is reused when the pointer still targets the same offset.
 		HoverDecision currentDecision = currentHoveredOffset == hoveredOffset ? state.Decision : _buildDecision(currentHoveredOffset);
 
-		// A host that supplies the hook owns the hover targeting decision; a null answer means the host vetoed the position. Without the hook,
-		// the decision the host builds for the hovered offset names the request offset, so a decision that remaps the offset matches itself.
-		int? currentRequestOffset = _resolveRequestOffset is null
-			? currentDecision.ShouldRequestHover ? currentDecision.RequestOffset : null
-			: _resolveRequestOffset(currentHoveredOffset);
-
-		if (currentRequestOffset != state.Decision.RequestOffset)
+		// Without the hook, the decision that the host builds for the hovered offset names the request offset, so a decision that remaps the
+		// offset matches itself.
+		if (_resolveRequestOffset is null && (currentDecision.ShouldRequestHover ? currentDecision.RequestOffset : null) != state.Decision.RequestOffset)
 			return false;
 
 		displayState = currentDecision;

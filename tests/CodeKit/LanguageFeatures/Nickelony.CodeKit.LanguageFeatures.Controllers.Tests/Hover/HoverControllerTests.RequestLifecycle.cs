@@ -323,6 +323,34 @@ public sealed partial class HoverControllerTests
 	}
 
 	[TestMethod]
+	public async Task RequestAsync_RequestOffsetHookRejectingAMovedPointer_BuildsNoDecisionAgain()
+	{
+		int builds = 0;
+		int pointerReads = 0;
+
+		using var host = new HoverTestHost
+		{
+			// The hook answers the offset of the first hover only, so the offset that the pointer moved to is a mismatch.
+			ResolveRequestOffset = static offset => offset == 5 ? 5 : null,
+
+			BuildDecision = offset =>
+			{
+				builds++;
+				return CreateState(requestOffset: offset);
+			},
+		};
+
+		host.PointerSource.Offset = () => pointerReads++ == 0 ? 5 : 9;
+
+		using HoverController controller = host.CreateController();
+		await controller.RequestAsync();
+
+		// The hook rejected the result, and it is the saving of the hook that the rejection builds no second decision.
+		Assert.AreEqual(1, builds);
+		Assert.AreSequenceEqual(Array.Empty<(HoverInformation?, Diagnostic?)>(), host.DisplayCalls);
+	}
+
+	[TestMethod]
 	public async Task RequestAsync_RemappedRequestOffsetWithoutHook_ShowsTheCompletedResultAndLogsNothing()
 	{
 		var logger = new RecordingLogger();

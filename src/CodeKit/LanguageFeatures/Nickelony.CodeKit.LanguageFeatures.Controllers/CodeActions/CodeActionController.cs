@@ -265,7 +265,8 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// An action without an edit that carries provider data is resolved
 	/// through <see cref="ICodeActionResolver"/> first, once and only for this action, and the hook receives
 	/// the edit of the resolved action. An action that has no edit even then skips the hook, and one that has no command
-	/// either ends with <see cref="CodeActionRunOutcome.NotResolved"/>.
+	/// either, or that has only a command under a provider that cannot run commands, ends with
+	/// <see cref="CodeActionRunOutcome.NotResolved"/>.
 	/// </description>
 	/// </item>
 	/// <item>

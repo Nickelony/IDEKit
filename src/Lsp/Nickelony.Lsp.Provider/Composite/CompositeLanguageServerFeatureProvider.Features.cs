@@ -374,13 +374,15 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The edit of the first member that has one, because the edits of two members that rename one name
-	/// would apply twice. Without an edit, the first answer that is not <see cref="RenameOutcome.Unsupported"/>,
-	/// so the explanation of a member that rejected the rename reaches the host.
+	/// would apply twice. Without an edit, the first <see cref="RenameOutcome.Rejected"/> answer, so the explanation
+	/// of a member that rejected the rename reaches the host, and otherwise the first answer that is not
+	/// <see cref="RenameOutcome.Unsupported"/>.
 	/// </remarks>
 	public async Task<RenameResult> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
+		RenameResult? rejected = null;
 		RenameResult? declined = null;
 
 		RenameResult answer = await _set.FirstAsync(
@@ -391,7 +393,9 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 				{
 					RenameResult memberAnswer = await member.GetRenameEditsAsync(request, cancellationToken).ConfigureAwait(false);
 
-					if (memberAnswer.Outcome != RenameOutcome.Unsupported)
+					if (memberAnswer.Outcome == RenameOutcome.Rejected)
+						rejected ??= memberAnswer;
+					else if (memberAnswer.Outcome != RenameOutcome.Unsupported)
 						declined ??= memberAnswer;
 
 					return memberAnswer;
@@ -403,7 +407,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			)
 			.ConfigureAwait(false);
 
-		return answer.Outcome is RenameOutcome.Edited or RenameOutcome.Canceled ? answer : declined ?? answer;
+		return answer.Outcome is RenameOutcome.Edited or RenameOutcome.Canceled ? answer : rejected ?? declined ?? answer;
 	}
 
 	/// <inheritdoc/>

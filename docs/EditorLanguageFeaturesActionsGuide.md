@@ -187,7 +187,7 @@ The published snapshot is readable through `Actions`. The menu opens from the pr
   menu, keeps the anchoring and the stale-set closing, and disposes it with the presenter.
 
 An action with `Children` is a submenu. The default menu shows its children as a nested menu, and choosing the
-submenu runs nothing. Only an action without children reaches the apply-edit hook, so `RunAsync` ends
+submenu runs nothing. Only an action without children can reach the apply-edit hook, so `RunAsync` ends
 with `NotResolved` for a submenu.
 
 `RunAsync(action, cancellationToken)` links the token with the lifetime of the controller for the resolver, the

@@ -346,6 +346,23 @@ public sealed class InlineCompletionControllerTests
 	}
 
 	[TestMethod]
+	public void ADefaultEdit_ReadsAsAnEditThatInsertedNothing_AndRemovesTheSuggestion()
+	{
+		using var host = new Host { Text = "fo", Caret = 0 };
+		using InlineCompletionController controller = host.Create();
+
+		host.Provider.Answer = [Item("for", new TextRange(0, 2))];
+		host.Ask(controller);
+
+		Assert.IsNotNull(controller.Current);
+
+		// The default value of the struct holds no text, and the caret is at its offset, but it still must not throw.
+		controller.HandleTextChanged(default);
+
+		Assert.IsNull(controller.Current);
+	}
+
+	[TestMethod]
 	public void Accept_ReplacesTheRestOfTheRange_AsOneEdit_AndAsksForNoNewSuggestion()
 	{
 		using var host = new Host { Text = "fo()", Caret = 2 };
