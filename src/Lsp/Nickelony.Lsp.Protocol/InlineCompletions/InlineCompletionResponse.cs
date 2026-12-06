@@ -15,12 +15,11 @@ namespace Nickelony.Lsp.Protocol;
 [JsonConverter(typeof(InlineCompletionResponseJsonConverter))]
 public sealed class InlineCompletionResponse
 {
-	/// <param name="items">The suggestions returned by the server.</param>
-	public InlineCompletionResponse(IReadOnlyList<InlineCompletionItemPayload> items)
-	{
-		ArgumentNullException.ThrowIfNull(items);
-		Items = Array.AsReadOnly([.. items]);
-	}
+	/// <summary>Creates a response that holds a read-only copy of the suggestions.</summary>
+	/// <param name="items">
+	/// The suggestions returned by the server, or <see langword="null"/> for none, which reads as an empty list.
+	/// </param>
+	public InlineCompletionResponse(IReadOnlyList<InlineCompletionItemPayload>? items) => Items = items is null ? [] : Array.AsReadOnly([.. items]);
 
 	/// <summary>
 	/// The suggestions returned by the server, which is an empty list when the response carried none.

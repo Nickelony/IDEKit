@@ -2117,7 +2117,7 @@ Nickelony.Lsp.Protocol.InlineCompletionParams.Position.init -> void
 Nickelony.Lsp.Protocol.InlineCompletionParams.TextDocument.get -> Nickelony.Lsp.Protocol.TextDocumentIdentifier
 Nickelony.Lsp.Protocol.InlineCompletionParams.TextDocument.init -> void
 Nickelony.Lsp.Protocol.InlineCompletionResponse
-Nickelony.Lsp.Protocol.InlineCompletionResponse.InlineCompletionResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlineCompletionItemPayload!>! items) -> void
+Nickelony.Lsp.Protocol.InlineCompletionResponse.InlineCompletionResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlineCompletionItemPayload!>? items) -> void
 Nickelony.Lsp.Protocol.InlineCompletionResponse.Items.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.InlineCompletionItemPayload!>!
 Nickelony.Lsp.Protocol.InlineCompletionTriggerKind
 Nickelony.Lsp.Protocol.InlineCompletionTriggerKind.Automatic = 2 -> Nickelony.Lsp.Protocol.InlineCompletionTriggerKind

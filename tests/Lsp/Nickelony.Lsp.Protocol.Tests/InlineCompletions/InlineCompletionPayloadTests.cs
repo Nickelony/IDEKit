@@ -53,7 +53,7 @@ public sealed class InlineCompletionPayloadTests
 	}
 
 	[TestMethod]
-	public void Response_RejectsMissingItems() => Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionResponse(null!));
+	public void Response_ANullList_ReadsAsAnEmptyList() => Assert.IsEmpty(new InlineCompletionResponse(null).Items);
 
 	[TestMethod]
 	public void Deserialize_AMalformedItemIsSkippedAndTheOthersStay()
