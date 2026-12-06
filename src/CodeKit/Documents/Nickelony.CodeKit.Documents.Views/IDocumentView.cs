@@ -90,7 +90,7 @@ public interface IDocumentView
 	/// </summary>
 	string ViewId { get; }
 
-	/// <summary>The current logical document identity, or <see langword="null"/> when detached.</summary>
+	/// <summary>The current logical document identity, or <see langword="null"/> when the view shows none.</summary>
 	DocumentKey? DocumentKey { get; }
 
 	/// <summary>Whether the view has edits that are not published to the document.</summary>
@@ -146,7 +146,7 @@ public interface IDocumentView
 	/// </remarks>
 	ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result, CancellationToken cancellationToken = default);
 
-	/// <summary>Closes the view and detaches it from its current document.</summary>
+	/// <summary>Releases the document the view shows, so it shows none afterwards.</summary>
 	/// <param name="cancellationToken">
 	/// A token that the coordinator cancels when it stops, and no caller token cancels, because a close
 	/// must run to its end. A view that observes the cancellation releases what it holds without waiting
@@ -154,8 +154,9 @@ public interface IDocumentView
 	/// </param>
 	/// <remarks>
 	/// <para>
-	/// Closing a view does not detach it from the coordinator;
-	/// the owner must call <c>IDocumentViewCoordinator.DetachView</c>.
+	/// Closing a view does not remove it from the coordinator. The owner calls
+	/// <c>IDocumentViewCoordinator.DetachView</c> and this member, in either order, and then disposes the view; the
+	/// coordinator does both itself for a view of a document that a delete removes.
 	/// </para>
 	/// <para>
 	/// Closing must be idempotent: a file or folder delete closes the views it captured even when the owner

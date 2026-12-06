@@ -458,12 +458,14 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </remarks>
 	Task<DocumentViewCoordinatorPublicationResult> PublishPendingEditsAsync(DocumentUri documentUri, CancellationToken cancellationToken = default);
 
-	/// <summary>Detaches a closed view.</summary>
-	/// <param name="view">The view to detach; a view that is not attached is ignored.</param>
+	/// <summary>Removes a view from the coordinator.</summary>
+	/// <param name="view">The view to remove; a view that is not attached is ignored.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="view"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// This member removes the registration and event subscription;
-	/// it does not call <see cref="IDocumentView.CloseAsync"/>. The last view of a document closes
+	/// it does not call <see cref="IDocumentView.CloseAsync"/>. The owner calls this member and
+	/// <see cref="IDocumentView.CloseAsync"/>, in either order, and then disposes the view; the coordinator does both
+	/// itself for a view of a document that a delete removes. The last view of a document closes
 	/// the document for <see cref="AttachedDocumentChanged"/>. The subscription is removed on the calling thread;
 	/// a throwing event accessor is ignored (the view is already detached, so later raises are ignored as well).
 	/// </remarks>

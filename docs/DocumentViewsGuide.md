@@ -56,7 +56,9 @@ await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
   unless a view shows it or a caller without a view opened it meanwhile.
 - **`AttachViewAsync`** attaches a further view to a document the store already tracks, named by its
   `DocumentUri`, which is how a second view of an untitled document attaches.
-- **`DetachView`** removes the registration and the event subscription, and it does not close the view.
+- **`DetachView`** removes the view from the coordinator, which is its registration and its event subscription, and it
+  does not close the view. The owner tears a view down with `DetachView` and `CloseAsync`, in either order, and then
+  disposes it; the coordinator does both itself for a view of a document that a delete removes.
 - **A draft** is the unsaved logical content of a document, which the store keeps beside the saved
   baseline.
 - **Draft ownership** belongs to the document store: `DocumentSnapshot` reports the content with the dirty
@@ -102,13 +104,13 @@ public sealed class PreviewView : IDocumentView
 ```
 
 - **`ViewId`** stays the same, and is not blank, while the view is registered; `DocumentKey` is `null` while
-  the view is detached.
+  the view shows no document.
 - **`RefreshAsync`, `AcknowledgeIdentityAsync`, and `AcknowledgeApplyAsync`** adopt the snapshot of their
   argument, of `change.Snapshot`, and of `result.Snapshot` (`null` when the document was not found), then return
   `Refreshed`, `Updated`, and `Applied`.
 - **`CloseAsync`** must be idempotent and safe for a view that never attached, because a delete closes a view its
-  owner may already have closed and a rejected attach closes the view. It does not detach the view; the
-  owner calls `DetachView`.
+  owner may already have closed and a rejected attach closes the view. It releases the document the view shows
+  and does not remove the view from the coordinator; the owner calls `DetachView` as well.
 - **Every call** returns a task. A view that applies a snapshot inside the call returns a completed task, as
   above. A view whose editor applies it later returns a task that completes then, and [View lifecycle and
   concurrency](DocumentViewsLifecycleGuide.md#views-that-complete-later) says what the coordinator keeps

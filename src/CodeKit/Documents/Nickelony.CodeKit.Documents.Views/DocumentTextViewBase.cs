@@ -167,7 +167,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// </remarks>
 	public bool HasConflict => _conflictBaseText is not null;
 
-	/// <summary>The URI of the document the view shows, or <see langword="null"/> while the view is detached.</summary>
+	/// <summary>The URI of the document the view shows, or <see langword="null"/> while it shows none.</summary>
 	public DocumentUri? DocumentUri => _synchronized?.DocumentUri;
 
 	/// <summary>
