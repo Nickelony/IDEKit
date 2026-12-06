@@ -18,8 +18,8 @@ public readonly record struct DocumentDiagnosticParams(
 )
 {
 	/// <summary>
-	/// The identifier of the diagnostic source to pull, or <see langword="null"/> to pull the source that states
-	/// no identifier.
+	/// The identifier that the server gave the diagnostic provider when it registered it, or <see langword="null"/> for
+	/// a provider registered without one.
 	/// </summary>
 	/// <remarks>
 	/// A server that registers several pull sources answers each request with the diagnostics of the source
