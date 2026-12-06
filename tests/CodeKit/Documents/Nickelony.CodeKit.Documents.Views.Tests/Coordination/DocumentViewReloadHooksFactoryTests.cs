@@ -20,7 +20,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		await using var fixture = new CoordinatorTestHost();
 		var view = new FakePublishingView("publisher");
 
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions);
 
 		view.Type("typed");
 		File.WriteAllText(fixture.DocumentPath, "changed on disk");
@@ -57,7 +57,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		await using var fixture = new CoordinatorTestHost();
 		var view = new FakePublishingView("publisher");
 
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions);
 
 		view.Type("typed");
 		File.WriteAllText(fixture.DocumentPath, "changed on disk");
@@ -93,7 +93,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
 		var view = new FakePublishingView("publisher");
 
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions);
 
 		view.Type("typed");
 		File.WriteAllText(fixture.DocumentPath, "changed on disk");
@@ -176,7 +176,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
 		var view = new FakePublishingView("publisher");
 
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions);
 
 		File.WriteAllText(fixture.DocumentPath, "changed on disk");
 
@@ -222,8 +222,8 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		var view = new FakePublishingView("first");
 		var otherView = new FakePublishingView("second");
 
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
-		await fixture.Coordinator.OpenWithViewAsync(otherPath, s_openOptions, otherView);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions);
+		await fixture.Coordinator.OpenWithViewAsync(otherPath, otherView, s_openOptions);
 
 		File.WriteAllText(fixture.DocumentPath, "changed on disk");
 		File.WriteAllText(otherPath, "other changed on disk");
@@ -268,7 +268,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		await using var fixture = new CoordinatorTestHost();
 		var view = new FakePublishingView("publisher");
 
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions);
 
 		File.WriteAllText(fixture.DocumentPath, "initial");
 		File.SetLastWriteTimeUtc(fixture.DocumentPath, DateTime.UtcNow.AddMinutes(1));
@@ -312,7 +312,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		await using var fixture = new CoordinatorTestHost();
 		var view = new FakePublishingView("publisher");
 
-		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
+		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions)).Snapshot!;
 
 		// A canceled publication asks no view to publish, so the view still holds text the store does not have.
 		view.Type("edited");
@@ -331,6 +331,30 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		Assert.AreEqual(DocumentReloadOutcome.Canceled, reloaded.Outcome);
 		Assert.AreEqual(opened.DocumentUri, reloaded.Snapshot?.DocumentUri);
 		Assert.IsTrue(view.HasPendingEdits);
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_AViewThatCannotPublish_ReportTheReloadAsBlockedByViewsWithTheCurrentSnapshot()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		var view = new FakePublishingView("publisher");
+
+		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions)).Snapshot!;
+
+		view.Type("typed");
+		view.ThrowOnPublish = true;
+
+		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
+			fixture.Coordinator,
+			fixture.Dispatcher,
+			(_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null)
+		);
+
+		DocumentReloadResult reloaded = await hooks.ReloadDocumentAsync(opened.DocumentUri.LocalPath!, TestContext.CancellationToken);
+
+		// The reload never reached the store, so no store operation is in progress: the host tells a blocked reload from one that waits.
+		Assert.AreEqual(DocumentReloadOutcome.BlockedByViews, reloaded.Outcome);
+		Assert.AreEqual(opened.DocumentUri, reloaded.Snapshot?.DocumentUri);
 	}
 
 	private static DocumentReloadResult CreateConflict(CoordinatorTestHost fixture) =>

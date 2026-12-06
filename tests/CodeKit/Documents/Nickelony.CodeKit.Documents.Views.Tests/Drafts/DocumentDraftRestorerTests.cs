@@ -21,7 +21,7 @@ public sealed class DocumentDraftRestorerTests
 	public async Task ACrashedSession_ComesBackAsUnsavedChanges_WithTheFileUntouched()
 	{
 		using var temp = new TemporaryFolder();
-		var drafts = new DocumentDraftStore(Path.Combine(temp.Path, "drafts"));
+		var drafts = new DocumentDraftStore(new StubDocumentReader(), Path.Combine(temp.Path, "drafts"));
 
 		DocumentUri uri;
 		string path;
@@ -92,7 +92,7 @@ public sealed class DocumentDraftRestorerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 
 		using var autosaver = new DocumentAutosaver(host.Coordinator, new FakeUiDispatcher());
 		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());

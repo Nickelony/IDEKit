@@ -98,8 +98,8 @@ public sealed partial class DocumentTextViewBaseTests
 
 		DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(
 			filePath: path,
-			options: s_openOptions,
 			view,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -146,10 +146,10 @@ public sealed partial class DocumentTextViewBaseTests
 		var closed = new TestTextView("closed");
 
 		DocumentSnapshot snapshot = (
-			await coordinator.OpenWithViewAsync(filePath: path, options: s_openOptions, view: kept, cancellationToken: TestContext.CancellationToken)
+			await coordinator.OpenWithViewAsync(filePath: path, view: kept, options: s_openOptions, cancellationToken: TestContext.CancellationToken)
 		).Snapshot!;
 
-		await coordinator.OpenWithViewAsync(filePath: path, options: s_openOptions, view: closed, cancellationToken: TestContext.CancellationToken);
+		await coordinator.OpenWithViewAsync(filePath: path, view: closed, options: s_openOptions, cancellationToken: TestContext.CancellationToken);
 
 		// The host closes a tab after the delete captured the views and before the action that leases them.
 		beforeNextAction = () =>
@@ -180,15 +180,15 @@ public sealed partial class DocumentTextViewBaseTests
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: editing,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: clean,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 

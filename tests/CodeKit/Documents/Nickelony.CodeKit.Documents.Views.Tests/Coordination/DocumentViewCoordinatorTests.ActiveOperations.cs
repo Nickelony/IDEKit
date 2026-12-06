@@ -22,8 +22,8 @@ public sealed partial class DocumentViewCoordinatorTests
 				(host, _) =>
 					host.Coordinator.OpenWithViewAsync(
 						filePath: host.DocumentPath,
-						options: s_openOptions,
 						view: new FakeCoordinatorView(host, "second"),
+						options: s_openOptions,
 						cancellationToken
 					)
 			),

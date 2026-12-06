@@ -45,7 +45,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		var secondView = new FakeCoordinatorView(fixture, "second-view");
 
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, secondView);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, secondView, s_openOptions);
 
 		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> blocked = await fixture.Coordinator.CloseAsync(
 			new DocumentCloseRequest(opened.Identity),
@@ -215,7 +215,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		var secondView = new FakeCoordinatorView(fixture, "second-view");
 
 		await fixture.OpenViewAsync();
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, secondView);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, secondView, s_openOptions);
 
 		string otherSpelling = Path.Combine(path1: fixture.FolderPath, path2: "sub", path3: "..", path4: "document.txt");
 
@@ -252,7 +252,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		var secondView = new FakeCoordinatorView(fixture, "second-view");
 
 		await fixture.OpenViewAsync();
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, secondView);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, secondView, s_openOptions);
 
 		fixture.Coordinator.DetachView(fixture.View);
 

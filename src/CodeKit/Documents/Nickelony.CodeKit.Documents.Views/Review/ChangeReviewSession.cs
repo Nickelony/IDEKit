@@ -138,23 +138,20 @@ public sealed class ChangeReviewSession : IDisposable
 	/// </param>
 	/// <param name="proposals">The proposed text of each document; each document appears once.</param>
 	/// <param name="cancellationToken">A token that can cancel the start.</param>
-	/// <returns>The review, with the hunks between the text of each document and its proposal.</returns>
+	/// <returns>
+	/// The result, which holds the review, with the hunks between the text of each document and its proposal, or the
+	/// state that stopped the start.
+	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="coordinator"/> or <paramref name="proposals"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="proposals"/> is empty, names a document twice, or names a document the store does not track
-	/// or that no view shows.
-	/// </exception>
-	/// <exception cref="InvalidOperationException">
-	/// A view of a document holds edits it cannot publish, or a conflict.
-	/// </exception>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	/// <exception cref="ArgumentException"><paramref name="proposals"/> is empty or names a document twice.</exception>
 	/// <remarks>
 	/// The documents must be open, because a document that no view shows would take an accepted hunk
-	/// where nobody sees it.
+	/// where nobody sees it. A document that the store does not track, that no view shows, or that a view blocks, and a
+	/// canceled token, end the start through its result, as every later action of the session does.
 	/// </remarks>
-	public static Task<ChangeReviewSession> StartAsync(
+	public static Task<ChangeReviewStartResult> StartAsync(
 		IDocumentViewCoordinator coordinator,
 		IEnumerable<ChangeProposal> proposals,
 		CancellationToken cancellationToken = default
@@ -179,19 +176,13 @@ public sealed class ChangeReviewSession : IDisposable
 	/// <param name="changes">The text before the change of each document; each document appears once.</param>
 	/// <param name="cancellationToken">A token that can cancel the start.</param>
 	/// <returns>
-	/// The review, with the hunks between the text each document held before and the text it holds now.
+	/// The result, which holds the review, with the hunks between the text each document held before and the text it
+	/// holds now, or the state that stopped the start.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="coordinator"/> or <paramref name="changes"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="changes"/> is empty, names a document twice, or names a document the store does not track
-	/// or that no view shows.
-	/// </exception>
-	/// <exception cref="InvalidOperationException">
-	/// A view of a document holds edits it cannot publish, or a conflict.
-	/// </exception>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	/// <exception cref="ArgumentException"><paramref name="changes"/> is empty or names a document twice.</exception>
 	/// <remarks>
 	/// <para>
 	/// The review takes the text the store holds when it starts as the after text, so a host
@@ -201,10 +192,11 @@ public sealed class ChangeReviewSession : IDisposable
 	/// </para>
 	/// <para>
 	/// The documents must be open, because a document that no view shows would take a rejected hunk
-	/// where nobody sees it.
+	/// where nobody sees it. A document that the store does not track, that no view shows, or that a view blocks, and a
+	/// canceled token, end the start through its result, as every later action of the session does.
 	/// </para>
 	/// </remarks>
-	public static Task<ChangeReviewSession> StartAppliedAsync(
+	public static Task<ChangeReviewStartResult> StartAppliedAsync(
 		IDocumentViewCoordinator coordinator,
 		IEnumerable<AppliedChange> changes,
 		CancellationToken cancellationToken = default
@@ -450,7 +442,7 @@ public sealed class ChangeReviewSession : IDisposable
 		_disposal.Cancel();
 	}
 
-	private static async Task<ChangeReviewSession> StartCoreAsync(
+	private static async Task<ChangeReviewStartResult> StartCoreAsync(
 		IDocumentViewCoordinator coordinator,
 		(DocumentUri DocumentUri, string Other)[] documents,
 		bool isApplied,
@@ -463,44 +455,50 @@ public sealed class ChangeReviewSession : IDisposable
 
 		DocumentUriComparer comparer = coordinator.Documents.Options.IdentityPolicy.Comparer;
 
+		// The caller errors are found before any document is looked at, so a runtime state of an earlier document never hides one.
 		var seen = new HashSet<DocumentUri>(comparer);
+
+		foreach ((DocumentUri documentUri, _) in documents)
+		{
+			if (!seen.Add(documentUri))
+				throw new ArgumentException($"The review names {documentUri} twice.", parameterName);
+		}
+
 		var states = new List<ReviewedState>(documents.Length);
 
 		foreach ((DocumentUri documentUri, string other) in documents)
 		{
-			if (!seen.Add(documentUri))
-				throw new ArgumentException($"The review names {documentUri} twice.", parameterName);
+			if (cancellationToken.IsCancellationRequested)
+				return new ChangeReviewStartResult(ChangeReviewStartOutcome.Canceled, DocumentUri: documentUri);
 
 			if (!coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? tracked))
-				throw new ArgumentException($"The store does not track {documentUri}.", parameterName);
+				return new ChangeReviewStartResult(ChangeReviewStartOutcome.DocumentNotTracked, DocumentUri: documentUri);
 
 			if (!coordinator.AttachedDocuments.Any(attached => attached.DocumentKey == tracked.DocumentKey))
-				throw new ArgumentException($"No view shows {documentUri}.", parameterName);
+				return new ChangeReviewStartResult(ChangeReviewStartOutcome.NoView, DocumentUri: documentUri);
 
 			DocumentViewCoordinatorPublicationResult published = await coordinator
 				.PublishPendingEditsAsync(tracked.DocumentUri, cancellationToken)
 				.ConfigureAwait(false);
 
 			if (published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Canceled)
-				throw new OperationCanceledException(cancellationToken);
+				return new ChangeReviewStartResult(ChangeReviewStartOutcome.Canceled, DocumentUri: documentUri);
 
 			if (published.Snapshot is not { } snapshot)
 			{
-				throw IsUntracked(published)
-					? new ArgumentException($"The store does not track {documentUri}.", parameterName)
-					: new InvalidOperationException($"A view of {documentUri} holds edits it cannot publish, or a conflict.");
+				return new ChangeReviewStartResult(
+					published.IsTracked ? ChangeReviewStartOutcome.Blocked : ChangeReviewStartOutcome.DocumentNotTracked,
+					DocumentUri: documentUri
+				);
 			}
 
 			states.Add(new ReviewedState(documentUri, snapshot, other, isApplied));
 		}
 
-		return new ChangeReviewSession(coordinator, states);
+		return new ChangeReviewStartResult(ChangeReviewStartOutcome.Started, new ChangeReviewSession(coordinator, states));
 	}
 
 	private static ChangeReviewResult Complete() => new(ChangeReviewOutcome.Completed);
-
-	private static bool IsUntracked(DocumentViewCoordinatorPublicationResult published) =>
-		published.Snapshot is null && published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Synchronized;
 
 	private static bool IsAnotherDocument(ReviewedState state, DocumentViewCoordinatorPublicationResult published) =>
 		published.Snapshot is { } snapshot && snapshot.DocumentKey != state.DocumentKey;
@@ -606,7 +604,7 @@ public sealed class ChangeReviewSession : IDisposable
 
 		// The store tracks no document of the review under the URI, because the document took another URI or closed, and another document may have
 		// taken the old URI since. Its key tells the cases apart.
-		for (int attempt = 0; attempt < MaxFollowAttempts && (IsUntracked(published) || IsAnotherDocument(state, published)); attempt++)
+		for (int attempt = 0; attempt < MaxFollowAttempts && (!published.IsTracked || IsAnotherDocument(state, published)); attempt++)
 		{
 			DocumentUri? renamed = FindRenamed(state);
 

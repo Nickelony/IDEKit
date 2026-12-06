@@ -41,7 +41,7 @@ public sealed class DocumentViewCoordinatorExtensionsTests
 
 		var view = new FakeDocumentView("view");
 
-		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync(string.Empty, options: null, view);
+		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync(string.Empty, view);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, created.Outcome);
 

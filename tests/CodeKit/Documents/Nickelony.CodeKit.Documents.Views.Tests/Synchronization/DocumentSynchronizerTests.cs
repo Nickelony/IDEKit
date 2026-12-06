@@ -54,7 +54,7 @@ public sealed class DocumentSynchronizerTests
 		using DocumentSynchronizer synchronizer = host.Synchronize();
 
 		var view = new FakeDocumentView("view 1");
-		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync("typed", s_openOptions, view);
+		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync("typed", view, s_openOptions);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, created.Outcome);
 
@@ -94,7 +94,7 @@ public sealed class DocumentSynchronizerTests
 		using DocumentSynchronizer synchronizer = host.Synchronize(documentUri => documentUri.IsFile);
 
 		var view = new FakeDocumentView("view 1");
-		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync("typed", s_openOptions, view);
+		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync("typed", view, s_openOptions);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, created.Outcome);
 		Assert.IsEmpty(host.Target.Calls);
@@ -360,8 +360,8 @@ public sealed class DocumentSynchronizerTests
 
 		Task<DocumentViewCoordinatorOpenResult> open = host.Coordinator.OpenWithViewAsync(
 			host.PathOf("a.lua"),
-			s_openOptions,
-			new FakeDocumentView()
+			new FakeDocumentView(),
+			s_openOptions
 		);
 
 		// The attach registers the view in one dispatched action and raises the open in a later one, so the constructor runs between them.
@@ -397,8 +397,8 @@ public sealed class DocumentSynchronizerTests
 
 		Task<DocumentViewCoordinatorOpenResult> open = host.Coordinator.OpenWithViewAsync(
 			host.PathOf("a.lua"),
-			s_openOptions,
-			new FakeDocumentView()
+			new FakeDocumentView(),
+			s_openOptions
 		);
 
 		// The rejection check runs first; the registration is queued once the store opened the document, and the replacement lands before it.
@@ -483,7 +483,7 @@ public sealed class DocumentSynchronizerTests
 				File.WriteAllText(path, "text");
 
 			var view = new FakeDocumentView($"view {++_viewCount}");
-			DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, s_openOptions, view);
+			DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, view, s_openOptions);
 
 			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
 			return view;

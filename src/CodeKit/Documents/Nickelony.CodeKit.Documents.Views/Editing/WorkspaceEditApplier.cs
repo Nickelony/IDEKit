@@ -287,30 +287,30 @@ public sealed class WorkspaceEditApplier
 
 		// An edit of file operations alone has no text to replace, which is a completed replacement of nothing, as an edit that changes no text is.
 		if (replacements.Count == 0)
-			return planSucceeded ? DocumentReplacementResult.Applied([], new DocumentReplacementChanges([]), options) : null;
+			return planSucceeded ? DocumentReplacementResult.Applied([], [], options) : null;
 
 		if (replacements.Count == 1)
 			return replacements[0];
 
 		var targetResults = replacements.SelectMany(static replacement => replacement.TargetResults).ToList();
-		var changes = new DocumentReplacementChanges([.. replacements.SelectMany(static replacement => replacement.Changes.DocumentChanges)]);
+		List<DocumentReplacementChange> changes = [.. replacements.SelectMany(static replacement => replacement.Changes)];
 
 		DocumentReplacementResult last = replacements[^1];
 
 		if (last.Outcome == DocumentReplacementOutcome.Applied)
 			return DocumentReplacementResult.Applied(targetResults, changes, options);
 
-		if (last.Outcome == DocumentReplacementOutcome.Canceled && !changes.HasChanges)
+		if (last.Outcome == DocumentReplacementOutcome.Canceled && changes.Count == 0)
 			return DocumentReplacementResult.Canceled(targetResults, last.Failure, options);
 
 		return DocumentReplacementResult.PartiallyApplied(
 			targetResults,
+			changes,
 			unknownDocumentUris: [.. replacements.SelectMany(static replacement => replacement.UnknownDocumentUris)],
 
 			failure: last.Failure
 				?? new DocumentOperationFailure(DocumentOperationFailureCodes.Canceled, "The apply ended before every text step completed."),
 
-			changes,
 			options
 		);
 	}
@@ -416,8 +416,8 @@ public sealed class WorkspaceEditApplier
 		using var replacements = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
 		var applier = new DocumentReplacementApplier(
+			documents,
 			(request, token) => ReplaceAsync(request, replacements, viewSynchronization, cancellationToken: token),
-			documents.Options,
 			_replacementOptions
 		);
 

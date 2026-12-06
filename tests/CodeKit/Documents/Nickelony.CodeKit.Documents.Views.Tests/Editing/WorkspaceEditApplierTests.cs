@@ -119,7 +119,7 @@ public sealed class WorkspaceEditApplierTests
 		await using var host = new TestHost();
 		var held = new FakeDocumentView("held");
 
-		await host.Coordinator.OpenWithViewAsync(host.First, s_openOptions, held);
+		await host.Coordinator.OpenWithViewAsync(host.First, held, s_openOptions);
 		held.HasPendingEdits = true;
 		TextView other = await host.AttachAsync(host.Second, "other");
 
@@ -1112,7 +1112,7 @@ public sealed class WorkspaceEditApplierTests
 		internal async Task<TextView> AttachAsync(string path, string viewId, TimeSpan? publishDebounceDelay = null)
 		{
 			var view = new TextView(viewId, publishDebounceDelay);
-			DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, s_openOptions, view);
+			DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, view, s_openOptions);
 
 			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
 			return view;

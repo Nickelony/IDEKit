@@ -114,8 +114,9 @@ public static class DocumentViewReloadHooksFactory
 			.ReloadAsync(new DocumentReloadRequest(snapshot.Identity), cancellationToken)
 			.ConfigureAwait(false);
 
+		// A view that holds edits it could not publish, or a conflict, kept the reload from the store, which is no operation of the store in progress.
 		if (reload.StoreResult is not { } result)
-			return new DocumentReloadResult(DocumentReloadOutcome.OperationInProgress, snapshot.Identity, reload.BlockedSnapshot);
+			return new DocumentReloadResult(DocumentReloadOutcome.BlockedByViews, snapshot.Identity, reload.BlockedSnapshot);
 
 		if (
 			reportReloadedAsync is not null

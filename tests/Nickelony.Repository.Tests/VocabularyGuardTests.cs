@@ -450,6 +450,7 @@ public sealed class VocabularyGuardTests
 				"Serialization",
 				"Settlement",
 				"Sizing",
+				"Skip",
 				"Slice",
 				"Slot",
 				"Snapshots",

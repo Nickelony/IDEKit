@@ -20,7 +20,7 @@ layout.TabClosed += (_, e) => ((MyDocumentView)e.Tab.Tag!).Dispose();
 
 // The host makes and attaches the view first, so a failed open changes nothing.
 var view = new MyDocumentView("main", editor, dispatcher);
-await coordinator.OpenWithViewAsync(path, DocumentOpenOptions.Default, view);
+await coordinator.OpenWithViewAsync(path, view, DocumentOpenOptions.Default);
 
 EditorTab tab = layout.Open(DocumentUri.FromLocalPath(path), tag: view);
 layout.Pin(tab);

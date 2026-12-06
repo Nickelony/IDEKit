@@ -79,7 +79,7 @@ public sealed partial class DocumentTextViewBaseTests
 		File.WriteAllText(host.DocumentPath, fileText);
 
 		var view = new TestTextView(publishDebounceDelay: TimeSpan.Zero);
-		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions);
 
 		Assert.AreEqual(LineTerminatorStyle.None, opened.Snapshot!.FileFormat.LineTerminatorStyle);
 
@@ -106,7 +106,7 @@ public sealed partial class DocumentTextViewBaseTests
 		File.WriteAllBytes(host.DocumentPath, "one\r\ntwo\r\n"u8.ToArray());
 
 		var view = new TestTextView();
-		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions);
 
 		Assert.AreEqual(LineTerminatorStyle.CrLf, opened.Snapshot!.FileFormat.LineTerminatorStyle);
 		Assert.IsFalse(view.IsDirty);
@@ -142,7 +142,7 @@ public sealed partial class DocumentTextViewBaseTests
 		File.WriteAllBytes(host.DocumentPath, "one\r\ntwo\r\n"u8.ToArray());
 
 		var view = new TestTextView();
-		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions);
 
 		view.Type("one\ntwo\n");
 		await host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(host.DocumentPath), TestContext.CancellationToken);
@@ -164,7 +164,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost();
 		var view = new TestTextView();
 
-		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions);
 		List<DocumentReplaceRequest> published = CapturePublications(view);
 
 		TextFileFormat format = opened.Snapshot!.FileFormat with
@@ -209,7 +209,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost();
 		var view = new TestTextView();
 
-		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions);
 		TextFileFormat format = opened.Snapshot!.FileFormat with { LineTerminatorStyle = LineTerminatorStyle.Lf };
 
 		view.Type("typed");

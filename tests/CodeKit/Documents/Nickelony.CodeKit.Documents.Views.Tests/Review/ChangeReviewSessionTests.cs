@@ -44,17 +44,20 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
-	public async Task StartAsync_ADocumentTheStoreDoesNotTrack_Throws()
+	public async Task StartAsync_ADocumentTheStoreDoesNotTrack_ReportsDocumentNotTracked()
 	{
 		await using var host = new ReviewHost();
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			ChangeReviewSession.StartAsync(
-				host.Coordinator,
-				[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
-				TestContext.CancellationToken
-			)
+		ChangeReviewStartResult result = await ChangeReviewSession.StartAsync(
+			host.Coordinator,
+			[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
+			TestContext.CancellationToken
 		);
+
+		Assert.AreEqual(ChangeReviewStartOutcome.DocumentNotTracked, result.Outcome);
+		Assert.AreEqual(TestDocumentUris.Of(host.First), result.DocumentUri);
+		Assert.IsNull(result.Session);
+		Assert.IsFalse(result.Succeeded);
 	}
 
 	[TestMethod]
@@ -71,21 +74,23 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
-	public async Task StartAsync_AViewThatCannotPublish_Throws()
+	public async Task StartAsync_AViewThatCannotPublish_ReportsBlocked()
 	{
 		await using var host = new ReviewHost();
 		var held = new FakeDocumentView("held");
 
-		await host.Coordinator.OpenWithViewAsync(host.First, s_openOptions, held);
+		await host.Coordinator.OpenWithViewAsync(host.First, held, s_openOptions);
 		held.HasPendingEdits = true;
 
-		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-			ChangeReviewSession.StartAsync(
-				host.Coordinator,
-				[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
-				TestContext.CancellationToken
-			)
+		ChangeReviewStartResult result = await ChangeReviewSession.StartAsync(
+			host.Coordinator,
+			[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
+			TestContext.CancellationToken
 		);
+
+		Assert.AreEqual(ChangeReviewStartOutcome.Blocked, result.Outcome);
+		Assert.AreEqual(TestDocumentUris.Of(host.First), result.DocumentUri);
+		Assert.IsNull(result.Session);
 	}
 
 	[TestMethod]
@@ -427,27 +432,25 @@ public sealed class ChangeReviewSessionTests
 		await using var host = new ReviewHost();
 		await host.AttachAsync(host.First, "first");
 
-		using ChangeReviewSession session = await ChangeReviewSession.StartAppliedAsync(
-			host.Coordinator,
-			[new AppliedChange(TestDocumentUris.Of(host.First), FirstText)],
-			TestContext.CancellationToken
-		);
+		using ChangeReviewSession session = await host.StartAppliedAsync(TestContext.CancellationToken);
 
 		Assert.IsTrue(session.IsResolved);
 	}
 
 	[TestMethod]
-	public async Task StartAppliedAsync_ADocumentTheStoreDoesNotTrack_Throws()
+	public async Task StartAppliedAsync_ADocumentTheStoreDoesNotTrack_ReportsDocumentNotTracked()
 	{
 		await using var host = new ReviewHost();
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			ChangeReviewSession.StartAppliedAsync(
-				host.Coordinator,
-				[new AppliedChange(TestDocumentUris.Of(host.First), FirstText)],
-				TestContext.CancellationToken
-			)
+		ChangeReviewStartResult result = await ChangeReviewSession.StartAppliedAsync(
+			host.Coordinator,
+			[new AppliedChange(TestDocumentUris.Of(host.First), FirstText)],
+			TestContext.CancellationToken
 		);
+
+		Assert.AreEqual(ChangeReviewStartOutcome.DocumentNotTracked, result.Outcome);
+		Assert.AreEqual(TestDocumentUris.Of(host.First), result.DocumentUri);
+		Assert.IsNull(result.Session);
 	}
 
 	[TestMethod]
@@ -1010,7 +1013,7 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
-	public async Task StartAsync_ACanceledToken_ThrowsOperationCanceled()
+	public async Task StartAsync_ACanceledToken_ReportsCanceledAndStartsNoReview()
 	{
 		await using var host = new ReviewHost();
 		await host.AttachAsync(host.First, "first");
@@ -1019,21 +1022,69 @@ public sealed class ChangeReviewSessionTests
 
 		await cancellation.CancelAsync();
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() =>
-			ChangeReviewSession.StartAsync(host.Coordinator, [new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)], cancellation.Token)
+		ChangeReviewStartResult proposed = await ChangeReviewSession.StartAsync(
+			host.Coordinator,
+			[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
+			cancellation.Token
 		);
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() =>
-			ChangeReviewSession.StartAppliedAsync(
-				host.Coordinator,
-				[new AppliedChange(TestDocumentUris.Of(host.First), FirstText)],
-				cancellation.Token
-			)
+		ChangeReviewStartResult applied = await ChangeReviewSession.StartAppliedAsync(
+			host.Coordinator,
+			[new AppliedChange(TestDocumentUris.Of(host.First), FirstText)],
+			cancellation.Token
 		);
+
+		Assert.AreEqual(ChangeReviewStartOutcome.Canceled, proposed.Outcome);
+		Assert.AreEqual(ChangeReviewStartOutcome.Canceled, applied.Outcome);
+		Assert.IsNull(proposed.Session);
+		Assert.IsNull(applied.Session);
 	}
 
 	[TestMethod]
-	public async Task StartAsync_ADocumentThatNoViewShows_Throws()
+	public async Task StartAsync_ATokenCanceledWhileTheViewsPublish_ReportsCanceled()
+	{
+		await using var host = new ReviewHost();
+		using var cancellation = new CancellationTokenSource();
+
+		var held = new FakePublishingView("held");
+
+		await host.Coordinator.OpenWithViewAsync(host.First, held, s_openOptions);
+
+		held.Type("typed");
+		held.OnPublish = cancellation.Cancel;
+
+		ChangeReviewStartResult result = await ChangeReviewSession.StartAsync(
+			host.Coordinator,
+			[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
+			cancellation.Token
+		);
+
+		Assert.AreEqual(ChangeReviewStartOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(TestDocumentUris.Of(host.First), result.DocumentUri);
+	}
+
+	[TestMethod]
+	public async Task StartAsync_ADocumentThatClosesWhileTheViewsPublish_ReportsDocumentNotTrackedAndNotBlocked()
+	{
+		await using var host = new ReviewHost();
+
+		var held = new FakePublishingView("held");
+
+		DocumentSnapshot opened = (await host.Coordinator.OpenWithViewAsync(host.First, held, s_openOptions)).Snapshot!;
+
+		held.OnPublish = () => host.Store.Close(new DocumentCloseRequest(opened.Identity));
+
+		ChangeReviewStartResult result = await ChangeReviewSession.StartAsync(
+			host.Coordinator,
+			[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(ChangeReviewStartOutcome.DocumentNotTracked, result.Outcome);
+	}
+
+	[TestMethod]
+	public async Task StartAsync_ADocumentThatNoViewShows_ReportsNoView()
 	{
 		await using var host = new ReviewHost();
 		TextView view = await host.AttachAsync(host.First, "first");
@@ -1042,21 +1093,21 @@ public sealed class ChangeReviewSessionTests
 
 		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out _), "The store still tracks the document.");
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			ChangeReviewSession.StartAsync(
-				host.Coordinator,
-				[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
-				TestContext.CancellationToken
-			)
+		ChangeReviewStartResult proposed = await ChangeReviewSession.StartAsync(
+			host.Coordinator,
+			[new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal)],
+			TestContext.CancellationToken
 		);
 
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			ChangeReviewSession.StartAppliedAsync(
-				host.Coordinator,
-				[new AppliedChange(TestDocumentUris.Of(host.First), FirstText)],
-				TestContext.CancellationToken
-			)
+		ChangeReviewStartResult applied = await ChangeReviewSession.StartAppliedAsync(
+			host.Coordinator,
+			[new AppliedChange(TestDocumentUris.Of(host.First), FirstText)],
+			TestContext.CancellationToken
 		);
+
+		Assert.AreEqual(ChangeReviewStartOutcome.NoView, proposed.Outcome);
+		Assert.AreEqual(ChangeReviewStartOutcome.NoView, applied.Outcome);
+		Assert.AreEqual(TestDocumentUris.Of(host.First), proposed.DocumentUri);
 	}
 
 	[TestMethod]
@@ -1148,7 +1199,7 @@ public sealed class ChangeReviewSessionTests
 		internal async Task<TextView> AttachAsync(string path, string viewId, TimeSpan? publishDebounceDelay = null)
 		{
 			var view = new TextView(viewId, publishDebounceDelay);
-			DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, s_openOptions, view);
+			DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, view, s_openOptions);
 
 			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
 
@@ -1157,7 +1208,7 @@ public sealed class ChangeReviewSessionTests
 			return view;
 		}
 
-		internal Task<ChangeReviewSession> StartAsync(CancellationToken cancellationToken, bool first = true, bool second = true)
+		internal async Task<ChangeReviewSession> StartAsync(CancellationToken cancellationToken, bool first = true, bool second = true)
 		{
 			List<ChangeProposal> proposals = [];
 
@@ -1167,7 +1218,9 @@ public sealed class ChangeReviewSessionTests
 			if (second)
 				proposals.Add(new ChangeProposal(TestDocumentUris.Of(Second), SecondProposal));
 
-			return ChangeReviewSession.StartAsync(Coordinator, proposals, cancellationToken);
+			ChangeReviewStartResult result = await ChangeReviewSession.StartAsync(Coordinator, proposals, cancellationToken);
+
+			return result.Session ?? throw new AssertFailedException($"The review did not start: {result.Outcome}.");
 		}
 
 		// Changes the text of an open document through the coordinator, so its views follow, as a reload of an outside write does.
@@ -1209,8 +1262,16 @@ public sealed class ChangeReviewSessionTests
 			return newPath;
 		}
 
-		internal Task<ChangeReviewSession> StartAppliedAsync(CancellationToken cancellationToken) =>
-			ChangeReviewSession.StartAppliedAsync(Coordinator, [new AppliedChange(TestDocumentUris.Of(First), FirstText)], cancellationToken);
+		internal async Task<ChangeReviewSession> StartAppliedAsync(CancellationToken cancellationToken)
+		{
+			ChangeReviewStartResult result = await ChangeReviewSession.StartAppliedAsync(
+				Coordinator,
+				[new AppliedChange(TestDocumentUris.Of(First), FirstText)],
+				cancellationToken
+			);
+
+			return result.Session ?? throw new AssertFailedException($"The review did not start: {result.Outcome}.");
+		}
 
 		internal string ContentOf(string path)
 		{

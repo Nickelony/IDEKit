@@ -86,8 +86,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenWithViewAsync(
 			filePath: fixture.DocumentPath,
-			options: s_openOptions,
 			view: secondView,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -553,8 +553,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult second = await fixture.Coordinator.OpenWithViewAsync(
 			filePath: secondPath,
-			options: s_openOptions,
 			view: secondView,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 

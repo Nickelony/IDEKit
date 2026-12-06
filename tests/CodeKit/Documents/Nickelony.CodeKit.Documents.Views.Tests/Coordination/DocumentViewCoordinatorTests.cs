@@ -45,6 +45,26 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task PathOperations_NullPath_ThrowAtTheCallBeforeAnyView()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		DocumentSnapshot opened = await fixture.OpenViewAsync();
+
+		var operations = new (string Name, Action Invoke)[]
+		{
+			("RenameAsync", () => _ = fixture.Coordinator.RenameAsync(new DocumentRenameRequest(opened.Identity, opened.OnDiskStamp, null!))),
+			("SaveAsAsync", () => _ = fixture.Coordinator.SaveAsAsync(new DocumentSaveAsRequest(opened.Identity, opened.OnDiskStamp, null!))),
+			("RenameFolderAsync (source)", () => _ = fixture.Coordinator.RenameFolderAsync(new DocumentFolderRenameRequest(null!, "destination"))),
+			("RenameFolderAsync (destination)", () => _ = fixture.Coordinator.RenameFolderAsync(new DocumentFolderRenameRequest("source", null!))),
+			("DeleteFolderAsync", () => _ = fixture.Coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(null!))),
+		};
+
+		foreach ((string name, Action invoke) in operations)
+			Assert.ThrowsExactly<ArgumentNullException>(invoke, name);
+	}
+
+	[TestMethod]
 	public async Task StopAsync_ClosesRemainingViewsWhenAnEarlierViewThrowsOnClose()
 	{
 		await using var fixture = new CoordinatorTestHost();
@@ -53,8 +73,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenWithViewAsync(
 			filePath: fixture.DocumentPath,
-			options: s_openOptions,
 			view: secondView,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -95,8 +115,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenWithViewAsync(
 			filePath: fixture.DocumentPath,
-			options: s_openOptions,
 			view: secondView,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -160,8 +180,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult second = await fixture.Coordinator.OpenWithViewAsync(
 			filePath: caseVariantPath,
-			options: s_openOptions,
 			view: secondView,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 

@@ -12,7 +12,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		var view = new FakePublishingView("publisher");
 
-		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
+		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions)).Snapshot!;
 		view.Type("edited");
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
@@ -48,7 +48,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		var view = new FakePublishingView("publisher") { ThrowOnPublish = true };
 
-		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
+		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions)).Snapshot!;
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
 			opened.DocumentUri,
@@ -65,7 +65,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		var view = new FakePublishingView("publisher");
 
-		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
+		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions)).Snapshot!;
 		view.Type("edited");
 
 		string otherSpelling = Path.Combine(fixture.FolderPath, ".", Path.GetFileName(fixture.DocumentPath));
@@ -102,7 +102,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			return completion.Task;
 		});
 
-		Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, fixture.View);
+		Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, fixture.View, s_openOptions);
 
 		while (!opening.IsCompleted)
 			await RunNextAsync();

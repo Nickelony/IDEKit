@@ -18,7 +18,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 		var clock = new FakeUiDispatcher();
 
 		DocumentSnapshot opened = await host.OpenViewAsync();
@@ -48,7 +48,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 
 		using var autosaver = new DocumentAutosaver(host.Coordinator, new FakeUiDispatcher());
 		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
@@ -77,7 +77,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 		var clock = new FakeUiDispatcher();
 
 		using var synchronizer = new DocumentDraftSynchronizer(
@@ -103,7 +103,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
 
 		DocumentSnapshot typed = await TypeAsync(host, await host.OpenViewAsync(), "typed");
@@ -130,7 +130,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 
 		// The earlier run typed into the file and ended without a save.
 		DocumentSnapshot earlier = (await host.Coordinator.OpenAsync(host.DocumentPath, cancellationToken: TestContext.CancellationToken)).Snapshot!;
@@ -153,7 +153,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 
 		// The earlier run typed into the file, wrote a draft and ended; another program then changed the file.
 		DocumentSnapshot earlier = (await host.Coordinator.OpenAsync(host.DocumentPath, cancellationToken: TestContext.CancellationToken)).Snapshot!;
@@ -193,7 +193,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 
 		// The earlier run typed into the file, wrote a draft and ended; another program then changed the file.
 		DocumentSnapshot earlier = (await host.Coordinator.OpenAsync(host.DocumentPath, cancellationToken: TestContext.CancellationToken)).Snapshot!;
@@ -241,7 +241,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 
 		var clock = new FakeUiDispatcher();
 		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
@@ -278,7 +278,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 
 		var clock = new FakeUiDispatcher();
 		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
@@ -304,14 +304,14 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 
 		var clock = new FakeUiDispatcher();
 		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
 
 		var view = new FakePublishingView("editor");
 
-		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, options: null, view, cancellationToken: TestContext.CancellationToken);
+		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, view, options: null, cancellationToken: TestContext.CancellationToken);
 
 		// The view publishes nothing until it is asked, so no event of the store announces the typing.
 		view.Type("typed, not yet published");
@@ -338,7 +338,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 
 		// The earlier run typed into the file and ended without a save.
 		DocumentSnapshot earlier = (await host.Coordinator.OpenAsync(host.DocumentPath, cancellationToken: TestContext.CancellationToken)).Snapshot!;
@@ -353,7 +353,7 @@ public sealed class DocumentDraftSynchronizerTests
 
 		var view = new FakePublishingView("editor");
 
-		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, options: null, view, cancellationToken: TestContext.CancellationToken);
+		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, view, options: null, cancellationToken: TestContext.CancellationToken);
 
 		view.Type("typed now");
 		view.Type("initial");
@@ -372,12 +372,12 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
 
 		var view = new FakePublishingView("editor");
 
-		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, options: null, view, cancellationToken: TestContext.CancellationToken);
+		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, view, options: null, cancellationToken: TestContext.CancellationToken);
 
 		// The view has not published, so the store still holds the text of the file and no change was announced.
 		view.Type("typed, not yet published");
@@ -393,13 +393,13 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, new FakeUiDispatcher());
 
 		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync(
 			initialText: "scratch",
-			options: null,
 			view: host.View,
+			options: null,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -418,7 +418,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await using var host = new CoordinatorTestHost();
 		using var temp = new TemporaryFolder();
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
 		var clock = new FakeUiDispatcher();
 		var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
 
@@ -434,6 +434,97 @@ public sealed class DocumentDraftSynchronizerTests
 	}
 
 	[TestMethod]
+	public async Task Flush_ACanceledToken_ThrowsAndPutsTheUnwrittenDraftBackToItsTimer()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryFolder();
+
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
+		var clock = new FakeUiDispatcher();
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
+
+		await TypeAsync(host, await host.OpenViewAsync(), "typed");
+
+		Assert.AreEqual(1, clock.PendingCount);
+
+		using var cancellation = new CancellationTokenSource();
+		await cancellation.CancelAsync();
+
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => synchronizer.FlushAsync(cancellation.Token));
+
+		// Nothing was written, and the timer that the flush took is back, so the typing does not wait for the next edit.
+		Assert.IsEmpty((await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+		Assert.AreEqual(1, clock.PendingCount);
+
+		clock.RunPending();
+
+		await TestPolling.UntilAsync(() => Directory.EnumerateFiles(temp.Path, "*.draft.json").Any(), TestPolling.DefaultTimeout);
+
+		Assert.AreEqual("typed", (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single().Content);
+	}
+
+	[TestMethod]
+	public async Task Flush_ACanceledTokenWithADeletePending_ThrowsKeepsTheDraftAndPutsTheDeleteBack()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryFolder();
+
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
+		var clock = new FakeUiDispatcher();
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
+
+		DocumentSnapshot typed = await TypeAsync(host, await host.OpenViewAsync(), "typed");
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+
+		// A save arms the delete of the draft, which waits for its timer.
+		await host.Coordinator.SaveAsync(new DocumentSaveRequest(typed.Identity, typed.OnDiskStamp), TestContext.CancellationToken);
+
+		Assert.AreEqual(1, clock.PendingCount);
+
+		using var cancellation = new CancellationTokenSource();
+		await cancellation.CancelAsync();
+
+		// The flush finds no unsaved text and may delete the draft, but its token is canceled, so it stops, throws and leaves the draft.
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => synchronizer.FlushAsync(cancellation.Token));
+
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+		Assert.AreEqual(1, clock.PendingCount);
+
+		clock.RunPending();
+
+		await TestPolling.UntilAsync(() => !Directory.EnumerateFiles(temp.Path, "*.draft.json").Any(), TestPolling.DefaultTimeout);
+	}
+
+	[TestMethod]
+	public async Task Flush_AChangeWhileTheFlushWasStopped_KeepsTheNewerTimer()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryFolder();
+
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
+		var clock = new FakeUiDispatcher();
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
+
+		DocumentSnapshot typed = await TypeAsync(host, await host.OpenViewAsync(), "first");
+
+		using var cancellation = new CancellationTokenSource();
+		await cancellation.CancelAsync();
+
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => synchronizer.FlushAsync(cancellation.Token));
+		await TypeAsync(host, typed, "second");
+
+		// One timer per document, whichever of the two armed it last.
+		Assert.AreEqual(1, clock.PendingCount);
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("second", (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single().Content);
+	}
+
+	[TestMethod]
 	public async Task AFailedWrite_RaisesFailedWithTheWriteFailureCode()
 	{
 		await using var host = new CoordinatorTestHost();
@@ -442,7 +533,7 @@ public sealed class DocumentDraftSynchronizerTests
 		string blocker = temp.GetFilePath("drafts");
 		File.WriteAllText(blocker, "a file, not a folder");
 
-		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, new DocumentDraftStore(blocker), new FakeUiDispatcher());
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, new DocumentDraftStore(host.Coordinator.Documents, blocker), new FakeUiDispatcher());
 
 		var failures = new List<DraftFailedEventArgs>();
 		synchronizer.DraftFailed += (_, e) => failures.Add(e);

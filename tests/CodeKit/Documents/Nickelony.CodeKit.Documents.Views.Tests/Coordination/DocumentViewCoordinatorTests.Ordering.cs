@@ -19,7 +19,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// The rejection check passes, and the registration waits.
 		dispatcher.ParkAfter(1);
 
-		Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, second);
+		Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, second, s_openOptions);
 
 		try
 		{
@@ -55,7 +55,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// The rejection check passes and the store reports the document open, and the registration waits.
 		dispatcher.ParkAfter(1);
 
-		Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, fixture.View);
+		Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, fixture.View, s_openOptions);
 
 		try
 		{
@@ -105,7 +105,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		try
 		{
 			await TestPolling.UntilAsync(() => dispatcher.IsParked, TimeSpan.FromSeconds(10));
-			opened = await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, fixture.View);
+			opened = await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, fixture.View, s_openOptions);
 		}
 		finally
 		{

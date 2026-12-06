@@ -177,7 +177,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost(queue);
 		var view = new TestTextView();
 
-		await queue.RunUntilAsync(host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view), TestContext.CancellationToken);
+		await queue.RunUntilAsync(host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions), TestContext.CancellationToken);
 
 		view.Type("A");
 		view.PublishPendingEdits();
@@ -200,7 +200,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost(queue);
 		var view = new TestTextView();
 
-		await queue.RunUntilAsync(host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view), TestContext.CancellationToken);
+		await queue.RunUntilAsync(host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions), TestContext.CancellationToken);
 
 		view.Type("A");
 		view.PublishPendingEdits();
@@ -225,7 +225,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost();
 		var view = new TestTextView();
 
-		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions);
 		view.Type("published");
 
 		view.PublishPendingEdits();
@@ -248,7 +248,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost();
 		var view = new TestTextView();
 
-		DocumentSnapshot opened = (await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view)).Snapshot!;
+		DocumentSnapshot opened = (await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions)).Snapshot!;
 
 		int raised = 0;
 		view.ApplyRequested += (_, _) => raised++;
@@ -275,7 +275,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost();
 		var view = new TestTextView(publishDebounceDelay: TimeSpan.Zero);
 
-		DocumentSnapshot opened = (await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view)).Snapshot!;
+		DocumentSnapshot opened = (await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions)).Snapshot!;
 
 		view.Type("first");
 		view.Type("second");

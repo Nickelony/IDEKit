@@ -1285,6 +1285,21 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: DocumentAutosaveSkip",
+			"scenario: A host that reports why an autosave left a document alone reads the entries of the autosave result (DocumentViewsHistoryGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: DocumentAutosaveSkipKind",
+			"scenario: A host that tells a refused save from a document with no change switches over the kind of a skipped document (DocumentViewsHistoryGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: ChangeReviewStartOutcome",
+			"scenario: A host that opens a review reads from the start result why no review started (DocumentViewsHistoryGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: DocumentViewCoordinatorExtensions",
 			"extension: A host that closes tabs through the EditorTabCloser passes coordinator.IsDocumentDirty as its unsaved check (EditorGroupsGuide)."
 		),

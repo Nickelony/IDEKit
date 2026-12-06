@@ -29,8 +29,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult created = await fixture.Coordinator.CreateUntitledWithViewAsync(
 			initialText: "typed",
-			options: s_openOptions,
 			view: fixture.View,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -63,22 +63,22 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult first = await fixture.Coordinator.CreateUntitledWithViewAsync(
 			initialText: "one",
-			options: s_openOptions,
 			view: fixture.View,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		DocumentViewCoordinatorOpenResult again = await fixture.Coordinator.CreateUntitledWithViewAsync(
 			initialText: "two",
-			options: s_openOptions,
 			view: fixture.View,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		DocumentViewCoordinatorOpenResult inUse = await fixture.Coordinator.CreateUntitledWithViewAsync(
 			initialText: "three",
-			options: s_openOptions,
 			view: sameId,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -99,8 +99,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult created = await fixture.Coordinator.CreateUntitledWithViewAsync(
 			initialText: "typed",
-			options: s_openOptions,
 			view: fixture.View,
+			options: s_openOptions,
 			cancellationToken: cancellation.Token
 		);
 
@@ -118,8 +118,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			fixture.Coordinator.CreateUntitledWithViewAsync(
 				initialText: null!,
-				options: s_openOptions,
 				view: fixture.View,
+				options: s_openOptions,
 				cancellationToken: TestContext.CancellationToken
 			)
 		);
@@ -127,8 +127,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			fixture.Coordinator.CreateUntitledWithViewAsync(
 				initialText: "typed",
-				options: s_openOptions,
 				view: null!,
+				options: s_openOptions,
 				cancellationToken: TestContext.CancellationToken
 			)
 		);
@@ -142,8 +142,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult created = await fixture.Coordinator.CreateUntitledWithViewAsync(
 			initialText: "typed",
-			options: s_openOptions,
 			view: fixture.View,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -156,8 +156,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult again = await fixture.Coordinator.CreateUntitledWithViewAsync(
 			initialText: "typed",
-			options: s_openOptions,
 			view: fixture.View,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -172,8 +172,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult created = await fixture.Coordinator.CreateUntitledWithViewAsync(
 			initialText: "typed",
-			options: s_openOptions,
 			view: fixture.View,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -223,8 +223,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = (
 			await fixture.Coordinator.CreateUntitledWithViewAsync(
 				initialText: "typed",
-				options: s_openOptions,
 				view: fixture.View,
+				options: s_openOptions,
 				cancellationToken: TestContext.CancellationToken
 			)
 		).Snapshot!;
@@ -277,8 +277,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = (
 			await fixture.Coordinator.CreateUntitledWithViewAsync(
 				initialText: "typed",
-				options: s_openOptions,
 				view: fixture.View,
+				options: s_openOptions,
 				cancellationToken: TestContext.CancellationToken
 			)
 		).Snapshot!;
@@ -314,8 +314,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = (
 			await fixture.Coordinator.CreateUntitledWithViewAsync(
 				initialText: "typed",
-				options: s_openOptions,
 				view: fixture.View,
+				options: s_openOptions,
 				cancellationToken: TestContext.CancellationToken
 			)
 		).Snapshot!;
@@ -359,8 +359,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = (
 			await fixture.Coordinator.CreateUntitledWithViewAsync(
 				initialText: "typed",
-				options: s_openOptions,
 				view: fixture.View,
+				options: s_openOptions,
 				cancellationToken: TestContext.CancellationToken
 			)
 		).Snapshot!;
@@ -388,8 +388,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = (
 			await fixture.Coordinator.CreateUntitledWithViewAsync(
 				initialText: "typed",
-				options: s_openOptions,
 				view: fixture.View,
+				options: s_openOptions,
 				cancellationToken: TestContext.CancellationToken
 			)
 		).Snapshot!;
@@ -432,8 +432,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = (
 			await fixture.Coordinator.OpenWithViewAsync(
 				filePath: path,
-				options: s_openOptions,
 				view: fixture.View,
+				options: s_openOptions,
 				cancellationToken: TestContext.CancellationToken
 			)
 		).Snapshot!;
@@ -475,8 +475,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = (
 			await fixture.Coordinator.CreateUntitledWithViewAsync(
 				initialText: "typed",
-				options: s_openOptions,
 				view: fixture.View,
+				options: s_openOptions,
 				cancellationToken: TestContext.CancellationToken
 			)
 		).Snapshot!;
@@ -507,8 +507,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = (
 			await fixture.Coordinator.CreateUntitledWithViewAsync(
 				initialText: "typed",
-				options: s_openOptions,
 				view: fixture.View,
+				options: s_openOptions,
 				cancellationToken: TestContext.CancellationToken
 			)
 		).Snapshot!;
