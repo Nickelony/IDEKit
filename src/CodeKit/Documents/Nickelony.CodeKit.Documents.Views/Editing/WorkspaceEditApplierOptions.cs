@@ -26,9 +26,9 @@ public sealed record WorkspaceEditApplierOptions
 	/// <remarks>
 	/// The edit states the version of the text it addresses in <see cref="TextDocumentEdit.Version"/>,
 	/// so a refused edit would have addressed older text than the document holds. An edit that states no version
-	/// is planned whatever this is, and one that states <see cref="long.MinValue"/> addresses a text whose version
-	/// the provider lost, so it is refused as well. With <see langword="false"/> a stated version is ignored,
-	/// and the edit is planned against the text the document holds.
+	/// is planned whatever this is, and one that states <see cref="TextDocumentEdit.UnknownVersion"/> addresses a text
+	/// whose version the provider lost, so it is refused as well. With <see langword="false"/> a stated version is
+	/// ignored, and the edit is planned against the text the document holds.
 	/// </remarks>
 	public bool CheckDocumentVersions { get; init; } = true;
 

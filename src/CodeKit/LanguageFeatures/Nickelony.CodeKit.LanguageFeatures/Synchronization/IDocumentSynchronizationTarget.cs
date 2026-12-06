@@ -18,10 +18,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 /// </para>
 /// <para>
 /// A caller that numbers its document texts passes the number as <c>documentVersion</c> on every call for a document,
-/// because an edit for a text that has no number states <see cref="long.MinValue"/>. That value is reserved,
-/// so a target rejects it as a version. A target that answers with edits stamps an edit with the number of the text
-/// it computed the edit for, as <see cref="Editing.TextDocumentEdit.Version"/> says, so the caller can refuse an edit
-/// whose document moved on.
+/// because an edit for a text that has no number states <see cref="Editing.TextDocumentEdit.UnknownVersion"/>.
+/// That value is reserved, so a target rejects it as a version. A target that answers with edits stamps an edit with
+/// the number of the text it computed the edit for, as <see cref="Editing.TextDocumentEdit.Version"/> says, so the
+/// caller can refuse an edit whose document moved on.
 /// </para>
 /// </remarks>
 public interface IDocumentSynchronizationTarget
@@ -36,7 +36,7 @@ public interface IDocumentSynchronizationTarget
 	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="documentVersion"/> is <see cref="long.MinValue"/>.
+	/// <paramref name="documentVersion"/> is <see cref="Editing.TextDocumentEdit.UnknownVersion"/>.
 	/// </exception>
 	void OpenDocument(DocumentUri documentUri, string documentText, long? documentVersion = null);
 
@@ -50,7 +50,7 @@ public interface IDocumentSynchronizationTarget
 	/// <paramref name="documentUri"/> or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="documentVersion"/> is <see cref="long.MinValue"/>.
+	/// <paramref name="documentVersion"/> is <see cref="Editing.TextDocumentEdit.UnknownVersion"/>.
 	/// </exception>
 	void UpdateDocument(DocumentUri documentUri, string documentText, long? documentVersion = null);
 
@@ -66,7 +66,7 @@ public interface IDocumentSynchronizationTarget
 	/// or <paramref name="documentText"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="documentVersion"/> is <see cref="long.MinValue"/>.
+	/// <paramref name="documentVersion"/> is <see cref="Editing.TextDocumentEdit.UnknownVersion"/>.
 	/// </exception>
 	/// <remarks>
 	/// The open moves with the document, so the close that balances it names <paramref name="newDocumentUri"/>.

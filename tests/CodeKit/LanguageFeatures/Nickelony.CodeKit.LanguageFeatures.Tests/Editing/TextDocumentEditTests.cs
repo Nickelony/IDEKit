@@ -27,6 +27,13 @@ public sealed class TextDocumentEditTests
 	}
 
 	[TestMethod]
+	public void UnknownVersion_IsTheReservedLowestValue_AndNoEditStatesItByDefault()
+	{
+		Assert.AreEqual(long.MinValue, TextDocumentEdit.UnknownVersion);
+		Assert.IsNull(new TextDocumentEdit(TestDocumentUris.Of("a.lua"), []).Version);
+	}
+
+	[TestMethod]
 	public void With_DocumentUri_ChangesOnlyTheUri()
 	{
 		var original = new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(default, "replacement")]) { Version = 7 };

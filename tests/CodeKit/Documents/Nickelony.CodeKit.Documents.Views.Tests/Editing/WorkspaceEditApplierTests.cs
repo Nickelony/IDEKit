@@ -505,7 +505,7 @@ public sealed class WorkspaceEditApplierTests
 		await host.AttachAsync(host.First, "first");
 
 		// The language server computed the edit for a text whose host version the provider has lost.
-		WorkspaceEdit edit = RenameFirst(host, version: long.MinValue);
+		WorkspaceEdit edit = RenameFirst(host, version: TextDocumentEdit.UnknownVersion);
 
 		WorkspaceEditApplyResult refused = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(edit, TestContext.CancellationToken);
 

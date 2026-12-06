@@ -272,7 +272,7 @@ server did not send.
 - A `documentChanges` entry that states a version becomes the host's version of that text through the
   [tracker](ProviderDocumentsInternals.md#mirroreddocumenttracker). An entry that states none, or whose
   document the host never numbered, states none. An entry for a numbered document whose text the host numbered
-  nothing for states `long.MinValue`, which no text holds.
+  nothing for states `TextDocumentEdit.UnknownVersion`, which no text holds.
 - A profile whose `ServerLineTerminators` is `Unicode` builds every line map in that mode. The request's
   `RequestedDocument`, `DiagnosticsParser`, `SemanticTokensDecoder` and the incremental change ranges of the
   committer then count U+0085, U+2028 and U+2029 as line ends, as the server does.
