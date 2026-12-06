@@ -31,10 +31,10 @@ public static partial class MarkdownLinkActivator
 		// A callback result other than true counts as not handled, so the chain falls through to the
 		// next callback exactly as it would without the handler. When no callback handles the
 		// activation, the activation is ignored: the renderer never opens a link on its own.
-		if (options.OpenLink is { } openLink && TryInvokeOpener(openLink, uri, options))
+		if (options.TryOpenLink is { } tryOpenLink && TryInvokeOpener(tryOpenLink, uri, options))
 			return true;
 
-		return options.OpenLinkFallback is { } openLinkFallback && TryInvokeOpener(openLinkFallback, uri, options);
+		return options.TryOpenLinkFallback is { } tryOpenLinkFallback && TryInvokeOpener(tryOpenLinkFallback, uri, options);
 	}
 
 	private static bool TryInvokeOpener(Func<Uri, bool> opener, Uri uri, MarkdownRenderOptions options)

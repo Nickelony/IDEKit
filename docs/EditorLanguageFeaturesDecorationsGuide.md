@@ -150,7 +150,7 @@ Diagnostic? diagnostic = diagnostics.FindAt(offset);
   the message, then the source and the code, where the code is a link when `Diagnostic.CodeLink` is set, and
   then one link for each related place.
 - Add `DiagnosticHoverOperations.RelatedInformationScheme` to the `SupportedLinkSchemes` of the Markdown
-  render options. The `OpenLink` callback of those options then receives each click on a related place.
+  render options. The `TryOpenLink` callback of those options then receives each click on a related place.
 - The callback reads the link with `TryGetRelatedInformation` and calls
   `CodeEditor.NavigateToRelatedInformation`. That method selects a place in the document of the editor, and it
   passes a place in another document to its `tryNavigateToOtherDocument` callback, which the host opens.

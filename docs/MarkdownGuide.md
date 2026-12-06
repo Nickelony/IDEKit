@@ -227,7 +227,7 @@ always compared case-insensitively.
   leaves it unscrollable. The height clamp stays host-owned, because a standalone editor is not clamped.
 - Wheel chaining follows `AllowWheelChaining`, not this flag.
 
-The render options record carries the render callbacks (`OpenLink`, `OpenLinkFallback`, and `Logger`)
+The render options record carries the render callbacks (`TryOpenLink`, `TryOpenLinkFallback`, and `Logger`)
 rather than a separate hooks object, because `MarkdownRenderer` is a static facade: every render call
 supplies its own options and a hooks object would have no distinct lifetime.
 
@@ -311,8 +311,8 @@ number.
 
 The renderer never opens a link on its own. Only links whose scheme is in `SupportedLinkSchemes`
 (HTTP and HTTPS by default) can be activated, and only while the host sets an opener. Activation runs the host's
-`OpenLink` callback first, then `OpenLinkFallback`, which receives every link that `OpenLink` declined, threw on or
-is not set for; a host with one opener sets `OpenLink`. A callback that returns `false`, or throws a non-fatal
+`TryOpenLink` callback first, then `TryOpenLinkFallback`, which receives every link that `TryOpenLink` declined, threw on or
+is not set for; a host with one opener sets `TryOpenLink`. A callback that returns `false`, or throws a non-fatal
 exception, counts as not handled, and when no callback handles the activation the click is ignored.
 
 The renderer never passes a link to the operating system's protocol handler. The target comes from untrusted
@@ -324,8 +324,8 @@ Pass the callback in the options that `CreateContent` takes:
 ```csharp
 var options = new MarkdownRenderOptions
 {
-    // OpenInHostBrowser is the host's own method; it returns true when it opened the link.
-    OpenLink = uri => OpenInHostBrowser(uri),
+    // OpenInHostBrowser is the host's own method.
+    TryOpenLink = uri => OpenInHostBrowser(uri),
 };
 
 FrameworkElement content = MarkdownRenderer.CreateContent(

@@ -85,7 +85,7 @@ public sealed partial class MarkdownRendererTests : MarkdownRendererTestsBase
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenLink = uri =>
+			TryOpenLink = uri =>
 			{
 				openedUri = uri;
 				return true;
@@ -114,7 +114,7 @@ public sealed partial class MarkdownRendererTests : MarkdownRendererTestsBase
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenLink = uri =>
+			TryOpenLink = uri =>
 			{
 				openedUri = uri;
 				return true;
@@ -145,7 +145,7 @@ public sealed partial class MarkdownRendererTests : MarkdownRendererTestsBase
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenLink = uri =>
+			TryOpenLink = uri =>
 			{
 				openedUri = uri;
 				return true;
@@ -168,7 +168,7 @@ public sealed partial class MarkdownRendererTests : MarkdownRendererTestsBase
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenLink = uri =>
+			TryOpenLink = uri =>
 			{
 				openedUri = uri;
 				return true;

@@ -79,7 +79,7 @@ The options record keeps what a box says and does. The look moves to the content
   change that removes the setting.
 - **`ConfigureContent` is one optional `Action<MessageBoxContent>`.** It runs on the UI thread before the box
   shows (C18), in both presentations, and sets properties of the content or its template. An options record
-  already holds an optional delegate where one is enough (`MarkdownRenderOptions.OpenLink`,
+  already holds an optional delegate where one is enough (`MarkdownRenderOptions.TryOpenLink`,
   `AutoClosingOptions.GetScopeAt`), and a `...Hooks` bundle needs at least one required delegate, which a
   message box has not.
 - **A style or a theme cannot be passed for one call.** A per-call style or theme replaces the whole look and

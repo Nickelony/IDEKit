@@ -28,7 +28,7 @@ public sealed partial class MarkdownRendererTests
 	[TestMethod]
 	public void CreateContentTree_ContentInteractionEnabled_HyperlinkTakesKeyboardFocus()
 	{
-		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true };
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, TryOpenLink = _ => true };
 		FlowDocument document = MarkdownRenderer.CreateContentTree("[docs](https://example.com)", MarkdownRenderTheme.Default, options);
 
 		Hyperlink hyperlink = FindAll<Hyperlink>(document).Single();
@@ -55,7 +55,7 @@ public sealed partial class MarkdownRendererTests
 		{
 			AllowContentInteraction = true,
 
-			OpenLink = uri =>
+			TryOpenLink = uri =>
 			{
 				openedUri = uri;
 				return true;
@@ -85,7 +85,7 @@ public sealed partial class MarkdownRendererTests
 		{
 			AllowContentInteraction = true,
 
-			OpenLink = uri =>
+			TryOpenLink = uri =>
 			{
 				openedUri = uri;
 				return true;
@@ -109,7 +109,7 @@ public sealed partial class MarkdownRendererTests
 	[TestMethod]
 	public void CreateContent_ContentInteractionEnabled_TabVisitsTheOpenableLinksInDocumentOrder()
 	{
-		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true };
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, TryOpenLink = _ => true };
 
 		var viewer = (FlowDocumentScrollViewer)
 			MarkdownRenderer.CreateContent(

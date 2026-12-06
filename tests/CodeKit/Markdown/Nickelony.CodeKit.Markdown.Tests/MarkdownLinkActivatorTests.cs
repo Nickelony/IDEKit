@@ -10,7 +10,7 @@ public sealed class MarkdownLinkActivatorTests
 	public void TryOpenLink_AShortTargetThatFailsToOpen_IsLoggedWhole()
 	{
 		var logger = new RecordingLogger();
-		var options = new MarkdownRenderOptions { OpenLinkFallback = _ => throw new InvalidOperationException("opener failure"), Logger = logger };
+		var options = new MarkdownRenderOptions { TryOpenLinkFallback = _ => throw new InvalidOperationException("opener failure"), Logger = logger };
 
 		Assert.IsFalse(MarkdownLinkActivator.TryOpenLink(new Uri("https://example.com/docs"), options));
 
@@ -26,7 +26,7 @@ public sealed class MarkdownLinkActivatorTests
 	public void TryOpenLink_ATargetPastTheLoggedBound_IsLoggedCutWithANote()
 	{
 		var logger = new RecordingLogger();
-		var options = new MarkdownRenderOptions { OpenLink = _ => throw new InvalidOperationException("opener failure"), Logger = logger };
+		var options = new MarkdownRenderOptions { TryOpenLink = _ => throw new InvalidOperationException("opener failure"), Logger = logger };
 
 		string target = "https://example.com/" + new string('a', 10 * TextTruncator.MaxLoggedCharacters);
 

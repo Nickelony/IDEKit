@@ -41,7 +41,7 @@ public abstract partial class MarkdownRendererTestsBase
 
 	/// <summary>The options with an opener set, because a link is activatable only while one is.</summary>
 	protected static MarkdownRenderOptions WithOpener(MarkdownRenderOptions? options = null) =>
-		(options ?? MarkdownRenderOptions.Default) with { OpenLink = _ => true };
+		(options ?? MarkdownRenderOptions.Default) with { TryOpenLink = _ => true };
 
 	[TestMethod]
 	public void CreateContent_HttpsLink_ProducesOpenableLinkThatStaysOutOfTheTabOrder()
@@ -75,7 +75,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_OnlyTheFallbackOpenerSet_LinkIsActivatable()
 	{
-		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLinkFallback = _ => true };
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, TryOpenLinkFallback = _ => true };
 
 		SharedControl content = MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options);
 
@@ -107,7 +107,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_ContentInteractionEnabled_MakesOpenableLinkFocusable()
 	{
-		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true };
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, TryOpenLink = _ => true };
 
 		(_, _, bool focusable) = GetSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
 
@@ -117,7 +117,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_ContentInteractionEnabled_UnsupportedSchemeLinkStaysUnfocusable()
 	{
-		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true };
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, TryOpenLink = _ => true };
 
 		(_, _, bool focusable) = GetSingleLink(MarkdownRenderer.CreateContent("[x](javascript:alert(1))", MarkdownRenderTheme.Default, options));
 
@@ -132,7 +132,7 @@ public abstract partial class MarkdownRendererTestsBase
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenLink = uri =>
+			TryOpenLink = uri =>
 			{
 				openedUri = uri;
 				return true;
@@ -146,16 +146,16 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_OpenLinkThrows_LogsWarningAndUsesExternalOpener()
+	public void CreateContent_TryOpenLinkThrows_LogsWarningAndUsesExternalOpener()
 	{
 		var logger = new RecordingLogger();
 		bool externalOpenerCalled = false;
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenLink = _ => throw new InvalidOperationException("opener failure"),
+			TryOpenLink = _ => throw new InvalidOperationException("opener failure"),
 
-			OpenLinkFallback = _ =>
+			TryOpenLinkFallback = _ =>
 			{
 				externalOpenerCalled = true;
 				return true;
@@ -249,7 +249,7 @@ public abstract partial class MarkdownRendererTestsBase
 		var options = new MarkdownRenderOptions
 		{
 			SupportedLinkSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mailto" },
-			OpenLink = _ => true,
+			TryOpenLink = _ => true,
 		};
 
 		(Uri? openableUri, string text, _) = GetSingleLink(
@@ -266,7 +266,7 @@ public abstract partial class MarkdownRendererTestsBase
 		var options = new MarkdownRenderOptions
 		{
 			SupportedLinkSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mailto" },
-			OpenLink = _ => true,
+			TryOpenLink = _ => true,
 		};
 
 		SharedControl content = MarkdownRenderer.CreateContent("Write to <user@example.com> today.", MarkdownRenderTheme.Default, options);
@@ -281,7 +281,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_SchemeCasingDiffersFromTheAssignedSet_OpensTheLink()
 	{
-		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string>(StringComparer.Ordinal) { "FTP" }, OpenLink = _ => true };
+		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string>(StringComparer.Ordinal) { "FTP" }, TryOpenLink = _ => true };
 
 		SharedControl content = MarkdownRenderer.CreateContent("[file](ftp://example.com/file)", MarkdownRenderTheme.Default, options);
 
@@ -314,7 +314,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_LinkAffordanceOptionsOff_RemoveTheUnderlineAndTheHandCursor()
 	{
-		var options = new MarkdownRenderOptions { UnderlineLinks = false, UseHandCursorOverLinks = false, OpenLink = _ => true };
+		var options = new MarkdownRenderOptions { UnderlineLinks = false, UseHandCursorOverLinks = false, TryOpenLink = _ => true };
 
 		RenderedLinkLook look = GetLinkLooks(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options))
 			.Single();
@@ -326,7 +326,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_AllowLinkFocusWithoutContentInteraction_MarksAnOpenableLinkFocusable()
 	{
-		var options = new MarkdownRenderOptions { AllowLinkFocus = true, OpenLink = _ => true };
+		var options = new MarkdownRenderOptions { AllowLinkFocus = true, TryOpenLink = _ => true };
 
 		(_, _, bool focusable) = GetSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
 
@@ -334,15 +334,15 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_OpenLinkDeclines_UsesExternalOpener()
+	public void CreateContent_TryOpenLinkDeclines_UsesExternalOpener()
 	{
 		Uri? externalOpenedUri = null;
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenLink = _ => false,
+			TryOpenLink = _ => false,
 
-			OpenLinkFallback = uri =>
+			TryOpenLinkFallback = uri =>
 			{
 				externalOpenedUri = uri;
 				return true;
@@ -356,15 +356,15 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_OpenLinkHandles_SkipsExternalOpener()
+	public void CreateContent_TryOpenLinkHandles_SkipsExternalOpener()
 	{
 		bool externalOpenerCalled = false;
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenLink = _ => true,
+			TryOpenLink = _ => true,
 
-			OpenLinkFallback = _ =>
+			TryOpenLinkFallback = _ =>
 			{
 				externalOpenerCalled = true;
 				return true;
@@ -397,8 +397,8 @@ public abstract partial class MarkdownRendererTestsBase
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenLink = _ => false,
-			OpenLinkFallback = _ => false,
+			TryOpenLink = _ => false,
+			TryOpenLinkFallback = _ => false,
 			Logger = logger,
 		};
 
@@ -409,10 +409,10 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_OpenLinkFallbackThrows_LogsWarningEvent2001()
+	public void CreateContent_TryOpenLinkFallbackThrows_LogsWarningEvent2001()
 	{
 		var logger = new RecordingLogger();
-		var options = new MarkdownRenderOptions { OpenLinkFallback = _ => throw new InvalidOperationException("opener failure"), Logger = logger };
+		var options = new MarkdownRenderOptions { TryOpenLinkFallback = _ => throw new InvalidOperationException("opener failure"), Logger = logger };
 
 		ActivateSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
 

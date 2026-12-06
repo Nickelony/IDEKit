@@ -31,12 +31,12 @@ Nickelony.CodeKit.Markdown.MarkdownRenderOptions.HighlightingAliases.init -> voi
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.Logger.get -> Microsoft.Extensions.Logging.ILogger?
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.Logger.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.MarkdownRenderOptions() -> void
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenLinkFallback.get -> System.Func<System.Uri!, bool>?
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenLinkFallback.init -> void
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenLink.get -> System.Func<System.Uri!, bool>?
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenLink.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.SupportedLinkSchemes.get -> System.Collections.Generic.IReadOnlySet<string!>!
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.SupportedLinkSchemes.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.TryOpenLinkFallback.get -> System.Func<System.Uri!, bool>?
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.TryOpenLinkFallback.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.TryOpenLink.get -> System.Func<System.Uri!, bool>?
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.TryOpenLink.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.WideContent.get -> Nickelony.CodeKit.Markdown.MarkdownWideContentMode
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.WideContent.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderPipeline
