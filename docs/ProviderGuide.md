@@ -209,7 +209,8 @@ A member answers a request when it serves the document and offers the feature:
 | Prepare rename | The first member that finds the name renameable, otherwise the first answer that is not unsupported. |
 | Color presentations, hierarchy expansions | The member that listed the color or the item. |
 | Will-save and will-run file operation edits | The edits of the members, as one edit that lists them in member order. |
-| Document synchronization, workspace folders, did-run file operations | Every member that serves the document. A member that throws is logged, and the later members are told anyway. |
+| Document synchronization, did-run file operations | Every member that serves the document. A member that throws is logged, and the later members are told anyway. |
+| Workspace folders | Every member is told. The outcome is `Applied` when a member applied the change, else `Canceled` when a member saw the canceled token, else `Unchanged` when a member held the folder already or held no such folder, else `Unavailable`. A member that throws counts as unavailable. |
 | Workspace symbol readiness | Loading while a member is, and the wait ends when every member is ready. |
 | Capabilities | The union of the members, and the provider is available when a member is. |
 

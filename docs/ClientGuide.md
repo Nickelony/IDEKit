@@ -225,7 +225,9 @@ segment of its path.
 - **A change made during the handshake reaches the server.** The handshake sends the folders that joined or left after
   the `initialize` request was built, before it publishes readiness.
 - **Changes take turns.** One gate orders the changes and the notifications they cause, so the server hears of two
-  changes in the order they applied.
+  changes in the order they applied. A token ends only the wait for the gate: once a folder joined or left, the call
+  returns `true` and the server is told, whatever the token does afterwards, because a later change sends only its own
+  difference.
 - **A failed notification keeps the change.** A connection that fails while the notification goes out leaves the
   folders as they are, because the next session carries them.
 

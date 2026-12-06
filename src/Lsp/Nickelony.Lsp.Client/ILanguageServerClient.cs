@@ -230,14 +230,13 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <summary>Adds a workspace folder and tells a server that asked for the notification.</summary>
 	/// <param name="folderPath">The absolute path of the folder to add.</param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel waiting for local dispatch; a notification already handed to the connection
-	/// may still be sent.
+	/// A token that can cancel the wait for the change gate. Once the folder joined, the token is no longer observed.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the folder joined; <see langword="false"/> when the client already hosted it.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">
-	/// <paramref name="cancellationToken"/> is canceled before the change applies or the notification is dispatched.
+	/// <paramref name="cancellationToken"/> is canceled while the call waits for the change gate, before the change applies.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
@@ -253,9 +252,19 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// the change for the same reason.
 	/// </para>
 	/// <para>
+	/// A folder that joined is always told to the server, whatever the token does afterwards, because a later change
+	/// sends only its own difference. The call returns <see langword="true"/> then, and a handler of
+	/// <see cref="WorkspaceFoldersChanged"/> that cancels the token changes nothing about it.
+	/// </para>
+	/// <para>
 	/// Two roots are one folder when the document identity
 	/// of <see cref="LanguageServerClientOptions.IdentityPolicy"/> treats their paths as one. Calls take turns,
 	/// so the server hears of the changes in the order they applied.
+	/// </para>
+	/// <para>
+	/// The result is a <see cref="bool"/>, and the call throws for a token that ends the wait, because the client has
+	/// no state in which the change is unavailable: a disposed client throws instead. A provider reports the same
+	/// calls as an outcome, since it can also be without a server.
 	/// </para>
 	/// </remarks>
 	Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken);
@@ -263,14 +272,13 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <summary>Removes a workspace folder and tells a server that asked for the notification.</summary>
 	/// <param name="folderPath">The absolute path of the folder to remove.</param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel waiting for local dispatch; a notification already handed to the connection
-	/// may still be sent.
+	/// A token that can cancel the wait for the change gate. Once the folder left, the token is no longer observed.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the folder left; <see langword="false"/> when the client hosted no such folder.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">
-	/// <paramref name="cancellationToken"/> is canceled before the change applies or the notification is dispatched.
+	/// <paramref name="cancellationToken"/> is canceled while the call waits for the change gate, before the change applies.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.

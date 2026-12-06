@@ -529,39 +529,66 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// Every member is told, and the result is <see langword="true"/> when a member took the folder.
+	/// Every member is told, and the outcomes combine as the first of these that a member reported: the change applied,
+	/// the token was canceled, the member held the folder already or held no such folder to remove, or no member could
+	/// take it. A member that fails counts as unavailable.
 	/// </remarks>
-	public async Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
+	public async Task<WorkspaceFolderChangeOutcome> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(folderPath);
 
-		List<bool> answers = await _set.CollectAsync(
+		List<WorkspaceFolderChangeOutcome> answers = await _set.CollectAsync(
 				documentUri: null,
 				offers: null,
 				askAsync: member => member.AddWorkspaceFolderAsync(folderPath, cancellationToken),
-				fallback: false,
+				fallback: WorkspaceFolderChangeOutcome.Unavailable,
 				cancellationToken
 			)
 			.ConfigureAwait(false);
 
-		return answers.Contains(true);
+		return CombineFolderChanges(answers);
 	}
 
 	/// <inheritdoc/>
-	public async Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
+	/// <remarks>
+	/// Every member is told, and the outcomes combine as the first of these that a member reported: the change applied,
+	/// the token was canceled, the member held the folder already or held no such folder to remove, or no member could
+	/// take it. A member that fails counts as unavailable.
+	/// </remarks>
+	public async Task<WorkspaceFolderChangeOutcome> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(folderPath);
 
-		List<bool> answers = await _set.CollectAsync(
+		List<WorkspaceFolderChangeOutcome> answers = await _set.CollectAsync(
 				documentUri: null,
 				offers: null,
 				askAsync: member => member.RemoveWorkspaceFolderAsync(folderPath, cancellationToken),
-				fallback: false,
+				fallback: WorkspaceFolderChangeOutcome.Unavailable,
 				cancellationToken
 			)
 			.ConfigureAwait(false);
 
-		return answers.Contains(true);
+		return CombineFolderChanges(answers);
+	}
+
+	/// <summary>Combines the outcomes that the members reported for one change of the workspace folders.</summary>
+	/// <param name="answers">The outcomes of the members, one for each.</param>
+	/// <returns>
+	/// <see cref="WorkspaceFolderChangeOutcome.Applied"/> when a member applied the change, because a member that took
+	/// the folder tells its server whatever the others did; otherwise <see cref="WorkspaceFolderChangeOutcome.Canceled"/>
+	/// when a member saw the canceled token; otherwise <see cref="WorkspaceFolderChangeOutcome.Unchanged"/> when a member
+	/// held the folder already or held no such folder; otherwise <see cref="WorkspaceFolderChangeOutcome.Unavailable"/>,
+	/// which is also the outcome of a composite without a member and of a member that failed.
+	/// </returns>
+	private static WorkspaceFolderChangeOutcome CombineFolderChanges(IReadOnlyList<WorkspaceFolderChangeOutcome> answers)
+	{
+		if (answers.Contains(WorkspaceFolderChangeOutcome.Applied))
+			return WorkspaceFolderChangeOutcome.Applied;
+
+		if (answers.Contains(WorkspaceFolderChangeOutcome.Canceled))
+			return WorkspaceFolderChangeOutcome.Canceled;
+
+		return answers.Contains(WorkspaceFolderChangeOutcome.Unchanged) ? WorkspaceFolderChangeOutcome.Unchanged : WorkspaceFolderChangeOutcome.Unavailable;
 	}
 
 	/// <inheritdoc/>

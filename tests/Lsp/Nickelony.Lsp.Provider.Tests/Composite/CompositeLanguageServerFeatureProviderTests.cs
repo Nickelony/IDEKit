@@ -588,16 +588,51 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
-	public async Task AddWorkspaceFolderAsync_TellsEveryMemberAndReportsTrueWhenOneTookTheFolder()
+	public async Task AddWorkspaceFolderAsync_TellsEveryMemberAndReportsAppliedWhenOneTookTheFolder()
 	{
 		StubFeatureProvider refusing = Member();
-		StubFeatureProvider taking = Member().Answer("AddWorkspaceFolderAsync", true);
+		StubFeatureProvider taking = Member().Answer("AddWorkspaceFolderAsync", WorkspaceFolderChangeOutcome.Applied);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([refusing, taking]);
 
-		Assert.IsTrue(await composite.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, TestContext.CancellationToken));
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Applied, await composite.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, TestContext.CancellationToken));
 		Assert.Contains("AddWorkspaceFolderAsync", refusing.Calls);
 		Assert.Contains("AddWorkspaceFolderAsync", taking.Calls);
+	}
+
+	[TestMethod]
+	[DataRow(WorkspaceFolderChangeOutcome.Applied, WorkspaceFolderChangeOutcome.Unavailable, WorkspaceFolderChangeOutcome.Applied)]
+	[DataRow(WorkspaceFolderChangeOutcome.Unchanged, WorkspaceFolderChangeOutcome.Applied, WorkspaceFolderChangeOutcome.Applied)]
+	[DataRow(WorkspaceFolderChangeOutcome.Canceled, WorkspaceFolderChangeOutcome.Applied, WorkspaceFolderChangeOutcome.Applied)]
+	[DataRow(WorkspaceFolderChangeOutcome.Canceled, WorkspaceFolderChangeOutcome.Unchanged, WorkspaceFolderChangeOutcome.Canceled)]
+	[DataRow(WorkspaceFolderChangeOutcome.Unchanged, WorkspaceFolderChangeOutcome.Unavailable, WorkspaceFolderChangeOutcome.Unchanged)]
+	[DataRow(WorkspaceFolderChangeOutcome.Unavailable, WorkspaceFolderChangeOutcome.Unavailable, WorkspaceFolderChangeOutcome.Unavailable)]
+	public async Task WorkspaceFolderMembers_CombineTheOutcomesOfTheMembers(
+		WorkspaceFolderChangeOutcome first,
+		WorkspaceFolderChangeOutcome second,
+		WorkspaceFolderChangeOutcome expected
+	)
+	{
+		StubFeatureProvider firstMember = Member().Answer("AddWorkspaceFolderAsync", first).Answer("RemoveWorkspaceFolderAsync", first);
+		StubFeatureProvider secondMember = Member().Answer("AddWorkspaceFolderAsync", second).Answer("RemoveWorkspaceFolderAsync", second);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([firstMember, secondMember]);
+
+		Assert.AreEqual(expected, await composite.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, TestContext.CancellationToken));
+		Assert.AreEqual(expected, await composite.RemoveWorkspaceFolderAsync(TestPaths.SecondaryRoot, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task WorkspaceFolderMembers_AMemberThatFails_CountsAsUnavailableAndTheOtherStillDecides()
+	{
+		StubFeatureProvider failing = Member().Fail("AddWorkspaceFolderAsync", new InvalidOperationException("The member failed."));
+		StubFeatureProvider unchanged = Member().Answer("AddWorkspaceFolderAsync", WorkspaceFolderChangeOutcome.Unchanged);
+
+		using var alone = new CompositeLanguageServerFeatureProvider([failing]);
+		using var together = new CompositeLanguageServerFeatureProvider([failing, unchanged]);
+
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Unavailable, await alone.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, TestContext.CancellationToken));
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Unchanged, await together.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, TestContext.CancellationToken));
 	}
 
 	[TestMethod]
