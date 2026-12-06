@@ -40,6 +40,9 @@ public static class BreadcrumbsControllerFactory
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="editor"/>, <paramref name="symbols"/> or <paramref name="bar"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="editor"/>.
+	/// </exception>
 	/// <remarks>
 	/// An activated symbol selects its name and focuses the editor, so the user types on where the symbol is.
 	/// </remarks>
@@ -48,6 +51,9 @@ public static class BreadcrumbsControllerFactory
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(symbols);
 		ArgumentNullException.ThrowIfNull(bar);
+
+		// The wiring subscribes to the editor and the bar, so the thread check comes first and a call from another thread touches nothing.
+		editor.Dispatcher.VerifyAccess();
 
 		BreadcrumbsController? controller = null;
 

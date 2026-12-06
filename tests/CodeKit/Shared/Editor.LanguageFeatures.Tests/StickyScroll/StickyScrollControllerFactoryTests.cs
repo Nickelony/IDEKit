@@ -79,6 +79,21 @@ public sealed class StickyScrollControllerFactoryTests
 	}
 
 	[TestMethod]
+	public void Create_OffTheEditorThread_ThrowsInvalidOperationExceptionAndAddsNoStrip()
+	{
+		string text = BuildText();
+		TextEditor editor = TestHost.CreateEditor(text);
+
+		using DocumentSymbolController symbols = CreateSymbols(editor, text);
+		var strip = new StickyScrollStrip();
+
+		Exception? failure = TestThreads.CaptureFailure(() => _ = StickyScrollControllerFactory.Create(editor.TextArea, symbols, strip));
+
+		Assert.IsInstanceOfType<InvalidOperationException>(failure);
+		Assert.DoesNotContain(strip, editor.TextArea.TextView.Layers.Cast<object>());
+	}
+
+	[TestMethod]
 	public void Strip_SetHeaders_KeepsTheHeadersOnShow()
 	{
 		var strip = new StickyScrollStrip();
