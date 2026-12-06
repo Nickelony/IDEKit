@@ -93,8 +93,8 @@ internal static class ListDropKernel
 		for (int index = 0; index < arriving.Length; index++)
 			options.Insert(target, insertIndex + index, arriving[index]);
 
-		// The items arrived before they leave their origin, so a failure in between loses none of them. A move reported by another application
-		// has no origin here, and its source removes the originals once the drop reports the move.
+		// The items arrived before they leave their origin, so a failure in between loses none of them. A session whose source names no list as its
+		// origin has no origin here, and that source removes its originals itself once the drop completed.
 		if (decision.Effect == TransferEffects.Move && origin is not null)
 		{
 			foreach (int index in GetIndexes(origin, items, originIndexes).Reverse())
