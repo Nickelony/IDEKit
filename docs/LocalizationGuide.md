@@ -1,9 +1,10 @@
 # Localization guide
 
 `Nickelony.Toolkit.Localization` resolves the strings of an application from per-language JSON files, falls back
-through the parents of a language tag, selects plural forms by the CLDR rules, and reports every defect it meets
-instead of hiding it behind a fallback string. This guide owns the file layout, the key rules, the fallback, the
-plurals, the placeholders, the reports and the key check. The WPF and Avalonia adapters add one markup extension.
+through the parents of a language tag, selects plural forms by the CLDR rules, and reports each distinct defect once
+through `IssueReported` instead of hiding it behind a fallback string. This guide owns the file layout, the key rules,
+the fallback, the plurals, the placeholders, the reports and the key check. The WPF and Avalonia adapters add one
+markup extension.
 
 The package references nothing, so a host adopts localization without a UI-framework dependency.
 
@@ -138,7 +139,9 @@ A defect raises `IssueReported` once, on the thread that met it, with an `IssueR
 | `MissingPluralRule` | The language whose file holds the forms has no plural rule, so `GetPlural` selects by the English rule. |
 | `UnsupportedMarker` | A file holds a `$` member that this version does not read, so the member or its object is skipped. |
 
-A string that cannot be resolved shows the last segment of its key. A handler that throws is contained.
+A string that cannot be resolved shows the last segment of its key. A handler that throws is contained. A localizer
+remembers the defects it reported for as long as it lives, so a host that wants a fresh report after it fixed a file
+creates a new `Localizer`.
 
 ## The key check
 

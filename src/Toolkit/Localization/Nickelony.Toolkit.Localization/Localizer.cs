@@ -7,8 +7,8 @@ using System.Text.Json;
 namespace Nickelony.Toolkit.Localization;
 
 /// <summary>
-/// Resolves the strings of the loaded language, falls back through the parents of its tag, and reports every defect
-/// it meets.
+/// Resolves the strings of the loaded language, falls back through the parents of its tag, and reports each distinct
+/// defect once through <see cref="IssueReported"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -67,7 +67,9 @@ public sealed class Localizer : INotifyPropertyChanged
 
 	/// <summary>Raised the first time a defect is met, on the thread that met it.</summary>
 	/// <remarks>
-	/// A handler that throws is contained, so a lookup that reports a defect still returns its string.
+	/// A handler that throws is contained, so a lookup that reports a defect still returns its string. The set of
+	/// reported defects lives as long as the instance, so a host that wants a fresh report after fixing a file creates a
+	/// new <see cref="Localizer"/>.
 	/// </remarks>
 	public event EventHandler<IssueReportedEventArgs>? IssueReported;
 
