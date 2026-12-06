@@ -15,7 +15,10 @@ namespace Nickelony.CodeKit.ColorThemes;
 /// </para>
 /// <para>
 /// The reader returns the editor colors, the <c>tokenColors</c> and the <c>semanticTokenColors</c>.
-/// A key of <c>colors</c> that no editor surface reads is ignored and logged once for the read.
+/// A key of <c>colors</c> that no editor surface reads is left out of <see cref="ColorTheme.Colors"/> and logged
+/// once for the read, and it stays in <see cref="ColorTheme.WorkbenchColors"/>, which holds every color of the file,
+/// after the includes are merged, keyed as the file writes it and with its alpha, for a host that themes its own
+/// shell from the same file.
 /// </para>
 /// <para>
 /// A file that is not valid JSON, a member of the wrong shape and an include that cannot be read end the read
@@ -316,13 +319,19 @@ public sealed partial class ColorThemeReader
 	private ColorThemeReadResult Complete(ThemeDocument document, ColorThemeKind? hostKind, string fallbackName, string description)
 	{
 		Dictionary<string, ArgbColor> fileColors = new(document.Colors.Count, StringComparer.Ordinal);
+		Dictionary<string, ArgbColor> workbenchColors = new(document.Colors.Count, StringComparer.Ordinal);
 		List<string> unmapped = [];
 
 		foreach ((string key, string text) in document.Colors)
 		{
+			bool isColor = TextMateColorParser.TryParse(text, out ArgbColor color);
+
+			if (isColor)
+				workbenchColors[key] = color;
+
 			if (!EditorColorMap.IsMapped(key))
 				unmapped.Add(key);
-			else if (TextMateColorParser.TryParse(text, out ArgbColor color))
+			else if (isColor)
 				fileColors[key] = color;
 			else
 				_documentReader.LogIgnored("color", key, description);
@@ -344,7 +353,10 @@ public sealed partial class ColorThemeReader
 			TokenTheme: new TextMateTokenTheme { Rules = document.TokenRules },
 			SemanticTokenStyles: new SemanticTokenStyleSet(document.SemanticRules),
 			Colors: new ReadOnlyDictionary<string, ArgbColor>(EditorColorMap.Resolve(fileColors, kind))
-		);
+		)
+		{
+			WorkbenchColors = new ReadOnlyDictionary<string, ArgbColor>(workbenchColors),
+		};
 
 		return new ColorThemeReadResult(theme, issue: null);
 	}

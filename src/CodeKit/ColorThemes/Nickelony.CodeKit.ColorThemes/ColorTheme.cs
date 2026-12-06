@@ -1,11 +1,12 @@
+using System.Collections.ObjectModel;
 using Nickelony.CodeKit.TextMate;
 using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>
-/// A color theme read from a file: its token rules, its semantic token styles and its colors keyed by theme
-/// resource key.
+/// A color theme read from a file: its token rules, its semantic token styles, its colors keyed by theme
+/// resource key, and the raw workbench colors of the file.
 /// </summary>
 /// <param name="Name">
 /// The <c>name</c> of the file, or the file name without its extension when the file has none, or an empty string.
@@ -33,6 +34,12 @@ namespace Nickelony.CodeKit.ColorThemes;
 /// draws over text.
 /// </para>
 /// <para>
+/// <see cref="WorkbenchColors"/> holds the other half of the same <c>colors</c> of the file: every entry that parses as a
+/// color, keyed by the key of Visual Studio Code exactly as the file writes it, such as <c>list.hoverBackground</c>,
+/// whether or not an editor surface reads it. <see cref="Colors"/> is the editor's own map, resolved and composed;
+/// <see cref="WorkbenchColors"/> is the raw map, for a host that themes its own shell from the same file.
+/// </para>
+/// <para>
 /// The record compares its members by reference, as the compiler synthesizes the equality.
 /// </para>
 /// </remarks>
@@ -42,4 +49,37 @@ public sealed record ColorTheme(
 	TextMateTokenTheme TokenTheme,
 	SemanticTokenStyleSet SemanticTokenStyles,
 	IReadOnlyDictionary<string, ArgbColor> Colors
-);
+)
+{
+	private static readonly IReadOnlyDictionary<string, ArgbColor> s_noWorkbenchColors = new ReadOnlyDictionary<string, ArgbColor>(
+		new Dictionary<string, ArgbColor>(StringComparer.Ordinal)
+	);
+
+	private readonly IReadOnlyDictionary<string, ArgbColor> _workbenchColors = s_noWorkbenchColors;
+
+	/// <summary>
+	/// The <c>colors</c> of the file as written, keyed by the key of Visual Studio Code, such as <c>list.hoverBackground</c>,
+	/// or an empty dictionary when the theme was not read from a file.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The map holds the file merged with the files it includes, and the including file wins a key. Each value is parsed as
+	/// the file writes it, so a value with an alpha keeps the alpha and is not composed over any background. An entry
+	/// whose value is no color is left out. The keys compare by their ordinal spelling.
+	/// </para>
+	/// <para>
+	/// The property is not a positional parameter, so the constructor and <c>Deconstruct</c> keep their shape. It is
+	/// never <see langword="null"/>: a theme that is built by hand holds one shared empty dictionary.
+	/// </para>
+	/// </remarks>
+	/// <exception cref="ArgumentNullException">The assigned dictionary is <see langword="null"/>.</exception>
+	public IReadOnlyDictionary<string, ArgbColor> WorkbenchColors
+	{
+		get => _workbenchColors;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_workbenchColors = value;
+		}
+	}
+}

@@ -14,6 +14,8 @@ Nickelony.CodeKit.ColorThemes.ColorTheme.SemanticTokenStyles.get -> Nickelony.Co
 Nickelony.CodeKit.ColorThemes.ColorTheme.SemanticTokenStyles.init -> void
 Nickelony.CodeKit.ColorThemes.ColorTheme.TokenTheme.get -> Nickelony.CodeKit.TextMate.TextMateTokenTheme!
 Nickelony.CodeKit.ColorThemes.ColorTheme.TokenTheme.init -> void
+Nickelony.CodeKit.ColorThemes.ColorTheme.WorkbenchColors.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>!
+Nickelony.CodeKit.ColorThemes.ColorTheme.WorkbenchColors.init -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.<Clone>$() -> Nickelony.CodeKit.ColorThemes.ColorThemeIssue!
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.ColorThemeIssue(string! Message, string? FilePath, int LineNumber, int ColumnNumber) -> void

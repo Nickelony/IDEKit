@@ -743,6 +743,72 @@ public sealed class ColorThemeReaderTests
 		=> await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new ColorThemeReader().ReadFileAsync(null!));
 
 	[TestMethod]
+	public void ReadFile_AnIncludeWhereBothFilesSetColors_KeepsTheIncludingFileInTheWorkbenchColors()
+	{
+		using var directory = new TemporaryFolder("themes-");
+
+		File.WriteAllText(
+			directory.GetFilePath("base.json"),
+			"""{ "colors": { "list.hoverBackground": "#111111", "list.activeSelectionBackground": "#222222", "editor.foreground": "#222222" } }"""
+		);
+
+		File.WriteAllText(
+			directory.GetFilePath("child.json"),
+			"""{ "include": "./base.json", "colors": { "list.hoverBackground": "#333333", "editor.foreground": "#444444" } }"""
+		);
+
+		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("child.json"));
+
+		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
+
+		IReadOnlyDictionary<string, ArgbColor> workbench = result.Theme.WorkbenchColors;
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x33, 0x33), workbench["list.hoverBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x22, 0x22, 0x22), workbench["list.activeSelectionBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x44, 0x44, 0x44), workbench["editor.foreground"]);
+		Assert.HasCount(3, workbench);
+	}
+
+	[TestMethod]
+	public void Read_ATranslucentWorkbenchColor_KeepsItsAlphaAndIsNotComposed()
+	{
+		ColorTheme theme = Read("""{ "colors": { "editor.background": "#101820", "list.hoverBackground": "#FFFFFF1A" } }""");
+
+		Assert.AreEqual(new ArgbColor(A: 0x1A, R: 0xFF, G: 0xFF, B: 0xFF), theme.WorkbenchColors["list.hoverBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x10, 0x18, 0x20), theme.WorkbenchColors["editor.background"]);
+	}
+
+	[TestMethod]
+	public void Read_AKeyNoEditorSurfaceReads_IsInTheWorkbenchColorsAndNotInTheColors()
+	{
+		ColorTheme theme = Read("""{ "colors": { "list.hoverBackground": "#112233", "editor.foreground": "#E0E0E0" } }""");
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x11, 0x22, 0x33), theme.WorkbenchColors["list.hoverBackground"]);
+		Assert.IsFalse(theme.Colors.ContainsKey("list.hoverBackground"));
+		Assert.IsTrue(theme.WorkbenchColors.ContainsKey("editor.foreground"));
+	}
+
+	[TestMethod]
+	public void Read_AWorkbenchColorThatIsNoColor_IsLeftOut()
+	{
+		ColorTheme theme = Read("""{ "colors": { "list.hoverBackground": "red", "list.focusBackground": "#112233", "editor.foreground": "nonsense" } }""");
+
+		Assert.HasCount(1, theme.WorkbenchColors);
+		Assert.IsTrue(theme.WorkbenchColors.ContainsKey("list.focusBackground"));
+	}
+
+	[TestMethod]
+	public void ColorTheme_ABuiltByHandTheme_HasNoWorkbenchColors()
+	{
+		var theme = new ColorTheme("Hand", ColorThemeKind.Dark, new TextMateTokenTheme(), SemanticTokenStyleSet.Empty, new Dictionary<string, ArgbColor>());
+
+		Assert.IsNotNull(theme.WorkbenchColors);
+		Assert.IsEmpty(theme.WorkbenchColors);
+		Assert.AreSame(theme.WorkbenchColors, new ColorTheme("Other", ColorThemeKind.Light, theme.TokenTheme, theme.SemanticTokenStyles, theme.Colors).WorkbenchColors);
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = theme with { WorkbenchColors = null! });
+	}
+
+	[TestMethod]
 	public void ReadFile_ATheme_TakesItsNameFromTheFileWhenItHasNone()
 	{
 		using var directory = new TemporaryFolder("themes-");

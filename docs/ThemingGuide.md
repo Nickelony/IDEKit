@@ -167,6 +167,11 @@ guide describes.
   when the fault lies there, and the one-based line and column. Text that is not JSON, a member of the wrong
   shape, and an unreadable include each produce one. The issue of a file or an include that cannot be read keeps
   the caught exception in `ColorThemeIssue.Exception`, for a host that logs it.
+- **`ColorTheme.WorkbenchColors` holds the raw `colors` of the file.** `Colors` holds the keys of the editor that
+  the reader maps, resolved and composed. `WorkbenchColors` holds every entry of the file that parses as a color, keyed by
+  the key of Visual Studio Code exactly as written (for example `list.hoverBackground`), after the `include` chain is
+  merged, with the alpha of a `#RRGGBBAA` value kept and nothing composed over anything. A host that themes its own
+  shell from the same file reads it; an entry that is no color is left out, and a theme built by hand has an empty map.
 - **The editor keys are always present.** A key of the editor itself that the file leaves out takes the Dark or
   the Light color of its package, chosen by the kind of the theme, so a theme that sets a few colors still looks whole.
 - **The keys beside the editor are present only when the file describes them.** The 39 keys of the
