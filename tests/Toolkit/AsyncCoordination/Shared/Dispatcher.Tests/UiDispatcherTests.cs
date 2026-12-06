@@ -128,6 +128,7 @@ public sealed class UiDispatcherTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.Invoke((Action)null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.Invoke((Func<int>)null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.InvokeAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.InvokeAsync((Func<int>)null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.Post(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => dispatcher.Schedule(TimeSpan.Zero, null!));
 	}
@@ -278,7 +279,11 @@ public sealed class UiDispatcherTests
 
 		bool ran = false;
 
-		Task completed = dispatcher.InvokeAsync(() => ran = true);
+		Task completed = dispatcher.InvokeAsync(() =>
+		{
+			ran = true;
+		});
+
 		Task faulted = dispatcher.InvokeAsync(static () => throw new FormatException("Failed inline."));
 
 		Assert.IsTrue(ran);
@@ -295,7 +300,12 @@ public sealed class UiDispatcherTests
 		int dispatcherThreadId = Environment.CurrentManagedThreadId;
 		int runThreadId = 0;
 
-		Task invocation = RunOnAnotherThread(() => dispatcher.InvokeAsync(() => runThreadId = Environment.CurrentManagedThreadId));
+		Task invocation = RunOnAnotherThread(() =>
+			dispatcher.InvokeAsync(() =>
+			{
+				runThreadId = Environment.CurrentManagedThreadId;
+			})
+		);
 
 		Assert.IsFalse(invocation.IsCompleted);
 		Assert.AreEqual(0, runThreadId);
@@ -303,6 +313,121 @@ public sealed class UiDispatcherTests
 		PumpUntil(() => invocation.IsCompleted);
 
 		Assert.AreEqual(dispatcherThreadId, runThreadId);
+	}
+
+	[TestMethod]
+	public void InvokeAsync_WithATokenCanceledBeforeTheCall_SkipsTheCallbackAndCancelsTheTask()
+	{
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
+		using var canceled = new CancellationTokenSource();
+
+		canceled.Cancel();
+
+		bool ranInline = false;
+		bool ranQueued = false;
+
+		Task inline = dispatcher.InvokeAsync(
+			() =>
+			{
+				ranInline = true;
+			},
+
+			canceled.Token
+		);
+
+		Task queued = RunOnAnotherThread(() =>
+			dispatcher.InvokeAsync(
+				() =>
+				{
+					ranQueued = true;
+				},
+
+				canceled.Token
+			)
+		);
+
+		PumpUntil(() => queued.IsCompleted);
+
+		Assert.IsTrue(inline.IsCanceled, "A call on the dispatcher thread checks the token before it runs the callback.");
+		Assert.IsTrue(queued.IsCanceled);
+		Assert.IsFalse(ranInline);
+		Assert.IsFalse(ranQueued);
+	}
+
+	[TestMethod]
+	public void InvokeAsync_WithATokenCanceledWhileQueued_CancelsTheTaskAndSkipsTheCallback()
+	{
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
+		using var cancellation = new CancellationTokenSource();
+
+		bool ran = false;
+
+		Task queued = RunOnAnotherThread(() =>
+			dispatcher.InvokeAsync(
+				() =>
+				{
+					ran = true;
+				},
+
+				cancellation.Token
+			)
+		);
+
+		cancellation.Cancel();
+		PumpUntil(() => queued.IsCompleted);
+
+		Assert.IsTrue(queued.IsCanceled);
+		Assert.IsFalse(ran, "The pump never ran the callback of the canceled call.");
+	}
+
+	[TestMethod]
+	public void InvokeAsyncOfT_OnTheDispatcherThread_RunsInlineAndReturnsTheValueOrTheFault()
+	{
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
+
+		Task<int> completed = dispatcher.InvokeAsync(() => 42);
+		Task<int> faulted = dispatcher.InvokeAsync<int>(static () => throw new FormatException("Failed inline."));
+
+		Assert.IsTrue(completed.IsCompletedSuccessfully);
+		Assert.AreEqual(42, completed.Result);
+		Assert.IsTrue(faulted.IsFaulted);
+		Assert.IsInstanceOfType<FormatException>(faulted.Exception!.InnerException);
+	}
+
+	[TestMethod]
+	public void InvokeAsyncOfT_FromAnotherThread_CompletesWithTheValueOfTheDispatcherThread()
+	{
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
+
+		int dispatcherThreadId = Environment.CurrentManagedThreadId;
+
+		Task<int> invocation = RunOnAnotherThread(() => dispatcher.InvokeAsync(() => Environment.CurrentManagedThreadId));
+
+		Assert.IsFalse(invocation.IsCompleted);
+
+		PumpUntil(() => invocation.IsCompleted);
+
+		Assert.AreEqual(dispatcherThreadId, invocation.Result);
+	}
+
+	[TestMethod]
+	public void InvokeAsyncOfT_WithATokenCanceledBeforeTheCall_SkipsTheCallbackAndCancelsTheTask()
+	{
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
+		using var canceled = new CancellationTokenSource();
+
+		canceled.Cancel();
+
+		int calls = 0;
+
+		Task<int> inline = dispatcher.InvokeAsync(() => ++calls, canceled.Token);
+		Task<int> queued = RunOnAnotherThread(() => dispatcher.InvokeAsync(() => ++calls, canceled.Token));
+
+		PumpUntil(() => queued.IsCompleted);
+
+		Assert.IsTrue(inline.IsCanceled);
+		Assert.IsTrue(queued.IsCanceled);
+		Assert.AreEqual(0, calls);
 	}
 
 	[TestMethod]

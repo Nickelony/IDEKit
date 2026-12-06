@@ -132,7 +132,8 @@ The policy is fixed, so an agent can expect it:
 
 The callback starts on the thread that runs the handlers of the runner
 (`CommandRunner.InvokeOnHandlerThreadAsync`), where a host shows its dialog. A runner without a dispatcher has
-it called on a bridge thread. It never runs twice at once, because the sessions share one turn.
+it called on a bridge thread. A question that its callers gave up while the handler thread was busy never starts the
+callback. It never runs twice at once, because the sessions share one turn.
 
 A question that arrives while a dialog is open waits for it for at most `ApprovalTimeout`, and then has the
 whole bound for its own answer. A dialog that ignores its token and closes late keeps the turn until it

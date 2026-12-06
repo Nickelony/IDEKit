@@ -23,7 +23,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			ThreadA = WindowA.Invoke(() => Environment.CurrentManagedThreadId);
 			ThreadB = WindowB.Invoke(() => Environment.CurrentManagedThreadId);
 
-			Host = new CoordinatorTestHost(customDispatch: _coordinatorThread.InvokeAsync, wrapStore: wrapStore);
+			Host = new CoordinatorTestHost(customDispatch: action => _coordinatorThread.InvokeAsync(action), wrapStore: wrapStore);
 		}
 
 		internal CoordinatorTestHost Host { get; }

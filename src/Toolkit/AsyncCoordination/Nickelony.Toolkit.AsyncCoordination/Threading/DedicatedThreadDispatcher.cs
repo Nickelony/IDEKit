@@ -102,7 +102,7 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 	public TResult Invoke<TResult>(Func<TResult> callback) => _dispatcher.Invoke(callback);
 
 	/// <inheritdoc/>
-	public Task InvokeAsync(Action callback) => _dispatcher.InvokeAsync(callback);
+	public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default) => _dispatcher.InvokeAsync(callback, cancellationToken);
 
 	/// <inheritdoc/>
 	/// <remarks>

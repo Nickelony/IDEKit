@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 
 /// <summary>
@@ -15,6 +17,11 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// a call with an <see cref="OperationCanceledException"/> or an <see cref="InvalidOperationException"/>;
 /// the components that take a dispatcher treat either as the end of the work.
 /// </remarks>
+[SuppressMessage(
+	"ApiDesign",
+	"RS0026:Do not add multiple public overloads with optional parameters",
+	Justification = "The two InvokeAsync overloads end in the same optional token and differ in their callback, so no call binds to the other."
+)]
 public interface IUiDispatcher
 {
 	/// <summary>Whether the calling thread is the dispatcher thread.</summary>
@@ -51,14 +58,43 @@ public interface IUiDispatcher
 	/// is not already on the dispatcher thread.
 	/// </summary>
 	/// <param name="callback">The callback to run.</param>
-	/// <returns>A task that completes after the callback has run on the dispatcher.</returns>
+	/// <param name="cancellationToken">A token that can cancel the call before the callback runs.</param>
+	/// <returns>
+	/// A task that completes after the callback has run on the dispatcher, and is canceled when the token was canceled
+	/// before the callback ran.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The returned task carries no result, so a caller that needs
-	/// a value captures it in a local. A result-returning overload can come later as a default interface member written
-	/// over this one, so no implementer has to change.
+	/// A token that is canceled before the callback runs skips it and cancels the task, which then ends with
+	/// <see cref="OperationCanceledException"/> in an <see langword="await"/>, whether the call ran inline on the dispatcher
+	/// thread or queued. A callback that already started runs to its end, and the token does not interrupt it. The
+	/// returned task carries no result; <see cref="InvokeAsync{TResult}"/> returns one.
 	/// </remarks>
-	Task InvokeAsync(Action callback);
+	Task InvokeAsync(Action callback, CancellationToken cancellationToken = default);
+
+	/// <summary>
+	/// Runs <paramref name="callback"/> on the dispatcher thread without blocking the caller when the caller
+	/// is not already on the dispatcher thread, and returns its result.
+	/// </summary>
+	/// <typeparam name="TResult">The callback's result type.</typeparam>
+	/// <param name="callback">The callback to run.</param>
+	/// <param name="cancellationToken">A token that can cancel the call before the callback runs.</param>
+	/// <returns>
+	/// A task that completes with the value of the callback after it ran on the dispatcher, and is canceled when the token
+	/// was canceled before the callback ran.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The default member runs <paramref name="callback"/> through <see cref="InvokeAsync(Action, CancellationToken)"/>, so an
+	/// implementation that cannot do better needs no code for it. The WPF and Avalonia adapters override it with the
+	/// result-returning call of their framework.
+	/// </remarks>
+	Task<TResult> InvokeAsync<TResult>(Func<TResult> callback, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(callback);
+
+		return ReadResultAsync(this, callback, cancellationToken);
+	}
 
 	/// <summary>Queues <paramref name="callback"/> to run on the dispatcher thread without waiting for it.</summary>
 	/// <param name="callback">The callback to run.</param>
@@ -86,4 +122,25 @@ public interface IUiDispatcher
 	/// reaches the unhandled-exception path of the dispatcher, as for <see cref="Post"/>.
 	/// </remarks>
 	IDisposable Schedule(TimeSpan delay, Action callback);
+
+	// The value reaches the task through a one-element array, because the callback of the void overload cannot return it, and an array needs no
+	// default value for an unconstrained result type. The lambda has a block body: an expression body that assigns would bind to the
+	// result-returning overload and call this member again.
+	private static async Task<TResult> ReadResultAsync<TResult>(IUiDispatcher dispatcher, Func<TResult> callback, CancellationToken cancellationToken)
+	{
+		TResult[] result = new TResult[1];
+
+		await dispatcher
+			.InvokeAsync(
+				() =>
+				{
+					result[0] = callback();
+				},
+
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+
+		return result[0];
+	}
 }

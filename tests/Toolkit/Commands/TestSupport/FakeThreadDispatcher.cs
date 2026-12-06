@@ -61,9 +61,12 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 		return result;
 	}
 
-	public Task InvokeAsync(Action callback)
+	public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
+
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled(cancellationToken);
 
 		if (CheckAccess())
 		{
@@ -78,7 +81,7 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 			}
 		}
 
-		return Enqueue(callback);
+		return Enqueue(callback, cancellationToken);
 	}
 
 	public void Post(Action callback, UiDispatcherPriority priority = UiDispatcherPriority.Normal) => _ = Enqueue(callback);
@@ -116,7 +119,8 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 		_thread.Join(TimeSpan.FromSeconds(5.0));
 	}
 
-	private Task Enqueue(Action callback)
+	// A token that is canceled while the call waits in the queue ends the task at once, and the thread skips the callback when it reaches it.
+	private Task Enqueue(Action callback, CancellationToken cancellationToken = default)
 	{
 		if (RefusesWork)
 			throw new InvalidOperationException("The dispatcher is shutting down.");
@@ -124,19 +128,33 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 		Interlocked.Increment(ref _marshaledCalls);
 
 		var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		CancellationTokenRegistration registration = cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken));
 
-		_queue.Add(() =>
-		{
-			try
+		// The token is that of the call, which must not stop the queue from taking the work that skips the callback.
+		_queue.Add(
+			() =>
 			{
-				callback();
-				completion.SetResult();
-			}
-			catch (Exception exception)
-			{
-				completion.SetException(exception);
-			}
-		});
+				try
+				{
+					if (cancellationToken.IsCancellationRequested)
+						completion.TrySetCanceled(cancellationToken);
+					else
+						callback();
+
+					completion.TrySetResult();
+				}
+				catch (Exception exception)
+				{
+					completion.TrySetException(exception);
+				}
+				finally
+				{
+					registration.Dispose();
+				}
+			},
+
+			CancellationToken.None
+		);
 
 		return completion.Task;
 	}

@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 /// </remarks>
 internal sealed class ScriptedUiDispatcher(Func<Action, Task> invokeAsync, Action<Action>? post = null) : IUiDispatcher
 {
-	public Task InvokeAsync(Action callback) => invokeAsync(callback);
+	public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default) => invokeAsync(callback);
 
 	public bool CheckAccess() => true;
 

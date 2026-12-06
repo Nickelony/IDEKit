@@ -101,7 +101,7 @@ Nickelony.Toolkit.Commands.CommandRunner.CanRun(string! commandId) -> bool
 Nickelony.Toolkit.Commands.CommandRunner.Catalog.get -> Nickelony.Toolkit.Commands.ICommandCatalog!
 Nickelony.Toolkit.Commands.CommandRunner.CommandRunner(Nickelony.Toolkit.Commands.ICommandCatalog! catalog, Nickelony.Toolkit.Commands.CommandRunnerOptions? options = null) -> void
 Nickelony.Toolkit.Commands.CommandRunner.GetUnavailableReason(string! commandId) -> string?
-Nickelony.Toolkit.Commands.CommandRunner.InvokeOnHandlerThreadAsync(System.Action! callback) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.Commands.CommandRunner.InvokeOnHandlerThreadAsync(System.Action! callback, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.Commands.CommandRunner.PostToHandlerThread(System.Action! callback) -> void
 Nickelony.Toolkit.Commands.CommandRunner.RaiseCommandStateChanged(string? commandId = null) -> void
 Nickelony.Toolkit.Commands.CommandRunner.CommandRunCompleted -> System.EventHandler<Nickelony.Toolkit.Commands.CommandRunCompletedEventArgs!>?

@@ -406,6 +406,70 @@ public sealed class SynchronizationContextDispatcherTests
 	}
 
 	[TestMethod]
+	public void InvokeAsync_WithATokenCanceledBeforeTheCall_ReturnsACanceledTaskOnEveryPathAndPostsNothing()
+	{
+		var context = new RecordingSynchronizationContext();
+		using var scope = new ContextScope(context);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
+		using var canceled = new CancellationTokenSource();
+
+		canceled.Cancel();
+
+		int ran = 0;
+		Task onTheOwnerThread = dispatcher.InvokeAsync(() => ran++, canceled.Token);
+		Task onAnotherThread = Task.CompletedTask;
+
+		RunOnDedicatedThread(() => onAnotherThread = dispatcher.InvokeAsync(() => ran++, canceled.Token));
+
+		Assert.IsTrue(onTheOwnerThread.IsCanceled);
+		Assert.IsTrue(onAnotherThread.IsCanceled);
+		Assert.AreEqual(0, ran);
+		Assert.AreEqual(0, context.PostedCount);
+	}
+
+	[TestMethod]
+	public void InvokeAsync_OnAnotherThread_WithATokenCanceledWhileQueued_CancelsTheTaskAtOnceAndSkipsTheCallback()
+	{
+		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
+		using var cancellation = new CancellationTokenSource();
+
+		int ran = 0;
+		Task task = Task.CompletedTask;
+
+		RunOnDedicatedThread(() => task = dispatcher.InvokeAsync(() => ran++, cancellation.Token));
+
+		Assert.IsFalse(task.IsCompleted);
+
+		cancellation.Cancel();
+
+		Assert.IsTrue(task.IsCanceled, "The call ends before the owner thread pumps, so a caller does not wait for a busy thread.");
+
+		owner.PumpUntilIdle();
+
+		Assert.AreEqual(0, ran, "The owner thread skipped the callback when it reached it.");
+	}
+
+	[TestMethod]
+	public void InvokeAsync_OnAnotherThread_WithATokenThatIsNotCanceled_RunsTheCallbackAndCompletes()
+	{
+		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
+		using var cancellation = new CancellationTokenSource();
+
+		int ran = 0;
+		Task task = Task.CompletedTask;
+
+		RunOnDedicatedThread(() => task = dispatcher.InvokeAsync(() => ran++, cancellation.Token));
+
+		owner.PumpUntilIdle();
+		cancellation.Cancel();
+
+		Assert.IsTrue(task.IsCompletedSuccessfully, "A token canceled after the callback ran changes nothing.");
+		Assert.AreEqual(1, ran);
+	}
+
+	[TestMethod]
 	public void InvokeAsync_OnTheOwnerThread_FaultsTheTaskWhenTheCallbackThrows()
 	{
 		using var scope = new ContextScope(new RecordingSynchronizationContext());

@@ -3,9 +3,10 @@ Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher
 Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.CheckAccess() -> bool
 Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.Invoke(System.Action! callback) -> void
 Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
-Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.InvokeAsync(System.Action! callback, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
 Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
 Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.VerifyAccess() -> void
+Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.InvokeAsync<TResult>(System.Func<TResult>! callback, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TResult>!
 static Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.From(Avalonia.Threading.Dispatcher! dispatcher) -> Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher!
 static Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher.FromCurrent() -> Nickelony.Toolkit.AsyncCoordination.Avalonia.UiDispatcher!

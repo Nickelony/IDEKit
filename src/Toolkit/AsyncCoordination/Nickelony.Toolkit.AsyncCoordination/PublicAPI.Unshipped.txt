@@ -98,7 +98,7 @@ Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Dedicate
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Dispose() -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Invoke(System.Action! callback) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
-Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.InvokeAsync(System.Action! callback, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
 Nickelony.Toolkit.AsyncCoordination.Threading.DedicatedThreadDispatcher.VerifyAccess() -> void
@@ -113,10 +113,11 @@ Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.CheckAccess() -> bool
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Invoke(System.Action! callback) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
-Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.InvokeAsync(System.Action! callback, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
 Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.VerifyAccess() -> void
+Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher.InvokeAsync<TResult>(System.Func<TResult>! callback, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TResult>!
 Nickelony.Toolkit.AsyncCoordination.Threading.ImmediateProgress<T>
 Nickelony.Toolkit.AsyncCoordination.Threading.ImmediateProgress<T>.ImmediateProgress(System.Action<T>! handler) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.ImmediateProgress<T>.Report(T value) -> void
@@ -124,7 +125,7 @@ Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher
 Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.CheckAccess() -> bool
 Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.Invoke(System.Action! callback) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.Invoke<TResult>(System.Func<TResult>! callback) -> TResult
-Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.InvokeAsync(System.Action! callback) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.InvokeAsync(System.Action! callback, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.Post(System.Action! callback, Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority priority = Nickelony.Toolkit.AsyncCoordination.Threading.UiDispatcherPriority.Normal) -> void
 Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.Schedule(System.TimeSpan delay, System.Action! callback) -> System.IDisposable!
 Nickelony.Toolkit.AsyncCoordination.Threading.SynchronizationContextDispatcher.SynchronizationContextDispatcher(System.TimeProvider? timeProvider = null) -> void

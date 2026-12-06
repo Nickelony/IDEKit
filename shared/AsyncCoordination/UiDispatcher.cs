@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIA
 using Avalonia.Threading;
@@ -19,6 +20,11 @@ namespace Nickelony.Toolkit.AsyncCoordination.Wpf;
 /// A host that runs on its UI thread uses <see cref="FromCurrent"/>; one that marshals to a specific dispatcher passes
 /// it to <see cref="From"/>. The adapter holds no state beyond the wrapped dispatcher and is safe to share.
 /// </remarks>
+[SuppressMessage(
+	"ApiDesign",
+	"RS0026:Do not add multiple public overloads with optional parameters",
+	Justification = "The two InvokeAsync overloads end in the same optional token and differ in their callback, so no call binds to the other."
+)]
 public sealed class UiDispatcher : IUiDispatcher
 {
 	private const string DispatcherShutDownMessage = "The dispatcher has shut down, so the callback never ran.";
@@ -117,10 +123,25 @@ public sealed class UiDispatcher : IUiDispatcher
 	}
 
 	/// <inheritdoc/>
-	public Task InvokeAsync(Action callback)
+	/// <remarks>
+	/// A token that is canceled before the callback runs skips it, also when the caller is on the dispatcher thread. A
+	/// queued call is canceled through the operation of the framework dispatcher, so the task ends at once.
+	/// </remarks>
+	public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
-		return InvokeCoreAsync(callback);
+		return InvokeCoreAsync(callback, cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The call goes through the result-returning <c>InvokeAsync</c> of the framework dispatcher, so the callback runs once
+	/// and its value reaches the task. A token that is canceled before the callback runs skips it.
+	/// </remarks>
+	public Task<TResult> InvokeAsync<TResult>(Func<TResult> callback, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(callback);
+		return InvokeCoreAsync(callback, cancellationToken);
 	}
 
 	/// <inheritdoc/>
@@ -155,8 +176,10 @@ public sealed class UiDispatcher : IUiDispatcher
 	}
 
 	// The guard runs before this async method, so a null callback throws at the call instead of faulting the returned task.
-	private async Task InvokeCoreAsync(Action callback)
+	private async Task InvokeCoreAsync(Action callback, CancellationToken cancellationToken)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		if (_dispatcher.CheckAccess())
 		{
 			callback();
@@ -164,9 +187,23 @@ public sealed class UiDispatcher : IUiDispatcher
 		}
 
 #if AVALONIA
-		await _dispatcher.InvokeAsync(callback).GetTask().ConfigureAwait(false);
+		await _dispatcher.InvokeAsync(callback, DispatcherPriority.Normal, cancellationToken).GetTask().ConfigureAwait(false);
 #else
-		await _dispatcher.InvokeAsync(callback).Task.ConfigureAwait(false);
+		await _dispatcher.InvokeAsync(callback, DispatcherPriority.Normal, cancellationToken).Task.ConfigureAwait(false);
+#endif
+	}
+
+	private async Task<TResult> InvokeCoreAsync<TResult>(Func<TResult> callback, CancellationToken cancellationToken)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+
+		if (_dispatcher.CheckAccess())
+			return callback();
+
+#if AVALONIA
+		return await _dispatcher.InvokeAsync(callback, DispatcherPriority.Normal, cancellationToken).GetTask().ConfigureAwait(false);
+#else
+		return await _dispatcher.InvokeAsync(callback, DispatcherPriority.Normal, cancellationToken).Task.ConfigureAwait(false);
 #endif
 	}
 

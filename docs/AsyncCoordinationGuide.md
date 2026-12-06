@@ -22,6 +22,13 @@ with `new SynchronizationContextDispatcher()`: the creating thread is the dispat
 `Invoke` from another thread posts to the context and waits, so it runs on the dispatcher thread whether or not the
 context overrides `Send`. `InvokeAsync` posts to the context and returns a task that completes after the callback ran.
 
+`InvokeAsync` takes a `CancellationToken` as its last parameter, and a callback can return a value:
+`InvokeAsync<TResult>` is a default interface member over the void overload, which the WPF and Avalonia adapters override
+with the call of their framework. A token that is canceled before the callback runs skips it and cancels the task, so an
+`await` ends with `OperationCanceledException`, whether the call ran inline on the dispatcher thread or waited in the
+queue. A queued call ends at once, without waiting for a busy thread, and a callback that already started runs to its
+end. A host that implements `IUiDispatcher` implements the void overload with the token.
+
 A console host or a test with no thread that pumps takes `DedicatedThreadDispatcher` instead: `new DedicatedThreadDispatcher()`
 starts a background thread that runs the queued work one item at a time in order, and an `await` that resumes there
 returns to that thread. `Dispose` runs the work queued before the call, ends the thread and waits for it for up to five
