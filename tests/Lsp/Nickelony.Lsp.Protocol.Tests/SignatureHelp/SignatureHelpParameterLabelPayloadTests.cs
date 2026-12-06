@@ -47,10 +47,8 @@ public sealed class SignatureHelpParameterLabelPayloadTests
 	}
 
 	[TestMethod]
-	public void FromText_ANullText_ThrowsArgumentNull()
-	{
+	public void FromText_ANullText_ThrowsArgumentNull() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => SignatureHelpParameterLabelPayload.FromText(null!));
-	}
 
 	[TestMethod]
 	public void Serialize_WritesEachFormInItsOriginalShape()
