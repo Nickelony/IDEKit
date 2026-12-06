@@ -12,6 +12,9 @@ internal sealed class ScriptedDropPolicy : IDropPolicy
 
 	public List<DropRequest> Dropped { get; } = [];
 
+	/// <summary>The token of each <see cref="DropAsync"/> call.</summary>
+	public List<CancellationToken> Tokens { get; } = [];
+
 	public DropDecision Decide(DropRequest request)
 	{
 		Decided.Add(request);
@@ -21,6 +24,8 @@ internal sealed class ScriptedDropPolicy : IDropPolicy
 	public Task<TransferResult> DropAsync(DropRequest request, DropDecision decision, CancellationToken cancellationToken)
 	{
 		Dropped.Add(request);
+		Tokens.Add(cancellationToken);
+
 		return DropWork(request);
 	}
 }
