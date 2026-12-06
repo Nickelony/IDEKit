@@ -248,8 +248,17 @@ public sealed class KeyBindingCatalog
 		string owner,
 		string? context,
 		KeyChord chord
-	) =>
-		$"The default key binding {DescribeChord(prefix)} of command '{prefixOwner}' is a prefix of {DescribeChord(chord)} of command '{owner}' ({DescribeContexts(prefixContext, context)}).";
+	)
+	{
+		string prefixText = DescribeChord(prefix);
+		string text = DescribeChord(chord);
+		string contexts = DescribeContexts(prefixContext, context);
+
+		if (string.Equals(prefixOwner, owner, StringComparison.Ordinal))
+			return $"Command '{owner}' claims the default key bindings {prefixText} and {text}, and the first is a prefix of the second ({contexts}).";
+
+		return $"The default key binding {prefixText} of command '{prefixOwner}' is a prefix of {text} of command '{owner}' ({contexts}).";
+	}
 
 	// The contexts of two claims that can be active together: the same token, or an always-active claim and any other.
 	private static string DescribeContexts(string? first, string? second)

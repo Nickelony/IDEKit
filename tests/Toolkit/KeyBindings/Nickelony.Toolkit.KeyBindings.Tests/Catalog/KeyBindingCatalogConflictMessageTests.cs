@@ -67,6 +67,18 @@ public sealed class KeyBindingCatalogConflictMessageTests
 	}
 
 	[TestMethod]
+	public void Constructor_OneCommandThatOwnsAChordAndItsPrefix_NamesTheCommandOnce()
+	{
+		KeyChord longer = new(s_controlK, s_controlS);
+		string message = RefusalOf(Describe("edit.a", context: null, s_controlK, longer));
+
+		Assert.StartsWith(
+			"Command 'edit.a' claims the default key bindings Control+K and Control+K, Control+S, and the first is a prefix of the second (both always active).",
+			message
+		);
+	}
+
+	[TestMethod]
 	public void Constructor_AScopedPrefixOfAnAlwaysActiveChord_NamesTheOwnerOfTheScopedPrefix()
 	{
 		KeyChord longer = new(s_controlK, s_controlS);
