@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Subprocess;
 
 /// <summary>How a read of the login shell's environment ended.</summary>
+/// <remarks>
+/// The enum can grow, so a host that switches over it keeps a default branch, which keeps the environment it has.
+/// </remarks>
 public enum LoginShellEnvironmentOutcome
 {
 	/// <summary>No operation returns this value; a result built without an outcome reads as unknown.</summary>

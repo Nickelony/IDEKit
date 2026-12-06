@@ -143,6 +143,10 @@ A run reports how it ended as one `ProcessRunOutcome` value on its `ProcessRunRe
 `ExitCode` is `null` when the exit was not observed. `Unknown` is the zero value, so a result built without an outcome
 never reads as a run that ended; no run ends as it.
 
+`ProcessRunOutcome`, `ChildProcessBindOutcome` and `LoginShellEnvironmentOutcome` can grow, so a host that switches over
+one keeps a default branch. For a run, that branch assumes that the process did not exit normally, and reads `Exception`
+and `Succeeded` for the rest.
+
 A `Win32Exception` from the start, such as a missing executable or working directory or a denied access, is a result
 and not an exception, so a host reads `Outcome` and `Exception` instead of wrapping the call in a `try`. Every other
 start failure throws: `InvalidOperationException` when the process API rejects the start settings as misuse or

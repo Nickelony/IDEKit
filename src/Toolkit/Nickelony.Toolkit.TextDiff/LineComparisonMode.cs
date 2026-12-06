@@ -8,6 +8,7 @@ namespace Nickelony.Toolkit.TextDiff;
 /// lines of the hunk, and a line that the mode treats as equal is no hunk and keeps its own text. A line that ends
 /// in a terminator is never equal to one that does not in any mode, because a stage or a revert would otherwise join
 /// the last line of a text to the line that follows it. The members are ordered from the strictest to the most lenient.
+/// A later release can add a mode, and the existing values keep their meaning.
 /// </remarks>
 public enum LineComparisonMode
 {

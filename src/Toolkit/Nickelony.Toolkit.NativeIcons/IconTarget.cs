@@ -27,7 +27,8 @@ public enum IconTargetKind
 /// <remarks>
 /// A member other than <see cref="Written"/> and <see cref="WrittenWithMissingSizes"/> means that the target
 /// was not changed, except <see cref="Failed"/> and <see cref="Canceled"/>, which can leave the files that were written
-/// before the failure or the cancellation.
+/// before the failure or the cancellation. The enum can grow as the icon writers learn another way for a write to end,
+/// so a host that switches over it keeps a default branch.
 /// </remarks>
 public enum IconTargetOutcome
 {

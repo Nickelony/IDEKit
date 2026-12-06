@@ -3,6 +3,10 @@ namespace Nickelony.Toolkit.NativeIcons.Platform;
 /// <summary>
 /// The size of the icon that the shell shows for a file, by the names that the Windows shell gives its image lists.
 /// </summary>
+/// <remarks>
+/// The four members are the four Windows shell sizes, and the set does not grow, so a host that switches over it
+/// needs no default branch. <see cref="FileIconRequest.PixelSize"/> asks for any other edge.
+/// </remarks>
 public enum FileIconSizeKind
 {
 	/// <summary>The small icon of a list view, nominally 16 pixels.</summary>
@@ -23,6 +27,9 @@ public enum FileIconSizeKind
 }
 
 /// <summary>Classifies how a lookup of the icon of a file ended.</summary>
+/// <remarks>
+/// The enum can grow, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum FileIconOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

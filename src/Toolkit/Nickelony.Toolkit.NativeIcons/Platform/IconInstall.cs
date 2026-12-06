@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>Classifies how an installation of icons for the current user ended.</summary>
+/// <remarks>
+/// The enum can grow, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum IconInstallOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

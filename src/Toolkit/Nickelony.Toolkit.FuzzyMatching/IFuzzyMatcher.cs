@@ -2,8 +2,13 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 
 /// <summary>Scores candidates against one query, so a host can rank by a matcher of its own.</summary>
 /// <remarks>
+/// <para>
 /// An implementation is immutable for the query it was built for and safe to call from several threads, because a quick
 /// pick scores on a pool thread. <see cref="FuzzyMatcher"/> is the implementation that this package ships.
+/// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface IFuzzyMatcher
 {

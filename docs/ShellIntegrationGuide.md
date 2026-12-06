@@ -39,7 +39,8 @@ One request model fits every platform, and the outcome says what the platform di
 | `OverriddenByUserChoice` | Windows only: the association is registered, but the user's own choice names another program and wins. `Message` says so in a sentence, and `UserChoiceIdentifier` holds the identifier of that program. |
 
 `CanApplyAtRunTime` tells a host before it asks, so a settings page can hide the control where the answer is
-`DeclaredAtBuildTime` or `Unsupported`.
+`DeclaredAtBuildTime` or `Unsupported`. A host that switches over `FileAssociationOutcome` keeps a default branch,
+because the set can grow.
 
 ### Windows
 
@@ -365,6 +366,8 @@ so a host turns them into the image type it already uses. The lookup is host wor
 | `ExtraLarge` | 48 pixels |
 | `Jumbo` | 256 pixels |
 
+`FileIconSizeKind` names the four Windows shell sizes and does not grow. `FileIconRequest.PixelSize` asks for any other edge.
+
 - **The image has the size the system gave.** `FileIconResult.Image` holds a PNG whose width and height state it, and the
   size can differ from the nominal edge: an executable with no large icon gets a smaller one. A host compares the sizes
   of two asks to find out whether the system has a larger icon at all.
@@ -434,7 +437,8 @@ IconInstallResult mac = installer.TouchMacOSBundle("/Applications/Editor.app");
 - **Windows tells the shell that icons changed,** so it drops the icons it cached for files.
 - **macOS sets the modification time of the bundle to now,** so Finder reads its icon again.
 - **Each operation answers `Unsupported` on another operating system.** `IconInstallOutcome` also has `Installed`,
-  `NothingToInstall` for a missing staged theme or bundle, `Failed` and `Canceled`.
+  `NothingToInstall` for a missing staged theme or bundle, `Failed` and `Canceled`. A host that switches over
+  `IconInstallOutcome` keeps a default branch, because the set can grow.
 
 ## Using the bytes in a UI toolkit
 
