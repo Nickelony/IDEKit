@@ -99,7 +99,7 @@ public static partial class MessageBoxPresenter
 	)
 	{
 		// The field has no label of its own, so it takes the question that the box asks, then the hint of the field, then the caption.
-		var field = new MessageBoxPromptInput(prompt, accessibleName: message as string ?? prompt.Placeholder ?? caption);
+		var field = new MessageBoxPromptInput(prompt, options.Labels.Clear, accessibleName: message as string ?? prompt.Placeholder ?? caption);
 
 		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(
 			MessageBoxButtons.OKCancel,

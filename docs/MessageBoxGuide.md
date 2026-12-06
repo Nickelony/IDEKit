@@ -133,7 +133,7 @@ if (result.Text is { } fileName)
   runs on the UI thread after each change of the text.
 - **The field has a name for automation.** It takes the message when the message is text, otherwise `Placeholder`, then the
   caption. A button without a name in the template of the field, such as the one that clears the text in a modern theme,
-  takes `ClearLabel`, which defaults to `Clear`.
+  takes `Labels.Clear` of the presentation options, which defaults to `Clear`.
 - **The prompt belongs to one call.** `MessageBoxPromptOptions` is an argument and not part of
   `DefaultOptions`, because the text, the hint and the check differ for every question.
 - **A prompt takes the other options.** The labels, the presentation and the other options of the box apply to
@@ -313,7 +313,7 @@ MessageBoxOutcome answer = MessageBoxPresenter.Show(
 
 ## Translating the buttons
 
-`MessageBoxLabels` holds the text of each preset button. A host replaces the texts it needs and assigns them in
+`MessageBoxLabels` holds the text of each preset button and the name of the clear button of a prompt field (`Clear`). A host replaces the texts it needs and assigns them in
 `MessageBoxPresentationOptions.Labels`. To translate from `Nickelony.Toolkit.Localization`, read the texts from the localizer
 when the application starts or when its language changes:
 

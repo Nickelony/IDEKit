@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.MessageBox;
 
-/// <summary>The texts of the preset buttons, which a host replaces to translate them.</summary>
+/// <summary>
+/// The texts of the box, which a host replaces to translate them: the preset buttons and the name of the clear button of a
+/// prompt field.
+/// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
 /// <see langword="null"/> when it is assigned. A text may mark an access key with an underscore.
@@ -16,6 +19,7 @@ public sealed record MessageBoxLabels
 	private string _cancel = "Cancel";
 	private string _tryAgain = "Try Again";
 	private string _continue = "Continue";
+	private string _clear = "Clear";
 
 	/// <summary>The English texts.</summary>
 	public static MessageBoxLabels Default { get; } = new();
@@ -90,5 +94,16 @@ public sealed record MessageBoxLabels
 	{
 		get => _continue;
 		init => _continue = value ?? throw new ArgumentNullException(nameof(Continue));
+	}
+
+	/// <summary>
+	/// The name that assistive technology reads for a template button of the field of a text prompt, such as the button that
+	/// clears the text in a modern theme; defaults to <c>Clear</c>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	public string Clear
+	{
+		get => _clear;
+		init => _clear = value ?? throw new ArgumentNullException(nameof(Clear));
 	}
 }
