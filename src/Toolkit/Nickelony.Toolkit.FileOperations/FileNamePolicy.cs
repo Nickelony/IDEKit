@@ -74,13 +74,16 @@ public sealed partial class FileNamePolicy
 		return string.Equals(Normalize(left), Normalize(right), StringComparison.OrdinalIgnoreCase);
 	}
 
-	/// <summary>Checks a name.</summary>
+	/// <summary>Checks a name against the rules of the style and reports the first issue it finds, if any.</summary>
 	/// <param name="name">One name, without a separator.</param>
 	/// <param name="messages">
 	/// The texts of the issues, or <see langword="null"/> for <see cref="FileOperationMessages.Default"/>.
 	/// </param>
 	/// <returns>
-	/// The first issue with the name, or <see langword="null"/> when the name is valid on a system of this style.
+	/// The first issue with the name: an error when it breaks a rule of the system, or a warning when it works but
+	/// surprises, such as a leading dot or a control character on Linux and macOS, or a colon on macOS;
+	/// <see langword="null"/> when there is no issue. A caller tells an invalid name by
+	/// <see cref="FileOperationIssue.Severity"/> being <see cref="FileOperationSeverity.Error"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
 	public FileOperationIssue? Validate(string name, FileOperationMessages? messages = null)
