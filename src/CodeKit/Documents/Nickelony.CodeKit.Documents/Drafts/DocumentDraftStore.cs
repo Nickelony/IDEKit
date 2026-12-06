@@ -10,7 +10,8 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Documents.Drafts;
 
 /// <summary>
-/// Keeps the unsaved text of documents in a folder the host names, one file per document, so a crash loses no typing.
+/// Keeps the unsaved text of documents in a folder the host names, one file per document, so a crash loses at most the
+/// typing since the last write.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
