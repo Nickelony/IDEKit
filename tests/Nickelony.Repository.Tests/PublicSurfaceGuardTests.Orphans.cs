@@ -1405,7 +1405,10 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that dispatches against its own binding source implements it alone (KeyBindingsHostingGuide)."
 		),
 
-		("Toolkit.KeyBindings: IKeyBindingService", "adopter: tomb-gate4 MenuService and the studio lifecycle coordinator take it."),
+		(
+			"Toolkit.KeyBindings: IKeyBindingService",
+			"scenario: A host's key binding editor, test or decorator takes the service through its contract; KeyBindingService implements it and IKeyBindingResolver is its dispatch half (KeyBindingsCustomizationGuide)."
+		),
 
 		(
 			"Toolkit.KeyBindings: IKeyDisplayTextFormatter",
