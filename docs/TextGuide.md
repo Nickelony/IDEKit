@@ -32,8 +32,9 @@ themselves.
 - **`GetDisplayName`** names a style for a status bar, and for `None` it names the platform's terminator, which the
   editor engines insert for the first new line.
 - **A line terminator plan** comes from `LineTerminatorPlanner`, which returns one edit per terminator of another style
-  without copying the snapshot, so a binding applies a conversion as one batch. `Mixed` and `None` name no single
-  terminator, so a plan for either throws `ArgumentException`.
+  without copying the snapshot, so a binding applies a conversion as one batch. It takes a `LineTerminator`, which names
+  one of `CrLf`, `Lf` and `Cr`, so a detected style goes through `ToTerminator` first, and a value outside the three
+  throws `ArgumentOutOfRangeException`.
 - **`LineTerminatorNormalizer`** returns the original instance when the text has no carriage return, so a caller
   detects a no-op by reference.
 - **`TextTruncator.Truncate`** cuts text for a log line and appends `[cut: N characters]`, where N is the length of

@@ -7,7 +7,9 @@ namespace Nickelony.CodeKit.Editor.Editing;
 public static class CodeEditorLineTerminatorExtensions
 {
 	/// <summary>
-	/// Replaces every line terminator of the editor's document that differs from <paramref name="terminator"/>.
+	/// Replaces every line terminator of the editor's document that differs from <paramref name="terminator"/>. A text with no line
+	/// terminator has nothing to convert, so the call returns <see langword="false"/>; a host records the terminator for its first
+	/// line break with <see cref="CodeEditor.UseLineTerminator"/>.
 	/// </summary>
 	/// <param name="editor">The editor whose document is converted.</param>
 	/// <param name="terminator">The terminator every line terminator takes.</param>

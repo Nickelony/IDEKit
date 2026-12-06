@@ -2,8 +2,8 @@
 
 **Strict text-file encoding and line terminators** for any application: a byte-order mark decides the encoding, an
 ordered list of no-BOM encodings such as UTF-8 and then an ANSI code page decides the rest, a write reproduces the bytes that
-were read for UTF-8, UTF-16 and the Windows code pages, and one enum names the line terminator of a text, of a file and
-of an `.editorconfig` file.
+were read for UTF-8, UTF-16 and the Windows code pages, `LineTerminatorStyle` names the line terminator of a text and of a
+file, and `LineTerminator` names the one to write, such as the `end_of_line` of an `.editorconfig` file.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.TextFiles.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.TextFiles)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
