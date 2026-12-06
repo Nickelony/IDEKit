@@ -155,7 +155,7 @@ public sealed class DropTargetCoordinator : IDisposable
 				request: built ?? request.ToDropRequest(GetAllowedEffects(request), _options),
 				decision,
 				session,
-				lifetime: _lifetime.Token
+				cancellationToken: _lifetime.Token
 			)
 		);
 	}
@@ -301,11 +301,11 @@ public sealed class DropTargetCoordinator : IDisposable
 		_hover.Clear();
 	}
 
-	private async Task ExpandAsync(object key, CancellationToken lifetime)
+	private async Task ExpandAsync(object key, CancellationToken cancellationToken)
 	{
 		try
 		{
-			await _layout.ExpandAsync(key, lifetime).ConfigureAwait(true);
+			await _layout.ExpandAsync(key, cancellationToken).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException)
 		{
@@ -331,7 +331,7 @@ public sealed class DropTargetCoordinator : IDisposable
 		DropRequest request,
 		DropDecision decision,
 		DragSession? session,
-		CancellationToken lifetime
+		CancellationToken cancellationToken
 	)
 	{
 		// The system calls the drop handler inside its own message loop, so the work that may raise a dialog resumes after the call returned.
@@ -339,7 +339,7 @@ public sealed class DropTargetCoordinator : IDisposable
 
 		TransferResult result;
 
-		if (lifetime.IsCancellationRequested)
+		if (cancellationToken.IsCancellationRequested)
 		{
 			// The coordinator was disposed between the callback and the work, so the policy is not asked.
 			result = TransferResult.Canceled();
@@ -348,7 +348,7 @@ public sealed class DropTargetCoordinator : IDisposable
 		{
 			try
 			{
-				result = await policy.DropAsync(request, decision, lifetime).ConfigureAwait(true);
+				result = await policy.DropAsync(request, decision, cancellationToken).ConfigureAwait(true);
 			}
 			catch (OperationCanceledException)
 			{

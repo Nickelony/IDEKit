@@ -352,7 +352,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		_changed();
 	}
 
-	private void StartLoad(RowNode<TItem, TKey> node, bool showLoading, CancellationToken callerToken = default)
+	private void StartLoad(RowNode<TItem, TKey> node, bool showLoading, CancellationToken cancellationToken = default)
 	{
 		int version = ++node.LoadVersion;
 
@@ -365,14 +365,16 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 			ReplaceWithSynthetic(node, TreeListRowKind.Loading);
 
 		// A caller that cannot cancel leaves the load to the lifetime of the tracker alone.
-		CancellationTokenSource? linked = callerToken.CanBeCanceled ? CancellationTokenSource.CreateLinkedTokenSource(_cancellationToken, callerToken) : null;
+		CancellationTokenSource? linked = cancellationToken.CanBeCanceled
+			? CancellationTokenSource.CreateLinkedTokenSource(_cancellationToken, cancellationToken)
+			: null;
 
-		node.LoadTask = LoadAsync(node, version, linked, callerToken);
+		node.LoadTask = LoadAsync(node, version, linked, cancellationToken);
 	}
 
 	// The loads that answer one after another are counted, so a controller can report the changes of the rows that they make together instead
 	// of one by one.
-	private async Task LoadAsync(RowNode<TItem, TKey> node, int version, CancellationTokenSource? linked, CancellationToken callerToken)
+	private async Task LoadAsync(RowNode<TItem, TKey> node, int version, CancellationTokenSource? linked, CancellationToken cancellationToken)
 	{
 		try
 		{
@@ -385,7 +387,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		{
 			// A load that the controller or the source ended changes no row, because nothing waits for the children. A load that the caller
 			// canceled sends the node back to the collapsed state, so the next expand loads it again.
-			if (!_cancellationToken.IsCancellationRequested && callerToken.IsCancellationRequested && node.LoadVersion == version)
+			if (!_cancellationToken.IsCancellationRequested && cancellationToken.IsCancellationRequested && node.LoadVersion == version)
 				Apply(() => Abandon(node));
 		}
 		catch (Exception exception)

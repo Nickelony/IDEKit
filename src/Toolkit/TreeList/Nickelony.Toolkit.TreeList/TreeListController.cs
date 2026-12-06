@@ -352,7 +352,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// </exception>
 	public Task ExpandAsync(TKey key, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(key);
+		if (key is null)
+			throw new ArgumentNullException(nameof(key));
 
 		if (cancellationToken.IsCancellationRequested)
 			return Task.FromCanceled(cancellationToken);
@@ -369,7 +370,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// </exception>
 	public Task ExpandSubtreeAsync(TKey key, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(key);
+		if (key is null)
+			throw new ArgumentNullException(nameof(key));
 
 		if (cancellationToken.IsCancellationRequested)
 			return Task.FromCanceled(cancellationToken);
@@ -467,7 +469,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public async Task<bool> BeginCreateAsync(TKey parentKey, bool isContainer, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(parentKey);
+		if (parentKey is null)
+			throw new ArgumentNullException(nameof(parentKey));
+
 		cancellationToken.ThrowIfCancellationRequested();
 
 		if (_edit is null || _nodes.FindNode(parentKey) is not { } parent)
