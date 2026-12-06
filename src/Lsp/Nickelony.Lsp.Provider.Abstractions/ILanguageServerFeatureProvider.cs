@@ -114,7 +114,10 @@ public interface ILanguageServerFeatureProvider
 	/// <summary>Whether a ready language-server session is available to serve requests.</summary>
 	/// <remarks>
 	/// This is <see langword="false"/> before lazy startup, while the provider is starting or restarting,
-	/// when no session is available, and after disposal. Decide whether to issue a request with this property.
+	/// when no session is available, and after disposal. The property reports a state to show, such as an enabled
+	/// or a disabled menu entry. A request, an open or an update starts a stopped server, so a host that gates
+	/// its requests on this property opens its documents first; before the first of them the property reads
+	/// <see langword="false"/> and nothing starts the server.
 	/// </remarks>
 	bool IsAvailable { get; }
 

@@ -78,7 +78,8 @@ guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md)
 - **The session starts lazily** on the first request or lifecycle operation, and the `Capabilities` flags are
   `false` before the first successful start.
 - **Read the snapshot again after `CapabilitiesChanged`**, compare it with the last one read (equal content
-  means an equal snapshot), and decide on `IsAvailable` whether a request goes out.
+  means an equal snapshot), and read `IsAvailable` to show whether a session is ready. A request, an open or an
+  update starts a stopped server, so a host that gates its requests on `IsAvailable` opens its documents first.
 
 The [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md)
 owns the lifecycle, threading, and disposal contract.
