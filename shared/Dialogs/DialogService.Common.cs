@@ -262,7 +262,7 @@ public sealed partial class DialogService : IDialogService
 			MinWidth = shown.MinWidth,
 			MinHeight = shown.MinHeight,
 #if !AVALONIA
-			OwnerHandle = shown.OwnerHandle != 0 ? shown.OwnerHandle : _options.Modal.OwnerHandle,
+			NativeOwner = shown.NativeOwner ?? _options.Modal.NativeOwner,
 #endif // !AVALONIA
 			CanClose = dialog.CanClose,
 			Opened = dialog.OnOpened,

@@ -29,8 +29,7 @@ MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
     message: "Save the changes to Sample.cs?",
     caption: "Unsaved changes",
     buttons: MessageBoxButtons.YesNoCancel,
-    icon: MessageBoxIcon.Question,
-    defaultButton: MessageBoxDefaultButton.Button1);
+    icon: MessageBoxIcon.Question);
 
 if (answer == MessageBoxOutcome.Yes)
     Save();
@@ -53,8 +52,9 @@ await MessageBoxPresenter.ShowAsync(
 ## Remarks
 
 - **The box shows in a window or as an overlay.** A window opens as a modal dialog from the dispatcher after `ShowAsync` returns its pending task, and a `null` owner means the active window of the application, or its main window. `ModalPresentationMode.Overlay`, set in the `Modal` option, shows the box in the adorner layer of the owner window. Code that is not asynchronous calls `MessageBoxPresenter.Show`, which takes the same arguments for a window and returns the outcome itself.
+- **A token cancels the box.** The preset calls, the prompt and the generic call that takes an input take a `CancellationToken` as their last argument; canceling it closes the box and the task throws `OperationCanceledException`, because the outcome of a box names the choice of the user. A user who answered first keeps the answer.
 - **The box can ask for text or hold a form of the host.** `MessageBoxPresenter.PromptAsync` returns the text that the user accepted, with a hint, a start value and a check whose message shows below the field. `MessageBoxInput` shows a control of the host below the message, and its check disables the default button while it refuses. The [message box guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MessageBoxGuide.md) owns both.
-- **A native window can own the box.** A WinForms or Win32 host passes `null` as the owner and sets `OwnerHandle` in the `Modal` option to the handle of its window; the box centers on that window, and a WPF owner wins over the handle.
+- **A native window can own the box.** A WinForms or Win32 host passes `null` as the owner and sets `NativeOwner` in the `Modal` option to its window as a `NativeWindow`; the box centers on that window, and a WPF owner wins over it.
 - **The default look is the system look.** The icons are the system icons, scaled down by the common controls, the buttons bar uses the control color, and the size follows the content. The modern icons need an application manifest that depends on `Microsoft.Windows.Common-Controls` version 6; without it the box shows the classic icons.
 - **High contrast needs no code.** WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. A merged `Dark.xaml` outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
 - **The look is a theme.** `MessageBoxResourceKeys` declares the keys, `MessageBoxContent` has the properties for the sizes, spacings and alignments, and a style under `MessageBoxResourceKeys.MessageBoxContentButtonStyle` restyles the buttons of a message box apart from the other buttons.

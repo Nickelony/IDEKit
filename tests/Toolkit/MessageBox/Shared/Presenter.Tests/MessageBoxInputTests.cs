@@ -385,6 +385,56 @@ public sealed class MessageBoxInputTests
 		}
 	}
 
+	[TestMethod]
+	public void TheControlOfTheHost_LeavesTheBoxWhenTheTokenIsCanceledOnAnotherThread_SoAnotherBoxCanShowItAgain()
+	{
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
+
+		try
+		{
+			using var cancellation = new CancellationTokenSource();
+
+			var form = new TwoFieldForm(userName: "lara", password: "croft");
+			var input = new MessageBoxInput(form.Panel, form.Check);
+
+			Task<MessageBoxOutcome> first = MessageBoxPresenterTestHelpers.PresentAsync(
+				owner,
+				MessageBoxPresentationOptions.Default,
+				s_okCancel,
+				out MessageBoxContent firstContent,
+				input: input,
+				cancellationToken: cancellation.Token
+			);
+
+			Assert.AreSame(form.Panel, firstContent.InputPart!.Content);
+
+			Task.Run(cancellation.Cancel).GetAwaiter().GetResult();
+
+			MessageBoxPresenterTestHelpers.PumpUntilCompleted(first);
+
+			Assert.IsInstanceOfType<OperationCanceledException>(MessageBoxPresenterTestHelpers.AwaitCanceled(first));
+			Assert.IsNull(firstContent.InputPart!.Content, "The canceled box released the control of the host.");
+
+			Task<MessageBoxOutcome> second = MessageBoxPresenterTestHelpers.PresentAsync(
+				owner,
+				MessageBoxPresentationOptions.Default,
+				s_okCancel,
+				out MessageBoxContent secondContent,
+				input: input
+			);
+
+			Assert.AreSame(form.Panel, secondContent.InputPart!.Content);
+
+			MessageBoxPresenterTestHelpers.Click(secondContent.Buttons[1]);
+
+			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxPresenterTestHelpers.Await(second));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
 	private static Task<MessageBoxOutcome> PresentOverlay(Window owner, MessageBoxInput input, out MessageBoxContent content)
 	{
 		return MessageBoxPresenterTestHelpers.PresentAsync(

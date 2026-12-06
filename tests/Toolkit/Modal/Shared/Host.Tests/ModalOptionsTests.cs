@@ -41,7 +41,7 @@ public sealed class ModalOptionsTests
 		Assert.IsTrue(options.ShowTitleBarIcon);
 #else
 		Assert.IsFalse(options.ShowTitleBarIcon);
-		Assert.AreEqual((nint)0, options.OwnerHandle);
+		Assert.IsNull(options.NativeOwner);
 #endif // AVALONIA
 
 		Assert.AreEqual(new ModalOptions(), options);

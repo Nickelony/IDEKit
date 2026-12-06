@@ -1,4 +1,5 @@
 using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Windowing;
 
 namespace Nickelony.Toolkit.Dialogs;
 
@@ -65,14 +66,15 @@ public sealed record DialogOptions
 	}
 
 	/// <summary>
-	/// The handle of a native window, such as a WinForms form, that owns the window of this dialog when no WPF window owns it;
-	/// defaults to <c>0</c>, which names none, and then the handle of the modal options of the service applies.
+	/// The native window, such as a WinForms form, that owns the window of this dialog when no WPF window owns it; defaults to
+	/// <see langword="null"/>, which names none, and then the native owner of the modal options of the service applies.
 	/// </summary>
 	/// <remarks>
-	/// The handle applies to WPF and to the window presentation only: a WPF owner wins over it, and a dialog that a handle owns
-	/// shows in a window because an overlay lives in a WPF window. Avalonia has no native owner of this kind and ignores it.
+	/// The owner applies to WPF and to the window presentation only: a WPF owner wins over it, and a dialog that a native
+	/// window owns shows in a window because an overlay lives in a WPF window. Avalonia has no native owner of this kind and
+	/// ignores it.
 	/// </remarks>
-	public nint OwnerHandle { get; init; }
+	public NativeWindow? NativeOwner { get; init; }
 
 	private static double ValidateSize(double value, string name)
 	{

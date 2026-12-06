@@ -40,9 +40,22 @@ public sealed class MessageBoxButtonFactoryTests
 	}
 
 	[TestMethod]
-	public void Create_NoDefaultButton_GivesNoButtonTheDefaultRole()
+	public void Create_WithoutADefaultButton_GivesTheFirstButtonTheDefaultRole()
 	{
 		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(MessageBoxButtons.YesNoCancel);
+
+		Assert.IsTrue(buttons[0].Roles.HasFlag(ModalButtonRoles.Default));
+		Assert.AreEqual(1, buttons.Count(button => button.Roles.HasFlag(ModalButtonRoles.Default)));
+	}
+
+	[TestMethod]
+	public void Create_ExplicitlyNoDefaultButton_GivesNoButtonTheDefaultRole()
+	{
+		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(
+			MessageBoxButtons.YesNoCancel,
+			MessageBoxDefaultButton.None
+		);
+
 		Assert.IsFalse(buttons.Any(button => button.Roles.HasFlag(ModalButtonRoles.Default)));
 	}
 
@@ -107,11 +120,15 @@ public sealed class MessageBoxButtonFactoryTests
 	public void Labels_ANullText_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxLabels.Default with { OK = null! });
 
 	[TestMethod]
+	public void Labels_ANullClearText_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => MessageBoxLabels.Default with { Clear = null! });
+
+	[TestMethod]
 	public void Labels_DefaultIsEnglish()
 	{
 		Assert.AreEqual("OK", MessageBoxLabels.Default.OK);
 		Assert.AreEqual("Yes", MessageBoxLabels.Default.Yes);
 		Assert.AreEqual("No", MessageBoxLabels.Default.No);
+		Assert.AreEqual("Clear", MessageBoxLabels.Default.Clear);
 		Assert.AreEqual("Abort", MessageBoxLabels.Default.Abort);
 		Assert.AreEqual("Retry", MessageBoxLabels.Default.Retry);
 		Assert.AreEqual("Ignore", MessageBoxLabels.Default.Ignore);

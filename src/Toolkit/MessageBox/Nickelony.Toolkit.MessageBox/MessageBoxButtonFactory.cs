@@ -7,7 +7,10 @@ public static class MessageBoxButtonFactory
 {
 	/// <summary>Creates the buttons of a preset set in the order a message box shows them.</summary>
 	/// <param name="buttons">The preset set.</param>
-	/// <param name="defaultButton">Which button answers Enter.</param>
+	/// <param name="defaultButton">
+	/// Which button answers Enter; defaults to the first button, and <see cref="MessageBoxDefaultButton.None"/> gives no
+	/// button the default role.
+	/// </param>
 	/// <param name="labels">
 	/// The texts of the buttons, or <see langword="null"/> for <see cref="MessageBoxLabels.Default"/>.
 	/// </param>
@@ -24,7 +27,7 @@ public static class MessageBoxButtonFactory
 	/// </remarks>
 	public static IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> Create(
 		MessageBoxButtons buttons,
-		MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.None,
+		MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1,
 		MessageBoxLabels? labels = null
 	)
 	{

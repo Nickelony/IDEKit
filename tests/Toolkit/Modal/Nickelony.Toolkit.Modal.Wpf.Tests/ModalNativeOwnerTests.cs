@@ -4,23 +4,24 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using Nickelony.Toolkit.Windowing;
 using Form = System.Windows.Forms.Form;
 using FormStartPosition = System.Windows.Forms.FormStartPosition;
 
 namespace Nickelony.Toolkit.Modal.Wpf.Tests;
 
 /// <summary>
-/// Verifies <see cref="ModalOptions.OwnerHandle"/>: a WinForms window owns the modal window and the window centers on it,
-/// a WPF owner wins, and a handle that is no window opens the window unowned.
+/// Verifies <see cref="ModalOptions.NativeOwner"/>: a WinForms window owns the modal window and the window centers on it,
+/// a WPF owner wins, and a native owner that is no live Win32 window opens the window unowned.
 /// </summary>
 [STATestClass]
-public sealed class ModalOwnerHandleTests
+public sealed class ModalNativeOwnerTests
 {
 	private const uint GetOwnerCommand = 4;
 	private const int CenterTolerance = 3;
 
 	[TestMethod]
-	public void AHandle_OpensTheWindowOwnedByTheNativeWindow_CenteredOnIt()
+	public void ANativeOwner_OpensTheWindowOwnedByTheNativeWindow_CenteredOnIt()
 	{
 		using var host = new Form
 		{
@@ -31,7 +32,7 @@ public sealed class ModalOwnerHandleTests
 
 		host.Show();
 
-		Snapshot snapshot = Run(owner: null, ownerHandle: host.Handle);
+		Snapshot snapshot = Run(owner: null, nativeOwner: new NativeWindow(host.Handle, NativeWindowKind.Win32));
 
 		Assert.AreEqual(host.Handle, snapshot.NativeOwner);
 		Assert.IsNull(snapshot.WpfOwner);
@@ -52,7 +53,7 @@ public sealed class ModalOwnerHandleTests
 	}
 
 	[TestMethod]
-	public void AHandleAndAWpfOwner_TheWpfOwnerWins()
+	public void ANativeOwnerAndAWpfOwner_TheWpfOwnerWins()
 	{
 		using var host = new Form
 		{
@@ -76,7 +77,7 @@ public sealed class ModalOwnerHandleTests
 		{
 			wpfOwner.Show();
 
-			Snapshot snapshot = Run(wpfOwner, ownerHandle: host.Handle);
+			Snapshot snapshot = Run(wpfOwner, nativeOwner: new NativeWindow(host.Handle, NativeWindowKind.Win32));
 
 			Assert.AreSame(wpfOwner, snapshot.WpfOwner);
 			Assert.AreEqual(new WindowInteropHelper(wpfOwner).Handle, snapshot.NativeOwner);
@@ -88,14 +89,32 @@ public sealed class ModalOwnerHandleTests
 	}
 
 	[TestMethod]
-	public void AHandleThatIsNoWindow_OpensTheWindowUnowned()
+	public void ANativeOwnerThatIsNoWindow_OpensTheWindowUnowned()
 	{
 		const nint noWindow = 0x7FFFFFF0;
 
-		Snapshot snapshot = Run(owner: null, ownerHandle: noWindow);
+		Snapshot snapshot = Run(owner: null, nativeOwner: new NativeWindow(noWindow, NativeWindowKind.Win32));
 
 		Assert.IsNull(snapshot.WpfOwner);
 		Assert.AreNotEqual((IntPtr)noWindow, snapshot.NativeOwner);
+	}
+
+	[TestMethod]
+	public void ANativeOwnerOfAnotherWindowSystem_OpensTheWindowUnowned()
+	{
+		using var host = new Form
+		{
+			StartPosition = FormStartPosition.Manual,
+			Bounds = new Rectangle(x: 220, y: 160, width: 760, height: 480),
+			ShowInTaskbar = false,
+		};
+
+		host.Show();
+
+		Snapshot snapshot = Run(owner: null, nativeOwner: new NativeWindow(host.Handle, NativeWindowKind.X11));
+
+		Assert.IsNull(snapshot.WpfOwner);
+		Assert.AreNotEqual(host.Handle, snapshot.NativeOwner);
 	}
 
 	[DllImport("user32.dll")]
@@ -109,7 +128,7 @@ public sealed class ModalOwnerHandleTests
 	/// Shows the modal window, which blocks, and ends it from a queued action that reads the owner and the position
 	/// of the open window first.
 	/// </summary>
-	private static Snapshot Run(Window? owner, nint ownerHandle)
+	private static Snapshot Run(Window? owner, NativeWindow? nativeOwner)
 	{
 		Snapshot? snapshot = null;
 		Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
@@ -135,7 +154,7 @@ public sealed class ModalOwnerHandleTests
 
 		var session = new ModalSession<int>(dismissedResult: 0);
 
-		ModalOptions options = ModalOptions.Default with { OwnerHandle = ownerHandle };
+		ModalOptions options = ModalOptions.Default with { NativeOwner = nativeOwner };
 
 		_ = ModalPresenter.Show(owner, new TextBlock { Text = "Text" }, session, caption: "Caption", options);
 

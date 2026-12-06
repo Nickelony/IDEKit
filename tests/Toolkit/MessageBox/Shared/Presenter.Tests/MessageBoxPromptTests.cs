@@ -390,7 +390,7 @@ public sealed class MessageBoxPromptTests
 	}
 
 	[TestMethod]
-	public void ThePrompt_NamesAButtonOfTheTemplateOfItsField_ByTheClearLabel()
+	public void ThePrompt_NamesAButtonOfTheTemplateOfItsField_ByTheClearLabelOfTheLabels()
 	{
 		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
@@ -399,12 +399,8 @@ public sealed class MessageBoxPromptTests
 			_ = Present(
 				owner,
 				mode: ModalPresentationMode.Overlay,
-
-				prompt: MessageBoxPromptOptions.Default with
-				{
-					ClearLabel = "Empty the field",
-				},
-
+				prompt: MessageBoxPromptOptions.Default,
+				labels: MessageBoxLabels.Default with { Clear = "Empty the field" },
 				out MessageBoxContent content
 			);
 
@@ -506,6 +502,14 @@ public sealed class MessageBoxPromptTests
 		ModalPresentationMode mode,
 		MessageBoxPromptOptions prompt,
 		out MessageBoxContent content
+	) => Present(owner, mode, prompt, labels: MessageBoxLabels.Default, out content);
+
+	private static Task<MessageBoxPromptResult> Present(
+		Window owner,
+		ModalPresentationMode mode,
+		MessageBoxPromptOptions prompt,
+		MessageBoxLabels labels,
+		out MessageBoxContent content
 	)
 	{
 		return MessageBoxPresenterTestHelpers.PresentPromptAsync(
@@ -514,6 +518,7 @@ public sealed class MessageBoxPromptTests
 			options: MessageBoxPresentationOptions.Default with
 			{
 				Modal = ModalOptions.Default with { Presentation = mode },
+				Labels = labels,
 			},
 
 			prompt,

@@ -23,12 +23,14 @@ MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
     message: "Save the changes to Sample.cs?",
     caption: "Unsaved changes",
     buttons: MessageBoxButtons.YesNoCancel,
-    icon: MessageBoxIcon.Question,
-    defaultButton: MessageBoxDefaultButton.Button1);
+    icon: MessageBoxIcon.Question);
 
 if (answer == MessageBoxOutcome.Yes)
     Save();
 ```
+
+Enter answers the first button unless the call names another with `defaultButton`; `MessageBoxDefaultButton.None` leaves Enter
+without an answer, and a question that is risky to confirm names the second button.
 
 The Avalonia call is the same with `using Nickelony.Toolkit.MessageBox.Avalonia;`. The owner is the window the box belongs
 to; `null` means the active window of the application, then its main window, and a box with neither centers on the screen.
@@ -58,8 +60,8 @@ MessageBoxOutcome answer = MessageBoxPresenter.Show(
   that blocked on its task would wait forever, and a caller awaits the task.
 - **A window that is not modal cannot be waited for.** `Show` also throws `InvalidOperationException` for options whose
   `Modal` clears `IsModal`, because such a window returns before the user answers. `ShowAsync` shows it.
-- **The owner is a WPF `Window`, or a native window handle.** A host whose owner is not a WPF window, such as a WinForms
-  form, sets `OwnerHandle` in `Modal` of the options and passes `null` as the owner (see "A native window as the owner").
+- **The owner is a WPF `Window`, or a native window.** A host whose owner is not a WPF window, such as a WinForms
+  form, sets `NativeOwner` in `Modal` of the options and passes `null` as the owner (see "A native window as the owner").
 
 ## What a close answers
 
@@ -68,20 +70,35 @@ gives each preset button the keys it answers, and the box answers by those roles
 
 | Set | Enter | Escape and the close button |
 | --- | --- | --- |
-| `OK` | The button chosen by `defaultButton`. | `OK` |
-| `OKCancel`, `YesNoCancel`, `RetryCancel`, `CancelTryContinue` | The button chosen by `defaultButton`. | `Cancel` |
-| `YesNo`, `AbortRetryIgnore` | The button chosen by `defaultButton`. | Nothing: the window closes with `MessageBoxOutcome.None`. |
+| `OK` | The button chosen by `defaultButton`, which is the first button unless set. | `OK` |
+| `OKCancel`, `YesNoCancel`, `RetryCancel`, `CancelTryContinue` | The button chosen by `defaultButton`, which is the first button unless set. | `Cancel` |
+| `YesNo`, `AbortRetryIgnore` | The button chosen by `defaultButton`, which is the first button unless set. | Nothing: the window closes with `MessageBoxOutcome.None`. |
 
-- **A default button the set lacks gives no button the default role.** `Button3` over an `OKCancel` set leaves Enter unanswered.
+- **A default button the set lacks gives no button the default role.** `Button3` over an `OKCancel` set leaves Enter unanswered,
+  and so does `MessageBoxDefaultButton.None`, which is an explicit opt-out.
 - **A host's own buttons name their roles.** `MessageBoxButton<TOutcome>` takes the content, an outcome of any
   struct, usually an enum, the `ModalButtonRoles` of `Nickelony.Toolkit.Modal` and an optional style key.
 - **A box that closes without a choice answers the cancel button's outcome.** That is the outcome of the
   button with the cancel role, or `default` when no button has that role.
+- **A host's own buttons need at least one button.** `ShowAsync` and `Show` throw `ArgumentException` for an empty list,
+  because the user could not answer. The generic overloads take their arguments in the order of the preset overload: the
+  caption, the buttons, then the icon.
+
 - **The outcome type is the host's.** A save question that answers `Save`, `Discard` or `Keep` is clearer than `Yes`, `No` or
   `Cancel`, and the same box answers both.
 - **The window and the overlay answer by one path.** `MessageBoxContent` turns a button, Enter or Escape into one
   outcome and raises it once, so the table holds for both presentations.
 
+## Canceling a box
+
+The preset calls, the prompt and the generic call that takes an input take a `CancellationToken` as their last argument. Canceling it closes the box, and the task, or the blocking
+`Show`, then throws `OperationCanceledException`, as the framework members that take a token do. A token that is canceled
+before the call shows nothing. A user who answered first keeps the answer, so the token never replaces a choice.
+
+- **The box throws and the modal does not.** The outcome type of a box names the answer of the user, so it has no member for
+  a box that ended another way, and a host enum of its own could not hold one either. `ModalPresenter` of the
+  [modal guide](ModalGuide.md) answers with the dismissed result of its session, which the host chose, so it cancels through
+  `ModalSession.TryDismiss` and does not throw.
 ## Two presentations
 
 `MessageBoxPresentationOptions.Modal` holds the `ModalOptions` of the box, and its `Presentation` selects where the box shows:
@@ -94,7 +111,7 @@ specific to a box:
 - **`Overlay` is `ShowAsync` only.** A window can run a modal loop on the thread of its caller and an overlay cannot, so
   `Show` throws for `ModalPresentationMode.Overlay`.
 - **The settings that name a window apply to `Window` only.** They are the window members of `ModalOptions`:
-  `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `IsModal`, `OwnerHandle` and
+  `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `IsModal`, `NativeOwner` and
   `WindowStyleKey` (WPF) or `WindowStyleClasses` (Avalonia).
 - **The sound of a WPF box plays in both presentations.** The box plays it from the `Opened` hook of the modal options,
   after any hook of the host.
@@ -133,7 +150,7 @@ if (result.Text is { } fileName)
   runs on the UI thread after each change of the text.
 - **The field has a name for automation.** It takes the message when the message is text, otherwise `Placeholder`, then the
   caption. A button without a name in the template of the field, such as the one that clears the text in a modern theme,
-  takes `ClearLabel`, which defaults to `Clear`.
+  takes `Labels.Clear` of the presentation options, which defaults to `Clear`.
 - **The prompt belongs to one call.** `MessageBoxPromptOptions` is an argument and not part of
   `DefaultOptions`, because the text, the hint and the check differ for every question.
 - **A prompt takes the other options.** The labels, the presentation and the other options of the box apply to
@@ -156,7 +173,6 @@ MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
     caption: "Sign in",
     buttons: MessageBoxButtons.OKCancel,
     icon: MessageBoxIcon.Information,
-    defaultButton: MessageBoxDefaultButton.Button1,
     input: new MessageBoxInput(form, validate: () => userName.Text.Length == 0 ? "Enter a user name." : null));
 
 if (answer == MessageBoxOutcome.OK)
@@ -295,25 +311,29 @@ template names, and [the theming guide](ThemingGuide.md#include-a-theme) says wh
 
 ## A native window as the owner
 
-A WPF box inside a host built on WinForms or Win32 names its owner by handle:
+A WPF box inside a host built on WinForms or Win32 names its owner as a `NativeWindow`:
 
 ```csharp
 MessageBoxOutcome answer = MessageBoxPresenter.Show(
     owner: null,
     message: "Close without saving?",
     buttons: MessageBoxButtons.YesNo,
-    options: MessageBoxPresenter.DefaultOptions with { Modal = ModalOptions.Default with { OwnerHandle = form.Handle } });
+    options: MessageBoxPresenter.DefaultOptions with
+    {
+        Modal = ModalOptions.Default with { NativeOwner = new NativeWindow(form.Handle, NativeWindowKind.Win32) },
+    });
 ```
 
 - **The window owns the box.** The box stays above it, and the startup location `CenterOwner` centers the box on it.
-- **A WPF owner wins.** A call with an `owner` window ignores the handle.
-- **A handle skips the search for an owner.** Without a WPF owner the box does not fall back to the active WPF window.
-- **A handle that is no window is ignored.** The box opens unowned and centers on the screen.
-- **A native owner has no overlay.** The overlay lives in a WPF window, so a box with a handle shows in a window.
+- **A WPF owner wins.** A call with an `owner` window ignores the native owner.
+- **A native owner skips the search for an owner.** Without a WPF owner the box does not fall back to the active WPF window.
+- **A native owner that is no live Win32 window is ignored.** The box opens unowned and centers on the screen.
+- **A native owner has no overlay.** The overlay lives in a WPF window, so a box with a native owner shows in a window.
 
 ## Translating the buttons
 
-`MessageBoxLabels` holds the text of each preset button. A host replaces the texts it needs and assigns them in
+`MessageBoxLabels` holds the text of each preset button and the name of the clear button of a prompt field (`Clear`).
+A host replaces the texts it needs and assigns them in
 `MessageBoxPresentationOptions.Labels`. To translate from `Nickelony.Toolkit.Localization`, read the texts from the localizer
 when the application starts or when its language changes:
 
@@ -388,11 +408,14 @@ MessageBoxOutcome result = MessageBoxPresenter.Show(
         new MessageBoxButton<MessageBoxOutcome>("No", MessageBoxOutcome.No),
         new MessageBoxButton<MessageBoxOutcome>("Select Code.exe file...", MessageBoxOutcome.Continue),
     ],
-    options: MessageBoxPresenter.DefaultOptions with { Modal = ModalOptions.Default with { OwnerHandle = dialogOwner.Handle } });
+    options: MessageBoxPresenter.DefaultOptions with
+    {
+        Modal = ModalOptions.Default with { NativeOwner = new NativeWindow(dialogOwner.Handle, NativeWindowKind.Win32) },
+    });
 ```
 
 - **The owner moves into the options.** `dialogOwner` is a WinForms window here. The original set its handle through
-  `WindowInteropHelper`, and `OwnerHandle` of `Modal` takes that handle; a host whose owner is a WPF `Window` passes it as `owner`.
+  `WindowInteropHelper`, and `NativeOwner` of `Modal` takes that handle as a `NativeWindow`; a host whose owner is a WPF `Window` passes it as `owner`.
 - **The outcome type is a choice.** `MessageBoxOutcome` has `Yes`, `No` and `Continue`, and a host that prefers its own
   enum passes it as the outcome type of the buttons.
 - **Roles are optional.** A set of buttons without a cancel role answers the default value of the outcome type when the

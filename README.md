@@ -411,7 +411,7 @@ Toolkit modal packages:
   Toolkit.Modal.Avalonia                -> Toolkit.Modal, Toolkit.Theming.Avalonia, Toolkit.Windowing, Toolkit.Windowing.Avalonia, Avalonia
 
 Toolkit dialogs packages:
-  Toolkit.Dialogs                      -> Toolkit.Modal
+  Toolkit.Dialogs                      -> Toolkit.Modal, Toolkit.Windowing
   Toolkit.Dialogs.Wpf                  -> Toolkit.Dialogs, Toolkit.Modal, Toolkit.Modal.Wpf, Toolkit.Theming.Wpf (WPF)
   Toolkit.Dialogs.Avalonia             -> Toolkit.Dialogs, Toolkit.Modal, Toolkit.Modal.Avalonia, Toolkit.Theming.Avalonia, Avalonia
 

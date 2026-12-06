@@ -18,6 +18,8 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 [STATestClass]
 public sealed class MessageBoxPresenterTests
 {
+	public required TestContext TestContext { get; set; }
+
 	private enum SaveKind
 	{
 		None = 0,
@@ -196,20 +198,232 @@ public sealed class MessageBoxPresenterTests
 				owner: null,
 				message: "text",
 				caption: null,
-				icon: MessageBoxIcon.None,
 				buttons: null!,
+				icon: MessageBoxIcon.None,
 				options: null
 			)
-		);
-
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			MessageBoxPresenter.ShowAsync<SaveKind>(owner: null, message: "text", caption: null, icon: MessageBoxIcon.None, buttons: null!)
 		);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => MessageBoxPresenter.ShowAsync(null, "text", buttons: (MessageBoxButtons)99));
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			MessageBoxPresenter.ShowAsync<SaveKind>(owner: null, message: "text", caption: null, icon: (MessageBoxIcon)99, buttons: [], options: null)
+			MessageBoxPresenter.ShowAsync<SaveKind>(owner: null, message: "text", caption: null, buttons: [], icon: (MessageBoxIcon)99, options: null)
 		);
+
+		Assert.ThrowsExactly<ArgumentException>(() =>
+			MessageBoxPresenter.ShowAsync<SaveKind>(owner: null, message: "text", caption: null, buttons: [], icon: MessageBoxIcon.None, options: null)
+		);
+	}
+
+	[TestMethod]
+	public void ShowAsync_WithoutADefaultButton_GivesEnterToTheFirstButton_AndNoneLeavesEnterWithoutAnAnswer()
+	{
+		MessageBoxPresentationOptions quiet = MessageBoxPresenterTestHelpers.Quiet(MessageBoxPresentationOptions.Default);
+
+		(bool[] byDefault, _) = MessageBoxPresenterTestHelpers.ShowAndRead(
+			owner => MessageBoxPresenter.ShowAsync(owner, "Text", buttons: MessageBoxButtons.YesNoCancel, options: quiet),
+			box => box.Buttons.Select(button => button.IsDefault).ToArray()
+		);
+
+		(bool[] byNone, _) = MessageBoxPresenterTestHelpers.ShowAndRead(
+			owner =>
+				MessageBoxPresenter.ShowAsync(
+					owner,
+					"Text",
+					buttons: MessageBoxButtons.YesNoCancel,
+					defaultButton: MessageBoxDefaultButton.None,
+					options: quiet
+				),
+
+			box => box.Buttons.Select(button => button.IsDefault).ToArray()
+		);
+
+		Assert.AreSequenceEqual([true, false, false], byDefault);
+		Assert.AreSequenceEqual([false, false, false], byNone);
+	}
+
+	[TestMethod]
+	public void TheToken_CanceledWhileTheBoxIsOpen_ClosesTheBox_AndTheTaskThrows()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save, ModalButtonRoles.Cancel)];
+
+		MessageBoxTestHost window = MessageBoxPresenterTestHelpers.Open(
+			MessageBoxPresentationOptions.Default,
+			buttons,
+			out Task<SaveKind> outcome,
+			cancellationToken: cancellation.Token
+		);
+
+		try
+		{
+			Assert.IsTrue(window.Window.IsVisible);
+
+			cancellation.Cancel();
+
+			Assert.IsInstanceOfType<OperationCanceledException>(MessageBoxPresenterTestHelpers.AwaitCanceled(outcome));
+			Assert.IsFalse(window.Window.IsVisible, "The token closes the box.");
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheToken_CanceledOnAnotherThread_ClosesTheBox_AndTheTaskThrows()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save, ModalButtonRoles.Cancel)];
+
+		MessageBoxTestHost window = MessageBoxPresenterTestHelpers.Open(
+			MessageBoxPresentationOptions.Default,
+			buttons,
+			out Task<SaveKind> outcome,
+			cancellationToken: cancellation.Token
+		);
+
+		try
+		{
+			Task.Run(cancellation.Cancel, TestContext.CancellationToken).GetAwaiter().GetResult();
+
+			MessageBoxPresenterTestHelpers.PumpUntilCompleted(outcome);
+
+			Assert.IsInstanceOfType<OperationCanceledException>(MessageBoxPresenterTestHelpers.AwaitCanceled(outcome));
+			Assert.IsFalse(window.Window.IsVisible, "The token closes the box.");
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheToken_CanceledByATimerWhileTheBoxIsOpen_ClosesTheBox_AndTheTaskThrows()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save, ModalButtonRoles.Cancel)];
+
+		MessageBoxTestHost window = MessageBoxPresenterTestHelpers.Open(
+			MessageBoxPresentationOptions.Default,
+			buttons,
+			out Task<SaveKind> outcome,
+			cancellationToken: cancellation.Token
+		);
+
+		try
+		{
+			cancellation.CancelAfter(TimeSpan.FromMilliseconds(50.0));
+
+			MessageBoxPresenterTestHelpers.PumpUntilCompleted(outcome);
+
+			Assert.IsInstanceOfType<OperationCanceledException>(MessageBoxPresenterTestHelpers.AwaitCanceled(outcome));
+			Assert.IsFalse(window.Window.IsVisible, "The token closes the box.");
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheToken_CanceledAfterTheUserClosedTheBox_KeepsTheAnswerOfTheClose()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, ModalButtonRoles.Cancel)];
+
+		MessageBoxTestHost window = MessageBoxPresenterTestHelpers.Open(
+			MessageBoxPresentationOptions.Default,
+			buttons,
+			out Task<SaveKind> outcome,
+			cancellationToken: cancellation.Token
+		);
+
+		window.Close();
+
+		cancellation.Cancel();
+
+		Assert.AreEqual(SaveKind.Discard, MessageBoxPresenterTestHelpers.Await(outcome));
+	}
+
+	[TestMethod]
+	public void ThePromptToken_CanceledWhileThePromptIsOpen_ClosesIt_AndTheTaskThrows()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
+
+		try
+		{
+			Task<MessageBoxPromptResult> result = MessageBoxPresenterTestHelpers.PresentPromptAsync(
+				owner,
+				MessageBoxPresentationOptions.Default,
+				MessageBoxPromptOptions.Default,
+				out MessageBoxContent content,
+				cancellation.Token
+			);
+
+			Assert.IsNotNull(content.InputPart);
+
+			cancellation.Cancel();
+
+			Assert.IsInstanceOfType<OperationCanceledException>(MessageBoxPresenterTestHelpers.AwaitCanceled(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheToken_CanceledAfterTheUserAnswered_KeepsTheAnswer()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save), new("Discard", SaveKind.Discard, ModalButtonRoles.Cancel)];
+
+		MessageBoxTestHost window = MessageBoxPresenterTestHelpers.Open(
+			MessageBoxPresentationOptions.Default,
+			buttons,
+			out Task<SaveKind> outcome,
+			cancellationToken: cancellation.Token
+		);
+
+		MessageBoxPresenterTestHelpers.Click(window.Buttons[0]);
+
+		cancellation.Cancel();
+
+		Assert.AreEqual(SaveKind.Save, MessageBoxPresenterTestHelpers.Await(outcome));
+	}
+
+	[TestMethod]
+	public void TheToken_CanceledBeforeTheCall_ReturnsACanceledTask_AndShowsNothing()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		cancellation.Cancel();
+
+		Task<MessageBoxOutcome> preset = MessageBoxPresenter.ShowAsync(owner: null, "Text", cancellationToken: cancellation.Token);
+
+		Task<SaveKind> generic = MessageBoxPresenter.ShowAsync<SaveKind>(
+			owner: null,
+			"Text",
+			caption: null,
+			buttons: [new("Save", SaveKind.Save)],
+			icon: MessageBoxIcon.None,
+			options: null,
+			input: null,
+			cancellationToken: cancellation.Token
+		);
+
+		Task<MessageBoxPromptResult> prompt = MessageBoxPresenter.PromptAsync(owner: null, "Text", cancellationToken: cancellation.Token);
+
+		Assert.IsTrue(preset.IsCanceled);
+		Assert.IsTrue(generic.IsCanceled);
+		Assert.IsTrue(prompt.IsCanceled);
 	}
 }

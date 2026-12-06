@@ -70,6 +70,10 @@ public static class WindowExtensions
 	/// to when it is maximized or minimized.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A window in the normal state that has no native handle yet gets one, created without showing the window, as
+	/// <see cref="EnsureNativeWindow"/> does.
+	/// </remarks>
 	public static WindowBounds GetBounds(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
@@ -100,7 +104,8 @@ public static class WindowExtensions
 	/// <remarks>
 	/// The minimum size of the window is its <see cref="FrameworkElement.MinWidth"/>
 	/// and <see cref="FrameworkElement.MinHeight"/> in pixels. The window state is not changed: a host that saved
-	/// a maximized window sets <see cref="Window.WindowState"/> after this call.
+	/// a maximized window sets <see cref="Window.WindowState"/> after this call. A window that has no native handle yet
+	/// gets one, created without showing the window, as <see cref="EnsureNativeWindow"/> does.
 	/// </remarks>
 	public static WindowFitPlan FitToScreens(this Window window, WindowBounds wanted, WindowBounds? centerOver = null)
 	{

@@ -43,7 +43,7 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetNativeWindow_ReturnsTheWin32HandleOfTheWindow()
+	public void EnsureNativeWindow_ReturnsTheWin32HandleOfTheWindow()
 	{
 		RunOnWindow(window =>
 		{
@@ -52,6 +52,35 @@ public sealed class WindowExtensionsTests
 			Assert.AreEqual(NativeWindowKind.Win32, native.Kind);
 			Assert.AreEqual(new WindowInteropHelper(window).Handle, native.Handle);
 		});
+	}
+
+	[TestMethod]
+	public void GetBoundsAndFitToScreens_OfAWindowThatWasNeverShown_CreateTheNativeHandle()
+	{
+		Window read = NewWindow();
+		Window fitted = NewWindow();
+
+		try
+		{
+			Assert.AreEqual((nint)0, new WindowInteropHelper(read).Handle);
+			Assert.AreEqual((nint)0, new WindowInteropHelper(fitted).Handle);
+
+			_ = read.GetBounds();
+			_ = fitted.FitToScreens(new WindowBounds(X: 100, Y: 100, Width: 400, Height: 300));
+
+			Assert.AreNotEqual((nint)0, new WindowInteropHelper(read).Handle);
+			Assert.AreNotEqual((nint)0, new WindowInteropHelper(fitted).Handle);
+			Assert.IsFalse(read.IsVisible);
+		}
+		catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception)
+		{
+			Assert.Inconclusive($"The session has no interactive window station: {exception.Message}");
+		}
+		finally
+		{
+			read.Close();
+			fitted.Close();
+		}
 	}
 
 	[TestMethod]
@@ -168,7 +197,7 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
-	public void CenterOverOwner_CentersTheWindowOnTheBoundsOfTheOwner()
+	public void TryCenterOverOwner_CentersTheWindowOnTheBoundsOfTheOwner()
 	{
 		RunOnWindow(owner =>
 		{
@@ -212,7 +241,7 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
-	public void CenterOnCursorScreen_KeepsTheWindowInsideTheWorkingAreaUnderTheCursor()
+	public void TryCenterOnCursorScreen_KeepsTheWindowInsideTheWorkingAreaUnderTheCursor()
 	{
 		RunOnWindow(window =>
 		{
@@ -318,6 +347,43 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
+	public void AttachCloseGate_WhenAnEarlierHandlerCanceledTheClose_AsksNothing()
+	{
+		Window window = NewWindow();
+		int questions = 0;
+		bool keepOpen = true;
+
+		try
+		{
+			window.Closing += (_, e) => e.Cancel = keepOpen;
+			window.Show();
+
+			WindowCloseGate gate = window.AttachCloseGate(() =>
+			{
+				questions++;
+
+				return Task.FromResult(true);
+			});
+
+			window.Close();
+
+			Assert.AreEqual(0, questions);
+			Assert.IsFalse(gate.IsClosing);
+			Assert.IsTrue(window.IsVisible);
+		}
+		catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception)
+		{
+			Assert.Inconclusive($"The session has no interactive window station: {exception.Message}");
+		}
+		finally
+		{
+			keepOpen = false;
+			window.Close();
+			PumpUntil(() => !window.IsVisible);
+		}
+	}
+
+	[TestMethod]
 	public void AttachCloseGate_OfNoWindowOrNoQuestion_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).AttachCloseGate(() => Task.FromResult(true)));
@@ -381,7 +447,8 @@ public sealed class WindowExtensionsTests
 
 		Assert.IsFalse(sessionEnd.Cancel);
 		Assert.AreEqual(0, questions);
-		Assert.IsTrue(gate.IsStopped, "The close that ends the session goes through.");
+		Assert.IsFalse(gate.IsStopped, "A session end that skipped the question does not latch the gate.");
+		Assert.IsFalse(gate.IsClosing);
 	}
 
 	[TestMethod]

@@ -47,7 +47,7 @@ bool confirmed = await ModalPresenter.ShowAsync(
 ## Remarks
 
 - **`ShowAsync` never blocks.** It returns at once with a task that completes when the session ends. A window opens as a modal dialog from the dispatcher after the call returns, and `ModalOptions.IsModal` set to `false` shows a window beside the owner instead. `ModalPresenter.Show` blocks until the dialog closes and returns the answer.
-- **A `null` owner means the active window of the application, or its main window.** `ModalOptions.OwnerHandle` names the window of a WinForms or Win32 host instead, and a WPF owner wins over the handle.
+- **A `null` owner means the active window of the application, or its main window.** `ModalOptions.NativeOwner` names the window of a WinForms or Win32 host instead, as a `NativeWindow`, and a WPF owner wins over it.
 - **The overlay lives in the adorner layer of the owner.** It dims the owner with the key `ModalResourceKeys.ModalOverlayBackground`, disables the content behind it so automation reaches nothing there, cycles Tab inside the content and reports a dialog named by the caption.
 - **Enter and Escape answer by role.** A window answers through the default and cancel buttons of the window, and an overlay clicks the focused button, or the first enabled button with the default role, on Enter and the first enabled button with the cancel role on Escape.
 - **The overlay keeps the keys of the modal inside it.** A key that no element used never reaches the owner, except the keys that type text and move the focus.

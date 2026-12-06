@@ -38,6 +38,8 @@ Nickelony.Toolkit.MessageBox.MessageBoxLabels.Abort.get -> string!
 Nickelony.Toolkit.MessageBox.MessageBoxLabels.Abort.init -> void
 Nickelony.Toolkit.MessageBox.MessageBoxLabels.Cancel.get -> string!
 Nickelony.Toolkit.MessageBox.MessageBoxLabels.Cancel.init -> void
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Clear.get -> string!
+Nickelony.Toolkit.MessageBox.MessageBoxLabels.Clear.init -> void
 Nickelony.Toolkit.MessageBox.MessageBoxLabels.Continue.get -> string!
 Nickelony.Toolkit.MessageBox.MessageBoxLabels.Continue.init -> void
 Nickelony.Toolkit.MessageBox.MessageBoxLabels.Equals(Nickelony.Toolkit.MessageBox.MessageBoxLabels? other) -> bool
@@ -67,8 +69,6 @@ Nickelony.Toolkit.MessageBox.MessageBoxOutcome.TryAgain = 8 -> Nickelony.Toolkit
 Nickelony.Toolkit.MessageBox.MessageBoxOutcome.Yes = 6 -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.<Clone>$() -> Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions!
-Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.ClearLabel.get -> string!
-Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.ClearLabel.init -> void
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.Equals(Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? other) -> bool
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.InitialValue.get -> string!
 Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.InitialValue.init -> void
@@ -96,7 +96,7 @@ override Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions.ToString() -> stri
 override Nickelony.Toolkit.MessageBox.MessageBoxPromptResult.GetHashCode() -> int
 static Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.operator !=(Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> left, Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> right) -> bool
 static Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.operator ==(Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> left, Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome> right) -> bool
-static Nickelony.Toolkit.MessageBox.MessageBoxButtonFactory.Create(Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.MessageBoxLabels? labels = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>>!
+static Nickelony.Toolkit.MessageBox.MessageBoxButtonFactory.Create(Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.Button1, Nickelony.Toolkit.MessageBox.MessageBoxLabels? labels = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>>!
 static Nickelony.Toolkit.MessageBox.MessageBoxLabels.Default.get -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
 static Nickelony.Toolkit.MessageBox.MessageBoxLabels.operator !=(Nickelony.Toolkit.MessageBox.MessageBoxLabels? left, Nickelony.Toolkit.MessageBox.MessageBoxLabels? right) -> bool
 static Nickelony.Toolkit.MessageBox.MessageBoxLabels.operator ==(Nickelony.Toolkit.MessageBox.MessageBoxLabels? left, Nickelony.Toolkit.MessageBox.MessageBoxLabels? right) -> bool

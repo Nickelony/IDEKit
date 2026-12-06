@@ -1,4 +1,5 @@
 using Nickelony.Toolkit.Modal;
+using Nickelony.Toolkit.Windowing;
 
 namespace Nickelony.Toolkit.Dialogs.Tests;
 
@@ -101,10 +102,12 @@ public sealed class PickerOptionsTests
 	}
 
 	[TestMethod]
-	public void TheOwnerHandle_NamesNoNativeWindowByDefault_AndFollowsTheOptionThatSetsIt()
+	public void TheNativeOwner_NamesNoNativeWindowByDefault_AndFollowsTheOptionThatSetsIt()
 	{
-		Assert.AreEqual((nint)0, DialogOptions.Default.OwnerHandle);
-		Assert.AreEqual((nint)1234, (DialogOptions.Default with { OwnerHandle = 1234 }).OwnerHandle);
+		var owner = new NativeWindow(1234, NativeWindowKind.Win32);
+
+		Assert.IsNull(DialogOptions.Default.NativeOwner);
+		Assert.AreEqual(owner, (DialogOptions.Default with { NativeOwner = owner }).NativeOwner);
 	}
 
 	[TestMethod]

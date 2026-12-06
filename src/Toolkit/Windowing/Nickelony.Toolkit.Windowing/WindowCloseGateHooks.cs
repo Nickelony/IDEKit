@@ -33,8 +33,15 @@ public sealed record WindowCloseGateHooks
 	/// Answers whether the window has unsaved changes, which decides whether the end of the session of the system
 	/// may skip the question; <see langword="null"/> counts as <see langword="true"/>.
 	/// </summary>
+	/// <remarks>
+	/// A hook that throws counts as dirty, so the question is asked, or the WPF session end is canceled while it asks, and
+	/// the fault goes to <see cref="ReportFault"/>.
+	/// </remarks>
 	public Func<bool>? IsDirty { get; init; }
 
-	/// <summary>Receives a failure of the question or of the stop, or <see langword="null"/> to ignore it.</summary>
+	/// <summary>
+	/// Receives a failure of the question, the stop, the dirty check, or the post or the run of the final close, or
+	/// <see langword="null"/> to ignore it.
+	/// </summary>
 	public Action<Exception>? ReportFault { get; init; }
 }

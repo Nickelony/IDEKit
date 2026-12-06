@@ -5,12 +5,12 @@ namespace Nickelony.Toolkit.MessageBox;
 /// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only what is needed with a <c>with</c> expression. The record belongs
-/// to one call, so it is not part of <c>MessageBoxPresenter.DefaultOptions</c>.
+/// to one call, so it is not part of <c>MessageBoxPresenter.DefaultOptions</c>. The texts of the prompt, such as the name of
+/// the clear button of its field, are <see cref="MessageBoxLabels"/> of the presentation options.
 /// </remarks>
 public sealed record MessageBoxPromptOptions
 {
 	private string _initialValue = string.Empty;
-	private string _clearLabel = "Clear";
 
 	/// <summary>The options with the default of every option: an empty field with no hint and no check.</summary>
 	public static MessageBoxPromptOptions Default { get; } = new();
@@ -27,17 +27,6 @@ public sealed record MessageBoxPromptOptions
 
 	/// <summary>The hint that an empty field shows; defaults to <see langword="null"/>, which shows none.</summary>
 	public string? Placeholder { get; init; }
-
-	/// <summary>
-	/// The name that assistive technology reads for a template button of the field, such as the button that clears
-	/// the text in a modern theme; defaults to <c>Clear</c>.
-	/// </summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string ClearLabel
-	{
-		get => _clearLabel;
-		init => _clearLabel = value ?? throw new ArgumentNullException(nameof(ClearLabel));
-	}
 
 	/// <summary>
 	/// The check of the text, which returns <see langword="null"/> when the text

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 #if AVALONIA
 using Nickelony.Toolkit.Modal;
 using Nickelony.Toolkit.Modal.Avalonia;
@@ -25,7 +26,8 @@ public static partial class MessageBoxPresenter
 	/// <summary>Builds the content, shows it, and returns the task that completes when the box answers.</summary>
 	/// <remarks>
 	/// A WPF window opens as a modal dialog from the dispatcher after the call returns, unless <c>blocks</c> runs the
-	/// dialog in the call and returns the completed task. <c>content</c> receives the content that the box shows.
+	/// dialog in the call and returns the completed task. <c>content</c> receives the content that the box shows. A
+	/// canceled <c>cancellationToken</c> dismisses the box, and the task then throws <see cref="OperationCanceledException"/>.
 	/// </remarks>
 	internal static Task<TOutcome> PresentAsync<TOutcome>(
 		MessageBoxOwner? owner,
@@ -36,11 +38,12 @@ public static partial class MessageBoxPresenter
 		MessageBoxPresentationOptions options,
 		MessageBoxInput? input,
 		bool blocks,
+		CancellationToken cancellationToken,
 		out MessageBoxContent content
 	)
 		where TOutcome : struct
 	{
-		return PresentAsync(owner, message, caption, icon, buttons, options, input, blocks, answer: outcome => outcome, out content);
+		return PresentAsync(owner, message, caption, icon, buttons, options, input, blocks, answer: outcome => outcome, cancellationToken, out content);
 	}
 
 	/// <summary>
@@ -61,6 +64,7 @@ public static partial class MessageBoxPresenter
 		MessageBoxInput? input,
 		bool blocks,
 		Func<TOutcome, TResult> answer,
+		CancellationToken cancellationToken,
 		out MessageBoxContent content
 	)
 		where TOutcome : struct
@@ -77,7 +81,59 @@ public static partial class MessageBoxPresenter
 
 		content = box;
 
-		return ShowModalAsync(owner, box, session, caption, CreateModalOptions(icon, options), blocks);
+		if (!cancellationToken.CanBeCanceled)
+			return ShowModalAsync(owner, box, session, caption, CreateModalOptions(icon, options), blocks);
+
+		// The token dismisses the session, which closes the box, and the box answers by throwing: the outcome type of the host has no member for
+		// a box that ended another way. The registration is made before the box shows, because a blocking box returns only when it is closed.
+		// The token may be canceled on any thread, and the session raises Ended on the thread that ends it, where the box releases its input, so
+		// the dismiss is posted to the UI thread of the call. The flag tells a box that the token closed from one that the user closed first.
+		Action<Action> runOnUiThread = CaptureUiThread();
+		var canceled = new StrongBox<bool>();
+
+		CancellationTokenRegistration registration = cancellationToken.Register(() =>
+			runOnUiThread(() =>
+			{
+				if (session.IsEnded)
+					return;
+
+				Volatile.Write(ref canceled.Value, true);
+
+				_ = session.TryDismiss();
+			})
+		);
+
+		try
+		{
+			Task<TResult> shown = ShowModalAsync(owner, box, session, caption, CreateModalOptions(icon, options), blocks);
+
+			return AwaitUnlessCanceledAsync(shown, canceled, registration, cancellationToken);
+		}
+		catch
+		{
+			registration.Dispose();
+
+			throw;
+		}
+	}
+
+	// A box that the user answered or closed first keeps its answer when the token is canceled later, and a box that the token closed throws.
+	private static async Task<TResult> AwaitUnlessCanceledAsync<TResult>(
+		Task<TResult> shown,
+		StrongBox<bool> canceled,
+		CancellationTokenRegistration registration,
+		CancellationToken cancellationToken
+	)
+	{
+		using (registration)
+		{
+			TResult result = await shown.ConfigureAwait(false);
+
+			if (Volatile.Read(ref canceled.Value))
+				throw new OperationCanceledException(cancellationToken);
+
+			return result;
+		}
 	}
 
 	/// <summary>
@@ -95,11 +151,12 @@ public static partial class MessageBoxPresenter
 		MessageBoxPromptOptions prompt,
 		MessageBoxPresentationOptions options,
 		bool blocks,
+		CancellationToken cancellationToken,
 		out MessageBoxContent content
 	)
 	{
 		// The field has no label of its own, so it takes the question that the box asks, then the hint of the field, then the caption.
-		var field = new MessageBoxPromptInput(prompt, accessibleName: message as string ?? prompt.Placeholder ?? caption);
+		var field = new MessageBoxPromptInput(prompt, options.Labels.Clear, accessibleName: message as string ?? prompt.Placeholder ?? caption);
 
 		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(
 			MessageBoxButtons.OKCancel,
@@ -117,6 +174,7 @@ public static partial class MessageBoxPresenter
 			input: field.Input,
 			blocks,
 			answer: outcome => new MessageBoxPromptResult(outcome, outcome == MessageBoxOutcome.OK ? field.Text : null),
+			cancellationToken,
 			out content
 		);
 	}

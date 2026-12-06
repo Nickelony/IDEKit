@@ -39,7 +39,7 @@ public sealed record MessageBoxPresentationOptions
 	/// <summary>The options with the default of every option.</summary>
 	public static MessageBoxPresentationOptions Default { get; } = new();
 
-	/// <summary>The texts of the preset buttons; defaults to <see cref="MessageBoxLabels.Default"/>.</summary>
+	/// <summary>The texts of the box, such as the preset buttons; defaults to <see cref="MessageBoxLabels.Default"/>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public MessageBoxLabels Labels
 	{

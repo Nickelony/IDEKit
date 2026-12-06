@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using Nickelony.Toolkit.Modal;
 using Nickelony.Toolkit.Modal.Wpf;
@@ -7,7 +8,7 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 public static partial class MessageBoxPresenter
 {
 	/// <summary>Shows a message box with a preset set of buttons and blocks until the user closes it.</summary>
-	/// <inheritdoc cref="ShowAsync(Window?, object, string?, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxPresentationOptions?, MessageBoxInput?)" path="/param|/returns|/exception"/>
+	/// <inheritdoc cref="ShowAsync(Window?, object, string?, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxPresentationOptions?, MessageBoxInput?, CancellationToken)" path="/param|/returns|/exception"/>
 	/// <exception cref="InvalidOperationException">
 	/// The options select the overlay presentation or a window that is not modal, which only <c>ShowAsync</c> supports.
 	/// </exception>
@@ -17,15 +18,17 @@ public static partial class MessageBoxPresenter
 	/// with <c>ShowAsync</c> and differs only in running the dialog in the call and handing back the outcome instead of
 	/// the task.
 	/// </remarks>
+	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public static MessageBoxOutcome Show(
 		Window? owner,
 		object message,
 		string? caption = null,
 		MessageBoxButtons buttons = MessageBoxButtons.OK,
 		MessageBoxIcon icon = MessageBoxIcon.None,
-		MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.None,
+		MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1,
 		MessageBoxPresentationOptions? options = null,
-		MessageBoxInput? input = null
+		MessageBoxInput? input = null,
+		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(message);
@@ -36,11 +39,11 @@ public static partial class MessageBoxPresenter
 
 		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> presets = MessageBoxButtonFactory.Create(buttons, defaultButton, labels: options.Labels);
 
-		return Show(owner, message, caption, icon, presets, options, input);
+		return Show(owner, message, caption, presets, icon, options, input, cancellationToken);
 	}
 
 	/// <summary>Shows a message box with a text field below its message and blocks until the user closes it.</summary>
-	/// <inheritdoc cref="PromptAsync(Window?, object, string?, MessageBoxIcon, MessageBoxPromptOptions?, MessageBoxPresentationOptions?)" path="/param|/returns|/exception|/remarks"/>
+	/// <inheritdoc cref="PromptAsync(Window?, object, string?, MessageBoxIcon, MessageBoxPromptOptions?, MessageBoxPresentationOptions?, CancellationToken)" path="/param|/returns|/exception|/remarks"/>
 	/// <exception cref="InvalidOperationException">
 	/// The options select the overlay presentation or a window that is not modal, which only <c>PromptAsync</c>
 	/// supports.
@@ -51,42 +54,19 @@ public static partial class MessageBoxPresenter
 		string? caption = null,
 		MessageBoxIcon icon = MessageBoxIcon.None,
 		MessageBoxPromptOptions? prompt = null,
-		MessageBoxPresentationOptions? options = null
+		MessageBoxPresentationOptions? options = null,
+		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(message);
 
 		RejectNonBlocking(options);
 
-		return Complete(PromptCoreAsync(owner, message, caption, icon, prompt, options, blocks: true));
-	}
-
-	/// <summary>
-	/// Shows a message box with the host's own buttons and the options of <see cref="DefaultOptions"/>,
-	/// and blocks until the user closes it.
-	/// </summary>
-	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxPresentationOptions?, MessageBoxInput?)" path="/typeparam|/param[not(@name='options' or @name='input')]|/returns"/>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.
-	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
-	/// <exception cref="InvalidOperationException">
-	/// The options of <see cref="DefaultOptions"/> select the overlay presentation or a window that is not modal.
-	/// </exception>
-	public static TOutcome Show<TOutcome>(
-		Window? owner,
-		object message,
-		string? caption,
-		MessageBoxIcon icon,
-		IReadOnlyList<MessageBoxButton<TOutcome>> buttons
-	)
-		where TOutcome : struct
-	{
-		return Show(owner, message, caption, icon, buttons, options: null);
+		return Complete(PromptCoreAsync(owner, message, caption, icon, prompt, options, blocks: true, cancellationToken));
 	}
 
 	/// <summary>Shows a message box with the host's own buttons and blocks until the user closes it.</summary>
-	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxPresentationOptions?)" path="/typeparam|/param|/returns|/exception"/>
+	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxIcon, MessageBoxPresentationOptions?)" path="/typeparam|/param|/returns|/exception"/>
 	/// <exception cref="InvalidOperationException">
 	/// The options select the overlay presentation or a window that is not modal, which only <c>ShowAsync</c> supports.
 	/// </exception>
@@ -94,31 +74,33 @@ public static partial class MessageBoxPresenter
 		Window? owner,
 		object message,
 		string? caption,
-		MessageBoxIcon icon,
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
+		MessageBoxIcon icon,
 		MessageBoxPresentationOptions? options
 	)
 		where TOutcome : struct
 	{
-		return Show(owner, message, caption, icon, buttons, options, input: null);
+		return Show(owner, message, caption, buttons, icon, options, input: null);
 	}
 
 	/// <summary>
 	/// Shows a message box with the host's own buttons and a control of the host below its message,
 	/// and blocks until the user closes it.
 	/// </summary>
-	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxPresentationOptions?, MessageBoxInput?)" path="/typeparam|/param|/returns|/exception"/>
+	/// <inheritdoc cref="ShowAsync{TOutcome}(Window?, object, string?, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxIcon, MessageBoxPresentationOptions?, MessageBoxInput?, CancellationToken)" path="/typeparam|/param|/returns|/exception"/>
 	/// <exception cref="InvalidOperationException">
 	/// The options select the overlay presentation or a window that is not modal, which only <c>ShowAsync</c> supports.
 	/// </exception>
+	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public static TOutcome Show<TOutcome>(
 		Window? owner,
 		object message,
 		string? caption,
-		MessageBoxIcon icon,
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
+		MessageBoxIcon icon,
 		MessageBoxPresentationOptions? options,
-		MessageBoxInput? input
+		MessageBoxInput? input,
+		CancellationToken cancellationToken = default
 	)
 		where TOutcome : struct
 	{
@@ -127,7 +109,7 @@ public static partial class MessageBoxPresenter
 
 		RejectNonBlocking(options);
 
-		return Complete(ShowCoreAsync(owner, message, caption, icon, buttons, options, input, blocks: true));
+		return Complete(ShowCoreAsync(owner, message, caption, buttons, icon, options, input, blocks: true, cancellationToken));
 	}
 
 	// An overlay cannot run a modal loop on the thread of its caller, and a window that is not modal returns before the answer, so the blocking

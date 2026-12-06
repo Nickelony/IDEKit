@@ -20,8 +20,8 @@ Nickelony.Toolkit.Dialogs.DialogOptions.MinHeight.get -> double
 Nickelony.Toolkit.Dialogs.DialogOptions.MinHeight.init -> void
 Nickelony.Toolkit.Dialogs.DialogOptions.MinWidth.get -> double
 Nickelony.Toolkit.Dialogs.DialogOptions.MinWidth.init -> void
-Nickelony.Toolkit.Dialogs.DialogOptions.OwnerHandle.get -> nint
-Nickelony.Toolkit.Dialogs.DialogOptions.OwnerHandle.init -> void
+Nickelony.Toolkit.Dialogs.DialogOptions.NativeOwner.get -> Nickelony.Toolkit.Windowing.NativeWindow?
+Nickelony.Toolkit.Dialogs.DialogOptions.NativeOwner.init -> void
 Nickelony.Toolkit.Dialogs.DialogOptions.Presentation.get -> Nickelony.Toolkit.Modal.ModalPresentationMode
 Nickelony.Toolkit.Dialogs.DialogOptions.Presentation.init -> void
 Nickelony.Toolkit.Dialogs.DialogViewModelBase<TResult>

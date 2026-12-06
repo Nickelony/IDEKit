@@ -28,12 +28,13 @@ internal sealed class MessageBoxPromptInput
 
 	/// <summary>Creates the field with the initial text, the hint and the check that the options carry.</summary>
 	/// <param name="prompt">The options of the prompt.</param>
+	/// <param name="clearLabel">The name that automation reads for a clear button of the template of the field.</param>
 	/// <param name="accessibleName">
 	/// The name that automation reads for the field, or <see langword="null"/> to leave it unnamed.
 	/// </param>
-	internal MessageBoxPromptInput(MessageBoxPromptOptions prompt, string? accessibleName)
+	internal MessageBoxPromptInput(MessageBoxPromptOptions prompt, string clearLabel, string? accessibleName)
 	{
-		_textBox = new PromptTextBox(prompt.ClearLabel) { Text = prompt.InitialValue };
+		_textBox = new PromptTextBox(clearLabel) { Text = prompt.InitialValue };
 
 		ApplyInputStyle();
 

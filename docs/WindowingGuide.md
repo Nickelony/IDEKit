@@ -65,19 +65,19 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 
 | | WPF | Avalonia |
 | --- | --- | --- |
-| `GetBounds` | The rectangle of the window in pixels; the bounds a maximized or minimized window returns to | The position and the frame in pixels, multiplied by the desktop scaling; a window that is not in the normal state returns the bounds the adapter remembers |
-| `FitToScreens` | Lists the monitors, fits, and sets the pixels of the window | Lists the screens, fits, and sets the position and the size in device-independent units |
-| `GetNativeWindow` | The `HWND`, created without showing the window | The handle the platform gives, in the window system of its descriptor |
+| `GetBounds` | The rectangle of the window in pixels, creating the native handle of a window that has none; the bounds a maximized or minimized window returns to | The position and the frame in pixels, multiplied by the desktop scaling; a window that is not in the normal state returns the bounds the adapter remembers |
+| `FitToScreens` | Lists the monitors, fits, and sets the pixels of the window, creating its native handle when it has none | Lists the screens, fits, and sets the position and the size in device-independent units |
+| `EnsureNativeWindow` (WPF), `GetNativeWindow` (Avalonia) | The `HWND`, created without showing the window | The handle the platform gives, in the window system of its descriptor, or `null` when the window has none yet |
 | `GetOwnerBounds` | The real bounds of a visible, unminimized owner that is a WPF or a native window | The frame of an owner that is a visible, unminimized `Window` |
-| `CenterOverOwner` | Fits the window centered over those bounds | The same |
-| `CenterOnCursorScreen`, `SetOwner`, `GetVisibleOwner` | The work area under the mouse cursor, a native `HWND` as the owner, and the visible owner as a native window | None: Avalonia has no cursor position and no foreign owner |
+| `TryCenterOverOwner` | Fits the window centered over those bounds, and returns `false` when there is no usable owner | The same |
+| `TryCenterOnCursorScreen`, `SetOwner`, `GetVisibleOwner` | The work area under the mouse cursor, a native `HWND` as the owner, and the visible owner as a native window | None: Avalonia has no cursor position and no foreign owner |
 | Minimum size | The `MinWidth` and `MinHeight` of the window | The same |
 
 - **A WPF host declares per-monitor DPI awareness** in its application manifest, and then the pixels match the
   monitors. A process that is not per-monitor DPI aware gets the scaled coordinates of Windows, which stay
   consistent, so the window still stays on a monitor.
-- **`CenterOverOwner` centers with the final size of the window.** `CenterOwner` of the start location centers with the
-  size the window has before it is shown, and a window that learns its size on screen calls `CenterOverOwner` once it
+- **`TryCenterOverOwner` centers with the final size of the window.** `CenterOwner` of the start location centers with the
+  size the window has before it is shown, and a window that learns its size on screen calls `TryCenterOverOwner` once it
   has it. The bounds of a maximized owner are those of its screen, and a minimized or hidden owner gives none, so the
   call returns `false` and the window stays where it is.
 - **A fit before `Show` needs a manual start location.** The adapters set the position and the size without showing
@@ -109,15 +109,24 @@ WindowCloseGate gate = window.AttachCloseGate(
   close is undone by its cancellation.
 - **`WindowCloseGateHooks` holds the delegates of one window.** The adapters fill it from the arguments of `AttachCloseGate`; a
   host with another UI framework builds it with its own `Post` and `Close` and calls `WindowCloseGate.Intercept` from its
-  closing handler.
+  closing handler, and cancels the close when `Intercept` returns `true`: the gate intercepted it. `false` means the window
+  closes now. The adapters leave a close that an earlier handler already canceled alone.
 - **A refusal ends that close.** The window stays open and the next close asks again; `IsClosing` is `false` again.
 - **The end of the system session skips the question when nothing is unsaved.** The system does not wait for an
   asynchronous question, so `isDirty` returning `false` lets the window close at once; with unsaved changes, or
   without an `isDirty`, the gate still asks, and the window holds up the end of the session until the user
   answers. A WPF application closes its windows at the end of the session whatever their closing handlers say, so the
   WPF adapter cancels the end of the session itself while it asks, and the user ends the session again afterwards.
+- **A session end that skipped the question does not latch the gate.** Another handler can still cancel that session end.
+  The closes that the real end of the session raises pass while `isDirty` answers `false`, and a later close of a
+  window that turned dirty asks the question. `IsStopped` and `IsClosing` stay `false` until a question or a stop
+  really runs.
 - **A fault is a refusal or a finished stop.** A question that throws keeps the window open and a stop that throws counts as
-  done, and both go to `reportFault`.
+  done, an `isDirty` that throws counts as dirty, and all of them go to `reportFault`, as does a failure to post or to
+  run the final close.
+- **An agreed question leaves the gate busy.** After `ConfirmAsync` answers `true`, the gate cancels every later close
+  until `StopAsync` ran, and `IsClosing` stays `true` meanwhile. Only the end of the session with nothing unsaved still
+  closes the window at once.
 - **A close that the application starts uses the gate directly.** A restart calls `ConfirmAsync`, `StopAsync` and then
   `Finish`, which closes the window without asking again.
 - **Call it from the UI thread.** The gate holds no lock.

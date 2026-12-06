@@ -129,7 +129,7 @@ public sealed class MessageBoxPresenterShowTests
 			() =>
 			{
 				(SaveKind outcome, Snapshot snapshot) = Run(
-					owner => MessageBoxPresenter.Show(owner, message: "Text", caption: "Caption", icon: MessageBoxIcon.Warning, buttons),
+					owner => MessageBoxPresenter.Show(owner, message: "Text", caption: "Caption", buttons, icon: MessageBoxIcon.Warning, options: null),
 					box => MessageBoxPresenterTestHelpers.Click(box.Buttons[1])
 				);
 
@@ -202,8 +202,8 @@ public sealed class MessageBoxPresenterShowTests
 					owner,
 					message: "Text",
 					caption: null,
-					icon: MessageBoxIcon.None,
 					buttons,
+					icon: MessageBoxIcon.None,
 
 					options: Quiet() with
 					{
@@ -252,6 +252,19 @@ public sealed class MessageBoxPresenterShowTests
 	}
 
 	[TestMethod]
+	public void Show_WhoseTokenIsCanceledWhileTheBoxIsOpen_ClosesTheBox_AndThrows()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		Assert.Throws<OperationCanceledException>(() =>
+			Run(
+				owner => MessageBoxPresenter.Show(owner, message: "Text", options: Quiet(), cancellationToken: cancellation.Token),
+				box => cancellation.Cancel()
+			)
+		);
+	}
+
+	[TestMethod]
 	public void Show_ChecksItsArguments_BeforeAnyWindowOpens()
 	{
 		MessageBoxButton<SaveKind>[] buttons = [new("Save", SaveKind.Save)];
@@ -260,15 +273,22 @@ public sealed class MessageBoxPresenterShowTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => MessageBoxPresenter.Show(null, "Text", buttons: (MessageBoxButtons)99));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			MessageBoxPresenter.Show<SaveKind>(owner: null, message: "Text", caption: null, icon: MessageBoxIcon.None, buttons: null!)
+			MessageBoxPresenter.Show<SaveKind>(
+				owner: null,
+				message: "Text",
+				caption: null,
+				buttons: null!,
+				icon: MessageBoxIcon.None,
+				options: null
+			)
 		);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			MessageBoxPresenter.Show(owner: null, message: "Text", caption: null, icon: (MessageBoxIcon)99, buttons)
+			MessageBoxPresenter.Show(owner: null, message: "Text", caption: null, buttons, icon: (MessageBoxIcon)99, options: null)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			MessageBoxPresenter.Show(owner: null, message: null!, caption: null, icon: MessageBoxIcon.None, buttons, options: null)
+			MessageBoxPresenter.Show(owner: null, message: null!, caption: null, buttons, icon: MessageBoxIcon.None, options: null)
 		);
 	}
 
