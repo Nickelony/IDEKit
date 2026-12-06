@@ -109,6 +109,69 @@ public sealed class ArchiveExtractorTests
 	}
 
 	[TestMethod]
+	[DataRow("   ")]
+	[DataRow("bad\0name.txt")]
+	[DataRow("dir/bad\0name.txt")]
+	public async Task ExtractAsync_OfAnEntryNameThatNoPathCanHold_ThrowsInvalidDataAndWritesNothing(string name)
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => ExtractAsync(Zip(("good.txt", "x"), (name, "evil")), target));
+
+		Assert.IsFalse(Directory.Exists(target), "Not even the target folder is created for an archive with a name that no path can hold.");
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("NUL")]
+	public async Task ExtractAsync_OfADeviceNameOnWindows_ThrowsInvalidDataAndWritesNothing(string name)
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => ExtractAsync(Zip(("good.txt", "x"), (name, "evil")), target));
+
+		Assert.IsFalse(Directory.Exists(target));
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_CountsTheFoldersThatItCreatedForFolderEntriesAndForTheParentsOfFiles()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		ArchiveExtractionResult result = await ExtractAsync(Zip(("a/b/c.txt", "x"), ("d/", ""), ("d/e/f/", "")), target);
+
+		Assert.AreEqual(5, result.FoldersCreated, "a and a/b for the file, d for its entry, and d/e and d/e/f for the deeper entry.");
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_CountsTheSameFoldersWhateverTheOrderOfTheEntries()
+	{
+		using var temp = new TemporaryFolder();
+
+		ArchiveExtractionResult fileFirst = await ExtractAsync(Zip(("a/b/c.txt", "x"), ("a/", "")), temp.GetFilePath("first"));
+		ArchiveExtractionResult folderFirst = await ExtractAsync(Zip(("a/", ""), ("a/b/c.txt", "x")), temp.GetFilePath("second"));
+
+		Assert.AreEqual(2, fileFirst.FoldersCreated);
+		Assert.AreEqual(2, folderFirst.FoldersCreated);
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_IntoATreeThatIsThere_CreatesAndCountsNoFolder()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+
+		ArchiveExtractionResult first = await ExtractAsync(Zip(("dir/", ""), ("dir/sub/a.txt", "alpha")), target);
+		ArchiveExtractionResult second = await ExtractAsync(Zip(("dir/", ""), ("dir/sub/a.txt", "beta")), target);
+
+		Assert.AreEqual(2, first.FoldersCreated);
+		Assert.AreEqual(new ArchiveExtractionResult(FilesWritten: 1, FilesSkipped: 0, FoldersCreated: 0), second);
+	}
+
+	[TestMethod]
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
 	public async Task ExtractAsync_OfAColonInAName_OffWindows_WritesItAsAnOrdinaryFileInsideTheFolder()
 	{
@@ -320,6 +383,42 @@ public sealed class ArchiveExtractorTests
 		Assert.AreEqual(Path.Combine(target, "C:", "x.txt"), ConfinedPathResolver.Resolve(target, "C:/x.txt"));
 		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPathResolver.Resolve(target, "C:/../../x.txt"));
 		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPathResolver.Resolve(target, "a:b/../../out-sibling/x.txt"));
+	}
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow("   ")]
+	[DataRow("\t")]
+	public void ConfinedPathResolver_Resolve_OfABlankEntryName_ThrowsInvalidDataAndNamesTheEntry(string name)
+	{
+		using var temp = new TemporaryFolder();
+
+		InvalidDataException exception = Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPathResolver.Resolve(temp.GetFilePath("out"), name));
+
+		Assert.Contains("archive entry", exception.Message);
+	}
+
+	[TestMethod]
+	public void ConfinedPathResolver_Resolve_OfANameThatHoldsACharacterNoPathCanContain_ThrowsInvalidDataWithTheCauseAndNamesTheEntry()
+	{
+		using var temp = new TemporaryFolder();
+
+		InvalidDataException exception = Assert.ThrowsExactly<InvalidDataException>(() =>
+			ConfinedPathResolver.Resolve(temp.GetFilePath("out"), "dir/bad\0name.txt")
+		);
+
+		Assert.Contains("dir/bad", exception.Message);
+		Assert.IsNotNull(exception.InnerException);
+	}
+
+	[TestMethod]
+	public void ConfinedPathResolver_Resolve_OfAnArgumentThatIsNoEntryName_ThrowsArgumentExceptions()
+	{
+		using var temp = new TemporaryFolder();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => ConfinedPathResolver.Resolve(temp.GetFilePath("out"), null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => ConfinedPathResolver.Resolve(null!, "a.txt"));
+		Assert.ThrowsExactly<ArgumentException>(() => ConfinedPathResolver.Resolve(" ", "a.txt"));
 	}
 
 	[TestMethod]

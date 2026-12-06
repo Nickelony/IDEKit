@@ -55,7 +55,8 @@ public sealed class ArchiveExtractor
 	/// <param name="cancellationToken">A token that can cancel the extraction.</param>
 	/// <returns>What was written.</returns>
 	/// <exception cref="InvalidDataException">
-	/// An entry would be written outside the folder, a file entry would replace the folder, or the data of an entry is damaged.
+	/// An entry would be written outside the folder, has an empty name or a name that no path can hold, a file entry would
+	/// replace the folder, or the data of an entry is damaged.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">The token was canceled.</exception>
 	/// <exception cref="IOException">A file could not be written.</exception>
@@ -95,16 +96,20 @@ public sealed class ArchiveExtractor
 			{
 				if (planned.IsDirectory)
 				{
+					folders += CountMissingFolders(planned.TargetPath);
 					_ = Directory.CreateDirectory(planned.TargetPath);
-					folders++;
-				}
-				else if (await ExtractFileAsync(planned.Entry, planned.TargetPath, options.Overwrite, cancellationToken).ConfigureAwait(false))
-				{
-					written++;
 				}
 				else
 				{
-					skipped++;
+					// The file creates the folders that its path needs, which a later folder entry of the same path then finds in place.
+					int missing = CountMissingFolders(Path.GetDirectoryName(planned.TargetPath));
+
+					if (await ExtractFileAsync(planned.Entry, planned.TargetPath, options.Overwrite, cancellationToken).ConfigureAwait(false))
+						written++;
+					else
+						skipped++;
+
+					folders += missing;
 				}
 			}
 
@@ -216,6 +221,17 @@ public sealed class ArchiveExtractor
 
 		// The entry is outside of the prefix, so only its file name is kept.
 		return Path.GetFileName(fullPath);
+	}
+
+	// The folders on the path to a folder that do not exist yet, which is what creating the folder makes.
+	private static int CountMissingFolders(string? folderPath)
+	{
+		int missing = 0;
+
+		for (string? current = folderPath; current is { Length: > 0 } && !Directory.Exists(current); current = Path.GetDirectoryName(current))
+			missing++;
+
+		return missing;
 	}
 
 	// Returns false when the file was left alone.

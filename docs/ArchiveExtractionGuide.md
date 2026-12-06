@@ -22,10 +22,12 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
 
 ## Rules
 
-- **Every path is resolved before anything is written.** `ConfinedPathResolver.Resolve` refuses a rooted path, on Windows a
-  drive-relative path such as `C:rel` and a colon (an alternate data stream), and on every system a path that climbs out of
-  the folder, with an `InvalidDataException`; then an archive with one bad entry extracts nothing, and the folder is not
-  even created. On Linux and macOS a colon is an ordinary character of a name, and `a:b.txt` extracts as it is named.
+- **Every path is resolved before anything is written.** `ConfinedPathResolver.Resolve` refuses an empty or blank name, a
+  rooted path, on Windows a drive-relative path such as `C:rel` and a colon (an alternate data stream), a name that no path
+  can hold (a device name on Windows, a character that a path cannot contain), and on every system a path that climbs out
+  of the folder. It refuses each with an `InvalidDataException`, because an entry name is archive data and not an
+  argument; then an archive with one bad entry extracts nothing, and the folder is not even created. On Linux and macOS a
+  colon is an ordinary character of a name, and `a:b.txt` extracts as it is named.
   A host that unpacks another archive format resolves its entry paths with the same method.
 - **A file is published whole or not at all.** Each entry is staged beside its target and published by
   `AtomicFileWriter.WriteStreamAsync`, with the modification time of the entry, so a cancellation or a full disk leaves the
@@ -33,7 +35,9 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
 - **`Overwrite = false` keeps a file that is there** and counts the entry as skipped, and `PathPrefixToTrim` and
   `ShouldExtract` pick and rename entries before the path check.
 - **The progress is one report per entry.** `ArchiveExtractionProgress` carries the number processed, the total and the path of
-  the entry, skipped entries included, and `ArchiveExtractionResult` counts the files written and skipped and the folders created.
+  the entry, skipped entries included. `ArchiveExtractionResult` counts the files written and skipped and the folders
+  created, which are the folders that did not exist before, for folder entries and for the parents of files, so a run
+  into an existing tree counts none.
 - **The format is zip in this version.** `ExtractArchivesAsync` opens its files as zip files and throws an
   `InvalidDataException` for a file that is not an archive of a format this version reads, so a later version can read more
   formats without changing what a zip does. A Unix symlink stored in a zip is written as a regular file that holds its
