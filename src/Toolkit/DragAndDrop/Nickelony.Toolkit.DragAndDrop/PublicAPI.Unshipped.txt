@@ -45,6 +45,7 @@ Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.ExpandAsync(object! key
 Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.GetDescriptor(int index) -> Nickelony.Toolkit.DragAndDrop.Adapters.DropItemDescriptor?
 Nickelony.Toolkit.DragAndDrop.DropRequest.Options.get -> Nickelony.Toolkit.DragAndDrop.DragOptions!
 Nickelony.Toolkit.DragAndDrop.DropRequest.Options.init -> void
+Nickelony.Toolkit.DragAndDrop.TransferOutcome.Reported = 5 -> Nickelony.Toolkit.DragAndDrop.TransferOutcome
 override Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.GetHashCode() -> int
 static Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.operator !=(Nickelony.Toolkit.DragAndDrop.Adapters.DropInput left, Nickelony.Toolkit.DragAndDrop.Adapters.DropInput right) -> bool
 static Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.operator ==(Nickelony.Toolkit.DragAndDrop.Adapters.DropInput left, Nickelony.Toolkit.DragAndDrop.Adapters.DropInput right) -> bool
@@ -352,7 +353,6 @@ Nickelony.Toolkit.DragAndDrop.TransferResult
 Nickelony.Toolkit.DragAndDrop.TransferResult.<Clone>$() -> Nickelony.Toolkit.DragAndDrop.TransferResult!
 Nickelony.Toolkit.DragAndDrop.TransferResult.Effect.get -> Nickelony.Toolkit.DragAndDrop.TransferEffects
 Nickelony.Toolkit.DragAndDrop.TransferResult.Equals(Nickelony.Toolkit.DragAndDrop.TransferResult? other) -> bool
-Nickelony.Toolkit.DragAndDrop.TransferResult.IsReported.get -> bool
 Nickelony.Toolkit.DragAndDrop.TransferResult.Message.get -> string?
 Nickelony.Toolkit.DragAndDrop.TransferResult.NewKeys.get -> System.Collections.Generic.IReadOnlyList<object!>!
 Nickelony.Toolkit.DragAndDrop.TransferResult.Outcome.get -> Nickelony.Toolkit.DragAndDrop.TransferOutcome

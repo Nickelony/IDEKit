@@ -199,7 +199,7 @@ public sealed class DragSourceCoordinatorTests
 
 		TransferResult result = request.Session.Completion.Result;
 
-		Assert.IsTrue(result.IsReported);
+		Assert.AreEqual(TransferOutcome.Reported, result.Outcome);
 		Assert.AreEqual(TransferEffects.Move, result.Effect);
 		Assert.IsEmpty(result.NewKeys);
 	}

@@ -730,7 +730,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		ArgumentNullException.ThrowIfNull(text);
 
 		if (_edit is null)
-			return TreeListEditOutcome.Canceled;
+			return TreeListEditOutcome.Ignored;
 
 		(TreeListEditOutcome outcome, TreeListEditResult? result) = await _edit.CommitAsync(text, cancellationToken).ConfigureAwait(true);
 

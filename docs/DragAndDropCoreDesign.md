@@ -187,7 +187,8 @@ set.
   seconds after the system drag ended. The source policy hears the result first, through
   `OnDragCompleted`.
 - **A target in another application reports only an effect.** `TransferResult.Reported` carries the effect
-  that the system returned, and a source deletes nothing because the system reported a move.
+  that the system returned with the outcome `TransferOutcome.Reported`, and a source deletes nothing because the system
+  reported a move.
 - **A canceled or failed drop leaves the selection alone.** Only a result with keys selects.
 
 ### 5.4 Deferred answers

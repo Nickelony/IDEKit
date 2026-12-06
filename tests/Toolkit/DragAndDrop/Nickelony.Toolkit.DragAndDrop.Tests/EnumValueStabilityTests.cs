@@ -47,6 +47,7 @@ public sealed class EnumValueStabilityTests
 	[DataRow(TransferOutcome.Partial, 2)]
 	[DataRow(TransferOutcome.Canceled, 3)]
 	[DataRow(TransferOutcome.Failed, 4)]
+	[DataRow(TransferOutcome.Reported, 5)]
 	public void TransferOutcome_Member_KeepsItsValue(TransferOutcome member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
@@ -57,6 +58,6 @@ public sealed class EnumValueStabilityTests
 		Assert.AreEqual(4, Enum.GetValues<DropPlacementKind>().Length);
 		Assert.AreEqual(2, Enum.GetValues<DropZonePolicy>().Length);
 		Assert.AreEqual(5, Enum.GetValues<DropIndicatorKind>().Length);
-		Assert.AreEqual(5, Enum.GetValues<TransferOutcome>().Length);
+		Assert.AreEqual(6, Enum.GetValues<TransferOutcome>().Length);
 	}
 }

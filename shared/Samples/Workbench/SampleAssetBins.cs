@@ -105,6 +105,7 @@ internal sealed class SampleAssetBins : IDisposable
 
 		public void OnDragCompleted(DragSession session, TransferResult result)
 		{
+			// A drop on another application is a reported outcome that carries no keys, so only a completed drop counts.
 			if (result.Outcome == TransferOutcome.Completed)
 				report($"Copied {result.NewKeys.Count} {(result.NewKeys.Count == 1 ? "model" : "models")} into the slots");
 		}
@@ -124,6 +125,7 @@ internal sealed class SampleAssetBins : IDisposable
 
 		public void OnDragCompleted(DragSession session, TransferResult result)
 		{
+			// A drop on another application is a reported outcome that carries no keys, so only a completed drop counts.
 			if (result.Outcome == TransferOutcome.Completed)
 				report($"Moved {result.NewKeys.Count} {(result.NewKeys.Count == 1 ? "slot" : "slots")}");
 		}

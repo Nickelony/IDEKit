@@ -686,10 +686,9 @@ public sealed class TreeListDragCoordinatorTests
 
 		coordinator.HandleDragFinished(TransferEffects.Move);
 
-		Assert.AreEqual(TransferOutcome.Completed, session.Completion.Result.Outcome);
+		Assert.AreEqual(TransferOutcome.Reported, session.Completion.Result.Outcome);
 		Assert.AreEqual(TransferEffects.Move, session.Completion.Result.Effect);
 		Assert.IsEmpty(session.Completion.Result.NewKeys);
-		Assert.IsTrue(session.Completion.Result.IsReported);
 		Assert.IsNull(_hub.Active);
 	}
 
@@ -715,8 +714,8 @@ public sealed class TreeListDragCoordinatorTests
 		coordinator.HandleDragFinished(drop.Effect);
 		_ = await drop.Completion;
 
-		Assert.IsFalse((await request.Session.Completion).IsReported);
-		Assert.IsFalse(_policy.Completed[0].IsReported);
+		Assert.AreNotEqual(TransferOutcome.Reported, (await request.Session.Completion).Outcome);
+		Assert.AreNotEqual(TransferOutcome.Reported, _policy.Completed[0].Outcome);
 	}
 
 	[TestMethod]

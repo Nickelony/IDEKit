@@ -219,7 +219,9 @@ Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditOutcome.Canceled = 4 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditOutcome.Committed = 1 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditOutcome.Failed = 3 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
+Nickelony.Toolkit.TreeList.TreeListEditOutcome.Ignored = 6 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditOutcome.Rejected = 2 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
+Nickelony.Toolkit.TreeList.TreeListEditOutcome.Unchanged = 5 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditOutcome.Unknown = 0 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>
 Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>.<Clone>$() -> Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>!

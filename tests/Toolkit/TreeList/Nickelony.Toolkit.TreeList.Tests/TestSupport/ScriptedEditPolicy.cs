@@ -16,9 +16,12 @@ internal sealed class ScriptedEditPolicy : ITreeListEditPolicy<FakeNode, string>
 
 	public TreeListEditIssue? Validate(TreeListEditRequest<FakeNode, string> request) => ValidateRequest(request);
 
+	/// <summary>The work of a commit that ends when the task it returns does, or <see langword="null"/> to answer at once.</summary>
+	public Func<TreeListEditRequest<FakeNode, string>, CancellationToken, Task<TreeListEditResult>>? CommitWork { get; set; }
+
 	public Task<TreeListEditResult> CommitAsync(TreeListEditRequest<FakeNode, string> request, CancellationToken cancellationToken)
 	{
 		Commits.Add(request);
-		return Task.FromResult(CommitRequest(request));
+		return CommitWork is { } work ? work(request, cancellationToken) : Task.FromResult(CommitRequest(request));
 	}
 }

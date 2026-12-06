@@ -125,14 +125,14 @@ internal sealed class TreeListEditSession<TItem, TKey>
 	internal async Task<(TreeListEditOutcome Outcome, TreeListEditResult? Result)> CommitAsync(string text, CancellationToken cancellationToken)
 	{
 		if (_node is null || _isCommitting)
-			return (TreeListEditOutcome.Canceled, null);
+			return (TreeListEditOutcome.Ignored, null);
 
 		_text = text;
 
 		if ((_kind == TreeListEditKind.Rename && text == _original) || (_kind == TreeListEditKind.Create && string.IsNullOrWhiteSpace(text)))
 		{
 			Cancel();
-			return (TreeListEditOutcome.Canceled, null);
+			return (TreeListEditOutcome.Unchanged, null);
 		}
 
 		_issue = _policy.Validate(CreateRequest(text));

@@ -141,8 +141,8 @@ A policy is the rule of a host, and it names no UI type, so a test runs it witho
   answers, and it never opens a window. A step that needs the user belongs in `DropAsync`, which starts after the drop
   callback returned.
 - **The source learns the result.** `OnDragCompleted` runs when the work behind a drop ends, possibly seconds after
-  the operating system ended the drag. For a target in another application, `TransferResult.IsReported` is true. Only
-  the effect that the system reported is known, and a source deletes nothing because the system reported a move.
+  the operating system ended the drag. For a target in another application, the outcome is `TransferOutcome.Reported`.
+  Only the effect that the system reported is known, and a source deletes nothing because the system reported a move.
 
 ## The hub
 
