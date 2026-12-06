@@ -160,7 +160,7 @@ internal sealed class HandshakeRunner
 		return true;
 	}
 
-	/// <summary>Sends the initialize request and reports an error answer of the server as a rejection.</summary>
+	/// <summary>Sends the initialize request and reports an error answer of the server, a <c>RequestCancelled</c> one included, as a rejection.</summary>
 	/// <param name="session">The activated connection session.</param>
 	/// <param name="initializeParameters">The parameters of the request.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
@@ -183,6 +183,12 @@ internal sealed class HandshakeRunner
 					cancellationToken
 				)
 				.ConfigureAwait(false);
+		}
+		catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+		{
+			// StreamJsonRpc completes a RequestCancelled answer as a canceled task, though the token of the request was not canceled. The
+			// answer is the rejection of the server, and the cancellation of the caller or the initialize bound has its own result.
+			throw ProtocolSender.TranslateCanceledAnswer(exception);
 		}
 		catch (Exception exception) when (ProtocolSender.TranslateErrorAnswer(exception) is { } rejection)
 		{

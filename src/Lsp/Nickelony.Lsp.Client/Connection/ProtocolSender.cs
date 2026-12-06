@@ -119,11 +119,7 @@ internal sealed class ProtocolSender
 			// StreamJsonRpc completes a request that the server answers with the RequestCancelled error as a canceled task, though the caller did
 			// not cancel it (the first clause rethrows the caller's own cancellation, and the connection loss that StreamJsonRpc also reports as a
 			// cancellation is classified above). The answer is the server's rejection, like any other error response.
-			throw CreateRejection(
-				session,
-				method,
-				new LanguageServerResponseErrorException(RequestCancelledErrorCode, "The language server canceled the request.", exception)
-			);
+			throw CreateRejection(session, method, TranslateCanceledAnswer(exception));
 		}
 		catch (Exception exception) when (TranslateErrorAnswer(exception) is { } answer)
 		{
@@ -319,6 +315,12 @@ internal sealed class ProtocolSender
 			_ => null,
 		};
 	}
+
+	/// <summary>Translates the cancellation that StreamJsonRpc reports for a <c>RequestCancelled</c> answer.</summary>
+	/// <param name="exception">The cancellation a request ended with, which no token of the caller caused.</param>
+	/// <returns>A <see cref="LanguageServerResponseErrorException"/> with the <c>RequestCancelled</c> code.</returns>
+	internal static LanguageServerResponseErrorException TranslateCanceledAnswer(OperationCanceledException exception) =>
+		new(RequestCancelledErrorCode, "The language server canceled the request.", exception);
 
 	/// <summary>Builds the exception for a request that the server answered with an error.</summary>
 	/// <param name="session">The session the request ran on.</param>

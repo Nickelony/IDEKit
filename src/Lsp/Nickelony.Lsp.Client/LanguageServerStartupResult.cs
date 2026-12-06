@@ -30,13 +30,16 @@ public sealed class LanguageServerStartupResult
 	/// The exception that ended the attempt this call ran, or <see langword="null"/> when the call ended without one.
 	/// </summary>
 	/// <remarks>
-	/// <para>
-	/// The exception states the cause of the failed start, and the call does not throw it. It is
-	/// the exception of the transport for a launch or connect failure (<see cref="System.ComponentModel.Win32Exception"/>,
-	/// <see cref="InvalidOperationException"/>, <see cref="System.Net.Sockets.SocketException"/>, or the
-	/// <see cref="TimeoutException"/> of the listen bound of a TCP transport that starts the server).
-	/// </para>
+	/// <para>The exception states the cause of the failed start, and the call does not throw it.</para>
 	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The exception of the transport reports a launch or connect failure
+	/// (<see cref="System.ComponentModel.Win32Exception"/>, <see cref="InvalidOperationException"/>,
+	/// <see cref="System.Net.Sockets.SocketException"/>, or the <see cref="TimeoutException"/> of the listen bound of a
+	/// TCP transport that starts the server).
+	/// </description>
+	/// </item>
 	/// <item>
 	/// <description>
 	/// A <see cref="LanguageServerConnectionUnavailableException"/> reports a server that exits, or a connection that is lost,
