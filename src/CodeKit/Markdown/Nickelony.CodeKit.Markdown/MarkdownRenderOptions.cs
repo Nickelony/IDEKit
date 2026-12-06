@@ -77,10 +77,11 @@ public sealed record MarkdownRenderOptions
 	/// on activatable links; defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// When <see langword="false"/>, the rendered content is passive, matching tooltip semantics:
-	/// the viewer does not allow text selection, links are not keyboard-reachable, and inline code
-	/// is a bordered chip. When <see langword="true"/>, hosts presenting content in a document-style surface can let
-	/// users select text and reach activatable links with the keyboard, and inline code is text of its paragraph
+	/// When <see langword="false"/>, the rendered content is passive, matching tooltip semantics: the viewer does not
+	/// allow text selection, links are not keyboard-reachable unless <see cref="AllowLinkFocus"/> is
+	/// <see langword="true"/>, and inline code is a bordered chip. When <see langword="true"/>, hosts presenting
+	/// content in a document-style surface can let users select text and reach activatable links with the keyboard,
+	/// unless <see cref="AllowLinkFocus"/> is <see langword="false"/>, and inline code is text of its paragraph
 	/// in the code font on the code background, so select-all and copy include it. Rendered content is never editable,
 	/// and code-block interaction stays governed by <see cref="AllowCodeBlockSelection"/>. A link that is not
 	/// activatable stays unfocusable, so interaction-enabled content adds no dead keyboard stops.
