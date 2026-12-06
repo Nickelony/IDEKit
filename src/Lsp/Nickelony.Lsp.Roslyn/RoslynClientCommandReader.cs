@@ -27,7 +27,7 @@ public static class RoslynClientCommandReader
 	/// show, with its position in the line numbering of the server.
 	/// </summary>
 	/// <param name="command">The command of a lens.</param>
-	/// <param name="fileUriAuthority">
+	/// <param name="authority">
 	/// The policy that reads the URI of the document, such as the <see cref="LanguageServerFeatureProviderOptions.FileUriAuthority"/>
 	/// of the provider.
 	/// </param>
@@ -36,7 +36,7 @@ public static class RoslynClientCommandReader
 	/// <returns>
 	/// <see langword="true"/> when <paramref name="command"/> is <see cref="PeekReferencesCommandName"/> with the
 	/// arguments the server sends, the document and the position, and the document is a URI that
-	/// <paramref name="fileUriAuthority"/> accepts; otherwise, <see langword="false"/>.
+	/// <paramref name="authority"/> accepts; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="command"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -46,7 +46,7 @@ public static class RoslynClientCommandReader
 	/// </remarks>
 	public static bool TryReadPeekReferences(
 		CodeActionCommand command,
-		FileUriAuthorityPolicy fileUriAuthority,
+		FileUriAuthorityPolicy authority,
 		[NotNullWhen(true)] out DocumentUri? documentUri,
 		out TextPosition position
 	)
@@ -71,7 +71,7 @@ public static class RoslynClientCommandReader
 			return false;
 		}
 
-		if (!DocumentUri.TryParse(document.GetString(), fileUriAuthority, out documentUri))
+		if (!DocumentUri.TryParse(document.GetString(), authority, out documentUri))
 			return false;
 
 		position = new TextPosition(lineNumber, characterNumber);
@@ -85,7 +85,7 @@ public static class RoslynClientCommandReader
 	/// </summary>
 	/// <param name="command">The command of a lens.</param>
 	/// <param name="documentText">The text of the document the lens belongs to, in the host's own numbering of offsets.</param>
-	/// <param name="fileUriAuthority">
+	/// <param name="authority">
 	/// The policy that reads the URI of the document, such as the <see cref="LanguageServerFeatureProviderOptions.FileUriAuthority"/>
 	/// of the provider.
 	/// </param>
@@ -106,7 +106,7 @@ public static class RoslynClientCommandReader
 	public static bool TryReadPeekReferences(
 		CodeActionCommand command,
 		string documentText,
-		FileUriAuthorityPolicy fileUriAuthority,
+		FileUriAuthorityPolicy authority,
 		[NotNullWhen(true)] out DocumentUri? documentUri,
 		out int offset
 	)
@@ -116,7 +116,7 @@ public static class RoslynClientCommandReader
 
 		offset = 0;
 
-		if (!TryReadPeekReferences(command, fileUriAuthority, out documentUri, out TextPosition position))
+		if (!TryReadPeekReferences(command, authority, out documentUri, out TextPosition position))
 			return false;
 
 		offset = TextLineMap.Build(documentText, RoslynLanguageServerProfileFactory.ServerLineTerminators).GetOffset(position);
