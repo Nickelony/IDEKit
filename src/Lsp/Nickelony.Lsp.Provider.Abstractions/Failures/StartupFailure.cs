@@ -6,7 +6,9 @@ public sealed record StartupFailure
 	private readonly int _consecutiveFailures;
 
 	/// <summary>Creates a failure with its code, its message and whether the provider stopped retrying.</summary>
-	/// <param name="code">One of the <see cref="ProviderFailureCodes"/> values, which a host branches on.</param>
+	/// <param name="code">
+	/// One of the <see cref="ProviderFailureCodes"/> values, which a host branches on, or a code of the host's own.
+	/// </param>
 	/// <param name="message">The human-readable description of the failure for display or logging.</param>
 	/// <param name="isPersistent">
 	/// <see langword="true"/> when the provider considers this failure terminal for the current
@@ -31,6 +33,10 @@ public sealed record StartupFailure
 	}
 
 	/// <summary>The stable code of the failure, one of the <see cref="ProviderFailureCodes"/> values.</summary>
+	/// <remarks>
+	/// The library raises only the listed codes, and a later release may add one, so a host that branches on the code keeps
+	/// a default branch. A failure that a host builds itself may carry a code of its own, which is not validated.
+	/// </remarks>
 	public string Code { get; }
 
 	/// <summary>The failure description, whose exact wording is provider-defined.</summary>

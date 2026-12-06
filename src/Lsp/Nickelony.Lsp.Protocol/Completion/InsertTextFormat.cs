@@ -13,6 +13,6 @@ public enum InsertTextFormat
 	/// <summary>The text is inserted as it is, with no placeholders; the wire value is <c>1</c>.</summary>
 	PlainText = 1,
 
-	/// <summary>The insertion text is a snippet with placeholders, tabstops, and escapes.</summary>
+	/// <summary>The insertion text is a snippet with placeholders, tabstops, and escapes; the wire value is <c>2</c>.</summary>
 	Snippet = 2,
 }

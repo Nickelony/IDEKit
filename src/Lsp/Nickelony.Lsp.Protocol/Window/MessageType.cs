@@ -4,6 +4,8 @@ namespace Nickelony.Lsp.Protocol;
 /// <remarks>
 /// The numeric values match the protocol values. A value outside the defined range stays representable
 /// as an unnamed enum value, and a missing severity is treated like <see cref="Log"/>.
+/// A value outside the defined range, including a member that a later protocol version adds, is treated like
+/// <see cref="Log"/>.
 /// </remarks>
 public enum MessageType
 {
@@ -19,6 +21,8 @@ public enum MessageType
 	/// <summary>A message that is only logged; the wire value is <c>4</c>.</summary>
 	Log = 4,
 
-	/// <summary>A debug message, below a log message, which the protocol defines from version 3.18.</summary>
+	/// <summary>
+	/// A debug message, below a log message, which the protocol defines from version 3.18; the wire value is <c>5</c>.
+	/// </summary>
 	Debug = 5,
 }
