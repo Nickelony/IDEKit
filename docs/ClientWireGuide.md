@@ -142,7 +142,7 @@ A server decides how long its lines and its frames are, so `LanguageServerOutput
 A request that waits too long for the server's answer makes the client log one warning that names what happened
 on the wire. `LanguageServerClientOptions.HangReport` (a `HangReportOptions`) tunes it:
 
-- The client keeps the last `RecentMessagesPerDirection` messages it sent and received on each session, and
+- The client keeps the last `MaxRecentMessagesPerDirection` messages it sent and received on each session, and
   the requests of either side that have no answer yet. The default is 16 messages each way, and zero turns the
   report off.
 - A request that has waited `RequestWaitThreshold` (30 seconds by default) makes the client log the waiting requests,
@@ -160,7 +160,7 @@ on the wire. `LanguageServerClientOptions.HangReport` (a `HangReportOptions`) tu
 - A `workspace/diagnostic` request is never kept as waiting, because a server may hold it open until it has a report,
   so a long pull is not a hang.
 - The kept messages include the content of the documents that notifications carry, up to the cut, so a host that must
-  keep such text out of its log sets `RecentMessagesPerDirection` to zero.
+  keep such text out of its log sets `MaxRecentMessagesPerDirection` to zero.
 
 ## Malformed-payload tolerance
 

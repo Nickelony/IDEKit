@@ -51,7 +51,7 @@ public sealed record HangReportOptions
 	public static HangReportOptions Default { get; } = new();
 
 	/// <summary>
-	/// The number of messages kept for each direction; defaults to 16, and zero turns the report off.
+	/// The largest number of recent messages kept for each direction; defaults to 16, and zero turns the report off.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
 	public int MaxRecentMessagesPerDirection
