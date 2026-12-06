@@ -342,6 +342,45 @@ public sealed partial class CompletionSessionKernelTests
 	}
 
 	[TestMethod]
+	public void TryRetarget_LocatorWordThatReachesTheCaret_MovesTheDecisionToThatWord()
+	{
+		var decision = CompletionSessionDirective.Open(s_retargetItems, new TextRange(7, 0));
+
+		// The default locator would find no word at the caret, so only the configured one can retarget the decision.
+		var kernel = new CompletionSessionKernel(wordLocator: static (_, _) => new CompletionWordSpan("re", new TextRange(7, 2)));
+
+		bool retargeted = kernel.TryRetarget(
+			directive: decision,
+			requestSnapshot: new StringTextSnapshot("string."),
+			snapshot: new StringTextSnapshot("string.re"),
+			caretOffset: 9,
+			retargeted: out CompletionSessionDirective result
+		);
+
+		Assert.IsTrue(retargeted);
+		Assert.AreEqual(new TextRange(7, 2), result.ReplacementRange);
+		Assert.AreSequenceEqual(["rep"], [.. result.Items!.Select(item => item.Label)]);
+	}
+
+	[TestMethod]
+	public void TryRetarget_LocatorWordThatStartsElsewhere_DiscardsTheDecision()
+	{
+		var decision = CompletionSessionDirective.Open(s_retargetItems, new TextRange(7, 0));
+		var kernel = new CompletionSessionKernel(wordLocator: static (_, _) => new CompletionWordSpan("ring.re", new TextRange(2, 7)));
+
+		bool retargeted = kernel.TryRetarget(
+			directive: decision,
+			requestSnapshot: new StringTextSnapshot("string."),
+			snapshot: new StringTextSnapshot("string.re"),
+			caretOffset: 9,
+			retargeted: out CompletionSessionDirective result
+		);
+
+		Assert.IsFalse(retargeted);
+		Assert.AreEqual(default, result);
+	}
+
+	[TestMethod]
 	public void TryRetarget_DecisionWithoutAReplacementRange_ReturnsItUnchanged()
 	{
 		bool retargeted = new CompletionSessionKernel().TryRetarget(

@@ -194,7 +194,8 @@ of the `CancellationToken` that the caller passes to `RequestAsync` is the excep
 
 A host that runs its own request steps, such as extra provider round trips or several sources, puts them in
 its `ICompletionProvider`, which receives the request's token. A host can instead pass a kernel with its own
-`CompletionWordLocator` and `CompletionItemFilter`.
+`CompletionWordLocator`, which returns the `CompletionWordSpan` of the word at the caret, and its own
+`CompletionItemFilter`.
 
 A failed request leaves an open popup as it is. An answer without items closes the popup, because a popup that
 keeps the items of an earlier position commits the wrong text. Set

@@ -45,111 +45,26 @@ public sealed partial class CompletionSessionKernelTests
 	}
 
 	[TestMethod]
-	public async Task GetDirectiveAsync_ExplicitWordSpan_OverridesDefaultLocator()
+	public async Task GetDirectiveAsync_LocatorWithAnEmptyWordAtTheCaret_KeepsEveryItemAndReplacesNothing()
 	{
-		var kernel = new CompletionSessionKernel();
-		var source = new StringTextSnapshot("alpha beta");
-		var wordSpan = new CompletionWordSpan(string.Empty, new TextRange(10, 0));
+		var kernel = new CompletionSessionKernel(
+			wordLocator: static (_, caretOffset) => new CompletionWordSpan(string.Empty, new TextRange(caretOffset, 0))
+		);
 
-		CompletionSessionDirective decision = await kernel.GetDirectiveForWordSpanAsync(
+		var source = new StringTextSnapshot("alpha beta");
+
+		CompletionSessionDirective decision = await kernel.GetDirectiveAsync(
 			DocumentUri,
 			snapshot: source,
 			caretOffset: 10,
-			provider: new StubProvider(s_items),
-			wordSpan: wordSpan
+			provider: new StubProvider(s_items)
 		);
 
 		// The empty word keeps every item (the default locator would filter by "beta"), and the
-		// explicit range 10..10 differs from the locator's 6..10 range.
+		// locator's range 10..10 differs from the default locator's 6..10 range.
 		Assert.IsNotNull(decision.Items);
 		Assert.HasCount(3, decision.Items);
 		Assert.AreEqual(new TextRange(10, 0), decision.ReplacementRange);
-	}
-
-	[TestMethod]
-	[DataRow(0, 0)]
-	[DataRow(4, 2)]
-	public void GetDirectiveAsync_ExplicitWordSpanThatDoesNotContainTheCaret_Throws(int offset, int length)
-	{
-		var kernel = new CompletionSessionKernel();
-		var source = new StringTextSnapshot("alpha beta");
-		var wordSpan = new CompletionWordSpan("beta", new TextRange(offset, length));
-
-		// A span away from the caret, an unset default one among them, would replace text the user is not typing.
-		Assert.ThrowsExactly<ArgumentException>(() =>
-			kernel.GetDirectiveForWordSpanAsync(
-				DocumentUri,
-				snapshot: source,
-				caretOffset: 10,
-				provider: new StubProvider(s_items),
-				wordSpan: wordSpan
-			)
-		);
-	}
-
-	[TestMethod]
-	public void GetDirectiveAsync_DefaultWordSpanAwayFromTheDocumentStart_Throws()
-	{
-		var kernel = new CompletionSessionKernel();
-		var source = new StringTextSnapshot("alpha beta");
-
-		Assert.ThrowsExactly<ArgumentException>(() =>
-			kernel.GetDirectiveForWordSpanAsync(
-				DocumentUri,
-				snapshot: source,
-				caretOffset: 10,
-				provider: new StubProvider(s_items),
-				wordSpan: default
-			)
-		);
-	}
-
-	[TestMethod]
-	public void GetDirectiveAsync_ExplicitWordSpanOutsideTheSnapshot_Throws()
-	{
-		var kernel = new CompletionSessionKernel();
-		var source = new StringTextSnapshot("Bet");
-		var wordSpan = new CompletionWordSpan("Bet", new TextRange(0, 99));
-
-		// The replacement range is snapshot-relative, so an explicit range that exceeds the snapshot
-		// is rejected instead of reaching a decision with out-of-document offsets.
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			kernel.GetDirectiveForWordSpanAsync(
-				DocumentUri,
-				snapshot: source,
-				caretOffset: 3,
-				provider: new StubProvider(s_items),
-				wordSpan: wordSpan
-			)
-		);
-	}
-
-	[TestMethod]
-	public async Task GetDirectiveAsync_ExplicitWordSpan_DoesNotInvokeTheConfiguredLocator()
-	{
-		int locatorCalls = 0;
-
-		CompletionWordSpan Locator(ITextSnapshot snapshot, int caretOffset)
-		{
-			locatorCalls++;
-			return new CompletionWordSpan(string.Empty, new TextRange(caretOffset, 0));
-		}
-
-		var kernel = new CompletionSessionKernel(wordLocator: Locator);
-		var source = new StringTextSnapshot("alpha beta");
-		var wordSpan = new CompletionWordSpan("beta", new TextRange(6, 4));
-
-		CompletionSessionDirective decision = await kernel.GetDirectiveForWordSpanAsync(
-			DocumentUri,
-			snapshot: source,
-			caretOffset: 10,
-			provider: new StubProvider(s_items),
-			wordSpan: wordSpan
-		);
-
-		Assert.AreEqual(0, locatorCalls, "An explicit word must suppress the configured locator.");
-		Assert.IsNotNull(decision.Items);
-		Assert.HasCount(1, decision.Items);
 	}
 
 	[TestMethod]
@@ -353,34 +268,6 @@ public sealed partial class CompletionSessionKernelTests
 	}
 
 	[TestMethod]
-	public void GetDirectiveAsync_ExplicitWordSpanWithInvalidCaret_Throws()
-	{
-		var kernel = new CompletionSessionKernel();
-		var source = new StringTextSnapshot("Bet");
-		var wordSpan = new CompletionWordSpan("Bet", new TextRange(0, 3));
-
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			kernel.GetDirectiveForWordSpanAsync(
-				DocumentUri,
-				snapshot: source,
-				caretOffset: -1,
-				provider: new StubProvider(s_items),
-				wordSpan: wordSpan
-			)
-		);
-
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			kernel.GetDirectiveForWordSpanAsync(
-				DocumentUri,
-				snapshot: source,
-				caretOffset: 4,
-				provider: new StubProvider(s_items),
-				wordSpan: wordSpan
-			)
-		);
-	}
-
-	[TestMethod]
 	public async Task GetDirectiveAsync_ProviderReturnsNullItems_Throws()
 	{
 		var kernel = new CompletionSessionKernel();
@@ -543,21 +430,15 @@ public sealed partial class CompletionSessionKernelTests
 	}
 
 	[TestMethod]
-	public async Task GetDirectiveAsync_DefaultWordSpan_UsesEmptyWordAndKeepsAllItems()
+	public async Task GetDirectiveAsync_LocatorReturningTheDefaultSpan_UsesEmptyWordAndKeepsAllItems()
 	{
-		// An explicit default(CompletionWordSpan) value carries no word text, so at the document start, the one caret its empty range
-		// contains, it must behave like an empty word (keep all items) instead of failing the filter's null check.
-		var kernel = new CompletionSessionKernel();
+		// A locator may return default(CompletionWordSpan), which carries no word text, so at the document start, the one caret its empty
+		// range contains, it must behave like an empty word (keep all items) instead of failing the filter's null check.
+		var kernel = new CompletionSessionKernel(wordLocator: static (_, _) => default);
 		var provider = new StubProvider(s_items);
 		var source = new StringTextSnapshot("Gamma");
 
-		CompletionSessionDirective decision = await kernel.GetDirectiveForWordSpanAsync(
-			DocumentUri,
-			provider,
-			snapshot: source,
-			caretOffset: 0,
-			wordSpan: default
-		);
+		CompletionSessionDirective decision = await kernel.GetDirectiveAsync(DocumentUri, provider, snapshot: source, caretOffset: 0);
 
 		Assert.IsNotNull(decision.Items);
 		Assert.HasCount(s_items.Count, decision.Items);

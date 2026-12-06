@@ -70,11 +70,7 @@ actions, editing, inline completions and linked editing.
 - The request copies the snapshot text only when a provider reads `DocumentText`, so a provider that reads
   ranges from `CompletionRequest.Snapshot` pays for no document-sized copy. The caret is validated before any
   text is read, and an invalid word or replacement range is rejected before the request is built.
-- `CompletionSessionKernel.GetDirectiveForWordSpanAsync` takes a `CompletionWordSpan` in place of the
-  configured locator, and its range must contain the caret, as the LSP requires of a replacement range. A span
-  elsewhere, such as an unset `default` one away from the document start, throws.
-- `CompletionSessionKernel.TryRetarget` takes the current `CompletionWordSpan` the same way, validated like
-  that span, in place of the locator. `CompletionContext.FromIdentifier` parses the identifier of a trigger
+- `CompletionContext.FromIdentifier` parses the identifier of a trigger
   and refuses the reserved name of the trigger-character trigger, which `ForCharacter` alone creates.
 - `CompletionTriggerPolicy.AcceptsTriggerCharacter` rejects the announced trigger characters that should not
   open completion, such as the space or the parenthesis that LuaLS announces. It accepts every character by
