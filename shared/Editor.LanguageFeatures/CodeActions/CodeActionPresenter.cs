@@ -85,7 +85,8 @@ public sealed class CodeActionPresenter : IDisposable
 	/// or <see langword="null"/> for <see cref="CodeActionPresentationOptions.Default"/>.
 	/// </param>
 	/// <param name="hooks">
-	/// The optional hooks that restyle the menu and its items, or <see langword="null"/> for the plain menu.
+	/// The optional hooks that restyle the menu and its items and report how a chosen action ended, or
+	/// <see langword="null"/> for the plain menu.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="textArea"/> or <paramref name="controller"/> is <see langword="null"/>, or the menu options
