@@ -59,5 +59,5 @@ public sealed record DocumentSnapshot(
 	/// string without copying, while another <see cref="ITextSnapshot"/> implementation may materialize a substring
 	/// on every access. Capture the value in a local when it is used more than once.
 	/// </remarks>
-	public string Content => Text.GetText(0, Text.TextLength);
+	public string Content => Text.GetText();
 }

@@ -1,0 +1,508 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+/// <summary>
+/// Covers that an undo or a redo started from inside a run that holds the history is refused at once, and does not
+/// wait for the lane of the run that waits for it.
+/// </summary>
+[TestClass]
+public sealed class UndoReentryTests
+{
+	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
+
+	public required TestContext TestContext { get; set; }
+
+	private CancellationToken Token => TestContext.CancellationToken;
+
+	// A call that waits for the run that made it never answers, so the test answers null for it instead of hanging.
+	private static async Task<UndoResult?> AnswerOrNullAsync(ValueTask<UndoResult> call)
+	{
+		Task<UndoResult> task = call.AsTask();
+		return await Task.WhenAny(task, Task.Delay(s_timeout)) == task ? await task : null;
+	}
+
+	[TestMethod]
+	[DataRow(false, false, "running", DisplayName = "an undo inside an undo")]
+	[DataRow(true, true, "running", DisplayName = "a redo inside a redo")]
+	[DataRow(false, true, null, DisplayName = "a redo inside an undo")]
+	[DataRow(true, false, "older", DisplayName = "an undo inside a redo")]
+	public async Task ACallOfTheSameHistoryFromInsideTheEntryOfARun_IsRefusedAtOnceAndTheRunEnds(
+		bool outerIsRedo,
+		bool nestedIsRedo,
+		string? expectedDescription
+	)
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		List<RunCompletedEventArgs> completed = [];
+		UndoResult? nested = null;
+		bool isArmed = false;
+
+		tracker.RunCompleted += (_, args) => completed.Add(args);
+
+		async ValueTask NestAsync(CancellationToken cancellationToken)
+		{
+			if (isArmed)
+				nested = await AnswerOrNullAsync(nestedIsRedo ? history.RedoAsync(cancellationToken) : history.UndoAsync(cancellationToken));
+		}
+
+		history.Record(new RecordingUndoEntry("older"));
+		history.Record(UndoEntryFactory.Create("running", NestAsync, NestAsync));
+
+		if (outerIsRedo)
+			Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync(Token)).Outcome);
+
+		completed.Clear();
+		isArmed = true;
+
+		UndoResult outer = await (outerIsRedo ? history.RedoAsync(Token) : history.UndoAsync(Token));
+
+		Assert.IsNotNull(nested, "The nested call waited for the lane of the run that made it.");
+		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
+		Assert.AreEqual(expectedDescription, nested.Description);
+		Assert.Contains("inside a run", nested.Message ?? string.Empty);
+
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+
+		if (outerIsRedo)
+		{
+			Assert.AreSequenceEqual(["running", "older"], [.. history.UndoDescriptions]);
+			Assert.IsFalse(history.CanRedo);
+		}
+		else
+		{
+			Assert.AreSequenceEqual(["older"], [.. history.UndoDescriptions]);
+			Assert.AreSequenceEqual(["running"], [.. history.RedoDescriptions]);
+		}
+
+		Assert.AreSequenceEqual(
+			[(UndoOutcome.Refused, nestedIsRedo), (UndoOutcome.Applied, outerIsRedo)],
+			[.. completed.Select(args => (args.Result.Outcome, args.IsRedo))]
+		);
+
+		isArmed = false;
+
+		UndoResult next = await (outerIsRedo ? history.UndoAsync(Token) : history.RedoAsync(Token)).AsTask().WaitAsync(s_timeout, Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, next.Outcome, "The refusal left the lane free for the next run.");
+	}
+
+	[TestMethod]
+	public async Task UndoHereOnlyAsync_FromInsideTheEntryOfARunOnTheHistory_IsRefusedAtOnce()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		UndoResult? nested = null;
+
+		history.Record(new RecordingUndoEntry("older"));
+
+		history.Record(
+			UndoEntryFactory.Create(
+				"running",
+
+				async cancellationToken =>
+				{
+					nested = await AnswerOrNullAsync(history.UndoHereOnlyAsync(cancellationToken));
+				},
+
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		UndoResult outer = await history.UndoAsync(Token);
+
+		Assert.IsNotNull(nested, "The nested call waited for the lane of the run that made it.");
+		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+		Assert.AreSequenceEqual(["older"], [.. history.UndoDescriptions]);
+	}
+
+	[TestMethod]
+	public async Task ACallOfAnotherHistoryOfASpanningEntry_IsRefusedAtOnceBecauseTheRunHoldsEveryHistoryOfTheEntry()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		UndoResult? nested = null;
+
+		using (tracker.BeginGroup("Rename symbol"))
+		{
+			a.Record(
+				UndoEntryFactory.Create(
+					"change a",
+
+					async cancellationToken =>
+					{
+						nested = await AnswerOrNullAsync(b.UndoAsync(cancellationToken));
+					},
+
+					_ => ValueTask.CompletedTask
+				)
+			);
+
+			b.Record(new RecordingUndoEntry("change b"));
+		}
+
+		UndoResult outer = await a.UndoAsync(Token);
+
+		Assert.IsNotNull(nested, "The nested call waited for the lane that the spanning run holds.");
+		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
+		Assert.AreEqual("Rename symbol", nested.Description);
+
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+		Assert.IsFalse(a.CanUndo || b.CanUndo);
+		Assert.AreEqual("Rename symbol", b.NextRedoDescription);
+	}
+
+	[TestMethod]
+	public async Task ACallOfTheFirstHistoryFromInsideARunThatTheFirstRunStarted_IsRefusedToo()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory first = tracker.CreateHistory("first");
+		UndoHistory second = tracker.CreateHistory("second");
+
+		UndoResult? nested = null;
+
+		first.Record(new RecordingUndoEntry("older"));
+
+		first.Record(
+			UndoEntryFactory.Create(
+				"first step",
+
+				async cancellationToken =>
+				{
+					_ = await second.UndoAsync(cancellationToken);
+				},
+
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		second.Record(
+			UndoEntryFactory.Create(
+				"second step",
+
+				async cancellationToken =>
+				{
+					nested = await AnswerOrNullAsync(first.UndoAsync(cancellationToken));
+				},
+
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		UndoResult outer = await first.UndoAsync(Token);
+
+		Assert.IsNotNull(nested, "The nested call waited for the lane of the first run, which waits for the second run.");
+		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
+
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+		Assert.AreSequenceEqual(["older"], [.. first.UndoDescriptions]);
+		Assert.IsFalse(second.CanUndo);
+	}
+
+	[TestMethod]
+	[DataRow("undo", DisplayName = "an undo whose newest entry spans a held history")]
+	[DataRow("undo here only", DisplayName = "an undo here only whose newest entry spans a held history")]
+	[DataRow("redo", DisplayName = "a redo whose newest entry spans a held history")]
+	public async Task ACallOfAFreeHistoryWhoseNextEntrySpansAHeldHistory_IsRefusedAtOnce(string call)
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory first = tracker.CreateHistory("first");
+		UndoHistory second = tracker.CreateHistory("second");
+
+		UndoResult? nested = null;
+
+		IUndoEntry running = UndoEntryFactory.Create(
+			"running",
+
+			async cancellationToken =>
+			{
+				nested = await AnswerOrNullAsync(
+					call switch
+					{
+						"undo" => second.UndoAsync(cancellationToken),
+						"undo here only" => second.UndoHereOnlyAsync(cancellationToken),
+						_ => second.RedoAsync(cancellationToken),
+					}
+				);
+			},
+
+			_ => ValueTask.CompletedTask
+		);
+
+		// The redo case needs the spanning step undone, and an entry of the first history below it for the run to move.
+		if (call == "redo")
+			first.Record(running);
+
+		using (tracker.BeginGroup("Spanning step"))
+		{
+			first.Record(new RecordingUndoEntry("part of the first"));
+			second.Record(new RecordingUndoEntry("part of the second"));
+		}
+
+		if (call == "redo")
+			Assert.AreEqual(UndoOutcome.Applied, (await second.UndoAsync(Token)).Outcome);
+		else
+			first.Record(running);
+
+		UndoResult outer = await first.UndoAsync(Token);
+
+		Assert.IsNotNull(nested, "The nested call waited for the lane that the run holds, which the spanning entry covers.");
+		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
+		Assert.AreEqual("Spanning step", nested.Description);
+
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+
+		string? stillThere = call == "redo" ? second.NextRedoDescription : second.NextUndoDescription;
+
+		Assert.AreEqual("Spanning step", stillThere, "The refusal left the spanning step as it was.");
+	}
+
+	[TestMethod]
+	public async Task AnUndoOfAnotherHistoryFromInsideARun_IsNotRefusedBecauseTheRunDoesNotHoldIt()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory document = tracker.CreateHistory("document");
+		UndoHistory explorer = tracker.CreateHistory("explorer");
+
+		UndoResult? nested = null;
+
+		explorer.Record(new RecordingUndoEntry("move"));
+
+		document.Record(
+			UndoEntryFactory.Create(
+				"typing",
+
+				async cancellationToken =>
+				{
+					nested = await AnswerOrNullAsync(explorer.UndoAsync(cancellationToken));
+				},
+
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		UndoResult outer = await document.UndoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+		Assert.IsNotNull(nested);
+		Assert.AreEqual(UndoOutcome.Applied, nested.Outcome, nested.Message);
+		Assert.IsFalse(explorer.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task AHandlerOfChangedOfAnotherHistory_ThatBlocksOnAnUndoOfTheRunningHistory_IsRefusedAtOnce()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory document = tracker.CreateHistory("document");
+		UndoHistory other = tracker.CreateHistory("other");
+
+		UndoResult? fromHandler = null;
+
+		other.Record(new RecordingUndoEntry("other step"));
+		document.Record(new RecordingUndoEntry("older"));
+		document.Record(UndoEntryFactory.Create("running", other.Clear, () => { }));
+
+		other.Changed += (_, _) =>
+		{
+			Task<UndoResult> nested = document.UndoAsync(Token).AsTask();
+
+			if (nested.Wait(s_timeout, Token))
+				fromHandler = nested.Result;
+		};
+
+		UndoResult outer = await document.UndoAsync(Token);
+
+		Assert.IsNotNull(fromHandler, "The handler that the run raised waited for the lane of the run.");
+		Assert.AreEqual(UndoOutcome.Refused, fromHandler.Outcome);
+
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+		Assert.AreSequenceEqual(["older"], [.. document.UndoDescriptions]);
+	}
+
+	[TestMethod]
+	public async Task AHandlerOfChangedOfTheHistory_ThatBlocksOnAnUndo_RunsItAfterTheRunThatRaisedTheEvent()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		UndoResult? fromHandler = null;
+		int armed = 0;
+
+		history.Record(new RecordingUndoEntry("older"));
+		history.Record(new RecordingUndoEntry("newer"));
+
+		history.Changed += (_, _) =>
+		{
+			if (Interlocked.Exchange(ref armed, 0) == 0)
+				return;
+
+			Task<UndoResult> nested = history.UndoAsync(Token).AsTask();
+
+			if (nested.Wait(s_timeout, Token))
+				fromHandler = nested.Result;
+		};
+
+		armed = 1;
+
+		UndoResult outer = await history.UndoAsync(Token).AsTask().WaitAsync(s_timeout, Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+
+		Assert.IsNotNull(fromHandler, "The handler waited for a run that had ended.");
+		Assert.AreEqual(UndoOutcome.Applied, fromHandler.Outcome, "The event follows the run, so the undo of the handler is a run of its own.");
+		Assert.AreEqual("older", fromHandler.Description);
+
+		Assert.IsFalse(history.CanUndo);
+		Assert.AreSequenceEqual(["older", "newer"], [.. history.RedoDescriptions]);
+	}
+
+	[TestMethod]
+	public async Task AFlowThatOutlivesTheRun_MayUndoAgain()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		ExecutionContext? captured = null;
+
+		history.Record(new RecordingUndoEntry("older"));
+		history.Record(UndoEntryFactory.Create("running", () => captured = ExecutionContext.Capture(), () => { }));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync(Token)).Outcome);
+		Assert.IsNotNull(captured);
+
+		Task<UndoResult>? later = null;
+
+		ExecutionContext.Run(captured, _ => later = history.UndoAsync(Token).AsTask(), state: null);
+
+		Assert.IsNotNull(later);
+
+		UndoResult result = await later.WaitAsync(s_timeout, Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, "The run ended, so the flow that it started no longer belongs to it.");
+		Assert.AreEqual("older", result.Description);
+	}
+
+	[TestMethod]
+	public async Task AnUndoStartedWithoutTheExecutionContext_QueuesBehindTheRunInsteadOfBeingRefused()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		TaskCompletionSource<bool> asked = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		Task<UndoResult>? later = null;
+
+		history.Record(new RecordingUndoEntry("older"));
+
+		history.Record(
+			UndoEntryFactory.Create(
+				"running",
+
+				async cancellationToken =>
+				{
+					// The answer of a call is decided before the call returns, so the entry reads it once the task has asked.
+					using (ExecutionContext.SuppressFlow())
+					{
+						later = Task.Run(
+							async () =>
+							{
+								ValueTask<UndoResult> call = history.UndoAsync(cancellationToken);
+
+								asked.SetResult(call.IsCompleted);
+								return await call;
+							},
+
+							cancellationToken
+						);
+					}
+
+					_ = await asked.Task.WaitAsync(s_timeout, cancellationToken);
+				},
+
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		UndoResult outer = await history.UndoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+		Assert.IsNotNull(later);
+		Assert.IsFalse(await asked.Task, "The undo that the run did not carry waits for the lane of the run instead of answering at once.");
+
+		UndoResult result = await later.WaitAsync(s_timeout, Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
+		Assert.AreEqual("older", result.Description);
+	}
+
+	[TestMethod]
+	public async Task ACallFromTheCheckOfTheRunningEntry_IsRefusedAtOnce()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		UndoResult? nested = null;
+
+		history.Record(new RecordingUndoEntry("older"));
+
+		history.Record(
+			new CheckingEntry(
+				"running",
+
+				async () =>
+				{
+					nested = await AnswerOrNullAsync(history.UndoAsync(Token));
+					return UndoReadiness.Ready;
+				}
+			)
+		);
+
+		UndoResult outer = await history.UndoAsync(Token);
+
+		Assert.IsNotNull(nested, "The nested call waited for the lane of the run whose check made it.");
+		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+		Assert.AreSequenceEqual(["older"], [.. history.UndoDescriptions]);
+	}
+
+	[TestMethod]
+	public async Task ACallFromAnEntryOnADispatcherThread_IsRefusedAtOnceBecauseTheRunMarksThatThread()
+	{
+		using DedicatedThreadDispatcher dispatcher = new("undo reentry thread");
+
+		UndoHistory history = new UndoTracker().CreateHistory("document", new UndoHistoryOptions { Dispatcher = dispatcher });
+		UndoOutcome? nestedOutcome = null;
+
+		history.Record(new RecordingUndoEntry("older") { Dispatcher = dispatcher });
+
+		history.Record(
+			new RecordingUndoEntry("running")
+			{
+				Dispatcher = dispatcher,
+
+				// The call decides at once, so a call that is queued is not complete when it returns.
+				OnUndo = () =>
+				{
+					ValueTask<UndoResult> call = history.UndoAsync(Token);
+					nestedOutcome = call.IsCompleted ? call.Result.Outcome : UndoOutcome.Unknown;
+				},
+			}
+		);
+
+		UndoResult outer = await history.UndoAsync(Token).AsTask().WaitAsync(s_timeout, Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+		Assert.AreEqual(UndoOutcome.Refused, nestedOutcome);
+	}
+
+	private sealed class CheckingEntry(string description, Func<ValueTask<UndoReadiness>> check) : IUndoEntry
+	{
+		public string Description { get; } = description;
+
+		public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => check();
+
+		public ValueTask UndoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+
+		public ValueTask RedoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+	}
+}

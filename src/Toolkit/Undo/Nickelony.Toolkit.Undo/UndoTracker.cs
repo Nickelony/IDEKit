@@ -528,7 +528,7 @@ public sealed class UndoTracker
 	internal async ValueTask<UndoResult> RunAsync(UndoHistory history, bool redo, bool hereOnly, CancellationToken cancellationToken)
 	{
 		UndoChangeSet changes = new();
-		UndoRunner runner = new(tracker: this, history, redo, hereOnly, changes);
+		UndoRunner runner = new(tracker: this, history, redo, hereOnly, changes, outer: ActiveRun);
 
 		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 

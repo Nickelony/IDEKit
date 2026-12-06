@@ -14,10 +14,11 @@ public enum UndoOutcome
 
 	/// <summary>
 	/// The entry did not run: a check said it is blocked or obsolete, the entry reported
-	/// that it changed nothing, or a spanning entry has an entry above it.
+	/// that it changed nothing, a spanning entry has an entry above it, or the call came from inside a run that holds
+	/// the history or a history that its next entry spans.
 	/// </summary>
 	/// <remarks>
-	/// A blocked entry stays, and an obsolete one is dropped.
+	/// A blocked entry stays, and an obsolete one is dropped. A call from inside a run changes nothing.
 	/// </remarks>
 	Refused = 3,
 

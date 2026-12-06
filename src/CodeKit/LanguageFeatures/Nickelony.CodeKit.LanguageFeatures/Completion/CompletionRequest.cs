@@ -80,7 +80,7 @@ public sealed record CompletionRequest
 	/// <summary>
 	/// The current document snapshot text; a request built over a snapshot copies it on the first read.
 	/// </summary>
-	public string DocumentText => _documentText ??= Snapshot is { } snapshot ? snapshot.GetText(0, snapshot.TextLength) : string.Empty;
+	public string DocumentText => _documentText ??= Snapshot?.GetText() ?? string.Empty;
 
 	/// <summary>
 	/// The snapshot the request was built over, or <see langword="null"/> for a request built over text.
