@@ -457,10 +457,11 @@ internal sealed class DragAndDropAttacher : IDisposable
 			if (pressed is not null && !items.Any(item => Equals(item, pressed)))
 				items = [pressed];
 
-			// The items leave the list that holds the pressed one, so a selection that spans two parents of a tree drags the siblings of the pressed item.
+			// The items leave the list that holds the pressed one, so a tree drags the siblings of the pressed item, and a node that is selected with
+			// its child drags alone.
 			origin = pressed is null ? _layout.List : _layout.GetListOf(pressed);
 
-			if (origin is not null && !ReferenceEquals(origin, _layout.List))
+			if (origin is not null && ItemsControlSeam.IsTree(_element))
 				items = [.. items.Where(origin.Contains)];
 
 			// A flat list numbers its containers like its list, and the row of a tree does not.
