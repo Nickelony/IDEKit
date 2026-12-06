@@ -319,6 +319,9 @@ Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.LocalWritableFi
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.ReadDirectory(string! path) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
 Nickelony.Toolkit.FileOperations.LocalWritableFileTreeFileSystem.ReadText(string! path) -> string?
+Nickelony.Toolkit.FileOperations.SingleAnswerConflictResolver
+Nickelony.Toolkit.FileOperations.SingleAnswerConflictResolver.ResolveAsync(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileConflict!>! conflicts, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileConflictPolicy>!>!
+Nickelony.Toolkit.FileOperations.SingleAnswerConflictResolver.SingleAnswerConflictResolver(System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileOperations.FileConflict!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Toolkit.FileOperations.FileConflictPolicy>!>! askAsync) -> void
 override Nickelony.Toolkit.FileOperations.FileConflict.Equals(object? obj) -> bool
 override Nickelony.Toolkit.FileOperations.FileConflict.GetHashCode() -> int
 override Nickelony.Toolkit.FileOperations.FileConflict.ToString() -> string!

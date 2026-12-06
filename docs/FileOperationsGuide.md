@@ -58,6 +58,10 @@ With no resolver, every conflict keeps both. Overwrite replaces a folder as a wh
 file of the old folder that the new one lacks is gone. A keep-both name appends " copy" to the whole name of a folder,
 so `my.folder` becomes `my.folder copy`, and puts it before the extension of a file.
 
+A host that asks the user once for all the conflicts passes a `SingleAnswerConflictResolver` with the callback that
+shows the question. The resolver gives every conflict that answer, so the list never has the wrong length, which would
+cancel the operation without a word. A host that answers each conflict on its own implements `IFileConflictResolver`.
+
 ## When a step fails
 
 `LocalWritableFileTreeFileSystem` handles a failed step by its kind:
