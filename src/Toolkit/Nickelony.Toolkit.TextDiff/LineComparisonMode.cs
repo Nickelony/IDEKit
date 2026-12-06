@@ -20,12 +20,21 @@ public enum LineComparisonMode
 	/// <summary>Lines that differ only in their line terminator are equal.</summary>
 	IgnoreLineTerminators = 1,
 
-	/// <summary>Lines that differ only in the whitespace and the line terminator at their end are equal.</summary>
+	/// <summary>
+	/// Lines that differ only in the whitespace and the line terminator at their end are equal; only whether a line
+	/// ends with a terminator is compared.
+	/// </summary>
 	IgnoreTrailingWhitespace = 2,
 
-	/// <summary>Lines that differ only in the whitespace at their start and end are equal.</summary>
+	/// <summary>
+	/// Lines that differ only in the whitespace at their start and end are equal; only whether a line ends with a
+	/// terminator is compared.
+	/// </summary>
 	IgnoreSurroundingWhitespace = 3,
 
-	/// <summary>Lines that differ only in their whitespace are equal, wherever the whitespace sits.</summary>
+	/// <summary>
+	/// Lines that differ only in their whitespace are equal, wherever the whitespace sits; only whether a line ends with
+	/// a terminator is compared.
+	/// </summary>
 	IgnoreAllWhitespace = 4,
 }
