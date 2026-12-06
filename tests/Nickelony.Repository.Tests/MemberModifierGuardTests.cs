@@ -84,7 +84,7 @@ public sealed class MemberModifierGuardTests
 
 		(
 			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Requests/LatestRequestGate.cs: LatestRequestGate.RunCoreAsync",
-			"The public entry points forward to this asynchronous member, so the guard faults the task they return."
+			"RunIfAsync is the only caller that relies on this guard, because RunAsync checks the delegates itself, so for RunIfAsync the guard faults the task it returns."
 		),
 
 		(

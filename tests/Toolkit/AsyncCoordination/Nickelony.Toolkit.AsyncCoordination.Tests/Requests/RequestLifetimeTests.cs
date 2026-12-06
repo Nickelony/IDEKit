@@ -52,6 +52,18 @@ public sealed class RequestLifetimeTests
 	}
 
 	[TestMethod]
+	public void RunAsync_NullDelegates_ThrowBeforeTheTaskIsReturned()
+	{
+		using var lifetime = new RequestLifetime();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = lifetime.RunAsync<int, int>(state: 0, computeAsync: null!, apply: static _ => { }));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			_ = lifetime.RunAsync<int, int>(state: 0, computeAsync: static (_, _) => Task.FromResult(0), apply: null!)
+		);
+	}
+
+	[TestMethod]
 	public void RunAsync_ContinueOnCapturedContextFalse_CompletesWithoutATurnOfTheCapturedContext()
 	{
 		using var lifetime = new RequestLifetime();
