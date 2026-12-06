@@ -69,8 +69,8 @@ internal static class FileOperationFilterMatcher
 
 		bool kindMatches = filter.Pattern.Matches switch
 		{
-			"file" => !file.IsFolder,
-			"folder" => file.IsFolder,
+			FileOperationPatternKind.File => !file.IsFolder,
+			FileOperationPatternKind.Folder => file.IsFolder,
 			_ => true,
 		};
 

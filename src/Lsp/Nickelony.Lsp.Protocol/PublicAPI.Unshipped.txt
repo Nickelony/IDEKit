@@ -488,6 +488,9 @@ Nickelony.Lsp.Protocol.FileOperationFilterPayload.Pattern.get -> Nickelony.Lsp.P
 Nickelony.Lsp.Protocol.FileOperationFilterPayload.Pattern.init -> void
 Nickelony.Lsp.Protocol.FileOperationFilterPayload.Scheme.get -> string?
 Nickelony.Lsp.Protocol.FileOperationFilterPayload.Scheme.init -> void
+Nickelony.Lsp.Protocol.FileOperationPatternKind
+Nickelony.Lsp.Protocol.FileOperationPatternKind.File = 0 -> Nickelony.Lsp.Protocol.FileOperationPatternKind
+Nickelony.Lsp.Protocol.FileOperationPatternKind.Folder = 1 -> Nickelony.Lsp.Protocol.FileOperationPatternKind
 Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload
 Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.Deconstruct(out bool IgnoreCase) -> void
 Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.Equals(Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload other) -> bool
@@ -496,13 +499,13 @@ Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.FileOperationPatternOp
 Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.IgnoreCase.get -> bool
 Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload.IgnoreCase.init -> void
 Nickelony.Lsp.Protocol.FileOperationPatternPayload
-Nickelony.Lsp.Protocol.FileOperationPatternPayload.Deconstruct(out string! Glob, out string? Matches, out Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload? Options) -> void
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.Deconstruct(out string! Glob, out Nickelony.Lsp.Protocol.FileOperationPatternKind? Matches, out Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload? Options) -> void
 Nickelony.Lsp.Protocol.FileOperationPatternPayload.Equals(Nickelony.Lsp.Protocol.FileOperationPatternPayload other) -> bool
 Nickelony.Lsp.Protocol.FileOperationPatternPayload.FileOperationPatternPayload() -> void
-Nickelony.Lsp.Protocol.FileOperationPatternPayload.FileOperationPatternPayload(string! Glob, string? Matches, Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload? Options) -> void
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.FileOperationPatternPayload(string! Glob, Nickelony.Lsp.Protocol.FileOperationPatternKind? Matches, Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload? Options) -> void
 Nickelony.Lsp.Protocol.FileOperationPatternPayload.Glob.get -> string!
 Nickelony.Lsp.Protocol.FileOperationPatternPayload.Glob.init -> void
-Nickelony.Lsp.Protocol.FileOperationPatternPayload.Matches.get -> string?
+Nickelony.Lsp.Protocol.FileOperationPatternPayload.Matches.get -> Nickelony.Lsp.Protocol.FileOperationPatternKind?
 Nickelony.Lsp.Protocol.FileOperationPatternPayload.Matches.init -> void
 Nickelony.Lsp.Protocol.FileOperationPatternPayload.Options.get -> Nickelony.Lsp.Protocol.FileOperationPatternOptionsPayload?
 Nickelony.Lsp.Protocol.FileOperationPatternPayload.Options.init -> void
@@ -1806,12 +1809,16 @@ static Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.operator ==(Nickelon
 ~override Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DocumentRangeFormattingParams.ToString() -> string
+Nickelony.Lsp.Protocol.DocumentHighlightKind
+Nickelony.Lsp.Protocol.DocumentHighlightKind.Read = 2 -> Nickelony.Lsp.Protocol.DocumentHighlightKind
+Nickelony.Lsp.Protocol.DocumentHighlightKind.Text = 1 -> Nickelony.Lsp.Protocol.DocumentHighlightKind
+Nickelony.Lsp.Protocol.DocumentHighlightKind.Write = 3 -> Nickelony.Lsp.Protocol.DocumentHighlightKind
 Nickelony.Lsp.Protocol.DocumentHighlightPayload
-Nickelony.Lsp.Protocol.DocumentHighlightPayload.Deconstruct(out Nickelony.Lsp.Protocol.RangePayload? Range, out int? Kind) -> void
+Nickelony.Lsp.Protocol.DocumentHighlightPayload.Deconstruct(out Nickelony.Lsp.Protocol.RangePayload? Range, out Nickelony.Lsp.Protocol.DocumentHighlightKind? Kind) -> void
 Nickelony.Lsp.Protocol.DocumentHighlightPayload.DocumentHighlightPayload() -> void
-Nickelony.Lsp.Protocol.DocumentHighlightPayload.DocumentHighlightPayload(Nickelony.Lsp.Protocol.RangePayload? Range, int? Kind = null) -> void
+Nickelony.Lsp.Protocol.DocumentHighlightPayload.DocumentHighlightPayload(Nickelony.Lsp.Protocol.RangePayload? Range, Nickelony.Lsp.Protocol.DocumentHighlightKind? Kind = null) -> void
 Nickelony.Lsp.Protocol.DocumentHighlightPayload.Equals(Nickelony.Lsp.Protocol.DocumentHighlightPayload other) -> bool
-Nickelony.Lsp.Protocol.DocumentHighlightPayload.Kind.get -> int?
+Nickelony.Lsp.Protocol.DocumentHighlightPayload.Kind.get -> Nickelony.Lsp.Protocol.DocumentHighlightKind?
 Nickelony.Lsp.Protocol.DocumentHighlightPayload.Kind.init -> void
 Nickelony.Lsp.Protocol.DocumentHighlightPayload.Range.get -> Nickelony.Lsp.Protocol.RangePayload?
 Nickelony.Lsp.Protocol.DocumentHighlightPayload.Range.init -> void
@@ -1881,6 +1888,9 @@ static Nickelony.Lsp.Protocol.DocumentLinkPayload.operator !=(Nickelony.Lsp.Prot
 static Nickelony.Lsp.Protocol.DocumentLinkPayload.operator ==(Nickelony.Lsp.Protocol.DocumentLinkPayload? left, Nickelony.Lsp.Protocol.DocumentLinkPayload? right) -> bool
 ~override Nickelony.Lsp.Protocol.DocumentLinkParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DocumentLinkParams.ToString() -> string
+Nickelony.Lsp.Protocol.InlayHintKind
+Nickelony.Lsp.Protocol.InlayHintKind.Parameter = 2 -> Nickelony.Lsp.Protocol.InlayHintKind
+Nickelony.Lsp.Protocol.InlayHintKind.Type = 1 -> Nickelony.Lsp.Protocol.InlayHintKind
 Nickelony.Lsp.Protocol.InlayHintLabelPartPayload
 Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.<Clone>$() -> Nickelony.Lsp.Protocol.InlayHintLabelPartPayload!
 Nickelony.Lsp.Protocol.InlayHintLabelPartPayload.Command.get -> Nickelony.Lsp.Protocol.CommandPayload?
@@ -1916,7 +1926,7 @@ Nickelony.Lsp.Protocol.InlayHintPayload.Data.get -> System.Text.Json.JsonElement
 Nickelony.Lsp.Protocol.InlayHintPayload.Data.init -> void
 Nickelony.Lsp.Protocol.InlayHintPayload.Equals(Nickelony.Lsp.Protocol.InlayHintPayload? other) -> bool
 Nickelony.Lsp.Protocol.InlayHintPayload.InlayHintPayload() -> void
-Nickelony.Lsp.Protocol.InlayHintPayload.Kind.get -> int?
+Nickelony.Lsp.Protocol.InlayHintPayload.Kind.get -> Nickelony.Lsp.Protocol.InlayHintKind?
 Nickelony.Lsp.Protocol.InlayHintPayload.Kind.init -> void
 Nickelony.Lsp.Protocol.InlayHintPayload.Label.get -> Nickelony.Lsp.Protocol.InlayHintLabelPayload?
 Nickelony.Lsp.Protocol.InlayHintPayload.Label.init -> void

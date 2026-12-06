@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.InlayHints;
 using Nickelony.CodeKit.Text;
-using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
@@ -15,13 +14,13 @@ public sealed class InlayHintProviderTests
 
 	private static readonly DocumentUri s_documentUri = TestDocumentUris.Of(TestPaths.Script("a.lua"));
 
-	private static InlayHintPayload Payload(object shape) => TestPayloads.Deserialize<InlayHintPayload>(shape);
+	private static Protocol.InlayHintPayload Payload(object shape) => TestPayloads.Deserialize<Protocol.InlayHintPayload>(shape);
 
 	private static object PositionOf(int line, int character) => new { line, character };
 
 	private static InlayHintRequest Request(TextRange? range = null) => new(s_documentUri, Document, range ?? new TextRange(0, Document.Length));
 
-	private static IReadOnlyList<InlayHintPayload> HintWithoutATooltip()
+	private static IReadOnlyList<Protocol.InlayHintPayload> HintWithoutATooltip()
 	{
 		return
 		[
@@ -82,7 +81,7 @@ public sealed class InlayHintProviderTests
 
 			RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 
-			Assert.AreEqual(LspMethodNames.InlayHint, request.Method);
+			Assert.AreEqual(Protocol.LspMethodNames.InlayHint, request.Method);
 			Assert.IsNull(request.Offset);
 			Assert.IsNull(request.FallbackValue, "A request that fails must not remove the hints on show.");
 			Assert.IsNotNull(request.SupportsRequest);
@@ -119,7 +118,7 @@ public sealed class InlayHintProviderTests
 		using (host)
 		{
 			pipeline.Response =
-				(IReadOnlyList<InlayHintPayload>)
+				(IReadOnlyList<Protocol.InlayHintPayload>)
 					[
 						Payload(
 							new
@@ -171,7 +170,7 @@ public sealed class InlayHintProviderTests
 		using (host)
 		{
 			pipeline.Response =
-				(IReadOnlyList<InlayHintPayload>)
+				(IReadOnlyList<Protocol.InlayHintPayload>)
 					[
 						Payload(
 							new
@@ -196,7 +195,7 @@ public sealed class InlayHintProviderTests
 		using (host)
 		{
 			pipeline.Response =
-				(IReadOnlyList<InlayHintPayload>)
+				(IReadOnlyList<Protocol.InlayHintPayload>)
 					[
 						Payload(new { label = "no position" }),
 						Payload(new { position = PositionOf(0, 4) }),
@@ -235,7 +234,7 @@ public sealed class InlayHintProviderTests
 		using (host)
 		{
 			pipeline.Response =
-				(IReadOnlyList<InlayHintPayload>)
+				(IReadOnlyList<Protocol.InlayHintPayload>)
 					[
 						Payload(
 							new
@@ -267,7 +266,7 @@ public sealed class InlayHintProviderTests
 
 			var foreignOffer = new InlayHint(0, "x")
 			{
-				Data = new InlayHintOffer(new InlayHintPayload(), Owner: new object(), ConnectionGeneration: Generation),
+				Data = new InlayHintOffer(new Protocol.InlayHintPayload(), Owner: new object(), ConnectionGeneration: Generation),
 			};
 
 			Assert.AreSame(bare, await provider.ResolveAsync(bare, TestContext.CancellationToken).ConfigureAwait(false));
@@ -315,7 +314,7 @@ public sealed class InlayHintProviderTests
 	{
 		object? sent = null;
 
-		InlayHintPayload answer = Payload(
+		Protocol.InlayHintPayload answer = Payload(
 			new
 			{
 				position = PositionOf(9, 9),
@@ -328,7 +327,7 @@ public sealed class InlayHintProviderTests
 			client.SendRequestHandler = (method, parameters, _) =>
 			{
 				sent = parameters;
-				return Task.FromResult<object?>(method == LspMethodNames.InlayHintResolve ? answer : null);
+				return Task.FromResult<object?>(method == Protocol.LspMethodNames.InlayHintResolve ? answer : null);
 			}
 		);
 
@@ -355,7 +354,7 @@ public sealed class InlayHintProviderTests
 	[TestMethod]
 	public async Task ResolveAsync_WhenTheConnectionChangesWhileTheServerComputes_DiscardsTheAnswer()
 	{
-		InlayHintPayload answer = Payload(
+		Protocol.InlayHintPayload answer = Payload(
 			new
 			{
 				position = PositionOf(0, 4),

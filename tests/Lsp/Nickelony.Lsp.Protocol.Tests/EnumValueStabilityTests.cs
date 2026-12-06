@@ -72,8 +72,19 @@ public sealed class EnumValueStabilityTests
 	public void DiagnosticTagValues_AreStable() => AssertPinnedValues((DiagnosticTag.Unnecessary, 1), (DiagnosticTag.Deprecated, 2));
 
 	[TestMethod]
+	public void DocumentHighlightKindValues_AreStable() =>
+		AssertPinnedValues((DocumentHighlightKind.Text, 1), (DocumentHighlightKind.Read, 2), (DocumentHighlightKind.Write, 3));
+
+	[TestMethod]
 	public void FileChangeTypeValues_AreStable() =>
 		AssertPinnedValues((FileChangeType.Created, 1), (FileChangeType.Changed, 2), (FileChangeType.Deleted, 3));
+
+	[TestMethod]
+	public void FileOperationPatternKindValues_AreStable() =>
+		AssertPinnedValues((FileOperationPatternKind.File, 0), (FileOperationPatternKind.Folder, 1));
+
+	[TestMethod]
+	public void InlayHintKindValues_AreStable() => AssertPinnedValues((InlayHintKind.Type, 1), (InlayHintKind.Parameter, 2));
 
 	[TestMethod]
 	public void InlineCompletionTriggerKindValues_AreStable() =>

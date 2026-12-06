@@ -15,12 +15,13 @@ public readonly record struct FileOperationFilterPayload(
 /// <summary>Represents the pattern of a file operation filter.</summary>
 /// <param name="Glob">The glob pattern, in the grammar of the specification.</param>
 /// <param name="Matches">
-/// Whether the pattern selects files (<c>file</c>), folders (<c>folder</c>), or both when it is <see langword="null"/>.
+/// Whether the pattern selects files, folders, or both when it is <see langword="null"/>; a string that the protocol
+/// does not define reads as <see langword="null"/>.
 /// </param>
 /// <param name="Options">The matching options, or <see langword="null"/> for the defaults.</param>
 public readonly record struct FileOperationPatternPayload(
 	[property: JsonPropertyName("glob")] string Glob,
-	[property: JsonPropertyName("matches")] string? Matches,
+	[property: JsonPropertyName("matches")] [property: JsonConverter(typeof(FileOperationPatternKindJsonConverter))] FileOperationPatternKind? Matches,
 	[property: JsonPropertyName("options")] FileOperationPatternOptionsPayload? Options
 );
 

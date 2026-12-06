@@ -1,6 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentHighlights;
 using Nickelony.CodeKit.Text;
-using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
@@ -12,8 +11,8 @@ public sealed class DocumentHighlightProviderTests
 
 	private static readonly DocumentUri s_documentUri = TestDocumentUris.Of(TestPaths.Script("a.lua"));
 
-	private static DocumentHighlightPayload Payload(int line, int start, int end, int? kind) =>
-		new(new RangePayload(new PositionPayload(line, start), new PositionPayload(line, end)), kind);
+	private static Protocol.DocumentHighlightPayload Payload(int line, int start, int end, Protocol.DocumentHighlightKind? kind) =>
+		new(new Protocol.RangePayload(new Protocol.PositionPayload(line, start), new Protocol.PositionPayload(line, end)), kind);
 
 	[TestMethod]
 	public async Task GetDocumentHighlightsAsync_SendsThePositionOfTheCaretGatedOnTheFlag()
@@ -26,7 +25,7 @@ public sealed class DocumentHighlightProviderTests
 
 		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 
-		Assert.AreEqual(LspMethodNames.DocumentHighlight, request.Method);
+		Assert.AreEqual(Protocol.LspMethodNames.DocumentHighlight, request.Method);
 		Assert.AreEqual(new TextPosition(1, 6), request.Position);
 		Assert.AreEqual(1, request.Parameters.GetProperty("position").GetProperty("line").GetInt32());
 		Assert.IsNotNull(request.SupportsRequest);
@@ -51,12 +50,13 @@ public sealed class DocumentHighlightProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
 			Response =
-				(IReadOnlyList<DocumentHighlightPayload>)
+				(IReadOnlyList<Protocol.DocumentHighlightPayload>)
 					[
-						Payload(line: 0, start: 6, end: 11, kind: 3),
-						Payload(line: 1, start: 0, end: 5, kind: 2),
-						Payload(line: 1, start: 8, end: 13, kind: 1),
+						Payload(line: 0, start: 6, end: 11, kind: Protocol.DocumentHighlightKind.Write),
+						Payload(line: 1, start: 0, end: 5, kind: Protocol.DocumentHighlightKind.Read),
+						Payload(line: 1, start: 8, end: 13, kind: Protocol.DocumentHighlightKind.Text),
 						Payload(line: 1, start: 14, end: 15, kind: null),
+						Payload(line: 1, start: 16, end: 17, kind: (Protocol.DocumentHighlightKind)9),
 					],
 		};
 
@@ -70,6 +70,7 @@ public sealed class DocumentHighlightProviderTests
 				new DocumentHighlight(TextRange.FromBounds(16, 21), DocumentHighlightKind.Read),
 				new DocumentHighlight(TextRange.FromBounds(24, 29), DocumentHighlightKind.Text),
 				new DocumentHighlight(TextRange.FromBounds(30, 31), DocumentHighlightKind.Text),
+				new DocumentHighlight(TextRange.FromBounds(32, 33), DocumentHighlightKind.Text),
 			],
 
 			[.. highlights]
@@ -79,13 +80,20 @@ public sealed class DocumentHighlightProviderTests
 	[TestMethod]
 	public async Task GetDocumentHighlightsAsync_LeavesOutAnOccurrenceWithoutAUsableRange()
 	{
-		var reversed = new DocumentHighlightPayload(new RangePayload(new PositionPayload(1, 5), new PositionPayload(1, 2)), 2);
+		var reversed = new Protocol.DocumentHighlightPayload(
+			new Protocol.RangePayload(new Protocol.PositionPayload(1, 5), new Protocol.PositionPayload(1, 2)),
+			Protocol.DocumentHighlightKind.Read
+		);
 
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
 			Response =
-				(IReadOnlyList<DocumentHighlightPayload>)
-					[new DocumentHighlightPayload(null, 2), reversed, Payload(line: 0, start: 6, end: 11, kind: 2)],
+				(IReadOnlyList<Protocol.DocumentHighlightPayload>)
+					[
+						new Protocol.DocumentHighlightPayload(null, Protocol.DocumentHighlightKind.Read),
+						reversed,
+						Payload(line: 0, start: 6, end: 11, kind: Protocol.DocumentHighlightKind.Read),
+					],
 		};
 
 		IReadOnlyList<DocumentHighlight> highlights = await new DocumentHighlightProvider(pipeline).GetDocumentHighlightsAsync(

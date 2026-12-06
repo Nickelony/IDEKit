@@ -24,7 +24,7 @@ public sealed class FileOperationsCapabilityTests
 		Assert.AreEqual(
 			new FileOperationFilterPayload(
 				"file",
-				new FileOperationPatternPayload("**/*.lua", "file", new FileOperationPatternOptionsPayload(IgnoreCase: true))
+				new FileOperationPatternPayload("**/*.lua", FileOperationPatternKind.File, new FileOperationPatternOptionsPayload(IgnoreCase: true))
 			),
 
 			operations.DidRename!.Value.Filters![0]
