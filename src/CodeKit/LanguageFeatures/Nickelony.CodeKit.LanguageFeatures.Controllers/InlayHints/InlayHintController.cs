@@ -272,7 +272,7 @@ public sealed partial class InlayHintController : IDisposable
 	// The provider raises the event on a thread of its own, so the controller asks on its dispatcher.
 	private void HandleFeatureRefreshRequested(object? sender, FeatureRefreshRequestedEventArgs e)
 	{
-		if (e.Kind != FeatureRefreshKinds.InlayHints)
+		if (e.Kind != FeatureRefreshKind.InlayHints)
 			return;
 
 		_dispatcher.Post(() =>

@@ -370,12 +370,12 @@ public sealed class CodeLensControllerTests
 
 		host.Dispatcher.PumpUntilIdle();
 
-		host.Provider.RaiseRefresh(FeatureRefreshKinds.InlayHints);
+		host.Provider.RaiseRefresh(FeatureRefreshKind.InlayHints);
 		host.Settle();
 
 		Assert.HasCount(1, host.Provider.Requests);
 
-		host.Provider.RaiseRefresh(FeatureRefreshKinds.CodeLenses);
+		host.Provider.RaiseRefresh(FeatureRefreshKind.CodeLenses);
 		host.Dispatcher.PumpUntil(() => host.Provider.Requests.Count == 2);
 
 		controller.Dispose();
@@ -416,7 +416,7 @@ public sealed class CodeLensControllerTests
 		request.Complete([Titled()]);
 		controller.HandleTextChanged();
 		controller.HandleViewportChanged();
-		host.Provider.RaiseRefresh(FeatureRefreshKinds.CodeLenses);
+		host.Provider.RaiseRefresh(FeatureRefreshKind.CodeLenses);
 		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
@@ -888,7 +888,7 @@ public sealed class CodeLensControllerTests
 			remove => _refresh -= value;
 		}
 
-		internal void RaiseRefresh(FeatureRefreshKinds kind) => _refresh?.Invoke(this, new FeatureRefreshRequestedEventArgs(kind));
+		internal void RaiseRefresh(FeatureRefreshKind kind) => _refresh?.Invoke(this, new FeatureRefreshRequestedEventArgs(kind));
 
 		public Task<IReadOnlyList<CodeLens>?> GetCodeLensesAsync(CodeLensRequest request, CancellationToken cancellationToken = default)
 		{

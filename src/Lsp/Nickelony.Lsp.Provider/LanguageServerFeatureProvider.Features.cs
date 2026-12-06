@@ -327,7 +327,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// <remarks>
 	/// The provider asks only a server that advertises <c>inlineValueProvider</c>. An entry without a usable range,
 	/// or without any text to show, look up or evaluate, is left out. The provider raises
-	/// <see cref="FeatureRefreshKinds.InlineValues"/> when the server sends <c>workspace/inlineValue/refresh</c>.
+	/// <see cref="FeatureRefreshKind.InlineValues"/> when the server sends <c>workspace/inlineValue/refresh</c>.
 	/// </remarks>
 	public Task<IReadOnlyList<InlineValue>?> GetInlineValuesAsync(InlineValueRequest request, CancellationToken cancellationToken = default)
 	{

@@ -291,7 +291,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		using var client = new FakeLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		var kinds = new List<FeatureRefreshKinds>();
+		var kinds = new List<FeatureRefreshKind>();
 
 		((IFeatureRefreshSource)provider).FeatureRefreshRequested += (_, args) => kinds.Add(args.Kind);
 
@@ -299,7 +299,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		client.RaiseServerRefreshRequested(ServerRefreshKind.CodeLenses);
 		client.RaiseServerRefreshRequested(ServerRefreshKind.InlineValues);
 
-		Assert.AreSequenceEqual([FeatureRefreshKinds.InlayHints, FeatureRefreshKinds.CodeLenses, FeatureRefreshKinds.InlineValues], kinds);
+		Assert.AreSequenceEqual([FeatureRefreshKind.InlayHints, FeatureRefreshKind.CodeLenses, FeatureRefreshKind.InlineValues], kinds);
 	}
 
 	[TestMethod]

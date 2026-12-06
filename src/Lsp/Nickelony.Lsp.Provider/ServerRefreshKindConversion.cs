@@ -17,13 +17,13 @@ internal static class ServerRefreshKindConversion
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="kind"/> has no host feature or is not defined.
 	/// </exception>
-	internal static FeatureRefreshKinds ToFeatureRefreshKind(ServerRefreshKind kind)
+	internal static FeatureRefreshKind ToFeatureRefreshKind(ServerRefreshKind kind)
 	{
 		return kind switch
 		{
-			ServerRefreshKind.InlayHints => FeatureRefreshKinds.InlayHints,
-			ServerRefreshKind.CodeLenses => FeatureRefreshKinds.CodeLenses,
-			ServerRefreshKind.InlineValues => FeatureRefreshKinds.InlineValues,
+			ServerRefreshKind.InlayHints => FeatureRefreshKind.InlayHints,
+			ServerRefreshKind.CodeLenses => FeatureRefreshKind.CodeLenses,
+			ServerRefreshKind.InlineValues => FeatureRefreshKind.InlineValues,
 			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The feature must be a defined value."),
 		};
 	}

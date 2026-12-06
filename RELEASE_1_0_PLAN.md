@@ -198,7 +198,7 @@ Toolkit:
   and `Section`, `CreateCustom` and `FromIdentifier` keeping an unknown identifier as custom, and a JSON
   converter that writes the identifier, which `CompletionItemKind` and `FoldingRangeKind` gain too), so an
   unknown protocol kind reads as `Generic` instead of `File` and a hierarchy item with one is kept; the enums
-  whose set grows outside our control (`ServerRefreshKind`, `FeatureRefreshKinds`, `KeyCode`,
+  whose set grows outside our control (`ServerRefreshKind`, `FeatureRefreshKind`, `KeyCode`,
   `NativeWindowKind`, `StringLiteralStyles`, `CommandMcpShellKind`, `IconTargetKind`,
   `LocalizationProblemKind`, `FileNameStyle`) say in their remarks that they can grow, so a later member is
   additive; `MessageType.Debug` and `WindowMessageKind.Debug` from LSP 3.18; and an enum pin test in each

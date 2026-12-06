@@ -134,7 +134,7 @@ internal sealed class ProviderEvents
 	internal void RaiseCapabilitiesChanged() =>
 		Raise<EventHandler>(() => _capabilitiesChanged, handler => handler(_sender, EventArgs.Empty), "Capability-change subscriber");
 
-	internal void RaiseFeatureRefreshRequested(FeatureRefreshKinds kind)
+	internal void RaiseFeatureRefreshRequested(FeatureRefreshKind kind)
 	{
 		Raise<EventHandler<FeatureRefreshRequestedEventArgs>>(
 			() => _featureRefreshRequested,

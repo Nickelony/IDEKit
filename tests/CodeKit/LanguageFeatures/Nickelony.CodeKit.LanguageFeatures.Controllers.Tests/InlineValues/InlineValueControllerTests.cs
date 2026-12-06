@@ -36,7 +36,7 @@ public sealed class InlineValueControllerTests
 
 		controller.HandleTextChanged();
 		controller.HandleViewportChanged();
-		host.Provider.RaiseRefresh(FeatureRefreshKinds.InlineValues);
+		host.Provider.RaiseRefresh(FeatureRefreshKind.InlineValues);
 		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
@@ -425,7 +425,7 @@ public sealed class InlineValueControllerTests
 
 		PendingRequest first = Assert.ContainsSingle(host.Provider.Requests);
 
-		host.Provider.RaiseRefresh(FeatureRefreshKinds.InlineValues);
+		host.Provider.RaiseRefresh(FeatureRefreshKind.InlineValues);
 		host.Dispatcher.PumpUntil(() => host.Provider.Requests.Count == 2);
 
 		Assert.IsTrue(first.Token.IsCancellationRequested);
@@ -547,13 +547,13 @@ public sealed class InlineValueControllerTests
 		controller.Context = s_stopped;
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
 
-		host.Provider.RaiseRefresh(FeatureRefreshKinds.InlayHints);
+		host.Provider.RaiseRefresh(FeatureRefreshKind.InlayHints);
 		host.Settle();
 
 		Assert.HasCount(1, host.Provider.Requests, "A refresh of another feature asks nothing.");
 
 		// The answer covers the visible range, so only a refresh makes the controller ask again.
-		host.Provider.RaiseRefresh(FeatureRefreshKinds.InlineValues);
+		host.Provider.RaiseRefresh(FeatureRefreshKind.InlineValues);
 		host.Dispatcher.PumpUntil(() => host.Provider.Requests.Count == 2);
 	}
 
@@ -755,7 +755,7 @@ public sealed class InlineValueControllerTests
 			remove => _refresh -= value;
 		}
 
-		internal void RaiseRefresh(FeatureRefreshKinds kind) => _refresh?.Invoke(this, new FeatureRefreshRequestedEventArgs(kind));
+		internal void RaiseRefresh(FeatureRefreshKind kind) => _refresh?.Invoke(this, new FeatureRefreshRequestedEventArgs(kind));
 
 		public Task<IReadOnlyList<InlineValue>?> GetInlineValuesAsync(InlineValueRequest request, CancellationToken cancellationToken = default)
 		{

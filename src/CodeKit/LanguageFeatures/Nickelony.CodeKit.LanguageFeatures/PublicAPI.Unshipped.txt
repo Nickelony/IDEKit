@@ -1031,14 +1031,13 @@ Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.DocumentUri.get -
 Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.Equals(Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.InlayHintRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.CodeKit.Text.TextRange range) -> void
 Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.Range.get -> Nickelony.CodeKit.Text.TextRange
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds.CodeLenses = 2 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds.InlayHints = 1 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds.InlineValues = 4 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds.None = 0 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind.CodeLenses = 2 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind.InlayHints = 1 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind.InlineValues = 3 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind
 Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs.FeatureRefreshRequestedEventArgs(Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds kind) -> void
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs.FeatureRefreshRequestedEventArgs(Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind kind) -> void
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind
 Nickelony.CodeKit.LanguageFeatures.Refresh.IFeatureRefreshSource
 Nickelony.CodeKit.LanguageFeatures.Refresh.IFeatureRefreshSource.FeatureRefreshRequested -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs!>?
 override Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.Equals(object? obj) -> bool

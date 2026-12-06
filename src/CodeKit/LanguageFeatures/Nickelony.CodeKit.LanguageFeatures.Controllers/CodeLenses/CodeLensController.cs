@@ -335,7 +335,7 @@ public sealed partial class CodeLensController : IDisposable
 	// The provider raises the event on a thread of its own, so the controller asks on its dispatcher.
 	private void HandleFeatureRefreshRequested(object? sender, FeatureRefreshRequestedEventArgs e)
 	{
-		if (e.Kind != FeatureRefreshKinds.CodeLenses)
+		if (e.Kind != FeatureRefreshKind.CodeLenses)
 			return;
 
 		_dispatcher.Post(() =>

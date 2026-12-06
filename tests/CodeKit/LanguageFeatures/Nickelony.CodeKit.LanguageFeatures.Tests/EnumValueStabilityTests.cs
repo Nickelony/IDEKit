@@ -84,14 +84,9 @@ public sealed class EnumValueStabilityTests
 	public void MarkupKindValues_AreStable() => AssertPinnedValues((MarkupKind.PlainText, 0), (MarkupKind.Markdown, 1));
 
 	[TestMethod]
-	public void FeatureRefreshKindsValues_AreStable()
+	public void FeatureRefreshKindValues_AreStable()
 	{
-		AssertPinnedValues(
-			(FeatureRefreshKinds.None, 0),
-			(FeatureRefreshKinds.InlayHints, 1),
-			(FeatureRefreshKinds.CodeLenses, 2),
-			(FeatureRefreshKinds.InlineValues, 4)
-		);
+		AssertPinnedValues((FeatureRefreshKind.InlayHints, 1), (FeatureRefreshKind.CodeLenses, 2), (FeatureRefreshKind.InlineValues, 3));
 	}
 
 	[TestMethod]
