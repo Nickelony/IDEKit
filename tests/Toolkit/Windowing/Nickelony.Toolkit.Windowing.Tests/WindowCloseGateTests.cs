@@ -28,6 +28,8 @@ public sealed class WindowCloseGateTests
 
 		public Action<Action>? PostHook { get; set; }
 
+		public Action? CloseHook { get; set; }
+
 		public Func<Task>? Stop { get; set; }
 
 		public WindowCloseGate CreateGate() =>
@@ -51,7 +53,7 @@ public sealed class WindowCloseGateTests
 					IsDirty = DirtyHook ?? (() => Dirty),
 					ReportFault = Faults.Add,
 					Post = PostHook ?? Posted.Add,
-					Close = () => Closes++,
+					Close = CloseHook ?? (() => Closes++),
 				}
 			);
 	}
@@ -223,6 +225,22 @@ public sealed class WindowCloseGateTests
 
 		Assert.AreEqual("post", host.Faults.Single().Message);
 		Assert.AreEqual(0, host.Closes);
+	}
+
+	[TestMethod]
+	public async Task Intercept_WhenTheCloseHookThrowsInThePostedFinalClose_ReportsTheFault()
+	{
+		var host = new GateTestHost { CloseHook = () => throw new InvalidOperationException("close") };
+		WindowCloseGate gate = host.CreateGate();
+
+		gate.Intercept(WindowCloseReason.Normal);
+		host.Answer.SetResult(true);
+		await WaitForPostAsync(host);
+
+		host.Posted.Single()();
+
+		Assert.AreEqual("close", host.Faults.Single().Message);
+		Assert.ThrowsExactly<InvalidOperationException>(gate.Finish, "A host that calls Finish itself still sees the failure.");
 	}
 
 	[TestMethod]

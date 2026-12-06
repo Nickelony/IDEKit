@@ -122,10 +122,11 @@ WindowCloseGate gate = window.AttachCloseGate(
   window that turned dirty asks the question. `IsStopped` and `IsClosing` stay `false` until a question or a stop
   really runs.
 - **A fault is a refusal or a finished stop.** A question that throws keeps the window open and a stop that throws counts as
-  done, an `isDirty` that throws counts as dirty, and all of them go to `reportFault`, as does a failure to post the final
-  close.
+  done, an `isDirty` that throws counts as dirty, and all of them go to `reportFault`, as does a failure to post or to
+  run the final close.
 - **An agreed question leaves the gate busy.** After `ConfirmAsync` answers `true`, the gate cancels every later close
-  until `StopAsync` and `Finish` ran, and `IsClosing` stays `true` meanwhile.
+  until `StopAsync` ran, and `IsClosing` stays `true` meanwhile. Only the end of the session with nothing unsaved still
+  closes the window at once.
 - **A close that the application starts uses the gate directly.** A restart calls `ConfirmAsync`, `StopAsync` and then
   `Finish`, which closes the window without asking again.
 - **Call it from the UI thread.** The gate holds no lock.

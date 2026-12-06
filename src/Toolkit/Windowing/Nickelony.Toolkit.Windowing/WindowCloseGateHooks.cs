@@ -40,8 +40,8 @@ public sealed record WindowCloseGateHooks
 	public Func<bool>? IsDirty { get; init; }
 
 	/// <summary>
-	/// Receives a failure of the question, the stop, the dirty check or the post of the final close, or <see langword="null"/>
-	/// to ignore it.
+	/// Receives a failure of the question, the stop, the dirty check, or the post or the run of the final close, or
+	/// <see langword="null"/> to ignore it.
 	/// </summary>
 	public Action<Exception>? ReportFault { get; init; }
 }

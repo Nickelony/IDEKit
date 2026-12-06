@@ -20,7 +20,7 @@ public static class WindowCloseGateExtensions
 	/// fault goes to <paramref name="reportFault"/>.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives a failure of the question, the stop, the dirty check or the post of the final close, or
+	/// Receives a failure of the question, the stop, the dirty check, or the post or the run of the final close, or
 	/// <see langword="null"/> to ignore it.
 	/// </param>
 	/// <returns>The gate, for a host that closes the window itself through <see cref="WindowCloseGate.Finish"/>.</returns>

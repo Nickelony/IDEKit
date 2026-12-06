@@ -100,8 +100,8 @@ public sealed class WindowCloseGate
 	/// </returns>
 	/// <remarks>
 	/// After <see langword="true"/> the gate stays busy, so <see cref="IsClosing"/> stays <see langword="true"/> and
-	/// <see cref="Intercept"/> cancels every later close, until <see cref="StopAsync"/> and <see cref="Finish"/> ran. A host
-	/// that agrees and then abandons the close has no way back.
+	/// <see cref="Intercept"/> cancels every later close until <see cref="StopAsync"/> ran; only the end of the session with
+	/// nothing unsaved still closes the window at once. A host that agrees and then abandons the close has no way back.
 	/// </remarks>
 	public async Task<bool> ConfirmAsync()
 	{
@@ -161,7 +161,20 @@ public sealed class WindowCloseGate
 		// is undone by the cancellation of the first. The window closes once the first close has returned.
 		try
 		{
-			_hooks.Post(Finish);
+			_hooks.Post(FinishContained);
+		}
+		catch (Exception exception)
+		{
+			_hooks.ReportFault?.Invoke(exception);
+		}
+	}
+
+	// The close that the gate posts itself has no caller to receive a failure of the Close hook, so it goes to ReportFault.
+	private void FinishContained()
+	{
+		try
+		{
+			Finish();
 		}
 		catch (Exception exception)
 		{
