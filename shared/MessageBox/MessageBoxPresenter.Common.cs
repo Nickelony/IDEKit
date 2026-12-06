@@ -88,8 +88,9 @@ public static partial class MessageBoxPresenter
 
 	/// <summary>Shows a message box with a preset set of buttons.</summary>
 	/// <param name="owner">
-	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.
-	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in it.
+	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window
+	/// when it is shown. An Avalonia owner may be any top level, and one that is no window shows the box as an
+	/// overlay in it.
 	/// </param>
 	/// <param name="message">The message: text, which wraps, or a control.</param>
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
@@ -147,8 +148,9 @@ public static partial class MessageBoxPresenter
 	/// the user accepted.
 	/// </summary>
 	/// <param name="owner">
-	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.
-	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in it.
+	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window
+	/// when it is shown. An Avalonia owner may be any top level, and one that is no window shows the box as an
+	/// overlay in it.
 	/// </param>
 	/// <param name="message">The message above the field: text, which wraps, or a control.</param>
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
@@ -213,8 +215,9 @@ public static partial class MessageBoxPresenter
 	/// the cancel role.
 	/// </typeparam>
 	/// <param name="owner">
-	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.
-	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in it.
+	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window
+	/// when it is shown. An Avalonia owner may be any top level, and one that is no window shows the box as an
+	/// overlay in it.
 	/// </param>
 	/// <param name="message">The message: text, which wraps, or a control.</param>
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>

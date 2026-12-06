@@ -36,9 +36,9 @@ bool confirmed = await ModalPresenter.ShowAsync(
 
 The Avalonia call is the same with `using Nickelony.Toolkit.Modal.Avalonia;`, and an Avalonia host adds the theme of the
 package to its styles once, as the [theming guide](ThemingGuide.md) shows. The owner is the window the modal belongs to;
-`null` means the active window of the application, then its main window, and a modal with neither centers on the screen.
-An Avalonia owner may be any `TopLevel`: a `Window` owns a dialog, and a top level that is no window, such as the view of a
-single-view application, shows the modal as an overlay in its overlay layer.
+`null` means the active window of the application, then its main window when it is shown, and a modal with neither
+centers on the screen. An Avalonia owner may be any `TopLevel`: a `Window` owns a dialog, and a top level that is no
+window, such as the view of a single-view application, shows the modal as an overlay in its overlay layer.
 
 ## One session, one answer
 
@@ -96,7 +96,7 @@ window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a 
 | --- | --- | --- |
 | `Automatic` | In a window where the application has windows, and as an overlay where it has none. | The default. WPF always has windows. An Avalonia desktop lifetime has them, and a single-view lifetime, as on mobile or in a browser, has none. |
 | `Window` | In a window of the operating system. | Where no window can open, the modal shows as an overlay instead, so a modal can always ask its question. |
-| `Overlay` | In the overlay layer of the owner window: the adorner layer in WPF, the `OverlayLayer` in Avalonia. | The owner is the given owner, the active window, then the main window or the single view. An Avalonia owner that is no window gets an overlay in every mode, unless it has no overlay layer. An overlay with no owner, or with an owner that has no adorner or overlay layer, shows a window instead. |
+| `Overlay` | In the overlay layer of the owner window: the adorner layer in WPF, the `OverlayLayer` in Avalonia. | The owner is the given owner, the active window, then the main window when it is shown, or the single view. An Avalonia owner that is no window gets an overlay in every mode, unless it has no overlay layer. An overlay with no owner, or with an owner that has no adorner or overlay layer, shows a window instead. |
 
 - **`ShowAsync` never blocks.** (`IDialogService.ShowAsync` of the [dialogs guide](DialogsGuide.md) is another call: it shows a tool window beside its owner.) It returns at once with the task of the session in every presentation, and the task
   completes when the session ends. A WPF window opens as a modal dialog from the dispatcher after the call returns, so the

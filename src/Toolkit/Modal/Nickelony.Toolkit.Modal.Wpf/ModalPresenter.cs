@@ -11,7 +11,10 @@ public static partial class ModalPresenter
 {
 	/// <summary>Shows content as a modal window and blocks the caller until the window closes.</summary>
 	/// <typeparam name="TResult">The type of the answer of the session.</typeparam>
-	/// <param name="owner">The window the modal belongs to, or <see langword="null"/> for the active window, and without one the main window.</param>
+	/// <param name="owner">
+	/// The window the modal belongs to, or <see langword="null"/> for the active window, and without one the main
+	/// window when it is shown.
+	/// </param>
 	/// <param name="content">The content to show.</param>
 	/// <param name="session">The session that the content completes. A session that has ended shows nothing and returns its result.</param>
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
