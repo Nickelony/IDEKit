@@ -42,6 +42,8 @@ public sealed class FileTreeSource
 		IDisposable
 {
 	private static readonly TimeSpan s_watcherRestartDelay = TimeSpan.FromSeconds(1);
+	private static readonly TimeSpan s_watcherRestartWindow = TimeSpan.FromMinutes(1);
+	private const int MaxWatcherRestartCount = 3;
 	private static readonly Dictionary<string, string> s_noParents = [];
 
 	private readonly IFileTreeFileSystem _fileSystem;
@@ -52,6 +54,9 @@ public sealed class FileTreeSource
 	private readonly CancellationTokenSource _lifetime = new();
 	private readonly HashSet<string> _listedFolders;
 	private readonly object _syncRoot = new();
+
+	// The timestamps of the restarts that fall inside the window, oldest first, which the budget of restarts counts.
+	private readonly Queue<long> _watcherRestarts = new();
 
 	private IFileWatcher? _watcher;
 	private IFileWatcher? _starting;
@@ -125,9 +130,11 @@ public sealed class FileTreeSource
 	/// a new watcher.
 	/// </summary>
 	/// <remarks>
-	/// The changes made while no watcher ran are not reported, so the reload
-	/// is what brings them in. The event may be raised on any thread. A host that finds the tree without live updates
-	/// afterwards calls <see cref="StartWatching"/> again.
+	/// The changes made while no watcher ran are not reported, so the reload is what brings them in. The source restarts a
+	/// failed watcher within a budget of restarts, and a watcher that keeps failing is not replaced beyond it:
+	/// <see cref="FileWatchFailedEventArgs.RestartOutcome"/> tells a restart that took from one that did not, or that was
+	/// not tried. The event may be raised on any thread. A host that finds the tree without live updates afterwards calls
+	/// <see cref="StartWatching"/> again.
 	/// </remarks>
 	public event EventHandler<FileWatchFailedEventArgs>? FileWatchFailed;
 
@@ -369,7 +376,8 @@ public sealed class FileTreeSource
 	/// this member again, and <see cref="Refresh"/> reloads what changed meanwhile.
 	/// </returns>
 	/// <remarks>
-	/// A watcher that fails later is replaced after a short pause, and <see cref="FileWatchFailed"/> is raised.
+	/// A watcher that fails later is replaced after a short pause, within a budget of restarts, and
+	/// <see cref="FileWatchFailed"/> is raised.
 	/// </remarks>
 	public FileWatcherStartOutcome StartWatching()
 	{
@@ -583,17 +591,42 @@ public sealed class FileTreeSource
 		// A watcher that fails again at once would otherwise reload the whole tree in a loop.
 		await Task.Delay(s_watcherRestartDelay, _timeProvider).ConfigureAwait(false);
 
+		bool restarts;
+
 		lock (_syncRoot)
 		{
 			if (_isDisposed)
 				return;
+
+			restarts = TryTakeRestart();
 		}
 
-		_ = StartWatching();
+		// A watcher that keeps failing is not replaced beyond the budget, so the event is the one report of a watcher that is gone for good.
+		FileWatcherStartOutcome? restartOutcome = restarts ? StartWatching() : null;
 
 		// The failed watcher dropped the changes that came after the failure, and nothing reports them, so everything reloads.
 		Refresh();
-		FileWatchFailed?.Invoke(this, new FileWatchFailedEventArgs(error ?? new IOException("The file watcher of the tree stopped.")));
+
+		FileWatchFailed?.Invoke(
+			this,
+			new FileWatchFailedEventArgs(error ?? new IOException("The file watcher of the tree stopped.")) { RestartOutcome = restartOutcome }
+		);
+	}
+
+	// Takes one restart of the budget when the window still has room for it. The caller holds the lock.
+	private bool TryTakeRestart()
+	{
+		long now = _timeProvider.GetTimestamp();
+
+		while (_watcherRestarts.Count > 0 && _timeProvider.GetElapsedTime(_watcherRestarts.Peek(), now) >= s_watcherRestartWindow)
+			_ = _watcherRestarts.Dequeue();
+
+		if (_watcherRestarts.Count >= MaxWatcherRestartCount)
+			return false;
+
+		_watcherRestarts.Enqueue(now);
+
+		return true;
 	}
 
 	private FileWatcher CreateFileWatcher(

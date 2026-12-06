@@ -456,11 +456,97 @@ public sealed class FileTreeSourceTests
 		await TestPolling.UntilAsync(() => failure is not null, TestPolling.DefaultTimeout);
 
 		Assert.AreEqual("buffer overflow", failure!.Error.Message);
+		Assert.AreEqual(FileWatcherStartOutcome.Started, failure.RestartOutcome);
 		Assert.HasCount(2, factory.CreationsFor(_tree.Root));
 		Assert.IsTrue(first.IsDisposed);
 		Assert.IsNotNull(factory.GetActiveWatcher(_tree.Root));
 		Assert.Contains(TreeListChangeKind.Reset, changes);
 		Assert.AreEqual(FileWatcherStartOutcome.AlreadyRunning, source.StartWatching());
+	}
+
+	[TestMethod]
+	public async Task AWatcherThatKeepsFailing_IsReplacedThreeTimesWithinAMinuteAndThenNotAgain()
+	{
+		RecordingFileWatcherFactory factory = new();
+		using FileTreeSource source = CreateWatchedSource(factory);
+		List<FileWatchFailedEventArgs> failures = [];
+
+		source.FileWatchFailed += (_, e) => failures.Add(e);
+
+		Assert.AreEqual(FileWatcherStartOutcome.Started, source.StartWatching());
+
+		for (int failure = 1; failure <= 4; failure++)
+		{
+			factory.Fail(factory.GetActiveWatcher(_tree.Root)!, new IOException($"lost {failure}"));
+
+			await TestPolling.UntilAsync(() => _clock.ArmedTimerCount > 0, TestPolling.DefaultTimeout);
+
+			_clock.Advance(TimeSpan.FromSeconds(2));
+
+			await TestPolling.UntilAsync(() => failures.Count == failure, TestPolling.DefaultTimeout);
+		}
+
+		Assert.AreSequenceEqual(
+			[FileWatcherStartOutcome.Started, FileWatcherStartOutcome.Started, FileWatcherStartOutcome.Started, null],
+			[.. failures.Select(failed => failed.RestartOutcome)]
+		);
+
+		Assert.HasCount(4, factory.CreationsFor(_tree.Root), "The first watcher and three replacements.");
+		Assert.IsNull(factory.GetActiveWatcher(_tree.Root), "The fourth failure left the tree without a watcher.");
+		Assert.AreEqual("lost 4", failures[3].Error.Message);
+		Assert.AreEqual(FileWatcherStartOutcome.Started, source.StartWatching(), "A host starts the watcher again by hand.");
+	}
+
+	[TestMethod]
+	public async Task AWatcherThatFailsAfterTheMinuteOfAnEarlierRestart_IsReplacedAgain()
+	{
+		RecordingFileWatcherFactory factory = new();
+		using FileTreeSource source = CreateWatchedSource(factory);
+		List<FileWatchFailedEventArgs> failures = [];
+
+		source.FileWatchFailed += (_, e) => failures.Add(e);
+
+		_ = source.StartWatching();
+
+		for (int failure = 1; failure <= 5; failure++)
+		{
+			factory.Fail(factory.GetActiveWatcher(_tree.Root)!, new IOException($"lost {failure}"));
+
+			await TestPolling.UntilAsync(() => _clock.ArmedTimerCount > 0, TestPolling.DefaultTimeout);
+
+			// The third failure comes two minutes after the first two restarts, which leave the window, so the budget starts over.
+			_clock.Advance(failure == 3 ? TimeSpan.FromMinutes(2) : TimeSpan.FromSeconds(2));
+
+			await TestPolling.UntilAsync(() => failures.Count == failure, TestPolling.DefaultTimeout);
+		}
+
+		Assert.IsTrue(failures.All(failed => failed.RestartOutcome == FileWatcherStartOutcome.Started));
+		Assert.HasCount(6, factory.CreationsFor(_tree.Root));
+	}
+
+	[TestMethod]
+	public async Task AReplacementThatCannotStart_IsReportedWithItsOutcome()
+	{
+		RecordingFileWatcherFactory factory = new();
+		StubFileWatcher first = factory.Enqueue(_tree.Root, new StubFileWatcher());
+		_ = factory.Enqueue(_tree.Root, StubFileWatcher.FailingAtStart(factory.Fail));
+
+		using FileTreeSource source = CreateWatchedSource(factory);
+		FileWatchFailedEventArgs? failure = null;
+
+		source.FileWatchFailed += (_, e) => failure = e;
+
+		_ = source.StartWatching();
+
+		factory.Fail(first, new IOException("lost"));
+
+		await TestPolling.UntilAsync(() => _clock.ArmedTimerCount > 0, TestPolling.DefaultTimeout);
+
+		_clock.Advance(TimeSpan.FromSeconds(2));
+		await TestPolling.UntilAsync(() => failure is not null, TestPolling.DefaultTimeout);
+
+		Assert.AreEqual(FileWatcherStartOutcome.Failed, failure!.RestartOutcome);
+		Assert.IsNull(factory.GetActiveWatcher(_tree.Root));
 	}
 
 	[TestMethod]
