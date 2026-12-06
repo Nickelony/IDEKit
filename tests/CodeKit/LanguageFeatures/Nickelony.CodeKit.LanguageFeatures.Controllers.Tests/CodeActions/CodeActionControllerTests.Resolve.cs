@@ -789,18 +789,21 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void RunAsync_ForAProviderThatCannotResolveOrRun_HandsTheEditToTheHookAsItIs()
+	public void RunAsync_ForAProviderThatCannotResolveOrRun_HandsTheEditToTheHookAndReportsCommandFailed()
 	{
+		var logger = new RecordingLogger();
+
 		using var host = new CodeActionTestHost();
-		using CodeActionController controller = host.CreateController();
+		using CodeActionController controller = host.CreateController(logger: logger);
 
 		Publish(host, controller, new CodeAction("Add using", s_edit, data: "offer", command: s_command));
 
 		CodeAction action = controller.Actions[0];
 
-		Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, action));
+		Assert.AreEqual(CodeActionRunOutcome.CommandFailed, Execute(host, controller, action));
 		Assert.HasCount(1, host.Applied);
 		Assert.AreSame(s_edit, host.Applied[0]);
+		Assert.AreEqual(1034, logger.Entries[^1].EventId.Id, "The command that no runner could run is logged.");
 	}
 
 	[TestMethod]

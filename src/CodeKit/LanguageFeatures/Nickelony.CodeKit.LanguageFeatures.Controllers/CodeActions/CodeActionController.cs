@@ -269,7 +269,8 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// through <see cref="ICodeActionResolver"/> first, once and only for this action, and the hook receives
 	/// the edit of the resolved action. An action that has no edit even then skips the hook, and one that has no command
 	/// either, or that has only a command under a provider that cannot run commands, ends with
-	/// <see cref="CodeActionRunOutcome.NotResolved"/>.
+	/// <see cref="CodeActionRunOutcome.NotResolved"/>. An action that has an edit and a command under such a provider
+	/// ends with <see cref="CodeActionRunOutcome.CommandFailed"/> after the hook applied the edit.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -609,11 +610,15 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		if (resolved.Command is not { } command)
 			return CodeActionRunOutcome.Completed;
 
-		// A provider that cannot run commands leaves an action that only has one with nothing to do, and an edit it did apply stands.
+		// A provider that cannot run commands leaves an action that only has one with nothing to do. An edit it did apply stands,
+		// but the command did not run, so the action did not complete and the outcome says so.
 		if (_provider is not ICodeActionCommandRunner runner)
 		{
 			if (resolved.Edit is not null)
-				return CodeActionRunOutcome.Completed;
+			{
+				LogCommandNotRun(_logger, CutForLog(command.Name), CutForLog(action.Title));
+				return CodeActionRunOutcome.CommandFailed;
+			}
 
 			LogNotResolved(_logger, CutForLog(action.Title));
 			return CodeActionRunOutcome.NotResolved;
