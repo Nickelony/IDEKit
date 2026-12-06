@@ -311,7 +311,7 @@ public sealed class FileQuickPickProviderSeamTests
 
 		await provider.AcceptAsync(new QuickPickAcceptRequest(items.Single(item => item.Label == "c.txt"), "c.txt:3"));
 
-		Assert.AreEqual(new FileOpenRequest(created, lineNumber: 3), opened.Single());
+		Assert.AreEqual(new FileOpenRequest(created, new LineColumnQuery(3, null)), opened.Single());
 		Assert.IsEmpty(host.Faults);
 	}
 

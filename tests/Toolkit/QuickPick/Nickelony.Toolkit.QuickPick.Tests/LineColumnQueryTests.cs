@@ -120,6 +120,9 @@ public sealed class LineColumnQueryTests
 	[DataRow(-1, int.MaxValue, int.MaxValue)]
 	[DataRow(5, 0, 1)]
 	[DataRow(-5, 0, 1)]
-	public void ResolveLine_CountsANegativeLineFromTheEndAndClampsToTheDocument(int lineNumber, int lineCount, int expected) =>
+	public void ResolveLine_CountsANegativeLineFromTheEndAndClampsToTheDocument(int lineNumber, int lineCount, int expected)
+	{
 		Assert.AreEqual(expected, LineColumnQuery.ResolveLine(lineNumber, lineCount));
+		Assert.AreEqual(expected, new LineColumnQuery(lineNumber, ColumnNumber: 3).ResolveLine(lineCount), "The instance member applies the same rule to its own line.");
+	}
 }

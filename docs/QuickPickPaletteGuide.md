@@ -88,7 +88,7 @@ using Nickelony.Toolkit.QuickPick;
 var files = new FileQuickPickProvider(
     [rootFolder],
     store.Options.IdentityPolicy.DefaultPathComparison,
-    (request, cancellationToken) => OpenInTabAsync(request.FilePath, request.LineNumber, request.ColumnNumber),
+    (request, cancellationToken) => OpenInTabAsync(request.FilePath, request.Position),
     ListTabs,
     new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] },
     reportFault: exception => logger.LogWarning(exception, "The file list contained a failure."));
@@ -137,10 +137,11 @@ the casing of a glob.
   host, and then the other files by folder and name; a query ranks the files inside each group.
 - **A file that was accepted before** drops out of the group once it is deleted or excluded.
 - **A query that ends in a position** after a `:` or a `#`, such as `file.cs:12:5`, `file.cs#12,5` or
-  `file.cs:-3`, ranks by the text before the separator, and accepting the file passes the typed numbers in the
-  `FileOpenRequest`, read as the go to line mode reads them.
-- **The host resolves the position.** The provider does not read the file, so the host resolves a negative
-  line with `LineColumnQuery.ResolveLine` and clamps the position to the document it opens.
+  `file.cs:-3`, ranks by the text before the separator, and accepting the file passes the typed position in the
+  `FileOpenRequest` as a `LineColumnQuery`, read as the go to line mode reads it.
+- **The host resolves the position.** The provider does not read the file, so the host reads the line with
+  `request.Position?.ResolveLine(lineCount)`, which counts a negative line from the end, and clamps the column to the
+  document it opens.
 - **A trailing separator is ignored**, and a text after a separator that is no position stays part of the
   name.
 - **A document with unsaved changes** shows `FileQuickPickOptions.UnsavedText` at the right edge and carries

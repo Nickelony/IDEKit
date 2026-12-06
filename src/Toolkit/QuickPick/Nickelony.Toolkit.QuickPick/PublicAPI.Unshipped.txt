@@ -30,6 +30,7 @@ Nickelony.Toolkit.QuickPick.LineColumnQuery.LineNumber.get -> int
 Nickelony.Toolkit.QuickPick.LineColumnQuery.LineNumber.init -> void
 Nickelony.Toolkit.QuickPick.LineColumnQuery.LineColumnQuery() -> void
 Nickelony.Toolkit.QuickPick.LineColumnQuery.LineColumnQuery(int LineNumber, int? ColumnNumber) -> void
+Nickelony.Toolkit.QuickPick.LineColumnQuery.ResolveLine(int lineCount) -> int
 Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions
 Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.<Clone>$() -> Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions!
 Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.EmptyText.get -> string!

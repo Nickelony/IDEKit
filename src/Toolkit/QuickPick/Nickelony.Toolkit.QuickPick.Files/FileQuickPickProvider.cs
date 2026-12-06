@@ -191,7 +191,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		(_, LineColumnQuery? position) = SplitQuery(request.Query);
 
 		return _openFileAsync(
-			new FileOpenRequest(request.Item.Key, position?.LineNumber, position?.ColumnNumber) { OpenToSide = request.OpenToSide },
+			new FileOpenRequest(request.Item.Key, position) { OpenToSide = request.OpenToSide },
 			cancellationToken
 		);
 	}

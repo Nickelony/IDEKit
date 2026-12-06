@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// </summary>
 /// <param name="LineNumber">
 /// The line as typed: a positive line is one-based from the start of the document, and a negative line counts
-/// from its end, so <c>-1</c> is the last line. A mode resolves it with <see cref="ResolveLine"/>.
+/// from its end, so <c>-1</c> is the last line. A mode resolves it with <see cref="ResolveLine(int)"/>.
 /// </param>
 /// <param name="ColumnNumber">The column, or <see langword="null"/> when the text named none.</param>
 /// <remarks>
@@ -57,6 +57,11 @@ public readonly record struct LineColumnQuery(int LineNumber, int? ColumnNumber)
 
 		return true;
 	}
+
+	/// <summary>Resolves the typed line to a one-based line of a document, clamped to the document.</summary>
+	/// <param name="lineCount">The number of lines of the document; a smaller count than one counts as one.</param>
+	/// <returns>The line from <c>1</c> to <paramref name="lineCount"/>, by the rule of <see cref="ResolveLine(int, int)"/>.</returns>
+	public int ResolveLine(int lineCount) => ResolveLine(LineNumber, lineCount);
 
 	/// <summary>Resolves a typed line to a one-based line of a document, clamped to the document.</summary>
 	/// <param name="lineNumber">The line as typed, as <see cref="LineNumber"/> holds it.</param>

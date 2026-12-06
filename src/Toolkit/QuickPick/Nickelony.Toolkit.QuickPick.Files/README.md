@@ -28,7 +28,7 @@ using var files = new FileQuickPickProvider(
     LocalPathComparisonPolicy.ForCurrentPlatform,
     openFileAsync: (request, cancellationToken) =>
     {
-        Console.WriteLine($"{request.FilePath}:{request.LineNumber}:{request.ColumnNumber}");
+        Console.WriteLine($"{request.FilePath}:{request.Position?.LineNumber}:{request.Position?.ColumnNumber}");
         return Task.CompletedTask;
     },
     options: new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] });
