@@ -137,12 +137,12 @@ public sealed class SampleFormatTests
 				var messages = new List<string>();
 				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				await workbench.Format.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
+				await workbench.Format.UseLineTerminatorAsync(LineTerminator.Lf);
 
 				Assert.AreEqual("one\ntwo\nthree\n", pane.Editor.Text);
 				Assert.AreEqual("LF", workbench.Format.LineTerminatorDescription);
-				Assert.IsTrue(workbench.Format.UsesLineTerminator(LineTerminatorStyle.Lf));
-				Assert.IsFalse(workbench.Format.UsesLineTerminator(LineTerminatorStyle.CrLf));
+				Assert.IsTrue(workbench.Format.UsesLineTerminator(LineTerminator.Lf));
+				Assert.IsFalse(workbench.Format.UsesLineTerminator(LineTerminator.CrLf));
 				Assert.IsTrue(pane.View.IsDirty);
 				Assert.Contains("Converted the line terminators to LF; one undo step restores them", messages);
 
@@ -179,7 +179,7 @@ public sealed class SampleFormatTests
 				var messages = new List<string>();
 				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				await workbench.Format.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
+				await workbench.Format.UseLineTerminatorAsync(LineTerminator.Lf);
 
 				Assert.Contains("Every line terminator is LF already", messages);
 				Assert.IsFalse(pane.Editor.Document.UndoStack.CanUndo);
@@ -202,12 +202,12 @@ public sealed class SampleFormatTests
 				var messages = new List<string>();
 				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				LineTerminatorStyle chosen = Environment.NewLine == "\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf;
+				LineTerminator chosen = Environment.NewLine == "\n" ? LineTerminator.CrLf : LineTerminator.Lf;
 
 				await workbench.Format.UseLineTerminatorAsync(chosen);
 
 				Assert.Contains(
-					$"The text has no line terminator yet; the editor inserts {chosen.GetDisplayName()} for the first new line",
+					$"The text has no line terminator yet; the editor inserts {SampleDocumentFormat.GetLabel(chosen)} for the first new line",
 					messages
 				);
 
@@ -217,7 +217,7 @@ public sealed class SampleFormatTests
 				pane.Editor.CaretOffset = pane.Editor.Text.Length;
 				pane.Editor.TextArea.PerformTextInput("\n");
 
-				Assert.AreEqual("one line" + (chosen == LineTerminatorStyle.CrLf ? "\r\n" : "\n"), pane.Editor.Text);
+				Assert.AreEqual("one line" + (chosen == LineTerminator.CrLf ? "\r\n" : "\n"), pane.Editor.Text);
 			}
 		);
 	}
@@ -234,7 +234,7 @@ public sealed class SampleFormatTests
 			{
 				SamplePane pane = await OpenBytesAsync(workbench, directory, name: "lines.txt", bytes: Encoding.UTF8.GetBytes("one\r\ntwo\r\n"));
 
-				await workbench.Format.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
+				await workbench.Format.UseLineTerminatorAsync(LineTerminator.Lf);
 				Assert.IsTrue(await workbench.Persister.SaveAsync(pane));
 
 				Assert.AreSequenceEqual("one\ntwo\n"u8.ToArray(), await File.ReadAllBytesAsync(pane.FilePath));
@@ -496,6 +496,13 @@ public sealed class SampleFormatTests
 	}
 
 	[TestMethod]
+	[DataRow(LineTerminator.Lf, "LF")]
+	[DataRow(LineTerminator.CrLf, "CRLF")]
+	[DataRow(LineTerminator.Cr, "CR")]
+	public void GetLabel_OfATerminator_IsTheLabelOfThePaneThatUsesIt(LineTerminator terminator, string expected) =>
+		Assert.AreEqual(expected, SampleDocumentFormat.GetLabel(terminator));
+
+	[TestMethod]
 	public async Task EncodingFormats_AreTheLabelsTheStatusBarOffers()
 	{
 		using var directory = new TemporaryFolder("sample-");
@@ -522,7 +529,7 @@ public sealed class SampleFormatTests
 					labels
 				);
 
-				Assert.AreSequenceEqual([LineTerminatorStyle.Lf, LineTerminatorStyle.CrLf], [.. SampleDocumentFormat.LineTerminatorStyles]);
+				Assert.AreSequenceEqual([LineTerminator.Lf, LineTerminator.CrLf], [.. SampleDocumentFormat.LineTerminators]);
 
 				return Task.CompletedTask;
 			}
@@ -715,7 +722,7 @@ public sealed class SampleFormatTests
 				split.Editor.Select(beta, 4);
 				workbench.Tabs.ActivePane = split;
 
-				await workbench.Format.UseLineTerminatorAsync(LineTerminatorStyle.Lf);
+				await workbench.Format.UseLineTerminatorAsync(LineTerminator.Lf);
 
 				Assert.AreEqual("alpha\nbeta\ngamma\ndelta\n", first.Editor.Text);
 				Assert.AreEqual("mma", first.Editor.Text.Substring(first.Editor.CaretOffset, 3));

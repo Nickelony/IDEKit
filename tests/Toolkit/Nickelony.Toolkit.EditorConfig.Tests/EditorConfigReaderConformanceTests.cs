@@ -324,7 +324,7 @@ public sealed class EditorConfigReaderConformanceTests
 		);
 
 		Assert.AreEqual(IndentStyle.Spaces, settings.IndentStyle);
-		Assert.AreEqual(LineTerminatorStyle.CrLf, settings.EndOfLine);
+		Assert.AreEqual(LineTerminator.CrLf, settings.EndOfLine);
 		Assert.AreEqual(CharsetKind.Utf8, settings.Charset);
 		Assert.IsTrue(settings.InsertFinalNewline);
 		Assert.IsFalse(settings.TrimTrailingWhitespace);

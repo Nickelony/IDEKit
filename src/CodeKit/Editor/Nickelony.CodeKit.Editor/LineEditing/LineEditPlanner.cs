@@ -127,7 +127,7 @@ public static class LineEditPlanner
 	{
 		private readonly ITextSnapshot _snapshot;
 		private readonly EditorSelection _selection;
-		private readonly LineTerminatorStyle? _fallbackLineTerminator;
+		private readonly LineTerminator? _fallbackLineTerminator;
 		private readonly List<(int First, int Last)> _folds;
 
 		private readonly int _firstLineNumber;
@@ -141,7 +141,7 @@ public static class LineEditPlanner
 			ITextSnapshot snapshot,
 			EditorSelection selection,
 			IReadOnlyList<TextRange>? foldedRanges,
-			LineTerminatorStyle? fallbackLineTerminator
+			LineTerminator? fallbackLineTerminator
 		)
 		{
 			_snapshot = snapshot;
@@ -606,7 +606,7 @@ public static class LineEditPlanner
 					return _snapshot.GetText(end, length);
 			}
 
-			return LineTerminatorOperations.GetText(_fallbackLineTerminator ?? LineTerminatorStyle.None) ?? Environment.NewLine;
+			return _fallbackLineTerminator is { } fallback ? LineTerminatorOperations.GetText(fallback) : Environment.NewLine;
 		}
 	}
 }

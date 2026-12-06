@@ -30,9 +30,8 @@ public static class SavePassPlanner
 	/// <exception cref="ArgumentNullException">
 	/// <see cref="SavePassRequest.Snapshot"/> or <see cref="SavePassRequest.Options"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException">
-	/// <see cref="SavePassOptions.LineTerminator"/> is <see cref="LineTerminatorStyle.Mixed"/>
-	/// or <see cref="LineTerminatorStyle.None"/>.
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <see cref="SavePassOptions.LineTerminator"/> is not a defined terminator.
 	/// </exception>
 	/// <remarks>
 	/// The final newline takes <see cref="SavePassOptions.LineTerminator"/>,
@@ -47,9 +46,7 @@ public static class SavePassPlanner
 		ArgumentNullException.ThrowIfNull(snapshot);
 		ArgumentNullException.ThrowIfNull(options);
 
-		string? target = options.LineTerminator is { } style
-			? GetTerminator(style) ?? throw new ArgumentException($"{style} names no single line terminator.", nameof(request))
-			: null;
+		string? target = GetTerminator(options.LineTerminator);
 
 		if (!options.InsertFinalNewline && !options.TrimTrailingWhitespace && target is null)
 			return [];
@@ -135,7 +132,7 @@ public static class SavePassPlanner
 		return null;
 	}
 
-	private static string? GetTerminator(LineTerminatorStyle? style) => style is { } value ? LineTerminatorOperations.GetText(value) : null;
+	private static string? GetTerminator(LineTerminator? terminator) => terminator is { } value ? LineTerminatorOperations.GetText(value) : null;
 
 	private static bool Matches(ITextSnapshot snapshot, int offset, int length, string terminator)
 	{

@@ -45,8 +45,9 @@ LineTerminatorStyle style = LineTerminatorDetector.Detect(text);   // CrLf, Lf, 
 var format = new TextFileFormat(encoding, hasBom, style);
 ```
 
-`Mixed` and `None` describe a text that was read, so a setting that names the terminator to write, such as the
-`end_of_line` that `Nickelony.Toolkit.EditorConfig` reads, rejects them. `LineTerminatorOperations` holds the scanning rules (`IsTerminator`,
+`Mixed` and `None` describe a text that was read, so the terminator to write, such as the `end_of_line` that
+`Nickelony.Toolkit.EditorConfig` reads, is a `LineTerminator`, which holds only `CrLf`, `Lf` and `Cr`; `ToTerminator` of a
+style gives it, or `null` for `Mixed` and `None`. `LineTerminatorOperations` holds the scanning rules (`IsTerminator`,
 `IsCrLfPair`, `GetTerminatorLength` and `IndexOfTerminator`) that the line maps of an editor share, and a
 `LineTerminatorMode` makes them count the Unicode line and paragraph separators too.
 

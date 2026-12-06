@@ -564,7 +564,7 @@ Nickelony.CodeKit.Editor.LineEditing.LineEditPlanner
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out Nickelony.CodeKit.Editor.Editing.EditorSelection Selection, out Nickelony.CodeKit.Editor.LineEditing.LineEditKind Kind) -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Equals(Nickelony.CodeKit.Editor.LineEditing.LineEditRequest other) -> bool
-Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FallbackLineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FallbackLineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminator?
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FallbackLineTerminator.init -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FoldedRanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>?
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FoldedRanges.init -> void
@@ -1297,7 +1297,7 @@ abstract Nickelony.CodeKit.Editor.CodeEditor.CaretLineNumber.get -> int
 abstract Nickelony.CodeKit.Editor.CodeEditor.CaretMoved -> System.EventHandler?
 abstract Nickelony.CodeKit.Editor.CodeEditor.CaretOffset.get -> int
 abstract Nickelony.CodeKit.Editor.CodeEditor.CaretOffset.set -> void
-abstract Nickelony.CodeKit.Editor.CodeEditor.ChosenLineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
+abstract Nickelony.CodeKit.Editor.CodeEditor.ChosenLineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminator?
 abstract Nickelony.CodeKit.Editor.CodeEditor.CaptureSnapshot() -> Nickelony.CodeKit.Text.ITextSnapshot!
 abstract Nickelony.CodeKit.Editor.CodeEditor.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher!
 abstract Nickelony.CodeKit.Editor.CodeEditor.DocumentReplaced -> System.EventHandler?
@@ -1326,7 +1326,7 @@ abstract Nickelony.CodeKit.Editor.CodeEditor.Text.get -> string!
 abstract Nickelony.CodeKit.Editor.CodeEditor.TextChanged -> System.EventHandler?
 abstract Nickelony.CodeKit.Editor.CodeEditor.TextEdited -> System.EventHandler<Nickelony.CodeKit.Editor.TextEditedEventArgs!>?
 abstract Nickelony.CodeKit.Editor.CodeEditor.TextLength.get -> int
-abstract Nickelony.CodeKit.Editor.CodeEditor.UseLineTerminator(Nickelony.Toolkit.TextFiles.LineTerminatorStyle style) -> System.IDisposable!
+abstract Nickelony.CodeKit.Editor.CodeEditor.UseLineTerminator(Nickelony.Toolkit.TextFiles.LineTerminator terminator) -> System.IDisposable!
 abstract Nickelony.CodeKit.Editor.CodeEditor.VisibleLines.get -> (int First, int Last)?
 virtual Nickelony.CodeKit.Editor.CodeEditor.RestoreView() -> void
 virtual Nickelony.CodeKit.Editor.CodeEditor.SaveView() -> void
@@ -1370,7 +1370,7 @@ static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.ReplaceText(
 static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.ReplaceLine(this Nickelony.CodeKit.Editor.CodeEditor! editor, int lineNumber, string! replacement, Nickelony.CodeKit.Editor.Editing.LineReplacementSelectionMode selectionMode = Nickelony.CodeKit.Editor.Editing.LineReplacementSelectionMode.Collapse, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.SelectLine(this Nickelony.CodeKit.Editor.CodeEditor! editor, int lineNumber) -> void
 static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.TryReplaceFirstMatchingLine(this Nickelony.CodeKit.Editor.CodeEditor! editor, System.Func<string!, string?>! replacementSelector, Nickelony.CodeKit.Editor.Editing.LineScrollingMode scrollingMode = Nickelony.CodeKit.Editor.Editing.LineScrollingMode.ScrollToLine, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
-static Nickelony.CodeKit.Editor.Editing.CodeEditorLineTerminatorExtensions.ConvertLineTerminators(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.Toolkit.TextFiles.LineTerminatorStyle style, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+static Nickelony.CodeKit.Editor.Editing.CodeEditorLineTerminatorExtensions.ConvertLineTerminators(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.Toolkit.TextFiles.LineTerminator terminator, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Indentation.CodeEditorIndentationConversionExtensions.ConvertIndentationToSpaces(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options, Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode caretMode = Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode.Anchored, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
 static Nickelony.CodeKit.Editor.Indentation.CodeEditorIndentationConversionExtensions.ConvertIndentationToTabs(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options, Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode caretMode = Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode.Anchored, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
 static Nickelony.CodeKit.Editor.Indentation.CodeEditorIndentationConversionExtensions.ResizeIndentation(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options, int currentSize, int newSize, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
@@ -1689,7 +1689,7 @@ Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ExtraCaretLineNumbers.get ->
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ExtraCaretLineNumbers.init -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.InsertFinalNewline.get -> bool
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.InsertFinalNewline.init -> void
-Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminator?
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LineTerminator.init -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LiteralLineNumbers.get -> System.Collections.Generic.IReadOnlySet<int>?
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LiteralLineNumbers.init -> void
@@ -1702,7 +1702,7 @@ Nickelony.CodeKit.Editor.Formatting.SavePassRequest.CaretOffsets.get -> System.C
 Nickelony.CodeKit.Editor.Formatting.SavePassRequest.CaretOffsets.init -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out Nickelony.CodeKit.Editor.Formatting.SavePassOptions! Options) -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Equals(Nickelony.CodeKit.Editor.Formatting.SavePassRequest other) -> bool
-Nickelony.CodeKit.Editor.Formatting.SavePassRequest.FallbackLineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
+Nickelony.CodeKit.Editor.Formatting.SavePassRequest.FallbackLineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminator?
 Nickelony.CodeKit.Editor.Formatting.SavePassRequest.FallbackLineTerminator.init -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Options.get -> Nickelony.CodeKit.Editor.Formatting.SavePassOptions!
 Nickelony.CodeKit.Editor.Formatting.SavePassRequest.Options.init -> void

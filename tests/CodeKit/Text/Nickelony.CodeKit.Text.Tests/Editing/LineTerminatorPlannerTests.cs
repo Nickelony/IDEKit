@@ -15,27 +15,27 @@ public sealed class LineTerminatorPlannerTests
 		return builder.ToString();
 	}
 
-	private static IReadOnlyList<TextIncrementalEdit> Plan(string text, LineTerminatorStyle style) =>
-		LineTerminatorPlanner.PlanConversion(new StringTextSnapshot(text), style);
+	private static IReadOnlyList<TextIncrementalEdit> Plan(string text, LineTerminator terminator) =>
+		LineTerminatorPlanner.PlanConversion(new StringTextSnapshot(text), terminator);
 
 	[TestMethod]
-	[DataRow("a\nb\r\nc\rd\n", LineTerminatorStyle.Lf, "a\nb\nc\nd\n")]
-	[DataRow("a\nb\r\nc\rd\n", LineTerminatorStyle.CrLf, "a\r\nb\r\nc\r\nd\r\n")]
-	[DataRow("a\nb\r\nc\rd\n", LineTerminatorStyle.Cr, "a\rb\rc\rd\r")]
-	[DataRow("a\r\nb\r\n", LineTerminatorStyle.Lf, "a\nb\n")]
-	[DataRow("\n\n\n", LineTerminatorStyle.CrLf, "\r\n\r\n\r\n")]
-	[DataRow("\r\n", LineTerminatorStyle.Cr, "\r")]
-	[DataRow("a\n", LineTerminatorStyle.CrLf, "a\r\n")]
-	[DataRow("a\nb", LineTerminatorStyle.CrLf, "a\r\nb")]
-	public void PlanConversion_AppliedToTheText_GivesEveryTerminatorTheStyle(string text, LineTerminatorStyle style, string expected) =>
-		Assert.AreEqual(expected, Apply(text, Plan(text, style)));
+	[DataRow("a\nb\r\nc\rd\n", LineTerminator.Lf, "a\nb\nc\nd\n")]
+	[DataRow("a\nb\r\nc\rd\n", LineTerminator.CrLf, "a\r\nb\r\nc\r\nd\r\n")]
+	[DataRow("a\nb\r\nc\rd\n", LineTerminator.Cr, "a\rb\rc\rd\r")]
+	[DataRow("a\r\nb\r\n", LineTerminator.Lf, "a\nb\n")]
+	[DataRow("\n\n\n", LineTerminator.CrLf, "\r\n\r\n\r\n")]
+	[DataRow("\r\n", LineTerminator.Cr, "\r")]
+	[DataRow("a\n", LineTerminator.CrLf, "a\r\n")]
+	[DataRow("a\nb", LineTerminator.CrLf, "a\r\nb")]
+	public void PlanConversion_AppliedToTheText_GivesEveryTerminatorTheTerminator(string text, LineTerminator terminator, string expected) =>
+		Assert.AreEqual(expected, Apply(text, Plan(text, terminator)));
 
 	[TestMethod]
-	public void PlanConversion_HasOneEditPerTerminatorOfAnotherStyle_AndEachEditNamesOnlyTheTerminator()
+	public void PlanConversion_HasOneEditPerTerminatorOfAnotherKind_AndEachEditNamesOnlyTheTerminator()
 	{
 		const string text = "a\nbb\r\nccc\rd\r\ne";
 
-		IReadOnlyList<TextIncrementalEdit> edits = Plan(text, LineTerminatorStyle.Lf);
+		IReadOnlyList<TextIncrementalEdit> edits = Plan(text, LineTerminator.Lf);
 
 		// The LF at 1 stays; the CRLF at 4, the CR at 9 and the CRLF at 11 are replaced.
 		Assert.HasCount(3, edits);
@@ -46,30 +46,27 @@ public sealed class LineTerminatorPlannerTests
 	}
 
 	[TestMethod]
-	[DataRow("", LineTerminatorStyle.Lf)]
-	[DataRow("no terminator", LineTerminatorStyle.CrLf)]
-	[DataRow("a\nb\n", LineTerminatorStyle.Lf)]
-	[DataRow("a\r\nb\r\n", LineTerminatorStyle.CrLf)]
-	[DataRow("a\rb\r", LineTerminatorStyle.Cr)]
-	public void PlanConversion_OfTextThatHasTheStyleAlready_IsEmpty(string text, LineTerminatorStyle style) => Assert.IsEmpty(Plan(text, style));
+	[DataRow("", LineTerminator.Lf)]
+	[DataRow("no terminator", LineTerminator.CrLf)]
+	[DataRow("a\nb\n", LineTerminator.Lf)]
+	[DataRow("a\r\nb\r\n", LineTerminator.CrLf)]
+	[DataRow("a\rb\r", LineTerminator.Cr)]
+	public void PlanConversion_OfTextThatHasTheTerminatorAlready_IsEmpty(string text, LineTerminator terminator) => Assert.IsEmpty(Plan(text, terminator));
 
 	[TestMethod]
 	public void PlanConversion_ACrLfIsOneTerminator_NotACrAndAnLf()
 	{
-		IReadOnlyList<TextIncrementalEdit> edits = Plan("a\r\nb", LineTerminatorStyle.Cr);
+		IReadOnlyList<TextIncrementalEdit> edits = Plan("a\r\nb", LineTerminator.Cr);
 
 		Assert.HasCount(1, edits);
 		Assert.AreEqual(new TextRange(1, 2), edits[0].Range);
 	}
 
 	[TestMethod]
-	[DataRow(LineTerminatorStyle.Mixed)]
-	[DataRow(LineTerminatorStyle.None)]
-	[DataRow((LineTerminatorStyle)42)]
-	public void PlanConversion_StyleThatNamesNoSingleTerminator_Throws(LineTerminatorStyle style) =>
-		Assert.ThrowsExactly<ArgumentException>(() => Plan("a\nb", style));
+	public void PlanConversion_UndefinedTerminator_Throws() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Plan("a\nb", (LineTerminator)42));
 
 	[TestMethod]
 	public void PlanConversion_NullSnapshot_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => LineTerminatorPlanner.PlanConversion(null!, LineTerminatorStyle.Lf));
+		Assert.ThrowsExactly<ArgumentNullException>(() => LineTerminatorPlanner.PlanConversion(null!, LineTerminator.Lf));
 }

@@ -12,8 +12,6 @@ namespace Nickelony.Toolkit.EditorConfig;
 /// </remarks>
 public sealed record EditorConfigSettings
 {
-	private readonly LineTerminatorStyle? _endOfLine;
-
 	/// <summary>The settings of a file that no <c>.editorconfig</c> file mentions.</summary>
 	public static EditorConfigSettings Empty { get; } = new();
 
@@ -34,25 +32,7 @@ public sealed record EditorConfigSettings
 	public int? TabWidth { get; init; }
 
 	/// <summary>The line terminator of the file, from <c>end_of_line</c>.</summary>
-	/// <exception cref="ArgumentException">
-	/// The value names no single terminator, because <c>end_of_line</c> names one terminator:
-	/// <list type="bullet">
-	/// <item><description><see cref="LineTerminatorStyle.Mixed"/>.</description></item>
-	/// <item><description><see cref="LineTerminatorStyle.None"/>.</description></item>
-	/// <item><description>A value that is not a defined style.</description></item>
-	/// </list>
-	/// </exception>
-	public LineTerminatorStyle? EndOfLine
-	{
-		get => _endOfLine;
-		init
-		{
-			if (value is { } style && LineTerminatorOperations.GetText(style) is null)
-				throw new ArgumentException($"{style} names no single line terminator.", nameof(value));
-
-			_endOfLine = value;
-		}
-	}
+	public LineTerminator? EndOfLine { get; init; }
 
 	/// <summary>The charset of the file, from <c>charset</c>.</summary>
 	public CharsetKind? Charset { get; init; }

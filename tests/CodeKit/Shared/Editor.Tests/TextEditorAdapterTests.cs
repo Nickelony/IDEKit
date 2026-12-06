@@ -202,9 +202,9 @@ public sealed class TextEditorAdapterTests
 
 		Assert.IsNull(editor.ChosenLineTerminator);
 
-		IDisposable subscription = editor.UseLineTerminator(LineTerminatorStyle.Lf);
+		IDisposable subscription = editor.UseLineTerminator(LineTerminator.Lf);
 
-		Assert.AreEqual(LineTerminatorStyle.Lf, editor.ChosenLineTerminator);
+		Assert.AreEqual(LineTerminator.Lf, editor.ChosenLineTerminator);
 
 		subscription.Dispose();
 

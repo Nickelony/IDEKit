@@ -121,7 +121,7 @@ A host that wants the encoding, the line ending, the indentation and the final n
 reads them with `EditorConfigReader.Read` of the
 [`Nickelony.Toolkit.EditorConfig`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.EditorConfig/README.md)
 package, which brings `Nickelony.Toolkit.TextFiles`. It returns an `EditorConfigSettings` with
-`IndentStyle`, `EndOfLine` (a `LineTerminatorStyle`) and `Charset` (a `CharsetKind`) properties, and it leaves
+`IndentStyle`, `EndOfLine` (a `LineTerminator`) and `Charset` (a `CharsetKind`) properties, and it leaves
 a setting `null` where no `.editorconfig` file sets it.
 
 The store applies none of them: a host maps them onto `DocumentOpenOptions` itself, and a host with an editor

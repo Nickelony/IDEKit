@@ -41,24 +41,24 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 		return editor;
 	}
 
-	private static string TerminatorOf(LineTerminatorStyle style)
+	private static string TerminatorOf(LineTerminator style)
 	{
 		return style switch
 		{
-			LineTerminatorStyle.Lf => "\n",
-			LineTerminatorStyle.CrLf => "\r\n",
+			LineTerminator.Lf => "\n",
+			LineTerminator.CrLf => "\r\n",
 			_ => "\r",
 		};
 	}
 
 	[TestMethod]
-	[DataRow("\n", LineTerminatorStyle.CrLf)]
-	[DataRow("\n", LineTerminatorStyle.Cr)]
-	[DataRow("\r\n", LineTerminatorStyle.Lf)]
-	[DataRow("\r\n", LineTerminatorStyle.Cr)]
-	[DataRow("\r", LineTerminatorStyle.Lf)]
-	[DataRow("\r", LineTerminatorStyle.CrLf)]
-	public void ConvertLineTerminators_ReplacesEveryTerminatorAndNothingElse(string from, LineTerminatorStyle to)
+	[DataRow("\n", LineTerminator.CrLf)]
+	[DataRow("\n", LineTerminator.Cr)]
+	[DataRow("\r\n", LineTerminator.Lf)]
+	[DataRow("\r\n", LineTerminator.Cr)]
+	[DataRow("\r", LineTerminator.Lf)]
+	[DataRow("\r", LineTerminator.CrLf)]
+	public void ConvertLineTerminators_ReplacesEveryTerminatorAndNothingElse(string from, LineTerminator to)
 	{
 		TextEditor editor = CreateEditor(With(from));
 
@@ -73,7 +73,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\nb\r\nc\rd\r\n\ne");
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		Assert.AreEqual("a\nb\nc\nd\n\ne", editor.Text);
 		Assert.AreEqual(LineTerminatorStyle.Lf, LineTerminatorDetector.Detect(editor.Text));
@@ -84,7 +84,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\r\nb\nc\rd\r\n");
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		editor.Document.UndoStack.Undo();
 
@@ -109,7 +109,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 			entries.AddRange(e.OffsetChangeMap.Select(entry => (entry.Offset, entry.RemovalLength, entry.InsertionLength)));
 		};
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		Assert.AreEqual("a\nb\nc\nd\ne", editor.Text);
 		Assert.AreEqual(1, changeCount);
@@ -128,7 +128,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		TextAnchor[] anchors = [.. markers.Select(marker => editor.Document.CreateAnchor(text.IndexOf(marker, StringComparison.Ordinal)))];
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		for (int index = 0; index < markers.Length; index++)
 			Assert.AreEqual(editor.Text.IndexOf(markers[index], StringComparison.Ordinal), anchors[index].Offset, markers[index]);
@@ -149,7 +149,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		editor.CaretOffset = caret;
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		// The text before the caret is the same text with the new terminators.
 		Assert.AreEqual(text[..caret].Replace("\r\n", "\n", StringComparison.Ordinal), editor.Text[..editor.CaretOffset]);
@@ -168,7 +168,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		editor.Select(start, end - start);
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		Assert.AreEqual("pha\nbeta\nga", editor.SelectedText);
 	}
@@ -185,7 +185,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		editor.Select(start, end - start);
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		Assert.AreEqual("beta\ngamma\n", editor.SelectedText);
 	}
@@ -197,7 +197,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		editor.SelectAll();
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		Assert.AreEqual(editor.Text, editor.SelectedText);
 	}
@@ -210,7 +210,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		textArea.Selection = new RectangleSelection(textArea, new TextViewPosition(1, 2), new TextViewPosition(3, 4));
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		Assert.AreEqual("alpha\nbeta\ngamma\n", editor.Text);
 		Assert.IsInstanceOfType<RectangleSelection>(textArea.Selection);
@@ -229,7 +229,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 		editor.Select(1, 3);
 		editor.Document.Changed += (_, _) => changeCount++;
 
-		bool changed = editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		bool changed = editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		Assert.IsFalse(changed);
 		Assert.AreEqual("a\nb\nc\n", editor.Text);
@@ -246,7 +246,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	{
 		TextEditor editor = CreateEditor(text);
 
-		bool changed = editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.CrLf);
+		bool changed = editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.CrLf);
 
 		Assert.IsFalse(changed);
 		Assert.AreEqual(text, editor.Text);
@@ -254,13 +254,11 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	}
 
 	[TestMethod]
-	[DataRow(LineTerminatorStyle.Mixed)]
-	[DataRow(LineTerminatorStyle.None)]
-	public void ConvertLineTerminators_StyleThatNamesNoSingleTerminator_ThrowsAndChangesNothing(LineTerminatorStyle style)
+	public void ConvertLineTerminators_UndefinedTerminator_ThrowsAndChangesNothing()
 	{
 		TextEditor editor = CreateEditor("a\r\nb\n");
 
-		Assert.ThrowsExactly<ArgumentException>(() => editor.GetCodeEditor().ConvertLineTerminators(style));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ConvertLineTerminators((LineTerminator)42));
 
 		Assert.AreEqual("a\r\nb\n", editor.Text);
 		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
@@ -268,13 +266,13 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 	[TestMethod]
 	public void ConvertLineTerminators_NullEditor_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorLineTerminatorExtensions.ConvertLineTerminators(null!, LineTerminatorStyle.Lf));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorLineTerminatorExtensions.ConvertLineTerminators(null!, LineTerminator.Lf));
 
 	[TestMethod]
 	public void ConvertLineTerminators_EditorWithoutDocument_Throws()
 	{
 		var editor = new TextEditor { Document = null };
-		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf));
+		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf));
 	}
 
 	[TestMethod]
@@ -283,7 +281,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 		TextEditor editor = CreateEditor("a\r\nb\r\nc\r\n");
 		var target = new FakeEditTarget(editor);
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf, target);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf, target);
 
 		Assert.AreEqual("a\nb\nc\n", editor.Text);
 		Assert.AreEqual(editor.Text, target.Text);
@@ -296,7 +294,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 		TextEditor editor = CreateEditor("a\r\nb\r\n");
 		var target = new RecordingEditTarget("other");
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf, target));
+		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf, target));
 
 		Assert.AreEqual("a\r\nb\r\n", editor.Text);
 		Assert.AreEqual(0, target.ApplyCalls);
@@ -318,7 +316,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 		// Premise: the vertical scroll offset must be genuinely nonzero, or the preservation assertion would be vacuous.
 		Assert.IsGreaterThan(0.0, scrollBefore.Y);
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		Assert.AreEqual(scrollBefore.Y, editor.TextArea.TextView.ScrollOffset.Y, 1.0);
 		Assert.StartsWith("line 1\nline 2\n", editor.Text);
@@ -364,16 +362,16 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		editor.Document.Changed += (_, _) => changeCount++;
 
-		editor.GetCodeEditor().ConvertLineTerminators(LineTerminatorStyle.Lf);
+		editor.GetCodeEditor().ConvertLineTerminators(LineTerminator.Lf);
 
 		return (changeCount, tracker.GetMarkedLineNumbers());
 	}
 
 	[TestMethod]
-	[DataRow("\n", LineTerminatorStyle.CrLf)]
-	[DataRow("\r\n", LineTerminatorStyle.Lf)]
-	[DataRow("\r\n", LineTerminatorStyle.Cr)]
-	public void EnterAfterAConversion_InsertsTheTerminatorOfTheNewStyle_InTheMiddleAndAtTheEnd(string from, LineTerminatorStyle to)
+	[DataRow("\n", LineTerminator.CrLf)]
+	[DataRow("\r\n", LineTerminator.Lf)]
+	[DataRow("\r\n", LineTerminator.Cr)]
+	public void EnterAfterAConversion_InsertsTheTerminatorOfTheNewStyle_InTheMiddleAndAtTheEnd(string from, LineTerminator to)
 	{
 		TextEditor editor = CreateEditor("one" + from + "two" + from + "three");
 		string terminator = TerminatorOf(to);
@@ -387,7 +385,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 		editor.TextArea.PerformTextInput("\n");
 
 		Assert.AreEqual("o" + terminator + "ne" + terminator + "two" + terminator + "three" + terminator, editor.Text);
-		Assert.AreEqual(to, LineTerminatorDetector.Detect(editor.Text));
+		Assert.AreEqual(to, LineTerminatorDetector.Detect(editor.Text).ToTerminator());
 	}
 
 	[TestMethod]
@@ -397,7 +395,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		// The conversion has no terminator to replace, so the engine falls back to Environment.NewLine for the first new line.
 		Assert.IsFalse(
-			editor.GetCodeEditor().ConvertLineTerminators(Environment.NewLine == "\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf)
+			editor.GetCodeEditor().ConvertLineTerminators(Environment.NewLine == "\n" ? LineTerminator.CrLf : LineTerminator.Lf)
 		);
 
 		editor.CaretOffset = editor.Text.Length;
@@ -407,13 +405,13 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	}
 
 	// A style that differs from the platform's, so the test fails when the engine's terminator stays.
-	private static LineTerminatorStyle OtherThanThePlatform => Environment.NewLine == "\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf;
+	private static LineTerminator OtherThanThePlatform => Environment.NewLine == "\n" ? LineTerminator.CrLf : LineTerminator.Lf;
 
 	[TestMethod]
 	public void UseLineTerminator_EnterInTextWithoutAnyTerminator_InsertsTheChosenTerminator()
 	{
 		TextEditor editor = CreateEditor("one line");
-		LineTerminatorStyle style = OtherThanThePlatform;
+		LineTerminator style = OtherThanThePlatform;
 
 		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(style);
 
@@ -428,7 +426,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	public void UseLineTerminator_EnterInAnEmptyDocument_InsertsTheChosenTerminator()
 	{
 		TextEditor editor = CreateEditor(string.Empty);
-		LineTerminatorStyle style = OtherThanThePlatform;
+		LineTerminator style = OtherThanThePlatform;
 
 		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(style);
 
@@ -461,7 +459,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	public void UseLineTerminator_ATextInputWithLineBreaks_TakesTheChosenTerminatorForEachOne()
 	{
 		TextEditor editor = CreateEditor("ab");
-		LineTerminatorStyle style = OtherThanThePlatform;
+		LineTerminator style = OtherThanThePlatform;
 		string terminator = TerminatorOf(style);
 
 		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(style);
@@ -499,7 +497,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	public void UseLineTerminator_APasteWithLineBreaks_TakesTheChosenTerminatorForEachOne()
 	{
 		TextEditor editor = CreateEditor("ab");
-		LineTerminatorStyle style = OtherThanThePlatform;
+		LineTerminator style = OtherThanThePlatform;
 		string terminator = TerminatorOf(style);
 
 		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(style);
@@ -534,7 +532,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	public void UseLineTerminator_APasteOverASelection_ReplacesTheSelectionWithTheChosenTerminators()
 	{
 		TextEditor editor = CreateEditor("abc");
-		LineTerminatorStyle style = OtherThanThePlatform;
+		LineTerminator style = OtherThanThePlatform;
 
 		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(style);
 
@@ -562,7 +560,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\r\nb");
 
-		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(LineTerminatorStyle.Lf);
+		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(LineTerminator.Lf);
 
 		editor.CaretOffset = editor.Text.Length;
 		Paste(editor, "x\ny");
@@ -588,7 +586,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	public void UseLineTerminator_EnterOverASelection_ReplacesTheSelectionWithTheChosenTerminator()
 	{
 		TextEditor editor = CreateEditor("abc");
-		LineTerminatorStyle style = OtherThanThePlatform;
+		LineTerminator style = OtherThanThePlatform;
 
 		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(style);
 
@@ -603,7 +601,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\r\nb");
 
-		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(LineTerminatorStyle.Lf);
+		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(LineTerminator.Lf);
 
 		editor.CaretOffset = editor.Text.Length;
 		editor.TextArea.PerformTextInput("\n");
@@ -615,7 +613,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	public void UseLineTerminator_DuplicatingTheLineOfATextWithoutATerminator_UsesTheChosenTerminator()
 	{
 		TextEditor editor = CreateEditor("one line");
-		LineTerminatorStyle style = OtherThanThePlatform;
+		LineTerminator style = OtherThanThePlatform;
 
 		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(style);
 
@@ -668,9 +666,9 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	public void UseLineTerminator_ASecondCallForTheEditor_ReplacesTheFirst()
 	{
 		TextEditor editor = CreateEditor("one line");
-		LineTerminatorStyle style = OtherThanThePlatform;
+		LineTerminator style = OtherThanThePlatform;
 
-		IDisposable first = editor.GetCodeEditor().UseLineTerminator(LineTerminatorStyle.Cr);
+		IDisposable first = editor.GetCodeEditor().UseLineTerminator(LineTerminator.Cr);
 
 		using IDisposable second = editor.GetCodeEditor().UseLineTerminator(style);
 
@@ -692,15 +690,15 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 	}
 
 	[TestMethod]
-	public void UseLineTerminator_ChoiceOfNoSingleTerminator_Throws()
+	public void UseLineTerminator_UndefinedTerminator_ThrowsAndChoosesNothing()
 	{
 		TextEditor editor = CreateEditor("a");
 
-		Assert.ThrowsExactly<ArgumentException>(() => editor.GetCodeEditor().UseLineTerminator(LineTerminatorStyle.Mixed));
-		Assert.ThrowsExactly<ArgumentException>(() => editor.GetCodeEditor().UseLineTerminator(LineTerminatorStyle.None));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().UseLineTerminator((LineTerminator)42));
+		Assert.IsNull(editor.GetCodeEditor().ChosenLineTerminator);
 	}
 
 	[TestMethod]
 	public void UseLineTerminator_NullEditor_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => ((TextEditor)null!).GetCodeEditor().UseLineTerminator(LineTerminatorStyle.Lf));
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((TextEditor)null!).GetCodeEditor().UseLineTerminator(LineTerminator.Lf));
 }

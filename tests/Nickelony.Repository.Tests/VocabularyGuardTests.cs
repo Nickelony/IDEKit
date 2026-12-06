@@ -28,6 +28,8 @@ public sealed class VocabularyGuardTests
 
 			.. Nouns("The program that the shell associates with a file type, named as the shell names it, which no table word names.", "Program"),
 
+			.. Nouns("The characters that end a line of text, named as text files name them, which no table word names.", "Terminator"),
+
 			.. Nouns(
 				"The specification's own name for the structure or value that the type models (N4).",
 				"Annotation",

@@ -136,24 +136,24 @@ string Describe(LineEditKind kind) => kind switch
 
 ## Line terminators
 
-`ConvertLineTerminators` gives every line terminator of the document one style:
+`ConvertLineTerminators` gives every line terminator of the document one terminator:
 
 ```csharp
-codeEditor.ConvertLineTerminators(LineTerminatorStyle.Lf);
+codeEditor.ConvertLineTerminators(LineTerminator.Lf);
 ```
 
 - It replaces only the terminators, as one batch in one undo step, so the scroll position stays and the engine's
   anchors keep the caret and the selection, a rectangle included, on their text.
 - A caret at the end of a line stays there, and a caret at the start of the next line stays on it.
 - A conversion that changes nothing leaves the document, the undo stack and the selection untouched, and returns
-  `false`. `Mixed` and `None` name no single terminator, so they throw an `ArgumentException`.
+  `false`. A value that is not a defined `LineTerminator` throws an `ArgumentOutOfRangeException`.
 - The engine inserts the terminator of the caret's line when the user presses Enter, or of the line before it on the
   last line, so a converted document gets the new style for its new lines.
 - A document without any line terminator has nothing to convert, so the engine inserts `Environment.NewLine` for its
   first new line, whichever style the host recorded for it. `UseLineTerminator` chooses that style instead:
 
   ```csharp
-  using IDisposable choice = codeEditor.UseLineTerminator(LineTerminatorStyle.Lf);
+  using IDisposable choice = codeEditor.UseLineTerminator(LineTerminator.Lf);
   ```
 
   The Enter key and a paste that bring line breaks into a text with no terminator then insert the chosen style, and
@@ -161,7 +161,8 @@ codeEditor.ConvertLineTerminators(LineTerminatorStyle.Lf);
   disposed or another call for the editor replaces it, and it leaves a text that has a terminator alone.
 - The conversion changes the text only. A host with a document view, which the [document views
   guide](DocumentViewsGuide.md#an-editor-view) covers, needs no other call, because the view publishes the
-  style of the text it holds; `GetDisplayName` of `LineTerminatorStyle` gives the label for a status bar.
+  style of the text it holds; `GetDisplayName` of `LineTerminatorStyle` gives the label for a status bar, and
+  `ToTerminator` of a recorded style gives the `LineTerminator` to convert to.
 - An optional `ITextEditTarget` routes the batch through a host-owned target that holds the same content as the
   editor.
 
@@ -223,7 +224,7 @@ codeEditor.ApplySavePass(
 ```
 
 - The options mirror the `.editorconfig` settings of `Nickelony.Toolkit.EditorConfig`, and both use the
-  `LineTerminatorStyle` of `Nickelony.Toolkit.TextFiles`, so `settings.EndOfLine` goes in as it is. A host without
+  `LineTerminator` of `Nickelony.Toolkit.TextFiles`, so `settings.EndOfLine` goes in as it is. A host without
   `.editorconfig` fills the options from its own settings.
 - The call returns `false`, with the document and the undo stack untouched, when the text already has the form.
 - The caret and the selection stay on their text, also when the final newline lands behind the caret, and a line

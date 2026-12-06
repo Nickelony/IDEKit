@@ -20,10 +20,10 @@ public sealed class LineEditPlannerTests
 	/// <param name="folds">The collapsed fold ranges, in offsets of the unmarked text.</param>
 	private static string Run(string marked, LineEditKind kind, params TextRange[] folds) => Run(marked, kind, fallbackLineTerminator: null, folds);
 
-	private static string Run(string marked, LineEditKind kind, LineTerminatorStyle fallbackLineTerminator) =>
-		Run(marked, kind, (LineTerminatorStyle?)fallbackLineTerminator);
+	private static string Run(string marked, LineEditKind kind, LineTerminator fallbackLineTerminator) =>
+		Run(marked, kind, (LineTerminator?)fallbackLineTerminator);
 
-	private static string Run(string marked, LineEditKind kind, LineTerminatorStyle? fallbackLineTerminator, params TextRange[] folds)
+	private static string Run(string marked, LineEditKind kind, LineTerminator? fallbackLineTerminator, params TextRange[] folds)
 	{
 		(string text, EditorSelection selection) = Parse(marked);
 
@@ -87,21 +87,25 @@ public sealed class LineEditPlannerTests
 		Assert.AreEqual("a\nb\n[b\n]c", Run("a\n[b\n]c", LineEditKind.DuplicateLinesDown));
 
 	[TestMethod]
-	[DataRow(LineTerminatorStyle.Lf, "\n")]
-	[DataRow(LineTerminatorStyle.CrLf, "\r\n")]
-	[DataRow(LineTerminatorStyle.Cr, "\r")]
-	public void DuplicateLinesDown_OfATextWithoutATerminator_TakesTheFallbackLineTerminatorOfTheRequest(LineTerminatorStyle fallback, string expected) =>
+	[DataRow(LineTerminator.Lf, "\n")]
+	[DataRow(LineTerminator.CrLf, "\r\n")]
+	[DataRow(LineTerminator.Cr, "\r")]
+	public void DuplicateLinesDown_OfATextWithoutATerminator_TakesTheFallbackLineTerminatorOfTheRequest(LineTerminator fallback, string expected) =>
 		Assert.AreEqual($"a{expected}a|", Run("a|", LineEditKind.DuplicateLinesDown, fallback));
 
 	[TestMethod]
 	[DataRow(LineTerminatorStyle.Mixed)]
 	[DataRow(LineTerminatorStyle.None)]
-	public void DuplicateLinesDown_OfATextWithoutATerminator_TakesThePlatformTerminatorForAFallbackThatNamesNoSingleOne(LineTerminatorStyle fallback) =>
-		Assert.AreEqual($"a{Environment.NewLine}a|", Run("a|", LineEditKind.DuplicateLinesDown, fallback));
+	public void DuplicateLinesDown_OfATextWithoutATerminator_TakesThePlatformTerminatorForADetectedStyleThatNamesNoSingleOne(LineTerminatorStyle detected) =>
+		Assert.AreEqual($"a{Environment.NewLine}a|", Run("a|", LineEditKind.DuplicateLinesDown, detected.ToTerminator()));
+
+	[TestMethod]
+	public void DuplicateLinesDown_OfATextWithoutATerminator_TakesThePlatformTerminatorWithoutAFallback() =>
+		Assert.AreEqual($"a{Environment.NewLine}a|", Run("a|", LineEditKind.DuplicateLinesDown, fallbackLineTerminator: null));
 
 	[TestMethod]
 	public void DuplicateLinesDown_OfATextWithATerminator_IgnoresTheFallbackLineTerminator() =>
-		Assert.AreEqual("a\r\na|\r\nb", Run("a|\r\nb", LineEditKind.DuplicateLinesDown, LineTerminatorStyle.Lf));
+		Assert.AreEqual("a\r\na|\r\nb", Run("a|\r\nb", LineEditKind.DuplicateLinesDown, LineTerminator.Lf));
 
 	[TestMethod]
 	public void DuplicateLinesDown_InAnEmptyText_UsesThePlatformTerminator() =>

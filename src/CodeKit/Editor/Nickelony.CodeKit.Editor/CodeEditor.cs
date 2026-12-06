@@ -134,10 +134,10 @@ public abstract class CodeEditor
 	public abstract int IndentationSize { get; set; }
 
 	/// <summary>
-	/// The style that <see cref="UseLineTerminator"/> chose for the editor,
+	/// The terminator that <see cref="UseLineTerminator"/> chose for the editor,
 	/// or <see langword="null"/> when none is in force.
 	/// </summary>
-	public abstract LineTerminatorStyle? ChosenLineTerminator { get; }
+	public abstract LineTerminator? ChosenLineTerminator { get; }
 
 	/// <summary>Raised after the editor shows another document, or none.</summary>
 	public abstract event EventHandler? DocumentReplaced;
@@ -255,21 +255,19 @@ public abstract class CodeEditor
 	public abstract void Focus();
 
 	/// <summary>
-	/// Gives the line breaks that the editor inserts into a text with no line terminator the style a host chose.
+	/// Gives the line breaks that the editor inserts into a text with no line terminator the terminator a host chose.
 	/// </summary>
-	/// <param name="style">
-	/// The style of the line breaks that typing and pasting insert into a text with no terminator.
+	/// <param name="terminator">
+	/// The terminator of the line breaks that typing and pasting insert into a text with no terminator.
 	/// </param>
 	/// <returns>The subscription, which ends when it is disposed; a second call replaces the first.</returns>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="style"/> is <see cref="LineTerminatorStyle.Mixed"/> or <see cref="LineTerminatorStyle.None"/>.
-	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="terminator"/> is not a defined terminator.</exception>
 	/// <remarks>
 	/// <para>
 	/// Without a choice, the engine inserts <see cref="Environment.NewLine"/> for the first
-	/// line break of a text with no line terminator, so a host that records another style for such a text sees
+	/// line break of a text with no line terminator, so a host that records another terminator for such a text sees
 	/// the platform's terminator appear. With a choice, the Enter key and a paste that bring line breaks into that text
-	/// insert the chosen style instead: the call replaces the terminators that the input inserted, inside the undo step
+	/// insert the chosen terminator instead: the call replaces the terminators that the input inserted, inside the undo step
 	/// of the input, so one undo removes both.
 	/// </para>
 	/// <para>
@@ -278,7 +276,7 @@ public abstract class CodeEditor
 	/// the terminator of the caret's line.
 	/// </para>
 	/// </remarks>
-	public abstract IDisposable UseLineTerminator(LineTerminatorStyle style);
+	public abstract IDisposable UseLineTerminator(LineTerminator terminator);
 
 	/// <summary>
 	/// Remembers the caret, the selection and the scroll position for a later <see cref="RestoreView"/>.

@@ -21,7 +21,7 @@ public sealed class CodeEditorFormattingExtensionsTests
 	{
 		InsertFinalNewline = true,
 		TrimTrailingWhitespace = true,
-		LineTerminator = LineTerminatorStyle.Lf,
+		LineTerminator = LineTerminator.Lf,
 	};
 
 	private static TextEditor CreateEditor(string text, int caret, int selectionLength = 0)
@@ -99,7 +99,7 @@ public sealed class CodeEditorFormattingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("ab", caret: 0);
 
-		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(LineTerminatorStyle.CrLf);
+		using IDisposable choice = editor.GetCodeEditor().UseLineTerminator(LineTerminator.CrLf);
 
 		editor.GetCodeEditor().ApplySavePass(new SavePassOptions { InsertFinalNewline = true });
 
