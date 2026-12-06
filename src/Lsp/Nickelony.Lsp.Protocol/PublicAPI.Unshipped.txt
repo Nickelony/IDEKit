@@ -235,7 +235,6 @@ Nickelony.Lsp.Protocol.CompletionResponse.CompletionResponse(System.Collections.
 Nickelony.Lsp.Protocol.CompletionResponse.IsIncomplete.get -> bool
 Nickelony.Lsp.Protocol.CompletionResponse.Items.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CompletionItemPayload!>?
 Nickelony.Lsp.Protocol.CompletionTextEditPayload
-Nickelony.Lsp.Protocol.CompletionTextEditPayload.CompletionTextEditPayload() -> void
 Nickelony.Lsp.Protocol.CompletionTextEditPayload.CompletionTextEditPayload(Nickelony.Lsp.Protocol.CompletionTextEditPayload! original) -> void
 Nickelony.Lsp.Protocol.CompletionTextEditPayload.NewText.get -> string?
 Nickelony.Lsp.Protocol.CompletionTextEditPayload.NewText.init -> void
