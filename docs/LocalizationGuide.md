@@ -254,9 +254,9 @@ whose lookup returns the string of a CLDR form name or `null`, and `GetPluralTex
 
 `PseudoLocalizer.Convert` accents the letters of a string, grows it by about a third and brackets it, and
 keeps every placeholder. A host that generates a pseudo-language folder from its English files, or a test that
-builds one in memory, reveals a clipped label or a hard-coded string by switching to it. The `Localizer`
-raises `PropertyChanged` for the indexer when the language changes, so a bound string follows the switch at
-once.
+builds one in memory, reveals a clipped label or a hard-coded string by switching to it. `LoadLanguage` raises
+`PropertyChanged` for `LanguageTag`, `IsLanguageLoaded`, `Item[]` and `Item` on the calling thread, after the new
+language is in place, so a bound string follows the switch at once and a host calls `LoadLanguage` on the UI thread.
 
 ## Adapters
 

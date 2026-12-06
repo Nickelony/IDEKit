@@ -22,9 +22,9 @@ namespace Nickelony.Toolkit.Localization;
 /// switch is atomic.
 /// </para>
 /// <para>
-/// The indexer raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for <c>Item[]</c> and <c>Item</c>
-/// when the language changes, so a binding refreshes in WPF and in Avalonia. <see cref="Current"/> holds the instance
-/// that a markup extension reads.
+/// <see cref="LoadLanguage"/> raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for <see cref="LanguageTag"/>,
+/// <see cref="IsLanguageLoaded"/>, <c>Item[]</c> and <c>Item</c> when it loads a language, so a binding refreshes in WPF
+/// and in Avalonia. <see cref="Current"/> holds the instance that a markup extension reads.
 /// </para>
 /// <para>
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LocalizationGuide.md">localization guide</see>
@@ -56,7 +56,8 @@ public sealed class Localizer : INotifyPropertyChanged
 	}
 
 	/// <summary>
-	/// Raised when the language changes, with the property names <c>Item[]</c> and <c>Item</c> for the indexer.
+	/// Raised when a language loads, for <c>LanguageTag</c>, <c>IsLanguageLoaded</c> and the indexer, which are
+	/// <c>Item[]</c> and <c>Item</c>.
 	/// </summary>
 	event PropertyChangedEventHandler? INotifyPropertyChanged.PropertyChanged
 	{
@@ -121,6 +122,11 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <para>
 	/// The reason of a <see langword="false"/> arrives through <see cref="IssueReported"/> as
 	/// <see cref="LocalizationIssueKind.MissingLanguage"/>, with the requested tag.
+	/// </para>
+	/// <para>
+	/// A call that loads a language raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for
+	/// <see cref="LanguageTag"/>, <see cref="IsLanguageLoaded"/>, <c>Item[]</c> and <c>Item</c> on the calling thread, after
+	/// the new language is in place, so a host calls it on the UI thread.
 	/// </para>
 	/// </remarks>
 	/// <exception cref="ArgumentException">
