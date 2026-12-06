@@ -38,7 +38,7 @@ public sealed class SingleInstanceGateTests
 		string name = UniqueName();
 		ConcurrentQueue<IReadOnlyList<string>> received = [];
 
-		using SingleInstanceGate gate = OwnedGate.Acquire(name, new SingleInstanceGateOptions { HandleArguments = received.Enqueue });
+		using SingleInstanceGate gate = TestGates.Acquire(name, new SingleInstanceGateOptions { HandleArguments = received.Enqueue });
 
 		SingleInstanceAcquireResult second = SingleInstanceGate.Acquire(name);
 
@@ -61,7 +61,7 @@ public sealed class SingleInstanceGateTests
 		string name = UniqueName();
 		ConcurrentQueue<string> received = [];
 
-		using SingleInstanceGate gate = OwnedGate.Acquire(
+		using SingleInstanceGate gate = TestGates.Acquire(
 			name,
 			new SingleInstanceGateOptions { HandleArguments = arguments => received.Enqueue(string.Join('|', arguments)) }
 		);
@@ -82,7 +82,7 @@ public sealed class SingleInstanceGateTests
 		var dispatcher = new RecordingUiDispatcher();
 		int handled = 0;
 
-		using SingleInstanceGate gate = OwnedGate.Acquire(name, new SingleInstanceGateOptions { HandleArguments = _ => handled++, Dispatcher = dispatcher });
+		using SingleInstanceGate gate = TestGates.Acquire(name, new SingleInstanceGateOptions { HandleArguments = _ => handled++, Dispatcher = dispatcher });
 
 		await SingleInstanceGate.SendAsync(name, ["x"], Token);
 
@@ -100,7 +100,7 @@ public sealed class SingleInstanceGateTests
 
 		ConcurrentQueue<string> handled = [];
 
-		using SingleInstanceGate gate = OwnedGate.Acquire(
+		using SingleInstanceGate gate = TestGates.Acquire(
 			name,
 			new SingleInstanceGateOptions
 			{
@@ -139,7 +139,7 @@ public sealed class SingleInstanceGateTests
 		string name = UniqueName();
 		int handled = 0;
 
-		using SingleInstanceGate gate = OwnedGate.Acquire(name, new SingleInstanceGateOptions { HandleArguments = _ => Interlocked.Increment(ref handled) });
+		using SingleInstanceGate gate = TestGates.Acquire(name, new SingleInstanceGateOptions { HandleArguments = _ => Interlocked.Increment(ref handled) });
 
 		await using NamedPipeClientStream lingering = UserPipeOperations.CreateClient(UserPipeOperations.PipeName("nsi", name));
 
@@ -161,7 +161,7 @@ public sealed class SingleInstanceGateTests
 		ConcurrentQueue<Exception> faults = [];
 		int calls = 0;
 
-		using SingleInstanceGate gate = OwnedGate.Acquire(
+		using SingleInstanceGate gate = TestGates.Acquire(
 			name,
 			new SingleInstanceGateOptions
 			{
@@ -189,14 +189,14 @@ public sealed class SingleInstanceGateTests
 	{
 		string name = UniqueName();
 
-		SingleInstanceGate first = OwnedGate.Acquire(name);
+		SingleInstanceGate first = TestGates.Acquire(name);
 
 		first.Dispose();
 		first.Dispose();
 
 		Assert.AreEqual(SingleInstanceSendOutcome.Unavailable, await SingleInstanceGate.SendAsync(name, ["x"], Token));
 
-		OwnedGate.Acquire(name).Dispose();
+		TestGates.Acquire(name).Dispose();
 	}
 
 	[TestMethod]
@@ -296,8 +296,8 @@ public sealed class SingleInstanceGateTests
 	[TestMethod]
 	public void TwoNames_AreTwoOwners()
 	{
-		SingleInstanceGate one = OwnedGate.Acquire(UniqueName());
-		SingleInstanceGate other = OwnedGate.Acquire(UniqueName());
+		SingleInstanceGate one = TestGates.Acquire(UniqueName());
+		SingleInstanceGate other = TestGates.Acquire(UniqueName());
 
 		one.Dispose();
 		other.Dispose();
@@ -307,7 +307,7 @@ public sealed class SingleInstanceGateTests
 	public async Task SendAsync_WithACanceledToken_ReportsCanceled()
 	{
 		string name = UniqueName();
-		using SingleInstanceGate gate = OwnedGate.Acquire(name);
+		using SingleInstanceGate gate = TestGates.Acquire(name);
 		using var canceled = new CancellationTokenSource();
 
 		await canceled.CancelAsync();
@@ -338,7 +338,7 @@ public sealed class SingleInstanceGateTests
 		string name = UniqueName();
 		int handled = 0;
 
-		using SingleInstanceGate gate = OwnedGate.Acquire(name, new SingleInstanceGateOptions { HandleArguments = _ => handled++ });
+		using SingleInstanceGate gate = TestGates.Acquire(name, new SingleInstanceGateOptions { HandleArguments = _ => handled++ });
 
 		await using (NamedPipeClientStream raw = UserPipeOperations.CreateClient(UserPipeOperations.PipeName("nsi", name)))
 		{

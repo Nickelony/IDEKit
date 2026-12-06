@@ -115,7 +115,7 @@ public sealed class SingleInstanceCloserTests
 		string blockedName = FakeApplicationProcess.NewAppName();
 		string freeName = FakeApplicationProcess.NewAppName();
 
-		using var blocked = new BlockedLockFile(blockedName);
+		using var blocked = new FakeForeignLockFile(blockedName);
 
 		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(blockedName, freeName), Token);
 
@@ -151,7 +151,7 @@ public sealed class SingleInstanceCloserTests
 		string name = FakeApplicationProcess.NewAppName();
 
 		// The application runs, so its name is held, but a process of low integrity of the same user serves the pipe that takes the request.
-		SingleInstanceGate gate = OwnedGate.Acquire(name);
+		SingleInstanceGate gate = TestGates.Acquire(name);
 
 		using (gate)
 		{
@@ -183,7 +183,7 @@ public sealed class SingleInstanceCloserTests
 		{
 			string name = FakeApplicationProcess.NewAppName();
 
-			SingleInstanceGate gate = OwnedGate.Acquire(name);
+			SingleInstanceGate gate = TestGates.Acquire(name);
 
 			using (gate)
 			{

@@ -65,7 +65,7 @@ public sealed class SingleInstanceGateLockTests
 	{
 		string name = UniqueName();
 
-		using SingleInstanceGate owner = OwnedGate.Acquire(name);
+		using SingleInstanceGate owner = TestGates.Acquire(name);
 
 		SingleInstanceAcquireResult result = SingleInstanceGate.Acquire(name);
 
@@ -79,7 +79,7 @@ public sealed class SingleInstanceGateLockTests
 	{
 		string name = UniqueName();
 
-		using var blocked = new BlockedLockFile(name);
+		using var blocked = new FakeForeignLockFile(name);
 
 		SingleInstanceAcquireResult result = SingleInstanceGate.Acquire(name);
 
@@ -96,8 +96,8 @@ public sealed class SingleInstanceGateLockTests
 	{
 		string name = UniqueName();
 
-		using SingleInstanceGate withNull = OwnedGate.Acquire(name, options: null);
-		using SingleInstanceGate other = OwnedGate.Acquire(UniqueName(), SingleInstanceGateOptions.Default);
+		using SingleInstanceGate withNull = TestGates.Acquire(name, options: null);
+		using SingleInstanceGate other = TestGates.Acquire(UniqueName(), SingleInstanceGateOptions.Default);
 
 		Assert.IsNull(SingleInstanceGateOptions.Default.HandleArguments);
 		Assert.IsNull(SingleInstanceGateOptions.Default.Dispatcher);
@@ -115,7 +115,7 @@ public sealed class SingleInstanceGateLockTests
 			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
 		);
 
-		SingleInstanceGate owner = OwnedGate.Acquire(name);
+		SingleInstanceGate owner = TestGates.Acquire(name);
 
 		using (owner)
 		{
@@ -175,7 +175,7 @@ public sealed class SingleInstanceGateLockTests
 			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
 		);
 
-		SingleInstanceGate owner = OwnedGate.Acquire(name);
+		SingleInstanceGate owner = TestGates.Acquire(name);
 
 		using (owner)
 		{

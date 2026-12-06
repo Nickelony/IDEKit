@@ -4,12 +4,12 @@ namespace Nickelony.Toolkit.SingleInstance.Tests;
 /// Puts a folder where the lock file of a name belongs, so that the operating system denies every open of the file,
 /// as it does for a lock file that another user owns.
 /// </summary>
-internal sealed class BlockedLockFile : IDisposable
+internal sealed class FakeForeignLockFile : IDisposable
 {
 	private readonly string _path;
 
 	/// <summary>Blocks the lock file of the name until the instance is disposed.</summary>
-	internal BlockedLockFile(string appName)
+	internal FakeForeignLockFile(string appName)
 	{
 		string folder = InstanceLockFolder.Resolve(
 			OperatingSystem.IsWindows() ? null : Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR"),

@@ -32,7 +32,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 		var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		int exits = 0;
 
-		gate = OwnedGate.Acquire(
+		gate = TestGates.Acquire(
 			name,
 			new SingleInstanceGateOptions
 			{
@@ -61,7 +61,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 		string name = NewName();
 		string? seen = null;
 
-		SingleInstanceGate gate = OwnedGate.Acquire(
+		SingleInstanceGate gate = TestGates.Acquire(
 			name,
 			new SingleInstanceGateOptions
 			{
@@ -88,7 +88,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 		string name = NewName();
 		string? seen = null;
 
-		SingleInstanceGate gate = OwnedGate.Acquire(
+		SingleInstanceGate gate = TestGates.Acquire(
 			name,
 			new SingleInstanceGateOptions
 			{
@@ -114,7 +114,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 		string name = NewName();
 		string? seen = null;
 
-		SingleInstanceGate gate = OwnedGate.Acquire(
+		SingleInstanceGate gate = TestGates.Acquire(
 			name,
 			new SingleInstanceGateOptions
 			{
@@ -139,7 +139,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 		string name = NewName();
 		List<Exception> faults = [];
 
-		SingleInstanceGate gate = OwnedGate.Acquire(
+		SingleInstanceGate gate = TestGates.Acquire(
 			name,
 			new SingleInstanceGateOptions
 			{
@@ -168,7 +168,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 		var dispatcher = new RecordingUiDispatcher();
 		var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		SingleInstanceGate gate = OwnedGate.Acquire(
+		SingleInstanceGate gate = TestGates.Acquire(
 			name,
 			new SingleInstanceGateOptions
 			{
@@ -208,7 +208,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 		var handlerStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var handlerToken = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		SingleInstanceGate gate = OwnedGate.Acquire(
+		SingleInstanceGate gate = TestGates.Acquire(
 			name,
 			new SingleInstanceGateOptions
 			{
@@ -247,7 +247,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 		string name = NewName();
 		var received = new TaskCompletionSource<IReadOnlyList<string>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		SingleInstanceGate gate = OwnedGate.Acquire(
+		SingleInstanceGate gate = TestGates.Acquire(
 			name,
 			new SingleInstanceGateOptions
 			{
