@@ -704,7 +704,7 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task ItemsChanged_WhileTheModeIsOpen_RefreshesTheController()
+	public void ItemsChanged_WhileTheModeIsOpen_RefreshesTheController()
 	{
 		using var host = new FileListTestHost();
 
@@ -717,7 +717,8 @@ public sealed class FileQuickPickProviderTests
 
 		Assert.AreSequenceEqual(["alpha.cs"], controller.Labels);
 
-		await host.DeliverAsync(new FileChange(host.Write("beta.cs"), FileChangeKind.Created));
+		// The test thread has a pumped context, so it never awaits; the delivery completes synchronously.
+		host.DeliverAsync(new FileChange(host.Write("beta.cs"), FileChangeKind.Created)).GetAwaiter().GetResult();
 		controller.Dispatcher.PumpUntil(() => controller.Labels.Count == 2);
 
 		Assert.AreSequenceEqual(["alpha.cs", "beta.cs"], controller.Labels);

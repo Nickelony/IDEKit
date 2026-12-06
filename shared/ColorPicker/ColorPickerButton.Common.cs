@@ -63,6 +63,9 @@ public sealed partial class ColorPickerButton
 	/// <summary>The swatch, or <see langword="null"/> while the template lacks it.</summary>
 	internal Border? SwatchPart { get; private set; }
 
+	/// <summary>The clock of the popup that the button creates, which a test replaces.</summary>
+	internal TimeProvider TimeProvider { get; init; } = TimeProvider.System;
+
 	/// <summary>The popup, or <see langword="null"/> until the picker opened once.</summary>
 	internal ColorPickerPopup? PickerPopup { get; private set; }
 
@@ -79,7 +82,7 @@ public sealed partial class ColorPickerButton
 
 		if (PickerPopup is null)
 		{
-			PickerPopup = new ColorPickerPopup(this, Picker);
+			PickerPopup = new ColorPickerPopup(this, Picker) { TimeProvider = TimeProvider };
 			PickerPopup.Closed += HandlePopupClosed;
 		}
 

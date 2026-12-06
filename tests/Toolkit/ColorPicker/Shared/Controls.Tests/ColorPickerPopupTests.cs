@@ -395,7 +395,8 @@ public sealed class ColorPickerPopupTests
 	[TestMethod]
 	public void TheButton_DoesNotOpenAgainForTheClickThatDismissedIt()
 	{
-		var button = new ColorPickerButton();
+		// The clock of the popup stands still, so a slow pump cannot let the guard run out.
+		var button = new ColorPickerButton { TimeProvider = new FakeTimeProvider() };
 
 		using HostWindow window = TestHost.ShowInHostWindow(button);
 
