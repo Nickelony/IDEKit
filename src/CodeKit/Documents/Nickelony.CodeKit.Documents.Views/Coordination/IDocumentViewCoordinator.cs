@@ -234,8 +234,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	);
 
 	/// <summary>
-	/// Applies a replacement to a document without writing to disk, unless a view of the document holds edits
-	/// it would overwrite.
+	/// Replaces the text of a document in the store, never writing its file; a view that holds edits the replacement
+	/// would overwrite blocks it, and the result says so.
 	/// </summary>
 	/// <param name="request">The replacement request.</param>
 	/// <param name="cancellationToken">A token that can cancel the replacement before it reaches the store.</param>
