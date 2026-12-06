@@ -17,13 +17,13 @@ Nickelony.Toolkit.TreeList.Files.FileMoveRequest.DestinationFolderPath.get -> st
 Nickelony.Toolkit.TreeList.Files.FileMoveRequest.DestinationFolderPath.init -> void
 Nickelony.Toolkit.TreeList.Files.FileRenameRequest
 Nickelony.Toolkit.TreeList.Files.FileRenameRequest.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileRenameRequest!
-Nickelony.Toolkit.TreeList.Files.FileRenameRequest.Deconstruct(out string! Path, out string! NewName) -> void
+Nickelony.Toolkit.TreeList.Files.FileRenameRequest.Deconstruct(out string! FilePath, out string! NewName) -> void
 Nickelony.Toolkit.TreeList.Files.FileRenameRequest.Equals(Nickelony.Toolkit.TreeList.Files.FileRenameRequest? other) -> bool
-Nickelony.Toolkit.TreeList.Files.FileRenameRequest.FileRenameRequest(string! Path, string! NewName) -> void
+Nickelony.Toolkit.TreeList.Files.FileRenameRequest.FilePath.get -> string!
+Nickelony.Toolkit.TreeList.Files.FileRenameRequest.FilePath.init -> void
+Nickelony.Toolkit.TreeList.Files.FileRenameRequest.FileRenameRequest(string! FilePath, string! NewName) -> void
 Nickelony.Toolkit.TreeList.Files.FileRenameRequest.NewName.get -> string!
 Nickelony.Toolkit.TreeList.Files.FileRenameRequest.NewName.init -> void
-Nickelony.Toolkit.TreeList.Files.FileRenameRequest.Path.get -> string!
-Nickelony.Toolkit.TreeList.Files.FileRenameRequest.Path.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeItem
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.<Clone>$() -> Nickelony.Toolkit.TreeList.Files.FileTreeItem!
 Nickelony.Toolkit.TreeList.Files.FileTreeItem.Deconstruct(out string! FilePath, out string! Name, out bool IsDirectory) -> void

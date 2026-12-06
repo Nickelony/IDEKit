@@ -41,7 +41,7 @@ public sealed class FileTreePolicyRenameQuestionTests
 
 		FileRenameRequest question = _questions.Single();
 
-		Assert.AreEqual(file, question.Path);
+		Assert.AreEqual(file, question.FilePath);
 		Assert.AreEqual("b.txt", question.NewName);
 	}
 
