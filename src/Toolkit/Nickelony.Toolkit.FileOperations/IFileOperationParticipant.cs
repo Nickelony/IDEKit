@@ -27,8 +27,9 @@ namespace Nickelony.Toolkit.FileOperations;
 /// that two services share is called by both at once. A member does not start an operation, an undo or a redo
 /// of the same service and wait for it, because the call would wait for the run the member is in: the service throws
 /// <see cref="InvalidOperationException"/> for an operation and refuses an undo or a redo.
-/// An operation is refused at the call, awaited or not. An undo or a redo that a member starts and does not await is
-/// checked only when its entry runs, so it is refused while the run lasts and runs after the run ends.
+/// An undo or a redo of the same service that a member starts and does not await is refused at once when the member
+/// runs inside an undo or a redo, and when it runs inside an operation it is checked only when its entry runs, so it is
+/// refused while the run lasts and runs after the run ends.
 /// </para>
 /// <para>
 /// A participant that throws from <see cref="PrepareAsync"/> refuses the step with the message of the exception.
