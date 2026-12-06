@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.Markdown.Model;
 using Nickelony.CodeKit.Text;
 
@@ -13,14 +14,12 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal static class MarkdownHeadingScanner
 {
-	private static readonly IReadOnlySet<string> s_noSchemes = new HashSet<string>();
-
 	/// <summary>Finds the headings of a text, including those inside quotes, lists and tables.</summary>
 	/// <param name="text">The Markdown text.</param>
 	/// <returns>The headings in document order.</returns>
 	internal static IReadOnlyList<FoundHeading> Scan(string text)
 	{
-		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(text, s_noSchemes);
+		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(text);
 
 		List<FoundHeading> headings = [];
 		int cursor = 0;
@@ -98,7 +97,7 @@ internal static class MarkdownHeadingScanner
 				{
 					MarkdownText text => text.Text,
 					MarkdownCodeSpan code => code.Text,
-					MarkdownImagePlaceholder placeholder => placeholder.Text,
+					MarkdownImage image => ImageText(image),
 					MarkdownLineBreak => " ",
 					MarkdownEmphasis emphasis => PlainText(emphasis.Inlines),
 					MarkdownLink link => PlainText(link.Inlines),
@@ -110,5 +109,14 @@ internal static class MarkdownHeadingScanner
 				}
 			)
 		);
+	}
+
+	// An image shows its alt content, or its target, or the renderer's placeholder word when it has neither.
+	private static string ImageText(MarkdownImage image)
+	{
+		if (image.AltInlines.Count > 0)
+			return PlainText(image.AltInlines);
+
+		return image.Url ?? MarkdownRenderOptions.Default.ImagePlaceholderText;
 	}
 }

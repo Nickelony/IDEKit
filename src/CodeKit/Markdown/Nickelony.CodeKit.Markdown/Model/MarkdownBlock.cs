@@ -6,10 +6,13 @@ namespace Nickelony.CodeKit.Markdown.Model;
 /// elements by each editor binding's emitter, so the Markdig walk and the mapping decisions it encodes are defined
 /// once for every binding. The nodes carry no toolkit types and no resolved brushes or font sizes; a binding's emitter
 /// resolves those from its own theme while it walks the model. The nodes are records, but their list members
-/// compare by reference, so two separately built models are never equal.
+/// compare by reference, so two separately built models are never equal. Only the library adds node types, so a walk
+/// keeps a default branch for a node that a later version adds.
 /// </remarks>
 public abstract record MarkdownBlock
 {
+	private protected MarkdownBlock() { }
+
 	/// <summary>
 	/// The Markdown the block was parsed from, or <see langword="null"/> when the block did not come
 	/// from one source range.

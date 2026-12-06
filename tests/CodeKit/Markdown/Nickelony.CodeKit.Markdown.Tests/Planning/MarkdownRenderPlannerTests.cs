@@ -6,17 +6,21 @@ namespace Nickelony.CodeKit.Markdown.Tests;
 /// <summary>
 /// Pins the layout decisions that both Markdown emitters take from the render plan: which blocks render, the spacing,
 /// the heading size, the list markers, the tight-list and table-cell spacing suppression, the table cell structure,
-/// which links are keyboard stops, and whether inline code is text.
+/// which links are activatable and keyboard stops, what an image without alt text shows, and whether inline code is text.
 /// </summary>
 [TestClass]
 public sealed class MarkdownRenderPlannerTests
 {
+	private const string ExampleUrl = "https://example.com/";
+
 	private static readonly MarkdownRenderTheme s_theme = MarkdownRenderTheme.Default with
 	{
 		BodyFontSize = 10.0,
 		BlockSpacing = 7.0,
 		HeadingFontSizeScales = [2.0, 1.5],
 	};
+
+	private static readonly MarkdownRenderOptions s_withOpener = new() { OpenLink = _ => true };
 
 	[TestMethod]
 	public void Plan_EmptyModel_ReturnsNoBlocks() => Assert.IsEmpty(Plan([]));
@@ -56,23 +60,6 @@ public sealed class MarkdownRenderPlannerTests
 		var plan = (MarkdownHeadingPlan)Plan(theme, new MarkdownHeading(Level: 1, Inlines: [])).Single();
 
 		Assert.AreEqual(MarkdownRenderTheme.MaxFontSize, plan.FontSize);
-	}
-
-	[TestMethod]
-	public void Plan_BlockOfAnUnknownKind_IsLeftOut()
-	{
-		IReadOnlyList<MarkdownBlockPlan> plans = Plan(new UnknownBlock(), new MarkdownThematicBreak(), new UnknownBlock());
-		Assert.IsInstanceOfType<MarkdownThematicBreakPlan>(plans.Single());
-	}
-
-	[TestMethod]
-	public void Plan_InlineOfAnUnknownKind_IsLeftOut()
-	{
-		MarkdownParagraphPlan plan = Single<MarkdownParagraphPlan>(
-			new MarkdownParagraph([new UnknownInline(), new MarkdownText("kept"), new UnknownInline()])
-		);
-
-		Assert.AreEqual(new MarkdownTextPlan("kept"), plan.Inlines.Single());
 	}
 
 	[TestMethod]
@@ -215,15 +202,6 @@ public sealed class MarkdownRenderPlannerTests
 	}
 
 	[TestMethod]
-	public void Plan_ListItemBlockOfAnUnknownKind_IsLeftOut()
-	{
-		var item = new MarkdownListItem([new UnknownBlock(), new MarkdownThematicBreak()]);
-		MarkdownListPlan plan = Single<MarkdownListPlan>(new MarkdownList(IsOrdered: false, StartNumber: 1, IsLoose: true, Items: [item]));
-
-		Assert.IsInstanceOfType<MarkdownThematicBreakPlan>(plan.Items.Single().Blocks.Single());
-	}
-
-	[TestMethod]
 	public void Plan_Table_CountsTheColumnsOfTheWidestRow()
 	{
 		MarkdownTable table = Table(alignments: [null], rows: [Row(isHeader: true, cellCount: 2), Row(isHeader: false, cellCount: 3)]);
@@ -302,14 +280,12 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_Link_OpenableTargetWithContentInteraction_IsFocusable()
 	{
-		var uri = new Uri("https://example.com/");
-
 		MarkdownLinkPlan link = PlanLink(
-			new MarkdownLink(uri, [new MarkdownText("docs")]),
-			new MarkdownRenderOptions { AllowContentInteraction = true }
+			new MarkdownLink(ExampleUrl, [new MarkdownText("docs")]),
+			new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true }
 		);
 
-		Assert.AreEqual(uri, link.OpenableUri);
+		Assert.AreEqual(new Uri(ExampleUrl), link.OpenableUri);
 		Assert.IsTrue(link.IsFocusable);
 		Assert.AreEqual(new MarkdownTextPlan("docs"), link.Inlines.Single());
 	}
@@ -317,26 +293,67 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_Link_OpenableTargetWithoutContentInteraction_IsNotFocusable()
 	{
-		MarkdownLinkPlan link = PlanLink(new MarkdownLink(new Uri("https://example.com/"), []), MarkdownRenderOptions.Default);
+		MarkdownLinkPlan link = PlanLink(new MarkdownLink(ExampleUrl, []), s_withOpener);
 		Assert.IsFalse(link.IsFocusable);
 	}
 
 	[TestMethod]
-	public void Plan_Link_WithoutOpenableTarget_IsNeverFocusable()
+	public void Plan_Link_WithoutAnOpener_IsNotActivatable_SoItIsNoKeyboardStopAndShowsNoHandCursor()
 	{
 		MarkdownLinkPlan link = PlanLink(
-			new MarkdownLink(OpenableUri: null, Inlines: []),
-			new MarkdownRenderOptions { AllowContentInteraction = true }
+			new MarkdownLink(ExampleUrl, [new MarkdownText("docs")]),
+			new MarkdownRenderOptions { AllowContentInteraction = true, AllowLinkFocus = true }
 		);
 
 		Assert.IsNull(link.OpenableUri);
 		Assert.IsFalse(link.IsFocusable);
+		Assert.IsFalse(link.UsesHandCursor);
+		Assert.IsTrue(link.IsUnderlined);
+		Assert.AreEqual(new MarkdownTextPlan("docs"), link.Inlines.Single());
+	}
+
+	[TestMethod]
+	public void Plan_Link_WithOnlyTheFallbackOpener_IsActivatable()
+	{
+		MarkdownLinkPlan link = PlanLink(
+			new MarkdownLink(ExampleUrl, []),
+			new MarkdownRenderOptions { AllowContentInteraction = true, OpenLinkFallback = _ => true }
+		);
+
+		Assert.AreEqual(new Uri(ExampleUrl), link.OpenableUri);
+		Assert.IsTrue(link.IsFocusable);
+		Assert.IsTrue(link.UsesHandCursor);
+	}
+
+	[TestMethod]
+	public void Plan_Link_WithoutAnOpenableTarget_IsNeverFocusable()
+	{
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true };
+
+		foreach (string url in new[] { "javascript:alert(1)", "docs/a.md", "#heading", string.Empty, "mailto:user@example.com" })
+		{
+			MarkdownLinkPlan link = PlanLink(new MarkdownLink(url, []), options);
+
+			Assert.IsNull(link.OpenableUri, url);
+			Assert.IsFalse(link.IsFocusable, url);
+			Assert.IsFalse(link.UsesHandCursor, url);
+		}
+	}
+
+	[TestMethod]
+	public void Plan_Link_SchemeSupport_IgnoresTheCaseOfTheSchemeAndOfTheSet()
+	{
+		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string> { "MAILTO", "Https" }, OpenLink = _ => true };
+
+		Assert.AreEqual(new Uri("mailto:user@example.com"), PlanLink(new MarkdownLink("MAILTO:user@example.com", []), options).OpenableUri);
+		Assert.AreEqual(new Uri(ExampleUrl), PlanLink(new MarkdownLink("HTTPS://example.com/", []), options).OpenableUri);
+		Assert.IsNull(PlanLink(new MarkdownLink("http://example.com/", []), options).OpenableUri);
 	}
 
 	[TestMethod]
 	public void Plan_Link_ByDefault_IsUnderlinedAndShowsTheHandCursor()
 	{
-		MarkdownLinkPlan link = PlanLink(new MarkdownLink(new Uri("https://example.com/"), []), MarkdownRenderOptions.Default);
+		MarkdownLinkPlan link = PlanLink(new MarkdownLink(ExampleUrl, []), s_withOpener);
 
 		Assert.IsTrue(link.IsUnderlined);
 		Assert.IsTrue(link.UsesHandCursor);
@@ -346,8 +363,8 @@ public sealed class MarkdownRenderPlannerTests
 	public void Plan_Link_WithTheAffordancesTurnedOff_CarriesThem()
 	{
 		MarkdownLinkPlan link = PlanLink(
-			new MarkdownLink(new Uri("https://example.com/"), []),
-			new MarkdownRenderOptions { UnderlineLinks = false, UseHandCursorOverLinks = false }
+			new MarkdownLink(ExampleUrl, []),
+			new MarkdownRenderOptions { UnderlineLinks = false, UseHandCursorOverLinks = false, OpenLink = _ => true }
 		);
 
 		Assert.IsFalse(link.IsUnderlined);
@@ -357,12 +374,54 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_Link_AllowLinkFocusOverridesContentInteraction_ForAnOpenableTargetOnly()
 	{
-		var focusable = new MarkdownRenderOptions { AllowLinkFocus = true };
-		var notFocusable = new MarkdownRenderOptions { AllowContentInteraction = true, AllowLinkFocus = false };
+		var focusable = new MarkdownRenderOptions { AllowLinkFocus = true, OpenLink = _ => true };
+		var notFocusable = new MarkdownRenderOptions { AllowContentInteraction = true, AllowLinkFocus = false, OpenLink = _ => true };
 
-		Assert.IsTrue(PlanLink(new MarkdownLink(new Uri("https://example.com/"), []), focusable).IsFocusable);
-		Assert.IsFalse(PlanLink(new MarkdownLink(new Uri("https://example.com/"), []), notFocusable).IsFocusable);
-		Assert.IsFalse(PlanLink(new MarkdownLink(OpenableUri: null, Inlines: []), focusable).IsFocusable);
+		Assert.IsTrue(PlanLink(new MarkdownLink(ExampleUrl, []), focusable).IsFocusable);
+		Assert.IsFalse(PlanLink(new MarkdownLink(ExampleUrl, []), notFocusable).IsFocusable);
+		Assert.IsFalse(PlanLink(new MarkdownLink("docs/a.md", []), focusable).IsFocusable);
+	}
+
+	[TestMethod]
+	public void Plan_ImageWithAltContent_IsASpanOfTheAltContent()
+	{
+		var paragraph = (MarkdownParagraphPlan)Plan(new MarkdownParagraph([new MarkdownImage(ExampleUrl, [new MarkdownText("alt")])])).Single();
+
+		var span = (MarkdownSpanPlan)paragraph.Inlines.Single();
+
+		Assert.AreEqual(new MarkdownTextPlan("alt"), span.Inlines.Single());
+	}
+
+	[TestMethod]
+	public void Plan_ImageWithoutAltContent_IsAPlaceholderShowingTheTarget()
+	{
+		var paragraph = (MarkdownParagraphPlan)Plan(new MarkdownParagraph([new MarkdownImage(ExampleUrl, [])])).Single();
+
+		Assert.AreEqual(new MarkdownImagePlaceholderPlan(ExampleUrl), paragraph.Inlines.Single());
+	}
+
+	[TestMethod]
+	public void Plan_ImageWithoutAltContentOrTarget_IsAPlaceholderShowingTheOptionText()
+	{
+		var model = new MarkdownDocumentModel([new MarkdownParagraph([new MarkdownImage(Url: null, AltInlines: [])])]);
+
+		var byDefault = (MarkdownParagraphPlan)MarkdownRenderPlanner.Plan(model, s_theme, MarkdownRenderOptions.Default).Single();
+		var localized = (MarkdownParagraphPlan)
+			MarkdownRenderPlanner.Plan(model, s_theme, new MarkdownRenderOptions { ImagePlaceholderText = "Bild" }).Single();
+
+		Assert.AreEqual(new MarkdownImagePlaceholderPlan("image"), byDefault.Inlines.Single());
+		Assert.AreEqual(new MarkdownImagePlaceholderPlan("Bild"), localized.Inlines.Single());
+	}
+
+	[TestMethod]
+	public void Plan_ImageWithATarget_KeepsTheTargetWhateverThePlaceholderText()
+	{
+		var model = new MarkdownDocumentModel([new MarkdownParagraph([new MarkdownImage(ExampleUrl, [])])]);
+
+		var plan = (MarkdownParagraphPlan)
+			MarkdownRenderPlanner.Plan(model, s_theme, new MarkdownRenderOptions { ImagePlaceholderText = "Bild" }).Single();
+
+		Assert.AreEqual(new MarkdownImagePlaceholderPlan(ExampleUrl), plan.Inlines.Single());
 	}
 
 	[TestMethod]
@@ -462,8 +521,8 @@ public sealed class MarkdownRenderPlannerTests
 		{
 			new MarkdownEmphasis(MarkdownEmphasisKind.Bold, [new MarkdownText("b")]),
 			new MarkdownLineBreak(),
-			new MarkdownImagePlaceholder("img"),
-			new MarkdownSpan([new MarkdownText("s"), new UnknownInline()]),
+			new MarkdownImage("img", []),
+			new MarkdownSpan([new MarkdownText("s")]),
 		};
 
 		MarkdownParagraphPlan paragraph = Single<MarkdownParagraphPlan>(new MarkdownParagraph(inlines));
@@ -481,10 +540,7 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_ParsedMarkdown_PlansTheBlocksInSourceOrder()
 	{
-		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(
-			"# Title\n\ntext\n\n1. one\n2. two\n\n---\n",
-			MarkdownRenderOptions.Default.SupportedLinkSchemes
-		);
+		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build("# Title\n\ntext\n\n1. one\n2. two\n\n---\n");
 
 		IReadOnlyList<MarkdownBlockPlan> plans = MarkdownRenderPlanner.Plan(model, s_theme, MarkdownRenderOptions.Default);
 
@@ -708,8 +764,4 @@ public sealed class MarkdownRenderPlannerTests
 
 		return new MarkdownTableRow(isHeader, cells);
 	}
-
-	private sealed record UnknownBlock : MarkdownBlock;
-
-	private sealed record UnknownInline : MarkdownInline;
 }

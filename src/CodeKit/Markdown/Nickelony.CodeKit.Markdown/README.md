@@ -21,9 +21,7 @@ dotnet add package Nickelony.CodeKit.Markdown --prerelease
 ```csharp
 using Nickelony.CodeKit.Markdown.Model;
 
-MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(
-    "# Title\n\nSome **bold** text.",
-    supportedSchemes: new HashSet<string> { "http", "https" });
+MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build("# Title\n\nSome **bold** text.");
 
 foreach (MarkdownBlock block in model.Blocks)
 {
@@ -48,8 +46,11 @@ foreach (MarkdownBlock block in model.Blocks)
   The definitions of the footnotes become a thematic break and an ordered list at the end of the document.
 - A block carries the `SourceText` it was parsed from, which an emitter shows as plain text when that block alone
   fails; `MarkdownBlockFallback.Emit` does this for every emitter.
-- A link carries an absolute `OpenableUri` only when its scheme is in `supportedSchemes`; any other link keeps
-  its text and has no target.
+- The model is the parse and decides nothing for the host: a `MarkdownLink` keeps its `Url` as written, and a
+  `MarkdownImage` keeps its `Url` and its alt content. `MarkdownRenderPlanner` gives a link an `OpenableUri` only when
+  it is absolute, its scheme is in `SupportedLinkSchemes` and an opener is set; any other link keeps its text and has no
+  target.
+- Only the library adds node types, so a host that walks the model keeps a default branch.
 - A code block's `NormalizedCode` is the text to show, with line feeds only and no final line feed, whereas
   `Code` holds the source text.
 - `MarkdownRenderTheme` holds fonts, sizes, colors, and layout limits as plain values, and

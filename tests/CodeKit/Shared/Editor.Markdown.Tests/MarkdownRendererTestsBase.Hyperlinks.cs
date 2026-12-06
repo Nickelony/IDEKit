@@ -39,14 +39,51 @@ public abstract partial class MarkdownRendererTestsBase
 	/// <param name="IsUnderlined">Whether the link text is underlined.</param>
 	protected readonly record struct RenderedLinkLook(bool ShowsHandCursor, ArgbColor Foreground, bool IsUnderlined);
 
+	/// <summary>The options with an opener set, because a link is activatable only while one is.</summary>
+	protected static MarkdownRenderOptions WithOpener(MarkdownRenderOptions? options = null) =>
+		(options ?? MarkdownRenderOptions.Default) with { OpenLink = _ => true };
+
 	[TestMethod]
 	public void CreateContent_HttpsLink_ProducesOpenableLinkThatStaysOutOfTheTabOrder()
 	{
-		(Uri? openableUri, string text, bool focusable) = GetSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)"));
+		(Uri? openableUri, string text, bool focusable) = GetSingleLink(
+			MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, WithOpener())
+		);
 
 		Assert.AreEqual("https://example.com/", openableUri?.AbsoluteUri);
 		Assert.AreEqual("docs", text);
 		Assert.IsFalse(focusable);
+	}
+
+	[TestMethod]
+	public void CreateContent_NoOpenerSet_LinkIsNotActivatable_ShowsTheArrowAndStaysOutOfTheTabOrderWhateverTheInteractionOptions()
+	{
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, AllowLinkFocus = true };
+
+		SharedControl content = MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options);
+
+		(Uri? openableUri, string text, bool focusable) = GetSingleLink(content);
+		RenderedLinkLook look = GetLinkLooks(content).Single();
+
+		Assert.IsNull(openableUri);
+		Assert.AreEqual("docs", text);
+		Assert.IsFalse(focusable);
+		Assert.IsFalse(look.ShowsHandCursor);
+		Assert.IsTrue(look.IsUnderlined);
+	}
+
+	[TestMethod]
+	public void CreateContent_OnlyTheFallbackOpenerSet_LinkIsActivatable()
+	{
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLinkFallback = _ => true };
+
+		SharedControl content = MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options);
+
+		(Uri? openableUri, _, bool focusable) = GetSingleLink(content);
+
+		Assert.AreEqual("https://example.com/", openableUri?.AbsoluteUri);
+		Assert.IsTrue(focusable);
+		Assert.IsTrue(GetLinkLooks(content).Single().ShowsHandCursor);
 	}
 
 	[TestMethod]
@@ -70,7 +107,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_ContentInteractionEnabled_MakesOpenableLinkFocusable()
 	{
-		var options = new MarkdownRenderOptions { AllowContentInteraction = true };
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true };
 
 		(_, _, bool focusable) = GetSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
 
@@ -80,7 +117,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_ContentInteractionEnabled_UnsupportedSchemeLinkStaysUnfocusable()
 	{
-		var options = new MarkdownRenderOptions { AllowContentInteraction = true };
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true };
 
 		(_, _, bool focusable) = GetSingleLink(MarkdownRenderer.CreateContent("[x](javascript:alert(1))", MarkdownRenderTheme.Default, options));
 
@@ -141,7 +178,9 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_OpenableLink_ShowsHandCursor()
 	{
-		RenderedLinkLook look = GetLinkLooks(MarkdownRenderer.CreateContent("[docs](https://example.com)")).Single();
+		RenderedLinkLook look = GetLinkLooks(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, WithOpener()))
+			.Single();
+
 		Assert.IsTrue(look.ShowsHandCursor);
 	}
 
@@ -150,7 +189,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_LinkWithoutOpenableTarget_KeepsArrowCursor(string markdown)
 	{
-		SharedControl content = MarkdownRenderer.CreateContent(markdown);
+		SharedControl content = MarkdownRenderer.CreateContent(markdown, MarkdownRenderTheme.Default, WithOpener());
 
 		(Uri? openableUri, _, _) = GetSingleLink(content);
 
@@ -161,7 +200,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_Autolink_CreatesHyperlink()
 	{
-		SharedControl content = MarkdownRenderer.CreateContent("See <https://example.com> for details.");
+		SharedControl content = MarkdownRenderer.CreateContent("See <https://example.com> for details.", MarkdownRenderTheme.Default, WithOpener());
 
 		(Uri? openableUri, _, _) = GetSingleLink(content);
 
@@ -172,14 +211,20 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_ReferenceLink_ResolvesTargetFromDefinition()
 	{
-		(Uri? openableUri, _, _) = GetSingleLink(MarkdownRenderer.CreateContent("[docs][ref]\n\n[ref]: https://example.com"));
+		(Uri? openableUri, _, _) = GetSingleLink(
+			MarkdownRenderer.CreateContent("[docs][ref]\n\n[ref]: https://example.com", MarkdownRenderTheme.Default, WithOpener())
+		);
 		Assert.AreEqual("https://example.com/", openableUri?.AbsoluteUri);
 	}
 
 	[TestMethod]
 	public void CreateContent_LinkedImage_RendersLinkWithAltTextOnly()
 	{
-		SharedControl content = MarkdownRenderer.CreateContent("[![alt text](https://example.com/image.png)](https://example.com)");
+		SharedControl content = MarkdownRenderer.CreateContent(
+			"[![alt text](https://example.com/image.png)](https://example.com)",
+			MarkdownRenderTheme.Default,
+			WithOpener()
+		);
 
 		(Uri? openableUri, string text, _) = GetSingleLink(content);
 
@@ -191,14 +236,21 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_BareUrlAutolink_CreatesHyperlink()
 	{
-		(Uri? openableUri, _, _) = GetSingleLink(MarkdownRenderer.CreateContent("See https://example.com for details."));
+		(Uri? openableUri, _, _) = GetSingleLink(
+			MarkdownRenderer.CreateContent("See https://example.com for details.", MarkdownRenderTheme.Default, WithOpener())
+		);
+
 		Assert.AreEqual("https://example.com/", openableUri?.AbsoluteUri);
 	}
 
 	[TestMethod]
 	public void CreateContent_MailtoAutolink_KeepsTargetAndDisplayedText()
 	{
-		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mailto" } };
+		var options = new MarkdownRenderOptions
+		{
+			SupportedLinkSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mailto" },
+			OpenLink = _ => true,
+		};
 
 		(Uri? openableUri, string text, _) = GetSingleLink(
 			MarkdownRenderer.CreateContent("Write to <mailto:user@example.com> today.", MarkdownRenderTheme.Default, options)
@@ -211,7 +263,11 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_EmailAutolink_UsesMailtoTargetWithBareAddressText()
 	{
-		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mailto" } };
+		var options = new MarkdownRenderOptions
+		{
+			SupportedLinkSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mailto" },
+			OpenLink = _ => true,
+		};
 
 		SharedControl content = MarkdownRenderer.CreateContent("Write to <user@example.com> today.", MarkdownRenderTheme.Default, options);
 
@@ -225,7 +281,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_SchemeCasingDiffersFromTheAssignedSet_OpensTheLink()
 	{
-		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string>(StringComparer.Ordinal) { "FTP" } };
+		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string>(StringComparer.Ordinal) { "FTP" }, OpenLink = _ => true };
 
 		SharedControl content = MarkdownRenderer.CreateContent("[file](ftp://example.com/file)", MarkdownRenderTheme.Default, options);
 
@@ -243,7 +299,7 @@ public abstract partial class MarkdownRendererTestsBase
 		MarkdownRenderTheme theme = MarkdownRenderTheme.Default with { LinkForeground = ArgbColor.FromRgb(0x00, 0x66, 0xCC) };
 
 		IReadOnlyList<RenderedLinkLook> looks = GetLinkLooks(
-			MarkdownRenderer.CreateContent("[docs](https://example.com) and [x](javascript:alert(1))", theme)
+			MarkdownRenderer.CreateContent("[docs](https://example.com) and [x](javascript:alert(1))", theme, WithOpener())
 		);
 
 		Assert.HasCount(2, looks);
@@ -258,7 +314,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_LinkAffordanceOptionsOff_RemoveTheUnderlineAndTheHandCursor()
 	{
-		var options = new MarkdownRenderOptions { UnderlineLinks = false, UseHandCursorOverLinks = false };
+		var options = new MarkdownRenderOptions { UnderlineLinks = false, UseHandCursorOverLinks = false, OpenLink = _ => true };
 
 		RenderedLinkLook look = GetLinkLooks(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options))
 			.Single();
@@ -270,7 +326,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_AllowLinkFocusWithoutContentInteraction_MarksAnOpenableLinkFocusable()
 	{
-		var options = new MarkdownRenderOptions { AllowLinkFocus = true };
+		var options = new MarkdownRenderOptions { AllowLinkFocus = true, OpenLink = _ => true };
 
 		(_, _, bool focusable) = GetSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
 
@@ -328,9 +384,9 @@ public abstract partial class MarkdownRendererTestsBase
 
 		bool handled = ActivateSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
 
-		// The renderer never opens a link on its own, so an activation without configured openers is
-		// inert; it is not a failure and produces no diagnostic.
-		Assert.IsTrue(handled);
+		// The renderer never opens a link on its own, and a link is activatable only while an opener is set, so an activation
+		// without configured openers reaches nothing; it is not a failure and produces no diagnostic.
+		Assert.IsFalse(handled);
 		Assert.IsEmpty(logger.Entries);
 	}
 

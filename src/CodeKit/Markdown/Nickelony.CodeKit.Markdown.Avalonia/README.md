@@ -49,8 +49,8 @@ Control panel = MarkdownRenderer.CreateContentTree(markdown);
 TextEditor editor = MarkdownRenderer.CreateCodeBlockEditor("lua", "print(\"hello\")");
 ```
 
-The renderer never opens a link on its own: pass `OpenLink` and/or `OpenExternalUri` to route
-activation into the host.
+The renderer never opens a link on its own: pass `OpenLink` and/or `OpenLinkFallback` to route
+activation into the host. A link is activatable only while one of them is set.
 
 ## Remarks
 

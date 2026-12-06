@@ -15,7 +15,7 @@ public sealed partial class MarkdownRendererTests
 	{
 		// The renderer owns activation, so an ambient NavigationService must never navigate the link
 		// a second time; the handler marks the request as handled.
-		FrameworkElement element = MarkdownRenderer.CreateContent("[docs](https://example.com)");
+		FrameworkElement element = MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, WithOpener());
 		var viewer = (FlowDocumentScrollViewer)element;
 		Hyperlink hyperlink = FindAll<Hyperlink>(viewer.Document).Single();
 
@@ -28,7 +28,7 @@ public sealed partial class MarkdownRendererTests
 	[TestMethod]
 	public void CreateContentTree_ContentInteractionEnabled_HyperlinkTakesKeyboardFocus()
 	{
-		var options = new MarkdownRenderOptions { AllowContentInteraction = true };
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true };
 		FlowDocument document = MarkdownRenderer.CreateContentTree("[docs](https://example.com)", MarkdownRenderTheme.Default, options);
 
 		Hyperlink hyperlink = FindAll<Hyperlink>(document).Single();
@@ -39,7 +39,7 @@ public sealed partial class MarkdownRendererTests
 	[TestMethod]
 	public void CreateContentTree_DefaultOptions_HyperlinkStaysUnfocusable()
 	{
-		FlowDocument document = MarkdownRenderer.CreateContentTree("[docs](https://example.com)");
+		FlowDocument document = MarkdownRenderer.CreateContentTree("[docs](https://example.com)", MarkdownRenderTheme.Default, WithOpener());
 
 		Hyperlink hyperlink = FindAll<Hyperlink>(document).Single();
 
@@ -109,7 +109,7 @@ public sealed partial class MarkdownRendererTests
 	[TestMethod]
 	public void CreateContent_ContentInteractionEnabled_TabVisitsTheOpenableLinksInDocumentOrder()
 	{
-		var options = new MarkdownRenderOptions { AllowContentInteraction = true };
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true };
 
 		var viewer = (FlowDocumentScrollViewer)
 			MarkdownRenderer.CreateContent(

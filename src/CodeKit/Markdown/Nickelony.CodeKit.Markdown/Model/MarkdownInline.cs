@@ -3,9 +3,13 @@ namespace Nickelony.CodeKit.Markdown.Model;
 /// <summary>An inline node of the engine-neutral Markdown content model.</summary>
 /// <remarks>
 /// The inline tree is produced by <see cref="MarkdownDocumentModelBuilder"/> and turned into toolkit inline elements
-/// by each binding's emitter. See <see cref="MarkdownBlock"/> for the model's shared-walk contract.
+/// by each binding's emitter. See <see cref="MarkdownBlock"/> for the model's shared-walk contract. Only the library
+/// adds node types, so a walk keeps a default branch for a node that a later version adds.
 /// </remarks>
-public abstract record MarkdownInline;
+public abstract record MarkdownInline
+{
+	private protected MarkdownInline() { }
+}
 
 /// <summary>Literal text: a CommonMark literal, a decoded HTML entity, or raw inline HTML shown verbatim.</summary>
 /// <param name="Text">The text to show.</param>
@@ -28,33 +32,30 @@ public sealed record MarkdownLineBreak : MarkdownInline;
 /// <param name="Inlines">The emphasized content.</param>
 public sealed record MarkdownEmphasis(MarkdownEmphasisKind Kind, IReadOnlyList<MarkdownInline> Inlines) : MarkdownInline;
 
-/// <summary>A link whose target may or may not be openable.</summary>
-/// <param name="OpenableUri">
-/// The absolute target when the renderer may open it (the scheme is allowed
-/// by the options), otherwise <see langword="null"/>. A link with no openable target keeps its link affordances
-/// but is not activatable.
+/// <summary>A link or an autolink, with its target as the source wrote it.</summary>
+/// <param name="Url">
+/// The target as written, which may be empty or relative; an email autolink has the <c>mailto:</c> target of its
+/// address. The model decides nothing about it: <see cref="Planning.MarkdownRenderPlanner"/> opens it only when it is absolute,
+/// its scheme is supported and the options set an opener.
 /// </param>
 /// <param name="Inlines">The link's displayed content.</param>
-public sealed record MarkdownLink(Uri? OpenableUri, IReadOnlyList<MarkdownInline> Inlines) : MarkdownInline;
+public sealed record MarkdownLink(string Url, IReadOnlyList<MarkdownInline> Inlines) : MarkdownInline;
 
-/// <summary>
-/// A generic inline container: an image's alt content, or any container node the narrow pipeline
-/// does not name explicitly.
-/// </summary>
+/// <summary>An image, which the renderer never loads.</summary>
+/// <param name="Url">The image target as written, or <see langword="null"/> when the image has none.</param>
+/// <param name="AltInlines">The alt content of the image, which is empty when the image has no alt text.</param>
+/// <remarks>
+/// <see cref="Planning.MarkdownRenderPlanner"/> shows the alt content, or a muted placeholder with the target
+/// when the alt content is empty, so the image stays visible in the flow.
+/// </remarks>
+public sealed record MarkdownImage(string? Url, IReadOnlyList<MarkdownInline> AltInlines) : MarkdownInline;
+
+/// <summary>A generic inline container: any container node the narrow pipeline does not name explicitly.</summary>
 /// <param name="Inlines">The container's content.</param>
 /// <remarks>
 /// The emitter renders it as an unstyled inline span.
 /// </remarks>
 public sealed record MarkdownSpan(IReadOnlyList<MarkdownInline> Inlines) : MarkdownInline;
-
-/// <summary>
-/// The muted italic placeholder for an image whose alt text is empty, so the image stays visible in the flow.
-/// </summary>
-/// <param name="Text">The placeholder text.</param>
-/// <remarks>
-/// The text is the image target, or a generic marker when the image has no target either.
-/// </remarks>
-public sealed record MarkdownImagePlaceholder(string Text) : MarkdownInline;
 
 /// <summary>A task-list checkbox at the start of a list item's first paragraph.</summary>
 /// <param name="IsChecked">Whether the source marks the task done (<c>[x]</c> or <c>[X]</c>).</param>

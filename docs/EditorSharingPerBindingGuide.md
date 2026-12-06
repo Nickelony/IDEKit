@@ -269,7 +269,7 @@ The optional-integration packages follow the same levers, with new shared trees:
 - `MarkdownRenderPlanner` is public API of `Nickelony.CodeKit.Markdown`, compiled and tested once. It walks the
   content model once and builds a tree of plan nodes (`MarkdownBlockPlan` and `MarkdownInlinePlan`).
 - The tree holds every decision the bindings would take alike: which blocks and inlines render, the
-  margins, heading size and weight, list markers and indent, table cell structure, which links are
+  margins, heading size and weight, list markers and indent, table cell structure, which links open and are
   keyboard stops, and which blocks lose their vertical spacing in a tight list or a table cell.
 - The nodes carry numbers, strings and neutral enums only.
 - Each binding keeps a **toolkit emitter** over the plan (`MarkdownFlowDocumentEmitter` for WPF,

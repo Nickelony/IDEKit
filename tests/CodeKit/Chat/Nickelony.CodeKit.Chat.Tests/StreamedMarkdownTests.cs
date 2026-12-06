@@ -76,14 +76,9 @@ public sealed class StreamedMarkdownTests
 
 		markdown.Complete();
 
-		IReadOnlySet<string> schemes = new HashSet<string> { "https" };
+		MarkdownDocumentModel firstBlock = MarkdownDocumentModelBuilder.Build(markdown.ClosedBlocks[0].Text);
 
-		MarkdownDocumentModel firstBlock = MarkdownDocumentModelBuilder.Build(markdown.ClosedBlocks[0].Text, schemes);
-
-		MarkdownDocumentModel whole = MarkdownDocumentModelBuilder.Build(
-			string.Join("\n\n", markdown.ClosedBlocks.Select(block => block.Text)),
-			schemes
-		);
+		MarkdownDocumentModel whole = MarkdownDocumentModelBuilder.Build(string.Join("\n\n", markdown.ClosedBlocks.Select(block => block.Text)));
 
 		Assert.IsFalse(((MarkdownParagraph)firstBlock.Blocks.Single()).Inlines.OfType<MarkdownFootnoteReference>().Any());
 		Assert.IsTrue(((MarkdownParagraph)whole.Blocks[0]).Inlines.OfType<MarkdownFootnoteReference>().Any());

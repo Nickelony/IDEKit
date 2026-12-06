@@ -53,7 +53,7 @@ theme, the options and the pipeline stay in `Nickelony.CodeKit.Markdown`. The AP
 types.
 
 ```csharp
-MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(markdown, supportedSchemes);
+MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(markdown);
 
 foreach (MarkdownBlock block in model.Blocks)
 {
@@ -84,21 +84,21 @@ table row and the table cell are records of their own and not blocks:
   `MarkdownTableCell` records, and an item or a cell holds blocks again.
 - **Inlines.** `MarkdownText`, `MarkdownCodeSpan`, `MarkdownLineBreak` for a hard break, `MarkdownEmphasis` for bold,
   italic or strikethrough, `MarkdownLink`, and `MarkdownFootnoteReference`.
-- **Other inlines.** `MarkdownSpan` for a plain container such as the alt content of an image,
-  `MarkdownImagePlaceholder` for an image whose alt text is empty, and `MarkdownTaskCheckbox` at the start of a task
-  item's first paragraph.
+- **Other inlines.** `MarkdownImage` for an image, with its `Url` and its alt content, `MarkdownSpan` for any other
+  plain container, and `MarkdownTaskCheckbox` at the start of a task item's first paragraph.
 
-The node types are open: a later release can add one, so a `switch` over blocks, inlines or the nodes of the
-render plan keeps a default branch, as the [growth routes](ArchitectureEvolutionGuide.md#growth-routes) say.
+Only the library adds node types, and a later release can add one, so a `switch` over blocks, inlines or the nodes of
+the render plan keeps a default branch, as the [growth routes](ArchitectureEvolutionGuide.md#growth-routes) say.
 
 A code block's `NormalizedCode` is the text to show: it has line feeds only and no final line feed, whereas
 `Code` holds the source text. Every block also carries the `SourceText` it was parsed from, except the thematic
 break and the list that hold a document's footnotes.
 
 The model carries no brush, font size, or layout value, so the host's renderer resolves those from its own
-theme. A link's `OpenableUri` is set only when its scheme is in `supportedSchemes`. The measurements the
-bindings share, such as list indentation and table padding, are decided by `MarkdownRenderPlanner`, which the
-bindings read, and the plan it returns carries the resulting values.
+theme, and it holds no decision of the host: a link keeps its `Url` as written, and an image keeps its `Url` and
+its alt content. `MarkdownRenderPlanner`, which the bindings read, decides which links open, what an image without
+alt text shows, and the measurements the bindings share, such as list indentation and table padding, and the plan it
+returns carries the resulting values.
 
 ## Code blocks
 
@@ -225,7 +225,7 @@ always compared case-insensitively.
   leaves it unscrollable. The height clamp stays host-owned, because a standalone editor is not clamped.
 - Wheel chaining follows `AllowWheelChaining`, not this flag.
 
-The render options record carries the render callbacks (`OpenLink`, `OpenExternalUri`, and `Logger`)
+The render options record carries the render callbacks (`OpenLink`, `OpenLinkFallback`, and `Logger`)
 rather than a separate hooks object, because `MarkdownRenderer` is a static facade: every render call
 supplies its own options and a hooks object would have no distinct lifetime.
 
@@ -308,9 +308,10 @@ number.
 ## Links
 
 The renderer never opens a link on its own. Only links whose scheme is in `SupportedLinkSchemes`
-(HTTP and HTTPS by default) can be activated. Activation runs the host's `OpenLink` callback first,
-then `OpenExternalUri`; a callback that returns `false`, or throws a non-fatal exception, counts as not
-handled, and when no callback handles the activation the click is ignored.
+(HTTP and HTTPS by default) can be activated, and only while the host sets an opener. Activation runs the host's
+`OpenLink` callback first, then `OpenLinkFallback`, which receives every link that `OpenLink` declined, threw on or
+is not set for; a host with one opener sets `OpenLink`. A callback that returns `false`, or throws a non-fatal
+exception, counts as not handled, and when no callback handles the activation the click is ignored.
 
 The renderer never passes a link to the operating system's protocol handler. The target comes from untrusted
 content, and a shell open would hand it to whichever handler is registered for its scheme, so a link opens
@@ -335,10 +336,11 @@ FrameworkElement content = MarkdownRenderer.CreateContent(
 The Avalonia binding's `CreateContent` returns a `Control` instead of a `FrameworkElement`.
 
 Link affordances follow the options. A link carries the link brush, and `UnderlineLinks` and
-`UseHandCursorOverLinks` (both on by default) decide the underline and the hand cursor over an openable link.
-With the hand cursor off, the link shows the arrow instead. An openable link takes keyboard focus when
-`AllowLinkFocus` is `true`, or when it is unset and content interaction is enabled, and a link the options
-cannot open shows the arrow cursor and stays out of the tab order.
+`UseHandCursorOverLinks` (both on by default) decide the underline and the hand cursor over an activatable link.
+With the hand cursor off, the link shows the arrow instead. An activatable link takes keyboard focus when
+`AllowLinkFocus` is `true`, or when it is unset and content interaction is enabled. A link the options cannot open,
+or that has no opener to open it, keeps the link brush and the underline, shows the arrow cursor and stays out of
+the tab order, so the default content, which sets no opener, shows its links as text.
 
 A target without a scheme never opens. A relative link such as `docs/a.md` and an in-page anchor such as `#heading` draw
 like any other link, with the link brush and the underline, and a click does nothing, because the renderer has no base

@@ -40,7 +40,8 @@ internal static class SampleMarkdown
 	/// that shows it.
 	/// </summary>
 	/// <remarks>
-	/// The preview keeps links and text selectable, which a popup that closes when the pointer leaves has no use for.
+	/// The preview keeps its text selectable, which a popup that closes when the pointer leaves has no use for. It sets no
+	/// opener, so its links are text.
 	/// </remarks>
 	internal static PopupContent RenderDocument(string markdown, SampleTheme theme)
 	{

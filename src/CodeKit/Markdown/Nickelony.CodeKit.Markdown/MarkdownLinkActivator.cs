@@ -34,7 +34,7 @@ public static partial class MarkdownLinkActivator
 		if (options.OpenLink is { } openLink && TryInvokeOpener(openLink, uri, options))
 			return true;
 
-		return options.OpenLinkFallback is { } openExternalUri && TryInvokeOpener(openExternalUri, uri, options);
+		return options.OpenLinkFallback is { } openLinkFallback && TryInvokeOpener(openLinkFallback, uri, options);
 	}
 
 	private static bool TryInvokeOpener(Func<Uri, bool> opener, Uri uri, MarkdownRenderOptions options)

@@ -19,7 +19,7 @@ public sealed class MarkdownCodeBlockTests
 	[TestMethod]
 	public void NormalizedCode_BuiltFromCrLfFence_NormalizesWhileCodeKeepsTheSourceTerminators()
 	{
-		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build("```lua\r\nlocal value = 1\r\nprint(value)\r\n```", new HashSet<string>());
+		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build("```lua\r\nlocal value = 1\r\nprint(value)\r\n```");
 
 		var codeBlock = (MarkdownCodeBlock)model.Blocks.Single();
 
@@ -80,5 +80,5 @@ public sealed class MarkdownCodeBlockTests
 		Assert.AreEqual("local value = 1", codeBlock.NormalizedCode);
 	}
 
-	private static MarkdownBlock Build(string markdown) => MarkdownDocumentModelBuilder.Build(markdown, new HashSet<string>()).Blocks[0];
+	private static MarkdownBlock Build(string markdown) => MarkdownDocumentModelBuilder.Build(markdown).Blocks[0];
 }
