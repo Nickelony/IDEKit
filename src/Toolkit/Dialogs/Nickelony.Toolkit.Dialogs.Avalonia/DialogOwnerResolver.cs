@@ -19,6 +19,9 @@ namespace Nickelony.Toolkit.Dialogs.Avalonia;
 /// <para>
 /// A view model that no visual tree holds as a data context gets no owner, so the service uses the active window.
 /// </para>
+/// <para>
+/// A <see cref="DialogWindowOwner"/> that a host passes as the owner resolves to its window or top level, with no search.
+/// </para>
 /// </remarks>
 public sealed class DialogOwnerResolver : IDialogOwnerResolver<TopLevel>
 {
@@ -35,6 +38,9 @@ public sealed class DialogOwnerResolver : IDialogOwnerResolver<TopLevel>
 	public TopLevel? Resolve(INotifyPropertyChanged viewModel)
 	{
 		ArgumentNullException.ThrowIfNull(viewModel);
+
+		if (viewModel is DialogWindowOwner carrier)
+			return carrier.Window;
 
 		return Resolve(_getTopLevels(), viewModel);
 	}

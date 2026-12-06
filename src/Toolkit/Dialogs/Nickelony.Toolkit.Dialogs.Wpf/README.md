@@ -37,7 +37,7 @@ string? name = await dialogs.ShowDialogAsync(owner: this, new RenameViewModel())
 
 - **A view is the content of the dialog.** The locator creates a `UserControl` for the view model, the service sets the view model as its data context, and a `DialogFrame` adds the accept and cancel buttons below it. A registration with `framed: false` shows a view that has buttons of its own.
 - **A view model with no registration takes the data template of the application.** The service shows the view model as the content, and a type with neither a registration nor a template fails when the dialog opens.
-- **The owner is the window that shows the owner view model.** `DialogOwnerResolver` searches the visual tree of each window for the view model as a data context, and a view model that no window holds gets the active window.
+- **The owner is the window that shows the owner view model.** `DialogOwnerResolver` searches the visual tree of each window for the view model as a data context, and a view model that no window holds gets the active window. A host whose owner is a window with no view model passes a `DialogWindowOwner` that wraps the window.
 - **A window or an overlay is a choice of the call.** `DialogOptions.Presentation` selects it, and the settings of the window that every dialog shares are the `Modal` options of `DialogServiceOptions`.
 - **A tool window leaves the owner usable.** `ShowAsync` shows a window beside the owner, `Activate` brings it forward and `Close` ends it.
 - **A call site that cannot await blocks with `ShowDialog`.** It is a WPF-only method of `DialogService`, not of `IDialogService`: it shows the dialog in a window, runs a nested message loop until the dialog ends, and throws for the overlay. Prefer `ShowDialogAsync`.

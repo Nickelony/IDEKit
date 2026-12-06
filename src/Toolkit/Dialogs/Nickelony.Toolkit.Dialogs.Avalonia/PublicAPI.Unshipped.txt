@@ -45,6 +45,9 @@ Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator.IsFramed(System.Type! viewM
 Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator.Locate(object! viewModel) -> object!
 Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator.Register<TViewModel, TView>(bool framed = true) -> Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator!
 Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator.Register<TViewModel>(System.Func<object!>! factory, bool framed = true) -> Nickelony.Toolkit.Dialogs.Avalonia.DialogViewLocator!
+Nickelony.Toolkit.Dialogs.Avalonia.DialogWindowOwner
+Nickelony.Toolkit.Dialogs.Avalonia.DialogWindowOwner.DialogWindowOwner(Avalonia.Controls.TopLevel! window) -> void
+Nickelony.Toolkit.Dialogs.Avalonia.DialogWindowOwner.Window.get -> Avalonia.Controls.TopLevel!
 Nickelony.Toolkit.Dialogs.Avalonia.DialogsResourceKeys
 override Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Dialogs.Avalonia.DialogServiceOptions.GetHashCode() -> int

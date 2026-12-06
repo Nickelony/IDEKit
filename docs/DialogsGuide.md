@@ -228,6 +228,11 @@ view model, so a docked panel finds its window and a dialog that another dialog 
 A view model that no tree holds, or `null`, gets the active window. A host passes its own `IDialogOwnerResolver<TOwner>` to the
 service, such as one that keeps the window of each project of a studio.
 
+A host whose owner is a window with no view model behind it, such as a window that a Windows Forms form hosts, passes a
+`DialogWindowOwner` that wraps the window (in Avalonia, the window or top level) where a view model goes, and
+`DialogOwnerResolver` answers that window with no search. A host keeps one carrier for a window, because the service tells
+owners by reference, and a resolver of its own recognizes the carrier itself.
+
 A WPF dialog inside a host built on WinForms or Win32 can be owned by a native window instead. `DialogOptions.NativeOwner`
 names that window, as a `NativeWindow`, for one dialog, and the `NativeOwner` of the `Modal` options of the service names it for
 every dialog that names none. The native owner applies to a dialog with no WPF owner, which shows in a window because an overlay
