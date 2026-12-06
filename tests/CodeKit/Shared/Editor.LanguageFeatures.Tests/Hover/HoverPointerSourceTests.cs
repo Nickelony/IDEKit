@@ -191,6 +191,61 @@ public sealed class HoverPointerSourceTests
 	}
 
 	[TestMethod]
+	public void RestDelay_AssignedAfterCreation_MakesTheNextMoveAskOnceThePointerRests()
+	{
+		TextEditor editor = TestHost.CreateEditor("sample");
+
+		int requests = 0;
+
+		using var source = new HoverPointerSource(
+			editor.TextArea,
+			getOffsetOverText: static _ => 3,
+			restDelay: null,
+			requestHover: () => requests++
+		);
+
+		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
+		TestHoverPointerEvents.RaiseLeft(editor.TextArea);
+		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(100));
+
+		// A source with no delay asks for nothing, not at the rest and not at the leave.
+		Assert.IsNull(source.RestDelay);
+		Assert.AreEqual(0, requests);
+
+		source.RestDelay = TimeSpan.FromMilliseconds(10);
+
+		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
+		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(150));
+
+		Assert.AreEqual(TimeSpan.FromMilliseconds(10), source.RestDelay);
+		Assert.AreEqual(1, requests);
+	}
+
+	[TestMethod]
+	public void RestDelay_AssignedNull_CancelsTheWaitAndAsksForNothingMore()
+	{
+		TextEditor editor = TestHost.CreateEditor("sample");
+
+		int requests = 0;
+
+		using var source = new HoverPointerSource(
+			editor.TextArea,
+			getOffsetOverText: static _ => 3,
+			restDelay: TimeSpan.FromMilliseconds(10),
+			requestHover: () => requests++
+		);
+
+		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
+
+		source.RestDelay = null;
+
+		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(100));
+		TestPointerPressEvents.RaisePress(editor.TextArea);
+
+		Assert.AreEqual(0, requests);
+	}
+
+	[TestMethod]
 	public void GetHoveredOffset_AfterThePointerLeftAndMovedBack_ResolvesAgain()
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");

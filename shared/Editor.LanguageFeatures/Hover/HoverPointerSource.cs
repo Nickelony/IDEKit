@@ -76,6 +76,9 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 	private readonly DispatcherDebouncer? _rest;
 	private readonly Action? _requestHover;
 
+	// How long the pointer rests before a hover is requested, or null for none; the host can change it while the source lives.
+	private TimeSpan? _restDelay;
+
 	// The latest pointer position over the text area in its coordinate space, or null when the pointer left it or has not moved over it yet.
 	// The pointer events write it and the controller reads it on the text area's thread; Dispose clears it on whichever thread disposes the
 	// controller.
@@ -107,10 +110,13 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 		_getOffsetOverText = getOffsetOverText;
 		_textArea = textArea;
 
-		if (restDelay is { } delay && requestHover is not null)
+		_restDelay = restDelay;
+
+		// A source that was given a way to request hovers keeps its timer even while the delay is null, because the host can assign one later.
+		if (requestHover is not null)
 		{
 			_dispatcher = UiDispatcher.From(textArea.Dispatcher);
-			_rest = new DispatcherDebouncer(delay, _dispatcher);
+			_rest = new DispatcherDebouncer(restDelay ?? TimeSpan.Zero, _dispatcher);
 			_requestHover = requestHover;
 			_scrollOffset = textArea.TextView.ScrollOffset;
 			textArea.TextView.ScrollOffsetChanged += HandleScrolled;
@@ -138,6 +144,20 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 	/// Studio Code cancels the hover on a key.
 	/// </remarks>
 	internal int ContextVersion { get; private set; }
+
+	/// <inheritdoc/>
+	public TimeSpan? RestDelay
+	{
+		get => _restDelay;
+		set
+		{
+			_restDelay = value;
+
+			// A source with no delay asks for nothing, so a wait that is armed ends with the delay.
+			if (value is null)
+				_rest?.Cancel();
+		}
+	}
 
 	/// <inheritdoc/>
 	public int? GetHoveredOffset() => _pointerPosition is { } pointerPosition && !_isButtonDown ? _getOffsetOverText(pointerPosition) : null;
@@ -179,8 +199,7 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 
 		_pointerPosition = position;
 
-		if (_requestHover is not null && !_isButtonDown)
-			_rest?.Arm(_requestHover);
+		ArmRest();
 	}
 
 	private void HandlePressed()
@@ -188,7 +207,7 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 		_isButtonDown = true;
 
 		_rest?.Cancel();
-		_requestHover?.Invoke();
+		RequestHoverNow();
 	}
 
 	private void HandleReleased() => _isButtonDown = false;
@@ -202,8 +221,8 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 
 		_scrollOffset = scrollOffset;
 
-		if (_pointerPosition is not null && _requestHover is not null && !_isButtonDown)
-			_rest?.Arm(_requestHover);
+		if (_pointerPosition is not null)
+			ArmRest();
 	}
 
 	private void HandleLeft()
@@ -212,7 +231,21 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 		_isButtonDown = false;
 
 		_rest?.Cancel();
-		_requestHover?.Invoke();
+		RequestHoverNow();
+	}
+
+	// A move or a scroll under a resting pointer restarts the wait, unless a button is down or the host asks for no hover on its own.
+	private void ArmRest()
+	{
+		if (_requestHover is not null && _restDelay is { } delay && !_isButtonDown)
+			_rest?.Arm(_requestHover, delay);
+	}
+
+	// A press or a leave asks at once, which finds no offset and hides the tooltip, unless the host asks for no hover on its own.
+	private void RequestHoverNow()
+	{
+		if (_restDelay is not null)
+			_requestHover?.Invoke();
 	}
 
 	private void HandleDocumentTextChanged(object? sender, EventArgs e) => ContextVersion++;

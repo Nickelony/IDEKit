@@ -233,7 +233,11 @@ answer and the offset of its request.
 Neither neutral controller decides when to ask. The pointer source of `HoverControllerFactory` asks the hover
 controller once the pointer rests for `HoverPointerOptions.RestDelay`, and it asks again at once when the
 pointer leaves the text area, which hides the popup. A host with its own hover-intent policy sets `RestDelay`
-to `null` and calls `hover.RequestAsync()` itself.
+to `null` and calls `hover.RequestAsync()` itself. The controller's `RestDelay` property changes the delay while
+the controller lives, so a host that offers the delay as a setting assigns it and does not build the controller
+again. A host command that hovers a place the pointer is not at, such as the caret, calls
+`hover.RequestAsync(offset, cancellationToken)`, which runs the same decision, request and display rules for that
+offset and never reads the pointer.
 
 The controller asks its `IHoverPointerSource` for the document offset under the pointer when a request starts,
 and again when a result is about to be shown. The source maps the tracked position on every read, so a result
@@ -338,8 +342,9 @@ their callbacks during teardown. Only argument validation throws.
 Each debounce delay has its default on an options record. These are `DebounceDelay` of
 `CompletionControllerOptions`, `SignatureHelpControllerOptions` and `CodeActionControllerOptions`, and
 `CompletionPresentationOptions.TooltipResolveDebounceDelay` for the tooltip, which the presenter debounces. The hover
-delay is `HoverPointerOptions.RestDelay` of `Nickelony.CodeKit.LanguageFeatures.Controllers.Hover`, because
-the binding's pointer source decides when the pointer rests. The hover controller has no options record.
+delay starts as `HoverPointerOptions.RestDelay` of `Nickelony.CodeKit.LanguageFeatures.Controllers.Hover`, because
+the binding's pointer source decides when the pointer rests, and `HoverController.RestDelay` changes it later. The
+hover controller has no options record.
 
 ## Accessibility
 

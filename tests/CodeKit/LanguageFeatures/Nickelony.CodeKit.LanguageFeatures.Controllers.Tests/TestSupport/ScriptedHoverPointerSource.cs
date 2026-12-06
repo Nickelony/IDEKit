@@ -27,6 +27,9 @@ internal sealed class ScriptedHoverPointerSource(IUiDispatcher dispatcher) : IHo
 	/// <summary>The number of times the controller disposed the source.</summary>
 	public int DisposeCount { get; private set; }
 
+	/// <summary>Holds the rest delay the controller assigned.</summary>
+	public TimeSpan? RestDelay { get; set; }
+
 	/// <inheritdoc/>
 	public int? GetHoveredOffset()
 	{
