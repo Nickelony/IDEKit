@@ -61,6 +61,31 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 	}
 
 	[TestMethod]
+	public async Task PullDiagnostics_WhenTheProfileOptsOutOfDiagnostics_SendsNoRequestAndNoRefreshPull()
+	{
+		using var client = new FakeLanguageServerClient { IsReady = false, SupportsPullDiagnostics = true };
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			[s_workspaceRoot],
+			client,
+			profile: TestProviders.CreateProfile() with { DiagnosticMappingPolicy = null }
+		);
+
+		client.SendRequestHandler = static (_, _, _) => Task.FromResult<object?>(null);
+
+		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
+
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
+
+		client.RaiseDiagnosticRefreshRequested();
+
+		// A pull with no policy would be dropped, so the server is asked for none, by a change or by a refresh request.
+		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
+
+		Assert.AreEqual(0, client.GetSentMethodCount(DocumentDiagnosticMethod));
+	}
+
+	[TestMethod]
 	public async Task PullDiagnostics_UnchangedReport_KeepsTheCacheAndThreadsTheResultId()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false, SupportsPullDiagnostics = true };

@@ -142,7 +142,7 @@ like `.luarc.json~` does not trigger a reload.
     profile's `Launch` (`profile with { Launch = profile.Launch with { ... } }`).
   - The client timeouts need a host-built `LanguageServerClient` passed to `Create`.
   - The client the provider creates reports its connection and server-message diagnostics to the provider's logger.
-- **The profile probes an unresponsive server with `ResponsivenessProbe.UnknownRequest`**, because LuaLS has no
+- **The profile keeps the default probe, `ResponsivenessProbe.UnknownRequest`**, because LuaLS has no
   request that only answers. When requests keep timing out, the provider restarts the server, and a LuaLS that
   answers the probe gets the graceful shutdown while one that does not is terminated.
 - **Workspace folders change through the provider**: `AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync` send

@@ -25,7 +25,7 @@ A language package sits on the framework packages:
     (`ILanguageServerFeatureProvider`, in `Provider.Abstractions`), which inherits the language-feature
     contracts and sources and the document synchronization target (`IDocumentSynchronizationTarget`).
   - The authoring surface is what a language package builds: `LanguageServerProfile` with its
-    `FileWatchSpecification` list and `LanguageServerProfileHooks`, the optional `DiagnosticMappingPolicy`,
+    `FileWatchSpecification` list and `LanguageServerProfileHooks`, the `DiagnosticMappingPolicy`,
     and the `LanguageServerClientCapabilitiesOptions` with its capability deltas.
   - The tunables are the provider options (`LanguageServerFeatureProviderOptions`).
   - The internal [response mapping](ProviderRequestsInternals.md#response-mapping), document tracking,
@@ -49,9 +49,9 @@ protocol payloads into editor models therefore lives in `Provider`, which bridge
 references the framework and owns these parts:
 
 - The profile factory is one public static class that returns a `LanguageServerProfile`. It sets the language
-  identifier, the display names, the watch specifications, the diagnostic mapping policy (when the language
-  exposes diagnostics), the client capabilities, the launch settings (`Launch`), the responsiveness probe
-  (`ResponsivenessProbe`) and the hooks. It leaves `DocumentSchemes` at `file` unless its server handles a
+  identifier, the display names, the watch specifications, the diagnostic mapping policy (when its rules differ from
+  `DiagnosticMappingPolicy.Default`), the client capabilities, the launch settings (`Launch`), the responsiveness probe
+  (`ResponsivenessProbe`, when it needs another request than the default) and the hooks. It leaves `DocumentSchemes` at `file` unless its server handles a
   document that is no file.
 - The hooks cover the configuration-file rule, the settings document, and the initialization options. They
   also cover, optionally, the notifications sent on each session start (`SessionStartNotificationsFactory`),

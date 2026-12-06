@@ -135,9 +135,6 @@ public static class RoslynLanguageServerProfileFactory
 			ServerLineTerminators = LineTerminatorMode.Unicode,
 			ClientCapabilities = ClientCapabilities,
 			Launch = LanguageServerLaunchOptions.Default with { ArgumentList = ServerArgumentsBuilder.Build(serverOptions) },
-			// The Roslyn server has no request that only answers, so the probe is the reserved unknown request, which every server must
-			// answer with an error.
-			ResponsivenessProbe = ResponsivenessProbe.UnknownRequest,
 
 			Hooks = new LanguageServerProfileHooks
 			{

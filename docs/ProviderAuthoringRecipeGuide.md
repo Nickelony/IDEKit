@@ -31,7 +31,7 @@ public static class MyLanguageServerProfileFactory
                 new(".mylangrc", IncludeSubdirectories: false),
             ],
 
-            // Optional: a mapping policy turns diagnostics on.
+            // Optional: DiagnosticMappingPolicy.Default maps the diagnostics when this is left out, and null exposes none.
             DiagnosticMappingPolicy = DiagnosticMappingPolicy.Default with { UnknownMessage = "Unknown My language diagnostic." },
 
             // A change to this file makes the provider push the settings.
@@ -79,8 +79,9 @@ profile. Lua adds no contract additions. A feature added after publication arriv
 the provider, not as a new base of `ILanguageServerFeatureProvider`, as the [evolution
 rules](ArchitectureEvolutionGuide.md#evolution-after-publication) say.
 
-Diagnostics are optional. A profile that supplies no `DiagnosticMappingPolicy` exposes none, and the provider
-drops every diagnostics payload. Semantic tokens need nothing from the language, because the provider decodes
+A profile maps diagnostics with `DiagnosticMappingPolicy.Default` unless it sets a policy of its own. A profile
+that sets `DiagnosticMappingPolicy` to `null` exposes none, and the provider drops every diagnostics payload and
+sends no pull request for them. Semantic tokens need nothing from the language, because the provider decodes
 and caches them.
 
 Each request method accepts a language-feature request record and a `CancellationToken`. The record carries
@@ -111,8 +112,9 @@ the profile apply only to a client that the provider creates.
   - `Launch` configures the `StdioLanguageServerTransport` that the provider creates over the executable path:
     the arguments, the working directory, the environment variables and the child-process guard.
   - `ClientCapabilities` feeds the client capabilities through `LanguageServerClientCapabilitiesBuilder`.
-  - `ResponsivenessProbe`, when set, is the `ResponsivenessProbe` of the client. A server that answers the
-    probe still gets the graceful shutdown when the provider marks its connection unresponsive.
+  - `ResponsivenessProbe` is the `ResponsivenessProbe` of the client, `ResponsivenessProbe.UnknownRequest` unless the
+    profile sets another request, and `null` sends none. A server that answers the probe still gets the graceful
+    shutdown when the provider marks its connection unresponsive.
   - `Hooks.SettingsFactory` is the `SettingsFactory` of the client, a `Func<JsonNode>` that returns the
     settings document. The client caches it for `workspace/configuration` answers, pushes it through
     `workspace/didChangeConfiguration` at startup, and pushes it again when the provider calls
@@ -187,10 +189,11 @@ A profile supplies these values for the synchronization:
 
 - `LanguageId` is the `didOpen` language identifier (Lua sends `"lua"`, C# `"csharp"`, Visual Basic `"vb"`).
   `LanguageIdsByExtension` overrides it for the extensions that it names.
-- `DiagnosticMappingPolicy` holds the mapping rules that turn diagnostics on. The provider parses and caches
-  both a push `textDocument/publishDiagnostics` notification and a pull `textDocument/diagnostic` report with
-  this one policy. A pull-only language therefore supplies only the policy. A profile that supplies none drops
-  every diagnostics payload and exposes no diagnostics.
+- `DiagnosticMappingPolicy` holds the mapping rules for diagnostics, `DiagnosticMappingPolicy.Default` unless the
+  profile sets its own. The provider parses and caches both a push `textDocument/publishDiagnostics` notification and
+  a pull `textDocument/diagnostic` report with this one policy. A pull-only language therefore supplies at most the
+  policy. A profile that sets `null` drops every diagnostics payload, sends no pull request for them and exposes no
+  diagnostics.
 
 After an open or change synchronization, the provider refreshes the semantic tokens and, for a pull-capable
 server, pulls diagnostics. A request that carries newer text refreshes after the change that it sends, because

@@ -191,8 +191,9 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// also frees the sends that wait on a full pipe once the process ends.
 	/// </para>
 	/// <para>
-	/// A host that sets <see cref="LanguageServerClientOptions.ResponsivenessProbe"/> lets a server that still answers
-	/// the probe finish the graceful sequence. Use <see cref="TryMarkConnectionUnhealthy"/> for a failure
+	/// A server that still answers the <see cref="LanguageServerClientOptions.ResponsivenessProbe"/>, which is
+	/// <see cref="ResponsivenessProbe.UnknownRequest"/> unless the host sets another or <see langword="null"/>,
+	/// finishes the graceful sequence. Use <see cref="TryMarkConnectionUnhealthy"/> for a failure
 	/// that does not show the server hung.
 	/// </para>
 	/// </remarks>

@@ -259,6 +259,20 @@ public sealed class LanguageServerProfileTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => CreateProfile() with { ClientCapabilities = null! });
 
 	[TestMethod]
+	public void DiagnosticMappingPolicy_DefaultsToTheDefaultPolicyAndNullStaysTheExplicitOptOut()
+	{
+		Assert.AreSame(DiagnosticMappingPolicy.Default, CreateProfile().DiagnosticMappingPolicy);
+		Assert.IsNull((CreateProfile() with { DiagnosticMappingPolicy = null }).DiagnosticMappingPolicy);
+	}
+
+	[TestMethod]
+	public void ResponsivenessProbe_DefaultsToTheUnknownRequestAndNullStaysTheExplicitOptOut()
+	{
+		Assert.AreSame(ResponsivenessProbe.UnknownRequest, CreateProfile().ResponsivenessProbe);
+		Assert.IsNull((CreateProfile() with { ResponsivenessProbe = null }).ResponsivenessProbe);
+	}
+
+	[TestMethod]
 	public void FailureMessages_DefaultToSentencesThatNameTheServerAndTheLanguage()
 	{
 		LanguageServerProfile profile = CreateProfile();

@@ -265,15 +265,16 @@ public sealed record LanguageServerProfile
 	}
 
 	/// <summary>
-	/// The diagnostic-mapping rules of the language, or <see langword="null"/> to expose no diagnostics:
-	/// the provider then drops every published or pulled payload.
+	/// The diagnostic-mapping rules of the language; <see cref="DiagnosticMappingPolicy.Default"/> by default.
+	/// <see langword="null"/> exposes no diagnostics on purpose: the provider then drops every published or pulled
+	/// payload and sends no pull request for the diagnostics of a document.
 	/// </summary>
 	/// <remarks>
 	/// A provider that needs different rules overrides the individual
 	/// values of <see cref="DiagnosticMappingPolicy.Default"/>. A delegate of the policy that throws is contained,
 	/// and the payload it was read for is dropped.
 	/// </remarks>
-	public DiagnosticMappingPolicy? DiagnosticMappingPolicy { get; init; }
+	public DiagnosticMappingPolicy? DiagnosticMappingPolicy { get; init; } = DiagnosticMappingPolicy.Default;
 
 	/// <summary>
 	/// The characters that end a line for the language server; <see cref="LineTerminatorMode.Standard"/> by default.
@@ -337,13 +338,20 @@ public sealed record LanguageServerProfile
 
 	/// <summary>
 	/// The request that tells a slow server from a hung one when the provider marks a connection unresponsive;
-	/// <see langword="null"/> ends such a session at once.
+	/// <see cref="ResponsivenessProbe.UnknownRequest"/> by default. <see langword="null"/> ends
+	/// such a session at once.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// It reaches a client that the provider creates as <see cref="LanguageServerClientOptions.ResponsivenessProbe"/>,
 	/// which describes the answer.
+	/// </para>
+	/// <para>
+	/// The default probe is a request that every conformant server answers at once with a <c>MethodNotFound</c> error,
+	/// and a server that does not answer within the probe timeout is terminated, as it is without a probe.
+	/// </para>
 	/// </remarks>
-	public ResponsivenessProbe? ResponsivenessProbe { get; init; }
+	public ResponsivenessProbe? ResponsivenessProbe { get; init; } = ResponsivenessProbe.UnknownRequest;
 
 	/// <summary>
 	/// The message of the startup-failure report for a transient failure, which the provider retries.

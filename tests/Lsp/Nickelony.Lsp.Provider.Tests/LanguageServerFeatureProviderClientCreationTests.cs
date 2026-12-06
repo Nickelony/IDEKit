@@ -441,9 +441,16 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithoutAResponsivenessProbe_LeavesTheClientProbeUnset()
+	public void Constructor_WithAProfileThatKeepsTheDefaultProbe_HandsTheUnknownRequestProbeToTheClient()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile());
+		Assert.AreSame(ResponsivenessProbe.UnknownRequest, RequireSpecification(provider).Options.ResponsivenessProbe);
+	}
+
+	[TestMethod]
+	public void Constructor_WithANullResponsivenessProbe_LeavesTheClientProbeUnset()
+	{
+		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile() with { ResponsivenessProbe = null });
 		Assert.IsNull(RequireSpecification(provider).Options.ResponsivenessProbe);
 	}
 

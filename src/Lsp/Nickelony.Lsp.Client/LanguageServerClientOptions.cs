@@ -185,14 +185,15 @@ public sealed record LanguageServerClientOptions
 
 	/// <summary>
 	/// The request that tells a slow server from a hung one when the host marks a session unresponsive;
-	/// defaults to none.
+	/// defaults to <see cref="ResponsivenessProbe.UnknownRequest"/>. <see langword="null"/>
+	/// sends no probe.
 	/// </summary>
 	/// <remarks>
 	/// Without a probe, <see cref="ILanguageServerClient.TryMarkConnectionUnresponsive"/> ends the session
 	/// by terminating the process at once. With one, the restart first sends the probe, and a server that answers
 	/// within <see cref="ResponsivenessProbe.Timeout"/> still gets the graceful shutdown sequence.
 	/// </remarks>
-	public ResponsivenessProbe? ResponsivenessProbe { get; init; }
+	public ResponsivenessProbe? ResponsivenessProbe { get; init; } = ResponsivenessProbe.UnknownRequest;
 
 	/// <summary>
 	/// The client capabilities payload factory for the <c>initialize</c> request; defaults to a factory that returns
