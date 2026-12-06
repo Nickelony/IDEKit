@@ -31,6 +31,12 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// the destination missing.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// Every await of <see cref="ReplaceAsync"/> resumes without the context of the caller (<c>ConfigureAwait(false)</c>),
+/// and the delays of the retries are bounded, so a synchronous caller may block on the task without a deadlock.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed class AtomicFolderReplacer
@@ -60,7 +66,17 @@ public sealed class AtomicFolderReplacer
 	/// <returns>The outcome; an I/O or authorization error is reported through it and not thrown.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// A path of the request is blank, or the staged folder and the destination are the same folder.
+	/// The request cannot be carried out:
+	/// <list type="bullet">
+	/// <item><description>A path of the request is blank.</description></item>
+	/// <item><description>The staged folder and the destination are the same folder.</description></item>
+	/// <item>
+	/// <description>
+	/// The destination is a volume root and <see cref="AtomicFolderReplaceRequest.BackupFolderPath"/> is
+	/// <see langword="null"/>.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </exception>
 	public async Task<AtomicFolderReplaceResult> ReplaceAsync(AtomicFolderReplaceRequest request, CancellationToken cancellationToken = default)
 	{

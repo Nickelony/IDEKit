@@ -53,6 +53,11 @@ reported success.
 - **The write needs permission to create a file in the destination's folder.** The staged file lives there, so a
   folder the process cannot write to ends the write as `Failed`, even when the destination file itself is
   writable.
+- **A synchronous caller may block on the task.** Every await of `WriteAsync`, `WriteStreamAsync` and
+  `AtomicFolderReplacer.ReplaceAsync` resumes without the context of the caller (`ConfigureAwait(false)`), and the
+  delays of their retries are bounded, so a caller that cannot be asynchronous waits for the task without a deadlock,
+  as long as a callback that it passes does not wait for the blocked thread. The package has no synchronous `Write`
+  or `Replace` for that reason.
 
 The guarantee has one exception on Windows: a replace that fails after it moved the old file away, described in
 [A replace that leaves the destination free](#a-replace-that-leaves-the-destination-free).
