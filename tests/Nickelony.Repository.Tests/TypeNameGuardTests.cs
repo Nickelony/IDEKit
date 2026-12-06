@@ -64,7 +64,12 @@ public sealed class TypeNameGuardTests
 		("LspErrorCodes", "Names the error codes of the JSON-RPC and LSP specifications and is no wire structure."),
 		("LspMethodNames", "Names the methods of the LSP specification and is no wire structure."),
 		("DocumentUriValidation", "A wire helper that validates document URIs, and no wire structure."),
-		("JsonElementReader", "A wire helper that the converters call, and no wire structure."),
+
+		(
+			"JsonElementReader",
+			"A wire helper that the converters call, and no wire structure. The Operations row for a public static function group was weighed against it too: the class keeps the name Reader and stays public."
+		),
+
 		("LspSerialization", "Creates the serializer options of the wire model, which is no wire structure."),
 		("MarkupContentReader", "A wire helper that the converters call, and no wire structure."),
 		("WorkspaceEditPayloadCloner", "A wire helper that the converters call, and no wire structure."),

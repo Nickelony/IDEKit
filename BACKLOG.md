@@ -347,7 +347,7 @@ Done when the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` an
 **Value 55 · M · feature · Nickelony.CodeKit.ColorThemes**
 
 `ColorThemeReader` maps the editor keys of a theme file to the names of the keys of `EditorResourceKeys`, and its
-`ColorTheme.Colors` map holds a key by name, so another package's keys join it without a new shape. The workbench keys of
+`ColorTheme.EditorColors` map holds a key by name, so another package's keys join it without a new shape. The workbench keys of
 a file, such as `list.activeSelectionBackground`, `tab.activeBackground`, `quickInput.background` and `button.background`,
 have counterparts in the keys of the tree list, the tabs, the quick pick and the message box, and the reader ignores them
 today, so an imported theme could color the whole application.

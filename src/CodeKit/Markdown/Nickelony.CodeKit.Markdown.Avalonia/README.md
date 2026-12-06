@@ -32,7 +32,7 @@ Control tooltip = MarkdownRenderer.CreateContent(
     markdown,
     options: new MarkdownRenderOptions
     {
-        OpenLink = uri =>
+        TryOpenLink = uri =>
         {
             Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
             return true;
@@ -49,7 +49,7 @@ Control panel = MarkdownRenderer.CreateContentTree(markdown);
 TextEditor editor = MarkdownRenderer.CreateCodeBlockEditor("lua", "print(\"hello\")");
 ```
 
-The renderer never opens a link on its own: pass `OpenLink` and/or `OpenLinkFallback` to route
+The renderer never opens a link on its own: pass `TryOpenLink` and/or `TryOpenLinkFallback` to route
 activation into the host. A link is activatable only while one of them is set.
 
 ## Remarks

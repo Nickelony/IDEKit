@@ -53,7 +53,7 @@ public sealed partial class MarkdownRendererTests
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenLink = uri =>
+			TryOpenLink = uri =>
 			{
 				openedUri = uri;
 				return true;
@@ -76,7 +76,7 @@ public sealed partial class MarkdownRendererTests
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenLink = _ =>
+			TryOpenLink = _ =>
 			{
 				openerCalled = true;
 				return true;

@@ -85,7 +85,7 @@ public sealed class MarkdownRenderPipelineTests
 		var options = new MarkdownRenderOptions
 		{
 			SupportedLinkSchemes = new HashSet<string> { "ftp" },
-			OpenLink = _ => true,
+			TryOpenLink = _ => true,
 		};
 
 		RenderContent("[a](ftp://host/file) [b](https://example.com)", model => RecordModel(emitted, model), options);

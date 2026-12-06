@@ -35,7 +35,7 @@ if (!result.Succeeded)
 
 ColorTheme theme = result.Theme;
 
-ArgbColor background = theme.Colors["EditorSurfaceBackground"];      // always present, whichever keys the file sets
+ArgbColor background = theme.EditorColors["EditorSurfaceBackground"]; // always present, whichever keys the file sets
 TextMateTokenTheme tokens = theme.TokenTheme;                           // for a TextMate highlighter
 bool hasHover = theme.WorkbenchColors.TryGetValue("list.hoverBackground", out ArgbColor hover); // a raw key of the file
 TokenStyle function = theme.SemanticTokenStyles.Resolve("function"); // for a ThemeSemanticTokenStyleResolver
@@ -51,7 +51,7 @@ TokenStyle function = theme.SemanticTokenStyles.Resolve("function"); // for a Th
   because the light themes of Visual Studio Code have no `type`.
 - **A color with an alpha composes over the editor background** where the surface is a text or a stroke, and keeps its alpha where the
   surface is a fill over the text.
-- **A key of the file that no editor surface reads** is left out of `Colors` and logged once for the read.
+- **A key of the file that no editor surface reads** is left out of `EditorColors` and logged once for the read.
 - **`WorkbenchColors` holds the raw `colors` of the file.** Every entry that parses as a color is there, keyed by the
   key of Visual Studio Code as the file writes it (`list.hoverBackground`), after the `include` chain is merged, with its
   alpha kept and nothing composed. A host that themes its own shell from the same file reads it; a theme that is

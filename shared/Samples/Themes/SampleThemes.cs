@@ -64,8 +64,8 @@ internal static class SampleThemes
 	/// <param name="imported">The theme that <see cref="ColorThemeReader"/> read.</param>
 	internal static SampleTheme FromColorTheme(ColorTheme imported)
 	{
-		ArgbColor background = imported.Colors["EditorSurfaceBackground"];
-		ArgbColor foreground = imported.Colors["EditorSurfaceForeground"];
+		ArgbColor background = imported.EditorColors["EditorSurfaceBackground"];
+		ArgbColor foreground = imported.EditorColors["EditorSurfaceForeground"];
 
 		// The popups take a surface and a border that stand out from the editor a little, in the direction of its text.
 		var surface = ArgbColor.Blend(background, foreground, 0.06);
@@ -82,7 +82,7 @@ internal static class SampleThemes
 			foreground,
 			surface,
 			border,
-			Selection: imported.Colors["EditorSurfaceSelectionBrush"],
+			Selection: imported.EditorColors["EditorSurfaceSelectionBrush"],
 			Keyword: TokenColor("keyword.control"),
 			Text: TokenColor("string.quoted.double"),
 			Number: TokenColor("constant.numeric"),
@@ -94,7 +94,7 @@ internal static class SampleThemes
 				MaxWidth = 560,
 			},
 
-			EditorColors: imported.Colors,
+			EditorColors: imported.EditorColors,
 			SemanticTokenStyles: imported.SemanticTokenStyles
 		);
 	}

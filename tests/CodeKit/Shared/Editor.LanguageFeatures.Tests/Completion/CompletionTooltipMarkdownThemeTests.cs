@@ -250,7 +250,7 @@ public sealed class CompletionTooltipMarkdownThemeTests
 
 		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
 
-		return EditorThemeColorApplier.Apply(window.Resources, result.Theme!.Colors);
+		return EditorThemeColorApplier.Apply(window.Resources, result.Theme!.EditorColors);
 	}
 
 	// The colors of the rendered hover and the background of the frame that holds it.

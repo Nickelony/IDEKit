@@ -159,8 +159,8 @@ public sealed record MarkdownRenderOptions
 	/// The assigned set is copied and frozen on assignment and always compared case-insensitively,
 	/// so later changes to the assigned collection are not observed and scheme casing never matters.
 	/// Email autolinks (for example <c>&lt;user@example.com&gt;</c>) target <c>mailto:</c> and stay unopenable
-	/// until the set allows the <c>mailto</c> scheme. A link is activatable only while <see cref="OpenLink"/> or
-	/// <see cref="OpenLinkFallback"/> is set.
+	/// until the set allows the <c>mailto</c> scheme. A link is activatable only while <see cref="TryOpenLink"/> or
+	/// <see cref="TryOpenLinkFallback"/> is set.
 	/// </remarks>
 	public IReadOnlySet<string> SupportedLinkSchemes
 	{
@@ -198,29 +198,29 @@ public sealed record MarkdownRenderOptions
 	/// <summary>The callback that opens a supported link; defaults to <see langword="null"/>.</summary>
 	/// <remarks>
 	/// <para>
-	/// A host with one opener sets <see cref="OpenLink"/>. The callback runs on the UI
+	/// A host with one opener sets <see cref="TryOpenLink"/>. The callback runs on the UI
 	/// thread when a link whose scheme is listed in <see cref="SupportedLinkSchemes"/> is activated.
 	/// Return <see langword="true"/> when the link was handled. A <see langword="false"/> result or an exception
-	/// counts as not handled and falls through to <see cref="OpenLinkFallback"/>, except an out-of-memory
+	/// counts as not handled and falls through to <see cref="TryOpenLinkFallback"/>, except an out-of-memory
 	/// or cancellation exception, which propagates. When neither callback handles the activation, the click is ignored.
 	/// An exception that falls through is reported as a warning through <see cref="Logger"/> when one is set.
 	/// </para>
 	/// <para>
-	/// A link is activatable only while <see cref="OpenLink"/> or <see cref="OpenLinkFallback"/> is set. Without
+	/// A link is activatable only while <see cref="TryOpenLink"/> or <see cref="TryOpenLinkFallback"/> is set. Without
 	/// either, a link keeps its color and underline, shows the arrow and stays out of the keyboard tab order.
 	/// </para>
 	/// </remarks>
-	public Func<Uri, bool>? OpenLink { get; init; }
+	public Func<Uri, bool>? TryOpenLink { get; init; }
 
 	/// <summary>
-	/// The callback that opens a supported link which <see cref="OpenLink"/> declined, threw on, or is not set for,
+	/// The callback that opens a supported link which <see cref="TryOpenLink"/> declined, threw on, or is not set for,
 	/// whatever the scheme of the link; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
-	/// This callback is the last step of the activation chain; see <see cref="OpenLink"/> for the chain contract,
+	/// This callback is the last step of the activation chain; see <see cref="TryOpenLink"/> for the chain contract,
 	/// which governs the result and exceptions of both callbacks.
 	/// </remarks>
-	public Func<Uri, bool>? OpenLinkFallback { get; init; }
+	public Func<Uri, bool>? TryOpenLinkFallback { get; init; }
 
 	/// <summary>
 	/// An optional logger for rendering diagnostics; defaults to <see langword="null"/>, which does not log.

@@ -20,7 +20,7 @@ public sealed class MarkdownRenderPlannerTests
 		HeadingFontSizeScales = [2.0, 1.5],
 	};
 
-	private static readonly MarkdownRenderOptions s_withOpener = new() { OpenLink = _ => true };
+	private static readonly MarkdownRenderOptions s_withOpener = new() { TryOpenLink = _ => true };
 
 	[TestMethod]
 	public void Plan_EmptyModel_ReturnsNoBlocks() => Assert.IsEmpty(Plan([]));
@@ -282,7 +282,7 @@ public sealed class MarkdownRenderPlannerTests
 	{
 		MarkdownLinkPlan link = PlanLink(
 			new MarkdownLink(ExampleUrl, [new MarkdownText("docs")]),
-			new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true }
+			new MarkdownRenderOptions { AllowContentInteraction = true, TryOpenLink = _ => true }
 		);
 
 		Assert.AreEqual(new Uri(ExampleUrl), link.OpenableUri);
@@ -317,7 +317,7 @@ public sealed class MarkdownRenderPlannerTests
 	{
 		MarkdownLinkPlan link = PlanLink(
 			new MarkdownLink(ExampleUrl, []),
-			new MarkdownRenderOptions { AllowContentInteraction = true, OpenLinkFallback = _ => true }
+			new MarkdownRenderOptions { AllowContentInteraction = true, TryOpenLinkFallback = _ => true }
 		);
 
 		Assert.AreEqual(new Uri(ExampleUrl), link.OpenableUri);
@@ -328,7 +328,7 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_Link_WithoutAnOpenableTarget_IsNeverFocusable()
 	{
-		var options = new MarkdownRenderOptions { AllowContentInteraction = true, OpenLink = _ => true };
+		var options = new MarkdownRenderOptions { AllowContentInteraction = true, TryOpenLink = _ => true };
 
 		foreach (string url in new[] { "javascript:alert(1)", "docs/a.md", "#heading", string.Empty, "mailto:user@example.com" })
 		{
@@ -343,7 +343,7 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_Link_SchemeSupport_IgnoresTheCaseOfTheSchemeAndOfTheSet()
 	{
-		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string> { "MAILTO", "Https" }, OpenLink = _ => true };
+		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string> { "MAILTO", "Https" }, TryOpenLink = _ => true };
 
 		Assert.AreEqual(new Uri("mailto:user@example.com"), PlanLink(new MarkdownLink("MAILTO:user@example.com", []), options).OpenableUri);
 		Assert.AreEqual(new Uri(ExampleUrl), PlanLink(new MarkdownLink("HTTPS://example.com/", []), options).OpenableUri);
@@ -364,7 +364,7 @@ public sealed class MarkdownRenderPlannerTests
 	{
 		MarkdownLinkPlan link = PlanLink(
 			new MarkdownLink(ExampleUrl, []),
-			new MarkdownRenderOptions { UnderlineLinks = false, UseHandCursorOverLinks = false, OpenLink = _ => true }
+			new MarkdownRenderOptions { UnderlineLinks = false, UseHandCursorOverLinks = false, TryOpenLink = _ => true }
 		);
 
 		Assert.IsFalse(link.IsUnderlined);
@@ -374,8 +374,8 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_Link_AllowLinkFocusOverridesContentInteraction_ForAnOpenableTargetOnly()
 	{
-		var focusable = new MarkdownRenderOptions { AllowLinkFocus = true, OpenLink = _ => true };
-		var notFocusable = new MarkdownRenderOptions { AllowContentInteraction = true, AllowLinkFocus = false, OpenLink = _ => true };
+		var focusable = new MarkdownRenderOptions { AllowLinkFocus = true, TryOpenLink = _ => true };
+		var notFocusable = new MarkdownRenderOptions { AllowContentInteraction = true, AllowLinkFocus = false, TryOpenLink = _ => true };
 
 		Assert.IsTrue(PlanLink(new MarkdownLink(ExampleUrl, []), focusable).IsFocusable);
 		Assert.IsFalse(PlanLink(new MarkdownLink(ExampleUrl, []), notFocusable).IsFocusable);

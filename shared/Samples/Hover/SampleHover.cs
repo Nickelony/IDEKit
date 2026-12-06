@@ -146,8 +146,8 @@ internal sealed class SampleHover : IDisposable
 				DiagnosticHoverOperations.RelatedInformationScheme,
 			},
 
-			OpenLink = link => OpenRelatedInformation(diagnostic, link),
-			OpenLinkFallback = OpenInBrowser,
+			TryOpenLink = link => OpenRelatedInformation(diagnostic, link),
+			TryOpenLinkFallback = OpenInBrowser,
 		};
 	}
 

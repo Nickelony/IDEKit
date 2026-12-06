@@ -351,7 +351,7 @@ public static class MarkdownRenderPlanner
 
 	private static Uri? GetOpenableUri(string url, MarkdownRenderOptions options)
 	{
-		if (options.OpenLink is null && options.OpenLinkFallback is null)
+		if (options.TryOpenLink is null && options.TryOpenLinkFallback is null)
 			return null;
 
 		return Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) && options.SupportedLinkSchemes.Contains(uri.Scheme) ? uri : null;

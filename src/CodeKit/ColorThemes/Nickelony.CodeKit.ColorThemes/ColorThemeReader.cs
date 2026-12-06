@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.ColorThemes;
 /// </para>
 /// <para>
 /// The reader returns the editor colors, the <c>tokenColors</c> and the <c>semanticTokenColors</c>.
-/// A key of <c>colors</c> that no editor surface reads is left out of <see cref="ColorTheme.Colors"/> and logged
+/// A key of <c>colors</c> that no editor surface reads is left out of <see cref="ColorTheme.EditorColors"/> and logged
 /// once for the read, and it stays in <see cref="ColorTheme.WorkbenchColors"/>, which holds every color of the file,
 /// after the includes are merged, keyed as the file writes it and with its alpha, for a host that themes its own
 /// shell from the same file.
@@ -353,7 +353,7 @@ public sealed partial class ColorThemeReader
 			kind,
 			TokenTheme: new TextMateTokenTheme { Rules = document.TokenRules },
 			SemanticTokenStyles: new SemanticTokenStyleSet(document.SemanticRules),
-			Colors: new ReadOnlyDictionary<string, ArgbColor>(EditorColorMap.Resolve(fileColors, kind))
+			EditorColors: new ReadOnlyDictionary<string, ArgbColor>(EditorColorMap.Resolve(fileColors, kind))
 		)
 		{
 			WorkbenchColors = new ReadOnlyDictionary<string, ArgbColor>(workbenchColors),

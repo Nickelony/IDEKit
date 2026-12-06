@@ -142,7 +142,7 @@ if (!result.Succeeded)
 ColorTheme theme = result.Theme;
 
 _colors?.Dispose();                             // puts back the values that the previous import replaced
-_colors = EditorThemeColorApplier.Apply(Application.Current.Resources, theme.Colors);
+_colors = EditorThemeColorApplier.Apply(Application.Current.Resources, theme.EditorColors);
 
 highlighting.Theme = theme.TokenTheme;          // the TextMate rules
 TokenStyle style = theme.SemanticTokenStyles.Resolve(token.Type, token.Modifiers);
@@ -175,7 +175,7 @@ guide describes.
   when the fault lies there, and the one-based line and column. Text that is not JSON, a member of the wrong
   shape, and an unreadable include each produce one. The issue of a file or an include that cannot be read keeps
   the caught exception in `ColorThemeIssue.Exception`, for a host that logs it.
-- **`ColorTheme.WorkbenchColors` holds the raw `colors` of the file.** `Colors` holds the keys of the editor that
+- **`ColorTheme.WorkbenchColors` holds the raw `colors` of the file.** `EditorColors` holds the keys of the editor that
   the reader maps, resolved and composed. `WorkbenchColors` holds every entry of the file that parses as a color, keyed by
   the key of Visual Studio Code exactly as written (for example `list.hoverBackground`), after the `include` chain is
   merged, with the alpha of a `#RRGGBBAA` value kept and nothing composed over anything. A host that themes its own
@@ -184,7 +184,7 @@ guide describes.
   the Light color of its package, chosen by the kind of the theme, so a theme that sets a few colors still looks whole.
 - **The keys beside the editor are present only when the file describes them.** The 39 keys of the
   breadcrumb bar, the sticky scroll strip, the popups, the inline decorations and the Markdown renderer
-  (the rows of the table below from `breadcrumb.background` on) are left out of `ColorTheme.Colors` when the file
+  (the rows of the table below from `breadcrumb.background` on) are left out of `ColorTheme.EditorColors` when the file
   does not describe them, so `EditorThemeColorApplier.Apply` leaves the host's own mapping of those surfaces
   alone. A key that stands alone, such as `editorInlayHint.foreground`, is described by its own source.
 - **A bar, a menu or a popup is written whole or not at all.** Its text is drawn over its background, so the
