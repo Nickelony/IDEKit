@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
 
 /// <summary>Describes an inline completion request against an immutable document snapshot.</summary>
 /// <remarks>
-/// Record equality compares the identifier, the text, the caret and the trigger.
+/// Record equality compares the document URI, the text, the caret and the trigger.
 /// </remarks>
 public sealed record InlineCompletionRequest
 {

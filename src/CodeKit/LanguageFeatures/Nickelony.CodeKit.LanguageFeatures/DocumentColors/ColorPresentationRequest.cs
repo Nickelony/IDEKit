@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 
 /// <summary>Describes a request for the ways to write a color in place of the text that stands for it.</summary>
 /// <remarks>
-/// Record equality compares the identifier, the text, the range and the color.
+/// Record equality compares the document URI, the text, the range and the color.
 /// </remarks>
 public sealed record ColorPresentationRequest
 {
