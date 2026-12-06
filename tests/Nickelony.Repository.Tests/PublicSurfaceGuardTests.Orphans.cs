@@ -142,10 +142,13 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor: FindReplaceOperations",
-			"adopter: tomb-gate4 FindReplaceService runs the find-and-replace primitives over the text of its scripting editors."
+			"scenario: A host runs an engine-free search or replace over a string with the rules of the find box (EditorNavigationGuide)."
 		),
 
-		("CodeKit.Editor: RegexFindQuery", "adopter: tomb-gate4 FindReplaceService describes its searches with a RegexFindQuery."),
+		(
+			"CodeKit.Editor: RegexFindQuery",
+			"scenario: A host runs an engine-free search or replace over a string with the rules of the find box (EditorNavigationGuide)."
+		),
 
 		(
 			"CodeKit.Editor: SavePassPlanner",

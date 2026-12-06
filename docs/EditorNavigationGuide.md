@@ -15,6 +15,12 @@ history; the [editor guide](EditorGuide.md) owns the conventions that apply to t
 - **A finite `MatchTimeout` can throw.** A zero timeout means no timeout. A match attempt that exceeds a
   finite one throws `RegexMatchTimeoutException`, and for `FindAllMatches` the exception surfaces while the
   collection is enumerated.
+- **A helper throws `NotSupportedException` when `RegexOptions.NonBacktracking` cannot run the pattern.** The
+  record checks nothing, so the helper that builds the expression reports it.
+- **`ReplaceAll` reads the replacement as a substitution pattern.** `RegexFindQuery` keeps no literal-replacement
+  switch, so a literal find from `RegexFindQuery.From` still reads `$1` or `$$` in the replacement. A caller that
+  replaces as a find box does escapes `$` as `$$` for a literal query; `FindController` inserts the replacement of a
+  literal query as plain text.
 - **`FindPreviousMatch` rescans from the start of the text on every call.** A host that steps through many
   matches enumerates `FindAllMatches` once instead.
 

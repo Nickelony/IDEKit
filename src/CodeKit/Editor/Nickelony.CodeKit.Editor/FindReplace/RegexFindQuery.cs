@@ -19,8 +19,9 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// </param>
 /// <remarks>
 /// For patterns from an untrusted source, add <see cref="RegexOptions.NonBacktracking"/> so the engine
-/// rejects a pattern it cannot run without backtracking instead of relying on the match timeout;
-/// construction then throws <see cref="NotSupportedException"/>.
+/// rejects a pattern it cannot run without backtracking instead of relying on the match timeout; the record checks
+/// nothing, so a <see cref="FindReplaceOperations"/> helper throws <see cref="NotSupportedException"/> for such a
+/// pattern.
 /// </remarks>
 public readonly record struct RegexFindQuery(string Pattern, RegexOptions Options, TimeSpan MatchTimeout = default)
 {
@@ -37,6 +38,12 @@ public readonly record struct RegexFindQuery(string Pattern, RegexOptions Option
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="query"/> holds a <see langword="null"/> text.
 	/// </exception>
+	/// <remarks>
+	/// The query keeps no literal-replacement switch, so <see cref="FindReplaceOperations.ReplaceAll"/> reads the
+	/// replacement as a substitution pattern even for a literal find, where <c>$1</c> or <c>$$</c> is not literal text.
+	/// A caller that replaces as a find box does escapes <c>$</c> as <c>$$</c> in the replacement for a literal query;
+	/// <see cref="FindController"/> inserts the replacement of a literal query as plain text.
+	/// </remarks>
 	public static RegexFindQuery From(FindQuery query, TimeSpan matchTimeout = default)
 	{
 		ArgumentNullException.ThrowIfNull(query.Text);
