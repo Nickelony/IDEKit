@@ -324,10 +324,10 @@ public sealed class DocumentHistoryTrackerTests
 		history.Record(histories.CreateTextEntry(documentUri: opened.DocumentUri, description: "Edit", beforeText: "initial", afterText: "edited"));
 
 		Assert.AreEqual(UndoOutcome.Applied, (await histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
-		Assert.AreEqual("initial", await histories.ReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
+		Assert.AreEqual("initial", await histories.PublishAndReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
 
 		Assert.AreEqual(UndoOutcome.Applied, (await histories.RedoAsync(history, TestContext.CancellationToken)).Outcome);
-		Assert.AreEqual("edited", await histories.ReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
+		Assert.AreEqual("edited", await histories.PublishAndReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
 
 		DocumentSnapshot current = host.Store.GetSnapshots()[0];
 
@@ -366,7 +366,7 @@ public sealed class DocumentHistoryTrackerTests
 
 		Assert.IsTrue(canceling.IsCancellationRequested, "The token was canceled while the views followed the replacement.");
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
-		Assert.AreEqual("initial", await histories.ReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
+		Assert.AreEqual("initial", await histories.PublishAndReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
 		Assert.IsTrue(history.CanRedo);
 		Assert.IsFalse(history.CanUndo);
 	}
@@ -394,7 +394,7 @@ public sealed class DocumentHistoryTrackerTests
 		UndoResult result = await histories.UndoAsync(history, canceled.Token);
 
 		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
-		Assert.AreEqual("edited", await histories.ReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
+		Assert.AreEqual("edited", await histories.PublishAndReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
 		Assert.IsTrue(history.CanUndo);
 	}
 
@@ -495,7 +495,7 @@ public sealed class DocumentHistoryTrackerTests
 
 		Assert.IsTrue(history.CanRedo, "The text that the undo put back is the text the history expects, so no barrier ends it.");
 		Assert.AreEqual(UndoOutcome.Applied, (await histories.RedoAsync(other, TestContext.CancellationToken)).Outcome);
-		Assert.AreEqual("edited", await histories.ReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
+		Assert.AreEqual("edited", await histories.PublishAndReadTextAsync(opened.DocumentUri, TestContext.CancellationToken));
 	}
 
 	[TestMethod]

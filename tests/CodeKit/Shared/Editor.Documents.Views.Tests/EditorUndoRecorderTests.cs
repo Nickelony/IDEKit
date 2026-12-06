@@ -236,7 +236,7 @@ public sealed class EditorUndoRecorderTests
 
 		Assert.AreEqual("one", first.Editor.Text);
 		Assert.AreEqual("one", second.Editor.Text);
-		Assert.AreEqual("one", await host.Histories.ReadTextAsync(first.Uri, TestContext.CancellationToken));
+		Assert.AreEqual("one", await host.Histories.PublishAndReadTextAsync(first.Uri, TestContext.CancellationToken));
 	}
 
 	[TestMethod]
@@ -302,7 +302,7 @@ public sealed class EditorUndoRecorderTests
 
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
 		Assert.AreEqual("two", pane.Editor.Text);
-		Assert.AreEqual("two", await host.Histories.ReadTextAsync(pane.Uri, TestContext.CancellationToken));
+		Assert.AreEqual("two", await host.Histories.PublishAndReadTextAsync(pane.Uri, TestContext.CancellationToken));
 	}
 
 	[TestMethod]

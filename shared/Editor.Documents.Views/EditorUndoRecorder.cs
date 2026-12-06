@@ -275,7 +275,7 @@ public sealed class EditorUndoRecorder : IDisposable
 		_editor.TextArea.Caret.BringCaretToView();
 
 		// The views publish what the replay changed, so the store and every other view follow before the run completes.
-		_ = await _histories.ReadTextAsync(Uri, CancellationToken.None).ConfigureAwait(false);
+		_ = await _histories.PublishAndReadTextAsync(Uri, CancellationToken.None).ConfigureAwait(false);
 		return true;
 	}
 

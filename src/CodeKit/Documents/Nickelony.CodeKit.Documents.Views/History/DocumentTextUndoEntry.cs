@@ -80,7 +80,7 @@ internal sealed class DocumentTextUndoEntry(
 
 	private async ValueTask<UndoReadiness> CheckAsync(string expected, CancellationToken cancellationToken)
 	{
-		string? current = await histories.ReadTextAsync(documentUri, cancellationToken).ConfigureAwait(false);
+		string? current = await histories.PublishAndReadTextAsync(documentUri, cancellationToken).ConfigureAwait(false);
 
 		if (current is null)
 		{

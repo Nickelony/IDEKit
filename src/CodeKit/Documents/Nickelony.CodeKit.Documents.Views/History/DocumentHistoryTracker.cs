@@ -243,7 +243,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		return new DocumentTextUndoEntry(histories: this, documentUri, description, beforeText, afterText);
 	}
 
-	/// <summary>Reads the text of a document after every view published what it holds back.</summary>
+	/// <summary>Publishes what every view of the document holds back, then reads its text.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <param name="cancellationToken">A token that can cancel the read.</param>
 	/// <returns>
@@ -251,7 +251,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// an edit it cannot publish.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
-	public async ValueTask<string?> ReadTextAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
+	public async ValueTask<string?> PublishAndReadTextAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
@@ -392,7 +392,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 		try
 		{
-			_ = await ReadTextAsync(documentUri, cancellationToken).ConfigureAwait(false);
+			_ = await PublishAndReadTextAsync(documentUri, cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
