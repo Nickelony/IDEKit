@@ -37,7 +37,7 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// </para>
 /// <para>
 /// A part changes <see cref="LiveColor"/>
-/// and nothing else, unless <see cref="UpdatesColorLive"/> makes <see cref="Color"/> follow it, and
+/// and nothing else, unless <see cref="UpdateColorLive"/> makes <see cref="Color"/> follow it, and
 /// <see cref="Commit"/> and <see cref="Cancel"/> are the only ways to end an edit.
 /// The channel fields step with the arrow keys, the Page keys and the mouse wheel.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ColorPickerGuide.md">guide</see> describes
@@ -89,7 +89,7 @@ public sealed partial class ColorPicker
 
 	/// <summary>
 	/// Raised after the live color or the live intensity changed, by any part, a key or a swatch, but not by a change
-	/// of <see cref="Color"/> that a host made; while <see cref="UpdatesColorLive"/> is set, <see cref="Color"/> has
+	/// of <see cref="Color"/> that a host made; while <see cref="UpdateColorLive"/> is set, <see cref="Color"/> has
 	/// followed the change when the event is raised.
 	/// </summary>
 	public event EventHandler? LiveColorChanged;
@@ -163,7 +163,7 @@ public sealed partial class ColorPicker
 	/// <remarks>
 	/// Enter in any part and the button of the template call it, and so does the popup of the picker when a click
 	/// outside ends it. A host calls it to end an edit that no gesture of the picker ended. While
-	/// <see cref="UpdatesColorLive"/> is set, <see cref="Color"/> holds the live color already, and the call ends the edit
+	/// <see cref="UpdateColorLive"/> is set, <see cref="Color"/> holds the live color already, and the call ends the edit
 	/// that a cancel would have undone.
 	/// </remarks>
 	public void Commit()
@@ -195,7 +195,7 @@ public sealed partial class ColorPicker
 	/// <remarks>
 	/// Escape in any part and the button of the template call it. <see cref="LiveColorChanged"/> is raised
 	/// first when the live color changes, so a host that showed the live colors restores what it showed before it sees
-	/// the cancel. While <see cref="UpdatesColorLive"/> is set and <see cref="Color"/> followed the live color, the call
+	/// the cancel. While <see cref="UpdateColorLive"/> is set and <see cref="Color"/> followed the live color, the call
 	/// gives <see cref="Color"/> and <see cref="Intensity"/> back the values they had before the edit.
 	/// </remarks>
 	public void Cancel()
@@ -358,9 +358,9 @@ public sealed partial class ColorPicker
 		RefreshParts();
 	}
 
-	private void HandleUpdatesColorLiveChanged()
+	private void HandleUpdateColorLiveChanged()
 	{
-		if (!UpdatesColorLive)
+		if (!UpdateColorLive)
 		{
 			_hasEditStart = false;
 			return;
@@ -370,11 +370,11 @@ public sealed partial class ColorPicker
 			FollowLive();
 	}
 
-	// While UpdatesColorLive is set, each change of the live color is also a change of Color. The first change of an edit remembers the committed
+	// While UpdateColorLive is set, each change of the live color is also a change of Color. The first change of an edit remembers the committed
 	// color, so a cancel gives it back.
 	private void FollowLive()
 	{
-		if (!UpdatesColorLive)
+		if (!UpdateColorLive)
 			return;
 
 		if (!_hasEditStart)
@@ -482,7 +482,7 @@ public sealed partial class ColorPicker
 	private bool HasPendingEdit =>
 		LiveColor != OpeningColor || LiveIntensity != OpeningIntensity || _shownTexts.Any(shown => shown.Key.Text != shown.Value);
 
-	/// <summary>The color that the edit started from, which is <see cref="Color"/> until <see cref="UpdatesColorLive"/> moves it.</summary>
+	/// <summary>The color that the edit started from, which is <see cref="Color"/> until <see cref="UpdateColorLive"/> moves it.</summary>
 	private ArgbColor OpeningColor => _hasEditStart ? _editStartColor : Color;
 
 	private double OpeningIntensity => _hasEditStart ? _editStartIntensity : Intensity;

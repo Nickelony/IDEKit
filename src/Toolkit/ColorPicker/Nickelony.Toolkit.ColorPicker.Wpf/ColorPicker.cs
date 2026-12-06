@@ -53,12 +53,12 @@ public sealed partial class ColorPicker : Control
 		typeMetadata: new FrameworkPropertyMetadata(true, (sender, _) => ((ColorPicker)sender).HandleIsAlphaEnabledChanged())
 	);
 
-	/// <summary>Identifies the <see cref="UpdatesColorLive"/> dependency property.</summary>
-	public static readonly DependencyProperty UpdatesColorLiveProperty = DependencyProperty.Register(
-		name: nameof(UpdatesColorLive),
+	/// <summary>Identifies the <see cref="UpdateColorLive"/> dependency property.</summary>
+	public static readonly DependencyProperty UpdateColorLiveProperty = DependencyProperty.Register(
+		name: nameof(UpdateColorLive),
 		propertyType: typeof(bool),
 		ownerType: typeof(ColorPicker),
-		typeMetadata: new FrameworkPropertyMetadata(false, (sender, _) => ((ColorPicker)sender).HandleUpdatesColorLiveChanged())
+		typeMetadata: new FrameworkPropertyMetadata(false, (sender, _) => ((ColorPicker)sender).HandleUpdateColorLiveChanged())
 	);
 
 	/// <summary>Identifies the <see cref="IsExpanded"/> dependency property.</summary>
@@ -235,10 +235,10 @@ public sealed partial class ColorPicker : Control
 	/// live color differs from <see cref="Color"/> makes <see cref="Color"/> take the live color.
 	/// </para>
 	/// </remarks>
-	public bool UpdatesColorLive
+	public bool UpdateColorLive
 	{
-		get => (bool)GetValue(UpdatesColorLiveProperty);
-		set => SetValue(UpdatesColorLiveProperty, value);
+		get => (bool)GetValue(UpdateColorLiveProperty);
+		set => SetValue(UpdateColorLiveProperty, value);
 	}
 
 	/// <summary>

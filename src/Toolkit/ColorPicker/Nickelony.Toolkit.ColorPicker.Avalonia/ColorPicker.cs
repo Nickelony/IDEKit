@@ -37,8 +37,8 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// <summary>Identifies the <see cref="IsAlphaEnabled"/> styled property.</summary>
 	public static readonly StyledProperty<bool> IsAlphaEnabledProperty = AvaloniaProperty.Register<ColorPicker, bool>(nameof(IsAlphaEnabled), true);
 
-	/// <summary>Identifies the <see cref="UpdatesColorLive"/> styled property.</summary>
-	public static readonly StyledProperty<bool> UpdatesColorLiveProperty = AvaloniaProperty.Register<ColorPicker, bool>(nameof(UpdatesColorLive));
+	/// <summary>Identifies the <see cref="UpdateColorLive"/> styled property.</summary>
+	public static readonly StyledProperty<bool> UpdateColorLiveProperty = AvaloniaProperty.Register<ColorPicker, bool>(nameof(UpdateColorLive));
 
 	/// <summary>Identifies the <see cref="IsExpanded"/> styled property.</summary>
 	public static readonly StyledProperty<bool> IsExpandedProperty = AvaloniaProperty.Register<ColorPicker, bool>(
@@ -122,7 +122,7 @@ public sealed partial class ColorPicker : TemplatedControl
 			}
 		);
 
-		UpdatesColorLiveProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.HandleUpdatesColorLiveChanged());
+		UpdateColorLiveProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.HandleUpdateColorLiveChanged());
 		IsExpandedProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.PseudoClasses.Set(":expanded", picker.IsExpanded));
 		IsInvalidProperty.Changed.AddClassHandler<TextBox>((field, e) => field.Classes.Set("invalid", e.NewValue is true));
 	}
@@ -215,10 +215,10 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// live color differs from <see cref="Color"/> makes <see cref="Color"/> take the live color.
 	/// </para>
 	/// </remarks>
-	public bool UpdatesColorLive
+	public bool UpdateColorLive
 	{
-		get => GetValue(UpdatesColorLiveProperty);
-		set => SetValue(UpdatesColorLiveProperty, value);
+		get => GetValue(UpdateColorLiveProperty);
+		set => SetValue(UpdateColorLiveProperty, value);
 	}
 
 	/// <summary>

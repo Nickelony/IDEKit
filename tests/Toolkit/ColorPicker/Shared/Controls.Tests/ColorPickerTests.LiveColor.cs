@@ -59,13 +59,13 @@ public sealed partial class ColorPickerTests
 	private static void PushHue(ColorPicker picker, double hue) => picker.HueSliderPart!.Color = picker.HueSliderPart.Color with { Hue = hue };
 
 	[TestMethod]
-	public void UpdatesColorLive_IsOffByDefault_SoTheColorChangesOnlyAtTheCommit()
+	public void UpdateColorLive_IsOffByDefault_SoTheColorChangesOnlyAtTheCommit()
 	{
 		var picker = new ColorPicker { Color = s_blue };
 
 		using IDisposable scope = TestHost.Realize(picker);
 
-		Assert.IsFalse(picker.UpdatesColorLive);
+		Assert.IsFalse(picker.UpdateColorLive);
 
 		PushHue(picker, 120.0);
 
@@ -74,9 +74,9 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
-	public void UpdatesColorLive_MakesColorFollowEachLiveChange_BeforeTheLiveEventIsRaised()
+	public void UpdateColorLive_MakesColorFollowEachLiveChange_BeforeTheLiveEventIsRaised()
 	{
-		var picker = new ColorPicker { Color = s_blue, UpdatesColorLive = true };
+		var picker = new ColorPicker { Color = s_blue, UpdateColorLive = true };
 
 		List<(ArgbColor Live, ArgbColor Committed)> seen = [];
 
@@ -95,9 +95,9 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
-	public void UpdatesColorLive_MakesTheIntensityFollowToo()
+	public void UpdateColorLive_MakesTheIntensityFollowToo()
 	{
-		var picker = new ColorPicker { MaxIntensity = 4.0, UpdatesColorLive = true };
+		var picker = new ColorPicker { MaxIntensity = 4.0, UpdateColorLive = true };
 
 		using IDisposable scope = TestHost.Realize(picker);
 
@@ -108,10 +108,10 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
-	public void UpdatesColorLive_MakesATwoWayBindingSeeEachStepOfADrag_AndTheBoundValueIsNotWrittenBackAsAnotherEdit()
+	public void UpdateColorLive_MakesATwoWayBindingSeeEachStepOfADrag_AndTheBoundValueIsNotWrittenBackAsAnotherEdit()
 	{
 		var model = new ColorModel { Color = s_blue };
-		var picker = new ColorPicker { UpdatesColorLive = true };
+		var picker = new ColorPicker { UpdateColorLive = true };
 
 		BindColor(picker, model);
 
@@ -135,9 +135,9 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
-	public void Cancel_WithUpdatesColorLive_GivesBackTheColorFromBeforeTheEdit_AndTheLiveEventComesFirst()
+	public void Cancel_WithUpdateColorLive_GivesBackTheColorFromBeforeTheEdit_AndTheLiveEventComesFirst()
 	{
-		var picker = new ColorPicker { Color = s_blue, MaxIntensity = 4.0, Intensity = 1.5, UpdatesColorLive = true };
+		var picker = new ColorPicker { Color = s_blue, MaxIntensity = 4.0, Intensity = 1.5, UpdateColorLive = true };
 
 		List<string> events = [];
 
@@ -158,9 +158,9 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
-	public void Commit_WithUpdatesColorLive_KeepsTheColor_AndTheNextEditStartsFromIt()
+	public void Commit_WithUpdateColorLive_KeepsTheColor_AndTheNextEditStartsFromIt()
 	{
-		var picker = new ColorPicker { Color = s_blue, UpdatesColorLive = true };
+		var picker = new ColorPicker { Color = s_blue, UpdateColorLive = true };
 		int commits = 0;
 
 		picker.ColorCommitted += (_, _) => commits++;
@@ -181,9 +181,9 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
-	public void TheOpeningSwatch_WithUpdatesColorLive_ShowsTheColorFromBeforeTheEdit_UntilTheCommit()
+	public void TheOpeningSwatch_WithUpdateColorLive_ShowsTheColorFromBeforeTheEdit_UntilTheCommit()
 	{
-		var picker = new ColorPicker { Color = s_blue, UpdatesColorLive = true };
+		var picker = new ColorPicker { Color = s_blue, UpdateColorLive = true };
 
 		using IDisposable scope = TestHost.Realize(picker);
 
@@ -200,7 +200,7 @@ public sealed partial class ColorPickerTests
 	[TestMethod]
 	public void AColorOfTheHost_DuringAnEdit_EndsTheEdit_AndIsTheColorThatACancelGivesBack()
 	{
-		var picker = new ColorPicker { Color = s_blue, UpdatesColorLive = true };
+		var picker = new ColorPicker { Color = s_blue, UpdateColorLive = true };
 
 		using IDisposable scope = TestHost.Realize(picker);
 
@@ -217,7 +217,7 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
-	public void TurningUpdatesColorLiveOn_DuringAnEdit_MakesColorTakeTheLiveColor_AndTurningItOffLeavesTheColorAsItStands()
+	public void TurningUpdateColorLiveOn_DuringAnEdit_MakesColorTakeTheLiveColor_AndTurningItOffLeavesTheColorAsItStands()
 	{
 		var picker = new ColorPicker { Color = s_blue };
 
@@ -227,11 +227,11 @@ public sealed partial class ColorPickerTests
 
 		Assert.AreEqual(s_blue, picker.Color);
 
-		picker.UpdatesColorLive = true;
+		picker.UpdateColorLive = true;
 
 		Assert.AreEqual(s_green, picker.Color);
 
-		picker.UpdatesColorLive = false;
+		picker.UpdateColorLive = false;
 		PushHue(picker, 0.0);
 
 		Assert.AreEqual(s_green, picker.Color, "A color that no longer follows stays where it was.");
@@ -242,9 +242,9 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
-	public void AnInlinePicker_WithUpdatesColorLive_TakesEscapeForTheEditThatColorFollowed()
+	public void AnInlinePicker_WithUpdateColorLive_TakesEscapeForTheEditThatColorFollowed()
 	{
-		var picker = new ColorPicker { Color = s_blue, UpdatesColorLive = true };
+		var picker = new ColorPicker { Color = s_blue, UpdateColorLive = true };
 
 		using IDisposable scope = TestHost.Realize(picker);
 

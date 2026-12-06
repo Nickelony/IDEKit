@@ -133,7 +133,7 @@ user edits. The host reads the committed color and listens to the other two even
 - **Nothing commits by itself.** A drag, a swatch click and a field edit change only the live color. Enter in any part,
   the OK button, and a click outside a popup commit it, and Escape and the Cancel button restore the committed color.
   A double click on a swatch commits it, because the choice is final there.
-- **`UpdatesColorLive` lets the committed color follow.** It is off by default. A host that binds `Color` two-way sets it,
+- **`UpdateColorLive` lets the committed color follow.** It is off by default. A host that binds `Color` two-way sets it,
   so `Color` and `Intensity` take each live change before `LiveColorChanged` is raised. The picker keeps the committed
   color and intensity from before the edit, which a cancel gives back and the opening swatch shows until the commit, and a
   color that the host assigns during the edit replaces them. The property is a switch of the picker and no new event: the

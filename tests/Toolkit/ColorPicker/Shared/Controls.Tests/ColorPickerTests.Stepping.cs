@@ -247,14 +247,14 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
-	public void TheWheel_StepsTheIntensityToo_AndTheStepsOfAFieldFollowColorWhenUpdatesColorLiveIsSet()
+	public void TheWheel_StepsTheIntensityToo_AndTheStepsOfAFieldFollowColorWhenUpdateColorLiveIsSet()
 	{
 		var picker = new ColorPicker
 		{
 			Color = ArgbColor.FromRgb(10, 20, 30),
 			MaxIntensity = 4.0,
 			IsExpanded = true,
-			UpdatesColorLive = true,
+			UpdateColorLive = true,
 		};
 
 		using IDisposable scope = TestHost.Realize(picker);

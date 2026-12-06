@@ -88,7 +88,7 @@ A drag, a key, a click on a swatch and a field that is applied change only the l
 A host that applies each live change, as a realtime dialog does, restores what it showed when it sees
 `ColorCanceled`. Setting `Color` from the host resets the live color without an event.
 
-A host that binds `Color` to a view model and wants the model to follow a drag sets `UpdatesColorLive`, which is `false` by
+A host that binds `Color` to a view model and wants the model to follow a drag sets `UpdateColorLive`, which is `false` by
 default. Then `Color` and `Intensity` follow each live change, before `LiveColorChanged` is raised, and a two-way binding of
 `Color` hears every step. The first change of an edit remembers the color and the intensity from before it, so `Cancel` and
 Escape give those back, and `Commit` keeps the live color and ends the edit. The opening swatch keeps showing the color from
