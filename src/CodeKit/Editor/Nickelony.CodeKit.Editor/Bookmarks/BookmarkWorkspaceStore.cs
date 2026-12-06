@@ -68,8 +68,8 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The state file is read and written with asynchronous I/O that does not capture the context of the caller, so no
-	/// thread waits for the disk. A canceled token cancels the read or the write that is pending, and the task then
-	/// faults with <see cref="OperationCanceledException"/>; a write that began is not undone.
+	/// thread waits for the disk. A canceled token cancels the read or the write that is pending: the task ends
+	/// canceled, and awaiting it throws <see cref="OperationCanceledException"/>. A write that began is not undone.
 	/// </remarks>
 	public Task<bool> TrySaveAsync(DocumentUri documentUri, IReadOnlyList<int> bookmarkLineNumbers, CancellationToken cancellationToken = default)
 	{
@@ -100,7 +100,7 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The state file is read with asynchronous I/O that does not capture the context of the caller. A canceled token
-	/// cancels the read, and the task then faults with <see cref="OperationCanceledException"/>.
+	/// cancels the read: the task ends canceled, and awaiting it throws <see cref="OperationCanceledException"/>.
 	/// </remarks>
 	public Task<BookmarkLoadResult> LoadAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
 	{
@@ -129,7 +129,7 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The state file is read and written with asynchronous I/O that does not capture the context of the caller. A canceled
-	/// token cancels the read or the write that is pending, and the task then faults with
+	/// token cancels the read or the write that is pending: the task ends canceled, and awaiting it throws
 	/// <see cref="OperationCanceledException"/>.
 	/// </remarks>
 	public Task<bool> TryRenameAsync(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, CancellationToken cancellationToken = default)

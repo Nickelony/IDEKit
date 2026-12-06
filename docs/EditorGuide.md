@@ -47,8 +47,9 @@ var luaStyle = new CommentSyntax("--", new BlockCommentSyntax("--[[", "]]", allo
 
 A `null`, empty, or whitespace-only line delimiter disables line-comment awareness, and a `null` block pair
 disables block-comment awareness. A language with no block comments takes the shorter constructor,
-`new CommentSyntax("//", StringLiteralStyles.DoubleQuoted)`, which passes no block pair. An unclosed comment extends to the end of the text, and delimiters are fixed
-strings, so parameterized long-bracket forms such as Lua's `--[==[` are not modeled.
+`new CommentSyntax("//", StringLiteralStyles.DoubleQuoted)`, which passes no block pair. An unclosed comment
+extends to the end of the text, and delimiters are fixed strings, so parameterized long-bracket forms such as
+Lua's `--[==[` are not modeled.
 
 String-aware scanning ignores delimiters inside multi-line strings, so a `//` inside a raw string is not a
 comment:

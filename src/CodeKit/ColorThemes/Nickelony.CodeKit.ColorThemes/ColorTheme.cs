@@ -59,7 +59,7 @@ public sealed record ColorTheme(
 
 	/// <summary>
 	/// The <c>colors</c> of the file as written, keyed by the key of Visual Studio Code, such as <c>list.hoverBackground</c>,
-	/// or an empty dictionary when the theme was not read from a file.
+	/// or an empty dictionary when the theme was built by hand and not by <see cref="ColorThemeReader"/>.
 	/// </summary>
 	/// <remarks>
 	/// <para>

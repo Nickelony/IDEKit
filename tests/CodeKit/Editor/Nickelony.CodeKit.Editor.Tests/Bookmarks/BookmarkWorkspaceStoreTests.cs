@@ -533,7 +533,7 @@ public sealed class BookmarkWorkspaceStoreTests
 	}
 
 	[TestMethod]
-	public async Task TheAsyncMembers_ACanceledToken_FaultsTheTask()
+	public async Task TheAsyncMembers_ACanceledToken_CancelsTheTask()
 	{
 		using var directory = new TemporaryFolder("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
@@ -545,8 +545,14 @@ public sealed class BookmarkWorkspaceStoreTests
 
 		await canceled.CancelAsync();
 
-		await Assert.ThrowsAsync<OperationCanceledException>(() => store.LoadAsync(document, canceled.Token));
-		await Assert.ThrowsAsync<OperationCanceledException>(() => store.TrySaveAsync(document, [1], canceled.Token));
+		Task<BookmarkLoadResult> load = store.LoadAsync(document, canceled.Token);
+		Task<bool> save = store.TrySaveAsync(document, [1], canceled.Token);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => load);
+		await Assert.ThrowsAsync<OperationCanceledException>(() => save);
+
+		Assert.IsTrue(load.IsCanceled);
+		Assert.IsTrue(save.IsCanceled);
 
 		Assert.AreSequenceEqual([4], [.. Load(store, directory.GetFilePath("a.lua"))]);
 	}

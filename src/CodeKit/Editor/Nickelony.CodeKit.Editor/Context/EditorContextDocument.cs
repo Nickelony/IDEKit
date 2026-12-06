@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// </remarks>
 public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 {
-	private const string OverloadJustification = "The two overloads differ in the type of the document, and each call names the arguments it needs.";
+	private const string OverloadJustification = "The overloads differ in their required URI parameter, a URI or a function that returns one, and share the same optional trailing parameters, so a call binds to one of them.";
 
 	private readonly CodeEditor _editor;
 	private readonly Func<DocumentUri> _documentUri;

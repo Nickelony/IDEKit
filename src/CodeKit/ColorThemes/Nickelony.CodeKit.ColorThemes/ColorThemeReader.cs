@@ -107,7 +107,8 @@ public sealed partial class ColorThemeReader
 	/// The theme, or the issue that stopped the read, as <see cref="ReadFile"/> returns it.
 	/// </returns>
 	/// <remarks>
-	/// The file reads are asynchronous and the parsing is not, so the task does not move the parsing off the calling thread.
+	/// The file reads are asynchronous and the parsing is synchronous: it runs on the thread that completes a read, which is a
+	/// pool thread after a read that completes asynchronously.
 	/// </remarks>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is empty, or is no valid path.</exception>
