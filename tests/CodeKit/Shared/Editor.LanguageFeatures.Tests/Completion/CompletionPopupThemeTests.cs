@@ -67,6 +67,15 @@ public sealed class CompletionPopupThemeTests
 		Assert.AreSame(background, GetFrameElement(opened.Popup).Background);
 	}
 
+#if AVALONIA
+	[TestMethod]
+	public void OpenOrRefresh_LeavesTheRowHoverBackgroundToTheHost_SoTheHoverOfTheThemeStays()
+	{
+		using OpenedPopup opened = Open();
+
+		Assert.IsNull(FindRowHoverBackground(opened.Popup));
+	}
+#else
 	[TestMethod]
 	public void OpenOrRefresh_ResolvesTheRowHoverBackgroundToTransparent_SoTheLookOfARowStaysTheSame()
 	{
@@ -74,6 +83,7 @@ public sealed class CompletionPopupThemeTests
 
 		Assert.AreEqual(Colors.Transparent, ColorOf(FindRowHoverBackground(opened.Popup)));
 	}
+#endif
 
 	[TestMethod]
 	public void OpenOrRefresh_WithTheRowHoverBackgroundOverriddenOnTheHostWindow_ResolvesTheOverride()

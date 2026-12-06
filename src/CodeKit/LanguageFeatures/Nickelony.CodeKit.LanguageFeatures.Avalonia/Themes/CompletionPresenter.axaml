@@ -52,7 +52,4 @@
 	<Thickness x:Key="CompletionPresenterPopupBorderThickness">1</Thickness>
 	<Thickness x:Key="CompletionPresenterTooltipBorderThickness">1</Thickness>
 	<Thickness x:Key="CompletionPresenterTooltipPadding">6,4,6,4</Thickness>
-
-	<!-- The hover of a row stays the one that the platform theme draws until a host gives the key a color. -->
-	<SolidColorBrush x:Key="CompletionPresenterRowBackgroundHover" Color="Transparent" />
 </ResourceDictionary>
