@@ -44,9 +44,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// <description>
 /// The source also raises <see cref="WorkspaceDiagnosticsChanged"/> on the dispatcher thread,
 /// once for each document whose diagnostics differ from the previous analysis, with the same empty
-/// set for a document that has none now. It lists every document of the analysis, because it does not know
-/// which ones a host has open, so a host that shows both sources keys its list by URI. A document gets a line
-/// and a character through <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/>, and none without it.
+/// set for a document that has none now. It lists every analyzed document whose text
+/// <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/> returns, because it does not know which ones a host has
+/// open, so a host that shows both sources keys its list by URI, or leaves out the documents an editor shows by
+/// returning <see langword="null"/> from the hook. A document gets a line and a character through that hook, and none
+/// without it.
 /// </description>
 /// </item>
 /// <item>
@@ -147,7 +149,11 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 	/// <inheritdoc/>
 	public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Raised once for each analyzed document whose diagnostics changed and for which
+	/// <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/> returned text; a host leaves out the documents an
+	/// editor shows by returning <see langword="null"/> from that hook.
+	/// </summary>
 	/// <remarks>
 	/// The source raises the event on its dispatcher thread, after the <see cref="DiagnosticsChanged"/>
 	/// events of the same analysis, and each document it names is a key of <see cref="GetWorkspaceDiagnostics"/>
@@ -168,10 +174,14 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 			: DiagnosticsSnapshot.Empty;
 	}
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Returns the diagnostics of every analyzed document for which
+	/// <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/> returned text; a host leaves out the documents an
+	/// editor shows by returning <see langword="null"/> from that hook.
+	/// </summary>
 	/// <remarks>
 	/// The snapshot lists every document of the last analysis that has diagnostics
-	/// and a text from <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/>, open or not, and is empty
+	/// and a text from the hook, open or not, and is empty
 	/// without that hook. Each range counts lines and characters of the text that the hook returned.
 	/// </remarks>
 	public IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> GetWorkspaceDiagnostics() =>
