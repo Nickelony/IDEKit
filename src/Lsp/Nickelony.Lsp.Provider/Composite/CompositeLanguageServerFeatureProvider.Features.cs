@@ -626,10 +626,12 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// the token was canceled, the member held the folder already or held no such folder to remove, or no member could
 	/// take it. A member that throws the cancellation of the caller counts as canceled, and a member that fails otherwise
 	/// counts as unavailable. A token that is canceled before the call ends it as canceled, whatever the members are.
+	/// A path that is blank or relative throws before any member is asked, and so before the token counts. A path that
+	/// the client of a member cannot normalize fails that member, which counts as unavailable.
 	/// </remarks>
 	public async Task<WorkspaceFolderChangeOutcome> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(folderPath);
+		WorkspaceFolderPathValidation.Require(folderPath);
 
 		if (cancellationToken.IsCancellationRequested)
 			return WorkspaceFolderChangeOutcome.Canceled;
@@ -652,10 +654,12 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// the token was canceled, the member held the folder already or held no such folder to remove, or no member could
 	/// take it. A member that throws the cancellation of the caller counts as canceled, and a member that fails otherwise
 	/// counts as unavailable. A token that is canceled before the call ends it as canceled, whatever the members are.
+	/// A path that is blank or relative throws before any member is asked, and so before the token counts. A path that
+	/// the client of a member cannot normalize fails that member, which counts as unavailable.
 	/// </remarks>
 	public async Task<WorkspaceFolderChangeOutcome> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(folderPath);
+		WorkspaceFolderPathValidation.Require(folderPath);
 
 		if (cancellationToken.IsCancellationRequested)
 			return WorkspaceFolderChangeOutcome.Canceled;

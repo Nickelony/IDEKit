@@ -116,6 +116,37 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 	}
 
 	[TestMethod]
+	[DataRow("relative/folder", DisplayName = "A relative path")]
+	[DataRow("folder", DisplayName = "A bare name")]
+	[DataRow(" ", DisplayName = "A blank path")]
+	public async Task WorkspaceFolderMembers_ForAPathThatNamesNoFolder_ThrowInEveryState(string folderPath)
+	{
+		using var liveClient = new FakeLanguageServerClient();
+		using var disposedClient = new FakeLanguageServerClient();
+		using var cancellation = new CancellationTokenSource();
+
+		await cancellation.CancelAsync();
+
+		using LanguageServerFeatureProvider live = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], liveClient);
+		using LanguageServerFeatureProvider withoutClient = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client: null);
+		LanguageServerFeatureProvider disposed = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], disposedClient);
+
+		disposed.Dispose();
+
+		foreach (LanguageServerFeatureProvider provider in new[] { live, withoutClient, disposed })
+		{
+			await Assert.ThrowsExactlyAsync<ArgumentException>(() => provider.AddWorkspaceFolderAsync(folderPath));
+			await Assert.ThrowsExactlyAsync<ArgumentException>(() => provider.RemoveWorkspaceFolderAsync(folderPath));
+		}
+
+		// The path comes before the token: a canceled token answers Canceled only for a path that can name a folder.
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() => live.AddWorkspaceFolderAsync(folderPath, cancellation.Token));
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() => live.RemoveWorkspaceFolderAsync(folderPath, cancellation.Token));
+
+		Assert.IsEmpty(liveClient.WorkspaceFolders.RootFolderPaths);
+	}
+
+	[TestMethod]
 	public async Task AddWorkspaceFolderAsync_AfterTheProviderStarted_StartsTheWatcherOfTheNewFolder()
 	{
 		using var client = new FakeLanguageServerClient();
