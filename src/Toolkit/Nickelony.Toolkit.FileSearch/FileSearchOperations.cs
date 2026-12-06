@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Nickelony.Toolkit.FileEnumeration;
+using Nickelony.Toolkit.FindPattern;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
@@ -313,6 +314,11 @@ public static class FileSearchOperations
 	/// The replacement text. For a regular expression, <c>$1</c> and the other substitutions
 	/// of <see cref="Match.Result(string)"/> expand per match; for a literal pattern, the text is used as is.
 	/// </param>
+	/// <param name="preserveCase">
+	/// Whether each replacement takes the case shape of its match, as <see cref="ReplacementCase.Apply"/> says:
+	/// upper case over an upper-case match, lower case over a lower-case match, and a capital first letter over a match
+	/// that starts with a capital. It is the rule of the preserve-case switch of a find bar.
+	/// </param>
 	/// <returns>The edits in text order, which never overlap; empty when nothing matches.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="text"/>, <paramref name="query"/> or <paramref name="replacement"/> is <see langword="null"/>.
@@ -325,7 +331,7 @@ public static class FileSearchOperations
 	/// The planning matches again instead of reusing a search result, so the edits address the text
 	/// as it is now, and a match found by a search that has since changed is not replaced.
 	/// </remarks>
-	public static IReadOnlyList<FileSearchEdit> PlanReplacement(string text, FileSearchQuery query, string replacement)
+	public static IReadOnlyList<FileSearchEdit> PlanReplacement(string text, FileSearchQuery query, string replacement, bool preserveCase = false)
 	{
 		ArgumentNullException.ThrowIfNull(text);
 		ArgumentNullException.ThrowIfNull(query);
@@ -345,7 +351,12 @@ public static class FileSearchOperations
 			(int line, int character) = lines.GetPosition(match.Index);
 			(int endLine, int endCharacter) = lines.GetPosition(match.Index + match.Length);
 
-			edits.Add(new FileSearchEdit(line, character, endLine, endCharacter, NewText: query.UseRegex ? match.Result(replacement) : replacement));
+			string newText = query.UseRegex ? match.Result(replacement) : replacement;
+
+			if (preserveCase)
+				newText = ReplacementCase.Apply(match.Value, newText);
+
+			edits.Add(new FileSearchEdit(line, character, endLine, endCharacter, NewText: newText));
 		}
 
 		return edits;

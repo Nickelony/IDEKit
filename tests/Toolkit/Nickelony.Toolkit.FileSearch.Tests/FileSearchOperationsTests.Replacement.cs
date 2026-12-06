@@ -140,6 +140,27 @@ public sealed partial class FileSearchOperationsTests
 	}
 
 	[TestMethod]
+	public void PlanReplacement_WithPreserveCase_GivesEachReplacementTheCaseShapeOfItsMatch()
+	{
+		const string Text = "sum Sum SUM";
+
+		var query = new FileSearchQuery("sum");
+
+		Assert.AreEqual("total Total TOTAL", Apply(Text, FileSearchOperations.PlanReplacement(Text, query, "total", preserveCase: true)));
+		Assert.AreEqual("total total total", Apply(Text, FileSearchOperations.PlanReplacement(Text, query, "total")));
+	}
+
+	[TestMethod]
+	public void PlanReplacement_WithPreserveCaseOverARegularExpression_ShapesTheExpandedText()
+	{
+		const string Text = "Foo=1";
+
+		var query = new FileSearchQuery(@"(\w+)=(\d)") { UseRegex = true };
+
+		Assert.AreEqual("Bar:1", Apply(Text, FileSearchOperations.PlanReplacement(Text, query, "bar:$2", preserveCase: true)));
+	}
+
+	[TestMethod]
 	public async Task PlanReplacement_TwoFilesOfASearch_ReplaceIndependently()
 	{
 		using var host = new SearchTestHost();

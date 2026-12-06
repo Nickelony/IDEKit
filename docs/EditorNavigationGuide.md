@@ -72,7 +72,8 @@ its own:
   anchors move per match.
 - **The replacement text follows the query.** Both methods take the replacement text as an argument. In a
   regular-expression query it is a substitution pattern, and `preserveCase` gives a replacement the case shape
-  of its match.
+  of its match. `ReplacementCase.Apply` of `Nickelony.Toolkit.FindPattern` holds that rule, and the
+  `preserveCase` parameter of `FileSearchOperations.PlanReplacement` applies it to a folder search.
 
 ### The find bar
 

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.FindPattern;
 
 namespace Nickelony.CodeKit.Editor.Tests;
 
@@ -408,6 +409,19 @@ public sealed class FindControllerTests
 
 		Assert.AreSequenceEqual(["bar", "Bar", "BAR"], controller.GetReplaceAllEdits("bar", preserveCase: true).Select(edit => edit.NewText));
 		Assert.AreSequenceEqual(["bar", "bar", "bar"], controller.GetReplaceAllEdits("bar").Select(edit => edit.NewText));
+	}
+
+	[TestMethod]
+	public void GetReplaceAllEdits_WithPreserveCase_AppliesTheRuleOfReplacementCase()
+	{
+		string[] matches = ["foo", "Foo", "FOO", "fOo", "1_2"];
+
+		FindController controller = Create(string.Join(' ', matches), @"\S+", regex: true);
+
+		Assert.AreSequenceEqual(
+			matches.Select(match => ReplacementCase.Apply(match, "Bar")),
+			controller.GetReplaceAllEdits("Bar", preserveCase: true).Select(edit => edit.NewText)
+		);
 	}
 
 	[TestMethod]
