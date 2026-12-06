@@ -48,6 +48,9 @@ public sealed record IconInstallResult
 	/// </summary>
 	public Exception? Exception { get; init; }
 
-	/// <summary>Whether the operating system holds the change.</summary>
+	/// <summary>
+	/// Whether the operating system holds the change; an installed result can still carry a <see cref="Message"/> about
+	/// a step that did not run, such as a missing icon cache tool.
+	/// </summary>
 	public bool Succeeded => Outcome == IconInstallOutcome.Installed;
 }

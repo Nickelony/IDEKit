@@ -103,7 +103,8 @@ public sealed record IconTargetResult
 	public IReadOnlyList<int> UpscaledSizes { get; init; } = [];
 
 	/// <summary>
-	/// A note for the user: the reason of a failure, or a fact about the target that the icon does not fix.
+	/// A note for the user: the reason of a failure, or a fact about the target that the icon does not fix, such as
+	/// an <c>Info.plist</c> that names <c>CFBundleIconName</c> for an outcome of <see cref="IconTargetOutcome.Written"/>.
 	/// </summary>
 	public string? Message { get; init; }
 
@@ -114,7 +115,11 @@ public sealed record IconTargetResult
 	/// </summary>
 	public Exception? Exception { get; init; }
 
-	/// <summary>Whether the icon was written, with every requested size or with some of them.</summary>
+	/// <summary>
+	/// Whether the icon was written, with every requested size or with some of them; a written target can still carry
+	/// a <see cref="Message"/> that says why the system may not show it, such as an <c>Info.plist</c> that names
+	/// <c>CFBundleIconName</c>.
+	/// </summary>
 	public bool Succeeded => Outcome is IconTargetOutcome.Written or IconTargetOutcome.WrittenWithMissingSizes;
 
 	/// <summary>Builds the result of a target that was not changed.</summary>
