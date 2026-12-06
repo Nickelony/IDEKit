@@ -111,6 +111,7 @@ public static class RoslynClientCommandReader
 		out int offset
 	)
 	{
+		ArgumentNullException.ThrowIfNull(command);
 		ArgumentNullException.ThrowIfNull(documentText);
 
 		offset = 0;
