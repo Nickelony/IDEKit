@@ -46,8 +46,14 @@ public sealed record TextDocumentEdit : WorkspaceChange
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">An assigned element is <see langword="null"/>.</exception>
 	/// <remarks>
+	/// <para>
+	/// Every range addresses the text that the edits were computed for, none of them is applied before another, and
+	/// overlapping edits reject the batch (see <see cref="TextEditConversion"/>).
+	/// </para>
+	/// <para>
 	/// A <c>with</c> expression assigns it, and the edit copies the list, so a later change to the caller's list does not
 	/// reach it.
+	/// </para>
 	/// </remarks>
 	public IReadOnlyList<TextEdit> TextEdits
 	{
