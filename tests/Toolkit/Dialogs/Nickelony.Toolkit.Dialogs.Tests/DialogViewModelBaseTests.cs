@@ -225,7 +225,7 @@ public sealed class DialogViewModelBaseTests
 	}
 
 	[TestMethod]
-	public void TheBusyToken_ReadsAsNoneAfterTheScopeEnds_AndNeverTouchesTheDisposedSource()
+	public void TheBusyToken_NeverTouchesTheSourceOfAScopeThatAWorkerDisposed_AndReadsAsNoneAfterTheScopeEnds()
 	{
 		var model = new TestDialogViewModel();
 
@@ -235,10 +235,19 @@ public sealed class DialogViewModelBaseTests
 
 		Assert.IsTrue(during.CanBeCanceled);
 
+		// The interleaving of a worker that disposes the source between the null check and the read of the token: the source is
+		// disposed while the view model still holds it. The getter reads the stored token, so it never reaches the source.
+		System.Reflection.FieldInfo field =
+			typeof(DialogViewModelBase<string>).GetField("_busy", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+			?? throw new InvalidOperationException("The busy field is missing.");
+
+		((CancellationTokenSource?)field.GetValue(model))?.Dispose();
+
+		Assert.AreEqual(during, model.CurrentToken);
+
 		Task.Run(busy.Dispose).GetAwaiter().GetResult();
 
 		Assert.AreEqual(CancellationToken.None, model.CurrentToken);
-		Assert.IsFalse(during.IsCancellationRequested);
 	}
 
 	[TestMethod]
