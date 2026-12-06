@@ -17,7 +17,7 @@ public sealed class ResolutionChangedEventArgs : EventArgs
 	public MergeResult Result { get; }
 
 	/// <summary>The number of conflicts that have no decision.</summary>
-	public int UnresolvedCount => Result.Conflicts.Count(conflict => !Result.Decisions.ContainsKey(conflict.Index));
+	public int UnresolvedCount => Result.UnresolvedCount;
 
 	/// <summary>
 	/// Whether every conflict has a decision, so the result text holds no conflict markers of the merge.

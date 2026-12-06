@@ -74,7 +74,7 @@ public sealed class MergeSession
 	public string InitialText { get; }
 
 	/// <summary>The number of conflicts that have no decision.</summary>
-	public int UnresolvedCount => Result.Conflicts.Count(conflict => !Result.Decisions.ContainsKey(conflict.Index));
+	public int UnresolvedCount => Result.UnresolvedCount;
 
 	/// <summary>Whether every conflict has a decision.</summary>
 	public bool IsResolved => Result.IsResolved;

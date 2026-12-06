@@ -235,8 +235,8 @@ string merged = panel.ResultText;
   a marker line leaves the conflict open, or reopens it when it had a decision. A change or an undo that
   restores a rendering the panel knows restores that state, and a change outside every conflict settles
   nothing.
-- **The host reads the state, not the editors.** `UnresolvedCount` and `IsResolved` describe the conflicts,
-  and `GetState` tells how one stands. `ResolutionChanged` carries the `MergeResult` with its decisions each
+- **The host reads the state, not the editors.** `UnresolvedCount` and `IsResolved` describe the conflicts, on the
+  session, the event data and the `MergeResult` alike, and `GetState` tells how one stands. `ResolutionChanged` carries the `MergeResult` with its decisions each
   time a state changes, and `ResultTextChanged` follows every change of the text.
 - **Navigation skips settled conflicts.** `GoToNextConflict` and `GoToPreviousConflict` move the caret of the
   result to the next or previous conflict that has no decision. They wrap around the text, scroll the other
