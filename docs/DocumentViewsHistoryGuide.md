@@ -137,8 +137,8 @@ await review.RejectAllAsync();                                             // th
 
 The file of an open document that has no unsaved changes reloads at once when another program writes it. A
 host that sets `ReportReloadedAsync` of the `DocumentViewReloadReportHooks` it passes to
-`DocumentViewReloadHooksFactory.Create` receives the snapshot before and the snapshot after each reload that changed
-the text, and starts the review from it:
+`DocumentViewReloadHooksFactory.Create` receives the snapshot before and the snapshot after each reload that
+changed the text, and starts the review from it:
 
 ```csharp
 // One review per document, keyed by the identity policy of the store.
