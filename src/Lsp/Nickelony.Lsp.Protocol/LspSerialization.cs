@@ -33,8 +33,8 @@ public static class LspSerialization
 	public static JsonSerializerOptions ForPayloads() => s_payloads;
 
 	/// <summary>
-	/// Builds the options that read every message that a server sends, the set for reading a server message,
-	/// and write the requests and notifications of the host.
+	/// Builds the options for reading every message that a server sends, which also write the requests and
+	/// notifications of the host.
 	/// </summary>
 	/// <param name="logger">The logger that receives the payload problems the tolerant converters recover from.</param>
 	/// <returns>A new options instance owned by the caller.</returns>
