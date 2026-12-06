@@ -1,18 +1,12 @@
 #if AVALONIA
-using AvaloniaEdit.Document;
-using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
-using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
-using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
-using Nickelony.CodeKit.Editor.Wpf.Text;
-using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
@@ -105,31 +99,10 @@ public sealed class BlockCommentServiceTests
 	}
 
 	[TestMethod]
-	public void TryPlan_ReturnsThePlannedEdits()
-	{
-		var document = new TextDocument("a b c");
-		var service = new BlockCommentService();
-
-		bool created = service.TryPlan(
-			snapshot: new TextDocumentSnapshot(document),
-			selection: new TextRange(2, 1),
-			syntax: s_cLike,
-			out BlockCommentPlan plan
-		);
-
-		Assert.IsTrue(created);
-		Assert.HasCount(2, plan.Edits);
-	}
-
-	[TestMethod]
 	public void NullArguments_Throw()
 	{
 		var service = new BlockCommentService();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.ApplyEdit(null!, s_cLike));
-
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			service.TryPlan(snapshot: null!, selection: default, syntax: s_cLike, plan: out _)
-		);
 	}
 }

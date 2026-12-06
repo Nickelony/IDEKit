@@ -387,7 +387,7 @@ public static class AutoClosingPlanner
 			return true;
 
 		// A character that starts or ends a string or a comment is a boundary, as whitespace is.
-		if (context.GetScopeAt is not null && GetScopeAt(context, context.CaretOffset) != GetScopeAt(context, context.CaretOffset + 1))
+		if (context.Options.GetScopeAt is not null && GetScopeAt(context, context.CaretOffset) != GetScopeAt(context, context.CaretOffset + 1))
 			return true;
 
 		// A configured set replaces the kind's default set; an empty set therefore admits no character
@@ -420,17 +420,20 @@ public static class AutoClosingPlanner
 	}
 
 	/// <summary>
-	/// Classifies the insertion point at an offset, or reports plain code when the request carries no classification.
+	/// Classifies the insertion point at an offset of the request's snapshot with the classification of the options, or
+	/// reports plain code when the options carry none.
 	/// </summary>
 	private static AutoClosingScopeKinds GetScopeAt(in AutoClosingRequest context, int offset) =>
-		context.GetScopeAt is { } getScope ? getScope(Math.Clamp(offset, 0, context.Snapshot.TextLength)) : AutoClosingScopeKinds.None;
+		context.Options.GetScopeAt is { } getScope
+			? getScope(context.Snapshot, Math.Clamp(offset, 0, context.Snapshot.TextLength))
+			: AutoClosingScopeKinds.None;
 
 	/// <summary>
 	/// Determines whether the insertion point at an offset has the scope of the caret, or the request
 	/// classifies nothing.
 	/// </summary>
 	private static bool IsInScope(in AutoClosingRequest context, int offset, AutoClosingScopeKinds caretScope) =>
-		context.GetScopeAt is null || GetScopeAt(context, offset) == caretScope;
+		context.Options.GetScopeAt is null || GetScopeAt(context, offset) == caretScope;
 
 	/// <summary>Applies a tracking mode to the closing text at the caret.</summary>
 	private static bool AppliesToExistingClosingText(AutoClosingTrackingMode mode, int offset, Func<int, bool>? isTrackedClosingText)

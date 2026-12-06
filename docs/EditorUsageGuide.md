@@ -141,9 +141,10 @@ host sets the view state after it publishes the change.
 
 The built-in target of `CodeEditor.EditTarget` derives its change stamp from the editor's current document, so a
 document swap, including clearing the document, invalidates a batch prepared against the previous
-document once `CaptureVersion` observes it. It holds no event subscriptions. `Text` and `Version` never
-throw: an editor without a document reports empty text, and `Version` changes only when `CaptureVersion`
-or an apply observes a change.
+document once `CaptureVersion` observes it. It holds no event subscriptions. `Text` and `CaptureVersion` never
+throw: an editor without a document reports empty text, and the stamp changes only when `CaptureVersion`
+or an apply observes a change. `ITextEditVersionSource` offers the one read, `CaptureVersion`, which observes the
+editor; a type that wants a cheap read of the last stamp keeps it on its own type.
 
 For an editor without a document, the built-in target's `Apply` throws `InvalidOperationException`, and its
 `TryApply` reports `false`, unless the batch is entirely no-ops. A batch of no-ops changes neither the
@@ -153,8 +154,8 @@ The same optional target is exposed by the other editing surfaces:
 
 - `LineCommentService.ApplyEdit`, `BlockCommentService.ApplyEdit` and `DocumentFormatterService.FormatDocument` route comment
   transformations and whole-document formatting through it; the formatter receives the editor's text, and
-  `FormatDocument` throws `InvalidOperationException` before it runs the formatter when the target's content
-  differs from the editor's document.
+  `FormatDocument`, `LineCommentService.ApplyEdit` and `BlockCommentService.ApplyEdit` throw
+  `InvalidOperationException` before they edit when the target's content differs from the editor's document.
 - `CodeEditorEditingExtensions` exposes it on its replacement operations; its selection and caret helpers
   act on the editor directly, so a host that owns its documents must observe those calls and keep
   its own content in sync.

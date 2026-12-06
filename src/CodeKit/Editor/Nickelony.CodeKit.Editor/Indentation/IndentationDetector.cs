@@ -48,13 +48,13 @@ public static class IndentationDetector
 		int previousIndentLength = 0;
 		int scannedLineCount = 0;
 
-		var lines = new TextLineReader(text);
+		var reader = new TextLineReader(text);
 
-		while (scannedLineCount < MaxScannedLines && lines.Read())
+		while (scannedLineCount < MaxScannedLines && reader.Read())
 		{
 			scannedLineCount++;
 
-			ReadOnlySpan<char> line = lines.Content;
+			ReadOnlySpan<char> line = reader.Content;
 			int indentLength = CountIndentation(line, out int tabCount, out int spaceCount);
 
 			if (indentLength == line.Length)

@@ -67,6 +67,12 @@ namespace Nickelony.CodeKit.Editor.Wpf.Brackets;
 /// </description>
 /// </item>
 /// <item><description>Use the colorizer on the thread of its text view.</description></item>
+/// <item>
+/// <description>
+/// The colorizer adds itself to the line transformers of the text view in its constructor and removes itself in
+/// <see cref="Dispose"/>; a host adds nothing.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDisposable

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.WorkspaceState;
 
@@ -297,6 +298,45 @@ public sealed class BookmarkWorkspaceStoreTests
 
 		Assert.AreEqual(content, File.ReadAllText(FileOf(workspace)));
 		Assert.IsEmpty(Directory.GetFiles(workspace.StateFolderPath, "*.tmp"));
+	}
+
+	[TestMethod]
+	public void AFailure_IsLoggedWithItsOutcomeWhereTheStoreTurnsItIntoFalse()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		using var logger = new RecordingLogger();
+
+		WorkspaceStateStore workspace = CreateWorkspace(directory);
+		var store = new BookmarkWorkspaceStore(workspace, logger);
+
+		Directory.CreateDirectory(workspace.StateFolderPath);
+		File.WriteAllText(FileOf(workspace), "{ this is not json");
+
+		DocumentUri document = TestDocumentUris.Of(directory.GetFilePath("a.lua"));
+
+		Assert.IsFalse(store.TryLoad(document, out _));
+		Assert.IsFalse(store.TrySave(document, [1]));
+
+		Assert.HasCount(2, logger.Entries);
+		Assert.IsTrue(logger.Entries.All(entry => entry.Level == LogLevel.Warning));
+		Assert.Contains("could not be read", logger.Messages[0]);
+		Assert.Contains("was not written", logger.Messages[1]);
+	}
+
+	[TestMethod]
+	public void ASuccessfulOperation_LogsNothing()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		using var logger = new RecordingLogger();
+
+		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory), logger);
+		DocumentUri document = TestDocumentUris.Of(directory.GetFilePath("a.lua"));
+
+		Assert.IsTrue(store.TrySave(document, [3]));
+		Assert.IsTrue(store.TryLoad(document, out _));
+		Assert.IsTrue(store.TryRename(document, TestDocumentUris.Of(directory.GetFilePath("b.lua"))));
+
+		Assert.IsEmpty(logger.Entries);
 	}
 
 	[TestMethod]

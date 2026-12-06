@@ -90,6 +90,10 @@ The facts that the layout does not show:
   documents, and keeps the state of the last count while a search runs in the background, so a button that holds the
   focus does not lose it to a keystroke. The replace buttons need a query and the replace row. The clear button needs
   text in the query box, and the Find All item of the menu needs a query and a host.
+- **A read-only editor takes no replace row.** The bar hides the row whichever way it was opened, Ctrl+H opens the find
+  row only, and the replace keys and buttons do nothing. The public `ReplaceCurrent`, `ReplaceAll`,
+  `ReplaceCurrentAsync` and `ReplaceAllAsync` still write when a host calls them, because the read-only state blocks
+  the user's path and a call is the host's own decision, as the document API of the engine behaves.
 - **The two replace controls have two names.** The box is `Replace`, and the buttons are `Replace (Enter)` and
   `Replace All (Ctrl+Alt+Enter)`. The counter is a live region that announces the results of the query, and not an empty
   query or the `?` of a running search.
@@ -130,7 +134,14 @@ implements:
 reach the host. `FindNext` and `ReplaceAll` stay inside the document. The bar runs one call of the host at a time: a
 key, a click or a call that would reach the host while one runs does nothing, and a member that returns a result returns
 `false` or zero then. A fault of a call that a key or a click started reaches the unhandled-exception path of the
-dispatcher.
+dispatcher; a cancellation does not, so an Esc that cancels a call ends nothing but the call.
+
+Each of the three host members takes a `CancellationToken` as its last parameter, and each of the five bar members takes
+one as `CancellationToken cancellationToken = default`. The bar links the token of the caller with a source that it
+cancels when it closes, when its `Host` is replaced and when its document changes, and it passes the linked token to the
+host. A call that the bar ended itself completes with `false` or zero, and the token of the caller propagates as an
+`OperationCanceledException`. A cross-document `ReplaceAllAsync` changes state, so a host observes the token only before
+it writes its first document, or ends with the count written so far, because the bar cannot take back a replacement.
 
 ### History and width
 
@@ -212,6 +223,9 @@ the font size they move:
   delta that is not a finite number adds nothing.
 - **`WheelZoomOptions.Zoom` keeps a size between the bounds.** A size that a host set beyond them is never
   moved further out, and a zoom toward the bounds brings it back by the step.
+- **Each size and the step must be finite and greater than zero.** The options throw
+  `ArgumentOutOfRangeException` for anything else when it is assigned, because a step of zero or below would
+  leave the zoom dead. The pair is not checked: a minimum above the maximum pins a size between them.
 
 ## Bookmarks
 
@@ -233,6 +247,10 @@ Both follow one contract:
 - **`TryLoad` separates failure from empty.** It returns `true` with an empty list when nothing was stored,
   and `false` when the load could not be performed. `TrySave` returns `false` for any save that did not
   persist the numbers, and the reason is not part of the contract.
+- **The bundled stores log the reason.** Each constructor takes an optional `ILogger` as its last parameter, and the
+  store logs a warning with the outcome and the exception where it turns a failure into `false`, so the host that can
+  only say "not saved" has the evidence in its log. A host that passes no logger logs nothing. The package depends on
+  `Microsoft.Extensions.Logging.Abstractions` for this.
 - **The store holds a set, not a sequence.** The numbers are written sorted and de-duplicated. An empty set
   removes what is stored, the sidecar file or the entry of the document. A non-empty set with no number at or
   above one fails, and it leaves what is stored untouched.
@@ -247,6 +265,12 @@ Both follow one contract:
   loads them.
 - **A restore can land on a different line.** The bookmark model matches the numbers against the document when
   it restores them, so edits between a save and a restore can move a bookmark.
+- **`RestoreFromAsync` yields to the user and to a pending save.** It waits for the tracker's latest `SaveToAsync`
+  before it loads, so the load reads what that save wrote. It applies the numbers only when the editor still shows
+  the document it started with and no `ToggleBookmark`, `ClearBookmarks` or `RestoreBookmarks` ran while the load was
+  pending; otherwise it returns `false` and changes nothing, so a toggle made during the load is not overwritten.
+  `BookmarkTracker.IsRestoring` is `true` while a restore raises `Changed`, so a handler that saves on every change
+  skips the echo of the restore, which would write the set that the document truncated back to the store.
 - **The I/O is synchronous.** Keep the store off per-change handlers. The [editor
   guide](EditorGuide.md#deliberate-trade-offs) describes what a save guarantees.
 

@@ -1,4 +1,6 @@
 using System.Text.Json.Serialization.Metadata;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.WorkspaceState;
 
@@ -15,6 +17,8 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 /// A document that is no <c>file</c> URI has no key, so every member reports <see langword="false"/> for it. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorNavigationGuide.md#bookmarks">editor navigation guide</see>
 /// owns the contract the bundled stores share. Use <see cref="BookmarkSidecarStore"/> for a host that has no workspace.
+/// A save, a load or a rename that fails reports <see langword="false"/> and logs the outcome and the exception to the
+/// logger the host gives the constructor, because the interface carries no reason.
 /// </remarks>
 public sealed class BookmarkWorkspaceStore : IBookmarkStore
 {
@@ -25,15 +29,21 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 	private readonly WorkspaceStateStore _workspaceState;
 	private readonly StringComparer _keyComparer;
+	private readonly ILogger _logger;
 
 	/// <param name="workspaceState">The state of the workspace whose documents the store keeps bookmarks for.</param>
+	/// <param name="logger">
+	/// The logger that receives a warning with the exception for each failed operation, or <see langword="null"/> to
+	/// log nothing.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="workspaceState"/> is <see langword="null"/>.</exception>
-	public BookmarkWorkspaceStore(WorkspaceStateStore workspaceState)
+	public BookmarkWorkspaceStore(WorkspaceStateStore workspaceState, ILogger? logger = null)
 	{
 		ArgumentNullException.ThrowIfNull(workspaceState);
 
 		_workspaceState = workspaceState;
 		_keyComparer = workspaceState.PathComparison.Comparer;
+		_logger = logger ?? NullLogger.Instance;
 	}
 
 	/// <inheritdoc/>
@@ -95,7 +105,12 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 				return true;
 
+			case WorkspaceStateReadOutcome.Read:
+				_logger.LogWarning("The bookmarks state file {FileName} has an unsupported version, so no bookmarks were loaded.", FileName);
+				return false;
+
 			default:
+				_logger.LogWarning(read.Exception, "The bookmarks state file {FileName} could not be read: {Outcome}.", FileName, read.Outcome);
 				return false;
 		}
 	}
@@ -163,6 +178,17 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 			.GetAwaiter()
 			.GetResult();
 
-		return !unsupported && result.Outcome is WorkspaceStateWriteOutcome.Written or WorkspaceStateWriteOutcome.Unchanged;
+		if (unsupported)
+		{
+			_logger.LogWarning("The bookmarks state file {FileName} has an unsupported version, so it was left as it is.", FileName);
+			return false;
+		}
+
+		if (result.Outcome is WorkspaceStateWriteOutcome.Written or WorkspaceStateWriteOutcome.Unchanged)
+			return true;
+
+		_logger.LogWarning(result.Exception, "The bookmarks state file {FileName} was not written: {Outcome}.", FileName, result.Outcome);
+
+		return false;
 	}
 }

@@ -43,14 +43,26 @@ and no grammar package. The path comes from a `LanguageDefinition` of `Nickelony
 of the extension (see [languages by file name](EditorGuide.md#languages-by-file-name)):
 
 ```csharp
-IGrammar grammar = TextMateGrammarReader.ReadFile(language.GrammarPath!);
-var session = TextMateHighlightingSession.Start(editor.TextArea.TextView, grammar, theme);
+TextMateGrammarReadResult read = TextMateGrammarReader.ReadFile(language.GrammarPath!);
+
+if (read.Succeeded)
+{
+	var session = TextMateHighlightingSession.Start(editor.TextArea.TextView, read.Grammar, theme);
+}
+else
+{
+	logger.LogWarning(read.Exception, "{Message}", read.Message);
+}
 ```
 
 - **A grammar is read once.** It is immutable, so a host shares one between the editors of its language.
 - **A grammar that includes another file colors only its own scopes.** The reader resolves no included scope.
-- **A missing file throws `FileNotFoundException`.** A file that holds no grammar, or that the loader cannot read, throws
-  `InvalidDataException`; a loader failure is its inner exception.
+- **A file that fails is a result, not an exception.** A grammar a user dropped in may be missing, unreadable or no
+  grammar, so `ReadFile` returns a `TextMateGrammarReadResult` whose `Succeeded` tells whether `Grammar` is set, and
+  whose `Message` and `Exception` say why not: `FileNotFoundException` for a missing file, `IOException` or
+  `UnauthorizedAccessException` for a file that cannot be read, and `InvalidDataException` for a file that holds no
+  grammar or that the loader cannot read (a loader failure is its inner exception). A blank path still throws
+  `ArgumentException`.
 
 ## Session lifecycle
 
@@ -80,8 +92,8 @@ Lines render with the base style until the model's background tokenizer complete
 notifications then coalesce into a single queued redraw scoped to the changed lines.
 
 `GetLineNumbersInsideStrings` names the lines that begin inside a string of the grammar, as the one-based numbers that
-`IndentationConversionOptions.LiteralLineNumbers` takes, so a conversion of the indentation leaves the text of a
-multi-line string as it is:
+`IndentationConversionOptions.LiteralLineNumbers` and `SavePassOptions.LiteralLineNumbers` take, so a conversion of the
+indentation and the trim before a save leave the text of a multi-line string as it is:
 
 - A line begins inside a string when its first token carries a scope that starts with `string.`, `markup.fenced_code`,
   `markup.raw` or `meta.fstring`. A grammar scopes its verbatim, raw and heredoc strings, template literals, docstrings

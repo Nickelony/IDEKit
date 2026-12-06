@@ -112,7 +112,10 @@ bool vbi = ContinuationMarkerProbe.EndsWithContinuationMarker(
 decides the indentation of the line that Enter adds, over the [comment syntax](#comment-and-string-scanning)
 of a language. `LineCommentPlanner.TryPlan` takes a `LineCommentRequest` and returns a
 `LineCommentEdit`. `BlockCommentPlanner.TryPlan` takes a `BlockCommentRequest` and returns a
-`BlockCommentPlan`.
+`BlockCommentPlan`. Both return `false` for a transformation that would leave the text as it is.
+`LineCommentService.ApplyEdit` and `BlockCommentService.ApplyEdit` plan over a snapshot of an editor and apply the
+plan through one path, and both return `true` when the text changed, or `false` with the document and its undo stack
+untouched.
 
 - **A line comment can align.** With `LineCommentRequest.Placement` set to
   `LineCommentPlacementMode.AtMinimumIndentation`, every delimiter goes after the leading run of spaces and
@@ -152,10 +155,12 @@ No policy interface replaces them until a second host needs rules the flags cann
   text at the caret as inserted by the binding. A caller that resolves without that callback gets neither, so
   it selects `Always` or `Never` explicitly.
 - **A host that knows its scopes keeps a pair out of strings and comments.**
-  `AutoClosingRequest.GetScopeAt` classifies the insertion point at an offset as `StringLiteral`, `Comment`
-  or plain code (`None`). A pair whose `NotIn` names that kind inserts no closing text there. A skip over a
-  typed closing text and the wrap of a selection ignore the scope. The editor services take the same
-  classification as `AutoClosingOptions.GetScopeAt`, which receives the snapshot of the request.
+  `AutoClosingOptions.GetScopeAt` classifies the insertion point at an offset of the request's snapshot as
+  `StringLiteral`, `Comment` or plain code (`None`), and the planner calls it with an offset clamped to the
+  snapshot. A pair whose `NotIn` names that kind inserts no closing text there. A skip over a
+  typed closing text and the wrap of a selection ignore the scope. `IsWrappingSelection` and
+  `IsTrackedClosingText` are init-only properties of the request, beside the positional snapshot, caret, input and
+  options.
 - **A scope also steers the lookahead.** With a classification, the scan for an unmatched closing text counts
   only the text that has the scope of the caret. So a closer inside a string or a comment does not suppress an
   insert in code. A character after the caret that starts or ends a string or a comment counts as a boundary,
@@ -283,9 +288,13 @@ LanguageConfiguration configuration = LanguageConfigurationParser.Parse(File.Rea
 - **The trim removes spaces and tabs only**, as the [editor conventions](#editor-conventions) say. It spares
   every line that holds a caret of `SavePassRequest.CaretOffsets`, because a user who stopped there is still
   typing, and a trim would remove the whitespace under the caret. It also spares the lines of
-  `SavePassOptions.ExtraCaretLineNumbers`, for a document that other views hold carets in, and the lines of
-  `SavePassOptions.LiteralLineNumbers`, whose trailing whitespace is part of a literal such as a multi-line string. Both
-  are 1-based line numbers of the text before the pass.
+  `SavePassOptions.ExtraCaretOffsets`, for a document that other views hold carets in, and the lines of
+  `SavePassOptions.LiteralLineNumbers`, whose trailing whitespace is part of a literal such as a multi-line string.
+  The extra carets are offsets of the text before the pass, clamped like the request's. `LiteralLineNumbers` holds the
+  one-based numbers of the lines that begin inside a literal, as a grammar reports them and as
+  `IndentationConversionOptions.LiteralLineNumbers` takes them, and the trim spares the line before each entry, because
+  that line ends inside the literal: the line that opens the string keeps its whitespace and the line that closes it is
+  trimmed. The set is empty for none.
 - **The line terminators convert as `LineTerminatorPlanner` converts them**, with one edit per terminator of
   another style. The planner rejects `Mixed` and `None` of `LineTerminatorStyle`, because they name no single
   terminator.

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Microsoft.Extensions.Logging;
 using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.CodeKit.Editor.Tests;
@@ -473,16 +474,26 @@ public sealed class SidecarLineFileTests
 		// was saved".
 		var fileSystem = new ThrowingSidecarFileSystem { ReadFailureMessage = "The sidecar is held open by another handle." };
 
+		using var logger = new RecordingLogger();
+
 		Assert.IsFalse(
 			SidecarLineFile.TryRestoreWithFileSystem(
 				filePath: documentPath,
 				sidecarExtension: ".bkmrk",
 				out IReadOnlyList<int> lineNumbers,
-				fileSystem
+				fileSystem,
+				logger
 			)
 		);
 
 		Assert.IsEmpty(lineNumbers);
+
+		RecordingLogger.LogEntry entry = logger.Entries.Single();
+
+		Assert.AreEqual(LogLevel.Warning, entry.Level);
+		Assert.Contains("could not be read", entry.Message);
+		Assert.IsNotNull(entry.ExceptionMessage);
+		Assert.Contains("held open", entry.ExceptionMessage);
 	}
 
 	[TestMethod]

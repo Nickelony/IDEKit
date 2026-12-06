@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Bookmarks;
@@ -8,16 +10,22 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 /// beside the file of the document, so a document that is no <c>file</c> URI has no sidecar and every member reports
 /// <see langword="false"/> for it. The numbers are persisted sorted and de-duplicated, and a bookmark model matches
 /// them against the document's lines when it restores them, so edits between a save and a restore can move a bookmark
-/// to a different line.
+/// to a different line. A save, a load or a rename that fails reports <see langword="false"/> and logs the outcome and
+/// the exception to the logger the host gives the constructor, because the interface carries no reason.
 /// </remarks>
 public sealed class BookmarkSidecarStore : IBookmarkStore
 {
 	private readonly string _sidecarExtension;
+	private readonly ILogger _logger;
 
 	/// <param name="sidecarExtension">
 	/// The extension appended to document paths, for example <c>.bookmarks</c>;
 	/// a bad one is rejected here, so an invalid configuration fails at construction instead of on every save
 	/// and restore.
+	/// </param>
+	/// <param name="logger">
+	/// The logger that receives a warning with the exception for each failed operation, or <see langword="null"/> to
+	/// log nothing.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="sidecarExtension"/> is <see langword="null"/>.
@@ -26,13 +34,14 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 	/// <paramref name="sidecarExtension"/> is empty, whitespace-only, or does not form a usable file-name extension
 	/// (for example <c>.</c>, <c>a/b</c>, or <c>x\y</c>).
 	/// </exception>
-	public BookmarkSidecarStore(string sidecarExtension)
+	public BookmarkSidecarStore(string sidecarExtension, ILogger? logger = null)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(sidecarExtension);
 
 		SidecarLineFile.ValidateExtension(sidecarExtension);
 
 		_sidecarExtension = sidecarExtension;
+		_logger = logger ?? NullLogger.Instance;
 	}
 
 	/// <inheritdoc/>
@@ -46,7 +55,7 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(bookmarkLineNumbers);
 
-		return documentUri.LocalPath is { } filePath && SidecarLineFile.Save(filePath, bookmarkLineNumbers, _sidecarExtension);
+		return documentUri.LocalPath is { } filePath && SidecarLineFile.Save(filePath, bookmarkLineNumbers, _sidecarExtension, _logger);
 	}
 
 	/// <inheritdoc/>
@@ -60,7 +69,7 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 			return false;
 		}
 
-		return SidecarLineFile.TryRestore(filePath, _sidecarExtension, out bookmarkLineNumbers);
+		return SidecarLineFile.TryRestore(filePath, _sidecarExtension, out bookmarkLineNumbers, _logger);
 	}
 
 	/// <inheritdoc/>
@@ -78,6 +87,6 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 
 		return oldDocumentUri.LocalPath is { } oldFilePath
 			&& newDocumentUri.LocalPath is { } newFilePath
-			&& SidecarLineFile.Rename(oldFilePath, newFilePath, _sidecarExtension);
+			&& SidecarLineFile.Rename(oldFilePath, newFilePath, _sidecarExtension, _logger);
 	}
 }

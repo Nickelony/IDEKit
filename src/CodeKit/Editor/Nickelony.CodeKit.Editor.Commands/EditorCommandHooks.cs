@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
+using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Commands;
@@ -27,13 +28,15 @@ public sealed class EditorCommandHooks
 	public required Func<DocumentUri, CancellationToken, Task<CodeEditor?>> OpenDocumentAsync { get; init; }
 
 	/// <summary>
-	/// Runs the editor command with an id and returns whether the host has such a command,
-	/// or <see langword="null"/> to leave out the command that runs an editor command by id.
+	/// Runs the editor command with an id and returns whether it ran: <see langword="false"/> when the host has no
+	/// such command or does not allow it, or <see langword="null"/> to leave out the command that runs an editor
+	/// command by id.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// The host decides which ids an agent may run, because the callback is the only way the command reaches
-	/// an editor action.
+	/// an editor action. A host that wants to give a reason for a refusal throws
+	/// <see cref="CommandUnavailableException"/> with it instead of answering <see langword="false"/>.
 	/// </para>
 	/// <para>
 	/// A run that the callback starts is nested in the run of <c>editor.runCommand</c>.

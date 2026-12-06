@@ -1,10 +1,10 @@
 namespace Nickelony.CodeKit.Text.Tests;
 
 [TestClass]
-public sealed class TextLineEnumeratorTests
+public sealed class TextLineReaderTests
 {
 	[TestMethod]
-	public void MoveNext_EveryTerminatorStyle_YieldsEachLineWithItsContentTerminatorAndOffset()
+	public void Read_EveryTerminatorStyle_YieldsEachLineWithItsContentTerminatorAndOffset()
 	{
 		List<(int Start, string Content, string Terminator)> lines = Enumerate("one\r\ntwo\nthree\rfour");
 
@@ -16,7 +16,7 @@ public sealed class TextLineEnumeratorTests
 	}
 
 	[TestMethod]
-	public void MoveNext_EmptyText_YieldsOneEmptyLineAtOffsetZero()
+	public void Read_EmptyText_YieldsOneEmptyLineAtOffsetZero()
 	{
 		(int start, string content, string terminator) = Enumerate(string.Empty).Single();
 
@@ -26,7 +26,7 @@ public sealed class TextLineEnumeratorTests
 	}
 
 	[TestMethod]
-	public void MoveNext_TextEndingWithATerminator_YieldsAFinalEmptyLineAfterIt()
+	public void Read_TextEndingWithATerminator_YieldsAFinalEmptyLineAfterIt()
 	{
 		List<(int Start, string Content, string Terminator)> lines = Enumerate("one\n");
 
@@ -36,7 +36,7 @@ public sealed class TextLineEnumeratorTests
 	}
 
 	[TestMethod]
-	public void MoveNext_CarriageReturnBeforeCrLf_IsTwoTerminators()
+	public void Read_CarriageReturnBeforeCrLf_IsTwoTerminators()
 	{
 		List<(int Start, string Content, string Terminator)> lines = Enumerate("\r\r\n");
 
@@ -47,40 +47,40 @@ public sealed class TextLineEnumeratorTests
 	}
 
 	[TestMethod]
-	public void MoveNext_AfterTheFinalLine_KeepsReturningFalse()
+	public void Read_AfterTheFinalLine_KeepsReturningFalse()
 	{
-		var enumerator = new TextLineReader("one\ntwo");
+		var reader = new TextLineReader("one\ntwo");
 
-		Assert.IsTrue(enumerator.Read());
-		Assert.IsTrue(enumerator.Read());
-		Assert.IsFalse(enumerator.Read());
-		Assert.IsFalse(enumerator.Read());
+		Assert.IsTrue(reader.Read());
+		Assert.IsTrue(reader.Read());
+		Assert.IsFalse(reader.Read());
+		Assert.IsFalse(reader.Read());
 	}
 
 	[TestMethod]
-	public void MoveNext_AfterTheFinalLine_KeepsTheFinalLineReadable()
+	public void Read_AfterTheFinalLine_KeepsTheFinalLineReadable()
 	{
-		var enumerator = new TextLineReader("one\ntwo");
+		var reader = new TextLineReader("one\ntwo");
 
 		int lineCount = 0;
 
-		while (enumerator.Read())
+		while (reader.Read())
 			lineCount++;
 
 		Assert.AreEqual(2, lineCount);
-		Assert.AreEqual(4, enumerator.StartOffset);
-		Assert.AreEqual("two", enumerator.Content.ToString());
-		Assert.IsTrue(enumerator.Terminator.IsEmpty);
+		Assert.AreEqual(4, reader.StartOffset);
+		Assert.AreEqual("two", reader.Content.ToString());
+		Assert.IsTrue(reader.Terminator.IsEmpty);
 	}
 
 	[TestMethod]
-	public void Members_BeforeTheFirstMoveNext_AreEmptyAtOffsetZero()
+	public void Members_BeforeTheFirstRead_AreEmptyAtOffsetZero()
 	{
-		var enumerator = new TextLineReader("one\ntwo");
+		var reader = new TextLineReader("one\ntwo");
 
-		Assert.AreEqual(0, enumerator.StartOffset);
-		Assert.IsTrue(enumerator.Content.IsEmpty);
-		Assert.IsTrue(enumerator.Terminator.IsEmpty);
+		Assert.AreEqual(0, reader.StartOffset);
+		Assert.IsTrue(reader.Content.IsEmpty);
+		Assert.IsTrue(reader.Terminator.IsEmpty);
 	}
 
 	[TestMethod]
@@ -89,7 +89,7 @@ public sealed class TextLineEnumeratorTests
 	[DataRow("one\r\ntwo\nthree\rfour", DisplayName = "EveryStyle")]
 	[DataRow("\n\n", DisplayName = "EmptyLines")]
 	[DataRow("tail\r\n", DisplayName = "TrailingCrLf")]
-	public void MoveNext_EveryText_LinesRebuildTheTextAndMatchTheSplitter(string text)
+	public void Read_EveryText_LinesRebuildTheTextAndMatchTheSplitter(string text)
 	{
 		List<(int Start, string Content, string Terminator)> lines = Enumerate(text);
 
@@ -107,10 +107,10 @@ public sealed class TextLineEnumeratorTests
 	private static List<(int Start, string Content, string Terminator)> Enumerate(string text)
 	{
 		List<(int Start, string Content, string Terminator)> lines = [];
-		var enumerator = new TextLineReader(text);
+		var reader = new TextLineReader(text);
 
-		while (enumerator.Read())
-			lines.Add((enumerator.StartOffset, enumerator.Content.ToString(), enumerator.Terminator.ToString()));
+		while (reader.Read())
+			lines.Add((reader.StartOffset, reader.Content.ToString(), reader.Terminator.ToString()));
 
 		return lines;
 	}

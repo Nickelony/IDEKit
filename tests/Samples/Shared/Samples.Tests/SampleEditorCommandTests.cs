@@ -387,7 +387,7 @@ public sealed class SampleEditorCommandTests
 					CommandRunResult refused = await RunAsync(workbench, "editor.runCommand", Json(new { id }));
 
 					Assert.AreEqual(CommandRunOutcome.InvalidArguments, refused.Outcome, id);
-					Assert.Contains($"No editor command has the id '{id}'", refused.Message!);
+					Assert.Contains($"The editor command '{id}' does not exist or may not be run", refused.Message!);
 				}
 
 				Assert.AreEqual("local unsaved = 1\nprint(unsaved)\n", pane.Editor.Text.Replace("\r\n", "\n", StringComparison.Ordinal));

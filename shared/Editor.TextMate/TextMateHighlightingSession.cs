@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Editor.Overview;
+using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.TextMate;
 using Nickelony.Toolkit.ColorSpaces;
 using TextMateSharp.Grammars;
@@ -274,7 +275,7 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 			int length = i + 1 < tokens.Count ? tokens[i + 1].StartIndex - start : LastRunLength;
 
 			if (length > 0 && StyleResolver.Resolve(tokens[i].Scopes).Foreground is SolidBrush { Color: var color })
-				runs.Add(new LineColorRun(start, length, new ArgbColor(A: color.A, R: color.R, G: color.G, B: color.B)));
+				runs.Add(new LineColorRun(new TextRange(start, length), new ArgbColor(A: color.A, R: color.R, G: color.G, B: color.B)));
 		}
 
 		LineColorRun[] result = [.. runs];
@@ -290,7 +291,8 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 	/// </summary>
 	/// <returns>
 	/// The one-based numbers of those lines, which a conversion
-	/// of indentation leaves alone through <see cref="IndentationConversionOptions.LiteralLineNumbers"/>;
+	/// of indentation leaves alone through <see cref="IndentationConversionOptions.LiteralLineNumbers"/>, and a save pass takes
+	/// through <see cref="Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LiteralLineNumbers"/>;
 	/// or <see langword="null"/> while the tokenizer has not reached every line of the document, because a line
 	/// it has not read may begin inside a string.
 	/// </returns>

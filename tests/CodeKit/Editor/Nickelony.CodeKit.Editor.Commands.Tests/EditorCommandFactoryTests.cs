@@ -104,6 +104,17 @@ public sealed class EditorCommandFactoryTests
 	}
 
 	[TestMethod]
+	public async Task GetContext_WithoutADiagnosticsSource_ReportsNoDiagnosticCountInsteadOfZero()
+	{
+		using var host = new EditorCommandTestHost(documents: [new FakeContextDocument(s_first, "alpha") { IsActive = true }]);
+
+		JsonElement open = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getContext")).GetProperty("openDocuments");
+
+		Assert.AreEqual(JsonValueKind.Null, open[0].GetProperty("diagnosticCount").ValueKind);
+		Assert.AreEqual(0, open[0].GetProperty("diagnostics").GetArrayLength());
+	}
+
+	[TestMethod]
 	public async Task GetContext_ADocumentOutsideTheWorkspaceFolders_IsLeftOutOfTheActiveDocumentAndTheOpenDocuments()
 	{
 		DocumentUri outside = TestDocumentUris.Of(Path.Combine(TestPaths.SecondaryRoot, "other.lua"));
@@ -394,6 +405,76 @@ public sealed class EditorCommandFactoryTests
 	}
 
 	[TestMethod]
+	public void WorkspaceRootFolderPaths_DefaultToNoFolder_AndNullIsTheExplicitOptInToAnyPath()
+	{
+		Assert.IsNotNull(EditorCommandOptions.Default.WorkspaceRootFolderPaths);
+		Assert.IsEmpty(EditorCommandOptions.Default.WorkspaceRootFolderPaths);
+		Assert.IsEmpty(new EditorCommandOptions().WorkspaceRootFolderPaths!);
+		Assert.IsNull(new EditorCommandOptions { WorkspaceRootFolderPaths = null }.WorkspaceRootFolderPaths);
+	}
+
+	[TestMethod]
+	public async Task OmittedOptionsAndTheDefault_ServeNoFile_AndTheExplicitNullServesAny()
+	{
+		var dispatcher = new FakeUiDispatcher();
+		using var service = new EditorContextService(dispatcher);
+		var opened = new List<DocumentUri>();
+
+		var hooks = new EditorCommandHooks
+		{
+			OpenDocumentAsync = (uri, _) =>
+			{
+				opened.Add(uri);
+				return Task.FromResult<CodeEditor?>(null);
+			},
+		};
+
+		string request = $"editor.openDocument {JsonSerializer.Serialize(new { path = s_firstPath })}";
+
+		foreach (EditorCommandOptions? options in new EditorCommandOptions?[] { null, EditorCommandOptions.Default })
+		{
+			var runner = new CommandRunner(
+				new CommandCatalog(EditorCommandFactory.CreateCommands(service, hooks, new DocumentIdentityPolicy(), options)),
+				new CommandRunnerOptions { Dispatcher = dispatcher }
+			);
+
+			Assert.IsTrue(CommandRunRequest.TryParse(request, out CommandRunRequest? parsed, out string? error), error);
+
+			CommandRunResult refused = await runner.RunAsync(parsed);
+
+			Assert.AreEqual(CommandRunOutcome.InvalidArguments, refused.Outcome);
+			Assert.Contains("lists no workspace folder", refused.Message!);
+			Assert.IsEmpty(opened);
+		}
+
+		using var anyPath = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = null });
+
+		anyPath.AddEditor(s_first, 5);
+		EditorCommandTestHost.ValueOf(await anyPath.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = s_firstPath })}"));
+
+		Assert.AreEqual(s_first, anyPath.Opened.Single());
+	}
+
+	[TestMethod]
+	public async Task WithNoFolder_ADocumentOfAListedSchemeStillGoesToTheHost()
+	{
+		using var host = new EditorCommandTestHost(EditorCommandOptions.Default);
+
+		host.AddEditor(TestDocumentUris.NonFile, 5);
+
+		EditorCommandTestHost.ValueOf(
+			await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = TestDocumentUris.NonFile.ToString() })}")
+		);
+
+		Assert.AreEqual(TestDocumentUris.NonFile, host.Opened.Single());
+
+		CommandRunResult file = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = s_firstPath })}");
+
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, file.Outcome);
+		Assert.HasCount(1, host.Opened);
+	}
+
+	[TestMethod]
 	public async Task TheIdentityPolicyOfTheHost_DecidesWhetherAPathSpelledInAnotherCaseLiesInsideAWorkspaceFolder()
 	{
 		string respelled = Path.Combine(TestPaths.Root.ToUpperInvariant(), "inside.lua");
@@ -577,7 +658,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult unknown = await host.RunAsync("editor.runCommand {\"id\":\"unknown\"}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, unknown.Outcome);
-		Assert.Contains("No editor command has the id 'unknown'", unknown.Message!);
+		Assert.Contains("The editor command 'unknown' does not exist or may not be run", unknown.Message!);
 
 		CommandRunResult blank = await host.RunAsync("editor.runCommand {\"id\":\" \"}");
 

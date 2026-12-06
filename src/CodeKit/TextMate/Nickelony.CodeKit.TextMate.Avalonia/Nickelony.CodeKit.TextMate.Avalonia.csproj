@@ -18,6 +18,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\Editor\Nickelony.CodeKit.Editor.Avalonia\Nickelony.CodeKit.Editor.Avalonia.csproj" />
 		<ProjectReference Include="..\..\Editor\Nickelony.CodeKit.Editor\Nickelony.CodeKit.Editor.csproj" />
+		<ProjectReference Include="..\..\Text\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Avalonia\Nickelony.Toolkit.AsyncCoordination.Avalonia.csproj" />
 		<ProjectReference Include="..\Nickelony.CodeKit.TextMate\Nickelony.CodeKit.TextMate.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.ColorSpaces\Nickelony.Toolkit.ColorSpaces.csproj" />

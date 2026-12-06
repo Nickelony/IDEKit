@@ -74,6 +74,12 @@ namespace Nickelony.CodeKit.Editor.Wpf.CharacterMarks;
 /// </description>
 /// </item>
 /// <item><description>Use the renderer on the thread of its text view.</description></item>
+/// <item>
+/// <description>
+/// The renderer adds itself to the background renderers of the text view in its constructor and removes itself in
+/// <see cref="Dispose"/>; a host adds nothing.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgroundRenderer, IDisposable

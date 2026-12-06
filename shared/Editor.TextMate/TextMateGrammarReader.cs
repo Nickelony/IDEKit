@@ -32,19 +32,38 @@ public static class TextMateGrammarReader
 {
 	/// <summary>Reads the grammar that a file holds.</summary>
 	/// <param name="path">The path of the grammar file.</param>
-	/// <returns>The grammar of the file.</returns>
+	/// <returns>
+	/// The grammar of the file, or the failure for a file that is missing, cannot be read, or holds no TextMate grammar.
+	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is <see langword="null"/> or blank.</exception>
-	/// <exception cref="FileNotFoundException">The file does not exist.</exception>
-	/// <exception cref="InvalidDataException">
-	/// The file holds no TextMate grammar, or the loader cannot read it, such as a truncated JSON file,
-	/// a grammar without a <c>scopeName</c>, or a property list; a loader failure is the inner exception.
-	/// </exception>
-	/// <exception cref="IOException">The file cannot be read.</exception>
-	/// <exception cref="UnauthorizedAccessException">The file is not accessible to the caller.</exception>
-	public static IGrammar ReadFile(string path)
+	/// <remarks>
+	/// A file that fails is an expected failure, because a user drops the grammar in, so the result carries it.
+	/// <see cref="TextMateGrammarReadResult.Exception"/> is a <see cref="FileNotFoundException"/> for a missing file,
+	/// an <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/> for a file that cannot be read,
+	/// and an <see cref="InvalidDataException"/> for a file that holds no grammar or that the loader cannot read, such
+	/// as a truncated JSON file, a grammar without a <c>scopeName</c>, or a property list, whose inner exception is
+	/// the loader failure.
+	/// </remarks>
+	public static TextMateGrammarReadResult ReadFile(string path)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
+		try
+		{
+			return new TextMateGrammarReadResult(Load(path), exception: null, message: null);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
+		{
+			string message = exception is InvalidDataException or FileNotFoundException
+				? exception.Message
+				: $"The grammar file '{path}' cannot be read: {exception.Message}";
+
+			return new TextMateGrammarReadResult(grammar: null, exception, message);
+		}
+	}
+
+	private static IGrammar Load(string path)
+	{
 		if (!File.Exists(path))
 			throw new FileNotFoundException($"The grammar file '{path}' does not exist.", path);
 

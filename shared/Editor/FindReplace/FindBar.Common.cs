@@ -131,6 +131,15 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// </item>
 /// <item>
 /// <description>
+/// While the editor is read-only the bar hides its replace row whichever way it was opened, Ctrl+H opens the find row only,
+/// and the replace keys and buttons of the bar do nothing. The public <see cref="ReplaceCurrent"/>, <see cref="ReplaceAll"/>,
+/// <see cref="ReplaceCurrentAsync"/> and <see cref="ReplaceAllAsync"/> keep writing when a host calls them, because the read-only state
+/// of the editor blocks the path of the user and a programmatic call is the host's own decision, as the document API of the
+/// engine behaves.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The names, tooltips, placeholders and counter texts come from <see cref="Labels"/>, and a change of it applies
 /// while the bar is shown.
 /// </description>
@@ -199,6 +208,7 @@ public partial class FindBar
 	private FindHistory _replaceHistory = new();
 	private readonly HistoryChangeForwarder _historyForwarder;
 	private bool _isHostCallRunning;
+	private CancellationTokenSource? _hostCallSource;
 	private IFindHost? _host;
 	private List<FindScopeItem> _scopeItems = [];
 
@@ -241,7 +251,7 @@ public partial class FindBar
 
 		// A search that runs past its budget continues off the thread of the editor, and its end comes back there.
 		Controller = new FindController(editor.GetCodeEditor().Dispatcher);
-		Renderer = new FindMatchRenderer(Controller, editor.TextArea.TextView);
+		Renderer = new FindMatchRenderer(editor.TextArea.TextView, Controller);
 
 		editor.TextArea.TextView.BackgroundRenderers.Add(Renderer);
 
@@ -326,6 +336,10 @@ public partial class FindBar
 		get => _host;
 		set
 		{
+			// A call that the replaced host runs no longer matches the bar, so it is canceled; the same host again keeps its call.
+			if (!ReferenceEquals(value, _host))
+				CancelHostCall();
+
 			_host = value;
 
 			if (Scope.SpansDocuments() && value?.Supports(Scope) != true)
@@ -646,8 +660,14 @@ public partial class FindBar
 		RefreshScopeItems(force: true);
 	}
 
+	// A read-only editor shows no replace row whichever way the bar was opened, because the bar offers the user a path to edit the text and the editor says
+	// that the user may not. The public members that replace keep writing, as the document API of the engine does, because a call is the host's own decision.
+	private bool IsEditorReadOnly => _editor.IsReadOnly;
+
 	private void ShowReplaceRow(bool isShown)
 	{
+		isShown &= !IsEditorReadOnly;
+
 		SetReplaceVisible(isShown);
 		UpdateStates();
 
@@ -697,6 +717,11 @@ public partial class FindBar
 	{
 		bool hasQuery = Controller.Query.Text.Length > 0;
 
+		// An editor that became read-only takes the replace row away at the next refresh; WPF has no change event of the property to wait for without
+		// a handler that would keep the bar alive, and Avalonia also reacts to its own event.
+		if (IsReplaceVisible && IsEditorReadOnly)
+			ShowReplaceRow(false);
+
 		// A search that runs in the background has no count yet, and the find widget enables the steps from the count only, so the steps keep the
 		// state of the last count meanwhile. A step that a keystroke disabled while it held the focus would move the focus out of the bar.
 		if (!IsOpen || !Controller.IsSearching)
@@ -711,8 +736,8 @@ public partial class FindBar
 		SetEnabled(_parts?.FindHistoryButton, IsOpen && FindHistory.Items.Count > 0);
 		SetEnabled(_parts?.ReplaceHistoryButton, IsOpen && ReplaceHistory.Items.Count > 0);
 		SetEnabled(_scopeBox, IsOpen);
-		SetEnabled(_parts?.Replace, IsOpen && IsReplaceVisible && hasQuery);
-		SetEnabled(_parts?.ReplaceAll, IsOpen && IsReplaceVisible && hasQuery);
+		SetEnabled(_parts?.Replace, IsOpen && IsReplaceVisible && hasQuery && !IsEditorReadOnly);
+		SetEnabled(_parts?.ReplaceAll, IsOpen && IsReplaceVisible && hasQuery && !IsEditorReadOnly);
 
 	}
 
@@ -829,11 +854,13 @@ public partial class FindBar
 	public event EventHandler? InputChanged;
 
 	/// <summary>Shows the bar and moves the focus to its query box.</summary>
-	/// <param name="showReplace">Whether the replace box is shown too.</param>
+	/// <param name="showReplace">
+	/// Whether the replace box is shown too; a read-only editor shows none, so the bar opens on the find row only.
+	/// </param>
 	/// <remarks>
 	/// A selection of one line becomes the query, and a selection over several lines becomes the scope
 	/// that <see cref="LimitsToSelection"/> sets. Opening an open bar selects its query text, and shows the replace box
-	/// when <paramref name="showReplace"/> is set.
+	/// when <paramref name="showReplace"/> is set and the editor is not read-only.
 	/// </remarks>
 	public void Open(bool showReplace)
 	{
@@ -900,6 +927,8 @@ public partial class FindBar
 
 		IsOpen = false;
 
+		CancelHostCall();
+
 		ShowBar(false);
 		ReleaseScope();
 		UpdateStates();
@@ -927,29 +956,38 @@ public partial class FindBar
 	/// Selects the next match after the selection; when the scope spans documents and no match follows in this document,
 	/// the host opens the next document that has one, and when no other document has one the search wraps in this document.
 	/// </summary>
+	/// <param name="cancellationToken">A token that cancels the call of the host.</param>
 	/// <returns>
 	/// <see langword="true"/> when a match was selected, here or in another document; otherwise, <see langword="false"/>, also
-	/// while a call of the host runs, which leaves the selection alone.
+	/// while a call of the host runs, which leaves the selection alone, and when the bar ended the call itself by closing,
+	/// by a change of its host or by a change of its document.
 	/// </returns>
-	public Task<bool> FindNextAsync() => StepAsync(forward: true);
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public Task<bool> FindNextAsync(CancellationToken cancellationToken = default) => StepAsync(forward: true, cancellationToken);
 
 	/// <summary>
 	/// Selects the previous match before the selection, and moves to the previous document that has one as
 	/// <see cref="FindNextAsync"/> moves to the next.
 	/// </summary>
+	/// <param name="cancellationToken">A token that cancels the call of the host.</param>
 	/// <returns>
 	/// <see langword="true"/> when a match was selected, here or in another document; otherwise, <see langword="false"/>, also
-	/// while a call of the host runs, which leaves the selection alone.
+	/// while a call of the host runs, which leaves the selection alone, and when the bar ended the call itself.
 	/// </returns>
-	public Task<bool> FindPreviousAsync() => StepAsync(forward: false);
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public Task<bool> FindPreviousAsync(CancellationToken cancellationToken = default) => StepAsync(forward: false, cancellationToken);
 
 	/// <summary>Lists every match of the scope where the <see cref="Host"/> lists results.</summary>
+	/// <param name="cancellationToken">A token that cancels the call of the host.</param>
 	/// <returns>
 	/// A task that completes when the host listed them; it completes at once while the bar has no host or no query, or while a
-	/// call of the host runs.
+	/// call of the host runs, and when the bar ended the call itself.
 	/// </returns>
-	public async Task FindAllAsync()
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task FindAllAsync(CancellationToken cancellationToken = default)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		if (Host is not { } host || _isHostCallRunning)
 			return;
 
@@ -964,34 +1002,66 @@ public partial class FindBar
 
 		TextRange? range = Scope is FindScopeKind.CurrentBlock or FindScopeKind.Selection ? ReadScopeRange() : null;
 
-		_ = await CallHostAsync(async () =>
-			{
-				await host.FindAllAsync(Scope, State, range).ConfigureAwait(true);
+		_ = await CallHostAsync(
+				async hostToken =>
+				{
+					await host.FindAllAsync(Scope, State, range, hostToken).ConfigureAwait(true);
 
-				return true;
-			})
+					return true;
+				},
+
+				cancellationToken
+			)
 			.ConfigureAwait(true);
 	}
 
 	// A call of the host can open a document or ask the user, and a key can come again meanwhile, so the bar runs one call of the host at a time
-	// and drops a stroke that arrives while one runs; the members that would call the host again return at once then.
-	private async Task<T> CallHostAsync<T>(Func<Task<T>> callAsync)
+	// and drops a stroke that arrives while one runs; the members that would call the host again return at once then. The host gets a token
+	// that links the one of the caller with a source that the bar cancels when it closes, when its host changes and when its document changes.
+	// The cancellation of that source alone is the bar's own, so the call ends with an empty result; the one of the caller's token propagates.
+	private async Task<HostCallResult<T>> CallHostAsync<T>(Func<CancellationToken, Task<T>> callAsync, CancellationToken cancellationToken)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
+		using var source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+		_hostCallSource = source;
 		_isHostCallRunning = true;
 
 		try
 		{
-			return await callAsync().ConfigureAwait(true);
+			return new HostCallResult<T>(IsCanceledByBar: false, await callAsync(source.Token).ConfigureAwait(true));
+		}
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && source.IsCancellationRequested)
+		{
+			return new HostCallResult<T>(IsCanceledByBar: true, Value: default);
 		}
 		finally
 		{
 			_isHostCallRunning = false;
+			_hostCallSource = null;
 		}
 	}
 
-	// A key, a button or a menu item has no caller to take the fault of a call of the host, so the fault reaches the unhandled-exception path of the
-	// dispatcher, as the fault of an event handler does, instead of vanishing with a discarded task.
-	private static async void RunFromInput(Task operation) => await operation.ConfigureAwait(true);
+	private void CancelHostCall() => _hostCallSource?.Cancel();
+
+	// A key, a button or a menu item has no caller to take the fault of a call of the host, so a fault of the host reaches the unhandled-exception
+	// path of the dispatcher, as the fault of an event handler does, instead of vanishing with a discarded task: the documented exception to C32,
+	// because the binding has no logger and the faulting code is the host's own hook. A cancellation is no fault, though: an Esc that cancels a call
+	// of the host must not end the host.
+	private static async void RunFromInput(Task operation)
+	{
+		try
+		{
+			await operation.ConfigureAwait(true);
+		}
+		catch (OperationCanceledException)
+		{
+			// The bar canceled the call itself, or the host reported its own cancellation, and no caller waits for the result.
+		}
+	}
+
+	private readonly record struct HostCallResult<T>(bool IsCanceledByBar, T? Value);
 
 	/// <summary>The query, the replacement, the preserve-case switch and the scope, which a host hands to the bar of another document.</summary>
 	public FindBarState State => new(ReadQuery(), ReplaceInput, PreserveCaseOn, Scope, IsReplaceVisible);
@@ -1054,8 +1124,10 @@ public partial class FindBar
 		Reveal(fromEnd ? Controller.MoveToPrevious(new TextRange(_editor.Document?.TextLength ?? 0, 0)) : Controller.MoveToNearest(0));
 	}
 
-	private async Task<bool> StepAsync(bool forward)
+	private async Task<bool> StepAsync(bool forward, CancellationToken cancellationToken = default)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		// A step while the host still opens the next document would move the selection of a document that the user is leaving.
 		if (_isHostCallRunning)
 			return false;
@@ -1071,12 +1143,20 @@ public partial class FindBar
 		{
 			TextRange selection = ReadSelection();
 
-			if (
-				!(forward ? Controller.HasNext(selection) : Controller.HasPrevious(selection))
-				&& await CallHostAsync(() => host.TryContinueInOtherDocumentAsync(Scope, State, forward)).ConfigureAwait(true)
-			)
+			if (!(forward ? Controller.HasNext(selection) : Controller.HasPrevious(selection)))
 			{
-				return true;
+				HostCallResult<bool> call = await CallHostAsync(
+						hostToken => host.TryContinueInOtherDocumentAsync(Scope, State, forward, hostToken),
+						cancellationToken
+					)
+					.ConfigureAwait(true);
+
+				// A bar that ended the call by closing or by a swap of its document has no selection left to move.
+				if (call.IsCanceledByBar)
+					return false;
+
+				if (call.Value)
+					return true;
 			}
 		}
 
@@ -1091,18 +1171,26 @@ public partial class FindBar
 	/// Replaces the current match, then selects the next one; with no current match, it selects the next match.
 	/// </summary>
 	/// <returns><see langword="true"/> when a match was replaced; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The call writes also while the editor is read-only, which hides the replace row of the bar and disables its keys
+	/// but leaves a call of the host to the host.
+	/// </remarks>
 	public bool ReplaceCurrent() => ReplaceCurrentCore(advance: true);
 
 	/// <summary>
 	/// Replaces the current match as <see cref="ReplaceCurrent"/> does, and then goes on to the next match as
 	/// <see cref="FindNextAsync"/> does, so a scope that spans documents moves on to the next document.
 	/// </summary>
+	/// <param name="cancellationToken">A token that cancels the call of the host.</param>
 	/// <returns>
 	/// <see langword="true"/> when a match was replaced; otherwise, <see langword="false"/>, also while a call of the host runs,
 	/// which replaces nothing.
 	/// </returns>
-	public async Task<bool> ReplaceCurrentAsync()
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task<bool> ReplaceCurrentAsync(CancellationToken cancellationToken = default)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		if (!ScopeSpansDocuments)
 			return ReplaceCurrent();
 
@@ -1111,7 +1199,7 @@ public partial class FindBar
 
 		bool replaced = ReplaceCurrentCore(advance: false);
 
-		_ = await StepAsync(forward: true).ConfigureAwait(true);
+		_ = await StepAsync(forward: true, cancellationToken).ConfigureAwait(true);
 
 		return replaced;
 	}
@@ -1153,6 +1241,10 @@ public partial class FindBar
 
 	/// <summary>Replaces every match inside the scope as one undo step.</summary>
 	/// <returns>The number of matches that were replaced.</returns>
+	/// <remarks>
+	/// The call writes also while the editor is read-only, which hides the replace row of the bar and disables its keys
+	/// but leaves a call of the host to the host.
+	/// </remarks>
 	public int ReplaceAll()
 	{
 		if (!IsOpen)
@@ -1177,9 +1269,16 @@ public partial class FindBar
 	/// Replaces every match of the scope: as <see cref="ReplaceAll"/> does inside one document, and through the <see cref="Host"/> when the scope
 	/// spans documents, which asks the user first.
 	/// </summary>
-	/// <returns>The number of matches that were replaced; zero while a call of the host runs, which replaces nothing.</returns>
-	public async Task<int> ReplaceAllAsync()
+	/// <param name="cancellationToken">A token that cancels the call of the host.</param>
+	/// <returns>
+	/// The number of matches that were replaced; zero while a call of the host runs, which replaces nothing, and when the bar
+	/// ended the call itself.
+	/// </returns>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task<int> ReplaceAllAsync(CancellationToken cancellationToken = default)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		if (!IsOpen)
 			return 0;
 
@@ -1192,7 +1291,9 @@ public partial class FindBar
 		RecordSearch();
 		RecordReplace();
 
-		return await CallHostAsync(() => host.ReplaceAllAsync(Scope, State)).ConfigureAwait(true);
+		HostCallResult<int> call = await CallHostAsync(hostToken => host.ReplaceAllAsync(Scope, State, hostToken), cancellationToken).ConfigureAwait(true);
+
+		return call.Value;
 	}
 
 	private bool Step(bool forward)
@@ -1487,6 +1588,10 @@ public partial class FindBar
 
 	private void HandleReplaceClicked(bool all)
 	{
+		// The buttons are disabled over a read-only editor, so a click that still arrives, through automation, does nothing.
+		if (IsEditorReadOnly)
+			return;
+
 		if (all)
 			RunFromInput(ReplaceAllAsync());
 		else
@@ -1580,6 +1685,9 @@ public partial class FindBar
 
 	private void HandleDocumentChanged()
 	{
+		// A call of the host that moves on from the old document ends with the document swap.
+		CancelHostCall();
+
 		_scopeStart = null;
 		_scopeEnd = null;
 		_scopeKind = FindScopeKind.CurrentDocument;
@@ -1716,7 +1824,9 @@ public partial class FindBar
 
 		if (key == Key.Enter && control && alt)
 		{
-			RunFromInput(ReplaceAllAsync());
+			if (!IsEditorReadOnly)
+				RunFromInput(ReplaceAllAsync());
+
 			return true;
 		}
 
@@ -1727,9 +1837,14 @@ public partial class FindBar
 				return false;
 
 			if (source == KeySourceKind.ReplaceBox)
-				RunFromInput(ReplaceCurrentAsync());
+			{
+				if (!IsEditorReadOnly)
+					RunFromInput(ReplaceCurrentAsync());
+			}
 			else
+			{
 				RunFromInput(StepAsync(forward: !shift));
+			}
 
 			return true;
 		}

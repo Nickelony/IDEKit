@@ -44,7 +44,11 @@ internal sealed class EditorPathResolver
 
 		return IsReachable(active.DocumentUri)
 			? active.DocumentUri
-			: throw new CommandUnavailableException("The active document is outside the workspace folders. Name a document with its path.");
+			: throw new CommandUnavailableException(
+				_workspaceRootFolderPaths is { Count: 0 }
+					? "The host lists no workspace folder, so the active document cannot be served. Name a document with its path."
+					: "The active document is outside the workspace folders. Name a document with its path."
+			);
 	}
 
 	/// <summary>Resolves a path argument that the command cannot do without.</summary>
@@ -67,7 +71,9 @@ internal sealed class EditorPathResolver
 		if (!IsReachable(uri))
 		{
 			throw new CommandInvalidArgumentsException(
-				$"{uri.LocalPath} is outside the workspace folders or leads out of them through a link. Pass a path inside {string.Join(", ", _workspaceRootFolderPaths ?? [])}."
+				_workspaceRootFolderPaths is { Count: 0 }
+					? $"{uri.LocalPath} cannot be served because the host lists no workspace folder."
+					: $"{uri.LocalPath} is outside the workspace folders or leads out of them through a link. Pass a path inside {string.Join(", ", _workspaceRootFolderPaths ?? [])}."
 			);
 		}
 
@@ -147,7 +153,9 @@ internal sealed class EditorPathResolver
 				return DocumentUri.FromLocalPath(path);
 
 			if (_workspaceRootFolderPaths is not { Count: > 0 })
-				throw new CommandInvalidArgumentsException($"{path} is not a full path. Pass the full path.");
+				throw new CommandInvalidArgumentsException(
+					$"{path} is not a full path. Pass the full path, because the host lists no workspace folder to start a relative path at."
+				);
 
 			return DocumentUri.FromLocalPath(Path.GetFullPath(path, _workspaceRootFolderPaths[0]));
 		}

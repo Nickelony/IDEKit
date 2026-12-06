@@ -34,7 +34,6 @@ Nickelony.CodeKit.Text.Editing.ITextEditTarget.Apply(Nickelony.CodeKit.Text.Edit
 Nickelony.CodeKit.Text.Editing.ITextEditTarget.Text.get -> string!
 Nickelony.CodeKit.Text.Editing.ITextEditVersionSource
 Nickelony.CodeKit.Text.Editing.ITextEditVersionSource.CaptureVersion() -> long
-Nickelony.CodeKit.Text.Editing.ITextEditVersionSource.Version.get -> long
 Nickelony.CodeKit.Text.Editing.ITextEditVersionTarget
 Nickelony.CodeKit.Text.Editing.ITextEditVersionTarget.TryApply(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, long expectedVersion) -> bool
 Nickelony.CodeKit.Text.Editing.LenientTextEditPreparation

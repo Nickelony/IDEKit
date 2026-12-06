@@ -16,21 +16,13 @@ namespace Nickelony.Samples;
 /// </summary>
 internal sealed class SampleIndentationGuides : IDisposable
 {
-	private readonly TextEditor _editor;
 	private readonly IndentationGuideRenderer _renderer;
 
 	/// <param name="editor">The editor control whose text view shows the guides.</param>
 	internal SampleIndentationGuides(TextEditor editor)
 	{
-		_editor = editor;
 		_renderer = new IndentationGuideRenderer(editor.TextArea);
-
-		editor.TextArea.TextView.BackgroundRenderers.Add(_renderer);
 	}
 
-	public void Dispose()
-	{
-		_editor.TextArea.TextView.BackgroundRenderers.Remove(_renderer);
-		_renderer.Dispose();
-	}
+	public void Dispose() => _renderer.Dispose();
 }

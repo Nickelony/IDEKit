@@ -1,17 +1,12 @@
 #if AVALONIA
 using Avalonia.Media;
 using AvaloniaEdit.Rendering;
-using FontStyles = Avalonia.Media.FontStyle;
-using FontWeights = Avalonia.Media.FontWeight;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 
 #else
-using System.Windows;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.Rendering;
-using FontStyles = System.Windows.FontStyles;
-using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 
@@ -46,16 +41,9 @@ public static class TextRunStyleApplier
 	{
 		ArgumentNullException.ThrowIfNull(element);
 
-		VisualLineElementTextRunProperties properties = element.TextRunProperties;
+		Typeface currentTypeface = element.TextRunProperties.Typeface;
 
-		if (style.Foreground is not null)
-			properties.SetForegroundBrush(style.Foreground);
-
-		if (style.IsBold || style.IsItalic)
-			properties.SetTypeface(CreateTypeface(properties.Typeface, style));
-
-		if (style.TextDecorations is { Count: > 0 })
-			properties.SetTextDecorations(style.TextDecorations);
+		Apply(element, style, style.IsBold || style.IsItalic ? style.CreateTypeface(currentTypeface) : currentTypeface);
 	}
 
 	/// <summary>
@@ -66,7 +54,7 @@ public static class TextRunStyleApplier
 	/// <param name="style">The style to apply.</param>
 	/// <param name="typeface">
 	/// The typeface to apply when the style requests bold or italic text, typically a value
-	/// derived with <see cref="CreateTypeface(Typeface, TextRunStyle)"/> from the element's current typeface and cached
+	/// derived with <see cref="TextRunStyle.CreateTypeface(Typeface)"/> from the element's current typeface and cached
 	/// by the caller.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
@@ -89,32 +77,5 @@ public static class TextRunStyleApplier
 
 		if (style.TextDecorations is { Count: > 0 })
 			properties.SetTextDecorations(style.TextDecorations);
-	}
-
-	/// <summary>Creates a typeface by applying the style's bold and italic settings to a base typeface.</summary>
-	/// <param name="baseTypeface">The base typeface to derive from.</param>
-	/// <param name="style">The style whose bold and italic settings are applied.</param>
-	/// <returns>The derived typeface.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="baseTypeface"/> is <see langword="null"/> where the binding's typeface type is a reference type.
-	/// </exception>
-	/// <remarks>
-	/// A disabled setting preserves the corresponding weight or style from the base typeface.
-	/// </remarks>
-	public static Typeface CreateTypeface(Typeface baseTypeface, TextRunStyle style)
-	{
-#if !AVALONIA
-		ArgumentNullException.ThrowIfNull(baseTypeface);
-#endif
-		FontStyle fontStyle = style.IsItalic ? FontStyles.Italic : baseTypeface.Style;
-		FontWeight fontWeight = style.IsBold ? FontWeights.Bold : baseTypeface.Weight;
-
-		// Reapplying traits the base typeface already carries must not allocate a new typeface. The paint
-		// path applies cached styles to many elements per pass, and a style whose traits already match the
-		// base (for example bold text inside a bold base) would otherwise allocate per element.
-		if (fontStyle == baseTypeface.Style && fontWeight == baseTypeface.Weight)
-			return baseTypeface;
-
-		return new Typeface(fontFamily: baseTypeface.FontFamily, style: fontStyle, weight: fontWeight, stretch: baseTypeface.Stretch);
 	}
 }

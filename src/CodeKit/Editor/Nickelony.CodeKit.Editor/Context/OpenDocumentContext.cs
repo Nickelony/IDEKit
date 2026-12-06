@@ -10,10 +10,12 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// <param name="Diagnostics">
 /// The diagnostics of the document in document order,
 /// at most <see cref="EditorContextOptions.MaxDiagnosticsPerDocument"/> of them; empty when the options expose
-/// none or the host has no diagnostics source.
+/// none or the host has no diagnostics source, which <paramref name="DiagnosticCount"/> tells apart from a clean document.
 /// </param>
 /// <param name="DiagnosticCount">
-/// The number of diagnostics before the cut, which is <c>0</c> when the options expose none.
+/// The number of diagnostics before the cut, or <see langword="null"/> when the snapshot did not collect diagnostics
+/// (<see cref="EditorContextOptions.IncludeOpenDocuments"/> or <see cref="EditorContextOptions.IncludeDiagnostics"/>
+/// is off, or the service has no <see cref="IContextDiagnosticsSource"/>); <c>0</c> only for a collected, clean document.
 /// </param>
 public sealed record OpenDocumentContext(
 	DocumentUri DocumentUri,
@@ -21,5 +23,5 @@ public sealed record OpenDocumentContext(
 	bool IsActive,
 	bool IsDirty,
 	IReadOnlyList<ContextDiagnostic> Diagnostics,
-	int DiagnosticCount
+	int? DiagnosticCount
 );

@@ -11,6 +11,9 @@ namespace Nickelony.CodeKit.Editor.Commands.Tests;
 /// <summary>Owns the context service, the fake editors and the runner that the editor command tests drive.</summary>
 internal sealed class EditorCommandTestHost : IDisposable
 {
+	/// <summary>The options of a host that names none: no folder bounds the paths, which a test of the default overrides.</summary>
+	private static readonly EditorCommandOptions s_anyPathOptions = new() { WorkspaceRootFolderPaths = null };
+
 	private readonly FakeUiDispatcher _dispatcher = new();
 	private readonly EditorContextService _context;
 	private readonly Dictionary<DocumentUri, FakeCodeEditor> _editors = new(new DocumentIdentityPolicy().Comparer);
@@ -63,7 +66,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 			context: _context,
 			hooks,
 			identityPolicy: identityPolicy ?? new DocumentIdentityPolicy(),
-			options,
+			options ?? s_anyPathOptions,
 			reviewNoticeInterval: reviewNoticeInterval ?? EditorCommandFactory.DefaultReviewNoticeInterval
 		);
 

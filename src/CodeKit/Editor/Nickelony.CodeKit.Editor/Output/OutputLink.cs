@@ -1,7 +1,11 @@
+using Nickelony.CodeKit.Text;
+
 namespace Nickelony.CodeKit.Editor.Output;
 
-/// <summary>A link in a line of output: where it starts in the line, how long it is, and where it leads.</summary>
-/// <param name="Start">The zero-based index of the first character of the link in the line.</param>
-/// <param name="Length">The number of characters of the link.</param>
+/// <summary>A link in a line of output: where it lies in the line, and where it leads.</summary>
+/// <param name="Range">
+/// The characters of the link, as a range in UTF-16 code units of the scanned line, whose offset is the zero-based
+/// index of the first character of the link in that line, not in the whole output.
+/// </param>
 /// <param name="Target">The place the link leads to.</param>
-public readonly record struct OutputLink(int Start, int Length, OutputLinkTarget Target);
+public readonly record struct OutputLink(TextRange Range, OutputLinkTarget Target);

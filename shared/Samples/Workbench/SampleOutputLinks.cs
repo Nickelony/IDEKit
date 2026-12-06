@@ -48,7 +48,7 @@ internal sealed class SampleOutputLinks
 
 		foreach (OutputLink link in _scanner.Scan(line))
 		{
-			if (character >= link.Start && character < link.Start + link.Length)
+			if (character >= link.Range.Offset && character < link.Range.EndOffset)
 				return link.Target;
 		}
 

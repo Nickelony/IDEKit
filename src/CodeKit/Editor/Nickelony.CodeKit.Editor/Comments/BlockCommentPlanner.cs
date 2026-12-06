@@ -81,9 +81,6 @@ public static class BlockCommentPlanner
 		if (!LineCommentPlanner.TryPlan(lineRequest, out LineCommentEdit edit))
 			return false;
 
-		if (string.Equals(snapshot.GetText(edit.ReplaceRange.Offset, edit.ReplaceRange.Length), edit.NewText, StringComparison.Ordinal))
-			return false;
-
 		plan = new BlockCommentPlan([new TextIncrementalEdit(edit.ReplaceRange, edit.NewText)], edit.Selection);
 
 		return true;

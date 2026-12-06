@@ -73,6 +73,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// <c>DiagnosticsControllerFactory</c> adds the colorizer to the view it underlines and sets the spans.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// The colorizer has no <c>Dispose</c>, so its host or its factory adds it to the text view and removes it.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer

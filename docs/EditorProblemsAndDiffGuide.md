@@ -103,8 +103,8 @@ foreach (OutputLink link in scanner.Scan("src/Game.cs(12,5): error CS0103: The n
 }
 ```
 
-- **A link is a range of the line and a target.** `OutputLink.Start` and `Length` count UTF-16 code units of
-  the line. The target is an `OutputFileTarget`, or an `OutputWebTarget` with an `http` or `https` address.
+- **A link is a range of the line and a target.** `OutputLink.Range` is a `TextRange` in UTF-16 code units of
+  the scanned line, not of the whole output. The target is an `OutputFileTarget`, or an `OutputWebTarget` with an `http` or `https` address.
 - **A file has a place when the output names one.** The scanner reads `File.cs(12,5)`, `File.cs(12)` and the
   range forms that MSBuild prints. It also reads a .NET stack frame such as `in /path/File.cs:line 12`, and
   `path:line` or `path:line:column` as a compiler, a linter or an interpreter prints it.
@@ -162,7 +162,9 @@ panel.Layout = DiffLayoutMode.Inline;
   the original text. `RevertHunk` and `StageHunk` do the same from code. Each is one change of the document,
   so one undo step undoes it.
 - **A hunk action during the pause only recomputes the diff.** A call to `RevertHunk` or `StageHunk` during
-  the pause after an edit only computes the diff, because its hunk may describe older text.
+  the pause after an edit only computes the diff, because its hunk may describe older text, and returns `false`; a call
+  that applied the hunk returns `true`. Both throw `ArgumentException` for a hunk that is not one of `Result.Hunks`, such
+  as a hunk of an older diff or of another panel, because such a hunk can fall inside the texts and act on the wrong lines.
 - **A host can take over the icons.** `HunkActionRequested` is raised when the user clicks a hunk icon, before
   the panel stages or reverts the hunk. It carries the hunk and a `DiffHunkActionKind`. A handler that sets
   `Handled` performs the action itself, and the panel leaves its texts alone. The [undo, review and autosave

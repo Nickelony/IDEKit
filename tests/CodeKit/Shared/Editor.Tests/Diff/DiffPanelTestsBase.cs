@@ -62,7 +62,7 @@ public abstract class DiffPanelTestsBase
 	{
 		DiffPanel panel = CreatePanel();
 
-		panel.RevertHunk(panel.Result.Hunks[0]);
+		Assert.IsTrue(panel.RevertHunk(panel.Result.Hunks[0]));
 
 		Assert.AreEqual("one\ntwo\nthree\nfour\nFIVE\n", panel.ModifiedText);
 		Assert.HasCount(1, panel.Result.Hunks);
@@ -80,12 +80,38 @@ public abstract class DiffPanelTestsBase
 
 		panel.OriginalTextChanged += (_, _) => changes++;
 
-		panel.StageHunk(panel.Result.Hunks[1]);
+		Assert.IsTrue(panel.StageHunk(panel.Result.Hunks[1]));
 
 		Assert.AreEqual("one\ntwo\nthree\nfour\nFIVE\n", panel.OriginalText);
 		Assert.AreEqual(Modified, panel.ModifiedText);
 		Assert.IsGreaterThan(0, changes);
 		Assert.HasCount(1, panel.Result.Hunks);
+	}
+
+	[TestMethod]
+	public void RevertHunkAndStageHunk_AHunkOfAnotherDiff_ThrowAndChangeNothing()
+	{
+		DiffPanel panel = CreatePanel();
+		DiffPanel other = CreatePanel();
+
+		// A hunk of another panel and a hunk of an older diff of this panel both fall inside the texts, which is what makes them dangerous.
+		DiffHunk foreign = other.Result.Hunks[0];
+		DiffHunk older = panel.Result.Hunks[0];
+
+		panel.ModifiedEditor.Document.Insert(0, "added\n");
+		panel.Refresh();
+
+		Assert.AreEqual("added\n" + Modified, panel.ModifiedText);
+
+		ArgumentException revert = Assert.Throws<ArgumentException>(() => panel.RevertHunk(foreign));
+
+		Assert.Contains("not a hunk of Result", revert.Message);
+		Assert.Throws<ArgumentException>(() => panel.StageHunk(foreign));
+		Assert.Throws<ArgumentException>(() => panel.RevertHunk(older));
+		Assert.Throws<ArgumentException>(() => panel.StageHunk(older));
+
+		Assert.AreEqual("added\n" + Modified, panel.ModifiedText);
+		Assert.AreEqual(Original, panel.OriginalText);
 	}
 
 	[TestMethod]
@@ -95,9 +121,23 @@ public abstract class DiffPanelTestsBase
 		DiffHunk stale = panel.Result.Hunks[0];
 
 		panel.ModifiedEditor.Document.Insert(0, "added\n");
-		panel.RevertHunk(stale);
+
+		Assert.IsFalse(panel.RevertHunk(stale), "A call in the pause only computes the diff.");
 
 		Assert.AreEqual("added\n" + Modified, panel.ModifiedText);
+		Assert.AreEqual(3, panel.Result.Hunks.Count);
+	}
+
+	[TestMethod]
+	public void StageHunk_DuringThePauseAfterAnEdit_OnlyComputesTheDiffAndReturnsFalse()
+	{
+		DiffPanel panel = CreatePanel();
+		DiffHunk stale = panel.Result.Hunks[0];
+
+		panel.ModifiedEditor.Document.Insert(0, "added\n");
+
+		Assert.IsFalse(panel.StageHunk(stale));
+		Assert.AreEqual(Original, panel.OriginalText);
 		Assert.AreEqual(3, panel.Result.Hunks.Count);
 	}
 

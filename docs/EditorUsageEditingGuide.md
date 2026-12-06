@@ -18,30 +18,31 @@ public EnterAction GetEnterAction(in IndentationRequest request) =>
 	request.PreviousLineText.TrimEnd().EndsWith('{') ? EnterAction.Indent : EnterAction.None;
 ```
 
-`DetectIndentation` guesses what the document indents with and sets the options of the editor to it, and the
+`ApplyDetectedIndentation` guesses what the document indents with and sets the options of the editor to it, and the
 conversions change the text and the options together:
 
 ```csharp
-IndentationDetection detection = codeEditor.DetectIndentation(defaultInsertSpaces: true, defaultSize: 4);
+IndentationDetection detection = codeEditor.ApplyDetectedIndentation(defaultInsertSpaces: true, defaultSize: 4);
 
-codeEditor.ConvertIndentationToTabs();
+IndentationConversionPlan plan = codeEditor.ConvertIndentationToTabs();
 ```
 
 - `ConvertIndentationToSpaces` and `ConvertIndentationToTabs` read the tab size from `CodeEditor.IndentationSize`, and
   `ResizeIndentation` takes the current and the new size. Each one sets `InsertSpaces` to match the text,
-  even when no line changes, and `ResizeIndentation` also sets `IndentationSize` to the new size.
+  even when no line changes, and `ResizeIndentation` also sets `IndentationSize` to the new size. Each returns the
+  `IndentationConversionPlan` that it applied, and `plan.Edits.Count` is the number of lines that changed.
 - A conversion replaces only the leading whitespace of the lines that change, as one batch in one undo step, so
   the scroll position stays and the engine's anchors keep the caret and the selection, a rectangle included, on
   their text.
-- A caret or a selection end inside a replaced indentation lands at an end of the new indentation, where the
-  engine's anchors put it. Pass `IndentationCaretMode.VisualColumn` to `ConvertIndentationToSpaces` or
-  `ConvertIndentationToTabs` to keep its visual column instead, clamped to the new width:
-  `codeEditor.ConvertIndentationToTabs(IndentationCaretMode.VisualColumn, editTarget: null)`. A column that falls inside
-  a tab puts the position before that tab, and a rectangular selection stays as the anchors leave it.
+- A caret or a selection end inside a replaced indentation keeps its visual column by default
+  (`IndentationCaretMode.VisualColumn`), clamped to the new width. A column that falls inside a tab puts the position
+  before that tab, and a rectangular selection stays as the anchors leave it. Pass
+  `caretMode: IndentationCaretMode.Anchored` to `ConvertIndentationToSpaces` or `ConvertIndentationToTabs` to let the
+  engine's anchors place the position at an end of the new indentation instead.
 - The options are not part of the undo step, so an undo restores the text and keeps the options.
-- A conversion that changes nothing leaves the document, the undo stack and the selection untouched, and returns
-  `false`.
-- `DetectIndentation` copies the lines that the detector reads and no more, and returns what the text showed, so a
+- A conversion that changes nothing leaves the document, the undo stack and the selection untouched, and returns a
+  plan without edits.
+- `ApplyDetectedIndentation` copies the lines that the detector reads and no more, and returns what the text showed, so a
   host can show a detected value differently from a default.
 - An optional `ITextEditTarget` routes the batch through a host-owned target that holds the same content as the
   editor.
@@ -53,8 +54,7 @@ a TextMate session names, and read the plan to see what the conversion did:
 IReadOnlySet<int>? lines = session.GetLineNumbersInsideStrings();
 
 IndentationConversionPlan plan = codeEditor.ConvertIndentationToTabs(
-	new IndentationConversionOptions { LiteralLineNumbers = lines ?? new HashSet<int>() },
-	IndentationCaretMode.Anchored);
+	new IndentationConversionOptions { LiteralLineNumbers = lines ?? new HashSet<int>() });
 ```
 
 - `GetLineNumbersInsideStrings` returns `null` until the tokenizer has read every line, and after the session is
@@ -64,23 +64,27 @@ IndentationConversionPlan plan = codeEditor.ConvertIndentationToTabs(
 - A language whose blocks are its indentation sets `BlockWords` to the words that open a block. A conversion that could
   change a block then changes nothing, not even the options of the editor, and the plan's `BlockAtRiskLineNumber` names
   the line.
-- The overloads with options take the caret mode and an optional `ITextEditTarget`, which routes the batch as
-  it does in the other conversions. A host that applies the edits itself plans with `IndentationConversionPlanner`.
+- The options are optional (`null` means `IndentationConversionOptions.Default`, which converts every line and checks no
+  block), and each conversion takes the caret mode and an optional `ITextEditTarget`, which routes the batch. `ResizeIndentation`
+  takes the options after the two sizes. A host that applies the edits itself plans with `IndentationConversionPlanner`,
+  whose plans all take the options.
 
 `IndentationGuideRenderer` draws a dim vertical line at each indentation level of the visible lines:
 
 ```csharp
 var guides = new IndentationGuideRenderer(editor.TextArea);
-editor.TextArea.TextView.BackgroundRenderers.Add(guides);
 ```
 
-- The text view shows no guides until the host adds the renderer to its background renderers.
+- The renderer adds itself to the background renderers of the text view in its constructor and removes itself in
+  `Dispose`, as `BracketPairColorizer` and `CharacterMarkRenderer` do, so a host that adds it as well draws the guides
+  twice. The host disposes the renderer when it drops the editor, which detaches it. A renderer without a `Dispose`, such as
+  `DiagnosticsRenderer`, is added by its host or factory.
 - A guide sits at each indentation level that a line's leading whitespace reaches, so a tab advances to the
   next level. `Options.IndentationSize` sets the columns of one level.
 - A renderer made with a text area marks the guide of the caret's scope with `ActivePen`: the block that the caret
   line opens when the next line goes deeper, or else the block the line sits in. The mark spans the lines around the
   caret that stay deeper than that guide, and the view redraws when the caret changes line. A renderer made without
-  a text area marks nothing. `Dispose` stops the redraws; remove the renderer from the background renderers as well.
+  a text area marks nothing. `Dispose` removes the renderer from the background renderers and stops the redraws.
 - A whitespace-only line takes its guides from the content lines nearest to it. When those lines reach the
   same level, it takes that level's guides. When they differ, it takes one guide for each whole level that the
   shallower line reaches, plus one for the level beneath them. A long run of blank lines can leave its middle
@@ -228,6 +232,9 @@ codeEditor.ApplySavePass(
 - The call returns `false`, with the document and the undo stack untouched, when the text already has the form.
 - The caret and the selection stay on their text, also when the final newline lands behind the caret, and a line
   that holds the caret or an end of the selection keeps its trailing whitespace.
-- `LiteralLineNumbers` and `ExtraCaretLineNumbers` are sets of 1-based line numbers whose trailing whitespace the trim keeps: the
-  lines inside a multi-line string, and the lines that other views of the same document hold their carets on.
+- `LiteralLineNumbers` is the set of one-based lines that begin inside a literal, the one that
+  `IndentationConversionOptions.LiteralLineNumbers` takes, so a host passes one set to both. The trim keeps the line before
+  each entry, which ends inside the literal, so the lines of a multi-line string keep their whitespace and the closing line
+  is trimmed. `ExtraCaretOffsets` lists the offsets of the carets that other views of the same document hold, and the trim
+  keeps their lines too.
 - The [editor guide](EditorGuide.md#save-pass) states the rules of the three changes.

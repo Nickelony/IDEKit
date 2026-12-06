@@ -6,7 +6,7 @@ using System.Windows.Threading;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 
-public partial class OverviewRuler : FrameworkElement
+public sealed partial class OverviewRuler : FrameworkElement
 {
 	private WriteableBitmap? _bitmap;
 

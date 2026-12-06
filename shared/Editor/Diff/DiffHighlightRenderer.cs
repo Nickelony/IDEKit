@@ -27,8 +27,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// <remarks>
 /// A line run fills whole lines, an empty line run draws a thin marker where the other side
 /// has lines this side lacks, and an inline run paints the characters that differ inside a changed line.
-/// The renderer draws in <see cref="KnownLayer.Background"/>, so the text and the selection cover it. The host adds
-/// the renderer to the background renderers of the text view, and assigns <see cref="Highlights"/>
+/// The renderer draws in <see cref="KnownLayer.Background"/>, so the text and the selection cover it. The renderer has no
+/// <c>Dispose</c>, so its host or its factory adds it to the background renderers of the text view, and assigns <see cref="Highlights"/>
 /// when the diff changes. The four fills are the keys of <see cref="EditorResourceKeys"/> that start
 /// with <c>DiffPanel</c> and end in <c>LineBrush</c> or <c>InlineBrush</c>, which the text view resolves, so a switch
 /// of the theme variant redraws the view.

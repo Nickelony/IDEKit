@@ -12,10 +12,16 @@ public sealed record EditorCommandOptions
 	public static EditorCommandOptions Default { get; } = new();
 
 	/// <summary>
-	/// The fully qualified folders that a path argument must lie in, or <see langword="null"/> to accept any path;
-	/// a relative path starts at the first folder.
+	/// The fully qualified folders that a path argument must lie in; none by default, so no file is served until the
+	/// host lists its folders. Set <see langword="null"/> to accept any path the process can read.
 	/// </summary>
 	/// <remarks>
+	/// <para>
+	/// A relative path starts at the first folder, so it needs one. With no folder only the documents of
+	/// <see cref="AdditionalDocumentSchemes"/> are served, and a file path is refused with a message that says no folder
+	/// is listed. <see langword="null"/> is the explicit choice to bound nothing, which a host makes only for a tool
+	/// that an agent may point at any file.
+	/// </para>
 	/// <para>
 	/// A path outside every folder is refused before the host sees it, and <c>editor.getContext</c> leaves
 	/// out an open document outside them, so the host sets the folders once and needs no second rule for the context.
@@ -37,7 +43,7 @@ public sealed record EditorCommandOptions
 	/// claims. A host that wants a link out of a folder to work lists the target of the link as another folder.
 	/// </para>
 	/// </remarks>
-	public IReadOnlyList<string>? WorkspaceRootFolderPaths { get; init; }
+	public IReadOnlyList<string>? WorkspaceRootFolderPaths { get; init; } = [];
 
 	/// <summary>
 	/// The URI schemes, beside <c>file</c>, that a path argument may name; <c>untitled</c> by default.

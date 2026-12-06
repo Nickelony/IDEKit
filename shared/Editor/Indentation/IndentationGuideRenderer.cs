@@ -72,8 +72,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// </item>
 /// <item>
 /// <description>
-/// The host adds the renderer to the background renderers of the text view, so a text view shows no guides
-/// until it does.
+/// The renderer adds itself to the background renderers of the text view in its constructor and removes itself in
+/// <see cref="Dispose"/>, as <c>BracketPairColorizer</c> and <c>CharacterMarkRenderer</c> attach and detach
+/// theirs, so a host that adds it again draws the guides twice. A renderer without a <c>Dispose</c>, such as
+/// <c>DiagnosticsRenderer</c>, is added by its host or factory.
 /// </description>
 /// </item>
 /// </list>
@@ -118,7 +120,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	private int _markedCaretLineNumber;
 	private bool _isDisposed;
 
-	/// <summary>Creates a renderer that draws the guides alone.</summary>
+	/// <summary>Creates a renderer that draws the guides alone, and adds it to the background renderers of the text view.</summary>
 	/// <param name="textView">
 	/// The text view whose resources give the guides their pens, and whose layer the renderer redraws when they change.
 	/// </param>
@@ -147,9 +149,14 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 
 		_penSource.Changed += (_, _) => _textView.InvalidateLayer(Layer);
 		_activePenSource.Changed += (_, _) => _textView.InvalidateLayer(Layer);
+
+		_textView.BackgroundRenderers.Add(this);
 	}
 
-	/// <summary>Creates a renderer that also marks the guide of the caret's scope.</summary>
+	/// <summary>
+	/// Creates a renderer that also marks the guide of the caret's scope, and adds it to the background renderers of the
+	/// text view of the text area.
+	/// </summary>
 	/// <param name="textArea">
 	/// The text area whose caret decides the scope, and whose text view the renderer redraws.
 	/// </param>
@@ -257,18 +264,21 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	}
 
 	/// <summary>
-	/// Stops following the caret and redraws the guides of a renderer made with a text area; a renderer made
-	/// with a text view alone does nothing.
+	/// Removes the renderer from the background renderers of the text view, stops following the caret of a renderer made
+	/// with a text area, and redraws the view.
 	/// </summary>
 	public void Dispose()
 	{
-		if (_isDisposed || _textArea is null)
+		if (_isDisposed)
 			return;
 
 		_isDisposed = true;
 
-		_textArea.Caret.PositionChanged -= HandleCaretPositionChanged;
-		_textArea.TextView.InvalidateLayer(Layer);
+		if (_textArea is not null)
+			_textArea.Caret.PositionChanged -= HandleCaretPositionChanged;
+
+		_textView.BackgroundRenderers.Remove(this);
+		_textView.InvalidateLayer(Layer);
 	}
 
 	private void HandleCaretPositionChanged(object? sender, EventArgs e)

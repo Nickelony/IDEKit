@@ -1,5 +1,6 @@
 using TextMateSharp.Model;
 using Nickelony.CodeKit.Editor.Overview;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using AvaloniaEdit;
@@ -68,7 +69,7 @@ public sealed class TextMateHighlightingSessionTests
 			IReadOnlyList<LineColorRun>? runs = session.GetLineColors(0);
 
 			Assert.IsNotNull(runs);
-			Assert.AreEqual(new LineColorRun(0, 5, new ArgbColor(A: 255, R: 0x12, G: 0x34, B: 0x56)), runs[0], "The keyword local is the first run.");
+			Assert.AreEqual(new LineColorRun(new TextRange(0, 5), new ArgbColor(A: 255, R: 0x12, G: 0x34, B: 0x56)), runs[0], "The keyword local is the first run.");
 			Assert.IsNull(session.GetLineColors(5), "A line past the end of the document has no colors.");
 			Assert.IsNull(session.GetLineColors(-1));
 		}

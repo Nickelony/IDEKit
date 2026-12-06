@@ -333,7 +333,7 @@ prefix; any other name is a NuGet package, and `Logging` stands for
 CodeKit packages:
   CodeKit.Text                          -> Toolkit.TextDiff, Toolkit.TextFiles
   CodeKit.Text.Roslyn                   -> CodeKit.Text, Microsoft.CodeAnalysis.Common
-  CodeKit.Editor                        -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.Localization, Toolkit.TextDiff, Toolkit.TextFiles, Toolkit.FindPattern, Toolkit.WorkspaceState (UI-framework-neutral)
+  CodeKit.Editor                        -> CodeKit.Text, Toolkit.AsyncCoordination, Toolkit.AtomicFiles, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.Localization, Toolkit.TextDiff, Toolkit.TextFiles, Toolkit.FindPattern, Toolkit.WorkspaceState, Logging (UI-framework-neutral)
   CodeKit.Editor.Commands               -> CodeKit.Text, CodeKit.Editor, CodeKit.LanguageFeatures, Toolkit.Commands, Toolkit.LocalPaths, Toolkit.TextFiles (UI-framework-neutral)
   CodeKit.Editor.Tasks                  -> CodeKit.Text, CodeKit.Editor, Toolkit.LocalPaths, Toolkit.Tasks (UI-framework-neutral)
   CodeKit.LanguageFeatures              -> CodeKit.Text, Toolkit.ColorSpaces, Toolkit.LocalPaths
@@ -353,7 +353,7 @@ CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
   CodeKit.Markdown.Avalonia             -> CodeKit.Editor.Avalonia, CodeKit.Text, CodeKit.Markdown, Toolkit.ColorSpaces, Toolkit.Theming.Avalonia, engine, Logging
   CodeKit.Chat.Wpf                      -> CodeKit.Chat, CodeKit.Markdown, CodeKit.Markdown.Wpf, engine
   CodeKit.Chat.Avalonia                 -> CodeKit.Chat, CodeKit.Markdown, CodeKit.Markdown.Avalonia, Toolkit.Theming.Avalonia, engine
-  CodeKit.TextMate.<Engine>             -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.TextMate, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, TextMateSharp, engine, Logging
+  CodeKit.TextMate.<Engine>             -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.TextMate, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, TextMateSharp, engine, Logging
   CodeKit.Documents.Views.<Engine>      -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.Documents.Views, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.Theming.<Engine>, Toolkit.Undo, engine
   engine: AvalonEdit for WPF, or Avalonia and Avalonia.AvaloniaEdit for Avalonia
 

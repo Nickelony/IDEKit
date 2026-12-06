@@ -1,6 +1,8 @@
 #if AVALONIA
 using Avalonia.Media;
 using Brush = Avalonia.Media.IBrush;
+using FontStyles = Avalonia.Media.FontStyle;
+using FontWeights = Avalonia.Media.FontWeight;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 
@@ -8,6 +10,8 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using System.Windows;
 using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
+using FontStyles = System.Windows.FontStyles;
+using FontWeights = System.Windows.FontWeights;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 
@@ -30,7 +34,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 /// so styles that a resolver shares between calls should hold instances that are not mutated after they are created.
 /// Use <see cref="TextRunStyleApplier"/> to apply the style to a visual line element. Equality uses the toolkit types'
 /// own equality for <paramref name="Foreground"/> and <paramref name="TextDecorations"/>, so only styles that hold
-/// the same brush and decoration instances are guaranteed to be equal.
+/// the same brush and decoration instances are guaranteed to be equal. A later member arrives as an optional init-only
+/// property beside the positional ones, so positional construction and deconstruction keep compiling.
 /// </remarks>
 public readonly record struct TextRunStyle(Brush? Foreground, bool IsBold, bool IsItalic, TextDecorationCollection? TextDecorations)
 {
@@ -54,5 +59,24 @@ public readonly record struct TextRunStyle(Brush? Foreground, bool IsBold, bool 
 	/// <paramref name="baseTypeface"/> is <see langword="null"/>, where the binding's typeface type
 	/// is a reference type.
 	/// </exception>
-	public Typeface CreateTypeface(Typeface baseTypeface) => TextRunStyleApplier.CreateTypeface(baseTypeface, this);
+	/// <remarks>
+	/// A disabled setting keeps the corresponding weight or style of the base typeface, and a style whose traits the
+	/// base typeface already carries returns the base typeface itself, so a paint pass allocates nothing for it.
+	/// </remarks>
+	public Typeface CreateTypeface(Typeface baseTypeface)
+	{
+#if !AVALONIA
+		ArgumentNullException.ThrowIfNull(baseTypeface);
+#endif
+		FontStyle fontStyle = IsItalic ? FontStyles.Italic : baseTypeface.Style;
+		FontWeight fontWeight = IsBold ? FontWeights.Bold : baseTypeface.Weight;
+
+		// Reapplying traits the base typeface already carries must not allocate a new typeface. The paint
+		// path applies cached styles to many elements per pass, and a style whose traits already match the
+		// base (for example bold text inside a bold base) would otherwise allocate per element.
+		if (fontStyle == baseTypeface.Style && fontWeight == baseTypeface.Weight)
+			return baseTypeface;
+
+		return new Typeface(fontFamily: baseTypeface.FontFamily, style: fontStyle, weight: fontWeight, stretch: baseTypeface.Stretch);
+	}
 }

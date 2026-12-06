@@ -31,7 +31,13 @@ public sealed class TextMateGrammarReaderTests
 		string path = Path.Combine(directory.Path, "sample.tmLanguage.json");
 		File.WriteAllText(path, Grammar);
 
-		var grammar = TextMateGrammarReader.ReadFile(path);
+		TextMateGrammarReadResult read = TextMateGrammarReader.ReadFile(path);
+
+		Assert.IsTrue(read.Succeeded);
+		Assert.IsNull(read.Exception);
+		Assert.IsNull(read.Message);
+
+		var grammar = read.Grammar;
 		var tokens = grammar.TokenizeLine("local x").Tokens;
 
 		Assert.AreEqual("source.sample", grammar.GetScopeName());
@@ -46,7 +52,7 @@ public sealed class TextMateGrammarReaderTests
 		string path = Path.Combine(directory.Path, "sample.tmLanguage.json");
 		File.WriteAllText(path, Grammar);
 
-		var grammar = TextMateGrammarReader.ReadFile(path);
+		var grammar = TextMateGrammarReader.ReadFile(path).Grammar!;
 		var first = grammar.TokenizeLine("--[[ open");
 		var second = grammar.TokenizeLine("local still comment", first.RuleStack, TimeSpan.MaxValue);
 
@@ -54,11 +60,33 @@ public sealed class TextMateGrammarReaderTests
 	}
 
 	[TestMethod]
-	public void AMissingFile_Throws()
+	public void AMissingFile_IsAFailureWithAFileNotFoundException()
 	{
-		Assert.ThrowsExactly<FileNotFoundException>(() =>
-			TextMateGrammarReader.ReadFile(Path.Combine(Path.GetTempPath(), "no-such-grammar.tmLanguage.json"))
-		);
+		string path = Path.Combine(Path.GetTempPath(), "no-such-grammar.tmLanguage.json");
+
+		TextMateGrammarReadResult read = TextMateGrammarReader.ReadFile(path);
+
+		Assert.IsFalse(read.Succeeded);
+		Assert.IsNull(read.Grammar);
+		Assert.IsInstanceOfType<FileNotFoundException>(read.Exception);
+		Assert.Contains(path, read.Message);
+	}
+
+	[TestMethod]
+	public void AFileThatCannotBeRead_IsAFailureWithAnIOException()
+	{
+		using var directory = new TemporaryFolder("grammar-");
+		string path = Path.Combine(directory.Path, "locked.tmLanguage.json");
+		File.WriteAllText(path, Grammar);
+
+		using var exclusive = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+
+		TextMateGrammarReadResult read = TextMateGrammarReader.ReadFile(path);
+
+		Assert.IsFalse(read.Succeeded);
+		Assert.IsNull(read.Grammar);
+		Assert.IsInstanceOfType<IOException>(read.Exception);
+		Assert.Contains(path, read.Message);
 	}
 
 	[TestMethod]
@@ -70,15 +98,18 @@ public sealed class TextMateGrammarReaderTests
 		DisplayName = "PropertyList"
 	)]
 	[DataRow("empty.tmLanguage.json", "", DisplayName = "EmptyFile")]
-	public void AFileThatIsNoGrammar_ThrowsInvalidDataWithTheLoaderFailureInside(string fileName, string text)
+	public void AFileThatIsNoGrammar_IsAFailureWithAnInvalidDataException(string fileName, string text)
 	{
 		using var directory = new TemporaryFolder("grammar-");
 		string path = Path.Combine(directory.Path, fileName);
 		File.WriteAllText(path, text);
 
-		InvalidDataException exception = Assert.ThrowsExactly<InvalidDataException>(() => TextMateGrammarReader.ReadFile(path));
+		TextMateGrammarReadResult read = TextMateGrammarReader.ReadFile(path);
 
-		Assert.Contains(fileName, exception.Message);
+		Assert.IsFalse(read.Succeeded);
+		Assert.IsNull(read.Grammar);
+		Assert.IsInstanceOfType<InvalidDataException>(read.Exception);
+		Assert.Contains(fileName, read.Message);
 	}
 
 	[TestMethod]

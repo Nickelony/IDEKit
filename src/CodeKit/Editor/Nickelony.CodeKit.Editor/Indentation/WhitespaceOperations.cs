@@ -99,20 +99,20 @@ public static class WhitespaceOperations
 		// non-null builder is exactly the "something converted" signal the reference-identity
 		// contract needs, so no separate change flag is required.
 		StringBuilder? builder = null;
-		var enumerator = new TextLineReader(text);
+		var reader = new TextLineReader(text);
 		int lineStart = 0;
 
-		while (enumerator.Read())
+		while (reader.Read())
 		{
-			ReadOnlySpan<char> line = enumerator.Content;
+			ReadOnlySpan<char> line = reader.Content;
 
 			if (kind == LineConversionKind.AllTabsToSpaces)
 				AppendExpandedTabs(ref builder, text, lineStart, line, tabSize: size);
 			else
 				AppendConvertedIndentation(ref builder, text, lineStart, line, kind, size, newSize);
 
-			builder?.Append(enumerator.Terminator);
-			lineStart += enumerator.Content.Length + enumerator.Terminator.Length;
+			builder?.Append(reader.Terminator);
+			lineStart += reader.Content.Length + reader.Terminator.Length;
 		}
 
 		// Return the original instance when nothing converted, so callers can detect a no-op by

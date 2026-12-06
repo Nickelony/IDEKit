@@ -410,15 +410,40 @@ public sealed class LineCommentPlannerTests
 	{
 		const string text = "   \r\n\t";
 
-		string result = ApplyEdit(
-			text,
-			selection: new TextRange(0, text.Length),
-			syntax: s_doubleSlashSyntax,
-			action: LineCommentActionKind.Toggle
+		// Whitespace-only lines are left unchanged, so the edit would replace the text with itself and there is no plan.
+		Assert.IsFalse(
+			LineCommentPlanner.TryPlan(
+				new LineCommentRequest(
+					new StringTextSnapshot(text),
+					new TextRange(0, text.Length),
+					Syntax: s_doubleSlashSyntax,
+					Action: LineCommentActionKind.Toggle,
+					Spacing: LineCommentSpacingStyle.SpaceAfterDelimiter
+				),
+				out LineCommentEdit edit
+			)
 		);
 
-		// Whitespace-only lines are left unchanged, so the replacement matches the original text.
-		Assert.AreEqual(text, result);
+		Assert.AreEqual(default, edit);
+	}
+
+	[TestMethod]
+	public void TryPlan_UncommentOfLinesWithoutTheDelimiter_ProducesNoPlan()
+	{
+		const string text = "first\r\n  second";
+
+		Assert.IsFalse(
+			LineCommentPlanner.TryPlan(
+				new LineCommentRequest(
+					new StringTextSnapshot(text),
+					new TextRange(0, text.Length),
+					Syntax: s_doubleSlashSyntax,
+					Action: LineCommentActionKind.Uncomment,
+					Spacing: LineCommentSpacingStyle.SpaceAfterDelimiter
+				),
+				out _
+			)
+		);
 	}
 
 	[TestMethod]

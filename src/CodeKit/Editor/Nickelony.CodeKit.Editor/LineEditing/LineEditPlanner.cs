@@ -460,7 +460,7 @@ public static class LineEditPlanner
 			ITextLine previous = _snapshot.GetLineByNumber(previousNumber);
 			string previousText = _snapshot.GetText(previous.Offset, previous.Length);
 
-			var request = new IndentationRequest(PreviousLineText: previousText, CurrentLineText: string.Empty, IndentationUnit, UseSmartIndent: true)
+			var request = new IndentationRequest(PreviousLineText: previousText, CurrentLineText: string.Empty, IndentationUnit)
 			{
 				Snapshot = _snapshot,
 				PreviousLineOffset = previous.Offset,

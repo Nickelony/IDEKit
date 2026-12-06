@@ -17,9 +17,9 @@ namespace Nickelony.CodeKit.Editor.Formatting;
 /// </para>
 /// <para>
 /// Only spaces and tabs count as trailing whitespace, as for <see cref="TrimTrailingWhitespaceFormatter"/>. The trim spares the lines of
-/// the carets, of <see cref="SavePassOptions.ExtraCaretLineNumbers"/> and of
-/// <see cref="SavePassOptions.LiteralLineNumbers"/>. A text that is empty stays empty, and a text whose last line is
-/// blank ends with the terminator before it.
+/// the carets of <see cref="SavePassRequest.CaretOffsets"/> and <see cref="SavePassOptions.ExtraCaretOffsets"/>, and the line before
+/// each entry of <see cref="SavePassOptions.LiteralLineNumbers"/>, which is the line whose end lies inside the literal. A text that is
+/// empty stays empty, and a text whose last line is blank ends with the terminator before it.
 /// </para>
 /// </remarks>
 public static class SavePassPlanner
@@ -54,13 +54,11 @@ public static class SavePassPlanner
 		if (!options.InsertFinalNewline && !options.TrimTrailingWhitespace && target is null)
 			return [];
 
-		HashSet<int> sparedLineNumbers = FindCaretLineNumbers(snapshot, request.CaretOffsets);
+		HashSet<int> sparedLineNumbers = FindCaretLineNumbers(snapshot, request.CaretOffsets, options.ExtraCaretOffsets);
 
-		if (options.ExtraCaretLineNumbers is { } extraCaretLineNumbers)
-			sparedLineNumbers.UnionWith(extraCaretLineNumbers);
-
-		if (options.LiteralLineNumbers is { } literalLineNumbers)
-			sparedLineNumbers.UnionWith(literalLineNumbers);
+		// An entry of the set names a line that begins inside a literal, so the line before it ends inside the literal and keeps its whitespace.
+		foreach (int lineNumber in options.LiteralLineNumbers)
+			sparedLineNumbers.Add(lineNumber - 1);
 
 		string? finalTerminator = null;
 
@@ -108,14 +106,11 @@ public static class SavePassPlanner
 		return edits;
 	}
 
-	private static HashSet<int> FindCaretLineNumbers(ITextSnapshot snapshot, IReadOnlyList<int>? caretOffsets)
+	private static HashSet<int> FindCaretLineNumbers(ITextSnapshot snapshot, IReadOnlyList<int>? caretOffsets, IReadOnlyList<int>? extraCaretOffsets)
 	{
 		HashSet<int> lineNumbers = [];
 
-		if (caretOffsets is null)
-			return lineNumbers;
-
-		foreach (int offset in caretOffsets)
+		foreach (int offset in (caretOffsets ?? []).Concat(extraCaretOffsets ?? []))
 			lineNumbers.Add(snapshot.GetLineByOffset(Math.Clamp(offset, 0, snapshot.TextLength)).LineNumber);
 
 		return lineNumbers;

@@ -16,6 +16,7 @@ Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.GetMarkedLineNumbers
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.GetNextBookmarkLine(int offset) -> AvaloniaEdit.Document.DocumentLine?
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.GetPreviousBookmarkLine(int offset) -> AvaloniaEdit.Document.DocumentLine?
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.IsBoundToCurrentDocument.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.IsRestoring.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreBookmarks(System.Collections.Generic.IEnumerable<int>! lineNumbers) -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreFrom(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreFromAsync(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
@@ -109,10 +110,16 @@ Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.OriginalText.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.OriginalTextChanged -> System.EventHandler?
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.Refresh() -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.Result.get -> Nickelony.Toolkit.TextDiff.DiffResult!
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.RevertHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.StageHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.RevertHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.StageHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Editing.DocumentChangeConversion
 Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindNextAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindPreviousAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceCurrentAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.FindMatchRenderer(AvaloniaEdit.Rendering.TextView! textView, Nickelony.CodeKit.Editor.FindReplace.FindController! controller) -> void
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ChevronPen.get -> Avalonia.Media.IPen!
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ChevronPen.set -> void
@@ -269,7 +276,6 @@ static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.operator !=(Nick
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.operator ==(Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle left, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle right) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.Apply(AvaloniaEdit.Rendering.VisualLineElement! element, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style) -> void
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.Apply(AvaloniaEdit.Rendering.VisualLineElement! element, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style, Avalonia.Media.Typeface typeface) -> void
-static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.CreateTypeface(Avalonia.Media.Typeface baseTypeface, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style) -> Avalonia.Media.Typeface
 static Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions.ClampOffset(this AvaloniaEdit.Document.TextDocument! document, int offset) -> int
 static Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions.ValidateLine(this AvaloniaEdit.Document.TextDocument! document, AvaloniaEdit.Document.DocumentLine! line) -> AvaloniaEdit.Document.DocumentLine!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.IconGeometryProperty -> Avalonia.StyledProperty<Avalonia.Media.Geometry!>!
@@ -301,7 +307,6 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.CurrentMatchBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.CurrentMatchBrush.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.Draw(AvaloniaEdit.Rendering.TextView! textView, Avalonia.Media.DrawingContext! drawingContext) -> void
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.FindMatchRenderer(Nickelony.CodeKit.Editor.FindReplace.FindController! controller, AvaloniaEdit.Rendering.TextView! textView) -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.Layer.get -> AvaloniaEdit.Rendering.KnownLayer
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.MatchBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.MatchBrush.set -> void
@@ -339,7 +344,6 @@ Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ViewportBrush.get -> Av
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ViewportBrush.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.WarningBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.WarningBrush.set -> void
-override Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.MeasureOverride(Avalonia.Size availableSize) -> Avalonia.Size
 override Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.Render(Avalonia.Media.DrawingContext! context) -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ClearTracks() -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.ConfigureEditors(System.Action<AvaloniaEdit.TextEditor!>! configure) -> void
@@ -424,8 +428,6 @@ override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.GetLineOffset(int l
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.GetText(int offset, int length) -> string!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HasProblem.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceVisible.get -> bool
-override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnApplyTemplate(Avalonia.Controls.Primitives.TemplateAppliedEventArgs! e) -> void
-override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs! e) -> void
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelActionIconBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelAddedLineBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelAddedInlineBrush.get -> string!
@@ -487,7 +489,6 @@ static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceV
 static readonly Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.LineHeightRatioProperty -> Avalonia.AttachedProperty<double>!
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorThemeColorApplier
-override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnCreateAutomationPeer() -> Avalonia.Automation.Peers.AutomationPeer!
 Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession
 Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.Dispose() -> void
 Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.WheelZoomSession(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? options = null) -> void
@@ -574,15 +575,10 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Labels.get -> Nickelony.Co
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Labels.set -> void
 static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.LabelsProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!>!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Open(Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, bool fromEnd, bool focusQueryBox) -> void
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindAllAsync() -> System.Threading.Tasks.Task!
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindNextAsync() -> System.Threading.Tasks.Task<bool>!
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindPreviousAsync() -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Host.get -> Nickelony.CodeKit.Editor.FindReplace.IFindHost?
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Host.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.MaxBarWidth.get -> double
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.MinBarWidth.get -> double
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceAllAsync() -> System.Threading.Tasks.Task<int>!
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceCurrentAsync() -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceHistory.get -> Nickelony.CodeKit.Editor.FindReplace.FindHistory!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceHistory.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.RequestedWidth.get -> double

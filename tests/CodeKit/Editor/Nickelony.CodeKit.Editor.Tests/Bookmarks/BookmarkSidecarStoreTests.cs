@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Tests;
@@ -47,6 +48,42 @@ public sealed class BookmarkSidecarStoreTests
 		Assert.IsTrue(store.TrySave(TestDocumentUris.Of(documentPath), [5, 1, 5]));
 		Assert.IsTrue(store.TryLoad(TestDocumentUris.Of(documentPath), out IReadOnlyList<int> restored));
 		Assert.AreSequenceEqual([1, 5], [.. restored]);
+	}
+
+	[TestMethod]
+	public void AFolderAtTheSidecarPath_FailsTheLoadAndTheSaveAndLogsBoth()
+	{
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
+		using var logger = new RecordingLogger();
+
+		string documentPath = directory.GetFilePath("script.lua");
+
+		Directory.CreateDirectory(SidecarLineFile.GetSidecarPath(documentPath, Extension));
+
+		var store = new BookmarkSidecarStore(Extension, logger);
+
+		Assert.IsFalse(store.TryLoad(TestDocumentUris.Of(documentPath), out _));
+		Assert.IsFalse(store.TrySave(TestDocumentUris.Of(documentPath), [1]));
+
+		Assert.IsNotEmpty(logger.Entries);
+		Assert.IsTrue(logger.Entries.All(entry => entry.Level == LogLevel.Warning));
+		Assert.Contains("A folder occupies", logger.Messages[0]);
+	}
+
+	[TestMethod]
+	public void ASuccessfulOperation_LogsNothing()
+	{
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
+		using var logger = new RecordingLogger();
+
+		var store = new BookmarkSidecarStore(Extension, logger);
+		DocumentUri document = TestDocumentUris.Of(directory.GetFilePath("script.lua"));
+
+		Assert.IsTrue(store.TrySave(document, [4]));
+		Assert.IsTrue(store.TryLoad(document, out _));
+		Assert.IsTrue(store.TryRename(document, TestDocumentUris.Of(directory.GetFilePath("renamed.lua"))));
+
+		Assert.IsEmpty(logger.Entries);
 	}
 
 	[TestMethod]

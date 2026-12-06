@@ -222,8 +222,8 @@ public sealed class BindingParityGuardTests
 		),
 
 		(
-			"Editor: Avalonia only: FindReplace.FindBar.OnAttachedToVisualTree",
-			"Avalonia reports a missing template when the control is attached, and a WPF control finds its theme in the assembly."
+			"Editor: Wpf only: FindReplace.FindBar.OnApplyTemplate",
+			"WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."
 		),
 
 		(
@@ -337,7 +337,6 @@ public sealed class BindingParityGuardTests
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnMouseMove", "A WPF margin follows the pointer through OnMouseMove."),
 		("Editor: Wpf only: LineStatus.LineStatusIconMarginBase.OnRender", "A WPF margin draws through OnRender."),
 		("Editor: Wpf only: LineStatus.LineStatusMarginBase.OnRender", "A WPF margin draws through OnRender."),
-		("Editor: Wpf only: Overview.OverviewRuler.OnRender", "A WPF element draws through OnRender."),
 
 		(
 			"Editor: Avalonia only: LineStatus.LineStatusIconMarginBase.OnPointerExited",

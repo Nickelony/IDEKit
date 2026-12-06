@@ -1,23 +1,17 @@
 #if AVALONIA
 using AvaloniaEdit;
-using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.Editing;
-using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
 #else
 using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Comments;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Editor.Wpf.Editing;
-using Nickelony.CodeKit.Editor.Wpf.Text;
-using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
@@ -37,101 +31,18 @@ public sealed class LineCommentServiceTests
 	private static readonly CommentSyntax s_doubleSlashSyntax = new("//", null, StringLiteralStyles.None);
 
 	[TestMethod]
-	public void TryPlan_DocumentWithoutText_ReturnsFalse()
-	{
-		var document = new TextDocument(string.Empty);
-		var service = new LineCommentService();
-
-		bool created = service.TryPlan(
-			snapshot: new TextDocumentSnapshot(document),
-			selection: new TextRange(0, 0),
-			syntax: s_doubleSlashSyntax,
-			action: LineCommentActionKind.Comment,
-			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
-			placement: LineCommentPlacementMode.AtLineIndentation,
-			out LineCommentEdit edit
-		);
-
-		Assert.IsFalse(created);
-		Assert.AreEqual(default, edit);
-	}
-
-	[TestMethod]
-	public void TryPlan_NoLineCommentDelimiter_ReturnsFalse()
-	{
-		var document = new TextDocument("first");
-		var service = new LineCommentService();
-		var syntaxWithoutLineComments = new CommentSyntax(null, null, StringLiteralStyles.None);
-
-		bool created = service.TryPlan(
-			snapshot: new TextDocumentSnapshot(document),
-			selection: new TextRange(0, document.TextLength),
-			syntax: syntaxWithoutLineComments,
-			action: LineCommentActionKind.Comment,
-			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
-			placement: LineCommentPlacementMode.AtLineIndentation,
-			out LineCommentEdit edit
-		);
-
-		Assert.IsFalse(created);
-		Assert.AreEqual(default, edit);
-	}
-
-	[TestMethod]
-	public void TryPlan_CommentTransformation_ReturnsThePlannedEdit()
-	{
-		var document = new TextDocument("first" + "\r\n" + "  second");
-		var service = new LineCommentService();
-
-		bool created = service.TryPlan(
-			snapshot: new TextDocumentSnapshot(document),
-			selection: new TextRange(0, document.TextLength),
-			syntax: s_doubleSlashSyntax,
-			action: LineCommentActionKind.Comment,
-			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
-			placement: LineCommentPlacementMode.AtLineIndentation,
-			out LineCommentEdit edit
-		);
-
-		Assert.IsTrue(created);
-		Assert.AreEqual(0, edit.ReplaceRange.Offset);
-		Assert.AreEqual(document.TextLength, edit.ReplaceRange.Length);
-		Assert.AreEqual("// first" + "\r\n" + "  // second", edit.NewText);
-	}
-
-	[TestMethod]
-	public void TryPlan_NoOpTransformation_ReturnsAnEditWithIdenticalText()
-	{
-		var document = new TextDocument("first");
-		var service = new LineCommentService();
-
-		// Removing a delimiter the line does not have leaves the text unchanged; the planner still
-		// reports the edit, and ApplyEdit is what skips the identical replacement.
-		bool created = service.TryPlan(
-			snapshot: new TextDocumentSnapshot(document),
-			selection: new TextRange(0, document.TextLength),
-			syntax: s_doubleSlashSyntax,
-			action: LineCommentActionKind.Uncomment,
-			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
-			placement: LineCommentPlacementMode.AtLineIndentation,
-			out LineCommentEdit edit
-		);
-
-		Assert.IsTrue(created);
-		Assert.AreEqual("first", edit.NewText);
-	}
-
-	[TestMethod]
 	public void ApplyEdit_CommentsSelectedLines()
 	{
 		var editor = TestHost.CreateEditor("first" + "\r\n" + "  second");
 		var service = new LineCommentService();
 
 		editor.SelectAll();
-		service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Comment);
+
+		bool changed = service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Comment);
 
 		string expected = "// first" + "\r\n" + "  // second";
 
+		Assert.IsTrue(changed);
 		Assert.AreEqual(expected, editor.Text);
 		Assert.AreEqual(0, editor.SelectionStart);
 		Assert.AreEqual(expected, editor.SelectedText);
@@ -145,9 +56,19 @@ public sealed class LineCommentServiceTests
 		var syntaxWithoutLineComments = new CommentSyntax(null, null, StringLiteralStyles.None);
 
 		editor.SelectAll();
-		service.ApplyEdit(editor.GetCodeEditor(), syntaxWithoutLineComments, LineCommentActionKind.Comment);
 
+		Assert.IsFalse(service.ApplyEdit(editor.GetCodeEditor(), syntaxWithoutLineComments, LineCommentActionKind.Comment));
 		Assert.AreEqual("first", editor.Text);
+	}
+
+	[TestMethod]
+	public void ApplyEdit_DocumentWithoutText_ReturnsFalse()
+	{
+		var editor = TestHost.CreateEditor(string.Empty);
+		var service = new LineCommentService();
+
+		Assert.IsFalse(service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Comment));
+		Assert.AreEqual(string.Empty, editor.Text);
 	}
 
 	[TestMethod]
@@ -224,7 +145,7 @@ public sealed class LineCommentServiceTests
 	{
 		var editor = TestHost.CreateEditor("first" + "\r\n" + "second");
 		var service = new LineCommentService();
-		var target = new RecordingEditTarget();
+		var target = new RecordingEditTarget(editor.Text);
 
 		editor.SelectAll();
 
@@ -254,10 +175,30 @@ public sealed class LineCommentServiceTests
 
 		var service = new LineCommentService();
 
-		service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Uncomment);
+		bool changed = service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Uncomment);
+
+		Assert.IsFalse(changed, "A transformation that changes nothing reports false, as the block service does.");
+		Assert.AreEqual("first\r\nsecond", editor.Text);
+		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
+	}
+
+	[TestMethod]
+	public void ApplyEdit_ATargetWhoseTextDiffersFromTheEditor_ThrowsAndLeavesTheDocumentUntouched()
+	{
+		var editor = TestHost.CreateEditor("first\r\nsecond");
+		var service = new LineCommentService();
+		var target = new FakeEditTarget(TestHost.CreateEditor("stale"));
+
+		editor.SelectAll();
+		editor.Document.UndoStack.ClearAll();
+
+		Assert.ThrowsExactly<InvalidOperationException>(() =>
+			service.ApplyEdit(editor.GetCodeEditor(), s_doubleSlashSyntax, LineCommentActionKind.Comment, editTarget: target)
+		);
 
 		Assert.AreEqual("first\r\nsecond", editor.Text);
 		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
+		Assert.IsEmpty(target.Operations);
 	}
 
 	[TestMethod]
@@ -280,26 +221,6 @@ public sealed class LineCommentServiceTests
 
 		Assert.AreEqual("first\r\nsecond", editor.Text);
 		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
-	}
-
-	[TestMethod]
-	public void TryPlan_WithoutSpaceAfterDelimiter_ReturnsTheBareDelimiterEdit()
-	{
-		var document = new TextDocument("first" + "\r\n" + "  second");
-		var service = new LineCommentService();
-
-		bool created = service.TryPlan(
-			snapshot: new TextDocumentSnapshot(document),
-			selection: new TextRange(0, document.TextLength),
-			syntax: s_doubleSlashSyntax,
-			action: LineCommentActionKind.Comment,
-			spacing: LineCommentSpacingStyle.DelimiterOnly,
-			placement: LineCommentPlacementMode.AtLineIndentation,
-			out LineCommentEdit edit
-		);
-
-		Assert.IsTrue(created);
-		Assert.AreEqual("//first" + "\r\n" + "  //second", edit.NewText);
 	}
 
 	[TestMethod]

@@ -67,8 +67,8 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 	/// <param name="policy">The policy that computes each line's desired indentation.</param>
 	/// <param name="shouldUseSmartIndent">
 	/// An optional predicate that receives the document and the line before the line being indented,
-	/// and decides whether smart indentation applies to that line; returning <see langword="false"/> indents
-	/// it from its existing leading whitespace instead. If omitted, smart indentation is enabled.
+	/// and decides whether smart indentation applies to that line; returning <see langword="false"/> gives the line
+	/// <see cref="EnterAction.None"/>, without asking the policy. If omitted, smart indentation is enabled.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="options"/> or <paramref name="policy"/> is <see langword="null"/>.
@@ -159,15 +159,14 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 		string lineText = document.GetText(line);
 		string previousLineText = document.GetText(previousLine);
 
-		bool useSmartIndent = ShouldUseSmartIndent(document, previousLine);
-
-		var request = new IndentationRequest(previousLineText, CurrentLineText: lineText, indentationUnit, useSmartIndent)
+		var request = new IndentationRequest(previousLineText, CurrentLineText: lineText, indentationUnit)
 		{
 			Snapshot = new TextDocumentSnapshot(document),
 			PreviousLineOffset = previousLine.Offset,
 		};
 
-		EnterAction action = _policy.GetEnterAction(in request);
+		// A line that is not indented smartly keeps the indentation of the line above, so the policy is not asked.
+		EnterAction action = ShouldUseSmartIndent(document, previousLine) ? _policy.GetEnterAction(in request) : EnterAction.None;
 
 		if (action.Kind == EnterActionKind.LeaveUnchanged)
 			return;

@@ -159,6 +159,125 @@ public sealed class BookmarkTrackerAsyncTests
 	}
 
 	[TestMethod]
+	[DataRow("toggle", DisplayName = "AToggle")]
+	[DataRow("clear", DisplayName = "AClear")]
+	[DataRow("restore", DisplayName = "ARestore")]
+	public async Task RestoreFromAsync_TheUserChangesTheBookmarksWhileTheLoadRuns_KeepsTheChangeAndAppliesNothing(string change)
+	{
+		var document = new TextDocument("one\r\ntwo\r\nthree");
+		var tracker = new BookmarkTracker(() => document);
+		var store = new ScriptedStore { Loaded = [1, 3], HoldLoads = true };
+
+		tracker.RestoreBookmarks([2]);
+
+		Task<bool> restoring = tracker.RestoreFromAsync(store, s_document);
+
+		switch (change)
+		{
+			case "toggle":
+				tracker.ToggleBookmark(GetLineOffset(document, 3));
+				break;
+			case "clear":
+				tracker.ClearBookmarks();
+				break;
+			default:
+				tracker.RestoreBookmarks([3]);
+				break;
+		}
+
+		int[] expected = [.. tracker.GetMarkedLineNumbers()];
+
+		store.Release();
+
+		Assert.IsFalse(await restoring, "A change of the user while the load ran voids the loaded numbers.");
+		Assert.AreSequenceEqual(expected, [.. tracker.GetMarkedLineNumbers()]);
+	}
+
+	[TestMethod]
+	public async Task RestoreFromAsync_WaitsForAPendingSaveBeforeItLoads()
+	{
+		var document = new TextDocument("one\r\ntwo\r\nthree");
+		var tracker = new BookmarkTracker(() => document);
+
+		// The load fails on purpose: the held save ends on a pool thread, where this test has no synchronization context to return to,
+		// and only the order of the save and the load is under test, which a failed load answers without touching the document.
+		var store = new ScriptedStore { LoadSucceeds = false, HoldSaves = true };
+
+		tracker.RestoreBookmarks([1]);
+
+		Task<bool> saving = tracker.SaveToAsync(store, s_document);
+		Task<bool> restoring = tracker.RestoreFromAsync(store, s_document);
+
+		await Task.Delay(50);
+
+		Assert.AreEqual(0, store.LoadsStarted, "The load must not start while the earlier save has not ended.");
+
+		store.Release();
+
+		Assert.IsTrue(await saving);
+		Assert.IsFalse(await restoring);
+		Assert.AreEqual(1, store.LoadsStarted, "The load starts once the save ended.");
+	}
+
+	[TestMethod]
+	public async Task RestoreFromAsync_AFailedEarlierSave_DoesNotStopTheRestore()
+	{
+		var document = new TextDocument("one\r\ntwo");
+		var tracker = new BookmarkTracker(() => document);
+		var store = new ScriptedStore { ThrowOnFirstSave = true, Loaded = [2] };
+
+		tracker.RestoreBookmarks([]);
+
+		Task<bool> saving = tracker.SaveToAsync(store, s_document);
+
+		Assert.IsTrue(await tracker.RestoreFromAsync(store, s_document));
+		await Assert.ThrowsAsync<InvalidOperationException>(() => saving);
+	}
+
+	[TestMethod]
+	public async Task RestoreFromAsync_WithoutADocumentWhenTheLoadProducedANumber_FaultsTheTask()
+	{
+		TextDocument? document = null;
+
+		var tracker = new BookmarkTracker(() => document);
+		var store = new ScriptedStore { Loaded = [1] };
+
+		await Assert.ThrowsAsync<InvalidOperationException>(() => tracker.RestoreFromAsync(store, s_document));
+	}
+
+	[TestMethod]
+	public void IsRestoring_IsTrueOnlyWhileARestoreRaisesChanged()
+	{
+		var document = new TextDocument("one\r\ntwo\r\nthree");
+		var tracker = new BookmarkTracker(() => document);
+		var seen = new List<bool>();
+
+		tracker.Changed += (_, _) => seen.Add(tracker.IsRestoring);
+
+		Assert.IsFalse(tracker.IsRestoring);
+
+		tracker.ToggleBookmark(GetLineOffset(document, 1));
+		tracker.ClearBookmarks();
+		tracker.RestoreBookmarks([2]);
+		tracker.ToggleBookmark(GetLineOffset(document, 3));
+
+		Assert.AreSequenceEqual([false, false, true, false], [.. seen]);
+		Assert.IsFalse(tracker.IsRestoring);
+	}
+
+	[TestMethod]
+	public void IsRestoring_IsFalseAgainWhenAHandlerThrows()
+	{
+		var document = new TextDocument("one");
+		var tracker = new BookmarkTracker(() => document);
+
+		tracker.Changed += (_, _) => throw new InvalidOperationException("The handler fails.");
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => tracker.RestoreBookmarks([1]));
+		Assert.IsFalse(tracker.IsRestoring);
+	}
+
+	[TestMethod]
 	public async Task AsyncMembers_NullArguments_Throw()
 	{
 		var tracker = new BookmarkTracker(() => new TextDocument("one"));
@@ -194,6 +313,8 @@ public sealed class BookmarkTrackerAsyncTests
 
 		public int Started { get; private set; }
 
+		public int LoadsStarted { get; private set; }
+
 		public bool TrySave(DocumentUri documentUri, IReadOnlyList<int> bookmarkLineNumbers) => throw new NotSupportedException();
 
 		public bool TryLoad(DocumentUri documentUri, out IReadOnlyList<int> bookmarkLineNumbers) => throw new NotSupportedException();
@@ -225,6 +346,9 @@ public sealed class BookmarkTrackerAsyncTests
 
 		public async Task<BookmarkLoadResult> LoadAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
 		{
+			lock (_sync)
+				LoadsStarted++;
+
 			if (HoldLoads)
 				await NextGate().ConfigureAwait(false);
 

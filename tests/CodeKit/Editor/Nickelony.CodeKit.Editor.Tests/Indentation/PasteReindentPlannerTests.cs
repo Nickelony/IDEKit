@@ -65,7 +65,6 @@ public sealed class PasteReindentPlannerTests
 		Assert.AreEqual("if x then", policy.Request.PreviousLineText);
 		Assert.AreEqual("  yz", policy.Request.CurrentLineText);
 		Assert.AreEqual("    ", policy.Request.IndentationUnit);
-		Assert.IsTrue(policy.Request.UseSmartIndent);
 	}
 
 	[TestMethod]

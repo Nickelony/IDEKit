@@ -23,8 +23,9 @@ public static class LineCommentPlanner
 	/// The created edit when the method returns <see langword="true"/>; otherwise, <see langword="default"/>.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the snapshot contains text and <see cref="LineCommentRequest.Syntax"/> provides
-	/// a non-blank line-comment delimiter; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the edit changes the text; otherwise, <see langword="false"/>, for a snapshot with
+	/// no text, a <see cref="LineCommentRequest.Syntax"/> without a non-blank line-comment delimiter, and a
+	/// transformation that leaves every selected line as it is, such as an uncomment of lines without the delimiter.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <see cref="LineCommentRequest.Snapshot"/> is <see langword="null"/>.
@@ -32,8 +33,8 @@ public static class LineCommentPlanner
 	/// <remarks>
 	/// The transformation covers every line the selection touches: a non-collapsed selection
 	/// that ends at the start of a line excludes that line, while a collapsed selection at the start
-	/// of a line includes it, and offsets outside the snapshot are clamped. The returned edit can be a no-op,
-	/// so a caller that applies edits directly should skip identical text to avoid a pointless undo entry.
+	/// of a line includes it, and offsets outside the snapshot are clamped. A transformation that changes nothing
+	/// returns <see langword="false"/>, so a caller that applies the edit adds no pointless undo entry.
 	/// </remarks>
 	public static bool TryPlan(in LineCommentRequest request, out LineCommentEdit edit)
 	{
@@ -120,6 +121,10 @@ public static class LineCommentPlanner
 		}
 
 		string newText = builder.ToString();
+
+		// An edit that replaces the lines with identical text would only add an undo step, so the plan is none.
+		if (string.Equals(snapshot.GetText(startLine.Offset, totalLineLength), newText, StringComparison.Ordinal))
+			return false;
 
 		// The post-edit selection covers the transformed content but not the final line's terminator.
 		edit = new LineCommentEdit(

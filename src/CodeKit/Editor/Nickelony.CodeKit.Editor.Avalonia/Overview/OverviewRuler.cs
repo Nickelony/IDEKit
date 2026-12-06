@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Overview;
 	"CA1001:Types that own disposable fields should be disposable",
 	Justification = "The ruler releases its bitmap when it leaves the visual tree, which is the one end of its life, so it has no second end to dispose."
 )]
-public partial class OverviewRuler : Control
+public sealed partial class OverviewRuler : Control
 {
 	private WriteableBitmap? _bitmap;
 

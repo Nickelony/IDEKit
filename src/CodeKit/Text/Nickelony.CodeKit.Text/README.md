@@ -45,7 +45,7 @@ TextPosition position = TextLineMap.Build(text).GetPosition(19);       // Line 1
 - **Offsets are zero-based UTF-16 code-unit indexes.** Line lengths and end offsets exclude terminators, and LF, CRLF and lone CR each end a line.
 - **Out-of-range input splits by type.** `StringTextSnapshot` and `TextRange` throw, and `TextLineMap` clamps.
 - **The line rules are public.** `LineTerminatorProbe` (the terminator at an offset, from
-  `LineTerminatorOperations` of `Nickelony.Toolkit.TextFiles`), `TextLineEnumerator`, `WhitespaceScan` and
+  `LineTerminatorOperations` of `Nickelony.Toolkit.TextFiles`), `TextLineReader`, `WhitespaceScan` and
   `EscapeRunProbe` give a host's scanner the snapshots' rules for terminators, lines, spaces and tabs, and
   escape runs. The two `ref struct` types cannot cross an `await` or sit in a field.
 - **A `default` `TextIncrementalEdit` carries `null` text.** Build an edit through its constructor, because the kernel reports a `null` text as a preparation issue.

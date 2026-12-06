@@ -123,7 +123,7 @@ internal sealed class SampleEditorContext : IDisposable
 		var hooks = new EditorCommandHooks
 		{
 			OpenDocumentAsync = OpenDocumentAsync,
-			TryRunCommandAsync = RunCommandAsync,
+			TryRunCommandAsync = TryRunCommandAsync,
 			ReadTextAsync = ReadTextAsync,
 			GetDocumentVersionAsync = GetDocumentVersionAsync,
 			GetDiagnosticsAsync = GetDiagnosticsAsync,
@@ -180,7 +180,7 @@ internal sealed class SampleEditorContext : IDisposable
 		}
 	}
 
-	private async Task<bool> RunCommandAsync(string id, CancellationToken cancellationToken)
+	private async Task<bool> TryRunCommandAsync(string id, CancellationToken cancellationToken)
 	{
 		CommandRunner runner = Runner ?? throw new CommandUnavailableException("The commands are not ready yet.");
 

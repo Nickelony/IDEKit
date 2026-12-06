@@ -1,11 +1,16 @@
 #nullable enable
+Nickelony.CodeKit.TextMate.Wpf.TextMateGrammarReadResult
+Nickelony.CodeKit.TextMate.Wpf.TextMateGrammarReadResult.Exception.get -> System.Exception?
+Nickelony.CodeKit.TextMate.Wpf.TextMateGrammarReadResult.Grammar.get -> TextMateSharp.Grammars.IGrammar?
+Nickelony.CodeKit.TextMate.Wpf.TextMateGrammarReadResult.Message.get -> string?
+Nickelony.CodeKit.TextMate.Wpf.TextMateGrammarReadResult.Succeeded.get -> bool
 Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession
 Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.Dispose() -> void
 Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.Theme.get -> Nickelony.CodeKit.TextMate.TextMateTokenTheme!
 Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.Theme.set -> void
+static Nickelony.CodeKit.TextMate.Wpf.TextMateGrammarReader.ReadFile(string! path) -> Nickelony.CodeKit.TextMate.Wpf.TextMateGrammarReadResult!
 static Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.Start(ICSharpCode.AvalonEdit.Rendering.TextView! textView, TextMateSharp.Grammars.IGrammar! grammar, Nickelony.CodeKit.TextMate.TextMateTokenTheme! theme, Microsoft.Extensions.Logging.ILogger? logger = null) -> Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession!
 Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.GetLineColors(int lineIndex) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Overview.LineColorRun>?
 Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.LineColorsChanged -> System.EventHandler<Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs!>?
 Nickelony.CodeKit.TextMate.Wpf.TextMateHighlightingSession.GetLineNumbersInsideStrings() -> System.Collections.Generic.IReadOnlySet<int>?
 Nickelony.CodeKit.TextMate.Wpf.TextMateGrammarReader
-static Nickelony.CodeKit.TextMate.Wpf.TextMateGrammarReader.ReadFile(string! path) -> TextMateSharp.Grammars.IGrammar!

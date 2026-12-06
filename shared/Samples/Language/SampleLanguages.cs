@@ -23,7 +23,8 @@ namespace Nickelony.Samples;
 /// of a Lua file.
 /// </para>
 /// <para>
-/// A malformed file throws when its language is first used, with the member that breaks the format in the message.
+/// A malformed manifest or configuration file throws when its language is first used, with the member that breaks the
+/// format in the message, and a grammar that cannot be read leaves the language without highlighting.
 /// </para>
 /// </remarks>
 internal sealed class SampleLanguages
@@ -86,13 +87,20 @@ internal sealed class SampleLanguages
 	/// </returns>
 	internal LanguageConfiguration? ConfigurationOf(SampleDocumentKind kind) => kind == SampleDocumentKind.Lua ? ConfigurationOf(LuaId) : null;
 
-	/// <summary>Reads the grammar of a language, once.</summary>
-	/// <returns>The grammar, or <see langword="null"/> when the language is unknown or names none.</returns>
+	/// <summary>Reads the grammar of a language and keeps it; a file that cannot be read is read again by the next call.</summary>
+	/// <returns>
+	/// The grammar, or <see langword="null"/> when the language is unknown, names none or names a file that cannot be read.
+	/// </returns>
 	internal IGrammar? GrammarOf(string languageId)
 	{
 		if (!_catalog.TryGetLanguage(languageId, out LanguageDefinition? language) || language.GrammarPath is not { } path)
 			return null;
 
-		return _grammars.GetOrAdd(languageId, _ => TextMateGrammarReader.ReadFile(path));
+		if (_grammars.TryGetValue(languageId, out IGrammar? cached))
+			return cached;
+
+		TextMateGrammarReadResult read = TextMateGrammarReader.ReadFile(path);
+
+		return read.Succeeded ? _grammars.GetOrAdd(languageId, read.Grammar) : null;
 	}
 }

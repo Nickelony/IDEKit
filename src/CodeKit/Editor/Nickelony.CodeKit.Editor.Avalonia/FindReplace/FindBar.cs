@@ -13,7 +13,7 @@ using Nickelony.Toolkit.Theming.Avalonia;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 
-public partial class FindBar : TemplatedControl
+public sealed partial class FindBar : TemplatedControl
 {
 	/// <summary>Identifies the <see cref="IsReplaceVisible"/> styled property.</summary>
 	public static readonly DirectProperty<FindBar, bool> IsReplaceVisibleProperty = AvaloniaProperty.RegisterDirect<FindBar, bool>(
@@ -199,6 +199,12 @@ public partial class FindBar : TemplatedControl
 	partial void AttachEngine()
 	{
 		_editor.SizeChanged += (_, _) => ApplyWidth();
+
+		_editor.PropertyChanged += (_, e) =>
+		{
+			if (e.Property == AvaloniaEdit.TextEditor.IsReadOnlyProperty)
+				ShowReplaceRow(IsReplaceVisible);
+		};
 
 		ApplyWidth();
 	}

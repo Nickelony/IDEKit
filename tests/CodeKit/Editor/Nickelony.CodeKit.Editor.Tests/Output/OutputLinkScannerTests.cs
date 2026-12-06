@@ -28,8 +28,8 @@ public sealed class OutputLinkScannerTests
 
 		OutputLink link = Scanner(s_game).Scan(line).Single();
 
-		Assert.AreEqual(0, link.Start);
-		Assert.AreEqual($"{s_game}(12,5)".Length, link.Length);
+		Assert.AreEqual(0, link.Range.Offset);
+		Assert.AreEqual($"{s_game}(12,5)".Length, link.Range.Length);
 		Assert.AreEqual(DocumentUri.FromLocalPath(s_game), FileTarget(link).DocumentUri);
 		Assert.AreEqual(new TextPosition(11, 4), FileTarget(link).Position);
 	}
@@ -49,7 +49,7 @@ public sealed class OutputLinkScannerTests
 	{
 		OutputLink link = Scanner(s_game).Scan($"{s_game}{place}: error CS0103").Single();
 
-		Assert.AreEqual($"{s_game}{place}".Length, link.Length);
+		Assert.AreEqual($"{s_game}{place}".Length, link.Range.Length);
 		Assert.AreEqual(new TextPosition(line, character), FileTarget(link).Position);
 	}
 
@@ -77,8 +77,8 @@ public sealed class OutputLinkScannerTests
 
 		OutputLink link = Scanner(s_game).Scan(line).Single();
 
-		Assert.AreEqual(line.IndexOf(s_game, StringComparison.Ordinal), link.Start);
-		Assert.AreEqual($"{s_game}:line 42".Length, link.Length);
+		Assert.AreEqual(line.IndexOf(s_game, StringComparison.Ordinal), link.Range.Offset);
+		Assert.AreEqual($"{s_game}:line 42".Length, link.Range.Length);
 		Assert.AreEqual(new TextPosition(41, 0), FileTarget(link).Position);
 	}
 
@@ -96,7 +96,7 @@ public sealed class OutputLinkScannerTests
 
 		OutputLink link = Scanner(s_script).Scan(line).Single();
 
-		Assert.AreEqual($"{s_script}:3:14".Length, link.Length);
+		Assert.AreEqual($"{s_script}:3:14".Length, link.Range.Length);
 		Assert.AreEqual(new TextPosition(2, 13), FileTarget(link).Position);
 	}
 
@@ -113,8 +113,8 @@ public sealed class OutputLinkScannerTests
 		OutputLink link = Scanner().Scan("see https://example.com/docs/page?x=1, then retry.").Single();
 
 		Assert.AreEqual(new Uri("https://example.com/docs/page?x=1"), ((OutputWebTarget)link.Target).Address);
-		Assert.AreEqual("https://example.com/docs/page?x=1".Length, link.Length);
-		Assert.AreEqual(4, link.Start);
+		Assert.AreEqual("https://example.com/docs/page?x=1".Length, link.Range.Length);
+		Assert.AreEqual(4, link.Range.Offset);
 	}
 
 	[TestMethod]
@@ -124,8 +124,8 @@ public sealed class OutputLinkScannerTests
 
 		OutputLink link = Scanner(s_game).Scan($"wrote {relative}.").Single();
 
-		Assert.AreEqual(6, link.Start);
-		Assert.AreEqual(relative.Length, link.Length);
+		Assert.AreEqual(6, link.Range.Offset);
+		Assert.AreEqual(relative.Length, link.Range.Length);
 		Assert.AreEqual(DocumentUri.FromLocalPath(s_game), FileTarget(link).DocumentUri);
 		Assert.IsNull(FileTarget(link).Position);
 	}
@@ -135,8 +135,8 @@ public sealed class OutputLinkScannerTests
 	{
 		OutputLink link = Scanner(s_game).Scan("failed in \"src/Game.cs\" twice").Single();
 
-		Assert.AreEqual(11, link.Start);
-		Assert.AreEqual("src/Game.cs".Length, link.Length);
+		Assert.AreEqual(11, link.Range.Offset);
+		Assert.AreEqual("src/Game.cs".Length, link.Range.Length);
 	}
 
 	[TestMethod]
@@ -151,8 +151,8 @@ public sealed class OutputLinkScannerTests
 
 		Assert.HasCount(2, links);
 		Assert.AreEqual(DocumentUri.FromLocalPath(s_project), FileTarget(links[1]).DocumentUri);
-		Assert.AreEqual(line.IndexOf(s_project, StringComparison.Ordinal), links[1].Start);
-		Assert.AreEqual(s_project.Length, links[1].Length);
+		Assert.AreEqual(line.IndexOf(s_project, StringComparison.Ordinal), links[1].Range.Offset);
+		Assert.AreEqual(s_project.Length, links[1].Range.Length);
 	}
 
 	[TestMethod]
@@ -161,7 +161,7 @@ public sealed class OutputLinkScannerTests
 		OutputLink link = Scanner(s_spaced).Scan($"   at Game.Run() in {s_spaced}:line 3").Single();
 
 		Assert.AreEqual(DocumentUri.FromLocalPath(s_spaced), FileTarget(link).DocumentUri);
-		Assert.AreEqual($"{s_spaced}:line 3".Length, link.Length);
+		Assert.AreEqual($"{s_spaced}:line 3".Length, link.Range.Length);
 	}
 
 	[TestMethod]
@@ -325,8 +325,8 @@ public sealed class OutputLinkScannerTests
 		Assert.IsInstanceOfType<OutputFileTarget>(links[0].Target);
 		Assert.IsInstanceOfType<OutputWebTarget>(links[1].Target);
 		Assert.IsInstanceOfType<OutputFileTarget>(links[2].Target);
-		Assert.IsLessThan(links[1].Start, links[0].Start);
-		Assert.IsLessThan(links[2].Start, links[1].Start);
+		Assert.IsLessThan(links[1].Range.Offset, links[0].Range.Offset);
+		Assert.IsLessThan(links[2].Range.Offset, links[1].Range.Offset);
 	}
 
 	[TestMethod]

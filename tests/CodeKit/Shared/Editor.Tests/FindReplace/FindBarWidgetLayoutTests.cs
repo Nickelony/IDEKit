@@ -611,21 +611,142 @@ public sealed class FindBarWidgetLayoutTests
 		}
 	}
 
+	[TestMethod]
+	public void AnOpenBar_LosesItsReplaceRowAtOnce_WhenTheEditorBecomesReadOnly()
+	{
+		(FindBar bar, TextEditor editor, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			Settle();
+
+			Assert.IsTrue(bar.IsReplaceVisible);
+			Assert.IsTrue(PartOf(bar, FindBar.ReplacePartName).IsEnabled);
+
+			editor.IsReadOnly = true;
+#if AVALONIA
+			Settle();
+
+			Assert.IsFalse(bar.IsReplaceVisible, "Avalonia reports the change of the property, so the row goes at once.");
+#else
+			// WPF has no change event to listen to without a handler that keeps the bar alive, so the next refresh of the states takes the row away.
+			bar.Query = new FindQuery("fo");
+			Settle();
+#endif
+
+			Assert.IsFalse(bar.IsReplaceVisible);
+			Assert.IsFalse(PartOf(bar, FindBar.ReplacePartName).IsEnabled);
+			Assert.IsFalse(PartOf(bar, FindBar.ReplaceAllPartName).IsEnabled);
+
+			editor.IsReadOnly = false;
+			Settle();
+
+			Assert.IsFalse(bar.IsReplaceVisible, "Clearing the state leaves the row to the user.");
+		}
+	}
+
+	[TestMethod]
+	public void TheReplaceButtons_DoNothing_OverAReadOnlyEditor()
+	{
+		(FindBar bar, TextEditor editor, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			bar.ReplaceText = "x";
+			Settle();
+
+			editor.IsReadOnly = true;
+			Settle();
+
+			// A click that still arrives, as through automation of a disabled button, is refused by the bar itself.
+			Click(PartOf(bar, FindBar.ReplacePartName));
+			Click(PartOf(bar, FindBar.ReplaceAllPartName));
+			Settle();
+
+			Assert.AreEqual("foo foo foo\nbar", editor.Text);
+		}
+	}
+
+#if AVALONIA
+	[TestMethod]
+	public void TheReplaceAllKey_DoesNothing_OverAReadOnlyEditor()
+	{
+		(FindBar bar, TextEditor editor, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			bar.ReplaceText = "x";
+			Settle();
+
+			editor.IsReadOnly = true;
+			Settle();
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(PartOf(bar, FindBar.FindInputPartName), Key.Enter, KeyModifiers.Control | KeyModifiers.Alt));
+			Settle();
+
+			Assert.AreEqual("foo foo foo\nbar", editor.Text, "The key is taken and writes nothing.");
+		}
+	}
+#endif
+
+	[TestMethod]
+	public void AHostThatRaisesItsOwnCancellation_EndsNothingButTheCallOfAClickOnNext()
+	{
+		(FindBar bar, TextEditor editor, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Host = new CancelingHost();
+			bar.Scope = FindScopeKind.OpenDocuments;
+			bar.Query = new FindQuery("foo");
+			editor.Select(8, 3);
+			Settle();
+
+			// The click path runs the step as an async void, so a cancellation that the host raises must not reach the dispatcher and end the application.
+			Click(PartOf(bar, FindBar.NextPartName));
+			Settle();
+
+			Assert.IsTrue(bar.IsOpen);
+		}
+	}
+
+	private sealed class CancelingHost : IFindHost
+	{
+		public bool Supports(FindScopeKind kind) => kind == FindScopeKind.OpenDocuments;
+
+		public FindBlock? GetBlock(int offset) => null;
+
+		public Task<bool> TryContinueInOtherDocumentAsync(FindScopeKind kind, FindBarState state, bool forward, CancellationToken cancellationToken) =>
+			Task.FromException<bool>(new OperationCanceledException("The host gave up."));
+
+		public Task FindAllAsync(FindScopeKind kind, FindBarState state, Nickelony.CodeKit.Text.TextRange? range, CancellationToken cancellationToken) =>
+			Task.CompletedTask;
+
+		public Task<int> ReplaceAllAsync(FindScopeKind kind, FindBarState state, CancellationToken cancellationToken) => Task.FromResult(0);
+	}
+
 	private sealed class ListingHost(List<FindScopeKind> listed) : IFindHost
 	{
 		public bool Supports(FindScopeKind kind) => false;
 
 		public FindBlock? GetBlock(int offset) => null;
 
-		public Task<bool> TryContinueInOtherDocumentAsync(FindScopeKind kind, FindBarState state, bool forward) => Task.FromResult(false);
+		public Task<bool> TryContinueInOtherDocumentAsync(FindScopeKind kind, FindBarState state, bool forward, CancellationToken cancellationToken) =>
+			Task.FromResult(false);
 
-		public Task FindAllAsync(FindScopeKind kind, FindBarState state, Nickelony.CodeKit.Text.TextRange? range)
+		public Task FindAllAsync(FindScopeKind kind, FindBarState state, Nickelony.CodeKit.Text.TextRange? range, CancellationToken cancellationToken)
 		{
 			listed.Add(kind);
 
 			return Task.CompletedTask;
 		}
 
-		public Task<int> ReplaceAllAsync(FindScopeKind kind, FindBarState state) => Task.FromResult(0);
+		public Task<int> ReplaceAllAsync(FindScopeKind kind, FindBarState state, CancellationToken cancellationToken) => Task.FromResult(0);
 	}
 }

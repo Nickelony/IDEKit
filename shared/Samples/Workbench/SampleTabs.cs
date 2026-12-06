@@ -643,7 +643,7 @@ internal sealed class SampleTabs : IDisposable
 		foreach (SamplePane pane in Panes)
 		{
 			pane.Editor.FontSize = settings.FontSize;
-			pane.Session.Editing.DetectIndentation(settings.TabSize);
+			pane.Session.Editing.ApplyDetectedIndentation(settings.TabSize);
 			pane.Session.ApplyHoverDelay(settings.HoverDelay);
 		}
 
@@ -1053,7 +1053,7 @@ internal sealed class SampleTabs : IDisposable
 		session.Editing.Zoomed += (_, _) => FollowZoom(editor);
 
 		// The text shows how it indents, and the tab size of the settings serves where it shows nothing.
-		session.Editing.DetectIndentation(Settings.TabSize);
+		session.Editing.ApplyDetectedIndentation(Settings.TabSize);
 
 		var view = new EditorDocumentView($"{path} #{++_viewCount}", editor, s_publishDebounceDelay);
 		var pane = new SamplePane(editor, session, view, instance);

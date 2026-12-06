@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -28,16 +30,24 @@ internal static class SidecarLineFile
 	/// An empty set deletes the sidecar (deleting a missing one is not an error), while a non-empty set with no number
 	/// at or above one is a caller bug: the save fails and the existing sidecar is left untouched.
 	/// </remarks>
-	internal static bool Save(string filePath, IEnumerable<int> lineNumbers, string sidecarExtension) =>
-		SaveWithFileSystem(filePath, lineNumbers, sidecarExtension, fileSystem: SidecarFileSystem.Default);
+	internal static bool Save(string filePath, IEnumerable<int> lineNumbers, string sidecarExtension, ILogger? logger = null) =>
+		SaveWithFileSystem(filePath, lineNumbers, sidecarExtension, fileSystem: SidecarFileSystem.Default, logger);
 
 	/// <summary>
 	/// Saves the supplied line numbers through an injected file-operations implementation, so the failure mapping
 	/// can be exercised without a platform-specific file-system failure.
 	/// </summary>
-	internal static bool SaveWithFileSystem(string filePath, IEnumerable<int> lineNumbers, string sidecarExtension, ISidecarFileSystem fileSystem)
+	internal static bool SaveWithFileSystem(
+		string filePath,
+		IEnumerable<int> lineNumbers,
+		string sidecarExtension,
+		ISidecarFileSystem fileSystem,
+		ILogger? logger = null
+	)
 	{
 		ValidateExtension(sidecarExtension);
+
+		logger ??= NullLogger.Instance;
 
 		if (string.IsNullOrWhiteSpace(filePath) || Path.EndsInDirectorySeparator(filePath))
 			return false;
@@ -50,7 +60,7 @@ internal static class SidecarLineFile
 		string sidecarPath = GetSidecarPath(filePath, sidecarExtension);
 
 		if (orderedLineNumbers.Length > 0)
-			return TryReplaceSidecar(sidecarPath, orderedLineNumbers, fileSystem);
+			return TryReplaceSidecar(sidecarPath, orderedLineNumbers, fileSystem, logger);
 
 		try
 		{
@@ -61,6 +71,7 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
+			logger.LogWarning(exception, "The bookmarks sidecar {SidecarPath} could not be deleted, so the save failed.", sidecarPath);
 			return false;
 		}
 	}
@@ -73,7 +84,7 @@ internal static class SidecarLineFile
 	/// A staged file that the writer kept holds the only copy of lines that stay in memory and that the next
 	/// save writes again, so it is deleted and does not stay in the folder of the document.
 	/// </remarks>
-	private static bool TryReplaceSidecar(string sidecarPath, IReadOnlyList<int> orderedLineNumbers, ISidecarFileSystem fileSystem)
+	private static bool TryReplaceSidecar(string sidecarPath, IReadOnlyList<int> orderedLineNumbers, ISidecarFileSystem fileSystem, ILogger logger)
 	{
 		try
 		{
@@ -82,6 +93,8 @@ internal static class SidecarLineFile
 			if (result.Outcome is AtomicWriteOutcome.Written)
 				return true;
 
+			logger.LogWarning(result.Exception, "The bookmarks sidecar {SidecarPath} was not written: {Outcome}.", sidecarPath, result.Outcome);
+
 			if (result.StagedFilePath is { } stagedPath)
 				fileSystem.Delete(stagedPath);
 
@@ -89,6 +102,7 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
+			logger.LogWarning(exception, "The bookmarks sidecar {SidecarPath} could not be written.", sidecarPath);
 			return false;
 		}
 	}
@@ -116,8 +130,8 @@ internal static class SidecarLineFile
 	/// The line numbers are empty when none were stored. A hand-edited sidecar restores
 	/// the shape <see cref="Save"/> writes, because <see cref="SidecarLineSerializer"/> parses it tolerantly.
 	/// </remarks>
-	internal static bool TryRestore(string filePath, string sidecarExtension, out IReadOnlyList<int> lineNumbers) =>
-		TryRestoreWithFileSystem(filePath, sidecarExtension, out lineNumbers, fileSystem: SidecarFileSystem.Default);
+	internal static bool TryRestore(string filePath, string sidecarExtension, out IReadOnlyList<int> lineNumbers, ILogger? logger = null) =>
+		TryRestoreWithFileSystem(filePath, sidecarExtension, out lineNumbers, fileSystem: SidecarFileSystem.Default, logger);
 
 	/// <summary>
 	/// Restores the persisted line numbers through an injected file-operations implementation, so the failure mapping
@@ -127,10 +141,13 @@ internal static class SidecarLineFile
 		string filePath,
 		string sidecarExtension,
 		out IReadOnlyList<int> lineNumbers,
-		ISidecarFileSystem fileSystem
+		ISidecarFileSystem fileSystem,
+		ILogger? logger = null
 	)
 	{
 		ValidateExtension(sidecarExtension);
+
+		logger ??= NullLogger.Instance;
 
 		lineNumbers = [];
 
@@ -140,7 +157,13 @@ internal static class SidecarLineFile
 		string sidecarPath = GetSidecarPath(filePath, sidecarExtension);
 
 		if (!fileSystem.FileExists(sidecarPath))
-			return !fileSystem.DirectoryExists(sidecarPath);
+		{
+			if (!fileSystem.DirectoryExists(sidecarPath))
+				return true;
+
+			logger.LogWarning("A folder occupies the bookmarks sidecar path {SidecarPath}, so no bookmarks were loaded.", sidecarPath);
+			return false;
+		}
 
 		try
 		{
@@ -151,6 +174,7 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
+			logger.LogWarning(exception, "The bookmarks sidecar {SidecarPath} could not be read.", sidecarPath);
 			return false;
 		}
 
@@ -187,16 +211,24 @@ internal static class SidecarLineFile
 	/// at the new path.
 	/// </para>
 	/// </remarks>
-	internal static bool Rename(string oldFilePath, string newFilePath, string sidecarExtension) =>
-		RenameWithFileSystem(oldFilePath, newFilePath, sidecarExtension, fileSystem: SidecarFileSystem.Default);
+	internal static bool Rename(string oldFilePath, string newFilePath, string sidecarExtension, ILogger? logger = null) =>
+		RenameWithFileSystem(oldFilePath, newFilePath, sidecarExtension, fileSystem: SidecarFileSystem.Default, logger);
 
 	/// <summary>
 	/// Moves the sidecar through an injected file-operations implementation, so the failure mapping can be exercised
 	/// without a platform-specific file-system failure.
 	/// </summary>
-	internal static bool RenameWithFileSystem(string oldFilePath, string newFilePath, string sidecarExtension, ISidecarFileSystem fileSystem)
+	internal static bool RenameWithFileSystem(
+		string oldFilePath,
+		string newFilePath,
+		string sidecarExtension,
+		ISidecarFileSystem fileSystem,
+		ILogger? logger = null
+	)
 	{
 		ValidateExtension(sidecarExtension);
+
+		logger ??= NullLogger.Instance;
 
 		if (
 			string.IsNullOrWhiteSpace(oldFilePath)
@@ -220,10 +252,11 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
+			logger.LogWarning(exception, "The bookmarks sidecar of {OldFilePath} could not be moved to {NewFilePath}.", oldFilePath, newFilePath);
 			return false;
 		}
 
-		if (!TryRestoreWithFileSystem(filePath: oldFilePath, sidecarExtension, out IReadOnlyList<int> lineNumbers, fileSystem))
+		if (!TryRestoreWithFileSystem(filePath: oldFilePath, sidecarExtension, out IReadOnlyList<int> lineNumbers, fileSystem, logger))
 			return false;
 
 		try
@@ -247,10 +280,11 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
+			logger.LogWarning(exception, "The bookmarks sidecar of {OldFilePath} could not be moved to {NewFilePath}.", oldFilePath, newFilePath);
 			return false;
 		}
 
-		return WriteThenDeleteSidecar(oldSidecarPath, newFilePath, lineNumbers, sidecarExtension, fileSystem);
+		return WriteThenDeleteSidecar(oldSidecarPath, newFilePath, lineNumbers, sidecarExtension, fileSystem, logger);
 	}
 
 	// The move between volumes copies and deletes, so the numbers are written to the new sidecar through the atomic writer and the old
@@ -260,10 +294,11 @@ internal static class SidecarLineFile
 		string newFilePath,
 		IReadOnlyList<int> lineNumbers,
 		string sidecarExtension,
-		ISidecarFileSystem fileSystem
+		ISidecarFileSystem fileSystem,
+		ILogger logger
 	)
 	{
-		if (!SaveWithFileSystem(filePath: newFilePath, lineNumbers, sidecarExtension, fileSystem))
+		if (!SaveWithFileSystem(filePath: newFilePath, lineNumbers, sidecarExtension, fileSystem, logger))
 			return false;
 
 		try
@@ -273,6 +308,7 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
+			logger.LogWarning(exception, "The old bookmarks sidecar {SidecarPath} could not be deleted after its numbers were copied.", oldSidecarPath);
 			return false;
 		}
 	}

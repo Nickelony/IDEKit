@@ -1051,8 +1051,13 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Editor: IndentationCaretMode",
+			"scenario: A host passes Anchored to a conversion of the indentation to let the anchors of the engine place the caret, instead of keeping its visual column (EditorUsageEditingGuide)."
+		),
+
+		(
 			"CodeKit.Text: ITextEditVersionSource",
-			"adopter: tomb-gate4 TextEditorWorkspaceView implements it so a prepared batch can detect a stale document."
+			"scenario: A view of a document that shows no editor takes part in the edit-target contract through the read half of ITextEditVersionTarget, which hands out the change stamp (EditorUsageGuide)."
 		),
 
 		(
