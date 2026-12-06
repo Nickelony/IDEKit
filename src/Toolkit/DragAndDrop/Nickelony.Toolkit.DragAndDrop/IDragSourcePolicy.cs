@@ -31,8 +31,8 @@ public interface IDragSourcePolicy
 	/// <summary>Returns the text of the drag preview.</summary>
 	/// <param name="items">The items to drag.</param>
 	/// <returns>
-	/// The text, or <see langword="null"/> for the label of the first item, followed by the count
-	/// when there are several.
+	/// The text, or <see langword="null"/> for the label of the item when one item is dragged and the count text of
+	/// <see cref="DragOptions.ItemCountFormat"/> when several are.
 	/// </returns>
 	string? GetDragLabel(IReadOnlyList<object> items);
 
