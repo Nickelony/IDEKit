@@ -10,7 +10,7 @@ owns the model that all of them use.
 `Nickelony.Toolkit.Commands`. The undo package references no command package, so an application without the
 command runner can use the undo package alone:
 
-- **It registers `edit.undo` and `edit.redo`** over the active history, and binds no key. An editor routes its
+- **It creates `edit.undo` and `edit.redo`** over the active history, and binds no key. An editor routes its
   own gesture through the recorder ([section 3.3 of the editor
   adapters](UndoHistoryAdaptersDesign.md#33-routing-the-engines-own-gesture)), and a tree list keeps its own
   key handler.

@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.Undo.Commands
 
-**The undo and redo commands of a command runner** in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. The package registers `edit.undo` and `edit.redo` over the active history of a `Nickelony.Toolkit.Undo` tracker, titles them with the next step, and opens the undo group of every command run.
+**The undo and redo commands of a command runner** in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. The package creates `edit.undo` and `edit.redo` over the active history of a `Nickelony.Toolkit.Undo` tracker, for the host to add to its catalog, titles them with the next step, and supplies the undo group of every command run.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Undo.Commands.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Undo.Commands)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -56,6 +56,7 @@ await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId)); // U
 - **The answer is data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, a canceled one ends the run as canceled, and a failed one ends it as failed.
 - **A command can return its inverse.** `UndoableCommandFactory` records the entry that the handler answers with, and the caller sees only the typed answer.
 - **Notifications are coalesced.** A history raises `Changed` for every keystroke, and the set tells the runner once for each turn of the dispatcher in `UndoCommandOptions`.
+- **Attach the runner.** Pass `BeginGroup` as `CommandRunnerOptions.BeginUndoGroup`, then `Attach` the runner once it exists, or the titles and the availability never refresh.
 
 The [undo guide](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoGuide.md#the-command-bridge) owns the rules, and the [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#one-run-is-one-undo-step) the group of a run.
 

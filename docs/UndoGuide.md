@@ -217,8 +217,8 @@ The histories of the other packages live in the same tracker, so one undo order 
 
 ## The command bridge
 
-`Nickelony.Toolkit.Undo.Commands` registers `edit.undo` and `edit.redo` over the active history of a tracker. The undo
-package references no command package, and the command runner references no undo package.
+`Nickelony.Toolkit.Undo.Commands` creates `edit.undo` and `edit.redo` over the active history of a tracker, for the host to
+add to its catalog. The undo package references no command package, and the command runner references no undo package.
 
 ```csharp
 using Nickelony.Toolkit.Commands;
@@ -244,7 +244,8 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 - **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, which names the
   blocking step of a refusal. A canceled run ends as canceled, and a failed run throws, so `CommandRunCompleted` reports it.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the runner once for
-  each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles again.
+  each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles again. A set that no
+  `Attach` connected to a runner tells nobody, so the titles and the availability never refresh.
 - **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the history, such as one
   that first has the views of a document publish what they hold back.
 - **A command can return its inverse.** `UndoableCommandFactory.Create` takes a handler that answers an `UndoableAnswer` with
