@@ -184,6 +184,35 @@ public sealed class ExclusiveFileLockTests
 	}
 
 	[TestMethod]
+	public async Task AcquireAsync_WhenTheHolderReleasesWhileAnotherHandleIsOpen_WaitsOutTheDeletePendingFileAndTakesTheLock()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("project.lock");
+
+		ExclusiveFileLock held = ExclusiveFileLock.Acquire(path, "holder-one"u8).Lock!;
+
+		Task<ExclusiveFileLockResult> waiting = ExclusiveFileLock.AcquireAsync(path, TimeSpan.FromSeconds(30.0), "holder-two"u8.ToArray(), Token);
+
+		await Task.Delay(150, Token);
+
+		// The handle that a contender opens to read the holder, which keeps the released file delete-pending on Windows.
+		using var reader = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
+		held.Dispose();
+
+		await Task.Delay(350, Token);
+		Assert.IsFalse(waiting.IsCompleted, "The wait goes on while the released file is refused, and the time is not up.");
+
+		reader.Dispose();
+
+		ExclusiveFileLockResult result = await waiting;
+
+		Assert.AreEqual(ExclusiveFileLockOutcome.Acquired, result.Outcome);
+
+		result.Lock!.Dispose();
+	}
+
+	[TestMethod]
 	public async Task AcquireAsync_WhenTheTokenIsCanceledWhileWaiting_ReportsCanceledAndDoesNotThrow()
 	{
 		using var temp = new TemporaryFolder();

@@ -111,10 +111,12 @@ switch (result.Outcome)
 - **A failure is a result.** A folder that refuses the file ends as `Unavailable` with the exception, and the call throws only for a
   blank path. `HeldByOther` carries the sharing error that showed the lock held, in `Exception`.
 - **Asynchronous code waits with `AcquireAsync`.** `ExclusiveFileLock.AcquireAsync(path, timeout, holderData, cancellationToken)`
-  takes the lock as `Acquire` does and, while another process holds it, tries again every 100 milliseconds with an
-  asynchronous delay. A timeout ends as `HeldByOther` with the holder data and the last error, `Unavailable` ends the wait at
-  once, and a canceled token ends it as `Canceled`; none of them throws. `TimeSpan.Zero` tries once, and
-  `Timeout.InfiniteTimeSpan` waits until the token is canceled. `CrossProcessGate` of `Nickelony.Toolkit.AsyncCoordination` has
+  takes the lock as `Acquire` does and, while another process holds it or the file refuses a try, tries again every 100
+  milliseconds with an asynchronous delay. A refused file is tried again because the error can clear in a moment, as while a
+  holder that lets go leaves the file delete-pending behind another open handle. A timeout ends with the result of the last
+  try, `HeldByOther` with the holder data or `Unavailable`, and the exception of that try; a folder that cannot be made ends
+  the wait at once as `Unavailable`, and a canceled token ends it as `Canceled`; none of them throws. `TimeSpan.Zero` tries
+  once, and `Timeout.InfiniteTimeSpan` waits until the lock is taken or the token is canceled. `CrossProcessGate` of `Nickelony.Toolkit.AsyncCoordination` has
   no awaitable form, because a mutex belongs to the thread that took it, so an async caller uses this lock.
 - **The lock guards among the processes that use it.** A process that ignores the lock file is not stopped.
 - **A contender on Linux or macOS reads no holder.** The lock there is the exclusive advisory lock of the file, which also

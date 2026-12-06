@@ -89,8 +89,8 @@ public sealed class ExclusiveFileLock : IDisposable
 	}
 
 	/// <summary>
-	/// Takes the lock as <see cref="Acquire"/> does, and while another process holds it, tries again with an asynchronous delay
-	/// until the lock is free or the time is up.
+	/// Takes the lock as <see cref="Acquire"/> does, and while another process holds it or the file refuses a try, tries again
+	/// with an asynchronous delay until the lock is taken or the time is up.
 	/// </summary>
 	/// <param name="path">The path of the lock file, whose folder is created when it is absent.</param>
 	/// <param name="timeout">
@@ -102,10 +102,12 @@ public sealed class ExclusiveFileLock : IDisposable
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the wait.</param>
 	/// <returns>
-	/// The lock, as <see cref="Acquire"/> reports it. <see cref="ExclusiveFileLockOutcome.HeldByOther"/> says that the time was
-	/// up while another process held the lock, with the holder data and the error of the last attempt;
-	/// <see cref="ExclusiveFileLockOutcome.Unavailable"/> ends the wait at once, because a delay cannot fix it; and
-	/// <see cref="ExclusiveFileLockOutcome.Canceled"/> says that the token ended the wait.
+	/// The lock, as <see cref="Acquire"/> reports it. When the time is up, the result of the last attempt:
+	/// <see cref="ExclusiveFileLockOutcome.HeldByOther"/> with the holder data and the error of that attempt, or
+	/// <see cref="ExclusiveFileLockOutcome.Unavailable"/> with its error. A file that refuses a try is tried again, because
+	/// the error can clear in a moment, as while a holder that lets go leaves the file delete-pending behind another open
+	/// handle. <see cref="ExclusiveFileLockOutcome.Unavailable"/> ends the wait at once only when the folder of the lock file
+	/// cannot be made, and <see cref="ExclusiveFileLockOutcome.Canceled"/> says that the token ended the wait.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
@@ -114,8 +116,10 @@ public sealed class ExclusiveFileLock : IDisposable
 	/// <remarks>
 	/// A timeout is a result and not an exception. Use this member where code awaits and cannot hold a thread for the wait, as it
 	/// can with <c>Nickelony.Toolkit.AsyncCoordination.Threading.CrossProcessGate</c>, whose mutex belongs to the thread that
-	/// took it. Each attempt opens the file on the calling thread, which is quick, and the delays between attempts are
-	/// asynchronous. The call never throws for an I/O or an authorization error, and never for the token.
+	/// took it. The first attempt runs on the calling thread before the call returns; the later ones run on a pool thread after an
+	/// asynchronous delay of 100 milliseconds, which a lock between processes does not need to be shorter than. With
+	/// <see cref="Timeout.InfiniteTimeSpan"/> the wait ends only when the lock is taken or the token is canceled. The call never
+	/// throws for an I/O or an authorization error, and never for the token.
 	/// </remarks>
 	public static Task<ExclusiveFileLockResult> AcquireAsync(
 		string path,
@@ -128,7 +132,18 @@ public sealed class ExclusiveFileLock : IDisposable
 		ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
 		if (timeout < TimeSpan.Zero && timeout != Timeout.InfiniteTimeSpan)
-			throw new ArgumentOutOfRangeException(nameof(timeout), timeout, "The timeout is not negative, and the infinite timeout is Timeout.InfiniteTimeSpan.");
+			throw new ArgumentOutOfRangeException(nameof(timeout), timeout, "The timeout is negative and is not Timeout.InfiniteTimeSpan.");
+
+		// The folder is made once, and a folder that cannot be made ends the wait at once, because a delay does not fix it.
+		try
+		{
+			if (System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path)) is { Length: > 0 } folder)
+				_ = Directory.CreateDirectory(folder);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
+		{
+			return Task.FromResult(new ExclusiveFileLockResult(ExclusiveFileLockOutcome.Unavailable, Exception: exception));
+		}
 
 		return AcquireCoreAsync(path, timeout, holderData, cancellationToken);
 	}
@@ -152,8 +167,9 @@ public sealed class ExclusiveFileLock : IDisposable
 
 			ExclusiveFileLockResult attempt = Acquire(path, holderData.Span);
 
-			// Another process holds the lock, which a delay can fix; any other end is final.
-			if (attempt.Outcome is not ExclusiveFileLockOutcome.HeldByOther)
+			// Another process holds the lock, or the file refuses a try, as it does while a holder that let go is still delete-pending
+			// behind another open handle; a delay fixes both, so only a lock taken ends the wait before the time is up.
+			if (attempt.Outcome is ExclusiveFileLockOutcome.Acquired)
 				return attempt;
 
 			TimeSpan delay = s_retryInterval;
