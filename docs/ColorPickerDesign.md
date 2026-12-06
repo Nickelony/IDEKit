@@ -77,7 +77,7 @@ a host places it in its own layout.
 The template of `ColorPicker` names these parts, and each is optional: `PART_Square`, `PART_HueSlider`,
 `PART_AlphaSlider`, `PART_IntensitySlider`, `PART_HexField`, `PART_RedField`, `PART_GreenField`, `PART_BlueField`,
 `PART_AlphaField`, `PART_IntensityField`, `PART_Recent`, `PART_Palettes`, `PART_Current`, `PART_Opening`,
-`PART_Expander`, `PART_Accept` and `PART_Cancel`. The fields are text boxes, so the style of a host reaches them.
+`PART_Accept` and `PART_Cancel`. The fields are text boxes, so the style of a host reaches them.
 `PART_Palettes` is an items control whose default template shows one `ColorSwatchGrid` under the name of each
 palette, and a grid inside any part reports to the picker through a routed event.
 

@@ -93,10 +93,10 @@ public interface IQuickPickProvider
 	/// </summary>
 	/// <remarks>
 	/// The controller listens while the provider is the mode of the open session, and maps each raise to
-	/// <see cref="QuickPickController.RequestRefresh"/>, so the event may be raised on any thread, the active item stays when
+	/// <c>QuickPickController.RequestRefresh</c>, so the event may be raised on any thread, the active item stays when
 	/// the new answer holds it, and a burst of raises costs one query. A provider whose candidates never change
 	/// by themselves leaves the default alone, and a host that watches such a provider calls
-	/// <see cref="QuickPickController.RequestRefresh"/> itself.
+	/// <c>QuickPickController.RequestRefresh</c> itself.
 	/// </remarks>
 	event EventHandler? ItemsChanged
 	{
@@ -182,8 +182,9 @@ public interface IQuickPickProvider
 	/// <remarks>
 	/// The controller calls this member on its dispatcher thread once per stay
 	/// in the mode: after the session ended, with or without an accept, and after typed text switched to another mode.
-	/// It runs after <see cref="CancelPreview"/> and before <see cref="AcceptAsync"/>, so an accept uses the item
-	/// and not what the provider kept. The mode starts a new stay with its next query.
+	/// It runs after <see cref="CancelPreview"/> when the session ends without an accept or typed text leaves the mode,
+	/// and before <see cref="AcceptAsync"/> on an accept, which never calls <see cref="CancelPreview"/>, so an accept uses
+	/// the item and not what the provider kept. The mode starts a new stay with its next query.
 	/// </remarks>
 	void OnDeactivated() { }
 }

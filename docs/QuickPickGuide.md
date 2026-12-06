@@ -160,8 +160,10 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   preview changed. An accept never calls `CancelPreview`, so the accept keeps the preview.
 - **`OnDeactivated` ends a stay in the mode.** The controller calls it once after the session ended, with or without
   an accept, and after the typed text switched to another mode.
-- **`OnDeactivated` runs between `CancelPreview` and `AcceptAsync`.** A provider releases what it kept for the stay
-  there, such as a request in flight.
+- **`OnDeactivated` follows `CancelPreview` and precedes `AcceptAsync`.** When the session ends without an accept,
+  or typed text leaves the mode, `CancelPreview` runs first and `OnDeactivated` second. An accept never calls
+  `CancelPreview`, so `OnDeactivated` runs before `AcceptAsync`. A provider releases what it kept for the stay in it,
+  such as a request in flight.
 - **`QueryDebounceDelay` sets how long typed text rests before a query.** A mode that costs a request to a
   server returns a longer delay than the controller's, and `null`, the default, keeps the delay of the
   controller.

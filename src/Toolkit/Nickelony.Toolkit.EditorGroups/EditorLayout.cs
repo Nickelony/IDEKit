@@ -905,7 +905,7 @@ public sealed class EditorLayout
 	}
 
 	/// <summary>
-	/// Writes the groups, their tabs and the windows as plain records that the host serializes with its own context.
+	/// Reads the groups, their tabs and the windows as plain records that the host serializes with its own context.
 	/// </summary>
 	/// <returns>The state, which <see cref="Restore"/> reads.</returns>
 	public EditorLayoutState Capture() => EditorLayoutStateConversion.ToState(this);
