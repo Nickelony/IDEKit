@@ -130,8 +130,8 @@ the profile apply only to a client that the provider creates.
   - `Hooks.ClientCompletionEditFactory`, when set, receives the command of a completion item whose command the
     server does not execute, as a `ClientCompletionCommand`. It returns the `ClientCompletionEdit` that the
     item commits in place of its own edit. Without the hook, the provider drops such a command.
-- A host that needs the `InitializeRequestTimeout`/`ShutdownRequestTimeout`/`DisposeWaitTimeout` budgets
-  builds the client itself.
+- `LanguageServerFeatureProviderOptions` carries the `InitializeRequestTimeout`, `ShutdownRequestTimeout` and
+  `DisposeWaitTimeout` budgets of the client that the provider creates, with the client's defaults.
 - The `logger` goes to the client, so its connection and server-message diagnostics reach the host's logger.
 - Declare the capability delta as a `LanguageServerClientCapabilitiesOptions.Default with { ... }` value.
   Build the settings document, and any initialization options that depend on the session options, in dedicated

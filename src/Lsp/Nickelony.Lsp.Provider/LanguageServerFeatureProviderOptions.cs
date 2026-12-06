@@ -21,6 +21,10 @@ public sealed record LanguageServerFeatureProviderOptions
 	private TimeSpan _serverRestartWindow = TimeSpan.FromMinutes(5);
 	private int _maxTrackedIdleDocuments = 16;
 
+	private TimeSpan _initializeRequestTimeout = LanguageServerClientOptions.Default.InitializeRequestTimeout;
+	private TimeSpan _shutdownRequestTimeout = LanguageServerClientOptions.Default.ShutdownRequestTimeout;
+	private TimeSpan _disposeWaitTimeout = LanguageServerClientOptions.Default.DisposeWaitTimeout;
+
 	private TimeSpan _refreshDebounceDelay = TimeSpan.FromMilliseconds(150);
 	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.LocalOnly;
 	private LanguageServerOutputOptions _serverOutput = LanguageServerOutputOptions.Default;
@@ -379,6 +383,57 @@ public sealed record LanguageServerFeatureProviderOptions
 	{
 		get => _hangReport;
 		init => _hangReport = value ?? throw new ArgumentNullException(nameof(HangReport));
+	}
+
+	/// <summary>
+	/// The time startup waits for the server to answer the <c>initialize</c> request; defaults to the client's 20 seconds.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is zero, negative, infinite, or longer than the timer-based cancellation limit.
+	/// </exception>
+	/// <remarks>
+	/// It is <see cref="LanguageServerClientOptions.InitializeRequestTimeout"/> of the client the provider creates,
+	/// which describes what a timeout does. It applies only to a client that the provider creates; a client that the host
+	/// built itself takes its own <see cref="LanguageServerClientOptions"/>.
+	/// </remarks>
+	public TimeSpan InitializeRequestTimeout
+	{
+		get => _initializeRequestTimeout;
+		init => _initializeRequestTimeout = (LanguageServerClientOptions.Default with { InitializeRequestTimeout = value }).InitializeRequestTimeout;
+	}
+
+	/// <summary>
+	/// The time graceful shutdown waits for the server to answer the <c>shutdown</c> request; defaults to the client's
+	/// 3 seconds.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is zero, negative, infinite, or longer than the timer-based cancellation limit.
+	/// </exception>
+	/// <remarks>
+	/// It is <see cref="LanguageServerClientOptions.ShutdownRequestTimeout"/> of the client the provider creates.
+	/// It applies only to a client that the provider creates.
+	/// </remarks>
+	public TimeSpan ShutdownRequestTimeout
+	{
+		get => _shutdownRequestTimeout;
+		init => _shutdownRequestTimeout = (LanguageServerClientOptions.Default with { ShutdownRequestTimeout = value }).ShutdownRequestTimeout;
+	}
+
+	/// <summary>
+	/// The time disposal waits for background connection work to quiesce before teardown continues; defaults to
+	/// the client's 5 seconds.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is zero, negative, infinite, or longer than the timer-based cancellation limit.
+	/// </exception>
+	/// <remarks>
+	/// It is <see cref="LanguageServerClientOptions.DisposeWaitTimeout"/> of the client the provider creates.
+	/// It applies only to a client that the provider creates.
+	/// </remarks>
+	public TimeSpan DisposeWaitTimeout
+	{
+		get => _disposeWaitTimeout;
+		init => _disposeWaitTimeout = (LanguageServerClientOptions.Default with { DisposeWaitTimeout = value }).DisposeWaitTimeout;
 	}
 
 	/// <summary>

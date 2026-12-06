@@ -177,6 +177,12 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileUriAuthority.get
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileUriAuthority.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HangReport.get -> Nickelony.Lsp.Client.HangReportOptions!
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HangReport.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.InitializeRequestTimeout.get -> System.TimeSpan
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.InitializeRequestTimeout.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ShutdownRequestTimeout.get -> System.TimeSpan
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ShutdownRequestTimeout.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.DisposeWaitTimeout.get -> System.TimeSpan
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.DisposeWaitTimeout.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxConsecutiveStartupFailures.get -> int
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxConsecutiveStartupFailures.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HonorDynamicRegistration.get -> bool
