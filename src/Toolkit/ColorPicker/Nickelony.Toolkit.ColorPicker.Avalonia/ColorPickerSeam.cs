@@ -214,6 +214,25 @@ internal static class ColorPickerSeam
 		return new ActionSubscription(() => field.LostFocus -= Handler);
 	}
 
+	/// <summary>Calls back when the wheel turns over a text box, before the text box handles it.</summary>
+	/// <param name="field">The text box.</param>
+	/// <param name="turned">
+	/// The callback, which receives the notches of the turn, positive away from the user, and answers whether it used
+	/// them, which handles the event.
+	/// </param>
+	internal static IDisposable SubscribeWheel(TextBox field, Func<double, bool> turned)
+	{
+		void Handler(object? sender, PointerWheelEventArgs e)
+		{
+			if (turned(e.Delta.Y))
+				e.Handled = true;
+		}
+
+		field.AddHandler(InputElement.PointerWheelChangedEvent, Handler, RoutingStrategies.Tunnel);
+
+		return new ActionSubscription(() => field.RemoveHandler(InputElement.PointerWheelChangedEvent, Handler));
+	}
+
 	/// <summary>Calls back when a button is clicked.</summary>
 	/// <param name="button">The button.</param>
 	/// <param name="clicked">The callback.</param>

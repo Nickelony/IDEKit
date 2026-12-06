@@ -37,7 +37,9 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// </para>
 /// <para>
 /// A part changes <see cref="LiveColor"/>
-/// and nothing else, and <see cref="Commit"/> and <see cref="Cancel"/> are the only ways to end an edit.
+/// and nothing else, unless <see cref="UpdatesColorLive"/> makes <see cref="Color"/> follow it, and
+/// <see cref="Commit"/> and <see cref="Cancel"/> are the only ways to end an edit.
+/// The channel fields step with the arrow keys, the Page keys and the mouse wheel.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ColorPickerGuide.md">guide</see> describes
 /// the gestures.
 /// </para>
@@ -61,6 +63,12 @@ public sealed partial class ColorPicker
 	internal const string AcceptPartName = "PART_Accept";
 	internal const string CancelPartName = "PART_Cancel";
 
+	// The steps of a channel field: the arrow keys and a notch of the wheel move a channel by the small step, and the Page keys by the large one.
+	internal const int ChannelStep = 1;
+	internal const int ChannelPageStep = 16;
+	internal const double IntensityStep = 1.0;
+	internal const double IntensityPageStep = 10.0;
+
 	private readonly List<IDisposable> _partSubscriptions = [];
 	private readonly Dictionary<TextBox, string> _shownTexts = [];
 
@@ -69,10 +77,20 @@ public sealed partial class ColorPicker
 
 	private bool _isRefreshing;
 	private bool _isCommitting;
+	private bool _isFollowing;
+
+	// The committed color and intensity from before the edit that Color follows, which a cancel gives back.
+	private bool _hasEditStart;
+	private ArgbColor _editStartColor;
+	private double _editStartIntensity;
+
+	// The part of a notch of the wheel that has not made a step yet.
+	private double _wheelRemainder;
 
 	/// <summary>
 	/// Raised after the live color or the live intensity changed, by any part, a key or a swatch, but not by a change
-	/// of <see cref="Color"/>.
+	/// of <see cref="Color"/> that a host made; while <see cref="UpdatesColorLive"/> is set, <see cref="Color"/> has
+	/// followed the change when the event is raised.
 	/// </summary>
 	public event EventHandler? LiveColorChanged;
 
@@ -144,7 +162,9 @@ public sealed partial class ColorPicker
 	/// </summary>
 	/// <remarks>
 	/// Enter in any part and the button of the template call it, and so does the popup of the picker when a click
-	/// outside ends it. A host calls it to end an edit that no gesture of the picker ended.
+	/// outside ends it. A host calls it to end an edit that no gesture of the picker ended. While
+	/// <see cref="UpdatesColorLive"/> is set, <see cref="Color"/> holds the live color already, and the call ends the edit
+	/// that a cancel would have undone.
 	/// </remarks>
 	public void Commit()
 	{
@@ -163,6 +183,8 @@ public sealed partial class ColorPicker
 			_isCommitting = false;
 		}
 
+		_hasEditStart = false;
+
 		PushRecent(color);
 		RefreshPreview();
 
@@ -173,10 +195,13 @@ public sealed partial class ColorPicker
 	/// <remarks>
 	/// Escape in any part and the button of the template call it. <see cref="LiveColorChanged"/> is raised
 	/// first when the live color changes, so a host that showed the live colors restores what it showed before it sees
-	/// the cancel.
+	/// the cancel. While <see cref="UpdatesColorLive"/> is set and <see cref="Color"/> followed the live color, the call
+	/// gives <see cref="Color"/> and <see cref="Intensity"/> back the values they had before the edit.
 	/// </remarks>
 	public void Cancel()
 	{
+		RestoreEditStart();
+
 		bool changed = ResetLive(Color, Intensity);
 
 		RefreshParts();
@@ -258,6 +283,9 @@ public sealed partial class ColorPicker
 		foreach (TextBox field in Fields())
 			_partSubscriptions.Add(ColorPickerSeam.SubscribeLostFocus(field, () => ApplyField(field)));
 
+		foreach (TextBox field in SteppingFields())
+			_partSubscriptions.Add(ColorPickerSeam.SubscribeWheel(field, notches => HandleWheel(field, notches)));
+
 		if (AcceptPart is not null)
 			_partSubscriptions.Add(ColorPickerSeam.SubscribeClick(AcceptPart, Commit));
 
@@ -280,6 +308,16 @@ public sealed partial class ColorPicker
 	private IEnumerable<TextBox> Fields()
 	{
 		foreach (TextBox? field in new[] { HexFieldPart, RedFieldPart, GreenFieldPart, BlueFieldPart, AlphaFieldPart, IntensityFieldPart })
+		{
+			if (field is not null)
+				yield return field;
+		}
+	}
+
+	// The fields that a key or the wheel steps: the channels and the intensity, and no hex text.
+	private IEnumerable<TextBox> SteppingFields()
+	{
+		foreach (TextBox? field in new[] { RedFieldPart, GreenFieldPart, BlueFieldPart, AlphaFieldPart, IntensityFieldPart })
 		{
 			if (field is not null)
 				yield return field;
@@ -310,11 +348,74 @@ public sealed partial class ColorPicker
 
 	private void HandleColorChanged()
 	{
-		if (_isCommitting)
+		if (_isCommitting || _isFollowing)
 			return;
+
+		// A host that assigns the committed color ends the edit that Color followed, and the assigned color is the one that a cancel gives back.
+		_hasEditStart = false;
 
 		ResetLive(Color, Intensity);
 		RefreshParts();
+	}
+
+	private void HandleUpdatesColorLiveChanged()
+	{
+		if (!UpdatesColorLive)
+		{
+			_hasEditStart = false;
+			return;
+		}
+
+		if (LiveColor != Color || LiveIntensity != Intensity)
+			FollowLive();
+	}
+
+	// While UpdatesColorLive is set, each change of the live color is also a change of Color. The first change of an edit remembers the committed
+	// color, so a cancel gives it back.
+	private void FollowLive()
+	{
+		if (!UpdatesColorLive)
+			return;
+
+		if (!_hasEditStart)
+		{
+			_editStartColor = Color;
+			_editStartIntensity = Intensity;
+			_hasEditStart = true;
+		}
+
+		_isFollowing = true;
+
+		try
+		{
+			Color = LiveColor;
+			Intensity = LiveIntensity;
+		}
+		finally
+		{
+			_isFollowing = false;
+		}
+
+		RefreshPreview();
+	}
+
+	private void RestoreEditStart()
+	{
+		if (!_hasEditStart)
+			return;
+
+		_hasEditStart = false;
+		_isFollowing = true;
+
+		try
+		{
+			Color = _editStartColor;
+			Intensity = _editStartIntensity;
+		}
+		finally
+		{
+			_isFollowing = false;
+		}
 	}
 
 	private void HandleMaxIntensityChanged()
@@ -378,7 +479,13 @@ public sealed partial class ColorPicker
 	/// <summary>
 	/// Whether the user changed something that Enter would commit: a live value, or the text of a field.
 	/// </summary>
-	private bool HasPendingEdit => LiveColor != Color || LiveIntensity != Intensity || _shownTexts.Any(shown => shown.Key.Text != shown.Value);
+	private bool HasPendingEdit =>
+		LiveColor != OpeningColor || LiveIntensity != OpeningIntensity || _shownTexts.Any(shown => shown.Key.Text != shown.Value);
+
+	/// <summary>The color that the edit started from, which is <see cref="Color"/> until <see cref="UpdatesColorLive"/> moves it.</summary>
+	private ArgbColor OpeningColor => _hasEditStart ? _editStartColor : Color;
+
+	private double OpeningIntensity => _hasEditStart ? _editStartIntensity : Intensity;
 
 	/// <summary>Treats Enter and Escape in the picker as the end of the edit.</summary>
 	/// <param name="key">The key that was pressed.</param>
@@ -390,6 +497,10 @@ public sealed partial class ColorPicker
 	/// </returns>
 	internal bool HandleKeyInput(Key key, bool isControlHeld, object? source)
 	{
+		// A channel field steps with or without a pending edit, so the keys are no part of the end of an edit.
+		if (source is TextBox steppedField && TryStepKey(steppedField, key))
+			return true;
+
 		if (!IsInPopup && !HasPendingEdit)
 			return false;
 
@@ -471,8 +582,12 @@ public sealed partial class ColorPicker
 
 		RefreshParts();
 
-		if (LiveColor != beforeColor || LiveIntensity != beforeIntensity)
-			LiveColorChanged?.Invoke(this, EventArgs.Empty);
+		if (LiveColor == beforeColor && LiveIntensity == beforeIntensity)
+			return;
+
+		FollowLive();
+
+		LiveColorChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	private void RefreshParts()
@@ -534,7 +649,7 @@ public sealed partial class ColorPicker
 			CurrentPart.Background = GetOrCreateCheckerboard().Paint(LiveColor);
 
 		if (OpeningPart is not null)
-			OpeningPart.Background = GetOrCreateCheckerboard().Paint(Color);
+			OpeningPart.Background = GetOrCreateCheckerboard().Paint(OpeningColor);
 	}
 
 	private CheckerboardSource GetOrCreateCheckerboard()
@@ -587,21 +702,106 @@ public sealed partial class ColorPicker
 		if (!int.TryParse(s: text, style: NumberStyles.None, provider: CultureInfo.InvariantCulture, result: out int value) || value is < 0 or > 255)
 			return false;
 
-		ArgbColor color = LiveColor;
-		byte channel = (byte)value;
-
-		if (field == RedFieldPart)
-			color = color with { R = channel };
-		else if (field == GreenFieldPart)
-			color = color with { G = channel };
-		else if (field == BlueFieldPart)
-			color = color with { B = channel };
-		else if (field == AlphaFieldPart)
-			color = color with { A = IsAlphaEnabled ? channel : (byte)255 };
-
-		SetLiveFromArgb(color);
+		SetLiveFromArgb(WithChannel(LiveColor, field, (byte)value));
 
 		return true;
+	}
+
+	// The color with the channel of a field replaced; a field that is no channel leaves the color as it is.
+	private ArgbColor WithChannel(ArgbColor color, TextBox field, byte channel)
+	{
+		if (field == RedFieldPart)
+			return color with { R = channel };
+
+		if (field == GreenFieldPart)
+			return color with { G = channel };
+
+		if (field == BlueFieldPart)
+			return color with { B = channel };
+
+		return field == AlphaFieldPart ? color with { A = IsAlphaEnabled ? channel : (byte)255 } : color;
+	}
+
+	private int ChannelOf(ArgbColor color, TextBox field)
+	{
+		if (field == RedFieldPart)
+			return color.R;
+
+		if (field == GreenFieldPart)
+			return color.G;
+
+		return field == BlueFieldPart ? color.B : color.A;
+	}
+
+	// Up and Down step a field by the small step and PageUp and PageDown by the large one, and any other key is left to the field.
+	private bool TryStepKey(TextBox field, Key key)
+	{
+		(int direction, bool isPage) = key switch
+		{
+			Key.Up => (1, false),
+			Key.Down => (-1, false),
+			Key.PageUp => (1, true),
+			Key.PageDown => (-1, true),
+			_ => (0, false),
+		};
+
+		if (direction == 0 || !SteppingFields().Contains(field))
+			return false;
+
+		StepField(field, direction, isPage);
+
+		return true;
+	}
+
+	// The wheel steps a field by one for each notch, and the notches that a fine wheel sends add up until they make one.
+	private bool HandleWheel(TextBox field, double notches)
+	{
+		if (notches == 0.0)
+			return false;
+
+		if (Math.Sign(notches) != Math.Sign(_wheelRemainder))
+			_wheelRemainder = 0.0;
+
+		_wheelRemainder += notches;
+
+		int steps = (int)_wheelRemainder;
+
+		_wheelRemainder -= steps;
+
+		if (steps != 0)
+			StepField(field, steps, isPage: false);
+
+		return true;
+	}
+
+	// A step starts from the text of the field when it is a value of the channel, and from the live value otherwise, and it stays inside the range.
+	private void StepField(TextBox field, int steps, bool isPage)
+	{
+		string text = field.Text?.Trim() ?? string.Empty;
+
+		if (field == IntensityFieldPart)
+		{
+			bool isValue =
+				double.TryParse(s: text, style: NumberStyles.Float, provider: CultureInfo.CurrentCulture, result: out double typed)
+				&& typed >= 1.0
+				&& typed <= MaxIntensity;
+
+			SetLive(_live, intensity: (isValue ? typed : LiveIntensity) + (steps * (isPage ? IntensityPageStep : IntensityStep)));
+		}
+		else
+		{
+			ArgbColor color = LiveColor;
+
+			bool isValue =
+				int.TryParse(s: text, style: NumberStyles.None, provider: CultureInfo.InvariantCulture, result: out int typed) && typed is >= 0 and <= 255;
+
+			int next = Math.Clamp((isValue ? typed : ChannelOf(color, field)) + (steps * (isPage ? ChannelPageStep : ChannelStep)), 0, 255);
+
+			SetLiveFromArgb(WithChannel(color, field, (byte)next));
+		}
+
+		// A step that reached the end of the range changes nothing, and the text of the field is still the one that it started from.
+		RefreshFields();
 	}
 
 	private bool TryApplyIntensity(string text)

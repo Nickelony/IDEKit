@@ -53,6 +53,14 @@ public sealed partial class ColorPicker : Control
 		typeMetadata: new FrameworkPropertyMetadata(true, (sender, _) => ((ColorPicker)sender).HandleIsAlphaEnabledChanged())
 	);
 
+	/// <summary>Identifies the <see cref="UpdatesColorLive"/> dependency property.</summary>
+	public static readonly DependencyProperty UpdatesColorLiveProperty = DependencyProperty.Register(
+		name: nameof(UpdatesColorLive),
+		propertyType: typeof(bool),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(false, (sender, _) => ((ColorPicker)sender).HandleUpdatesColorLiveChanged())
+	);
+
 	/// <summary>Identifies the <see cref="IsExpanded"/> dependency property.</summary>
 	public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(
 		name: nameof(IsExpanded),
@@ -209,6 +217,28 @@ public sealed partial class ColorPicker : Control
 	{
 		get => (bool)GetValue(IsAlphaEnabledProperty);
 		set => SetValue(IsAlphaEnabledProperty, value);
+	}
+
+	/// <summary>
+	/// Whether <see cref="Color"/> and <see cref="Intensity"/> follow the live color at once, instead of changing only at
+	/// <see cref="Commit"/>; defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host that binds <see cref="Color"/> two-way sees each step of a drag, a key or a field, and <see cref="LiveColorChanged"/>
+	/// is raised after <see cref="Color"/> followed. The first live change of an edit remembers the committed color and
+	/// intensity, and <see cref="Cancel"/> gives them back; <see cref="Commit"/> keeps the live color and ends the edit.
+	/// </para>
+	/// <para>
+	/// A host that assigns <see cref="Color"/> or <see cref="Intensity"/> ends the edit and sets the color that a cancel gives
+	/// back, and turning the property off ends the following and leaves the color as it stands. Turning it on while the
+	/// live color differs from <see cref="Color"/> makes <see cref="Color"/> take the live color.
+	/// </para>
+	/// </remarks>
+	public bool UpdatesColorLive
+	{
+		get => (bool)GetValue(UpdatesColorLiveProperty);
+		set => SetValue(UpdatesColorLiveProperty, value);
 	}
 
 	/// <summary>

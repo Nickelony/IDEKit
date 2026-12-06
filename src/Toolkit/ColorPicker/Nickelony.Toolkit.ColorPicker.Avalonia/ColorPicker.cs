@@ -37,6 +37,9 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// <summary>Identifies the <see cref="IsAlphaEnabled"/> styled property.</summary>
 	public static readonly StyledProperty<bool> IsAlphaEnabledProperty = AvaloniaProperty.Register<ColorPicker, bool>(nameof(IsAlphaEnabled), true);
 
+	/// <summary>Identifies the <see cref="UpdatesColorLive"/> styled property.</summary>
+	public static readonly StyledProperty<bool> UpdatesColorLiveProperty = AvaloniaProperty.Register<ColorPicker, bool>(nameof(UpdatesColorLive));
+
 	/// <summary>Identifies the <see cref="IsExpanded"/> styled property.</summary>
 	public static readonly StyledProperty<bool> IsExpandedProperty = AvaloniaProperty.Register<ColorPicker, bool>(
 		nameof(IsExpanded),
@@ -119,6 +122,7 @@ public sealed partial class ColorPicker : TemplatedControl
 			}
 		);
 
+		UpdatesColorLiveProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.HandleUpdatesColorLiveChanged());
 		IsExpandedProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.PseudoClasses.Set(":expanded", picker.IsExpanded));
 		IsInvalidProperty.Changed.AddClassHandler<TextBox>((field, e) => field.Classes.Set("invalid", e.NewValue is true));
 	}
@@ -193,6 +197,28 @@ public sealed partial class ColorPicker : TemplatedControl
 	{
 		get => GetValue(IsAlphaEnabledProperty);
 		set => SetValue(IsAlphaEnabledProperty, value);
+	}
+
+	/// <summary>
+	/// Whether <see cref="Color"/> and <see cref="Intensity"/> follow the live color at once, instead of changing only at
+	/// <see cref="Commit"/>; defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host that binds <see cref="Color"/> two-way sees each step of a drag, a key or a field, and <see cref="LiveColorChanged"/>
+	/// is raised after <see cref="Color"/> followed. The first live change of an edit remembers the committed color and
+	/// intensity, and <see cref="Cancel"/> gives them back; <see cref="Commit"/> keeps the live color and ends the edit.
+	/// </para>
+	/// <para>
+	/// A host that assigns <see cref="Color"/> or <see cref="Intensity"/> ends the edit and sets the color that a cancel gives
+	/// back, and turning the property off ends the following and leaves the color as it stands. Turning it on while the
+	/// live color differs from <see cref="Color"/> makes <see cref="Color"/> take the live color.
+	/// </para>
+	/// </remarks>
+	public bool UpdatesColorLive
+	{
+		get => GetValue(UpdatesColorLiveProperty);
+		set => SetValue(UpdatesColorLiveProperty, value);
 	}
 
 	/// <summary>

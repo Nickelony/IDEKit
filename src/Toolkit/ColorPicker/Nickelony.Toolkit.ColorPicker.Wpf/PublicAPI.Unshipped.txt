@@ -28,6 +28,8 @@ Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.MaxRecentColors.set -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Palettes.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorPicker.ColorPalette!>?
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.Palettes.set -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.RecentColors.get -> Nickelony.Toolkit.ColorPicker.ColorPalette!
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.UpdatesColorLive.get -> bool
+Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.UpdatesColorLive.set -> void
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton.Color.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
 Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton.Color.set -> void
@@ -137,6 +139,7 @@ static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.MaxIntensityProper
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.MaxRecentColorsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.PalettesProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.RecentColorsProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.UpdatesColorLiveProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPickerButton.ColorProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.ChannelProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorSlider.ColorProperty -> System.Windows.DependencyProperty!
