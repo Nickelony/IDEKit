@@ -36,7 +36,7 @@ internal static class TreeListSeam
 
 	internal static void SetToolTip(Element element, string? text) => ToolTip.SetTip(element, text);
 
-	// Shows a text with the runs of its matched characters bold, or as plain text when no run is bold.
+	// Shows a text with the highlighted runs of its matched characters bold, or as plain text when no run is highlighted.
 	internal static void SetRuns(TextBlock block, string text, IReadOnlyList<HighlightRun> runs)
 	{
 		block.Inlines?.Clear();

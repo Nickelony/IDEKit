@@ -51,6 +51,7 @@ public sealed class FileTreeSource
 	private readonly FileWatcherFactory _createWatcher;
 	private readonly CancellationTokenSource _lifetime = new();
 	private readonly HashSet<string> _listedFolders;
+	private readonly PathGlobFilter? _pathFilter;
 	private readonly object _syncRoot = new();
 
 	private IFileWatcher? _watcher;
@@ -60,8 +61,6 @@ public sealed class FileTreeSource
 
 	private IReadOnlyList<FileTreeItem>? _rootListing;
 	private FileTreeIndex? _index;
-
-	private readonly PathGlobFilter? _pathFilter;
 
 	// The filter caches the rules it read, so a change of a .gitignore file replaces it.
 	private GitIgnoreFilter? _gitIgnore;

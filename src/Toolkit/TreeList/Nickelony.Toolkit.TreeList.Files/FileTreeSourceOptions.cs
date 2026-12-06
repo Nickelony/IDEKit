@@ -45,10 +45,7 @@ public sealed record FileTreeSourceOptions
 			ArgumentNullException.ThrowIfNull(value);
 
 			foreach (string glob in value)
-			{
-				ArgumentNullException.ThrowIfNull(glob);
 				ArgumentException.ThrowIfNullOrWhiteSpace(glob);
-			}
 
 			_excludeGlobs = [.. value];
 		}

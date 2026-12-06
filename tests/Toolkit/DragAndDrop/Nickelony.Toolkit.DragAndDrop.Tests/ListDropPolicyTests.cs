@@ -436,7 +436,7 @@ public sealed class ListDropPolicyTests
 	public async Task DropAsync_OfThePolicyForListsOfDifferentTypes_WithACanceledToken_ReportsCanceledBeforeChangingTheList()
 	{
 		List<string> origin = ["a", "b"];
-		System.Collections.ObjectModel.ObservableCollection<string> target = ["x"];
+		ObservableCollection<string> target = ["x"];
 		ListDropPolicy<string> policy = new();
 		DropRequest request = Drop(Dragging(origin, items: "a"), target, insertIndex: 1);
 
