@@ -31,7 +31,8 @@ public sealed record InlineCompletionItemPayload
 	public RangePayload? Range { get; init; }
 
 	/// <summary>
-	/// The command the client runs after it inserts the suggestion, or <see langword="null"/> when the server sent none.
+	/// The command the client runs after it inserts the suggestion, or <see langword="null"/> when the server
+	/// sent none.
 	/// </summary>
 	[JsonPropertyName("command")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
