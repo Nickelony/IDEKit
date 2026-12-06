@@ -231,6 +231,8 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => failures.Count == 1, s_waitTimeout).ConfigureAwait(false));
 		Assert.IsTrue(failures[0].Message.Contains("could not be started", StringComparison.OrdinalIgnoreCase), failures[0].Message);
 		Assert.AreEqual(s_workspaceRoot, failures[0].WorkspaceRootFolderPath);
+		Assert.AreEqual("test language server", failures[0].ServerDisplayName);
+		Assert.AreEqual("Test", failures[0].LanguageDisplayName);
 		Assert.AreEqual(LanguageServerFeatureProviderState.Ready, provider.State);
 	}
 

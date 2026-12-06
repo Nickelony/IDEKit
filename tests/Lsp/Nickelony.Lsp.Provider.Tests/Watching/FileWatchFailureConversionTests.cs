@@ -13,7 +13,8 @@ public sealed class FileWatchFailureConversionTests
 
 		var failure = FileWatchFailureConversion.ToWorkspaceFileWatchFailure(
 			new FileWatchFailure(FileWatchFailureCodes.StartFailed, TestPaths.Root, exception),
-			"Test"
+			"Test",
+			"Test server"
 		);
 
 		Assert.AreEqual(ProviderFailureCodes.FileWatchStartFailed, failure.Code);
@@ -29,7 +30,8 @@ public sealed class FileWatchFailureConversionTests
 	{
 		var failure = FileWatchFailureConversion.ToWorkspaceFileWatchFailure(
 			new FileWatchFailure(FileWatchFailureCodes.RecoveryFailed, TestPaths.Root, Exception: null),
-			"Test"
+			"Test",
+			"Test server"
 		);
 
 		Assert.AreEqual(ProviderFailureCodes.FileWatchRecoveryFailed, failure.Code);
@@ -47,7 +49,8 @@ public sealed class FileWatchFailureConversionTests
 	{
 		var failure = FileWatchFailureConversion.ToWorkspaceFileWatchFailure(
 			new FileWatchFailure(FileWatchFailureCodes.RootUnavailable, TestPaths.Root, Exception: null),
-			"Test"
+			"Test",
+			"Test server"
 		);
 
 		Assert.AreEqual(ProviderFailureCodes.FileWatchRootUnavailable, failure.Code);
@@ -64,7 +67,8 @@ public sealed class FileWatchFailureConversionTests
 
 		var failure = FileWatchFailureConversion.ToWorkspaceFileWatchFailure(
 			new FileWatchFailure(FileWatchFailureCodes.ReconciliationFailed, TestPaths.Root, exception),
-			"Test"
+			"Test",
+			"Test server"
 		);
 
 		Assert.AreEqual(ProviderFailureCodes.FileWatchReconciliationFailed, failure.Code);
@@ -72,6 +76,19 @@ public sealed class FileWatchFailureConversionTests
 		Assert.AreSame(exception, failure.Exception);
 		Assert.Contains($"recovered for the workspace root '{TestPaths.Root}'", failure.Message);
 		Assert.Contains("may not have reached the server", failure.Message);
+	}
+
+	[TestMethod]
+	public void ToWorkspaceFileWatchFailure_NamesTheServerAndTheLanguageOfTheProvider()
+	{
+		var failure = FileWatchFailureConversion.ToWorkspaceFileWatchFailure(
+			new FileWatchFailure(FileWatchFailureCodes.StartFailed, TestPaths.Root, Exception: null),
+			"Test",
+			"Test server"
+		);
+
+		Assert.AreEqual("Test server", failure.ServerDisplayName);
+		Assert.AreEqual("Test", failure.LanguageDisplayName);
 	}
 
 	[TestMethod]
@@ -88,7 +105,7 @@ public sealed class FileWatchFailureConversionTests
 
 		foreach (string code in codes)
 		{
-			var failure = FileWatchFailureConversion.ToWorkspaceFileWatchFailure(new FileWatchFailure(code, TestPaths.Root, null), "Test");
+			var failure = FileWatchFailureConversion.ToWorkspaceFileWatchFailure(new FileWatchFailure(code, TestPaths.Root, null), "Test", "Test server");
 			Assert.StartsWith("FileWatch", failure.Code, code);
 		}
 	}
@@ -97,7 +114,7 @@ public sealed class FileWatchFailureConversionTests
 	public void ToWorkspaceFileWatchFailure_ForAnUnknownCode_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			FileWatchFailureConversion.ToWorkspaceFileWatchFailure(new FileWatchFailure("Unknown", TestPaths.Root, null), "Test")
+			FileWatchFailureConversion.ToWorkspaceFileWatchFailure(new FileWatchFailure("Unknown", TestPaths.Root, null), "Test", "Test server")
 		);
 	}
 }

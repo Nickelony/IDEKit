@@ -256,6 +256,7 @@ internal sealed class ProviderComposition
 				workspaceRootFolderPaths,
 				workspaceRootFolderPathsDisplayText,
 				providerDisplayName,
+				ServerDisplayName: profile.ServerDisplayName,
 				watchSpecifications,
 				FileWatcherFactory: workspaceFactory.CreateFileWatcher,
 				RegisteredFileWatcherFactory: workspaceFactory.CreateFileWatcher,

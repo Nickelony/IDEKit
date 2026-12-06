@@ -607,7 +607,11 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 				ReportFailure = failure =>
 					_context.Owner.RaiseWorkspaceFileWatchFailed(
-						FileWatchFailureConversion.ToWorkspaceFileWatchFailure(failure, _context.ProviderDisplayName)
+						FileWatchFailureConversion.ToWorkspaceFileWatchFailure(
+							failure,
+							_context.ProviderDisplayName,
+							_context.ServerDisplayName
+						)
 					),
 
 				// A batch that a retired registered watch still delivers describes files the server stopped asking for.
