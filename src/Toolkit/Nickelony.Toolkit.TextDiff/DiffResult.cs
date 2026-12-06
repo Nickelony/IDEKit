@@ -76,13 +76,13 @@ public sealed class DiffResult
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="lines"/> reaches past the original text.
 	/// </exception>
-	public CharacterSpan GetOriginalSpan(LineSpan lines) => GetSpan(_originalLineStarts, lines);
+	public CharacterSpan GetOriginalSpan(LineSpan lines) => GetSpan(_originalLineStarts, lines, nameof(lines));
 
 	/// <summary>Returns the offsets of the lines of the modified text.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="lines"/> reaches past the modified text.
 	/// </exception>
-	public CharacterSpan GetModifiedSpan(LineSpan lines) => GetSpan(_modifiedLineStarts, lines);
+	public CharacterSpan GetModifiedSpan(LineSpan lines) => GetSpan(_modifiedLineStarts, lines, nameof(lines));
 
 	/// <summary>
 	/// Returns the edit of the modified text that gives the lines of <paramref name="hunk"/> their original text back.
@@ -95,8 +95,8 @@ public sealed class DiffResult
 	{
 		ArgumentNullException.ThrowIfNull(hunk);
 
-		CharacterSpan target = GetModifiedSpan(hunk.Modified);
-		_ = GetOriginalSpan(hunk.Original);
+		CharacterSpan target = GetSpan(_modifiedLineStarts, hunk.Modified, nameof(hunk));
+		_ = GetSpan(_originalLineStarts, hunk.Original, nameof(hunk));
 
 		return new DiffEdit(target.Start, target.Length, Join(_originalLines, hunk.Original));
 	}
@@ -113,8 +113,8 @@ public sealed class DiffResult
 	{
 		ArgumentNullException.ThrowIfNull(hunk);
 
-		CharacterSpan target = GetOriginalSpan(hunk.Original);
-		_ = GetModifiedSpan(hunk.Modified);
+		CharacterSpan target = GetSpan(_originalLineStarts, hunk.Original, nameof(hunk));
+		_ = GetSpan(_modifiedLineStarts, hunk.Modified, nameof(hunk));
 
 		return new DiffEdit(target.Start, target.Length, Join(_modifiedLines, hunk.Modified));
 	}
@@ -216,10 +216,10 @@ public sealed class DiffResult
 		return Math.Max(lineIndex + delta, 0);
 	}
 
-	private static CharacterSpan GetSpan(int[] starts, LineSpan span)
+	private static CharacterSpan GetSpan(int[] starts, LineSpan span, string parameterName)
 	{
 		if (span.Start < 0 || span.Count < 0 || span.End >= starts.Length)
-			throw new ArgumentOutOfRangeException(nameof(span), span, "The lines lie inside the compared text.");
+			throw new ArgumentOutOfRangeException(parameterName, span, "The lines lie inside the compared text.");
 
 		return new CharacterSpan(starts[span.Start], starts[span.End] - starts[span.Start]);
 	}
