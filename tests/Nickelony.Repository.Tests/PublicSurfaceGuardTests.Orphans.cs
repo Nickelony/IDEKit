@@ -1559,16 +1559,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.Dialogs.Wpf: DialogWindowOwner",
 			"scenario: A host whose owner is a window with no view model behind it, such as a window that a WinForms form hosts, passes this carrier where a view model goes (DialogsGuide)."
-		),
-
-		(
-			"Toolkit.MessageBox.Avalonia: MessageBoxService",
-			"scenario: A view model asks a question through the neutral service and names no window (MessageBoxGuide)."
-		),
-
-		(
-			"Toolkit.MessageBox.Wpf: MessageBoxService",
-			"scenario: A view model asks a question through the neutral service and names no window (MessageBoxGuide)."
 		)
 	);
 }
