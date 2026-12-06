@@ -182,17 +182,21 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 			? DescribeKind(Item.Kind)
 			: null;
 
-	/// <inheritdoc/>
+	/// <summary>The icon of the row, or <see langword="null"/> when the row shows none.</summary>
 	/// <remarks>
 	/// The image is what <see cref="CompletionItemAdapterHooks.GetImage"/> returns for the item,
 	/// or <see langword="null"/> without the hook.
 	/// </remarks>
 	public ImageSource? Image => _hooks?.GetImage?.Invoke(Item);
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// The text that the list filters by, which is the filter text of the item and falls back to its label.
+	/// </summary>
 	public string Text => Item.FilterText;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// The content of the row in the list: the label as text, or an element that shows the label with its details.
+	/// </summary>
 	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
@@ -292,14 +296,17 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 		return row;
 	}
 
-	/// <inheritdoc/>
+	/// <summary>The documentation of the item as text, whatever its markup kind, or <see langword="null"/> without any.</summary>
 	/// <remarks>
 	/// The text of the item's documentation, whatever its markup kind. A binding with a completion tooltip reads
 	/// the kind from <see cref="Item"/> to render Markdown, so this value never carries it.
 	/// </remarks>
 	public object? Description => Item.Documentation?.Value;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// The priority of the item, which is its <see cref="CompletionItem.Priority"/>: the list prefers a higher value
+	/// when it selects among items that match the typed text equally well.
+	/// </summary>
 	public double Priority => Item.Priority;
 
 	/// <inheritdoc/>
@@ -317,7 +324,13 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 	}
 #endif // !AVALONIA
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Commits the item: replaces the completion segment with the insertion of the item and applies its additional text
+	/// edits in the same undo unit.
+	/// </summary>
+	/// <param name="textArea">The text area that shows the list.</param>
+	/// <param name="completionSegment">The segment of the document that the item replaces.</param>
+	/// <param name="insertionRequestEventArgs">The input that asked for the commit, such as a typed character or a key.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="textArea"/> or <paramref name="completionSegment"/> is <see langword="null"/>.
 	/// </exception>

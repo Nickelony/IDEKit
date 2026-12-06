@@ -15,7 +15,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 #endif // AVALONIA
 
 /// <summary>
-/// Tells code from comments and strings before an offset of one document, scanning only the line of the offset.
+/// Tells code from comments and strings at an offset of one document; each line start keeps the comment or string
+/// still open there, so only the line of the offset is scanned.
 /// </summary>
 /// <remarks>
 /// <para>

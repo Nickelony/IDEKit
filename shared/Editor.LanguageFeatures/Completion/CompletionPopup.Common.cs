@@ -57,7 +57,7 @@ public sealed partial class CompletionPopup
 	private CompletionPopupSession? _session;
 	private bool _isClosed;
 
-	/// <summary>Raised once, when the popup closes, whether or not it was shown.</summary>
+	/// <summary>Raised once, on the text area's thread, when the popup closes, whether or not it was shown.</summary>
 	public event EventHandler? Closed;
 
 	/// <summary>The text area the popup completes in.</summary>

@@ -44,7 +44,8 @@ public sealed record CodeActionPresentationOptions
 	/// Creates the menu the presenter shows for a text area, or <see langword="null"/> for the <c>ContextMenu</c> menu.
 	/// </summary>
 	/// <remarks>
-	/// The presenter calls the factory once, from its constructor, and disposes the menu it returns.
+	/// The presenter calls the factory once, from its constructor on the text area's thread, and disposes the menu it
+	/// returns.
 	/// A replacement menu owns its chrome, so the keys of the menu, <see cref="CodeActionMenuHooks"/> and the height
 	/// of <see cref="MenuOptions"/> do not reach it, while the anchor offsets of <see cref="MenuOptions"/>
 	/// still position the anchor it receives.

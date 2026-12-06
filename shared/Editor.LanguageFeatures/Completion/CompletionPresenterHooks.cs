@@ -35,6 +35,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// </item>
 /// <item>
 /// <description>
+/// The presenter calls every hook on the text area's thread, and a task that a hook returns can complete on another
+/// thread.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// Host hooks should not throw. The standard request pipeline contains and logs a failure of a callback
 /// or hook that it calls while a request runs or its directive is committed, so the failure cannot escape a timer
 /// or dispatcher callback.
@@ -159,6 +165,12 @@ public sealed class CompletionPresenterHooks
 	/// <description>
 	/// The token is canceled when a newer tooltip update starts, when the completion popup is closed,
 	/// and when the presenter is disposed. Implementations should observe it and cancel pending work.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A newer selection starts a new call after canceling the token of the earlier one, so calls overlap when the hook
+	/// does not honor its token, and a host that keeps state in the hook guards it against the overlap.
 	/// </description>
 	/// </item>
 	/// <item>

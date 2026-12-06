@@ -40,6 +40,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// The row appears after the popup showed, so the hover never waits for the answer, and the popup grows by the height
 /// of the row.
 /// </para>
+/// <para>
+/// The presenter calls both hooks on the text area's thread.
+/// </para>
 /// </remarks>
 public readonly record struct HoverQuickFixHooks(
 	Func<Diagnostic, CancellationToken, Task<bool>> HasQuickFixesAsync,

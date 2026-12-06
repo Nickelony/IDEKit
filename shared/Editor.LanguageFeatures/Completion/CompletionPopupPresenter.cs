@@ -83,7 +83,7 @@ public sealed class CompletionPopupPresenter
 	}
 
 	/// <summary>
-	/// Raised when the shown popup closes,
+	/// Raised on the text area's thread when the shown popup closes,
 	/// whatever the cause (the popup itself, a replacement, or <see cref="Close"/>), after it stops being tracked,
 	/// exactly once per shown popup.
 	/// </summary>
@@ -167,8 +167,8 @@ public sealed class CompletionPopupPresenter
 	}
 
 	/// <summary>
-	/// Closes the currently tracked completion popup, or the popup created by <see cref="Create"/>
-	/// when it has not been shown.
+	/// Closes the currently tracked completion popup, or the popup that the owning <see cref="CompletionPresenter"/>
+	/// created, shown or not.
 	/// </summary>
 	public void Close()
 	{

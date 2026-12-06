@@ -15,8 +15,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// <summary>Groups the optional host hooks that restyle the menu of a <see cref="CodeActionPresenter"/>.</summary>
 /// <remarks>
 /// The hooks carry toolkit values (<see cref="ContextMenu"/> and <see cref="MenuItem"/>), so they belong to the binding
-/// and not to the neutral <see cref="CodeActionControllerHooks"/>. Host hooks should not throw: an exception escapes
-/// to the caller of the presenter's open member.
+/// and not to the neutral <see cref="CodeActionControllerHooks"/>. Both hooks run on the text area's thread, while the
+/// menu opens. Host hooks should not throw: an exception escapes to the caller of the presenter's open member.
 /// </remarks>
 public sealed class CodeActionMenuHooks
 {

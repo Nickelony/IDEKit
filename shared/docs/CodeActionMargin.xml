@@ -52,7 +52,9 @@
 		</member>
 
 		<member name="IndicatorPressed">
-			<summary>Raised when a left-button press lands on the line that carries the indicator.</summary>
+			<summary>
+			  Raised on the text area's thread when a left-button press lands on the line that carries the indicator.
+			</summary>
 			<remarks>
 			  <para>
 			    The margin raises the event before it decides whether to open the menu, so a host that sets
