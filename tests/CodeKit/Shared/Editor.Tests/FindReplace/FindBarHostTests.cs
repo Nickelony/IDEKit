@@ -343,6 +343,52 @@ public sealed class FindBarHostTests
 	}
 
 	[TestMethod]
+	public void TheSyncMembers_WithAScopeThatSpansDocuments_ActInTheDocumentAndNeverAskTheHost()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments) { StepResult = true };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			bar.ReplaceText = "baz";
+			bar.Scope = FindScopeKind.OpenDocuments;
+
+			editor.Select(editor.Text.LastIndexOf("foo", StringComparison.Ordinal), 3);
+
+			Assert.IsTrue(bar.FindNext(), "The step past the last match wraps in this document.");
+			Assert.AreEqual(0, host.Steps.Count);
+
+			Assert.AreEqual(3, bar.ReplaceAll(), "ReplaceAll replaces the matches of this document only.");
+			Assert.AreEqual(0, host.ReplaceAlls.Count);
+			Assert.AreEqual(Sections.Replace("foo", "baz", StringComparison.Ordinal), editor.Text);
+		}
+	}
+
+	[TestMethod]
+	public async Task TheReplaceMembers_WhileTheBarIsClosed_DoNothingAndReturnFalseOrZero()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var bar = new FindBar(editor);
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Query = new FindQuery("foo");
+			bar.ReplaceText = "baz";
+
+			Assert.IsFalse(bar.IsOpen);
+			Assert.IsFalse(bar.ReplaceCurrent());
+			Assert.AreEqual(0, bar.ReplaceAll());
+			Assert.IsFalse(await bar.ReplaceCurrentAsync());
+			Assert.AreEqual(0, await bar.ReplaceAllAsync());
+			Assert.AreEqual(Sections, editor.Text);
+			Assert.IsFalse(bar.IsOpen, "The replace members do not show the bar, as the find members do.");
+		}
+	}
+
+	[TestMethod]
 	public async Task FindNextAsync_WhereAMatchFollowsInTheDocument_NeverAsksTheHost()
 	{
 		TextEditor editor = TestHost.CreateEditor(Sections);

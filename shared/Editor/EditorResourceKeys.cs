@@ -444,6 +444,15 @@ public static class EditorResourceKeys
 	public static ResourceKey EditorSurfaceSelectionForeground { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceSelectionForeground));
 
 	/// <summary>
+	/// The corner radius of the thumb of a scroll bar of the editor, a <c>CornerRadius</c> that defaults to <c>3</c>.
+	/// </summary>
+	/// <remarks>
+	/// Avalonia draws the thumb of its own theme, which shapes itself and has no radius to follow, so only WPF has this key.
+	/// </remarks>
+	public static ResourceKey EditorSurfaceScrollBarThumbCornerRadius { get; } =
+		Create(typeof(EditorSurface), nameof(EditorSurfaceScrollBarThumbCornerRadius));
+
+	/// <summary>
 	/// The style of the text area of the editor, a <c>Style</c> whose target type is the text area of the engine.
 	/// </summary>
 	public static ResourceKey EditorSurfaceTextAreaStyle { get; } = Create(typeof(EditorSurface), nameof(EditorSurfaceTextAreaStyle));

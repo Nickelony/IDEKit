@@ -15,6 +15,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 [STATestClass]
 public sealed class EditorSurfaceClassicThemeTests
 {
+	// A pack address loads only after the Application type registered its scheme, which a host does by starting one and a test does by touching the type.
+	static EditorSurfaceClassicThemeTests() => _ = Application.Current;
+
 	private static ResourceDictionary Load(string name) =>
 		new() { Source = new Uri($"pack://application:,,,/Nickelony.CodeKit.Editor.Wpf;component/Themes/{name}.xaml") };
 

@@ -14,6 +14,7 @@
 >
 	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceSelectionRadius}">3</sys:Double>
 	<sys:Double x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThickness}">14</sys:Double>
+	<CornerRadius x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbCornerRadius}">3</CornerRadius>
 
 	<Style x:Key="{x:Static local:EditorResourceKeys.EditorSurfaceStyle}" TargetType="{x:Type ae:TextEditor}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceBackground}}" />
@@ -61,7 +62,7 @@
 														x:Name="Bar"
 														Margin="3"
 														Background="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbBackground}}"
-														CornerRadius="3"
+														CornerRadius="{DynamicResource {x:Static local:EditorResourceKeys.EditorSurfaceScrollBarThumbCornerRadius}}"
 													/>
 													<ControlTemplate.Triggers>
 														<Trigger Property="IsMouseOver" Value="True">

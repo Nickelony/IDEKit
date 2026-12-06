@@ -121,7 +121,9 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 
 	/// <param name="getDocument">
 	/// Provides the document whose lines are tracked, or <see langword="null"/> when no document is current;
-	/// the tracker marks nothing in that state instead of throwing.
+	/// the tracker marks nothing in that state instead of throwing. It runs on the thread of the editor, inside a render
+	/// pass when a margin reads the marked lines, so it answers from data it holds and does not wait.
+	/// <see cref="SetSavedText"/>, which may run on any thread, does not call it.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="getDocument"/> is <see langword="null"/>.
@@ -248,7 +250,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	private void ApplySavedText(ISavedTextSource source)
 	{
 		if (source.SavedText is { } saved)
-			SetSavedText(saved.GetText(0, saved.TextLength));
+			SetSavedText(saved.GetText());
 	}
 
 	private IReadOnlyList<int> CollectMarkedLineNumbers(TextDocument document)

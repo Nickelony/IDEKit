@@ -177,13 +177,18 @@ panel.Layout = DiffLayoutMode.Inline;
   the pause after an edit only computes the diff, because its hunk may describe older text, and returns `false`; a call
   that applied the hunk returns `true`. Both throw `ArgumentException` for a hunk that is not one of `Result.Hunks`, such
   as a hunk of an older diff or of another panel, because such a hunk can fall inside the texts and act on the wrong lines.
+- **The names for assistive technology are labels.** The panel is named `Diff`, and each gutter `Diff hunks`, until a
+  host assigns `Labels`, a `DiffPanelLabels` record with `AutomationName`, `StageMarginName` and `RevertMarginName`. The
+  panel builds its gutters itself, so a host cannot name them any other way. A change applies at once, and a name that
+  the host set on the panel itself outranks `AutomationName`.
 - **A host can take over the icons.** `HunkActionRequested` is raised when the user clicks a hunk icon, before
   the panel stages or reverts the hunk. It carries the hunk and a `DiffHunkActionKind`. A handler that sets
   `Handled` performs the action itself, and the panel leaves its texts alone. The [undo, review and autosave
   guide](DocumentViewsHistoryGuide.md#reviewing-a-change) shows a change review that applies a hunk to a
   document this way.
 - **`StageHunk` and `RevertHunk` raise no `HunkActionRequested`.** When `IsModifiedReadOnly` is set, a revert icon
-  only raises the event, so the panel never rewrites text that the user cannot edit.
+  only raises the event, so the icon never rewrites text that the user cannot edit. A direct call of `RevertHunk`
+  still reverts, because a call of the host is its own decision, as `StageHunk` writes the original text.
 - **The editors scroll together.** A scroll of one editor moves the other to the line that faces its first
   visible line, by the line mapping of the diff. Lines that one side added do not push the other side out of
   step.
@@ -229,7 +234,8 @@ string merged = panel.ResultText;
   accept both (current first), or ignore, which writes the base lines. Each is one undo step of the result
   editor. `ResolveAtCaret` acts on the conflict that holds the caret of the result.
 - **A gutter icon accepts one side.** A gutter icon beside a conflict in the incoming or current editor
-  accepts that side.
+  accepts that side. The panel is named `Merge`, and each gutter `Merge conflicts`, until a host assigns `Labels`, a
+  `MergePanelLabels` record with `AutomationName`, `CurrentMarginName` and `IncomingMarginName`.
 - **A manual edit marks the conflict edited.** `MergeSession` follows every change of the result text. A
   change that removes the conflict markers makes the state `Edited`, which counts as resolved. Text that keeps
   a marker line leaves the conflict open, or reopens it when it had a decision. A change or an undo that

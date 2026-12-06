@@ -7,6 +7,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Text;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
@@ -18,6 +19,7 @@ using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Text;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
@@ -53,8 +55,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Brackets;
 /// </item>
 /// <item>
 /// <description>
-/// The colorizer adds itself to the line transformers of the text view, so it runs after the earlier ones
-/// and its foreground wins over theirs.
+/// The colorizer adds itself to the line transformers of the text view, so it runs after the transformers
+/// added before it and its foreground wins over theirs. A transformer added later runs after the colorizer and wins
+/// over it, so a host that adds transformers later, as the language features do, calls <see cref="MoveToEnd"/>
+/// after it did.
 /// </description>
 /// </item>
 /// <item>
@@ -310,6 +314,20 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 			_maxTextCharacters = value;
 			Redraw();
 		}
+	}
+
+	/// <summary>
+	/// Moves the colorizer behind the other line transformers of its text view, so its foreground wins over theirs again.
+	/// </summary>
+	/// <remarks>
+	/// The colorizer joins the transformers in its constructor, so a transformer that the host or a feature adds
+	/// afterward runs behind it. A call after such an addition puts the colorizer last, and a colorizer that is last
+	/// already stays where it is. After <see cref="Dispose"/> the call does nothing, because the colorizer has left the list.
+	/// </remarks>
+	public void MoveToEnd()
+	{
+		if (_textArea.TextView.MoveLineTransformerToEnd(this))
+			_textArea.TextView.Redraw();
 	}
 
 	/// <summary>Removes the colorizer from the text view and clears the colors it painted.</summary>

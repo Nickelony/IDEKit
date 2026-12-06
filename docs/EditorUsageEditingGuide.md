@@ -90,8 +90,8 @@ var guides = new IndentationGuideRenderer(editor.TextArea);
   shallower line reaches, plus one for the level beneath them. A long run of blank lines can leave its middle
   lines without guides, because the search for content lines is bounded.
 - The pens are the keys `IndentationGuideRendererBrush` and `IndentationGuideRendererThickness`, and the keys that end in
-  `Active` for the active guide. A pen assigned to `Pen` or `ActivePen` outranks them, and the host invalidates the view
-  afterwards, for example with `TextView.InvalidateLayer(KnownLayer.Background)`, because a new pen does not redraw by itself.
+  `Active` for the active guide. A pen assigned to `Pen` or `ActivePen` outranks them, and the assignment redraws
+  the background layer.
 - The guides draw in the background layer, so the text and the selection cover them.
 
 ## Line commands
@@ -204,10 +204,16 @@ zoom.FontSizeChanged += (_, _) => settings.FontSize = editor.FontSize;
 - One notch changes the size by `FontSizeStep` within the bounds of the options, and a trackpad adds its small steps
   up to whole notches.
 - The handler listens before the editor does, and a host that keeps several editors at one size follows
-  `FontSizeChanged`. `ZoomBy` applies a wheel delta that a host with its own gesture produced.
+  `FontSizeChanged`, which the session raises after a turn of the wheel and after `ZoomBy`, `ZoomIn` or `ZoomOut`.
+  `ZoomBy` applies a wheel delta that a host with its own gesture produced, in the units of the engine: 120 for a
+  notch in WPF and 1 in Avalonia. A host command or key calls `ZoomIn` or `ZoomOut`, which moves one step of the
+  options whatever the engine, leaves the rest of an unfinished trackpad notch alone, and returns whether the size
+  changed.
 - `IsEnabled` turns the wheel zoom off and on without losing the session. While it is `false`, a turn of the
-  wheel stays unhandled, so the editor scrolls, and `ZoomBy` still zooms.
-- The samples also bind Ctrl+=, Ctrl+- and Ctrl+0 to zoom in, zoom out and reset.
+  wheel stays unhandled, so the editor scrolls, and `ZoomBy`, `ZoomIn` and `ZoomOut` still zoom. After `Dispose`
+  they zoom no more.
+- The samples also bind Ctrl+=, Ctrl+- and Ctrl+0 to zoom in, zoom out and reset, and they take the sizes from
+  `WheelZoomOptions.Zoom` and not from the session, because they zoom every editor from the size of the active one.
 
 ## Save pass
 

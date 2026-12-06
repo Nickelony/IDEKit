@@ -26,7 +26,9 @@ therefore keeps the `CurrentLineBorder` of the text view in step with `EditorSur
 The scroll bars inside the editor are thin and float over the text instead of taking a column beside it. WPF puts implicit
 styles of the scroll bar and the scroll viewer in the resources of the editor style. Avalonia keeps the size and the thumb
 colors that its scroll bar reads by name in the resources of the editor, so a scroll bar outside the editor keeps the look
-of the system. `EditorSurfaceScrollBarThickness` and the three `EditorSurfaceScrollBarThumbBackground` keys change them.
+of the system. `EditorSurfaceScrollBarThickness` and the three `EditorSurfaceScrollBarThumbBackground` keys change them,
+and the WPF thumb takes its corner radius from `EditorSurfaceScrollBarThumbCornerRadius`, which Avalonia has no twin for,
+because the thumb of its theme shapes itself.
 
 The completion popup is an engine control that a presenter creates, so it takes the same route. The WPF popup
 applies two keyed styles with `SetResourceReference`, one for the border that frames the list and one for the
@@ -91,6 +93,7 @@ every color key below, so a host overrides one by name as [Change a few keys](Th
 | `EditorSurface` | `EditorSurfaceScrollBarThumbBackground` | The fill of the thumb of a scroll bar of the editor |
 | `EditorSurface` | `EditorSurfaceScrollBarThumbBackgroundHover` | The fill of the thumb of a scroll bar of the editor while the pointer is over it |
 | `EditorSurface` | `EditorSurfaceScrollBarThumbBackgroundPressed` | The fill of the thumb of a scroll bar of the editor while it is dragged |
+| `EditorSurface` | `EditorSurfaceScrollBarThumbCornerRadius` | The corner radius of the thumb of a scroll bar of the editor, a `CornerRadius` that defaults to `3` (WPF only) |
 | `EditorSurface` | `EditorSurfaceScrollBarThickness` | The width of the vertical scroll bar of the editor and the height of the horizontal one, a `double` in device-independent pixels |
 | `EditorSurface` | `EditorSurfaceSelectionBrush` | The fill of the selected text |
 | `EditorSurface` | `EditorSurfaceSelectionForeground` | The color of the selected text while Windows runs a high-contrast theme; outside it the text keeps the syntax colors (WPF only) |

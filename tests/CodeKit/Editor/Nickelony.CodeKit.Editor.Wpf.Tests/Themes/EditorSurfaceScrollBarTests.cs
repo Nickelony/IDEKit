@@ -148,6 +148,26 @@ public sealed class EditorSurfaceScrollBarTests
 		Assert.AreEqual(20.0, vertical.ActualWidth);
 	}
 
+	private static CornerRadius ThumbCornerRadiusOf(ScrollBar bar) => ((Border)VisualTreeHelper.GetChild(Descendants<Thumb>(bar).First(), 0)).CornerRadius;
+
+	[TestMethod]
+	public void ApplyStyle_RoundsTheThumbByTheDefaultOfTheKey_AndTakesAKeyOverriddenOnTheWindow()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(200));
+		using HostWindow window = hostWindow;
+
+		EditorSurface.ApplyStyle(editor);
+
+		(_, ScrollBar vertical) = ScrollBarsOf(editor);
+
+		Assert.AreEqual(new CornerRadius(3.0), ThumbCornerRadiusOf(vertical), "The default of the key is the radius the thumb always had.");
+
+		hostWindow.Resources[EditorResourceKeys.EditorSurfaceScrollBarThumbCornerRadius] = new CornerRadius(7.0);
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+
+		Assert.AreEqual(new CornerRadius(7.0), ThumbCornerRadiusOf(vertical));
+	}
+
 	[TestMethod]
 	public void AScrollBarOutsideTheEditor_KeepsTheLookOfTheSystem()
 	{

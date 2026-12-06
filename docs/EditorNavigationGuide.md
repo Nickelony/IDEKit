@@ -72,7 +72,8 @@ its own:
   anchors move per match.
 - **The replacement text follows the query.** Both methods take the replacement text as an argument. In a
   regular-expression query it is a substitution pattern, and `preserveCase` gives a replacement the case shape
-  of its match.
+  of its match. `ReplacementCase.Apply` of `Nickelony.Toolkit.FindPattern` holds that rule, and the
+  `preserveCase` parameter of `FileSearchOperations.PlanReplacement` applies it to a folder search.
 
 ### The find bar
 
@@ -146,7 +147,9 @@ implements:
   matches where it lists results, and asks the user first.
 
 `FindNextAsync`, `FindPreviousAsync`, `FindAllAsync`, `ReplaceCurrentAsync` and `ReplaceAllAsync` are the members that
-reach the host. `FindNext` and `ReplaceAll` stay inside the document. The bar runs one call of the host at a time: a
+reach the host. `FindNext`, `FindPrevious`, `ReplaceCurrent` and `ReplaceAll` stay inside the document of the bar, whatever
+the scope. `FindNext` and `FindPrevious` show a closed bar, and the four replace members do nothing while the bar is
+closed and return `false` or zero, so a host calls `Open` first. The bar runs one call of the host at a time: a
 key, a click or a call that would reach the host while one runs does nothing, and a member that returns a result returns
 `false` or zero then. A fault of a call that a key or a click started reaches the unhandled-exception path of the
 dispatcher; a cancellation does not, so an Esc that cancels a call ends nothing but the call.
@@ -203,7 +206,9 @@ editor on a click or a drag. The facts that the signatures do not show:
 - **Marks that touch merge into one band.** The ruler draws at most one band for each minimum mark height, so
   ten thousand marks draw no more bands than the ruler fits.
 - **The strip has lanes.** Tracks added with `AddTrack` mark the left lane and take any `ILineStatusSource`,
-  such as the change and bookmark trackers. The `FindController` property marks the middle lane from a find controller, and
+  such as the change and bookmark trackers. A track takes a fixed brush, or the key of a brush resource that the
+  ruler resolves like its own brushes, so a switch of the theme variant repaints it and the host recolors nothing.
+  The `FindController` property marks the middle lane from a find controller, and
   `SetDiagnostics` marks the right lane by severity. The caret line spans the full width of the strip.
 - **A source that raises `Changed` is read again only when it raises the event or the text changes.** The
   ruler keeps the bands of each track, of the find matches and of each severity between renders, so a caret
@@ -225,6 +230,9 @@ editor on a click or a drag. The facts that the signatures do not show:
   every line and not only the lines on screen.
 - **A line that the tokenizer has not reached paints in the plain color.** It stays plain until
   `LineColorsChanged` repaints it.
+- **The ruler has no `Dispose`, so a host unhooks the sources that outlive the editor.** The ruler subscribes to
+  its color source, its find controller and the sources of its tracks. Before the host drops the ruler, it sets
+  `ColorSource` and `FindController` to `null` and calls `ClearTracks`.
 
 ## Wheel zoom
 

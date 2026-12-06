@@ -70,6 +70,18 @@ public sealed partial class RegexHighlightingDefinitionTests
 	}
 
 	[TestMethod]
+	public void MainRuleSetAndGetNamedRuleSet_AnInvalidPattern_ThrowAtTheFirstAccessAndNotAtConstruction()
+	{
+		var rightToLeft = new TestDefinition("Test Rules", () => [new RegexHighlightingRule(new Regex("x", RegexOptions.RightToLeft), new RegexHighlightingStyle())]);
+		var empty = new TestDefinition("Test Rules", () => [Rule("x*")]);
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => rightToLeft.MainRuleSet);
+		Assert.ThrowsExactly<InvalidOperationException>(() => empty.MainRuleSet);
+		Assert.ThrowsExactly<InvalidOperationException>(() => empty.GetNamedRuleSet("Test Rules"));
+		Assert.IsNull(empty.GetNamedRuleSet("Other"), "A name that does not match builds nothing.");
+	}
+
+	[TestMethod]
 	public void MainRuleSet_MissingColor_LeavesForegroundUnset()
 	{
 		var definition = new TestDefinition("Test Rules", () => [new RegexHighlightingRule(XRegex(), new RegexHighlightingStyle())]);

@@ -379,6 +379,61 @@ public sealed class BracketPairColorizerTests
 	}
 
 	[TestMethod]
+	public void MoveToEnd_AfterAnotherTransformerWasAdded_GivesTheBracketColorsBackTheirPriority()
+	{
+		(TextEditor editor, BracketPairColorizer colorizer, HostWindow window) = CreateHosted("(a)");
+
+		using (window)
+		using (colorizer)
+		{
+			colorizer.IsPairColoringEnabled = true;
+
+			var later = new ForegroundTransformer(Brushes.Blue);
+
+			editor.TextArea.TextView.LineTransformers.Add(later);
+			editor.TextArea.TextView.Redraw();
+
+			Assert.AreEqual(Brushes.Blue, GetPropertiesAt(editor, 0).ForegroundBrush, "A transformer added later wins over the colorizer.");
+
+			colorizer.MoveToEnd();
+
+			Assert.AreSame(colorizer, editor.TextArea.TextView.LineTransformers[^1]);
+			Assert.AreEqual(Brushes.Gold, GetPropertiesAt(editor, 0).ForegroundBrush);
+		}
+	}
+
+	[TestMethod]
+	public void MoveToEnd_ForAColorizerThatIsLastOrDisposed_ChangesNothing()
+	{
+		(TextEditor editor, BracketPairColorizer colorizer, HostWindow window) = CreateHosted("(a)");
+
+		using (window)
+		{
+			IList<IVisualLineTransformer> transformers = editor.TextArea.TextView.LineTransformers;
+
+			colorizer.MoveToEnd();
+
+			Assert.AreSame(colorizer, transformers[^1]);
+
+			colorizer.Dispose();
+			transformers.Add(new ForegroundTransformer(Brushes.Blue));
+
+			int count = transformers.Count;
+
+			colorizer.MoveToEnd();
+
+			Assert.AreEqual(count, transformers.Count);
+			Assert.IsFalse(transformers.Contains(colorizer), "A disposed colorizer does not join the list again.");
+		}
+	}
+
+	private sealed class ForegroundTransformer(Brush brush) : DocumentColorizingTransformer
+	{
+		protected override void ColorizeLine(DocumentLine line) =>
+			ChangeLinePart(line.Offset, line.EndOffset, element => element.TextRunProperties.SetForegroundBrush(brush));
+	}
+
+	[TestMethod]
 	public void TheBrushProperties_RejectInvalidValues()
 	{
 		(TextEditor _, BracketPairColorizer colorizer, HostWindow window) = CreateHosted("");

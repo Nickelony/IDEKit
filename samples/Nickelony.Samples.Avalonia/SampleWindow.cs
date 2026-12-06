@@ -20,6 +20,7 @@ using Nickelony.CodeKit.Chat.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Avalonia;
 using Nickelony.Toolkit.Commands.Surface.Avalonia;
 using Nickelony.Toolkit.Docking;
@@ -1638,7 +1639,7 @@ internal sealed class SampleWindow : Window
 				{
 					ShowDiff(
 						title: $"{comparing.Title} - saved text and editor",
-						original: saved.GetText(0, saved.TextLength),
+						original: saved.GetText(),
 						modified: comparing.Editor.Text,
 						apply: text => comparing.Editor.Document.Replace(0, comparing.Editor.Document.TextLength, text)
 					);

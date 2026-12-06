@@ -114,6 +114,9 @@ public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 	/// <exception cref="InvalidOperationException">
 	/// The property was accessed re-entrantly from the cache version callback, or from <see cref="BuildRules"/>
 	/// or <see cref="BuildSpans"/> on the building thread; the access site throws instead of recursing.
+	/// Also, a pattern of a rule, a span or a nested rule uses <see cref="RegexOptions.RightToLeft"/>, or it matches empty
+	/// text on a probe string, as <see cref="RegexHighlightingRuleSet.Create"/> says. The definition builds its rule set
+	/// on first access, so a bad pattern surfaces here and not at construction.
 	/// </exception>
 	/// <remarks>
 	/// The rule set is built on first access, is cached, and is rebuilt when the configured cache version changes.
@@ -145,7 +148,9 @@ public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 	/// <returns>The main rule set for <see cref="Name"/>, or <see langword="null"/> when no match exists.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
-	/// The main rule set is built re-entrantly; see <see cref="MainRuleSet"/> for the build-time rules.
+	/// The main rule set is built re-entrantly, or a pattern of its rules uses <see cref="RegexOptions.RightToLeft"/> or matches
+	/// empty text on a probe string; see <see cref="MainRuleSet"/> for the build-time rules. A name that does not match
+	/// <see cref="Name"/> builds nothing and throws neither.
 	/// </exception>
 	public HighlightingRuleSet? GetNamedRuleSet(string name)
 	{

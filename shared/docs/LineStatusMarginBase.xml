@@ -12,10 +12,16 @@
 			  The margin invalidates itself when its text view, visual lines, or scroll offset change.
 			</para>
 			<para>
-			  A subclass whose source notifies changes registers the source through <see cref="SetNotifyingSource" />;
-			  the margin then invalidates itself when the source raises <see cref="IChangeNotificationSource.Changed" />
-			  while it is connected to a text view, subscribing and unsubscribing with the connection.
+			  A subclass whose line source can notify changes passes the source to <see cref="FollowSourceNotifications" />
+			  in its constructor, which is the usual call: the margin then invalidates itself when the source raises
+			  <see cref="IChangeNotificationSource.Changed" /> while it is connected to a text view, subscribing and
+			  unsubscribing with the connection. A source that does not notify changes is ignored.
 			  Registering the source after the margin is already connected subscribes right away.
+			</para>
+			<para>
+			  A subclass whose notifications come from an object other than its line source registers that object through
+			  <see cref="SetNotifyingSource" />, the general form that <see cref="FollowSourceNotifications" /> calls
+			  for a line source that notifies.
 			</para>
 			<para>
 			  Subclasses supply the marked line numbers through <see cref="GetMarkedLineNumbers" /> and paint
@@ -92,13 +98,15 @@
 		<member name="SetNotifyingSource">
 			<summary>
 			  Assigns the notifying source that follows the margin's text-view connection and invalidates the margin
-			  when its marked lines may have changed.
+			  when its marked lines may have changed; <see cref="FollowSourceNotifications" /> is the usual call for
+			  a margin whose line source notifies.
 			</summary>
 			<param name="source">The source that raises <see cref="IChangeNotificationSource.Changed" />.</param>
 			<exception cref="ArgumentNullException"><paramref name="source" /> is <see langword="null" />.</exception>
 			<exception cref="InvalidOperationException">A notifying source is already assigned.</exception>
 			<remarks>
-			  Call this once from the constructor of a margin whose source notifies changes.
+			  Call this once from the constructor of a margin whose notifications come from an object other than its line
+			  source, because a notifying line source goes through <see cref="FollowSourceNotifications" />.
 			  The margin subscribes while it is connected to a text view and unsubscribes when it is detached;
 			  a notification that arrives while connected is coalesced into one queued invalidation. Calling this method
 			  a second time is rejected because the live subscription cannot be transferred to another source.

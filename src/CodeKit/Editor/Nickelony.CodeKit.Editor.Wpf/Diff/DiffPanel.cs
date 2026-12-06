@@ -15,6 +15,15 @@ public sealed partial class DiffPanel : Control
 		typeMetadata: new FrameworkPropertyMetadata(DiffLayoutMode.SideBySide, (sender, _) => ((DiffPanel)sender).HandleLayoutChanged())
 	);
 
+	/// <summary>Identifies the <see cref="Labels"/> dependency property.</summary>
+	public static readonly DependencyProperty LabelsProperty = DependencyProperty.Register(
+		name: nameof(Labels),
+		propertyType: typeof(DiffPanelLabels),
+		ownerType: typeof(DiffPanel),
+		typeMetadata: new FrameworkPropertyMetadata(DiffPanelLabels.Default, static (panel, _) => ((DiffPanel)panel).HandleLabelsChanged()),
+		validateValueCallback: static value => value is not null
+	);
+
 	static DiffPanel()
 	{
 		DefaultStyleKeyProperty.OverrideMetadata(typeof(DiffPanel), new FrameworkPropertyMetadata(typeof(DiffPanel)));
@@ -29,6 +38,21 @@ public sealed partial class DiffPanel : Control
 	{
 		get => (DiffLayoutMode)GetValue(LayoutProperty);
 		set => SetValue(LayoutProperty, value);
+	}
+
+	/// <summary>
+	/// The names that assistive technology reads for the panel and for its two hunk gutters;
+	/// defaults to <see cref="DiffPanelLabels.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A change applies to the panel at once. An automation name that the host set on the panel itself outranks the name
+	/// of the labels.
+	/// </remarks>
+	public DiffPanelLabels Labels
+	{
+		get => (DiffPanelLabels)GetValue(LabelsProperty);
+		set => SetValue(LabelsProperty, value);
 	}
 
 	/// <inheritdoc/>
@@ -54,6 +78,6 @@ public sealed partial class DiffPanel : Control
 
 		protected override string GetClassNameCore() => nameof(DiffPanel);
 
-		protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationName;
+		protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : owner.Labels.AutomationName;
 	}
 }

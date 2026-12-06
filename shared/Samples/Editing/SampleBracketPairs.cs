@@ -18,15 +18,12 @@ namespace Nickelony.Samples;
 /// </summary>
 internal sealed class SampleBracketPairs : IDisposable
 {
-	private readonly TextEditor _editor;
 	private readonly BracketPairColorizer _colorizer;
 
 	/// <param name="editor">The editor control whose text view shows the bracket colors.</param>
 	/// <param name="kind">The language of the document, which decides what its strings and comments hold.</param>
 	internal SampleBracketPairs(TextEditor editor, SampleDocumentKind kind)
 	{
-		_editor = editor;
-
 		_colorizer = new BracketPairColorizer(editor.TextArea)
 		{
 			Comments = SyntaxOf(kind),
@@ -44,16 +41,8 @@ internal sealed class SampleBracketPairs : IDisposable
 		_colorizer.Pairs = PairsOf(kind);
 	}
 
-	/// <summary>
-	/// Runs the colorizer after the other transformers of the text view, so its colors win over theirs.
-	/// </summary>
-	internal void MoveToEnd()
-	{
-		var transformers = _editor.TextArea.TextView.LineTransformers;
-
-		if (transformers.Remove(_colorizer))
-			transformers.Add(_colorizer);
-	}
+	/// <summary>The colorizer, which a session moves behind the transformers that its features add.</summary>
+	internal BracketPairColorizer Colorizer => _colorizer;
 
 	public void Dispose() => _colorizer.Dispose();
 

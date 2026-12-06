@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.TextDiff;
 #if AVALONIA
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
@@ -12,6 +13,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
 
 #else
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
@@ -96,9 +98,6 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// </remarks>
 public sealed partial class MergePanel
 {
-	/// <summary>The name that assistive technology reads for a panel that the host did not name.</summary>
-	internal const string AutomationName = "Merge";
-
 	internal const string IncomingEditorHostPartName = "PART_IncomingEditorHost";
 	internal const string CurrentEditorHostPartName = "PART_CurrentEditorHost";
 	internal const string BaseEditorHostPartName = "PART_BaseEditorHost";
@@ -155,6 +154,8 @@ public sealed partial class MergePanel
 
 		CurrentEditor.TextArea.LeftMargins.Add(_currentMargin);
 		IncomingEditor.TextArea.LeftMargins.Add(_incomingMargin);
+
+		HandleLabelsChanged();
 
 		ResultEditor.Document.Changed += HandleResultChanged;
 		ResultEditor.Document.TextChanged += (_, _) => ResultTextChanged?.Invoke(this, EventArgs.Empty);
@@ -405,6 +406,13 @@ public sealed partial class MergePanel
 
 		if (next is not null)
 			next.Content = editor;
+	}
+
+	// The gutters are built inside the panel, so the panel gives them the names of its labels.
+	private void HandleLabelsChanged()
+	{
+		AutomationProperties.SetName(_currentMargin, Labels.CurrentMarginName);
+		AutomationProperties.SetName(_incomingMargin, Labels.IncomingMarginName);
 	}
 
 	private void CountTemplate() => TemplateApplyCount++;

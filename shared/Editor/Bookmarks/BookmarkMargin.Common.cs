@@ -33,6 +33,10 @@ public partial class BookmarkMargin
 	private readonly IBookmarkSource _bookmarkSource;
 	private readonly IBookmarkToggler _bookmarkToggler;
 
+	/// <include file="../../docs/BookmarkMargin.xml" path="doc/members/member[@name='BookmarkMarginTracker']/*"/>
+	public BookmarkMargin(BookmarkTracker tracker)
+		: this(tracker ?? throw new ArgumentNullException(nameof(tracker)), tracker) { }
+
 	/// <include file="../../docs/BookmarkMargin.xml" path="doc/members/member[@name='BookmarkMargin']/*"/>
 	public BookmarkMargin(IBookmarkSource bookmarkSource, IBookmarkToggler bookmarkToggler)
 		: base(EditorResourceKeys.BookmarkMarginIconBrush, s_fallbackIconBrush)

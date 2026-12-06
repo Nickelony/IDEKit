@@ -6,6 +6,7 @@ using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
+using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 
@@ -16,6 +17,7 @@ using System.Windows;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Editor.Wpf.Media;
+using Nickelony.CodeKit.Editor.Wpf.Rendering;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
 
@@ -168,7 +170,8 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 		if (!changed)
 			return;
 
-		MoveToEnd();
+		// A transformer that another view feature added later sets the foreground again, so the colorizer moves behind it and fades last.
+		_textView.MoveLineTransformerToEnd(this);
 		_textView.Redraw();
 	}
 
@@ -250,19 +253,6 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 		}
 
 		return tags;
-	}
-
-	// A transformer that another view feature added later sets the foreground again, so a colorizer in the list moves behind it and fades last.
-	private void MoveToEnd()
-	{
-		IList<IVisualLineTransformer> transformers = _textView.LineTransformers;
-		int index = transformers.IndexOf(this);
-
-		if (index < 0 || index == transformers.Count - 1)
-			return;
-
-		transformers.RemoveAt(index);
-		transformers.Add(this);
 	}
 
 	private void ApplyTags(VisualLineElement element, DiagnosticTags tags, double opacity, TextDecorationCollection? strike)

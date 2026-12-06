@@ -782,6 +782,9 @@ public partial class FindBar
 	}
 
 	/// <summary>The query in the boxes and switches of the bar, which the bar keeps while it is closed.</summary>
+	/// <exception cref="ArgumentNullException">
+	/// The <see cref="FindQuery.Text"/> of the assigned query is <see langword="null"/>, for example <c>default(FindQuery)</c>.
+	/// </exception>
 	/// <remarks>
 	/// Assigning a query fills the query box and the switches
 	/// without raising <see cref="InputChanged"/>, and, when the bar is open, finds from the selection of the editor.
@@ -946,6 +949,10 @@ public partial class FindBar
 	/// when it is closed.
 	/// </summary>
 	/// <returns><see langword="true"/> when a match was selected; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The call acts in the document of the bar even when <see cref="Scope"/> spans documents;
+	/// <see cref="FindNextAsync"/> moves on to another document.
+	/// </remarks>
 	public bool FindNext() => Step(forward: true);
 
 	/// <summary>
@@ -953,6 +960,10 @@ public partial class FindBar
 	/// when it is closed.
 	/// </summary>
 	/// <returns><see langword="true"/> when a match was selected; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The call acts in the document of the bar even when <see cref="Scope"/> spans documents;
+	/// <see cref="FindPreviousAsync"/> moves on to another document.
+	/// </remarks>
 	public bool FindPrevious() => Step(forward: false);
 
 	/// <summary>
@@ -1175,8 +1186,17 @@ public partial class FindBar
 	/// </summary>
 	/// <returns><see langword="true"/> when a match was replaced; otherwise, <see langword="false"/>.</returns>
 	/// <remarks>
+	/// <para>
+	/// Does nothing and returns <see langword="false"/> while the bar is closed; <see cref="Open(bool)"/> shows it.
+	/// </para>
+	/// <para>
+	/// The call acts in the document of the bar even when <see cref="Scope"/> spans documents;
+	/// <see cref="ReplaceCurrentAsync"/> moves on to another document.
+	/// </para>
+	/// <para>
 	/// The call writes also while the editor is read-only, which hides the replace row of the bar and disables its keys
 	/// but leaves a call of the host to the host.
+	/// </para>
 	/// </remarks>
 	public bool ReplaceCurrent() => ReplaceCurrentCore(advance: true);
 
@@ -1190,6 +1210,9 @@ public partial class FindBar
 	/// which replaces nothing.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	/// <remarks>
+	/// Does nothing and returns <see langword="false"/> while the bar is closed; <see cref="Open(bool)"/> shows it.
+	/// </remarks>
 	public async Task<bool> ReplaceCurrentAsync(CancellationToken cancellationToken = default)
 	{
 		cancellationToken.ThrowIfCancellationRequested();
@@ -1242,11 +1265,20 @@ public partial class FindBar
 		return true;
 	}
 
-	/// <summary>Replaces every match inside the scope as one undo step.</summary>
-	/// <returns>The number of matches that were replaced.</returns>
+	/// <summary>Replaces every match of the scope in this document as one undo step.</summary>
+	/// <returns>The number of matches that were replaced; zero while the bar is closed.</returns>
 	/// <remarks>
+	/// <para>
+	/// Does nothing and returns zero while the bar is closed; <see cref="Open(bool)"/> shows it.
+	/// </para>
+	/// <para>
+	/// The call acts in the document of the bar even when <see cref="Scope"/> spans documents;
+	/// <see cref="ReplaceAllAsync"/> replaces across them through the <see cref="Host"/>.
+	/// </para>
+	/// <para>
 	/// The call writes also while the editor is read-only, which hides the replace row of the bar and disables its keys
 	/// but leaves a call of the host to the host.
+	/// </para>
 	/// </remarks>
 	public int ReplaceAll()
 	{
@@ -1274,10 +1306,13 @@ public partial class FindBar
 	/// </summary>
 	/// <param name="cancellationToken">A token that cancels the call of the host.</param>
 	/// <returns>
-	/// The number of matches that were replaced; zero while a call of the host runs, which replaces nothing, and when the bar
-	/// ended the call itself.
+	/// The number of matches that were replaced; zero while the bar is closed, while a call of the host runs, which replaces
+	/// nothing, and when the bar ended the call itself.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	/// <remarks>
+	/// Does nothing and returns zero while the bar is closed; <see cref="Open(bool)"/> shows it.
+	/// </remarks>
 	public async Task<int> ReplaceAllAsync(CancellationToken cancellationToken = default)
 	{
 		cancellationToken.ThrowIfCancellationRequested();

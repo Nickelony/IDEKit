@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.LineStatus;
 #if AVALONIA
 using Avalonia;
 using Avalonia.Media;
@@ -117,6 +118,52 @@ public sealed class DrawnSurfaceKeyTests
 	}
 
 	[TestMethod]
+	public void OverviewRuler_ATrackWithAKey_FollowsTheKeyAcrossASwitchToDark_AndAFixedTrackDoesNot()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("one\ntwo\nthree\n");
+		using HostWindow _ = hostWindow;
+
+		OverviewRuler ruler = HostRuler(editor);
+
+		ruler.AddTrack(new MarkedLines([1]), EditorResourceKeys.OverviewRulerErrorBrush);
+		ruler.AddTrack(new MarkedLines([2]), new SolidColorBrush(Color.FromRgb(1, 2, 3)));
+
+		Assert.AreEqual(Color.FromRgb(0xDC, 0x4C, 0x3C), ColorOf(TrackBrushes(ruler)[0]));
+
+		SwitchToDark(hostWindow);
+
+		IReadOnlyList<Brush> brushes = TrackBrushes(ruler);
+
+		Assert.AreEqual(Color.FromRgb(0xF1, 0x4C, 0x4C), ColorOf(brushes[0]));
+		Assert.AreEqual(Color.FromRgb(1, 2, 3), ColorOf(brushes[1]));
+	}
+
+	[TestMethod]
+	public void OverviewRuler_ATrackWithAKeyNothingAnswers_UsesTheFallbackBrush()
+	{
+		Brush fallback = new SolidColorBrush(Color.FromRgb(7, 8, 9));
+
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("one\ntwo\n");
+		using HostWindow _ = hostWindow;
+
+		OverviewRuler ruler = HostRuler(editor);
+
+#if AVALONIA
+		const string unknownKey = "OverviewRulerNoSuchTrackBrush";
+#else
+		var unknownKey = new ComponentResourceKey(typeof(OverviewRuler), "OverviewRulerNoSuchTrackBrush");
+#endif
+
+		ruler.AddTrack(new MarkedLines([1]), unknownKey, fallback);
+		ruler.AddTrack(new MarkedLines([2]), unknownKey);
+
+		IReadOnlyList<Brush> brushes = TrackBrushes(ruler);
+
+		Assert.AreSame(fallback, brushes[0]);
+		Assert.AreEqual(Color.FromRgb(0x96, 0x96, 0x96), ColorOf(brushes[1]), "Without a fallback the track is a neutral gray.");
+	}
+
+	[TestMethod]
 	public void OverviewRuler_WithAKeyOverriddenOnTheWindow_TakesTheOverride_AndAnAssignedBrushOutranksIt()
 	{
 		Brush overridden = new SolidColorBrush(Color.FromRgb(1, 2, 3));
@@ -138,6 +185,13 @@ public sealed class DrawnSurfaceKeyTests
 		ruler.ErrorBrush = null;
 
 		Assert.AreSame(overridden, ruler.ErrorBrush);
+	}
+
+	private static IReadOnlyList<Brush> TrackBrushes(OverviewRuler ruler) => [.. ruler.BuildFrame(height: 400.0).Marks.Where(mark => mark.Lane == 0).Select(mark => mark.Brush)];
+
+	private sealed class MarkedLines(IReadOnlyList<int> lineNumbers) : ILineStatusSource
+	{
+		public IReadOnlyList<int> GetMarkedLineNumbers() => lineNumbers;
 	}
 
 	[TestMethod]

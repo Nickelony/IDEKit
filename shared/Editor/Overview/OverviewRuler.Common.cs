@@ -13,6 +13,7 @@ using Nickelony.CodeKit.Editor.Avalonia.Editing;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
+using ResourceKey = string;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Overview;
 
@@ -24,6 +25,7 @@ using Nickelony.CodeKit.Editor.Wpf.Editing;
 using Nickelony.CodeKit.Editor.Wpf.Media;
 using Nickelony.Toolkit.Theming.Wpf;
 using Brush = System.Windows.Media.Brush;
+using ResourceKey = System.Windows.ComponentResourceKey;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 
@@ -79,6 +81,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 /// The ruler subscribes to the editor and lives as long as it. The members run on the thread that owns the editor.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// The ruler is not <see cref="IDisposable"/>, as the margins of the package are not. A source that outlives the editor,
+/// such as a color source or a find controller that the host keeps, holds the ruler through its events, so before the host
+/// drops the ruler it sets <see cref="ColorSource"/> and <see cref="FindController"/> to <see langword="null"/> and calls
+/// <see cref="ClearTracks"/>. The setters and <see cref="ClearTracks"/> already unsubscribe from what they held.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public partial class OverviewRuler
@@ -102,6 +112,7 @@ public partial class OverviewRuler
 	private static readonly Brush s_fallbackHintBrush = new ArgbColor(A: 0xFF, R: 0xA6, G: 0xA6, B: 0xA6).ToBrush();
 	private static readonly Brush s_fallbackFindMatchBrush = new ArgbColor(A: 0xFF, R: 0xF5, G: 0x82, B: 0x20).ToBrush();
 	private static readonly Brush s_fallbackCaretBrush = new ArgbColor(A: 0xFF, R: 0x96, G: 0x96, B: 0x96).ToBrush();
+	private static readonly Brush s_fallbackTrackBrush = new ArgbColor(A: 0xFF, R: 0x96, G: 0x96, B: 0x96).ToBrush();
 
 	private readonly TextEditor _editor;
 
@@ -427,21 +438,67 @@ public partial class OverviewRuler
 	/// <param name="source">
 	/// The source whose marked lines the track draws; the change and bookmark trackers are such sources.
 	/// </param>
-	/// <param name="brush">The brush of the marks.</param>
+	/// <param name="brush">The brush of the marks; it stays as it is when the theme changes.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="source"/> or <paramref name="brush"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// A source that raises <see cref="IChangeNotificationSource.Changed"/> redraws the ruler on its own, and the ruler
 	/// reads its lines again only after it raised the event or the text changed. The ruler reads any other source
 	/// on every render.
+	/// </para>
+	/// <para>
+	/// A brush that follows the theme comes from <see cref="AddTrack(ILineStatusSource, ResourceKey, Brush?)"/>.
+	/// </para>
 	/// </remarks>
 	public void AddTrack(ILineStatusSource source, Brush brush)
 	{
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(brush);
 
-		_tracks.Add(new LineStatusTrack(source, brush));
+		AttachTrack(new LineStatusTrack(source, FixedBrush: brush, BrushSource: null));
+	}
+
+	/// <summary>
+	/// Adds a track that marks the lines of a source in the left lane with the brush of a theme resource,
+	/// which a switch of the theme variant repaints.
+	/// </summary>
+	/// <param name="source">
+	/// The source whose marked lines the track draws; the change and bookmark trackers are such sources.
+	/// </param>
+	/// <param name="brushKey">
+	/// The key of the brush resource, such as a key of <see cref="EditorResourceKeys"/> or one of the host. The ruler
+	/// resolves it through itself, as it does for <see cref="ErrorBrush"/> and the other brushes of its keys,
+	/// so the ruler needs a place in the visual tree of the theme.
+	/// </param>
+	/// <param name="fallbackBrush">
+	/// The brush while no resource of that type answers the key; <see langword="null"/> uses a neutral gray.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="source"/> or <paramref name="brushKey"/> is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// <see cref="ClearTracks"/> removes the track like any other, and the notification rules of
+	/// <see cref="AddTrack(ILineStatusSource, Brush)"/> hold for its source.
+	/// </remarks>
+	public void AddTrack(ILineStatusSource source, ResourceKey brushKey, Brush? fallbackBrush = null)
+	{
+		ArgumentNullException.ThrowIfNull(source);
+		ArgumentNullException.ThrowIfNull(brushKey);
+
+		var brushSource = new ThemeResourceSource<Brush>(this, brushKey, fallbackBrush ?? s_fallbackTrackBrush);
+
+		brushSource.Changed += (_, _) => RequestRender();
+
+		AttachTrack(new LineStatusTrack(source, FixedBrush: null, BrushSource: brushSource));
+	}
+
+	private void AttachTrack(LineStatusTrack track)
+	{
+		ILineStatusSource source = track.Source;
+
+		_tracks.Add(track);
 
 		if (source is IChangeNotificationSource notifying && !_notifyingHandlers.ContainsKey(source))
 		{
@@ -458,7 +515,7 @@ public partial class OverviewRuler
 		RequestRender();
 	}
 
-	/// <summary>Removes every track, so a host that changes its theme adds them again with new brushes.</summary>
+	/// <summary>Removes every track, so a host that recolors its tracks with fixed brushes adds them again.</summary>
 	/// <remarks>
 	/// The ruler stops listening to <see cref="IChangeNotificationSource.Changed"/> of the removed sources,
 	/// so a removed source no longer keeps the ruler reachable.
@@ -496,9 +553,12 @@ public partial class OverviewRuler
 	/// The lines of one track; a source that notifies its changes keeps its bands in <see cref="Bands"/>
 	/// between renders.
 	/// </summary>
-	private sealed record LineStatusTrack(ILineStatusSource Source, Brush Brush)
+	private sealed record LineStatusTrack(ILineStatusSource Source, Brush? FixedBrush, ThemeResourceSource<Brush>? BrushSource)
 	{
 		internal MarkBandCache Bands { get; } = new();
+
+		// The fixed brush of the host, or the brush that the key of the track resolves to now.
+		internal Brush Brush => FixedBrush ?? BrushSource?.Value ?? s_fallbackTrackBrush;
 	}
 
 	/// <summary>

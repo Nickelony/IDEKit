@@ -117,26 +117,34 @@ public sealed class FindMatchRenderer : IBackgroundRenderer
 	/// <remarks>
 	/// The getter returns
 	/// the brush the host assigned, or the brush of <see cref="EditorResourceKeys.FindMatchRendererMatchBrush"/>.
-	/// Assigning <see langword="null"/> returns to the key. Changing the brush does not redraw the view by itself.
+	/// Assigning <see langword="null"/> returns to the key, and an assignment redraws the layer of the renderer.
 	/// </remarks>
 	[AllowNull]
 	public Brush MatchBrush
 	{
 		get => _matchBrush ?? _matchSource.Value;
-		set => _matchBrush = value;
+		set
+		{
+			_matchBrush = value;
+			_textView.InvalidateLayer(Layer);
+		}
 	}
 
 	/// <summary>The brush that fills the current match instead of <see cref="MatchBrush"/>.</summary>
 	/// <remarks>
 	/// The getter returns the brush
 	/// the host assigned, or the brush of <see cref="EditorResourceKeys.FindMatchRendererMatchBrushCurrent"/>.
-	/// Assigning <see langword="null"/> returns to the key.
+	/// Assigning <see langword="null"/> returns to the key, and an assignment redraws the layer of the renderer.
 	/// </remarks>
 	[AllowNull]
 	public Brush CurrentMatchBrush
 	{
 		get => _currentMatchBrush ?? _currentMatchSource.Value;
-		set => _currentMatchBrush = value;
+		set
+		{
+			_currentMatchBrush = value;
+			_textView.InvalidateLayer(Layer);
+		}
 	}
 
 	/// <summary>The layer the renderer draws in.</summary>

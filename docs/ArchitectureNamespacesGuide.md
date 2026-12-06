@@ -161,7 +161,8 @@ nothing:
   rules.
 - The regular expression and the options that a find text and its case, whole-word and regular-expression
   switches stand for, with one rule for LF and CRLF text, are in `Nickelony.Toolkit.FindPattern`
-  (`FindPatternBuilder`).
+  (`FindPatternBuilder`), and so is the case shape that a preserve-case replacement takes from its match
+  (`ReplacementCase`).
 - The find bar of `Nickelony.CodeKit.Editor` (`RegexFindQuery.From`) and the search of
   `Nickelony.Toolkit.FileSearch` build their expressions with it, so one query finds the same text in both. A
   host that matches text for another job takes it alone.

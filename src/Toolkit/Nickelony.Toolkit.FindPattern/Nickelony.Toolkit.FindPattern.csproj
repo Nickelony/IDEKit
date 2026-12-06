@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Dependency-free find-pattern rule for any caller that searches text: it turns a find text and its case, whole-word and regular-expression switches into one regular expression with the same match and anchor rules over LF and CRLF text, so a find bar and a search of files find the same text.</Description>
+		<Description>Dependency-free find-pattern rule for any caller that searches text: it turns a find text and its case, whole-word and regular-expression switches into one regular expression with the same match and anchor rules over LF and CRLF text, so a find bar and a search of files find the same text, and the case shape a replacement takes from its match.</Description>
 		<PackageTags>find;search;regex;text;line-terminator;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>

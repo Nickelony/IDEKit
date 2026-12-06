@@ -376,6 +376,86 @@ public sealed class WheelZoomSessionTests
 	}
 
 	[TestMethod]
+	public void ZoomIn_AndZoomOut_MoveOneStepOfTheOptionsWhateverTheEngineNotchIs()
+	{
+		TextEditor editor = CreateEditor(14.0);
+		int raised = 0;
+
+		using var zoom = new WheelZoomSession(editor, new WheelZoomOptions { FontSizeStep = 2.0 });
+
+		zoom.FontSizeChanged += (_, _) => raised++;
+
+		Assert.IsTrue(zoom.ZoomIn());
+		Assert.AreEqual(16.0, editor.FontSize);
+
+		Assert.IsTrue(zoom.ZoomOut());
+		Assert.IsTrue(zoom.ZoomOut());
+		Assert.AreEqual(12.0, editor.FontSize);
+		Assert.AreEqual(3, raised);
+	}
+
+	[TestMethod]
+	public void ZoomIn_AtTheBound_ChangesNothingAndRaisesNothing()
+	{
+		TextEditor editor = CreateEditor(16.0);
+		int raised = 0;
+
+		using var zoom = new WheelZoomSession(editor, new WheelZoomOptions { MaxFontSize = 16.0, MinFontSize = 16.0 });
+
+		zoom.FontSizeChanged += (_, _) => raised++;
+
+		Assert.IsFalse(zoom.ZoomIn());
+		Assert.IsFalse(zoom.ZoomOut());
+		Assert.AreEqual(16.0, editor.FontSize);
+		Assert.AreEqual(0, raised);
+	}
+
+	[TestMethod]
+	public void ZoomIn_WithAPendingTrackpadRemainder_LeavesTheRemainderAlone()
+	{
+		TextEditor editor = CreateEditor(14.0);
+
+		using var zoom = new WheelZoomSession(editor);
+
+		Assert.IsFalse(zoom.ZoomBy(Notch * 0.75));
+
+		Assert.IsTrue(zoom.ZoomIn());
+		Assert.AreEqual(15.0, editor.FontSize, "A step takes one step and not the pending remainder with it.");
+
+		Assert.IsTrue(zoom.ZoomBy(Notch * 0.25), "The remainder of the turn is still waiting and completes its notch.");
+		Assert.AreEqual(16.0, editor.FontSize);
+	}
+
+	[TestMethod]
+	public void ZoomIn_WhileDisabled_StillZoomsForAHostCommand()
+	{
+		TextEditor editor = CreateEditor(14.0);
+
+		using var zoom = new WheelZoomSession(editor) { IsEnabled = false };
+
+		Assert.IsTrue(zoom.ZoomIn());
+		Assert.AreEqual(15.0, editor.FontSize);
+	}
+
+	[TestMethod]
+	public void ZoomMembers_AfterTheSessionIsDisposed_ChangeNothingAndRaiseNothing()
+	{
+		TextEditor editor = CreateEditor(14.0);
+		int raised = 0;
+
+		var zoom = new WheelZoomSession(editor);
+
+		zoom.FontSizeChanged += (_, _) => raised++;
+		zoom.Dispose();
+
+		Assert.IsFalse(zoom.ZoomBy(Notch));
+		Assert.IsFalse(zoom.ZoomIn());
+		Assert.IsFalse(zoom.ZoomOut());
+		Assert.AreEqual(14.0, editor.FontSize);
+		Assert.AreEqual(0, raised);
+	}
+
+	[TestMethod]
 	public void Dispose_CalledTwice_IsHarmless()
 	{
 		TextEditor editor = CreateEditor(14.0);

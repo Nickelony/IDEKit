@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.FindPattern;
 
 namespace Nickelony.CodeKit.Editor.FindReplace;
 
@@ -450,6 +451,7 @@ public sealed class FindController : IDisposable
 	/// <param name="preserveCase">
 	/// Whether the replacement takes the case shape of the match: upper case over an upper-case match,
 	/// lower case over a lower-case match, and a capital first letter over a match that starts with a capital.
+	/// <see cref="ReplacementCase.Apply"/> of <c>Nickelony.Toolkit.FindPattern</c> holds the rule.
 	/// </param>
 	/// <returns>The edit, or <see langword="null"/> when no match is current or the find failed.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="replacement"/> is <see langword="null"/>.</exception>
@@ -825,21 +827,7 @@ public sealed class FindController : IDisposable
 	private string ReplacementFor(Match match, string replacement, bool preserveCase)
 	{
 		string text = _query.UseRegex ? match.Result(replacement) : replacement;
-		return preserveCase ? ApplyCaseOf(match.Value, text) : text;
-	}
-
-	private static string ApplyCaseOf(string matched, string replacement)
-	{
-		if (replacement.Length == 0 || !matched.Any(char.IsLetter))
-			return replacement;
-
-		if (string.Equals(matched, matched.ToUpperInvariant(), StringComparison.Ordinal))
-			return replacement.ToUpperInvariant();
-
-		if (string.Equals(matched, matched.ToLowerInvariant(), StringComparison.Ordinal))
-			return replacement.ToLowerInvariant();
-
-		return char.IsUpper(matched[0]) ? char.ToUpperInvariant(replacement[0]) + replacement[1..] : replacement;
+		return preserveCase ? ReplacementCase.Apply(match.Value, text) : text;
 	}
 
 	private TextRange? Settle(int index)

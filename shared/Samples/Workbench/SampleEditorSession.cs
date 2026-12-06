@@ -258,7 +258,7 @@ internal sealed class SampleEditorSession : IDisposable
 		}
 
 		ReplaceLanguage(features);
-		BracketPairs.MoveToEnd();
+		BracketPairs.Colorizer.MoveToEnd();
 	}
 
 	/// <summary>

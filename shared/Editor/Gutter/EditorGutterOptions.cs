@@ -17,6 +17,7 @@ public sealed record EditorGutterOptions
 	private double _lineNumberLeftPadding = 10.0;
 	private double _lineNumberRightPadding = 6.0;
 	private double _textPadding = 8.0;
+	private string _lineNumbersAutomationName = "Line numbers";
 
 	/// <summary>The options that every member left at its default.</summary>
 	public static EditorGutterOptions Default { get; } = new();
@@ -51,6 +52,19 @@ public sealed record EditorGutterOptions
 	{
 		get => _textPadding;
 		init => _textPadding = Validate(value, nameof(TextPadding));
+	}
+
+	/// <summary>
+	/// The name that assistive technology reads for the line numbers; defaults to <c>Line numbers</c>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The gutter builds the line number margin itself, so a host that translates the editor names it here.
+	/// </remarks>
+	public string LineNumbersAutomationName
+	{
+		get => _lineNumbersAutomationName;
+		init => _lineNumbersAutomationName = value ?? throw new ArgumentNullException(nameof(LineNumbersAutomationName));
 	}
 
 	/// <summary>

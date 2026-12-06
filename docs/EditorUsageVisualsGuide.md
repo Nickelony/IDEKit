@@ -33,7 +33,8 @@ saves through `SaveTo`, which persists the numbers `GetMarkedLineNumbers` report
 
 While a `BookmarkMargin` is attached to a text view and the source implements `IChangeNotificationSource`, the
 margin subscribes to the source's `Changed` event and invalidates itself, so programmatic toggles and restores
-need no manual invalidation.
+need no manual invalidation. The margin takes the `BookmarkTracker` itself, which is both its source and its
+toggler; a host that splits the two roles uses the constructor with an `IBookmarkSource` and an `IBookmarkToggler`.
 
 A row without a bookmark previews the flag at `HoverPreviewOpacity` while the pointer rests on it, so the
 margin reads as clickable before it is used. An icon margin that previews nothing leaves that value at its
@@ -48,7 +49,7 @@ bookmarks.Changed += (_, _) =>
     if (bookmarks.IsBoundToCurrentDocument)
         bookmarks.SaveTo(store, documentUri);
 };
-editor.TextArea.LeftMargins.Add(new BookmarkMargin(bookmarks, bookmarks));
+editor.TextArea.LeftMargins.Add(new BookmarkMargin(bookmarks));
 ```
 
 ## Change markers
@@ -172,8 +173,8 @@ Application.Current.Resources[EditorResourceKeys.DiagnosticsRendererErrorBrush] 
 - **A brush or pen property is a local override.** `LineStatusIconMarginBase.IconBrush`, `ChangeMarkerMargin.MarkerBrush`,
   `FoldingChevronMargin.ChevronPen`, the brushes of `OverviewRuler`, the pens of the renderers and `PairBrushes` return what the
   host assigned, or the value of the key. Assigning `null` returns to the key.
-- **A renderer does not redraw when a brush or pen that the host assigned changes.** The host invalidates the
-  view after the change, for example with `TextView.Redraw()`.
+- **A renderer redraws when the host assigns a brush or pen.** The assignment invalidates the layer of the
+  renderer, or the view of a colorizer, so the host invalidates nothing after it.
 - **A margin of a host passes its own key to the constructor of `LineStatusIconMarginBase`,** and takes
   `LineStatusIconMarginIconBrush` when it passes none.
 - **`CodeActionMargin` is in the language-features binding.** Its key is `CodeActionMarginIconBrush` of
@@ -191,6 +192,10 @@ IDisposable gutter = EditorGutter.Apply(editor, new EditorGutterOptions { TextPa
 - **The line numbers are padded and the caret line is marked.** The call replaces the line number margin of the engine with
   one that has `LineNumberLeftPadding` and `LineNumberRightPadding` around the numbers and draws the number of the caret line
   in the stronger color of the key `EditorSurfaceLineNumbersForegroundActive`.
+- **The line numbers have a name for assistive technology.** `LineNumbersAutomationName` is `Line numbers` by default,
+  so a host that translates the editor sets it in the options. The margin is built inside the call, so the host
+  cannot name it any other way. The margins that a host creates itself, such as `BookmarkMargin`, take the name
+  from `AutomationProperties.Name`, which the host sets after it creates them.
 - **The dotted line goes, and a spacer holds the text padding.** The spacer is the last margin of the gutter and is
   `TextPadding` wide; `KeepSeparator` keeps the dotted line, and a `TextPadding` of `0` adds no spacer.
 - **The shape survives what the engine and the host do to the list.** A toggle of `ShowLineNumbers` creates a
@@ -231,8 +236,9 @@ var colorizer = new BracketPairColorizer(editor.TextArea)
 ```
 
 - The colorizer adds itself to the line transformers of the text view, so it runs after the transformers added
-  earlier and its foreground wins over theirs. A transformer added later wins over it; remove and add the
-  colorizer again to run it last. `Dispose` removes it and clears its colors.
+  earlier and its foreground wins over theirs. A transformer added later runs after it and wins over it, so a host
+  that adds transformers later, as the language features do, calls `MoveToEnd` afterward to put the colorizer
+  last again. `Dispose` removes it and clears its colors.
 - Set `Comments` to the comment syntax of the language, as the [editor
   guide](EditorGuide.md#comment-and-string-scanning) describes, or a bracket inside a string or a comment takes a
   color.

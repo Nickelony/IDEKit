@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.TextDiff;
 #if AVALONIA
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
@@ -14,6 +15,7 @@ using Nickelony.CodeKit.Editor.Avalonia.Editing;
 namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
 
 #else
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -84,9 +86,6 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// </remarks>
 public sealed partial class DiffPanel
 {
-	/// <summary>The name that assistive technology reads for a panel that the host did not name.</summary>
-	internal const string AutomationName = "Diff";
-
 	internal const string OriginalEditorHostPartName = "PART_OriginalEditorHost";
 	internal const string ModifiedEditorHostPartName = "PART_ModifiedEditorHost";
 	internal const string InlineEditorHostPartName = "PART_InlineEditorHost";
@@ -138,6 +137,8 @@ public sealed partial class DiffPanel
 
 		OriginalEditor.TextArea.LeftMargins.Add(_stageMargin);
 		ModifiedEditor.TextArea.LeftMargins.Add(_revertMargin);
+
+		HandleLabelsChanged();
 
 		OriginalEditor.Document.TextChanged += HandleOriginalTextChanged;
 		ModifiedEditor.Document.TextChanged += HandleModifiedTextChanged;
@@ -205,6 +206,10 @@ public sealed partial class DiffPanel
 	/// Whether the modified editor refuses input; a revert icon then only raises <see cref="HunkActionRequested"/>
 	/// and leaves the text alone; defaults to <see langword="false"/>.
 	/// </summary>
+	/// <remarks>
+	/// The switch applies to the input of the user and to the icon. A direct call of <see cref="RevertHunk"/> still
+	/// reverts, because a call of the host is its own decision.
+	/// </remarks>
 	public bool IsModifiedReadOnly
 	{
 		get => ModifiedEditor.IsReadOnly;
@@ -317,8 +322,15 @@ public sealed partial class DiffPanel
 	/// whose lines may still lie inside the texts.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// A call during the pause after an edit computes the diff and does nothing else, because the hunk may describe
 	/// older text.
+	/// </para>
+	/// <para>
+	/// The call writes the modified text also while <see cref="IsModifiedReadOnly"/> is set, which applies to the input
+	/// of the user and to the revert icon. A programmatic call is the decision of the host, as <see cref="StageHunk"/>
+	/// writes the original text, which no user edits.
+	/// </para>
 	/// </remarks>
 	public bool RevertHunk(DiffHunk hunk)
 	{
@@ -406,6 +418,13 @@ public sealed partial class DiffPanel
 		Host(ref _originalHost, originalHost, OriginalEditor);
 		Host(ref _modifiedHost, modifiedHost, ModifiedEditor);
 		Host(ref _inlineHost, inlineHost, InlineEditor);
+	}
+
+	// The gutters are built inside the panel, so the panel gives them the names of its labels.
+	private void HandleLabelsChanged()
+	{
+		AutomationProperties.SetName(_stageMargin, Labels.StageMarginName);
+		AutomationProperties.SetName(_revertMargin, Labels.RevertMarginName);
 	}
 
 	private void RequestHunkAction(DiffHunkActionKind action, DiffHunk hunk)

@@ -63,6 +63,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// </description>
 /// </item>
 /// <item>
+/// <description>The renderer is single-threaded, so call its members from the thread that owns the view.</description>
+/// </item>
+/// <item>
 /// <description>
 /// The pens are the keys <see cref="EditorResourceKeys.IndentationGuideRendererBrush"/>
 /// and <see cref="EditorResourceKeys.IndentationGuideRendererThickness"/> for a guide, and the keys that end
@@ -175,14 +178,17 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	/// The getter returns
 	/// the pen the host assigned, or a pen of the keys <see cref="EditorResourceKeys.IndentationGuideRendererBrush"/>
 	/// and <see cref="EditorResourceKeys.IndentationGuideRendererThickness"/>.
-	/// Assigning <see langword="null"/> returns to the keys. Changing the pen does not redraw
-	/// the view by itself, so call <c>TextView.InvalidateLayer(Layer)</c> afterwards.
+	/// Assigning <see langword="null"/> returns to the keys, and an assignment redraws the layer of the renderer.
 	/// </remarks>
 	[AllowNull]
 	public Pen Pen
 	{
 		get => _pen ?? _penSource.Value;
-		set => _pen = value;
+		set
+		{
+			_pen = value;
+			_textView.InvalidateLayer(Layer);
+		}
 	}
 
 	/// <summary>
@@ -192,14 +198,17 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	/// The getter returns the pen
 	/// the host assigned, or a pen of the keys <see cref="EditorResourceKeys.IndentationGuideRendererBrushActive"/>
 	/// and <see cref="EditorResourceKeys.IndentationGuideRendererThicknessActive"/>.
-	/// Assigning <see langword="null"/> returns to the keys. Changing the pen does not redraw
-	/// the view by itself, so call <c>TextView.InvalidateLayer(Layer)</c> afterwards.
+	/// Assigning <see langword="null"/> returns to the keys, and an assignment redraws the layer of the renderer.
 	/// </remarks>
 	[AllowNull]
 	public Pen ActivePen
 	{
 		get => _activePen ?? _activePenSource.Value;
-		set => _activePen = value;
+		set
+		{
+			_activePen = value;
+			_textView.InvalidateLayer(Layer);
+		}
 	}
 
 	/// <summary>The layer the renderer draws in.</summary>
