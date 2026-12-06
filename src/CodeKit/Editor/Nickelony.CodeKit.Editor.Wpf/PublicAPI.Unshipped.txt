@@ -5,6 +5,7 @@ Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService.AutoClosingService()
 Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService.TryDeletePair(ICSharpCode.AvalonEdit.TextEditor! editor, System.Windows.Input.KeyEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 Nickelony.CodeKit.Editor.Wpf.AutoClosing.AutoClosingService.TryPlanAction(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, string! inputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin
+Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker! tracker) -> void
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource! bookmarkSource, Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler! bookmarkToggler) -> void
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker
 Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkTracker.BookmarkTracker(ICSharpCode.AvalonEdit.Editing.TextArea! textArea) -> void

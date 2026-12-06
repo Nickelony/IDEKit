@@ -23,6 +23,17 @@
 			<summary>The bookmark-flag geometry the margin installs as its default icon geometry.</summary>
 		</member>
 
+		<member name="BookmarkMarginTracker">
+			<summary>Creates a margin that shows the bookmarks of a tracker and toggles them through it.</summary>
+			<param name="tracker">The tracker that supplies the bookmarked lines and toggles the bookmark of a clicked line.</param>
+			<exception cref="ArgumentNullException"><paramref name="tracker" /> is <see langword="null" />.</exception>
+			<remarks>
+			  The tracker is the one implementation of both roles, so this is the usual way to create the margin.
+			  A host that splits the roles, such as a source that wraps the tracker and a toggler that asks the user first,
+			  uses the constructor with the two interfaces.
+			</remarks>
+		</member>
+
 		<member name="BookmarkMargin">
 			<summary>Creates a margin that shows the bookmarks of a source and toggles them through a toggler.</summary>
 			<param name="bookmarkSource">The source that supplies the bookmarked lines.</param>
@@ -30,6 +41,9 @@
 			<exception cref="ArgumentNullException">
 			  <paramref name="bookmarkSource" /> or <paramref name="bookmarkToggler" /> is <see langword="null" />.
 			</exception>
+			<remarks>
+			  A host that passes the same <see cref="BookmarkTracker" /> for both roles uses the constructor that takes the tracker.
+			</remarks>
 		</member>
 
 		<member name="OnBookmarkToggleRequested">

@@ -69,6 +69,32 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	}
 
 	[TestMethod]
+	public void Constructor_ANullTracker_IsRejectedByName()
+	{
+		var exception = Assert.ThrowsExactly<ArgumentNullException>(() => new BookmarkMargin((BookmarkTracker)null!));
+
+		Assert.AreEqual("tracker", exception.ParamName);
+	}
+
+	[TestMethod]
+	public void Constructor_ATracker_IsTheTogglerOfTheMargin()
+	{
+		var document = new TextDocument("one\r\ntwo\r\nthree");
+		var tracker = new BookmarkTracker(() => document);
+		var margin = new BookmarkMargin(tracker);
+		var editor = new TextEditor { Document = document };
+
+		using var host = new HostedMarginTestHost(editor, margin);
+
+		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(line => line.FirstDocumentLine.LineNumber == 2);
+
+		double clickY = secondLine.GetTextLineVisualYPosition(secondLine.TextLines[0], VisualYPosition.TextTop) + 2.0;
+
+		Assert.IsTrue(margin.TryHandleClickAt(new Point(4.0, clickY)));
+		Assert.AreSequenceEqual([2], tracker.GetMarkedLineNumbers());
+	}
+
+	[TestMethod]
 	public void IconBrush_AssignedNull_ReturnsToTheBrushOfTheKey()
 	{
 		BookmarkMargin margin = CreateMargin(new TextDocument("one\r\ntwo"));
@@ -442,7 +468,7 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 	protected static BookmarkMargin CreateMargin(TextDocument document)
 	{
 		var tracker = new BookmarkTracker(() => document);
-		return new BookmarkMargin(tracker, tracker);
+		return new BookmarkMargin(tracker);
 	}
 
 	/// <summary>

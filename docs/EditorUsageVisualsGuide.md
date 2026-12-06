@@ -33,7 +33,8 @@ saves through `SaveTo`, which persists the numbers `GetMarkedLineNumbers` report
 
 While a `BookmarkMargin` is attached to a text view and the source implements `IChangeNotificationSource`, the
 margin subscribes to the source's `Changed` event and invalidates itself, so programmatic toggles and restores
-need no manual invalidation.
+need no manual invalidation. The margin takes the `BookmarkTracker` itself, which is both its source and its
+toggler; a host that splits the two roles uses the constructor with an `IBookmarkSource` and an `IBookmarkToggler`.
 
 A row without a bookmark previews the flag at `HoverPreviewOpacity` while the pointer rests on it, so the
 margin reads as clickable before it is used. An icon margin that previews nothing leaves that value at its
@@ -48,7 +49,7 @@ bookmarks.Changed += (_, _) =>
     if (bookmarks.IsBoundToCurrentDocument)
         bookmarks.SaveTo(store, documentUri);
 };
-editor.TextArea.LeftMargins.Add(new BookmarkMargin(bookmarks, bookmarks));
+editor.TextArea.LeftMargins.Add(new BookmarkMargin(bookmarks));
 ```
 
 ## Change markers
