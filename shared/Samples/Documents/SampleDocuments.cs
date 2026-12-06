@@ -295,7 +295,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			? await _coordinator.AttachViewAsync(UriOf(documentId), view)
 			: await _coordinator.OpenWithViewAsync(documentId, view, SampleEncodings.OpenOptions);
 
-		if (result.Outcome is not (DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen))
+		if (!result.Succeeded)
 			throw new IOException($"The view of {documentId} could not be attached: {result.Outcome}.");
 	}
 

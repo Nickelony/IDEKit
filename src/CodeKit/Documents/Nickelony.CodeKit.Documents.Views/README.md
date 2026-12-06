@@ -55,9 +55,8 @@ DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(
     view,
     DocumentOpenOptions.Default);
 
-if (opened.Outcome == DocumentViewCoordinatorOpenOutcome.Opened)
+if (opened is { Succeeded: true, Snapshot: { } snapshot })
 {
-    DocumentSnapshot snapshot = opened.Snapshot!;
     DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await coordinator.SaveAsync(
         new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp));
 }

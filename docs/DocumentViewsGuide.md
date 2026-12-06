@@ -253,7 +253,9 @@ and refreshes a snapshot from one shape. Construct these results through their `
 
 The open result (`DocumentViewCoordinatorOpenResult`) has no `ViewSynchronization`, and its `Outcome` uses
 the coordinator vocabulary, which can differ from the store outcome. Its `StoreResult` is `null` when view
-validation answered before the store was reached.
+validation answered before the store was reached. `Succeeded` is true for `Opened` and `AlreadyOpen`, the two outcomes
+that leave the document open; `Snapshot` can still be `null` for an `AlreadyOpen` of a registered view whose document
+the store does not track, so a host that reads it checks it as well.
 
 The publication result (`DocumentViewCoordinatorPublicationResult`) carries the `ViewSynchronization` and the
 `Snapshot` that the final check read, and it has no store result.

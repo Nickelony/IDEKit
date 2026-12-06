@@ -367,7 +367,7 @@ public sealed class WorkspaceEditApplier
 
 				DocumentViewCoordinatorOpenResult open = await _coordinator.OpenAsync(filePath, openOptions, cancellationToken).ConfigureAwait(false);
 
-				if (open.Outcome is not (DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen))
+				if (!open.Succeeded)
 					issues[documentUri] = new WorkspaceEditPlanIssue(documentUri, WorkspaceEditPlanIssueKind.DocumentNotTracked, open);
 				else if (open.StoreResult is { Outcome: DocumentOpenOutcome.Opened })
 					opened.Add(documentUri);
