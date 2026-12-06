@@ -156,16 +156,20 @@ sealed class RecycleBinFileSystem(IWritableFileTreeFileSystem inner) : WritableF
 
         RecycleResult result = ShellRecycleBin.Recycle(path);
 
-        if (result.Outcome is RecycleOutcome.Refused or RecycleOutcome.Failed)
+        // An outcome that a later version adds counts as an item that is not in the bin, and so does Unknown.
+        if (result.Outcome is not (RecycleOutcome.Recycled or RecycleOutcome.LocationUnknown))
             throw result.Failure as IOException ?? new IOException($"'{path}' could not be recycled.", result.Failure);
     }
 }
 
-var service = new FileOperationService(new RecycleBinFileSystem(LocalWritableFileTreeFileSystem.Instance));
+FileOperationService service = OperatingSystem.IsWindows()
+    ? new FileOperationService(new RecycleBinFileSystem(LocalWritableFileTreeFileSystem.Instance))
+    : new FileOperationService(LocalWritableFileTreeFileSystem.Instance);
 ```
 
 The service plans such a delete as a delete for good, so each one is a barrier in the undo history. The `Delete`
-override also runs for the undo of a copy.
+override also runs for the undo of a copy. `LocationUnknown` means that the item left its place, which is what a delete
+needs.
 
 ## Undo
 
