@@ -7,6 +7,7 @@ namespace Nickelony.Lsp.Protocol;
 /// The numeric values match the protocol values and are serialized as numbers. A value outside the defined
 /// range stays representable as an unnamed enum value; a host that does not recognize a mode adjusts the indentation,
 /// as it does when the server sends none.
+/// The enum can grow as a later protocol version adds a mode, so a host that switches over it keeps a default branch.
 /// </remarks>
 public enum InsertTextMode
 {

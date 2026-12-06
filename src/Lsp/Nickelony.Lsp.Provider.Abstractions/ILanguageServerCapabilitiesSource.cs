@@ -3,6 +3,9 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <summary>
 /// Publishes the capabilities of a language-server provider as one snapshot, and announces each change.
 /// </summary>
+/// <remarks>
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
+/// </remarks>
 public interface ILanguageServerCapabilitiesSource
 {
 	/// <summary>The capabilities the provider currently advertises.</summary>

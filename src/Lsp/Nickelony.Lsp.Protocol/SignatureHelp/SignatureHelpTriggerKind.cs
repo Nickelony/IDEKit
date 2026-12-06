@@ -5,6 +5,8 @@ namespace Nickelony.Lsp.Protocol;
 /// The numeric values match the protocol values and are serialized as numbers. A value outside the defined
 /// range stays representable as an unnamed enum value; callers should treat unknown values like <see cref="Invoked"/>
 /// when they cannot act on them.
+/// The enum can grow as a later protocol version adds a trigger, so a host that switches over it keeps a default
+/// branch.
 /// </remarks>
 public enum SignatureHelpTriggerKind
 {

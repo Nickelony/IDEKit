@@ -5,6 +5,7 @@ namespace Nickelony.Lsp.Protocol;
 /// The numeric values match the protocol values and are serialized as numbers. A value outside the defined
 /// range stays representable as an unnamed enum value, so a host that maps the kind onto its own vocabulary
 /// chooses its own fallback.
+/// The enum can grow as a later protocol version adds a kind, so a host that switches over it keeps a default branch.
 /// </remarks>
 public enum InlayHintKind
 {

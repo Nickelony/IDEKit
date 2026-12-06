@@ -7,6 +7,7 @@ namespace Nickelony.Lsp.Protocol;
 /// The numeric values match the protocol values and are serialized as numbers. A value outside the defined
 /// range stays representable as an unnamed enum value; hosts that cannot act on an unknown format treat
 /// it like <see cref="PlainText"/>.
+/// The enum can grow as a later protocol version adds a format, so a host that switches over it keeps a default branch.
 /// </remarks>
 public enum InsertTextFormat
 {

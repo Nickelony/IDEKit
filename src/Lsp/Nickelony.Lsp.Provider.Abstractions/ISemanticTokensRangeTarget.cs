@@ -17,6 +17,9 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// A range result never replaces the tokens of a full or delta result for the same or a newer version, so a range
 /// request that finishes after the refresh of the document changes nothing.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a target that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface ISemanticTokensRangeTarget
 {
