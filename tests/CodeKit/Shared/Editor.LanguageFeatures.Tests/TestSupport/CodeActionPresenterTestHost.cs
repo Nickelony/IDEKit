@@ -80,6 +80,9 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	/// <summary>The menus the presenter created, in order.</summary>
 	internal List<ContextMenu> Menus { get; } = [];
 
+	/// <summary>The actions that the menu reported to the run hook, with the outcome and the thread that reported it, in order.</summary>
+	internal List<(CodeAction Action, CodeActionRunOutcome Outcome, int ThreadId)> ActionRuns { get; } = [];
+
 	/// <summary>Indicates whether the presenter invoked the menu configuration hook.</summary>
 	internal bool ConfigureMenuInvoked { get; private set; }
 
@@ -193,6 +196,8 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 					ConfigureMenuItemInvoked = true;
 					ConfigureMenuItem?.Invoke(menuItem, item);
 				},
+
+				ActionRun = (action, outcome) => ActionRuns.Add((action, outcome, Environment.CurrentManagedThreadId)),
 			}
 		);
 	}

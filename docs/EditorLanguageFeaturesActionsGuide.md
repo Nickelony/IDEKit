@@ -183,6 +183,8 @@ The published snapshot is readable through `Actions`. The menu opens from the pr
   `TryOpenMenu(anchor)`.
 - The default menu is a themed context menu. Its chrome is customizable through
   `CodeActionMenuHooks.ConfigureMenu`, and each created item through `CodeActionMenuHooks.ConfigureMenuItem`.
+  `CodeActionMenuHooks.ActionRun` receives the action and its `CodeActionRunOutcome` after the user chose it, on the
+  text area's thread, so a host can tell the user why nothing changed, for example after `Stale` or `EditRefused`.
 - A host with another popup surface implements `ICodeActionMenu` and returns it from
   `CodeActionPresentationOptions.MenuFactory`. The presenter then drives that menu in place of the context
   menu, keeps the anchoring and the stale-set closing, and disposes it with the presenter.

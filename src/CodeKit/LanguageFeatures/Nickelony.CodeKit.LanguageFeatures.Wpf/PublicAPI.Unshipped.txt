@@ -17,6 +17,8 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMargin.IndicatorPre
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMargin.OpenOnLeftClick.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMargin.OpenOnLeftClick.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks.ActionRun.get -> System.Action<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionRunOutcome>?
+Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks.ActionRun.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks.CodeActionMenuHooks() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks.ConfigureMenu.get -> System.Action<System.Windows.Controls.ContextMenu!>?
 Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions.CodeActionMenuHooks.ConfigureMenu.init -> void

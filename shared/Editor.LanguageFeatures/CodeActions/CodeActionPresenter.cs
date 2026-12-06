@@ -119,7 +119,8 @@ public sealed class CodeActionPresenter : IDisposable
 				textArea,
 				presentation,
 				configureMenu: hooks?.ConfigureMenu,
-				configureMenuItem: hooks?.ConfigureMenuItem
+				configureMenuItem: hooks?.ConfigureMenuItem,
+				actionRun: hooks?.ActionRun
 			);
 		}
 

@@ -17,6 +17,8 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMargin.Indicat
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMargin.OpenOnLeftClick.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMargin.OpenOnLeftClick.set -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks.ActionRun.get -> System.Action<Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction!, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionRunOutcome>?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks.ActionRun.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks.CodeActionMenuHooks() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks.ConfigureMenu.get -> System.Action<Avalonia.Controls.ContextMenu!>?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks.ConfigureMenu.init -> void
