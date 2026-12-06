@@ -114,7 +114,7 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 	public IDisposable Schedule(TimeSpan delay, Action callback) => _dispatcher.Schedule(delay, callback);
 
 	/// <summary>
-	/// Stops the thread after it ran the work that was queued before the call, and waits for it to end.
+	/// Stops the thread after it ran the work queued before the call, and waits up to five seconds for it to end.
 	/// </summary>
 	/// <remarks>
 	/// <para>
