@@ -163,7 +163,8 @@ async Task<CompletionItem> ResolveDetailAsync(CancellationToken cancellationToke
 }
 ```
 
-The merged item carries no resolve callback, so a second `ResolveAsync` returns it unchanged.
+The merged item carries no resolve callback, so a second `ResolveAsync` returns it unchanged. A merge that adds
+nothing returns the original item, resolve callback included, so `CanResolve` stays `true` on it.
 
 A language-server provider, which returns a merged item from its callback, sets `ResolveBeforeCommit` on its
 items, so a commit uses the returned item as it is. A server that sends the additional edits or the command of

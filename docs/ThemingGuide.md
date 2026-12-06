@@ -82,7 +82,7 @@ its own, and any other part logs nothing.
 | --- | --- | --- |
 | Light | The default; `Themes/Light.xaml` is merged by `Generic.xaml`. | `RequestedThemeVariant` is `Light`. |
 | Dark | Merge `Themes/Dark.xaml` into the application resources; replace it with `Light.xaml`, or remove it, to go back. | `RequestedThemeVariant` is `Dark`. |
-| High contrast | WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. The host writes no code. | `ThemeVariantResolver.Follow(application, requested)` assigns the `HighContrast` variant while the platform asks for high contrast, and the requested variant otherwise. |
+| High contrast | WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`, while the host merges no `Dark.xaml` (see below); the host writes no other code. | `ThemeVariantResolver.Follow(application, requested)` assigns the `HighContrast` variant while the platform asks for high contrast, and the requested variant otherwise. |
 
 - **A merged `Dark.xaml` outranks the themed dictionary.** A WPF host merges no variant while
   `SystemParameters.HighContrast` is set, so the system colors reach the controls.

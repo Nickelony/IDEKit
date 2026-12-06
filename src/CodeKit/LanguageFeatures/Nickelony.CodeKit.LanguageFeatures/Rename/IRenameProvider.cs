@@ -29,8 +29,9 @@ public interface IRenameProvider
 	/// before typing one.
 	/// </para>
 	/// <para>
-	/// The default implementation answers <see cref="RenamePreparationOutcome.Unsupported"/>, so an existing provider
-	/// compiles unchanged.
+	/// The default implementation answers <see cref="RenamePreparationOutcome.Unsupported"/>, which a host reads as a
+	/// provider that cannot say whether a position is renamable. It is also the growth route of this interface: a member
+	/// that a later release adds arrives as a default member, so a provider keeps compiling.
 	/// </para>
 	/// </remarks>
 	Task<RenamePreparationResult> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default)

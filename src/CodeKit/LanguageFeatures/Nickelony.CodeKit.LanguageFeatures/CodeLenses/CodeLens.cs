@@ -46,8 +46,7 @@ public sealed class CodeLens
 	/// The command that a click on the lens runs, or <see langword="null"/> when the lens only shows its text.
 	/// </summary>
 	/// <remarks>
-	/// Running it is the host's: <see cref="ICodeActionCommandRunner"/> runs a command that the language
-	/// server executes.
+	/// The provider implements <see cref="ICodeActionCommandRunner"/>, and the host calls it when the user clicks the lens.
 	/// </remarks>
 	public CodeActionCommand? Command { get; }
 

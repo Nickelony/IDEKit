@@ -26,15 +26,17 @@ Two pages hold the feature detail:
   the schemes that its profile lists in `LanguageServerProfile.DocumentSchemes`, which holds `file` by
   default, and a local provider may ignore the URI.
 - Requests addressed by position carry zero-based UTF-16 offsets: `CompletionRequest`, `HoverRequest`,
-  `SignatureHelpRequest`, `ReferenceRequest`, and `RenameRequest`. `CodeActionRequest` carries the requested
-  range in the same units.
+  `SignatureHelpRequest`, `ReferenceRequest`, `RenameRequest`, `RenamePreparationRequest`, `DocumentHighlightRequest`,
+  `LinkedEditingRangeRequest`, `InlineCompletionRequest`, `OnTypeFormattingRequest`, `SelectionRangeRequest`, and
+  `HierarchyRequest`. `CodeActionRequest` carries the requested range in the same units.
 - An offset member is named for what the request addresses:
 
 | Member | Addresses | Carried by |
 | --- | --- | --- |
-| `CaretOffset` | A request made at the caret | `CompletionRequest`, `SignatureHelpRequest`, `CodeActionEditorContext` |
+| `CaretOffset` | A request made at the caret | `CompletionRequest`, `SignatureHelpRequest`, `DocumentHighlightRequest`, `LinkedEditingRangeRequest`, `InlineCompletionRequest`, `OnTypeFormattingRequest`, `CodeActionEditorContext` |
 | `HoveredOffset` | A request made at the pointer | `HoverRequest` |
-| `SymbolOffset` | A symbol the request names | `ReferenceRequest`, `RenameRequest`, and the optional offset of `DefinitionRequest` |
+| `SymbolOffset` | A symbol the request names | `ReferenceRequest`, `RenameRequest`, `RenamePreparationRequest`, `HierarchyRequest`, and the optional offset of `DefinitionRequest` |
+| `Offset` | The position a selection expands from | `SelectionRangeRequest` |
 
 - Requests that identify content by name or filter, and whole-document requests, carry no position:
   `DefinitionRequest`, which also accepts an optional symbol offset, `DocumentSymbolRequest`,
