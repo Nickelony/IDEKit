@@ -35,8 +35,10 @@ the file are the rest, so `TombEditor.MainWindow.Title` is the `Title` of `MainW
 - A value spells a line break as `\\n`, a tab as `\\t` and a carriage return as `\\r`.
 - A localizer flattens a file into one dictionary the first time a key names it, so a lookup takes no lock and reads
   no file. `PreloadedFiles` moves that read to `LoadLanguage`.
-- `FolderLocalizationFileSource` matches the language folder ignoring case, so a folder named `EN` serves `en`. A host
-  that keeps the files in resources or in memory implements `ILocalizationFileSource`.
+- `FolderLocalizationFileSource` matches the language folder ignoring case, so a folder named `EN` serves `en`, and a
+  language exists when its folder exists, even when the folder holds no file. A host that keeps the files in resources
+  or in memory implements `ILocalizationFileSource`, and the localizer calls it from any thread, possibly at the same
+  time, so the implementation is thread safe.
 
 A key that starts with `~` is absolute and drops the tilde. `LocalizerOptions` holds what a host decides: the
 preloaded files, the fallback language and the suffixes a type name drops.
