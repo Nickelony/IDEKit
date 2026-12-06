@@ -121,6 +121,35 @@ public sealed class ClientRpcTargetHooksTests
 	}
 
 	[TestMethod]
+	[DataRow(null)]
+	[DataRow("")]
+	[DataRow("   ")]
+	public async Task ShowDocument_WithoutAUri_AnswersAFailureWithoutReachingTheHook(string? uri)
+	{
+		int calls = 0;
+
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks
+			{
+				ShowDocumentAsync = (_, _) =>
+				{
+					calls++;
+					return Task.FromResult(true);
+				},
+			}
+		);
+
+		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(
+			new ShowDocumentParams(Uri: uri, External: null, TakeFocus: null, Selection: null),
+			CancellationToken.None
+		);
+
+		Assert.IsFalse(result.Success);
+		Assert.AreEqual(0, calls);
+		Assert.IsFalse(fixture.Logger.HasEntryAtLeast(LogLevel.Warning));
+	}
+
+	[TestMethod]
 	public async Task ShowDocument_FromAStaleConnection_DoesNotReachTheHook()
 	{
 		int calls = 0;
@@ -320,6 +349,35 @@ public sealed class ClientRpcTargetHooksTests
 
 		Assert.AreEqual(new MessageActionItemPayload("No"), answer);
 		Assert.AreEqual("Reload?", received?.Message);
+	}
+
+	[TestMethod]
+	[DataRow(null)]
+	[DataRow("")]
+	[DataRow("   ")]
+	public async Task ShowMessageRequestAsync_WithoutMessageText_AnswersNullWithoutReachingTheHook(string? message)
+	{
+		int calls = 0;
+
+		using var fixture = new TestHost(
+			new LanguageServerClientHooks
+			{
+				ShowMessageRequestAsync = (_, _) =>
+				{
+					calls++;
+					return Task.FromResult<MessageActionItemPayload?>(new MessageActionItemPayload("Yes"));
+				},
+			}
+		);
+
+		MessageActionItemPayload? answer = await fixture.Target.ShowMessageRequestAsync(
+			new ShowMessageRequestParams(MessageType.Info, message, [new MessageActionItemPayload("Yes")]),
+			CancellationToken.None
+		);
+
+		Assert.IsNull(answer);
+		Assert.AreEqual(0, calls);
+		Assert.IsFalse(fixture.Logger.HasEntryAtLeast(LogLevel.Warning));
 	}
 
 	[TestMethod]

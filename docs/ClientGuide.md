@@ -315,14 +315,19 @@ await using var client = new LanguageServerClient(
   request, the client is disposed, or the session that sent the request ends, such as at a stop, a restart or
   a lost connection. A hook that waits on the user therefore ends with its server, and a request of the next
   session does not queue behind it.
-- `ShowMessageRequestAsync` is reentrant, because a host shows each message on its own.
+- `ShowMessageRequestAsync` is reentrant, because a host shows each message on its own, and `ShowDocumentAsync` is
+  reentrant, because a host shows each document on its own. The three task hooks start on a thread-pool thread, so a host
+  that touches its UI posts to it.
 - `ApplyWorkspaceEditAsync` calls run one at a time in the order the server sent the requests, because two edits
   applied at once can interleave on one document, and a call that waits for the one before it is canceled with
   its token.
 - The `ApplyWorkspaceEditAsync` hook runs while later edits wait, so it must not wait on a server request whose
   answer needs another `workspace/applyEdit`, such as a `workspace/executeCommand` sent from the hook. Such a
   wait holds until the server cancels the request, the connection ends or the client is disposed.
-- A `ShowMessageRequestAsync` answer that names none of the offered actions counts as no choice.
+- A `ShowMessageRequestAsync` answer that names none of the offered actions counts as no choice. The client screens a
+  `window/showMessageRequest` without message text (answered as no choice) and a `window/showDocument` without a URI
+  (answered as not shown) before the hook runs, as it screens a `window/showMessage` without text, so a host does not
+  repeat the check.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
   the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEditAsync` hook.
 - A hook that throws is logged, and the message is answered as if the hook were unset: the logger receives a

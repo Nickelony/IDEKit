@@ -142,11 +142,13 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
   messages, so they return promptly and post to the UI: a later server message waits for them, while the answers
   to the host's own requests do not.
 - `ShowMessageRequestAsync`, `ApplyWorkspaceEditAsync` and `ShowDocumentAsync` return a task, so no server message waits for them,
-  and they may take as long as the answer needs.
-- `ShowDocumentAsync` receives a `ShowDocumentRequest`: the URI as the server sent it, the `DocumentUri` when it is
-  one, whether it is for an external program such as a web browser, and the selection.
-- A host that opens a tab for the document answers `true`; a host that confines the server refuses a URI it
-  does not open.
+  and they may take as long as the answer needs. Each starts on a thread-pool thread, and `ShowMessageRequestAsync` and
+  `ShowDocumentAsync` calls may overlap, because a host shows each message and each document on its own.
+- `ShowDocumentAsync` receives a `ShowDocumentRequest`: the URI as the server sent it, the `DocumentUri` when the
+  library can name it (a web address such as `https` is a `DocumentUri` whose `LocalPath` is `null`), whether the server
+  asked for an external program such as a web browser, and the selection.
+- A host that opens a tab for the document opens one only for a `DocumentUri` with a `LocalPath`, and answers `true`;
+  a host that confines the server refuses a URI it does not open.
 - `TelemetryEvent` receives the JSON payload of each telemetry event.
 - `ServerMessageHandlers` maps the method name of an extension message that the server sends, such as one of the Razor or ESLint
   servers, to a handler that receives the raw parameters and returns the result; the
