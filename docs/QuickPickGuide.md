@@ -293,6 +293,9 @@ which is the thread that created the controller, except `RequestRefresh`.
     the closed state run there when the thread pumps its context.
   - Two disposals tear down once.
   - A dispatcher thread that is gone drops the posted part, and the fault callback hears nothing of it.
+- **The controller disposes neither its providers nor the recent store.** A host disposes a provider that
+  implements `IDisposable`, such as `FileQuickPickProvider`, after it disposes the controller, and it disposes the
+  presenter before the controller.
 
 ## The popup
 

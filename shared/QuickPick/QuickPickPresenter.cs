@@ -32,7 +32,8 @@ namespace Nickelony.Toolkit.QuickPick.Wpf;
 /// </para>
 /// <para>
 /// Disposing the presenter closes its popup and detaches it from the controller; it does not end
-/// the controller's session. The presenter must be created and used on the thread of its host element.
+/// the controller's session or dispose the controller, which the host disposes after the presenter.
+/// The presenter must be created and used on the thread of its host element.
 /// </para>
 /// </remarks>
 public sealed class QuickPickPresenter : IDisposable

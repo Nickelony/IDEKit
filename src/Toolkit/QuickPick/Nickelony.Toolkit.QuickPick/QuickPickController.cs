@@ -179,6 +179,10 @@ public sealed class QuickPickController : IDisposable
 	/// host installs a pump of its own first. The base <see cref="SynchronizationContext"/> type posts to the thread
 	/// pool, so the controller refuses it when it creates the dispatcher.
 	/// </para>
+	/// <para>
+	/// The controller does not dispose the providers of its modes or the recent store; the host disposes a provider that
+	/// implements <see cref="IDisposable"/> after it disposes the controller.
+	/// </para>
 	/// </remarks>
 	public QuickPickController(
 		IReadOnlyList<QuickPickMode> modes,
