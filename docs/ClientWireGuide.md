@@ -11,13 +11,13 @@ the `Nickelony.Lsp.Protocol` namespace. A host that drives a provider imports
 `SendRequestAsync`, imports the wire namespace as well.
 
 The wire model is the contract between the client and the provider framework, and it is a package of its own, so code
-that reads or writes the same messages takes it without taking the client. The converters are internal:
-`LspSerialization` is the public entry point that builds the serializer options, `ForMessages` for reading every
-message of the server and writing the requests of the host and `ForPayloads` for writing an object that a host builds,
-and `JsonElementReader` is the public helper that reads one member of a raw JSON element. The server capabilities and
-the initialize response that the handshake reads are internal to `Nickelony.Lsp.Client`, because no host receives
-them: a host reads the negotiated result through `NegotiatedServerCapabilities`, and a new option of a feature never
-changes a public type. The conventions:
+that reads or writes the same messages takes it without taking the client. The converters are internal.
+`LspSerialization` is the public entry point that builds the serializer options: `ForMessages` reads every message of
+the server and writes the requests of the host, and `ForPayloads` writes an object that a host builds.
+`JsonElementReader` is the public helper that reads one member of a raw JSON element. The server capabilities and the
+initialize response that the handshake reads are internal to `Nickelony.Lsp.Client`, because no host receives them: a
+host reads the negotiated result through `NegotiatedServerCapabilities`, and a new option of a feature never changes a
+public type. The conventions:
 
 - A wire type takes the specification's name as its stem and one suffix:
   - `<Feature>Params` names the parameters of a request or notification.
@@ -58,9 +58,6 @@ changes a public type. The conventions:
   - A union is an `abstract record` with one `sealed record` per case (`CompletionTextEditPayload`).
 - A required member that a type validates is validated in its initializer and in its constructor, so a
   `with` expression cannot bypass the check.
-- A member that the specification requires but the type keeps nullable says so in its doc ("stays nullable although
-  LSP marks it required") and what a host does with the missing value. Every other nullable member says when it is
-  null, usually as "or null when the server sent none".
 - The DTOs and converters are maintained by hand against the LSP specification, because no protocol package
   supplies this subset without an unwanted dependency.
 - No type here references a shared editor model; a new bridge between an LSP payload and an editor payload
