@@ -12,13 +12,30 @@ namespace Nickelony.Toolkit.Undo;
 /// </para>
 /// <para>
 /// The run marks its async flow, so a recorder in that flow knows that a change belongs to the running entry.
+/// The same mark tells a call that an entry, a check or a handler makes from inside the run that the run, or a run that
+/// this run started inside of, holds the lane of its history, so the call is refused instead of waiting for a run that
+/// waits for it.
 /// An entry that fails after it changed state, a check that throws, and a child that throws after an earlier child
 /// changed state each end the run as a failure with a barrier.
 /// </para>
 /// </remarks>
-internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool redo, bool hereOnly, UndoChangeSet changes)
+internal sealed class UndoRunner(
+	UndoTracker tracker,
+	UndoHistory history,
+	bool redo,
+	bool hereOnly,
+	UndoChangeSet changes,
+	UndoRunner? outer
+)
 {
+	// What a call made from inside a run is told, because the call would wait for the lane of the run that waits for it.
+	internal const string ReentryMessage =
+		"An undo or a redo cannot start from inside a run that holds the history: it would wait for that run to end.";
+
 	private readonly List<UndoHistory> _held = [];
+
+	// The run whose flow started this one, which keeps its histories until this run ends.
+	private readonly UndoRunner? _outer = outer;
 
 	private UndoHistory[] _busy = [];
 	private UndoNode? _node;
@@ -32,8 +49,30 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 
 	internal void Enter(IUndoEntry entry) => Volatile.Write(ref _currentEntry, entry);
 
+	/// <summary>
+	/// Whether this run, or a run that it started inside of, keeps a history busy, which is when a call for that history
+	/// from the flow of this run would wait for the lane that the run holds.
+	/// </summary>
+	internal bool Holds(UndoHistory candidate)
+	{
+		lock (tracker.Gate)
+		{
+			for (UndoRunner? run = this; run is not null; run = run._outer)
+			{
+				if (run._busy.Contains(candidate))
+					return true;
+			}
+		}
+
+		return false;
+	}
+
 	internal async ValueTask<UndoResult> RunAsync(CancellationToken cancellationToken)
 	{
+		// The flow of a run that holds the history is the flow of its entries, so the call would wait for the lane of a run that waits for it.
+		if (_outer?.Holds(history) == true)
+			return Reentry();
+
 		tracker.MarkRun(this);
 
 		try
@@ -179,6 +218,19 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoHistory history, bool 
 
 		foreach (UndoHistory busy in _busy)
 			busy.RunCount++;
+	}
+
+	/// <summary>
+	/// Refuses a call from inside a run that holds the history, which names the entry that the call would have moved.
+	/// </summary>
+	private UndoResult Reentry()
+	{
+		string? description;
+
+		lock (tracker.Gate)
+			description = history.NewestLocked(redo)?.Description;
+
+		return new UndoResult(UndoOutcome.Refused, description, ReentryMessage);
 	}
 
 	private UndoResult NothingToApplyLocked()

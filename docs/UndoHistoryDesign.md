@@ -345,7 +345,7 @@ never throws for it.
 | --- | --- | --- |
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited; after a barrier, the message names it. | Unchanged. |
-| `Refused` | A check said `Blocked` or `Obsolete`, an entry threw `UndoRefusedException` before it changed anything, or a spanning entry has an entry above it. | `Blocked` and a covered spanning entry stay. `Obsolete` is dropped, from every history that holds it. |
+| `Refused` | A check said `Blocked` or `Obsolete`, an entry threw `UndoRefusedException` before it changed anything, a spanning entry has an entry above it, or the call came from inside a run that holds the history. | `Blocked` and a covered spanning entry stay. `Obsolete` is dropped, from every history that holds it. A call from inside a run changes nothing. |
 | `Failed` | An entry or a check threw an exception other than `UndoRefusedException` or a cancellation, or a child of a group refused or was canceled after an earlier child changed state. | The entry is dropped and every history it was on gets a barrier. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 
@@ -353,6 +353,14 @@ never throws for it.
   does not hold back the typing undo of a document.
 - **A spanning entry takes its lanes in order.** It takes the lanes of its histories in the order of their
   creation sequence numbers, so two spanning runs over the same histories cannot wait for each other.
+- **A run never waits for itself.** A call of `UndoAsync`, `RedoAsync` or `UndoHereOnlyAsync` from the flow of a run,
+  for a history that the run holds, would wait for the lane of the run that waits for it. The run marks its flow, as
+  it does for the running entry, and a call that finds the mark of a run that holds its history answers `Refused`
+  before it takes a lane. A run holds the histories of its entry, so a spanning entry covers all of them, and a
+  history that no run of the flow holds is not refused. A run remembers the run whose flow started it, so an undo
+  that an entry starts on another history cannot call back into the history of the first run. The mark ends with the
+  run, and a flow that suppressed the capture of the execution context carries none, so those queue behind the run as
+  any other call does.
 - **The run is check, then change.** It takes the lanes, confirms that the entry is the newest of each
   history, and checks each child on its dispatcher before it runs the children in order. A spanning entry that
   is `Blocked` or `Obsolete` is judged by its group check (section 2.3).

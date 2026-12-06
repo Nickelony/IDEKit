@@ -8,7 +8,8 @@ namespace Nickelony.Toolkit.Undo;
 /// A tracker creates a history under a key. Recording an entry clears the redo list,
 /// and the history keeps at most <see cref="UndoHistoryOptions.MaxDepth"/> entries by dropping the oldest.
 /// An undo or a redo returns an <see cref="UndoResult"/> and never throws for a canceled token. A run waits for the run
-/// before it on the same history, and a run on another history does not wait.
+/// before it on the same history, and a run on another history does not wait. A call from inside a run that holds the
+/// history is refused instead of waiting, as <see cref="UndoAsync"/> describes.
 /// </para>
 /// <para>
 /// The members are safe to call from any thread, because a file operation finishes on a pool
@@ -323,10 +324,19 @@ public sealed class UndoHistory
 	/// <param name="cancellationToken">A token that can cancel the undo.</param>
 	/// <returns>What the call did; it never throws for a token that was canceled.</returns>
 	/// <remarks>
+	/// <para>
 	/// A spanning entry runs only when it is the newest
 	/// entry of every history it spans. Otherwise, the result is <see cref="UndoOutcome.Refused"/>
 	/// and names the entries above it, and the host chooses between <see cref="UndoHereOnlyAsync"/>,
 	/// <see cref="DiscardNewest"/> and undoing those entries first.
+	/// </para>
+	/// <para>
+	/// A call from inside a run that holds this history, such as one that its entry or its check makes, or that a
+	/// handler of an event raised by the entry makes, is refused at once with <see cref="UndoOutcome.Refused"/> and no
+	/// entry runs, because it would wait for the lane of the run that waits for it. So is a call from inside a run that
+	/// such a run started. A flow that does not carry the run, such as one that started under
+	/// <see cref="ExecutionContext.SuppressFlow"/>, queues behind the run instead.
+	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> UndoAsync(CancellationToken cancellationToken = default) =>
 		Tracker.RunAsync(history: this, redo: false, hereOnly: false, cancellationToken);
@@ -335,7 +345,12 @@ public sealed class UndoHistory
 	/// <param name="cancellationToken">A token that can cancel the redo.</param>
 	/// <returns>What the call did; it never throws for a token that was canceled.</returns>
 	/// <remarks>
+	/// <para>
 	/// A spanning entry redoes only when it is the newest redo entry of every history it spans.
+	/// </para>
+	/// <para>
+	/// A call from inside a run that holds this history is refused at once, as <see cref="UndoAsync"/> describes.
+	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default) =>
 		Tracker.RunAsync(history: this, redo: true, hereOnly: false, cancellationToken);
@@ -346,10 +361,15 @@ public sealed class UndoHistory
 	/// <param name="cancellationToken">A token that can cancel the undo.</param>
 	/// <returns>What the call did.</returns>
 	/// <remarks>
+	/// <para>
 	/// It is available for a group in which no child ties this history to another history. The other children
 	/// stay as an entry of each other history, below the entries that blocked them, and a child that touches
 	/// several histories keeps them together. A group that ties this history to another through a child is refused,
 	/// and so is any other spanning entry, because its change cannot be cut.
+	/// </para>
+	/// <para>
+	/// A call from inside a run that holds this history is refused at once, as <see cref="UndoAsync"/> describes.
+	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default) =>
 		Tracker.RunAsync(history: this, redo: false, hereOnly: true, cancellationToken);
