@@ -361,7 +361,10 @@ public sealed class KeyBindingServiceLayoutTests
 		for (int attempt = 0; attempt < 400 && !logger.Entries.Any(entry => entry.EventId.Id == 4008); attempt++)
 			await Task.Delay(25, TestContext.CancellationToken);
 
-		Assert.HasCount(1, logger.Entries.Where(entry => entry.EventId.Id == 4008).ToList());
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(logger.Entries.Where(candidate => candidate.EventId.Id == 4008));
+
+		Assert.Contains("a handler of BindingsChanged threw after the text was rebuilt", entry.Message);
+		Assert.Contains("The handler failed.", entry.ExceptionMessage ?? string.Empty);
 		Assert.AreEqual("Control+Z", service.GetShortcutText("Undo"));
 	}
 
