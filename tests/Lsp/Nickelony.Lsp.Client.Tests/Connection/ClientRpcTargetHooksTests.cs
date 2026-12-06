@@ -606,6 +606,26 @@ public sealed class ClientRpcTargetHooksTests
 	}
 
 	[TestMethod]
+	public void Progress_WithAReportThatNestsPastTheDefaultDepth_StillReachesTheHook()
+	{
+		var received = new List<ProgressParams>();
+		using var fixture = new TestHost(new LanguageServerClientHooks { Progress = received.Add });
+
+		// The client reads every server message with the message options, whose depth bound is 512, not the 64 of the default.
+		string nested = new string('[', 100) + new string(']', 100);
+
+		using var document = JsonDocument.Parse(
+			$$"""{ "token": "deep", "value": { "kind": "begin", "title": "Loading", "extra": {{nested}} } }""",
+			new JsonDocumentOptions { MaxDepth = 512 }
+		);
+
+		fixture.Target.Progress(document.RootElement);
+
+		Assert.HasCount(1, received);
+		Assert.AreEqual("Loading", received[0].Value.Title);
+	}
+
+	[TestMethod]
 	public void Progress_WithAHookAndAValueThatIsNoReport_CallsNothing()
 	{
 		int calls = 0;

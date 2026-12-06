@@ -39,6 +39,9 @@ internal sealed class ClientRpcTarget
 	private readonly ConnectionState _state;
 	private readonly bool _honorDynamicRegistration;
 
+	// The set that reads every server message; a work-done report is one, so it is read with this set, built once on first use.
+	private readonly Lazy<JsonSerializerOptions> _messageOptions;
+
 	/// <param name="context">
 	/// The shared connection-collaborator context (the generation predicate, logger, workspace folders,
 	/// and host hooks).
@@ -75,6 +78,7 @@ internal sealed class ClientRpcTarget
 		_applyWorkspaceEditGate = context.ApplyWorkspaceEditGate;
 		_state = context.State;
 		_honorDynamicRegistration = context.HonorDynamicRegistration;
+		_messageOptions = new Lazy<JsonSerializerOptions>(() => LspSerialization.ForMessages(context.Logger));
 	}
 
 	/// <summary>Supplies configuration sections requested by the language server.</summary>
@@ -706,14 +710,14 @@ internal sealed class ClientRpcTarget
 		CallbackContainment.TryRun(() => hook(workDone), exception => LogHookFailure(LspMethodNames.Progress, exception));
 	}
 
-	private static ProgressParams? ReadWorkDone(JsonElement parameters)
+	private ProgressParams? ReadWorkDone(JsonElement parameters)
 	{
 		if (parameters.ValueKind != JsonValueKind.Object)
 			return null;
 
 		try
 		{
-			return parameters.Deserialize<ProgressParams>(LspSerialization.ForPayloads());
+			return parameters.Deserialize<ProgressParams>(_messageOptions.Value);
 		}
 		catch (JsonException)
 		{
