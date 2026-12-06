@@ -79,6 +79,11 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	/// <exception cref="ArgumentException">
 	/// A root is <see langword="null"/>, empty, not an absolute path, or listed twice.
 	/// </exception>
+	/// <remarks>
+	/// Construction does no I/O and starts no watcher; the first query walks the roots and starts the watchers.
+	/// A host that offers the mode before the user opens the quick pick pays nothing until then, so it needs no
+	/// lazy wrapper of its own.
+	/// </remarks>
 	public FileQuickPickProvider(
 		IReadOnlyList<string> rootFolderPaths,
 		LocalPathComparisonPolicy pathComparison,
