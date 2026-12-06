@@ -9,7 +9,8 @@ namespace Nickelony.Toolkit.Undo;
 /// and the history keeps at most <see cref="UndoHistoryOptions.MaxDepth"/> entries by dropping the oldest.
 /// An undo or a redo returns an <see cref="UndoResult"/> and never throws for a canceled token. A run waits for the run
 /// before it on the same history, and a run on another history does not wait. A call from inside a run that holds the
-/// history is refused instead of waiting, as <see cref="UndoAsync"/> describes.
+/// history, or a history that its next entry spans, is refused instead of waiting, as <see cref="UndoAsync"/>
+/// describes.
 /// </para>
 /// <para>
 /// The members are safe to call from any thread, because a file operation finishes on a pool
@@ -333,8 +334,11 @@ public sealed class UndoHistory
 	/// <para>
 	/// A call from inside a run that holds this history, such as one that its entry or its check makes, or that a
 	/// handler of an event raised by the entry makes, is refused at once with <see cref="UndoOutcome.Refused"/> and no
-	/// entry runs, because it would wait for the lane of the run that waits for it. So is a call from inside a run that
-	/// such a run started. A flow that does not carry the run, such as one that started under
+	/// entry runs, because it would wait for the lane of the run that waits for it. So is a call for a history whose
+	/// next entry spans a history that such a run holds, and a call from inside a run that such a run started. The
+	/// refusal comes before the token is looked at, so a canceled token does not turn it into
+	/// <see cref="UndoOutcome.Canceled"/>. A call that the run starts and does not await is refused too, and is not
+	/// queued: a flow that does not carry the run, such as one that started under
 	/// <see cref="ExecutionContext.SuppressFlow"/>, queues behind the run instead.
 	/// </para>
 	/// </remarks>
@@ -349,7 +353,8 @@ public sealed class UndoHistory
 	/// A spanning entry redoes only when it is the newest redo entry of every history it spans.
 	/// </para>
 	/// <para>
-	/// A call from inside a run that holds this history is refused at once, as <see cref="UndoAsync"/> describes.
+	/// A call from inside a run that holds this history, or whose next redo entry spans a history that such a run
+	/// holds, is refused at once, before the token is looked at, as <see cref="UndoAsync"/> describes.
 	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default) =>
@@ -368,7 +373,8 @@ public sealed class UndoHistory
 	/// and so is any other spanning entry, because its change cannot be cut.
 	/// </para>
 	/// <para>
-	/// A call from inside a run that holds this history is refused at once, as <see cref="UndoAsync"/> describes.
+	/// A call from inside a run that holds this history, or whose next entry spans a history that such a run holds,
+	/// is refused at once, before the token is looked at, as <see cref="UndoAsync"/> describes.
 	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default) =>

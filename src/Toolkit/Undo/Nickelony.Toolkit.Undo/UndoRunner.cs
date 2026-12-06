@@ -13,8 +13,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <para>
 /// The run marks its async flow, so a recorder in that flow knows that a change belongs to the running entry.
 /// The same mark tells a call that an entry, a check or a handler makes from inside the run that the run, or a run that
-/// this run started inside of, holds the lane of its history, so the call is refused instead of waiting for a run that
-/// waits for it.
+/// this run started inside of, holds the lane of its history, or of a history that the next entry of the call spans, so
+/// the call is refused instead of waiting for a run that waits for it.
 /// An entry that fails after it changed state, a check that throws, and a child that throws after an earlier child
 /// changed state each end the run as a failure with a barrier.
 /// </para>
@@ -50,8 +50,8 @@ internal sealed class UndoRunner(
 	internal void Enter(IUndoEntry entry) => Volatile.Write(ref _currentEntry, entry);
 
 	/// <summary>
-	/// Whether this run, or a run that it started inside of, keeps a history busy, which is when a call for that history
-	/// from the flow of this run would wait for the lane that the run holds.
+	/// Whether this run, or a run that it started inside of, keeps a history busy, which is when a call for that
+	/// history from the flow of this run would wait for the lane that the run holds.
 	/// </summary>
 	internal bool Holds(UndoHistory candidate)
 	{
@@ -140,6 +140,10 @@ internal sealed class UndoRunner(
 			// The lanes of a spanning entry are taken in the order of the sequence numbers, so the lane of this history goes first back.
 			ReleaseLanes();
 
+			// An entry that covers a history of a run of this flow would wait for the lane of that run, which waits for this call.
+			if (_outer is { } outer && node.Histories.Any(outer.Holds))
+				return (node, Reentry());
+
 			foreach (UndoHistory spanned in node.Histories)
 			{
 				await spanned.Lane.WaitAsync(cancellationToken).ConfigureAwait(true);
@@ -221,7 +225,8 @@ internal sealed class UndoRunner(
 	}
 
 	/// <summary>
-	/// Refuses a call from inside a run that holds the history, which names the entry that the call would have moved.
+	/// Refuses a call from inside a run that holds the history, or the history of the entry it would move, which names
+	/// that entry.
 	/// </summary>
 	private UndoResult Reentry()
 	{

@@ -173,7 +173,7 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | --- | --- | --- |
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited. | Unchanged. |
-| `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, a spanning entry has an entry above it, or the call came from inside a run that holds the history. | A blocked or covered entry stays, and an obsolete one is dropped. A call from inside a run changes nothing. |
+| `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, a spanning entry has an entry above it, or the call came from inside a run that holds the history or a history that its next entry spans. | A blocked or covered entry stays, and an obsolete one is dropped. A call from inside a run changes nothing. |
 | `Failed` | An entry threw, a check threw, or a child threw after an earlier child changed state. | The entry is dropped and every history it was on gets a barrier. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 
@@ -197,13 +197,15 @@ alone is larger.
   `UndoAsync`, `RedoAsync` or `UndoHereOnlyAsync` of a history that the run holds, such as the history the entry sits
   on or any history of a spanning entry, and wait for the answer. The call would wait for the lane that the run holds,
   and the run for the call, so the history refuses it at once: the result is `Refused`, no entry runs, and the run
-  goes on. The run marks its async flow, so what an entry starts inherits the mark, and so does a run that the entry
-  starts on another history, which refuses a call of the history of the first run in turn. A call of a history that no
-  run of the flow holds is no re-entry and runs. A flow that does not carry the execution context, such as a task
-  started under `ExecutionContext.SuppressFlow()`, is not inside the run and queues behind it, which is how a host
-  asks for an undo to follow the current one. A flow that outlives the run is not inside it either. `Changed` of the
-  history that the run moved is raised after the lanes were released, so an undo that its handler starts is a run of
-  its own.
+  goes on. So is a call of another history whose next entry spans a history that the run holds, because that entry
+  needs the lane of the run too. The refusal comes before the token is looked at, so a canceled token still answers
+  `Refused`. The run marks its async flow, so what an entry starts inherits the mark, whether or not the entry waits
+  for it, and so does a run that the entry starts on another history, which refuses a call of the history of the
+  first run in turn. A call of a history that no run of the flow holds, and whose next entry spans none that a run
+  holds, is no re-entry and runs. A flow that does not carry the execution context, such as a task started under
+  `ExecutionContext.SuppressFlow()`, is not inside the run and queues behind it, which is how a host asks for an
+  undo to follow the current one. A flow that outlives the run is not inside it either. `Changed` of the history
+  that the run moved is raised after the lanes were released, so an undo that its handler starts is a run of its own.
 - **A record from outside is held while a run is in flight on its history** and applies when the run ends. A record
   made in the async flow of the run belongs to the running entry and adds no step, and
   `UndoTracker.RunningEntry` names that entry. Once the run ended, no flow sees it, not even one that the run forked.
