@@ -171,7 +171,7 @@ A malformed protocol payload follows a per-feature tolerance policy:
 
 | Payload | Tolerance |
 |---|---|
-| Malformed list entries | skipped with a warning, except `workspace/configuration` request items, which keep their position as a placeholder answered with `null`, selection range chains, which keep their position as an empty chain, and the `data` and `edits` lists of a semantic-token delta, which are read as sent, so a malformed entry fails the answer and the provider drops its stored stream and asks for the full set |
+| Malformed list entries | skipped with a warning, except `workspace/configuration` request items, which keep their position as a placeholder answered with `null`, selection range chains, which keep their position as an empty chain, and the `data` stream of a semantic-token answer (full, range or delta) and the `edits` of a delta, which are read as sent: a malformed entry fails the answer, and after a failed delta `Nickelony.Lsp.Provider` drops its stored stream and asks for the full set |
 | Pull-diagnostics full-report `items` | one malformed diagnostic is skipped with a warning, matching push diagnostics; a non-array `items` root is rejected instead of degrading to an empty report |
 | Edit-bearing collections (`documentChanges`, `changes`, `additionalTextEdits`) | a non-array root is rejected instead of degrading to an empty edit list |
 | `publishDiagnostics` that cannot be read as well-formed | dropped at the RPC target so it can never clear stored diagnostics (`PublishDiagnosticsParams.IsMalformed` marks a payload a host deserializes directly) |

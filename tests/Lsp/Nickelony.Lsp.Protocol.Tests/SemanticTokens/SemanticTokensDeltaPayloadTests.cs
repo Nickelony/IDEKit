@@ -51,6 +51,12 @@ public sealed class SemanticTokensDeltaPayloadTests
 		Assert.ThrowsExactly<JsonException>(() => WireJsonTestHelpers.Deserialize<SemanticTokensDeltaResponse>(json));
 
 	[TestMethod]
+	[DataRow("""{ "resultId": "r1", "data": [0, "x"] }""", DisplayName = "A stream entry that is no integer")]
+	[DataRow("""{ "resultId": "r1", "data": [0, null] }""", DisplayName = "A stream entry that is null")]
+	public void SemanticTokensResponse_AMalformedEntry_FailsTheWholeAnswer(string json) =>
+		Assert.ThrowsExactly<JsonException>(() => WireJsonTestHelpers.Deserialize<SemanticTokensResponse>(json));
+
+	[TestMethod]
 	public void Deserialize_AnAnswerWithoutAStreamOrAnId_LeavesThemNull()
 	{
 		SemanticTokensResponse full = WireJsonTestHelpers.Deserialize<SemanticTokensResponse>("""{ "resultId": "r1" }""");
