@@ -47,7 +47,7 @@ await service.History.UndoAsync();
 - **The filter reaches the whole folder.** A controller over a `FileTreeSource` finds a name in a folder that no row opened, through an index of the root that the reloads of folders keep current.
 - **A host decides what shows.** Set `FileTreeSourceOptions.EntryFilter` to a `FileTreeEntryFilter` that shows, dims or hides each entry, and a call of `FileTreeEntryFilter.Invalidate` reloads the open folders in place. `TreeListController.SetFilterMode` makes the text filter fuzzy.
 - **A file can nest under another file.** Set `FileTreeSourceOptions.Nesting` to `FileNestingPolicy.Default`, and `Counter.razor.cs` is a child row of `Counter.razor`. Pass the same policy to the `FileOperationService`, and a rename of the parent renames the nested files with it.
-- **A drag that moves can ask first.** Set `FileTreePolicy.ConfirmMoveAsync` to a callback that shows the question; `false` cancels the drop and changes nothing, and a copy never asks.
+- **A drag that moves can ask first.** Set `FileTreePolicy.ConfirmMoveAsync` to a callback that shows the question; `false` cancels the drop and changes nothing, and a copy never asks. Set the same callback as `FileClipboardService.ConfirmMoveAsync`, and a paste of cut files asks too.
 - **The watcher is optional.** The tree reloads the folders of its own operations at once, and the watcher's echo of those changes reloads nothing.
 - **A window creates the controller on its UI thread.** An operation finishes on a pool thread, and the controller brings the reload back to the thread that created it. A host without a UI thread passes a dispatcher instead.
 

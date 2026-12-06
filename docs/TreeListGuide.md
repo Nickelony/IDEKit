@@ -241,6 +241,10 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   nothing. A copy never asks, and neither does a move from another application, because that application deletes its
   originals once the drop reports a move. A host that offers "do not ask again" keeps the choice in its settings and
   answers `true` without showing the question.
+- **A paste of cut files can ask too.** `FileClipboardService.ConfirmMoveAsync` has the type of the question above and is
+  asked once before a paste that moves, for a cut of this tree and of another application alike, on the thread that called
+  `PasteAsync`. An answer of `false` ends the paste with a canceled `FileOperationResult`, changes nothing and leaves the cut
+  on the clipboard. A copy never asks. A host that asks for both sets the same delegate on the policy and on the service.
 - **Cut, copy and paste go through the clipboard of the system.** `FileClipboardService` puts the paths on the
   `IFileClipboard` of the window package, marked to move for a cut. A paste moves or copies them into the folder of the
   current item through the same `FileOperationService` call as a drop, so the conflict question, the participants and

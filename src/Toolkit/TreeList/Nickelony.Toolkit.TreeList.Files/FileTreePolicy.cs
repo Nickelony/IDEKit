@@ -76,7 +76,9 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	/// on the thread of the tree and after the drop returned to the system, so it may show a dialog. A copy never asks,
 	/// and neither does a move that comes from another application, because that application deletes its originals
 	/// once the drop reports a move, so a refusal afterwards would lose them. A host that lets the user stop
-	/// the question answers <see langword="true"/> without asking, and keeps that choice in its settings.
+	/// the question answers <see langword="true"/> without asking, and keeps that choice in its settings. The paste of cut
+	/// files asks through <see cref="FileClipboardService.ConfirmMoveAsync"/>, so a host that asks for both sets the same
+	/// delegate on both.
 	/// </remarks>
 	public Func<FileMoveRequest, CancellationToken, Task<bool>>? ConfirmMoveAsync { get; init; }
 
