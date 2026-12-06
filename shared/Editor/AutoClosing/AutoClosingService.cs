@@ -106,7 +106,6 @@ public sealed class AutoClosingService
 			new AutoClosingRequest(snapshot, caretOffset, inputText, options)
 			{
 				IsTrackedClosingText = _tracking.GetResolverCallback(document),
-				GetScopeAt = BindScope(options, snapshot),
 			},
 
 			out action
@@ -174,7 +173,6 @@ public sealed class AutoClosingService
 				{
 					IsWrappingSelection = wrappingSelection,
 					IsTrackedClosingText = _tracking.GetResolverCallback(document),
-					GetScopeAt = BindScope(options, snapshot),
 				},
 
 				out AutoClosingAction action
@@ -246,12 +244,10 @@ public sealed class AutoClosingService
 		// inserted is removed together with its opening token.
 		if (
 			!AutoClosingPlanner.TryPlanPairDeletion(
-				new AutoClosingDeletionRequest(
-					Snapshot: new TextDocumentSnapshot(document),
-					caretOffset,
-					options,
-					IsTrackedClosingText: _tracking.GetResolverCallback(document)
-				),
+				new AutoClosingDeletionRequest(Snapshot: new TextDocumentSnapshot(document), caretOffset, options)
+				{
+					IsTrackedClosingText = _tracking.GetResolverCallback(document),
+				},
 
 				out AutoClosingPair? pair
 			)
@@ -278,13 +274,6 @@ public sealed class AutoClosingService
 		e.Handled = true;
 		return true;
 	}
-
-	/// <summary>
-	/// Binds the host's classification of text to the snapshot a request reads, or reports none when the host
-	/// supplies none.
-	/// </summary>
-	private static Func<int, AutoClosingScopeKinds>? BindScope(AutoClosingOptions options, ITextSnapshot snapshot) =>
-		options.GetScopeAt is { } getScope ? offset => getScope(snapshot, offset) : null;
 
 	/// <summary>
 	/// Dispatches a resolved action to the matching applier, ignoring actions that carry no closing text.

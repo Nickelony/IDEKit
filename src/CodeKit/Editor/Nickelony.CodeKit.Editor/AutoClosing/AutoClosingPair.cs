@@ -100,7 +100,7 @@ public sealed record AutoClosingPair
 	/// </summary>
 	/// <remarks>
 	/// The scan reads raw text, so a closing text inside a string or comment still suppresses
-	/// the insert unless the request classifies the text with <see cref="AutoClosingRequest.GetScopeAt"/>,
+	/// the insert unless the options classify the text with <see cref="AutoClosingOptions.GetScopeAt"/>,
 	/// which makes the scan count only the text of the caret's own scope;
 	/// <see cref="AutoClosingOptions.AutoCloseUnconditionally"/> disables the scan with the other lookahead gates.
 	/// Applies to bracket-like pairs only.
@@ -112,8 +112,8 @@ public sealed record AutoClosingPair
 	/// auto-closes everywhere.
 	/// </summary>
 	/// <remarks>
-	/// The caret is judged by <see cref="AutoClosingRequest.GetScopeAt"/>,
-	/// so a request that supplies none leaves the property without effect. Typing the closing text over an existing
+	/// The caret is judged by <see cref="AutoClosingOptions.GetScopeAt"/>,
+	/// so options that supply none leave the property without effect. Typing the closing text over an existing
 	/// one still skips it, and a selection still wraps, whatever the scope.
 	/// </remarks>
 	public AutoClosingScopeKinds NotIn { get; init; }

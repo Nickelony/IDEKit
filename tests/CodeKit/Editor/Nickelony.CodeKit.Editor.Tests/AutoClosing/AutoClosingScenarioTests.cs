@@ -34,7 +34,7 @@ public sealed class AutoClosingScenarioTests
 		// The opening quote is escaped, so the pair is not a deletion candidate.
 		Assert.IsFalse(
 			AutoClosingPlanner.TryPlanPairDeletion(
-				new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("\\\"\""), CaretOffset: 2, options, IsTrackedClosingText: null),
+				new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("\\\"\""), CaretOffset: 2, options),
 				out _
 			)
 		);
@@ -42,7 +42,7 @@ public sealed class AutoClosingScenarioTests
 		// The unescaped control case still resolves.
 		Assert.IsTrue(
 			AutoClosingPlanner.TryPlanPairDeletion(
-				new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("\"\""), CaretOffset: 1, options, IsTrackedClosingText: null),
+				new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("\"\""), CaretOffset: 1, options),
 				out AutoClosingPair? pair
 			)
 		);
@@ -57,7 +57,7 @@ public sealed class AutoClosingScenarioTests
 
 		var snapshot = new StringTextSnapshot(")");
 
-		var wrapping = new AutoClosingRequest(snapshot, CaretOffset: 0, InputText: ")", options, IsWrappingSelection: true);
+		var wrapping = new AutoClosingRequest(snapshot, CaretOffset: 0, InputText: ")", options) { IsWrappingSelection = true };
 
 		Assert.IsFalse(AutoClosingPlanner.TryPlanAction(wrapping, out _));
 
@@ -147,8 +147,7 @@ public sealed class AutoClosingScenarioTests
 				new AutoClosingDeletionRequest(
 					Snapshot: new StringTextSnapshot("()"),
 					CaretOffset: int.MinValue,
-					options,
-					IsTrackedClosingText: null
+					options
 				),
 
 				out _
@@ -157,7 +156,7 @@ public sealed class AutoClosingScenarioTests
 
 		Assert.IsFalse(
 			AutoClosingPlanner.TryPlanPairDeletion(
-				new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("()"), CaretOffset: 99, options, IsTrackedClosingText: null),
+				new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("()"), CaretOffset: 99, options),
 				out _
 			)
 		);
@@ -174,8 +173,7 @@ public sealed class AutoClosingScenarioTests
 				new AutoClosingDeletionRequest(
 					Snapshot: new StringTextSnapshot("("),
 					CaretOffset: 1,
-					Options: emptyTokenOptions,
-					IsTrackedClosingText: null
+					Options: emptyTokenOptions
 				),
 
 				out _

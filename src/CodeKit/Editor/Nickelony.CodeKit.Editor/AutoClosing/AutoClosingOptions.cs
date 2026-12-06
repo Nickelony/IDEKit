@@ -166,9 +166,9 @@ public sealed record AutoClosingOptions
 	/// or <see langword="null"/> to treat all text as code.
 	/// </summary>
 	/// <remarks>
-	/// An editor service passes the classification to the resolver as <see cref="AutoClosingRequest.GetScopeAt"/>,
-	/// so the pairs that name a kind in <see cref="AutoClosingPair.NotIn"/> stay
-	/// out of it. <see cref="AutoClosingScopeProbe"/> answers from a comment syntax; a host with a tokenizer answers
+	/// The planner reads the classification over the snapshot of the request, with the offset clamped to the snapshot,
+	/// so the pairs that name a kind in <see cref="AutoClosingPair.NotIn"/> stay out of it.
+	/// <see cref="AutoClosingScopeProbe"/> answers from a comment syntax; a host with a tokenizer answers
 	/// from its tokens. Record equality compares the delegate by reference.
 	/// </remarks>
 	public Func<ITextSnapshot, int, AutoClosingScopeKinds>? GetScopeAt { get; init; }

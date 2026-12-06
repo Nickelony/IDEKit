@@ -200,13 +200,7 @@ public sealed class LanguageConfigurationFeatureTests
 	{
 		var snapshot = new StringTextSnapshot(text);
 
-		var request = new AutoClosingRequest(
-			snapshot,
-			CaretOffset: snapshot.TextLength,
-			InputText: "\"",
-			options,
-			GetScopeAt: offset => options.GetScopeAt!(snapshot, offset)
-		);
+		var request = new AutoClosingRequest(snapshot, CaretOffset: snapshot.TextLength, InputText: "\"", options);
 
 		return AutoClosingPlanner.TryPlanAction(request, out _);
 	}

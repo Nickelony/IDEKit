@@ -11,8 +11,7 @@ public sealed partial class AutoClosingPlannerTests
 			new AutoClosingDeletionRequest(
 				Snapshot: new StringTextSnapshot("()"),
 				CaretOffset: 1,
-				Options: AlwaysTrackedOptions,
-				IsTrackedClosingText: null
+				Options: AlwaysTrackedOptions
 			),
 
 			out AutoClosingPair? pair
@@ -30,8 +29,7 @@ public sealed partial class AutoClosingPlannerTests
 			new AutoClosingDeletionRequest(
 				Snapshot: new StringTextSnapshot("()"),
 				CaretOffset: 1,
-				Options: DefaultOptions,
-				IsTrackedClosingText: null
+				Options: DefaultOptions
 			),
 
 			out AutoClosingPair? pair
@@ -45,12 +43,10 @@ public sealed partial class AutoClosingPlannerTests
 	public void TryPlanPairDeletion_TrackedClosingText_WithAutoDelete_ReturnsThePair()
 	{
 		bool resolved = AutoClosingPlanner.TryPlanPairDeletion(
-			new AutoClosingDeletionRequest(
-				Snapshot: new StringTextSnapshot("()"),
-				CaretOffset: 1,
-				Options: DefaultOptions,
-				IsTrackedClosingText: static offset => offset == 1
-			),
+			new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("()"), CaretOffset: 1, Options: DefaultOptions)
+			{
+				IsTrackedClosingText = static offset => offset == 1,
+			},
 
 			out AutoClosingPair? pair
 		);
@@ -65,7 +61,7 @@ public sealed partial class AutoClosingPlannerTests
 		AutoClosingOptions options = CreateOptions(new AutoClosingPair("(", "},")) with { PairDeletionTracking = AutoClosingTrackingMode.Always };
 
 		bool resolved = AutoClosingPlanner.TryPlanPairDeletion(
-			new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("(},"), CaretOffset: 1, options, IsTrackedClosingText: null),
+			new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("(},"), CaretOffset: 1, options),
 			out AutoClosingPair? pair
 		);
 
@@ -82,8 +78,7 @@ public sealed partial class AutoClosingPlannerTests
 			new AutoClosingDeletionRequest(
 				Snapshot: new StringTextSnapshot("ab"),
 				CaretOffset: 1,
-				Options: AlwaysTrackedOptions,
-				IsTrackedClosingText: null
+				Options: AlwaysTrackedOptions
 			),
 
 			out _
@@ -159,12 +154,10 @@ public sealed partial class AutoClosingPlannerTests
 
 		// Even with a tracked closing text, the Never pair-deletion tracking mode leaves Backspace to the editor.
 		bool resolved = AutoClosingPlanner.TryPlanPairDeletion(
-			new AutoClosingDeletionRequest(
-				Snapshot: new StringTextSnapshot("()"),
-				CaretOffset: 1,
-				options,
-				IsTrackedClosingText: static offset => offset == 1
-			),
+			new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("()"), CaretOffset: 1, options)
+			{
+				IsTrackedClosingText = static offset => offset == 1,
+			},
 
 			out AutoClosingPair? pair
 		);
@@ -181,7 +174,7 @@ public sealed partial class AutoClosingPlannerTests
 		// The opening quote is preceded by the escape character, so the pair belongs to an escape
 		// sequence and Backspace must leave it to the editor.
 		bool resolved = AutoClosingPlanner.TryPlanPairDeletion(
-			new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("\\\"\""), CaretOffset: 2, options, IsTrackedClosingText: null),
+			new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("\\\"\""), CaretOffset: 2, options),
 			out AutoClosingPair? pair
 		);
 
@@ -197,7 +190,7 @@ public sealed partial class AutoClosingPlannerTests
 		// Two escape characters form an escaped backslash, so the pair is not escaped (escape parity)
 		// and Backspace removes it.
 		bool resolved = AutoClosingPlanner.TryPlanPairDeletion(
-			new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("\\\\\"\""), CaretOffset: 3, options, IsTrackedClosingText: null),
+			new AutoClosingDeletionRequest(Snapshot: new StringTextSnapshot("\\\\\"\""), CaretOffset: 3, options),
 			out AutoClosingPair? pair
 		);
 

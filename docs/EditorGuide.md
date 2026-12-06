@@ -155,10 +155,12 @@ No policy interface replaces them until a second host needs rules the flags cann
   text at the caret as inserted by the binding. A caller that resolves without that callback gets neither, so
   it selects `Always` or `Never` explicitly.
 - **A host that knows its scopes keeps a pair out of strings and comments.**
-  `AutoClosingRequest.GetScopeAt` classifies the insertion point at an offset as `StringLiteral`, `Comment`
-  or plain code (`None`). A pair whose `NotIn` names that kind inserts no closing text there. A skip over a
-  typed closing text and the wrap of a selection ignore the scope. The editor services take the same
-  classification as `AutoClosingOptions.GetScopeAt`, which receives the snapshot of the request.
+  `AutoClosingOptions.GetScopeAt` classifies the insertion point at an offset of the request's snapshot as
+  `StringLiteral`, `Comment` or plain code (`None`), and the planner calls it with an offset clamped to the
+  snapshot. A pair whose `NotIn` names that kind inserts no closing text there. A skip over a
+  typed closing text and the wrap of a selection ignore the scope. `IsWrappingSelection` and
+  `IsTrackedClosingText` are init-only properties of the request, beside the positional snapshot, caret, input and
+  options.
 - **A scope also steers the lookahead.** With a classification, the scan for an unmatched closing text counts
   only the text that has the scope of the caret. So a closer inside a string or a comment does not suppress an
   insert in code. A character after the caret that starts or ends a string or a comment counts as a boundary,

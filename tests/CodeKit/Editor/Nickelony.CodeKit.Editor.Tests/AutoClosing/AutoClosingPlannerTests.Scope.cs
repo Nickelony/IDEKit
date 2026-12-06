@@ -20,12 +20,33 @@ public sealed class AutoClosingPlannerScopeTests
 		var probe = new AutoClosingScopeProbe(snapshot, s_syntax);
 
 		return AutoClosingPlanner.TryPlanAction(
-			new AutoClosingRequest(snapshot, CaretOffset: caret, InputText: input, options) { GetScopeAt = classify ? probe.GetScopeAt : null },
+			new AutoClosingRequest(snapshot, CaretOffset: caret, InputText: input, options with { GetScopeAt = classify ? (_, offset) => probe.GetScopeAt(offset) : null }),
 			out _
 		);
 	}
 
 	private static AutoClosingOptions OptionsOf(params AutoClosingPair[] pairs) => new() { Pairs = pairs };
+
+	[TestMethod]
+	public void TheScopeOfTheOptions_IsReadOverTheSnapshotOfTheRequestAtAnOffsetInsideIt()
+	{
+		var snapshot = new StringTextSnapshot("ab");
+		var seen = new List<(ITextSnapshot Snapshot, int Offset)>();
+
+		AutoClosingOptions options = OptionsOf(s_apostrophe) with
+		{
+			GetScopeAt = (scopeSnapshot, offset) =>
+			{
+				seen.Add((scopeSnapshot, offset));
+				return AutoClosingScopeKinds.None;
+			},
+		};
+
+		AutoClosingPlanner.TryPlanAction(new AutoClosingRequest(snapshot, CaretOffset: 99, InputText: "'", options), out _);
+
+		Assert.IsNotEmpty(seen);
+		Assert.IsTrue(seen.TrueForAll(entry => ReferenceEquals(entry.Snapshot, snapshot) && entry.Offset >= 0 && entry.Offset <= snapshot.TextLength));
+	}
 
 	[TestMethod]
 	public void APairThatStaysOutOfComments_DoesNotInsertInsideOne() =>
