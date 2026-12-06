@@ -169,15 +169,35 @@ this section.
 - **Avalonia uses the string itself.** The type name in front keeps keys of different packages apart in the
   one namespace that application resources share.
 - **Every key lives in the variant dictionaries of its owner's package, and each variant defines it.** The
-  guard fails a key that one variant lacks, a key that one engine lacks, and a key defined twice. A WPF
-  dictionary gives every key a value of its own and aliases none (section 2).
+  guard fails a key that one variant lacks, a key that one engine lacks unless a row names the engine that leaves it to
+  a host (see below), and a key defined twice. A WPF dictionary gives every key a value of its own and aliases none
+  (section 2).
 - **A key whose value is the same in every variant is defined once, in the file of its control.** A glyph
   geometry is shape and no color, so repeating its path data in three variants and two engines would give one
   value six homes. The guard accepts a key in all the variants of an engine or once in the file of a control,
   and wants every engine to choose the same form.
 - **A key that a host defines is declared and left undefined.** The style of the message box buttons
   (`MessageBoxContentButtonStyle`) is the case: the theme leaves the buttons to the style of the button type,
-  and the guard lists the key with its reason. Avalonia names the same hook as a style class, `{Key}Class`.
+  and the guard lists the key with its reason in its list of undefined keys, which holds only keys that no theme file
+  of either engine defines. Avalonia names the same hook as a style class, `{Key}Class`. A listed key that an engine
+  starts to define fails, because its row then matches nothing.
+- **A key that one engine defines and the other leaves to a host is a row of its own list, which names the engine that
+  leaves it.** The hover of a completion row (`CompletionPresenterRowBackgroundHover`) and of a row of the change review
+  panel (`ChangeReviewPanelListRowBackgroundHover`) are transparent in WPF, because the row templates draw no hover, and
+  have no value in Avalonia. A style setter of Avalonia that reads a key without a value writes a null brush over the
+  hover or pressed look that Fluent and Simple draw, so such a key is never defined as `Transparent` to be safe, and no
+  style reads it unconditionally. The control sets a pseudo-class on itself, `:row-hover` for a row and
+  `:pressed-background` and `:pressed-foreground` for a pressed button, only while the key resolves for its actual
+  theme variant, and the style that reads the key selects that pseudo-class, so the look of the platform theme stays
+  until a host defines the key and the key then wins over it. The control refreshes the pseudo-classes when it enters
+  the visual tree, when its theme variant changes and when its resources change, so a host that defines or removes the
+  key while the control shows is followed, also when it swaps resource dictionaries and changes no variant. WPF needs no
+  gate: a `DynamicResource` setter whose key does not resolve sets nothing, so a second trigger placed after the hover
+  trigger, such as the `IsPressed` trigger that reads the pressed pair, leaves the hover pair showing until a host defines
+  the pressed keys. The guard reads the rows as `{engine that leaves the key}: {package}: {key}`, so a key that the
+  other engine starts to define, a row that names the wrong engine and a row that matches nothing all fail. The pressed
+  pair is no such key, because neither engine defines it, and stays in the list of undefined keys. The [theming
+  guide](ThemingGuide.md#the-packages-that-hold-a-lookless-control) tells a host which keys it defines.
 - **A pen is two keys.** `...Brush` and `...Thickness` build the pen on the drawn surface, which keeps a dash
   pattern that the look does not change in code. The current-line pen of the editor is
   `EditorSurfaceCurrentLineOutlineBrush` and `EditorSurfaceCurrentLineOutlineThickness`.
