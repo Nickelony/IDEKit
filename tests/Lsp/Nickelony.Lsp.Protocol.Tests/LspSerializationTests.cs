@@ -135,6 +135,7 @@ public sealed class LspSerializationTests
 	[DataRow(typeof(DocumentSymbolResponse), "[ 42 ]", DisplayName = nameof(DocumentSymbolResponse))]
 	[DataRow(typeof(SignatureHelpPayload), """{ "signatures": [ 42 ] }""", DisplayName = nameof(SignatureHelpPayload))]
 	[DataRow(typeof(SignatureInformationPayload), "42", DisplayName = nameof(SignatureInformationPayload))]
+	[DataRow(typeof(InlineCompletionResponse), "[ 42 ]", DisplayName = nameof(InlineCompletionResponse))]
 	[DataRow(typeof(MarkupContentPayload), """{ "kind": "markdown" }""", DisplayName = nameof(MarkupContentPayload))]
 	public void ForMessages_ReportsAMalformedPayloadToTheGivenLogger(Type payloadType, string malformedJson)
 	{

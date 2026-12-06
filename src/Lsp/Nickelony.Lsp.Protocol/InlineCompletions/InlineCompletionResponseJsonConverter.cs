@@ -37,18 +37,17 @@ internal sealed class InlineCompletionResponseJsonConverter : TolerantPayloadJso
 
 		foreach (JsonElement itemElement in itemsElement.EnumerateArray())
 		{
-			if (
-				itemElement.ValueKind == JsonValueKind.Object
-				&& TryReadElement(
-					element: itemElement,
-					options,
-					elementDescription: "inline completion item",
-					value: out InlineCompletionItemPayload? item
-				)
-			)
+			if (itemElement.ValueKind != JsonValueKind.Object)
 			{
-				items.Add(item);
+				// A JSON null entry is skipped without a warning, as in the other lists.
+				if (itemElement.ValueKind != JsonValueKind.Null)
+					Logger.LogWarning("Skipping malformed inline completion item because its JSON kind {Kind} is not an object.", itemElement.ValueKind);
+
+				continue;
 			}
+
+			if (TryReadElement(element: itemElement, options, elementDescription: "inline completion item", value: out InlineCompletionItemPayload? item))
+				items.Add(item);
 		}
 
 		return new InlineCompletionResponse(items);
