@@ -52,6 +52,24 @@ public static class DocumentViewsResourceKeys
 	public static ResourceKey ChangeReviewPanelButtonForegroundHover { get; } =
 		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonForegroundHover));
 
+	/// <summary>
+	/// The background of a button of the toolbar while it is pressed, which is the hover background unless a host
+	/// defines it.
+	/// </summary>
+	public static ResourceKey ChangeReviewPanelButtonBackgroundPressed { get; } =
+		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonBackgroundPressed));
+
+	/// <summary>
+	/// The color of the text of a button of the toolbar while it is pressed, which is the hover color unless a host
+	/// defines it.
+	/// </summary>
+	public static ResourceKey ChangeReviewPanelButtonForegroundPressed { get; } =
+		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonForegroundPressed));
+
+	/// <summary>The corner radius of a button of the toolbar; 3 by default.</summary>
+	public static ResourceKey ChangeReviewPanelButtonCornerRadius { get; } =
+		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonCornerRadius));
+
 	/// <summary>The background of the list of the reviewed documents.</summary>
 	public static ResourceKey ChangeReviewPanelListBackground { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListBackground));
 
@@ -68,6 +86,40 @@ public static class DocumentViewsResourceKeys
 	/// <summary>The color of the text of the selected document of the list.</summary>
 	public static ResourceKey ChangeReviewPanelListRowForegroundSelected { get; } =
 		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListRowForegroundSelected));
+
+	/// <summary>
+	/// The background of a document of the list while the pointer is over it; transparent by default, so a row shows no
+	/// hover until a host defines it, and the selected row keeps its own background.
+	/// </summary>
+	public static ResourceKey ChangeReviewPanelListRowBackgroundHover { get; } =
+		Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListRowBackgroundHover));
+
+#if AVALONIA
+	/// <summary>
+	/// The style class of a button of the toolbar, which an Avalonia host selects to style the buttons apart from its
+	/// other buttons; a WPF host defines the style under <c>ChangeReviewPanelButtonStyle</c> instead.
+	/// </summary>
+	public static string ChangeReviewPanelButtonStyleClass { get; } = "nickelony-change-review-button";
+
+	/// <summary>
+	/// The style class of the list of the reviewed documents, which an Avalonia host selects to style the rows
+	/// (<c>ListBox.nickelony-change-review-list ListBoxItem</c>); a WPF host defines the style under
+	/// <c>ChangeReviewPanelListRowStyle</c> instead.
+	/// </summary>
+	public static string ChangeReviewPanelListStyleClass { get; } = "nickelony-change-review-list";
+#else
+	/// <summary>
+	/// The style of a button of the toolbar, which a host defines to style the buttons apart from its other buttons;
+	/// the theme defines the flat style of the panel under it, so a host style replaces that one.
+	/// </summary>
+	public static ResourceKey ChangeReviewPanelButtonStyle { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelButtonStyle));
+
+	/// <summary>
+	/// The style of a document of the list, which a host defines to style the rows apart from its other list items; the
+	/// theme defines the style of the panel under it, so a host style replaces that one.
+	/// </summary>
+	public static ResourceKey ChangeReviewPanelListRowStyle { get; } = Create(typeof(ChangeReviewPanel), nameof(ChangeReviewPanelListRowStyle));
+#endif // AVALONIA
 
 #if AVALONIA
 	/// <summary>The address of the theme file that an Avalonia host adds to the styles of its application.</summary>

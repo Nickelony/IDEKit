@@ -41,6 +41,17 @@ High contrast needs no code: WPF loads `Themes/Classic.xaml`, which reads every 
 host merges no variant while `SystemParameters.HighContrast` is set. The tints and the icons of a review are the keys of `EditorResourceKeys` that
 start with `DiffPanel`, which the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) explains.
 
+The look of the panel is a set of keys of `DocumentViewsResourceKeys`, and a host remaps each one:
+
+- **The buttons of the toolbar** read `ChangeReviewPanelButtonBackground`, `ChangeReviewPanelButtonForeground` and `ChangeReviewPanelButtonBorderBrush`, the hover
+  pair `ChangeReviewPanelButtonBackgroundHover` and `ChangeReviewPanelButtonForegroundHover`, the pressed pair `ChangeReviewPanelButtonBackgroundPressed` and
+  `ChangeReviewPanelButtonForegroundPressed` (the hover values until a host defines them), and the radius `ChangeReviewPanelButtonCornerRadius` (3).
+- **The list** reads `ChangeReviewPanelListBackground`, `ChangeReviewPanelListForeground` and `ChangeReviewPanelListBorderBrush`, the selected row
+  `ChangeReviewPanelListRowBackgroundSelected` and `ChangeReviewPanelListRowForegroundSelected`, and the hover of a row `ChangeReviewPanelListRowBackgroundHover`
+  (transparent, so a row shows no hover until a host defines one).
+- **The styles** `ChangeReviewPanelButtonStyle` and `ChangeReviewPanelListRowStyle` hold the flat look of the buttons and the rows. The theme defines them, so
+  the panel looks the same without a host, and a style that a host defines under the same key replaces the look of the buttons or the rows.
+
 ## Remarks
 
 - **Publishing.** Typing is a pending edit. The view publishes it after the publish debounce delay, or only when the coordinator asks when the delay is `null`.

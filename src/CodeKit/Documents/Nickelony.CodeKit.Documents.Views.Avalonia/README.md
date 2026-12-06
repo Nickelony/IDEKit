@@ -42,6 +42,17 @@ A panel without the include draws no look and logs one warning that names the ad
 `Nickelony.Toolkit.Theming.Avalonia`, which a host selects while the platform asks for it. The tints and the icons of a review are the keys of
 `EditorResourceKeys` that start with `DiffPanel`, which the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) explains.
 
+The look of the panel is a set of keys of `DocumentViewsResourceKeys`, and a host remaps each one in a variant:
+
+- **The buttons of the toolbar** read `ChangeReviewPanelButtonBackground`, `ChangeReviewPanelButtonForeground` and `ChangeReviewPanelButtonBorderBrush`, the hover
+  pair `ChangeReviewPanelButtonBackgroundHover` and `ChangeReviewPanelButtonForegroundHover`, the pressed pair `ChangeReviewPanelButtonBackgroundPressed` and
+  `ChangeReviewPanelButtonForegroundPressed` (the hover values until a host defines them), and the radius `ChangeReviewPanelButtonCornerRadius` (3).
+- **The list** reads `ChangeReviewPanelListBackground`, `ChangeReviewPanelListForeground` and `ChangeReviewPanelListBorderBrush`, the selected row
+  `ChangeReviewPanelListRowBackgroundSelected` and `ChangeReviewPanelListRowForegroundSelected`, and the hover of a row `ChangeReviewPanelListRowBackgroundHover`
+  (transparent, so a row shows no hover until a host defines one).
+- **The style classes** `ChangeReviewPanelButtonStyleClass` and `ChangeReviewPanelListStyleClass` are carried by the buttons and by the list, so a host selects
+  `Button.nickelony-change-review-button` or `ListBox.nickelony-change-review-list ListBoxItem` to style them apart from its other buttons and lists.
+
 ## Remarks
 
 - **Publishing.** Typing is a pending edit. The view publishes it after the publish debounce delay, or only when the coordinator asks when the delay is `null`.

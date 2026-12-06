@@ -29,15 +29,21 @@ Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelBackground.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonBackground.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundPressed.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonBorderBrush.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonCornerRadius.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonForeground.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundPressed.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelButtonStyleClass.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelForeground.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListBackground.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListBorderBrush.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListForeground.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundHover.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundSelected.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListRowForegroundSelected.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListStyleClass.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ThemeUri.get -> System.Uri!
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions
 override Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.ToString() -> string!

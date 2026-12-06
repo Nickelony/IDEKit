@@ -15,6 +15,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Brush = Avalonia.Media.IBrush;
+using ResourceKey = string;
 using AvaloniaEdit.Rendering;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.Diff;
@@ -26,6 +27,7 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Media;
+using ResourceKey = System.Windows.ComponentResourceKey;
 using ICSharpCode.AvalonEdit.Rendering;
 using Nickelony.CodeKit.Documents.Views.Wpf;
 using Nickelony.CodeKit.Editor.Wpf.Diff;
@@ -368,6 +370,113 @@ public sealed class ChangeReviewPanelTests
 
 		using (TestHost.Realize(panel))
 			Assert.AreSame(button, panel.AcceptAllPart!.Background);
+	}
+
+	// The resource that a key resolves to for the panel, which is never null for a key that the theme defines.
+	private static object? ResourceOf(ChangeReviewPanel panel, ResourceKey key)
+	{
+#if AVALONIA
+		Assert.IsTrue(panel.TryFindResource(key, panel.ActualThemeVariant, out object? value));
+		return value;
+#else
+		return panel.TryFindResource(key);
+#endif
+	}
+
+	private static CornerRadius ButtonRadiusOf(ChangeReviewPanel panel) =>
+#if AVALONIA
+		panel.AcceptAllPart!.CornerRadius;
+#else
+		ChromeOf(panel.AcceptAllPart!).CornerRadius;
+#endif
+
+#if !AVALONIA
+	// The border that the template of a button names Chrome, once the button applied its template.
+	private static Border ChromeOf(Button button)
+	{
+		button.ApplyTemplate();
+		return (Border)button.Template.FindName("Chrome", button);
+	}
+#endif
+
+	[TestMethod]
+	public void Realize_GivesTheButtonsTheDefaultCornerRadiusOfThree()
+	{
+		var panel = new ChangeReviewPanel();
+
+		using (TestHost.Realize(panel))
+			Assert.AreEqual(new CornerRadius(3), ButtonRadiusOf(panel));
+	}
+
+	[TestMethod]
+	public void Realize_WithTheRadiusKeyOverriddenOnThePanel_RoundsTheButtonsByIt()
+	{
+		var panel = new ChangeReviewPanel();
+
+		panel.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonCornerRadius] = new CornerRadius(0);
+
+		using (TestHost.Realize(panel))
+			Assert.AreEqual(new CornerRadius(0), ButtonRadiusOf(panel));
+	}
+
+	[TestMethod]
+	public void Realize_TheButtonsCarryTheStyleThatAHostReplaces()
+	{
+		var panel = new ChangeReviewPanel();
+#if AVALONIA
+		using (TestHost.Realize(panel))
+		{
+			Assert.IsTrue(panel.AcceptAllPart!.Classes.Contains(DocumentViewsResourceKeys.ChangeReviewPanelButtonStyleClass));
+			Assert.IsTrue(panel.DocumentListPart!.Classes.Contains(DocumentViewsResourceKeys.ChangeReviewPanelListStyleClass));
+		}
+#else
+		var buttonStyle = new Style(typeof(Button));
+		var rowStyle = new Style(typeof(ListBoxItem));
+
+		panel.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonStyle] = buttonStyle;
+		panel.Resources[DocumentViewsResourceKeys.ChangeReviewPanelListRowStyle] = rowStyle;
+
+		using (TestHost.Realize(panel))
+		{
+			Assert.AreSame(buttonStyle, panel.AcceptAllPart!.Style);
+			Assert.AreSame(buttonStyle, panel.NextPart!.Style);
+			Assert.AreSame(rowStyle, panel.DocumentListPart!.ItemContainerStyle);
+		}
+#endif
+	}
+
+	[TestMethod]
+	public void Realize_WithoutAHostStyle_TheButtonsKeepThePackageLook()
+	{
+		var panel = new ChangeReviewPanel();
+
+		using (TestHost.Realize(panel))
+		{
+			// The package style under the key is what the buttons wear, so the look of the panel did not change with the key.
+			Assert.AreEqual(Color.FromRgb(0xF3, 0xF3, 0xF3), ColorOf(panel.AcceptAllPart!.Background));
+			Assert.AreEqual(new Thickness(0, 0, 6, 0), panel.AcceptAllPart.Margin);
+			Assert.AreEqual(new Thickness(10, 2, 10, 2), panel.AcceptAllPart.Padding);
+		}
+	}
+
+	[TestMethod]
+	public void Realize_ThePressedAndRowHoverKeysResolveToTheValuesThatTodaysLookHas()
+	{
+		var panel = new ChangeReviewPanel();
+
+		using (TestHost.Realize(panel))
+		{
+			// Pressed shows what hover shows, and a row shows no hover, so the default look of the panel is the look before the keys.
+			object? pressed = ResourceOf(panel, DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundPressed);
+			object? hover = ResourceOf(panel, DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover);
+			object? pressedText = ResourceOf(panel, DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundPressed);
+			object? hoverText = ResourceOf(panel, DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover);
+			object? rowHover = ResourceOf(panel, DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundHover);
+
+			Assert.AreEqual(ColorOf((Brush?)hover), ColorOf((Brush?)pressed));
+			Assert.AreEqual(ColorOf((Brush?)hoverText), ColorOf((Brush?)pressedText));
+			Assert.AreEqual(Colors.Transparent, ColorOf((Brush?)rowHover));
+		}
 	}
 
 	[TestMethod]

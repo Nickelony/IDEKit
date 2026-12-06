@@ -30,6 +30,14 @@
 		x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover}"
 		Color="{x:Static SystemColors.HighlightTextColor}"
 	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundPressed}"
+		Color="{x:Static SystemColors.HighlightColor}"
+	/>
+	<SolidColorBrush
+		x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundPressed}"
+		Color="{x:Static SystemColors.HighlightTextColor}"
+	/>
 	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListBackground}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush
 		x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListForeground}"
