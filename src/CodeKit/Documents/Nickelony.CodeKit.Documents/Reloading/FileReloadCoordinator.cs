@@ -17,7 +17,8 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 /// <remarks>
 /// A watcher that awaits a pass inside its dispatch stalls
 /// while a conflict prompt is open, and counts a throwing hook as a failed dispatch, so it queues the paths and starts
-/// the pass without awaiting it. A hook must not await the pass it runs in, because that pass waits for the hook. The
+/// the pass without awaiting it, which <see cref="StartProcessingQueuedFiles"/> does while it observes the pass. A hook
+/// must not await the pass it runs in, because that pass waits for the hook. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#reload-coordination">document store concurrency guide</see>
 /// describes the passes and the threads that the hooks run on.
 /// </remarks>
@@ -123,20 +124,85 @@ public sealed class FileReloadCoordinator<TDecision>
 	/// </remarks>
 	public Task ProcessQueuedFilesAsync(CancellationToken cancellationToken = default)
 	{
+		(Task pass, bool started) = StartOrJoinPass(cancellationToken);
+
+		return started ? pass : pass.WaitAsync(cancellationToken);
+	}
+
+	/// <summary>
+	/// Starts a pass over the queued files without waiting for it, or leaves the running pass to finish, and
+	/// observes the pass so its fault reaches <see cref="FileReloadHooks{TDecision}.ReportPassFaultAsync"/>.
+	/// </summary>
+	/// <param name="cancellationToken">A token that cancels the pass before its next file.</param>
+	/// <returns>
+	/// A task that completes once the pass has ended and its fault, if any, was reported; it never faults, and a host
+	/// that does not wait for the pass ignores it, while a host that shuts down awaits it.
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// A watcher dispatch calls it after it queued the paths, so the dispatch neither waits for a conflict prompt nor counts
+	/// a failing pass as a failed dispatch. It replaces a host's own wrapper that awaits
+	/// <see cref="ProcessQueuedFilesAsync"/> and catches. A pass that was canceled is not a fault, and its files stay
+	/// queued.
+	/// </para>
+	/// <para>
+	/// Without <see cref="FileReloadHooks{TDecision}.ReportPassFaultAsync"/> the fault of the pass is dropped, with the
+	/// files that it had not reloaded queued for the next pass. A call that finds a pass running starts none and
+	/// reports nothing, because the caller that started that pass receives its fault; its task completes when that
+	/// pass ends.
+	/// </para>
+	/// </remarks>
+	public Task StartProcessingQueuedFiles(CancellationToken cancellationToken = default)
+	{
+		(Task pass, bool started) = StartOrJoinPass(cancellationToken);
+
+		return ObservePassAsync(pass, reportFault: started, cancellationToken);
+	}
+
+	// The pass starts on the caller's thread, outside the lock, so a host whose hooks need its UI thread calls from there.
+	private (Task Pass, bool Started) StartOrJoinPass(CancellationToken cancellationToken)
+	{
 		TaskCompletionSource pass;
 
 		lock (_lock)
 		{
 			if (_pass is not null)
-				return _pass.Task.WaitAsync(cancellationToken);
+				return (_pass.Task, Started: false);
 
 			_pass = pass = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		}
 
-		// The pass starts on the caller's thread, outside the lock, so a host whose hooks need its UI thread calls from there.
 		_ = RunPassAsync(pass, cancellationToken);
 
-		return pass.Task;
+		return (pass.Task, Started: true);
+	}
+
+	// Observes the pass that nobody awaits, so its fault never surfaces as an unobserved task exception.
+	private async Task ObservePassAsync(Task pass, bool reportFault, CancellationToken cancellationToken)
+	{
+		try
+		{
+			await pass.ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			// A canceled pass is no fault: its files stay queued for the next pass.
+		}
+		catch (Exception exception) when (reportFault && exception is not OutOfMemoryException && _hooks.ReportPassFaultAsync is { } reportPassFaultAsync)
+		{
+			try
+			{
+				await reportPassFaultAsync(exception, cancellationToken).ConfigureAwait(false);
+			}
+			catch (Exception reportException) when (reportException is not OutOfMemoryException)
+			{
+				// The report runs where nothing is left to receive its exception, so a throwing report is dropped.
+			}
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			// No hook reports the fault, or this call only joined the pass, which leaves its files queued for the next pass.
+		}
 	}
 
 	// Ends with the pass completed, canceled or faulted, so it never throws itself.
@@ -239,6 +305,9 @@ public sealed class FileReloadCoordinator<TDecision>
 		{
 			TDecision choice = await decideConflictAsync(result, cancellationToken).ConfigureAwait(false);
 			DocumentConflictResolutionResult? resolution = await resolveConflictAsync(result, choice, cancellationToken).ConfigureAwait(false);
+
+			if (resolution is not null && _hooks.ReportResolutionAsync is { } reportResolutionAsync)
+				await reportResolutionAsync(resolution, cancellationToken).ConfigureAwait(false);
 
 			if (resolution?.Outcome is DocumentConflictResolutionOutcome.ResolvedWithDisk or DocumentConflictResolutionOutcome.ResolvedWithLogical)
 				return false;

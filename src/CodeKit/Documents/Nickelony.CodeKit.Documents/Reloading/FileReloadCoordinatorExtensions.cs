@@ -18,8 +18,8 @@ public static class FileReloadCoordinatorExtensions
 	/// <remarks>
 	/// A deleted file has no content to reload. The coordinator ignores a blank or already queued path, and a pass
 	/// skips a path the store does not track; <see cref="FileReloadCoordinator{TDecision}.PendingFileCount"/> counts what
-	/// the queue holds. The call starts no pass, so a dispatch that must not wait for a conflict prompt queues the batch
-	/// here and runs <see cref="FileReloadCoordinator{TDecision}.ProcessQueuedFilesAsync"/> without awaiting it.
+	/// the queue holds. The call starts no pass; <see cref="ProcessFileChanges{TDecision}"/> queues the batch and starts
+	/// one that a dispatch need not wait for.
 	/// </remarks>
 	public static void QueueFileChanges<TDecision>(this FileReloadCoordinator<TDecision> coordinator, FileChangeBatch batch)
 	{
@@ -27,5 +27,33 @@ public static class FileReloadCoordinatorExtensions
 		ArgumentNullException.ThrowIfNull(batch);
 
 		coordinator.QueueFiles(batch.Changes.Where(change => change.Kind != FileChangeKind.Deleted).Select(change => change.FilePath));
+	}
+
+	/// <summary>
+	/// Queues the created and changed files of a batch as <see cref="QueueFileChanges"/> does, and starts a pass over
+	/// the queue without waiting for it.
+	/// </summary>
+	/// <typeparam name="TDecision">The type of the host's answer to a conflict question.</typeparam>
+	/// <param name="coordinator">The coordinator that reloads the files.</param>
+	/// <param name="batch">The batch a watcher dispatched.</param>
+	/// <param name="cancellationToken">A token that cancels the pass before its next file.</param>
+	/// <returns>The task that <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFiles"/> returns.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="coordinator"/> or <paramref name="batch"/> is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// It is the whole dispatch of a watcher that reloads documents: the pass is observed, so a fault reaches
+	/// <see cref="FileReloadHooks{TDecision}.ReportPassFaultAsync"/> and the dispatch counts as done at once.
+	/// <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFiles"/> describes the pass.
+	/// </remarks>
+	public static Task ProcessFileChanges<TDecision>(
+		this FileReloadCoordinator<TDecision> coordinator,
+		FileChangeBatch batch,
+		CancellationToken cancellationToken = default
+	)
+	{
+		coordinator.QueueFileChanges(batch);
+
+		return coordinator.StartProcessingQueuedFiles(cancellationToken);
 	}
 }

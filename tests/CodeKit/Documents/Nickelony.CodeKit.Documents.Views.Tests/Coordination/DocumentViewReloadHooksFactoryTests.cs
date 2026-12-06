@@ -149,6 +149,51 @@ public sealed class DocumentViewReloadHooksFactoryTests
 	}
 
 	[TestMethod]
+	public async Task ReloadHooks_ThePassFaultReport_StartsOnTheDispatcherThread_AndKeepsTheFault()
+	{
+		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
+
+		Exception? reported = null;
+		int reportThreadId = -1;
+
+		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
+			coordinator: fixture.Coordinator,
+			dispatcher: fixture.Dispatcher,
+			decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+
+			reportPassFaultAsync: (exception, _) =>
+			{
+				reported = exception;
+				reportThreadId = Environment.CurrentManagedThreadId;
+
+				return Task.CompletedTask;
+			}
+		);
+
+		var fault = new InvalidOperationException("A hook of the pass threw.");
+
+		await hooks.ReportPassFaultAsync!(fault, TestContext.CancellationToken);
+
+		Assert.AreSame(fault, reported);
+		Assert.AreEqual(fixture.PumpThreadId, reportThreadId);
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_NoPassFaultReport_LeavesTheHookUnset()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
+			fixture.Coordinator,
+			fixture.Dispatcher,
+			(_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null)
+		);
+
+		Assert.IsNull(hooks.ReportPassFaultAsync);
+		Assert.IsNull(hooks.ReportResolutionAsync);
+	}
+
+	[TestMethod]
 	public async Task ReloadHooks_ADispatcherThatCompletesWithoutRunningTheCall_FaultsTheHook()
 	{
 		await using var fixture = new CoordinatorTestHost();
@@ -258,6 +303,83 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		Assert.HasCount(2, fixture.Posted);
 
 		InvalidOperationException thrown = Assert.ThrowsExactly<InvalidOperationException>(() => fixture.Posted[0]());
+
+		Assert.AreSame(fault, thrown);
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_AResolvedConflict_ReportsTheResolutionOnTheDispatcherThreadAfterTheViewsFollow()
+	{
+		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
+		var view = new FakePublishingView("publisher");
+
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions);
+
+		view.Type("typed");
+		File.WriteAllText(fixture.DocumentPath, "changed on disk");
+
+		var reported = new List<(DocumentConflictResolutionOutcome Outcome, string ViewText, int ThreadId)>();
+
+		var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
+			fixture.Store,
+
+			DocumentViewReloadHooksFactory.Create(
+				coordinator: fixture.Coordinator,
+				dispatcher: fixture.Dispatcher,
+				decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithDisk),
+				reportFailureAsync: null,
+				reportReloadedAsync: null,
+
+				reportResolutionAsync: (resolution, _) =>
+				{
+					reported.Add((resolution.Outcome, view.Text, Environment.CurrentManagedThreadId));
+					return Task.CompletedTask;
+				}
+			)
+		);
+
+		reloads.QueueFiles([fixture.DocumentPath]);
+		await reloads.ProcessQueuedFilesAsync(TestContext.CancellationToken);
+
+		(DocumentConflictResolutionOutcome outcome, string viewText, int threadId) = Assert.ContainsSingle(reported);
+
+		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithDisk, outcome);
+		Assert.AreEqual("changed on disk", viewText, "Every view followed the resolution before the report.");
+		Assert.AreEqual(fixture.PumpThreadId, threadId);
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_AFaultOfTheResolutionReport_DoesNotFailThePass_AndPostsTheFaultToTheDispatcher()
+	{
+		await using var fixture = new CoordinatorTestHost();
+		var view = new FakePublishingView("publisher");
+
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions);
+
+		view.Type("typed");
+		File.WriteAllText(fixture.DocumentPath, "changed on disk");
+
+		var fault = new InvalidOperationException("The baseline cannot move.");
+
+		var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
+			fixture.Store,
+
+			DocumentViewReloadHooksFactory.Create(
+				coordinator: fixture.Coordinator,
+				dispatcher: fixture.Dispatcher,
+				decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithDisk),
+				reportFailureAsync: null,
+				reportReloadedAsync: null,
+				reportResolutionAsync: (_, _) => throw fault
+			)
+		);
+
+		reloads.QueueFiles([fixture.DocumentPath]);
+		await reloads.ProcessQueuedFilesAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("changed on disk", view.Text);
+
+		InvalidOperationException thrown = Assert.ThrowsExactly<InvalidOperationException>(() => Assert.ContainsSingle(fixture.Posted)());
 
 		Assert.AreSame(fault, thrown);
 	}

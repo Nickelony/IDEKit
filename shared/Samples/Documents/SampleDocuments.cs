@@ -100,10 +100,12 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			dispatcher,
 			decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithLogical),
 			reportFailureAsync: (result, _) => ReportAsync($"Reload failed: {result.Outcome}"),
-			reportReloadedAsync: ReportReloadedAsync
+			reportReloadedAsync: ReportReloadedAsync,
+			reportResolutionAsync: ReportResolutionAsync,
+			reportPassFaultAsync: (exception, _) => ReportAsync($"Reload failed: {exception.Message}")
 		);
 
-		Reloader = new SampleFileReloader(documents: _store, hooks: ObserveReloads(hooks), ReportAsync, watcherFactory, ignoredFolderPath, logger);
+		Reloader = new SampleFileReloader(documents: _store, hooks, ReportAsync, watcherFactory, ignoredFolderPath, logger);
 		Reloader.FilesChanged += (_, _) => _runOnUiThread(() => FilesChanged?.Invoke(this, EventArgs.Empty));
 	}
 
@@ -684,53 +686,26 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	private static string Describe(DocumentViewSynchronizationResult synchronization) =>
 		string.Join(", ", synchronization.Issues.Select(issue => issue.ViewId));
 
-	// The library hooks reload and resolve through the coordinator; the sample also tells the editors when the disk text replaced theirs and
-	// when their text replaced the file, so the change markers follow.
-	private FileReloadHooks<DocumentConflictResolutionMode?> ObserveReloads(FileReloadHooks<DocumentConflictResolutionMode?> hooks)
-	{
-		Func<DocumentReloadResult, DocumentConflictResolutionMode?, CancellationToken, Task<DocumentConflictResolutionResult?>>? resolveAsync =
-			hooks.ResolveConflictAsync;
-
-		return new FileReloadHooks<DocumentConflictResolutionMode?>
-		{
-			ReloadDocumentAsync = async (path, cancellationToken) =>
-			{
-				DocumentReloadResult result = await hooks.ReloadDocumentAsync(path, cancellationToken).ConfigureAwait(false);
-
-				if (result is { Outcome: DocumentReloadOutcome.Reloaded, Snapshot: { } reloaded })
-				{
-					string text = reloaded.Content;
-					_runOnUiThread(() => DiskTextApplied?.Invoke(this, new DiskTextAppliedEventArgs(path, text)));
-				}
-
-				return result;
-			},
-
-			DecideConflictAsync = hooks.DecideConflictAsync,
-
-			ResolveConflictAsync = resolveAsync is null
-				? null
-				: async (conflict, mode, cancellationToken) =>
-				{
-					DocumentConflictResolutionResult? resolved = await resolveAsync(conflict, mode, cancellationToken).ConfigureAwait(false);
-					string name = Path.GetFileName(PathOf(conflict.RequestedIdentity.DocumentUri));
-
-					await ReportAsync(
-						$"{name} changed on disk while it had unsaved edits; the editor text replaced the file: {resolved?.Outcome.ToString() ?? "blocked"}"
-					);
-
-					return resolved;
-				},
-
-			ReportReloadFailureAsync = hooks.ReportReloadFailureAsync,
-		};
-	}
-
-	// The callback runs on the UI thread inside the reload pass, so it only tells the review and returns.
+	// The callback runs on the UI thread inside the reload pass, so it only tells the review and the editors and returns. The editors learn
+	// the disk text through a post, so a handler that calls back into the workbench does not run inside the pass.
 	private Task ReportReloadedAsync(DocumentSnapshot before, DocumentSnapshot after, CancellationToken cancellationToken)
 	{
 		OutsideWriteApplied?.Invoke(this, new OutsideWriteAppliedEventArgs(after.DocumentUri, before.Content));
+
+		string path = PathOf(after.DocumentUri);
+		string text = after.Content;
+
+		_runOnUiThread(() => DiskTextApplied?.Invoke(this, new DiskTextAppliedEventArgs(path, text)));
+
 		return Task.CompletedTask;
+	}
+
+	// The sample also tells the user when the editor text replaced the file, so the change markers follow.
+	private Task ReportResolutionAsync(DocumentConflictResolutionResult resolution, CancellationToken cancellationToken)
+	{
+		string name = Path.GetFileName(PathOf(resolution.RequestedIdentity.DocumentUri));
+
+		return ReportAsync($"{name} changed on disk while it had unsaved edits; the editor text replaced the file: {resolution.Outcome}");
 	}
 
 	private Task ReportAsync(string message)

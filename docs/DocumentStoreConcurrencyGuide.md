@@ -178,12 +178,19 @@ var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
         coordinator, dispatcher, (conflict, token) => AskUserAsync(conflict, token)));
 
 reloads.QueueFiles(changedPaths);
-_ = reloads.ProcessQueuedFilesAsync(lifetime);
+_ = reloads.StartProcessingQueuedFiles(lifetime);
 ```
 
-> [!WARNING]
-> A hook that throws faults the task of its pass, so the discarded task in the example loses the exception. A
-> host that wants to report it awaits the task inside a method that catches, as `SampleFileReloader` does.
+`StartProcessingQueuedFiles` starts the pass without waiting for it, and observes it: a hook that throws faults the
+pass, and the exception reaches `FileReloadHooks.ReportPassFaultAsync` (the factory takes it as `reportPassFaultAsync`)
+instead of an unobserved task. A canceled pass is no fault. The files that the pass had not reloaded stay queued, and
+the task it returns never faults, so a host that shuts down awaits it. A host that awaits `ProcessQueuedFilesAsync`
+itself receives the exception from that call. `ProcessFileChanges` queues the created and changed files of a
+`FileChangeBatch` and starts the pass in one call, as `SampleFileReloader` does.
+
+A host that needs to see how a conflict ended sets `ReportResolutionAsync` (the factory takes it as
+`reportResolutionAsync`), which receives each answer of the resolver that is not `null`, whatever its outcome, so it
+does not wrap the resolver.
 
 [`SampleFileReloader`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleFileReloader.cs) runs the passes for a file watcher, with the
 hooks [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) decorates to move the saved text of the change markers.

@@ -691,14 +691,19 @@ Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinator<TDecision>.IsRunning
 Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinator<TDecision>.PendingFileCount.get -> int
 Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinator<TDecision>.ProcessQueuedFilesAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinator<TDecision>.QueueFiles(System.Collections.Generic.IEnumerable<string!>! filePaths) -> void
+Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinator<TDecision>.StartProcessingQueuedFiles(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>
 Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.DecideConflictAsync.get -> System.Func<Nickelony.CodeKit.Documents.DocumentReloadResult!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TDecision>!>?
 Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.DecideConflictAsync.init -> void
 Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.FileReloadHooks() -> void
 Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.ReloadDocumentAsync.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentReloadResult!>!>!
 Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.ReloadDocumentAsync.init -> void
+Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.ReportPassFaultAsync.get -> System.Func<System.Exception!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.ReportPassFaultAsync.init -> void
 Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.ReportReloadFailureAsync.get -> System.Func<Nickelony.CodeKit.Documents.DocumentReloadResult!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
 Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.ReportReloadFailureAsync.init -> void
+Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.ReportResolutionAsync.get -> System.Func<Nickelony.CodeKit.Documents.DocumentConflictResolutionResult!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>?
+Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.ReportResolutionAsync.init -> void
 Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.ResolveConflictAsync.get -> System.Func<Nickelony.CodeKit.Documents.DocumentReloadResult!, TDecision, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.Documents.DocumentConflictResolutionResult?>!>?
 Nickelony.CodeKit.Documents.Reloading.FileReloadHooks<TDecision>.ResolveConflictAsync.init -> void
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplier
@@ -999,6 +1004,7 @@ static Nickelony.CodeKit.Documents.FileSystem.FileStamp.Directory.get -> Nickelo
 static Nickelony.CodeKit.Documents.FileSystem.FileStamp.Missing.get -> Nickelony.CodeKit.Documents.FileSystem.FileStamp
 static Nickelony.CodeKit.Documents.FileSystem.FileStamp.operator !=(Nickelony.CodeKit.Documents.FileSystem.FileStamp left, Nickelony.CodeKit.Documents.FileSystem.FileStamp right) -> bool
 static Nickelony.CodeKit.Documents.FileSystem.FileStamp.operator ==(Nickelony.CodeKit.Documents.FileSystem.FileStamp left, Nickelony.CodeKit.Documents.FileSystem.FileStamp right) -> bool
+static Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinatorExtensions.ProcessFileChanges<TDecision>(this Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinator<TDecision>! coordinator, Nickelony.Toolkit.FileWatching.FileChangeBatch! batch, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 static Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinatorExtensions.QueueFileChanges<TDecision>(this Nickelony.CodeKit.Documents.Reloading.FileReloadCoordinator<TDecision>! coordinator, Nickelony.Toolkit.FileWatching.FileChangeBatch! batch) -> void
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions.Default.get -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions!
 static Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions.operator !=(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions? left, Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions? right) -> bool
