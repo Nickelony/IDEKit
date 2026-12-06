@@ -194,7 +194,7 @@ public sealed class FileOperationService
 	private async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
 	{
 		// The entry is recorded while the run is still held, so the copies it snapshots and the order of the history are not
-		// overtaken by the next operation. The event is raised after the hold, so no handler of the host runs inside it.
+		// overtaken by the next operation. FoldersChanged is raised after the hold.
 		FileOperationResult result = await _runner
 			.RunAsync(plan, cancellationToken, whileHeld: ran => RecordHistory(plan, ran))
 			.ConfigureAwait(false);
