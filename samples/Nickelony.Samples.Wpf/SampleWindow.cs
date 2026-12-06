@@ -21,6 +21,7 @@ using Nickelony.CodeKit.Editor.Wpf.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Wpf;
 using Nickelony.CodeKit.Markdown.Wpf;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Wpf;
 using Nickelony.Toolkit.ColorPicker.Wpf;
 using Nickelony.Toolkit.Commands.Surface.Wpf;
@@ -1734,7 +1735,7 @@ internal sealed class SampleWindow : Window
 				{
 					ShowDiff(
 						title: $"{comparing.Title} - saved text and editor",
-						original: saved.GetText(0, saved.TextLength),
+						original: saved.GetText(),
 						modified: comparing.Editor.Text,
 						apply: text => comparing.Editor.Document.Replace(0, comparing.Editor.Document.TextLength, text)
 					);

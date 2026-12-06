@@ -50,7 +50,7 @@ public static class BlockCommentPlanner
 		if (request.Syntax.BlockComment is not { } block)
 			return TryPlanLineFallback(snapshot, request, selection: TextRange.FromBounds(start, end), out plan);
 
-		string text = snapshot.GetText(0, snapshot.TextLength);
+		string text = snapshot.GetText();
 
 		if (FindEnclosingComment(text, syntax: request.Syntax, block, start, end) is { } comment)
 		{

@@ -14,6 +14,9 @@ themselves.
 - **Offsets** are zero-based UTF-16 code-unit indexes, so a surrogate pair counts as two units.
 - **Line numbers** are one-based on `ITextLine`, and `TextLineMap` and `DiagnosticAnchorResolver` use zero-based
   line indexes.
+- **The whole text of a snapshot** is `snapshot.GetText()`, the extension of `ITextSnapshotExtensions` that calls
+  `GetText(0, snapshot.TextLength)`. It is not a member of the interface, so `StringTextSnapshot` keeps returning its
+  backing string for the whole range.
 - **Line lengths and end offsets** exclude the terminator. LF, CRLF, and lone CR terminate a line, and CRLF counts
   as one terminator.
 - **Blank lines** are empty or hold only spaces and tabs. A `null` line text counts as blank where a member accepts

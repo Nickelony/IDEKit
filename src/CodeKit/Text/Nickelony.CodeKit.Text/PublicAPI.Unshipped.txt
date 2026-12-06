@@ -120,6 +120,7 @@ Nickelony.CodeKit.Text.ITextSnapshot.GetLineByOffset(int offset) -> Nickelony.Co
 Nickelony.CodeKit.Text.ITextSnapshot.GetText(int offset, int length) -> string!
 Nickelony.CodeKit.Text.ITextSnapshot.LineCount.get -> int
 Nickelony.CodeKit.Text.ITextSnapshot.Lines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.ITextLine!>!
+Nickelony.CodeKit.Text.ITextSnapshotExtensions
 Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy
 Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.IsPartCharacter(char character) -> bool
 Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.IsStartCharacter(char character) -> bool
@@ -212,6 +213,7 @@ override Nickelony.CodeKit.Text.TextPosition.GetHashCode() -> int
 override Nickelony.CodeKit.Text.TextPositionRange.GetHashCode() -> int
 override Nickelony.CodeKit.Text.TextRange.GetHashCode() -> int
 override Nickelony.CodeKit.Text.TextRange.ToString() -> string!
+static Nickelony.CodeKit.Text.ITextSnapshotExtensions.GetText(this Nickelony.CodeKit.Text.ITextSnapshot! snapshot) -> string!
 static Nickelony.CodeKit.Text.Diagnostics.DiagnosticAnchorResolver.TryResolveOffsetRange(Nickelony.CodeKit.Text.TextLineMap! lineMap, Nickelony.CodeKit.Text.TextPositionRange range, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! wordCharacters, out Nickelony.CodeKit.Text.TextRange resolvedRange) -> bool
 static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.operator !=(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan right) -> bool
 static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.operator ==(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan right) -> bool

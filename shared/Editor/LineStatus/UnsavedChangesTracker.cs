@@ -250,7 +250,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	private void ApplySavedText(ISavedTextSource source)
 	{
 		if (source.SavedText is { } saved)
-			SetSavedText(saved.GetText(0, saved.TextLength));
+			SetSavedText(saved.GetText());
 	}
 
 	private IReadOnlyList<int> CollectMarkedLineNumbers(TextDocument document)
