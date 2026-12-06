@@ -13,7 +13,10 @@ public readonly record struct FileOperationFilterPayload(
 );
 
 /// <summary>Represents the pattern of a file operation filter.</summary>
-/// <param name="Glob">The glob pattern, in the grammar of the specification.</param>
+/// <param name="Glob">
+/// The glob pattern in the specification's glob syntax, which has the wildcards <c>*</c>, <c>?</c> and <c>**</c>,
+/// groups in <c>{a,b}</c> and ranges in <c>[]</c>.
+/// </param>
 /// <param name="Matches">
 /// Whether the pattern selects files, folders, or both when it is <see langword="null"/>; a string that the protocol
 /// does not define reads as <see langword="null"/>.
