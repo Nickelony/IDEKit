@@ -22,7 +22,8 @@ public sealed class EnumValueStabilityTests
 			(CodeActionRunOutcome.AlreadyRunning, 4),
 			(CodeActionRunOutcome.HookFailed, 5),
 			(CodeActionRunOutcome.CommandFailed, 6),
-			(CodeActionRunOutcome.Canceled, 7)
+			(CodeActionRunOutcome.Canceled, 7),
+			(CodeActionRunOutcome.EditRefused, 8)
 		);
 	}
 

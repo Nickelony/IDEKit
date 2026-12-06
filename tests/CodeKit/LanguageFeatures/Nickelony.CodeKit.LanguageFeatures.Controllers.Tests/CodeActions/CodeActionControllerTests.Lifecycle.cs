@@ -453,8 +453,7 @@ public sealed partial class CodeActionControllerTests
 	{
 		using var host = new CodeActionTestHost();
 
-		object payload = new();
-		CodeAction item = CodeActionTestHost.CreateItem("Fix it", payload: payload);
+		CodeAction item = CodeActionTestHost.CreateItem("Fix it");
 
 		using CodeActionController controller = host.CreateController();
 
@@ -462,8 +461,7 @@ public sealed partial class CodeActionControllerTests
 		host.RunToCompletion(controller.RunAsync(item));
 
 		Assert.HasCount(1, host.Applied);
-		Assert.AreSame(item, host.Applied[0]);
-		Assert.AreSame(payload, host.Applied[0].Data);
+		Assert.AreSame(item.Edit, host.Applied[0]);
 		Assert.IsFalse(host.ExecuteTokens[0].IsCancellationRequested);
 	}
 
@@ -471,7 +469,7 @@ public sealed partial class CodeActionControllerTests
 	public void RunAsync_TokenIsCanceledByDisposal()
 	{
 		using var host = new CodeActionTestHost();
-		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		host.ApplyEditAsync = _ => gate.Task;
 
@@ -487,7 +485,7 @@ public sealed partial class CodeActionControllerTests
 		// The hook received the lifetime token, so a host can stop work that would outlive the controller.
 		Assert.IsTrue(host.ExecuteTokens[0].IsCancellationRequested);
 
-		gate.SetResult();
+		gate.SetResult(true);
 		host.RunToCompletion(execution);
 	}
 

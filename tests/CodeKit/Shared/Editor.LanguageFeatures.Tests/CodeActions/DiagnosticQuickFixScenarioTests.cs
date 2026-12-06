@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 #if AVALONIA
@@ -40,7 +41,7 @@ public sealed class DiagnosticQuickFixScenarioTests
 	{
 		using var host = new CodeActionPresenterTestHost();
 
-		Func<CodeAction, CancellationToken, Task> execute = static (_, _) => Task.CompletedTask;
+		Func<WorkspaceEdit, CancellationToken, Task<bool>> execute = static (_, _) => Task.FromResult(true);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			DiagnosticQuickFixControllerFactory.Create(
@@ -89,7 +90,7 @@ public sealed class DiagnosticQuickFixScenarioTests
 				editor: host.Editor.GetCodeEditor(),
 				provider: host,
 				documentUri: CodeActionPresenterTestHost.DocumentUri,
-				applyEditAsync: static (_, _) => Task.CompletedTask
+				applyEditAsync: static (_, _) => Task.FromResult(true)
 			)
 		);
 
@@ -108,15 +109,15 @@ public sealed class DiagnosticQuickFixScenarioTests
 				]),
 		};
 
+		// The arguments are positional on purpose: the editor, the document, the provider, and then the hook.
 		using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFactory.Create(
-			editor: host.Editor.GetCodeEditor(),
-			provider: host,
-			documentUri: CodeActionPresenterTestHost.DocumentUri,
-
-			applyEditAsync: (action, _) =>
+			host.Editor.GetCodeEditor(),
+			CodeActionPresenterTestHost.DocumentUri,
+			host,
+			(edit, _) =>
 			{
-				host.Applied.Add(action);
-				return Task.CompletedTask;
+				host.Applied.Add(edit);
+				return Task.FromResult(true);
 			}
 		);
 
@@ -143,7 +144,7 @@ public sealed class DiagnosticQuickFixScenarioTests
 		((MenuItem)menu.Items[1]!).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 		DispatcherTestHelpers.PumpUntil(() => host.Applied.Count == 1);
 
-		Assert.AreEqual("Remove the line", host.Applied.Single().Title);
+		Assert.AreEqual(CodeActionPresenterTestHost.EditOf("Remove the line"), host.Applied.Single());
 		Assert.AreEqual(0, host.Editor.CaretOffset);
 	}
 
@@ -164,7 +165,7 @@ public sealed class DiagnosticQuickFixScenarioTests
 			editor: host.Editor.GetCodeEditor(),
 			provider: host,
 			documentUri: CodeActionPresenterTestHost.DocumentUri,
-			applyEditAsync: static (_, _) => Task.CompletedTask
+			applyEditAsync: static (_, _) => Task.FromResult(true)
 		);
 
 		CodeActionPresenterTestHost.RunToCompletion(caret.RequestAsync());

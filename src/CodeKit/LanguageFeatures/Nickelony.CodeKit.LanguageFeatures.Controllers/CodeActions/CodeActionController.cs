@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
@@ -88,11 +89,19 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	)]
 	private static partial void LogCommandNotRun(ILogger logger, string command, string title);
 
+	[LoggerMessage(
+		EventId = 1035,
+		EventName = "CodeActionEditRefused",
+		Level = LogLevel.Warning,
+		Message = "The host refused the edit of the code action '{Title}', so its command did not run."
+	)]
+	private static partial void LogEditRefused(ILogger logger, string title);
+
 	private readonly ICodeActionEditorContextSource _contextSource;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly ICodeActionProvider _provider;
 	private readonly Func<CodeActionEditorContext, CodeActionRequest?> _buildRequest;
-	private readonly Func<CodeAction, CancellationToken, Task> _applyEditAsync;
+	private readonly Func<WorkspaceEdit, CancellationToken, Task<bool>> _applyEditAsync;
 	private readonly ILogger _logger;
 	private readonly DispatcherDebouncer _debouncer;
 	private readonly RequestLifetime _lifetime = new();
@@ -239,7 +248,8 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// <returns>
 	/// A task that completes with the outcome after the action ran or was refused. A failure of the hook,
 	/// the resolution or the command is contained and logged instead of faulting the task, and the command does not run
-	/// after a failed hook. A run that <paramref name="cancellationToken"/> or the disposal of the controller stopped
+	/// after a failed hook or after a hook that refused the edit (<see cref="CodeActionRunOutcome.EditRefused"/>).
+	/// A run that <paramref name="cancellationToken"/> or the disposal of the controller stopped
 	/// reports <see cref="CodeActionRunOutcome.Canceled"/>, also when the token was canceled before the call.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
@@ -254,13 +264,15 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// <description>
 	/// An action without an edit that carries provider data is resolved
 	/// through <see cref="ICodeActionResolver"/> first, once and only for this action, and the hook receives
-	/// the resolved action.
+	/// the edit of the resolved action. An action that has no edit even then skips the hook, and one that has no command
+	/// either ends with <see cref="CodeActionRunOutcome.NotResolved"/>.
 	/// </description>
 	/// </item>
 	/// <item>
 	/// <description>
 	/// A provider that implements <see cref="ICodeActionCommandRunner"/> runs the action's command
-	/// after the hook returned, so the command sees the edit applied.
+	/// after the hook applied the edit, so the command sees the edit applied. A hook that refuses the edit ends
+	/// the run with <see cref="CodeActionRunOutcome.EditRefused"/> and logs it, and the command does not run.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -578,30 +590,30 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 				LogStale(_logger, CutForLog(action.Title));
 				return CodeActionRunOutcome.Stale;
 			}
-
-			if (resolved.Edit is null && resolved.Command is null)
-			{
-				LogNotResolved(_logger, CutForLog(action.Title));
-				return CodeActionRunOutcome.NotResolved;
-			}
 		}
 
-		try
+		// An action without an edit and without a command has nothing for the hook or the runner to do.
+		if (resolved.Edit is null && resolved.Command is null)
 		{
-			await _applyEditAsync(resolved, cancellationToken).ConfigureAwait(true);
-		}
-		catch (OperationCanceledException) when (IsStopped(callerToken))
-		{
-			return CodeActionRunOutcome.Canceled;
-		}
-		catch (Exception exception)
-		{
-			LogHostCallbackFailed(_logger, exception);
-			return CodeActionRunOutcome.HookFailed;
+			LogNotResolved(_logger, CutForLog(action.Title));
+			return CodeActionRunOutcome.NotResolved;
 		}
 
-		if (resolved.Command is not { } command || _provider is not ICodeActionCommandRunner runner)
+		if (resolved.Edit is { } edit && await TryApplyEditAsync(edit, action, callerToken, cancellationToken).ConfigureAwait(true) is { } failure)
+			return failure;
+
+		if (resolved.Command is not { } command)
 			return CodeActionRunOutcome.Completed;
+
+		// A provider that cannot run commands leaves an action that only has one with nothing to do, and an edit it did apply stands.
+		if (_provider is not ICodeActionCommandRunner runner)
+		{
+			if (resolved.Edit is not null)
+				return CodeActionRunOutcome.Completed;
+
+			LogNotResolved(_logger, CutForLog(action.Title));
+			return CodeActionRunOutcome.NotResolved;
+		}
 
 		if (IsStopped(callerToken))
 			return CodeActionRunOutcome.Canceled;
@@ -623,6 +635,41 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			LogRequestFailed(_logger, exception);
 			return CodeActionRunOutcome.CommandFailed;
 		}
+	}
+
+	// Hands the edit of the action to the host and reports why the run must end, or null when the host applied the edit.
+	private async Task<CodeActionRunOutcome?> TryApplyEditAsync(
+		WorkspaceEdit edit,
+		CodeAction action,
+		CancellationToken callerToken,
+		CancellationToken cancellationToken
+	)
+	{
+		bool applied;
+
+		try
+		{
+			applied = await _applyEditAsync(edit, cancellationToken).ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (IsStopped(callerToken))
+		{
+			return CodeActionRunOutcome.Canceled;
+		}
+		catch (Exception exception)
+		{
+			LogHostCallbackFailed(_logger, exception);
+			return CodeActionRunOutcome.HookFailed;
+		}
+
+		if (applied)
+			return null;
+
+		// A hook that stopped because of the cancellation did not refuse the edit.
+		if (IsStopped(callerToken))
+			return CodeActionRunOutcome.Canceled;
+
+		LogEditRefused(_logger, CutForLog(action.Title));
+		return CodeActionRunOutcome.EditRefused;
 	}
 
 	// A run ends as Canceled when the caller canceled it or the controller was disposed, and the outcome reports it instead of throwing (C21).

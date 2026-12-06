@@ -52,7 +52,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			DiagnosticsController? diagnostics = session.Diagnostics;
@@ -97,7 +97,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			DiagnosticsController? diagnostics = session.Diagnostics;
@@ -131,7 +131,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			Assert.IsNull(session.Diagnostics);
@@ -153,7 +153,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			Assert.IsNotNull(session.Folding);
@@ -188,7 +188,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			await SampleTestHost.WaitUntilAsync(
@@ -218,7 +218,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			SampleDocumentHighlights highlights = session.Highlights ?? throw new InvalidOperationException("The session shows no highlights.");
@@ -252,7 +252,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask,
+				applyEditAsync: static _ => Task.FromResult(true),
 
 				openLinkAsync: (uri, _) =>
 				{
@@ -298,7 +298,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			SampleDocumentLinks links = session.Links ?? throw new InvalidOperationException("The session shows no links.");
@@ -357,7 +357,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			SampleColors colors = session.Colors ?? throw new InvalidOperationException("The session shows no colors.");
@@ -423,7 +423,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			SampleLinkedEditing linked = session.Linked ?? throw new InvalidOperationException("The session links nothing.");
@@ -493,7 +493,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask,
+				applyEditAsync: static _ => Task.FromResult(true),
 				runCommand: ran.Add
 			);
 
@@ -535,7 +535,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask,
+				applyEditAsync: static _ => Task.FromResult(true),
 				runCommand: ran.Add
 			);
 
@@ -585,7 +585,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			SampleInlayHints hints = session.Hints ?? throw new InvalidOperationException("The session shows no hints.");
@@ -636,7 +636,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			SampleInlineCompletions completions =
@@ -700,7 +700,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			Assert.IsNull(session.Folding);
@@ -729,7 +729,7 @@ public sealed class SampleLanguageSessionTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			Assert.IsTrue(session.Formatting.CanFormat);

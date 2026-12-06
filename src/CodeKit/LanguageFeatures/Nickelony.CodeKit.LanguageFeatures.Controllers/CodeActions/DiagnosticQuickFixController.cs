@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -44,8 +45,8 @@ public sealed class DiagnosticQuickFixController : IDisposable
 	private bool _isDisposed;
 
 	/// <param name="editor">The editor whose text the diagnostics address.</param>
-	/// <param name="provider">The provider that supplies the code actions for a request.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
+	/// <param name="provider">The provider that supplies the code actions for a request.</param>
 	/// <param name="applyEditAsync">
 	/// Applies the edit of the invoked action, as <see cref="CodeActionControllerHooks.ApplyEditAsync"/> does.
 	/// </param>
@@ -53,9 +54,9 @@ public sealed class DiagnosticQuickFixController : IDisposable
 	/// <param name="logger">An optional logger for request failures.</param>
 	internal DiagnosticQuickFixController(
 		CodeEditor editor,
-		ICodeActionProvider provider,
 		DocumentUri documentUri,
-		Func<CodeAction, CancellationToken, Task> applyEditAsync,
+		ICodeActionProvider provider,
+		Func<WorkspaceEdit, CancellationToken, Task<bool>> applyEditAsync,
 		IUiDispatcher dispatcher,
 		ILogger? logger
 	)

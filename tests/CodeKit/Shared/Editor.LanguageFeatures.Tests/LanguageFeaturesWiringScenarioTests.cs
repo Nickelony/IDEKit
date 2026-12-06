@@ -127,7 +127,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 		using CodeActionController codeActions = CodeActionControllerFactory.Create(
 			editor.GetCodeEditor(),
 			provider,
-			new CodeActionControllerHooks(BuildRequest: static _ => null, ApplyEditAsync: static (_, _) => Task.CompletedTask)
+			new CodeActionControllerHooks(BuildRequest: static _ => null, ApplyEditAsync: static (_, _) => Task.FromResult(true))
 		);
 
 		using var codeActionPresenter = new CodeActionPresenter(editor.TextArea, codeActions, presentation: CodeActionPresentationOptions.Default);

@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 
@@ -9,7 +10,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </param>
 /// <param name="ApplyEditAsync">
 /// Applies the edit of the invoked action on the dispatcher thread, after the provider resolved an action
-/// that it offered without an edit.
+/// that it offered without an edit, and completes with <see langword="true"/> when the host applied it. An action without an edit
+/// never reaches the hook. A <see langword="false"/> answer means the host refused the edit: the controller logs it with the title
+/// of the action and ends the run with <see cref="CodeActionRunOutcome.EditRefused"/> without running the command.
 /// </param>
 /// <remarks>
 /// <list type="bullet">
@@ -30,7 +33,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// <item>
 /// <description>
 /// <see cref="ApplyEditAsync"/> applies the edit only. The provider runs the action's command
-/// after the hook returns, and not when the hook throws.
+/// after the hook completes with <see langword="true"/>, and not when the hook answers <see langword="false"/> or throws.
+/// An action that carries only a command skips the hook, and its command runs without one.
 /// </description>
 /// </item>
 /// <item>
@@ -42,8 +46,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </item>
 /// <item>
 /// <description>
-/// The token of <see cref="ApplyEditAsync"/> is canceled when the controller is disposed, so a host can stop work
-/// that would otherwise outlive the controller. A failure of the hook is contained and logged.
+/// The token of <see cref="ApplyEditAsync"/> is canceled when the caller of <see cref="CodeActionController.RunAsync"/>
+/// cancels its token or the controller is disposed, so a host can stop work that would otherwise outlive the run.
+/// A failure of the hook is contained and logged.
 /// </description>
 /// </item>
 /// <item>
@@ -65,5 +70,5 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </remarks>
 public readonly record struct CodeActionControllerHooks(
 	Func<CodeActionEditorContext, CodeActionRequest?> BuildRequest,
-	Func<CodeAction, CancellationToken, Task> ApplyEditAsync
+	Func<WorkspaceEdit, CancellationToken, Task<bool>> ApplyEditAsync
 );

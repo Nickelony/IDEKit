@@ -70,7 +70,7 @@ public sealed class CodeActionPresenterMenuFactoryTests
 
 		CodeActionPresenterTestHost.RunToCompletion(menu.Invoked!(menu.Actions[0]));
 
-		Assert.AreEqual("Fix it", host.Applied.Single().Title);
+		Assert.AreEqual(CodeActionPresenterTestHost.EditOf("Fix it"), host.Applied.Single());
 	}
 
 	[TestMethod]
@@ -93,7 +93,7 @@ public sealed class CodeActionPresenterMenuFactoryTests
 		DispatcherTestHelpers.PumpUntil(() => choice.IsCompleted);
 
 		Assert.AreEqual(CodeActionRunOutcome.Completed, choice.GetAwaiter().GetResult());
-		Assert.AreEqual("Fix it", host.Applied.Single().Title);
+		Assert.AreEqual(CodeActionPresenterTestHost.EditOf("Fix it"), host.Applied.Single());
 		Assert.AreEqual(textAreaThread, host.ApplyThreadIds.Single());
 	}
 

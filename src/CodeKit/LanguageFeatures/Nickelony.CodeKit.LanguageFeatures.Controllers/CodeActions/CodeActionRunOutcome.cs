@@ -9,7 +9,7 @@ public enum CodeActionRunOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	/// <summary>The apply-edit hook ran, and so did the action's command when it has one.</summary>
+	/// <summary>The apply-edit hook applied the edit of the action, and the command ran when the action has one.</summary>
 	Completed = 1,
 
 	/// <summary>
@@ -32,4 +32,7 @@ public enum CodeActionRunOutcome
 
 	/// <summary>The caller canceled the run or the controller was disposed before the action finished.</summary>
 	Canceled = 7,
+
+	/// <summary>The apply-edit hook answered <see langword="false"/>, so the host refused the edit and the command did not run.</summary>
+	EditRefused = 8,
 }

@@ -212,7 +212,7 @@ public sealed partial class CodeActionControllerTests
 		{
 			using (controller)
 			{
-				var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+				var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 				host.ApplyEditAsync = _ =>
 				{
@@ -233,7 +233,7 @@ public sealed partial class CodeActionControllerTests
 				Assert.IsTrue(host.ExecuteTokens[0].IsCancellationRequested);
 
 				// A hook that ignores the token returns anyway, and the command of the canceled run does not start.
-				gate.SetResult();
+				gate.SetResult(true);
 				host.RunToCompletion(execution);
 
 				Assert.AreEqual(CodeActionRunOutcome.Canceled, execution.Result);
