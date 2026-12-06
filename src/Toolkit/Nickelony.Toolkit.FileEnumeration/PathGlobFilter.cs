@@ -3,14 +3,17 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.FileEnumeration;
 
-/// <summary>Decides which files and folders below a root folder a walk leaves out, by a list of path globs.</summary>
+/// <summary>
+/// A list of path globs that a walk uses to leave entries out of the files and folders below a root folder, or a search
+/// uses to select them.
+/// </summary>
 /// <remarks>
 /// <para>
 /// A glob without a slash is matched against the name of an entry at any depth, and a trailing slash
 /// alone does not change that. A glob with a slash before its last name, or at its start, is matched segment by segment
 /// against the path of an entry below the root, written with slashes: a segment matches one segment of the path
-/// with the simple wildcards, and the segment <c>**</c> matches zero or more segments. A folder that matches excludes
-/// everything below it: the walk does not enter it, and <see cref="ExcludesPath"/> tests each folder of a path.
+/// with the simple wildcards, and the segment <c>**</c> matches zero or more segments. A walk that leaves matches out does
+/// not enter a folder that matches, and <see cref="MatchesPathOrAncestor"/> tests each folder of a path.
 /// </para>
 /// <para>
 /// The filter is immutable, so any thread can call it.
@@ -25,10 +28,10 @@ public sealed class PathGlobFilter
 	private readonly bool _ignoreCase;
 
 	/// <summary>
-	/// Creates a filter that excludes the entries that <paramref name="globs"/> match, with casing decided
+	/// Creates a filter of the entries that <paramref name="globs"/> match, with casing decided
 	/// by <paramref name="pathComparison"/>.
 	/// </summary>
-	/// <param name="globs">The globs to exclude, in the grammar the type describes.</param>
+	/// <param name="globs">The globs, in the grammar the type describes.</param>
 	/// <param name="pathComparison">The comparison that decides whether casing matters.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="globs"/> is <see langword="null"/>.</exception>
 	public PathGlobFilter(IReadOnlyList<string> globs, LocalPathComparisonPolicy pathComparison)
@@ -66,46 +69,30 @@ public sealed class PathGlobFilter
 	/// </summary>
 	public LocalPathComparisonPolicy PathComparison { get; }
 
-	/// <summary>Tells whether one file or folder is excluded, without looking at the folders above it.</summary>
-	/// <param name="name">The name of the entry.</param>
+	/// <summary>Tells whether a glob matches one file or folder, without looking at the folders above it.</summary>
 	/// <param name="relativePath">The path of the entry below the root, written with slashes.</param>
-	public bool Excludes(string name, string relativePath)
-	{
-		ArgumentNullException.ThrowIfNull(name);
-		ArgumentNullException.ThrowIfNull(relativePath);
-
-		foreach (string glob in _nameGlobs)
-		{
-			if (FileSystemName.MatchesSimpleExpression(glob, name, _ignoreCase))
-				return true;
-		}
-
-		foreach (string[] glob in _pathGlobs)
-		{
-			if (MatchesFrom(glob, 0, relativePath))
-				return true;
-		}
-
-		return false;
-	}
-
-	/// <summary>Tells whether a glob selects the entry a path names, without looking at the folders above it.</summary>
-	/// <param name="relativePath">The path of the entry below the root, written with slashes.</param>
+	/// <returns>
+	/// <see langword="true"/> when the entry matches a glob; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="relativePath"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A caller that uses the globs to select entries, not to leave them out, reads this as the inclusion test:
-	/// a glob without a slash selects the entry by its last name, and the other globs select it by the whole path.
+	/// A glob without a slash matches the entry by its last name, and the other globs match it by the whole path. A caller
+	/// that leaves matches out reads <see langword="true"/> as excluded, and one that selects reads it as included.
 	/// </remarks>
 	public bool Matches(string relativePath)
 	{
 		ArgumentNullException.ThrowIfNull(relativePath);
 
-		int separator = relativePath.LastIndexOf('/');
-		return Excludes(separator < 0 ? relativePath : relativePath[(separator + 1)..], relativePath);
+		return Matches(LastSegment(relativePath), relativePath);
 	}
 
-	/// <summary>Tells whether a path is excluded itself or lies below an excluded folder.</summary>
+	/// <summary>Tells whether a glob matches a path itself or one of the folders above it.</summary>
 	/// <param name="relativePath">The path below the root, written with slashes.</param>
-	public bool ExcludesPath(string relativePath)
+	/// <returns>
+	/// <see langword="true"/> when the path or one of its folders matches a glob; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="relativePath"/> is <see langword="null"/>.</exception>
+	public bool MatchesPathOrAncestor(string relativePath)
 	{
 		ArgumentNullException.ThrowIfNull(relativePath);
 
@@ -119,10 +106,33 @@ public sealed class PathGlobFilter
 			int separator = relativePath.IndexOf('/', start);
 			int end = separator < 0 ? relativePath.Length : separator;
 
-			if (Excludes(relativePath[start..end], relativePath[..end]))
+			if (Matches(relativePath.AsSpan(start, end - start), relativePath.AsSpan(0, end)))
 				return true;
 
 			start = end + 1;
+		}
+
+		return false;
+	}
+
+	private static ReadOnlySpan<char> LastSegment(string relativePath)
+	{
+		int separator = relativePath.LastIndexOf('/');
+		return relativePath.AsSpan(separator + 1);
+	}
+
+	private bool Matches(ReadOnlySpan<char> name, ReadOnlySpan<char> relativePath)
+	{
+		foreach (string glob in _nameGlobs)
+		{
+			if (FileSystemName.MatchesSimpleExpression(glob, name, _ignoreCase))
+				return true;
+		}
+
+		foreach (string[] glob in _pathGlobs)
+		{
+			if (MatchesFrom(glob, 0, relativePath))
+				return true;
 		}
 
 		return false;

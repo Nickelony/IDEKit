@@ -796,7 +796,7 @@ public sealed class FileTreeSource
 			relativePath: out string relative
 		);
 
-		if (isInRoot && _options.PathFilter?.Excludes(entry.Name, relative) == true)
+		if (isInRoot && _options.PathFilter?.Matches(relative) == true)
 			return FileTreeEntryVisibility.Hidden;
 
 		if (Volatile.Read(ref _gitIgnore)?.Excludes(entry.FilePath, entry.IsDirectory) == true)

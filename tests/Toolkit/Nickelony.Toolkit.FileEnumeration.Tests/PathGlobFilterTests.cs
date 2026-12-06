@@ -16,17 +16,11 @@ public sealed class PathGlobFilterTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new PathGlobFilter(null!, LocalPathComparisonPolicy.CaseSensitive));
 
 	[TestMethod]
-	public void Excludes_ANullArgument_Throws()
-	{
-		PathGlobFilter filter = FilterOf(["bin"]);
-
-		Assert.ThrowsExactly<ArgumentNullException>(() => filter.Excludes(null!, "bin"));
-		Assert.ThrowsExactly<ArgumentNullException>(() => filter.Excludes("bin", null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => filter.ExcludesPath(null!));
-	}
+	public void Matches_ANullPath_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => FilterOf(["bin"]).Matches(null!));
 
 	[TestMethod]
-	public void Matches_ANullPath_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => FilterOf(["bin"]).Matches(null!));
+	public void MatchesPathOrAncestor_ANullPath_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => FilterOf(["bin"]).MatchesPathOrAncestor(null!));
 
 	[TestMethod]
 	public void Matches_AGlobWithoutASlash_MatchesTheLastNameOnly()
@@ -57,31 +51,31 @@ public sealed class PathGlobFilterTests
 	}
 
 	[TestMethod]
-	public void ExcludesPath_NoGlobs_ExcludesNothing() => Assert.IsFalse(FilterOf([]).ExcludesPath("bin/debug/a.dll"));
+	public void MatchesPathOrAncestor_NoGlobs_ExcludesNothing() => Assert.IsFalse(FilterOf([]).MatchesPathOrAncestor("bin/debug/a.dll"));
 
 	[TestMethod]
-	public void ExcludesPath_AGlobWithoutASlash_MatchesTheNameOfAFolderOrAFileAtAnyDepth()
+	public void MatchesPathOrAncestor_AGlobWithoutASlash_MatchesTheNameOfAFolderOrAFileAtAnyDepth()
 	{
 		PathGlobFilter filter = FilterOf(["bin", "*.tmp"]);
 
-		Assert.IsTrue(filter.ExcludesPath("bin"));
-		Assert.IsTrue(filter.ExcludesPath("bin/a.dll"));
-		Assert.IsTrue(filter.ExcludesPath("src/lib/bin/deep/a.dll"));
-		Assert.IsTrue(filter.ExcludesPath("src/x.tmp"));
-		Assert.IsFalse(filter.ExcludesPath("src/binary/a.dll"));
-		Assert.IsFalse(filter.ExcludesPath("src/a.cs"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("bin"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("bin/a.dll"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("src/lib/bin/deep/a.dll"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("src/x.tmp"));
+		Assert.IsFalse(filter.MatchesPathOrAncestor("src/binary/a.dll"));
+		Assert.IsFalse(filter.MatchesPathOrAncestor("src/a.cs"));
 	}
 
 	[TestMethod]
-	public void ExcludesPath_AGlobWithASlash_MatchesThePathFromTheRootAndEverythingBelowIt()
+	public void MatchesPathOrAncestor_AGlobWithASlash_MatchesThePathFromTheRootAndEverythingBelowIt()
 	{
 		PathGlobFilter filter = FilterOf(["docs/build", "src/*/generated"]);
 
-		Assert.IsTrue(filter.ExcludesPath("docs/build"));
-		Assert.IsTrue(filter.ExcludesPath("docs/build/a.html"));
-		Assert.IsTrue(filter.ExcludesPath("src/app/generated/a.cs"));
-		Assert.IsFalse(filter.ExcludesPath("other/docs/build/a.html"));
-		Assert.IsFalse(filter.ExcludesPath("docs/source/a.md"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("docs/build"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("docs/build/a.html"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("src/app/generated/a.cs"));
+		Assert.IsFalse(filter.MatchesPathOrAncestor("other/docs/build/a.html"));
+		Assert.IsFalse(filter.MatchesPathOrAncestor("docs/source/a.md"));
 	}
 
 	[TestMethod]
@@ -97,37 +91,37 @@ public sealed class PathGlobFilterTests
 	[DataRow("/src/obj", "src/obj/a.dll", true)]
 	[DataRow("/src/obj", "other/src/obj/a.dll", false)]
 	[DataRow("/**/bin", "src/bin/a.dll", true)]
-	public void ExcludesPath_ALeadingSlash_AnchorsTheGlobAtTheRoot(string glob, string path, bool expected) =>
-		Assert.AreEqual(expected, FilterOf([glob]).ExcludesPath(path));
+	public void MatchesPathOrAncestor_ALeadingSlash_AnchorsTheGlobAtTheRoot(string glob, string path, bool expected) =>
+		Assert.AreEqual(expected, FilterOf([glob]).MatchesPathOrAncestor(path));
 
 	[TestMethod]
-	public void ExcludesPath_ATrailingSlashAlone_StaysAnyDepth()
+	public void MatchesPathOrAncestor_ATrailingSlashAlone_StaysAnyDepth()
 	{
 		PathGlobFilter filter = FilterOf(["bin/"]);
 
-		Assert.IsTrue(filter.ExcludesPath("bin/a.dll"));
-		Assert.IsTrue(filter.ExcludesPath("src/bin"));
-		Assert.IsTrue(filter.ExcludesPath("src/bin/a.dll"));
-		Assert.IsFalse(filter.ExcludesPath("src/binary/a.dll"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("bin/a.dll"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("src/bin"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("src/bin/a.dll"));
+		Assert.IsFalse(filter.MatchesPathOrAncestor("src/binary/a.dll"));
 	}
 
 	[TestMethod]
-	public void Excludes_ALeadingSlash_ComparesThePathOfTheEntry()
+	public void Matches_ALeadingSlash_ComparesThePathOfTheEntry()
 	{
 		PathGlobFilter filter = FilterOf(["/bin"]);
 
-		Assert.IsTrue(filter.Excludes("bin", "bin"));
-		Assert.IsFalse(filter.Excludes("bin", "src/bin"));
+		Assert.IsTrue(filter.Matches("bin"));
+		Assert.IsFalse(filter.Matches("src/bin"));
 	}
 
 	[TestMethod]
-	public void ExcludesPath_ALeadingAnyDepthMark_IsTheSameAsTheGlobWithoutIt()
+	public void MatchesPathOrAncestor_ALeadingAnyDepthMark_IsTheSameAsTheGlobWithoutIt()
 	{
 		PathGlobFilter filter = FilterOf(["**/obj", "**/**/.git/"]);
 
-		Assert.IsTrue(filter.ExcludesPath("obj/a.cs"));
-		Assert.IsTrue(filter.ExcludesPath("src/obj/a.cs"));
-		Assert.IsTrue(filter.ExcludesPath(".git/config"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("obj/a.cs"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("src/obj/a.cs"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor(".git/config"));
 	}
 
 	[TestMethod]
@@ -158,43 +152,54 @@ public sealed class PathGlobFilterTests
 	[DataRow("**/*.tmp", "x/a.tmpl", false)]
 	[DataRow("**", "a/b.cs", true)]
 	[DataRow("**/", "a.cs", true)]
-	public void ExcludesPath_TheAnyDepthSegment_MatchesZeroOrMoreSegmentsAnywhereInAGlob(string glob, string path, bool expected) =>
-		Assert.AreEqual(expected, FilterOf([glob]).ExcludesPath(path));
+	public void MatchesPathOrAncestor_TheAnyDepthSegment_MatchesZeroOrMoreSegmentsAnywhereInAGlob(string glob, string path, bool expected) =>
+		Assert.AreEqual(expected, FilterOf([glob]).MatchesPathOrAncestor(path));
 
 	[TestMethod]
-	public void ExcludesPath_AStarInAPathGlob_StaysInsideOneSegment()
+	public void MatchesPathOrAncestor_AStarInAPathGlob_StaysInsideOneSegment()
 	{
 		PathGlobFilter filter = FilterOf(["src/*/generated"]);
 
-		Assert.IsTrue(filter.ExcludesPath("src/app/generated/a.cs"));
-		Assert.IsFalse(filter.ExcludesPath("src/app/deep/generated/a.cs"));
-		Assert.IsFalse(filter.ExcludesPath("src/generated/a.cs"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("src/app/generated/a.cs"));
+		Assert.IsFalse(filter.MatchesPathOrAncestor("src/app/deep/generated/a.cs"));
+		Assert.IsFalse(filter.MatchesPathOrAncestor("src/generated/a.cs"));
 	}
 
 	[TestMethod]
-	public void ExcludesPath_BackslashesInAGlob_ReadAsSlashes() => Assert.IsTrue(FilterOf(["docs\\build"]).ExcludesPath("docs/build/a.html"));
+	public void MatchesPathOrAncestor_BackslashesInAGlob_ReadAsSlashes() => Assert.IsTrue(FilterOf(["docs\\build"]).MatchesPathOrAncestor("docs/build/a.html"));
 
 	[TestMethod]
-	public void ExcludesPath_TheCaseFollowsThePolicy()
+	public void MatchesPathOrAncestor_TheCaseFollowsThePolicy()
 	{
-		Assert.IsTrue(FilterOf(["BIN"], ignoreCase: true).ExcludesPath("src/bin/a.dll"));
-		Assert.IsFalse(FilterOf(["BIN"], ignoreCase: false).ExcludesPath("src/bin/a.dll"));
-		Assert.IsTrue(FilterOf(["BIN"], ignoreCase: false).ExcludesPath("src/BIN/a.dll"));
+		Assert.IsTrue(FilterOf(["BIN"], ignoreCase: true).MatchesPathOrAncestor("src/bin/a.dll"));
+		Assert.IsFalse(FilterOf(["BIN"], ignoreCase: false).MatchesPathOrAncestor("src/bin/a.dll"));
+		Assert.IsTrue(FilterOf(["BIN"], ignoreCase: false).MatchesPathOrAncestor("src/BIN/a.dll"));
 	}
 
 	[TestMethod]
-	public void Excludes_ChecksOnlyTheEntryItself()
+	public void Matches_ChecksOnlyTheEntryItself()
 	{
 		PathGlobFilter filter = FilterOf(["bin"]);
 
-		Assert.IsTrue(filter.Excludes("bin", "src/bin"));
-		Assert.IsFalse(filter.Excludes("a.dll", "src/bin/a.dll"));
+		Assert.IsTrue(filter.Matches("src/bin"));
+		Assert.IsFalse(filter.Matches("src/bin/a.dll"));
+	}
+
+	[TestMethod]
+	public void MatchesPathOrAncestor_ADeepPathBelowAMatchingFolder_MatchesAlthoughTheEntryAloneDoesNot()
+	{
+		PathGlobFilter filter = FilterOf(["bin", "docs/build"]);
+
+		Assert.IsFalse(filter.Matches("src/bin/a.dll"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("src/bin/a.dll"));
+		Assert.IsFalse(filter.Matches("docs/build/site/a.html"));
+		Assert.IsTrue(filter.MatchesPathOrAncestor("docs/build/site/a.html"));
 	}
 
 	[TestMethod]
 	public void Constructor_BlankAndSlashOnlyGlobs_AreIgnored()
 	{
 		PathGlobFilter filter = FilterOf(["  ", "/", " \\ "]);
-		Assert.IsFalse(filter.ExcludesPath("a/b.cs"));
+		Assert.IsFalse(filter.MatchesPathOrAncestor("a/b.cs"));
 	}
 }
