@@ -96,16 +96,18 @@ probe each created or changed file before it dispatches the change:
 - A file that does not open goes back to the buffer and is probed again after each `DispatchDebounceDelay`, while the other
   files of the batch are dispatched at once. The hold is no failure, so it never counts toward the attempt limit.
 - A file that opens is dispatched in `FileChangeBatch.Changes`, as it is without the option.
-- A file that stays locked until the wait runs out is dispatched in `FileChangeBatch.LockedChanges` and in no entry,
-  and the next change of that file starts a new wait.
+- A file that stays locked until the wait runs out is dispatched in `FileChangeBatch.Changes` like any other change, and
+  `FileChangeBatch.LockedChanges` names it, so a host that wants to say which files were locked reads that list. The
+  next change of that file starts a new wait.
 - The wait of a file starts at the first probe that finds it locked, and a change that arrives meanwhile does not
   restart it.
 - A deletion of a held path supersedes the held change, so the batch carries the deletion alone.
 - A missing file, a folder and a file that cannot be read for another reason are not locked, and neither is a file
   that a cloud provider keeps online only, because opening it would download it.
 
-The default is zero, which probes nothing and dispatches a change as soon as its debounce ends. A host that passes
-only `Changes` to `ApplyTrackedChanges` leaves a locked file unapplied, so a later recovery or rescan reports it again.
+The default is zero, which probes nothing and dispatches a change as soon as its debounce ends. `LockedChanges` is a
+subset of `Changes`, so a host that reads only `Changes` still sees the change, and its own read of a file that another
+program still holds fails visibly.
 
 ## The supervisor
 
@@ -388,8 +390,8 @@ await supervisor.EnsureWatcherStartedAsync(lifetime);
 
 A reload that must read each file complete sets `WatcherOptions` to a `FileWatcherOptions` with a positive
 `MaxLockedFileWait`, so a file its writer still holds reloads once the writer closes it. `QueueFileChanges`
-and `ApplyTrackedChanges` read `Changes` only, so a file in `LockedChanges` is neither reloaded nor applied,
-and the host tells the user from that list.
+and `ApplyTrackedChanges` read `Changes`, which holds a file in `LockedChanges` as well, so the file is reloaded and
+applied, and the host tells the user from the `LockedChanges` list when its read of that file fails.
 
 ## Limitations
 

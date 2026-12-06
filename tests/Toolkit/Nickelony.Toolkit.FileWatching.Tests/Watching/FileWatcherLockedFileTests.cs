@@ -80,7 +80,7 @@ public sealed class FileWatcherLockedFileTests
 	}
 
 	[TestMethod]
-	public async Task AChangeOfAFileThatStaysLocked_IsReportedAsLockedWhenTheWaitRunsOut()
+	public async Task AChangeOfAFileThatStaysLocked_IsReportedInChangesAndNamedLockedWhenTheWaitRunsOut()
 	{
 		using var folder = new TemporaryFolder("FileWatcherLocked_");
 
@@ -106,7 +106,7 @@ public sealed class FileWatcherLockedFileTests
 
 		FileChangeBatch batch = await reported.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.IsEmpty(batch.Changes);
+		Assert.AreEqual(new FileChange(LocalPath.Normalize(path), FileChangeKind.Created), Assert.ContainsSingle(batch.Changes));
 		Assert.AreEqual(new FileChange(LocalPath.Normalize(path), FileChangeKind.Created), Assert.ContainsSingle(batch.LockedChanges));
 	}
 

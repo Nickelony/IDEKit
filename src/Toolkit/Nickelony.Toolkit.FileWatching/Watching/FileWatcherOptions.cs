@@ -82,7 +82,9 @@ public sealed record FileWatcherOptions
 	/// ends and never opens the file. A greater value holds a change back while the file does not open for reading,
 	/// because the program that saves it may still hold it, and probes again after each
 	/// <see cref="DispatchDebounceDelay"/>. The change is reported once the file opens, and a file that stays locked
-	/// until the wait runs out is reported in <see cref="FileChangeBatch.LockedChanges"/>.
+	/// until the wait runs out is reported in <see cref="FileChangeBatch.Changes"/> as well, and
+	/// <see cref="FileChangeBatch.LockedChanges"/> names it, so a host that reads the file finds that another program
+	/// still holds it.
 	/// </para>
 	/// <para>
 	/// The probe opens the file for reading and allows other readers, writers and deleters, so it fails

@@ -8,9 +8,10 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <para>
 /// Each drained batch is split by path. A deleted entry and a file that opens are ready, a file that is locked
 /// and has waited less than the maximum wait is held, and a file that stayed locked for the whole wait is expired,
-/// which the delivered batch carries in <see cref="FileChangeBatch.LockedChanges"/>. The wait of a path starts
-/// at the first probe that finds it locked, and a change that arrives meanwhile does not restart it. A locked change
-/// that a later deletion of the same path follows is dropped, because the deletion decides the file.
+/// which the delivered batch carries in <see cref="FileChangeBatch.Changes"/> and names in
+/// <see cref="FileChangeBatch.LockedChanges"/>. The wait of a path starts at the first probe that finds it locked, and a
+/// change that arrives meanwhile does not restart it. A locked change that a later deletion of the same path follows is
+/// dropped, because the deletion decides the file.
 /// </para>
 /// <para>
 /// The gate is not thread safe: the dispatcher calls it under its dispatch gate, so one split runs at a time.
@@ -60,8 +61,9 @@ internal sealed class LockedFileGate
 	/// <summary>Splits a drained batch into the changes to deliver now and the changes to hold back.</summary>
 	/// <param name="drained">The drained batch.</param>
 	/// <returns>
-	/// The batch to deliver, whose <see cref="FileChangeBatch.LockedChanges"/> are the files that stayed locked
-	/// until the wait ran out, and the batch of changes to try again later.
+	/// The batch to deliver, which holds the changes that are ready and the changes whose file stayed locked until the
+	/// wait ran out, with the latter named in <see cref="FileChangeBatch.LockedChanges"/>, and the batch of changes to try
+	/// again later.
 	/// </returns>
 	internal (FileChangeBatch Ready, FileChangeBatch Held) Split(FileChangeBatch drained)
 	{
@@ -72,7 +74,7 @@ internal sealed class LockedFileGate
 
 		var outcomes = new Dictionary<string, LockedFileOutcome>(_pathComparison.Comparer);
 
-		var ready = new List<FileChange>();
+		var delivered = new List<FileChange>();
 		var held = new List<FileChange>();
 		var expired = new List<FileChange>();
 
@@ -85,7 +87,7 @@ internal sealed class LockedFileGate
 				_lockedSince.Remove(change.FilePath);
 				outcomes.Remove(change.FilePath);
 
-				ready.Add(change);
+				delivered.Add(change);
 
 				continue;
 			}
@@ -99,7 +101,7 @@ internal sealed class LockedFileGate
 
 			if (outcome == LockedFileOutcome.Ready)
 			{
-				ready.Add(change);
+				delivered.Add(change);
 				continue;
 			}
 
@@ -107,10 +109,18 @@ internal sealed class LockedFileGate
 			if (lastDeletions.TryGetValue(change.FilePath, out int deletedAt) && deletedAt > i)
 				continue;
 
-			(outcome == LockedFileOutcome.Held ? held : expired).Add(change);
+			if (outcome == LockedFileOutcome.Held)
+			{
+				held.Add(change);
+				continue;
+			}
+
+			// A change whose wait ran out is delivered with the others, in the order of the batch, and named as locked.
+			delivered.Add(change);
+			expired.Add(change);
 		}
 
-		return (new FileChangeBatch(ready, expired), new FileChangeBatch(held));
+		return (new FileChangeBatch(delivered, expired), new FileChangeBatch(held));
 	}
 
 	private Dictionary<string, int> FindLastDeletions(IReadOnlyList<FileChange> changes)
