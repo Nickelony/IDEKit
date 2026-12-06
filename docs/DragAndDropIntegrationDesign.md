@@ -16,8 +16,8 @@ A drag out of this application and a drag into it are two directions of one wire
 - **A drag in from this process resolves to its session.** The hub resolves the descriptor to the typed
   session, so items keep their type and no serialization is needed.
 - **A drag in from elsewhere is foreign.** A descriptor of another process, or of an ended session, leaves
-  only the files and the text. The payload still names the kind of the foreign items, and it tells whether
-  another process sent them.
+  the files and the text and no session. The payload still names the kind of the foreign items, and it tells
+  whether another process sent them.
 - **The engine reads the files and the text with every drag event.** The engine puts them in a `DropInput`,
   and the target passes the descriptor text, the files, and the text to `DragHub.ReadPayload`, whose
   `DragPayload` holds the last two as `FilePaths` and `Text`. The payload has no reader and no lazy read. A remote

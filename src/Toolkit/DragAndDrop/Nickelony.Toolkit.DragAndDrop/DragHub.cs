@@ -83,8 +83,9 @@ public sealed class DragHub
 	/// <param name="filePaths">The paths of the files in the data.</param>
 	/// <param name="text">The plain text in the data, or <see langword="null"/>.</param>
 	/// <returns>
-	/// The payload. A descriptor of a session in progress resolves to its session, so the items stay typed;
-	/// a descriptor of another process or of an ended session leaves only the files and the text.
+	/// The payload. A descriptor of a session in progress resolves to its session, so the items stay typed.
+	/// A descriptor of another process or of an ended session gives no session, and the payload keeps the files, the
+	/// text, and the kind of items in <see cref="DragPayload.ForeignSourceKind"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="filePaths"/> is <see langword="null"/>.</exception>
 	public DragPayload ReadPayload(string? descriptorText, IReadOnlyList<string> filePaths, string? text)
