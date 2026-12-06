@@ -37,13 +37,13 @@ namespace Nickelony.Toolkit.Docking.Dock.Avalonia;
 /// <item><description>The host adds <c>DockFluentTheme</c> to its styles.</description></item>
 /// <item>
 /// <description>
-/// The presenter turns off the document selector of Dock, so Ctrl+Tab stays with the host's key bindings,
-/// and <see cref="Dispose"/> restores the value it found.
+/// The presenter turns off the document selector of Dock, so Ctrl+Tab stays with the host's key bindings.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// The switch is the static <c>DockSettings.SelectorEnabled</c>, so it holds for the whole process meanwhile.
+/// The switch is the static <c>DockSettings.SelectorEnabled</c>, so it holds for the whole process: the first
+/// live presenter remembers the value it found, and the last one to dispose restores it.
 /// </description>
 /// </item>
 /// <item><description>A presenter belongs to the UI thread.</description></item>
@@ -51,6 +51,11 @@ namespace Nickelony.Toolkit.Docking.Dock.Avalonia;
 /// </remarks>
 public sealed class EditorDockPresenter : IDisposable
 {
+	private static readonly object s_selectorLock = new();
+
+	private static int s_livePresenters;
+	private static bool s_selectorBeforeFirstPresenter;
+
 	private readonly EditorLayout _layout;
 	private readonly EditorDockPresenterHooks _hooks;
 	private readonly EditorDockFactory _factory;
@@ -61,7 +66,6 @@ public sealed class EditorDockPresenter : IDisposable
 	private readonly DockingCloseCoalescer _coalescer;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly ILogger _logger;
-	private readonly bool _wasSelectorEnabled;
 	private readonly List<Action> _unsubscribe = [];
 	private readonly Dictionary<Window, Action> _windowCleanups = [];
 
@@ -96,9 +100,6 @@ public sealed class EditorDockPresenter : IDisposable
 		_dispatcher = dispatcher;
 		_logger = logger ?? NullLogger.Instance;
 		_factory = new EditorDockFactory();
-
-		_wasSelectorEnabled = DockSettings.SelectorEnabled;
-		DockSettings.SelectorEnabled = false;
 
 		// The docks that the presenter holds by reference stay in the tree, because the library replaces a collapsable dock by its only child.
 		var area = new ProportionalDock
@@ -160,6 +161,9 @@ public sealed class EditorDockPresenter : IDisposable
 		Subscribe();
 
 		_synchronizer.ApplyLayout();
+
+		// Last, because a presenter whose constructor throws is never disposed and would leave the selector off.
+		TurnSelectorOff();
 	}
 
 	/// <summary>The control to place in the window of the application.</summary>
@@ -240,7 +244,28 @@ public sealed class EditorDockPresenter : IDisposable
 		_dragDeferral?.Dispose();
 		_synchronizer.Dispose();
 
-		DockSettings.SelectorEnabled = _wasSelectorEnabled;
+		RestoreSelector();
+	}
+
+	private static void TurnSelectorOff()
+	{
+		lock (s_selectorLock)
+		{
+			if (s_livePresenters++ > 0)
+				return;
+
+			s_selectorBeforeFirstPresenter = DockSettings.SelectorEnabled;
+			DockSettings.SelectorEnabled = false;
+		}
+	}
+
+	private static void RestoreSelector()
+	{
+		lock (s_selectorLock)
+		{
+			if (--s_livePresenters == 0)
+				DockSettings.SelectorEnabled = s_selectorBeforeFirstPresenter;
+		}
 	}
 
 	// Every edit of the library is a proposal. The events of one operation raise one reconcile after the operation returned, and a close is canceled and

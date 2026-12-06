@@ -181,8 +181,8 @@ window.Content = dock.Root;
   `RestorePanels` puts them back, because the serializers of Dock fail to read back a layout of its Avalonia
   models. A host saves them beside the `EditorLayoutState` of `EditorLayout.Capture`.
 - **The presenter turns the document selector off.** Ctrl+Tab stays with the key bindings of the host. The
-  switch is `DockSettings.SelectorEnabled`, which holds for the whole process, and `Dispose` restores the
-  value that the presenter found.
+  switch is `DockSettings.SelectorEnabled`, which holds for the whole process: the first live presenter
+  remembers the value it found, and the last one to dispose restores it.
 
 ## The AvalonDock adapter
 
