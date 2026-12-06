@@ -48,6 +48,9 @@ public sealed class MergeResult
 	/// <summary>Whether the sides disagree anywhere, decided or not.</summary>
 	public bool HasConflicts => Conflicts.Count > 0;
 
+	/// <summary>The number of conflicts that have no decision.</summary>
+	public int UnresolvedCount => Conflicts.Count(conflict => !Decisions.ContainsKey(conflict.Index));
+
 	/// <summary>Whether every conflict has a decision.</summary>
 	public bool IsResolved => Conflicts.All(conflict => Decisions.ContainsKey(conflict.Index));
 

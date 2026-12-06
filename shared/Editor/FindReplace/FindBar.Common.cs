@@ -291,6 +291,9 @@ public partial class FindBar
 	public bool SeedFromWordAtCaret { get; set; }
 
 	/// <summary>The controller that holds the matches the bar shows.</summary>
+	/// <remarks>
+	/// The bar creates the controller and keeps it for the lifetime of its editor, so a host does not dispose it.
+	/// </remarks>
 	public FindController Controller { get; }
 
 	/// <summary>The renderer that highlights the matches in the text view of the editor.</summary>
@@ -1367,11 +1370,7 @@ public partial class FindBar
 	}
 
 	// Brings the controller to the text of the editor, with the scope that the anchors follow, before a query or a move reads it.
-	private void SyncText()
-	{
-		Controller.ScopeRange = ReadScopeRange();
-		Controller.Text = _editor.Document?.Text ?? string.Empty;
-	}
+	private void SyncText() => Controller.SetText(_editor.Document?.Text ?? string.Empty, ReadScopeRange());
 
 	private void ApplyQuery()
 	{
@@ -1478,7 +1477,15 @@ public partial class FindBar
 		if (_editor.SelectionLength == 0 || _editor.Document is not { } document)
 			return false;
 
-		return document.GetLineByOffset(_editor.SelectionStart).LineNumber != document.GetLineByOffset(_editor.SelectionStart + _editor.SelectionLength).LineNumber;
+		int start = _editor.SelectionStart;
+		int end = start + _editor.SelectionLength;
+
+		// A swap of the document raises the caret change before the selection is cleared, so the selection can still lie
+		// past the end of a shorter text.
+		if (start < 0 || end > document.TextLength)
+			return false;
+
+		return document.GetLineByOffset(start).LineNumber != document.GetLineByOffset(end).LineNumber;
 	}
 
 	// The list of scopes follows the caret and the selection while the bar is open: the block around the caret names itself, and the selection is offered

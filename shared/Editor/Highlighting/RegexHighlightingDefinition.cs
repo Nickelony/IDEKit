@@ -46,8 +46,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Highlighting;
 /// </item>
 /// <item>
 /// <description>
-/// Rules and spans are evaluated during rendering, so hosts should supply regexes with a bounded match timeout;
-/// see <see cref="RegexHighlightingRule"/>.
+/// Rules and spans are evaluated during rendering, on the UI thread. A regex without a match timeout can hang the
+/// editor, and a bounded timeout trades the hang for an unhandled <see cref="RegexMatchTimeoutException"/> that
+/// nothing above the engine catches; see <see cref="RegexHighlightingRule"/>.
 /// </description>
 /// </item>
 /// <item>

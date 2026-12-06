@@ -30,6 +30,17 @@ public sealed class CodeEditorEditingExtensionsEditTests
 	}
 
 	[TestMethod]
+	public void ApplyEdit_ADefaultRequest_ThrowsForTheRequestAndEditsNothing()
+	{
+		var editor = TestHost.CreateEditor("ab");
+
+		var exception = Assert.ThrowsExactly<ArgumentNullException>(() => editor.GetCodeEditor().ApplyEdit(default));
+
+		Assert.AreEqual("request", exception.ParamName);
+		Assert.AreEqual("ab", editor.Text);
+	}
+
+	[TestMethod]
 	public void InsertText_AndApplyEdit_AreEachOneUndoStep()
 	{
 		var editor = TestHost.CreateEditor("ab");

@@ -121,6 +121,7 @@ Nickelony.Toolkit.TextDiff.MergeResult.GetText() -> string!
 Nickelony.Toolkit.TextDiff.MergeResult.HasConflicts.get -> bool
 Nickelony.Toolkit.TextDiff.MergeResult.HitTimeout.get -> bool
 Nickelony.Toolkit.TextDiff.MergeResult.IsResolved.get -> bool
+Nickelony.Toolkit.TextDiff.MergeResult.UnresolvedCount.get -> int
 Nickelony.Toolkit.TextDiff.MergeResult.Segments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextDiff.MergeSegment!>!
 Nickelony.Toolkit.TextDiff.MergeSegment
 Nickelony.Toolkit.TextDiff.MergeSegment.<Clone>$() -> Nickelony.Toolkit.TextDiff.MergeSegment!

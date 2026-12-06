@@ -142,10 +142,13 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor: FindReplaceOperations",
-			"adopter: tomb-gate4 FindReplaceService runs the find-and-replace primitives over the text of its scripting editors."
+			"scenario: A host runs an engine-free search or replace over a string with the rules of the find box (EditorNavigationGuide)."
 		),
 
-		("CodeKit.Editor: RegexFindQuery", "adopter: tomb-gate4 FindReplaceService describes its searches with a RegexFindQuery."),
+		(
+			"CodeKit.Editor: RegexFindQuery",
+			"scenario: A host runs an engine-free search or replace over a string with the rules of the find box (EditorNavigationGuide)."
+		),
 
 		(
 			"CodeKit.Editor: SavePassPlanner",
@@ -1047,7 +1050,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("CodeKit.Editor.Avalonia: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
-		("CodeKit.Editor: AutoClosingPairKind", "adopter: tomb-gate4 TextEditorBase sets it on the quote pairs it configures."),
+
+		(
+			"CodeKit.Editor: AutoClosingPairKind",
+			"adopter: tomb-gate4 ScriptAutoClosingSwitches (TombLib.Scripting.Wpf) reads it to tell a quote pair from a bracket pair."
+		),
 
 		(
 			"CodeKit.Editor: CharacterMarkKind",

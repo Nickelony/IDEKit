@@ -3,6 +3,11 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.Editor.Indentation;
 
 /// <summary>Describes the inputs required to compute the desired indentation for one line.</summary>
+/// <param name="PreviousLineText">The whole previous line, without its line terminator.</param>
+/// <param name="CurrentLineText">
+/// The text after the caret on a line break, and the whole line on a range re-indent, without a line terminator.
+/// </param>
+/// <param name="IndentationUnit">One level of indentation as the editor inserts it, such as a tab or four spaces.</param>
 /// <remarks>
 /// <para>
 /// Carries the two line texts and the indentation unit, so a policy derives what it needs

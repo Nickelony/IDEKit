@@ -16,5 +16,10 @@ public sealed record RegexHighlightingDefinitionHooks
 	/// A function whose return value, when it changes, rebuilds the main rule set;
 	/// <see langword="null"/> builds the rule set once and never rebuilds it.
 	/// </summary>
+	/// <remarks>
+	/// The callback runs on the thread that reads the rule set, once per read, and possibly on several threads at once
+	/// with no lock held. It must be cheap and thread-safe, and it must not read the rule set: that access throws
+	/// <see cref="InvalidOperationException"/>.
+	/// </remarks>
 	public Func<int>? GetCacheVersion { get; init; }
 }

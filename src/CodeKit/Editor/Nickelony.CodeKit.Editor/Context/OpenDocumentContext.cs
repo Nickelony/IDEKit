@@ -6,7 +6,10 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// <param name="DocumentUri">The URI the host opened the document with.</param>
 /// <param name="LanguageId">The language of the document, or <see langword="null"/> when the host names none.</param>
 /// <param name="IsActive">Whether the document is the one the user works in.</param>
-/// <param name="IsDirty">Whether the document has unsaved changes.</param>
+/// <param name="IsDirty">
+/// Whether the document has unsaved changes; <see langword="false"/> also for a document whose host does not track it,
+/// so a clean value is no proof that the document is saved.
+/// </param>
 /// <param name="Diagnostics">
 /// The diagnostics of the document in document order,
 /// at most <see cref="EditorContextOptions.MaxDiagnosticsPerDocument"/> of them; empty when the options expose

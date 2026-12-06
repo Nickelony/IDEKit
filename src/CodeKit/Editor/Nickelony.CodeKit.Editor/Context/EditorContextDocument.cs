@@ -36,7 +36,8 @@ public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 	/// The language of the document, or <see langword="null"/> when the host names none.
 	/// </param>
 	/// <param name="isDirty">
-	/// Tells whether the document has unsaved changes, or <see langword="null"/> when the host does not track it; the
+	/// Tells whether the document has unsaved changes, or <see langword="null"/> when the host does not track it, so
+	/// <see cref="IsDirty"/> reports <see langword="false"/> and a snapshot reads the document as saved; the
 	/// service calls it on its dispatcher thread, during <see cref="EditorContextService.Capture"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
@@ -68,7 +69,8 @@ public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 	/// The language of the document, or <see langword="null"/> when the host names none.
 	/// </param>
 	/// <param name="isDirty">
-	/// Tells whether the document has unsaved changes, or <see langword="null"/> when the host does not track it; the
+	/// Tells whether the document has unsaved changes, or <see langword="null"/> when the host does not track it, so
+	/// <see cref="IsDirty"/> reports <see langword="false"/> and a snapshot reads the document as saved; the
 	/// service calls it on its dispatcher thread, during <see cref="EditorContextService.Capture"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException">

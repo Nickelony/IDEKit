@@ -22,6 +22,9 @@ public interface IEditorContextDocument : IChangeNotificationSource
 	bool IsActive { get; }
 
 	/// <summary>Whether the document has unsaved changes.</summary>
+	/// <remarks>
+	/// A document that does not track it reports <see langword="false"/>, which a snapshot shows as saved.
+	/// </remarks>
 	bool IsDirty { get; }
 
 	/// <summary>Reads the text, the caret, the selection and the visible lines now.</summary>

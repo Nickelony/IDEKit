@@ -31,7 +31,10 @@ public static class CodeEditorEditingExtensions
 	/// <param name="editTarget">
 	/// The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="editor"/> is <see langword="null"/>, or <paramref name="request"/> carries a
+	/// <see langword="null"/> <see cref="TextEditRequest.NewText"/>, as a <see langword="default"/> request does.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The target, or the editor's document without one, rejects the requested range.
 	/// </exception>
@@ -43,6 +46,7 @@ public static class CodeEditorEditingExtensions
 	public static void ApplyEdit(this CodeEditor editor, TextEditRequest request, ITextEditTarget? editTarget = null)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
+		ArgumentNullException.ThrowIfNull(request.NewText, nameof(request));
 
 		CodeEditorEditApplier.ApplySingleOperation(
 			editor,
@@ -283,7 +287,7 @@ public static class CodeEditorEditingExtensions
 	/// The edits are the ones <see cref="TextIncrementalEditCalculator.ComputeHunkEdits"/> computes:
 	/// one per changed run of lines, each trimmed to the characters that differ, and applied as one batch.
 	/// A caret or a selection that no edit replaces keeps its place, also between two edits, and one inside a replaced
-	/// span moves to the end of the line the caret was on. A change that rewrites many lines in place,
+	/// span moves to the end of the line that has the caret's old line number. A change that rewrites many lines in place,
 	/// such as an undo of a conversion of the indentation, therefore leaves the caret and the selection on their text.
 	/// Identical content leaves the document, its undo stack and the selection untouched.
 	/// </remarks>

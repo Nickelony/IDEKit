@@ -45,10 +45,18 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// so a replace-all is one undo step and moves anchors per match.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// The controller owns the token source of a background search, so a host that ends its use disposes it:
+/// <see cref="Dispose"/> ends a search that is running and makes the controller inert, because the editor raises
+/// callbacks during teardown. A setter then stores its value and clears the matches, every move and replace member
+/// returns its empty default, and none raises <see cref="Changed"/>.
+/// </description>
+/// </item>
 /// <item><description>The class is not thread-safe: use it on the thread of its dispatcher.</description></item>
 /// </list>
 /// </remarks>
-public sealed class FindController
+public sealed class FindController : IDisposable
 {
 	private static readonly IReadOnlyList<TextIncrementalEdit> s_noEdits = [];
 
@@ -72,6 +80,7 @@ public sealed class FindController
 
 	private int _generation;
 	private CancellationTokenSource? _background;
+	private bool _isDisposed;
 
 	/// <summary>
 	/// Creates a controller whose every search runs on the calling thread, under the cap of <see cref="MatchTimeout"/>.
@@ -100,6 +109,16 @@ public sealed class FindController
 	}
 
 	/// <summary>Raised after the matches, the current match or the failure changed.</summary>
+	/// <remarks>
+	/// <para>
+	/// A setter, a move or a replace member raises it synchronously on the calling thread before the member returns, and
+	/// a handler may call the controller again: a move then returns <see cref="CurrentMatch"/> as the handlers left it.
+	/// </para>
+	/// <para>
+	/// With a dispatcher, a search that went to the background raises it again later, posted to the dispatcher thread,
+	/// when the search completes.
+	/// </para>
+	/// </remarks>
 	public event EventHandler? Changed;
 
 	/// <summary>The most matches the controller lists; a text with more reports <see cref="HasMoreMatches"/>.</summary>
@@ -155,10 +174,37 @@ public sealed class FindController
 		}
 	}
 
+	/// <summary>
+	/// Assigns the text and the range that matches must lie inside together, and evaluates the query once.
+	/// </summary>
+	/// <param name="text">The text to search.</param>
+	/// <param name="scopeRange">
+	/// The range that matches must lie inside, in <paramref name="text"/>, or <see langword="null"/> to search the whole
+	/// text.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Two setters would evaluate the whole text twice, and the first evaluation would pair the old text with the new
+	/// range, or the new text with the old range. This member changes nothing, and raises no <see cref="Changed"/>, when
+	/// both values are already assigned.
+	/// </remarks>
+	public void SetText(string text, TextRange? scopeRange)
+	{
+		ArgumentNullException.ThrowIfNull(text);
+
+		if (string.Equals(text, _text, StringComparison.Ordinal) && scopeRange == _scopeRange)
+			return;
+
+		_text = text;
+		_scopeRange = scopeRange;
+
+		Evaluate();
+	}
+
 	/// <summary>The range that matches must lie inside, or <see langword="null"/> to search the whole text.</summary>
 	/// <remarks>
-	/// A range past the end of the text is clamped to it. The range belongs to the assigned text, so a host
-	/// that edits the text assigns the moved range before the text.
+	/// A range past the end of the text is clamped to it. The range belongs to the assigned text, so a host that edits
+	/// the text assigns the moved range and the new text together with <see cref="SetText"/>, which evaluates once.
 	/// </remarks>
 	public TextRange? ScopeRange
 	{
@@ -216,6 +262,12 @@ public sealed class FindController
 	public bool IsSearching { get; private set; }
 
 	/// <summary>The ranges of the matches in text order, at most <see cref="MaxMatches"/> of them.</summary>
+	/// <remarks>
+	/// The list is empty while <see cref="IsSearching"/> is <see langword="true"/>, and when the query is empty. It is also
+	/// empty for <see cref="FindFailureKind.InvalidPattern"/> and for a <see cref="FindFailureKind.TimedOut"/> of an
+	/// evaluation, but a <see cref="FindFailureKind.ResultTooLarge"/> or a <see cref="FindFailureKind.TimedOut"/> of a
+	/// replace leaves the matches of the last evaluation in place.
+	/// </remarks>
 	public IReadOnlyList<TextRange> Matches => _matches;
 
 	/// <summary>Whether the text holds more matches than <see cref="Matches"/> lists.</summary>
@@ -229,7 +281,13 @@ public sealed class FindController
 	/// <summary>The current match, or <see langword="null"/> when none is current.</summary>
 	public TextRange? CurrentMatch => CurrentIndex < 0 ? null : _matches[CurrentIndex];
 
-	/// <summary>Why the last evaluation found nothing, or <see cref="FindFailureKind.None"/> when it ran.</summary>
+	/// <summary>
+	/// Why the last evaluation or replace could not run, or <see cref="FindFailureKind.None"/>.
+	/// </summary>
+	/// <remarks>
+	/// A failure stays until the next evaluation, which is a change of the query, the scope or the text. See
+	/// <see cref="Matches"/> for what each failure leaves in the match list.
+	/// </remarks>
 	public FindFailureKind FailureKind { get; private set; }
 
 	/// <summary>
@@ -249,6 +307,29 @@ public sealed class FindController
 			_ => null,
 		};
 
+	/// <summary>Ends a search that runs in the background and makes the controller inert.</summary>
+	/// <remarks>
+	/// <para>
+	/// A late result of the ended search is dropped. The matches, the current match and the failure of the last evaluation
+	/// stay readable until a setter is used. After the call a setter stores its value, clears the matches and does not
+	/// search, <see cref="MoveToNext"/>, <see cref="MoveToPrevious"/>, <see cref="MoveToNearest"/> and
+	/// <see cref="GetReplaceCurrentEdit"/> return <see langword="null"/>, <see cref="HasNext"/> and
+	/// <see cref="HasPrevious"/> return <see langword="false"/>, <see cref="GetReplaceAllEdits"/> returns no edit and
+	/// <see cref="HandleSelectionChanged"/> does nothing, and none of them raises <see cref="Changed"/>. The editor
+	/// raises its callbacks while a host tears down, so a late call is no error. Calling <see cref="Dispose"/> again
+	/// does nothing.
+	/// </para>
+	/// </remarks>
+	public void Dispose()
+	{
+		if (_isDisposed)
+			return;
+
+		_isDisposed = true;
+
+		EndBackgroundSearch();
+	}
+
 	/// <summary>Makes the match that follows a selection current, wrapping to the first match after the last.</summary>
 	/// <param name="selection">The selection of the editor; the search starts at its end.</param>
 	/// <returns>The new current match, or <see langword="null"/> when the text has no match.</returns>
@@ -258,6 +339,9 @@ public sealed class FindController
 	/// </remarks>
 	public TextRange? MoveToNext(TextRange selection)
 	{
+		if (_isDisposed)
+			return null;
+
 		if (_matches.Count == 0)
 			return Settle(-1);
 
@@ -276,6 +360,9 @@ public sealed class FindController
 	/// <returns>The new current match, or <see langword="null"/> when the text has no match.</returns>
 	public TextRange? MoveToPrevious(TextRange selection)
 	{
+		if (_isDisposed)
+			return null;
+
 		if (_matches.Count == 0)
 			return Settle(-1);
 
@@ -292,6 +379,9 @@ public sealed class FindController
 	/// <returns><see langword="false"/> when no match follows the selection, so the next step wraps or leaves the text.</returns>
 	public bool HasNext(TextRange selection)
 	{
+		if (_isDisposed)
+			return false;
+
 		int index = FirstIndexAtOrAfter(selection.EndOffset);
 
 		if (index >= 0 && index == CurrentIndex && _matches[index] == selection)
@@ -305,6 +395,9 @@ public sealed class FindController
 	/// <returns><see langword="false"/> when no match precedes the selection, so the next step wraps or leaves the text.</returns>
 	public bool HasPrevious(TextRange selection)
 	{
+		if (_isDisposed)
+			return false;
+
 		int index = LastIndexEndingAtOrBefore(selection.Offset);
 
 		if (index >= 0 && index == CurrentIndex && _matches[index] == selection)
@@ -322,6 +415,9 @@ public sealed class FindController
 	/// <returns>The new current match, or <see langword="null"/> when the text has no match.</returns>
 	public TextRange? MoveToNearest(int offset)
 	{
+		if (_isDisposed)
+			return null;
+
 		if (_matches.Count == 0)
 			return Settle(-1);
 
@@ -336,6 +432,9 @@ public sealed class FindController
 	/// <param name="selection">The selection of the editor.</param>
 	public void HandleSelectionChanged(TextRange selection)
 	{
+		if (_isDisposed)
+			return;
+
 		int index = FirstIndexAtOrAfter(selection.Offset);
 		int found = index >= 0 && _matches[index] == selection ? index : -1;
 
@@ -358,7 +457,7 @@ public sealed class FindController
 	{
 		ArgumentNullException.ThrowIfNull(replacement);
 
-		if (CurrentIndex < 0 || BlocksReplacement)
+		if (_isDisposed || CurrentIndex < 0 || BlocksReplacement)
 			return null;
 
 		TextRange range = _matches[CurrentIndex];
@@ -406,7 +505,7 @@ public sealed class FindController
 	{
 		ArgumentNullException.ThrowIfNull(replacement);
 
-		if (_query.Text.Length == 0 || IsSearching || BlocksReplacement)
+		if (_isDisposed || _query.Text.Length == 0 || IsSearching || BlocksReplacement)
 			return s_noEdits;
 
 		List<TextIncrementalEdit> edits = [];
@@ -465,6 +564,20 @@ public sealed class FindController
 	private void Evaluate()
 	{
 		EndBackgroundSearch();
+
+		// A disposed controller searches nothing and raises nothing, and its setters leave no matches of the old text.
+		if (_isDisposed)
+		{
+			_matches.Clear();
+
+			HasMoreMatches = false;
+			FailureKind = FindFailureKind.None;
+			_patternFailureMessage = null;
+
+			CurrentIndex = -1;
+
+			return;
+		}
 
 		int currentOffset = CurrentIndex < 0 ? -1 : _matches[CurrentIndex].Offset;
 

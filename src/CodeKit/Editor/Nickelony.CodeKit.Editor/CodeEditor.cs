@@ -83,11 +83,13 @@ public abstract class CodeEditor
 	/// </remarks>
 	public abstract ITextEditVersionTarget EditTarget { get; }
 
-	/// <summary>The zero-based offset of the caret.</summary>
-	/// <exception cref="InvalidOperationException">The editor has no document.</exception>
+	/// <summary>The zero-based offset of the caret, or <c>0</c> when the editor shows no document.</summary>
+	/// <exception cref="InvalidOperationException">The setter was called while the editor has no document.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">The setter received an offset outside the document.</exception>
 	/// <remarks>
-	/// The setter moves the caret without changing the selection, so an offset outside the selection is allowed.
+	/// The setter moves the caret without changing the selection, so an offset outside the selection is allowed. The
+	/// getter never throws: it returns <c>0</c> without a document, like <see cref="Text"/>, <see cref="TextLength"/> and
+	/// <see cref="LineCount"/>.
 	/// </remarks>
 	public abstract int CaretOffset { get; set; }
 

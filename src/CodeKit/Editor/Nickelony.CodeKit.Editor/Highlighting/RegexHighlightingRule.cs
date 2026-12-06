@@ -7,10 +7,12 @@ namespace Nickelony.CodeKit.Editor.Highlighting;
 /// by a regular expression.
 /// </summary>
 /// <remarks>
-/// The rule is evaluated per line while the editor renders, so use a <see cref="Regex"/> with a bounded match timeout.
-/// When that timeout fires, the resulting <see cref="RegexMatchTimeoutException"/> surfaces in the editor's
-/// colorizer on the UI thread, where no layer above the engine catches it. The pattern must not match empty text
-/// or use <see cref="RegexOptions.RightToLeft"/>; see <see cref="RegexHighlightingRuleSet"/>.
+/// The rule is evaluated per line while the editor renders, on the UI thread. A <see cref="Regex"/> without a match
+/// timeout can hang the editor on a line that backtracks without end, and a bounded match timeout trades that hang for
+/// an unhandled <see cref="RegexMatchTimeoutException"/>: it surfaces in the colorizer of the editor engine, and no
+/// layer above the engine catches it. Choose a pattern that cannot backtrack badly, and bound it only when the host
+/// accepts that exception. The pattern must not match empty text or use <see cref="RegexOptions.RightToLeft"/>; see
+/// <see cref="RegexHighlightingRuleSet"/>.
 /// </remarks>
 public sealed class RegexHighlightingRule
 {

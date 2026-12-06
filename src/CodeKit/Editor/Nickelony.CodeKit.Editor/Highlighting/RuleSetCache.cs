@@ -63,8 +63,10 @@ public sealed class RuleSetCache<TRuleSet>
 
 	/// <param name="build">Builds the rule set; it must not read <see cref="Value"/> of this cache.</param>
 	/// <param name="getCacheVersion">
-	/// Returns the current version of the data the rule set derives from, or <see langword="null"/> to build
-	/// the rule set once. A callback must not read <see cref="Value"/> of this cache.
+	/// <see langword="null"/> to build the rule set once; otherwise returns the current version of the data the rule set
+	/// derives from, and a change of the version rebuilds it. The callback runs on the thread that reads
+	/// <see cref="Value"/>, once per read, possibly on several threads at once with no lock held, so it must be cheap and
+	/// thread-safe, and it must not read <see cref="Value"/> of this cache.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="build"/> is <see langword="null"/>.</exception>
 	public RuleSetCache(Func<TRuleSet> build, Func<int>? getCacheVersion = null)

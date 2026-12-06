@@ -297,6 +297,19 @@ public sealed class FindReplaceOperationsTests
 	}
 
 	[TestMethod]
+	public void Helpers_ANonBacktrackingQueryThePatternCannotRun_ThrowNotSupported()
+	{
+		// The record checks nothing, so the helper that builds the expression reports a pattern the engine cannot run: a back reference.
+		var query = new RegexFindQuery("(a)\\1", RegexOptions.NonBacktracking);
+
+		Assert.ThrowsExactly<NotSupportedException>(() => FindReplaceOperations.FindNextMatch("aaa", 0, query));
+		Assert.ThrowsExactly<NotSupportedException>(() => FindReplaceOperations.FindPreviousMatch("aaa", 3, query));
+		Assert.ThrowsExactly<NotSupportedException>(() => FindReplaceOperations.CountMatches("aaa", query));
+		Assert.ThrowsExactly<NotSupportedException>(() => FindReplaceOperations.FindAllMatches("aaa", query));
+		Assert.ThrowsExactly<NotSupportedException>(() => FindReplaceOperations.ReplaceAll("aaa", query, "b"));
+	}
+
+	[TestMethod]
 	public void Helpers_EmptyPatternWithRightToLeft_IsStillNoSearch()
 	{
 		// An empty pattern means "no search text", so it resolves its empty result before the
