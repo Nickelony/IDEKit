@@ -32,6 +32,7 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 	private readonly WorkspaceStateStore _workspaceState;
 	private readonly StringComparer _keyComparer;
 	private readonly ILogger _logger;
+	private int _publishCount;
 
 	/// <param name="workspaceState">The state of the workspace whose documents the store keeps bookmarks for.</param>
 	/// <param name="logger">
@@ -316,6 +317,9 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 			&& relativePath.Length > 0;
 	}
 
+	// The number of changes that were handed to the state file to publish; a test counts it to tell one update from a loop of updates.
+	internal int PublishCount => Volatile.Read(ref _publishCount);
+
 	private bool TryGetKey(DocumentUri documentUri, out string key)
 	{
 		key = string.Empty;
@@ -343,7 +347,12 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 					Dictionary<string, int[]> entries = BookmarkStateFile.CopyEntries(state, _keyComparer);
 
-					return change(entries) ? BookmarkStateFile.FromEntries(entries, state) : null;
+					if (!change(entries))
+						return null;
+
+					Interlocked.Increment(ref _publishCount);
+
+					return BookmarkStateFile.FromEntries(entries, state);
 				},
 
 				cancellationToken
