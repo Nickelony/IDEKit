@@ -112,11 +112,12 @@ Each rule is part of the contract between a host and its commands, and each says
 
 ### A dialog collects, then the command runs
 
-A command never opens a dialog. A dialog, a palette prompt or the tool call of an agent collects the arguments, and
-then the host runs the command with them.
+A command that a script, an agent or a replay can run never opens a dialog. A dialog, a palette prompt or the tool call
+of an agent collects the arguments, and then the host runs the command with them.
 
 A command that opens a window waits for a click that a script, an agent and a replay never make, so the run hangs
-there. The recorded request does not describe the run either, because the answers lived in the window.
+there. The recorded request does not describe the run either, because the answers lived in the window. A command of kind
+`Interactive`, which the next paragraph describes, is the exception.
 
 A command that still needs the user is `Interactive`, either because it waits for a click or because it must not run
 unattended. The kind says that someone must be present, and a bridge for agents refuses it. Moving the window out of

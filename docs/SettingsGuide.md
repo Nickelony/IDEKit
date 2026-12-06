@@ -212,7 +212,11 @@ var options = new JsonSettingsStoreOptions
         document => Rename(document, from: "Width", to: "Size"),   // version 1 to 2
     ],
 };
+
+var store = new JsonSettingsStore<AppSettings>(path, typeInfo, createDefaults: () => new AppSettings(), options: options);
 ```
+
+The options are the `options:` argument of the constructor, and the examples below build them the same way.
 
 - **The step at index `n` takes a document from version `n` to version `n + 1`.** The first step takes a file written
   before it carried a version, and the version of the current build is the number of steps.

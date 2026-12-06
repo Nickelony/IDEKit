@@ -133,9 +133,10 @@ request, and `TaskVariableExpander.Expand` expands any string the same way and r
 | any name in `TaskContext.Variables` | the value of the host, which wins over the variables above |
 
 > [!WARNING]
-> An undefined variable stops the run. A variable whose source the context lacks, such as `${file}` with no
+> An unresolved variable stops the run. A variable whose source the context lacks, such as `${file}` with no
 > active file, makes `RunAsync` return `TaskRunOutcome.UnresolvedVariables` with the names in
-> `UnresolvedVariables`, and nothing starts.
+> `UnresolvedVariables`, and nothing starts. `${env:NAME}` never stops the run: it expands to an empty string when
+> the environment does not define the variable.
 
 - **A value is used as it stands.** The value of a variable is not expanded again, and a `${` with no closing brace is text.
 - **The host adds variables.** A name may hold a colon, so `Variables["config:tabSize"]` supplies `${config:tabSize}`.

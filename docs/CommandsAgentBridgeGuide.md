@@ -117,8 +117,9 @@ The policy is fixed, so an agent can expect it:
   every later call for that command with any arguments, and each session keeps its own allowances.
 - **An `AllowOnce` answer is not remembered.** It lets the calls that waited for that question run when their
   arguments equal those the user saw, so the next call asks again.
-- **A script asks for each command call.** A script of `run_script` is asked once for each command call,
-  because its question grants the run that follows it.
+- **A script asks for each command, not once for the script.** Each command call of a `run_script` script goes through
+  the same question as a direct call, because its question grants the run that follows it: a command that the session
+  allowed already runs at once, and any other asks when the script reaches it.
 - **Concurrent calls share a question.** A call for a command that is already being asked waits for that
   answer, and the callback runs once.
 - **A question shows the arguments of its first call.** The arguments the callback sees are those of the call

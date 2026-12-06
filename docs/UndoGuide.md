@@ -80,10 +80,11 @@ step, and only the outermost call names it.
 - **A group that touches several histories** is one entry on the lists of all of them.
 - **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own.
 
-The ambient value reaches the awaits and the pool threads of the flow, and it misses work that was queued
+The ambient value is the open group, which the tracker keeps in an `AsyncLocal` and `UndoHistory.Record` reads when it is
+given no group. It reaches the awaits and the pool threads of the flow, and it misses work that was queued
 before the group opened, code that suppressed the flow of the execution context, and input that a nested
-dispatcher frame handles. A recorder that can be in one of these cases takes the group from the code that
-started the work and passes it to `UndoHistory.Record`.
+dispatcher frame handles. A recorder that can be in one of these cases takes the `UndoGroup` that `BeginGroup`
+returned from the code that started the work and passes it to `UndoHistory.Record(entry, group)`.
 
 ## Capture
 
