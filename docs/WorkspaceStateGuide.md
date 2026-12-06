@@ -145,6 +145,8 @@ WorkspaceStateReadResult<TabsState> read = await state.ReadAsync("tabs.json", Ta
 
 - **A failure is a result and not an exception.** An unreadable file, a read-only folder and a canceled token end the
   call with the outcome and the exception, as `AtomicFileWriter` of `Nickelony.Toolkit.AtomicFiles` does.
+- **The outcome enums can grow.** A host that switches over `WorkspaceStateReadOutcome` or `WorkspaceStateWriteOutcome`
+  keeps a default branch and treats a member it does not know as `Failed`.
 - **A bad argument throws.** A name that is not a single portable file name, a name that ends in `.recovered`, and a
   `null` argument each throw.
 - **A write publishes through `AtomicFileWriter`.** A reader sees the old file or the complete new one, and a failed

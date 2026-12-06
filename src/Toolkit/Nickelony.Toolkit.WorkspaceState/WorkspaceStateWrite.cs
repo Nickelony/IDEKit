@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.WorkspaceState;
 
 /// <summary>Classifies how a write or an update of a state file ended.</summary>
+/// <remarks>
+/// The enum can grow, so a host that switches over it keeps a default branch and treats a member it does not know as
+/// <see cref="Failed"/>.
+/// </remarks>
 public enum WorkspaceStateWriteOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

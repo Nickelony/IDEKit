@@ -2,7 +2,8 @@ namespace Nickelony.Toolkit.WorkspaceState;
 
 /// <summary>Classifies how a read of a state file ended.</summary>
 /// <remarks>
-/// A read never changes the file, so every member leaves the file as it was.
+/// A read never changes the file, so every member leaves the file as it was. The enum can grow, so a host that switches over it
+/// keeps a default branch and treats a member it does not know as <see cref="Failed"/>.
 /// </remarks>
 public enum WorkspaceStateReadOutcome
 {

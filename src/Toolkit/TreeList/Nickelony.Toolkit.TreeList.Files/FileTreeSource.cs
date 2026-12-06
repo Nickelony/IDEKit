@@ -41,9 +41,10 @@ public sealed class FileTreeSource
 		ITreeListFilterSource<string>,
 		IDisposable
 {
+	private const int MaxWatcherRestartCount = 3;
+
 	private static readonly TimeSpan s_watcherRestartDelay = TimeSpan.FromSeconds(1);
 	private static readonly TimeSpan s_watcherRestartWindow = TimeSpan.FromMinutes(1);
-	private const int MaxWatcherRestartCount = 3;
 	private static readonly Dictionary<string, string> s_noParents = [];
 
 	private readonly IFileTreeFileSystem _fileSystem;

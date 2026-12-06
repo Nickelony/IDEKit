@@ -1,7 +1,7 @@
 # Recycle bin guide
 
 `Nickelony.Toolkit.RecycleBin` sends a file or a folder to the recycle bin of Windows with no dialog, and refuses
-instead of deleting permanently. The package references no other package, and its one operation, `ShellRecycleBin`,
+instead of deleting permanently. The package references no other package, and its one static class, `ShellRecycleBin`,
 recycles on Windows only in this version.
 
 ## Example
