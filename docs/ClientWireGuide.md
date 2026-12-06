@@ -55,8 +55,8 @@ public type. The conventions:
     constructor, because `default` (every member `null`) is the valid empty value: `WorkspaceEditPayload`.
   - A `sealed class` is a response root that a converter builds around a list or a few optional members
     (`CompletionResponse`, `DefinitionResponse`, `HoverResponse`).
-  - A union is an `abstract record` with one `sealed record` per case (`CompletionTextEditPayload`). A union whose
-    cases carry no discriminator may be read into one flat record instead (`InlineValuePayload`,
+  - A union is an `abstract record` with one `sealed record` per case (`CompletionTextEditPayload`). A union
+    whose cases carry no discriminator may be read into one flat record instead (`InlineValuePayload`,
     `DefinitionTargetPayload`, `WorkspaceSymbolPayload`).
 - A required member that a type validates is validated in its initializer and in its constructor, so a
   `with` expression cannot bypass the check.
