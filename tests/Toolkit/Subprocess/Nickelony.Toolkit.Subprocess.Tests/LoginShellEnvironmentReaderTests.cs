@@ -227,6 +227,26 @@ public sealed class LoginShellEnvironmentReaderTests
 	}
 
 	[TestMethod]
+	public async Task ReadAsync_CanceledBetweenTheRunAndTheFileRead_ReportsCanceledWithoutFaulting()
+	{
+		using var canceler = CancellationTokenSource.CreateLinkedTokenSource(Token);
+
+		ScriptedProcessRunner runner = new(request =>
+		{
+			File.WriteAllText(request.EnvironmentVariables[EnvironmentFile], "PATH=/usr/bin\0");
+			canceler.Cancel();
+
+			return Exited(0);
+		});
+
+		LoginShellEnvironmentResult result = await Reader(runner).ReadAsync(canceler.Token);
+
+		Assert.AreEqual(LoginShellEnvironmentOutcome.Canceled, result.Outcome);
+		Assert.AreEqual("/bin/zsh", result.ShellPath);
+		Assert.IsEmpty(result.Variables);
+	}
+
+	[TestMethod]
 	public void IsNeeded_OnWindows_IsFalse()
 	{
 		if (!OperatingSystem.IsWindows())
