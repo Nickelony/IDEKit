@@ -29,8 +29,8 @@ public sealed partial class FileNamePolicy
 	public static FileNamePolicy MacOS { get; } = new(FileNameStyle.MacOS);
 
 	/// <summary>
-	/// The strictest union of the rules, which also rejects two names of one batch that differ only by case
-	/// or normalization.
+	/// The strictest union of the rules, which compares names ignoring case and in Unicode normalization form C, so two
+	/// names that differ only that way are one name.
 	/// </summary>
 	public static FileNamePolicy Portable { get; } = new(FileNameStyle.Portable);
 
