@@ -583,6 +583,24 @@ public sealed class ColorPickerTests
 	}
 
 	[TestMethod]
+	public void TheLiveIntensity_HasAPropertyThatABindingReadsAsItChanges()
+	{
+		var picker = new ColorPicker { MaxIntensity = 2.0 };
+
+		using IDisposable scope = TestHost.Realize(picker);
+
+		Assert.AreEqual(1.0, picker.GetValue(ColorPicker.LiveIntensityProperty));
+
+		picker.IntensitySliderPart!.Value = 1.75;
+
+		Assert.AreEqual(1.75, picker.GetValue(ColorPicker.LiveIntensityProperty));
+
+		picker.Cancel();
+
+		Assert.AreEqual(1.0, picker.GetValue(ColorPicker.LiveIntensityProperty));
+	}
+
+	[TestMethod]
 	public void ALowerMaximum_PullsTheIntensityDown()
 	{
 		var picker = new ColorPicker { MaxIntensity = 3.0, Intensity = 2.5 };

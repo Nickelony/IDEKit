@@ -132,6 +132,7 @@ static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.IsExpandedProperty
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.IsInvalidProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.LabelsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.LiveColorProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.LiveIntensityProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.MaxIntensityProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.MaxRecentColorsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.ColorPicker.Wpf.ColorPicker.PalettesProperty -> System.Windows.DependencyProperty!

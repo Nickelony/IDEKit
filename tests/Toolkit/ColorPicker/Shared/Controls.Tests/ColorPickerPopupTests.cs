@@ -123,6 +123,56 @@ public sealed class ColorPickerPopupTests
 	}
 
 	[TestMethod]
+	public void ADismissedPopup_IgnoresAnOpenForTheClickThatDismissedIt_AndOpensAgainAfterTheGuard()
+	{
+		var target = new Border { Width = 100, Height = 40 };
+		var clock = new FakeTimeProvider();
+
+		using HostWindow window = TestHost.ShowInHostWindow(target);
+		using var popup = new ColorPickerPopup(target) { TimeProvider = clock };
+
+		popup.Open();
+		popup.Popup.IsOpen = false;
+		ColorPickerTestHelpers.Pump(target);
+
+		popup.Open();
+
+		Assert.IsFalse(popup.IsOpen, "The click that dismissed the popup must not open it again.");
+
+		clock.Advance(TimeSpan.FromMilliseconds(249));
+		popup.Open();
+
+		Assert.IsFalse(popup.IsOpen);
+
+		clock.Advance(TimeSpan.FromMilliseconds(1));
+		popup.Open();
+
+		Assert.IsTrue(popup.IsOpen);
+	}
+
+	[TestMethod]
+	public void ACloseOrAnAnswer_DoesNotGuardTheNextOpen()
+	{
+		var target = new Border { Width = 100, Height = 40 };
+
+		using HostWindow window = TestHost.ShowInHostWindow(target);
+		using var popup = new ColorPickerPopup(target) { TimeProvider = new FakeTimeProvider() };
+
+		popup.Open();
+		popup.Close();
+		ColorPickerTestHelpers.Pump(target);
+		popup.Open();
+
+		Assert.IsTrue(popup.IsOpen);
+
+		popup.Picker.Cancel();
+		ColorPickerTestHelpers.Pump(target);
+		popup.Open();
+
+		Assert.IsTrue(popup.IsOpen);
+	}
+
+	[TestMethod]
 	public void ACancel_ClosesThePopupAndRestoresTheOpeningColor_WithNoCommit()
 	{
 		var target = new Border { Width = 100, Height = 40 };
@@ -343,7 +393,25 @@ public sealed class ColorPickerPopupTests
 	}
 
 	[TestMethod]
-	public void TheButton_DoesNotOpenAgainForTheClickThatClosedIt()
+	public void TheButton_DoesNotOpenAgainForTheClickThatDismissedIt()
+	{
+		var button = new ColorPickerButton();
+
+		using HostWindow window = TestHost.ShowInHostWindow(button);
+
+		button.OpenPicker();
+		button.PickerPopup!.Popup.IsOpen = false;
+		ColorPickerTestHelpers.Pump(button);
+		button.OpenPicker();
+
+		Assert.IsFalse(
+			button.IsPickerOpen,
+			"The click that dismissed the popup reaches the button a moment later, and it must not open the popup again."
+		);
+	}
+
+	[TestMethod]
+	public void TheButton_OpensAgainAfterACommitOfThePicker()
 	{
 		var button = new ColorPickerButton();
 
@@ -351,11 +419,11 @@ public sealed class ColorPickerPopupTests
 
 		button.OpenPicker();
 		button.Picker.Commit();
+		ColorPickerTestHelpers.Pump(button);
 		button.OpenPicker();
 
-		Assert.IsFalse(
-			button.IsPickerOpen,
-			"The click that dismissed the popup reaches the button a moment later, and it must not open the popup again."
-		);
+		Assert.IsTrue(button.IsPickerOpen);
+
+		button.Picker.Cancel();
 	}
 }

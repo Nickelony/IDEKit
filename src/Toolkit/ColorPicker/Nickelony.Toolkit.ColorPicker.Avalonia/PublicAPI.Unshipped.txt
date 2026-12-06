@@ -126,6 +126,7 @@ static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.IsExpandedPro
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.IsInvalidProperty -> Avalonia.AttachedProperty<bool>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.LabelsProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorPicker.ColorPickerLabels!>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.LiveColorProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker!, Nickelony.Toolkit.ColorSpaces.ArgbColor>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.LiveIntensityProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker!, double>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.MaxIntensityProperty -> Avalonia.StyledProperty<double>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.MaxRecentColorsProperty -> Avalonia.StyledProperty<int>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.PalettesProperty -> Avalonia.StyledProperty<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorPicker.ColorPalette!>?>!

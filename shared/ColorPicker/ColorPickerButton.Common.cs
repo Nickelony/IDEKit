@@ -27,7 +27,8 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// <para>
 /// A commit of the picker in the popup sets <see cref="Color"/>, and a cancel leaves it as it was. The popup opens
 /// below the button, and <see cref="Picker"/> is the picker that it shows, which a host configures with its palettes
-/// and its intensity.
+/// and its intensity. <see cref="ColorPicker.Commit"/> and <see cref="ColorPicker.Cancel"/> of <see cref="Picker"/> end
+/// the edit and close the popup.
 /// </para>
 /// </remarks>
 [SuppressMessage(
@@ -39,11 +40,7 @@ public sealed partial class ColorPickerButton
 {
 	internal const string SwatchPartName = "PART_Swatch";
 
-	// The click that dismisses the popup of a button reaches the button too, and it would open the popup again at once.
-	private const long ReopenGuardMilliseconds = 250;
-
 	private CheckerboardSource? _checkerboard;
-	private long? _closedAt;
 
 	/// <summary>The picker that the popup shows.</summary>
 	public ColorPicker Picker { get; } = new();
@@ -71,11 +68,13 @@ public sealed partial class ColorPickerButton
 
 	/// <summary>Opens the popup below the button.</summary>
 	/// <remarks>
-	/// The call does nothing while the popup is open, and while the click that closed it is still being delivered.
+	/// The call does nothing while the popup is open, and while the click that dismissed it is still being delivered,
+	/// which <see cref="ColorPickerPopup.Open"/> guards. <see cref="ColorPicker.Commit"/> and
+	/// <see cref="ColorPicker.Cancel"/> of <see cref="Picker"/> end the edit and close the popup.
 	/// </remarks>
 	public void OpenPicker()
 	{
-		if (IsPickerOpen || (_closedAt is { } closedAt && Environment.TickCount64 - closedAt < ReopenGuardMilliseconds))
+		if (IsPickerOpen)
 			return;
 
 		if (PickerPopup is null)
@@ -87,7 +86,8 @@ public sealed partial class ColorPickerButton
 		Picker.Color = Color;
 		PickerPopup.Open();
 
-		PickerOpenChanged?.Invoke(this, EventArgs.Empty);
+		if (PickerPopup.IsOpen)
+			PickerOpenChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	/// <summary>
@@ -99,7 +99,6 @@ public sealed partial class ColorPickerButton
 	private void InitializeButton()
 	{
 		Picker.ColorCommitted += HandlePickerCommitted;
-		Picker.ColorCanceled += HandlePickerCanceled;
 	}
 
 	private void AttachParts(Border? swatch)
@@ -120,22 +119,9 @@ public sealed partial class ColorPickerButton
 		ColorChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	private void HandlePickerCommitted(object? sender, EventArgs e)
-	{
-		Color = Picker.Color;
-		MarkClosed();
-	}
+	private void HandlePickerCommitted(object? sender, EventArgs e) => Color = Picker.Color;
 
-	private void HandlePickerCanceled(object? sender, EventArgs e) => MarkClosed();
-
-	private void HandlePopupClosed(object? sender, EventArgs e)
-	{
-		MarkClosed();
-		PickerOpenChanged?.Invoke(this, EventArgs.Empty);
-	}
-
-	// The popup ends with the commit or the cancel, but the event of its close can come later, so each of them marks the moment.
-	private void MarkClosed() => _closedAt = Environment.TickCount64;
+	private void HandlePopupClosed(object? sender, EventArgs e) => PickerOpenChanged?.Invoke(this, EventArgs.Empty);
 
 	private void UpdateSwatch()
 	{
