@@ -118,6 +118,41 @@ public sealed class ChatTranscriptViewTests
 	}
 
 	[TestMethod]
+	public void Transcript_TheViewLeavesAndReturnsAfterTheReaderScrolledUp_KeepsTheItemsAndDoesNotFollowTheEndAgain()
+	{
+		var transcript = new ChatTranscript();
+		ChatMessage answer = transcript.BeginAnswer();
+
+		(ChatTranscriptView view, HostWindow window) = Show(transcript);
+		using HostWindow _ = window;
+
+		for (int chunk = 0; chunk < 40; chunk++)
+		{
+			transcript.Append(answer, $"Paragraph number {chunk} of the answer, which is long enough to wrap in a narrow view.\n\n");
+			Settle(window);
+		}
+
+		view.ScrollUp();
+		Settle(window);
+
+		Assert.IsFalse(view.IsFollowingTail, "The reader scrolled up, so the view does not follow the end.");
+
+		window.Content = null;
+		Settle(window);
+
+		transcript.AddMessage(ChatRole.System, "Arrived while away");
+
+		HostWindow second = TestHost.ShowInHostWindow(view);
+		using HostWindow __ = second;
+
+		Settle(second);
+
+		Assert.IsFalse(view.IsFollowingTail, "Coming back keeps the follow state of the reader.");
+		Assert.IsFalse(view.IsAtEnd);
+		Assert.AreEqual(2, view.ShownMessageCount, "The message that arrived meanwhile is appended and the answer stays.");
+	}
+
+	[TestMethod]
 	public void Transcript_AssignedWhileTheViewIsOutOfTheTree_IsNotObservedUntilTheViewEntersIt()
 	{
 		var transcript = new ChatTranscript();

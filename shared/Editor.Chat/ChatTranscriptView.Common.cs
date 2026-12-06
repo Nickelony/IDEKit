@@ -175,9 +175,9 @@ public sealed partial class ChatTranscriptView
 
 	/// <summary>The transcript the view shows, or <see langword="null"/> to show none.</summary>
 	/// <remarks>
-	/// The view holds no subscription to the transcript while it is out of the tree: it subscribes when it enters the tree
-	/// and reads the messages of the transcript again then, and it drops the subscription when it leaves the tree, so a
-	/// transcript that outlives its view keeps no reference to it.
+	/// The view holds no subscription to the transcript while it is out of the tree: it subscribes when it enters the
+	/// tree and reads the messages of the transcript again then, and it drops the subscription when it leaves the tree,
+	/// so a transcript that outlives its view keeps no reference to it.
 	/// </remarks>
 	public ChatTranscript? Transcript
 	{
@@ -278,7 +278,15 @@ public sealed partial class ChatTranscriptView
 	/// <summary>The messages whose elements exist now.</summary>
 	internal IReadOnlyDictionary<ChatMessage, ChatMessageElement> RealizedElements => _realized;
 
-	/// <summary>Whether the view holds a subscription to the messages of its transcript, which it does only in the tree.</summary>
+	/// <summary>
+	/// The number of messages in the list of the view, which are the messages of its transcript while it is in the
+	/// tree.
+	/// </summary>
+	internal int ShownMessageCount => _messages.Count;
+
+	/// <summary>
+	/// Whether the view holds a subscription to the messages of its transcript, which it does only in the tree.
+	/// </summary>
 	internal bool IsObservingTranscript { get; private set; }
 
 	/// <summary>Whether the end of the transcript is in view now.</summary>
@@ -404,13 +412,9 @@ public sealed partial class ChatTranscriptView
 
 		_isInTree = true;
 
+		// The reader keeps the place: the items stay and the follow state is not reset, so a tab switch that leaves and enters
+		// the tree again does not throw a reader who scrolled up back to the end.
 		StopObserving();
-
-		_messages.Clear();
-		_dirty.Clear();
-
-		_follower.Follow();
-
 		StartObserving();
 	}
 
@@ -430,10 +434,29 @@ public sealed partial class ChatTranscriptView
 		transcript.MessagesChanged += HandleChanged;
 		IsObservingTranscript = true;
 
-		foreach (ChatMessage message in transcript.Messages)
-			_messages.Add(message);
-
+		SyncMessages(transcript.Messages);
 		ScheduleScrollToEnd();
+	}
+
+	// Appends the messages that arrived while the view was out of the tree. The items are replaced only when the shown ones are
+	// no prefix of the transcript, which a clear or a new transcript causes.
+	private void SyncMessages(IReadOnlyList<ChatMessage> source)
+	{
+		int common = 0;
+
+		while (common < _messages.Count && common < source.Count && ReferenceEquals(_messages[common], source[common]))
+			common++;
+
+		if (common < _messages.Count)
+		{
+			_messages.Clear();
+			_dirty.Clear();
+
+			common = 0;
+		}
+
+		for (int index = common; index < source.Count; index++)
+			_messages.Add(source[index]);
 	}
 
 	private void StopObserving()
