@@ -4,8 +4,8 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Text.Editing;
 
 /// <summary>
-/// Computes minimal document changes: one range by common-prefix and common-suffix scans, or one range per changed run
-/// of lines.
+/// Computes minimal document changes: one range by common-prefix and common-suffix scans, or one range
+/// per changed line, or per changed run of lines that adds or removes lines.
 /// </summary>
 public static class TextIncrementalEditCalculator
 {
@@ -19,7 +19,8 @@ public static class TextIncrementalEditCalculator
 	public static int MaxDiffLines => 100_000;
 
 	/// <summary>
-	/// Computes the minimal edits that transform the old content into the new content, one per changed run of lines.
+	/// Computes the minimal edits that transform the old content into the new content, one per changed line,
+	/// or per changed run of lines that adds or removes lines.
 	/// </summary>
 	/// <returns>
 	/// The edits in ascending order of their ranges in the old content, which never overlap; an empty list

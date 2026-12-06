@@ -103,9 +103,9 @@ its rule as a `TextEditPreparationIssueKind` and the index of the edit it concer
 conflicts with an earlier accepted one. It returns a `LenientTextEditPreparation` that holds the accepted `Edits` and
 one skipped issue per skipped edit, so a caller applies the valid edits of a batch and reports the rest.
 
-`TextIncrementalEditCalculator.ComputeHunkEdits` returns one edit per changed run of lines instead of one edit
-over the whole region, so an editor that applies the edits as one batch keeps every position outside them on its
-text.
+`TextIncrementalEditCalculator.ComputeHunkEdits` returns one edit per changed line, or per changed
+run of lines that adds or removes lines, instead of one edit over the whole region, so an editor that applies
+the edits as one batch keeps every position outside them on its text.
 
 - The changed region is the whole lines around the range of `Compute`, and a change inside one line is that single
   edit.
