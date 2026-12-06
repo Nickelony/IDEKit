@@ -160,6 +160,10 @@ same process, so items keep their type with no serialization.
   a tree list with `TryGetItems<T>`, and a tree list policy reads the session of a list. The `SourceKind` of the session
   and the item type decide who accepts.
 - **The next drag may begin as soon as the drag of the system ended.** The work behind the earlier drop still runs.
+- **Watching for any drag uses `Changed` and `Active`.** A window that highlights its drop zones while any drag of
+  the hub runs reads `DragHub.Active` in a `DragHub.Changed` handler, because `Active` is the session in progress,
+  or `null` when none runs. The event is raised on the thread that made the change, which is a pool thread when the
+  work behind a drop ended there, so the handler marshals to the UI thread before it touches a control.
 
 ## Payloads from other applications
 
