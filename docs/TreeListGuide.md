@@ -293,6 +293,9 @@ shared source, so both answer the same way. The view is a lookless control that 
   of 16 grows to that size so that a larger triangle is not clipped (the hit area, the drop line and the rename box
   move with it), and a host that marks rows read-only without wanting them slanted sets
   `TreeListRowElementReadOnlyFontStyle` to normal.
+- **A row shows no hover until a host sets its key.** `TreeListRowElementBackgroundHover` is a brush that the row paints
+  over its background while the pointer is over it and it is not selected. It defaults to transparent, so the list looks as
+  it did before the key existed, and a host that wants the hover sets a translucent brush in either engine.
 - **The drop indicator and the drag preview are the controls of the drag and drop package.** The view places a `DropLine`,
   a `DropHighlight` and a `DropHint` on its canvas, and `DragPreviewPresenter` shows a `DragPreview` that follows the
   pointer. Their keys are `DragAndDropResourceKeys`, so a host overrides them as the [theming guide](ThemingGuide.md) says,
