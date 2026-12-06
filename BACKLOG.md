@@ -792,6 +792,18 @@ Done when a test with a provider that implements `IInlayHintResolver` hovers a h
 tooltip resolved once and shown, a click on a label part that carries a command runs it through a callback of the
 factory, and the sample shows both.
 
+### INTEL-61 - Run the command of an inline completion after it is accepted
+**Value 30 · S · feature · Nickelony.CodeKit.LanguageFeatures, Nickelony.Lsp.Provider**
+
+A language server can attach a command to an inline completion, which a client runs after it inserts the suggestion.
+`InlineCompletionItemPayload.Command` reads and writes it, but `InlineCompletionProvider` maps only the text and the
+range, so `InlineCompletionItem` has no place for it and an accepted suggestion never runs it. `InlineCompletionItem`
+carries the command, the provider maps it from the payload, and the controller runs it after an accept through the
+command runner of the host, as `CompletionItemAdapter` does for `CompletionItem.Command`.
+
+Done when an accepted inline completion whose item carries a command runs it through the runner of the host, an item
+without one runs nothing, and a test pins both.
+
 ### UNDO-2 - Name a history for people in a refusal message
 **Value 55 · S · feature · Nickelony.Toolkit.Undo**
 
