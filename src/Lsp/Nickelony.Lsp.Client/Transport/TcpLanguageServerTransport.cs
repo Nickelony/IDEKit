@@ -197,7 +197,8 @@ public sealed class TcpLanguageServerTransport : ILanguageServerTransport
 		if (startedProcess is null)
 			return await ConnectOnceAsync(cancellationToken).ConfigureAwait(false);
 
-		long deadline = _timeProvider.GetTimestamp() + (long)(_options.ListenTimeout.TotalSeconds * _timeProvider.TimestampFrequency);
+		// The wait is measured as elapsed time, because a deadline timestamp overflows for a timeout near TimeSpan.MaxValue.
+		long start = _timeProvider.GetTimestamp();
 
 		while (true)
 		{
@@ -215,7 +216,7 @@ public sealed class TcpLanguageServerTransport : ILanguageServerTransport
 					);
 				}
 
-				if (_timeProvider.GetTimestamp() >= deadline)
+				if (_timeProvider.GetElapsedTime(start) >= _options.ListenTimeout)
 				{
 					throw new TimeoutException(
 						$"The language server did not listen on {_options.Host}:{_port} within {_options.ListenTimeout}.",
