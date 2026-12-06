@@ -174,7 +174,9 @@ public sealed class FindController : IDisposable
 		}
 	}
 
-	/// <summary>Assigns the text and the range that matches must lie inside together, and evaluates the query once.</summary>
+	/// <summary>
+	/// Assigns the text and the range that matches must lie inside together, and evaluates the query once.
+	/// </summary>
 	/// <param name="text">The text to search.</param>
 	/// <param name="scopeRange">
 	/// The range that matches must lie inside, in <paramref name="text"/>, or <see langword="null"/> to search the whole
