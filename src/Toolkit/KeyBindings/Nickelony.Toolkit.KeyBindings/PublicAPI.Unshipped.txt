@@ -7,7 +7,7 @@ Nickelony.Toolkit.KeyBindings.DeferredKeyLayoutSource
 Nickelony.Toolkit.KeyBindings.DeferredKeyLayoutSource.Attach(Nickelony.Toolkit.KeyBindings.IKeyLayoutSource! source) -> System.IDisposable!
 Nickelony.Toolkit.KeyBindings.DeferredKeyLayoutSource.Changed -> System.EventHandler?
 Nickelony.Toolkit.KeyBindings.DeferredKeyLayoutSource.Current.get -> Nickelony.Toolkit.KeyBindings.KeyLayout!
-Nickelony.Toolkit.KeyBindings.DeferredKeyLayoutSource.DeferredKeyLayoutSource() -> void
+Nickelony.Toolkit.KeyBindings.DeferredKeyLayoutSource.DeferredKeyLayoutSource(System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.KeyBindings.DesktopKeyDisplayTextFormatter
 Nickelony.Toolkit.KeyBindings.DesktopKeyDisplayTextFormatter.DesktopKeyDisplayTextFormatter(Nickelony.Toolkit.KeyBindings.KeyDisplayProfile! profile) -> void
 Nickelony.Toolkit.KeyBindings.DesktopKeyDisplayTextFormatter.Profile.get -> Nickelony.Toolkit.KeyBindings.KeyDisplayProfile!
