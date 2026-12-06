@@ -83,7 +83,7 @@ public sealed class ClientRpcTargetTests
 
 		JsonElement?[] response = fixture.Target.WorkspaceConfiguration(
 			new WorkspaceConfigurationParams([
-				new WorkspaceConfigurationItemPayload(null, IsMalformed: true),
+				new WorkspaceConfigurationItemPayload(null) { IsMalformed = true },
 				new WorkspaceConfigurationItemPayload("editor"),
 			])
 		);
