@@ -31,7 +31,7 @@ ColorPickerLabels labels = ColorPickerLabels.Default with { Accept = "Anwenden",
 
 ## Remarks
 
-- **A `ColorPalette` is a list of slots that hold a color or nothing.** `SetSlot` and `Replace` give the palette a new list and raise `Changed`, and the `Slots` list that a host read earlier stays as it was.
+- **A `ColorPalette` is a list of slots that hold a color or nothing.** `SetSlot` and `Replace` give the palette a new list and raise `Changed` when a slot changes, and the `Slots` list that a host read earlier stays as it was. A call that changes no slot does nothing.
 - **A palette is used from one thread**, the thread of the picker that shows it.
 - **`ColorPickerLabels` is an immutable record.** Start from `Default`, replace the texts with a `with` expression, and a text refuses `null`.
 - **`ColorSwatchActionKind` names what the user did on a swatch**: `Choose`, `Assign`, `Clear` or `Commit`. The grid of the WPF or Avalonia package raises it.
