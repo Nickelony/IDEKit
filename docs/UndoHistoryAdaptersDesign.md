@@ -175,8 +175,9 @@ whether the recorder records, and `Release` gives the recording to the next in l
 left.
 
 The contract is public because the recorders live in the engine bindings, which read no internals of the
-package that holds the tracker. The other members that a recorder calls, such as the text entry and the
-publication of the views, serve a host as well.
+package that holds the tracker, and because a host view with no editor engine joins the recording as well: it
+records its changes with `CreateTextEntry` only while `IsRecording` is true and disposes the lease when it closes. The
+other members that a recorder calls, such as the text entry and the publication of the views, serve a host as well.
 
 ### 3.5 A change that the store makes
 

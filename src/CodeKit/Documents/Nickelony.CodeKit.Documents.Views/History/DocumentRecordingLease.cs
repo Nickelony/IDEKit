@@ -12,8 +12,10 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// when the recorder that holds it calls <see cref="Release"/>.
 /// </para>
 /// <para>
-/// Only the recorders of the editor bindings call it. A host never does, and it leaves the recording to the recorder
-/// of its editor.
+/// The recorders of the editor bindings call it. So does a host view with no editor engine: it records its changes with
+/// <see cref="DocumentHistoryTracker.CreateTextEntry"/> only while <see cref="IsRecording"/> is <see langword="true"/>,
+/// and it disposes the lease when the view closes. A host whose editor has a binding leaves the recording to that
+/// recorder.
 /// </para>
 /// </remarks>
 public sealed class DocumentRecordingLease : IDisposable
