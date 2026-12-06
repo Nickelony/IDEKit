@@ -19,7 +19,8 @@ public interface ILocalizationFileSource
 	/// <exception cref="IOException">The source cannot tell whether the language exists.</exception>
 	/// <remarks>
 	/// The localizer contains an <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/> from this
-	/// member as it does from <see cref="ReadFile"/>: it reports an invalid file and loads nothing.
+	/// member as it does from <see cref="ReadFile"/>: it reports an invalid file and skips that language, as one the
+	/// source does not hold.
 	/// </remarks>
 	bool HasLanguage(string languageTag);
 

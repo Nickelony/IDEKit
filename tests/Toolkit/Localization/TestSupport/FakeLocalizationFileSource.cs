@@ -55,8 +55,13 @@ internal sealed class FakeLocalizationFileSource : ILocalizationFileSource
 		return this;
 	}
 
+	/// <summary>The number of times <see cref="HasLanguage"/> was asked.</summary>
+	public int ProbeCount { get; private set; }
+
 	public bool HasLanguage(string languageTag)
 	{
+		ProbeCount++;
+
 		if (_failingProbes.TryGetValue(languageTag, out Exception? failure))
 			throw failure;
 

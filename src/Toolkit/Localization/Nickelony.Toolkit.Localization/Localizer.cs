@@ -124,14 +124,19 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// loads when the source lacks the fallback too.
 	/// </para>
 	/// <para>
-	/// The reason of a <see langword="false"/> arrives through <see cref="IssueReported"/> as
-	/// <see cref="LocalizationIssueKind.MissingLanguage"/>, with the requested tag, or as
-	/// <see cref="LocalizationIssueKind.InvalidFile"/>, with the exception, when the source could not tell.
-	/// </para>
-	/// <para>
 	/// An <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/> from
 	/// <see cref="ILocalizationFileSource.HasLanguage"/> is contained as one from <see cref="ILocalizationFileSource.ReadFile"/>
-	/// is: the call reports the issue, loads nothing and returns <see langword="false"/>, so the language that is loaded stays.
+	/// is: the call asks about each tag of the chain once, reports an <see cref="LocalizationIssueKind.InvalidFile"/> issue
+	/// with the exception and the tag whose answer failed, and skips that tag, as a language the source does not hold. The
+	/// call returns <see langword="true"/> when the requested tag or a parent answered that the source holds it, whatever
+	/// happened to the other tags. When none of them did and the source failed to answer for one of them, the call
+	/// returns <see langword="false"/>, loads nothing, the fallback language included, and reports no missing language,
+	/// because the source could not tell.
+	/// </para>
+	/// <para>
+	/// The reason of a <see langword="false"/> arrives through <see cref="IssueReported"/> the first time it occurs, as
+	/// <see cref="LocalizationIssueKind.MissingLanguage"/> with the requested tag, or as
+	/// <see cref="LocalizationIssueKind.InvalidFile"/> with the exception.
 	/// </para>
 	/// <para>
 	/// A call that loads a language raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for
@@ -147,38 +152,33 @@ public sealed class Localizer : INotifyPropertyChanged
 		if (string.IsNullOrWhiteSpace(languageTag))
 			throw new ArgumentException("The language tag must not be blank.", nameof(languageTag));
 
-		if (
-			!TryAskSource(
-				languageTag,
-				() => LanguageFallbackChain.Build(languageTag, fallbackLanguageTag: null).Any(_source.HasLanguage),
-				out bool requestedOrParentPresent
+		// Each tag is asked once, so a failure is reported once, with the tag whose answer failed.
+		var asked = new Dictionary<string, bool?>(StringComparer.OrdinalIgnoreCase);
+
+		IReadOnlyList<string> own = LanguageFallbackChain.Build(languageTag, fallbackLanguageTag: null);
+		List<string> present = [.. LanguageFallbackChain.Build(languageTag, _options.FallbackLanguageTag).Where(tag => Holds(tag, asked) is true)];
+
+		if (present.Exists(tag => own.Contains(tag, StringComparer.OrdinalIgnoreCase)))
+		{
+			Publish(languageTag, present, onlyIfNoneLoaded: false);
+			return true;
+		}
+
+		// The source could not tell about the tag or a parent, so the language may exist: nothing is reported as missing and nothing loads.
+		if (own.Any(tag => asked[tag] is null))
+			return false;
+
+		Report(
+			new LocalizationIssue(
+				LocalizationIssueKind.MissingLanguage,
+				$"The language '{languageTag}' has no localization files.",
+				LanguageTag: languageTag
 			)
-		)
-		{
-			return false;
-		}
+		);
 
-		if (!requestedOrParentPresent)
-		{
-			Report(
-				new LocalizationIssue(
-					LocalizationIssueKind.MissingLanguage,
-					$"The language '{languageTag}' has no localization files.",
-					LanguageTag: languageTag
-				)
-			);
+		LoadFallbackIfNoneLoaded(asked);
 
-			LoadFallbackIfNoneLoaded();
-
-			return false;
-		}
-
-		if (!TryListPresent(languageTag, _options.FallbackLanguageTag, out List<string>? present))
-			return false;
-
-		Publish(languageTag, present, onlyIfNoneLoaded: false);
-
-		return true;
+		return false;
 	}
 
 	/// <summary>Resolves a key without reporting a defect when it is missing.</summary>
@@ -343,50 +343,49 @@ public sealed class Localizer : INotifyPropertyChanged
 	}
 
 	// A host that ignores a false result of the first load still gets the documented fallback language.
-	private void LoadFallbackIfNoneLoaded()
+	private void LoadFallbackIfNoneLoaded(Dictionary<string, bool?> asked)
 	{
 		string? fallbackTag = _options.FallbackLanguageTag;
 
 		if (string.IsNullOrWhiteSpace(fallbackTag) || _state is not null)
 			return;
 
-		if (TryListPresent(fallbackTag, fallbackLanguageTag: null, out List<string>? present) && present.Count > 0)
+		List<string> present = [.. LanguageFallbackChain.Build(fallbackTag, fallbackLanguageTag: null).Where(tag => Holds(tag, asked) is true)];
+
+		if (present.Count > 0)
 			Publish(fallbackTag, present, onlyIfNoneLoaded: true);
 	}
 
-	// The languages of the chain of a tag that the source holds, from the most specific to the fallback.
-	private bool TryListPresent(string languageTag, string? fallbackLanguageTag, [NotNullWhen(true)] out List<string>? present)
+	// Asks the source once per call whether it holds a language. An answer that failed is reported as an invalid file, as an unreadable
+	// file is, with the tag that failed, and reads as null: the source could not tell, and the tag counts as absent.
+	private bool? Holds(string languageTag, Dictionary<string, bool?> asked)
 	{
-		return TryAskSource(
-			languageTag,
-			() => [.. LanguageFallbackChain.Build(languageTag, fallbackLanguageTag).Where(_source.HasLanguage)],
-			out present
-		);
-	}
+		if (asked.TryGetValue(languageTag, out bool? known))
+			return known;
 
-	// A source that cannot tell is reported as an invalid file, as one that cannot be read is, and the call that asked gives up.
-	private bool TryAskSource<TAnswer>(string languageTag, Func<TAnswer> ask, [MaybeNullWhen(false)] out TAnswer answer)
-	{
+		bool? holds;
+
 		try
 		{
-			answer = ask();
-			return true;
+			holds = _source.HasLanguage(languageTag);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
 			Report(
 				new LocalizationIssue(
 					Kind: LocalizationIssueKind.InvalidFile,
-					Message: $"The source could not tell which files the language '{languageTag}' has: {exception.Message}",
+					Message: $"The source could not tell whether it holds the language '{languageTag}': {exception.Message}",
 					LanguageTag: languageTag,
 					Exception: exception
 				)
 			);
 
-			answer = default;
-
-			return false;
+			holds = null;
 		}
+
+		asked[languageTag] = holds;
+
+		return holds;
 	}
 
 	// A load that finds a language loaded while it waits for the lock leaves it, so two first loads do not replace each other.

@@ -15,7 +15,7 @@ public enum LocalizationIssueKind
 
 	/// <summary>
 	/// A file could not be read or is not valid JSON, so its strings are missing, or the source could not tell whether a
-	/// language exists, so <see cref="Localizer.LoadLanguage"/> loaded nothing.
+	/// language exists, so <see cref="Localizer.LoadLanguage"/> skipped that language.
 	/// </summary>
 	InvalidFile = 3,
 

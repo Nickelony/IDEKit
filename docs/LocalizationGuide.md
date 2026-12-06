@@ -63,9 +63,12 @@ A loaded language stays. When no language is loaded yet, the fallback language l
 it, so the first lookup finds strings; the result still says that the requested tag is missing. Nothing loads when
 the source lacks the fallback too.
 
-A source that throws an `IOException` or an `UnauthorizedAccessException` while it tells which languages it holds makes
-`LoadLanguage` return `false`, load nothing, the fallback language included, and report `InvalidFile` with the
-exception. The loaded language stays.
+A source that throws an `IOException` or an `UnauthorizedAccessException` while it tells whether it holds a language
+has that language skipped: `LoadLanguage` reports `InvalidFile` with the exception and the tag whose answer failed, and
+goes on as if the source did not hold that tag. A requested tag or parent that answered still loads, with the
+languages that answered, and the call returns `true`. When none of them answered that the source holds it and one
+failed to answer, the call returns `false`, loads nothing, the fallback language included, and reports no
+`MissingLanguage`, because the source could not tell. The loaded language stays.
 
 ## Plurals and placeholders
 

@@ -249,7 +249,7 @@ public sealed class LocalizerTests
 	}
 
 	[TestMethod]
-	public void LoadLanguage_ASourceWhoseProbeThrowsForTheFallbackOfALanguageItHolds_ReplacesNothing()
+	public void LoadLanguage_ASourceWhoseProbeThrowsForTheFallbackOfALanguageItHolds_LoadsTheLanguageWithoutTheFallback()
 	{
 		FakeLocalizationFileSource source = Source().With("pt", "Editor", """{ "MainWindow": { "Title": "Editor PT" } }""");
 		Localizer localizer = LoadedLocalizer(source, "pt");
@@ -257,11 +257,55 @@ public sealed class LocalizerTests
 
 		source.WithFailingProbe("en", new IOException("The share is gone."));
 
+		Assert.IsTrue(localizer.LoadLanguage("pt-BR"));
+
+		LocalizationIssue issue = Assert.ContainsSingle(issues);
+
+		Assert.AreEqual(LocalizationIssueKind.InvalidFile, issue.Kind);
+		Assert.AreEqual("en", issue.LanguageTag, "The issue names the tag whose answer failed, not the tag that was requested.");
+
+		Assert.AreEqual("pt-BR", localizer.LanguageTag);
+		Assert.AreEqual("Editor PT", localizer["Editor.MainWindow.Title"]);
+		Assert.AreEqual("Only", localizer["Editor.Only"], "The fallback whose answer failed is left out of the chain.");
+	}
+
+	[TestMethod]
+	public void LoadLanguage_ASourceWhoseProbeThrowsForTheRequestedTagOfAParentItHolds_LoadsTheParentAndNamesTheTag()
+	{
+		FakeLocalizationFileSource source = Source()
+			.With("pt", "Editor", """{ "MainWindow": { "Title": "Editor PT" } }""")
+			.WithFailingProbe("pt-BR", new UnauthorizedAccessException("Access denied."));
+
+		var localizer = new Localizer(source);
+		List<LocalizationIssue> issues = Collect(localizer);
+
+		Assert.IsTrue(localizer.LoadLanguage("pt-BR"));
+
+		LocalizationIssue issue = Assert.ContainsSingle(issues);
+
+		Assert.AreEqual(LocalizationIssueKind.InvalidFile, issue.Kind);
+		Assert.AreEqual("pt-BR", issue.LanguageTag);
+
+		Assert.AreEqual("pt-BR", localizer.LanguageTag);
+		Assert.AreEqual("Editor PT", localizer["Editor.MainWindow.Title"]);
+		Assert.AreEqual("English only", localizer["Editor.Only"], "The fallback that answered still serves.");
+	}
+
+	[TestMethod]
+	public void LoadLanguage_ASourceWhoseProbeThrowsForAParentOfAMissingTag_ReturnsFalseWithoutMissingLanguageOrFallback()
+	{
+		FakeLocalizationFileSource source = Source().WithFailingProbe("pt", new IOException("The share is gone."));
+		var localizer = new Localizer(source);
+		List<LocalizationIssue> issues = Collect(localizer);
+
 		Assert.IsFalse(localizer.LoadLanguage("pt-BR"));
 
-		Assert.AreEqual("pt", localizer.LanguageTag);
-		Assert.AreEqual("Editor PT", localizer["Editor.MainWindow.Title"]);
-		Assert.AreEqual(LocalizationIssueKind.InvalidFile, Assert.ContainsSingle(issues).Kind);
+		LocalizationIssue issue = Assert.ContainsSingle(issues);
+
+		Assert.AreEqual(LocalizationIssueKind.InvalidFile, issue.Kind);
+		Assert.AreEqual("pt", issue.LanguageTag);
+
+		Assert.IsFalse(localizer.IsLanguageLoaded, "The source could not tell, so not even the fallback loads.");
 	}
 
 	[TestMethod]
@@ -276,11 +320,23 @@ public sealed class LocalizerTests
 		Assert.IsFalse(localizer.IsLanguageLoaded);
 
 		Assert.AreSequenceEqual(
-			[LocalizationIssueKind.MissingLanguage, LocalizationIssueKind.InvalidFile],
+			[LocalizationIssueKind.InvalidFile, LocalizationIssueKind.MissingLanguage],
 			issues.Select(issue => issue.Kind)
 		);
 
-		Assert.AreEqual("en", issues[1].LanguageTag);
+		Assert.AreEqual("en", issues[0].LanguageTag);
+		Assert.AreEqual("de", issues[1].LanguageTag);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_AMissingTagOnTheFirstLoad_AsksTheSourceOncePerTag()
+	{
+		FakeLocalizationFileSource source = Source();
+		var localizer = new Localizer(source);
+
+		Assert.IsFalse(localizer.LoadLanguage("de"));
+
+		Assert.AreEqual(2, source.ProbeCount, "The tag and the fallback are asked once each, and the load of the fallback reuses the answer.");
 	}
 
 	[TestMethod]
