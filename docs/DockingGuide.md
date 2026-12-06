@@ -291,6 +291,10 @@ window.Content = dock.Root;
   each one holds the `EditorLayoutState` of the editor area and the text of the panels. A name is unique
   ignoring case. The store captures to plain records that the host saves, and the menu that lists the names is
   the host's.
+- **A host checks the version of a file it read.** `DockingLayoutStoreState.Version` is the version of the form, and
+  `DockingLayoutStoreState.CurrentVersion` is the one that `Capture` writes. The `DockingLayoutStore` constructor reads
+  no version, so a host compares the two before it hands the state over. The editor area of each layout has its own
+  `EditorLayoutState.Version`, which `EditorLayout.Restore` and `Arrange` compare with `EditorLayoutState.CurrentVersion`.
 - **`Save` makes a layout the one in force.** It adds or replaces the layout under its name.
 - **`SaveActive` keeps what the user arranged.** It saves the layout in force before the host switches, so the
   arrangement made after the last switch is kept.

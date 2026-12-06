@@ -119,6 +119,10 @@ with the groups and windows that held only it. It replaces the old layout withou
 so every old tab closes and `TabClosed` reports it. A state that the layout cannot read throws
 `ArgumentException` and changes nothing.
 
+`EditorLayoutState.Version` names the version of the format, and `EditorLayoutState.CurrentVersion` is the one that
+`Capture` writes and `Restore` and `Arrange` read. A host that keeps the state in a file compares the two before it
+trusts the rest.
+
 `Restore` and `Arrange(EditorLayoutState)` read the file URI of a saved tab under `FileUriAuthorityPolicy.LocalOnly`.
 A saved tab whose URI names a remote authority (`file://server/share/a.lua`) is dropped: `Restore` does not ask the
 restorer about it, and `Arrange` finds no open tab for it. The layout has no option for another policy, so a document on

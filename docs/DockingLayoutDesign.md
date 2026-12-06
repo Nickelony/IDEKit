@@ -192,7 +192,8 @@ public sealed record EditorArrangementNode                              // a gro
 
 public sealed record EditorLayoutState
 {
-    public int Version { get; init; } = 1;
+    public static int CurrentVersion => 1;
+    public int Version { get; init; } = CurrentVersion;
     public EditorArrangement Arrangement { get; init; } = new();
     public IReadOnlyList<EditorGroupState> Groups { get; init; } = [];
     public string? ActiveGroupId { get; init; }
