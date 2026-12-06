@@ -405,6 +405,8 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolCon
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController.DocumentSymbolController(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController.HandleDocumentReplaced() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController.HandleTextChanged() -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController.IsSnapshotCurrent.get -> bool
+Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController.RefreshAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolController.Snapshot.get -> Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolSnapshot!
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks
 Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols.DocumentSymbolControllerHooks.Deconstruct(out System.Func<string!>! GetText, out System.Action? Detach) -> void
