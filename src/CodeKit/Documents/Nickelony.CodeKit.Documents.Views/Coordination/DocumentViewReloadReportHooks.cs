@@ -20,7 +20,7 @@ public sealed class DocumentViewReloadReportHooks
 	/// <remarks>
 	/// It starts on the dispatcher thread.
 	/// </remarks>
-	public Func<DocumentReloadResult, CancellationToken, Task>? ReportFailureAsync { get; init; }
+	public Func<DocumentReloadResult, CancellationToken, Task>? ReportReloadFailureAsync { get; init; }
 
 	/// <summary>
 	/// Receives a reload that replaced the text of a document, with the snapshot

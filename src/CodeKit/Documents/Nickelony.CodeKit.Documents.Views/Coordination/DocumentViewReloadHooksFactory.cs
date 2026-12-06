@@ -25,7 +25,7 @@ public static class DocumentViewReloadHooksFactory
 	/// <param name="decideConflictAsync">
 	/// Answers how to resolve
 	/// a file that changed on disk while its document had unsaved changes; an answer of <see langword="null"/>
-	/// keeps the conflict, which <see cref="DocumentViewReloadReportHooks.ReportFailureAsync"/> then receives.
+	/// keeps the conflict, which <see cref="DocumentViewReloadReportHooks.ReportReloadFailureAsync"/> then receives.
 	/// It starts on the dispatcher thread.
 	/// </param>
 	/// <param name="reportHooks">
@@ -61,7 +61,7 @@ public static class DocumentViewReloadHooksFactory
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(decideConflictAsync);
 
-		Func<DocumentReloadResult, CancellationToken, Task>? reportFailureAsync = reportHooks?.ReportFailureAsync;
+		Func<DocumentReloadResult, CancellationToken, Task>? reportReloadFailureAsync = reportHooks?.ReportReloadFailureAsync;
 		Func<DocumentSnapshot, DocumentSnapshot, CancellationToken, Task>? reportReloadedAsync = reportHooks?.ReportReloadedAsync;
 		Func<DocumentConflictResolutionResult, CancellationToken, Task>? reportResolutionAsync = reportHooks?.ReportResolutionAsync;
 		Func<Exception, CancellationToken, Task>? reportPassFaultAsync = reportHooks?.ReportPassFaultAsync;
@@ -90,7 +90,7 @@ public static class DocumentViewReloadHooksFactory
 						}
 					),
 
-			ReportReloadFailureAsync = reportFailureAsync is null
+			ReportReloadFailureAsync = reportReloadFailureAsync is null
 				? null
 				: (result, cancellationToken) =>
 					StartOnDispatcherAsync(
@@ -98,7 +98,7 @@ public static class DocumentViewReloadHooksFactory
 
 						async () =>
 						{
-							await reportFailureAsync(result, cancellationToken).ConfigureAwait(false);
+							await reportReloadFailureAsync(result, cancellationToken).ConfigureAwait(false);
 							return true;
 						}
 					),

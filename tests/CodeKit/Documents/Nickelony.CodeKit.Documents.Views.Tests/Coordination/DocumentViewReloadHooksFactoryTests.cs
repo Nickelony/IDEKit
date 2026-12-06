@@ -74,7 +74,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 
 				reportHooks: new DocumentViewReloadReportHooks
 				{
-					ReportFailureAsync = (result, _) =>
+					ReportReloadFailureAsync = (result, _) =>
 					{
 						reported.Add(result);
 						return Task.CompletedTask;
@@ -128,7 +128,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ReloadHooks_TheFailureReportOfACallOffTheDispatcher_StartsOnTheDispatcherThread()
+	public async Task ReloadHooks_TheReloadFailureReportOfACallOffTheDispatcher_StartsOnTheDispatcherThread()
 	{
 		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
 		int reportThreadId = -1;
@@ -140,7 +140,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 
 			reportHooks: new DocumentViewReloadReportHooks
 			{
-				ReportFailureAsync = (_, _) =>
+				ReportReloadFailureAsync = (_, _) =>
 				{
 					reportThreadId = Environment.CurrentManagedThreadId;
 					return Task.CompletedTask;
