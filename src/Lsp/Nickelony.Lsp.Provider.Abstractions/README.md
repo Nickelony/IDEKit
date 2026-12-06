@@ -77,6 +77,9 @@ guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md)
   what failed.
 - **The session starts lazily** on the first request or lifecycle operation, and the `Capabilities` flags are
   `false` before the first successful start.
+- **An event is raised on the thread that reports the change.** `StartupFailed`, `WorkspaceFileWatchFailed` and
+  `CapabilitiesChanged` run synchronously there, possibly while the provider holds its startup lock, so a handler
+  returns promptly and posts UI work to the thread of its view.
 - **Read the snapshot again after `CapabilitiesChanged`**, compare it with the last one read (equal content
   means an equal snapshot), and read `IsAvailable` to show whether a session is ready. A request, an open or an
   update starts a stopped server, so a host that gates its requests on `IsAvailable` opens its documents first.

@@ -16,5 +16,9 @@ public interface ILanguageServerCapabilitiesSource
 	/// Raised when lazy startup, restart, connection loss, or a dynamic registration of the server may have changed
 	/// the capabilities.
 	/// </summary>
+	/// <remarks>
+	/// The event is raised synchronously on the thread that reports the change, possibly while the provider holds its
+	/// startup lock, so a handler returns promptly and posts UI work to the thread of its view.
+	/// </remarks>
 	event EventHandler? CapabilitiesChanged;
 }
