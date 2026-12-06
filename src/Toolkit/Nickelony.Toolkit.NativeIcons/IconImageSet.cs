@@ -74,7 +74,8 @@ public sealed class IconImageSet : IReadOnlyList<IconImage>
 	/// of exactly that size when this icon has one, with its stored bytes unchanged. Otherwise, it takes the smallest
 	/// larger square image, scaled down with <see cref="RasterImage.Resize"/>, which keeps the detail
 	/// of a small image that was drawn by hand. A non-square image feeds no size. Of several images of one size,
-	/// the deepest one is used.
+	/// the deepest one is used. A size that this method produces by scaling is stored as PNG;
+	/// <see cref="ApplicationIconWriter"/> stores the sizes below 256 of a Windows target as bitmaps.
 	/// </remarks>
 	public IconResizeResult ResizeTo(IEnumerable<int> sizes, bool allowUpscaling = false)
 	{

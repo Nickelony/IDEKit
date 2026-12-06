@@ -151,7 +151,9 @@ writer produces every size from the 1024 pixel image and the tables below tell w
 - **A size the source cannot give is reported, not invented.** The source must be at least as large as the largest size
   of a target to fill it. A smaller source gives the sizes it can, ends the target as `WrittenWithMissingSizes` and
   lists the rest in `MissingSizes`. `AllowUpscaling = true` enlarges the largest image instead and lists the sizes in
-  `UpscaledSizes`.
+  `UpscaledSizes`. The flag of the request turns upscaling on for every target. A target also enlarges when its own
+  `BundleOptions` or `ThemeOptions` set `AllowUpscaling`, so the options turn it on for one target, and the Windows
+  targets take the request flag alone.
 - **One failure stops one target.** A binary property list, an executable with no resource section or with a signature
   or layout that the writer cannot rewrite, an unwritable folder or a source image with damaged data is the outcome of its target, and the other targets are still written.
 - **A bad request writes nothing.** The writer checks the paths and the icon name of every target before it writes the
@@ -262,7 +264,13 @@ byte[] icns = IcnsCodec.Encode(sized.Icon!);
 ```
 
 - **An exact image wins.** A size that the icon holds keeps its stored bytes. Any other size scales the smallest larger
-  square image down, so the detail of a small image that was drawn by hand survives.
+  square image down, so the detail of a small image that was drawn by hand survives. A size that `ResizeTo` produces is
+  stored as PNG.
+- **A writer that takes an `IconImageSet` stores the images as given.** `ExecutableIconWriter.Replace` and
+  `IcoCodec.Encode` keep each image in the form it has, so a set from `ResizeTo` writes PNG at every size. A file with
+  PNG at the small sizes is read by every Windows version that .NET 8 runs on. `ApplicationIconWriter` stores the sizes
+  below 256 as bitmaps, the form that readers before Vista need, and PNG at 256, as the table above says; the choice
+  is internal to it.
 - **A size the icon cannot give is reported, not invented.** `IconResizeResult.MissingSizes` lists it. Passing
   `allowUpscaling: true` enlarges the largest image instead and lists the size in `UpscaledSizes`.
 - **`IcnsCodec` converts to and from an `.icns` file.** The encoder writes the PNG entries `icp4` to `icp6`, `ic07` to
