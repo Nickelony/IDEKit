@@ -1,4 +1,5 @@
 #nullable enable
+Nickelony.CodeKit.Editor.Comments.LineCommentService.ApplyEdit(Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing = Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.SpaceAfterDelimiter, Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode placement = Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode.AtLineIndentation, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 Nickelony.CodeKit.Editor.Editing.EditorSelection
 Nickelony.CodeKit.Editor.Editing.EditorSelection.CaretOffset.get -> int
 Nickelony.CodeKit.Editor.Editing.EditorSelection.CaretOffset.init -> void
@@ -1335,11 +1336,8 @@ virtual Nickelony.CodeKit.Editor.CodeEditor.SaveView() -> void
 Nickelony.CodeKit.Editor.Comments.BlockCommentService
 Nickelony.CodeKit.Editor.Comments.BlockCommentService.ApplyEdit(Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 Nickelony.CodeKit.Editor.Comments.BlockCommentService.BlockCommentService() -> void
-Nickelony.CodeKit.Editor.Comments.BlockCommentService.TryPlan(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, Nickelony.CodeKit.Text.TextRange selection, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax, out Nickelony.CodeKit.Editor.Comments.BlockCommentPlan plan) -> bool
 Nickelony.CodeKit.Editor.Comments.LineCommentService
-Nickelony.CodeKit.Editor.Comments.LineCommentService.ApplyEdit(Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing = Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.SpaceAfterDelimiter, Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode placement = Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode.AtLineIndentation, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 Nickelony.CodeKit.Editor.Comments.LineCommentService.LineCommentService() -> void
-Nickelony.CodeKit.Editor.Comments.LineCommentService.TryPlan(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, Nickelony.CodeKit.Text.TextRange selection, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing, Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode placement, out Nickelony.CodeKit.Editor.Comments.LineCommentEdit edit) -> bool
 Nickelony.CodeKit.Editor.Context.EditorContextDocument
 Nickelony.CodeKit.Editor.Context.EditorContextDocument.CaptureView() -> Nickelony.CodeKit.Editor.Context.EditorViewSnapshot!
 Nickelony.CodeKit.Editor.Context.EditorContextDocument.Changed -> System.EventHandler?

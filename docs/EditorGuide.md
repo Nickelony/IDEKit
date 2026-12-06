@@ -112,7 +112,10 @@ bool vbi = ContinuationMarkerProbe.EndsWithContinuationMarker(
 decides the indentation of the line that Enter adds, over the [comment syntax](#comment-and-string-scanning)
 of a language. `LineCommentPlanner.TryPlan` takes a `LineCommentRequest` and returns a
 `LineCommentEdit`. `BlockCommentPlanner.TryPlan` takes a `BlockCommentRequest` and returns a
-`BlockCommentPlan`.
+`BlockCommentPlan`. Both return `false` for a transformation that would leave the text as it is.
+`LineCommentService.ApplyEdit` and `BlockCommentService.ApplyEdit` plan over a snapshot of an editor and apply the
+plan through one path, and both return `true` when the text changed, or `false` with the document and its undo stack
+untouched.
 
 - **A line comment can align.** With `LineCommentRequest.Placement` set to
   `LineCommentPlacementMode.AtMinimumIndentation`, every delimiter goes after the leading run of spaces and

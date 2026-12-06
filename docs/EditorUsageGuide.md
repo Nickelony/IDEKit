@@ -153,8 +153,8 @@ The same optional target is exposed by the other editing surfaces:
 
 - `LineCommentService.ApplyEdit`, `BlockCommentService.ApplyEdit` and `DocumentFormatterService.FormatDocument` route comment
   transformations and whole-document formatting through it; the formatter receives the editor's text, and
-  `FormatDocument` throws `InvalidOperationException` before it runs the formatter when the target's content
-  differs from the editor's document.
+  `FormatDocument`, `LineCommentService.ApplyEdit` and `BlockCommentService.ApplyEdit` throw
+  `InvalidOperationException` before they edit when the target's content differs from the editor's document.
 - `CodeEditorEditingExtensions` exposes it on its replacement operations; its selection and caret helpers
   act on the editor directly, so a host that owns its documents must observe those calls and keep
   its own content in sync.

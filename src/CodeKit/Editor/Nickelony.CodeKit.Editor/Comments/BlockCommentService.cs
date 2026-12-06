@@ -8,34 +8,15 @@ namespace Nickelony.CodeKit.Editor.Comments;
 
 /// <summary>Creates and applies block-comment toggles for the selection of the document of an editor.</summary>
 /// <remarks>
-/// The plan is editor-neutral and lives in <see cref="BlockCommentPlanner"/>,
-/// which <see cref="TryPlan"/> delegates to over a snapshot. <see cref="ApplyEdit"/> applies the plan
-/// as one batch, so the editor's anchors keep the folds, bookmarks and markers of the text it leaves in place.
+/// The plan is editor-neutral and lives in <see cref="BlockCommentPlanner"/>, which <see cref="ApplyEdit"/> calls
+/// over a snapshot. <see cref="ApplyEdit"/> applies the plan as one batch, through the same path as
+/// <see cref="LineCommentService"/>, so the editor's anchors keep the folds, bookmarks and markers of the text it
+/// leaves in place.
 /// </remarks>
 public sealed class BlockCommentService
 {
 	private const string InstanceSeamJustification =
 		"A host composes the service beside LineCommentService, so its members stay instance members, and a static member would break that composition.";
-
-	/// <summary>Creates the plan of a block-comment toggle for the selection.</summary>
-	/// <param name="snapshot">A snapshot of the editor's document, which holds the selection.</param>
-	/// <param name="selection">The zero-based selection range within the document.</param>
-	/// <param name="syntax">The comment syntax of the language.</param>
-	/// <param name="plan">
-	/// The created plan when the method returns <see langword="true"/>; otherwise, the default plan.
-	/// </param>
-	/// <returns><see langword="true"/> when the toggle changes the text; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
-	/// <remarks>
-	/// The offsets of the plan are valid only for the document state at call time, so a caller that applies it later
-	/// must create it again.
-	/// </remarks>
-	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = InstanceSeamJustification)]
-	public bool TryPlan(ITextSnapshot snapshot, TextRange selection, CommentSyntax syntax, out BlockCommentPlan plan)
-	{
-		ArgumentNullException.ThrowIfNull(snapshot);
-		return BlockCommentPlanner.TryPlan(new BlockCommentRequest(snapshot, selection, syntax), out plan);
-	}
 
 	/// <summary>Toggles a block comment around the editor's current selection, as one undo step.</summary>
 	/// <param name="editor">The editor whose current selection is toggled.</param>
