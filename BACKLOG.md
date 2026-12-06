@@ -506,7 +506,7 @@ render alone. The case is rare in chat text, and no host has reported it. The fi
 list item and counts a line that is indented by that column plus at most three spaces.
 
 Done when a message with a definition under `1.  item` sets `HasDefinitions`, a line indented by four spaces outside a
-list item stays an indented code line, and a test pins each.
+list item leaves `HasDefinitions` false, and a test pins each.
 
 ### THEMING-12 - Raise `Changed` from the Avalonia `MotionPreference` when the Windows setting changes
 **Value 20 · S · feature · Nickelony.Toolkit.Theming.Avalonia**
