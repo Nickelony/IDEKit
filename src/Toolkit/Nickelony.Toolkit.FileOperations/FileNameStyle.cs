@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <summary>Which file system's naming rules a <see cref="FileNamePolicy"/> applies.</summary>
 /// <remarks>
 /// The enum can grow as the policy learns the naming rules of another file system, so a host that switches
-/// over it keeps a default branch.
+/// over it keeps a default branch. Under every style, a blank name, <c>.</c> and <c>..</c> are errors.
 /// </remarks>
 public enum FileNameStyle
 {
@@ -12,7 +12,10 @@ public enum FileNameStyle
 	/// </summary>
 	Windows = 0,
 
-	/// <summary>The rules of Linux: only the separator and NUL are invalid, and the limit counts UTF-8 bytes.</summary>
+	/// <summary>
+	/// The rules of Linux: only the separator, NUL, and an unpaired surrogate are invalid characters, and the limit
+	/// counts UTF-8 bytes.
+	/// </summary>
 	Linux = 1,
 
 	/// <summary>The rules of macOS: the Linux rules, and the colon and a leading dot draw a warning.</summary>

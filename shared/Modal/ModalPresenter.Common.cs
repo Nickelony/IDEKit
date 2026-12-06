@@ -55,8 +55,9 @@ public static partial class ModalPresenter
 	/// <summary>Shows content as a modal and returns the task of its answer.</summary>
 	/// <typeparam name="TResult">The type of the answer of the session.</typeparam>
 	/// <param name="owner">
-	/// The window the modal belongs to, or <see langword="null"/> for the active window, and without one the main window.
-	/// An Avalonia owner may be any top level, and one that is no window shows the modal as an overlay in it.
+	/// The window the modal belongs to, or <see langword="null"/> for the active window, and without one the main
+	/// window when it is shown. An Avalonia owner may be any top level, and one that is no window shows the modal as an
+	/// overlay in it.
 	/// </param>
 	/// <param name="content">The content to show.</param>
 	/// <param name="session">

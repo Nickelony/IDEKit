@@ -653,7 +653,10 @@ public sealed class EditorLayout
 		Publish();
 	}
 
-	/// <summary>Merges the tabs of a group into the strip of another group, and closes the emptied group.</summary>
+	/// <summary>
+	/// Merges the tabs of a group into the strip of another group, and closes the emptied group unless it is the only
+	/// group of the main area.
+	/// </summary>
 	/// <param name="group">The group whose tabs move.</param>
 	/// <param name="target">The group that receives them.</param>
 	/// <exception cref="ArgumentNullException">
@@ -664,8 +667,9 @@ public sealed class EditorLayout
 	/// </exception>
 	/// <remarks>
 	/// The merge follows the rule of <see cref="Move"/>: a tab whose document <paramref name="target"/> shows closes,
-	/// and the others join the end of the strip. A group that was the whole of a floating area closes the area, and the
-	/// only group of the main area leaves a new empty group behind. Merging a group into itself changes nothing.
+	/// and the others join the end of the strip. A group that was the whole of a floating area closes the area. The
+	/// only group of the main area stays in place, empty and with its id, because the main area always holds a group.
+	/// Merging a group into itself changes nothing.
 	/// </remarks>
 	public void MergeGroup(EditorGroup group, EditorGroup target)
 	{

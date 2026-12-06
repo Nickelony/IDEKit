@@ -39,9 +39,9 @@ public sealed record ModalOptions
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined mode.</exception>
 	/// <remarks>
 	/// The settings that name a window apply to the <see cref="ModalPresentationMode.Window"/> mode only. An overlay
-	/// centers itself in the owner, which is the given owner, the active window, then the main window or the single view.
-	/// An <see cref="ModalPresentationMode.Overlay"/> with no owner, or with an owner that has no adorner or overlay layer,
-	/// shows a window instead.
+	/// centers itself in the owner, which is the given owner, the active window, then the main window when it is shown,
+	/// or the single view. An <see cref="ModalPresentationMode.Overlay"/> with no owner, or with an owner that has no
+	/// adorner or overlay layer, shows a window instead.
 	/// </remarks>
 	public ModalPresentationMode Presentation
 	{

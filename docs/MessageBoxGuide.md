@@ -33,10 +33,10 @@ Enter answers the first button unless the call names another with `defaultButton
 without an answer, and a question that is risky to confirm names the second button.
 
 The Avalonia call is the same with `using Nickelony.Toolkit.MessageBox.Avalonia;`. The owner is the window the box belongs
-to; `null` means the active window of the application, then its main window, and a box with neither centers on the screen.
-An Avalonia owner may be any `TopLevel`: a `Window` owns a dialog, and a top level that is no window, such as the view
-of a single-view application, shows the box as an overlay in its overlay layer. An Avalonia host adds the theme of the
-package to its styles once, as the [theming guide](ThemingGuide.md) shows.
+to; `null` means the active window of the application, then its main window when it is shown, and a box with neither
+centers on the screen. An Avalonia owner may be any `TopLevel`: a `Window` owns a dialog, and a top level that is no
+window, such as the view of a single-view application, shows the box as an overlay in its overlay layer. An Avalonia
+host adds the theme of the package to its styles once, as the [theming guide](ThemingGuide.md) shows.
 
 ## Blocking and asynchronous calls
 

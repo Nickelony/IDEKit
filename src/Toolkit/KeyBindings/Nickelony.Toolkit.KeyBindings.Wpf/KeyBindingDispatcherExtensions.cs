@@ -50,9 +50,10 @@ public static class KeyBindingDispatcherExtensions
 	/// </item>
 	/// <item>
 	/// <description>
-	/// Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/> for events that are already handled,
-	/// other auto-repeat and AltGr events the options ignore, modifier-only strokes, IME-processed keys,
-	/// and strokes that neither complete nor continue a bound chord when no chord is in progress.
+	/// Otherwise, <see cref="KeyStrokeDispatchOutcome.NotHandled"/> for events
+	/// that are already handled, other auto-repeat and AltGr events the options ignore, modifier-only strokes,
+	/// IME-processed keys with no modifier other than Shift, and strokes that neither complete nor continue a bound
+	/// chord when no chord is in progress.
 	/// </description>
 	/// </item>
 	/// </list>

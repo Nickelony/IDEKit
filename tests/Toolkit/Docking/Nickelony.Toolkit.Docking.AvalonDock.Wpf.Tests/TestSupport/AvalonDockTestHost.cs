@@ -71,6 +71,9 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 				{
 					MenuTabs.Add(tab);
 
+					if (NoMenuTabs.Contains(tab))
+						return null;
+
 					var menu = new ContextMenu();
 
 					_ = menu.Items.Add(new MenuItem { Header = "Pin " + (string)tab.Tag! });
@@ -136,6 +139,9 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 
 	/// <summary>The tabs whose context menu the presenter asked for, in the order it asked.</summary>
 	public List<EditorTab> MenuTabs { get; } = [];
+
+	/// <summary>The tabs for which the host answers no context menu, which leaves the menu of AvalonDock.</summary>
+	public HashSet<EditorTab> NoMenuTabs { get; } = [];
 
 	/// <summary>The tabs that the library marks as unsaved.</summary>
 	public HashSet<EditorTab> Dirty { get; } = [];

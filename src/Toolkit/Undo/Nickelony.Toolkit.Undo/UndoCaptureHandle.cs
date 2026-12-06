@@ -22,13 +22,19 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 
 	/// <summary>Records one entry for the change that was made since the capture began.</summary>
 	/// <returns>
-	/// <see langword="true"/> when an entry was recorded; <see langword="false"/> when the state is unchanged.
+	/// <see langword="true"/> when the state changed and the history received the entry; otherwise,
+	/// <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The capture was committed or disposed already.</exception>
 	/// <exception cref="ArgumentException">
 	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker and the state changed. Nothing is
 	/// recorded, and the capture is finished.
 	/// </exception>
+	/// <remarks>
+	/// The history takes the entry as <see cref="UndoHistory.Record"/> does, so a commit made while an undo or a redo
+	/// runs in the same async flow returns <see langword="true"/> and records nothing, and so does a commit to a
+	/// history whose <see cref="UndoHistoryOptions.MaxDepth"/> is zero.
+	/// </remarks>
 	public bool Commit()
 	{
 		if (Interlocked.Exchange(ref _isFinished, 1) != 0)

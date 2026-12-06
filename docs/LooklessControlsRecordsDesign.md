@@ -107,7 +107,7 @@ same way. The [modal guide](ModalGuide.md) owns the presentations, the owner rul
   in the neutral `Nickelony.Toolkit.Modal` package beside the roles.
 - **The settings that name a window apply to `Window` only.** They are the window members of `ModalOptions`, and their
   docs say so. The overlay centers itself in the owner and uses the owner rule of the window: the given owner, the
-  active window, then the main window or the single view.
+  active window, then the main window when it is shown, or the single view.
 - **The overlay has keys of its own.** `ModalResourceKeys` declares the dimming brush, the frame and the caption, and
   every variant defines them, HighContrast included. The dimming brush is translucent so the owner stays readable
   behind the box.

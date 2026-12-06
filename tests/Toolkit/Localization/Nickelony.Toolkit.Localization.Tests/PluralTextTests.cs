@@ -320,6 +320,24 @@ public sealed class PluralTextTests
 	}
 
 	[TestMethod]
+	public void GetPluralText_AFallbackSiblingOfTheLoadedRegion_NamesTheLanguageOfTheFile()
+	{
+		const string portuguese = """{ "Files": { "one": "{0} ficheiro", "other": "{0} ficheiros" } }""";
+
+		var localizer = new Localizer(
+			new FakeLocalizationFileSource().With("pt-BR", "App", """{ "Title": "Arquivos" }""").With("pt-PT", "App", portuguese),
+			new LocalizerOptions { FallbackLanguageTag = "pt-PT" }
+		);
+
+		Assert.IsTrue(localizer.LoadLanguage("pt-BR"));
+
+		PluralText text = localizer.GetPluralText("App.Files");
+
+		Assert.AreEqual("pt-PT", text.LanguageTag, "A fallback of the same language that is no parent keeps its own rule.");
+		Assert.AreEqual("0 ficheiros", text.Format(0, CultureInfo.InvariantCulture));
+	}
+
+	[TestMethod]
 	public void GetPluralText_AnEarlierFileWithFormsButNoOther_IsReportedOnceAsAMissingOtherForm()
 	{
 		FakeLocalizationFileSource source = new FakeLocalizationFileSource()

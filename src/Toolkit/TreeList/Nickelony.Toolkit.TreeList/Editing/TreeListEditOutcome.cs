@@ -22,8 +22,11 @@ public enum TreeListEditOutcome
 	Canceled = 4,
 
 	/// <summary>
-	/// The box closed with nothing to apply: a rename to the same name or a blank new name.
+	/// The box closed with nothing to apply: a rename to the same name, or a blank name for a new item.
 	/// </summary>
+	/// <remarks>
+	/// A rename to a blank name is validated and committed like any other name, so the policy decides it.
+	/// </remarks>
 	Unchanged = 5,
 
 	/// <summary>No edit was open, or a commit was already running; nothing changed.</summary>

@@ -99,10 +99,15 @@ public sealed record DragOptions
 	}
 
 	/// <summary>
-	/// The reason shown when a policy throws, in place of the message of the exception, which goes to the fault report;
-	/// defaults to "This drop could not be checked.".
+	/// The reason shown when the <see cref="IDropPolicy.Decide"/> of a policy or its deferred answer throws,
+	/// in place of the message of the exception, which goes to the fault report; defaults to "This drop
+	/// could not be checked.".
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// An <see cref="IDropPolicy.DropAsync"/> that throws ends the drop as <see cref="TransferOutcome.Failed"/>,
+	/// and the result carries the exception and its message.
+	/// </remarks>
 	public string CheckFailedText
 	{
 		get => _checkFailedText;

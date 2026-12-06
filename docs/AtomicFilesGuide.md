@@ -328,8 +328,9 @@ AtomicFolderReplaceResult result = await new AtomicFolderReplacer().ReplaceAsync
 | `RolledBack` | the old content, put back | is where the caller left it |
 | `RollbackFailed` | nothing; the old content waits at `BackupFolderPath` | is where the caller left it |
 
-- **`GetStagedFolderPath` names a hidden sibling of the destination.** A rename cannot cross a volume, so the staged
-  folder is on the volume of the destination.
+- **`GetStagedFolderPath` names a sibling of the destination.** A rename cannot cross a volume, so the staged
+  folder is on the volume of the destination. Its name starts with a dot, which hides it on Linux and macOS but not
+  on Windows.
 - **A move that fails with a sharing violation or an access refusal runs again** after a short delay, a bounded number of
   times, as `SharingViolationRetry` does for a file. A process that works in the folder, or holds a file of it open, keeps the
   move failing, and the old folder stays; [`FileHolderLocator`](#who-holds-a-file) names the process.

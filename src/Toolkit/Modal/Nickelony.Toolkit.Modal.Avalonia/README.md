@@ -47,7 +47,7 @@ bool confirmed = await ModalPresenter.ShowAsync(
 
 ## Remarks
 
-- **The owner may be any top level.** A `Window` owns a dialog, and a top level that is no window, such as the view of a single-view application, shows the modal as an overlay in its overlay layer. A `null` owner means the active window of the application, then its main window or its single view.
+- **The owner may be any top level.** A `Window` owns a dialog, and a top level that is no window, such as the view of a single-view application, shows the modal as an overlay in its overlay layer. A `null` owner means the active window of the application, then its main window when it is shown, or its single view.
 - **The overlay lives in the overlay layer of the owner.** It dims the owner with the key `ModalOverlayBackground`, disables the content behind it so automation reaches nothing there, cycles Tab inside the content and reports a dialog named by the caption.
 - **Enter and Escape answer by role.** A window answers through the default and cancel buttons of the window, and an overlay clicks the focused button, or the first enabled button with the default role, on Enter and the first enabled button with the cancel role on Escape.
 - **The overlay keeps the keys of the modal inside it.** A key that no element used never reaches the owner, except the keys that type text and move the focus.

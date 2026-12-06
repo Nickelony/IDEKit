@@ -39,10 +39,11 @@ that targets every system, while a call of `Recycle` or `RecycleAsync` outside a
 - **`Recycle` returns where the item went.** `RecycledPath` is the full path of the item inside the recycle bin, which the
   shell reports for the item it recycled (the `$R...` item under `$Recycle.Bin`). A host that backs `IFileTrash`
   returns it as the token of `MoveToTrash`.
-- **`CanRecycle` predicts the answer from the drive type.** A fixed drive of Windows can recycle, and a share, a
-  removable drive, a path that is not rooted, a `null` or blank path and a system that this version cannot recycle on
-  (today every system other than Windows) cannot. It never throws for a path, because `false` is its answer there. The
-  answer is a prediction, so a call that it accepts can still end as `Refused` or `Failed`.
+- **`CanRecycle` predicts the answer from the drive type.** A fixed drive of Windows can recycle, and so can a
+  relative path while the current directory is on one. A share, a removable drive, a `null` or blank path, and a system
+  that this version cannot recycle on (today every system other than Windows) cannot. It never throws for a path,
+  because `false` is its answer there. The answer is a prediction, so a call that it accepts can still end as
+  `Refused` or `Failed`.
 - **A caller error throws.** A blank path and a missing item make `Recycle` and `RecycleAsync` throw, and so does a
   system that is not Windows, with `PlatformNotSupportedException`. They check the system after the blank path and
   before the existence of the item, so the exception does not depend on the path, nothing is touched, and
