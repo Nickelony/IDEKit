@@ -198,6 +198,9 @@ list.
   nowhere else. The drop indicator and its text carry the feedback over another window.
 - **The preview takes its look from the source once.** The presenter reads each key of `DragPreview` on the element that
   starts the drag, so an override on an ancestor of the source reaches the preview window, which does not inherit from it.
+- **The owner disposes the presenter.** `DragPreviewPresenter` owns a timer, a subscription and a window while a preview
+  is open, so it is `IDisposable`. `Dispose` closes an open preview, and `Show` after `Dispose` throws
+  `ObjectDisposedException`. A host that shows one preview for each drag closes it in a `finally` or a `using`.
 
 ## Threads
 

@@ -277,6 +277,10 @@ of the pointer. `DragPreviewPresenter` owns it in each engine package:
   the system cursor on Windows, Quartz on macOS, and `XQueryPointer` under X11.
 - **The preview is created once for each drag.** The pointer moving only moves it. A test counts template
   applications.
+- **The owner of the presenter disposes it.** The presenter owns a timer, a subscription and a window while a
+  preview is open, so it is `IDisposable`: `Dispose` closes an open preview, and `Show` after `Dispose` throws
+  `ObjectDisposedException`. `Close` after `Dispose` does nothing, because a drag that is still running ends after its
+  owner went.
 - **The preview captures the source's keys at the drag start.** A separate window gets the keys of the theme
   dictionary and the overrides in `Application.Resources`. It does not get an override that an ancestor of the
   source sets. The presenter therefore reads each `DragPreview` key once, on the source element, when the drag

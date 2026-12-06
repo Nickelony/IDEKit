@@ -14,6 +14,7 @@ Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreviewModel.Items.get -> System.Coll
 Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreviewModel.Label.get -> string!
 Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreviewPresenter
 Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreviewPresenter.Close() -> void
+Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreviewPresenter.Dispose() -> void
 Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreviewPresenter.DragPreviewPresenter() -> void
 Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreviewPresenter.Show(Avalonia.Controls.Control! owner, Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreviewModel! model, Avalonia.Controls.Templates.IDataTemplate? contentTemplate = null) -> void
 Nickelony.Toolkit.DragAndDrop.Avalonia.DropHighlight
