@@ -17,7 +17,12 @@ namespace Nickelony.Lsp.Protocol;
 public sealed record ProgressParams(string Token, WorkDoneProgressPayload Value);
 
 /// <summary>Represents one work-done progress report: the start of the work, a step of it, or its end.</summary>
-/// <param name="Kind">The report kind as the protocol spells it: <c>begin</c>, <c>report</c> or <c>end</c>.</param>
+/// <param name="Kind">
+/// The report kind as the protocol spells it: <c>begin</c>, <c>report</c> or <c>end</c>.
+/// The payload of a <see cref="ProgressParams"/> that is read always carries one of them, because its converter
+/// drops any other value. A host of <c>Nickelony.Lsp.Provider</c> gets the typed <c>WorkDoneProgressKind</c>
+/// on <c>WorkDoneProgress</c>.
+/// </param>
 /// <param name="Title">
 /// The title of the work, which a <c>begin</c> report carries, or <see langword="null"/> when the report has none.
 /// </param>
