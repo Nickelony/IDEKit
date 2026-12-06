@@ -165,6 +165,10 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
 - **`QueryDebounceDelay` sets how long typed text rests before a query.** A mode that costs a request to a
   server returns a longer delay than the controller's, and `null`, the default, keeps the delay of the
   controller.
+- **`ItemsChanged` asks the controller for a new list.** A provider whose candidates change by themselves, such as
+  `FileQuickPickProvider` after a file was created, raises it on any thread. The controller listens while the
+  provider is the mode of the open session and maps each raise to `RequestRefresh`; the default event is never
+  raised, so a provider that does not implement it needs no change.
 - **`InitialActiveKey` names the item that starts active.** The controller reads it when the first answer of a
   session arrives and starts on that item, or on the first selectable item when no row has the key. Later
   answers keep the active item, and `null`, the default, names none.
@@ -265,7 +269,7 @@ which is the thread that created the controller, except `RequestRefresh`.
 | `AcceptAsync(openToSide)` | Waits for the answer to the typed text, closes the session, then calls the provider. `openToSide: true` sets `QuickPickAcceptRequest.OpenToSide` for the provider, as Ctrl+Enter or a Ctrl-click does in the window. |
 | `Dismiss()` | Ends the session without an accept and cancels the preview. |
 | `Refresh()` | Runs the query again and keeps the item that is active when the answer arrives, unless typed text still waits for its answer. |
-| `RequestRefresh()` | Asks for `Refresh()` from any thread, such as the pool thread that raises `FilesChanged`; the dispatcher thread runs it, and a disposed controller ignores it. |
+| `RequestRefresh()` | Asks for `Refresh()` from any thread, such as the pool thread that raises `ItemsChanged`, which the controller already maps for the open mode; the dispatcher thread runs it, and a disposed controller ignores it. |
 
 - **A newer text never lets an older answer show.** The controller cancels the query in flight and drops its
   answer, and the list keeps the rows of the last answer until the new one arrives.

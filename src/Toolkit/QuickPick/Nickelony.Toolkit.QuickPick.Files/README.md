@@ -42,7 +42,7 @@ controller.Open();
 
 - **The first query walks the roots on a pool thread.** After that, the list follows one file watcher per root, and a query never walks.
 - **A host with a document store passes the store's comparison.** Pass `store.Options.IdentityPolicy.DefaultPathComparison`, so the list and the documents agree on which paths are one file.
-- **`FilesChanged` is raised on a pool thread.** A host calls `QuickPickController.RequestRefresh` from its handler, which refreshes on the dispatcher thread.
+- **The list refreshes by itself while its mode is open.** The provider raises `ItemsChanged` on a pool thread, and the `QuickPickController` that offers it refreshes on the dispatcher thread; `FilesChanged` is raised with it for a host that reacts in another way.
 - **The list is bounded.** It holds at most `FileQuickPickOptions.MaxFiles` files.
 - **The options bring a host in.** `HonorGitIgnore` keeps what the `.gitignore` files name out of the list, `EntryFilter` shows only the entries that a filter of the host shows at full strength, `GetRecentlyOpenedPaths` adds the files the host opened by other means to the recently opened group, and `FileSystem` with `CreateWatcher` lists a virtual or remote file system.
 

@@ -13,6 +13,7 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 	private QuickPickFilterMode _filterMode = QuickPickFilterMode.Fuzzy;
 	private QuickPickGroup? _recentGroup;
 	private string _emptyText = "No matching results";
+	private EventHandler? _itemsChanged;
 
 	/// <summary>The items the default answer returns.</summary>
 	public List<QuickPickItem> Items { get; } = [];
@@ -132,6 +133,27 @@ internal sealed class ScriptedQuickPickProvider(string prefix = "", string name 
 		get => RecentGroupFault is null ? _recentGroup : throw RecentGroupFault;
 		set => _recentGroup = value;
 	}
+
+	/// <summary>How many handlers listen to <see cref="ItemsChanged"/> now.</summary>
+	public int ItemsChangedListenerCount { get; private set; }
+
+	public event EventHandler? ItemsChanged
+	{
+		add
+		{
+			_itemsChanged += value;
+			ItemsChangedListenerCount++;
+		}
+
+		remove
+		{
+			_itemsChanged -= value;
+			ItemsChangedListenerCount--;
+		}
+	}
+
+	/// <summary>Raises <see cref="ItemsChanged"/>, as a provider whose candidates changed does.</summary>
+	public void RaiseItemsChanged() => _itemsChanged?.Invoke(this, EventArgs.Empty);
 
 	public Task<IReadOnlyList<QuickPickItem>> GetItemsAsync(QuickPickRequest request, CancellationToken cancellationToken = default)
 	{

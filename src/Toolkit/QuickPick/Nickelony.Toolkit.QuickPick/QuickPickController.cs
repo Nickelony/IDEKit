@@ -86,6 +86,10 @@ public sealed class QuickPickController : IDisposable
 
 	private IQuickPickProvider _mode;
 
+	// The provider whose ItemsChanged the controller listens to: the mode of the open session, and none while no session is open.
+	private IQuickPickProvider? _listenedMode;
+	private readonly EventHandler _handleItemsChanged;
+
 	private string _text = string.Empty;
 	private string _query = string.Empty;
 
@@ -204,6 +208,7 @@ public sealed class QuickPickController : IDisposable
 		_queryDebouncer = new DispatcherDebouncer(_options.QueryDebounceDelay, _dispatcher);
 		_busyDebouncer = new DispatcherDebouncer(_options.BusyDelay, _dispatcher);
 		_mode = _resolver.Default;
+		_handleItemsChanged = (_, _) => RequestRefresh();
 	}
 
 	/// <summary>The state the controller last published.</summary>
@@ -327,8 +332,8 @@ public sealed class QuickPickController : IDisposable
 
 	/// <summary>Asks for <see cref="Refresh"/> from any thread, which runs on the dispatcher thread.</summary>
 	/// <remarks>
-	/// A provider event that arrives on a pool thread, such as the <c>FilesChanged</c> event of the files provider,
-	/// calls this member directly. The refresh runs when the dispatcher thread pumps its context, and a controller
+	/// A provider event that arrives on a pool thread calls this member directly, as the controller does for
+	/// <see cref="IQuickPickProvider.ItemsChanged"/> of the mode of the open session. The refresh runs when the dispatcher thread pumps its context, and a controller
 	/// that is disposed or whose thread is gone ignores it. Requests that arrive before the dispatcher runs the posted
 	/// refresh share it, so a burst of events costs one query.
 	/// </remarks>
@@ -526,6 +531,25 @@ public sealed class QuickPickController : IDisposable
 	{
 		_text = text;
 		(_mode, _query) = _resolver.Resolve(text);
+
+		ListenToMode();
+	}
+
+	// The controller refreshes by itself when the open mode says its candidates changed, and stops listening when the mode stops being the open one.
+	private void ListenToMode()
+	{
+		IQuickPickProvider? wanted = _isOpen ? _mode : null;
+
+		if (ReferenceEquals(_listenedMode, wanted))
+			return;
+
+		if (_listenedMode is { } previous)
+			CallbackContainment.TryRun(() => previous.ItemsChanged -= _handleItemsChanged, ReportFault);
+
+		_listenedMode = wanted;
+
+		if (wanted is not null)
+			CallbackContainment.TryRun(() => wanted.ItemsChanged += _handleItemsChanged, ReportFault);
 	}
 
 	private void ChangeText(string text, bool startNow)
@@ -999,6 +1023,8 @@ public sealed class QuickPickController : IDisposable
 		_rows = [];
 		_activeRowIndex = -1;
 		_mode = _resolver.Default;
+
+		ListenToMode();
 	}
 
 	private void StartBusyTimer(int generation)

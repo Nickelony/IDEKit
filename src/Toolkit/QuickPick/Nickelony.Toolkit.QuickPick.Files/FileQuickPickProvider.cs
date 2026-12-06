@@ -20,8 +20,8 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// <para>
 /// The first query walks the roots on a pool thread, so the first list can take a moment
 /// while the query reports a busy state. After that, the list follows a file watcher per root, and a query never walks.
-/// <see cref="FilesChanged"/> tells the host to call <c>QuickPickController.RequestRefresh</c>. The list holds
-/// at most <see cref="FileQuickPickOptions.MaxFiles"/> files.
+/// <see cref="ItemsChanged"/> makes a <see cref="QuickPickController"/> refresh while this mode is open, so the host
+/// wires nothing. The list holds at most <see cref="FileQuickPickOptions.MaxFiles"/> files.
 /// </para>
 /// <para>
 /// The provider is thread-safe apart from what <see cref="IQuickPickProvider"/> asks of the dispatcher thread.
@@ -129,7 +129,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		_options = options;
 		_reportFault = reportFault;
 
-		_tracker.Changed += (_, _) => FilesChanged?.Invoke(this, EventArgs.Empty);
+		_tracker.Changed += (_, _) => RaiseChanged();
 	}
 
 	/// <summary>
@@ -137,11 +137,19 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	/// were walked again.
 	/// </summary>
 	/// <remarks>
-	/// A host that keeps the quick pick open calls <c>QuickPickController.RequestRefresh</c>,
-	/// which refreshes on the dispatcher thread and keeps the active item when the new list
-	/// still holds it. A handler that throws is contained and reported.
+	/// A <see cref="QuickPickController"/> needs no handler: it refreshes through <see cref="ItemsChanged"/>, which
+	/// is raised with this event, and keeps the active item when the new list still holds it.
+	/// A host that reacts to a change of the files in another way subscribes here. A handler that throws is contained
+	/// and reported, and does not keep <see cref="ItemsChanged"/> from being raised.
 	/// </remarks>
 	public event EventHandler? FilesChanged;
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// Raised on a pool thread together with <see cref="FilesChanged"/>, before it. A handler that throws is
+	/// contained and reported.
+	/// </remarks>
+	public event EventHandler? ItemsChanged;
 
 	/// <inheritdoc/>
 	public string Prefix => string.Empty;
@@ -205,6 +213,13 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	public void Dispose() => _tracker.Dispose();
 
 	private static void Ignore(Exception exception) { }
+
+	// Each event contains its own handler failure, so a handler of FilesChanged that throws cannot keep the controller from refreshing.
+	private void RaiseChanged()
+	{
+		CallbackContainment.TryRun(() => ItemsChanged?.Invoke(this, EventArgs.Empty), _reportFault);
+		CallbackContainment.TryRun(() => FilesChanged?.Invoke(this, EventArgs.Empty), _reportFault);
+	}
 
 	private static FileListTracker CreateTracker(
 		IReadOnlyList<string> rootFolderPaths,

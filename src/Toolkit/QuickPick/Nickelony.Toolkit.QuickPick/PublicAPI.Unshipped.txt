@@ -7,6 +7,7 @@ Nickelony.Toolkit.QuickPick.IQuickPickProvider.FilterMode.get -> Nickelony.Toolk
 Nickelony.Toolkit.QuickPick.IQuickPickProvider.GetFilterText(string! query) -> string!
 Nickelony.Toolkit.QuickPick.IQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!
 Nickelony.Toolkit.QuickPick.IQuickPickProvider.InitialActiveKey.get -> string?
+Nickelony.Toolkit.QuickPick.IQuickPickProvider.ItemsChanged -> System.EventHandler?
 Nickelony.Toolkit.QuickPick.IQuickPickProvider.Name.get -> string!
 Nickelony.Toolkit.QuickPick.IQuickPickProvider.OnDeactivated() -> void
 Nickelony.Toolkit.QuickPick.IQuickPickProvider.Placeholder.get -> string!

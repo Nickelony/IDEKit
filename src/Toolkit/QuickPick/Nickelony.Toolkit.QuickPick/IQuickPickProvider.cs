@@ -87,6 +87,23 @@ public interface IQuickPickProvider
 	/// </remarks>
 	TimeSpan? QueryDebounceDelay => null;
 
+	/// <summary>
+	/// Raised when the candidates of the provider changed, so the controller asks the provider again; the default
+	/// never raises it.
+	/// </summary>
+	/// <remarks>
+	/// The controller listens while the provider is the mode of the open session, and maps each raise to
+	/// <see cref="QuickPickController.RequestRefresh"/>, so the event may be raised on any thread, the active item stays when
+	/// the new answer holds it, and a burst of raises costs one query. A provider whose candidates never change
+	/// by themselves leaves the default alone, and a host that watches such a provider calls
+	/// <see cref="QuickPickController.RequestRefresh"/> itself.
+	/// </remarks>
+	event EventHandler? ItemsChanged
+	{
+		add { }
+		remove { }
+	}
+
 	/// <summary>Returns the part of the typed query that the controller filters and ranks the items by.</summary>
 	/// <param name="query">The text typed after the prefix.</param>
 	/// <returns>The part to filter by; the default is the whole query.</returns>
