@@ -163,11 +163,24 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 	}
 
 	// A canceled token ends the task at once, and the callback is skipped when the thread reaches it, so a caller that abandons a call
-	// does not wait for a busy dispatcher thread.
+	// does not wait for a busy dispatcher thread. The call is claimed once, by the token or by the thread, so a token that is canceled while
+	// the callback runs ends nothing and the task takes the result or the fault of the callback.
 	private Task<TResult> MarshalAsync<TResult>(Func<TResult> callback, CancellationToken cancellationToken = default)
 	{
+		const int Pending = 0;
+		const int Started = 1;
+		const int Canceled = 2;
+
 		var completion = new TaskCompletionSource<TResult>(TaskCreationOptions.RunContinuationsAsynchronously);
-		CancellationTokenRegistration registration = cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken));
+		int state = Pending;
+
+		CancellationTokenRegistration registration = cancellationToken.Register(
+			() =>
+			{
+				if (Interlocked.CompareExchange(ref state, Canceled, Pending) == Pending)
+					completion.TrySetCanceled(cancellationToken);
+			}
+		);
 
 		bool posted = TryPost(
 			_context,
@@ -177,9 +190,14 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 				try
 				{
 					if (cancellationToken.IsCancellationRequested)
-						completion.TrySetCanceled(cancellationToken);
-					else if (!completion.Task.IsCompleted)
+					{
+						if (Interlocked.CompareExchange(ref state, Canceled, Pending) == Pending)
+							completion.TrySetCanceled(cancellationToken);
+					}
+					else if (Interlocked.CompareExchange(ref state, Started, Pending) == Pending)
+					{
 						completion.TrySetResult(callback());
+					}
 				}
 				catch (Exception exception)
 				{

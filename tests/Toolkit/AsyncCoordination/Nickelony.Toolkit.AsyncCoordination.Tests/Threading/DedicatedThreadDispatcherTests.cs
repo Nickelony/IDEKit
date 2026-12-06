@@ -110,6 +110,71 @@ public sealed class DedicatedThreadDispatcherTests
 	}
 
 	[TestMethod]
+	public async Task InvokeAsync_WithATokenCanceledWhileTheCallbackRuns_TheTaskTakesTheFaultOfTheCallback()
+	{
+		using var dispatcher = new DedicatedThreadDispatcher();
+		using var release = new ManualResetEventSlim();
+		using var cancellation = new CancellationTokenSource();
+
+		var started = new TaskCompletionSource();
+
+		Task call = dispatcher.InvokeAsync(
+			() =>
+			{
+				started.SetResult();
+				release.Wait(s_timeout);
+
+				throw new InvalidOperationException("from the callback");
+			},
+
+			cancellation.Token
+		);
+
+		await started.Task.WaitAsync(s_timeout);
+		await cancellation.CancelAsync();
+
+		Assert.IsFalse(call.IsCompleted, "The callback already runs, so the token ends nothing.");
+
+		release.Set();
+
+		InvalidOperationException failure = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => call.WaitAsync(s_timeout));
+
+		Assert.AreEqual("from the callback", failure.Message);
+	}
+
+	[TestMethod]
+	public async Task InvokeAsync_WithATokenCanceledWhileTheCallbackRuns_TheTaskCompletesWhenTheCallbackReturns()
+	{
+		using var dispatcher = new DedicatedThreadDispatcher();
+		using var release = new ManualResetEventSlim();
+		using var cancellation = new CancellationTokenSource();
+
+		var started = new TaskCompletionSource();
+		int ran = 0;
+
+		Task call = dispatcher.InvokeAsync(
+			() =>
+			{
+				started.SetResult();
+				release.Wait(s_timeout);
+
+				ran++;
+			},
+
+			cancellation.Token
+		);
+
+		await started.Task.WaitAsync(s_timeout);
+		await cancellation.CancelAsync();
+
+		release.Set();
+
+		await call.WaitAsync(s_timeout);
+
+		Assert.AreEqual(1, ran);
+	}
+
+	[TestMethod]
 	public async Task InvokeAsync_WithATokenCanceledWhileTheThreadIsBusy_CancelsTheTaskAtOnceAndSkipsTheCallback()
 	{
 		using var dispatcher = new DedicatedThreadDispatcher();

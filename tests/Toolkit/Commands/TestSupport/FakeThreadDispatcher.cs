@@ -127,8 +127,21 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 
 		Interlocked.Increment(ref _marshaledCalls);
 
+		const int Pending = 0;
+		const int Started = 1;
+		const int Canceled = 2;
+
 		var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-		CancellationTokenRegistration registration = cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken));
+		int state = Pending;
+
+		// The call is claimed once, by the token or by the thread, so a token canceled while the callback runs ends nothing.
+		CancellationTokenRegistration registration = cancellationToken.Register(
+			() =>
+			{
+				if (Interlocked.CompareExchange(ref state, Canceled, Pending) == Pending)
+					completion.TrySetCanceled(cancellationToken);
+			}
+		);
 
 		// The token is that of the call, which must not stop the queue from taking the work that skips the callback.
 		_queue.Add(
@@ -137,11 +150,15 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 				try
 				{
 					if (cancellationToken.IsCancellationRequested)
-						completion.TrySetCanceled(cancellationToken);
-					else
+					{
+						if (Interlocked.CompareExchange(ref state, Canceled, Pending) == Pending)
+							completion.TrySetCanceled(cancellationToken);
+					}
+					else if (Interlocked.CompareExchange(ref state, Started, Pending) == Pending)
+					{
 						callback();
-
-					completion.TrySetResult();
+						completion.TrySetResult();
+					}
 				}
 				catch (Exception exception)
 				{

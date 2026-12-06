@@ -20,7 +20,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 [SuppressMessage(
 	"ApiDesign",
 	"RS0026:Do not add multiple public overloads with optional parameters",
-	Justification = "The two InvokeAsync overloads end in the same optional token and differ in their callback, so no call binds to the other."
+	Justification = "A call binds by the shape of its callback, and the default member reaches the void overload through a block-bodied lambda, so neither overload calls itself."
 )]
 public interface IUiDispatcher
 {

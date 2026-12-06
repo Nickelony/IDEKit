@@ -470,6 +470,62 @@ public sealed class SynchronizationContextDispatcherTests
 	}
 
 	[TestMethod]
+	public void InvokeAsync_OnAnotherThread_WithATokenCanceledWhileTheCallbackRuns_TheTaskTakesTheFaultOfTheCallback()
+	{
+		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
+		using var cancellation = new CancellationTokenSource();
+
+		Task task = Task.CompletedTask;
+
+		RunOnDedicatedThread(
+			() => task = dispatcher.InvokeAsync(
+				() =>
+				{
+					// The callback runs, so the token can no longer cancel the call.
+					cancellation.Cancel();
+					throw new FormatException();
+				},
+
+				cancellation.Token
+			)
+		);
+
+		owner.PumpUntilIdle();
+
+		Assert.IsTrue(task.IsFaulted, "A callback that started ends the call with its own outcome.");
+		Assert.IsInstanceOfType<FormatException>(task.Exception!.InnerException);
+	}
+
+	[TestMethod]
+	public void InvokeAsync_OnAnotherThread_WithATokenCanceledWhileTheCallbackRuns_TheTaskCompletesWhenTheCallbackReturns()
+	{
+		using var owner = new FakePumpedUiThread(installSynchronizationContext: true);
+		var dispatcher = new SynchronizationContextDispatcher(TimeProvider.System);
+		using var cancellation = new CancellationTokenSource();
+
+		int ran = 0;
+		Task task = Task.CompletedTask;
+
+		RunOnDedicatedThread(
+			() => task = dispatcher.InvokeAsync(
+				() =>
+				{
+					cancellation.Cancel();
+					ran++;
+				},
+
+				cancellation.Token
+			)
+		);
+
+		owner.PumpUntilIdle();
+
+		Assert.AreEqual(1, ran);
+		Assert.IsTrue(task.IsCompletedSuccessfully);
+	}
+
+	[TestMethod]
 	public void InvokeAsync_OnTheOwnerThread_FaultsTheTaskWhenTheCallbackThrows()
 	{
 		using var scope = new ContextScope(new RecordingSynchronizationContext());
