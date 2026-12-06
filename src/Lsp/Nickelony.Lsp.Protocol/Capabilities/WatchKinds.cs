@@ -2,7 +2,7 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Selects the file events that a watcher registered by the server wants to hear about.</summary>
 /// <remarks>
-/// The values match the protocol's <c>WatchKind</c> flags. A watcher that states no kind wants every kind.
+/// The values match the protocol's <c>WatchKind</c> flags. A watcher that states no kind wants <see cref="All"/>.
 /// </remarks>
 [Flags]
 public enum WatchKinds
