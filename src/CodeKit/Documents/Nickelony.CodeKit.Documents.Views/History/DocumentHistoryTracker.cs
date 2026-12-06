@@ -243,21 +243,29 @@ public sealed class DocumentHistoryTracker : IDisposable
 		return new DocumentTextUndoEntry(histories: this, documentUri, description, beforeText, afterText);
 	}
 
-	/// <summary>Reads the text of a document after every view published what it holds back.</summary>
+	/// <summary>Publishes what every view of the document holds back, then reads its text.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
-	/// <param name="cancellationToken">A token that can cancel the read.</param>
+	/// <param name="cancellationToken">A token that can cancel the publication before the views' final check.</param>
 	/// <returns>
 	/// The text the store holds, or <see langword="null"/> when the store does not track the document or a view holds
 	/// an edit it cannot publish.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
-	public async ValueTask<string?> ReadTextAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the final check of the views, so the text may lack what
+	/// they still hold back.
+	/// </exception>
+	public async ValueTask<string?> PublishAndReadTextAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
 		DocumentViewCoordinatorPublicationResult published = await _coordinator
 			.PublishPendingEditsAsync(documentUri, cancellationToken)
 			.ConfigureAwait(false);
+
+		// A canceled publication says nothing about the views, so the text is not read as if they had nothing to publish.
+		if (published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Canceled)
+			throw new OperationCanceledException(cancellationToken);
 
 		return published.Snapshot?.Content;
 	}
@@ -392,7 +400,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 		try
 		{
-			_ = await ReadTextAsync(documentUri, cancellationToken).ConfigureAwait(false);
+			_ = await PublishAndReadTextAsync(documentUri, cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{

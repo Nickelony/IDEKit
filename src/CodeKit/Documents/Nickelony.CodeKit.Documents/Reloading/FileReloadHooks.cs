@@ -93,12 +93,12 @@ public sealed class FileReloadHooks<TDecision>
 
 	/// <summary>
 	/// Reports the exception that faulted a pass started by
-	/// <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFilesAsync"/>, or <see langword="null"/> to
+	/// <see cref="FileReloadCoordinator{TDecision}.StartOrJoinObservedPassAsync"/>, or <see langword="null"/> to
 	/// report nothing.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// It is called only for a pass that <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFilesAsync"/>
+	/// It is called only for a pass that <see cref="FileReloadCoordinator{TDecision}.StartOrJoinObservedPassAsync"/>
 	/// started, and not for one that ends by cancellation; the caller of a pass that
 	/// <see cref="FileReloadCoordinator{TDecision}.ProcessQueuedFilesAsync"/> started receives the exception itself.
 	/// The files that the pass had not reloaded stay queued either way.

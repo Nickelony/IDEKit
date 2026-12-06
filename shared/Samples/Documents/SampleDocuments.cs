@@ -103,7 +103,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 			reportHooks: new DocumentViewReloadReportHooks
 			{
-				ReportFailureAsync = (result, _) => ReportAsync($"Reload failed: {result.Outcome}"),
+				ReportReloadFailureAsync = (result, _) => ReportAsync($"Reload failed: {result.Outcome}"),
 				ReportReloadedAsync = ReportReloadedAsync,
 				ReportResolutionAsync = ReportResolutionAsync,
 				ReportPassFaultAsync = (exception, _) => ReportAsync($"Reload failed: {exception.Message}"),

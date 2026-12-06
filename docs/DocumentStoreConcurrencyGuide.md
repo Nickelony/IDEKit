@@ -200,18 +200,19 @@ var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
         }));
 
 reloads.QueueFiles(changedPaths);
-_ = reloads.StartProcessingQueuedFilesAsync(lifetime);
+_ = reloads.StartOrJoinObservedPassAsync(lifetime);
 ```
 
-`StartProcessingQueuedFilesAsync` starts the pass without waiting for it, and observes it: a hook that throws
-faults the pass, and the exception reaches `FileReloadHooks.ReportPassFaultAsync` (the factory sets it from
-the `ReportPassFaultAsync` of its `DocumentViewReloadReportHooks`) instead of an unobserved task. A canceled
-pass is no fault. The files that the pass had not reloaded stay queued, and the task it returns never faults,
-so a host that shuts down awaits it. A coordinator whose hooks set no `ReportPassFaultAsync` drops the fault,
-so a host that wants to see it sets the hook, as the example does. The hook is not serialized: a report can
-run while a later pass reports its own. A host that awaits `ProcessQueuedFilesAsync` itself receives the
-exception from that call. `ProcessFileChangesAsync` queues the created and changed files of a
-`FileChangeBatch` and starts the pass in one call, as `SampleFileReloader` does.
+`StartOrJoinObservedPassAsync` starts a pass, or joins the running one, without waiting for it, and observes a pass
+that it started: a hook that throws faults the pass, and the exception reaches
+`FileReloadHooks.ReportPassFaultAsync` (the factory sets it from the `ReportPassFaultAsync` of its
+`DocumentViewReloadReportHooks`) instead of an unobserved task. A canceled pass is no fault. The files that the pass
+had not reloaded stay queued, and the task it returns never faults, so a host that shuts down awaits it. A
+coordinator whose hooks set no `ReportPassFaultAsync` drops the fault, so a host that wants to see it sets the hook,
+as the example does. The hook is not serialized: a report can run while a later pass reports its own. A host that
+awaits `ProcessQueuedFilesAsync` itself receives the exception from that call. The overload of
+`StartOrJoinObservedPassAsync` that takes a `FileChangeBatch` queues its created and changed files and starts or
+joins the pass in one call, as `SampleFileReloader` does.
 
 A host that needs to see how a conflict ended sets `ReportResolutionAsync` of its
 `DocumentViewReloadReportHooks`, which receives each answer of the resolver that is not `null`, whatever its

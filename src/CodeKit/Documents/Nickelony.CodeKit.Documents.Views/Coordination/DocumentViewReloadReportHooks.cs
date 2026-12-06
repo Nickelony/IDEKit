@@ -20,7 +20,7 @@ public sealed class DocumentViewReloadReportHooks
 	/// <remarks>
 	/// It starts on the dispatcher thread.
 	/// </remarks>
-	public Func<DocumentReloadResult, CancellationToken, Task>? ReportFailureAsync { get; init; }
+	public Func<DocumentReloadResult, CancellationToken, Task>? ReportReloadFailureAsync { get; init; }
 
 	/// <summary>
 	/// Receives a reload that replaced the text of a document, with the snapshot
@@ -48,7 +48,7 @@ public sealed class DocumentViewReloadReportHooks
 
 	/// <summary>
 	/// Receives the exception
-	/// that faulted a pass started by <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFilesAsync"/>,
+	/// that faulted a pass started by <see cref="FileReloadCoordinator{TDecision}.StartOrJoinObservedPassAsync"/>,
 	/// or <see langword="null"/> to report nothing.
 	/// </summary>
 	/// <remarks>
