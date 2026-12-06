@@ -54,7 +54,10 @@ public interface IDocumentDeleteLeaseView : IDocumentView
 	/// <remarks>
 	/// Releasing a lease that is not held
 	/// is a no-op that reports <see cref="DocumentViewDeleteLeaseOutcome.Released"/>. The coordinator releases
-	/// each lease it acquired once, whatever the outcome of its operation.
+	/// each lease it acquired once, whatever the outcome of its operation. A release runs to its end when its token is
+	/// canceled; one that throws <see cref="OperationCanceledException"/> while its token is canceled still counts as a
+	/// failed release, reported with the code <see cref="Failures.DocumentOperationFailureCodes.Canceled"/> as every
+	/// canceled call is, because the code names what ended the call and the exception stays on the failure.
 	/// </remarks>
 	ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default);
 }

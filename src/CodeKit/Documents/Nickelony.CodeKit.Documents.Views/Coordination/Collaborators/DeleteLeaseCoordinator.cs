@@ -35,8 +35,9 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	/// <typeparam name="TResult">The result type of the coordinator operation.</typeparam>
 	/// <param name="plan">The steps that differ between the leased operations.</param>
 	/// <returns>
-	/// The blocked result when a view rejected its lease or its state blocks the operation; otherwise, the result built
-	/// from the store result and the views that stayed unsynchronized.
+	/// The canceled result when the stop of the coordinator ended a lease acquisition; the blocked result when a view
+	/// rejected its lease or its state blocks the operation; otherwise, the result built from the store result and the
+	/// views that stayed unsynchronized.
 	/// </returns>
 	/// <remarks>
 	/// A store operation that did not take effect releases the leases at once. One that did releases
@@ -48,8 +49,20 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 		DeleteLeaseSet leases = new(this);
 		await using ConfiguredAsyncDisposable leasesDisposal = leases.ConfigureAwait(false);
 
-		List<DocumentViewSynchronizationIssue> blockingIssues = await AcquireAsync(plan.Views, leases.AcquiredLeases, plan.CollectBlockingIssues)
+		List<DocumentViewSynchronizationIssue> canceledAcquisitions = [];
+
+		List<DocumentViewSynchronizationIssue> blockingIssues = await AcquireAsync(
+				plan.Views,
+				leases.AcquiredLeases,
+				plan.CollectBlockingIssues,
+				canceledAcquisitions
+			)
 			.ConfigureAwait(false);
+
+		// The stop of the coordinator ended an acquisition before the store was reached, so the operation reports its own Canceled outcome, and the
+		// views that were already leased are rolled back. The other views still report what failed on them.
+		if (canceledAcquisitions.Count > 0)
+			return plan.CreateCanceled(blockingIssues);
 
 		if (blockingIssues.Count > 0)
 			return plan.CreateBlocked(blockingIssues);
@@ -98,6 +111,11 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	/// Starts the checks of the state of the views and adds the views whose state blocks the operation
 	/// to the list it receives, or <see langword="null"/> for an operation that no view state blocks.
 	/// </param>
+	/// <param name="canceledAcquisitions">
+	/// Receives the views whose acquisition the stop of the coordinator canceled, instead of the returned issues, and
+	/// the check of the views is skipped because the operation is canceled; or <see langword="null"/> to report such a
+	/// view as a failed one.
+	/// </param>
 	/// <remarks>
 	/// The check starts after every acquisition completed, in the dispatched action of the last acquisition,
 	/// so typing that the dispatcher runs between two actions cannot land between the acquisitions and the check,
@@ -109,10 +127,12 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	internal async Task<List<DocumentViewSynchronizationIssue>> AcquireAsync(
 		IEnumerable<IDocumentView> views,
 		List<IDocumentDeleteLeaseView> acquiredLeases,
-		Action<ViewSection, List<DocumentViewSynchronizationIssue>>? collectBlockingIssues = null
+		Action<ViewSection, List<DocumentViewSynchronizationIssue>>? collectBlockingIssues = null,
+		List<DocumentViewSynchronizationIssue>? canceledAcquisitions = null
 	)
 	{
 		List<DocumentViewSynchronizationIssue> issues = [];
+		List<DocumentViewSynchronizationIssue> canceled = canceledAcquisitions ?? [];
 
 		await ViewSection
 			.RunAsync(
@@ -120,12 +140,12 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 
 				section =>
 				{
-					Acquire(section, views, acquiredLeases, failedLeaseIssues: issues);
+					Acquire(section, views, acquiredLeases, failedLeaseIssues: issues, canceledLeaseIssues: canceledAcquisitions);
 
-					// A rejected or failed acquisition rolls back the acquisitions that succeeded, and the check follows the rollback.
+					// A rejected, failed or canceled acquisition rolls back the acquisitions that succeeded, and the check follows the rollback.
 					section.Then(() =>
 					{
-						if (issues.Count == 0)
+						if (issues.Count == 0 && canceled.Count == 0)
 							return;
 
 						Release(section, acquiredLeases, issues);
@@ -133,7 +153,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 
 					section.Then(() =>
 					{
-						if (collectBlockingIssues is null)
+						if (collectBlockingIssues is null || canceled.Count > 0)
 							return;
 
 						List<DocumentViewSynchronizationIssue> blockingIssues = [];
@@ -292,13 +312,15 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	}
 
 	// Acquires the delete lease on each view. Populates acquiredLeases with the views that acquired successfully and failedLeaseIssues with the
-	// views that rejected or threw, each with the failure it reported; the caller rolls the acquired leases back when any view failed. Runs inside
-	// a dispatched action.
+	// views that rejected or threw, each with the failure it reported; the caller rolls the acquired leases back when any view failed. A view whose
+	// acquisition ended with a cancellation goes to canceledLeaseIssues, or to failedLeaseIssues when there is no such list. Runs inside a dispatched
+	// action.
 	private static void Acquire(
 		ViewSection section,
 		IEnumerable<IDocumentView> views,
 		List<IDocumentDeleteLeaseView> acquiredLeases,
-		List<DocumentViewSynchronizationIssue> failedLeaseIssues
+		List<DocumentViewSynchronizationIssue> failedLeaseIssues,
+		List<DocumentViewSynchronizationIssue>? canceledLeaseIssues
 	)
 	{
 		foreach (IDocumentView view in views)
@@ -315,9 +337,17 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 				completed: lease =>
 				{
 					if (lease.Outcome == DocumentViewDeleteLeaseOutcome.Acquired)
+					{
 						acquiredLeases.Add(leaseView);
+						return;
+					}
+
+					DocumentViewSynchronizationIssue issue = DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), lease.Failure);
+
+					if (canceledLeaseIssues is not null && lease.Failure?.Code == DocumentOperationFailureCodes.Canceled)
+						canceledLeaseIssues.Add(issue);
 					else
-						failedLeaseIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), lease.Failure));
+						failedLeaseIssues.Add(issue);
 				},
 
 				unavailable: unavailable => new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Failed, unavailable)

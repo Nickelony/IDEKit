@@ -41,11 +41,16 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// receives the stop alone, because a view that abandoned it would diverge from the document. A view that waits
 /// on anything outside the call, such as a remote editor, passes the token on and ends the call when it is canceled,
 /// by throwing <see cref="OperationCanceledException"/> for that token. The outcome enums of the calls have no
-/// canceled member: the coordinator reports a call that ended that way as a failure with the code
-/// <see cref="Failures.DocumentOperationFailureCodes.Canceled"/>, which is no fault of the view, and an attach reports
-/// <see cref="Coordination.DocumentViewCoordinatorOpenOutcome.Canceled"/>. An exception that is no cancellation of the
-/// token of the call is a failure of the view. <see cref="CloseAsync"/> and
-/// <see cref="IDocumentDeleteLeaseView.ReleaseDeleteLeaseAsync"/> still run to their end when their token is canceled.
+/// canceled member. The coordinator reports a call that ended with an <see cref="OperationCanceledException"/>
+/// while the token of the call is canceled as an issue of kind
+/// <see cref="Coordination.DocumentViewSynchronizationIssueKind.Failed"/> whose failure has the code
+/// <see cref="Failures.DocumentOperationFailureCodes.Canceled"/> and keeps the exception, which is no fault of the
+/// view. A lease acquisition that the stop canceled before the store was reached ends the delete, the folder delete
+/// or the folder rename with its own canceled outcome instead, after the leases are rolled back. An attach reports
+/// <see cref="Coordination.DocumentViewCoordinatorOpenOutcome.Canceled"/>. An <see cref="OperationCanceledException"/>
+/// while the token of the call is not canceled is a failure of the view. <see cref="CloseAsync"/> and
+/// <see cref="IDocumentDeleteLeaseView.ReleaseDeleteLeaseAsync"/> still run to their end when their token is canceled,
+/// so one that ends with the cancellation reports the same code, because the code names what ended the call.
 /// </description>
 /// </item>
 /// <item>

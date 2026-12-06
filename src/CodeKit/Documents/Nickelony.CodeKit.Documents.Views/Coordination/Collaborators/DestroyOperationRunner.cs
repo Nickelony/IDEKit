@@ -293,6 +293,16 @@ internal sealed class DestroyOperationRunner
 								Blocked(issues)
 							),
 
+						CreateCanceled = issues =>
+							DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>.FromStore(
+								new DocumentDeleteResult(
+									DocumentDeleteOutcome.Canceled,
+									request.Identity,
+									GetCurrentSnapshot(request.Identity.DocumentUri)
+								),
+								ComposeSynchronization(issues)
+							),
+
 						CreateResult = (result, issues) =>
 							DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>.FromStore(result, ComposeSynchronization(issues)),
 					}
@@ -361,6 +371,16 @@ internal sealed class DestroyOperationRunner
 
 						CreateBlocked = issues =>
 							DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.Blocked(sourceSnapshots, Blocked(issues)),
+
+						CreateCanceled = issues =>
+							DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.FromStore(
+								new DocumentFolderDeleteResult(
+									DocumentFolderDeleteOutcome.Canceled,
+									request.FolderPath,
+									[.. _store.GetSnapshotsUnderFolder(request.FolderPath)]
+								),
+								ComposeSynchronization(issues)
+							),
 
 						CreateResult = (result, issues) =>
 							DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult>.FromStore(result, ComposeSynchronization(issues)),

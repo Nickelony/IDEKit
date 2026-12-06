@@ -33,9 +33,10 @@ internal sealed class ViewSynchronizer
 		_documents = documents;
 	}
 
-	// A view ends a call whose token was canceled by throwing the cancellation of that token, so the exception says the coordinator stopped waiting
-	// for the call and no fault of the view happened: the failure carries the code of a cancellation. Any other exception is a failure of the view,
-	// and a cancellation of another token is one too, because the view chose to end the call for its own reason.
+	// An OperationCanceledException while the token of the call is canceled says the coordinator stopped waiting for the call and no fault of the
+	// view happened, whichever token the exception carries, because a view that links the token throws the linked one: the failure carries the
+	// code of a cancellation and keeps the exception. Any other exception is a failure of the view, and so is a cancellation while the token is
+	// not canceled, because the view chose to end the call for its own reason.
 	internal static DocumentOperationFailure FailureOfCall(string code, Exception exception, CancellationToken cancellationToken)
 	{
 		return exception is OperationCanceledException && cancellationToken.IsCancellationRequested

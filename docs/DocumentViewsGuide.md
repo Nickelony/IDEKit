@@ -118,9 +118,11 @@ public sealed class PreviewView : IDocumentView
 - **Every call** takes a token. A view that waits on anything outside the call, such as a remote editor,
   passes the token on and ends the call with an `OperationCanceledException` for that token when it is canceled; a view
   that finishes inside the call ignores it. The outcome enums of the calls have no canceled member: the coordinator reports a
-  call that ended with the cancellation of its token as a failure with the code `Canceled`, which is no fault of the view,
-  and an attach as the `Canceled` outcome of its result. A view that throws anything else, or the cancellation of another
-  token, has failed. [View lifecycle and concurrency](DocumentViewsLifecycleGuide.md#views-that-complete-later) says
+  call that ended with an `OperationCanceledException` while the token of the call is canceled as an issue of kind `Failed`
+  whose failure has the code `Canceled`, which is no fault of the view. A lease acquisition canceled that way ends the
+  delete, the folder delete or the folder rename with its own `Canceled` outcome, and an attach ends with the `Canceled`
+  outcome of its result. A view that throws anything else, or an `OperationCanceledException` while its token is not
+  canceled, has failed. [View lifecycle and concurrency](DocumentViewsLifecycleGuide.md#views-that-complete-later) says
   when the coordinator cancels the token.
 
 ### An editor view
