@@ -91,7 +91,8 @@ internal static class SampleLocalProviders
 		new() { WordPattern = WordPatternOf(kind), GetOtherDocumentTexts = otherDocuments };
 
 	/// <summary>Creates the provider that marks the occurrences of the word at the caret.</summary>
-	internal static IDocumentHighlightProvider CreateHighlights(SampleDocumentKind kind) => new WordDocumentHighlightProvider(WordPatternOf(kind));
+	internal static IDocumentHighlightProvider CreateHighlights(SampleDocumentKind kind) =>
+		new WordDocumentHighlightProvider(new WordDocumentHighlightOptions { WordPattern = WordPatternOf(kind) });
 
 	/// <summary>
 	/// Creates the provider that folds a document of a language by markers, brackets and indentation.

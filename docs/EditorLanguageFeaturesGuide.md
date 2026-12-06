@@ -91,7 +91,7 @@ host passes it as the `provider` argument of the controller factory, in place of
 var words = new WordCompletionProvider(new WordCompletionOptions { WordPattern = configuration.WordPattern });
 var folds = new StructuralFoldingRangeProvider(configuration.CreateFoldingOptions(tabSize: 4));
 var outline = new RegexDocumentSymbolProvider([functionRule], nestByIndentation: true);
-var marks = new WordDocumentHighlightProvider(configuration.WordPattern);
+var marks = new WordDocumentHighlightProvider(new WordDocumentHighlightOptions { WordPattern = configuration.WordPattern });
 ```
 
 - **`WordCompletionProvider` offers each word once, nearest to the caret first.** The word that is being typed

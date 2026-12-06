@@ -54,17 +54,36 @@ public sealed partial class WordDocumentHighlightProviderTests
 
 		Assert.AreSequenceEqual(
 			["0:Name", "5:name", "10:NAME"],
-			await MarkedAsync(text, caretOffset: 1, new WordDocumentHighlightProvider(ignoreCase: true))
+			await MarkedAsync(text, caretOffset: 1, new WordDocumentHighlightProvider(new WordDocumentHighlightOptions { IgnoreCase = true }))
 		);
 	}
 
 	[TestMethod]
 	public async Task AWordPattern_DecidesWhatAWordIs()
 	{
-		var provider = new WordDocumentHighlightProvider(HyphenatedWord());
+		var provider = new WordDocumentHighlightProvider(new WordDocumentHighlightOptions { WordPattern = HyphenatedWord() });
 
 		Assert.AreSequenceEqual(["0:my-name", "10:my-name"], await MarkedAsync("my-name + my-name", caretOffset: 4, provider));
 		Assert.AreSequenceEqual(["0:my-name", "10:my-name"], await MarkedAsync("my-name + my-name", caretOffset: 17, provider));
+	}
+
+	[TestMethod]
+	public void TheDefaultOptions_NameNoPatternAndTellWordsApartByCase()
+	{
+		Assert.IsNull(WordDocumentHighlightOptions.Default.WordPattern);
+		Assert.IsFalse(WordDocumentHighlightOptions.Default.IgnoreCase);
+	}
+
+	[TestMethod]
+	public async Task NoOptions_AndTheDefaultOptions_MarkTheSameWords()
+	{
+		const string text = "Name name Name";
+
+		string[] withoutOptions = await MarkedAsync(text, caretOffset: 1);
+		string[] withDefault = await MarkedAsync(text, caretOffset: 1, new WordDocumentHighlightProvider(WordDocumentHighlightOptions.Default));
+
+		Assert.AreSequenceEqual(["0:Name", "10:Name"], withoutOptions);
+		Assert.AreSequenceEqual(withoutOptions, withDefault);
 	}
 
 	[TestMethod]
@@ -82,7 +101,9 @@ public sealed partial class WordDocumentHighlightProviderTests
 	[TestMethod]
 	public async Task APatternThatRunsPastItsTimeout_MarksNothing()
 	{
-		var provider = new WordDocumentHighlightProvider(new Regex(@"(a+)+$", RegexOptions.None, TimeSpan.FromMilliseconds(20)));
+		var provider = new WordDocumentHighlightProvider(
+			new WordDocumentHighlightOptions { WordPattern = new Regex(@"(a+)+$", RegexOptions.None, TimeSpan.FromMilliseconds(20)) }
+		);
 		Assert.IsEmpty(await MarkedAsync(new string('a', 60) + "!", caretOffset: 3, provider));
 	}
 
