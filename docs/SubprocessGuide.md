@@ -165,8 +165,12 @@ captured output.
 `IProcessLauncher.Start` returns an `IProcessHandle` for a caller that drives the process itself. It throws
 `ArgumentException` for shell execution, because a shell launch produces no process handle, and disposing the handle
 does not terminate the process. `ProcessRunner` implements `IProcessLauncher` beside `IProcessRunner`, so a consumer
-that only waits for an outcome types against `IProcessRunner` and its fake needs no handle. A fake writes `RunAsync` alone:
-`Run` has a default body that waits for it, and `ProcessRunner` keeps a synchronous run of its own.
+that only waits for an outcome types against `IProcessRunner` and its fake needs no handle.
+
+A fake writes `RunAsync` alone: `Run` has a default body that blocks the calling thread on it, and `ProcessRunner`
+implements `Run` itself. An implementation whose `RunAsync` resumes on the context of the caller, such as an `await` without
+`ConfigureAwait(false)`, deadlocks when `Run` is called on a UI thread through that body, so a decorator forwards `Run` to
+the `Run` of the runner it wraps.
 
 ## Ending a child with its parent
 

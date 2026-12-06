@@ -39,9 +39,22 @@ public sealed class ProcessRunnerContractTests
 		Assert.AreEqual(cancellation.Token, runner.LastToken);
 	}
 
+	[TestMethod]
+	public void ARunnerWhoseRunAsyncFails_RethrowsTheExceptionFromRunUnwrapped()
+	{
+		var failure = new InvalidOperationException("The run failed.");
+		IProcessRunner runner = new OutcomeOnlyRunner { Failure = failure };
+
+		var thrown = Assert.ThrowsExactly<InvalidOperationException>(() => runner.Run(new ProcessRunRequest { FileName = "tool" }));
+
+		Assert.AreSame(failure, thrown);
+	}
+
 	private sealed class OutcomeOnlyRunner : IProcessRunner
 	{
 		public int RunAsyncCalls { get; private set; }
+
+		public Exception? Failure { get; init; }
 
 		public CancellationToken LastToken { get; private set; }
 
@@ -49,6 +62,9 @@ public sealed class ProcessRunnerContractTests
 		{
 			RunAsyncCalls++;
 			LastToken = cancellationToken;
+
+			if (Failure is { } failure)
+				return Task.FromException<ProcessRunResult>(failure);
 
 			return Task.FromResult(new ProcessRunResult { Outcome = ProcessRunOutcome.Exited, ExitCode = 0 });
 		}

@@ -4,11 +4,13 @@ namespace Nickelony.Toolkit.Subprocess;
 /// <remarks>
 /// <para>
 /// <see cref="RunAsync"/> is the member that an implementation writes. <see cref="Run"/> has a default body that
-/// waits for <see cref="RunAsync"/>, so a fake or a decorator that implements the asynchronous member alone
-/// compiles and answers both; <see cref="ProcessRunner"/> keeps a synchronous run of its own that does not start a task.
+/// blocks the calling thread on <see cref="RunAsync"/>, so a fake that implements the asynchronous member alone
+/// compiles and answers both. <see cref="ProcessRunner"/> implements <see cref="Run"/> itself.
 /// </para>
 /// <para>
-/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// An implementation whose <see cref="RunAsync"/> resumes on the context of the caller, such as an <c>await</c> without
+/// <c>ConfigureAwait(false)</c>, deadlocks when <see cref="Run"/> is called on a UI thread through the default body.
+/// A decorator therefore forwards <see cref="Run"/> to the <see cref="Run"/> of the runner it wraps.
 /// </para>
 /// </remarks>
 public interface IProcessRunner
@@ -33,8 +35,7 @@ public interface IProcessRunner
 	/// <remarks>
 	/// <para>
 	/// This method blocks the calling thread; prefer <see cref="RunAsync"/> when the caller can await.
-	/// The process handle is disposed before this method returns. An implementation that does not override this
-	/// member gets a body that waits for <see cref="RunAsync"/>.
+	/// The process handle is disposed before this method returns.
 	/// </para>
 	/// <para>
 	/// A start that the operating system refuses, such as a missing
