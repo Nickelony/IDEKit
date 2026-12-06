@@ -149,6 +149,91 @@ public sealed class DiagnosticQuickFixScenarioTests
 	}
 
 	[TestMethod]
+	public void DiagnosticQuickFixPresenter_Hooks_FindTheFixesAndOpenTheMenuWherePopupWas()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([
+					CodeActionPresenterTestHost.CreateItem("Trim it", isPreferred: true),
+					CodeActionPresenterTestHost.CreateItem("Remove the line"),
+				]),
+		};
+
+		using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFactory.Create(
+			editor: host.Editor.GetCodeEditor(),
+			provider: host,
+			documentUri: CodeActionPresenterTestHost.DocumentUri,
+			applyEditAsync: static (_, _) => Task.FromResult(true)
+		);
+
+		var menus = new List<ContextMenu>();
+
+		using var presenter = new DiagnosticQuickFixPresenter(
+			host.Editor.TextArea,
+			quickFixes,
+			menuHooks: new CodeActionMenuHooks { ConfigureMenu = menus.Add }
+		);
+
+		Assert.IsFalse(presenter.IsMenuOpen);
+		Assert.IsTrue(Run(presenter.Hooks.HasQuickFixesAsync(s_diagnostic, CancellationToken.None)));
+		Assert.AreSequenceEqual([s_diagnostic], [.. host.Requests.Single().Diagnostics!]);
+
+		Assert.IsTrue(presenter.Hooks.TryOpenQuickFixes(s_diagnostic, new Point(12.0, 34.0)));
+		Assert.IsTrue(presenter.IsMenuOpen);
+
+		ContextMenu menu = menus.Single();
+
+		Assert.AreEqual(2, menu.Items.Count);
+		Assert.AreEqual(12.0, menu.HorizontalOffset);
+		Assert.AreEqual(34.0, menu.VerticalOffset);
+		Assert.AreEqual(0, host.Editor.CaretOffset);
+	}
+
+	[TestMethod]
+	public void DiagnosticQuickFixPresenter_AfterDisposal_OpensNothing()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Trim it")]),
+		};
+
+		using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFactory.Create(
+			editor: host.Editor.GetCodeEditor(),
+			provider: host,
+			documentUri: CodeActionPresenterTestHost.DocumentUri,
+			applyEditAsync: static (_, _) => Task.FromResult(true)
+		);
+
+		var presenter = new DiagnosticQuickFixPresenter(host.Editor.TextArea, quickFixes);
+
+		Assert.IsTrue(Run(presenter.Hooks.HasQuickFixesAsync(s_diagnostic, CancellationToken.None)));
+		Assert.IsTrue(presenter.Hooks.TryOpenQuickFixes(s_diagnostic, new Point(1.0, 2.0)));
+
+		presenter.Dispose();
+
+		Assert.IsFalse(presenter.IsMenuOpen);
+		Assert.IsFalse(presenter.Hooks.TryOpenQuickFixes(s_diagnostic, new Point(1.0, 2.0)));
+	}
+
+	[TestMethod]
+	public void DiagnosticQuickFixPresenter_NullArguments_Throw()
+	{
+		using var host = new CodeActionPresenterTestHost();
+
+		using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFactory.Create(
+			editor: host.Editor.GetCodeEditor(),
+			provider: host,
+			documentUri: CodeActionPresenterTestHost.DocumentUri,
+			applyEditAsync: static (_, _) => Task.FromResult(true)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DiagnosticQuickFixPresenter(null!, quickFixes));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DiagnosticQuickFixPresenter(host.Editor.TextArea, null!));
+	}
+
+	[TestMethod]
 	public void DiagnosticAwayFromTheCaret_LeavesTheActionsOfTheCaretAlone()
 	{
 		using var host = new CodeActionPresenterTestHost

@@ -173,13 +173,14 @@ the selection and the document of the editor, and runs the controller on the edi
 context changes schedule requests on their own. `RequestAsync` covers provider state that changed without a
 caret move, for example new diagnostics, and it supersedes any scheduled or outstanding request. The cancellation
 of the token that the caller passes to `RequestAsync` ends its task as canceled, while a request that a newer one
-superseded completes normally. The host key gesture (Ctrl+.) calls `TryOpenMenu`.
+superseded completes normally. The host key gesture (Ctrl+.) calls `TryOpenMenu`, or awaits `OpenMenuAsync`, which
+requests the actions of the current context first and then opens the menu.
 
 The published snapshot is readable through `Actions`. The menu opens from the presenter in these ways:
 
 - A host with its own indicator opens the same menu at its own click point with `TryOpenMenu(line, anchor)`.
 - A host that has no line to name, because its actions belong to a context other than the caret, uses
-  `TryOpenMenu(anchor)`.
+  `TryOpenMenu(anchor)`, or `OpenMenuAsync(anchor)` to request the actions first.
 - The default menu is a themed context menu. Its chrome is customizable through
   `CodeActionMenuHooks.ConfigureMenu`, and each created item through `CodeActionMenuHooks.ConfigureMenuItem`.
 - A host with another popup surface implements `ICodeActionMenu` and returns it from
@@ -272,25 +273,24 @@ pointer of a hover. `DiagnosticQuickFixControllerFactory.Create` makes a `Diagno
 `RequestAsync(diagnostic)` pins the diagnostic, asks the provider for the `quickfix` actions of its range with
 the diagnostic in the request, and completes with whether it published any. The actions are those of its
 `Controller`, a `CodeActionController` of its own. So the light bulb of the caret keeps its actions, and a
-presenter over this controller shows the fixes in a menu at a position the host names:
+`DiagnosticQuickFixPresenter` over this controller shows the fixes in a menu where the hover popup was, and hands the
+hover the hooks that ask for them:
 
 ```csharp
 using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFactory.Create(
     editor.GetCodeEditor(), documentUri, codeActionProvider, ApplyCodeActionAsync);
 
-// The margin of this presenter stays out of the editor: the menu opens where the hover popup was.
-using var menu = new CodeActionPresenter(
-    editor.TextArea,
-    quickFixes.Controller,
-    new CodeActionPresentationOptions { MenuOptions = CodeActionMenuOptions.Default with { RefreshOpenMenu = true } });
+using var quickFixMenu = new DiagnosticQuickFixPresenter(editor.TextArea, quickFixes);
 
 using var hoverPopup = new HoverPresenter(
     editor.TextArea,
     (hover, diagnostic) => RenderHover(hover, diagnostic),
-    quickFixHooks: new HoverQuickFixHooks(
-        HasQuickFixesAsync: quickFixes.RequestAsync,
-        TryOpenQuickFixes: (diagnostic, origin) => menu.TryOpenMenu(origin)));
+    quickFixHooks: quickFixMenu.Hooks);
 ```
+
+The presenter owns a menu-only `CodeActionPresenter` over `Controller`, whose margin it never adds to the editor, and
+it opens that menu with `TryOpenMenu(Point)`. A host that wires the two hooks itself passes
+`quickFixes.RequestAsync` as the first and a `TryOpenMenu(Point)` of its own presenter as the second.
 
 - The diagnostic stays pinned until another diagnostic replaces it or the text changes, because its range
   addresses the text it was reported for.

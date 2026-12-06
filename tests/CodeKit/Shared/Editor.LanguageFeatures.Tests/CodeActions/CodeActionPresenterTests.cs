@@ -77,6 +77,88 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
+	public void OpenMenuAsync_RequestsTheActionsFirst_AndOpensTheMenuAtTheIndicatorOrTheAnchor()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		Assert.IsFalse(controller.HasActions);
+
+		Assert.IsTrue(Run(presenter.OpenMenuAsync(CancellationToken.None)));
+		Assert.IsNotEmpty(host.Requests);
+		Assert.IsTrue(presenter.IsMenuOpen);
+
+		presenter.CloseMenu();
+
+		Assert.IsTrue(Run(presenter.OpenMenuAsync(new Point(12.0, 34.0))));
+		Assert.AreEqual(12.0, host.Menus[^1].HorizontalOffset);
+		Assert.AreEqual(34.0, host.Menus[^1].VerticalOffset);
+
+		presenter.CloseMenu();
+	}
+
+	[TestMethod]
+	public void OpenMenuAsync_WithoutActions_OpensNothing()
+	{
+		using var host = new CodeActionPresenterTestHost();
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		Assert.IsFalse(Run(presenter.OpenMenuAsync(CancellationToken.None)));
+		Assert.IsNotEmpty(host.Requests);
+		Assert.IsFalse(presenter.IsMenuOpen);
+	}
+
+	[TestMethod]
+	public void OpenMenuAsync_ForACanceledToken_EndsCanceledAndOpensNothing()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+		using var cancellation = new CancellationTokenSource();
+
+		cancellation.Cancel();
+
+		Task<bool> opened = presenter.OpenMenuAsync(cancellation.Token);
+
+		DispatcherTestHelpers.PumpUntil(() => opened.IsCompleted);
+
+		Assert.IsTrue(opened.IsCanceled);
+		Assert.IsFalse(presenter.IsMenuOpen);
+	}
+
+	[TestMethod]
+	public void OpenMenuAsync_AfterDisposal_ReturnsFalseAndOpensNothing()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = static (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		presenter.Dispose();
+
+		Assert.IsFalse(Run(presenter.OpenMenuAsync(CancellationToken.None)));
+		Assert.IsFalse(Run(presenter.OpenMenuAsync(new Point(1.0, 2.0))));
+		Assert.IsEmpty(host.Menus);
+	}
+
+	[TestMethod]
 	public void TryOpenMenu_AfterTheMenuHookThrew_OpensTheMenuWithOnlyTheItemsOfThatOpen()
 	{
 		using var host = new CodeActionPresenterTestHost
@@ -1107,5 +1189,11 @@ public sealed class CodeActionPresenterTests
 		Assert.IsInstanceOfType<InvalidOperationException>(openFailure);
 		Assert.IsInstanceOfType<InvalidOperationException>(anchoredFailure);
 		Assert.IsInstanceOfType<InvalidOperationException>(closeFailure);
+	}
+
+	private static bool Run(Task<bool> task)
+	{
+		DispatcherTestHelpers.PumpUntil(() => task.IsCompleted);
+		return task.GetAwaiter().GetResult();
 	}
 }
