@@ -41,9 +41,9 @@ The keys that start with `CompletionPresenterPopup` give the frame its colors an
 gives the row of the list under the pointer a background, which a selected row does not take. In WPF it is transparent
 by default, so a row shows the hover that the platform theme draws until a host gives the key a color. In Avalonia
 the theme gives it no value: the hover of the platform theme shows until a host defines the key, which the popup reads
-when it opens and when its theme variant changes, and the key then wins over that hover. The side and the offset of the
-tooltip are the options `TooltipPlacement` and `TooltipHorizontalOffset` of `CompletionPresentationOptions`,
-because they decide layout.
+when it opens, when its theme variant changes and when its resources change, and the key then wins over that hover. The
+side and the offset of the tooltip are the options `TooltipPlacement` and `TooltipHorizontalOffset` of
+`CompletionPresentationOptions`, because they decide layout.
 
 The code-action menu does the same with the keys that start with `CodeActionPresenterMenu`, the keyed style
 `CodeActionPresenterMenuStyle` in WPF and the style class `CodeActionPresenterMenuStyleClass` in Avalonia. The

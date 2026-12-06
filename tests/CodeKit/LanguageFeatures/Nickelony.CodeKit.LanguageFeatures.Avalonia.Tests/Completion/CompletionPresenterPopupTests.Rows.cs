@@ -107,6 +107,39 @@ public sealed partial class CompletionPresenterPopupTests
 		);
 	}
 
+	[TestMethod]
+	public void CompletionRow_UnderThePointer_FollowsAHoverKeyThatAHostDefinesAndRemovesWhileThePopupIsOpen()
+	{
+		var hover = new SolidColorBrush(Color.FromRgb(0x2A, 0x2D, 0x2E));
+		HostWindow? host = null;
+
+		WithRow(
+			configureHost: window => host = window,
+
+			assert: (container, presenter) =>
+			{
+				HostWindow window = host ?? throw new InvalidOperationException("The host window was not configured.");
+
+				((IPseudoClasses)container.Classes).Set(":pointerover", true);
+
+				Color? themeHover = ColorOf(presenter);
+
+				Assert.IsNotNull(themeHover);
+				Assert.AreNotEqual(hover.Color, themeHover);
+
+				// A host that swaps resource dictionaries to change its theme raises no change of the theme variant, and the popup follows it too.
+				window.Resources[LanguageFeaturesResourceKeys.CompletionPresenterRowBackgroundHover] = hover;
+
+				Assert.AreEqual(hover.Color, ColorOf(presenter));
+
+				// A style that reads a key that is gone would set a null brush over the hover of the theme, so the popup turns the style off.
+				window.Resources.Remove(LanguageFeaturesResourceKeys.CompletionPresenterRowBackgroundHover);
+
+				Assert.AreEqual(themeHover, ColorOf(presenter));
+			}
+		);
+	}
+
 	// The style makes an immutable copy of the brush, so the rows are compared by color.
 	private static Color? ColorOf(ContentPresenter presenter) => (presenter.Background as ISolidColorBrush)?.Color;
 
