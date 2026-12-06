@@ -173,8 +173,8 @@ Application.Current.Resources[EditorResourceKeys.DiagnosticsRendererErrorBrush] 
 - **A brush or pen property is a local override.** `LineStatusIconMarginBase.IconBrush`, `ChangeMarkerMargin.MarkerBrush`,
   `FoldingChevronMargin.ChevronPen`, the brushes of `OverviewRuler`, the pens of the renderers and `PairBrushes` return what the
   host assigned, or the value of the key. Assigning `null` returns to the key.
-- **A renderer does not redraw when a brush or pen that the host assigned changes.** The host invalidates the
-  view after the change, for example with `TextView.Redraw()`.
+- **A renderer redraws when the host assigns a brush or pen.** The assignment invalidates the layer of the
+  renderer, or the view of a colorizer, so the host invalidates nothing after it.
 - **A margin of a host passes its own key to the constructor of `LineStatusIconMarginBase`,** and takes
   `LineStatusIconMarginIconBrush` when it passes none.
 - **`CodeActionMargin` is in the language-features binding.** Its key is `CodeActionMarginIconBrush` of

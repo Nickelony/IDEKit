@@ -90,8 +90,8 @@ var guides = new IndentationGuideRenderer(editor.TextArea);
   shallower line reaches, plus one for the level beneath them. A long run of blank lines can leave its middle
   lines without guides, because the search for content lines is bounded.
 - The pens are the keys `IndentationGuideRendererBrush` and `IndentationGuideRendererThickness`, and the keys that end in
-  `Active` for the active guide. A pen assigned to `Pen` or `ActivePen` outranks them, and the host invalidates the view
-  afterwards, for example with `TextView.InvalidateLayer(KnownLayer.Background)`, because a new pen does not redraw by itself.
+  `Active` for the active guide. A pen assigned to `Pen` or `ActivePen` outranks them, and the assignment redraws
+  the background layer.
 - The guides draw in the background layer, so the text and the selection cover them.
 
 ## Line commands
