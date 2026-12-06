@@ -45,6 +45,7 @@ public sealed class PrepareRenameResponseTests
 	[DataRow("""7""", DisplayName = "Number")]
 	[DataRow("""{ "start": { "line": 3, "character": 4 }, "end": { "line": 1, "character": 0 } }""", DisplayName = "Reversed bare range")]
 	[DataRow("""{ "range": { "start": { "line": -1, "character": 0 }, "end": { "line": 0, "character": 0 } } }""", DisplayName = "Negative range")]
+	[DataRow("""{ "start": { "line": 3, "character": 4 } }""", DisplayName = "Bare range without an end")]
 	public void Deserialize_AnAnswerOfNoUsableShape_NamesNoRange(string json)
 	{
 		PrepareRenameResponse? response = Deserialize(json);
@@ -52,6 +53,18 @@ public sealed class PrepareRenameResponseTests
 		Assert.IsNotNull(response);
 		Assert.IsNull(response.Range);
 		Assert.IsFalse(response.DefaultBehavior);
+	}
+
+	[TestMethod]
+	[DataRow("""{ "range": { "start": { "line": 1, "character": 4 } }, "placeholder": "total" }""", DisplayName = "A range member without an end")]
+	[DataRow("""{ "range": { "start": { "line": 1, "character": 4 }, "end": 5 }, "placeholder": "total" }""", DisplayName = "A range member with a malformed end")]
+	public void Deserialize_ARangeMemberWithoutAUsableEnd_ReadsAnEmptyRangeAtItsStart(string json)
+	{
+		PrepareRenameResponse? response = Deserialize(json);
+
+		Assert.IsNotNull(response);
+		Assert.AreEqual(new RangePayload(new PositionPayload(1, 4), new PositionPayload(1, 4)), response.Range);
+		Assert.AreEqual("total", response.Placeholder);
 	}
 
 	[TestMethod]
