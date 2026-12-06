@@ -182,7 +182,11 @@ internal sealed class SampleDockState
 		if (!string.Equals(name, Layouts.ActiveName, StringComparison.OrdinalIgnoreCase))
 			KeepSavedLayout();
 
-		if (!Layouts.TrySwitch(name, out DockingNamedLayout? layout))
+		DockingNamedLayout? layout;
+
+		if (name is null)
+			layout = Layouts.SwitchToDefault();
+		else if (!Layouts.TrySwitch(name, out layout))
 			return false;
 
 		Apply(layout);
@@ -198,9 +202,7 @@ internal sealed class SampleDockState
 		if (Layouts.ActiveName is not { } name || !Layouts.Delete(name))
 			return false;
 
-		_ = Layouts.TrySwitch(name: null, out DockingNamedLayout? layout);
-
-		Apply(layout);
+		Apply(Layouts.SwitchToDefault());
 		Save();
 
 		return true;

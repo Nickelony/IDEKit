@@ -290,9 +290,10 @@ window.Content = dock.Root;
 - **`SaveActive` keeps what the user arranged.** It saves the layout in force before the host switches, so the
   arrangement made after the last switch is kept.
 - **`TrySwitch` returns a layout for the host to apply.** The host applies it with `EditorLayout.Restore`, or with
-  `EditorLayout.Arrange` when its tabs are open already, and with `RestorePanels`.
-- **`Delete` removes a layout.** It makes the default layout the one in force when the deleted layout was in
-  force.
+  `EditorLayout.Arrange` when its tabs are open already, and with `RestorePanels`. `SwitchToDefault` makes the
+  default layout the one in force and returns what was last saved for it, or `null` when the host saved none.
+- **`Delete` removes a layout.** It marks the default layout in force when the deleted layout was in force, and
+  changes nothing on screen: the host applies `DefaultLayout`, or the layout `SwitchToDefault` returns.
 
 ### The theme of the manager
 

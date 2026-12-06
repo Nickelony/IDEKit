@@ -32,7 +32,8 @@ Nickelony.Toolkit.Docking.DockingLayoutStore.Find(string! name) -> Nickelony.Too
 Nickelony.Toolkit.Docking.DockingLayoutStore.Layouts.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Docking.DockingNamedLayout!>!
 Nickelony.Toolkit.Docking.DockingLayoutStore.Save(string! name, Nickelony.Toolkit.EditorGroups.EditorLayoutState! editors, string! panels) -> Nickelony.Toolkit.Docking.DockingNamedLayout!
 Nickelony.Toolkit.Docking.DockingLayoutStore.SaveActive(Nickelony.Toolkit.EditorGroups.EditorLayoutState! editors, string! panels) -> void
-Nickelony.Toolkit.Docking.DockingLayoutStore.TrySwitch(string? name, out Nickelony.Toolkit.Docking.DockingNamedLayout? layout) -> bool
+Nickelony.Toolkit.Docking.DockingLayoutStore.SwitchToDefault() -> Nickelony.Toolkit.Docking.DockingNamedLayout?
+Nickelony.Toolkit.Docking.DockingLayoutStore.TrySwitch(string! name, out Nickelony.Toolkit.Docking.DockingNamedLayout? layout) -> bool
 Nickelony.Toolkit.Docking.DockingLayoutStoreState
 Nickelony.Toolkit.Docking.DockingLayoutStoreState.<Clone>$() -> Nickelony.Toolkit.Docking.DockingLayoutStoreState!
 Nickelony.Toolkit.Docking.DockingLayoutStoreState.ActiveName.get -> string?
