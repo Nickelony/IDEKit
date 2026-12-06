@@ -761,7 +761,7 @@ public sealed class LanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
-	public async Task ClientUnavailableFailureMessage_WhenBlank_ReportsNothingAndRequestsStillFallBack()
+	public async Task ClientUnavailableFailureMessage_WhenNull_ReportsTheDefaultTextAndRequestsStillFallBack()
 	{
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
 			[s_workspaceRoot],
@@ -769,15 +769,15 @@ public sealed class LanguageServerFeatureProviderTests
 
 			profile: TestProviders.CreateProfile() with
 			{
-				ClientUnavailableFailureMessage = " ",
+				ClientUnavailableFailureMessage = null,
 			}
 		);
 
-		int startupFailures = 0;
+		var failures = new List<StartupFailure>();
 
-		provider.StartupFailed += (_, _) => startupFailures++;
+		provider.StartupFailed += (_, eventArgs) => failures.Add(eventArgs.Failure);
 
-		// A blank message suppresses the report; the request must still complete with its documented fallback value.
+		// The report is raised whatever the profile says, and the request still completes with its documented fallback value.
 		Assert.IsNull(
 			await provider
 				.GetHoverAsync(
@@ -795,11 +795,14 @@ public sealed class LanguageServerFeatureProviderTests
 				.ConfigureAwait(false)
 		);
 
-		Assert.AreEqual(0, startupFailures);
+		StartupFailure failure = Assert.ContainsSingle(failures);
+
+		Assert.AreEqual(ProviderFailureCodes.ClientUnavailable, failure.Code);
+		Assert.Contains("test language server executable is unavailable", failure.Message);
 	}
 
 	[TestMethod]
-	public async Task StartupFailureMessage_WhenBlank_ReportsNothingAndTheProviderStillFallsBack()
+	public async Task StartupFailureMessage_WhenNull_ReportsTheDefaultTextAndTheProviderStillFallsBack()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false, StartResult = false };
 
@@ -809,15 +812,15 @@ public sealed class LanguageServerFeatureProviderTests
 
 			profile: TestProviders.CreateProfile() with
 			{
-				TransientStartupFailureMessage = " ",
+				TransientStartupFailureMessage = null,
 			}
 		);
 
-		int startupFailures = 0;
+		var failures = new List<StartupFailure>();
 
-		provider.StartupFailed += (_, _) => startupFailures++;
+		provider.StartupFailed += (_, eventArgs) => failures.Add(eventArgs.Failure);
 
-		// A blank message suppresses the report; the request still completes with its documented fallback value.
+		// The report is raised whatever the profile says, and the request still completes with its documented fallback value.
 		Assert.IsNull(
 			await provider
 				.GetHoverAsync(
@@ -831,7 +834,11 @@ public sealed class LanguageServerFeatureProviderTests
 
 		Assert.AreEqual(1, client.StartCallCount);
 		Assert.AreEqual(LanguageServerFeatureProviderState.Unavailable, provider.State);
-		Assert.AreEqual(0, startupFailures);
+
+		StartupFailure failure = Assert.ContainsSingle(failures);
+
+		Assert.AreEqual(ProviderFailureCodes.StartFailed, failure.Code);
+		Assert.Contains("configured test language server failed to start", failure.Message);
 	}
 
 	[TestMethod]

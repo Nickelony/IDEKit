@@ -18,8 +18,8 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 			FakeLanguageServerClient? client = null,
 			int maxConsecutiveStartupFailures = 3,
 			bool hasClient = true,
-			string? startupFailureMessage = "start failed",
-			string? clientUnavailableFailureMessage = "no client"
+			string startupFailureMessage = "start failed",
+			string clientUnavailableFailureMessage = "no client"
 		)
 		{
 			Client = hasClient ? client ?? new FakeLanguageServerClient { IsReady = false } : null;
@@ -68,8 +68,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 			Coordinator.Attach(this, this);
 		}
 
-		private static string? DescribePersistence(string? message, bool isPersistent) =>
-			string.IsNullOrWhiteSpace(message) ? message : $"{message} persistent={isPersistent}";
+		private static string DescribePersistence(string message, bool isPersistent) => $"{message} persistent={isPersistent}";
 
 		private int _capabilitiesChangedCount;
 		private int _restoreCount;
@@ -539,22 +538,6 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	}
 
 	[TestMethod]
-	[DataRow(null)]
-	[DataRow("")]
-	[DataRow("   ")]
-	public async Task EnsureConnectionStartedAsync_WhenTheStartupMessageIsBlank_RaisesNoStartupFailure(string? blankMessage)
-	{
-		using var fixture = new TestHost(startupFailureMessage: blankMessage);
-
-		fixture.RequiredClient.StartResult = false;
-
-		await fixture.Coordinator.EnsureConnectionStartedAsync(CancellationToken.None).ConfigureAwait(false);
-
-		Assert.IsEmpty(fixture.StartupFailures);
-		Assert.AreEqual(1, fixture.StartupState.ConsecutiveStartupFailures);
-	}
-
-	[TestMethod]
 	public async Task EnsureConnectionStartedAsync_AfterASuccessfulStart_ReportsTheNextTransientFailureAgain()
 	{
 		using var fixture = new TestHost();
@@ -959,14 +942,4 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 		Assert.IsEmpty(fixture.StartupFailures);
 	}
 
-	[TestMethod]
-	public void ReportClientUnavailableFailure_WhenTheMessageIsBlank_RaisesNothing()
-	{
-		using var fixture = new TestHost(hasClient: false, clientUnavailableFailureMessage: " ");
-
-		fixture.Coordinator.ReportClientUnavailableFailure();
-
-		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, fixture.StartupState.State);
-		Assert.IsEmpty(fixture.StartupFailures);
-	}
 }

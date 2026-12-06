@@ -16,9 +16,10 @@ public sealed class StartupFailureReporterTests
 
 		internal TestHost(
 			int maxConsecutiveStartupFailures = 3,
-			string? transientMessage = "start failed persistent=False",
-			string? persistentMessage = "start failed persistent=True",
-			string? clientUnavailableMessage = "no client"
+			string transientMessage = "start failed persistent=False",
+			string persistentMessage = "start failed persistent=True",
+			string clientUnavailableMessage = "no client",
+			string? restartLimitReachedMessage = null
 		)
 		{
 			Events = new ProviderEvents(new object(), Disposal, Logger);
@@ -41,8 +42,13 @@ public sealed class StartupFailureReporterTests
 					TransientStartupFailureMessage: transientMessage,
 					PersistentStartupFailureMessage: persistentMessage,
 					ClientUnavailableFailureMessage: clientUnavailableMessage,
-					Options: new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = maxConsecutiveStartupFailures },
-					Logger
+					Options: new LanguageServerFeatureProviderOptions
+					{
+						MaxConsecutiveStartupFailures = maxConsecutiveStartupFailures,
+						MaxServerRestarts = 2,
+					},
+					Logger,
+					RestartLimitReachedFailureMessage: restartLimitReachedMessage
 				)
 			);
 		}
@@ -208,32 +214,44 @@ public sealed class StartupFailureReporterTests
 	}
 
 	[TestMethod]
-	[DataRow(null)]
-	[DataRow("")]
-	[DataRow("   ")]
-	public void ReportStartupFailure_WhenTheMessageIsBlank_RaisesNothing(string? blankMessage)
+	public void ReportStartupFailure_TheTextOfTheMessageDecidesNothingAboutTheReport()
 	{
-		using var fixture = new TestHost(transientMessage: blankMessage);
-
-		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 1, isPersistentFailure: false);
-
-		Assert.IsEmpty(fixture.Failures);
-		Assert.AreEqual(1, CountLogs(fixture, LogLevel.Warning));
-	}
-
-	[TestMethod]
-	public void ReportStartupFailure_WhenTheTransientMessageIsBlank_StillReportsTheLaterPersistentFailure()
-	{
-		using var fixture = new TestHost(transientMessage: " ");
+		using var fixture = new TestHost(transientMessage: "x", persistentMessage: "y");
 
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 1, isPersistentFailure: false);
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 2, isPersistentFailure: true);
 
-		// The two persistences are claimed separately, so a blank transient message does not swallow the persistent report.
+		// Each persistence is claimed once and raises its message, whatever the message says.
+		Assert.AreSequenceEqual(["x", "y"], fixture.Failures.Select(static failure => failure.Message));
+		Assert.AreSequenceEqual([false, true], fixture.Failures.Select(static failure => failure.IsPersistent));
+	}
+
+	[TestMethod]
+	public void ReportRestartLimitReached_WithoutAMessageOfTheProfile_RaisesTheSentenceOfTheProvider()
+	{
+		using var fixture = new TestHost();
+
+		fixture.Reporter.ReportRestartLimitReached(restartsInWindow: 3, becauseOfTimeouts: true);
+
 		StartupFailure failure = Assert.ContainsSingle(fixture.Failures);
 
+		Assert.AreEqual(ProviderFailureCodes.RestartLimitReached, failure.Code);
 		Assert.IsTrue(failure.IsPersistent);
-		Assert.AreEqual("start failed persistent=True", failure.Message);
+		Assert.Contains("restarted because its requests timed out", failure.Message);
+		Assert.Contains("limit of 2 restarts", failure.Message);
+	}
+
+	[TestMethod]
+	public void ReportRestartLimitReached_WithAMessageOfTheProfile_RaisesItInstead()
+	{
+		using var fixture = new TestHost(restartLimitReachedMessage: "The server keeps dying.");
+
+		fixture.Reporter.ReportRestartLimitReached(restartsInWindow: 3);
+
+		StartupFailure failure = Assert.ContainsSingle(fixture.Failures);
+
+		Assert.AreEqual(ProviderFailureCodes.RestartLimitReached, failure.Code);
+		Assert.AreEqual("The server keeps dying.", failure.Message);
 	}
 
 	[TestMethod]
@@ -254,17 +272,6 @@ public sealed class StartupFailureReporterTests
 		Assert.AreEqual("Test", failure.LanguageDisplayName);
 		Assert.AreEqual("test language server", failure.ServerDisplayName);
 		Assert.AreEqual(0, failure.ConsecutiveFailures);
-	}
-
-	[TestMethod]
-	public void ReportClientUnavailableFailure_WhenTheMessageIsBlank_LogsButRaisesNothing()
-	{
-		using var fixture = new TestHost(clientUnavailableMessage: " ");
-
-		fixture.Reporter.ReportClientUnavailableFailure();
-
-		Assert.AreEqual(1, CountLogs(fixture, LogLevel.Error));
-		Assert.IsEmpty(fixture.Failures);
 	}
 
 	[TestMethod]

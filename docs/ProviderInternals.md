@@ -176,8 +176,8 @@ explains. The next start resumes an interrupted replay even when the client stay
 `StartupFailureReporter` logs every failed start: a persistent failure as an error and a transient one as a
 warning. It reports a failure to the host through the startup-failed event only for the first transient
 failure and the first persistent failure since the last successful start, because a successful start re-arms
-both. The reporter claims that report before it reads the profile's message, so a blank message uses up the
-report of its persistence. A provider with no client claims its persistent failure the same way.
+both. The profile's messages word the report and never suppress it, so every claimed report is raised. A provider
+with no client claims its persistent failure the same way.
 
 ## `ProviderLifetime` and `ProviderEvents`
 

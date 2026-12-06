@@ -37,7 +37,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 	}
 
 	[TestMethod]
-	public async Task TheRestartLimitReport_ReachesTheHostWhateverThePersistentMessageOfTheProfileSays()
+	public async Task TheRestartLimitReport_HasItsOwnMessageOptionAndIgnoresThePersistentMessageOfTheProfile()
 	{
 		using var client = new FakeStatefulLanguageServerClient();
 
@@ -48,7 +48,8 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 
 			profile: TestProviders.Profile with
 			{
-				PersistentStartupFailureMessage = " ",
+				PersistentStartupFailureMessage = "The persistent message of the profile.",
+				RestartLimitReachedFailureMessage = "The server was restarted too often.",
 			},
 
 			timeProvider: new FakeTimeProvider()
@@ -66,7 +67,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		StartupFailure failure = Assert.ContainsSingle(failures).Failure;
 
 		Assert.AreEqual(ProviderFailureCodes.RestartLimitReached, failure.Code);
-		Assert.IsFalse(string.IsNullOrWhiteSpace(failure.Message));
+		Assert.AreEqual("The server was restarted too often.", failure.Message);
 	}
 
 	[TestMethod]

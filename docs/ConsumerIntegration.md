@@ -187,7 +187,8 @@ path.
 Branch on `StartupFailure.Code`, one of the `ProviderFailureCodes` values, and not on the message. A failed
 start is `StartFailed`, a provider with no client is `ClientUnavailable`, and a server that started and died
 more often than `MaxServerRestarts` allows within `ServerRestartWindow`, or that the provider restarted that
-often because its requests kept timing out, is `RestartLimitReached`, which is persistent.
+often because its requests kept timing out, is `RestartLimitReached`, which is persistent. Its message is the
+sentence of the provider unless the profile sets `RestartLimitReachedFailureMessage`.
 
 A host that offers a restart after a persistent failure calls `RestartServerAsync` on the provider: it ends
 the running session, clears the restart budget and the count of failed starts, and starts the server again
@@ -197,11 +198,10 @@ whether the server is ready afterwards, and a failure of the new start is report
 `Exception` holds the cause of the failed attempt, when there was one: the exception of the transport for a launch
 or connect failure, a `LanguageServerConnectionUnavailableException` for a server that exits or a connection that
 is lost during startup, a `LanguageServerResponseErrorException` for an error answer to `initialize`, and a
-`TimeoutException` when the server does not answer `initialize` in time. A host that words the
-failure itself reads `ServerDisplayName`, `LanguageDisplayName`, `IsPersistent` and `ConsecutiveFailures`
-instead of showing the message, and it leaves the failure messages of the profile at their defaults, because a
-blank message suppresses its report and the event with it. `WorkspaceFileWatchFailure` carries a code and an
-exception the same way.
+`TimeoutException` when the server does not answer `initialize` in time. The provider raises
+`StartupFailed` for every failed start, whatever the failure messages of the profile say, because they only word
+`Message`. A host that words the failure itself reads the members that `StartupFailure` documents instead of
+showing the message. `WorkspaceFileWatchFailure` carries a code and an exception the same way.
 
 ```csharp
 var provider = new LanguageServerFeatureProvider(

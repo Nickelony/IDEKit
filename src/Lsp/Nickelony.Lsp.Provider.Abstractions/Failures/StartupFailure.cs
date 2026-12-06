@@ -34,6 +34,12 @@ public sealed record StartupFailure
 	public string Code { get; }
 
 	/// <summary>The failure description, whose exact wording is provider-defined.</summary>
+	/// <remarks>
+	/// The profile of a language-server provider can replace the text, and the provider raises the failure whatever the
+	/// text says. A host that words the failure in its own language reads <see cref="Code"/>, <see cref="IsPersistent"/>,
+	/// <see cref="ServerDisplayName"/>, <see cref="LanguageDisplayName"/> and <see cref="ConsecutiveFailures"/>
+	/// instead of showing the message.
+	/// </remarks>
 	public string Message { get; }
 
 	/// <summary>

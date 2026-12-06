@@ -41,6 +41,7 @@ public sealed record LanguageServerProfile
 	private readonly string? _transientStartupFailureMessage;
 	private readonly string? _persistentStartupFailureMessage;
 	private readonly string? _clientUnavailableFailureMessage;
+	private readonly string? _restartLimitReachedFailureMessage;
 
 	/// <summary>
 	/// The language identifier sent as the <c>languageId</c> of opened documents, for example <c>"lua"</c>.
@@ -347,47 +348,78 @@ public sealed record LanguageServerProfile
 	/// <summary>
 	/// The message of the startup-failure report for a transient failure, which the provider retries.
 	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is empty or whitespace-only.</exception>
 	/// <remarks>
-	/// A blank value suppresses the report. The default names <see cref="ServerDisplayName"/>
+	/// <para>
+	/// A <see langword="null"/> value selects the default, which names <see cref="ServerDisplayName"/>
 	/// and <see cref="LanguageDisplayName"/> and tells the host that the provider retries when the language features
 	/// are requested again.
+	/// </para>
+	/// <para>
+	/// The message only words the report. The provider raises <c>StartupFailed</c> for every failed start whatever the
+	/// message says, and the failure carries its code, its persistence, the names and the count of failed starts.
+	/// </para>
 	/// </remarks>
-	public string? TransientStartupFailureMessage
+	[AllowNull]
+	public string TransientStartupFailureMessage
 	{
 		get =>
 			_transientStartupFailureMessage
 			?? $"The configured {ServerDisplayName} failed to start, so {LanguageDisplayName} language features stay unavailable until a start succeeds. The provider retries automatically when {LanguageDisplayName} language features are requested again.";
-		init => _transientStartupFailureMessage = value;
+		init => _transientStartupFailureMessage = ValidateFailureMessage(value);
 	}
 
 	/// <summary>
-	/// The message of the startup-failure report for a persistent failure, after which the provider stays failed.
+	/// The message of the startup-failure report for a persistent failure, after which the provider stops starting the
+	/// server until it is restarted.
 	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is empty or whitespace-only.</exception>
 	/// <remarks>
-	/// A blank value suppresses the report. The default names <see cref="ServerDisplayName"/>
-	/// and <see cref="LanguageDisplayName"/>.
+	/// A <see langword="null"/> value selects the default, which names <see cref="ServerDisplayName"/>
+	/// and <see cref="LanguageDisplayName"/>. The message only words the report, as that of
+	/// <see cref="TransientStartupFailureMessage"/> does.
 	/// </remarks>
-	public string? PersistentStartupFailureMessage
+	[AllowNull]
+	public string PersistentStartupFailureMessage
 	{
 		get =>
 			_persistentStartupFailureMessage
-			?? $"The configured {ServerDisplayName} failed to start repeatedly, so {LanguageDisplayName} language features are now disabled until the provider is recreated.";
-		init => _persistentStartupFailureMessage = value;
+			?? $"The configured {ServerDisplayName} failed to start repeatedly, so {LanguageDisplayName} language features are now disabled until the server is restarted or the provider is recreated.";
+		init => _persistentStartupFailureMessage = ValidateFailureMessage(value);
 	}
 
 	/// <summary>
 	/// The message of the persistent startup-failure report for a provider that has no language-server client.
 	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is empty or whitespace-only.</exception>
 	/// <remarks>
-	/// A blank value suppresses the report. The default names <see cref="ServerDisplayName"/>
-	/// and <see cref="LanguageDisplayName"/>.
+	/// A <see langword="null"/> value selects the default, which names <see cref="ServerDisplayName"/>
+	/// and <see cref="LanguageDisplayName"/>. The message only words the report, as that of
+	/// <see cref="TransientStartupFailureMessage"/> does.
 	/// </remarks>
-	public string? ClientUnavailableFailureMessage
+	[AllowNull]
+	public string ClientUnavailableFailureMessage
 	{
 		get =>
 			_clientUnavailableFailureMessage
 			?? $"The {ServerDisplayName} executable is unavailable, so {LanguageDisplayName} language features are disabled until the provider is recreated with a valid executable path.";
-		init => _clientUnavailableFailureMessage = value;
+		init => _clientUnavailableFailureMessage = ValidateFailureMessage(value);
+	}
+
+	/// <summary>
+	/// The message of the persistent startup-failure report for a server that was restarted more often than
+	/// the options allow; <see langword="null"/> selects the sentence of the provider.
+	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is empty or whitespace-only.</exception>
+	/// <remarks>
+	/// The sentence of the provider names the restart limit and the restart window of
+	/// <see cref="LanguageServerFeatureProviderOptions"/>, and whether the restarts followed requests that timed out.
+	/// A fixed message replaces it, so a host that words the report in its own language sets one.
+	/// </remarks>
+	public string? RestartLimitReachedFailureMessage
+	{
+		get => _restartLimitReachedFailureMessage;
+		init => _restartLimitReachedFailureMessage = ValidateFailureMessage(value);
 	}
 
 	/// <summary>
@@ -407,6 +439,15 @@ public sealed record LanguageServerProfile
 		string extension = Path.GetExtension(end < 0 ? name : name[..end]);
 
 		return _languageIdsByExtension.TryGetValue(extension, out string? languageId) ? languageId : _languageId;
+	}
+
+	// A null message selects the default text, so only a blank one is refused.
+	private static string? ValidateFailureMessage(string? value)
+	{
+		if (value is not null)
+			ArgumentException.ThrowIfNullOrWhiteSpace(value);
+
+		return value;
 	}
 
 	// DocumentUri owns the scheme grammar, so a text is a scheme when a URI built from it reads back with that scheme.

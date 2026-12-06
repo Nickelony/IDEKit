@@ -71,7 +71,8 @@ internal sealed class ProviderComposition
 				PersistentStartupFailureMessage: profile.PersistentStartupFailureMessage,
 				ClientUnavailableFailureMessage: profile.ClientUnavailableFailureMessage,
 				options,
-				logger
+				logger,
+				RestartLimitReachedFailureMessage: profile.RestartLimitReachedFailureMessage
 			)
 		);
 
