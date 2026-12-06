@@ -102,11 +102,16 @@ A request that the owner or a newer request canceled reports `Canceled` or `Supe
 delegate canceled by itself while it is still the newest reports `Canceled` too, so a controller tells a cancellation
 that it asked for from one that it did not by the state it holds, not by the outcome alone.
 
-`KeyedLatestRequestGate<TKey>` applies the same rule per key. A comparer given to the constructor decides which
-keys share a request, and `Begin` returns a lease whose token a newer request for the key, `Cancel` or the caller's
-token cancels, so a host awaits its work inside `using` and releases the lease when the request settles.
-`Close` closes the gate: a request that begins afterwards gets an already canceled lease. Closing never
-waits for a request in flight.
+`KeyedLatestRequestGate<TKey>` applies the same rule per key. The three keyed gates take one optional comparer in their
+constructor, and `null` means the default comparer of the key. The comparer decides which keys share a request, and
+`Begin` returns a lease whose token a newer request for the key, `Cancel` or the caller's token cancels, so a host awaits
+its work inside `using` and releases the lease when the request settles. `Begin` and `Cancel` throw
+`ArgumentNullException` for a `null` key, also after the gate closed. `Close` closes the gate: a request that begins
+afterwards gets an already canceled lease. Closing never waits for a request in flight.
+
+`LatestRequestGate`, `RequestLifetime` and `KeyedLatestRequestGate<TKey>` take an optional `reportFault` as their last
+constructor parameter. It receives the exception of a cancellation callback that threw while the gate canceled a
+request; without it the exception is dropped, because it belongs to the request whose token the callback watches.
 
 ### Sharing one run of the work
 

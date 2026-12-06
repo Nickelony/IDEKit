@@ -37,7 +37,7 @@ Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.Begin(TKey key, System.Threading.CancellationToken cancellationToken) -> Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.Cancel(TKey key) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.Close() -> void
-Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.KeyedLatestRequestGate(System.Collections.Generic.IEqualityComparer<TKey>! comparer) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedLatestRequestGate<TKey>.KeyedLatestRequestGate(System.Collections.Generic.IEqualityComparer<TKey>? comparer = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.CancellationToken.get -> System.Threading.CancellationToken
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedRequestLease<TKey>.Dispose() -> void
@@ -49,15 +49,14 @@ Nickelony.Toolkit.AsyncCoordination.Requests.KeyedSingleFlightGate<TKey, TResult
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>.ActiveKeyCount.get -> int
 Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>.EnterAsync(TKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.IDisposable!>!
-Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>.KeyedTurnGate() -> void
-Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>.KeyedTurnGate(System.Collections.Generic.IEqualityComparer<TKey>? comparer) -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.KeyedTurnGate<TKey>.KeyedTurnGate(System.Collections.Generic.IEqualityComparer<TKey>? comparer = null) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.Begin() -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.CanPublish(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle request) -> bool
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.CancelInFlightRequest() -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.Invalidate() -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.IsCurrent(Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle request) -> bool
-Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.LatestRequestGate() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.LatestRequestGate(System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.LatestRequestGate.RunAsync<TState, TResult>(TState state, System.Func<TState, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! computeAsync, System.Func<TState, TResult, bool>! canApply, System.Action<TResult>! apply, bool continueOnCapturedContext = true, System.Action<System.Exception!>? onFailure = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome>!
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestHandle.CancellationToken.get -> System.Threading.CancellationToken
@@ -73,7 +72,7 @@ Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.InvalidateRequests(
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.IsCurrent(int generation) -> bool
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.IsDisposed.get -> bool
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.LifetimeToken.get -> System.Threading.CancellationToken
-Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.RequestLifetime() -> void
+Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.RequestLifetime(System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestLifetime.RunAsync<TState, TResult>(TState state, System.Func<TState, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! computeAsync, System.Action<TResult>! apply, bool continueOnCapturedContext = true, System.Action<System.Exception!>? onFailure = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome>!
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Canceled = 2 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome

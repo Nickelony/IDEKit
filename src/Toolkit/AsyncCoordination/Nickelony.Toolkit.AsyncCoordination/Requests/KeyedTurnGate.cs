@@ -20,13 +20,9 @@ public sealed class KeyedTurnGate<TKey>
 	private readonly object _sync = new();
 	private readonly Dictionary<TKey, Entry> _entries;
 
-	/// <summary>Creates a gate that compares keys with the default comparer of the key type.</summary>
-	public KeyedTurnGate()
-		: this(null) { }
-
 	/// <summary>Creates a gate that compares keys with a comparer, such as an ignore-case comparer for paths on Windows.</summary>
 	/// <param name="comparer">The comparer, or <see langword="null"/> for the default comparer of the key type.</param>
-	public KeyedTurnGate(IEqualityComparer<TKey>? comparer) => _entries = new Dictionary<TKey, Entry>(comparer);
+	public KeyedTurnGate(IEqualityComparer<TKey>? comparer = null) => _entries = new Dictionary<TKey, Entry>(comparer);
 
 	/// <summary>The number of keys on which a caller holds or awaits a turn now.</summary>
 	public int ActiveKeyCount
@@ -50,7 +46,8 @@ public sealed class KeyedTurnGate<TKey>
 	/// </remarks>
 	public async Task<IDisposable> EnterAsync(TKey key, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(key);
+		if (key is null)
+			throw new ArgumentNullException(nameof(key));
 
 		Entry entry;
 

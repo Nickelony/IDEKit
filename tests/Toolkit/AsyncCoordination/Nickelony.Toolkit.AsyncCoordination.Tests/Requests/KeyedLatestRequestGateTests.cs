@@ -192,6 +192,83 @@ public sealed class KeyedLatestRequestGateTests
 	}
 
 	[TestMethod]
-	public void Constructor_GivenANullComparer_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new KeyedLatestRequestGate<string>(null!));
+	public void Constructor_WithoutAComparer_UsesTheDefaultComparerOfTheKey()
+	{
+		var gate = new KeyedLatestRequestGate<string>();
+
+		using KeyedRequestLease<string> first = gate.Begin("a", CancellationToken.None);
+		using KeyedRequestLease<string> other = gate.Begin("A", CancellationToken.None);
+		using KeyedRequestLease<string> same = gate.Begin("a", CancellationToken.None);
+
+		Assert.IsFalse(other.CancellationToken.IsCancellationRequested, "The default comparer of a string is case sensitive.");
+		Assert.IsTrue(first.CancellationToken.IsCancellationRequested);
+		Assert.IsFalse(same.CancellationToken.IsCancellationRequested);
+	}
+
+	[TestMethod]
+	public void Constructor_GivenANullComparer_UsesTheDefaultComparerOfTheKey()
+	{
+		var gate = new KeyedLatestRequestGate<string>(comparer: null);
+
+		using KeyedRequestLease<string> first = gate.Begin("a", CancellationToken.None);
+		using KeyedRequestLease<string> second = gate.Begin("a", CancellationToken.None);
+
+		Assert.IsTrue(first.CancellationToken.IsCancellationRequested);
+		Assert.IsFalse(second.CancellationToken.IsCancellationRequested);
+	}
+
+	[TestMethod]
+	public void Begin_ANullKey_ThrowsBeforeItLinksASourceAndAlsoAfterTheGateClosed()
+	{
+		var gate = new KeyedLatestRequestGate<string>(StringComparer.Ordinal);
+		using var callerSource = new CancellationTokenSource();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => gate.Begin(null!, callerSource.Token));
+
+		gate.Close();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => gate.Begin(null!, CancellationToken.None));
+	}
+
+	[TestMethod]
+	public void Cancel_ANullKey_Throws()
+	{
+		var gate = new KeyedLatestRequestGate<string>(StringComparer.Ordinal);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => gate.Cancel(null!));
+	}
+
+	[TestMethod]
+	public void Begin_ACancellationCallbackOfTheSupersededRequestThatThrows_GoesToTheReportFault()
+	{
+		List<Exception> faults = [];
+		var gate = new KeyedLatestRequestGate<string>(StringComparer.Ordinal, reportFault: faults.Add);
+		InvalidOperationException failure = new("callback fault");
+
+		using KeyedRequestLease<string> first = gate.Begin("a", CancellationToken.None);
+
+		first.CancellationToken.Register(() => throw failure);
+
+		using KeyedRequestLease<string> second = gate.Begin("a", CancellationToken.None);
+
+		AggregateException aggregate = Assert.IsInstanceOfType<AggregateException>(Assert.ContainsSingle(faults));
+
+		Assert.AreSame(failure, Assert.ContainsSingle(aggregate.InnerExceptions));
+		Assert.IsFalse(second.CancellationToken.IsCancellationRequested);
+	}
+
+	[TestMethod]
+	public void CancelAndClose_ACancellationCallbackThatThrowsAndNoReportFault_DropsTheFault()
+	{
+		var gate = new KeyedLatestRequestGate<string>();
+
+		using KeyedRequestLease<string> lease = gate.Begin("a", CancellationToken.None);
+
+		lease.CancellationToken.Register(static () => throw new InvalidOperationException("callback fault"));
+
+		gate.Cancel("a");
+		gate.Close();
+
+		Assert.IsTrue(lease.CancellationToken.IsCancellationRequested);
+	}
 }
