@@ -123,8 +123,7 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 
 		e.Content = known.Content;
 
-		if (e.Model is LayoutContent model)
-			model.Title = known.Title;
+		e.Model.Title = known.Title;
 	}
 
 	private LayoutAnchorable? Find(string id) =>

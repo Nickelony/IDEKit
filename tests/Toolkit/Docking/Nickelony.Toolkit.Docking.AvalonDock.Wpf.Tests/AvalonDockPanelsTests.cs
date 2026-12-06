@@ -266,6 +266,7 @@ public sealed class AvalonDockPanelLayoutTests
 	[DataRow("not xml")]
 	[DataRow("")]
 	[DataRow("<NotALayout />")]
+	[DataRow("<LayoutRoot><RootPanel><LayoutAnchorablePane><LayoutAnchorable ContentId=\"explorer\" CanClose=\"maybe\" /></LayoutAnchorablePane></RootPanel></LayoutRoot>")]
 	public async Task AStateThatAvalonDockCannotRead_ThrowsArgumentException_AndLeavesTheLayoutAsItWas(string text)
 	{
 		await using var scene = new AvalonDockTestHost();
@@ -300,6 +301,9 @@ public sealed class AvalonDockPanelLayoutTests
 		string state = scene.Presenter.CapturePanels();
 
 		Assert.Contains("Title=\"explorer\"", state, "The text holds the title of the panel, which the test replaces.");
+
+		// AvalonDock itself gives a restored panel the title of the panel that the layout holds now, so the live title differs from the application's.
+		AnchorableOf(scene, "explorer").Title = "stale";
 
 		scene.Presenter.RestorePanels(state.Replace("Title=\"explorer\"", "Title=\"Title of another language\"", StringComparison.Ordinal));
 		AvalonDockTestHost.Settle();
