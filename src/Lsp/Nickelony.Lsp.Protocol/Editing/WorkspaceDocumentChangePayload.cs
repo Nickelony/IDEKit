@@ -5,6 +5,15 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Represents a structured document-change entry within a workspace edit response.</summary>
 public sealed record WorkspaceDocumentChangePayload
 {
+	/// <summary>The resource-operation kind of a change that creates a file.</summary>
+	public const string CreateKind = "create";
+
+	/// <summary>The resource-operation kind of a change that renames a file.</summary>
+	public const string RenameKind = "rename";
+
+	/// <summary>The resource-operation kind of a change that deletes a file.</summary>
+	public const string DeleteKind = "delete";
+
 	/// <param name="textDocument">The target text document descriptor, including its optional version.</param>
 	/// <param name="edits">The edits to apply to the target document.</param>
 	/// <param name="kind">The resource-operation kind when the change is not a text-document edit.</param>
@@ -58,7 +67,11 @@ public sealed record WorkspaceDocumentChangePayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public IReadOnlyList<TextEditPayload>? Edits { get; }
 
-	/// <summary>The resource-operation kind when the change is not a text-document edit.</summary>
+	/// <summary>
+	/// The resource-operation kind, which is <see cref="CreateKind"/>,
+	/// <see cref="RenameKind"/> or <see cref="DeleteKind"/>, when the change is not a text-document edit;
+	/// another value stays readable and is not a resource operation.
+	/// </summary>
 	[JsonPropertyName("kind")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? Kind { get; }
@@ -109,7 +122,7 @@ public sealed record WorkspaceDocumentChangePayload
 	/// and is never serialized.
 	/// </remarks>
 	[JsonIgnore]
-	public bool IsResourceOperation => Kind is "create" or "rename" or "delete";
+	public bool IsResourceOperation => Kind is CreateKind or RenameKind or DeleteKind;
 }
 
 /// <summary>

@@ -1239,6 +1239,9 @@ const Nickelony.Lsp.Protocol.LspMethodNames.WorkDoneProgressCreate = "window/wor
 const Nickelony.Lsp.Protocol.LspMethodNames.WorkspaceFolders = "workspace/workspaceFolders" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.WorkspaceSymbol = "workspace/symbol" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.WorkspaceSymbolResolve = "workspaceSymbol/resolve" -> string!
+const Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.CreateKind = "create" -> string!
+const Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.DeleteKind = "delete" -> string!
+const Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.RenameKind = "rename" -> string!
 override Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ApplyWorkspaceEditResponse.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CapabilityRegistrationParams.GetHashCode() -> int
