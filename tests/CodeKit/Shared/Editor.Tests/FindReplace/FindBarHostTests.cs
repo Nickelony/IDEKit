@@ -386,6 +386,28 @@ public sealed class FindBarHostTests
 			Assert.AreEqual(Sections, editor.Text);
 			Assert.IsFalse(bar.IsOpen, "The replace members do not show the bar, as the find members do.");
 		}
+
+		// The bar keeps a scope that spans documents while it is closed, and the call then stays out of the step into the next document.
+		editor = TestHost.CreateEditor(Sections);
+
+		var host = new FakeHost(FindScopeKind.OpenDocuments) { StepResult = true };
+
+		bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Scope = FindScopeKind.OpenDocuments;
+			bar.Query = new FindQuery("foo");
+			bar.ReplaceText = "baz";
+
+			Assert.IsFalse(bar.IsOpen);
+			Assert.AreEqual(FindScopeKind.OpenDocuments, bar.Scope);
+			Assert.IsFalse(await bar.ReplaceCurrentAsync());
+			Assert.IsFalse(bar.IsOpen, "A scope that spans documents does not make the call show the bar.");
+			Assert.IsEmpty(host.Steps, "The call never asks the host for the next document.");
+			Assert.IsEmpty(host.ReplaceAlls);
+			Assert.AreEqual(Sections, editor.Text);
+		}
 	}
 
 	[TestMethod]
