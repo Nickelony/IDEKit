@@ -1,8 +1,10 @@
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 #if AVALONIA
 using Avalonia;
@@ -55,11 +57,27 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// </para>
 /// </remarks>
 #if AVALONIA
-public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCharacters, ICompletionPreselection
+public sealed partial class CompletionItemAdapter : ICompletionData, ICompletionCommitCharacters, ICompletionPreselection
 #else
-public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCharacters, ICompletionPreselection, INotifyPropertyChanged
+public sealed partial class CompletionItemAdapter : ICompletionData, ICompletionCommitCharacters, ICompletionPreselection, INotifyPropertyChanged
 #endif
 {
+	[LoggerMessage(
+		EventId = 1004,
+		EventName = "CompletionCommandNotRun",
+		Level = LogLevel.Warning,
+		Message = "The host did not run the command '{Command}' of the completion item '{Label}'."
+	)]
+	private static partial void LogCommandNotRun(ILogger logger, string command, string label);
+
+	[LoggerMessage(
+		EventId = 1005,
+		EventName = "CompletionCommandFailed",
+		Level = LogLevel.Warning,
+		Message = "Running the command '{Command}' of the completion item '{Label}' failed."
+	)]
+	private static partial void LogCommandFailed(ILogger logger, Exception exception, string command, string label);
+
 	// The detail and the description are muted against the foreground of the list, whatever the theme.
 	private const double DetailOpacity = 0.75;
 	private const double DescriptionOpacity = 0.6;
@@ -74,11 +92,15 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	private readonly bool _showKind;
 
 	private readonly CompletionItemAdapterHooks? _hooks;
+	private readonly ILogger? _logger;
 	private readonly TimeSpan _commitResolveTimeout;
 	private readonly TimeProvider _timeProvider;
 
 	// Whether the presenter that created the adapter is disposed, which ends a commit that waited for the resolve.
 	private readonly Func<bool>? _isPresenterDisposed;
+
+	// The token that the presenter cancels when it is disposed, which the command of a committed item receives.
+	private readonly CancellationToken _commandCancellation;
 
 	private object? _content;
 
@@ -97,21 +119,32 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// <see cref="CompletionPresentationOptions.Default"/>. A host that builds the adapters of its items itself passes the
 	/// presentation it gives the <see cref="CompletionPresenter"/>, so both agree.
 	/// </param>
+	/// <param name="logger">
+	/// An optional logger for a command that the host did not run or failed to run, which the adapter observes.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// An adapter that a host builds does not know when the presenter is disposed, so a commit that waits for the resolve
 	/// of its item is not ended by the disposal of the presenter, as it is for the adapters that the presenter creates;
-	/// the commit ends when the resolve completes or the timeout passes.
+	/// the commit ends when the resolve completes or the timeout passes. For the same reason the hook that runs the command
+	/// of the item receives <see cref="CancellationToken.None"/>.
 	/// </remarks>
-	public CompletionItemAdapter(CompletionItem item, CompletionItemAdapterHooks? hooks = null, CompletionPresentationOptions? presentation = null)
-		: this(item, hooks, presentation, timeProvider: TimeProvider.System) { }
+	public CompletionItemAdapter(
+		CompletionItem item,
+		CompletionItemAdapterHooks? hooks = null,
+		CompletionPresentationOptions? presentation = null,
+		ILogger? logger = null
+	)
+		: this(item, hooks, presentation, timeProvider: TimeProvider.System, logger: logger) { }
 
 	internal CompletionItemAdapter(
 		CompletionItem item,
 		CompletionItemAdapterHooks? hooks,
 		CompletionPresentationOptions? presentation,
 		TimeProvider timeProvider,
-		Func<bool>? isPresenterDisposed = null
+		Func<bool>? isPresenterDisposed = null,
+		ILogger? logger = null,
+		CancellationToken commandCancellation = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(item);
@@ -123,8 +156,10 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		_commitResolveTimeout = presentation.CommitResolveTimeout;
 
 		_hooks = hooks;
+		_logger = logger;
 		_timeProvider = timeProvider;
 		_isPresenterDisposed = isPresenterDisposed;
+		_commandCancellation = commandCancellation;
 
 		_isDeprecated = ContainsDeprecatedTag(item.Tags);
 	}
@@ -308,7 +343,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// reaches the document right after the commit.
 	/// </para>
 	/// <para>
-	/// The <see cref="CompletionItemAdapterHooks.RunCommandAsync"/> hook receives the command of the committed item
+	/// The <see cref="CompletionItemAdapterHooks.TryRunCommandAsync"/> hook receives the command of the committed item
 	/// once its edits are applied.
 	/// </para>
 	/// </remarks>
@@ -430,22 +465,31 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 			)
 		);
 
-		if (item.Command is { } command && _hooks?.RunCommandAsync is { } runCommandAsync)
-			RunCommand(runCommandAsync, command);
+		if (item.Command is { } command && _hooks?.TryRunCommandAsync is { } tryRunCommandAsync)
+			_ = RunCommandAsync(tryRunCommandAsync, command, item.Label);
 	}
 
-	// The host's command owns its failures: the observer only keeps a fault of the returned task from surfacing as an unobserved exception.
-	private static void RunCommand(Func<CodeActionCommand, Task> runCommandAsync, CodeActionCommand command)
+	// The commit does not wait for the command, so this method observes it: an answer of false and a fault are logged, and the cancellation that the presenter's
+	// disposal causes ends the observation. It contains every failure, so the discarded task never faults.
+	private async Task RunCommandAsync(Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunCommandAsync, CodeActionCommand command, string label)
 	{
 		try
 		{
-			_ = TaskFaultObserver.ObserveAsync(runCommandAsync(command), static _ => { });
+			if (await tryRunCommandAsync(command, _commandCancellation).ConfigureAwait(true))
+				return;
+
+			if (_logger is not null)
+				LogCommandNotRun(_logger, CutForLog(command.Name), CutForLog(label));
 		}
-		catch
+		catch (OperationCanceledException) when (_commandCancellation.IsCancellationRequested) { }
+		catch (Exception exception)
 		{
-			// The hook failed before it returned a task, so nothing is left to run.
+			if (_logger is not null)
+				LogCommandFailed(_logger, exception, CutForLog(command.Name), CutForLog(label));
 		}
 	}
+
+	private static string CutForLog(string text) => TextTruncator.Truncate(text, TextTruncator.MaxLoggedCharacters);
 
 	// A kind identifier is Pascal case, so the words of "EnumMember" are "enum member".
 	private static string DescribeKind(CompletionItemKind kind)
@@ -490,6 +534,11 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// has no owner to end with; each adapter this method creates skips a commit that waited for its resolve
 	/// once the presenter is disposed.
 	/// </param>
+	/// <param name="logger">The logger of each adapter this method creates, or <see langword="null"/>.</param>
+	/// <param name="commandCancellation">
+	/// The token that the presenter cancels when it is disposed, which each adapter this method creates hands to the
+	/// hook that runs the command of an item.
+	/// </param>
 	/// <returns>The completion data in the order of <paramref name="items"/>.</returns>
 	/// <exception cref="InvalidOperationException">
 	/// <paramref name="itemFactory"/> returned <see langword="null"/> for an item.
@@ -499,7 +548,9 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		Func<CompletionItem, ICompletionData>? itemFactory,
 		CompletionItemAdapterHooks? hooks,
 		CompletionPresentationOptions presentation,
-		Func<bool>? isPresenterDisposed = null
+		Func<bool>? isPresenterDisposed = null,
+		ILogger? logger = null,
+		CancellationToken commandCancellation = default
 	)
 	{
 		var data = new ICompletionData[items.Count];
@@ -514,7 +565,9 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 					hooks,
 					presentation,
 					timeProvider: TimeProvider.System,
-					isPresenterDisposed
+					isPresenterDisposed,
+					logger,
+					commandCancellation
 				)
 				: itemFactory(items[i])
 					?? throw new InvalidOperationException($"The completion item factory returned null for the item '{items[i].Label}'.");

@@ -6,6 +6,7 @@ using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
@@ -18,6 +19,7 @@ using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
@@ -355,39 +357,149 @@ public sealed partial class CompletionItemAdapterTests
 		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
 
 		var command = new CodeActionCommand("Hint", "server.hint", ["x"]);
-		var received = new List<(CodeActionCommand Command, string Text)>();
+		var received = new List<(CodeActionCommand Command, string Text, CancellationToken Token)>();
 
 		var data = new CompletionItemAdapter(
 			new CompletionItem("print") { Command = command },
 
 			new CompletionItemAdapterHooks
 			{
-				RunCommandAsync = received_ =>
+				TryRunCommandAsync = (received_, token) =>
 				{
-					received.Add((received_, editor.Text));
-					return Task.CompletedTask;
+					received.Add((received_, editor.Text, token));
+					return Task.FromResult(true);
 				},
 			}
 		);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 
-		Assert.AreEqual((command, "print"), Assert.ContainsSingle(received));
+		(CodeActionCommand Command, string Text, CancellationToken Token) run = Assert.ContainsSingle(received);
+
+		Assert.AreEqual((command, "print"), (run.Command, run.Text));
+
+		// An adapter that a host builds has no presenter to end with, so its command cannot be canceled.
+		Assert.IsFalse(run.Token.CanBeCanceled);
 	}
 
 	[TestMethod]
-	public void Complete_CommandWhoseHookFaults_DoesNotFailTheCommit()
+	public void Complete_CommandWhoseHookFaults_DoesNotFailTheCommitAndLogsTheFault()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+		var logger = new RecordingLogger();
 
 		var data = new CompletionItemAdapter(
 			new CompletionItem("print") { Command = new CodeActionCommand("Hint", "server.hint") },
-			new CompletionItemAdapterHooks { RunCommandAsync = _ => Task.FromException(new InvalidOperationException("The command failed.")) }
+			new CompletionItemAdapterHooks
+			{
+				TryRunCommandAsync = (_, _) => Task.FromException<bool>(new InvalidOperationException("The command failed.")),
+			},
+			presentation: null,
+			logger
 		);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.AreEqual("print", editor.Text);
+
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(logger.Entries);
+
+		Assert.AreEqual(1005, entry.EventId.Id);
+		Assert.AreEqual("CompletionCommandFailed", entry.EventId.Name);
+		Assert.AreEqual("The command failed.", entry.ExceptionMessage);
+	}
+
+	[TestMethod]
+	public void Complete_CommandWhoseHookThrowsBeforeItReturnsATask_DoesNotFailTheCommitAndLogsTheFault()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+		var logger = new RecordingLogger();
+
+		var data = new CompletionItemAdapter(
+			new CompletionItem("print") { Command = new CodeActionCommand("Hint", "server.hint") },
+			new CompletionItemAdapterHooks { TryRunCommandAsync = (_, _) => throw new InvalidOperationException("The hook threw.") },
+			presentation: null,
+			logger
+		);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual("print", editor.Text);
+		Assert.AreEqual(1005, Assert.ContainsSingle(logger.Entries).EventId.Id);
+	}
+
+	[TestMethod]
+	public void Complete_CommandThatTheHookAnswersFalseFor_IsLoggedAsAWarningWithTheCommandAndTheItem()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+		var logger = new RecordingLogger();
+
+		var data = new CompletionItemAdapter(
+			new CompletionItem("print") { Command = new CodeActionCommand("Hint", "server.hint") },
+			new CompletionItemAdapterHooks { TryRunCommandAsync = static (_, _) => Task.FromResult(false) },
+			presentation: null,
+			logger
+		);
+
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(logger.Entries);
+
+		Assert.AreEqual(1004, entry.EventId.Id);
+		Assert.AreEqual("CompletionCommandNotRun", entry.EventId.Name);
+		Assert.AreEqual(LogLevel.Warning, entry.Level);
+		Assert.Contains("server.hint", entry.Message);
+		Assert.Contains("print", entry.Message);
+	}
+
+	[TestMethod]
+	public void Complete_CommandThatTheHookRanOrThatThePresenterCanceled_LogsNothing()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+		var logger = new RecordingLogger();
+
+		var item = new CompletionItem("print") { Command = new CodeActionCommand("Hint", "server.hint") };
+
+		new CompletionItemAdapter(
+			item,
+			new CompletionItemAdapterHooks { TryRunCommandAsync = static (_, _) => Task.FromResult(true) },
+			presentation: null,
+			logger
+		).Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		using var disposal = new CancellationTokenSource();
+		var pending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		CancellationToken received = default;
+
+		TextEditor second = CompletionTestHelpers.CreateEditor("pr");
+
+		// The presenter hands its disposal token to the adapters it creates, so a hook that observes the token ends with its cancellation.
+		new CompletionItemAdapter(
+			item,
+			new CompletionItemAdapterHooks
+			{
+				TryRunCommandAsync = async (_, token) =>
+				{
+					received = token;
+					return await pending.Task.WaitAsync(token);
+				},
+			},
+			presentation: null,
+			timeProvider: TimeProvider.System,
+			isPresenterDisposed: null,
+			logger,
+			commandCancellation: disposal.Token
+		).Complete(second.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+
+		Assert.AreEqual(disposal.Token, received);
+
+		disposal.Cancel();
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsEmpty(logger.Entries);
 	}
 
 	[TestMethod]

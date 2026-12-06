@@ -99,10 +99,12 @@ data only with the resolved item, such as the additional edits of an auto-import
   presenter is disposed, so a commit that waits for the resolve is not ended by the disposal; it ends when the resolve
   completes or the timeout passes.
 
-The command of the committed item reaches the `RunCommandAsync` hook of `CompletionItemAdapterHooks` once the
-commit has applied the edits. A host passes the `ICodeActionCommandRunner` of its provider, which runs a
-command that the server executes. The adapter never awaits the task, and the host owns the failure of the
-command.
+The command of the committed item reaches the `TryRunCommandAsync` hook of `CompletionItemAdapterHooks` once the
+commit has applied the edits. A host passes the `TryRunAsync` method of the `ICodeActionCommandRunner` of its provider,
+which runs a command that the server executes. The hook receives a token that the disposal of the presenter cancels
+(`CancellationToken.None` for an adapter that a host builds itself), and the commit does not wait for the task. The
+adapter observes it: when it has a logger, it logs an answer of `false` and a fault as warnings, and it ignores the
+cancellation of the token.
 
 The label is the displayed content. The item's documentation text feeds the tooltip, and its priority feeds
 the editor's ranking. A snippet commit text is expanded with `SnippetExpander.Default` before it is inserted.
@@ -144,7 +146,7 @@ var hooks = new CompletionPresenterHooks
         GetImage = item => icons.For(item.Kind),
         CanCommit = item => item.RequestDocumentVersion == documentVersion,
         AdjustInsertion = (snapshot, offset, insertion) => Rewrite(snapshot, offset, insertion),
-        RunCommandAsync = command => provider.TryRunAsync(command)
+        TryRunCommandAsync = provider.TryRunAsync
     }
 };
 ```

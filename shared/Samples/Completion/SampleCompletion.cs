@@ -55,7 +55,7 @@ internal sealed class SampleCompletion : IDisposable
 		CompletionItemAdapterHooks itemHooks = new()
 		{
 			GetImage = icons.For,
-			RunCommandAsync = provider is ICodeActionCommandRunner runner ? command => runner.TryRunAsync(command) : null,
+			TryRunCommandAsync = provider is ICodeActionCommandRunner runner ? runner.TryRunAsync : null,
 		};
 
 		// The documentation of a library function and of a server's item is Markdown, so the tooltip renders it as the hover does.

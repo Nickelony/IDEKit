@@ -3,6 +3,7 @@ using Avalonia.Media;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
@@ -14,6 +15,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 using System.Windows.Media;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
+using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
@@ -199,6 +201,55 @@ public sealed class CompletionPresenterApplyDirectiveTests
 
 					adapters[0].Complete(popup.TextArea, new TextSegment { StartOffset = 0, Length = 6 }, EventArgs.Empty);
 					Assert.AreEqual("sample_insert()", popup.TextArea.Document.Text);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void ApplyDirective_ItemAdapterHooks_GiveTheCommandOfACommittedItemATokenThatTheDisposalOfThePresenterCancels()
+	{
+		var tokens = new List<CancellationToken>();
+
+		var hooks = new CompletionPresenterHooks
+		{
+			ItemAdapterHooks = new CompletionItemAdapterHooks
+			{
+				TryRunCommandAsync = (_, token) =>
+				{
+					tokens.Add(token);
+					return Task.FromResult(true);
+				},
+			},
+		};
+
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CompletionTestHelpers.CreateHostedController(hooks, text: "sample");
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					var item = new CompletionItem("sample") { InsertText = "sample_insert", Command = new CodeActionCommand("Hint", "server.hint") };
+					Assert.IsTrue(hosted.Completion.ApplyDirective(CompletionSessionDirective.Open([item], TextRange.FromBounds(0, 6))));
+
+					CompletionPopup popup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
+
+					CompletionItemAdapter[] adapters = [.. popup.CompletionList.CompletionData.OfType<CompletionItemAdapter>()];
+
+					adapters[0].Complete(popup.TextArea, new TextSegment { StartOffset = 0, Length = 6 }, EventArgs.Empty);
+
+					CancellationToken token = Assert.ContainsSingle(tokens);
+
+					Assert.IsTrue(token.CanBeCanceled);
+					Assert.IsFalse(token.IsCancellationRequested);
+
+					hosted.Completion.Dispose();
+
+					Assert.IsTrue(token.IsCancellationRequested);
 				}
 			}
 		}

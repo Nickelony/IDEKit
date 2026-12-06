@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses;
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using AvaloniaEdit.Document;
@@ -39,6 +40,14 @@ public static partial class CodeLensControllerFactory
 
 	[LoggerMessage(EventId = 1133, EventName = "CodeLensRunFailed", Level = LogLevel.Warning, Message = "Running the command of a code lens failed.")]
 	private static partial void LogRunFailed(ILogger logger, Exception? exception);
+
+	[LoggerMessage(
+		EventId = 1134,
+		EventName = "CodeLensCommandNotRun",
+		Level = LogLevel.Warning,
+		Message = "The command of the code lens '{Title}' did not run: the lens has no command, or the provider or the host declined it."
+	)]
+	private static partial void LogCommandNotRun(ILogger logger, string title);
 
 	/// <summary>
 	/// Creates a controller that asks <paramref name="provider"/> for the lenses of <paramref name="textArea"/>,
@@ -80,7 +89,8 @@ public static partial class CodeLensControllerFactory
 	/// </exception>
 	/// <remarks>
 	/// A click
-	/// on a lens that carries a command runs it. A failure of the run is logged and shown to nobody, and a cancellation
+	/// on a lens that carries a command runs it. A failure of the run is logged and shown to nobody, and a lens whose command
+	/// did not run, because the lens has none or <paramref name="tryRunAsync"/> declined it, is logged too; a cancellation
 	/// of the run is ignored. Disposing the controller cancels the token that a running command received.
 	/// When the text area replaces its document, the controller removes the lenses and asks
 	/// and shows nothing more, so a host recreates it, as <see cref="CodeLensController.HandleDocumentReplaced"/> says.
@@ -125,6 +135,9 @@ public static partial class CodeLensControllerFactory
 		CodeLensController? controller = null;
 		TextDocument? document = null;
 
+		// Set when the controller detaches, so a click whose run ended because the controller was disposed reports nothing.
+		bool isDetached = false;
+
 		void HandleTextChanged(object? sender, EventArgs e) => controller?.HandleTextChanged();
 
 		void HandleVisualLinesChanged(object? sender, EventArgs e) => controller?.HandleViewportChanged();
@@ -152,8 +165,9 @@ public static partial class CodeLensControllerFactory
 		{
 			try
 			{
-				if (controller is not null)
-					await controller.RunAsync(e.Lens).ConfigureAwait(true);
+				// An answer of false is the lens without a command, a runner that declined it, or the disposal of the controller.
+				if (controller is not null && !await controller.RunAsync(e.Lens).ConfigureAwait(true) && !isDetached && logger is not null)
+					LogCommandNotRun(logger, TextTruncator.Truncate(e.Lens.Title ?? string.Empty, TextTruncator.MaxLoggedCharacters));
 			}
 			catch (OperationCanceledException)
 			{
@@ -168,6 +182,8 @@ public static partial class CodeLensControllerFactory
 
 		void Detach()
 		{
+			isDetached = true;
+
 			textArea.DocumentChanged -= HandleDocumentChanged;
 			generator.LensActivated -= HandleLensActivated;
 			textView.VisualLinesChanged -= HandleVisualLinesChanged;

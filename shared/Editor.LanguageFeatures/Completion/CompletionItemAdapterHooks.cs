@@ -67,13 +67,20 @@ public sealed class CompletionItemAdapterHooks
 	public Func<string, SnippetExpansion>? ExpandSnippet { get; init; }
 
 	/// <summary>
-	/// The hook that runs the command of a committed item, such as through the <see cref="ICodeActionCommandRunner"/>
-	/// of its provider.
+	/// The hook that runs the command of a committed item and answers whether it ran, such as
+	/// <c>ICodeActionCommandRunner.TryRunAsync</c> of its provider, so a host passes the method group.
 	/// </summary>
 	/// <remarks>
-	/// The adapter calls the hook once the commit has applied the item's edits, and never awaits the task it returns,
-	/// so the commit does not wait for the command. The host owns the failure of the command: the adapter only keeps
-	/// a fault from surfacing as an unobserved exception. Without the hook, the command is not run.
+	/// <para>
+	/// The adapter calls the hook once the commit has applied the item's edits, and does not make the commit wait for the
+	/// task it returns. The token is canceled when the presenter that created the adapter is disposed, and it is
+	/// <see cref="CancellationToken.None"/> for an adapter that a host builds itself.
+	/// </para>
+	/// <para>
+	/// The adapter observes the task: when it has a logger, it logs an answer of <see langword="false"/> (the provider
+	/// did not run the command) and a fault as warnings, and it ends the observation silently when the token it passed is
+	/// canceled. Without the hook, the command is not run.
+	/// </para>
 	/// </remarks>
-	public Func<CodeActionCommand, Task>? RunCommandAsync { get; init; }
+	public Func<CodeActionCommand, CancellationToken, Task<bool>>? TryRunCommandAsync { get; init; }
 }

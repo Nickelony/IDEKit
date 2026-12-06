@@ -96,7 +96,8 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
 - A command that the server leaves to the client reaches the callback too, and the host interprets it, as the
   [Roslyn guide](RoslynGuide.md#code-lenses) shows for the reference count.
 - The factory contains every exception of the run: a failure is logged, a cancellation is ignored, and
-  disposing the controller cancels the token that the callback received.
+  disposing the controller cancels the token that the callback received. A click whose command did not run, because the
+  lens has none or the callback answered `false`, is logged as a warning too.
 - Each lens anchors to the document, so an edit moves the lens with the text until the answer to the new text
   replaces it. An answer that arrives after an edit is dropped, an answer of `null` keeps the lenses on show,
   and an empty answer removes them.
