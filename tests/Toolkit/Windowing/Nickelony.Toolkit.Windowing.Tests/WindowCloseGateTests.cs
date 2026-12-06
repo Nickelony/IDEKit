@@ -24,6 +24,10 @@ public sealed class WindowCloseGateTests
 
 		public bool Dirty { get; set; } = true;
 
+		public Func<bool>? DirtyHook { get; set; }
+
+		public Action<Action>? PostHook { get; set; }
+
 		public Func<Task>? Stop { get; set; }
 
 		public WindowCloseGate CreateGate() =>
@@ -44,9 +48,9 @@ public sealed class WindowCloseGateTests
 
 							return Task.CompletedTask;
 						}),
-					IsDirty = () => Dirty,
+					IsDirty = DirtyHook ?? (() => Dirty),
 					ReportFault = Faults.Add,
-					Post = Posted.Add,
+					Post = PostHook ?? Posted.Add,
 					Close = () => Closes++,
 				}
 			);
@@ -58,9 +62,9 @@ public sealed class WindowCloseGateTests
 		var host = new GateTestHost();
 		WindowCloseGate gate = host.CreateGate();
 
-		bool closes = gate.Intercept(WindowCloseReason.Normal);
+		bool intercepted = gate.Intercept(WindowCloseReason.Normal);
 
-		Assert.IsFalse(closes);
+		Assert.IsTrue(intercepted);
 		Assert.AreEqual(1, host.Questions);
 		Assert.IsTrue(gate.IsClosing);
 		Assert.AreEqual(0, host.Closes);
@@ -97,7 +101,7 @@ public sealed class WindowCloseGateTests
 		host.Posted.Single()();
 
 		Assert.AreEqual(1, host.Closes);
-		Assert.IsTrue(gate.Intercept(WindowCloseReason.Normal), "The close that the gate started is let through.");
+		Assert.IsFalse(gate.Intercept(WindowCloseReason.Normal), "The close that the gate started is let through.");
 	}
 
 	[TestMethod]
@@ -150,9 +154,93 @@ public sealed class WindowCloseGateTests
 		var host = new GateTestHost { Dirty = false };
 		WindowCloseGate gate = host.CreateGate();
 
-		Assert.IsTrue(gate.Intercept(WindowCloseReason.SessionEnding));
+		Assert.IsFalse(gate.Intercept(WindowCloseReason.SessionEnding), "The window closes now.");
 		Assert.AreEqual(0, host.Questions);
-		Assert.IsTrue(gate.IsStopped);
+		Assert.IsFalse(gate.IsStopped, "A session end that skipped the question does not latch the gate.");
+		Assert.IsFalse(gate.IsClosing);
+	}
+
+	[TestMethod]
+	public void Intercept_OfTheCloseThatTheEndOfTheSessionRaises_WhileNothingIsUnsaved_LetsItThrough()
+	{
+		var host = new GateTestHost { Dirty = false };
+		WindowCloseGate gate = host.CreateGate();
+
+		gate.Intercept(WindowCloseReason.SessionEnding);
+
+		Assert.IsFalse(gate.Intercept(WindowCloseReason.Normal));
+		Assert.IsFalse(gate.Intercept(WindowCloseReason.Normal));
+		Assert.AreEqual(0, host.Questions);
+	}
+
+	[TestMethod]
+	public void Intercept_OfALaterClose_AfterAnEndOfTheSessionThatAnotherHandlerCanceled_AsksWhenTheWindowTurnedDirty()
+	{
+		var host = new GateTestHost { Dirty = false };
+		WindowCloseGate gate = host.CreateGate();
+
+		gate.Intercept(WindowCloseReason.SessionEnding);
+
+		host.Dirty = true;
+
+		Assert.IsTrue(gate.Intercept(WindowCloseReason.Normal));
+		Assert.AreEqual(1, host.Questions);
+		Assert.IsTrue(gate.IsClosing);
+	}
+
+	[TestMethod]
+	public void Intercept_OfTheCloseOfANormalReason_WithNothingUnsaved_StillAsks()
+	{
+		var host = new GateTestHost { Dirty = false };
+		WindowCloseGate gate = host.CreateGate();
+
+		Assert.IsTrue(gate.Intercept(WindowCloseReason.Normal));
+		Assert.AreEqual(1, host.Questions);
+	}
+
+	[TestMethod]
+	public void Intercept_WhenTheDirtyHookThrows_CountsAsDirtyAndReportsTheFault()
+	{
+		var host = new GateTestHost { DirtyHook = () => throw new InvalidOperationException("dirty") };
+		WindowCloseGate gate = host.CreateGate();
+
+		Assert.IsTrue(gate.Intercept(WindowCloseReason.SessionEnding));
+		Assert.AreEqual(1, host.Questions);
+		Assert.AreEqual("dirty", host.Faults.Single().Message);
+	}
+
+	[TestMethod]
+	public async Task Intercept_WhenThePostOfTheFinalCloseThrows_ReportsTheFaultAndLeavesNoUnobservedTask()
+	{
+		var host = new GateTestHost { PostHook = _ => throw new InvalidOperationException("post") };
+		WindowCloseGate gate = host.CreateGate();
+
+		gate.Intercept(WindowCloseReason.Normal);
+		host.Answer.SetResult(true);
+
+		for (int i = 0; i < 200 && host.Faults.Count == 0; i++)
+			await Task.Delay(5, TestContext.CancellationToken);
+
+		Assert.AreEqual("post", host.Faults.Single().Message);
+		Assert.AreEqual(0, host.Closes);
+	}
+
+	[TestMethod]
+	public async Task ConfirmAsync_WhenAgreed_LeavesTheGateBusyAndCancelsEveryLaterCloseUntilTheStopRan()
+	{
+		var host = new GateTestHost();
+		WindowCloseGate gate = host.CreateGate();
+
+		host.Answer.SetResult(true);
+
+		Assert.IsTrue(await gate.ConfirmAsync());
+		Assert.IsTrue(gate.IsClosing);
+		Assert.IsTrue(gate.Intercept(WindowCloseReason.Normal));
+		Assert.AreEqual(1, host.Questions, "The busy gate asks nothing more.");
+
+		await gate.StopAsync();
+
+		Assert.IsFalse(gate.Intercept(WindowCloseReason.Normal));
 	}
 
 	[TestMethod]
@@ -161,7 +249,7 @@ public sealed class WindowCloseGateTests
 		var host = new GateTestHost { Dirty = true };
 		WindowCloseGate gate = host.CreateGate();
 
-		Assert.IsFalse(gate.Intercept(WindowCloseReason.SessionEnding));
+		Assert.IsTrue(gate.Intercept(WindowCloseReason.SessionEnding));
 		Assert.AreEqual(1, host.Questions);
 	}
 

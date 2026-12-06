@@ -316,4 +316,40 @@ public sealed class WindowExtensionsTests
 			Dispatcher.UIThread.RunJobs();
 		}
 	}
+
+	[TestMethod]
+	public void AttachCloseGate_WhenAnEarlierHandlerCanceledTheClose_AsksNothing()
+	{
+		Window window = NewWindow();
+		int questions = 0;
+
+		bool keepOpen = true;
+
+		window.Closing += (_, e) => e.Cancel = keepOpen;
+
+		window.Show();
+
+		try
+		{
+			WindowCloseGate gate = window.AttachCloseGate(() =>
+			{
+				questions++;
+
+				return Task.FromResult(true);
+			});
+
+			window.Close();
+			Dispatcher.UIThread.RunJobs();
+
+			Assert.AreEqual(0, questions);
+			Assert.IsFalse(gate.IsClosing);
+			Assert.IsTrue(window.IsVisible);
+		}
+		finally
+		{
+			keepOpen = false;
+			window.Close();
+			Dispatcher.UIThread.RunJobs();
+		}
+	}
 }

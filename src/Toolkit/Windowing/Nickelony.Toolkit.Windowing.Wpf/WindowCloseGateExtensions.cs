@@ -15,9 +15,13 @@ public static class WindowCloseGateExtensions
 	/// <param name="stopAsync">Stops what the window hosts once the question was agreed, or <see langword="null"/> for nothing.</param>
 	/// <param name="isDirty">
 	/// Answers whether the window has unsaved changes, so that the end of the Windows session skips the question
-	/// when it has none; <see langword="null"/> counts as <see langword="true"/>.
+	/// when it has none; <see langword="null"/> counts as <see langword="true"/>. A hook that throws counts as dirty, and the
+	/// fault goes to <paramref name="reportFault"/>.
 	/// </param>
-	/// <param name="reportFault">Receives a failure of the question or of the stop, or <see langword="null"/> to ignore it.</param>
+	/// <param name="reportFault">
+	/// Receives a failure of the question, the stop, the dirty check or the post of the final close, or
+	/// <see langword="null"/> to ignore it.
+	/// </param>
 	/// <returns>The gate, for a host that closes the window itself through <see cref="WindowCloseGate.Finish"/>.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="window"/> or <paramref name="confirmAsync"/> is <see langword="null"/>.
@@ -26,7 +30,8 @@ public static class WindowCloseGateExtensions
 	/// The gate listens to <see cref="Window.Closing"/> and to <see cref="Application.SessionEnding"/>, and
 	/// posts the final close to the dispatcher of the window. WPF closes its windows at the end of the session whether or
 	/// not a close is canceled, so the gate cancels the end of the session instead while it asks, and the user starts the
-	/// end of the session again once the window closed.
+	/// end of the session again once the window closed. A <see cref="Window.Closing"/> that an earlier handler canceled, and
+	/// a session end that an earlier handler canceled, are left alone: the gate asks nothing for them.
 	/// </remarks>
 	public static WindowCloseGate AttachCloseGate(
 		this Window window,
@@ -53,7 +58,10 @@ public static class WindowCloseGateExtensions
 
 		window.Closing += (_, e) =>
 		{
-			if (!gate.Intercept(WindowCloseReason.Normal))
+			if (e.Cancel)
+				return;
+
+			if (gate.Intercept(WindowCloseReason.Normal))
 				e.Cancel = true;
 		};
 
@@ -77,7 +85,7 @@ public static class WindowCloseGateExtensions
 		if (e.Cancel)
 			return;
 
-		if (!gate.Intercept(WindowCloseReason.SessionEnding))
+		if (gate.Intercept(WindowCloseReason.SessionEnding))
 			e.Cancel = true;
 	}
 }

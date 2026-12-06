@@ -109,15 +109,23 @@ WindowCloseGate gate = window.AttachCloseGate(
   close is undone by its cancellation.
 - **`WindowCloseGateHooks` holds the delegates of one window.** The adapters fill it from the arguments of `AttachCloseGate`; a
   host with another UI framework builds it with its own `Post` and `Close` and calls `WindowCloseGate.Intercept` from its
-  closing handler.
+  closing handler, and cancels the close when `Intercept` returns `true`: the gate intercepted it. `false` means the window
+  closes now. The adapters leave a close that an earlier handler already canceled alone.
 - **A refusal ends that close.** The window stays open and the next close asks again; `IsClosing` is `false` again.
 - **The end of the system session skips the question when nothing is unsaved.** The system does not wait for an
   asynchronous question, so `isDirty` returning `false` lets the window close at once; with unsaved changes, or
   without an `isDirty`, the gate still asks, and the window holds up the end of the session until the user
   answers. A WPF application closes its windows at the end of the session whatever their closing handlers say, so the
   WPF adapter cancels the end of the session itself while it asks, and the user ends the session again afterwards.
+- **A session end that skipped the question does not latch the gate.** Another handler can still cancel that session end.
+  The closes that the real end of the session raises pass while `isDirty` answers `false`, and a later close of a
+  window that turned dirty asks the question. `IsStopped` and `IsClosing` stay `false` until a question or a stop
+  really runs.
 - **A fault is a refusal or a finished stop.** A question that throws keeps the window open and a stop that throws counts as
-  done, and both go to `reportFault`.
+  done, an `isDirty` that throws counts as dirty, and all of them go to `reportFault`, as does a failure to post the final
+  close.
+- **An agreed question leaves the gate busy.** After `ConfirmAsync` answers `true`, the gate cancels every later close
+  until `StopAsync` and `Finish` ran, and `IsClosing` stays `true` meanwhile.
 - **A close that the application starts uses the gate directly.** A restart calls `ConfirmAsync`, `StopAsync` and then
   `Finish`, which closes the window without asking again.
 - **Call it from the UI thread.** The gate holds no lock.

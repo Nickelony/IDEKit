@@ -16,16 +16,21 @@ public static class WindowCloseGateExtensions
 	/// <param name="stopAsync">Stops what the window hosts once the question was agreed, or <see langword="null"/> for nothing.</param>
 	/// <param name="isDirty">
 	/// Answers whether the window has unsaved changes, so that the end of the operating system session skips the question
-	/// when it has none; <see langword="null"/> counts as <see langword="true"/>.
+	/// when it has none; <see langword="null"/> counts as <see langword="true"/>. A hook that throws counts as dirty, and the
+	/// fault goes to <paramref name="reportFault"/>.
 	/// </param>
-	/// <param name="reportFault">Receives a failure of the question or of the stop, or <see langword="null"/> to ignore it.</param>
+	/// <param name="reportFault">
+	/// Receives a failure of the question, the stop, the dirty check or the post of the final close, or
+	/// <see langword="null"/> to ignore it.
+	/// </param>
 	/// <returns>The gate, for a host that closes the window itself through <see cref="WindowCloseGate.Finish"/>.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="window"/> or <paramref name="confirmAsync"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
 	/// The gate listens to <see cref="Window.Closing"/>, whose <see cref="WindowClosingEventArgs.CloseReason"/> tells a
-	/// shutdown of the operating system from a close of the user, and posts the final close to the UI thread.
+	/// shutdown of the operating system from a close of the user, and posts the final close to the UI thread. A close that an
+	/// earlier <see cref="Window.Closing"/> handler canceled is left alone: the gate asks nothing for it.
 	/// </remarks>
 	public static WindowCloseGate AttachCloseGate(
 		this Window window,
@@ -52,9 +57,12 @@ public static class WindowCloseGateExtensions
 
 		window.Closing += (_, e) =>
 		{
+			if (e.Cancel)
+				return;
+
 			WindowCloseReason reason = e.CloseReason is AvaloniaCloseReason.OSShutdown ? WindowCloseReason.SessionEnding : WindowCloseReason.Normal;
 
-			if (!gate.Intercept(reason))
+			if (gate.Intercept(reason))
 				e.Cancel = true;
 		};
 
