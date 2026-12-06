@@ -16,6 +16,6 @@ public sealed record ProblemFilter
 	/// <summary>The severities to show, or <see langword="null"/> to show every severity.</summary>
 	public IReadOnlySet<DiagnosticSeverity>? Severities { get; init; }
 
-	/// <summary>The text a problem must hold, or <see langword="null"/> or blank to hold none.</summary>
+	/// <summary>The text a problem must hold, or <see langword="null"/> or blank for no text condition.</summary>
 	public string? Text { get; init; }
 }

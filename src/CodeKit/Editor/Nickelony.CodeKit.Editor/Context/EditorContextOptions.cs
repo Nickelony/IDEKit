@@ -24,9 +24,16 @@ public sealed record EditorContextOptions
 	public bool IncludeSelectedText { get; init; } = true;
 
 	/// <summary>Whether the snapshot lists the open documents.</summary>
+	/// <remarks>
+	/// The active document is exposed whatever this says, as long as <see cref="IsDocumentExposed"/> admits it.
+	/// </remarks>
 	public bool IncludeOpenDocuments { get; init; } = true;
 
 	/// <summary>Whether the snapshot carries the diagnostics of the open documents.</summary>
+	/// <remarks>
+	/// The diagnostics are part of the list of the open documents, so this acts only while
+	/// <see cref="IncludeOpenDocuments"/> is <see langword="true"/>.
+	/// </remarks>
 	public bool IncludeDiagnostics { get; init; } = true;
 
 	/// <summary>Decides whether a document is exposed, or <see langword="null"/> to expose every document.</summary>
