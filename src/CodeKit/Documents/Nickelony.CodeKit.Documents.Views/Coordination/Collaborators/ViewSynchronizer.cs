@@ -33,6 +33,17 @@ internal sealed class ViewSynchronizer
 		_documents = documents;
 	}
 
+	// An OperationCanceledException while the token of the call is canceled says the coordinator stopped waiting for the call and no fault of the
+	// view happened, whichever token the exception carries, because a view that links the token throws the linked one: the failure carries the
+	// code of a cancellation and keeps the exception. Any other exception is a failure of the view, and so is a cancellation while the token is
+	// not canceled, because the view chose to end the call for its own reason.
+	internal static DocumentOperationFailure FailureOfCall(string code, Exception exception, CancellationToken cancellationToken)
+	{
+		return exception is OperationCanceledException && cancellationToken.IsCancellationRequested
+			? new DocumentOperationFailure(DocumentOperationFailureCodes.Canceled, "The view ended the call: its token was canceled.", exception)
+			: new DocumentOperationFailure(code, exception.Message, exception);
+	}
+
 	// Start the call inside a dispatched action. A view that throws, synchronously or through its task, answers with the failed outcome.
 	private static async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(
 		IDocumentView view,
@@ -48,7 +59,7 @@ internal sealed class ViewSynchronizer
 		{
 			return new DocumentViewApplyResult(
 				DocumentViewApplyOutcome.Failed,
-				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewAcknowledgeFailed, exception.Message, exception)
+				FailureOfCall(DocumentViewOperationFailureCodes.ViewAcknowledgeFailed, exception, cancellationToken)
 			);
 		}
 	}
@@ -67,7 +78,7 @@ internal sealed class ViewSynchronizer
 		{
 			return new DocumentViewRefreshResult(
 				DocumentViewRefreshOutcome.Failed,
-				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewRefreshFailed, exception.Message, exception)
+				FailureOfCall(DocumentViewOperationFailureCodes.ViewRefreshFailed, exception, cancellationToken)
 			);
 		}
 	}
@@ -86,7 +97,7 @@ internal sealed class ViewSynchronizer
 		{
 			return new DocumentViewIdentityResult(
 				DocumentViewIdentityOutcome.Failed,
-				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, exception.Message, exception)
+				FailureOfCall(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, exception, cancellationToken)
 			);
 		}
 	}

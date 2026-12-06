@@ -110,7 +110,10 @@ public enum DocumentFolderRenameOutcome
 	/// </summary>
 	MoveStateUnknown = 10,
 
-	/// <summary>The rename was canceled before the folder moved.</summary>
+	/// <summary>
+	/// The rename was canceled before the folder moved: the caller canceled its token, or the coordinator of the views
+	/// stopped while it acquired their delete leases.
+	/// </summary>
 	Canceled = 11,
 }
 

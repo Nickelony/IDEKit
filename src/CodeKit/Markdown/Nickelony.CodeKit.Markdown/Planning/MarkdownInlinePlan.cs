@@ -47,7 +47,9 @@ public sealed record MarkdownCodeTextPlan(string Text) : MarkdownInlinePlan;
 /// is not absolute, its scheme is not supported, or the options set no opener.
 /// </param>
 /// <param name="IsFocusable">
-/// Whether the link is a keyboard stop, which only an activatable link is and only while content interaction is enabled.
+/// Whether the link is a keyboard stop: only an openable link is one, and only while
+/// <see cref="MarkdownRenderOptions.AllowLinkFocus"/>, or <see cref="MarkdownRenderOptions.AllowContentInteraction"/>
+/// when it is <see langword="null"/>, is <see langword="true"/>.
 /// </param>
 /// <param name="Inlines">The link's displayed content.</param>
 public sealed record MarkdownLinkPlan(Uri? OpenableUri, bool IsFocusable, IReadOnlyList<MarkdownInlinePlan> Inlines) : MarkdownInlinePlan

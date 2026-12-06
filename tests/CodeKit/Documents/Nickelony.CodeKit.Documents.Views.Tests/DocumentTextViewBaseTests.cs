@@ -411,14 +411,48 @@ public sealed partial class DocumentTextViewBaseTests
 	[TestMethod]
 	public void Constructor_RejectsANegativePublishDelay()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			new TestTextView(dispatcher: new FakeUiDispatcher(), publishDebounceDelay: TimeSpan.FromMilliseconds(-1))
-		);
+		// The constructor that takes the delay itself validates it, and names its own parameter.
+		var thrown = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new DelayTextView(TimeSpan.FromMilliseconds(-1)));
+
+		Assert.AreEqual("publishDebounceDelay", thrown.ParamName);
+
+		// A delay of zero is valid.
+		Assert.IsNotNull(new DelayTextView(TimeSpan.Zero));
+	}
+
+	// A view that takes the delay as the protected constructor of the base does, so a test reaches the argument checks of that constructor.
+	private sealed class DelayTextView(TimeSpan? delay) : DocumentTextViewBase("delay-view", new FakeUiDispatcher(), delay)
+	{
+		protected override bool IsReadOnly { get; set; }
+
+		protected override string ReadText() => string.Empty;
+
+		protected override void ReplaceText(string text) { }
+	}
+
+	// A view that takes its options as the protected constructor of the base does, so a test reaches the argument checks of that constructor.
+	private sealed class OptionsTextView(string viewId = "options-view", DocumentTextViewOptions? options = null)
+		: DocumentTextViewBase(viewId, new FakeUiDispatcher(), options!)
+	{
+		protected override bool IsReadOnly { get; set; }
+
+		protected override string ReadText() => string.Empty;
+
+		protected override void ReplaceText(string text) { }
 	}
 
 	// An editor double: its text, its read-only flag, and the failures a test asks its host members for.
-	private sealed class TestTextView(string viewId = "text-view", IUiDispatcher? dispatcher = null, TimeSpan? publishDebounceDelay = null)
-		: DocumentTextViewBase(viewId, dispatcher ?? new FakeUiDispatcher(), publishDebounceDelay)
+	private sealed class TestTextView(
+		string viewId = "text-view",
+		IUiDispatcher? dispatcher = null,
+		TimeSpan? publishDebounceDelay = null,
+		DocumentTextViewConflictPolicy conflictPolicy = DocumentTextViewConflictPolicy.Raise
+	)
+		: DocumentTextViewBase(
+			viewId,
+			dispatcher ?? new FakeUiDispatcher(),
+			new DocumentTextViewOptions { PublishDebounceDelay = publishDebounceDelay, ConflictPolicy = conflictPolicy }
+		)
 	{
 		private int _readOnlyWriteAttempts;
 

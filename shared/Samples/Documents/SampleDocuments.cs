@@ -87,6 +87,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			{
 				OpenOptions = SampleEncodings.OpenOptions with { CreateIfMissing = false },
 				SaveUnattachedDocuments = true,
+				CloseSavedOpenedDocuments = true,
 				ConfirmAnnotatedEditAsync = (groups, cancellationToken) => ConfirmAnnotatedEditAsync(groups, cancellationToken),
 				Histories = Undo,
 			}
@@ -295,7 +296,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			? await _coordinator.AttachViewAsync(UriOf(documentId), view)
 			: await _coordinator.OpenWithViewAsync(documentId, view, SampleEncodings.OpenOptions);
 
-		if (result.Outcome is not (DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen))
+		if (!result.Succeeded)
 			throw new IOException($"The view of {documentId} could not be attached: {result.Outcome}.");
 	}
 
@@ -546,8 +547,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// The edit cannot be applied as asked, or the store refused a replacement.
 	/// </exception>
 	/// <remarks>
-	/// The applier opens a document that no view shows and saves each one the edit changed, so the edit
-	/// does not leave a change nobody can see, and the sample then closes it, so the store does not keep its text.
+	/// The applier opens a document that no view shows and saves each one the edit changed, so the edit does not leave
+	/// a change nobody can see, and it closes the ones it opened and saved, so the store does not keep their text.
 	/// A document that the coordinator reports a view of keeps its edited text unsaved. An edit with a plan issue,
 	/// such as an invalid range or a view that did not publish its text, changes nothing; a replacement that fails
 	/// keeps the documents replaced before it. The file operations of an edit run in order, and the first
@@ -557,40 +558,33 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	{
 		WorkspaceEditApplyResult applied = await _applier.ApplyAsync(edit);
 
-		if (applied.Confirmation is WorkspaceEditConfirmationOutcome.Declined or WorkspaceEditConfirmationOutcome.NoHook)
+		if (applied.Outcome == WorkspaceEditApplyOutcome.NotConfirmed)
 			throw new SampleEditDeclinedException();
 
-		// A saved document is clean, so the store need not keep the ones the apply opened; a document whose save failed or that stayed
-		// unsaved keeps its text, and a document the store tracked before the apply stays tracked.
-		foreach (DocumentSnapshot saved in applied.SavedDocuments)
+		if (!applied.Succeeded)
+			throw new InvalidOperationException(DescribeFailure(applied));
+
+		return applied.Replacement?.ChangedDocumentUris.Count ?? 0;
+	}
+
+	// One outcome of the apply names each way it ends, a cancellation included, so the sample reads no detail member to find which.
+	private string DescribeFailure(WorkspaceEditApplyResult applied)
+	{
+		switch (applied.Outcome)
 		{
-			if (applied.OpenedDocuments.Contains(saved.DocumentUri, _coordinator.Documents.Options.IdentityPolicy.Comparer))
-				await _coordinator.CloseAsync(new DocumentCloseRequest(saved.Identity));
+			case WorkspaceEditApplyOutcome.ResourceOperationFailed:
+				return $"A file operation of the edit failed and ended it: {applied.Failure?.Message}";
+
+			case WorkspaceEditApplyOutcome.PlanRefused:
+				WorkspaceEditPlanIssue issue = applied.Plan.Issues[0];
+				return $"The edit cannot be applied: {issue.Kind} in {Path.GetFileName(PathOf(issue.DocumentUri))}.";
+
+			case WorkspaceEditApplyOutcome.PartiallyApplied:
+				return $"The edit was applied to {applied.Replacement?.ChangedDocumentUris.Count ?? 0} document(s) only: {applied.Failure?.Message}";
+
+			default:
+				return $"The edit did not apply: {applied.Outcome}.";
 		}
-
-		ResourceOperationResult? failedStep = applied.ResourceOperations.FirstOrDefault(static step =>
-			step.Outcome == ResourceOperationOutcome.Failed
-		);
-
-		if (failedStep is not null)
-			throw new InvalidOperationException($"A file operation of the edit failed and ended it: {failedStep.Failure?.Message}");
-
-		if (!applied.Plan.Succeeded)
-		{
-			WorkspaceEditPlanIssue issue = applied.Plan.Issues[0];
-			throw new InvalidOperationException($"The edit cannot be applied: {issue.Kind} in {Path.GetFileName(PathOf(issue.DocumentUri))}.");
-		}
-
-		DocumentReplacementResult replaced = applied.Replacement!;
-
-		if (replaced.Outcome != DocumentReplacementOutcome.Applied)
-		{
-			throw new InvalidOperationException(
-				$"The edit was applied to {replaced.ChangedDocumentUris.Count} document(s) only: {replaced.Failure?.Message}"
-			);
-		}
-
-		return replaced.ChangedDocumentUris.Count;
 	}
 
 	/// <summary>

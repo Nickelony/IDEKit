@@ -40,6 +40,16 @@ internal sealed class LeasedOperationDescriptor<TStoreResult, TResult>
 	/// <summary>Builds the result for an operation that a view's rejected lease or its state blocked.</summary>
 	internal required Func<IReadOnlyList<DocumentViewSynchronizationIssue>, TResult> CreateBlocked { get; init; }
 
+	/// <summary>
+	/// Builds the canceled result of an operation whose lease acquisition the stop of the coordinator canceled: the
+	/// store was not reached, and the leases were rolled back.
+	/// </summary>
+	/// <remarks>
+	/// Receives the views that failed for their own reasons, which includes a lease that did not roll back; the
+	/// canceled acquisition itself is no failure of the view.
+	/// </remarks>
+	internal required Func<IReadOnlyList<DocumentViewSynchronizationIssue>, TResult> CreateCanceled { get; init; }
+
 	/// <summary>Builds the result from the store result and the views that stayed unsynchronized.</summary>
 	internal required Func<TStoreResult, IReadOnlyList<DocumentViewSynchronizationIssue>, TResult> CreateResult { get; init; }
 }

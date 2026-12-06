@@ -26,9 +26,9 @@ public sealed record WorkspaceEditApplierOptions
 	/// <remarks>
 	/// The edit states the version of the text it addresses in <see cref="TextDocumentEdit.Version"/>,
 	/// so a refused edit would have addressed older text than the document holds. An edit that states no version
-	/// is planned whatever this is, and one that states <see cref="long.MinValue"/> addresses a text whose version
-	/// the provider lost, so it is refused as well. With <see langword="false"/> a stated version is ignored,
-	/// and the edit is planned against the text the document holds.
+	/// is planned whatever this is, and one that states <see cref="TextDocumentEdit.UnknownVersion"/> addresses a text
+	/// whose version the provider lost, so it is refused as well. With <see langword="false"/> a stated version is
+	/// ignored, and the edit is planned against the text the document holds.
 	/// </remarks>
 	public bool CheckDocumentVersions { get; init; } = true;
 
@@ -61,10 +61,31 @@ public sealed record WorkspaceEditApplierOptions
 	/// <para>
 	/// The result names the documents that were saved and the saves that failed. A saved document is clean,
 	/// so the host closes it through <see cref="Coordination.IDocumentViewCoordinator.CloseAsync"/>
-	/// when <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
+	/// when <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it, or sets
+	/// <see cref="CloseSavedOpenedDocuments"/> to have the apply do so.
 	/// </para>
 	/// </remarks>
 	public bool SaveUnattachedDocuments { get; init; }
+
+	/// <summary>
+	/// Whether the apply closes each document that it opened and saved, so the store does not keep the text of a file
+	/// that the apply loaded only to change it; <see langword="false"/> by default.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// After the saves, the apply closes each document of <see cref="WorkspaceEditApplyResult.SavedDocuments"/> that
+	/// <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names. A close that did not happen, such as one that
+	/// another operation holds back with <see cref="DocumentCloseOutcome.OperationInProgress"/>, leaves the document
+	/// tracked and lists it in <see cref="WorkspaceEditApplyResult.NotClosedDocuments"/>.
+	/// </para>
+	/// <para>
+	/// A document that the store tracked before the apply, one that a view shows, and one whose save failed or that
+	/// stayed unsaved is never closed. The option closes what the saves left clean, so it does nothing unless
+	/// <see cref="SaveUnattachedDocuments"/> is set. A host that sets neither closes the documents itself, as
+	/// <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> describes.
+	/// </para>
+	/// </remarks>
+	public bool CloseSavedOpenedDocuments { get; init; }
 
 	/// <summary>
 	/// The hook that asks the user before an edit with a change annotation that needs confirmation is applied,
@@ -79,10 +100,10 @@ public sealed record WorkspaceEditApplierOptions
 	/// </para>
 	/// <para>
 	/// The hook runs on the thread that called <c>ApplyAsync</c>, before the apply first awaits,
-	/// so it can show a window. Two applies at once can run the hook at once, so the hook is reentrant.
-	/// An exception of the hook ends the apply with that exception, and no document changed. A host that sets
-	/// this also sets <c>LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits</c>, which tells the server
-	/// that annotations are welcome.
+	/// so it can show a window. Two applies at once can run the hook at once, because the applier does not serialize
+	/// it, so the hook must be reentrant. An exception of the hook ends the apply with that exception, and no document
+	/// changed. A host that sets this also sets <c>LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits</c>,
+	/// which tells the server that annotations are welcome.
 	/// </para>
 	/// </remarks>
 	public Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>>? ConfirmAnnotatedEditAsync { get; init; }

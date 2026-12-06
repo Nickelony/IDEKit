@@ -39,7 +39,18 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// The token of a call is canceled when the caller of the operation cancels its own token, where the operation
 /// can be canceled, and when the coordinator stops. A call that must finish a change the store has already made
 /// receives the stop alone, because a view that abandoned it would diverge from the document. A view that waits
-/// on anything outside the call, such as a remote editor, passes the token on and ends the call when it is canceled.
+/// on anything outside the call, such as a remote editor, passes the token on and ends the call when it is canceled,
+/// by throwing <see cref="OperationCanceledException"/> for that token. The outcome enums of the calls have no
+/// canceled member. The coordinator reports a call that ended with an <see cref="OperationCanceledException"/>
+/// while the token of the call is canceled as an issue of kind
+/// <see cref="Coordination.DocumentViewSynchronizationIssueKind.Failed"/> whose failure has the code
+/// <see cref="Failures.DocumentOperationFailureCodes.Canceled"/> and keeps the exception, which is no fault of the
+/// view. A lease acquisition that the stop canceled before the store was reached ends the delete, the folder delete
+/// or the folder rename with its own canceled outcome instead, after the leases are rolled back. An attach reports
+/// <see cref="Coordination.DocumentViewCoordinatorOpenOutcome.Canceled"/>. An <see cref="OperationCanceledException"/>
+/// while the token of the call is not canceled is a failure of the view. <see cref="CloseAsync"/> and
+/// <see cref="IDocumentDeleteLeaseView.ReleaseDeleteLeaseAsync"/> still run to their end when their token is canceled,
+/// so one that ends with the cancellation reports the same code, because the code names what ended the call.
 /// </description>
 /// </item>
 /// <item>
@@ -73,7 +84,7 @@ public interface IDocumentView
 {
 	/// <summary>Raised when the view requests that edited content be published to the document.</summary>
 	/// <remarks>
-	/// Raise the event with the view instance as the sender; the coordinator identifies
+	/// Raise the event with the view instance as the sender and on the thread of the view; the coordinator identifies
 	/// the publishing view from it. The event request must identify the view's current document key, URI, and version.
 	/// The raise has no synchronous completion channel: the coordinator applies the replacement
 	/// and acknowledges the outcome through <see cref="AcknowledgeApplyAsync"/>, with the current state when the store
@@ -90,7 +101,7 @@ public interface IDocumentView
 	/// </summary>
 	string ViewId { get; }
 
-	/// <summary>The current logical document identity, or <see langword="null"/> when detached.</summary>
+	/// <summary>The current logical document identity, or <see langword="null"/> when the view shows none.</summary>
 	DocumentKey? DocumentKey { get; }
 
 	/// <summary>Whether the view has edits that are not published to the document.</summary>
@@ -146,7 +157,7 @@ public interface IDocumentView
 	/// </remarks>
 	ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(DocumentMutationResult result, CancellationToken cancellationToken = default);
 
-	/// <summary>Closes the view and detaches it from its current document.</summary>
+	/// <summary>Releases the document the view shows, so it shows none afterwards.</summary>
 	/// <param name="cancellationToken">
 	/// A token that the coordinator cancels when it stops, and no caller token cancels, because a close
 	/// must run to its end. A view that observes the cancellation releases what it holds without waiting
@@ -154,8 +165,9 @@ public interface IDocumentView
 	/// </param>
 	/// <remarks>
 	/// <para>
-	/// Closing a view does not detach it from the coordinator;
-	/// the owner must call <c>IDocumentViewCoordinator.DetachView</c>.
+	/// Closing a view does not remove it from the coordinator. The owner calls
+	/// <c>IDocumentViewCoordinator.DetachView</c> and this member, in either order, and then disposes the view; the
+	/// coordinator does both itself for a view of a document that a delete removes.
 	/// </para>
 	/// <para>
 	/// Closing must be idempotent: a file or folder delete closes the views it captured even when the owner

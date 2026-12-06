@@ -8,6 +8,7 @@ using Markdig.Extensions.TaskLists;
 using Markdig.Helpers;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
+using Nickelony.CodeKit.Text;
 using MarkdigBlock = Markdig.Syntax.Block;
 using MarkdigInline = Markdig.Syntax.Inlines.Inline;
 using MarkdigMarkdown = Markdig.Markdown;
@@ -103,8 +104,18 @@ public static class MarkdownDocumentModelBuilder
 
 			MarkdownBlock? modelBlock = BuildBlock(block: child, markdown, depth);
 
-			if (modelBlock is not null)
-				blocks.Add(modelBlock with { SourceText = GetSourceText(child, markdown) });
+			if (modelBlock is null)
+				continue;
+
+			TextRange? sourceRange = GetSourceRange(child, markdown);
+
+			blocks.Add(
+				modelBlock with
+				{
+					SourceText = sourceRange is { } range ? markdown.Substring(range.Offset, range.Length) : null,
+					SourceRange = sourceRange,
+				}
+			);
 		}
 
 		return blocks;
@@ -138,10 +149,11 @@ public static class MarkdownDocumentModelBuilder
 		blocks.Add(new MarkdownList(IsOrdered: true, startNumber, isLoose, items));
 	}
 
-	private static string? GetSourceText(MarkdigBlock block, string markdown)
+	// The span of Markdig ends at its last character, and a block without a span of its own carries one that does not fit the text.
+	private static TextRange? GetSourceRange(MarkdigBlock block, string markdown)
 	{
 		SourceSpan span = block.Span;
-		return span.Start >= 0 && span.End >= span.Start && span.End < markdown.Length ? markdown.Substring(span.Start, span.Length) : null;
+		return span.Start >= 0 && span.End >= span.Start && span.End < markdown.Length ? new TextRange(span.Start, span.Length) : null;
 	}
 
 	// Markdig's line group ends without the terminator of its last line. Restoring it keeps an authored trailing blank line, because the

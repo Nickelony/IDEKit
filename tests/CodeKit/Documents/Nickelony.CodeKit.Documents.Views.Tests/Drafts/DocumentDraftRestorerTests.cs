@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Drafts;
 using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Documents.Views.Autosave;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Drafts;
@@ -128,6 +129,147 @@ public sealed class DocumentDraftRestorerTests
 		Assert.IsFalse(result.Snapshot.IsDirty);
 
 		await restarted.DisposeAsync();
+	}
+
+	[TestMethod]
+	public async Task AFileChangedSinceTheDraft_WithRestoreOverChangedFile_ReplacesTheTextAndSaysSo()
+	{
+		await using var host = new CoordinatorTestHost();
+
+		DocumentDraft draft = await DraftAsync(host, "typed");
+
+		File.WriteAllText(host.DocumentPath, "changed by another program");
+
+		var restorer = new DocumentDraftRestorer(host.Coordinator, new DocumentDraftRestorerOptions { RestoreOverChangedFile = true });
+
+		DocumentDraftRestoreResult result = await restorer.RestoreAsync(draft, TestContext.CancellationToken);
+
+		// The library did the replace, checked its result and wrote nothing: the file keeps the other change until the user saves.
+		Assert.AreEqual(DocumentDraftRestoreOutcome.RestoredOverChangedFile, result.Outcome);
+		Assert.AreEqual("typed", result.Snapshot!.Content);
+		Assert.IsTrue(result.Snapshot.IsDirty);
+		Assert.IsNull(result.Failure);
+		Assert.AreEqual("changed by another program", File.ReadAllText(host.DocumentPath));
+	}
+
+	[TestMethod]
+	public async Task AFileThatDidNotChange_WithRestoreOverChangedFile_IsRestoredAsBefore()
+	{
+		await using var host = new CoordinatorTestHost();
+
+		DocumentDraft draft = await DraftAsync(host, "typed");
+
+		var restorer = new DocumentDraftRestorer(host.Coordinator, new DocumentDraftRestorerOptions { RestoreOverChangedFile = true });
+
+		DocumentDraftRestoreResult result = await restorer.RestoreAsync(draft, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentDraftRestoreOutcome.Restored, result.Outcome);
+		Assert.AreEqual("typed", result.Snapshot!.Content);
+	}
+
+	[TestMethod]
+	public async Task AChangedFile_WithRestoreOverChangedFile_StillRefusesOverAViewThatHoldsEdits()
+	{
+		await using var host = new CoordinatorTestHost();
+
+		DocumentDraft draft = await DraftAsync(host, "typed");
+
+		// The file changes after the draft was typed and before the view opens it, so the store holds a stamp that differs from the draft's.
+		File.WriteAllText(host.DocumentPath, "changed by another program");
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+
+		Assert.AreNotEqual(draft.BaseStamp, opened.OnDiskStamp);
+
+		// A view that holds edits the store does not have blocks the replacement, so the draft is not put over them.
+		host.View.HasPendingEdits = true;
+
+		var restorer = new DocumentDraftRestorer(host.Coordinator, new DocumentDraftRestorerOptions { RestoreOverChangedFile = true });
+
+		DocumentDraftRestoreResult blocked = await restorer.RestoreAsync(draft, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentDraftRestoreOutcome.ReplaceFailed, blocked.Outcome);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, blocked.Failure?.Code);
+		Assert.Contains(host.View.ViewId, blocked.Failure!.Message);
+		Assert.AreEqual("changed by another program", blocked.Snapshot!.Content);
+	}
+
+	[TestMethod]
+	public async Task AChangedFileWithUnsavedChanges_WithRestoreOverChangedFile_StillKeepsTheUnsavedChanges()
+	{
+		await using var host = new CoordinatorTestHost();
+
+		DocumentDraft draft = await DraftAsync(host, "draft text");
+
+		File.WriteAllText(host.DocumentPath, "changed by another program");
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+
+		Assert.AreNotEqual(draft.BaseStamp, opened.OnDiskStamp);
+
+		await host.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(opened.Identity, "typed since", opened.FileFormat),
+			TestContext.CancellationToken
+		);
+
+		var restorer = new DocumentDraftRestorer(host.Coordinator, new DocumentDraftRestorerOptions { RestoreOverChangedFile = true });
+
+		DocumentDraftRestoreResult result = await restorer.RestoreAsync(draft, TestContext.CancellationToken);
+
+		// The option goes over a file that changed, not over typing that the document holds.
+		Assert.AreEqual(DocumentDraftRestoreOutcome.UnsavedChanges, result.Outcome);
+		Assert.AreEqual("typed since", result.Snapshot!.Content);
+	}
+
+	[TestMethod]
+	public async Task AReplacementTheStoreRefuses_IsReplaceFailedWithTheAnswerOfTheStore()
+	{
+		RecordingDocumentStore? recording = null;
+		await using var host = new CoordinatorTestHost(wrapStore: store => recording = new RecordingDocumentStore(store));
+
+		DocumentDraft draft = await DraftAsync(host, "typed");
+
+		// Another writer changes the document between the check and the replacement, so the store sees an older version.
+		recording!.OnMember = member =>
+		{
+			if (member != nameof(IDocumentStore.Replace))
+				return;
+
+			recording.OnMember = null;
+
+			Assert.IsTrue(host.Store.TryGetSnapshot(DocumentUri.FromLocalPath(host.DocumentPath), out DocumentSnapshot? current));
+			host.Store.Replace(new DocumentReplaceRequest(current.Identity, "other writer", current.FileFormat));
+		};
+
+		DocumentDraftRestoreResult result = await new DocumentDraftRestorer(host.Coordinator).RestoreAsync(draft, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentDraftRestoreOutcome.ReplaceFailed, result.Outcome);
+		Assert.AreEqual(DocumentReplacementFailureCodes.TargetNotChanged, result.Failure?.Code);
+		Assert.Contains(nameof(DocumentMutationOutcome.StaleVersion), result.Failure!.Message);
+		Assert.AreEqual("other writer", result.Snapshot!.Content);
+	}
+
+	[TestMethod]
+	public async Task ADraftRestoredNormally_HasNoFailure()
+	{
+		await using var host = new CoordinatorTestHost();
+
+		DocumentDraftRestoreResult result = await new DocumentDraftRestorer(host.Coordinator).RestoreAsync(
+			await DraftAsync(host, "typed"),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentDraftRestoreOutcome.Restored, result.Outcome);
+		Assert.IsNull(result.Failure);
+	}
+
+	[TestMethod]
+	public async Task Constructor_NullOptions_IsAnArgumentError()
+	{
+		await using var host = new CoordinatorTestHost();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentDraftRestorer(host.Coordinator, (DocumentDraftRestorerOptions)null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentDraftRestorer(null!, DocumentDraftRestorerOptions.Default));
 	}
 
 	[TestMethod]

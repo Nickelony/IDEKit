@@ -26,7 +26,12 @@ public enum ChangeReviewOutcome
 	/// <summary>The review holds no document with that URI.</summary>
 	DocumentNotFound = 5,
 
-	/// <summary>The store refused the replacement of a document.</summary>
+	/// <summary>The store did not replace the document: it refused the text or was busy with the document.</summary>
+	/// <remarks>
+	/// <see cref="ChangeReviewResult.StoreOutcome"/> tells a busy store (a file operation holds the document, which is
+	/// transient) from a refusal. A failure that never reached the store, such as a document whose views could not
+	/// publish, has no store outcome.
+	/// </remarks>
 	Failed = 6,
 
 	/// <summary>The caller's token was canceled before the action changed the document.</summary>

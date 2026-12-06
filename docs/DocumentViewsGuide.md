@@ -56,7 +56,9 @@ await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
   unless a view shows it or a caller without a view opened it meanwhile.
 - **`AttachViewAsync`** attaches a further view to a document the store already tracks, named by its
   `DocumentUri`, which is how a second view of an untitled document attaches.
-- **`DetachView`** removes the registration and the event subscription, and it does not close the view.
+- **`DetachView`** removes the view from the coordinator, which is its registration and its event subscription, and it
+  does not close the view. The owner tears a view down with `DetachView` and `CloseAsync`, in either order, and then
+  disposes it; the coordinator does both itself for a view of a document that a delete removes.
 - **A draft** is the unsaved logical content of a document, which the store keeps beside the saved
   baseline.
 - **Draft ownership** belongs to the document store: `DocumentSnapshot` reports the content with the dirty
@@ -102,21 +104,26 @@ public sealed class PreviewView : IDocumentView
 ```
 
 - **`ViewId`** stays the same, and is not blank, while the view is registered; `DocumentKey` is `null` while
-  the view is detached.
+  the view shows no document.
 - **`RefreshAsync`, `AcknowledgeIdentityAsync`, and `AcknowledgeApplyAsync`** adopt the snapshot of their
   argument, of `change.Snapshot`, and of `result.Snapshot` (`null` when the document was not found), then return
   `Refreshed`, `Updated`, and `Applied`.
 - **`CloseAsync`** must be idempotent and safe for a view that never attached, because a delete closes a view its
-  owner may already have closed and a rejected attach closes the view. It does not detach the view; the
-  owner calls `DetachView`.
+  owner may already have closed and a rejected attach closes the view. It releases the document the view shows
+  and does not remove the view from the coordinator; the owner calls `DetachView` as well.
 - **Every call** returns a task. A view that applies a snapshot inside the call returns a completed task, as
   above. A view whose editor applies it later returns a task that completes then, and [View lifecycle and
   concurrency](DocumentViewsLifecycleGuide.md#views-that-complete-later) says what the coordinator keeps
   closed meanwhile.
 - **Every call** takes a token. A view that waits on anything outside the call, such as a remote editor,
-  passes the token on and ends the call with an `OperationCanceledException` when it is canceled; a view that
-  finishes inside the call ignores it. [View lifecycle and
-  concurrency](DocumentViewsLifecycleGuide.md#views-that-complete-later) says when the coordinator cancels it.
+  passes the token on and ends the call with an `OperationCanceledException` for that token when it is canceled; a view
+  that finishes inside the call ignores it. The outcome enums of the calls have no canceled member: the coordinator reports a
+  call that ended with an `OperationCanceledException` while the token of the call is canceled as an issue of kind `Failed`
+  whose failure has the code `Canceled`, which is no fault of the view. A lease acquisition canceled that way ends the
+  delete, the folder delete or the folder rename with its own `Canceled` outcome, and an attach ends with the `Canceled`
+  outcome of its result. A view that throws anything else, or an `OperationCanceledException` while its token is not
+  canceled, has failed. [View lifecycle and concurrency](DocumentViewsLifecycleGuide.md#views-that-complete-later) says
+  when the coordinator cancels the token.
 
 ### An editor view
 
@@ -160,6 +167,10 @@ The publish debounce delay decides when typed text reaches the store:
 | `TimeSpan.Zero` | On each change of the text. |
 | A positive delay | Once the text stayed unchanged for the delay, through a `DispatcherDebouncer` on the dispatcher. |
 
+A view takes the delay and the conflict policy as one `DocumentTextViewOptions` too: `new EditorDocumentView(id, editor,
+options)` and the protected constructor of `DocumentTextViewBase` that takes the options beside the delay-only one. The
+default options publish only when asked and leave a conflict to the host.
+
 - **Another writer's change merges into the pending edits.** The view merges by line hunks, or reports a
   conflict, as [merging another writer's change](#merging-another-writers-change) describes.
 - **A publication carries the line terminator style of its text.** The view detects the style of the text it
@@ -184,6 +195,7 @@ The publish debounce delay decides when typed text reaches the store:
   acknowledgments and lease acquisitions that way, and it leaves the editor alone. A closed view still releases a
   lease it acquired before the close, so the editor does not stay read-only.
 - **`DirtyChanged` and `DocumentRenamed` let a tab follow the unsaved state and the path.** The view raises
+  `DirtyChanged` on its dispatcher thread, so a handler that updates a tab needs no marshaling. The view raises
   `DocumentRenamed` inside the coordinator's acknowledgment, so a handler posts the attach or detach it
   starts.
 
@@ -202,9 +214,9 @@ terminator counts as part of its line:
   point overlap.
 - When no hunks overlap, the view shows the merged text, with the caret where the typing put it, and after a
   rejected publication it publishes that text.
-- When hunks overlap with different lines, `HasConflict` turns `true` and `ConflictChanged` is raised. The typed
-  text stays pending and unpublished, and the operations that destroy the document block on the view, with an
-  issue that carries no `Failure`.
+- When hunks overlap with different lines, `HasConflict` turns `true` and `ConflictChanged` is raised, unless the
+  conflict policy of the view settles the conflict. The typed text stays pending and unpublished, and the operations
+  that destroy the document block on the view, with an issue that carries no `Failure`.
 
 The host ends a conflict with `KeepViewText`, which takes the view's side of each conflicting region, or with
 `TakeStoreText`, which takes the store's side. Both keep every other hunk of both sides and publish the result, and
@@ -226,6 +238,23 @@ view.ConflictChanged += (_, _) => dispatcher.Post(() => conflictBar.IsVisible = 
 
 keepButton.Click += (_, _) => view.KeepViewText();
 takeButton.Click += (_, _) => view.TakeStoreText();
+```
+
+A host that answers every conflict the same way sets the `ConflictPolicy` of the `DocumentTextViewOptions` of the view
+instead of handling `ConflictChanged`. `DocumentTextViewConflictPolicy.Raise` is the default and the behavior above.
+`KeepViewText` and `TakeStoreText` settle each conflicting region at once with that side, as the two methods do, and keep
+every other hunk of both sides, so the merge shows its text and publishes like a merge without a conflict, and the view
+never reports a conflict:
+
+```csharp
+var view = new EditorDocumentView(
+    id,
+    editor,
+    new DocumentTextViewOptions
+    {
+        PublishDebounceDelay = TimeSpan.FromMilliseconds(300),
+        ConflictPolicy = DocumentTextViewConflictPolicy.KeepViewText,
+    });
 ```
 
 A merged change is a step of the editor's own undo history, as an adopted refresh is. Each document keeps one
@@ -251,9 +280,16 @@ rejects any other combination when it is created. These sealed results cover the
 and refreshes a snapshot from one shape. Construct these results through their `FromStore` factory, or through
 `Blocked` for the operations that can block; both keep the store and view outcomes consistent.
 
-The open result (`DocumentViewCoordinatorOpenResult`) has no `ViewSynchronization`, and its `Outcome` uses
-the coordinator vocabulary, which can differ from the store outcome. Its `StoreResult` is `null` when view
-validation answered before the store was reached.
+A host that branches on the `Code` of a failure matches it against the codes of the slice that produced it. The failures
+of the coordinator and its views, the file operations of a language-server edit and the undo of one carry the
+`DocumentViewOperationFailureCodes`, and a failure of the store passes through the coordinator with the
+`DocumentOperationFailureCodes` it had. The set of codes is open, so a host keeps a default branch.
+
+The open result (`DocumentViewCoordinatorOpenResult`) has no `ViewSynchronization`, and its `Outcome`, a
+`DocumentViewCoordinatorOpenOutcome`, uses the coordinator vocabulary, which can differ from the store outcome. Its
+`StoreResult` is `null` when view validation answered before the store was reached. `Succeeded` is true for `Opened`
+and `AlreadyOpen`, the two outcomes that leave the document open; `Snapshot` can still be `null` for an `AlreadyOpen`
+of a registered view whose document the store does not track, so a host that reads it checks it as well.
 
 The publication result (`DocumentViewCoordinatorPublicationResult`) carries the `ViewSynchronization` and the
 `Snapshot` that the final check read, and it has no store result.
@@ -326,8 +362,8 @@ concurrency](DocumentViewsLifecycleGuide.md#views-on-their-own-dispatcher) descr
 - A view member that throws is isolated (reported through the operation result or recorded as unsynchronized
   state). A fault raised by the dispatcher itself fails the operation, except during the best-effort lease
   release on exit, which records the affected views as unsynchronized.
-- Host-initiated mutations use `ReplaceAsync`; a view that publishes its own edits raises `ApplyRequested` and
-  learns the outcome through `AcknowledgeApplyAsync`, and its publication is never blocked.
+- Host-initiated mutations use `ReplaceAsync`; a view that publishes its own edits raises `ApplyRequested` on its own
+  thread and learns the outcome through `AcknowledgeApplyAsync`, and its publication is never blocked.
 
 > [!WARNING]
 > On the message-loop thread of a UI dispatcher, await the coordinator's tasks. Never block on one with

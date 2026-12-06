@@ -1298,6 +1298,36 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: DocumentViewCoordinatorOpenOutcome",
+			"scenario: A host that opens a document with a view switches on how the open ended when it needs more than Succeeded (DocumentViewsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: DocumentTextViewConflictPolicy",
+			"scenario: A host that answers every conflict between typed text and another writer's text the same way sets the policy instead of handling ConflictChanged (DocumentViewsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: DocumentDraftRestorerOptions",
+			"scenario: A host that asked the user before it restores a draft over a changed file sets RestoreOverChangedFile (DocumentViewsHistoryGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: ResourceOperationResult",
+			"scenario: A host that reports a language-server edit with file operations reads each step of the result (DocumentViewsEditsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: ResourceOperationOutcome",
+			"scenario: A host that reports a language-server edit with file operations switches on how each step ended (DocumentViewsEditsGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: WorkspaceEditConfirmationOutcome",
+			"scenario: A host that sets the confirmation hook of the applier reads how the confirmation of an edit ended (DocumentViewsEditsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: AttachedDocumentChangeKind",
 			"scenario: A host that handles AttachedDocumentChanged itself, instead of through DocumentSynchronizer, switches on it (DocumentViewsEditsGuide)."
 		),
@@ -1309,7 +1339,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents.Views: IDocumentDeleteLeaseView",
-			"adopter: tomb-gate4 TextEditorWorkspaceView and StringEditorWorkspaceView implement it."
+			"scenario: A host view that implements IDocumentView without DocumentTextViewBase implements it and reports its delete lease with the outcome and the result (DocumentViewsLifecycleGuide)."
 		),
 
 		(
@@ -1322,8 +1352,15 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: DocumentTextViewBase implements it, and a host view of its own that holds typed text back implements it too (DocumentViewsLifecycleGuide)."
 		),
 
-		("CodeKit.Documents.Views: DocumentViewDeleteLeaseOutcome", "adopter: tomb-gate4 TextEditorWorkspaceView reports its delete lease with it."),
-		("CodeKit.Documents.Views: DocumentViewDeleteLeaseResult", "adopter: tomb-gate4 TextEditorWorkspaceView returns it from ApplyDeleteLease."),
+		(
+			"CodeKit.Documents.Views: DocumentViewDeleteLeaseOutcome",
+			"scenario: A host view that implements IDocumentView without DocumentTextViewBase implements IDocumentDeleteLeaseView and reports its delete lease with the outcome and the result (DocumentViewsLifecycleGuide)."
+		),
+
+		(
+			"CodeKit.Documents.Views: DocumentViewDeleteLeaseResult",
+			"scenario: A host view that implements IDocumentView without DocumentTextViewBase implements IDocumentDeleteLeaseView and reports its delete lease with the outcome and the result (DocumentViewsLifecycleGuide)."
+		),
 
 		(
 			"CodeKit.Documents.Views: DocumentViewSynchronizationIssue",
@@ -1372,7 +1409,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents.Views: DocumentViewOperationFailureCodes",
-			"adopter: tomb-gate4 EditorDocumentController reports ViewRefreshFailed with it."
+			"scenario: A host matches a failure of a coordinator result against the view-layer codes (DocumentViewsGuide)."
 		),
 
 		(
@@ -1388,11 +1425,6 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.EditorGroups: EditorTabState",
 			"scenario: The restorer of a host reads the saved tab that it answers for (EditorGroupsGuide)."
-		),
-
-		(
-			"CodeKit.Documents: DocumentReplacementFailureCodes",
-			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreConcurrencyGuide)."
 		),
 
 		(

@@ -76,10 +76,22 @@ public sealed record TextDocumentEdit : WorkspaceChange
 	/// the edits only to that version of the document. The version is <see langword="null"/> for a document the host
 	/// passes no versions for, such as a file that is not open, so the edits apply to whatever text the document holds.
 	/// For a document the host does number, a text that the host passed no version for, or one older
-	/// than the provider remembers, has no version to state, so the edit carries <see cref="long.MinValue"/>,
+	/// than the provider remembers, has no version to state, so the edit carries <see cref="UnknownVersion"/>,
 	/// which no text holds, and an applier that checks versions refuses it.
 	/// </remarks>
 	public long? Version { get; init; }
+
+	/// <summary>
+	/// The version that an edit states for a text of a numbered document whose version the provider does not know,
+	/// which no text holds.
+	/// </summary>
+	/// <remarks>
+	/// A host that implements <see cref="Synchronization.IDocumentSynchronizationTarget"/> rejects it as a document
+	/// version, and a host that applies an edit tests <see cref="Version"/> against it to tell a text it cannot name
+	/// from a document that moved on. The value is the lowest <see langword="long"/>, and a property carries it
+	/// because a constant would be copied into the host that was compiled against it.
+	/// </remarks>
+	public static long UnknownVersion => long.MinValue;
 
 	/// <summary>
 	/// Determines whether the supplied document edit has the same spelling of the document URI, the same version

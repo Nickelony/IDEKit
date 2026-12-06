@@ -63,6 +63,11 @@ public sealed class MemberModifierGuardTests
 		"null guards in non-public members",
 
 		(
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/DocumentTextViewBase.cs: DocumentTextViewBase..ctor",
+			"Both protected constructors chain to it, so the checks of the view id and the dispatcher live once in the constructor that every chain reaches."
+		),
+
+		(
 			"shared/Editor/Editing/TextEditorEditTarget.cs: TextEditorEditTarget.Apply",
 			"A member of a public interface is public without the keyword, and a host reaches the target through CodeEditor.EditTarget, so the check backs the null promise of ITextEditTarget."
 		),

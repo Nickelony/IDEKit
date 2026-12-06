@@ -17,6 +17,19 @@ public static class MarkdownRenderPipeline
 	/// <summary>
 	/// Renders the content into an element, or into the plain-text element when the content is blank or the render fails.
 	/// </summary>
+	/// <typeparam name="TTree">The type of the toolkit tree that <paramref name="emit"/> writes.</typeparam>
+	/// <typeparam name="TContent">The type of the element the entry point returns.</typeparam>
+	/// <param name="markdown">The Markdown to render.</param>
+	/// <param name="options">The render options, whose logger receives the report of a failed render.</param>
+	/// <param name="emit">
+	/// Writes the toolkit tree from the content model, and runs on the calling thread. A non-fatal exception selects
+	/// the plain-text result and is reported through <see cref="MarkdownRenderOptions.Logger"/>.
+	/// </param>
+	/// <param name="createViewer">Creates the element that shows the emitted tree.</param>
+	/// <param name="createPlainText">
+	/// Creates the plain-text element. It receives the line-feed-normalized content when the render failed, and an
+	/// empty string when the content is blank.
+	/// </param>
 	/// <returns>The viewer of the emitted tree, or the plain-text element.</returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -50,8 +63,20 @@ public static class MarkdownRenderPipeline
 	/// <summary>
 	/// Renders the content into the toolkit's content tree, or into its plain-text tree when the render fails.
 	/// </summary>
+	/// <typeparam name="TTree">The type of the toolkit tree that <paramref name="emit"/> writes.</typeparam>
+	/// <param name="markdown">The Markdown to render.</param>
+	/// <param name="options">The render options, whose logger receives the report of a failed render.</param>
+	/// <param name="emit">
+	/// Writes the toolkit tree from the content model, and runs on the calling thread. A non-fatal exception selects
+	/// the plain-text result and is reported through <see cref="MarkdownRenderOptions.Logger"/>.
+	/// </param>
+	/// <param name="createEmpty">Creates the empty tree, and is called only for blank content.</param>
+	/// <param name="createPlainText">Creates the plain-text tree from the line-feed-normalized content.</param>
 	/// <returns>The emitted tree, the empty tree, or the plain-text tree.</returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Blank content yields <paramref name="createEmpty"/> without parsing the content.
+	/// </remarks>
 	public static TTree CreateContentTree<TTree>(
 		string markdown,
 		MarkdownRenderOptions options,

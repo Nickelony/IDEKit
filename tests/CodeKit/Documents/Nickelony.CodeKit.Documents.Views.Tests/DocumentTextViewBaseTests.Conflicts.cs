@@ -312,6 +312,117 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
+	[DataRow(DocumentTextViewConflictPolicy.KeepViewText, "V1\n2\nV3\n4\nS5\n")]
+	[DataRow(DocumentTextViewConflictPolicy.TakeStoreText, "V1\n2\nS3\n4\nS5\n")]
+	public void ConflictPolicy_ThatSettlesAConflict_TakesOneSideAtOnce_PublishesTheResult_AndNeverReportsAConflict(
+		DocumentTextViewConflictPolicy policy,
+		string expected
+	)
+	{
+		var view = new TestTextView(conflictPolicy: policy);
+		DocumentSnapshot opened = Snapshot("1\n2\n3\n4\n5\n");
+		view.Open(opened);
+		List<DocumentReplaceRequest> published = CapturePublications(view);
+
+		int conflictChanges = 0;
+		view.ConflictChanged += (_, _) => conflictChanges++;
+
+		view.Type("V1\n2\nV3\n4\n5\n");
+		view.PublishPendingEdits();
+
+		DocumentSnapshot current = Snapshot("1\n2\nS3\n4\nS5\n", version: 1, key: opened.DocumentKey);
+		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(Acknowledgment(published[0], DocumentMutationOutcome.StaleVersion, current));
+
+		// The view settles the region itself, as a clean merge shows its text and publishes it, so the host never sees a conflict.
+		Assert.AreEqual(DocumentViewApplyOutcome.Applied, acknowledged.Outcome);
+		Assert.IsFalse(view.HasConflict);
+		Assert.AreEqual(0, conflictChanges);
+		Assert.AreEqual(expected, view.Text);
+		Assert.AreEqual(current.Content, view.SynchronizedText);
+		Assert.HasCount(2, published);
+		Assert.AreEqual(expected, published[1].Content);
+		Assert.AreEqual(1, published[1].Identity.Version);
+	}
+
+	[TestMethod]
+	public void ConflictPolicy_Raise_IsTheDefaultAndKeepsTheConflictForTheHost()
+	{
+		Assert.AreEqual(DocumentTextViewConflictPolicy.Raise, DocumentTextViewOptions.Default.ConflictPolicy);
+		Assert.IsNull(DocumentTextViewOptions.Default.PublishDebounceDelay);
+
+		var view = new TestTextView(conflictPolicy: DocumentTextViewConflictPolicy.Raise);
+		DocumentSnapshot opened = Snapshot("1\n2\n3\n4\n5\n");
+		view.Open(opened);
+		List<DocumentReplaceRequest> published = CapturePublications(view);
+		view.Type("V1\n2\nV3\n4\n5\n");
+		view.PublishPendingEdits();
+		DocumentSnapshot current = Snapshot("1\n2\nS3\n4\nS5\n", version: 1, key: opened.DocumentKey);
+		view.AcknowledgeApply(Acknowledgment(published[0], DocumentMutationOutcome.StaleVersion, current));
+
+		Assert.IsTrue(view.HasConflict);
+		Assert.HasCount(1, published);
+	}
+
+	[TestMethod]
+	public void Options_AreSelfValidating()
+	{
+		var negative = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			new DocumentTextViewOptions { PublishDebounceDelay = TimeSpan.FromMilliseconds(-1) }
+		);
+
+		var undefined = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			new DocumentTextViewOptions { ConflictPolicy = (DocumentTextViewConflictPolicy)99 }
+		);
+
+		// Each validator names the property that the caller assigned.
+		Assert.AreEqual(nameof(DocumentTextViewOptions.PublishDebounceDelay), negative.ParamName);
+		Assert.AreEqual(nameof(DocumentTextViewOptions.ConflictPolicy), undefined.ParamName);
+
+		Assert.AreEqual(TimeSpan.Zero, new DocumentTextViewOptions { PublishDebounceDelay = TimeSpan.Zero }.PublishDebounceDelay);
+	}
+
+	[TestMethod]
+	public void Constructor_NullOptions_IsAnArgumentError()
+	{
+		var noOptions = Assert.ThrowsExactly<ArgumentNullException>(() => new OptionsTextView(options: null!));
+		var noViewId = Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new OptionsTextView(viewId: null!, options: DocumentTextViewOptions.Default)
+		);
+
+		Assert.AreEqual("options", noOptions.ParamName);
+		Assert.AreEqual("viewId", noViewId.ParamName);
+	}
+
+	[TestMethod]
+	[DataRow(DocumentTextViewConflictPolicy.KeepViewText, "base\nline typed in second\n")]
+	[DataRow(DocumentTextViewConflictPolicy.TakeStoreText, "base\nline typed in first\n")]
+	public async Task TwoViews_TypingAtTheSamePlace_WithAConflictPolicy_ConvergeWithoutAConflict(
+		DocumentTextViewConflictPolicy policy,
+		string expected
+	)
+	{
+		await using var host = new CoordinatorTestHost();
+		File.WriteAllText(host.DocumentPath, "base\n");
+
+		var first = new TestTextView("first");
+		var second = new TestTextView("second", conflictPolicy: policy);
+
+		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, first, s_openOptions, TestContext.CancellationToken);
+		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, second, s_openOptions, TestContext.CancellationToken);
+
+		first.Type("base\nline typed in first\n");
+		second.Type("base\nline typed in second\n");
+
+		await host.Coordinator.PublishPendingEditsAsync(TestDocumentUris.Of(host.DocumentPath), TestContext.CancellationToken);
+
+		Assert.IsFalse(second.HasConflict);
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.DocumentPath), out DocumentSnapshot? current));
+		Assert.AreEqual(expected, current.Content);
+		Assert.AreEqual(expected, first.Text);
+		Assert.AreEqual(expected, second.Text);
+	}
+
+	[TestMethod]
 	[DataRow(IdentityChange.Rename, false)]
 	[DataRow(IdentityChange.Rename, true)]
 	[DataRow(IdentityChange.SaveAs, false)]

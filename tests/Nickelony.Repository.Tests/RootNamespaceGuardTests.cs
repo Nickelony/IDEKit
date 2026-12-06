@@ -94,8 +94,8 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
-			"Nickelony.CodeKit.Documents.Views.DocumentTextViewBase",
-			"The view contract's implementation for an editor: a host derives its text view from it instead of implementing the contract."
+			"Nickelony.CodeKit.Documents.Views.DocumentTextView*",
+			"The view contract's implementation for an editor: a host derives its text view from it instead of implementing the contract, and passes it the options and the conflict policy that it takes."
 		),
 
 		(

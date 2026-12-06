@@ -120,7 +120,11 @@ Each call takes a token, so that a view that waits learns when the coordinator s
 
 - **The stop cancels every token.** `StopAsync` cancels the token of the coordinator before it waits for the active
   operations, so a view that passes its token on ends the call, and the operation and the stop end with it. A view
-  that ignores the token still holds the stop.
+  that ignores the token still holds the stop. A view ends a canceled call by throwing `OperationCanceledException` while
+  its token is canceled. Where the store was already changed (a refresh, an acknowledgment or a release), the operation
+  reports that view as an issue of kind `Failed` whose failure has the code `Canceled` and keeps the exception. A lease
+  acquisition canceled that way, before the store was reached, ends the delete, the folder delete or the folder rename with
+  its own `Canceled` outcome after the leases are rolled back, and the canceled acquisition names no failed view.
 - **A caller's token cancels the calls that its operation waits for.** An attach cancels the token of
   `OpenAsync` when the caller cancels the token of the attach. A call that finishes a change the store already
   made, such as `RefreshAsync` or `AcknowledgeApplyAsync`, receives the stop alone, because a view that
@@ -128,6 +132,12 @@ Each call takes a token, so that a view that waits learns when the coordinator s
 - **A close receives the stop alone.** `CloseAsync` and `ReleaseDeleteLeaseAsync` run to their end whatever the caller
   does. A close during the stop receives a canceled token, and a view that observes it releases what it holds without
   waiting for anything that can be skipped.
+
+A view of a host that implements `IDocumentView` without `DocumentTextViewBase` takes part in a delete by implementing
+`IDocumentDeleteLeaseView`. Its `AcquireDeleteLeaseAsync` and `ReleaseDeleteLeaseAsync` each return a
+`DocumentViewDeleteLeaseResult`, whose `DocumentViewDeleteLeaseOutcome` is `Acquired` or `Released`, or `Failed` with a
+failure when the view cannot change its lease state. A view that implements only `IDocumentView` is skipped, because it holds no
+state that a delete would lose.
 
 Each step that checks a state and then acts on it stays closed while a call is pending:
 

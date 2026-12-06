@@ -6,8 +6,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.Views.Autosave;
 
 /// <summary>
-/// Saves the documents with unsaved changes without being asked: when the window loses the focus, after an idle period,
-/// and before a close.
+/// Saves the documents with unsaved changes without being asked, when the window loses the focus or after an idle
+/// period; a host that closes calls <see cref="SaveAllAsync"/> first.
 /// </summary>
 /// <remarks>
 /// <para>

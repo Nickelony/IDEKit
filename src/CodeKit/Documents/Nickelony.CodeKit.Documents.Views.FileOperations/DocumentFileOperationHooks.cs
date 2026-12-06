@@ -8,6 +8,12 @@ namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 /// </summary>
 /// <remarks>
 /// A hook runs on a pool thread, one at a time, so a hook that touches a window or an editor marshals to the UI thread.
+/// It runs inside the run of the file-operations service that called the participant, and that service runs one
+/// operation, undo or redo at a time. A hook does not start an operation, an undo or a redo of the same service: an
+/// operation throws <see cref="InvalidOperationException"/>, and an undo or a redo through the history ends as
+/// <c>UndoOutcome.Refused</c> with its entry kept, instead of waiting for the run the hook is part of. The service
+/// checks when the call starts, so a call that the hook does not await is refused too; a hook that wants an operation
+/// to follow starts it where the execution context does not flow, as the file operations guide shows.
 /// A hook that throws ends the operation: one that throws from <see cref="Deleting"/> refuses the step with the message
 /// of the exception, and one that throws after a step ran leaves the step in the result and in the undo history,
 /// as the contract of <see cref="IFileOperationParticipant"/> says.

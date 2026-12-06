@@ -37,7 +37,10 @@ public enum DocumentViewSynchronizationIssueKind
 
 	/// <summary>
 	/// A call to the view failed or threw, the view failed an earlier synchronization, or its state probe threw.
-	/// <see cref="DocumentViewSynchronizationIssue.Failure"/> carries the detail when the view reported one.
+	/// <see cref="DocumentViewSynchronizationIssue.Failure"/> carries the detail when the view reported one. A call
+	/// that ended with an <see cref="OperationCanceledException"/> while its token was canceled, because the
+	/// coordinator stopped, is of this kind too, and its failure has the code
+	/// <see cref="Failures.DocumentOperationFailureCodes.Canceled"/> and keeps the exception.
 	/// </summary>
 	Failed = 1,
 

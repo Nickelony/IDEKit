@@ -41,7 +41,7 @@ public sealed class ReferenceUsageGuardTests
 
 		(
 			"CodeKit.Documents.Views.FileOperations names CodeKit.Documents",
-			"Only Documents.Views references the store, so the package reaches the requests and results of the documents through the coordinator that Documents.Views exposes."
+			"Only Documents.Views references the store, so the package reaches the requests and results of the documents through the coordinator that Documents.Views exposes, and it reads the failure type of CodeKit.Documents.Failures that those results carry."
 		)
 	);
 

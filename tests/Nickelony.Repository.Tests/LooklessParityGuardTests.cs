@@ -132,6 +132,21 @@ public sealed partial class LooklessParityGuardTests
 		),
 
 		(
+			"Nickelony.CodeKit.Documents.Views: ChangeReviewPanelButtonBackgroundPressed",
+			"The background of a pressed toolbar button, which a host defines to tell a pressed button from a hovered one; without it a pressed button shows the hover background, so a host that remaps only the hover pair restyles the pressed button too. A reference to a key without a value would set a null brush over the look of Avalonia, so its panel turns the style of the key on only while a host defined it."
+		),
+
+		(
+			"Nickelony.CodeKit.Documents.Views: ChangeReviewPanelButtonForegroundPressed",
+			"The text color of a pressed toolbar button, which a host defines to tell a pressed button from a hovered one; without it a pressed button shows the hover color, so a host that remaps only the hover pair restyles the pressed button too. A reference to a key without a value would set a null brush over the look of Avalonia, so its panel turns the style of the key on only while a host defined it."
+		),
+
+		(
+			"Nickelony.CodeKit.Documents.Views: ChangeReviewPanelListRowBackgroundHover",
+			"The background of a document row under the pointer. WPF defines it as transparent, because its row template draws no hover. Avalonia leaves it to a host, because a reference to a key without a value sets a null brush over the hover that Fluent and Simple draw on the item presenter; the panel turns the style of the key on only while a host defined it."
+		),
+
+		(
 			"Nickelony.Toolkit.TreeList: TreeListRowElementExpanderFontSize",
 			"The font size of the triangle that expands a row, which a host defines to size it apart from the row; without it the triangle follows the font size of the row, as it did before the key existed."
 		)

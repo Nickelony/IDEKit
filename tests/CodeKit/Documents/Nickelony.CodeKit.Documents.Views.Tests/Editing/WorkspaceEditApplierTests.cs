@@ -57,6 +57,9 @@ public sealed class WorkspaceEditApplierTests
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Plan.Succeeded);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Applied, result.Outcome);
+		Assert.IsTrue(result.Succeeded);
+		Assert.IsNull(result.Failure);
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreSequenceEqual([host.First, host.Second], [.. result.Replacement!.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
@@ -108,6 +111,8 @@ public sealed class WorkspaceEditApplierTests
 		);
 
 		Assert.IsFalse(result.Plan.Succeeded);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PlanRefused, result.Outcome);
+		Assert.IsFalse(result.Succeeded);
 		Assert.IsNull(result.Replacement);
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
 		Assert.AreEqual(FirstText, first.Text);
@@ -129,6 +134,7 @@ public sealed class WorkspaceEditApplierTests
 
 		Assert.AreEqual(host.First, issue.DocumentUri.LocalPath);
 		Assert.AreEqual(WorkspaceEditPlanIssueKind.PendingEditsNotPublished, issue.Kind);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PlanRefused, result.Outcome);
 		Assert.IsNull(result.Replacement);
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
@@ -156,6 +162,8 @@ public sealed class WorkspaceEditApplierTests
 		);
 
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetNotChanged, replacement.Failure?.Code);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PartiallyApplied, result.Outcome);
+		Assert.AreSame(replacement.Failure, result.Failure);
 		Assert.AreSequenceEqual([host.First], [.. replacement.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
 		Assert.AreEqual("return typed", host.ContentOf(host.Second));
@@ -164,6 +172,9 @@ public sealed class WorkspaceEditApplierTests
 	// A cancellation before the plan reports what a cancellation before the first replacement does, beside a plan that names nothing to change.
 	private static void AssertCanceledBeforeThePlan(WorkspaceEditApplyResult result)
 	{
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
+		Assert.IsFalse(result.Succeeded);
 		Assert.IsTrue(result.Plan.Succeeded);
 		Assert.IsEmpty(result.Plan.Targets);
 		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Replacement?.Outcome);
@@ -335,9 +346,38 @@ public sealed class WorkspaceEditApplierTests
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), cancellation.Token);
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Replacement?.Outcome);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PartiallyApplied, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
 		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Replacement!.Failure?.Code);
 		Assert.AreSequenceEqual([host.First], [.. result.Replacement.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ATokenCanceledAfterATextRunChangedADocument_IsPartiallyAppliedNotCanceled()
+	{
+		await using var host = new TestHost();
+		using var cancellation = new CancellationTokenSource();
+
+		TextView first = await host.AttachAsync(host.First, "first");
+		first.OnReplaced = cancellation.Cancel;
+
+		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions });
+
+		// The text run replaces the first document and cancels the token with it, so the delete never starts.
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(
+			new WorkspaceEdit([
+				new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
+				new DeleteFile(TestDocumentUris.Of(host.Second)),
+			]),
+
+			cancellation.Token
+		);
+
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PartiallyApplied, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
+		Assert.AreEqual("local renamed = 1\nprint(value)", host.ContentOf(host.First));
+		Assert.IsTrue(File.Exists(host.Second));
 	}
 
 	[TestMethod]
@@ -465,7 +505,7 @@ public sealed class WorkspaceEditApplierTests
 		await host.AttachAsync(host.First, "first");
 
 		// The language server computed the edit for a text whose host version the provider has lost.
-		WorkspaceEdit edit = RenameFirst(host, version: long.MinValue);
+		WorkspaceEdit edit = RenameFirst(host, version: TextDocumentEdit.UnknownVersion);
 
 		WorkspaceEditApplyResult refused = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(edit, TestContext.CancellationToken);
 
@@ -1047,6 +1087,121 @@ public sealed class WorkspaceEditApplierTests
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreEqual(host.Second, Assert.ContainsSingle(result.OpenedDocuments).LocalPath);
 		Assert.HasCount(2, result.SavedDocuments);
+	}
+
+	private static WorkspaceEditApplier ClosingApplier(TestHost host, bool saves = true) =>
+		new(
+			host.Coordinator,
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = saves, CloseSavedOpenedDocuments = true }
+		);
+
+	[TestMethod]
+	public async Task ApplyAsync_CloseSavedOpenedDocuments_ClosesTheDocumentsItOpenedAndSaved()
+	{
+		await using var host = new TestHost();
+
+		WorkspaceEditApplyResult result = await ClosingApplier(host).ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Applied, result.Outcome);
+		Assert.HasCount(2, result.SavedDocuments);
+		Assert.HasCount(2, result.OpenedDocuments);
+		Assert.IsEmpty(result.NotClosedDocuments);
+		Assert.IsEmpty(host.Coordinator.Documents.GetSnapshots());
+		Assert.AreEqual("local renamed = 1\nprint(renamed)", File.ReadAllText(host.First));
+		Assert.AreEqual("return renamed", File.ReadAllText(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ByDefault_LeavesTheDocumentsItOpenedAndSavedTracked()
+	{
+		await using var host = new TestHost();
+
+		var applier = new WorkspaceEditApplier(
+			host.Coordinator,
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = true }
+		);
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.HasCount(2, result.SavedDocuments);
+		Assert.IsEmpty(result.NotClosedDocuments);
+		Assert.HasCount(2, host.Coordinator.Documents.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_CloseSavedOpenedDocuments_WithoutTheSaveOption_ClosesNothing()
+	{
+		await using var host = new TestHost();
+
+		WorkspaceEditApplyResult result = await ClosingApplier(host, saves: false).ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		// Nothing was saved, so the documents hold unsaved text that a close would refuse to drop.
+		Assert.IsEmpty(result.SavedDocuments);
+		Assert.IsEmpty(result.NotClosedDocuments);
+		Assert.HasCount(2, host.Coordinator.Documents.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_CloseSavedOpenedDocuments_KeepsTheDocumentsItDidNotOpen()
+	{
+		await using var host = new TestHost();
+
+		// The store tracks the first document before the apply, and a view shows the second one.
+		await host.Coordinator.OpenAsync(host.First, s_openOptions, TestContext.CancellationToken);
+		TextView shown = await host.AttachAsync(host.Second, "shown");
+
+		WorkspaceEditApplyResult result = await ClosingApplier(host).ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Applied, result.Outcome);
+		Assert.IsEmpty(result.OpenedDocuments);
+		Assert.IsEmpty(result.NotClosedDocuments);
+		Assert.HasCount(2, host.Coordinator.Documents.GetSnapshots());
+		Assert.AreEqual("return renamed", shown.Text);
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_CloseSavedOpenedDocuments_ListsACloseThatDidNotHappen()
+	{
+		await using var host = new TestHost();
+
+		// Another writer changes the first document between its save and its close, so the close addresses an older version.
+		host.Recorder.OnMember = member =>
+		{
+			if (member == nameof(IDocumentStore.Close))
+			{
+				host.Recorder.OnMember = null;
+				host.Type(host.First, "typed");
+			}
+		};
+
+		WorkspaceEditApplyResult result = await ClosingApplier(host).ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Applied, result.Outcome);
+		Assert.AreEqual(host.First, Assert.ContainsSingle(result.NotClosedDocuments).LocalPath);
+		Assert.AreEqual("typed", host.ContentOf(host.First));
+		Assert.IsFalse(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.Second), out _));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_CloseSavedOpenedDocuments_ATokenCanceledDuringTheSaves_ListsTheSavedDocumentAsNotClosed()
+	{
+		await using var host = new TestHost();
+		using var cancellation = new CancellationTokenSource();
+
+		int saves = 0;
+
+		host.Recorder.OnMember = member =>
+		{
+			if (member == nameof(IDocumentStore.SaveAsync) && ++saves == 2)
+				cancellation.Cancel();
+		};
+
+		WorkspaceEditApplyResult result = await ClosingApplier(host).ApplyAsync(Rename(host), cancellation.Token);
+
+		// The close reports the canceled token as a close that did not happen, and never throws for it.
+		Assert.AreEqual(host.First, Assert.ContainsSingle(result.SavedDocuments).DocumentUri.LocalPath);
+		Assert.AreEqual(host.First, Assert.ContainsSingle(result.NotClosedDocuments).LocalPath);
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out _));
 	}
 
 	// Two Lua files and a coordinator whose dispatcher runs each action inline on the calling thread.

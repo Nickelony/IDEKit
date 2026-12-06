@@ -49,7 +49,18 @@ public sealed record DocumentViewCoordinatorOpenResult(
 	DocumentSnapshot? Snapshot,
 	DocumentOperationFailure? Failure = null,
 	DocumentOpenResult? StoreResult = null
-);
+)
+{
+	/// <summary>
+	/// Whether the document is open after the call: the outcome is <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/>
+	/// or <see cref="DocumentViewCoordinatorOpenOutcome.AlreadyOpen"/>.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="Snapshot"/> can still be <see langword="null"/> for an <see cref="DocumentViewCoordinatorOpenOutcome.AlreadyOpen"/>
+	/// of a registered view whose document is not tracked, so a host that reads the snapshot checks it too.
+	/// </remarks>
+	public bool Succeeded => Outcome is DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen;
+}
 
 /// <summary>Describes the outcome of a coordinator open operation, with or without view attachment.</summary>
 public enum DocumentViewCoordinatorOpenOutcome

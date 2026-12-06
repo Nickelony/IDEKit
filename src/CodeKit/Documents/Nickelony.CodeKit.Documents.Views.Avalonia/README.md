@@ -25,6 +25,11 @@ var view = new EditorDocumentView("main.lua #1", editor, publishDebounceDelay: T
 DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, view, DocumentOpenOptions.Default);
 ```
 
+A host that also answers a conflict between typed text and another writer's text the same way passes a
+`DocumentTextViewOptions` instead of the delay, for example
+`new DocumentTextViewOptions { PublishDebounceDelay = TimeSpan.FromMilliseconds(300), ConflictPolicy = DocumentTextViewConflictPolicy.KeepViewText }`.
+The default options leave the conflict to the host, which ends it with `KeepViewText` or `TakeStoreText`.
+
 The `ChangeReviewPanel` is a lookless control whose look comes from a theme that the host includes once. Include the theme of the package, and select
 the variant with `RequestedThemeVariant`:
 
@@ -36,6 +41,21 @@ Application.Current.Styles.Add(new StyleInclude(theme) { Source = theme });
 A panel without the include draws no look and logs one warning that names the address to include. High contrast is the `HighContrast` variant of
 `Nickelony.Toolkit.Theming.Avalonia`, which a host selects while the platform asks for it. The tints and the icons of a review are the keys of
 `EditorResourceKeys` that start with `DiffPanel`, which the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) explains.
+
+The look of the panel is a set of keys of `DocumentViewsResourceKeys`, and a host remaps each one in a variant:
+
+- **The buttons of the toolbar** read `ChangeReviewPanelButtonBackground`, `ChangeReviewPanelButtonForeground` and `ChangeReviewPanelButtonBorderBrush`, the hover
+  pair `ChangeReviewPanelButtonBackgroundHover` and `ChangeReviewPanelButtonForegroundHover`, the pressed pair `ChangeReviewPanelButtonBackgroundPressed` and
+  `ChangeReviewPanelButtonForegroundPressed`, and the radius `ChangeReviewPanelButtonCornerRadius` (3). The theme defines no value for the pressed pair, so a
+  pressed button shows the hover pair, a host that remaps only the hover pair restyles the pressed button too, and each pressed key that a host defines wins over
+  its hover key.
+- **The list** reads `ChangeReviewPanelListBackground`, `ChangeReviewPanelListForeground` and `ChangeReviewPanelListBorderBrush`, the selected row
+  `ChangeReviewPanelListRowBackgroundSelected` and `ChangeReviewPanelListRowForegroundSelected`, and the hover of a row `ChangeReviewPanelListRowBackgroundHover`.
+  The theme defines no value for the hover of a row, so a row keeps the hover of the platform theme until a host defines the key.
+- **The style classes** `ChangeReviewPanelButtonStyleClass` and `ChangeReviewPanelListRowStyleClass` are carried by the buttons and by the rows of the list, so a
+  host selects `Button.nickelony-change-review-button` or `ListBoxItem.nickelony-change-review-list-row` to style them apart from its other buttons and list items.
+  The package styles sit in the styles of the application, so a style of a host on the same class wins when it is closer to the control, such as the styles of a
+  window, or comes later in the styles of the application.
 
 ## Remarks
 

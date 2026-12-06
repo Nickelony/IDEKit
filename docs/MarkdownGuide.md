@@ -91,8 +91,9 @@ Only the library adds node types, and a later release can add one, so a `switch`
 the render plan keeps a default branch, as the [growth routes](ArchitectureEvolutionGuide.md#growth-routes) say.
 
 A code block's `NormalizedCode` is the text to show: it has line feeds only and no final line feed, whereas
-`Code` holds the source text. Every block also carries the `SourceText` it was parsed from, except the thematic
-break and the list that hold a document's footnotes.
+`Code` holds the source text. Every block also carries the `SourceText` it was parsed from, and the `SourceRange` of
+that text in the text `Build` received, except the thematic break and the list that hold a document's footnotes. A host
+that maps a block back to its document, as the heading walk below does, reads the range and needs no search.
 
 The model carries no brush, font size, or layout value, so the host's renderer resolves those from its own
 theme, and it holds no decision of the host: a link keeps its `Url` as written, and an image keeps its `Url` and

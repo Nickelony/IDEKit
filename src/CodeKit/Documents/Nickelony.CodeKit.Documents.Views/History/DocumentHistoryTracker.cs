@@ -193,7 +193,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <remarks>
 	/// At most one recorder at a time holds the recording of a history, so a document
 	/// with several views is recorded once, by the view whose recorder joined first. The recorders of the editor
-	/// bindings call this, and a host does not.
+	/// bindings call this, and so does a host view with no editor engine, which records its changes with
+	/// <see cref="CreateTextEntry"/> only while <see cref="DocumentRecordingLease.IsRecording"/> is
+	/// <see langword="true"/> and disposes the lease when it closes. A host whose editor has a binding leaves the
+	/// recording to that recorder.
 	/// </remarks>
 	public DocumentRecordingLease JoinRecording(DocumentUri documentUri, Action<string?> granted)
 	{

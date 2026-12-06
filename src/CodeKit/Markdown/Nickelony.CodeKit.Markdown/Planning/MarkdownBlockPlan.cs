@@ -22,7 +22,8 @@ public abstract record MarkdownBlockPlan
 
 	/// <summary>
 	/// The Markdown the block was parsed from, which <see cref="MarkdownBlockFallback.Emit"/> shows as plain text
-	/// when the block fails.
+	/// when the block fails, or <see langword="null"/> when the block has no source range of its own, such as the
+	/// footnote list; a failure of such a block falls to the block that holds it.
 	/// </summary>
 	public string? SourceText { get; init; }
 }

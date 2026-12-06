@@ -345,6 +345,7 @@ public sealed class DeleteLeaseCoordinatorTests
 			UpdateViews = (_, _, _) => log.Add("update"),
 			Release = release,
 			CreateBlocked = issues => $"blocked:{issues.Count}",
+			CreateCanceled = issues => $"canceled:{issues.Count}",
 			CreateResult = (store, issues) => $"{store}:{issues.Count}",
 		};
 	}
@@ -392,6 +393,7 @@ public sealed class DeleteLeaseCoordinatorTests
 			UpdateViews = (_, _, _) => releasesDuringUpdate = view.ReleaseLeaseCount,
 			Release = DeleteLeaseReleaseMode.AfterViewUpdates,
 			CreateBlocked = _ => "blocked",
+			CreateCanceled = _ => "canceled",
 			CreateResult = (store, _) => store,
 		};
 
@@ -420,6 +422,55 @@ public sealed class DeleteLeaseCoordinatorTests
 		Assert.AreEqual("blocked:1", result);
 		Assert.IsEmpty(log);
 		Assert.AreEqual(1, acquired.ReleaseLeaseCount);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_WhenTheStopCanceledAnAcquisition_ReturnsTheCanceledResultAndRollsTheLeasesBack()
+	{
+		var fixture = new TestHost();
+
+		FakeLeaseDocumentView acquired = fixture.Register(new FakeLeaseDocumentView("a"));
+		FakeLeaseDocumentView canceled = fixture.Register(new FakeLeaseDocumentView("b"));
+
+		canceled.AcquireLeaseResult = new(
+			DocumentViewDeleteLeaseOutcome.Failed,
+			new DocumentOperationFailure(DocumentOperationFailureCodes.Canceled, "The view ended the call.", new OperationCanceledException())
+		);
+
+		List<string> log = [];
+
+		string result = await fixture
+			.Leases.RunAsync(PlanFor([acquired, canceled], log, DeleteLeaseReleaseMode.BeforeViewUpdates))
+			.ConfigureAwait(false);
+
+		// The canceled acquisition is no failed view, the store was not reached, and the lease that was acquired is back.
+		Assert.AreEqual("canceled:0", result);
+		Assert.IsEmpty(log);
+		Assert.AreEqual(1, acquired.ReleaseLeaseCount);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_WhenTheStopCanceledAnAcquisitionAndAnotherViewRejected_CancelsAndStillReportsTheRejectingView()
+	{
+		var fixture = new TestHost();
+
+		FakeLeaseDocumentView canceled = fixture.Register(new FakeLeaseDocumentView("a"));
+		FakeLeaseDocumentView rejecting = fixture.Register(new FakeLeaseDocumentView("b"));
+
+		canceled.AcquireLeaseResult = new(
+			DocumentViewDeleteLeaseOutcome.Failed,
+			new DocumentOperationFailure(DocumentOperationFailureCodes.Canceled, "The view ended the call.", new OperationCanceledException())
+		);
+
+		rejecting.AcquireLeaseResult = new(DocumentViewDeleteLeaseOutcome.Failed);
+		List<string> log = [];
+
+		string result = await fixture
+			.Leases.RunAsync(PlanFor([canceled, rejecting], log, DeleteLeaseReleaseMode.BeforeViewUpdates))
+			.ConfigureAwait(false);
+
+		Assert.AreEqual("canceled:1", result);
+		Assert.IsEmpty(log);
 	}
 
 	[TestMethod]

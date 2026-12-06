@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Views;
 using Nickelony.CodeKit.Editor.Editing;
 #if AVALONIA
@@ -34,8 +35,32 @@ public sealed class EditorDocumentView : DocumentTextViewBase
 	/// only when asked.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A view built this way leaves a conflict to the host, as <see cref="DocumentTextViewConflictPolicy.Raise"/> says.
+	/// </remarks>
+	[SuppressMessage(
+		"ApiDesign",
+		"RS0027:API with optional parameter(s) should have the most parameters among its public overloads",
+		Justification = "The overload with the options record takes it as a required parameter, so a call with two arguments binds only here."
+	)]
 	public EditorDocumentView(string viewId, TextEditor editor, TimeSpan? publishDebounceDelay = null)
 		: base(viewId, UiDispatcher.From((editor ?? throw new ArgumentNullException(nameof(editor))).Dispatcher), publishDebounceDelay)
+	{
+		Editor = editor;
+		Editor.TextChanged += HandleEditorTextChanged;
+	}
+
+	/// <param name="viewId">The stable identifier of the view, which the coordinator reports in its results.</param>
+	/// <param name="editor">The editor the view shows the document in.</param>
+	/// <param name="options">
+	/// The publication delay and the conflict policy of the view; <see cref="DocumentTextViewOptions.Default"/>
+	/// publishes only when asked and leaves a conflict to the host.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="editor"/> or <paramref name="options"/> is <see langword="null"/>.
+	/// </exception>
+	public EditorDocumentView(string viewId, TextEditor editor, DocumentTextViewOptions options)
+		: base(viewId, UiDispatcher.From((editor ?? throw new ArgumentNullException(nameof(editor))).Dispatcher), options)
 	{
 		Editor = editor;
 		Editor.TextChanged += HandleEditorTextChanged;

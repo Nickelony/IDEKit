@@ -158,6 +158,17 @@ internal sealed class FollowOperationRunner
 						CreateBlocked = issues =>
 							DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.Blocked(sourceSnapshots, Blocked(issues)),
 
+						CreateCanceled = issues =>
+							DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.FromStore(
+								new DocumentFolderRenameResult(
+									DocumentFolderRenameOutcome.Canceled,
+									request.SourceFolderPath,
+									request.DestinationFolderPath,
+									[.. _store.GetSnapshotsUnderFolder(request.SourceFolderPath)]
+								),
+								ComposeSynchronization(issues)
+							),
+
 						CreateResult = (result, issues) =>
 							DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>.FromStore(result, ComposeSynchronization(issues)),
 					}

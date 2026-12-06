@@ -184,7 +184,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentUri.FromLocalPath(destination), fixture.View.DocumentUri);
 	}
 
-	private sealed class ProbeTextView(string viewId) : DocumentTextViewBase(viewId, new FakeUiDispatcher(), null)
+	private sealed class ProbeTextView(string viewId) : DocumentTextViewBase(viewId, new FakeUiDispatcher(), publishDebounceDelay: null)
 	{
 		public string Text { get; private set; } = string.Empty;
 

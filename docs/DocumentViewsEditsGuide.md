@@ -14,6 +14,9 @@ var edits = new WorkspaceEditApplier(
     new WorkspaceEditApplierOptions { OpenOptions = DocumentOpenOptions.Default with { CreateIfMissing = false } });
 
 WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
+
+if (!result.Succeeded)
+    ShowStatus($"The edit did not apply: {result.Outcome}.");
 ```
 
 A host that wants the user to see a rename before it applies shows a `RenamePreview`. `IRenameProvider` first
@@ -108,8 +111,8 @@ coordinator's `ReplaceAsync`, so a document keeps the user's text in two cases:
   `ViewHoldsPendingEdits`.
 
 > [!WARNING]
-> An apply can change some documents and then fail on the others, so the host reads `Replacement` to learn
-> which documents changed.
+> An apply can change some documents and then fail on the others, which `Outcome` reports as `PartiallyApplied`,
+> so the host reads `Replacement` to learn which documents changed.
 
 `ViewSynchronization` maps each document that the replacements reached or the views blocked to its view
 synchronization, so a host sees a view that held edits or did not follow. In both cases, an earlier document
@@ -143,6 +146,49 @@ store tracked before the apply. A host therefore closes a document only when `Op
 it leaves the others to whatever else holds them. The [view lifecycle and concurrency
 guide](DocumentViewsLifecycleGuide.md#closing-documents) describes closing documents.
 
+The option `CloseSavedOpenedDocuments`, off by default, makes the apply do that close for the documents it saved. It
+runs after the saves, so it needs `SaveUnattachedDocuments`, and it closes each document of `SavedDocuments` that
+`OpenedDocuments` names. A document that the store tracked before the apply, one that a view shows, and one whose save
+failed or that stayed unsaved is never closed. A close that did not happen, because another operation holds the
+document (`OperationInProgress`), a view attached meanwhile or the token was canceled, leaves the document tracked, and
+`NotClosedDocuments` lists it for the host to close again. `OpenedDocuments` still names every document
+that the text steps opened, the closed ones included. A close is no part of `Outcome`, as a save is none.
+
+```csharp
+var edits = new WorkspaceEditApplier(
+    coordinator,
+    new WorkspaceEditApplierOptions
+    {
+        OpenOptions = openOptions,
+        SaveUnattachedDocuments = true,
+        CloseSavedOpenedDocuments = true,
+    });
+
+WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
+
+foreach (DocumentUri documentUri in result.NotClosedDocuments)
+    ShowStatus($"{documentUri} stays open: it could not be closed.");
+```
+
+### The verdict of an apply
+
+`Outcome` of the result is the one verdict of an apply, and `Succeeded` is true only for `Applied`. The applier reads
+the verdict from the detail members in the order an apply can end, so a host needs no other member to answer the
+server or to tell the user:
+
+| `Outcome` | What ended the apply |
+| --- | --- |
+| `Applied` | Every step completed: the documents hold the new text and each file operation ran. |
+| `NotConfirmed` | The host declined an annotated edit, or no hook asked; `Confirmation` says which. Nothing changed. |
+| `PlanRefused` | The plan of a run of text edits has an issue, which `Plan` lists, so that run changed no document. The steps before it of an edit with file operations stay applied. |
+| `ResourceOperationFailed` | A file operation failed; `Failure` is its failure, and the steps before it stay applied. |
+| `PartiallyApplied` | A replacement was not applied, or the token was canceled after a change; `Failure` says why, and `Replacement` lists the documents that changed. |
+| `Canceled` | The token was canceled before the apply changed any document or file; `Failure` says where. |
+
+The saves that `SaveUnattachedDocuments` runs are no part of the verdict: `FailedSaves` and `NotSavedDocuments` report
+them, and `NotClosedDocuments` reports the closes after them. A host that switches over `Outcome` keeps a default
+branch, because the set can grow, and counts a member it does not know as not applied.
+
 ### File operations in an edit
 
 An edit whose `WorkspaceEdit.Changes` lists a `CreateFile`, `RenameFile` or `DeleteFile` applies its steps in
@@ -165,8 +211,8 @@ as the server sends it. A step closes the documents it opened once its file is w
 `OpenedDocuments` lists the documents of the text steps alone, and a later open of a file the edit touched
 reads the file again.
 
-`ResourceOperations` of the result lists each step that ran, in order, as a `ResourceOperationResult` with an
-`Applied`, `Ignored` or `Failed` outcome and the failure of a failed one. The failed step is the last. For an
+`ResourceOperations` of the result lists each step that ran, in order, as a `ResourceOperationResult` whose
+`ResourceOperationOutcome` is `Applied`, `Ignored` or `Failed`, with the failure of a failed one. The failed step is the last. For an
 edit with file operations, `Plan` and `Replacement` cover the runs of text edits that were planned and
 applied, so a plan with an issue can come with the replacement of the steps before it. An edit of file
 operations alone reports a completed replacement of no document.
@@ -189,7 +235,10 @@ var edits = new WorkspaceEditApplier(
 
 WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
 // result.Confirmation: NotRequired, Accepted, Declined, NoHook or Canceled.
+// result.Outcome: NotConfirmed after a Declined or a NoHook, and Canceled after a Canceled.
 ```
+
+The `Confirmation` of the result is a `WorkspaceEditConfirmationOutcome`:
 
 | `Confirmation` | What happened |
 | --- | --- |
@@ -200,10 +249,12 @@ WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
 | `Canceled` | The token was canceled before the hook answered, so no document and no file changed. |
 
 A declined edit, and one with no hook to ask, comes back with a plan that names nothing, with no `Replacement`
-and no file operation. So a host that reports the outcome to a server counts an edit as applied only for
-`NotRequired` and `Accepted`. The hook runs on the thread that called `ApplyAsync`, before the apply first
-awaits, so it can show a window. Two applies running at once can ask at once, so the hook must be reentrant.
-An exception of the hook ends the apply with that exception, and no document changed.
+and no file operation, and `Outcome` is `NotConfirmed`. A host that reports the outcome to a server counts an edit as
+applied only when `Succeeded` is true: an accepted edit can still have a refused plan.
+
+The hook runs on the thread that called `ApplyAsync`, before the apply first awaits, so it can show a window. Two
+applies running at once can ask at once, because the applier does not serialize the hook, so the hook must be
+reentrant. An exception of the hook ends the apply with that exception, and no document changed.
 
 A host that sets the hook also sets `LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits`, which tells
 the server that annotations are welcome (the [provider framework guide](ProviderGuide.md#options)). A refused
@@ -293,6 +344,8 @@ using var luaMirror = new DocumentSynchronizer(
 
 - The target holds one copy of a document however many views show it, so closing one of two views keeps it
   open.
+- The synchronizer calls the target on the dispatcher thread of the coordinator, one call at a time for each document
+  and in order, so a target returns quickly and does not block. A target that serves a UI thread gets its calls there.
 - A rename between two included URIs renames the document on the target, a rename to an excluded URI closes
   it, and a rename back to an included URI opens it.
 - A save that writes the file calls `MarkDocumentSaved` on the target after the update that carries the saved

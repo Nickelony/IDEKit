@@ -35,7 +35,15 @@ and `string` in Avalonia. Its `Uri` properties name the theme files, so a host s
 
 A key that is the same in every variant, such as a glyph geometry, is defined once in the file of the control.
 A key that a host defines, such as the style of the message box buttons, is declared and left undefined by the
-theme. The theme of the message box includes the theme of the modal that shows it as an overlay, and the theme of the
+theme. The change review panel is the other form of a style key: its theme defines the flat style of its buttons and the
+style of its list rows under `ChangeReviewPanelButtonStyle` and `ChangeReviewPanelListRowStyle` (WPF), so the panel looks
+the same without a host, and a style that a host defines under the same key replaces it, or extends it with `BasedOn` the
+package style. Avalonia names the same two styles by the classes `ChangeReviewPanelButtonStyleClass` and
+`ChangeReviewPanelListRowStyleClass`, which the buttons and the rows carry and a host selects; the package styles sit in the styles
+of the application, so a host style on the class wins from the styles of a window, or from later in the styles of the application.
+The pressed keys of the buttons and, on Avalonia, the row hover key are declared and left undefined as well: a pressed button
+shows the hover keys until a host defines the pressed ones, and an Avalonia row keeps the hover of the platform theme until a
+host defines the row hover key. The theme of the message box includes the theme of the modal that shows it as an overlay, and the theme of the
 chat transcript includes the theme of the Markdown renderer that draws its messages (the Dark file on WPF, the whole theme
 on Avalonia), so a host that includes the one needs no second include. A host that includes both does no harm.
 

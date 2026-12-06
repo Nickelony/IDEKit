@@ -63,13 +63,14 @@ internal static class WorkspaceEditParser
 	/// </returns>
 	/// <remarks>
 	/// The <paramref name="hostVersionOf"/> delegate maps a document and the version
-	/// the server states for it to the host's version of that text, to <see cref="long.MinValue"/> when the host
-	/// numbers the document but not that text, or to <see langword="null"/>
-	/// when the document has no host versions; a <see langword="null"/> delegate states no version. A document URI
-	/// with a remote authority becomes what <paramref name="authority"/> decides, and the edit fails closed
-	/// when the URI is rejected. A document that is no file is a target only when <paramref name="isTracked"/> says
-	/// the provider tracks it; a <see langword="null"/> delegate tracks none, so such an edit fails closed. A create,
-	/// rename or delete in the response is kept only with <paramref name="allowsResourceOperations"/>.
+	/// the server states for it to the host's version of that text, to
+	/// <see cref="TextDocumentEdit.UnknownVersion"/> when the host numbers the document but not that text, or to
+	/// <see langword="null"/> when the document has no host versions; a <see langword="null"/> delegate states no
+	/// version. A document URI with a remote authority becomes what <paramref name="authority"/> decides, and the edit
+	/// fails closed when the URI is rejected. A document that is no file is a target only when
+	/// <paramref name="isTracked"/> says the provider tracks it; a <see langword="null"/> delegate tracks none, so
+	/// such an edit fails closed. A create, rename or delete in the response is kept only with
+	/// <paramref name="allowsResourceOperations"/>.
 	/// </remarks>
 	internal static WorkspaceEdit? Parse(
 		WorkspaceEditPayload? response,

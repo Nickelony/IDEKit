@@ -55,9 +55,8 @@ DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(
     view,
     DocumentOpenOptions.Default);
 
-if (opened.Outcome == DocumentViewCoordinatorOpenOutcome.Opened)
+if (opened is { Succeeded: true, Snapshot: { } snapshot })
 {
-    DocumentSnapshot snapshot = opened.Snapshot!;
     DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await coordinator.SaveAsync(
         new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp));
 }
@@ -74,7 +73,8 @@ public sealed class MyDocumentView : DocumentTextViewBase
 {
     private readonly MyEditor _editor;
 
-    // The constructor passes the view id, the dispatcher and the publish debounce delay to the base.
+    // The constructor passes the view id, the dispatcher and the publish debounce delay to the base; a
+    // DocumentTextViewOptions takes the delay and the conflict policy together.
     public MyDocumentView(string viewId, MyEditor editor, IUiDispatcher dispatcher)
         : base(viewId, dispatcher, publishDebounceDelay: TimeSpan.FromMilliseconds(300))
     {

@@ -45,6 +45,20 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
+	public void WorkspaceEditApplyOutcomeValues_AreStable()
+	{
+		AssertPinnedValues(
+			(WorkspaceEditApplyOutcome.Unknown, 0),
+			(WorkspaceEditApplyOutcome.Applied, 1),
+			(WorkspaceEditApplyOutcome.NotConfirmed, 2),
+			(WorkspaceEditApplyOutcome.PlanRefused, 3),
+			(WorkspaceEditApplyOutcome.ResourceOperationFailed, 4),
+			(WorkspaceEditApplyOutcome.PartiallyApplied, 5),
+			(WorkspaceEditApplyOutcome.Canceled, 6)
+		);
+	}
+
+	[TestMethod]
 	public void ChangeReviewOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(

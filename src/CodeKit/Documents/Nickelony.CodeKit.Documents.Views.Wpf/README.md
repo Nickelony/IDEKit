@@ -25,6 +25,11 @@ var view = new EditorDocumentView("main.lua #1", editor, publishDebounceDelay: T
 DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, view, DocumentOpenOptions.Default);
 ```
 
+A host that also answers a conflict between typed text and another writer's text the same way passes a
+`DocumentTextViewOptions` instead of the delay, for example
+`new DocumentTextViewOptions { PublishDebounceDelay = TimeSpan.FromMilliseconds(300), ConflictPolicy = DocumentTextViewConflictPolicy.KeepViewText }`.
+The default options leave the conflict to the host, which ends it with `KeepViewText` or `TakeStoreText`.
+
 The `ChangeReviewPanel` is a lookless control, and the Light theme needs no include. For Dark, merge the dictionary into the resources of the
 application, next to the ones of the editor package:
 
@@ -35,6 +40,21 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { So
 High contrast needs no code: WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`, and a merged `Dark.xaml` outranks it, so a
 host merges no variant while `SystemParameters.HighContrast` is set. The tints and the icons of a review are the keys of `EditorResourceKeys` that
 start with `DiffPanel`, which the [theming guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingGuide.md) explains.
+
+The look of the panel is a set of keys of `DocumentViewsResourceKeys`, and a host remaps each one:
+
+- **The buttons of the toolbar** read `ChangeReviewPanelButtonBackground`, `ChangeReviewPanelButtonForeground` and `ChangeReviewPanelButtonBorderBrush`, the hover
+  pair `ChangeReviewPanelButtonBackgroundHover` and `ChangeReviewPanelButtonForegroundHover`, the pressed pair `ChangeReviewPanelButtonBackgroundPressed` and
+  `ChangeReviewPanelButtonForegroundPressed`, and the radius `ChangeReviewPanelButtonCornerRadius` (3). The theme defines no value for the pressed pair, so a
+  pressed button shows the hover pair, a host that remaps only the hover pair restyles the pressed button too, and each pressed key that a host defines wins over
+  its hover key.
+- **The list** reads `ChangeReviewPanelListBackground`, `ChangeReviewPanelListForeground` and `ChangeReviewPanelListBorderBrush`, the selected row
+  `ChangeReviewPanelListRowBackgroundSelected` and `ChangeReviewPanelListRowForegroundSelected`, and the hover of a row `ChangeReviewPanelListRowBackgroundHover`
+  (transparent, so a row shows no hover until a host defines one).
+- **The styles** `ChangeReviewPanelButtonStyle` and `ChangeReviewPanelListRowStyle` hold the flat look of the buttons and the rows. The theme defines them, so
+  the panel looks the same without a host, and a style that a host defines under the same key replaces the look of the buttons or the rows. A host style that
+  is `BasedOn` the package style, `{StaticResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonStyle}}`, extends it instead and keeps its
+  template.
 
 ## Remarks
 

@@ -130,8 +130,7 @@ internal sealed class ResourceOperationRunner
 		RememberOpened(opened);
 
 		return
-			opened.Snapshot is { } created
-			&& opened.Outcome is DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen
+			opened is { Succeeded: true, Snapshot: { } created }
 			? await WriteEmptyAsync(create, created, cancellationToken).ConfigureAwait(false)
 			: Failed(create, opened.Failure ?? new DocumentOperationFailure(opened.Outcome.ToString(), $"'{path}' could not be created."));
 	}
@@ -356,8 +355,7 @@ internal sealed class ResourceOperationRunner
 
 		return open switch
 		{
-			{ Outcome: DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen, Snapshot: { } snapshot } =>
-				new Probe(ProbeKind.File, snapshot, Failure: null),
+			{ Succeeded: true, Snapshot: { } snapshot } => new Probe(ProbeKind.File, snapshot, Failure: null),
 
 			{ Outcome: DocumentViewCoordinatorOpenOutcome.NotFound } => new Probe(ProbeKind.Missing, Snapshot: null, Failure: null),
 			{ Outcome: DocumentViewCoordinatorOpenOutcome.IsDirectory } => new Probe(ProbeKind.Folder, Snapshot: null, Failure: null),

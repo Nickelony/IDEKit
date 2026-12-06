@@ -30,6 +30,10 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 /// is not checked again, so an unresolved-language diagnostic is not logged for it.
 /// </para>
 /// <para>
+/// The renderer calls it on the thread that calls the entry point, the UI thread that owns the editor, once for each
+/// code block it creates while it builds the content, and never again before a call returns.
+/// </para>
+/// <para>
 /// A throwing callback shows the source of its code block as plain text when it runs during rendering,
 /// under the failure policy in the <see cref="MarkdownRenderer"/> remarks; when a code-block editor is created
 /// directly through <see cref="MarkdownRenderer.CreateCodeBlockEditor"/>, the exception propagates to the caller.

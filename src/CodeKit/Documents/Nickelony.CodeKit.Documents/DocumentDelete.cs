@@ -46,7 +46,10 @@ public enum DocumentDeleteOutcome
 	/// <summary>The delete did not complete because of an unexpected error.</summary>
 	DeleteFailed = 7,
 
-	/// <summary>The delete was canceled, so the file was not deleted.</summary>
+	/// <summary>
+	/// The delete was canceled, so the file was not deleted: the caller canceled its token, or the coordinator of the
+	/// views stopped while it acquired their delete leases.
+	/// </summary>
 	Canceled = 8,
 
 	/// <summary>
