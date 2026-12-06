@@ -34,6 +34,19 @@ public sealed class ServerRequestPayloadScenarioTests
 	}
 
 	[TestMethod]
+	[DataRow("5", DisplayName = "A number")]
+	[DataRow("""{ "title": "Yes" }""", DisplayName = "An object")]
+	public void Deserialize_ShowMessageRequestParamsWithAnActionsMemberThatIsNoArray_KeepsTheMessageAndReadsNoActions(string actions)
+	{
+		ShowMessageRequestParams parameters = WireJsonTestHelpers.Deserialize<ShowMessageRequestParams>(
+			"{ \"message\": \"Reload?\", \"actions\": " + actions + " }"
+		);
+
+		Assert.AreEqual("Reload?", parameters.Message);
+		Assert.IsEmpty(parameters.Actions!);
+	}
+
+	[TestMethod]
 	public void Serialize_MessageActionItem_WritesItsTitle() =>
 		Assert.AreEqual("""{"title":"Yes"}""", WireJsonTestHelpers.Serialize(new MessageActionItemPayload("Yes")));
 

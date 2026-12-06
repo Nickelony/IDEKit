@@ -9,7 +9,8 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="Message">The message text, or <see langword="null"/> when the server sent none.</param>
 /// <param name="Actions">
 /// The actions the user can choose from, or <see langword="null"/> when the server offers none.
-/// <c>LspSerialization.ForMessages</c> skips an action that is <see langword="null"/> or malformed, with a warning.
+/// <c>LspSerialization.ForMessages</c> skips an action that is <see langword="null"/> or malformed, with a warning,
+/// and reads an <c>actions</c> member that is no array as an empty list.
 /// </param>
 public readonly record struct ShowMessageRequestParams(
 	[property: JsonPropertyName("type")] MessageType? Type,
