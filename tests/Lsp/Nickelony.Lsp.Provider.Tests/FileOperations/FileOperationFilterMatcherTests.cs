@@ -78,6 +78,25 @@ public sealed class FileOperationFilterMatcherTests
 	}
 
 	[TestMethod]
+	public void Select_AFilterThatDoesNotAskToIgnoreCase_FollowsTheFileCaseRuleOfTheIdentity()
+	{
+		FileOperationDescriptor[] files = [File(TestPaths.Script("A.LUA"))];
+
+		var insensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
+		var sensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
+
+		foreach (bool? ignoreCase in new bool?[] { null, false })
+		{
+			FileOperationFilterPayload[] filters = [Filter("**/*.lua", ignoreCase: ignoreCase)];
+
+			Assert.HasCount(1, FileOperationFilterMatcher.Select(filters, files, insensitive, s_roots), $"ignoreCase {ignoreCase}");
+			Assert.IsEmpty(FileOperationFilterMatcher.Select(filters, files, sensitive, s_roots), $"ignoreCase {ignoreCase}");
+		}
+
+		Assert.HasCount(1, FileOperationFilterMatcher.Select([Filter("**/*.lua", ignoreCase: true)], files, sensitive, s_roots));
+	}
+
+	[TestMethod]
 	public void Select_AGlobAnchoredAtTheRoot_MatchesOnlyBelowThatFolder()
 	{
 		string inside = TestPaths.Script("a.lua");
