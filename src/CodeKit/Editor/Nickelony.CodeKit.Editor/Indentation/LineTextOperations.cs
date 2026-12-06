@@ -2,9 +2,7 @@ using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Editor.Indentation;
 
-/// <summary>
-/// Provides language-independent helpers over the text of one line and over text that holds several lines.
-/// </summary>
+/// <summary>Provides language-independent helpers over the leading whitespace of one line.</summary>
 /// <remarks>
 /// The leading-whitespace helpers recognize only spaces and tabs, the same indentation alphabet the comment
 /// and indentation primitives use.
