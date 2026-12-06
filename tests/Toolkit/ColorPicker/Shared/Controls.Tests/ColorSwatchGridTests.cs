@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia.Controls;
@@ -96,6 +97,8 @@ public sealed class ColorSwatchGridTests
 		var palette = new ColorPalette("Custom", [null, null], isEditable: true);
 		var grid = new ColorSwatchGrid { Palette = palette };
 
+		using var window = TestHost.ShowInHostWindow(grid);
+
 		palette.SetSlot(1, s_blue);
 
 		Assert.AreEqual(s_blue, grid.Swatches[1].Color);
@@ -111,6 +114,94 @@ public sealed class ColorSwatchGridTests
 		grid.Palette = null;
 
 		Assert.IsEmpty(grid.Swatches);
+	}
+
+	[TestMethod]
+	public void AGridThatIsNotShown_DoesNotFollowTheSlotsOfItsPalette_AndBuildsThemWhenItIsShown()
+	{
+		var palette = new ColorPalette("Custom", [null, null], isEditable: true);
+		var grid = new ColorSwatchGrid { Palette = palette };
+
+		palette.SetSlot(1, s_blue);
+
+		Assert.IsNull(grid.Swatches[1].Color, "A grid that is not in the tree holds no subscription to the palette.");
+
+		using var window = TestHost.ShowInHostWindow(grid);
+
+		Assert.AreEqual(s_blue, grid.Swatches[1].Color, "Showing the grid builds the swatches from the palette as it stands.");
+
+		palette.SetSlot(0, s_red);
+
+		Assert.AreEqual(s_red, grid.Swatches[0].Color);
+	}
+
+	[TestMethod]
+	public void AGridThatLeavesTheTree_StopsFollowingThePalette_AndFollowsItAgainWhenItReturns()
+	{
+		var palette = new ColorPalette("Custom", [null, null], isEditable: true);
+		var grid = new ColorSwatchGrid { Palette = palette };
+		var host = new Border();
+
+		using (TestHost.ShowInHostWindow(host))
+		{
+			host.Child = grid;
+			ColorPickerTestHelpers.Pump(grid);
+
+			palette.SetSlot(0, s_red);
+
+			Assert.AreEqual(s_red, grid.Swatches[0].Color);
+
+			host.Child = null;
+			ColorPickerTestHelpers.Pump(grid);
+
+			palette.SetSlot(0, s_green);
+
+			Assert.AreEqual(s_red, grid.Swatches[0].Color, "A grid that left the tree no longer follows the palette.");
+
+			host.Child = grid;
+			ColorPickerTestHelpers.Pump(grid);
+
+			Assert.AreEqual(s_green, grid.Swatches[0].Color, "A grid that returns builds its swatches again.");
+		}
+	}
+
+	[TestMethod]
+	public void AGridThatWasShownAndHidden_IsNotKeptAliveByAPaletteThatOutlivesIt()
+	{
+		var palette = new ColorPalette("Custom", [s_red, s_green], isEditable: true);
+
+		WeakReference hidden = ShowAndHide(palette);
+		WeakReference shown = Show(palette);
+
+		GC.Collect();
+		GC.WaitForPendingFinalizers();
+		GC.Collect();
+
+		Assert.IsFalse(hidden.IsAlive, "The palette holds no reference to a grid that left the tree.");
+		Assert.IsTrue(shown.IsAlive, "The grid that is shown is followed, so the palette holds it.");
+
+		GC.KeepAlive(palette);
+	}
+
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static WeakReference ShowAndHide(ColorPalette palette)
+	{
+		var grid = new ColorSwatchGrid { Palette = palette };
+
+		grid.HandleShown();
+		grid.HandleHidden();
+
+		return new WeakReference(grid);
+	}
+
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static WeakReference Show(ColorPalette palette)
+	{
+		var grid = new ColorSwatchGrid { Palette = palette };
+
+		grid.HandleShown();
+
+		return new WeakReference(grid);
 	}
 
 	[TestMethod]

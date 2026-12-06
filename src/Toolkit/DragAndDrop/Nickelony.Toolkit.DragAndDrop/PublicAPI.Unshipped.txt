@@ -1,8 +1,8 @@
 #nullable enable
 Nickelony.Toolkit.DragAndDrop.Adapters.AutoScrollCalculator
 Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator
+Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.DragSourceCoordinator(Nickelony.Toolkit.DragAndDrop.DragHub! hub, Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy? policy = null, Nickelony.Toolkit.DragAndDrop.DragOptions? options = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.StartDrag(object! source, System.Collections.Generic.IReadOnlyList<object!>! items, System.Type! itemType, string! firstItemLabel, System.Collections.Generic.IReadOnlyList<object!>? keys = null, object? origin = null, System.Collections.Generic.IReadOnlyList<int>? originIndexes = null) -> Nickelony.Toolkit.DragAndDrop.Adapters.SystemDragRequest?
-Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.DragSourceCoordinator(Nickelony.Toolkit.DragAndDrop.DragHub! hub, Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy? policy = null, System.Action<System.Exception!>? reportFault = null, Nickelony.Toolkit.DragAndDrop.DragOptions? options = null) -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.HandleDragFinished(Nickelony.Toolkit.DragAndDrop.TransferEffects effect) -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.Hub.get -> Nickelony.Toolkit.DragAndDrop.DragHub!
 Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.SourceId.get -> System.Guid
@@ -41,6 +41,11 @@ Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.X.get -> double
 Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.X.init -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Y.get -> double
 Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Y.init -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.ExpandAsync(object! key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.GetDescriptor(int index) -> Nickelony.Toolkit.DragAndDrop.Adapters.DropItemDescriptor?
+Nickelony.Toolkit.DragAndDrop.DropRequest.Options.get -> Nickelony.Toolkit.DragAndDrop.DragOptions!
+Nickelony.Toolkit.DragAndDrop.DropRequest.Options.init -> void
+Nickelony.Toolkit.DragAndDrop.TransferOutcome.Reported = 5 -> Nickelony.Toolkit.DragAndDrop.TransferOutcome
 override Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.GetHashCode() -> int
 static Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.operator !=(Nickelony.Toolkit.DragAndDrop.Adapters.DropInput left, Nickelony.Toolkit.DragAndDrop.Adapters.DropInput right) -> bool
 static Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.operator ==(Nickelony.Toolkit.DragAndDrop.Adapters.DropInput left, Nickelony.Toolkit.DragAndDrop.Adapters.DropInput right) -> bool
@@ -129,8 +134,6 @@ Nickelony.Toolkit.DragAndDrop.Adapters.DropTargetRequest.TargetList.get -> Syste
 Nickelony.Toolkit.DragAndDrop.Adapters.DropTargetRequest.TargetList.init -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DropZoneResolver
 Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout
-Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.ExpandAsync(object! key) -> System.Threading.Tasks.Task!
-Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.GetDescriptor(int index, bool includeEndingAncestors) -> Nickelony.Toolkit.DragAndDrop.Adapters.DropItemDescriptor?
 Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.GetSubtreeCount(int index) -> int
 Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.IndexOf(object! key) -> int
 Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.IsInsideDragged(object! key, System.Collections.Generic.IReadOnlyList<object!>! draggedKeys) -> bool
@@ -316,8 +319,6 @@ Nickelony.Toolkit.DragAndDrop.ListDropOptions
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.<Clone>$() -> Nickelony.Toolkit.DragAndDrop.ListDropOptions!
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.CloneItem.get -> System.Func<object!, object!>?
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.CloneItem.init -> void
-Nickelony.Toolkit.DragAndDrop.ListDropOptions.Drag.get -> Nickelony.Toolkit.DragAndDrop.DragOptions!
-Nickelony.Toolkit.DragAndDrop.ListDropOptions.Drag.init -> void
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.Equals(Nickelony.Toolkit.DragAndDrop.ListDropOptions? other) -> bool
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.Insert.get -> System.Action<System.Collections.IList!, int, object!>!
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.Insert.init -> void
@@ -352,7 +353,6 @@ Nickelony.Toolkit.DragAndDrop.TransferResult
 Nickelony.Toolkit.DragAndDrop.TransferResult.<Clone>$() -> Nickelony.Toolkit.DragAndDrop.TransferResult!
 Nickelony.Toolkit.DragAndDrop.TransferResult.Effect.get -> Nickelony.Toolkit.DragAndDrop.TransferEffects
 Nickelony.Toolkit.DragAndDrop.TransferResult.Equals(Nickelony.Toolkit.DragAndDrop.TransferResult? other) -> bool
-Nickelony.Toolkit.DragAndDrop.TransferResult.IsReported.get -> bool
 Nickelony.Toolkit.DragAndDrop.TransferResult.Message.get -> string?
 Nickelony.Toolkit.DragAndDrop.TransferResult.NewKeys.get -> System.Collections.Generic.IReadOnlyList<object!>!
 Nickelony.Toolkit.DragAndDrop.TransferResult.Outcome.get -> Nickelony.Toolkit.DragAndDrop.TransferOutcome

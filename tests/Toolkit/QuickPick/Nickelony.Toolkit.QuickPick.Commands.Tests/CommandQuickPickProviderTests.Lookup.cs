@@ -48,13 +48,63 @@ public sealed partial class CommandQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_AContextTitleThatThrows_ListsTheCommandUnderItsTitle()
+	public async Task GetItemsAsync_AContextTitleThatThrows_ListsTheCommandUnderItsTitle_AndReportsTheFault()
 	{
 		CommandDescriptor pin = TestCommands.Simple("tab.pin", "Pin tab").WithContextTitle(() => throw new InvalidOperationException("No tab."));
+		List<Exception> faults = [];
 
-		QuickPickItem item = (await ListAsync(CreateProvider(new CommandCatalog([pin])))).Single();
+		QuickPickItem item = (await ListAsync(CreateProvider(new CommandCatalog([pin]), reportFault: faults.Add))).Single();
 
 		Assert.AreEqual("Pin tab", item.Label);
+		Assert.AreEqual("No tab.", Assert.ContainsSingle(faults).Message);
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_AHookThatThrowsForOneCommand_ShowsTheTextOfItsDescriptorAndKeepsTheOthers()
+	{
+		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", "File"), TestCommands.Simple("file.open", "Open", "File")]);
+		List<Exception> faults = [];
+
+		CommandQuickPickProvider provider = CreateProvider(
+			catalog,
+
+			new CommandQuickPickHooks
+			{
+				GetTitle = descriptor => descriptor.Id == "file.save" ? throw new InvalidOperationException("title") : "Offnen",
+				GetCategory = descriptor => descriptor.Id == "file.open" ? throw new InvalidOperationException("category") : "Datei",
+				GetShortcutText = descriptor => descriptor.Id == "file.save" ? "Ctrl+S" : throw new InvalidOperationException("shortcut"),
+			},
+
+			reportFault: faults.Add
+		);
+
+		IReadOnlyList<QuickPickItem> items = await ListAsync(provider);
+
+		QuickPickItem save = items.Single(static item => item.Key == "file.save");
+		QuickPickItem open = items.Single(static item => item.Key == "file.open");
+
+		Assert.AreEqual("Save", save.Label, "A title hook that throws shows the title of the descriptor.");
+		Assert.AreEqual("Datei", save.Description);
+		Assert.AreEqual("Ctrl+S", save.TrailingText);
+
+		Assert.AreEqual("Offnen", open.Label, "The other commands keep the answers of their hooks.");
+		Assert.AreEqual("File", open.Description, "A category hook that throws shows the category of the descriptor.");
+		Assert.IsNull(open.TrailingText, "A shortcut hook that throws shows no shortcut.");
+
+		Assert.AreSequenceEqual(["category", "shortcut", "title"], faults.Select(static fault => fault.Message).Order());
+	}
+
+	[TestMethod]
+	public async Task GetItemsAsync_AHookThatThrows_WithNoReportFault_StillListsTheCommand()
+	{
+		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", "File")]);
+
+		CommandQuickPickProvider provider = CreateProvider(
+			catalog,
+			new CommandQuickPickHooks { GetTitle = _ => throw new InvalidOperationException("title") }
+		);
+
+		Assert.AreEqual("Save", (await ListAsync(provider)).Single().Label);
 	}
 
 	[TestMethod]

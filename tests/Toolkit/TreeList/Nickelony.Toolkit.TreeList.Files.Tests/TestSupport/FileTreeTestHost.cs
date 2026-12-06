@@ -12,7 +12,8 @@ internal sealed class FileTreeTestHost : IDisposable
 		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMoveAsync = null,
 		FileNestingPolicy? nesting = null,
 		FileNamePolicy? namePolicy = null,
-		FileOperationMessages? messages = null
+		FileOperationMessages? messages = null,
+		DragOptions? dragOptions = null
 	)
 	{
 		Tree = new FakeWritableFileTree(TestPaths.Root, ignoreCase: true);
@@ -45,6 +46,7 @@ internal sealed class FileTreeTestHost : IDisposable
 			Hub,
 			sourcePolicy: Policy,
 			dropPolicy: Policy,
+			options: dragOptions is null ? null : TreeListDragCoordinatorOptions.Default with { Drag = dragOptions },
 			reportFault: Faults.Add
 		);
 	}

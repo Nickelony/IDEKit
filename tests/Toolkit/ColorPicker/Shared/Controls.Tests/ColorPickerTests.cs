@@ -599,6 +599,45 @@ public sealed class ColorPickerTests
 	}
 
 	[TestMethod]
+	public void TheIntensity_AssignedBeforeTheMaximum_IsKeptWhenTheMaximumAllowsIt()
+	{
+		var picker = new ColorPicker { Intensity = 2.5, MaxIntensity = 3.0 };
+
+		Assert.AreEqual(2.5, picker.Intensity);
+		Assert.AreEqual(2.5, picker.LiveIntensity);
+		Assert.IsTrue(picker.HasIntensity);
+	}
+
+	[TestMethod]
+	public void TheIntensity_AboveTheMaximum_ReadsAsTheMaximum_AndTheAssignedValueReturnsWhenTheMaximumAllowsIt()
+	{
+		var picker = new ColorPicker { Intensity = 2.5 };
+
+		Assert.AreEqual(1.0, picker.Intensity, "The default maximum is 1.");
+
+		picker.MaxIntensity = 2.0;
+
+		Assert.AreEqual(2.0, picker.Intensity);
+		Assert.AreEqual(2.0, picker.LiveIntensity);
+
+		picker.MaxIntensity = 4.0;
+
+		Assert.AreEqual(2.5, picker.Intensity, "The coercion kept the value that the host assigned.");
+		Assert.AreEqual(2.5, picker.LiveIntensity);
+	}
+
+	[TestMethod]
+	public void TheIntensity_AssignedAboveAMaximumThatIsSet_IsHeldAtTheMaximum()
+	{
+		var picker = new ColorPicker { MaxIntensity = 2.0 };
+
+		picker.Intensity = 5.0;
+
+		Assert.AreEqual(2.0, picker.Intensity);
+		Assert.AreEqual(2.0, picker.LiveIntensity);
+	}
+
+	[TestMethod]
 	public void TheIntensityAndTheMaximum_RefuseAValueBelowOneOrNotANumber()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => new ColorPicker { Intensity = 0.5 });

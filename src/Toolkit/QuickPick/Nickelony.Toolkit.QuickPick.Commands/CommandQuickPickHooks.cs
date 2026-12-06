@@ -9,6 +9,8 @@ namespace Nickelony.Toolkit.QuickPick.Commands;
 /// <remarks>
 /// Every hook takes the descriptor of the command and runs once per listed command on every listing, on the dispatcher
 /// thread of the controller, so a language switch and a rebound key show up the next time the palette lists.
+/// A hook that throws shows the text of the descriptor for that command, and the provider reports the exception
+/// through its <c>reportFault</c>.
 /// </remarks>
 public sealed class CommandQuickPickHooks
 {

@@ -145,8 +145,9 @@ auto-hide and floating, and persists them. The Dock adapter keeps their sides, s
 - **The adapter manages the registration and nothing else.** It shows, hides and activates a panel by id, and
   it never reads a panel's geometry, so the host keeps its own panel classes.
 - **Dock panels are the host's to place.** A `DockedPanel` names its side, its share and whether it shows. The
-  panel stands in a tool dock on that edge, and it neither floats nor pins. The host changes the side by
-  `RestorePanels`, and the user only reorders panels inside a tool dock.
+  panel stands in a tool dock on that edge, and it neither floats nor pins. The side comes from the registration,
+  `RestorePanels` restores only a text that `CapturePanels` wrote, so a host does not change a side at run time
+  through it, and the user only reorders panels inside a tool dock.
 - **A page that wants to be a tab is a document.** A settings page or a diff opens as a view in the layout,
   like an editor does, and it follows the rules of a tab.
 
@@ -162,10 +163,11 @@ library owns.
 - **AvalonDock saves its panels with the library serializer.** The file holds the document panes of the
   library too. Every document is canceled when the file loads, so no tab comes from it. AvalonDock's callback
   closes a canceled element and its empty panes, which the measurements confirmed.
-- **Dock saves its panels as records of the adapter.** Its serializers failed to read the Avalonia model
-  ([docking design note, section 2](DockingDesign.md#2-what-the-libraries-do)). So `CapturePanels` returns an
-  id, a side, a share and a visible flag for each panel, and `RestorePanels` puts them back. The host writes
-  them beside the `EditorLayoutState` in the same state file.
+- **Dock saves its panels as text of the adapter.** Its serializers failed to read the Avalonia model
+  ([docking design note, section 2](DockingDesign.md#2-what-the-libraries-do)). So `CapturePanels` returns a text
+  that holds an id, a side, a share and a visible flag for each panel, and `RestorePanels` puts them back. Each
+  adapter reads and writes the panels as text, so a host stores them as a string whichever engine it uses. The host
+  writes the text beside the `EditorLayoutState` in the same state file.
 - **A restore runs in order:**
   1. The host reads the state, finds which documents still exist, and makes a view for each tab that remains.
   2. For AvalonDock, the host loads the panel file first, because the deserializer assigns a new `LayoutRoot`

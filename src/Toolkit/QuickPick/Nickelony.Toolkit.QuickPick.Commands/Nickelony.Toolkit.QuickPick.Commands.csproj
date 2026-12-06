@@ -6,6 +6,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<ProjectReference Include="..\..\Commands\Nickelony.Toolkit.Commands\Nickelony.Toolkit.Commands.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
 	</ItemGroup>

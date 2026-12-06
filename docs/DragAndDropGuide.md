@@ -30,7 +30,8 @@ DragAndDropBehavior.SetDropPolicy(spare, new ListDropPolicy(options));
 ```
 
 A move is the default between lists of one runtime type. The copy modifiers copy when the source policy offers a
-copy: Control, or Option on macOS. Control toggles the selection, or Command on macOS. A pair of lists of different
+copy: `InputModifiers.Primary`, the Control key, or `InputModifiers.Alt`, the Option key, on macOS. The primary modifier
+toggles the selection too, and on macOS it is the Command key. A pair of lists of different
 types, such as a `List<Step>` and an `ObservableCollection<Step>`, takes `ListDropPolicy<T>`, which accepts every item
 that is a `T`.
 
@@ -140,8 +141,8 @@ A policy is the rule of a host, and it names no UI type, so a test runs it witho
   answers, and it never opens a window. A step that needs the user belongs in `DropAsync`, which starts after the drop
   callback returned.
 - **The source learns the result.** `OnDragCompleted` runs when the work behind a drop ends, possibly seconds after
-  the operating system ended the drag. For a target in another application, `TransferResult.IsReported` is true. Only
-  the effect that the system reported is known, and a source deletes nothing because the system reported a move.
+  the operating system ended the drag. For a target in another application, the outcome is `TransferOutcome.Reported`.
+  Only the effect that the system reported is known, and a source deletes nothing because the system reported a move.
 
 ## The hub
 

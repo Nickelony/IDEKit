@@ -12,8 +12,8 @@ Three things narrow what a tree shows, and each is fixed when the source is made
 
 | Lever | It does | It cannot |
 | --- | --- | --- |
-| `PathGlobFilter` | Matches entries by a list of globs, which a walk uses to leave entries out and a search uses to select them. | Include only the files that match, read an attribute, or know a project. |
-| `GitIgnoreFilter` | Leaves out what the `.gitignore` files name. | Show the entry dimmed, as Visual Studio Code shows an ignored file. |
+| `ExcludeGlobs`, read by a `PathGlobFilter` | Leaves out the entries whose name or path matches a glob. | Include only the files that match, read an attribute, or know a project. |
+| `HonorGitIgnore`, read by a `GitIgnoreFilter` | Leaves out what the `.gitignore` files name. | Show the entry dimmed, as Visual Studio Code shows an ignored file. |
 | `FileTreeSourceOptions` | Holds both, and the options are an immutable record. | Change while the tree is open. |
 
 Hosts need more than that. The script explorer of TombIDE shows only the files of its script language, `*.lua`
@@ -115,7 +115,7 @@ public sealed record TreeListDecoration
     public TreeListDecorationKind Kind { get; init; }        // None, Dimmed; a later kind adds a member
     public string? Badge { get; init; }                      // a short text at the right edge, such as "M"
     public string? Tooltip { get; init; }                    // a line below the tooltip of the item
-    public bool PropagateToAncestors { get; init; }         // the folders above show the kind of the item
+    public bool PropagateKindToAncestors { get; init; }     // the folders above show the kind of the item
     public static TreeListDecoration Dimmed { get; }
 }
 
@@ -165,7 +165,7 @@ public interface ITreeListDecorationSource<TKey> where TKey : notnull
 
 A package that reads the status of a repository implements `ITreeListDecorationSource<string>` over the paths
 of the tree. `GetDecoration(path)` looks the path up in its status table and returns a decoration with the
-kind of the status, a badge of one letter, a tooltip such as "Modified" and `PropagateToAncestors`.
+kind of the status, a badge of one letter, a tooltip such as "Modified" and `PropagateKindToAncestors`.
 `GetPropagatingKeys` returns the paths of the changed files, and the source raises `DecorationsChanged` after
 each read of the status.
 
@@ -204,7 +204,7 @@ controller.SetFilterText("ftsrc");      // keeps FileTreeSource.cs, with F, T, S
 - **Both modes highlight alike.** The window draws a matched run in bold, as the quick pick does, so both
   modes share one path and no key is added. A compact row maps the ranges of its joined label onto its
   segments.
-- **The text splits in one place.** `HighlightSplitter` cuts a text into plain and bold runs by ranges, handles a
+- **The text splits in one place.** `HighlightSplitter` cuts a text into plain and highlighted runs by ranges, handles a
   range that splits a surrogate pair, and serves the quick pick and the tree list, so it lives in
   `Nickelony.Toolkit.FuzzyMatching`, which defines the range.
 

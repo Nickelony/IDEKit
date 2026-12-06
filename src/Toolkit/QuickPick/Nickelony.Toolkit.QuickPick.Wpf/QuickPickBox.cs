@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Nickelony.Toolkit.FuzzyMatching;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
@@ -130,7 +131,7 @@ public sealed partial class QuickPickBox : Control
 	/// </summary>
 	public static readonly DependencyProperty HighlightRunsProperty = DependencyProperty.RegisterAttached(
 		name: "HighlightRuns",
-		propertyType: typeof(IReadOnlyList<(string Text, bool IsBold)>),
+		propertyType: typeof(IReadOnlyList<HighlightRun>),
 		ownerType: typeof(QuickPickBox),
 		defaultMetadata: new FrameworkPropertyMetadata(null, HandleHighlightRunsChanged)
 	);
@@ -284,18 +285,18 @@ public sealed partial class QuickPickBox : Control
 
 	/// <summary>Returns the runs of text that the text block draws.</summary>
 	/// <param name="element">The text block.</param>
-	public static IReadOnlyList<(string Text, bool IsBold)>? GetHighlightRuns(TextBlock element)
+	public static IReadOnlyList<HighlightRun>? GetHighlightRuns(TextBlock element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
-		return (IReadOnlyList<(string Text, bool IsBold)>?)element.GetValue(HighlightRunsProperty);
+		return (IReadOnlyList<HighlightRun>?)element.GetValue(HighlightRunsProperty);
 	}
 
-	/// <summary>Sets the runs of text that the text block draws, bold or plain, in place of its text.</summary>
+	/// <summary>Sets the runs of text that the text block draws, highlighted runs bold, in place of its text.</summary>
 	/// <param name="element">The text block.</param>
 	/// <param name="value">
 	/// The runs, such as the <see cref="QuickPickRowModel.TextRuns"/> of a row, or <see langword="null"/> for none.
 	/// </param>
-	public static void SetHighlightRuns(TextBlock element, IReadOnlyList<(string Text, bool IsBold)>? value)
+	public static void SetHighlightRuns(TextBlock element, IReadOnlyList<HighlightRun>? value)
 	{
 		ArgumentNullException.ThrowIfNull(element);
 		element.SetValue(HighlightRunsProperty, value);
@@ -317,7 +318,7 @@ public sealed partial class QuickPickBox : Control
 	private static void HandleHighlightRunsChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
 	{
 		if (sender is TextBlock textBlock)
-			QuickPickSeam.SetRuns(textBlock, (IReadOnlyList<(string Text, bool IsBold)>?)e.NewValue ?? []);
+			QuickPickSeam.SetRuns(textBlock, (IReadOnlyList<HighlightRun>?)e.NewValue ?? []);
 	}
 
 	// WPF raises TextChanged while the text is set.

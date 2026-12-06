@@ -326,8 +326,7 @@ public sealed partial class ColorPicker
 	{
 		SetHasIntensity(MaxIntensity > 1.0);
 
-		if (Intensity > MaxIntensity)
-			Intensity = MaxIntensity;
+		CoerceValue(IntensityProperty);
 
 		if (LiveIntensity > MaxIntensity)
 			SetLive(_live, intensity: MaxIntensity);

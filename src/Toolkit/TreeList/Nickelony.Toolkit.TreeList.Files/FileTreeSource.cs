@@ -54,6 +54,7 @@ public sealed class FileTreeSource
 	private readonly FileWatcherFactory _createWatcher;
 	private readonly CancellationTokenSource _lifetime = new();
 	private readonly HashSet<string> _listedFolders;
+	private readonly PathGlobFilter? _pathFilter;
 	private readonly object _syncRoot = new();
 
 	// The timestamps of the restarts that fall inside the window, oldest first, which the budget of restarts counts.
@@ -112,7 +113,8 @@ public sealed class FileTreeSource
 		KeyComparer = _options.PathComparison.Comparer;
 
 		_listedFolders = new HashSet<string>(KeyComparer);
-		_gitIgnore = _options.CreateGitIgnore?.Invoke();
+		_pathFilter = _options.ExcludeGlobs.Count > 0 ? new PathGlobFilter(_options.ExcludeGlobs, _options.PathComparison) : null;
+		_gitIgnore = CreateGitIgnore();
 
 		_echo = new FileChangeEchoLedger(_timeProvider, _options.EchoWindow, KeyComparer);
 
@@ -440,7 +442,7 @@ public sealed class FileTreeSource
 	/// <summary>Reloads a folder, or the whole tree.</summary>
 	/// <param name="folderPath">The folder to reload, or <see langword="null"/> to reload everything.</param>
 	/// <remarks>
-	/// With <see cref="FileTreeSourceOptions.CreateGitIgnore"/> set, a refresh also reads the <c>.gitignore</c>
+	/// With <see cref="FileTreeSourceOptions.HonorGitIgnore"/> set, a refresh also reads the <c>.gitignore</c>
 	/// files again.
 	/// </remarks>
 	public void Refresh(string? folderPath = null)
@@ -529,10 +531,13 @@ public sealed class FileTreeSource
 		_lifetime.Dispose();
 	}
 
+	private GitIgnoreFilter? CreateGitIgnore() =>
+		_options.HonorGitIgnore ? new GitIgnoreFilter(RootFolderPath, _fileSystem, _options.PathComparison) : null;
+
 	private void RenewGitIgnore()
 	{
-		if (_options.CreateGitIgnore is { } create)
-			Volatile.Write(ref _gitIgnore, create());
+		if (_options.HonorGitIgnore)
+			Volatile.Write(ref _gitIgnore, CreateGitIgnore());
 	}
 
 	private void HandleEntryFilterChanged(object? sender, EventArgs e) => ReloadListedFolders();
@@ -653,7 +658,7 @@ public sealed class FileTreeSource
 		foreach (FileChange change in batch.Changes)
 		{
 			// An edit of a .gitignore file changes which entries show, though it adds and removes no entry itself.
-			changesIgnoreRules |= _options.CreateGitIgnore is not null && IsGitIgnoreFile(change.FilePath);
+			changesIgnoreRules |= _options.HonorGitIgnore && IsGitIgnoreFile(change.FilePath);
 
 			if (change.Kind == FileChangeKind.Changed || _echo.TryConsume(change.FilePath, change.Kind))
 				continue;
@@ -830,7 +835,7 @@ public sealed class FileTreeSource
 			relativePath: out string relative
 		);
 
-		if (isInRoot && _options.PathFilter?.Matches(relative) == true)
+		if (isInRoot && _pathFilter?.Matches(relative) == true)
 			return FileTreeEntryVisibility.Hidden;
 
 		if (Volatile.Read(ref _gitIgnore)?.Excludes(entry.FilePath, entry.IsDirectory) == true)

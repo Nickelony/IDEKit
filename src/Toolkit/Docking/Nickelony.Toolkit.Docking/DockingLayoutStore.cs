@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.Toolkit.EditorGroups;
 
 namespace Nickelony.Toolkit.Docking;
@@ -11,8 +12,8 @@ namespace Nickelony.Toolkit.Docking;
 /// A layout is the editor area as the <see cref="EditorLayout"/> captured it plus the state of the panels
 /// as the adapter returned it, so a saved layout restores in any host of an adapter and never holds an object
 /// of the library. The store is bookkeeping: it finds a layout by name, remembers which is in force and what the host
-/// last saved for the default layout, and the host applies the layout <see cref="TrySwitch"/> returns. The host keeps
-/// the menu of names.
+/// last saved for the default layout, and the host applies the layout <see cref="TrySwitch"/> or
+/// <see cref="SwitchToDefault"/> returns. The host keeps the menu of names.
 /// </para>
 /// <para>
 /// A name is unique ignoring case, because the user can mistake one name for the other when the two differ
@@ -152,27 +153,18 @@ public sealed class DockingLayoutStore
 		RaiseChanged();
 	}
 
-	/// <summary>Makes a layout the one in force.</summary>
-	/// <param name="name">The name in any case, or <see langword="null"/> for the default layout.</param>
-	/// <param name="layout">
-	/// The layout for the host to apply: the one that has the name, or what was last saved for the default layout,
-	/// which is <see langword="null"/> when none was and the host then opens its defaults.
-	/// </param>
+	/// <summary>Makes a saved layout the one in force.</summary>
+	/// <param name="name">The name in any case.</param>
+	/// <param name="layout">The layout that has the name, for the host to apply.</param>
 	/// <returns>
-	/// <see langword="true"/> when the name is <see langword="null"/>
-	/// or names a layout; otherwise, <see langword="false"/>, and nothing changes.
+	/// <see langword="true"/> when a layout has the name, and <paramref name="layout"/> holds it; otherwise,
+	/// <see langword="false"/>, <paramref name="layout"/> is <see langword="null"/>, and nothing changes.
 	/// </returns>
-	public bool TrySwitch(string? name, out DockingNamedLayout? layout)
+	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+	/// <remarks>To make the default layout the one in force, call <see cref="SwitchToDefault"/>.</remarks>
+	public bool TrySwitch(string name, [NotNullWhen(true)] out DockingNamedLayout? layout)
 	{
-		if (name is null)
-		{
-			ActiveName = null;
-			layout = DefaultLayout;
-
-			RaiseChanged();
-
-			return true;
-		}
+		ArgumentNullException.ThrowIfNull(name);
 
 		int index = IndexOf(name.Trim());
 
@@ -190,12 +182,30 @@ public sealed class DockingLayoutStore
 		return true;
 	}
 
+	/// <summary>Makes the default layout the one in force, and raises <see cref="Changed"/>.</summary>
+	/// <returns>
+	/// What was last saved for the default layout, for the host to apply, or <see langword="null"/> when the host
+	/// saved none and then opens its defaults.
+	/// </returns>
+	public DockingNamedLayout? SwitchToDefault()
+	{
+		ActiveName = null;
+
+		RaiseChanged();
+
+		return DefaultLayout;
+	}
+
 	/// <summary>
 	/// Deletes a layout, and makes the default layout the one in force when it was the layout in force.
 	/// </summary>
 	/// <param name="name">The name, in any case.</param>
 	/// <returns><see langword="true"/> when a layout had the name; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// When the deleted layout was in force, the store marks the default layout in force and changes nothing on
+	/// screen: the host applies <see cref="DefaultLayout"/>, or the layout <see cref="SwitchToDefault"/> returns.
+	/// </remarks>
 	public bool Delete(string name)
 	{
 		ArgumentNullException.ThrowIfNull(name);

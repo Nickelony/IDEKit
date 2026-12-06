@@ -13,7 +13,7 @@ public sealed class FileTreeSourceGitIgnoreTests
 			options: FileTreeSourceOptions.Default with
 			{
 				CompactFolders = false,
-				CreateGitIgnore = () => new GitIgnoreFilter(root, LocalFileTreeFileSystem.Instance, LocalPathComparisonPolicy.ForCurrentPlatform),
+				HonorGitIgnore = true,
 			}
 		);
 	}

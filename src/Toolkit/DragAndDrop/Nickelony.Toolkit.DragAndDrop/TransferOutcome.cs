@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
 /// <summary>How a drop or another transfer ended.</summary>
+/// <remarks>
+/// The set can grow after 1.0, so a switch over it keeps a default branch.
+/// </remarks>
 public enum TransferOutcome
 {
 	/// <summary>No transfer ended; no operation returns it.</summary>
@@ -17,4 +20,10 @@ public enum TransferOutcome
 
 	/// <summary>The transfer failed before any item arrived.</summary>
 	Failed = 4,
+
+	/// <summary>
+	/// Another application took the drop; only <see cref="TransferResult.Effect"/> is known, and a source deletes
+	/// nothing because of a reported move.
+	/// </summary>
+	Reported = 5,
 }

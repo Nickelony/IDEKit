@@ -106,7 +106,7 @@ public sealed class TreeListViewTests
 	}
 
 	[TestMethod]
-	public void APress_WithControl_TogglesARow()
+	public void APress_WithPrimary_TogglesARow()
 	{
 		using ViewTestHost host = new(Flat(10));
 		host.Press(1);

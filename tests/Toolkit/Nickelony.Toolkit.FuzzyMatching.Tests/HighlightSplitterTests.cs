@@ -6,54 +6,69 @@ public sealed class HighlightSplitterTests
 	[TestMethod]
 	public void Split_RangesInsideTheText_CutsBoldAndPlainRuns()
 	{
-		IReadOnlyList<(string Text, bool IsBold)> runs = HighlightSplitter.Split("Format Document", [new MatchRange(0, 1), new MatchRange(7, 3)]);
-		Assert.AreSequenceEqual([("F", true), ("ormat ", false), ("Doc", true), ("ument", false)], runs);
+		IReadOnlyList<HighlightRun> runs = HighlightSplitter.Split("Format Document", [new MatchRange(0, 1), new MatchRange(7, 3)]);
+		Assert.AreSequenceEqual([new HighlightRun("F", true), new HighlightRun("ormat ", false), new HighlightRun("Doc", true), new HighlightRun("ument", false)], runs);
+	}
+
+	[TestMethod]
+	public void ARun_IsAValue_ThatComparesByItsTextAndItsFlag()
+	{
+		var run = new HighlightRun("ab", IsHighlighted: true);
+
+		Assert.AreEqual(new HighlightRun("ab", true), run);
+		Assert.AreNotEqual(new HighlightRun("ab", false), run);
+		Assert.AreNotEqual(new HighlightRun("ac", true), run);
+
+		(string text, bool isHighlighted) = run;
+
+		Assert.AreEqual("ab", text);
+		Assert.IsTrue(isHighlighted);
 	}
 
 	[TestMethod]
 	public void Split_NoRanges_ReturnsTheWholeTextAsOnePlainRun() =>
-		Assert.AreSequenceEqual([("plain", false)], HighlightSplitter.Split("plain", []));
+		Assert.AreSequenceEqual([new HighlightRun("plain", false)], HighlightSplitter.Split("plain", []));
 
 	[TestMethod]
 	public void Split_EmptyText_HasNoRun() => Assert.IsEmpty(HighlightSplitter.Split(string.Empty, [new MatchRange(0, 3)]));
 
 	[TestMethod]
 	public void Split_ARangeThatRunsPastTheEnd_IsClampedToTheText() =>
-		Assert.AreSequenceEqual([("ab", false), ("cd", true)], HighlightSplitter.Split("abcd", [new MatchRange(2, 50)]));
+		Assert.AreSequenceEqual([new HighlightRun("ab", false), new HighlightRun("cd", true)], HighlightSplitter.Split("abcd", [new MatchRange(2, 50)]));
 
 	[TestMethod]
 	public void Split_ARangeThatStartsPastTheEnd_AddsNoBoldRun() =>
-		Assert.AreSequenceEqual([("abcd", false)], HighlightSplitter.Split("abcd", [new MatchRange(9, 2)]));
+		Assert.AreSequenceEqual([new HighlightRun("abcd", false)], HighlightSplitter.Split("abcd", [new MatchRange(9, 2)]));
 
 	[TestMethod]
 	public void Split_OverlappingRanges_DoNotRepeatText()
 	{
 		Assert.AreSequenceEqual(
-			[("abc", true), ("d", true), ("e", false)],
+			[new HighlightRun("abc", true), new HighlightRun("d", true), new HighlightRun("e", false)],
 			HighlightSplitter.Split("abcde", [new MatchRange(0, 3), new MatchRange(1, 3)])
 		);
 	}
 
 	[TestMethod]
 	public void Split_ARangeThatEndsBetweenTheHalvesOfASurrogatePair_KeepsThePairWhole() =>
-		Assert.AreSequenceEqual([("\U0001F600", true), ("x", false)], HighlightSplitter.Split("\U0001F600x", [new MatchRange(0, 1)]));
+		Assert.AreSequenceEqual([new HighlightRun("\U0001F600", true), new HighlightRun("x", false)], HighlightSplitter.Split("\U0001F600x", [new MatchRange(0, 1)]));
 
 	[TestMethod]
 	public void Split_ARangeThatStartsBetweenTheHalvesOfASurrogatePair_KeepsThePairWhole() =>
-		Assert.AreSequenceEqual([("x", false), ("\U0001F601", true)], HighlightSplitter.Split("x\U0001F601", [new MatchRange(2, 1)]));
+		Assert.AreSequenceEqual([new HighlightRun("x", false), new HighlightRun("\U0001F601", true)], HighlightSplitter.Split("x\U0001F601", [new MatchRange(2, 1)]));
 
 	[TestMethod]
 	public void Split_TwoRangesOnTheHalvesOfOnePair_MarkThePairOnce()
 	{
 		Assert.AreSequenceEqual(
-			[("\U0001F600", true), ("x", false)],
+			[new HighlightRun("\U0001F600", true), new HighlightRun("x", false)],
 			HighlightSplitter.Split("\U0001F600x", [new MatchRange(0, 1), new MatchRange(1, 1)])
 		);
 	}
 
 	[TestMethod]
 	public void Split_ALoneSurrogate_IsNotMovedToAPair() =>
-		Assert.AreSequenceEqual([("a", false), ("\uDE01", true)], HighlightSplitter.Split("a\uDE01", [new MatchRange(1, 1)]));
+		Assert.AreSequenceEqual([new HighlightRun("a", false), new HighlightRun("\uDE01", true)], HighlightSplitter.Split("a\uDE01", [new MatchRange(1, 1)]));
 
 	[TestMethod]
 	[DataRow("\U0001F601", "\U0001F600x\U0001F601")]
@@ -66,7 +81,7 @@ public sealed class HighlightSplitterTests
 		{
 			Assert.IsTrue(new FuzzyMatcher(query, mode).TryMatch(label, null, out FuzzyMatch match));
 
-			IReadOnlyList<(string Text, bool IsBold)> runs = HighlightSplitter.Split(label, match.LabelRanges);
+			IReadOnlyList<HighlightRun> runs = HighlightSplitter.Split(label, match.LabelRanges);
 
 			Assert.AreEqual(label, string.Concat(runs.Select(run => run.Text)));
 

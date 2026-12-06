@@ -9,6 +9,8 @@ public enum TreeListSelectionMode
 	/// <summary>At most one row is selected.</summary>
 	Single = 1,
 
-	/// <summary>Control toggles a row and shift extends the selection from its anchor.</summary>
+	/// <summary>
+	/// The primary modifier toggles a row and shift extends the selection from its anchor.
+	/// </summary>
 	Extended = 2,
 }

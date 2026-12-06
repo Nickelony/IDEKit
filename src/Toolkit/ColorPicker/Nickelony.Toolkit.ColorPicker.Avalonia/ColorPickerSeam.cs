@@ -271,12 +271,13 @@ internal static class ColorPickerSeam
 	/// <param name="anchor">The rectangle in the coordinates of the target, or <see langword="null"/>.</param>
 	internal static void Place(Popup popup, Rect? anchor) => popup.PlacementRect = anchor;
 
-	/// <summary>Lets go of the placement target and the logical parent of a popup.</summary>
+	/// <summary>Lets go of the placement target, the logical parent and the picker of a popup.</summary>
 	/// <param name="popup">The popup.</param>
 	internal static void ReleasePopup(Popup popup)
 	{
 		((ISetLogicalParent)popup).SetParent(null);
 		popup.PlacementTarget = null;
+		popup.Child = null;
 	}
 
 	/// <summary>Reads the element that holds the keyboard focus.</summary>

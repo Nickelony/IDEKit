@@ -158,7 +158,8 @@ public sealed class EditorLayout
         object? tag = null, bool activate = true, bool isPreview = false);
     public EditorArea Float(EditorTab tab, WindowBounds? bounds = null);
     public EditorArea Float(EditorGroup group, WindowBounds? bounds = null);
-    public void MoveGroup(EditorGroup group, EditorGroup target, EditorSplitDirection? direction);  // null merges
+    public void MoveGroup(EditorGroup group, EditorGroup target, EditorSplitDirection direction);
+    public void MergeGroup(EditorGroup group, EditorGroup target);
     public void SetShares(EditorSplit split, IReadOnlyList<double> shares);
     public void Arrange(EditorArrangement arrangement);
     public void SetTag(EditorTab tab, object? tag);                     // EditorTab.Tag is read-only
@@ -283,8 +284,8 @@ the layout keeps it.
 ### 4.4 Move a tab or a group
 
 `MoveToNewGroup` moves the tab itself to a new group beside another. `MoveGroup` moves a whole group beside
-another group, into another area, or, with a `null` direction, into the strip of the target. A group that was the
-whole of a floating area closes the area.
+another group, which may stand in another area, and `MergeGroup` folds the tabs of a group into the strip of
+another. A group that was the whole of a floating area closes the area.
 
 Why the model needs it without AvalonDock or Dock: dragging a tab to the edge of a group moves that tab, and
 `Split` makes a second tab for the document and leaves the first. Done with `Split` and a close, a move loses

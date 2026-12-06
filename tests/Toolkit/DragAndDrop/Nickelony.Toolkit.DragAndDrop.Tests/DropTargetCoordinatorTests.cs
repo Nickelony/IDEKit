@@ -115,6 +115,34 @@ public sealed class DropTargetCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task ThePolicy_ReadsTheOptionsOfTheControlFromTheRequest_OnTheDecisionAndOnTheDrop()
+	{
+		DragOptions options = DragOptions.Default with { CopyModifiers = InputModifiers.Shift };
+		using DropTargetCoordinator coordinator = CreateCoordinator(options: options);
+
+		DropTargetRequest over = Over(ExternalFiles(), "a");
+
+		_ = coordinator.HandleDragOver(over);
+
+		DropResult drop = coordinator.HandleDrop(over);
+
+		_ = await drop.Completion;
+
+		Assert.AreSame(options, _policy.Decided[0].Options);
+		Assert.AreSame(options, _policy.Dropped[0].Options);
+	}
+
+	[TestMethod]
+	public void ARequestOfACoordinatorWithoutOptions_CarriesTheDefaultOptions()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "a"));
+
+		Assert.AreSame(DragOptions.Default, _policy.Decided[0].Options);
+	}
+
+	[TestMethod]
 	public void HandleDragOver_ReturnsTheEffectOfAnAcceptingPolicy_AndPublishesTheHint()
 	{
 		using DropTargetCoordinator coordinator = CreateCoordinator();
@@ -443,6 +471,27 @@ public sealed class DropTargetCoordinatorTests
 	}
 
 	[TestMethod]
+	public void Tick_ExpandsWithTheLifetimeToken_SoDisposeCancelsTheExpansion()
+	{
+		DropTargetCoordinator coordinator = CreateCoordinator();
+		_layout.Expandable.Add("b");
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandTarget = true };
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "b"));
+		_clock.Advance(TimeSpan.FromSeconds(2.0));
+		coordinator.Tick();
+
+		CancellationToken token = Assert.ContainsSingle(_layout.ExpandTokens);
+
+		Assert.IsTrue(token.CanBeCanceled);
+		Assert.IsFalse(token.IsCancellationRequested);
+
+		coordinator.Dispose();
+
+		Assert.IsTrue(token.IsCancellationRequested);
+	}
+
+	[TestMethod]
 	public void Tick_AfterTheDragLeft_ExpandsNothing()
 	{
 		using DropTargetCoordinator coordinator = CreateCoordinator();
@@ -455,6 +504,86 @@ public sealed class DropTargetCoordinatorTests
 		coordinator.Tick();
 
 		Assert.IsEmpty(_layout.Expanded);
+	}
+
+	[TestMethod]
+	public async Task HandleDrop_ThenDisposeBeforeTheWorkStarts_EndsCanceled_WithoutAskingThePolicyOrReportingAFault()
+	{
+		QueueingSynchronizationContext context = new();
+		DropTargetCoordinator coordinator = CreateCoordinator();
+		DropResult drop;
+
+		using (context.Install())
+			drop = coordinator.HandleDrop(Over(ExternalFiles(), "a"));
+
+		Assert.AreEqual(TransferEffects.Move, drop.Effect);
+		Assert.IsFalse(drop.Completion.IsCompleted, "The work waits for the context after the callback.");
+
+		coordinator.Dispose();
+		context.RunQueued();
+
+		TransferResult result = await drop.Completion;
+
+		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
+		Assert.IsEmpty(_policy.Dropped, "A drop whose work has not started never reaches the policy.");
+		Assert.IsEmpty(_faults, "The disposal is no fault of the drop.");
+		Assert.IsEmpty(_transferred);
+	}
+
+	[TestMethod]
+	public async Task HandleDrop_ThenDisposeWhileThePolicyRuns_CancelsTheTokenThePolicyHolds()
+	{
+		DropTargetCoordinator coordinator = CreateCoordinator();
+		TaskCompletionSource<TransferResult> work = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		_policy.DropWork = _ => work.Task;
+
+		DropResult drop = coordinator.HandleDrop(Over(ExternalFiles(), "a"));
+
+		WaitFor(() => _policy.Dropped.Count == 1);
+
+		CancellationToken token = _policy.Tokens[0];
+
+		Assert.IsFalse(token.IsCancellationRequested);
+
+		coordinator.Dispose();
+
+		Assert.IsTrue(token.IsCancellationRequested);
+
+		_ = work.TrySetCanceled(token);
+
+		TransferResult result = await drop.Completion;
+
+		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
+		Assert.IsEmpty(_faults);
+	}
+
+	[TestMethod]
+	public void TheMembers_AfterDispose_RefuseThePointerEvents_AndDisposeAgainChangesNothing()
+	{
+		DropTargetCoordinator coordinator = CreateCoordinator();
+
+		coordinator.Dispose();
+		coordinator.Dispose();
+
+		Assert.ThrowsExactly<ObjectDisposedException>(() => coordinator.HandleDragOver(Over(ExternalFiles(), "a")));
+		Assert.ThrowsExactly<ObjectDisposedException>(() => coordinator.HandleDrop(Over(ExternalFiles(), "a")));
+
+		coordinator.HandleDragLeave();
+		coordinator.Tick();
+	}
+
+	[TestMethod]
+	public async Task HandleDrop_WhenThePolicyThrowsOperationCanceled_EndsCanceledWithoutAFault()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		_policy.DropWork = _ => throw new OperationCanceledException();
+
+		TransferResult result = await coordinator.HandleDrop(Over(ExternalFiles(), "a")).Completion;
+
+		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
+		Assert.IsEmpty(_faults);
 	}
 
 	[TestMethod]
@@ -534,5 +663,44 @@ public sealed class DropTargetCoordinatorTests
 		Assert.AreEqual(TransferOutcome.Failed, result.Outcome);
 		Assert.AreEqual("disk full", result.Message);
 		Assert.HasCount(1, _faults);
+	}
+
+	// Holds the work that a Task.Yield posts, so a test decides when the continuation of a drop runs.
+	private sealed class QueueingSynchronizationContext : SynchronizationContext
+	{
+		private readonly Queue<(SendOrPostCallback Callback, object? State)> _queue = new();
+
+		public override void Post(SendOrPostCallback d, object? state) => _queue.Enqueue((d, state));
+
+		public IDisposable Install()
+		{
+			SynchronizationContext? previous = Current;
+
+			SetSynchronizationContext(this);
+
+			return new Restore(previous);
+		}
+
+		public void RunQueued()
+		{
+			SynchronizationContext? previous = Current;
+
+			SetSynchronizationContext(this);
+
+			try
+			{
+				while (_queue.TryDequeue(out (SendOrPostCallback Callback, object? State) item))
+					item.Callback(item.State);
+			}
+			finally
+			{
+				SetSynchronizationContext(previous);
+			}
+		}
+
+		private sealed class Restore(SynchronizationContext? previous) : IDisposable
+		{
+			public void Dispose() => SetSynchronizationContext(previous);
+		}
 	}
 }

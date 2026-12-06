@@ -304,7 +304,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Rows_DrawTheSeparatorOfAGroupWithItsCount()
 	{
-		var group = new QuickPickGroup("function", "Functions", showCount: true);
+		var group = new QuickPickGroup("function", "Functions") { ShowCount = true };
 		var provider = new ScriptedQuickPickProvider();
 
 		provider.Items.Add(ScriptedQuickPickProvider.Item("f1", group));

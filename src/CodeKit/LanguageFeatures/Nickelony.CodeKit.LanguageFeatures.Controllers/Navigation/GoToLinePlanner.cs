@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// <remarks>
 /// <para>
 /// <see cref="LineColumnQuery.TryParse"/> defines what the text may hold.
-/// <see cref="LineColumnQuery.ResolveLine"/> resolves the line, which counts from the end when negative,
+/// <see cref="LineColumnQuery.ResolveLine(int, int)"/> resolves the line, which counts from the end when negative,
 /// and clamps it to the document. A column clamps to the line, from the column before its first character to the column
 /// after its last one, and a query without a column puts the caret at the start of the line.
 /// </para>

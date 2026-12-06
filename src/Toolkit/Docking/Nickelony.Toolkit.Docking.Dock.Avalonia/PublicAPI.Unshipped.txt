@@ -13,29 +13,15 @@ Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel.Share.get -> double
 Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel.Share.init -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel.Title.get -> string!
 Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel.Title.init -> void
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.<Clone>$() -> Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState!
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.DockedPanelState() -> void
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Equals(Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState? other) -> bool
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Id.get -> string!
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Id.init -> void
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.IsVisible.get -> bool
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.IsVisible.init -> void
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Side.get -> Nickelony.Toolkit.Docking.DockedPanelSide
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Side.init -> void
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Share.get -> double
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Share.init -> void
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Size.get -> double?
-Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Size.init -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.AddPanel(Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel! panel) -> void
-Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.CapturePanels() -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState!>!
+Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.CapturePanels() -> string!
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.Dispose() -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.EditorDockPresenter(Nickelony.Toolkit.EditorGroups.EditorLayout! layout, Nickelony.Toolkit.EditorGroups.EditorTabCloser! closer, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks! hooks, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.HidePanel(string! id) -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.IsPanelVisible(string! id) -> bool
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.Refresh() -> void
-Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.RestorePanels(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState!>! states) -> void
+Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.RestorePanels(string! state) -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.Root.get -> Avalonia.Controls.Control!
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.ShowPanel(string! id) -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks
@@ -51,10 +37,5 @@ Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenterHooks.GetTitle.init -
 override Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel.GetHashCode() -> int
 override Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel.ToString() -> string!
-override Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Equals(object? obj) -> bool
-override Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.GetHashCode() -> int
-override Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.ToString() -> string!
 static Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel.operator !=(Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel? left, Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel? right) -> bool
 static Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel.operator ==(Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel? left, Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel? right) -> bool
-static Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.operator !=(Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState? left, Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState? right) -> bool
-static Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.operator ==(Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState? left, Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState? right) -> bool

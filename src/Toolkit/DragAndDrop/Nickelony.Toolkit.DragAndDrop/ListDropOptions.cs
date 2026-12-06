@@ -21,10 +21,9 @@ public sealed record ListDropOptions
 {
 	private readonly Action<IList, int, object> _insert = static (list, index, item) => list.Insert(index, item);
 	private readonly Action<IList, int> _remove = static (list, index) => list.RemoveAt(index);
-	private readonly DragOptions _drag = DragOptions.Default;
 
 	/// <summary>
-	/// The default options: the calls of <see cref="IList"/>, no move hook, no copy and the default drag options.
+	/// The default options: the calls of <see cref="IList"/>, no move hook and no copy.
 	/// </summary>
 	public static ListDropOptions Default { get; } = new();
 
@@ -66,16 +65,4 @@ public sealed record ListDropOptions
 	/// that offer no copy.
 	/// </summary>
 	public Func<object, object>? CloneItem { get; init; }
-
-	/// <summary>The keys that turn a move into a copy or a link.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public DragOptions Drag
-	{
-		get => _drag;
-		init
-		{
-			ArgumentNullException.ThrowIfNull(value);
-			_drag = value;
-		}
-	}
 }

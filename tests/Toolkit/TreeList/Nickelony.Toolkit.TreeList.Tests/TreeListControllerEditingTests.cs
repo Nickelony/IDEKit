@@ -135,7 +135,63 @@ public sealed class TreeListControllerEditingTests
 	}
 
 	[TestMethod]
-	public async Task CommitEditAsync_WithTheOriginalName_CancelsWithoutAskingTheHost()
+	public async Task CommitEditAsync_WithNoEditOpen_IsIgnored()
+	{
+		using TreeListTestHost host = CreateHost();
+
+		TreeListEditOutcome outcome = await host.Controller.CommitEditAsync("x");
+
+		Assert.AreEqual(TreeListEditOutcome.Ignored, outcome);
+		Assert.IsEmpty(_policy.Commits);
+	}
+
+	[TestMethod]
+	public async Task CommitEditAsync_WhileACommitRuns_IsIgnoredAndTheRunningCommitGoesOn()
+	{
+		using TreeListTestHost host = CreateHost();
+		host.Controller.SelectRow(1, InputModifiers.None);
+		_ = host.Controller.BeginRename();
+
+		TaskCompletionSource<TreeListEditResult> gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		_policy.CommitWork = (_, _) => gate.Task;
+
+		Task<TreeListEditOutcome> running = host.Controller.CommitEditAsync("renamed.txt");
+		TreeListEditOutcome second = await host.Controller.CommitEditAsync("other.txt");
+
+		Assert.AreEqual(TreeListEditOutcome.Ignored, second);
+		Assert.HasCount(1, _policy.Commits);
+
+		gate.SetResult(TreeListEditResult.Committed("renamed.txt"));
+
+		Assert.AreEqual(TreeListEditOutcome.Committed, await running);
+	}
+
+	[TestMethod]
+	public async Task CommitEditAsync_WithATokenTheCallerCancels_EndsAsCanceled_AndLeavesTheBoxOpen()
+	{
+		using TreeListTestHost host = CreateHost();
+		using CancellationTokenSource cancel = new();
+
+		host.Controller.SelectRow(1, InputModifiers.None);
+		_ = host.Controller.BeginRename();
+
+		_policy.CommitWork = async (_, token) =>
+		{
+			await Task.Delay(Timeout.Infinite, token);
+			return TreeListEditResult.Committed("never");
+		};
+
+		Task<TreeListEditOutcome> committing = host.Controller.CommitEditAsync("renamed.txt", cancel.Token);
+
+		cancel.Cancel();
+
+		Assert.AreEqual(TreeListEditOutcome.Canceled, await committing);
+		Assert.IsNotNull(host.Controller.Edit);
+	}
+
+	[TestMethod]
+	public async Task CommitEditAsync_WithTheOriginalName_ClosesTheBoxAsUnchangedWithoutAskingTheHost()
 	{
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(1, InputModifiers.None);
@@ -143,7 +199,7 @@ public sealed class TreeListControllerEditingTests
 
 		TreeListEditOutcome outcome = await host.Controller.CommitEditAsync("notes.txt");
 
-		Assert.AreEqual(TreeListEditOutcome.Canceled, outcome);
+		Assert.AreEqual(TreeListEditOutcome.Unchanged, outcome);
 		Assert.IsEmpty(_policy.Commits);
 		Assert.IsNull(host.Controller.Edit);
 	}
@@ -247,14 +303,14 @@ public sealed class TreeListControllerEditingTests
 	}
 
 	[TestMethod]
-	public async Task CommitEditAsync_OfACreateWithoutText_CancelsAndRemovesThePlaceholder()
+	public async Task CommitEditAsync_OfACreateWithoutText_ClosesAsUnchangedAndRemovesThePlaceholder()
 	{
 		using TreeListTestHost host = CreateHost();
 		_ = await host.Controller.BeginCreateAsync("src", isContainer: false);
 
 		TreeListEditOutcome outcome = await host.Controller.CommitEditAsync("  ");
 
-		Assert.AreEqual(TreeListEditOutcome.Canceled, outcome);
+		Assert.AreEqual(TreeListEditOutcome.Unchanged, outcome);
 		Assert.IsEmpty(_policy.Commits);
 		Assert.AreEqual(4, host.Controller.RowCount);
 	}

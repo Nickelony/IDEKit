@@ -48,8 +48,8 @@ public interface IDragSourcePolicy
 	/// </summary>
 	/// <param name="session">The session of the drag.</param>
 	/// <param name="result">
-	/// What the drop did. For a target in another application
-	/// <see cref="TransferResult.IsReported"/> is <see langword="true"/>, only the effect the system reported is known,
+	/// What the drop did. For a target in another application the outcome is
+	/// <see cref="TransferOutcome.Reported"/>, only the effect the system reported is known,
 	/// and a source deletes nothing because of a reported move.
 	/// </param>
 	void OnDragCompleted(DragSession session, TransferResult result);

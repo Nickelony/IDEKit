@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Xml;
 using AvalonDock;
 using AvalonDock.Core;
 using AvalonDock.Core.Serialization;
@@ -69,6 +70,7 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 		return writer.ToString();
 	}
 
+	/// <exception cref="ArgumentException">The serializer of AvalonDock cannot read <paramref name="state"/>.</exception>
 	internal void Restore(string state)
 	{
 		var serializer = new XmlLayoutSerializer(manager);
@@ -79,6 +81,11 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 		{
 			using var reader = new StringReader(state);
 			serializer.Deserialize(reader);
+		}
+		catch (Exception exception) when (exception is InvalidOperationException or XmlException)
+		{
+			// The serializer assigns the new layout to the manager after it read the whole text, so a text it fails on leaves the layout as it was.
+			throw new ArgumentException("AvalonDock cannot read the text of the panels.", nameof(state), exception);
 		}
 		finally
 		{
@@ -104,7 +111,8 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 	}
 
 	// The tabs of the editor area never come from a saved layout, because the editor layout owns them, and a panel that the application does not
-	// offer any more is dropped instead of left as an empty pane. A panel that it offers gets its content again by its id.
+	// offer any more is dropped instead of left as an empty pane. A panel that it offers gets its content and its title again by its id, because
+	// the application owns both and the saved text may hold the title of another language.
 	private void HandleLayoutSerializationCallback(object? sender, LayoutSerializationCallbackEventArgs e)
 	{
 		if (e.Model is ISerializableLayoutDocument || _panels.Find(panel => panel.Id == e.Model.ContentId) is not { } known)
@@ -114,6 +122,8 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 		}
 
 		e.Content = known.Content;
+
+		e.Model.Title = known.Title;
 	}
 
 	private LayoutAnchorable? Find(string id) =>

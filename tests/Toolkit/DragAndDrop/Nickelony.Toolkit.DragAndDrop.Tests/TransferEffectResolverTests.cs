@@ -23,7 +23,7 @@ public sealed class TransferEffectResolverTests
 		Assert.AreEqual(expected, TransferEffectResolver.Resolve(allowed, modifiers, preferred, options: s_options));
 
 	[TestMethod]
-	public void ForPlatform_CopiesWithControlEverywhereButMacOs_WhereItCopiesWithOption()
+	public void ForPlatform_CopiesWithPrimaryEverywhereButMacOs_WhereItCopiesWithOption()
 	{
 		Assert.AreEqual(InputModifiers.Primary, DragOptions.ForPlatform(isMacOS: false).CopyModifiers);
 		Assert.AreEqual(InputModifiers.Alt, DragOptions.ForPlatform(isMacOS: true).CopyModifiers);

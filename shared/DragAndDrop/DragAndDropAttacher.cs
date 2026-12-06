@@ -669,7 +669,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 			|| !ReferenceEquals(_sourceOptions, options)
 		)
 		{
-			_source = new DragSourceCoordinator(hub, policy, ReportFault, options);
+			_source = new DragSourceCoordinator(hub, policy, options, ReportFault);
 			_sourceHub = hub;
 			_sourcePolicy = policy;
 			_sourceOptions = options;

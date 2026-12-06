@@ -132,17 +132,33 @@ public sealed class FileTreeSourceTests
 	}
 
 	[TestMethod]
-	public void ThePathFilter_LeavesOutTheMatchingEntries()
+	public void TheExcludeGlobs_LeaveOutTheMatchingEntries()
 	{
 		_ = _tree.AddFolder(".git");
 
 		_ = _tree.AddFile("keep.txt");
 		_ = _tree.AddFile("skip.tmp");
 
-		PathGlobFilter filter = new([".git", "*.tmp"], LocalPathComparisonPolicy.CaseInsensitive);
-		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { PathFilter = filter });
+		using FileTreeSource source = CreateSource(
+			FileTreeSourceOptions.Default with
+			{
+				ExcludeGlobs = [".git", "*.tmp"],
+				PathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			}
+		);
 
 		Assert.AreSequenceEqual(["keep.txt"], Names(source.GetRoots()));
+	}
+
+	[TestMethod]
+	public void TheOptions_ListEverythingByDefault_AndRefuseABadGlob()
+	{
+		Assert.IsEmpty(FileTreeSourceOptions.Default.ExcludeGlobs);
+		Assert.IsFalse(FileTreeSourceOptions.Default.HonorGitIgnore);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => FileTreeSourceOptions.Default with { ExcludeGlobs = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => FileTreeSourceOptions.Default with { ExcludeGlobs = [null!] });
+		Assert.ThrowsExactly<ArgumentException>(() => FileTreeSourceOptions.Default with { ExcludeGlobs = [" "] });
 	}
 
 	[TestMethod]

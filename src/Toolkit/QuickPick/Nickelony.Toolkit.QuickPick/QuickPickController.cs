@@ -14,8 +14,9 @@ namespace Nickelony.Toolkit.QuickPick;
 /// window reads <see cref="State"/> when <see cref="Changed"/> is raised,
 /// and calls <see cref="SetText"/>, <see cref="MoveActiveRow"/>, <see cref="SetActiveRow"/>, <see cref="AcceptAsync"/>,
 /// and <see cref="Dismiss"/> for the user's input. The controller belongs
-/// to the thread that created it, its dispatcher thread. That thread starts the queries, calls the providers,
-/// and publishes the state, and a query's continuation returns to it through the synchronization context.
+/// to the thread of its dispatcher, which is the creating thread when no dispatcher is passed. That thread starts
+/// the queries, calls the providers, and publishes the state, and a query's continuation returns to it through
+/// the synchronization context.
 /// Only <see cref="Dispose"/> and <see cref="RequestRefresh"/> may run on another thread, and each hands its work
 /// to the dispatcher thread.
 /// </para>
@@ -69,7 +70,7 @@ public sealed class QuickPickController : IDisposable
 	private const int OffThreadRankingThreshold = 500;
 
 	private readonly QuickPickModeResolver _resolver;
-	private readonly SynchronizationContextDispatcher _dispatcher;
+	private readonly IUiDispatcher _dispatcher;
 	private readonly QuickPickControllerOptions _options;
 	private readonly Action<Exception>? _reportFault;
 	private readonly QuickPickRecentTracker _recents;
@@ -132,8 +133,15 @@ public sealed class QuickPickController : IDisposable
 	/// them for the life of the controller.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
+	/// <param name="dispatcher">
+	/// The dispatcher of the thread that owns the controller, which runs the debounce and the busy delay and checks
+	/// the thread of each member, or <see langword="null"/> for a dispatcher over the synchronization context
+	/// of the creating thread.
+	/// </param>
 	/// <param name="timeProvider">
-	/// The source of the timers behind the debounce and the busy delay, or <see langword="null"/> for the system clock.
+	/// The source of the timers of the dispatcher that the controller creates when <paramref name="dispatcher"/> is
+	/// <see langword="null"/>, or <see langword="null"/> for the system clock. It is ignored when a dispatcher
+	/// is passed, because the debounce and the busy delay then run through <see cref="IUiDispatcher.Schedule"/>.
 	/// </param>
 	/// <param name="reportFault">
 	/// Receives each contained failure: a provider that threw or canceled
@@ -155,23 +163,25 @@ public sealed class QuickPickController : IDisposable
 	/// </list>
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The creating thread has no <see cref="SynchronizationContext.Current"/>, or its context is the base
-	/// <see cref="SynchronizationContext"/> type.
+	/// <paramref name="dispatcher"/> is <see langword="null"/> and the creating thread has no
+	/// <see cref="SynchronizationContext.Current"/>, or its context is the base <see cref="SynchronizationContext"/> type.
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The thread that creates the controller is its dispatcher thread, and every method but <see cref="Dispose"/>
-	/// and <see cref="RequestRefresh"/> throws when another thread calls it. The controller needs
-	/// a single-threaded <see cref="SynchronizationContext.Current"/> as its only route back to that thread,
-	/// because its timers, the answers of its providers and its own awaits resume through it. The UI thread
-	/// of a WPF, Avalonia or Windows Forms host has one; a console host installs a pump of its own first.
-	/// The base <see cref="SynchronizationContext"/> type posts to the thread pool, so the controller refuses it.
+	/// The thread of the dispatcher, which is the creating thread when no dispatcher is passed, owns the controller,
+	/// and every method but <see cref="Dispose"/> and <see cref="RequestRefresh"/> throws when another thread
+	/// calls it. The controller needs a single-threaded <see cref="SynchronizationContext.Current"/> on that thread
+	/// as its route back, because the answers of its providers and its own awaits resume through it, and its timers
+	/// do too when no dispatcher is passed. The UI thread of a WPF, Avalonia or Windows Forms host has one; a console
+	/// host installs a pump of its own first. The base <see cref="SynchronizationContext"/> type posts to the thread
+	/// pool, so the controller refuses it when it creates the dispatcher.
 	/// </para>
 	/// </remarks>
 	public QuickPickController(
 		IReadOnlyList<QuickPickMode> modes,
 		IQuickPickRecentStore? recentStore = null,
 		QuickPickControllerOptions? options = null,
+		IUiDispatcher? dispatcher = null,
 		TimeProvider? timeProvider = null,
 		Action<Exception>? reportFault = null
 	)
@@ -181,7 +191,7 @@ public sealed class QuickPickController : IDisposable
 		_options = options ?? QuickPickControllerOptions.Default;
 		_reportFault = reportFault;
 		_resolver = new QuickPickModeResolver(modes, _options, ReportFault);
-		_dispatcher = CreateDispatcher(timeProvider);
+		_dispatcher = dispatcher ?? CreateDispatcher(timeProvider);
 		_recents = new QuickPickRecentTracker(recentStore, _options.MaxRecentItems, ReportFault);
 		_preview = new QuickPickPreviewer(ReportFault);
 		_queryDebouncer = new DispatcherDebouncer(_options.QueryDebounceDelay, _dispatcher);
@@ -449,7 +459,7 @@ public sealed class QuickPickController : IDisposable
 		{
 			throw new InvalidOperationException(
 				"A quick-pick controller belongs to the thread that creates it, and that thread needs a single-threaded synchronization context. "
-					+ "Create the controller on the UI thread of the host, or install a pump of your own on the thread first; the base "
+					+ "Create the controller on the UI thread of the host, pass a dispatcher, or install a pump of your own on the thread first; the base "
 					+ "SynchronizationContext type posts to the thread pool and does not qualify.",
 
 				exception

@@ -121,21 +121,49 @@ public sealed class DockingLayoutStoreTests
 		Assert.AreEqual("default-panels", store.DefaultLayout!.Panels);
 		Assert.AreEqual("changed-one", store.Find("one")!.Panels);
 
-		Assert.IsTrue(store.TrySwitch(null, out DockingNamedLayout? layout));
+		DockingNamedLayout? layout = store.SwitchToDefault();
+
 		Assert.AreSame(store.DefaultLayout, layout);
 		Assert.IsNull(store.ActiveName);
 	}
 
 	[TestMethod]
-	public void TrySwitchToTheDefaultLayoutThatNeverWasSaved_AnswersNull_SoTheHostOpensItsDefaults()
+	public void SwitchToDefault_WhenTheDefaultLayoutNeverWasSaved_AnswersNull_SoTheHostOpensItsDefaults()
 	{
 		var store = new DockingLayoutStore();
 
 		_ = store.Save("one", Editors("a"), "1");
 
-		Assert.IsTrue(store.TrySwitch(null, out DockingNamedLayout? layout));
-		Assert.IsNull(layout);
+		Assert.IsNull(store.SwitchToDefault());
 		Assert.IsNull(store.ActiveName);
+	}
+
+	[TestMethod]
+	public void SwitchToDefault_RaisesChanged_AndLeavesTheSavedLayoutsAlone()
+	{
+		var store = new DockingLayoutStore();
+		int raised = 0;
+
+		_ = store.Save("one", Editors("a"), "1");
+
+		store.Changed += (_, _) => raised++;
+
+		_ = store.SwitchToDefault();
+
+		Assert.AreEqual(1, raised);
+		Assert.HasCount(1, store.Layouts);
+		Assert.IsNull(store.ActiveName);
+	}
+
+	[TestMethod]
+	public void TrySwitch_WithANullName_Throws_AndChangesNothing()
+	{
+		var store = new DockingLayoutStore();
+
+		_ = store.Save("one", Editors("a"), "1");
+
+		_ = Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySwitch(null!, out _));
+		Assert.AreEqual("one", store.ActiveName);
 	}
 
 	[TestMethod]
@@ -174,7 +202,7 @@ public sealed class DockingLayoutStoreTests
 
 		_ = store.Save("one", Editors("a"), "1");
 		store.SaveActive(Editors("b"), "2");
-		_ = store.TrySwitch(null, out _);
+		_ = store.SwitchToDefault();
 
 		_ = store.Delete("one");
 		_ = store.Delete("one");

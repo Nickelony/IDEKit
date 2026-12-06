@@ -47,10 +47,12 @@ public readonly record struct DropTargetRequest(DragPayload Payload, DropPositio
 
 	/// <summary>Builds the request that the policy sees.</summary>
 	/// <param name="allowedEffects">The effects that both the source and the operating system allow.</param>
-	internal DropRequest ToDropRequest(TransferEffects allowedEffects)
+	/// <param name="options">The options of the target, which the policy reads for the copy and link keys.</param>
+	internal DropRequest ToDropRequest(TransferEffects allowedEffects, DragOptions options)
 	{
 		return new DropRequest(Payload, Position, Modifiers, allowedEffects)
 		{
+			Options = options,
 			PointerX = PointerX,
 			PointerY = PointerY,
 			TargetItem = TargetItem,

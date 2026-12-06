@@ -52,14 +52,14 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// The callback that reports a watcher failure to the owner. It runs on a thread-pool thread under the watcher's
 	/// notification lock, so it returns promptly and leaves long work to a background task.
 	/// </param>
+	/// <param name="options">
+	/// The debounce, retry and buffer choices, or <see langword="null"/> for <see cref="FileWatcherOptions.Default"/>.
+	/// </param>
 	/// <param name="pathComparison">
 	/// The comparison that decides whether file-name casing matters,
 	/// or <see langword="null"/> for the current platform's.
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for a no-op logger.</param>
-	/// <param name="options">
-	/// The debounce, retry and buffer choices, or <see langword="null"/> for <see cref="FileWatcherOptions.Default"/>.
-	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="rootFolderPath"/>, <paramref name="dispatchAsync"/> or <paramref name="watchSpecifications"/>
 	/// is <see langword="null"/>.
@@ -81,9 +81,9 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
 		Action<FileWatcher, Exception?>? onWatcherFailed = null,
+		FileWatcherOptions? options = null,
 		LocalPathComparisonPolicy? pathComparison = null,
-		ILogger? logger = null,
-		FileWatcherOptions? options = null
+		ILogger? logger = null
 	)
 		: this(
 			rootFolderPath,

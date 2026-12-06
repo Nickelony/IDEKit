@@ -267,6 +267,41 @@ public sealed class EditorDockPresenterTests
 	}
 
 	[TestMethod]
+	public async Task TheDocumentSelectorOfTheLibrary_StaysOffWhileAnyPresenterLives_AndTheLastToDisposeRestoresTheValueTheFirstFound()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			bool before = DockSettings.SelectorEnabled;
+
+			try
+			{
+				DockSettings.SelectorEnabled = true;
+
+				await using var first = new DockTestHost();
+				await using var second = new DockTestHost();
+
+				Assert.IsFalse(DockSettings.SelectorEnabled);
+
+				first.Presenter.Dispose();
+
+				Assert.IsFalse(DockSettings.SelectorEnabled, "The second presenter still needs the selector off.");
+
+				first.Presenter.Dispose();
+
+				Assert.IsFalse(DockSettings.SelectorEnabled, "A second disposal of the first presenter changes nothing.");
+
+				second.Presenter.Dispose();
+
+				Assert.IsTrue(DockSettings.SelectorEnabled, "The last presenter restores the value the first one found.");
+			}
+			finally
+			{
+				DockSettings.SelectorEnabled = before;
+			}
+		});
+	}
+
+	[TestMethod]
 	public async Task ACloseThatTheLibraryAskedForAndThatFaults_IsLoggedAndTheTabStaysOpen()
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>

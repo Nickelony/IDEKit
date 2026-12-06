@@ -123,7 +123,12 @@ public interface ITreeListController
 	/// <summary>Commits the text of the inline box.</summary>
 	/// <param name="text">The text.</param>
 	/// <param name="cancellationToken">A token that can cancel the commit.</param>
-	/// <returns>How the commit ended; the box stays open unless the outcome is committed or canceled.</returns>
+	/// <returns>
+	/// How the commit ended. The box stays open after <see cref="TreeListEditOutcome.Rejected"/> and
+	/// <see cref="TreeListEditOutcome.Failed"/>. <see cref="TreeListEditOutcome.Canceled"/> means the token was canceled,
+	/// <see cref="TreeListEditOutcome.Unchanged"/> that the box closed with nothing to apply, and
+	/// <see cref="TreeListEditOutcome.Ignored"/> that no edit was open or a commit was already running.
+	/// </returns>
 	Task<TreeListEditOutcome> CommitEditAsync(string text, CancellationToken cancellationToken = default);
 
 	/// <summary>Ends the inline edit without a commit.</summary>

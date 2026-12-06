@@ -80,15 +80,27 @@ internal sealed class TreeListEditSession<TItem, TKey>
 		return true;
 	}
 
-	internal async Task<bool> BeginCreateAsync(RowNode<TItem, TKey> parent, bool isContainer)
+	internal async Task<bool> BeginCreateAsync(RowNode<TItem, TKey> parent, bool isContainer, CancellationToken cancellationToken)
 	{
 		Cancel();
 
 		if (!parent.IsRoot)
 		{
 			// A container that is empty now still takes the new item, so it gains an expander until the source reports the item.
+			bool wasExpandable = parent.IsExpandable;
+
 			parent.IsExpandable = true;
-			await _nodes.ExpandAsync(parent).ConfigureAwait(true);
+
+			try
+			{
+				await _nodes.ExpandAsync(parent, cancellationToken).ConfigureAwait(true);
+			}
+			catch (OperationCanceledException)
+			{
+				// A canceled call leaves no expander on a folder that had none.
+				parent.IsExpandable = wasExpandable;
+				throw;
+			}
 		}
 
 		if (parent.IsDetached || (!parent.AreChildrenLoaded && !parent.IsRoot))
@@ -125,14 +137,14 @@ internal sealed class TreeListEditSession<TItem, TKey>
 	internal async Task<(TreeListEditOutcome Outcome, TreeListEditResult? Result)> CommitAsync(string text, CancellationToken cancellationToken)
 	{
 		if (_node is null || _isCommitting)
-			return (TreeListEditOutcome.Canceled, null);
+			return (TreeListEditOutcome.Ignored, null);
 
 		_text = text;
 
 		if ((_kind == TreeListEditKind.Rename && text == _original) || (_kind == TreeListEditKind.Create && string.IsNullOrWhiteSpace(text)))
 		{
 			Cancel();
-			return (TreeListEditOutcome.Canceled, null);
+			return (TreeListEditOutcome.Unchanged, null);
 		}
 
 		_issue = _policy.Validate(CreateRequest(text));

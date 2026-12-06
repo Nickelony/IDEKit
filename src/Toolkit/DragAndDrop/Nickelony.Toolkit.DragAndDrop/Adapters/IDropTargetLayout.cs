@@ -36,14 +36,16 @@ public interface IDropTargetLayout
 
 	/// <summary>Returns what the zone resolver needs to know of an item.</summary>
 	/// <param name="index">The index of the item.</param>
-	/// <param name="includeEndingAncestors">
-	/// Whether to fill <see cref="DropItemDescriptor.EndingAncestors"/>, which only a pointer left of the item
-	/// asks for.
-	/// </param>
-	/// <returns>The descriptor, or <see langword="null"/> when the index is out of range.</returns>
-	DropItemDescriptor? GetDescriptor(int index, bool includeEndingAncestors);
+	/// <returns>
+	/// The descriptor, which leaves <see cref="DropItemDescriptor.EndingAncestors"/> empty, or <see langword="null"/>
+	/// when the index is out of range.
+	/// </returns>
+	DropItemDescriptor? GetDescriptor(int index);
 
 	/// <summary>Expands an item and completes when its children exist.</summary>
 	/// <param name="key">The key of the item.</param>
-	Task ExpandAsync(object key);
+	/// <param name="cancellationToken">
+	/// A token that can cancel the expansion; it ends with the coordinator, so a layout that cannot observe it may ignore it.
+	/// </param>
+	Task ExpandAsync(object key, CancellationToken cancellationToken);
 }

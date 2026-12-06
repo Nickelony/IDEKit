@@ -9,7 +9,8 @@ namespace Nickelony.Toolkit.ColorPicker;
 /// <para>
 /// <see cref="IsEditable"/> says whether the user may assign a slot from the picker; the owner of the palette changes
 /// it at any time with <see cref="SetSlot"/> and <see cref="Replace"/>. <see cref="Changed"/> follows each change,
-/// so a host that keeps the custom colors of a user saves them there.
+/// so a host that keeps the custom colors of a user saves them there. A grid observes the palette only while it is
+/// shown, so a palette that lives as long as the application does not keep the grids of closed pickers alive.
 /// </para>
 /// <para>
 /// A palette is used from one thread, the thread of the picker that shows it.

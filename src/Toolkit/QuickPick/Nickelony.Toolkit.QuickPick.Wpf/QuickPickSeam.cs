@@ -6,6 +6,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+using Nickelony.Toolkit.FuzzyMatching;
 
 namespace Nickelony.Toolkit.QuickPick.Wpf;
 
@@ -66,12 +67,12 @@ internal static class QuickPickSeam
 	internal static void ReleasePopup(Popup popup) => popup.PlacementTarget = null;
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SetRuns']/*"/>
-	internal static void SetRuns(TextBlock textBlock, IReadOnlyList<(string Text, bool IsBold)> runs)
+	internal static void SetRuns(TextBlock textBlock, IReadOnlyList<HighlightRun> runs)
 	{
 		textBlock.Inlines.Clear();
 
-		foreach ((string text, bool isBold) in runs)
-			textBlock.Inlines.Add(isBold ? new Run(text) { FontWeight = FontWeights.Bold } : new Run(text));
+		foreach ((string text, bool isHighlighted) in runs)
+			textBlock.Inlines.Add(isHighlighted ? new Run(text) { FontWeight = FontWeights.Bold } : new Run(text));
 	}
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='ScrollIntoView']/*"/>

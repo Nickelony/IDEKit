@@ -27,6 +27,13 @@ public interface IDropPolicy
 	/// <param name="request">The request that <see cref="Decide"/> accepted.</param>
 	/// <param name="decision">The accepted decision.</param>
 	/// <param name="cancellationToken">A token that can cancel the drop.</param>
-	/// <returns>What the drop did; its new keys are selected in the target.</returns>
+	/// <returns>
+	/// What the drop did; its new keys are selected in the target. A canceled token ends the drop as
+	/// <see cref="TransferOutcome.Canceled"/>.
+	/// </returns>
+	/// <remarks>
+	/// The coordinator also accepts an <see cref="OperationCanceledException"/> from a policy of the host and reports
+	/// the drop as <see cref="TransferOutcome.Canceled"/>.
+	/// </remarks>
 	Task<TransferResult> DropAsync(DropRequest request, DropDecision decision, CancellationToken cancellationToken);
 }

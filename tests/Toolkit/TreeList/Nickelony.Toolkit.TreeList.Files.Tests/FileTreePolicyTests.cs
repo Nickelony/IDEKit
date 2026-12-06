@@ -458,7 +458,7 @@ public sealed class FileTreePolicyTests
 	}
 
 	[TestMethod]
-	public async Task DraggingAFileOntoAFolderOfTheTree_MovesItAndControlCopiesIt()
+	public async Task DraggingAFileOntoAFolderOfTheTree_MovesItAndPrimaryCopiesIt()
 	{
 		using FileTreeTestHost host = new();
 		_ = host.Tree.AddFolder("target");
@@ -482,7 +482,7 @@ public sealed class FileTreePolicyTests
 			viewportHeight: 400.0
 		);
 
-		TransferEffects control = host.Coordinator.HandleDragOver(
+		TransferEffects primary = host.Coordinator.HandleDragOver(
 			payload,
 			hit: Over(0),
 			modifiers: InputModifiers.Primary,
@@ -496,13 +496,53 @@ public sealed class FileTreePolicyTests
 		TransferResult result = await drop.Completion;
 
 		Assert.AreEqual(TransferEffects.Move, plain);
-		Assert.AreEqual(TransferEffects.Copy, control);
+		Assert.AreEqual(TransferEffects.Copy, primary);
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
 
 		Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
 		Assert.AreSequenceEqual([host.Tree.PathOf("target/a.txt")], result.NewKeys.ToArray());
 
 		Assert.AreNotEqual(file, result.NewKeys[0]);
+	}
+
+	[TestMethod]
+	public async Task TheCopyKey_IsTheOneOfTheDragOptionsOfTheTree()
+	{
+		using FileTreeTestHost host = new(dragOptions: DragOptions.Default with { CopyModifiers = InputModifiers.Shift });
+		_ = host.Tree.AddFolder("target");
+		_ = host.Tree.AddFile("a.txt");
+		host.Source.Refresh();
+		await host.WaitForRowsAsync("target", "a.txt");
+		host.Controller.SelectRow(1, InputModifiers.None);
+		host.Coordinator.HandlePress(1, InputModifiers.None);
+
+		SystemDragRequest request = host.Coordinator.StartDrag()!;
+		DragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
+
+		const TransferEffects Both = TransferEffects.Move | TransferEffects.Copy;
+
+		TransferEffects shift = host.Coordinator.HandleDragOver(
+			payload,
+			hit: Over(0),
+			modifiers: InputModifiers.Shift,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
+		TransferEffects primary = host.Coordinator.HandleDragOver(
+			payload,
+			hit: Over(0),
+			modifiers: InputModifiers.Primary,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
+		Assert.AreEqual(TransferEffects.Copy, shift, "The tree names Shift as its copy key.");
+		Assert.AreEqual(TransferEffects.Move, primary, "The policy no longer copies with the default key.");
+
+		host.Coordinator.HandleDragFinished(TransferEffects.None);
 	}
 
 	[TestMethod]

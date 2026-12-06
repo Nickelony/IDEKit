@@ -32,6 +32,35 @@ public sealed class TreeListFileClipboardTests
 	}
 
 	[TestMethod]
+	public async Task EachMember_WithACanceledToken_ThrowsBeforeTouchingTheClipboard()
+	{
+		using ClipboardHost host = new();
+		using TemporaryFolder directory = new("clipboard-");
+
+		string file = Path.Combine(directory.Path, "a.txt");
+		string other = Path.Combine(directory.Path, "b.txt");
+
+		File.WriteAllText(file, "x");
+		File.WriteAllText(other, "y");
+
+		await host.SetAsync(new FileClipboardSnapshot([file], IsCut: false));
+
+		var canceled = new CancellationToken(canceled: true);
+
+		Assert.ThrowsExactly<OperationCanceledException>(() => _ = host.Clipboard.SetAsync(new FileClipboardSnapshot([other], IsCut: true), canceled));
+		Assert.ThrowsExactly<OperationCanceledException>(() => _ = host.Clipboard.GetAsync(canceled));
+		Assert.ThrowsExactly<OperationCanceledException>(() => _ = host.Clipboard.ClearAsync(canceled));
+
+		FileClipboardSnapshot? kept = await host.GetAsync();
+
+		Assert.IsNotNull(kept);
+		Assert.IsFalse(kept.IsCut);
+		Assert.AreSequenceEqual([file], [.. kept.FilePaths]);
+
+		await host.ClearAsync();
+	}
+
+	[TestMethod]
 	public async Task AFileAndAFolder_ComeBackWithTheCutFlag_AndTheClipboardEmptiesWhenCleared()
 	{
 		using ClipboardHost host = new();

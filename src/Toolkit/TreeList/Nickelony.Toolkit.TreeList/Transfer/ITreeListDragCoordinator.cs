@@ -12,7 +12,9 @@ namespace Nickelony.Toolkit.TreeList;
 /// and returns the single effect it got to the system.
 /// </para>
 /// <para>
-/// Every member belongs to the UI thread.
+/// Every member belongs to the UI thread. The host owns the coordinator and disposes it after the view of the tree
+/// stops using it; <see cref="HandleDragOver"/> and <see cref="HandleDrop"/> throw
+/// <see cref="ObjectDisposedException"/> once it was disposed, so a view that outlives it fails where the host can find the mistake.
 /// </para>
 /// </remarks>
 public interface ITreeListDragCoordinator
@@ -58,6 +60,7 @@ public interface ITreeListDragCoordinator
 	/// <returns>
 	/// The single effect to hand back to the system; <see cref="TransferEffects.None"/> when a drop would be refused.
 	/// </returns>
+	/// <exception cref="ObjectDisposedException">The coordinator was disposed.</exception>
 	TransferEffects HandleDragOver(
 		DragPayload payload,
 		DropHit hit,
@@ -78,6 +81,7 @@ public interface ITreeListDragCoordinator
 	/// <param name="pointerY">
 	/// The vertical position of the pointer in the viewport, which the request of the policy carries.
 	/// </param>
+	/// <exception cref="ObjectDisposedException">The coordinator was disposed.</exception>
 	DropResult HandleDrop(DragPayload payload, DropHit hit, InputModifiers modifiers, TransferEffects allowedEffects, double pointerY = 0.0);
 
 	/// <summary>

@@ -491,7 +491,7 @@ public sealed class FileQuickPickProviderTests
 		await provider.AcceptAsync(new QuickPickAcceptRequest(item, "a.txt:4") { OpenToSide = true });
 		await provider.AcceptAsync(new QuickPickAcceptRequest(item, "a.txt:4"));
 
-		Assert.AreEqual(new FileOpenRequest(path, lineNumber: 4) { OpenToSide = true }, opened[0]);
+		Assert.AreEqual(new FileOpenRequest(path, new LineColumnQuery(4, null)) { OpenToSide = true }, opened[0]);
 		Assert.IsTrue(opened[0].OpenToSide);
 		Assert.IsFalse(opened[1].OpenToSide);
 	}
@@ -548,7 +548,35 @@ public sealed class FileQuickPickProviderTests
 		await provider.AcceptAsync(new QuickPickAcceptRequest(item, query));
 
 		Assert.AreEqual(expectedFilter, provider.GetFilterText(query));
-		Assert.AreEqual(new FileOpenRequest(path, expectedLine, expectedColumn), opened);
+
+		LineColumnQuery? expectedPosition = expectedLine is { } line ? new LineColumnQuery(line, expectedColumn) : null;
+
+		Assert.AreEqual(new FileOpenRequest(path, expectedPosition), opened);
+	}
+
+	[TestMethod]
+	public async Task AcceptAsync_ANegativeLine_ReachesTheHostAsTypedAndResolvesFromTheEndOfTheDocument()
+	{
+		using var host = new FileListTestHost();
+
+		_ = host.Write("a.txt");
+		FileOpenRequest? opened = null;
+
+		using FileQuickPickProvider provider = host.CreateProvider(
+			openFileAsync: (request, _) =>
+			{
+				opened = request;
+				return Task.CompletedTask;
+			}
+		);
+
+		QuickPickItem item = (await ItemsAsync(provider)).Single();
+
+		await provider.AcceptAsync(new QuickPickAcceptRequest(item, "a.txt:-1"));
+
+		Assert.AreEqual(-1, opened?.Position?.LineNumber, "The request holds the line as typed, which is not a one-based line.");
+		Assert.AreEqual(40, opened?.Position?.ResolveLine(lineCount: 40), "The host resolves it against the document it opens.");
+		Assert.AreEqual(1, opened?.Position?.ResolveLine(lineCount: 0));
 	}
 
 	[TestMethod]
@@ -611,11 +639,7 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public void OpenRequest_ABadArgument_Throws()
-	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FileOpenRequest(null!));
-		Assert.ThrowsExactly<ArgumentException>(() => new FileOpenRequest("a.txt", lineNumber: null, columnNumber: 3));
-	}
+	public void OpenRequest_ANullPath_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new FileOpenRequest(null!));
 
 	[TestMethod]
 	public async Task GetItemsAsync_AfterDispose_Throws()
@@ -817,7 +841,7 @@ public sealed class FileQuickPickProviderTests
 
 		Assert.AreSequenceEqual(["--file results--", "wanted.txt"], controller.RowTexts);
 		Assert.IsTrue(controller.Accept());
-		Assert.AreSequenceEqual([new FileOpenRequest(wanted, 12, 5)], opened);
+		Assert.AreSequenceEqual([new FileOpenRequest(wanted, new LineColumnQuery(12, 5))], opened);
 	}
 
 	[TestMethod]

@@ -344,19 +344,43 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	/// <summary>Expands an item, loading its children when needed.</summary>
 	/// <param name="key">The key of the item.</param>
+	/// <param name="cancellationToken">A token that can cancel the expansion and the load that it started.</param>
 	/// <returns>A task that completes when the children are shown.</returns>
-	public Task ExpandAsync(TKey key)
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled. The nodes that loaded stay, and an item whose load the call
+	/// canceled is collapsed.
+	/// </exception>
+	/// <remarks>
+	/// The call that started a load ends once the source observes the token, so a source that ignores it keeps the call
+	/// waiting for its answer. A call that waits for the load of another call stops at once when its own token is canceled.
+	/// </remarks>
+	public Task ExpandAsync(TKey key, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(key);
-		return _nodes.FindNode(key) is { } node ? _nodes.ExpandAsync(node) : Task.CompletedTask;
+		if (key is null)
+			throw new ArgumentNullException(nameof(key));
+
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled(cancellationToken);
+
+		return _nodes.FindNode(key) is { } node ? _nodes.ExpandAsync(node, cancellationToken) : Task.CompletedTask;
 	}
 
-	/// <summary>Expands an item and everything below it.</summary>
+	/// <summary>Expands an item and everything below it, reading every folder below the item.</summary>
 	/// <param name="key">The key of the item.</param>
-	public Task ExpandSubtreeAsync(TKey key)
+	/// <param name="cancellationToken">A token that can cancel the expansion and the loads that it started.</param>
+	/// <returns>A task that completes when the whole subtree is expanded.</returns>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled. The nodes that loaded stay expanded.
+	/// </exception>
+	public Task ExpandSubtreeAsync(TKey key, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(key);
-		return _nodes.FindNode(key) is { } node ? _nodes.ExpandSubtreeAsync(node) : Task.CompletedTask;
+		if (key is null)
+			throw new ArgumentNullException(nameof(key));
+
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled(cancellationToken);
+
+		return _nodes.FindNode(key) is { } node ? _nodes.ExpandSubtreeAsync(node, cancellationToken) : Task.CompletedTask;
 	}
 
 	/// <summary>Collapses an item.</summary>
@@ -372,16 +396,22 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <summary>Expands the ancestors of an item, selects it and makes it the current row.</summary>
 	/// <param name="ancestorKeys">The keys of the ancestors of the item from the top level down.</param>
 	/// <param name="key">The key of the item.</param>
+	/// <param name="cancellationToken">A token that can cancel the expansion of the ancestors.</param>
 	/// <returns>The index of the item's row, or -1 when the item did not appear.</returns>
-	public async Task<int> RevealAsync(IReadOnlyList<TKey> ancestorKeys, TKey key)
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled. The ancestors that were expanded stay expanded, and nothing is selected.
+	/// </exception>
+	public async Task<int> RevealAsync(IReadOnlyList<TKey> ancestorKeys, TKey key, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(ancestorKeys);
 
 		if (key is null)
 			throw new ArgumentNullException(nameof(key));
 
+		cancellationToken.ThrowIfCancellationRequested();
+
 		foreach (TKey ancestor in ancestorKeys)
-			await ExpandAsync(ancestor).ConfigureAwait(true);
+			await ExpandAsync(ancestor, cancellationToken).ConfigureAwait(true);
 
 		SelectKeys([key]);
 		return FindRowIndex(key);
@@ -440,10 +470,17 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <summary>Starts the naming of a new item as the first child of an item.</summary>
 	/// <param name="parentKey">The key of the item that receives the new one.</param>
 	/// <param name="isContainer">Whether the new item is a container such as a folder.</param>
+	/// <param name="cancellationToken">A token that can cancel the load of the children of the item.</param>
 	/// <returns><see langword="true"/> when the box opened.</returns>
-	public async Task<bool> BeginCreateAsync(TKey parentKey, bool isContainer)
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled. The edit that was open stays canceled and the filter stays closed.
+	/// </exception>
+	public async Task<bool> BeginCreateAsync(TKey parentKey, bool isContainer, CancellationToken cancellationToken = default)
 	{
-		ArgumentNullException.ThrowIfNull(parentKey);
+		if (parentKey is null)
+			throw new ArgumentNullException(nameof(parentKey));
+
+		cancellationToken.ThrowIfCancellationRequested();
 
 		if (_edit is null || _nodes.FindNode(parentKey) is not { } parent)
 			return false;
@@ -451,7 +488,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		// The new row sits in the tree as it is, and the filter would hide it.
 		_filter.Close();
 
-		bool opened = await _edit.BeginCreateAsync(parent, isContainer).ConfigureAwait(true);
+		bool opened = await _edit.BeginCreateAsync(parent, isContainer, cancellationToken).ConfigureAwait(true);
 		Publish();
 
 		return opened;
@@ -459,15 +496,19 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	/// <summary>Starts the naming of a new item at the top level.</summary>
 	/// <param name="isContainer">Whether the new item is a container such as a folder.</param>
+	/// <param name="cancellationToken">A token that can cancel the call before the box opens.</param>
 	/// <returns><see langword="true"/> when the box opened.</returns>
-	public async Task<bool> BeginCreateInRootAsync(bool isContainer)
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task<bool> BeginCreateInRootAsync(bool isContainer, CancellationToken cancellationToken = default)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		if (_edit is null)
 			return false;
 
 		_filter.Close();
 
-		bool opened = await _edit.BeginCreateAsync(_nodes.Tree.Root, isContainer).ConfigureAwait(true);
+		bool opened = await _edit.BeginCreateAsync(_nodes.Tree.Root, isContainer, cancellationToken).ConfigureAwait(true);
 		Publish();
 
 		return opened;
@@ -492,8 +533,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (ItemNodeAt(rowIndex) is not { } node)
 			return false;
 
-		// A press with Shift extends the range at once. A plain press and a Control press on a selected row of several wait, because the press may
-		// start a drag of all of them, and Control is the key that turns that drag into a copy.
+		// A press with Shift extends the range at once. A plain press and a press with the primary modifier on a selected row of several wait,
+		// because the press may start a drag of all of them, and the primary modifier is what turns that drag into a copy.
 		bool waits = (modifiers & InputModifiers.Shift) == InputModifiers.None;
 
 		if (waits && _options.SelectionMode == TreeListSelectionMode.Extended && _selection.IsSelected(node.Key) && _selection.Count > 1)
@@ -701,7 +742,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		ArgumentNullException.ThrowIfNull(text);
 
 		if (_edit is null)
-			return TreeListEditOutcome.Canceled;
+			return TreeListEditOutcome.Ignored;
 
 		(TreeListEditOutcome outcome, TreeListEditResult? result) = await _edit.CommitAsync(text, cancellationToken).ConfigureAwait(true);
 
@@ -894,15 +935,15 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return false;
 	}
 
-	// Applies a click or a key press to the selection. Control toggles on a click and only moves the current row on a key, shift extends from the anchor.
+	// Applies a click or a key press to the selection. The primary modifier toggles on a click and only moves the current row on a key, shift extends from the anchor.
 	private void ApplySelection(int index, RowNode<TItem, TKey> node, InputModifiers modifiers, bool keyboard)
 	{
 		TKey key = node.Key;
 
-		bool control = (modifiers & InputModifiers.Primary) != InputModifiers.None;
+		bool primary = (modifiers & InputModifiers.Primary) != InputModifiers.None;
 		bool shift = (modifiers & InputModifiers.Shift) != InputModifiers.None;
 
-		if (_options.SelectionMode == TreeListSelectionMode.None || (keyboard && control && !shift))
+		if (_options.SelectionMode == TreeListSelectionMode.None || (keyboard && primary && !shift))
 		{
 			_selection.SetCurrent(key);
 			return;
@@ -912,13 +953,13 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		if (_options.SelectionMode == TreeListSelectionMode.Extended && shift && anchorVisible && _selection.Anchor is { } rangeAnchor)
 		{
-			SelectRange(FindRowIndex(rangeAnchor), index, additive: control);
+			SelectRange(FindRowIndex(rangeAnchor), index, additive: primary);
 			_selection.SetCurrent(key);
 
 			return;
 		}
 
-		if (_options.SelectionMode == TreeListSelectionMode.Extended && control)
+		if (_options.SelectionMode == TreeListSelectionMode.Extended && primary)
 			_selection.Toggle(key);
 		else
 			_selection.Select(key, additive: false);
@@ -943,7 +984,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_selection.SelectRange(keys, additive);
 	}
 
-	// Moves the current row to the nearest item row from a target in a direction: with shift it extends the selection, with control it keeps it.
+	// Moves the current row to the nearest item row from a target in a direction: with shift it extends the selection, with the primary modifier it keeps it.
 	private bool MoveCurrentRow(int target, int direction, InputModifiers modifiers)
 	{
 		int count = RowCount;

@@ -17,10 +17,11 @@ public sealed partial class CommandQuickPickProviderTests
 	private static CommandQuickPickProvider CreateProvider(
 		ICommandCatalog catalog,
 		CommandQuickPickHooks? hooks = null,
-		CommandQuickPickOptions? options = null
+		CommandQuickPickOptions? options = null,
+		Action<Exception>? reportFault = null
 	)
 	{
-		return new(new CommandRunner(catalog), hooks, options);
+		return new(new CommandRunner(catalog), hooks, options, reportFault);
 	}
 
 	[TestMethod]

@@ -24,8 +24,9 @@ public sealed record DragOptions
 	private readonly PluralText _itemCountFormat = new("en", "{0} items") { One = "{0} item" };
 
 	/// <summary>
-	/// The default options: a 500-millisecond auto-expand delay, Control to copy and Control with Shift to link,
-	/// except that macOS copies with Alt, which is the Option key there.
+	/// The default options: a 500-millisecond auto-expand delay, <see cref="InputModifiers.Primary"/> to copy and
+	/// <see cref="InputModifiers.Primary"/> with Shift to link, except that macOS copies with
+	/// <see cref="InputModifiers.Alt"/>, which is the Option key there.
 	/// </summary>
 	public static DragOptions Default { get; } = ForPlatform(OperatingSystem.IsMacOS());
 
@@ -47,7 +48,10 @@ public sealed record DragOptions
 	/// </summary>
 	public InputModifiers CopyModifiers { get; init; } = GetCopyModifiers(OperatingSystem.IsMacOS());
 
-	/// <summary>The modifiers that turn a drop into a link.</summary>
+	/// <summary>
+	/// The modifiers that turn a drop into a link; defaults to <see cref="InputModifiers.Primary"/> with
+	/// <see cref="InputModifiers.Shift"/>.
+	/// </summary>
 	public InputModifiers LinkModifiers { get; init; } = InputModifiers.Primary | InputModifiers.Shift;
 
 	/// <summary>

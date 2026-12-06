@@ -38,9 +38,11 @@ public sealed class ColorPickerPopup : IDisposable
 	private bool _isEnding;
 	private bool _isDisposed;
 
+	/// <summary>Creates a popup that shows a picker below an element, and keeps it closed until <see cref="Open"/>.</summary>
 	/// <param name="placementTarget">The element that the popup is placed against.</param>
 	/// <param name="picker">
-	/// The picker that the popup shows, or <see langword="null"/> for a new one with its defaults.
+	/// The picker that the popup shows, or <see langword="null"/> for a new one with its defaults. The picker must
+	/// not be shown elsewhere: the popup becomes its parent and sets its tab navigation to cycle.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="placementTarget"/> is <see langword="null"/>.
@@ -113,7 +115,11 @@ public sealed class ColorPickerPopup : IDisposable
 		End(commit: true);
 	}
 
-	/// <inheritdoc/>
+	/// <summary>Closes the popup and lets go of the picker, which the popup never disposes.</summary>
+	/// <remarks>
+	/// An open popup ends as a cancel, so <see cref="ColorPicker.ColorCanceled"/> and <see cref="Closed"/> are raised
+	/// once and the picker restores the opening color. The picker can be shown again.
+	/// </remarks>
 	public void Dispose()
 	{
 		if (_isDisposed)
@@ -121,12 +127,16 @@ public sealed class ColorPickerPopup : IDisposable
 
 		_isDisposed = true;
 
+		// The cancel runs while the handlers are attached, and the close is finished at once because WPF raises the event of a close later.
+		if (Popup.IsOpen)
+		{
+			Picker.Cancel();
+			HandlePopupClosed(this, EventArgs.Empty);
+		}
+
 		Picker.ColorCommitted -= HandlePickerEnded;
 		Picker.ColorCanceled -= HandlePickerEnded;
 		Popup.Closed -= HandlePopupClosed;
-
-		if (Popup.IsOpen)
-			Popup.IsOpen = false;
 
 		ColorPickerSeam.ReleasePopup(Popup);
 	}
@@ -153,7 +163,8 @@ public sealed class ColorPickerPopup : IDisposable
 	private void HandlePopupClosed(object? sender, EventArgs e)
 	{
 		// The event of a close can come after the popup opened again, and it belongs to the close that came before.
-		if (Popup.IsOpen)
+		// A close that already ran has nothing left to do either.
+		if (Popup.IsOpen || !Picker.IsInPopup)
 			return;
 
 		Picker.IsInPopup = false;

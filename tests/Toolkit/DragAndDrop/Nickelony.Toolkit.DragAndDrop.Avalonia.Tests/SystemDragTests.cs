@@ -193,6 +193,20 @@ public sealed class SystemDragTests
 	}
 
 	[TestMethod]
+	public void StartAsync_WithAnEventThatIsNoPointerPress_ThrowsAtOnceInsteadOfStartingNoDrag()
+	{
+		DragSession session = new DragSourceCoordinator(new DragHub(), new TestSourcePolicy())
+			.StartDrag(source: "list", items: ["x"], itemType: typeof(string), firstItemLabel: "x")!
+			.Session;
+
+		SystemDragRequest request = new(session, DescriptorText: "descriptor", FilePaths: [], AllowedEffects: TransferEffects.Move, Label: "x");
+
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => _ = SystemDrag.StartAsync(new Border(), triggerEvent: "not a press", request));
+
+		Assert.AreEqual("triggerEvent", exception.ParamName);
+	}
+
+	[TestMethod]
 	public void SystemDrag_RejectsMissingArguments()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>

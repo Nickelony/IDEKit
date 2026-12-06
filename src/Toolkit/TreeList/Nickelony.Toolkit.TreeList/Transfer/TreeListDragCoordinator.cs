@@ -17,6 +17,11 @@ namespace Nickelony.Toolkit.TreeList;
 /// The work of an accepted drop runs after the drop callback of the system returns, so a dialog of the policy stays
 /// out of the callback. The members belong to the UI thread.
 /// </para>
+/// <para>
+/// The host owns the coordinator, and a view of the tree does not dispose it. After <see cref="Dispose"/>,
+/// <see cref="HandleDragOver"/> and <see cref="HandleDrop"/> throw <see cref="ObjectDisposedException"/>, so
+/// dispose it after the view stopped using it.
+/// </para>
 /// </remarks>
 public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordinator, IDropTargetLayout, IDisposable
 	where TKey : notnull
@@ -64,7 +69,7 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		_controller = controller;
 		_options = options ?? TreeListDragCoordinatorOptions.Default;
 
-		_source = new DragSourceCoordinator(hub, sourcePolicy, reportFault);
+		_source = new DragSourceCoordinator(hub, sourcePolicy, _options.Drag, reportFault);
 		_target = new DropTargetCoordinator(layout: this, policy: dropPolicy, HandleTransferred, options: _options.Drag, timeProvider, reportFault);
 		_target.StateChanged += (_, _) => StateChanged?.Invoke(this, EventArgs.Empty);
 	}
@@ -169,7 +174,10 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 	/// <inheritdoc/>
 	public void Tick() => _target.Tick();
 
-	/// <summary>Cancels the drops in flight.</summary>
+	/// <summary>
+	/// Cancels the drops in flight. A later <see cref="HandleDragOver"/> or <see cref="HandleDrop"/> throws
+	/// <see cref="ObjectDisposedException"/>.
+	/// </summary>
 	public void Dispose() => _target.Dispose();
 
 	/// <inheritdoc/>
@@ -183,11 +191,12 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		key is TKey typed && _controller.IsSelfOrDescendant(typed, [.. draggedKeys.OfType<TKey>()]);
 
 	/// <inheritdoc/>
-	DropItemDescriptor? IDropTargetLayout.GetDescriptor(int index, bool includeEndingAncestors) =>
-		_controller.GetRowSnapshot(index) is { } row ? Describe(row, index, includeEndingAncestors) : null;
+	DropItemDescriptor? IDropTargetLayout.GetDescriptor(int index) =>
+		_controller.GetRowSnapshot(index) is { } row ? Describe(row, index, includeEndingAncestors: false) : null;
 
 	/// <inheritdoc/>
-	Task IDropTargetLayout.ExpandAsync(object key) => key is TKey typed ? _controller.ExpandAsync(typed) : Task.CompletedTask;
+	Task IDropTargetLayout.ExpandAsync(object key, CancellationToken cancellationToken) =>
+		key is TKey typed ? _controller.ExpandAsync(typed, cancellationToken) : Task.CompletedTask;
 
 	private DropTargetRequest CreateRequest(
 		DragPayload payload,

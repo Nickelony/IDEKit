@@ -55,7 +55,7 @@ public sealed class FileTreeSourceFilterTests
 	}
 
 	[TestMethod]
-	public async Task FindMatchesAsync_LeavesOutWhatThePathFilterExcludes()
+	public async Task FindMatchesAsync_LeavesOutWhatTheExcludeGlobsExclude()
 	{
 		_ = _tree.AddFile(".git/target.txt");
 		_ = _tree.AddFile("src/target.txt");
@@ -63,7 +63,8 @@ public sealed class FileTreeSourceFilterTests
 		using FileTreeSource source = CreateSource(
 			s_flat with
 			{
-				PathFilter = new PathGlobFilter([".*"], LocalPathComparisonPolicy.CaseInsensitive),
+				ExcludeGlobs = [".*"],
+				PathComparison = LocalPathComparisonPolicy.CaseInsensitive,
 			}
 		);
 

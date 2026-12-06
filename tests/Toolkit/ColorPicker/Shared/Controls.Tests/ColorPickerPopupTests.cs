@@ -228,6 +228,85 @@ public sealed class ColorPickerPopupTests
 	}
 
 	[TestMethod]
+	public void Dispose_OfAnOpenPopup_EndsTheEditAsACancel_RaisingTheEventsOnce()
+	{
+		var target = new Border { Width = 100, Height = 40 };
+
+		using HostWindow window = TestHost.ShowInHostWindow(target);
+
+		var picker = new ColorPicker { Color = ArgbColor.FromRgb(0, 0, 255) };
+		var popup = new ColorPickerPopup(target, picker);
+
+		int commits = 0;
+		int cancels = 0;
+		int closes = 0;
+
+		picker.ColorCommitted += (_, _) => commits++;
+		picker.ColorCanceled += (_, _) => cancels++;
+		popup.Closed += (_, _) => closes++;
+
+		popup.Open();
+		picker.SetLiveFromArgb(s_orange);
+
+		Assert.IsTrue(picker.IsInPopup);
+
+		popup.Dispose();
+		ColorPickerTestHelpers.Pump(target);
+
+		Assert.IsFalse(popup.IsOpen);
+		Assert.IsFalse(picker.IsInPopup, "The picker leaves the popup mode.");
+		Assert.AreEqual(ArgbColor.FromRgb(0, 0, 255), picker.Color);
+		Assert.AreEqual(ArgbColor.FromRgb(0, 0, 255), picker.LiveColor, "The edit that nobody accepted is dropped.");
+		Assert.AreEqual(0, commits);
+		Assert.AreEqual(1, cancels);
+		Assert.AreEqual(1, closes);
+	}
+
+	[TestMethod]
+	public void Dispose_OfAClosedPopup_RaisesNothing()
+	{
+		var target = new Border { Width = 100, Height = 40 };
+
+		using HostWindow window = TestHost.ShowInHostWindow(target);
+
+		var picker = new ColorPicker();
+		var popup = new ColorPickerPopup(target, picker);
+
+		int events = 0;
+
+		picker.ColorCommitted += (_, _) => events++;
+		picker.ColorCanceled += (_, _) => events++;
+		popup.Closed += (_, _) => events++;
+
+		popup.Dispose();
+
+		Assert.AreEqual(0, events);
+	}
+
+	[TestMethod]
+	public void Dispose_LetsGoOfThePicker_SoANewPopupCanShowIt()
+	{
+		var target = new Border { Width = 100, Height = 40 };
+
+		using HostWindow window = TestHost.ShowInHostWindow(target);
+
+		var picker = new ColorPicker();
+		var first = new ColorPickerPopup(target, picker);
+
+		first.Open();
+		first.Dispose();
+
+		Assert.IsNull(first.Popup.Child);
+
+		using var second = new ColorPickerPopup(target, picker);
+
+		second.Open();
+
+		Assert.IsTrue(second.IsOpen);
+		Assert.AreSame(picker, second.Popup.Child);
+	}
+
+	[TestMethod]
 	public void TheConstructor_RefusesANullTarget() => Assert.ThrowsExactly<ArgumentNullException>(() => new ColorPickerPopup(null!));
 
 	[TestMethod]

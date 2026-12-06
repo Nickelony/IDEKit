@@ -28,7 +28,7 @@ internal sealed class RecordingLayout : IDropTargetLayout
 
 	public bool IsInsideDragged(object key, IReadOnlyList<object> draggedKeys) => InsideDragged.Contains(key) || draggedKeys.Contains(key);
 
-	public DropItemDescriptor? GetDescriptor(int index, bool includeEndingAncestors)
+	public DropItemDescriptor? GetDescriptor(int index)
 	{
 		if (index < 0 || index >= Keys.Count)
 			return null;
@@ -41,9 +41,14 @@ internal sealed class RecordingLayout : IDropTargetLayout
 		};
 	}
 
-	public Task ExpandAsync(object key)
+	/// <summary>The token of each <see cref="ExpandAsync"/> call.</summary>
+	public List<CancellationToken> ExpandTokens { get; } = [];
+
+	public Task ExpandAsync(object key, CancellationToken cancellationToken)
 	{
 		Expanded.Add(key);
+		ExpandTokens.Add(cancellationToken);
+
 		return Task.CompletedTask;
 	}
 }

@@ -323,7 +323,7 @@ public sealed partial class TreeListRowElement
 
 			if (index % 2 != 0)
 			{
-				TreeListSeam.SetRuns(block, "/", [("/", false)]);
+				TreeListSeam.SetRuns(block, "/", [new HighlightRun("/", IsHighlighted: false)]);
 				continue;
 			}
 

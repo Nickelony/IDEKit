@@ -27,7 +27,7 @@ internal sealed class FileListTestHost : IDisposable
 
 	public static LocalPathComparisonPolicy PathComparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 
-	public static QuickPickGroup FileGroup { get; } = new("files", "file results", order: 1);
+	public static QuickPickGroup FileGroup { get; } = new("files", "file results") { Order = 1 };
 
 	/// <summary>The folder that holds the files, which is the only root unless a test passes others.</summary>
 	public string Root { get; }
@@ -129,7 +129,7 @@ internal sealed class FileListTestHost : IDisposable
 			tracker: CreateTracker(
 				excludeGlobs: options.ExcludeGlobs,
 				maxFiles: options.MaxFiles,
-				fileGroup: new QuickPickGroup("files", options.FileGroupLabel, order: 1)
+				fileGroup: new QuickPickGroup("files", options.FileGroupLabel) { Order = 1 }
 			),
 
 			openFileAsync: openFileAsync ?? ((_, _) => Task.CompletedTask),

@@ -51,6 +51,19 @@ public sealed class QuickPickContractTests
 	}
 
 	[TestMethod]
+	public void Group_ShowCount_DefaultsToFalse_AndTheInitMembersTakeTheGroupApart()
+	{
+		var plain = new QuickPickGroup("a", "A");
+
+		Assert.IsFalse(plain.ShowCount);
+		Assert.IsTrue(new QuickPickGroup("a", "A") { ShowCount = true }.ShowCount);
+
+		Assert.AreEqual(plain, new QuickPickGroup("a", "A"));
+		Assert.AreNotEqual(plain, new QuickPickGroup("a", "A") { ShowCount = true });
+		Assert.AreNotEqual(plain, new QuickPickGroup("a", "A") { Order = 1 });
+	}
+
+	[TestMethod]
 	public void Group_NullId_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new QuickPickGroup(null!));
 
 	[TestMethod]
@@ -73,7 +86,7 @@ public sealed class QuickPickContractTests
 	public void Group_Order_DefaultsToZeroAndKeepsTheGivenValue()
 	{
 		Assert.AreEqual(0, new QuickPickGroup("a").Order);
-		Assert.AreEqual(-3, new QuickPickGroup("a", order: -3).Order);
+		Assert.AreEqual(-3, new QuickPickGroup("a") { Order = -3 }.Order);
 	}
 
 	[TestMethod]

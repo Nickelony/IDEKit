@@ -23,7 +23,8 @@ public sealed partial class ColorPicker : TemplatedControl
 		name: nameof(Intensity),
 		defaultValue: 1.0,
 		defaultBindingMode: BindingMode.TwoWay,
-		validate: IsAtLeastOne
+		validate: IsAtLeastOne,
+		coerce: static (picker, value) => ClampIntensity(value, ((ColorPicker)picker).MaxIntensity)
 	);
 
 	/// <summary>Identifies the <see cref="MaxIntensity"/> styled property.</summary>
@@ -142,7 +143,8 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// <summary>The committed color, in the range of the picker; defaults to opaque black.</summary>
 	/// <remarks>
 	/// A host sets it to open the picker on a color. Only <see cref="Commit"/> changes
-	/// it from the inside, and an assignment resets <see cref="LiveColor"/> to it.
+	/// it from the inside, and an assignment of <see cref="Color"/> or <see cref="Intensity"/> resets
+	/// <see cref="LiveColor"/> to the committed color.
 	/// </remarks>
 	public ArgbColor Color
 	{
@@ -154,6 +156,10 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
+	/// <remarks>
+	/// A value above <see cref="MaxIntensity"/> reads as the maximum, and the assigned value is kept, so it reads
+	/// as itself again when the maximum allows it, whichever of the two a host assigns first.
+	/// </remarks>
 	public double Intensity
 	{
 		get => GetValue(IntensityProperty);

@@ -116,8 +116,8 @@ Nickelony.Toolkit.TreeList.TreeListClipboardKind.Cut = 0 -> Nickelony.Toolkit.Tr
 Nickelony.Toolkit.TreeList.TreeListClipboardKind.Paste = 2 -> Nickelony.Toolkit.TreeList.TreeListClipboardKind
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ActivateRow(int rowIndex) -> void
-Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginCreateAsync(TKey parentKey, bool isContainer) -> System.Threading.Tasks.Task<bool>!
-Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginCreateInRootAsync(bool isContainer) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginCreateAsync(TKey parentKey, bool isContainer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginCreateInRootAsync(bool isContainer, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginFilter() -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginPress(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> bool
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.BeginRename() -> bool
@@ -133,8 +133,8 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.CycleEditSelection() 
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.DeleteRequested -> System.EventHandler<Nickelony.Toolkit.TreeList.DeleteRequestedEventArgs<TKey>!>?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.Dispose() -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.Edit.get -> Nickelony.Toolkit.TreeList.TreeListEditState?
-Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ExpandAsync(TKey key) -> System.Threading.Tasks.Task!
-Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ExpandSubtreeAsync(TKey key) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ExpandAsync(TKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ExpandSubtreeAsync(TKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FilterText.get -> string?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.AccessibleName.get -> string!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FilterAccessibleName.get -> string!
@@ -147,7 +147,7 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetSelectedRows() -> 
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.HandleKey(Nickelony.Toolkit.TreeList.TreeListKeyKind key, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers, int pageSize) -> bool
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.HandleTextInput(string! text) -> bool
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ItemsActivated -> System.EventHandler<Nickelony.Toolkit.TreeList.ItemsActivatedEventArgs<TKey>!>?
-Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.RevealAsync(System.Collections.Generic.IReadOnlyList<TKey>! ancestorKeys, TKey key) -> System.Threading.Tasks.Task<int>!
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.RevealAsync(System.Collections.Generic.IReadOnlyList<TKey>! ancestorKeys, TKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.RowCount.get -> int
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectKeys(System.Collections.Generic.IEnumerable<TKey>! keys) -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectRow(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void
@@ -219,7 +219,9 @@ Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditOutcome.Canceled = 4 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditOutcome.Committed = 1 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditOutcome.Failed = 3 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
+Nickelony.Toolkit.TreeList.TreeListEditOutcome.Ignored = 6 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditOutcome.Rejected = 2 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
+Nickelony.Toolkit.TreeList.TreeListEditOutcome.Unchanged = 5 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditOutcome.Unknown = 0 -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
 Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>
 Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>.<Clone>$() -> Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>!

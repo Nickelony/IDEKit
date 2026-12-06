@@ -30,6 +30,7 @@ Nickelony.Toolkit.QuickPick.LineColumnQuery.LineNumber.get -> int
 Nickelony.Toolkit.QuickPick.LineColumnQuery.LineNumber.init -> void
 Nickelony.Toolkit.QuickPick.LineColumnQuery.LineColumnQuery() -> void
 Nickelony.Toolkit.QuickPick.LineColumnQuery.LineColumnQuery(int LineNumber, int? ColumnNumber) -> void
+Nickelony.Toolkit.QuickPick.LineColumnQuery.ResolveLine(int lineCount) -> int
 Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions
 Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.<Clone>$() -> Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions!
 Nickelony.Toolkit.QuickPick.OpenEditorsQuickPickOptions.EmptyText.get -> string!
@@ -77,7 +78,7 @@ Nickelony.Toolkit.QuickPick.QuickPickController.Dismiss() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.Dispose() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.MoveActiveRow(int delta, bool wrap = true) -> bool
 Nickelony.Toolkit.QuickPick.QuickPickController.Open(string! text = "") -> void
-Nickelony.Toolkit.QuickPick.QuickPickController.QuickPickController(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickMode!>! modes, Nickelony.Toolkit.QuickPick.IQuickPickRecentStore? recentStore = null, Nickelony.Toolkit.QuickPick.QuickPickControllerOptions? options = null, System.TimeProvider? timeProvider = null, System.Action<System.Exception!>? reportFault = null) -> void
+Nickelony.Toolkit.QuickPick.QuickPickController.QuickPickController(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickMode!>! modes, Nickelony.Toolkit.QuickPick.IQuickPickRecentStore? recentStore = null, Nickelony.Toolkit.QuickPick.QuickPickControllerOptions? options = null, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher? dispatcher = null, System.TimeProvider? timeProvider = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.Refresh() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.RequestRefresh() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.SetActiveRow(int rowIndex) -> bool
@@ -117,8 +118,10 @@ Nickelony.Toolkit.QuickPick.QuickPickGroup.Equals(Nickelony.Toolkit.QuickPick.Qu
 Nickelony.Toolkit.QuickPick.QuickPickGroup.Id.get -> string!
 Nickelony.Toolkit.QuickPick.QuickPickGroup.Label.get -> string?
 Nickelony.Toolkit.QuickPick.QuickPickGroup.Order.get -> int
-Nickelony.Toolkit.QuickPick.QuickPickGroup.QuickPickGroup(string! id, string? label = null, bool showCount = false, int order = 0) -> void
+Nickelony.Toolkit.QuickPick.QuickPickGroup.Order.init -> void
+Nickelony.Toolkit.QuickPick.QuickPickGroup.QuickPickGroup(string! id, string? label = null) -> void
 Nickelony.Toolkit.QuickPick.QuickPickGroup.ShowCount.get -> bool
+Nickelony.Toolkit.QuickPick.QuickPickGroup.ShowCount.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickItem
 Nickelony.Toolkit.QuickPick.QuickPickItem.<Clone>$() -> Nickelony.Toolkit.QuickPick.QuickPickItem!
 Nickelony.Toolkit.QuickPick.QuickPickItem.Description.get -> string?

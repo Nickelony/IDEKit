@@ -44,6 +44,7 @@ public sealed partial class ColorSwatchGrid
 	private ColorPalette? _observedPalette;
 	private ColorSwatchModel[] _models = [];
 	private bool _hasFocus;
+	private bool _isShown;
 
 	private CheckerboardSource GetOrCreateCheckerboard()
 	{
@@ -123,15 +124,45 @@ public sealed partial class ColorSwatchGrid
 
 	private void HandlePaletteChanged(ColorPalette? oldPalette, ColorPalette? newPalette)
 	{
-		if (oldPalette is not null)
+		if (_isShown && oldPalette is not null)
 			oldPalette.Changed -= HandleSlotsChanged;
 
 		_observedPalette = newPalette;
 
-		if (newPalette is not null)
+		if (_isShown && newPalette is not null)
 			newPalette.Changed += HandleSlotsChanged;
 
 		Rebuild();
+	}
+
+	/// <summary>
+	/// Follows the slots of the palette and builds the swatches from them, because the grid is in the tree. The palette
+	/// is the host's and may live as long as the application, so the grid subscribes to it only while it is shown.
+	/// </summary>
+	internal void HandleShown()
+	{
+		if (_isShown)
+			return;
+
+		_isShown = true;
+
+		if (_observedPalette is not null)
+			_observedPalette.Changed += HandleSlotsChanged;
+
+		// A slot may have changed while the grid was away.
+		Rebuild();
+	}
+
+	/// <summary>Stops following the slots of the palette, because the grid left the tree.</summary>
+	internal void HandleHidden()
+	{
+		if (!_isShown)
+			return;
+
+		_isShown = false;
+
+		if (_observedPalette is not null)
+			_observedPalette.Changed -= HandleSlotsChanged;
 	}
 
 	private void HandleSlotsChanged(object? sender, EventArgs e) => Rebuild();

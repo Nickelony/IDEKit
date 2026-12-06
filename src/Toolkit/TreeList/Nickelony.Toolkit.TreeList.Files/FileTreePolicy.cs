@@ -44,7 +44,6 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 
 	private readonly FileOperationService _service;
 	private readonly FileTreeSource _source;
-	private readonly DragOptions _dragOptions;
 
 	// The check of a typed name runs on every key on the UI thread, so it reads a folder once for a few seconds; a commit starts a new one.
 	private FileOperationPlanner _namePlanner;
@@ -52,18 +51,16 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	/// <summary>Creates a policy that plans and runs the operations of the tree through the service.</summary>
 	/// <param name="service">The service that plans and runs the operations.</param>
 	/// <param name="source">The source of the tree, which names the root folder.</param>
-	/// <param name="dragOptions">The keys that pick an effect, or <see langword="null"/> for the defaults.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="service"/> or <paramref name="source"/> is <see langword="null"/>.
 	/// </exception>
-	public FileTreePolicy(FileOperationService service, FileTreeSource source, DragOptions? dragOptions = null)
+	public FileTreePolicy(FileOperationService service, FileTreeSource source)
 	{
 		ArgumentNullException.ThrowIfNull(service);
 		ArgumentNullException.ThrowIfNull(source);
 
 		_service = service;
 		_source = source;
-		_dragOptions = dragOptions ?? DragOptions.Default;
 		_namePlanner = service.Planner.WithListingCache(s_listingLifetime);
 	}
 
@@ -189,7 +186,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 			allowed: request.AllowedEffects & (TransferEffects.Move | TransferEffects.Copy),
 			modifiers: request.Modifiers,
 			preferred,
-			options: _dragOptions
+			options: request.Options
 		);
 
 		if (effect == TransferEffects.None)

@@ -898,7 +898,7 @@ public sealed class DockingSynchronizerTests
 		scene.Settle();
 		scene.Target.Focus(scene.PaneOf(a.Group!));
 
-		scene.Layout.MoveGroup(b.Group!, a.Group!, direction: null);
+		scene.Layout.MergeGroup(b.Group!, a.Group!);
 		scene.Settle();
 
 		EditorGroup merged = Assert.ContainsSingle(scene.Layout.Groups);

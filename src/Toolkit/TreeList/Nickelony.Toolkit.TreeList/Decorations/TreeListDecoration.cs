@@ -33,8 +33,12 @@ public sealed record TreeListDecoration
 	public string? Tooltip { get; init; }
 
 	/// <summary>
-	/// Whether the rows above the item show its kind, without its badge and its tooltip, so a folder tells
-	/// that something inside it is decorated.
+	/// Whether the rows above the item show its kind, so a folder tells that something inside it is decorated;
+	/// defaults to <see langword="false"/>.
 	/// </summary>
+	/// <remarks>
+	/// Only the kind travels: the badge and the tooltip stay with the item, and a decoration whose
+	/// <see cref="Kind"/> is <see cref="TreeListDecorationKind.None"/> propagates nothing.
+	/// </remarks>
 	public bool PropagateKindToAncestors { get; init; }
 }

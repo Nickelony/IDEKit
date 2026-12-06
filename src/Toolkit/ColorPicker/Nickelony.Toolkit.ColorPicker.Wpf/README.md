@@ -29,10 +29,11 @@ var button = new ColorPickerButton { Color = ArgbColor.FromRgb(0xFF, 0x88, 0x00)
 button.Picker.LiveColorChanged += (_, _) => Preview(button.Picker.LiveColor);   // each drag and key, before anything is committed
 button.Picker.ColorCommitted += (_, _) => Save(button.Picker.Color);            // Enter, OK, or a click outside the popup
 
-// A picker that anchors to a rectangle of an element, such as the swatch of a color in a text:
-using var popup = new ColorPickerPopup(editor);
-popup.Picker.Color = ArgbColor.FromRgb(0x10, 0x20, 0x30);
-popup.Open(anchor: new Rect(x, y, width, height));
+// A picker that anchors to a rectangle of an element, such as the swatch of a color in a text.
+// The popup is a field of its owner, which disposes it; disposing an open popup cancels the edit:
+_popup = new ColorPickerPopup(editor);
+_popup.Picker.Color = ArgbColor.FromRgb(0x10, 0x20, 0x30);
+_popup.Open(anchor: new Rect(x, y, width, height));
 ```
 
 ## Remarks

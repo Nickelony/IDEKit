@@ -177,12 +177,14 @@ window.Content = dock.Root;
   their tabs open, and the layout saves as it was.
 - **Panels belong to the host.** A panel is no tab of the layout. The host gives each panel its side, its
   share of the dock, and whether it is shown, and the drop overlays let a panel reorder only inside its own tool dock.
-  `CapturePanels` returns `DockedPanelState` records in the order of the tabs of each dock, and
+  `CapturePanels` returns a text that holds a record for each panel in the order of the tabs of each dock, and
   `RestorePanels` puts them back, because the serializers of Dock fail to read back a layout of its Avalonia
-  models. A host saves them beside the `EditorLayoutState` of `EditorLayout.Capture`.
+  models. A host saves the text beside the `EditorLayoutState` of `EditorLayout.Capture`, as it saves the text of
+  the AvalonDock adapter. A text that `RestorePanels` cannot read throws `ArgumentException`, and the panels stay
+  as they were.
 - **The presenter turns the document selector off.** Ctrl+Tab stays with the key bindings of the host. The
-  switch is `DockSettings.SelectorEnabled`, which holds for the whole process, and `Dispose` restores the
-  value that the presenter found.
+  switch is `DockSettings.SelectorEnabled`, which holds for the whole process: the first live presenter
+  remembers the value it found, and the last one to dispose restores it.
 
 ## The AvalonDock adapter
 
@@ -277,9 +279,11 @@ window.Content = dock.Root;
   anchor joins the pane of another panel on its `Side` only when that panel has no anchor either.
 - **A restore reattaches the panels.** `RestorePanels` reattaches each panel to its content by its id. It
   drops a saved panel that the application does not offer, and it adds a panel that the saved text lacks on
-  its own side, or beside its anchor. It sets the minimum size of each pane from the panels it holds, and it
-  ignores every document of the text.
-- **A restore that fails leaves the layout as it was.** It throws for text that AvalonDock cannot read.
+  its own side, or beside its anchor. The application owns the titles and the minimum sizes, so each panel
+  keeps its `Title` and each pane gets its minimum size from the panels it holds, and the restore ignores every
+  document of the text.
+- **A restore that fails leaves the layout as it was.** It throws `ArgumentException`, with the failure of the
+  serializer as the inner exception, for text that AvalonDock cannot read.
 - **A restore shows the editor area again.** The editor area is shown again in the new root of the library
   through a cleared map, so a floating window of the layout opens again.
 - **Named layouts stay with the host.** `DockingLayoutStore` keeps a `DockingNamedLayout` for each name, and
@@ -290,9 +294,10 @@ window.Content = dock.Root;
 - **`SaveActive` keeps what the user arranged.** It saves the layout in force before the host switches, so the
   arrangement made after the last switch is kept.
 - **`TrySwitch` returns a layout for the host to apply.** The host applies it with `EditorLayout.Restore`, or with
-  `EditorLayout.Arrange` when its tabs are open already, and with `RestorePanels`.
-- **`Delete` removes a layout.** It makes the default layout the one in force when the deleted layout was in
-  force.
+  `EditorLayout.Arrange` when its tabs are open already, and with `RestorePanels`. `SwitchToDefault` makes the
+  default layout the one in force and returns what was last saved for it, or `null` when the host saved none.
+- **`Delete` removes a layout.** It marks the default layout in force when the deleted layout was in force, and
+  changes nothing on screen: the host applies `DefaultLayout`, or the layout `SwitchToDefault` returns.
 
 ### The theme of the manager
 

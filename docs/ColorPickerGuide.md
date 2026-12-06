@@ -98,12 +98,15 @@ value marks the field with the error border and changes nothing, and a channel f
 is the swatch of a color that an editor draws beside the text, which the popup keeps clear:
 
 ```csharp
-using var popup = new ColorPickerPopup(editorElement);
+_popup = new ColorPickerPopup(editorElement);   // a field of the owner, which disposes it
 
-popup.Picker.Color = currentColor;
-popup.Picker.ColorCommitted += (_, _) => Replace(popup.Picker.Color);
-popup.Open(anchor: swatchRectangle);   // null anchors to the whole element
+_popup.Picker.Color = currentColor;
+_popup.Picker.ColorCommitted += (_, _) => Replace(_popup.Picker.Color);
+_popup.Open(anchor: swatchRectangle);   // null anchors to the whole element
 ```
+
+The owner disposes the popup when it goes away. An open popup ends as a cancel, which raises `ColorCanceled` and
+`Closed`, and the picker, which the popup never disposes, can be shown again.
 
 The popup commits the live color when it closes without an answer, so a click outside it ends the edit as Enter does, and
 Escape and the Cancel button end it with `ColorCanceled`. It moves the focus into the picker when it opens and gives it

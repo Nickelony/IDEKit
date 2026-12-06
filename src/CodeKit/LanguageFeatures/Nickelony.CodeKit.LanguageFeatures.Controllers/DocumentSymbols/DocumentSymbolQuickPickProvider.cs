@@ -51,7 +51,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		_getDocument = getDocument;
 		_options = options ?? DocumentSymbolQuickPickOptions.Default;
 		_reportFault = reportFault;
-		_symbolsGroup = new QuickPickGroup("symbols", _options.SymbolsLabel, showCount: true);
+		_symbolsGroup = new QuickPickGroup("symbols", _options.SymbolsLabel) { ShowCount = true };
 	}
 
 	/// <inheritdoc/>
@@ -399,12 +399,11 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 
 		for (int rank = 0; rank < ranked.Length; rank++)
 		{
-			groups[ranked[rank]] = new QuickPickGroup(
-				id: "kind:" + ranked[rank].Identifier,
-				label: options.GetGroupLabel(ranked[rank]),
-				showCount: true,
-				order: rank
-			);
+			groups[ranked[rank]] = new QuickPickGroup(id: "kind:" + ranked[rank].Identifier, label: options.GetGroupLabel(ranked[rank]))
+			{
+				ShowCount = true,
+				Order = rank,
+			};
 		}
 
 		return groups;

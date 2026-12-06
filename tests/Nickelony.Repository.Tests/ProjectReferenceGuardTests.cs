@@ -84,7 +84,7 @@ public sealed class ProjectReferenceGuardTests
 			["Toolkit.FileEnumeration", "Toolkit.FileWatching", "Toolkit.QuickPick", "Toolkit.AsyncCoordination", "Toolkit.LocalPaths"]
 		),
 
-		("Toolkit.QuickPick.Commands", ["Toolkit.Commands", "Toolkit.QuickPick"]),
+		("Toolkit.QuickPick.Commands", ["Toolkit.AsyncCoordination", "Toolkit.Commands", "Toolkit.QuickPick"]),
 
 		(
 			"CodeKit.Documents.Views",

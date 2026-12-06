@@ -292,7 +292,8 @@ public sealed class FileTreeSourceEntryFilterTests
 		{
 			EntryFilter = filter,
 			Nesting = nesting,
-			PathFilter = new PathGlobFilter(["*.tmp"], LocalPathComparisonPolicy.CaseInsensitive),
+			ExcludeGlobs = ["*.tmp"],
+			PathComparison = LocalPathComparisonPolicy.CaseInsensitive,
 		};
 
 		using FileTreeTestHost host = new(options, nesting: nesting);

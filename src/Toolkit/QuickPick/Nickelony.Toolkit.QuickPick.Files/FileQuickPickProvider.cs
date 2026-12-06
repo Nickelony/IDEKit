@@ -116,7 +116,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		Action<Exception> reportFault
 	)
 	{
-		RecentGroup = new QuickPickGroup("recent", options.RecentGroupLabel, order: 0);
+		RecentGroup = new QuickPickGroup("recent", options.RecentGroupLabel) { Order = 0 };
 
 		_tracker = tracker;
 		_openFileAsync = openFileAsync;
@@ -191,7 +191,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		(_, LineColumnQuery? position) = SplitQuery(request.Query);
 
 		return _openFileAsync(
-			new FileOpenRequest(request.Item.Key, position?.LineNumber, position?.ColumnNumber) { OpenToSide = request.OpenToSide },
+			new FileOpenRequest(request.Item.Key, position) { OpenToSide = request.OpenToSide },
 			cancellationToken
 		);
 	}
@@ -224,8 +224,8 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 							dispatchAsync,
 							watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
 							onWatcherFailed: (watcher, exception) => onWatcherFailed(watcher, exception),
-							pathComparison,
-							logger
+							pathComparison: pathComparison,
+							logger: logger
 						)
 				),
 
@@ -236,7 +236,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 			honorsGitIgnore: options.HonorGitIgnore,
 			entryFilter: options.EntryFilter,
 			pathComparison,
-			fileGroup: new QuickPickGroup("files", options.FileGroupLabel, order: 1),
+			fileGroup: new QuickPickGroup("files", options.FileGroupLabel) { Order = 1 },
 			timeProvider: TimeProvider.System,
 			reportFault
 		);

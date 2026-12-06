@@ -47,6 +47,12 @@ the data and the controller never changes it.
   what is not at hand while the row shows a loading row. A load runs on a thread that the source chooses, and its
   continuation resumes on the context of the thread that called `ExpandAsync`. A load that fails shows an error row and
   reports the exception to the `reportFault` callback of the controller, and collapsing and expanding the item tries again.
+- **The members that load take a token.** `ExpandAsync`, `ExpandSubtreeAsync` (which reads every folder below the item),
+  `RevealAsync`, `BeginCreateAsync` and `BeginCreateInRootAsync` end with an `OperationCanceledException` when the token
+  is canceled, and the token reaches the source of each load that the call started. The nodes that loaded stay, and an
+  item whose load the call canceled collapses, so the next expand loads it again. A call that waited for that load
+  expands the item again and ends with its children shown. A call that started a load ends once the source observes
+  the token, so a source that ignores it keeps the call waiting. Disposing the controller ends every load.
 - **A change names a key.** Its `TreeListChangeKind` says what happened: `Invalidated` reloads the children of one item,
   `Reset` reloads the roots, and `Replaced` gives an item a new key, as a rename does, so its expand state, selection and
   current row follow.
@@ -175,10 +181,11 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 - **The source reads a folder on a pool thread when it expands.** A large or slow folder shows a loading row meanwhile. The
   root listing is read on the thread that asks for the roots, unless `ShowRoot` is set.
 - **The source orders and keys its items.** Folders come before files, both ordered by name, and the key of an item is its
-  path, compared by the rules of the platform. `FileTreeSourceOptions` filters entries with a `PathGlobFilter` or a factory of
-  `GitIgnoreFilter` (`CreateGitIgnore`), and can show the root as one item.
-- **The ignore rules are read again on refresh.** The source calls the factory again on `Refresh` and when a watcher batch
-  names a `.gitignore` file, because a filter caches the rules it read.
+  path, compared by the rules of the platform. `FileTreeSourceOptions` filters entries with `ExcludeGlobs` and, with
+  `HonorGitIgnore`, the `.gitignore` files of the root, and can show the root as one item. The source builds the
+  `PathGlobFilter` and the `GitIgnoreFilter` from its own root folder, file system and `PathComparison`.
+- **The ignore rules are read again on refresh.** The source builds a new `GitIgnoreFilter` on `Refresh` and when a
+  watcher batch names a `.gitignore` file, because a filter caches the rules it read.
 - **Compact folders fold a chain.** A folder that holds exactly one folder shows with it as one row, `src/main/java`,
   keyed by the deepest folder. A drop on one segment of the row goes to the folder of that segment, a rename edits the
   name of the deepest folder, and a new sibling splits the row on the next reload.

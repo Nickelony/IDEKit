@@ -13,6 +13,12 @@ namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 /// The work of an accepted drop starts after the drop callback of the system returned, so a policy that raises a dialog
 /// does not do it inside the callback. The members belong to the UI thread.
 /// </para>
+/// <para>
+/// <see cref="Dispose"/> cancels the drops in flight: a drop whose work has not started ends as
+/// <see cref="TransferOutcome.Canceled"/> without asking the policy, and the token of a running one is canceled.
+/// <see cref="HandleDragOver"/> and <see cref="HandleDrop"/> throw <see cref="ObjectDisposedException"/> after
+/// the disposal, and <see cref="Tick"/> does nothing.
+/// </para>
 /// </remarks>
 public sealed class DropTargetCoordinator : IDisposable
 {
@@ -27,6 +33,8 @@ public sealed class DropTargetCoordinator : IDisposable
 
 	private (DropPosition Position, double AutoScrollStep)? _latest;
 
+	private bool _isDisposed;
+
 	/// <summary>Creates a coordinator for a target.</summary>
 	/// <param name="layout">The facts of the layout of the target.</param>
 	/// <param name="policy">
@@ -37,7 +45,8 @@ public sealed class DropTargetCoordinator : IDisposable
 	/// that brought items in, before the session completes, so the control can select them. It must not throw.
 	/// </param>
 	/// <param name="options">
-	/// The copy and link keys and the hover delay, or <see langword="null"/> to use the defaults.
+	/// The copy and link keys, the hover delay and the texts of a refusal, or <see langword="null"/> to use the
+	/// defaults. The policy reads the keys from <see cref="DropRequest.Options"/>.
 	/// </param>
 	/// <param name="timeProvider">The clock of the hover delay, or <see langword="null"/> for the system clock.</param>
 	/// <param name="reportFault">
@@ -81,8 +90,10 @@ public sealed class DropTargetCoordinator : IDisposable
 	/// <exception cref="ArgumentNullException">
 	/// The payload of <paramref name="request"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="ObjectDisposedException">The coordinator was disposed.</exception>
 	public TransferEffects HandleDragOver(in DropTargetRequest request)
 	{
+		ObjectDisposedException.ThrowIf(_isDisposed, this);
 		ArgumentNullException.ThrowIfNull(request.Payload);
 
 		// An answer that completes inside the evaluation has nothing to publish yet; the state built below already carries it.
@@ -114,8 +125,10 @@ public sealed class DropTargetCoordinator : IDisposable
 	/// <exception cref="ArgumentNullException">
 	/// The payload of <paramref name="request"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="ObjectDisposedException">The coordinator was disposed.</exception>
 	public DropResult HandleDrop(in DropTargetRequest request)
 	{
+		ObjectDisposedException.ThrowIf(_isDisposed, this);
 		ArgumentNullException.ThrowIfNull(request.Payload);
 
 		(DropDecision decision, DropRequest? built) = Evaluate(request);
@@ -134,9 +147,16 @@ public sealed class DropTargetCoordinator : IDisposable
 		if (session is not null)
 			session.IsHandled = true;
 
+		// The token is read now, because the work starts after a yield and a disposal in between disposes the source.
 		return new DropResult(
 			decision.Effect,
-			RunDropAsync(policy: _policy, request: built ?? request.ToDropRequest(GetAllowedEffects(request)), decision, session)
+			RunDropAsync(
+				policy: _policy,
+				request: built ?? request.ToDropRequest(GetAllowedEffects(request), _options),
+				decision,
+				session,
+				cancellationToken: _lifetime.Token
+			)
 		);
 	}
 
@@ -145,13 +165,25 @@ public sealed class DropTargetCoordinator : IDisposable
 	/// </summary>
 	public void Tick()
 	{
+		if (_isDisposed)
+			return;
+
 		if (_hover.TryTakeElapsed(out object? key))
-			_ = ExpandAsync(key);
+			_ = ExpandAsync(key, _lifetime.Token);
 	}
 
 	/// <summary>Cancels the drops in flight.</summary>
+	/// <remarks>
+	/// The call is idempotent. A drop whose work has not started ends as <see cref="TransferOutcome.Canceled"/>
+	/// without asking the policy.
+	/// </remarks>
 	public void Dispose()
 	{
+		if (_isDisposed)
+			return;
+
+		_isDisposed = true;
+
 		_gate.Cancel();
 
 		_lifetime.Cancel();
@@ -183,7 +215,7 @@ public sealed class DropTargetCoordinator : IDisposable
 		if (_gate.TryGetCurrent(key, out DropDecision current))
 			return (current, null);
 
-		var built = request.ToDropRequest(GetAllowedEffects(request));
+		var built = request.ToDropRequest(GetAllowedEffects(request), _options);
 		return (_gate.Ask(key, built, _policy), built);
 	}
 
@@ -259,7 +291,7 @@ public sealed class DropTargetCoordinator : IDisposable
 			decision is { IsAccepted: true, ExpandTarget: true }
 			&& position.Placement == DropPlacementKind.Inside
 			&& position.TargetKey is { } key
-			&& _layout.GetDescriptor(_layout.IndexOf(key), includeEndingAncestors: false) is { IsExpandable: true, IsExpanded: false }
+			&& _layout.GetDescriptor(_layout.IndexOf(key)) is { IsExpandable: true, IsExpanded: false }
 		)
 		{
 			_hover.Rest(key);
@@ -269,11 +301,11 @@ public sealed class DropTargetCoordinator : IDisposable
 		_hover.Clear();
 	}
 
-	private async Task ExpandAsync(object key)
+	private async Task ExpandAsync(object key, CancellationToken cancellationToken)
 	{
 		try
 		{
-			await _layout.ExpandAsync(key).ConfigureAwait(true);
+			await _layout.ExpandAsync(key, cancellationToken).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException)
 		{
@@ -294,25 +326,39 @@ public sealed class DropTargetCoordinator : IDisposable
 		StateChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	private async Task<TransferResult> RunDropAsync(IDropPolicy policy, DropRequest request, DropDecision decision, DragSession? session)
+	private async Task<TransferResult> RunDropAsync(
+		IDropPolicy policy,
+		DropRequest request,
+		DropDecision decision,
+		DragSession? session,
+		CancellationToken cancellationToken
+	)
 	{
 		// The system calls the drop handler inside its own message loop, so the work that may raise a dialog resumes after the call returned.
 		await Task.Yield();
 
 		TransferResult result;
 
-		try
+		if (cancellationToken.IsCancellationRequested)
 		{
-			result = await policy.DropAsync(request, decision, _lifetime.Token).ConfigureAwait(true);
-		}
-		catch (OperationCanceledException)
-		{
+			// The coordinator was disposed between the callback and the work, so the policy is not asked.
 			result = TransferResult.Canceled();
 		}
-		catch (Exception exception)
+		else
 		{
-			FaultContainment.Report(_reportFault, exception);
-			result = TransferResult.Failed(exception.Message);
+			try
+			{
+				result = await policy.DropAsync(request, decision, cancellationToken).ConfigureAwait(true);
+			}
+			catch (OperationCanceledException)
+			{
+				result = TransferResult.Canceled();
+			}
+			catch (Exception exception)
+			{
+				FaultContainment.Report(_reportFault, exception);
+				result = TransferResult.Failed(exception.Message);
+			}
 		}
 
 		// A drop that brought nothing in leaves the selection of the target alone.

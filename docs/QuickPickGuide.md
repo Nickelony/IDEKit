@@ -48,11 +48,15 @@ and the members that [Drive the controller](#drive-the-controller) describes thr
 `RequestRefresh` and `Dispose`.
 
 The controller takes the `SynchronizationContext.Current`
-of that thread as its one route back to it, for its timers, the answers of its providers and every `await` of its
-own, so a host passes no dispatcher: the controller wraps the context in a `SynchronizationContextDispatcher` of
-`Nickelony.Toolkit.AsyncCoordination`. The UI thread of a WPF, Avalonia or Windows Forms host has such a context.
-A thread without one, or with only the base `SynchronizationContext` type, which posts to the thread pool, makes the
-constructor throw, so a console host installs a pump of its own first.
+of that thread as its route back to it, for the answers of its providers and every `await` of its own. A window
+passes no dispatcher: the controller wraps the context in a `SynchronizationContextDispatcher` of
+`Nickelony.Toolkit.AsyncCoordination`, which runs its timers. The UI thread of a WPF, Avalonia or Windows Forms host
+has such a context. A thread without one, or with only the base `SynchronizationContext` type, which posts to the
+thread pool, makes the constructor throw, so a console host passes a dispatcher or installs a pump of its own first.
+A host that owns an `IUiDispatcher` passes it as `dispatcher`, as it does to the tree list controller, and the thread
+of that dispatcher owns the controller. The debounce and the busy delay then run through its `Schedule`, so the
+`timeProvider` argument, which only feeds the dispatcher that the controller creates itself, is ignored. The awaits
+of the controller still resume through the `SynchronizationContext.Current` of the thread that starts them.
 
 ## Modes
 
@@ -299,8 +303,8 @@ Avalonia. The box is a text box over a virtualized list in a frame. The presente
 - **The clicks.** A click on a row accepts it, with `OpenToSide` when Ctrl is held. On macOS the Avalonia
   presenter reads Cmd for both.
 - **The rows.** The matched characters of the label and of the description are bold. A host that draws its own
-  list reads `HighlightSplitter.Split` of `Nickelony.Toolkit.FuzzyMatching` for the bold and plain runs of a
-  text.
+  list reads `HighlightSplitter.Split` of `Nickelony.Toolkit.FuzzyMatching` for the `HighlightRun` values, highlighted
+  and plain, of a text.
 - **The dimmed parts.** The description, the detail, the trailing text, the separators and the empty row are
   drawn at reduced opacity, and a disabled item is dimmed as a whole.
 - **The hooks.** `ResolveIcon` maps the `IconKey` of an item to an image for the default row. A hook that
@@ -355,7 +359,7 @@ description, detail and trailing text, a separator, and the message of an empty 
 `QuickPickBox.ItemTemplate` to draw every row with a template of its own. The model reads as follows:
 
 - **`Text`** is the label of an item, the text of a separator or the message, and `TextRuns` cuts the label at its highlight
-  ranges into plain and bold runs.
+  ranges into plain and highlighted `HighlightRun` values.
 - **`Description`, `Detail` and `TrailingText`** are `null` when the item has none, so a template hides the element of a text
   that is `null`, and `DescriptionRuns` cuts the description the way `TextRuns` cuts the label.
 - **`Icon`** is the image that the `ResolveIcon` hook returns for the item. The hook runs when a template first reads the
@@ -371,7 +375,7 @@ var box = new QuickPickBox { Rows = [new QuickPickRowModel(QuickPickRow.ForItem(
 ```
 
 A template draws highlighted text with the `QuickPickBox.HighlightRuns` attached property, which fills a `TextBlock` with the
-runs of the model:
+runs of the model and draws each highlighted run bold:
 
 ```xml
 <TextBlock local:QuickPickBox.HighlightRuns="{Binding TextRuns}" />

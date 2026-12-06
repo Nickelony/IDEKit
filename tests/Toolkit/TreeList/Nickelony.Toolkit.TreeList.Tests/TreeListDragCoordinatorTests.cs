@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.Localization;
+
 namespace Nickelony.Toolkit.TreeList.Tests;
 
 [TestClass]
@@ -54,6 +56,27 @@ public sealed class TreeListDragCoordinatorTests
 		Assert.AreEqual(Both, request.AllowedEffects);
 		Assert.AreSame(request.Session, _hub.Active);
 		Assert.AreSame(request.Session, _hub.ReadPayload(request.DescriptorText, [], null).Session);
+	}
+
+	[TestMethod]
+	public void StartDrag_OfSeveralRows_LabelsTheDragWithTheItemCountFormatOfTheDragOptions()
+	{
+		using TreeListTestHost host = CreateHost();
+
+		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(
+			host,
+			TreeListDragCoordinatorOptions.Default with
+			{
+				Drag = DragOptions.Default with { ItemCountFormat = new PluralText("de", "{0} Elemente") },
+			}
+		);
+
+		host.Controller.SelectRow(3, InputModifiers.None);
+		host.Controller.SelectRow(2, InputModifiers.Primary);
+
+		coordinator.HandlePress(2, InputModifiers.None);
+
+		Assert.AreEqual("2 Elemente", coordinator.StartDrag()?.Label);
 	}
 
 	[TestMethod]
@@ -663,10 +686,9 @@ public sealed class TreeListDragCoordinatorTests
 
 		coordinator.HandleDragFinished(TransferEffects.Move);
 
-		Assert.AreEqual(TransferOutcome.Completed, session.Completion.Result.Outcome);
+		Assert.AreEqual(TransferOutcome.Reported, session.Completion.Result.Outcome);
 		Assert.AreEqual(TransferEffects.Move, session.Completion.Result.Effect);
 		Assert.IsEmpty(session.Completion.Result.NewKeys);
-		Assert.IsTrue(session.Completion.Result.IsReported);
 		Assert.IsNull(_hub.Active);
 	}
 
@@ -692,8 +714,8 @@ public sealed class TreeListDragCoordinatorTests
 		coordinator.HandleDragFinished(drop.Effect);
 		_ = await drop.Completion;
 
-		Assert.IsFalse((await request.Session.Completion).IsReported);
-		Assert.IsFalse(_policy.Completed[0].IsReported);
+		Assert.AreNotEqual(TransferOutcome.Reported, (await request.Session.Completion).Outcome);
+		Assert.AreNotEqual(TransferOutcome.Reported, _policy.Completed[0].Outcome);
 	}
 
 	[TestMethod]

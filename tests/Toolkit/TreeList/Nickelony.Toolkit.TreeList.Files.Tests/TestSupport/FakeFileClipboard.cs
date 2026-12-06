@@ -15,16 +15,31 @@ internal sealed class FakeFileClipboard : IFileClipboard
 
 	public int ClearCount { get; private set; }
 
+	/// <summary>The token of each <see cref="ClearAsync"/> call.</summary>
+	public List<CancellationToken> ClearTokens { get; } = [];
+
+	/// <summary>An exception that <see cref="ClearAsync"/> throws, as a clipboard held by another application does.</summary>
+	public Exception? ClearFailure { get; set; }
+
+	/// <summary>An exception that <see cref="GetAsync"/> throws, as a clipboard held by another application does.</summary>
+	public Exception? GetFailure { get; set; }
+
 	public Task SetAsync(FileClipboardSnapshot snapshot, CancellationToken cancellationToken)
 	{
 		Content = CarriesCutFlag ? snapshot : snapshot with { IsCut = false };
 		return Task.CompletedTask;
 	}
 
-	public Task<FileClipboardSnapshot?> GetAsync(CancellationToken cancellationToken) => Task.FromResult(Content);
+	public Task<FileClipboardSnapshot?> GetAsync(CancellationToken cancellationToken) =>
+		GetFailure is null ? Task.FromResult(Content) : throw GetFailure;
 
 	public Task ClearAsync(CancellationToken cancellationToken)
 	{
+		ClearTokens.Add(cancellationToken);
+
+		if (ClearFailure is not null)
+			throw ClearFailure;
+
 		Content = null;
 		ClearCount++;
 

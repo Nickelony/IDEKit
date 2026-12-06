@@ -24,14 +24,14 @@ public sealed class TreeListClipboardTests
 	[DataRow(Key.X, TreeListKeyKind.Cut)]
 	[DataRow(Key.C, TreeListKeyKind.Copy)]
 	[DataRow(Key.V, TreeListKeyKind.Paste)]
-	public void MapKey_OfALetterWithControl_GivesTheClipboardKey(Key letter, TreeListKeyKind expected) =>
+	public void MapKey_OfALetterWithPrimary_GivesTheClipboardKey(Key letter, TreeListKeyKind expected) =>
 		Assert.AreEqual(expected, TreeListSeam.MapKey(letter, InputModifiers.Primary));
 
 	[TestMethod]
 	[DataRow(Key.X)]
 	[DataRow(Key.C)]
 	[DataRow(Key.V)]
-	public void MapKey_OfALetterWithShiftOrAltOrNoControl_GivesNone(Key letter)
+	public void MapKey_OfALetterWithShiftOrAltOrNoPrimary_GivesNone(Key letter)
 	{
 		Assert.IsNull(TreeListSeam.MapKey(letter, InputModifiers.None));
 		Assert.IsNull(TreeListSeam.MapKey(letter, InputModifiers.Primary | InputModifiers.Shift));
@@ -40,7 +40,7 @@ public sealed class TreeListClipboardTests
 	}
 
 	[TestMethod]
-	public void MapKey_OfFWithControl_GivesTheFilterKey_AndOfFWithShiftOrAltOrNoControl_GivesNone()
+	public void MapKey_OfFWithPrimary_GivesTheFilterKey_AndOfFWithShiftOrAltOrNoPrimary_GivesNone()
 	{
 		Assert.AreEqual(TreeListKeyKind.Filter, TreeListSeam.MapKey(Key.F, InputModifiers.Primary));
 

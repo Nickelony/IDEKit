@@ -51,7 +51,7 @@ internal static class ListDropKernel
 			allowed,
 			modifiers: request.Modifiers,
 			preferred: TransferEffects.Move,
-			options: options.Drag
+			options: request.Options
 		);
 
 		return effect == TransferEffects.None ? DropDecision.Reject() : Accept(effect, request);

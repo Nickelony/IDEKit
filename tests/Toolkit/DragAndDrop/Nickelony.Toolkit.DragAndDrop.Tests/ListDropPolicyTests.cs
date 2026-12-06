@@ -22,13 +22,15 @@ public sealed class ListDropPolicyTests
 		IList? target,
 		int insertIndex,
 		InputModifiers modifiers = InputModifiers.None,
-		TransferEffects allowed = Both
+		TransferEffects allowed = Both,
+		DragOptions? dragOptions = null
 	)
 	{
 		return new(payload, Position: new DropPosition(TargetKey: null, DropPlacementKind.Before, Level: 0), modifiers, AllowedEffects: allowed)
 		{
 			TargetList = target,
 			InsertIndex = insertIndex,
+			Options = dragOptions ?? DragOptions.Default,
 		};
 	}
 
@@ -130,6 +132,22 @@ public sealed class ListDropPolicyTests
 
 		Assert.AreEqual(TransferEffects.Copy, result.Effect);
 		Assert.AreSequenceEqual(["a'", "b'"], result.NewKeys.ToArray());
+	}
+
+	[TestMethod]
+	public void TheCopyKeys_AreThoseOfTheOptionsOnTheRequest()
+	{
+		List<string> origin = ["a"];
+		List<string> target = [];
+
+		ListDropOptions options = ListDropOptions.Default with { CloneItem = item => item + "'" };
+		DragOptions shiftCopies = DragOptions.Default with { CopyModifiers = InputModifiers.Shift };
+
+		DragPayload payload = Dragging(origin, options, items: "a");
+		var policy = new ListDropPolicy(options);
+
+		Assert.AreEqual(TransferEffects.Copy, policy.Decide(Drop(payload, target, insertIndex: 0, modifiers: InputModifiers.Shift, dragOptions: shiftCopies)).Effect);
+		Assert.AreEqual(TransferEffects.Move, policy.Decide(Drop(payload, target, insertIndex: 0, modifiers: InputModifiers.Shift)).Effect, "The default keys copy with the primary modifier.");
 	}
 
 	[TestMethod]
@@ -263,7 +281,6 @@ public sealed class ListDropPolicyTests
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ListDropOptions.Default with { Insert = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ListDropOptions.Default with { Remove = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ListDropOptions.Default with { Drag = null! });
 	}
 
 	[TestMethod]
@@ -401,7 +418,7 @@ public sealed class ListDropPolicyTests
 	}
 
 	[TestMethod]
-	public async Task DropAsync_WithACanceledToken_ThrowsBeforeChangingTheList()
+	public async Task DropAsync_WithACanceledToken_ReportsCanceledBeforeChangingTheList()
 	{
 		List<string> list = ["a", "b", "c"];
 		ListDropPolicy policy = new();
@@ -409,7 +426,39 @@ public sealed class ListDropPolicyTests
 
 		DropDecision decision = policy.Decide(request);
 
-		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => policy.DropAsync(request, decision, new CancellationToken(canceled: true)));
+		TransferResult result = await policy.DropAsync(request, decision, new CancellationToken(canceled: true));
+
+		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
+		Assert.AreSequenceEqual(["a", "b", "c"], list);
+	}
+
+	[TestMethod]
+	public async Task DropAsync_OfThePolicyForListsOfDifferentTypes_WithACanceledToken_ReportsCanceledBeforeChangingTheList()
+	{
+		List<string> origin = ["a", "b"];
+		ObservableCollection<string> target = ["x"];
+		ListDropPolicy<string> policy = new();
+		DropRequest request = Drop(Dragging(origin, items: "a"), target, insertIndex: 1);
+
+		DropDecision decision = policy.Decide(request);
+
+		Assert.IsTrue(decision.IsAccepted);
+
+		TransferResult result = await policy.DropAsync(request, decision, new CancellationToken(canceled: true));
+
+		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
+		Assert.AreSequenceEqual(["x"], target);
+		Assert.AreSequenceEqual(["a", "b"], origin);
+	}
+
+	[TestMethod]
+	public async Task MoveAsync_WithACanceledToken_ReportsCanceledAndLeavesTheList()
+	{
+		List<string> list = ["a", "b", "c"];
+
+		TransferResult result = await new ListDropPolicy().MoveAsync(list, ["a"], delta: 1, new CancellationToken(canceled: true));
+
+		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
 		Assert.AreSequenceEqual(["a", "b", "c"], list);
 	}
 

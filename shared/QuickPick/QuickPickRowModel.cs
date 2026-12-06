@@ -31,8 +31,8 @@ public sealed class QuickPickRowModel
 {
 	private readonly Func<string, IconImage?>? _resolveIcon;
 
-	private IReadOnlyList<(string Text, bool IsBold)>? _textRuns;
-	private IReadOnlyList<(string Text, bool IsBold)>? _descriptionRuns;
+	private IReadOnlyList<HighlightRun>? _textRuns;
+	private IReadOnlyList<HighlightRun>? _descriptionRuns;
 
 	private IconImage? _icon;
 	private bool _isIconResolved;
@@ -68,19 +68,19 @@ public sealed class QuickPickRowModel
 	public string Text => Row.Item?.Label ?? Row.Message ?? Row.SeparatorLabel ?? string.Empty;
 
 	/// <summary>
-	/// The characters of <see cref="Text"/> cut into plain and bold runs at the highlight ranges of an item,
+	/// The characters of <see cref="Text"/> cut into plain and highlighted runs at the highlight ranges of an item,
 	/// which together hold the whole text.
 	/// </summary>
-	public IReadOnlyList<(string Text, bool IsBold)> TextRuns => _textRuns ??= HighlightSplitter.Split(Text, Row.Item?.LabelHighlights ?? []);
+	public IReadOnlyList<HighlightRun> TextRuns => _textRuns ??= HighlightSplitter.Split(Text, Row.Item?.LabelHighlights ?? []);
 
 	/// <summary>The secondary text of an item, or <see langword="null"/> for none.</summary>
 	public string? Description => NullIfEmpty(Row.Item?.Description);
 
 	/// <summary>
-	/// The characters of <see cref="Description"/> cut into plain and bold runs at its highlight ranges;
+	/// The characters of <see cref="Description"/> cut into plain and highlighted runs at its highlight ranges;
 	/// empty for none.
 	/// </summary>
-	public IReadOnlyList<(string Text, bool IsBold)> DescriptionRuns =>
+	public IReadOnlyList<HighlightRun> DescriptionRuns =>
 		_descriptionRuns ??= Description is { } description ? HighlightSplitter.Split(description, Row.Item?.DescriptionHighlights ?? []) : [];
 
 	/// <summary>The line of further text below the label of an item, or <see langword="null"/> for none.</summary>

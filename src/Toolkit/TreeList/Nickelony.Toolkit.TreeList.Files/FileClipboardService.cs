@@ -77,6 +77,14 @@ public sealed class FileClipboardService
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <returns>How the operation ended, or <see langword="null"/> when the clipboard holds no files.</returns>
+	/// <exception cref="IOException">
+	/// <see cref="IFileClipboard.GetAsync"/> found the clipboard held by another application; nothing moved then.
+	/// </exception>
+	/// <remarks>
+	/// Once a cut moved its files, the service empties the clipboard even when <paramref name="cancellationToken"/> is
+	/// canceled or the clipboard is held, and returns the result of the move either way. A cut that stays on the
+	/// clipboard pastes as missing files, which the result reports.
+	/// </remarks>
 	public async Task<FileOperationResult?> PasteAsync(string? targetPath, CancellationToken cancellationToken)
 	{
 		FileClipboardSnapshot? snapshot = await _clipboard.GetAsync(cancellationToken).ConfigureAwait(false);
@@ -100,7 +108,16 @@ public sealed class FileClipboardService
 		if (isCut && result.Succeeded && result.CompletedSteps.Count > 0)
 		{
 			_cutPaths = null;
-			await _clipboard.ClearAsync(cancellationToken).ConfigureAwait(false);
+
+			// The move happened, so a cancel or a held clipboard must not hide its result from the caller.
+			try
+			{
+				await _clipboard.ClearAsync(CancellationToken.None).ConfigureAwait(false);
+			}
+			catch (IOException)
+			{
+				// The cut stays on the clipboard, and a paste of it reports the missing files.
+			}
 		}
 
 		return result;
