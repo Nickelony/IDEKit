@@ -12,7 +12,10 @@ namespace Nickelony.Lsp.Protocol;
 /// </param>
 /// <param name="Message">The user-facing diagnostic message, or <see langword="null"/> when the server sent none.</param>
 /// <param name="Source">The diagnostic source identifier, or <see langword="null"/> when the server sent none.</param>
-/// <param name="Code">The optional diagnostic code value.</param>
+/// <param name="Code">
+/// The diagnostic code as the server sent it, a JSON string or number, or <see langword="null"/> when the server sent
+/// none; read it by <see cref="JsonElement.ValueKind"/>.
+/// </param>
 /// <param name="Tags">
 /// The optional LSP tags (for example unnecessary or deprecated). A malformed element is skipped with a warning.
 /// </param>
