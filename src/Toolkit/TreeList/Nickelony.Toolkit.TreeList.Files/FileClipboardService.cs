@@ -52,9 +52,9 @@ public sealed class FileClipboardService
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The question runs once for each paste of cut files, before the conflict question, on the thread that called
-	/// <see cref="PasteAsync"/>, so it may show a dialog. It receives the files of the clipboard and the folder that would
-	/// receive them. A paste of copied files never asks.
+	/// The question runs once for each paste of cut files, before the conflict question, on the context of the caller of
+	/// <see cref="PasteAsync"/>, which is the thread of the tree when a window calls it, so it may show a dialog. It
+	/// receives the files of the clipboard and the folder that would receive them. A paste of copied files never asks.
 	/// </para>
 	/// <para>
 	/// A host that also sets <see cref="FileTreePolicy.ConfirmMoveAsync"/> sets the same delegate on both, so a drag and a
@@ -105,13 +105,20 @@ public sealed class FileClipboardService
 	/// <see cref="IFileClipboard.GetAsync"/> found the clipboard held by another application; nothing moved then.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// Once a cut moved its files, the service empties the clipboard even when <paramref name="cancellationToken"/> is
 	/// canceled or the clipboard is held, and returns the result of the move either way. A cut that stays on the
 	/// clipboard pastes as missing files, which the result reports.
+	/// </para>
+	/// <para>
+	/// The call comes back to the synchronization context of its caller after the read of the clipboard and after the
+	/// move question, so the question and the conflict question of the service run there and may show a dialog. Blocking on
+	/// the returned task from that thread can deadlock.
+	/// </para>
 	/// </remarks>
 	public async Task<FileOperationResult?> PasteAsync(string? targetPath, CancellationToken cancellationToken)
 	{
-		// The question may show a dialog, so the call resumes on the context of its caller, which is the thread of the tree.
+		// The question and the conflict question may show a dialog, so the call resumes on the context of its caller, which is the thread of the tree.
 		FileClipboardSnapshot? snapshot = await _clipboard.GetAsync(cancellationToken).ConfigureAwait(true);
 
 		if (snapshot is not { FilePaths.Count: > 0 })
@@ -123,7 +130,7 @@ public sealed class FileClipboardService
 
 		if (isCut && ConfirmMoveAsync is { } confirmAsync)
 		{
-			bool isConfirmed = await confirmAsync(new FileMoveRequest(snapshot.FilePaths, folder), cancellationToken).ConfigureAwait(false);
+			bool isConfirmed = await confirmAsync(new FileMoveRequest(snapshot.FilePaths, folder), cancellationToken).ConfigureAwait(true);
 
 			if (!isConfirmed)
 				return new FileOperationResult(FileOperationOutcome.Canceled, [], []) { Message = _service.Messages.OperationCanceled };

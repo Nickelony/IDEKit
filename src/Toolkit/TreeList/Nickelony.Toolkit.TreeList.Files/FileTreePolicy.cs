@@ -259,7 +259,8 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmAsync =
 			decision.Effect == TransferEffects.Move && !request.Payload.IsExternal ? ConfirmMoveAsync : null;
 
-		if (confirmAsync is not null && !await confirmAsync(new FileMoveRequest(sources, target), cancellationToken).ConfigureAwait(false))
+		// The conflict question of the service follows the move question, so the drop stays on the context that the coordinator awaits it on.
+		if (confirmAsync is not null && !await confirmAsync(new FileMoveRequest(sources, target), cancellationToken).ConfigureAwait(true))
 			return TransferResult.Canceled();
 
 		FileOperationResult result = await _service

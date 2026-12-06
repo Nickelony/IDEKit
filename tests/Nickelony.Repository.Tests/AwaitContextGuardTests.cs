@@ -131,7 +131,12 @@ public sealed partial class AwaitContextGuardTests
 
 		(
 			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files/FileClipboardService.cs: FileClipboardService.PasteAsync",
-			"The move question of a host may show a dialog of the tree, so the paste comes back to the thread that called it after the read of the clipboard, and the work after the question resumes on any thread."
+			"The move question of a host may show a dialog of the tree and the conflict question of the service follows it, so the paste comes back to the thread that called it after the read of the clipboard and after the move question; the work after the transfer resumes on any thread."
+		),
+
+		(
+			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files/FileTreePolicy.cs: FileTreePolicy.DropAsync",
+			"The conflict question of the service follows the move question of the host, so the drop comes back to the context that the coordinator awaits it on, which is the thread of the tree; the work after the transfer resumes on any thread."
 		)
 	);
 

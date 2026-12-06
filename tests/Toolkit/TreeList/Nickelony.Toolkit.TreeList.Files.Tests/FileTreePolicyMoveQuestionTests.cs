@@ -60,6 +60,55 @@ public sealed class FileTreePolicyMoveQuestionTests
 	}
 
 	[TestMethod]
+	public async Task AMove_AsksTheConflictQuestionOnTheContextOfTheDrop_EvenWhenTheMoveQuestionIsAnsweredOnAnotherThread()
+	{
+		ContextRecordingResolver resolver = new();
+
+		using FileTreeTestHost host = new(
+			resolver: resolver,
+
+			confirmMoveAsync: async (_, _) =>
+			{
+				await Task.Delay(10, CancellationToken.None).ConfigureAwait(false);
+
+				return true;
+			}
+		);
+
+		_ = host.Tree.AddFolder("target");
+		_ = host.Tree.AddFile("a.txt", length: 4);
+		_ = host.Tree.AddFile("target/a.txt", length: 1);
+
+		host.Source.Refresh();
+
+		await host.WaitForRowsAsync("target", "a.txt");
+
+		host.Controller.SelectRow(1, InputModifiers.None);
+		host.Coordinator.HandlePress(1, InputModifiers.None);
+
+		SystemDragRequest request = host.Coordinator.StartDrag()!;
+		DragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
+
+		QueueingContext caller = new();
+
+		TransferResult result = caller.Run(async () =>
+		{
+			DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.None, allowedEffects: MoveOrCopy);
+
+			host.Coordinator.HandleDragFinished(drop.Effect);
+
+			return await drop.Completion;
+		});
+
+		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
+
+		(SynchronizationContext? context, int thread) = Assert.ContainsSingle(resolver.Asked);
+
+		Assert.AreSame(caller, context, "A resolver that opens a window needs the context that the drop runs on.");
+		Assert.AreEqual(Environment.CurrentManagedThreadId, thread);
+	}
+
+	[TestMethod]
 	public async Task AMove_WhoseAnswerIsNo_IsACanceledDropThatChangesNothing()
 	{
 		(FileTreeTestHost host, DragPayload payload) = await StartDragOfAFileAsync(Answer(false));

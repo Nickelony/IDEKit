@@ -1,13 +1,24 @@
-using System.Collections.Concurrent;
-
 namespace Nickelony.Toolkit.TreeList.Files.Tests;
 
 [TestClass]
 public sealed class FileClipboardServiceTests
 {
 	private readonly FakeFileClipboard _clipboard = new();
+	private readonly List<FileMoveRequest> _questions = [];
 
 	private FileClipboardService CreateService(FileTreeTestHost host) => new(host.Service, host.Source, _clipboard);
+
+	private FileClipboardService CreateAskingService(FileTreeTestHost host, bool answer)
+	{
+		return new FileClipboardService(host.Service, host.Source, _clipboard)
+		{
+			ConfirmMoveAsync = (request, _) =>
+			{
+				_questions.Add(request);
+				return Task.FromResult(answer);
+			},
+		};
+	}
 
 	[TestMethod]
 	public async Task CopyAsync_PutsThePathsOnTheClipboardAsACopy()
@@ -68,20 +79,6 @@ public sealed class FileClipboardServiceTests
 		Assert.AreSequenceEqual(["a.txt", "target", "target/a.txt"], [.. host.Tree.Paths()]);
 
 		Assert.IsNotNull(_clipboard.Content);
-	}
-
-	private readonly List<FileMoveRequest> _questions = [];
-
-	private FileClipboardService CreateAskingService(FileTreeTestHost host, bool answer)
-	{
-		return new FileClipboardService(host.Service, host.Source, _clipboard)
-		{
-			ConfirmMoveAsync = (request, _) =>
-			{
-				_questions.Add(request);
-				return Task.FromResult(answer);
-			},
-		};
 	}
 
 	[TestMethod]
@@ -218,30 +215,48 @@ public sealed class FileClipboardServiceTests
 		service.CutAsync([file], CancellationToken.None).GetAwaiter().GetResult();
 
 		QueueingContext caller = new();
-		SynchronizationContext? previous = SynchronizationContext.Current;
 
-		SynchronizationContext.SetSynchronizationContext(caller);
+		// The clipboard answers on a pool thread, so the call can only come back to its caller through the context that it captured.
+		FileOperationResult? result = caller.Run(() => service.PasteAsync(folder, CancellationToken.None));
 
-		try
-		{
-			Task<FileOperationResult?> pasting = service.PasteAsync(folder, CancellationToken.None);
-
-			// The clipboard answers on a pool thread, so the call can only come back to its caller through the context that it captured.
-			while (!pasting.IsCompleted)
-			{
-				if (!caller.RunPending())
-					Thread.Sleep(1);
-			}
-
-			Assert.IsTrue(pasting.GetAwaiter().GetResult()?.Succeeded);
-		}
-		finally
-		{
-			SynchronizationContext.SetSynchronizationContext(previous);
-		}
-
+		Assert.IsTrue(result?.Succeeded);
 		Assert.AreSame(caller, asked, "The question runs on the context that called PasteAsync.");
 		Assert.AreEqual(Environment.CurrentManagedThreadId, askedThread, "The question runs on the thread that called PasteAsync.");
+	}
+
+	[TestMethod]
+	public void PasteAsync_AsksTheConflictQuestionOnTheContextOfItsCaller_EvenWhenTheMoveQuestionIsAnsweredOnAnotherThread()
+	{
+		ContextRecordingResolver resolver = new();
+		using FileTreeTestHost host = new(resolver: resolver);
+
+		string file = host.Tree.AddFile("a.txt", length: 4);
+		string folder = host.Tree.AddFolder("target");
+
+		_ = host.Tree.AddFile("target/a.txt", length: 1);
+
+		FileClipboardService service = new(host.Service, host.Source, _clipboard)
+		{
+			ConfirmMoveAsync = async (_, _) =>
+			{
+				await Task.Delay(10, CancellationToken.None).ConfigureAwait(false);
+
+				return true;
+			},
+		};
+
+		service.CutAsync([file], CancellationToken.None).GetAwaiter().GetResult();
+
+		QueueingContext caller = new();
+
+		FileOperationResult? result = caller.Run(() => service.PasteAsync(folder, CancellationToken.None));
+
+		Assert.IsTrue(result?.Succeeded);
+
+		(SynchronizationContext? context, int thread) = Assert.ContainsSingle(resolver.Asked);
+
+		Assert.AreSame(caller, context, "A resolver that opens a window needs the context of the caller.");
+		Assert.AreEqual(Environment.CurrentManagedThreadId, thread);
 	}
 
 	[TestMethod]
@@ -559,23 +574,5 @@ public sealed class FileClipboardServiceTests
 		}
 
 		public Task ClearAsync(CancellationToken cancellationToken) => inner.ClearAsync(cancellationToken);
-	}
-
-	// A context that queues what it is posted, which the test thread runs when it chooses.
-	private sealed class QueueingContext : SynchronizationContext
-	{
-		private readonly ConcurrentQueue<(SendOrPostCallback Callback, object? State)> _posted = new();
-
-		public override void Post(SendOrPostCallback d, object? state) => _posted.Enqueue((d, state));
-
-		public bool RunPending()
-		{
-			if (!_posted.TryDequeue(out (SendOrPostCallback Callback, object? State) item))
-				return false;
-
-			item.Callback(item.State);
-
-			return true;
-		}
 	}
 }
