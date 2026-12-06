@@ -25,7 +25,7 @@ internal sealed class FileOperationRunner
 	private readonly IReadOnlyList<IFileOperationParticipant> _participants;
 	private readonly IFileTrash? _trash;
 	private readonly FileOperationMessages _messages;
-	private readonly AsyncLocal<RunMarker?> _currentRun = new();
+	private readonly AsyncLocal<RunSession?> _currentRun = new();
 
 	// A semaphore that no wait handle exposes needs no disposal, so the runner, which nothing disposes, holds it as a property.
 	private SemaphoreSlim Gate { get; } = new(1, 1);
@@ -35,7 +35,7 @@ internal sealed class FileOperationRunner
 	/// history that the run raises.
 	/// </summary>
 	/// <remarks>
-	/// A run marks the flow it starts, so what a participant starts inherits the marker, and what a flow
+	/// A run marks the flow it starts, so what a participant starts inherits the session, and what a flow
 	/// that suppressed the capture of its execution context starts does not. A flow that outlives the run no longer
 	/// belongs to it.
 	/// </remarks>
@@ -139,8 +139,8 @@ internal sealed class FileOperationRunner
 			_ = folders.Add(parent);
 	}
 
-	// The whole hold runs in the flow of this method, which carries the marker of the run, so a participant, and a handler of the history that
-	// whileHeld raises, cannot wait for a run that they are inside of.
+	// The whole hold runs in the flow of this method, which carries the session of the run, so a participant, and a handler of the history
+	// that whileHeld raises, cannot wait for a run that they are inside of.
 	private async Task<FileOperationResult> RunHeldAsync(
 		FileOperationPlan plan,
 		Action? beforeSteps,
@@ -148,9 +148,9 @@ internal sealed class FileOperationRunner
 		CancellationToken cancellationToken
 	)
 	{
-		var marker = new RunMarker();
+		var session = new RunSession();
 
-		_currentRun.Value = marker;
+		_currentRun.Value = session;
 
 		try
 		{
@@ -164,7 +164,7 @@ internal sealed class FileOperationRunner
 		}
 		finally
 		{
-			marker.End();
+			session.End();
 		}
 	}
 
@@ -351,8 +351,8 @@ internal sealed class FileOperationRunner
 
 	private readonly record struct Preparation(string? Refusal, bool Canceled);
 
-	// The mark of one run, which the flows that inherited it keep after the run ended.
-	private sealed class RunMarker
+	// The session of one run, which the flows that inherited it keep after the run ended.
+	private sealed class RunSession
 	{
 		private bool _isEnded;
 

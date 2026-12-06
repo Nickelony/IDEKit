@@ -67,6 +67,57 @@ public sealed class FileOperationServiceReentryTests
 	}
 
 	[TestMethod]
+	public async Task EveryOperationOfTheService_IsRefusedFromInsideARun_BeforeItAsksTheResolver()
+	{
+		var resolver = new ScriptedConflictResolver(FileConflictPolicy.Skip);
+		FileOperationService service = new(
+			fileSystem: _tree,
+			namePolicy: FileNamePolicy.Windows,
+			participants: [_participant],
+			conflictResolver: resolver
+		);
+
+		string file = _tree.AddFile("a.txt");
+		string destinationFolderPath = _tree.AddFolder("folder");
+		string[] sourcePaths = [file];
+
+		_ = _tree.AddFile("folder/a.txt");
+
+		List<string> refused = [];
+
+		_participant.OnPrepare = async step =>
+		{
+			if (Path.GetFileName(step.TargetPath) != "b.txt")
+				return;
+
+			async Task TryAsync(string name, Func<Task> operation)
+			{
+				try
+				{
+					await operation();
+				}
+				catch (InvalidOperationException)
+				{
+					refused.Add(name);
+				}
+			}
+
+			await TryAsync("create", () => CreateFileAsync(service, "x.txt"));
+			await TryAsync("rename", () => service.RenameAsync(file, "y.txt", Token));
+			await TryAsync("transfer", () => service.TransferAsync(sourcePaths, destinationFolderPath, FileTransferMode.Move, Token));
+			await TryAsync("delete", () => service.DeleteAsync([file], Token));
+			await TryAsync("deletePermanently", () => service.DeletePermanentlyAsync([file], Token));
+		};
+
+		FileOperationResult result = await CreateFileAsync(service, "b.txt").WaitAsync(TestPolling.DefaultTimeout, Token);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.AreSequenceEqual(["create", "rename", "transfer", "delete", "deletePermanently"], refused);
+		Assert.IsEmpty(resolver.Asked, "The transfer is refused before the conflict is put to the user.");
+		Assert.Contains("a.txt", _tree.Paths());
+	}
+
+	[TestMethod]
 	public async Task AParticipantOfAnUndo_ThatAwaitsAnOperationOfItsService_IsRefusedAtOnce()
 	{
 		FileOperationService service = CreateService();

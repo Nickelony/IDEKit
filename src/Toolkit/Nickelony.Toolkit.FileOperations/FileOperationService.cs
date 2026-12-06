@@ -121,17 +121,8 @@ public sealed class FileOperationService
 	/// <paramref name="parentFolderPath"/> or <paramref name="rawInput"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
-	public Task<FileOperationResult> CreateAsync(
-		string parentFolderPath,
-		string rawInput,
-		bool isFolder,
-		CancellationToken cancellationToken = default
-	)
-	{
-		ThrowIfInsideRun();
-
-		return RunAsync(Planner.PlanCreate(parentFolderPath, rawInput, isFolder), cancellationToken);
-	}
+	public Task<FileOperationResult> CreateAsync(string parentFolderPath, string rawInput, bool isFolder, CancellationToken cancellationToken = default) =>
+		RunAsync(Planner.PlanCreate(parentFolderPath, rawInput, isFolder), cancellationToken);
 
 	/// <summary>
 	/// Renames a file or a folder, and the files nested under a file when the service has a nesting policy.
@@ -143,12 +134,8 @@ public sealed class FileOperationService
 	/// <paramref name="path"/> or <paramref name="newName"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
-	public Task<FileOperationResult> RenameAsync(string path, string newName, CancellationToken cancellationToken = default)
-	{
-		ThrowIfInsideRun();
-
-		return RunAsync(Planner.PlanRename(path, newName), cancellationToken);
-	}
+	public Task<FileOperationResult> RenameAsync(string path, string newName, CancellationToken cancellationToken = default) =>
+		RunAsync(Planner.PlanRename(path, newName), cancellationToken);
 
 	/// <summary>
 	/// Moves or copies items into a folder, asking the resolver what to do with an item that lands on an existing one.
@@ -168,10 +155,11 @@ public sealed class FileOperationService
 		CancellationToken cancellationToken = default
 	)
 	{
-		ThrowIfInsideRun();
-
 		ArgumentNullException.ThrowIfNull(sourcePaths);
 		ArgumentNullException.ThrowIfNull(destinationFolderPath);
+
+		// The question of the resolver comes after the refusal, so a call from inside a run asks the user nothing.
+		ThrowIfInsideRun();
 
 		IReadOnlyList<FileConflict> conflicts = Planner.FindTransferConflicts(sourcePaths, destinationFolderPath);
 		Dictionary<string, FileConflictPolicy>? resolutions = null;
@@ -208,12 +196,8 @@ public sealed class FileOperationService
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
-	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default)
-	{
-		ThrowIfInsideRun();
-
-		return RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
-	}
+	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
+		RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
 
 	/// <summary>
 	/// Deletes items for good, whether or not the service has a trash, which empties the undo history.
@@ -222,12 +206,8 @@ public sealed class FileOperationService
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
-	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default)
-	{
-		ThrowIfInsideRun();
-
-		return RunAsync(Planner.PlanDelete(paths), cancellationToken);
-	}
+	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
+		RunAsync(Planner.PlanDelete(paths), cancellationToken);
 
 	private void ThrowIfInsideRun()
 	{
@@ -239,6 +219,8 @@ public sealed class FileOperationService
 
 	private async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
 	{
+		ThrowIfInsideRun();
+
 		// The entry is recorded while the run is still held, so the copies it snapshots and the order of the history are not
 		// overtaken by the next operation. FoldersChanged is raised after the hold.
 		FileOperationResult result = await _runner
