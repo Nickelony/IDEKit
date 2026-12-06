@@ -36,7 +36,7 @@ progress.Set(TaskbarProgressState.Normal, 0.4);
 - **`GetBounds` and `FitToScreens` speak pixels of the virtual desktop.** The adapter multiplies the sizes of Avalonia, which are device-independent, by the desktop scaling of the window.
 - **A window without a native handle asks for nothing.** The headless platform and a window that is not shown yet have none, and `RequestAttention` and `CreateTaskbarProgress` then return a handle that is not in force.
 - **A window that is maximized or minimized returns the bounds it had in the normal state.** Avalonia reports no restore bounds, so the adapter remembers them; the windowing guide says what it remembers.
-- **A dialog centers over its real owner.** `CenterOverOwner` uses the frame of the owner as it is on screen, which is that of the screen for a maximized owner, once the size of the dialog is final.
+- **A dialog centers over its real owner.** `TryCenterOverOwner` uses the frame of the owner as it is on screen, which is that of the screen for a maximized owner, once the size of the dialog is final.
 - **`AttachCloseGate` holds a window open for an asynchronous question.** The first close is canceled, the question and the stop are awaited, and the window closes again; the windowing guide has the rules.
 - **The state of the window stays with the host.** The host sets `WindowState` after the fit.
 

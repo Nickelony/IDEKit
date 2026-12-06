@@ -43,7 +43,7 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetNativeWindow_ReturnsTheWin32HandleOfTheWindow()
+	public void EnsureNativeWindow_ReturnsTheWin32HandleOfTheWindow()
 	{
 		RunOnWindow(window =>
 		{
@@ -52,6 +52,35 @@ public sealed class WindowExtensionsTests
 			Assert.AreEqual(NativeWindowKind.Win32, native.Kind);
 			Assert.AreEqual(new WindowInteropHelper(window).Handle, native.Handle);
 		});
+	}
+
+	[TestMethod]
+	public void GetBoundsAndFitToScreens_OfAWindowThatWasNeverShown_CreateTheNativeHandle()
+	{
+		Window read = NewWindow();
+		Window fitted = NewWindow();
+
+		try
+		{
+			Assert.AreEqual((nint)0, new WindowInteropHelper(read).Handle);
+			Assert.AreEqual((nint)0, new WindowInteropHelper(fitted).Handle);
+
+			_ = read.GetBounds();
+			_ = fitted.FitToScreens(new WindowBounds(X: 100, Y: 100, Width: 400, Height: 300));
+
+			Assert.AreNotEqual((nint)0, new WindowInteropHelper(read).Handle);
+			Assert.AreNotEqual((nint)0, new WindowInteropHelper(fitted).Handle);
+			Assert.IsFalse(read.IsVisible);
+		}
+		catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception)
+		{
+			Assert.Inconclusive($"The session has no interactive window station: {exception.Message}");
+		}
+		finally
+		{
+			read.Close();
+			fitted.Close();
+		}
 	}
 
 	[TestMethod]
@@ -168,7 +197,7 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
-	public void CenterOverOwner_CentersTheWindowOnTheBoundsOfTheOwner()
+	public void TryCenterOverOwner_CentersTheWindowOnTheBoundsOfTheOwner()
 	{
 		RunOnWindow(owner =>
 		{
@@ -212,7 +241,7 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
-	public void CenterOnCursorScreen_KeepsTheWindowInsideTheWorkingAreaUnderTheCursor()
+	public void TryCenterOnCursorScreen_KeepsTheWindowInsideTheWorkingAreaUnderTheCursor()
 	{
 		RunOnWindow(window =>
 		{

@@ -216,7 +216,7 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
-	public void CenterOverOwner_CentersTheWindowOnTheBoundsOfTheOwner()
+	public void TryCenterOverOwner_CentersTheWindowOnTheBoundsOfTheOwner()
 	{
 		Window owner = NewWindow();
 		owner.Show();
@@ -245,7 +245,7 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
-	public void CenterOverOwner_OfAWindowWithoutAnOwner_ReturnsFalse()
+	public void TryCenterOverOwner_OfAWindowWithoutAnOwner_ReturnsFalse()
 	{
 		Window window = NewWindow();
 		window.Show();
