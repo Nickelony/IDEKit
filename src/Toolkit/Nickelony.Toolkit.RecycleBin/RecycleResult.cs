@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.RecycleBin;
 /// </param>
 /// <param name="Failure">
 /// An <see cref="IOException"/> that names the item and says why it is not in the recycle bin, or the error of the shell
-/// that caused it; <see langword="null"/> for <see cref="RecycleOutcome.Recycled"/>.
+/// that caused it; <see langword="null"/> for <see cref="RecycleOutcome.Recycled"/> and <see cref="RecycleOutcome.Canceled"/>.
 /// </param>
 public sealed record RecycleResult(RecycleOutcome Outcome, string? RecycledPath = null, Exception? Failure = null)
 {

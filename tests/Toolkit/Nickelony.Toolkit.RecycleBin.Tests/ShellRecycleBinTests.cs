@@ -223,7 +223,7 @@ public sealed class ShellRecycleBinTests
 	public void Recycle_OfABlankPath_Throws() => Assert.ThrowsExactly<ArgumentException>(() => ShellRecycleBin.Recycle(" "));
 
 	[TestMethod]
-	public async Task RecycleAsync_OfACanceledToken_DoesNotRecycle()
+	public async Task RecycleAsync_OfACanceledToken_ReturnsCanceledAndKeepsTheItem()
 	{
 		string folder = NewTemporaryFolder();
 
@@ -234,14 +234,37 @@ public sealed class ShellRecycleBinTests
 			using var canceled = new CancellationTokenSource();
 			await canceled.CancelAsync();
 
-			await Assert.ThrowsAsync<TaskCanceledException>(() => ShellRecycleBin.RecycleAsync(file, canceled.Token));
+			RecycleResult result = await ShellRecycleBin.RecycleAsync(file, canceled.Token);
 
+			Assert.AreEqual(RecycleOutcome.Canceled, result.Outcome);
+			Assert.IsNull(result.RecycledPath);
+			Assert.IsNull(result.Failure);
 			Assert.IsTrue(File.Exists(file));
 		}
 		finally
 		{
 			Directory.Delete(folder, recursive: true);
 		}
+	}
+
+	[TestMethod]
+	public async Task RecycleAsync_OfACanceledTokenAndAMissingItem_ReturnsCanceledBeforeLookingAtTheItem()
+	{
+		string missing = Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid().ToString("N"));
+		using var canceled = new CancellationTokenSource();
+		await canceled.CancelAsync();
+
+		RecycleResult result = await ShellRecycleBin.RecycleAsync(missing, canceled.Token);
+
+		Assert.AreEqual(RecycleOutcome.Canceled, result.Outcome);
+	}
+
+	[TestMethod]
+	public async Task RecycleAsync_OfAMissingItemAndATokenThatIsNotCanceled_StillThrowsFileNotFound()
+	{
+		string missing = Path.Combine(Path.GetTempPath(), "missing-" + Guid.NewGuid().ToString("N"));
+
+		await Assert.ThrowsAsync<FileNotFoundException>(() => ShellRecycleBin.RecycleAsync(missing, Token));
 	}
 
 	[TestMethod]

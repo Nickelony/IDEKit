@@ -47,7 +47,7 @@ if (NameSuggester.TryFindNearest("--qiuet", known, StringComparison.Ordinal, out
 
 IReadOnlyList<NameSuggestion> options = NameSuggester.Suggest("--verson", known, StringComparison.Ordinal);  // --version, then --verbose
 
-bool within = EditDistanceCalculator.TryCalculate("tset", "test", 1, StringComparison.Ordinal, out int edits);   // true, 1
+bool within = EditDistanceCalculator.TryCalculate("tset", "test", StringComparison.Ordinal, 1, out int edits);   // true, 1
 ```
 
 ## Remarks

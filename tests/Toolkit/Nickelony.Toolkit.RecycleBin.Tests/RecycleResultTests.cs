@@ -129,8 +129,9 @@ public sealed class RecycleResultTests
 	[DataRow(RecycleOutcome.Refused, 2)]
 	[DataRow(RecycleOutcome.Failed, 3)]
 	[DataRow(RecycleOutcome.LocationUnknown, 4)]
+	[DataRow(RecycleOutcome.Canceled, 5)]
 	public void RecycleOutcome_Member_KeepsItsValue(RecycleOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
 
 	[TestMethod]
-	public void RecycleOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(5, Enum.GetValues<RecycleOutcome>());
+	public void RecycleOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(6, Enum.GetValues<RecycleOutcome>());
 }

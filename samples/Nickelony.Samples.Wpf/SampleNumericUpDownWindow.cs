@@ -6,7 +6,10 @@ using Nickelony.Toolkit.NumericUpDown.Wpf;
 
 namespace Nickelony.Samples.Wpf;
 
-/// <summary>Shows the numeric up-down field with a count, an opacity, an angle that wraps, a German price and a disabled field.</summary>
+/// <summary>
+/// Shows the numeric up-down field with a count, an opacity, an angle that wraps, a German price, a field whose wheel steps it
+/// without the focus and a disabled field.
+/// </summary>
 /// <remarks>
 /// A press on a field that is not focused and a drag scrubs its value, and a line below the fields reports each change and
 /// each scrub. The keyboard alone reaches every field: Tab moves between them, Up and Down step, PageUp and PageDown take
@@ -78,12 +81,12 @@ internal sealed class SampleNumericUpDownWindow : Window
 
 		AddField(
 			grid,
-			"Wheel needs the focus",
+			"Wheel steps without the focus",
 			new NumericUpDown
 			{
 				Minimum = -50.0,
 				Maximum = 50.0,
-				RequireFocusForMouseWheel = true,
+				RequireFocusForMouseWheel = false,
 			}
 		);
 
@@ -95,7 +98,7 @@ internal sealed class SampleNumericUpDownWindow : Window
 		layout.Children.Add(
 			new TextBlock
 			{
-				Text = "Drag over a field that is not focused to scrub it. Shift scrubs by the large step and Ctrl by a tenth of the step.",
+				Text = "Drag over a field that is not focused to scrub it. Shift scrubs by the large step and Ctrl by a tenth of the step. The wheel steps a field that has the focus, and the field \"Wheel steps without the focus\" also while the pointer is over it.",
 				TextWrapping = TextWrapping.Wrap,
 				Margin = new Thickness(left: 0, top: 10, right: 0, bottom: 0),
 			}

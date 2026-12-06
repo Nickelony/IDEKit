@@ -32,4 +32,12 @@ public enum RecycleOutcome
 	/// as deleted without a place there, which means it may be deleted for good, and a host tells its user so.
 	/// </remarks>
 	LocationUnknown = 4,
+
+	/// <summary>
+	/// The caller's token was canceled before the shell started, so nothing was done and the item is where it was.
+	/// </summary>
+	/// <remarks>
+	/// Only <see cref="ShellRecycleBin.RecycleAsync"/> reports it; <see cref="ShellRecycleBin.Recycle"/> takes no token.
+	/// </remarks>
+	Canceled = 5,
 }

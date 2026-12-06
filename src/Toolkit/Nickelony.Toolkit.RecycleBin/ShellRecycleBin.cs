@@ -12,11 +12,13 @@ namespace Nickelony.Toolkit.RecycleBin;
 /// The shell recycles an item when its volume has a recycle bin that can take it, and otherwise deletes it for good, as for a
 /// network share, a removable drive or an item larger than the bin. This type stops the operation before the shell deletes
 /// anything, so an item is either in the recycle bin afterwards (<see cref="RecycleOutcome.Recycled"/>) or untouched, and
-/// the result says why (<see cref="RecycleOutcome.Refused"/> or <see cref="RecycleOutcome.Failed"/>). The one other ending is
-/// a shell that gives no readable place for the item after it left its place (<see cref="RecycleOutcome.LocationUnknown"/>):
-/// the call cannot tell where the item is, and <see cref="RecycleResult.Failure"/> says when the shell reported the item as
-/// deleted without a place in the recycle bin, which means it may be deleted for good. An expected ending is a result and
-/// never an exception; only a blank path, a missing item and a system that is not Windows throw.
+/// the result says why (<see cref="RecycleOutcome.Refused"/>, <see cref="RecycleOutcome.Failed"/>, or
+/// <see cref="RecycleOutcome.Canceled"/> for a token that <see cref="RecycleAsync"/> saw canceled before the shell started).
+/// The one other ending is a shell that gives no readable place for the item after it left its place
+/// (<see cref="RecycleOutcome.LocationUnknown"/>): the call cannot tell where the item is, and
+/// <see cref="RecycleResult.Failure"/> says when the shell reported the item as deleted without a place in the recycle bin,
+/// which means it may be deleted for good. An expected ending is a result and never an exception; only a blank path, a
+/// missing item and a system that is not Windows throw.
 /// What the user is told is the business of the host, because the operation shows no dialog, confirmation or error.
 /// </para>
 /// <para>
@@ -96,19 +98,21 @@ public static class ShellRecycleBin
 	/// <summary>Moves a file or a folder with its content to the recycle bin, off the calling thread.</summary>
 	/// <param name="path">The file or folder.</param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel the call until the shell starts; an operation that started is not interrupted.
+	/// A token that the task checks once, when it starts and before it looks at the item: a token that is canceled by then
+	/// completes the task with <see cref="RecycleOutcome.Canceled"/>, and one that is canceled later does not stop the call.
 	/// </param>
 	/// <returns>
-	/// A task that completes with the result that <see cref="Recycle"/> returns.
+	/// A task that completes with the result that <see cref="Recycle"/> returns, or with <see cref="RecycleOutcome.Canceled"/>
+	/// when <paramref name="cancellationToken"/> was already canceled when the task started.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
 	/// <exception cref="PlatformNotSupportedException">The system is not Windows; nothing is touched.</exception>
 	/// <exception cref="FileNotFoundException"><paramref name="path"/> names no file and no folder.</exception>
-	/// <exception cref="OperationCanceledException">
-	/// <paramref name="cancellationToken"/> was canceled before the shell started, so the task ends canceled.
-	/// </exception>
 	/// <remarks>
-	/// The blank path and the system are refused by the call itself, before the task starts; the other exceptions end the task.
+	/// The blank path and the system are refused by the call itself, before the task starts; the missing item ends the task.
+	/// The task checks the token once, when it starts and before it looks at the item, so a token that is already canceled ends
+	/// it with <see cref="RecycleOutcome.Canceled"/> and never with an exception, and the item is not looked at then. A token
+	/// that is canceled after that check does not stop the call, which completes with the result of the shell.
 	/// </remarks>
 	[SupportedOSPlatform("windows")]
 	public static Task<RecycleResult> RecycleAsync(string path, CancellationToken cancellationToken = default)
@@ -116,7 +120,11 @@ public static class ShellRecycleBin
 		ArgumentException.ThrowIfNullOrWhiteSpace(path);
 		ThrowIfNotWindows();
 
-		return Task.Run(() => Recycle(path), cancellationToken);
+		// The task starts with no token, so a cancellation before the shell starts is a result and never a canceled task.
+		return Task.Run(
+			() => cancellationToken.IsCancellationRequested ? new RecycleResult(RecycleOutcome.Canceled) : Recycle(path),
+			CancellationToken.None
+		);
 	}
 
 	private static void ThrowIfNotWindows()

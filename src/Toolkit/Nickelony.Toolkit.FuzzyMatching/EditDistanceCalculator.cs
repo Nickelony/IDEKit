@@ -37,13 +37,13 @@ public static class EditDistanceCalculator
 	/// <summary>Measures the edit distance of two strings when it is within a bound.</summary>
 	/// <param name="source">The first string, such as the text the user typed.</param>
 	/// <param name="target">The second string, such as a known name.</param>
-	/// <param name="maxDistance">
-	/// The largest distance of interest, which is not negative; <c>0</c> asks whether the strings are equal.
-	/// </param>
 	/// <param name="comparison">
 	/// The comparison, which is <see cref="StringComparison.Ordinal"/> or
 	/// <see cref="StringComparison.OrdinalIgnoreCase"/>; the second folds each UTF-16 unit on its own, so it differs
 	/// from <see cref="string.Equals(string, string, StringComparison)"/> above the Basic Multilingual Plane.
+	/// </param>
+	/// <param name="maxDistance">
+	/// The largest distance of interest, which is not negative; <c>0</c> asks whether the strings are equal.
 	/// </param>
 	/// <param name="distance">
 	/// The edit distance when the method returns <see langword="true"/>, and <c>0</c> otherwise.
@@ -59,7 +59,7 @@ public static class EditDistanceCalculator
 	/// <paramref name="maxDistance"/> is negative, or <paramref name="comparison"/> is neither
 	/// <see cref="StringComparison.Ordinal"/> nor <see cref="StringComparison.OrdinalIgnoreCase"/>.
 	/// </exception>
-	public static bool TryCalculate(string source, string target, int maxDistance, StringComparison comparison, out int distance)
+	public static bool TryCalculate(string source, string target, StringComparison comparison, int maxDistance, out int distance)
 	{
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(target);

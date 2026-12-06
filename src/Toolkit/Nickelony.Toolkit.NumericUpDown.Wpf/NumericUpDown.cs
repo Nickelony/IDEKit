@@ -142,7 +142,7 @@ public sealed class NumericUpDown : Control
 		name: nameof(RequireFocusForMouseWheel),
 		propertyType: typeof(bool),
 		ownerType: typeof(NumericUpDown),
-		typeMetadata: new FrameworkPropertyMetadata(false)
+		typeMetadata: new FrameworkPropertyMetadata(true)
 	);
 
 	/// <summary>Identifies the <see cref="RepeatDelay"/> dependency property.</summary>
@@ -353,8 +353,12 @@ public sealed class NumericUpDown : Control
 
 	/// <summary>
 	/// Whether the wheel steps the number only while the field holds the keyboard focus, so a wheel over an unfocused field scrolls
-	/// the page; defaults to <see langword="false"/>.
+	/// the page; defaults to <see langword="true"/>.
 	/// </summary>
+	/// <remarks>
+	/// A host whose fields sit in a panel that does not scroll sets <see langword="false"/>, so that the wheel steps the field
+	/// under the pointer.
+	/// </remarks>
 	public bool RequireFocusForMouseWheel
 	{
 		get => (bool)GetValue(RequireFocusForMouseWheelProperty);

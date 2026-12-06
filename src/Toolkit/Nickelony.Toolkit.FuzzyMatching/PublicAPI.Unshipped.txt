@@ -105,7 +105,7 @@ Nickelony.Toolkit.FuzzyMatching.FuzzyCandidateComparer<T>.Compare(T? left, T? ri
 Nickelony.Toolkit.FuzzyMatching.HighlightSplitter
 static Nickelony.Toolkit.FuzzyMatching.HighlightSplitter.Split(string! text, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! highlights) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.HighlightRun>!
 Nickelony.Toolkit.FuzzyMatching.EditDistanceCalculator
-static Nickelony.Toolkit.FuzzyMatching.EditDistanceCalculator.TryCalculate(string! source, string! target, int maxDistance, System.StringComparison comparison, out int distance) -> bool
+static Nickelony.Toolkit.FuzzyMatching.EditDistanceCalculator.TryCalculate(string! source, string! target, System.StringComparison comparison, int maxDistance, out int distance) -> bool
 Nickelony.Toolkit.FuzzyMatching.NameSuggester
 static Nickelony.Toolkit.FuzzyMatching.NameSuggester.GetDefaultMaxDistance(int inputLength) -> int
 static Nickelony.Toolkit.FuzzyMatching.NameSuggester.Suggest(string! input, System.Collections.Generic.IEnumerable<string!>! candidates, System.StringComparison comparison, int? maxDistance = null, int maxSuggestions = 3) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.NameSuggestion!>!

@@ -32,9 +32,10 @@ that targets every system, while a call of `Recycle` or `RecycleAsync` outside a
   | `Refused` | The shell would delete the item for good, such as on a network share or for an item the bin cannot take, so nothing was done and the item stays where it was. |
   | `Failed` | The operation failed or the item was still in its place afterwards, and the item stays where it was. |
   | `LocationUnknown` | The item left its place, but the shell gave no readable place for it in the bin: it is most likely in the bin, and `Failure` says when the shell reported it as deleted without a place there. |
+  | `Canceled` | The token of `RecycleAsync` was canceled before the shell started, so nothing was done and the item stays where it was. |
 
   A host that switches over the outcome keeps a default branch, because the enum can grow. `Failure` holds an
-  `IOException` that names the item, or the error of the shell, for every outcome but `Recycled`.
+  `IOException` that names the item, or the error of the shell, for every outcome but `Recycled` and `Canceled`.
 - **`Recycle` returns where the item went.** `RecycledPath` is the full path of the item inside the recycle bin, which the
   shell reports for the item it recycled (the `$R...` item under `$Recycle.Bin`). A host that backs `IFileTrash`
   returns it as the token of `MoveToTrash`.
@@ -46,8 +47,10 @@ that targets every system, while a call of `Recycle` or `RecycleAsync` outside a
   system that is not Windows, with `PlatformNotSupportedException`. They check the system after the blank path and
   before the existence of the item, so the exception does not depend on the path, nothing is touched, and
   `RecycleAsync` throws it from the call and not from the task. `CanRecycle` is `false` there.
-- **A canceled token ends the task canceled.** `RecycleAsync` observes its token until the shell starts, and an
-  operation that started is not interrupted.
+- **A canceled token is a result, checked once.** `RecycleAsync` checks its token once, when the task starts and before
+  it looks at the item. A token that is canceled by then completes the task with `Canceled` and never throws for it; the
+  item is not looked at, so a missing item does not throw then. A token that is canceled after that check does not stop
+  the call, which completes with the result of the shell, because an operation that started is not interrupted.
 - **The call shows nothing.** It shows no dialog, confirmation or error, and the host tells the user.
 - **`RecycleAsync` runs the call off the calling thread.** The shell operation is apartment-threaded, so each call runs it on
   a thread of its own and blocks until it ends, and a host on a UI thread uses `RecycleAsync`.

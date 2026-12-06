@@ -176,7 +176,7 @@ IReadOnlyList<NameSuggestion> options = NameSuggester.Suggest("--verson", known,
 Both methods measure with `EditDistanceCalculator.TryCalculate`, which a host can call for a pair of its own:
 
 ```csharp
-bool within = EditDistanceCalculator.TryCalculate("tset", "test", 1, StringComparison.Ordinal, out int edits);   // true, 1
+bool within = EditDistanceCalculator.TryCalculate("tset", "test", StringComparison.Ordinal, 1, out int edits);   // true, 1
 ```
 
 - **The distance is the optimal string alignment distance.** An insertion, a deletion, a substitution and the swap
