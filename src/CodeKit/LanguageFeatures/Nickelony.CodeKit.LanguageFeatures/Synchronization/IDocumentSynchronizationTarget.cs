@@ -12,6 +12,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 /// without closing it. A target throws only for an invalid argument.
 /// </para>
 /// <para>
+/// The caller calls a target on its own thread, one call at a time for each document and in order, so a target returns
+/// quickly and does not block. <c>DocumentSynchronizer</c> calls it on the thread of the dispatcher of its coordinator,
+/// which is the UI thread of a window.
+/// </para>
+/// <para>
 /// A caller that numbers its document texts passes the number as <c>documentVersion</c> on every call for a document,
 /// because an edit for a text that has no number states <see cref="long.MinValue"/>. That value is reserved,
 /// so a target rejects it as a version. A target that answers with edits stamps an edit with the number of the text

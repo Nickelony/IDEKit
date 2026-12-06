@@ -11,7 +11,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 /// A host that saves documents calls <see cref="WillSaveDocumentAsync"/>
 /// before it writes a file, applies the edit it returns to the document, writes the file, and then reports
 /// the write through <see cref="IDocumentSynchronizationTarget.MarkDocumentSaved"/>. A host that never calls it never
-/// sends the server <c>textDocument/willSave</c> or <c>textDocument/willSaveWaitUntil</c>.
+/// sends the server <c>textDocument/willSave</c> or <c>textDocument/willSaveWaitUntil</c>. The save awaits
+/// <see cref="WillSaveDocumentAsync"/>, which the host may call from any thread, unlike the synchronous calls of
+/// <see cref="IDocumentSynchronizationTarget"/>, which arrive on the thread of the caller.
 /// </remarks>
 public interface IWillSaveTarget
 {

@@ -341,6 +341,8 @@ using var luaMirror = new DocumentSynchronizer(
 
 - The target holds one copy of a document however many views show it, so closing one of two views keeps it
   open.
+- The synchronizer calls the target on the dispatcher thread of the coordinator, one call at a time for each document
+  and in order, so a target returns quickly and does not block. A target that serves a UI thread gets its calls there.
 - A rename between two included URIs renames the document on the target, a rename to an excluded URI closes
   it, and a rename back to an included URI opens it.
 - A save that writes the file calls `MarkDocumentSaved` on the target after the update that carries the saved
