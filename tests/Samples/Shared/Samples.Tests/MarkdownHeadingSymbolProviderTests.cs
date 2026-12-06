@@ -14,8 +14,14 @@ namespace Nickelony.Samples.Wpf.Tests;
 [STATestClass]
 public sealed class MarkdownHeadingSymbolProviderTests
 {
-	private static async Task<IReadOnlyList<DocumentSymbol>> OutlineOfAsync(string text, string filter = "") =>
-		await new MarkdownHeadingSymbolProvider().GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.Of("notes.md"), text, filter));
+	private static async Task<IReadOnlyList<DocumentSymbol>> OutlineOfAsync(string text, string filter = "")
+	{
+		IReadOnlyList<DocumentSymbol>? outline = await new MarkdownHeadingSymbolProvider().GetDocumentSymbolsAsync(
+			new DocumentSymbolRequest(TestDocumentUris.Of("notes.md"), text)
+		);
+
+		return DocumentSymbolFilter.FilterByName(outline ?? throw new InvalidOperationException("The provider answered nothing."), filter);
+	}
 
 	private static string Describe(IReadOnlyList<DocumentSymbol> symbols, int depth = 0) =>
 		string.Concat(symbols.Select(symbol => $"{new string(' ', depth)}{symbol.Name}\n{Describe(symbol.Children, depth + 1)}"));

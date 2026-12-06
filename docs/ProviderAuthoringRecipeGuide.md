@@ -255,7 +255,7 @@ it. A server that answers no deltas, a restart, and a delta whose edits do not f
 back to a full request.
 
 A host that colors only what a reader sees calls `RequestSemanticTokensForRangeAsync` of
-`ISemanticTokensRangeTarget` with the offsets of the visible part. The range tokens arrive through the same
+`ISemanticTokensRangeTarget` with the `TextRange` of the visible part. The range tokens arrive through the same
 `SemanticTokensChanged` event, stamped with the version that they were computed for. The refresh of the whole
 document that follows replaces them. A range result never replaces the tokens of a full or delta result for
 the same or a newer version, and a range request for a text whose full or delta result is held sends nothing.

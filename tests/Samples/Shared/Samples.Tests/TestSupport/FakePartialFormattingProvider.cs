@@ -15,16 +15,16 @@ namespace Nickelony.Samples.Wpf.Tests;
 /// and an on-type request with one edit that removes the trailing spaces of the caret line.
 /// </summary>
 /// <param name="triggerCharacters">The characters that trigger on-type formatting.</param>
-internal sealed class FakePartialFormattingProvider(IReadOnlyList<string>? triggerCharacters = null)
+internal sealed class FakePartialFormattingProvider(IReadOnlyList<char>? triggerCharacters = null)
 	: IRangeFormattingProvider,
 		IOnTypeFormattingProvider,
 		IOnTypeFormattingTriggerCharacters
 {
 	public RangeFormattingRequest? LastRangeRequest { get; private set; }
 
-	public IReadOnlyList<string> TriggerCharacters => triggerCharacters ?? [];
+	public IReadOnlyList<char> TriggerCharacters => triggerCharacters ?? [];
 
-	public Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		LastRangeRequest = request;
 
@@ -42,10 +42,10 @@ internal sealed class FakePartialFormattingProvider(IReadOnlyList<string>? trigg
 			offset = end + 1;
 		}
 
-		return Task.FromResult<WorkspaceEdit?>(new WorkspaceEdit([new TextDocumentEdit(request.DocumentUri, edits)]));
+		return Task.FromResult<IReadOnlyList<TextEdit>?>(edits);
 	}
 
-	public Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		string[] lines = request.DocumentText.Split('\n');
 		int line = request.DocumentText[..request.CaretOffset].Count(character => character == '\n');
@@ -53,7 +53,7 @@ internal sealed class FakePartialFormattingProvider(IReadOnlyList<string>? trigg
 
 		AddTrim(edits, lines[line], line);
 
-		return Task.FromResult<WorkspaceEdit?>(new WorkspaceEdit([new TextDocumentEdit(request.DocumentUri, edits)]));
+		return Task.FromResult<IReadOnlyList<TextEdit>?>(edits);
 	}
 
 	private static void AddTrim(List<TextEdit> edits, string text, int line)

@@ -188,8 +188,9 @@ when the event is already handled, the key is not Backspace, a Ctrl or Alt modif
 document or has an active selection, or the editor's read-only section provider refuses the deletion.
 
 `FormattingService` in `Nickelony.CodeKit.LanguageFeatures.Controllers` is the formatting service for a
-provider: it asks an `IFormattingProvider` to format the document, converts the answer's line and character
-edits to offsets, validates them as one batch, and hands the batch to `IDocumentFormatterService.ApplyEdits`.
+provider: it asks an `IFormattingProvider` to format the document, which answers a list of `TextEdit` for the
+document of the request, converts the answer's line and character edits to offsets, validates them as one batch, and
+hands the batch to `IDocumentFormatterService.ApplyEdits`.
 It reports the result as a `FormattingOutcome` instead of throwing for a provider's answer. An editor without
 a document still throws `InvalidOperationException`. An edit the user makes while the provider works makes the
 outcome `Stale`, so the answer never overwrites it. A token canceled before the edits are applied makes it
@@ -203,12 +204,13 @@ once the document moved on.
 `AttachOnTypeFormatting` is an extension of `FormattingService` in the engine package of the language
 features. It requests the on-type formatting for a text editor until the returned subscription is disposed:
 
-- The characters come from a provider that implements `IOnTypeFormattingTriggerCharacters`, and a provider
-  without it triggers on nothing. `LanguageServerFeatureProvider` implements it from the negotiated
-  `documentOnTypeFormattingProvider` capability: the first trigger character, then the further ones.
+- The characters come from a provider that implements `IOnTypeFormattingTriggerCharacters`, a list of `char`
+  values, and a provider without it triggers on nothing. `LanguageServerFeatureProvider` implements it from the negotiated
+  `documentOnTypeFormattingProvider` capability: the first trigger character, then the further ones, without an entry of
+  more than one character.
 - A later trigger cancels the request of the earlier one, and disposal cancels the one in flight.
-- A fault of the provider goes to the optional `reportFault` callback, because no caller awaits a request that a
-  keystroke started.
+- A fault of the provider goes to the optional `reportFault` callback, or is logged as a warning through the optional
+  `logger` when there is no callback, because no caller awaits a request that a keystroke started.
 
 A line number passed to `SelectLine` or `ReplaceLine` is one-based and must name a line of the document, or the call
 throws `ArgumentOutOfRangeException` before it changes anything.

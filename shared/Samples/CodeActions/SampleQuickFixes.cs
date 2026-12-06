@@ -42,15 +42,15 @@ internal sealed class SampleQuickFixes : IDisposable
 		TextEditor editor,
 		ICodeActionProvider provider,
 		DocumentUri documentUri,
-		Func<WorkspaceEdit, Task> applyEditAsync,
+		Func<WorkspaceEdit, Task<bool>> applyEditAsync,
 		ILogger? logger = null
 	)
 	{
 		_controller = DiagnosticQuickFixControllerFactory.Create(
 			editor: editor.GetCodeEditor(),
-			provider,
 			documentUri,
-			applyEditAsync: (action, _) => SampleCodeActions.ApplyAsync(action, applyEditAsync),
+			provider,
+			applyEditAsync: (edit, _) => applyEditAsync(edit),
 			logger
 		);
 

@@ -242,27 +242,27 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 
 		var roslyn = new RoslynOnTypeFormattingProvider(provider);
 
-		WorkspaceEdit? edit = await TestPolling.WaitForAsync(
+		IReadOnlyList<TextEdit>? edits = await TestPolling.WaitForAsync(
 			action: () =>
 				roslyn.GetOnTypeFormattingEditsAsync(
 					new OnTypeFormattingRequest(
 						documentUri: TestDocumentUris.Of(filePath),
 						documentText: source,
 						caretOffset: caret,
-						triggerCharacter: "/",
+						triggerCharacter: '/',
 						options: new FormattingOptions()
 					),
 
 					TestContext.CancellationToken
 				),
 
-			isSatisfied: answer => answer is not null,
+			isSatisfied: answer => answer is { Count: > 0 },
 			timeout: s_diagnosticsTimeout,
 			failureMessage: "Expected the server to write the documentation skeleton after the third slash.",
 			describeLastResult: _ => string.Join(Environment.NewLine, logger.Logs)
 		);
 
-		TextEdit textEdit = Assert.ContainsSingle(Assert.IsInstanceOfType<TextDocumentEdit>(Assert.ContainsSingle(edit!.Changes)).TextEdits);
+		TextEdit textEdit = Assert.ContainsSingle(edits!);
 		string completed = source.Insert(caret, textEdit.NewText);
 
 		Assert.Contains("/// <summary>", completed);
@@ -282,7 +282,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		string[] listed = await ReadAutoInsertTriggerCharactersAsync(session.ExecutablePath, TestContext.CancellationToken);
 
 		Assert.AreSequenceEqual(
-			[.. RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters],
+			[.. RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters.Select(static character => character.ToString())],
 			listed,
 			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
 		);

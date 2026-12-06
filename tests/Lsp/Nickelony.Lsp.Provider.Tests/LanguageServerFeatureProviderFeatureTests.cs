@@ -18,7 +18,9 @@ using Nickelony.CodeKit.LanguageFeatures.SelectionRanges;
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Protocol;
+using Nickelony.Lsp.Provider.Abstractions;
 using Nickelony.Toolkit.ColorSpaces;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Provider.Tests;
 
@@ -289,7 +291,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		using var client = new FakeLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		var kinds = new List<FeatureRefreshKinds>();
+		var kinds = new List<FeatureRefreshKind>();
 
 		((IFeatureRefreshSource)provider).FeatureRefreshRequested += (_, args) => kinds.Add(args.Kind);
 
@@ -297,7 +299,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		client.RaiseServerRefreshRequested(ServerRefreshKind.CodeLenses);
 		client.RaiseServerRefreshRequested(ServerRefreshKind.InlineValues);
 
-		Assert.AreSequenceEqual([FeatureRefreshKinds.InlayHints, FeatureRefreshKinds.CodeLenses, FeatureRefreshKinds.InlineValues], kinds);
+		Assert.AreSequenceEqual([FeatureRefreshKind.InlayHints, FeatureRefreshKind.CodeLenses, FeatureRefreshKind.InlineValues], kinds);
 	}
 
 	[TestMethod]
@@ -375,7 +377,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			documentUri: TestDocumentUris.Of(s_filePath),
 			documentText: Content,
 			caretOffset: 5,
-			triggerCharacter: "}",
+			triggerCharacter: '}',
 			options: FormattingOptions.Default
 		);
 
@@ -399,7 +401,46 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TimeSpan.FromSeconds(10)));
 
-		Assert.AreSequenceEqual(["}", "\n"], [.. ((IOnTypeFormattingTriggerCharacters)provider).TriggerCharacters]);
+		Assert.AreSequenceEqual(['}', '\n'], ((IOnTypeFormattingTriggerCharacters)provider).TriggerCharacters);
+	}
+
+	[TestMethod]
+	public async Task RequestSemanticTokensForRangeAsync_SendsTheRangeRequestOfTheOffsetsOfTheRange()
+	{
+		var requests = new List<SemanticTokensRangeParams>();
+
+		using var client = new FakeLanguageServerClient
+		{
+			IsReady = false,
+			ConnectionGeneration = 1,
+			SupportsSemanticTokensRange = true,
+			SemanticTokenTypes = ["keyword"],
+
+			SendRequestHandler = (_, parameters, _) =>
+			{
+				if (parameters is SemanticTokensRangeParams range)
+				{
+					lock (requests)
+						requests.Add(range);
+				}
+
+				return Task.FromResult<object?>(null);
+			},
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
+
+		DocumentUri document = TestDocumentUris.Of(s_filePath);
+
+		provider.OpenDocument(document, Content);
+		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TimeSpan.FromSeconds(10)));
+
+		await ((ISemanticTokensRangeTarget)provider).RequestSemanticTokensForRangeAsync(document, new TextRange(2, 3), CancellationToken.None);
+
+		SemanticTokensRangeParams sent = Assert.ContainsSingle(requests);
+
+		Assert.AreEqual(new PositionPayload(0, 2), sent.Range.Start);
+		Assert.AreEqual(new PositionPayload(0, 5), sent.Range.End);
 	}
 
 	[TestMethod]
@@ -419,7 +460,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	[TestMethod]
 	public async Task GetDocumentSymbolsAsync_SendsADocumentSymbolRequest()
 	{
-		var request = new DocumentSymbolRequest(TestDocumentUris.Of(s_filePath), Content, filterText: string.Empty);
+		var request = new DocumentSymbolRequest(TestDocumentUris.Of(s_filePath), Content);
 		await AssertReachesTheServerAsync(provider => provider.GetDocumentSymbolsAsync(request), LspMethodNames.DocumentSymbol);
 	}
 

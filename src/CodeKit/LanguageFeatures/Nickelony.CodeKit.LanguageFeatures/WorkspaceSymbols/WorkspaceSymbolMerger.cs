@@ -11,7 +11,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 /// The merger asks every provider in parallel with the one token it receives,
 /// so canceling the token cancels them all, and lists the symbols of the first provider first, each in the order
 /// its provider gave them. A symbol that two providers list alike (the same document, kind, container, name and start
-/// of the range) is listed once under the first provider that gave it.
+/// of the range) is listed once under the first provider that gave it. The rule holds across providers only: a
+/// provider's own list passes through whole, so two symbols that it lists alike, as a provider does for symbols without
+/// a range, stay two, and the later one takes an occurrence suffix in its <see cref="WorkspaceSymbolEntry.Key"/>.
 /// </para>
 /// <para>
 /// A provider that throws costs its own symbols and no others. Its failure reaches
@@ -129,22 +131,33 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 
 		var entries = new List<WorkspaceSymbolEntry>();
 		var faults = new List<Exception>();
-		var seen = new Dictionary<DocumentUri, HashSet<string>>(_documentComparer);
+
+		// The keys that the earlier providers listed, per document, which the later providers may not list again.
+		var listedEarlier = new Dictionary<DocumentUri, HashSet<string>>(_documentComparer);
 
 		for (int index = 0; index < answers.Length; index++)
 		{
 			if (answers[index].Fault is { } fault)
 				faults.Add(fault);
 
+			var counts = new KeyCounts(_documentComparer);
+
 			foreach (WorkspaceSymbol symbol in answers[index].Symbols)
 			{
 				string key = KeyOf(symbol);
 
-				if (!seen.TryGetValue(symbol.Location.DocumentUri, out HashSet<string>? keys))
-					seen[symbol.Location.DocumentUri] = keys = new HashSet<string>(StringComparer.Ordinal);
+				if (listedEarlier.TryGetValue(symbol.Location.DocumentUri, out HashSet<string>? keys) && keys.Contains(key))
+					continue;
 
-				if (keys.Add(key))
-					entries.Add(new WorkspaceSymbolEntry(_providers[index], symbol, key));
+				entries.Add(new WorkspaceSymbolEntry(_providers[index], symbol, counts.Next(symbol.Location.DocumentUri, key)));
+			}
+
+			foreach ((DocumentUri documentUri, string key) in counts.Listed)
+			{
+				if (!listedEarlier.TryGetValue(documentUri, out HashSet<string>? keys))
+					listedEarlier[documentUri] = keys = new HashSet<string>(StringComparer.Ordinal);
+
+				keys.Add(key);
 			}
 		}
 
@@ -204,6 +217,27 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 		return string.Create(CultureInfo.InvariantCulture, $"{symbol.Kind.Identifier}|{symbol.ContainerName}|{symbol.Name}|{start}");
 	}
 
+	// Counts the symbols that one provider lists under one key, and gives the later ones of a key the occurrence suffix. A key ends in a start,
+	// which is a line and a character or a question mark, so a suffix never collides with the key of another symbol.
+	private sealed class KeyCounts(IEqualityComparer<DocumentUri> documentComparer)
+	{
+		private readonly Dictionary<DocumentUri, Dictionary<string, int>> _counts = new(documentComparer);
+
+		internal IEnumerable<(DocumentUri DocumentUri, string Key)> Listed =>
+			_counts.SelectMany(document => document.Value.Keys.Select(key => (document.Key, key)));
+
+		internal string Next(DocumentUri documentUri, string key)
+		{
+			if (!_counts.TryGetValue(documentUri, out Dictionary<string, int>? keys))
+				_counts[documentUri] = keys = new Dictionary<string, int>(StringComparer.Ordinal);
+
+			int occurrence = keys.GetValueOrDefault(key) + 1;
+			keys[key] = occurrence;
+
+			return occurrence == 1 ? key : string.Create(CultureInfo.InvariantCulture, $"{key}|#{occurrence}");
+		}
+	}
+
 	// What one provider answered: its symbols, or the failure that cost them.
 	private readonly record struct Answer(IReadOnlyList<WorkspaceSymbol> Symbols, Exception? Fault);
 
@@ -213,12 +247,14 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 		public void Report(IReadOnlyList<WorkspaceSymbol> value) => receive(value);
 	}
 
-	// The entries that streamed in so far, without duplicates, which each batch extends and reports whole.
+	// The entries that streamed in so far, which each batch extends and reports whole. A symbol that another provider listed first is left
+	// out, and the symbols of one provider all stay, as the final merge keeps them.
 	private sealed class StreamedEntrySet(IProgress<IReadOnlyList<WorkspaceSymbolEntry>> progress, IEqualityComparer<DocumentUri> documentComparer)
 	{
 		private readonly object _sync = new();
 		private readonly List<WorkspaceSymbolEntry> _entries = [];
-		private readonly Dictionary<DocumentUri, HashSet<string>> _seen = new(documentComparer);
+		private readonly Dictionary<DocumentUri, Dictionary<string, IWorkspaceSymbolProvider>> _owners = new(documentComparer);
+		private readonly Dictionary<IWorkspaceSymbolProvider, KeyCounts> _counts = [];
 
 		internal void Add(IWorkspaceSymbolProvider provider, IReadOnlyList<WorkspaceSymbol> batch)
 		{
@@ -226,15 +262,20 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 			{
 				int before = _entries.Count;
 
+				if (!_counts.TryGetValue(provider, out KeyCounts? counts))
+					_counts[provider] = counts = new KeyCounts(documentComparer);
+
 				foreach (WorkspaceSymbol symbol in batch)
 				{
 					string key = KeyOf(symbol);
 
-					if (!_seen.TryGetValue(symbol.Location.DocumentUri, out HashSet<string>? keys))
-						_seen[symbol.Location.DocumentUri] = keys = new HashSet<string>(StringComparer.Ordinal);
+					if (!_owners.TryGetValue(symbol.Location.DocumentUri, out Dictionary<string, IWorkspaceSymbolProvider>? owners))
+						_owners[symbol.Location.DocumentUri] = owners = new Dictionary<string, IWorkspaceSymbolProvider>(StringComparer.Ordinal);
 
-					if (keys.Add(key))
-						_entries.Add(new WorkspaceSymbolEntry(provider, symbol, key));
+					if (!owners.TryAdd(key, provider) && !ReferenceEquals(owners[key], provider))
+						continue;
+
+					_entries.Add(new WorkspaceSymbolEntry(provider, symbol, counts.Next(symbol.Location.DocumentUri, key)));
 				}
 
 				// The report runs under the lock, so two providers cannot deliver their snapshots out of order.

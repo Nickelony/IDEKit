@@ -11,8 +11,8 @@ public sealed class SignatureHelpContext
 	/// <param name="triggerCharacter">
 	/// The character that triggered signature help,
 	/// kept only for <see cref="SignatureHelpTriggerKind.TriggerCharacter"/>, because the LSP leaves
-	/// it undefined for the other kinds. An empty value is absent; any other value is kept verbatim, a space included,
-	/// because the LSP requires the character for that kind.
+	/// it undefined for the other kinds. A character is kept as it is, a space included, because the LSP requires it
+	/// for that kind, and <see langword="null"/> is absent.
 	/// </param>
 	/// <param name="isRetrigger">
 	/// <see langword="true"/> when signature help was already showing when it was triggered;
@@ -29,7 +29,7 @@ public sealed class SignatureHelpContext
 	/// </exception>
 	public SignatureHelpContext(
 		SignatureHelpTriggerKind triggerKind = SignatureHelpTriggerKind.Invoked,
-		string? triggerCharacter = null,
+		char? triggerCharacter = null,
 		bool isRetrigger = false,
 		SignatureHelpInformation? activeSignatureHelp = null
 	)
@@ -39,8 +39,7 @@ public sealed class SignatureHelpContext
 
 		TriggerKind = triggerKind;
 
-		TriggerCharacter =
-			triggerKind == SignatureHelpTriggerKind.TriggerCharacter && !string.IsNullOrEmpty(triggerCharacter) ? triggerCharacter : null;
+		TriggerCharacter = triggerKind == SignatureHelpTriggerKind.TriggerCharacter ? triggerCharacter : null;
 
 		IsRetrigger = isRetrigger;
 		ActiveSignatureHelp = activeSignatureHelp;
@@ -53,7 +52,7 @@ public sealed class SignatureHelpContext
 	/// The trigger character, or <see langword="null"/> when the trigger kind
 	/// is not <see cref="SignatureHelpTriggerKind.TriggerCharacter"/> or no character was supplied.
 	/// </summary>
-	public string? TriggerCharacter { get; }
+	public char? TriggerCharacter { get; }
 
 	/// <summary>Whether signature help was already showing when it was triggered.</summary>
 	public bool IsRetrigger { get; }

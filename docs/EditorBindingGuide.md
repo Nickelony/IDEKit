@@ -48,7 +48,7 @@ The dependency direction is fixed:
   about a UI toolkit, a binding, or a concrete editor control. A type that needs a toolkit
   type lives in the binding; the neutral half is the contract, planner, or record the
   binding consumes.
-- `Nickelony.Lsp.Provider.Abstractions` references `Nickelony.CodeKit.LanguageFeatures` and no editor package,
+- `Nickelony.Lsp.Provider.Abstractions` references `Nickelony.CodeKit.LanguageFeatures` and `Nickelony.CodeKit.Text` and no editor package,
   so a binding hosts a language provider directly. See the [consumer integration
   guide](ConsumerIntegration.md) for construction, event marshaling, and cancellation behavior.
 - A binding ships as its own packages in the repository's "Editor bindings" group (root

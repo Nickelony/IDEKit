@@ -259,13 +259,19 @@ public sealed partial class CodeLensController : IDisposable
 	/// Runs the command of a lens the user chose through <see cref="CodeLensControllerHooks.TryRunAsync"/>.
 	/// </summary>
 	/// <param name="lens">A lens the provider listed.</param>
-	/// <param name="cancellationToken">A token that can cancel the resolution and the run.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the resolution and the run. The resolver and the host hook receive it linked with the controller's
+	/// lifetime, so <see cref="Dispose"/> cancels a running resolve and a running host call too.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the host ran the command; <see langword="false"/> when the lens has no command,
-	/// the host did not run it, or the controller is disposed.
+	/// the host did not run it, or the controller is disposed, also while the resolve or the host call ran.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="lens"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the run ended; the returned task is canceled.
+	/// </exception>
 	/// <remarks>
 	/// A lens without text is resolved first, when the provider implements <see cref="ICodeLensResolver"/>.
 	/// The run works after <see cref="HandleDocumentReplaced"/>, because the command does not depend on the text.
@@ -280,12 +286,25 @@ public sealed partial class CodeLensController : IDisposable
 
 		_dispatcher.VerifyAccess();
 
-		CodeLens resolved =
-			lens.Title is null && _provider is ICodeLensResolver resolver
-				? await resolver.ResolveAsync(lens, cancellationToken).ConfigureAwait(true)
-				: lens;
+		cancellationToken.ThrowIfCancellationRequested();
 
-		return resolved.Command is { } command && !_lifetime.IsDisposed && await _tryRunAsync(command, cancellationToken).ConfigureAwait(true);
+		using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.LifetimeToken);
+		CancellationToken runToken = linkedCancellation.Token;
+
+		try
+		{
+			CodeLens resolved =
+				lens.Title is null && _provider is ICodeLensResolver resolver
+					? await resolver.ResolveAsync(lens, runToken).ConfigureAwait(true)
+					: lens;
+
+			return resolved.Command is { } command && !_lifetime.IsDisposed && await _tryRunAsync(command, runToken).ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (_lifetime.IsDisposed && !cancellationToken.IsCancellationRequested)
+		{
+			// The disposal canceled the resolve or the host call, and the owner that is gone has nothing left to run.
+			return false;
+		}
 	}
 
 	/// <summary>
@@ -316,7 +335,7 @@ public sealed partial class CodeLensController : IDisposable
 	// The provider raises the event on a thread of its own, so the controller asks on its dispatcher.
 	private void HandleFeatureRefreshRequested(object? sender, FeatureRefreshRequestedEventArgs e)
 	{
-		if (e.Kind != FeatureRefreshKinds.CodeLenses)
+		if (e.Kind != FeatureRefreshKind.CodeLenses)
 			return;
 
 		_dispatcher.Post(() =>

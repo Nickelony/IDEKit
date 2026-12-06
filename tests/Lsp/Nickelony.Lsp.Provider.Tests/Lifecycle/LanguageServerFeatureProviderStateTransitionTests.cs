@@ -179,7 +179,7 @@ public sealed class LanguageServerFeatureProviderStateTransitionTests
 		Assert.AreEqual(TextDocumentSyncKind.Incremental, client.NegotiatedCapabilities.TextDocumentSyncKind);
 
 		// A capability the snapshot withholds is never exercised.
-		WorkspaceEdit? rename = await provider.GetRenameEditsAsync(
+		RenameResult rename = await provider.GetRenameEditsAsync(
 			new RenameRequest(
 				documentUri: TestDocumentUris.Of(filePath),
 				documentText: content,
@@ -190,7 +190,7 @@ public sealed class LanguageServerFeatureProviderStateTransitionTests
 			TestContext.CancellationToken
 		);
 
-		Assert.IsNull(rename);
+		Assert.AreEqual(RenameResult.Unsupported(), rename);
 		Assert.DoesNotContain("textDocument/rename", client.GetSentMethodNames());
 
 		// Connection loss clears the snapshot to the not-initialized values and the restart re-negotiates it.

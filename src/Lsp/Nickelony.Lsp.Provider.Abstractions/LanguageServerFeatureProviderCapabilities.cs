@@ -17,7 +17,9 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// also answers them through <see cref="CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters"/>
 /// and <see cref="CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters"/>,
 /// which the editor controllers read, so a decorator or a fake of <see cref="ILanguageServerFeatureProvider"/> opens
-/// no completion on the server's characters unless it implements them itself.
+/// no completion on the server's characters unless it implements them itself. The lists of the snapshot keep the
+/// strings that the server sent, and those interfaces answer the entries of one character, because a typed character is
+/// one character and no longer entry can match it.
 /// </para>
 /// <para>
 /// Equality compares every flag and each trigger-character list by content, in order, so a host compares a reread

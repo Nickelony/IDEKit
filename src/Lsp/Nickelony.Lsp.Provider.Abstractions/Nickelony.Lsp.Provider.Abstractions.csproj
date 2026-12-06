@@ -1,12 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>The provider contract that hosts and language packages share: the aggregate provider interface, its capability snapshot and its failure payloads. It references only Nickelony.CodeKit.LanguageFeatures and no language-protocol implementation.</Description>
+		<Description>The provider contract that hosts and language packages share: the aggregate provider interface, its capability snapshot and its failure payloads. It references only Nickelony.CodeKit.LanguageFeatures, Nickelony.CodeKit.Text and Nickelony.Toolkit.LocalPaths, and no language-protocol implementation.</Description>
 		<PackageTags>language-server;lsp;editor;intellisense;provider;abstractions;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\CodeKit\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
+		<ProjectReference Include="..\..\CodeKit\Text\Nickelony.CodeKit.Text\Nickelony.CodeKit.Text.csproj" />
 		<ProjectReference Include="..\..\Toolkit\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 	</ItemGroup>
 </Project>

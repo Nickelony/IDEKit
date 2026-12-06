@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -179,10 +180,11 @@ public sealed partial class InlineCompletionController : IDisposable
 	/// Reports an edit of the document, which keeps the suggestion the edit types along or else removes
 	/// it and asks again.
 	/// </summary>
-	/// <param name="offset">The offset where the edit starts, in the text before the edit.</param>
-	/// <param name="removedLength">The number of characters the edit removed.</param>
-	/// <param name="insertedText">The text the edit inserted.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="insertedText"/> is <see langword="null"/>.</exception>
+	/// <param name="change">
+	/// The edit the user made: the range it replaced in the text before the edit, whose <see cref="TextRange.Offset"/> is
+	/// where the edit starts and whose <see cref="TextRange.Length"/> is the number of characters it removed, and the
+	/// text that took its place.
+	/// </param>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// <para>
@@ -194,10 +196,8 @@ public sealed partial class InlineCompletionController : IDisposable
 	/// A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
 	/// </para>
 	/// </remarks>
-	public void HandleTextChanged(int offset, int removedLength, string insertedText)
+	public void HandleTextChanged(TextIncrementalEdit change)
 	{
-		ArgumentNullException.ThrowIfNull(insertedText);
-
 		if (_lifetime.IsDisposed || _isDocumentReplaced)
 			return;
 
@@ -208,7 +208,8 @@ public sealed partial class InlineCompletionController : IDisposable
 		_lifetime.AdvanceGeneration();
 		_requestCaret = null;
 
-		if (removedLength == 0 && offset == _caret && TryContinue(insertedText))
+		// A default edit holds no text, which reads as an edit that inserted nothing.
+		if (change.Range.Length == 0 && change.Range.Offset == _caret && TryContinue(change.NewText ?? string.Empty))
 		{
 			_debouncer.Cancel();
 			return;

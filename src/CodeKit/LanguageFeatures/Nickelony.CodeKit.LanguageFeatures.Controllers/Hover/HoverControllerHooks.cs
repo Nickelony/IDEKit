@@ -25,7 +25,8 @@ public sealed class HoverControllerHooks
 	/// <remarks>
 	/// It is invoked once per hover evaluation, plus once more when a completed result is about to be accepted
 	/// and the pointer maps to a hovered offset different from the evaluated one, so it should be cheap
-	/// or cache its result. A host supplies it to show a diagnostic, or to decline a hover while another popup is open.
+	/// or cache its result. The second call also decides whether the pointer still targets the request offset of the evaluation,
+	/// unless <see cref="ResolveRequestOffset"/> is supplied. A host supplies it to show a diagnostic, or to decline a hover while another popup is open.
 	/// </remarks>
 	public Func<int, HoverDecision>? BuildDecision { get; init; }
 
@@ -51,12 +52,17 @@ public sealed class HoverControllerHooks
 	/// vetoes the completed result even when the hovered offset itself did not change.
 	/// </summary>
 	/// <remarks>
-	/// The request always uses the offset carried by <see cref="BuildDecision"/>'s returned state, so the hook
-	/// must agree with that state to match a completed result to the latest hover target. When the hook is omitted
-	/// and the builder requests hover for an offset that differs from the hovered offset, the completed result
-	/// cannot be matched to the pointer position: it is discarded and the mismatch is logged once. Hosts that gate
-	/// or remap the hover target (for example to only resolve complete words) supply the hook so the acceptance check
-	/// remaps the pointer position the same way.
+	/// <para>
+	/// The request always uses the offset carried by <see cref="BuildDecision"/>'s returned state. Without the hook, the
+	/// controller matches a completed result to the pointer by building that state again for the hovered offset the pointer maps
+	/// to: the result is accepted when the new state still asks for hover at the same request offset, so a host whose
+	/// <see cref="BuildDecision"/> gates or remaps the hover target (for example to only resolve complete words) needs no hook.
+	/// </para>
+	/// <para>
+	/// The hook is only an override for a cheaper mapping: a host supplies it to answer the request offset of a hovered offset
+	/// without building the state again. When it is supplied, it must agree with <see cref="BuildDecision"/>'s state, and its
+	/// answer replaces that state in the acceptance check.
+	/// </para>
 	/// </remarks>
 	public Func<int, int?>? ResolveRequestOffset { get; init; }
 

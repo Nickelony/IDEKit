@@ -179,9 +179,9 @@ internal sealed class StubFeatureProvider
 	public Task<IReadOnlyList<CodeAction>> GetCodeActionsAsync(CodeActionRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetCodeActionsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<CodeAction>>([]));
 
-	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
 	{
-		return Run(nameof(GetDocumentSymbolsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<DocumentSymbol>>([]));
+		return Run(nameof(GetDocumentSymbolsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<DocumentSymbol>?>(null));
 	}
 
 	public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(
@@ -212,17 +212,17 @@ internal sealed class StubFeatureProvider
 	public Task<RenamePreparationResult> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(PrepareRenameAsync), [request, cancellationToken], Task.FromResult(RenamePreparationResult.Unsupported()));
 
-	public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetRenameEditsAsync), [request, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	public Task<RenameResult> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetRenameEditsAsync), [request, cancellationToken], Task.FromResult(RenameResult.Unsupported()));
 
-	public Task<WorkspaceEdit?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetFormattingEditsAsync), [request, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	public Task<IReadOnlyList<TextEdit>?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetFormattingEditsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<TextEdit>?>(null));
 
-	public Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetRangeFormattingEditsAsync), [request, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	public Task<IReadOnlyList<TextEdit>?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetRangeFormattingEditsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<TextEdit>?>(null));
 
-	public Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetOnTypeFormattingEditsAsync), [request, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetOnTypeFormattingEditsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<TextEdit>?>(null));
 
 	public Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetFoldingRangesAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<FoldingRange>?>(null));
@@ -232,15 +232,8 @@ internal sealed class StubFeatureProvider
 	public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri) =>
 		Run(nameof(GetSemanticTokens), [documentUri], SemanticTokensSnapshot.Empty);
 
-	public Task RequestSemanticTokensForRangeAsync(
-		DocumentUri documentUri,
-		int startOffset,
-		int endOffset,
-		CancellationToken cancellationToken = default
-	)
-	{
-		return Run(nameof(RequestSemanticTokensForRangeAsync), [documentUri, startOffset, endOffset, cancellationToken], Task.CompletedTask);
-	}
+	public Task RequestSemanticTokensForRangeAsync(DocumentUri documentUri, TextRange range, CancellationToken cancellationToken = default) =>
+		Run(nameof(RequestSemanticTokensForRangeAsync), [documentUri, range, cancellationToken], Task.CompletedTask);
 
 	public void OpenDocument(DocumentUri documentUri, string documentText, long? documentVersion = null) =>
 		Run<object?>(nameof(OpenDocument), [documentUri, documentText, documentVersion], null);
@@ -377,13 +370,13 @@ internal sealed class StubFeatureProvider
 	Task<WorkspaceSymbol> IWorkspaceSymbolResolver.ResolveAsync(WorkspaceSymbol symbol, CancellationToken cancellationToken) =>
 		Run(nameof(IWorkspaceSymbolResolver.ResolveAsync) + "WorkspaceSymbol", [symbol, cancellationToken], Task.FromResult(symbol));
 
-	IReadOnlyList<string> ICompletionTriggerCharacters.TriggerCharacters => Capabilities.CompletionTriggerCharacters;
+	IReadOnlyList<char> ICompletionTriggerCharacters.TriggerCharacters => TriggerCharacterConversion.ToCharacters(Capabilities.CompletionTriggerCharacters);
 
-	IReadOnlyList<string> ISignatureHelpTriggerCharacters.TriggerCharacters => Capabilities.SignatureHelpTriggerCharacters;
+	IReadOnlyList<char> ISignatureHelpTriggerCharacters.TriggerCharacters => TriggerCharacterConversion.ToCharacters(Capabilities.SignatureHelpTriggerCharacters);
 
-	IReadOnlyList<string> ISignatureHelpTriggerCharacters.RetriggerCharacters => Capabilities.SignatureHelpRetriggerCharacters;
+	IReadOnlyList<char> ISignatureHelpTriggerCharacters.RetriggerCharacters => TriggerCharacterConversion.ToCharacters(Capabilities.SignatureHelpRetriggerCharacters);
 
-	IReadOnlyList<string> IOnTypeFormattingTriggerCharacters.TriggerCharacters => Capabilities.OnTypeFormattingTriggerCharacters;
+	IReadOnlyList<char> IOnTypeFormattingTriggerCharacters.TriggerCharacters => TriggerCharacterConversion.ToCharacters(Capabilities.OnTypeFormattingTriggerCharacters);
 
 	private TResult Run<TResult>(string method, object?[] arguments, TResult fallback)
 	{

@@ -20,7 +20,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 	private static readonly TimeSpan s_waitTimeout = TimeSpan.FromSeconds(10);
 
 	[TestMethod]
-	public async Task RenameSymbolAsync_WhenUnsupported_ReturnsNullAndSendsNoRename()
+	public async Task RenameSymbolAsync_WhenUnsupported_IsUnsupportedAndSendsNoRename()
 	{
 		string workspaceRoot = TestPaths.Root;
 		string filePath = TestPaths.Script("test.test");
@@ -28,19 +28,19 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsRename = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		WorkspaceEdit? workspaceEdit = await provider.GetRenameEditsAsync(
+		RenameResult result = await provider.GetRenameEditsAsync(
 			new RenameRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "local value = 1", symbolOffset: 6, newName: "renamed"),
 			TestContext.CancellationToken
 		);
 
 		// The capability gate runs before document synchronization, so an unsupported request
 		// produces no traffic at all.
-		Assert.IsNull(workspaceEdit);
+		Assert.AreEqual(RenameResult.Unsupported(), result);
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 
 	[TestMethod]
-	public async Task RenameSymbolAsync_WhitespaceNewName_ReturnsNullWithoutSendingAnything()
+	public async Task RenameSymbolAsync_WhitespaceNewName_IsRejectedWithoutAMessageAndSendsNothing()
 	{
 		string workspaceRoot = TestPaths.Root;
 		string filePath = TestPaths.Script("test.test");
@@ -48,17 +48,17 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		WorkspaceEdit? workspaceEdit = await provider.GetRenameEditsAsync(
+		RenameResult result = await provider.GetRenameEditsAsync(
 			new RenameRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "local value = 1", symbolOffset: 6, newName: "   "),
 			TestContext.CancellationToken
 		);
 
-		Assert.IsNull(workspaceEdit);
+		Assert.AreEqual(RenameResult.Rejected(), result);
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 
 	[TestMethod]
-	public async Task RenameSymbolAsync_ADocumentThatIsNoFile_ReturnsNullWithoutSendingAnything()
+	public async Task RenameSymbolAsync_ADocumentThatIsNoFile_IsUnsupportedAndSendsNothing()
 	{
 		string workspaceRoot = TestPaths.Root;
 
@@ -67,12 +67,12 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		WorkspaceEdit? workspaceEdit = await provider.GetRenameEditsAsync(
+		RenameResult result = await provider.GetRenameEditsAsync(
 			new RenameRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "local value = 1", symbolOffset: 6, newName: "renamed"),
 			TestContext.CancellationToken
 		);
 
-		Assert.IsNull(workspaceEdit);
+		Assert.AreEqual(RenameResult.Unsupported(), result);
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 
@@ -126,7 +126,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		WorkspaceEdit? workspaceEdit = await provider.GetRenameEditsAsync(
+		WorkspaceEdit? workspaceEdit = (await provider.GetRenameEditsAsync(
 			new RenameRequest(
 				documentUri: TestDocumentUris.Of(filePath),
 				documentText: content,
@@ -135,7 +135,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 			),
 
 			TestContext.CancellationToken
-		);
+		)).Edit;
 
 		// The fake response populates both alternative edit representations; the structured
 		// documentChanges list wins so a real server's response cannot be applied twice.
@@ -202,7 +202,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		using FakeStatefulLanguageServerClient plainClient = CreateClient();
 		using LanguageServerFeatureProvider plain = TestProviders.Create([TestPaths.Root], plainClient);
 
-		Assert.IsNull(await plain.GetRenameEditsAsync(request, TestContext.CancellationToken));
+		Assert.AreEqual(RenameResult.FileOperationsWithheld(), await plain.GetRenameEditsAsync(request, TestContext.CancellationToken));
 
 		using FakeStatefulLanguageServerClient applyingClient = CreateClient();
 
@@ -212,7 +212,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 			new LanguageServerFeatureProviderOptions { ApplyResourceOperations = true }
 		);
 
-		WorkspaceEdit? workspaceEdit = await applying.GetRenameEditsAsync(request, TestContext.CancellationToken);
+		WorkspaceEdit? workspaceEdit = (await applying.GetRenameEditsAsync(request, TestContext.CancellationToken)).Edit;
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(2, workspaceEdit.Changes);
@@ -233,7 +233,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(Answer(serverVersion: 1));
 		await OpenAsync(provider, client, documentVersion: 7);
 
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(VersionedRequest(VersionedContent), CancellationToken.None);
+		WorkspaceEdit? edit = (await provider.GetRenameEditsAsync(VersionedRequest(VersionedContent), CancellationToken.None)).Edit;
 
 		Assert.AreEqual(7L, Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -256,7 +256,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 
 		await OpenAsync(provider, client, documentVersion: 7);
 
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(VersionedRequest(VersionedContent), CancellationToken.None);
+		WorkspaceEdit? edit = (await provider.GetRenameEditsAsync(VersionedRequest(VersionedContent), CancellationToken.None)).Edit;
 
 		// The edit addresses the text of version 7, so an applier that holds version 8 refuses it.
 		TextDocumentEdit documentEdit = Assert.ContainsSingle(edit?.DocumentEdits ?? []);
@@ -275,7 +275,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		await OpenAsync(provider, client, documentVersion: 7);
 
 		// The editor holds typing that the host has not published, so the request sends text that has no host version.
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(VersionedRequest(TypedContent), CancellationToken.None);
+		WorkspaceEdit? edit = (await provider.GetRenameEditsAsync(VersionedRequest(TypedContent), CancellationToken.None)).Edit;
 
 		Assert.AreEqual(long.MinValue, Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -289,7 +289,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(Answer(serverVersion: 1));
 		await OpenAsync(provider, client, documentVersion: null);
 
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(VersionedRequest(VersionedContent), CancellationToken.None);
+		WorkspaceEdit? edit = (await provider.GetRenameEditsAsync(VersionedRequest(VersionedContent), CancellationToken.None)).Edit;
 
 		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -303,7 +303,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(Answer(serverVersion: null));
 		await OpenAsync(provider, client, documentVersion: 7);
 
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(VersionedRequest(VersionedContent), CancellationToken.None);
+		WorkspaceEdit? edit = (await provider.GetRenameEditsAsync(VersionedRequest(VersionedContent), CancellationToken.None)).Edit;
 
 		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -326,6 +326,79 @@ public sealed class LanguageServerFeatureProviderRenameTests
 		);
 
 		await TestPolling.UntilAsync(() => provider.Composition.Context.Documents.GetHostVersion(newPath, version: 1) == 9L, s_waitTimeout);
+	}
+
+	[TestMethod]
+	public async Task ANullAnswer_IsNothingToChange_NotAFailure()
+	{
+		using FakeLanguageServerClient client = CreateVersionedClient();
+		client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(null);
+
+		Assert.AreEqual(RenameResult.NothingToChange(), await RenameAsync(client, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task ARejection_IsRejectedAndCarriesTheMessageOfTheServer()
+	{
+		using FakeLanguageServerClient client = CreateVersionedClient();
+
+		client.SendRequestHandler = (_, _, _) =>
+			throw new LanguageServerResponseErrorException(errorCode: -32602, message: "The new name is not a valid identifier", innerException: null);
+
+		Assert.AreEqual(RenameResult.Rejected("The new name is not a valid identifier"), await RenameAsync(client, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task ARejectionOfAMissingMethod_IsUnsupported()
+	{
+		using FakeLanguageServerClient client = CreateVersionedClient();
+
+		client.SendRequestHandler = (_, _, _) =>
+			throw new LanguageServerResponseErrorException(errorCode: -32601, message: "Unhandled method", innerException: null);
+
+		Assert.AreEqual(RenameResult.Unsupported(), await RenameAsync(client, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	[DataRow(-32801)]
+	[DataRow(-32800)]
+	public async Task ARequestTheServerDropped_IsFailed(int errorCode)
+	{
+		using FakeLanguageServerClient client = CreateVersionedClient();
+
+		client.SendRequestHandler = (_, _, _) =>
+			throw new LanguageServerResponseErrorException(errorCode, message: "Content modified", innerException: null);
+
+		Assert.AreEqual(RenameResult.Failed(), await RenameAsync(client, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task ARequestNobodyAnswered_IsFailed()
+	{
+		using FakeLanguageServerClient client = CreateVersionedClient();
+		client.SendRequestHandler = (_, _, _) => throw new OperationCanceledException();
+
+		Assert.AreEqual(RenameResult.Failed(), await RenameAsync(client, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task ACanceledToken_IsCanceled_AndSendsNothing()
+	{
+		using FakeLanguageServerClient client = CreateVersionedClient();
+		client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(null);
+
+		using var cancellation = new CancellationTokenSource();
+		await cancellation.CancelAsync();
+
+		Assert.AreEqual(RenameResult.Canceled(), await RenameAsync(client, cancellation.Token));
+		Assert.DoesNotContain(LspMethodNames.Rename, client.GetSentMethodNames());
+	}
+
+	private static async Task<RenameResult> RenameAsync(FakeLanguageServerClient client, CancellationToken cancellationToken)
+	{
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_versionedWorkspaceRoot], client);
+
+		return await provider.GetRenameEditsAsync(VersionedRequest(VersionedContent), cancellationToken).ConfigureAwait(false);
 	}
 
 	private static FakeLanguageServerClient CreateVersionedClient() => new() { IsReady = false, SupportsRename = true };

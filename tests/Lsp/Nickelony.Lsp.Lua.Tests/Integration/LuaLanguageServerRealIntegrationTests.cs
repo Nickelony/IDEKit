@@ -157,13 +157,15 @@ public sealed class LuaLanguageServerRealIntegrationTests
 	{
 		using var script = new LiveScript("symbols.lua", UpdatedContent);
 
-		IReadOnlyList<DocumentSymbol> documentSymbols = await TestPolling.WaitForAsync(
+		IReadOnlyList<DocumentSymbol>? documentSymbols = await TestPolling.WaitForAsync(
 			action: () => script.Provider.GetDocumentSymbolsAsync(script.FilePath, UpdatedContent, TestContext.CancellationToken),
-			isSatisfied: symbols => symbols.Any(symbol => string.Equals(symbol.Name, "updated_local", StringComparison.Ordinal)),
+			isSatisfied: symbols => symbols is not null && symbols.Any(symbol => string.Equals(symbol.Name, "updated_local", StringComparison.Ordinal)),
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected LuaLS to return document symbols for the opened document.",
-			describeLastResult: symbols => "Last symbol names: " + string.Join(", ", symbols.Select(symbol => symbol.Name))
+			describeLastResult: symbols => "Last symbol names: " + string.Join(", ", (symbols ?? []).Select(symbol => symbol.Name))
 		);
+
+		Assert.IsNotNull(documentSymbols);
 
 		DocumentSymbol localSymbol = documentSymbols.First(symbol => string.Equals(symbol.Name, "updated_local", StringComparison.Ordinal));
 
@@ -329,7 +331,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		using var script = new LiveScript("format.lua", content);
 
-		WorkspaceEdit? formatting = await TestPolling.WaitForAsync(
+		IReadOnlyList<TextEdit>? formatting = await TestPolling.WaitForAsync(
 			action: () =>
 				script.Provider.GetFormattingEditsAsync(
 					new FormattingRequest(
@@ -341,7 +343,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 					TestContext.CancellationToken
 				),
 
-			isSatisfied: edit => edit?.HasChanges == true,
+			isSatisfied: edits => edits is { Count: > 0 },
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected LuaLS to return formatting edits for the unformatted script.",
 			describeLastResult: _ => "No formatting edit was returned."
@@ -349,11 +351,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		Assert.IsNotNull(formatting);
 
-		// The edit names the document as the host did, and applying it indents each nesting level by the requested unit
-		// and normalizes the spacing of the seeded statements.
-		TextDocumentEdit documentEdit = Assert.ContainsSingle(formatting.DocumentEdits);
-
-		Assert.AreEqual(TestDocumentUris.Of(script.FilePath).ToString(), documentEdit.DocumentUri.ToString());
+		// Applying the edits indents each nesting level by the requested unit and normalizes the spacing of the seeded statements.
 
 		string[] expectedLines =
 		[
@@ -367,7 +365,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			"",
 		];
 
-		Assert.AreEqual(string.Join("\n", expectedLines), ApplyEdits(content, documentEdit.TextEdits).ReplaceLineEndings("\n"));
+		Assert.AreEqual(string.Join("\n", expectedLines), ApplyEdits(content, formatting).ReplaceLineEndings("\n"));
 	}
 
 	[TestMethod]
@@ -650,17 +648,19 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		);
 
 		WorkspaceEdit? workspaceEdit = await TestPolling.WaitForAsync(
-			action: () =>
-				provider.GetRenameEditsAsync(
-					new RenameRequest(
-						documentUri: TestDocumentUris.Of(filePath),
-						documentText: content,
-						symbolOffset: content.OffsetAt(new TextPosition(0, 8)),
-						newName: "renamed_value"
-					),
+			action: async () =>
+				(
+					await provider.GetRenameEditsAsync(
+						new RenameRequest(
+							documentUri: TestDocumentUris.Of(filePath),
+							documentText: content,
+							symbolOffset: content.OffsetAt(new TextPosition(0, 8)),
+							newName: "renamed_value"
+						),
 
-					TestContext.CancellationToken
-				),
+						TestContext.CancellationToken
+					)
+				).Edit,
 
 			isSatisfied: edit => edit?.HasChanges == true,
 			timeout: s_integrationTimeout,

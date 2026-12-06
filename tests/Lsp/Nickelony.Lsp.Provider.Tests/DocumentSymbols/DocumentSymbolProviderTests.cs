@@ -14,7 +14,7 @@ public sealed class DocumentSymbolProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new DocumentSymbolProvider(pipeline, TestProviderContext.Create(client: null)).GetDocumentSymbolsAsync(
-			new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, filterText: string.Empty),
+			new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document),
 			CancellationToken.None
 		);
 
@@ -36,7 +36,7 @@ public sealed class DocumentSymbolProviderTests
 		var pipeline = new RecordingDocumentRequestPipeline();
 
 		await new DocumentSymbolProvider(pipeline, TestProviderContext.Create(client: null)).GetDocumentSymbolsAsync(
-			new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, filterText: string.Empty),
+			new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document),
 			CancellationToken.None
 		);
 
@@ -52,23 +52,41 @@ public sealed class DocumentSymbolProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetDocumentSymbolsAsync_WithoutAResponse_ReturnsAnEmptyList()
+	public async Task GetDocumentSymbolsAsync_WithoutAResponse_HasNoAnswer()
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(
+		IReadOnlyList<DocumentSymbol>? symbols = await new DocumentSymbolProvider(
 			pipeline,
 			TestProviderContext.Create(client: null)
 		).GetDocumentSymbolsAsync(
-			new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, filterText: string.Empty),
+			new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document),
 			CancellationToken.None
 		);
 
+		Assert.IsNull(symbols);
+		Assert.IsNull(pipeline.SingleRequest.FallbackValue);
+	}
+
+	[TestMethod]
+	public async Task GetDocumentSymbolsAsync_ADocumentTheServerFoundNoSymbolsIn_ReturnsAnEmptyList()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline { Response = TestPayloads.Deserialize<DocumentSymbolResponse>(Array.Empty<object>()) };
+
+		IReadOnlyList<DocumentSymbol>? symbols = await new DocumentSymbolProvider(
+			pipeline,
+			TestProviderContext.Create(client: null)
+		).GetDocumentSymbolsAsync(
+			new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document),
+			CancellationToken.None
+		);
+
+		Assert.IsNotNull(symbols);
 		Assert.IsEmpty(symbols);
 	}
 
 	[TestMethod]
-	public async Task GetDocumentSymbolsAsync_KeepsOnlyTheSymbolsMatchingTheFilterText()
+	public async Task GetDocumentSymbolsAsync_AnswersTheWholeOutlineOfTheServer()
 	{
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
@@ -94,15 +112,18 @@ public sealed class DocumentSymbolProviderTests
 			),
 		};
 
-		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(
+		IReadOnlyList<DocumentSymbol>? symbols = await new DocumentSymbolProvider(
 			pipeline,
 			TestProviderContext.Create(client: null)
 		).GetDocumentSymbolsAsync(
-			new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, filterText: "alp"),
+			new DocumentSymbolRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document),
 			CancellationToken.None
 		);
 
-		Assert.AreEqual("alpha", Assert.ContainsSingle(symbols).Name);
+		// The request names no filter, so the provider answers every symbol and a host narrows them by name.
+		Assert.IsNotNull(symbols);
+		Assert.AreSequenceEqual(["alpha", "beta"], [.. symbols.Select(symbol => symbol.Name)]);
+		Assert.AreEqual("alpha", Assert.ContainsSingle(DocumentSymbolFilter.FilterByName(symbols, "alp")).Name);
 	}
 
 	[TestMethod]
@@ -142,15 +163,16 @@ public sealed class DocumentSymbolProviderTests
 			),
 		};
 
-		IReadOnlyList<DocumentSymbol> symbols = await new DocumentSymbolProvider(
+		IReadOnlyList<DocumentSymbol>? symbols = await new DocumentSymbolProvider(
 			pipeline,
 			TestProviderContext.Create(client: null)
 		).GetDocumentSymbolsAsync(
-			new DocumentSymbolRequest(TestDocumentUris.Of(filePath), Document, filterText: string.Empty),
+			new DocumentSymbolRequest(TestDocumentUris.Of(filePath), Document),
 			CancellationToken.None
 		);
 
 		// The pipeline hands the normalized path of the requested document, which decides which flat entry belongs to it.
+		Assert.IsNotNull(symbols);
 		Assert.AreEqual("alpha", Assert.ContainsSingle(symbols).Name);
 	}
 }

@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -58,8 +60,8 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	/// <summary>The cancellation tokens the controller passed to the provider, in order.</summary>
 	internal List<CancellationToken> RequestTokens { get; } = [];
 
-	/// <summary>The actions the controller passed to the apply-edit hook, in order.</summary>
-	internal List<CodeAction> Applied { get; } = [];
+	/// <summary>The edits the controller passed to the apply-edit hook, in order.</summary>
+	internal List<WorkspaceEdit> Applied { get; } = [];
 
 	/// <summary>The tokens the controller passed to the apply-edit hook, in order.</summary>
 	internal List<CancellationToken> ExecuteTokens { get; } = [];
@@ -75,17 +77,27 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	internal Func<CodeActionRequest, CancellationToken, Task<IReadOnlyList<CodeAction>>> RequestCodeActionsAsync { get; set; } =
 		static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([]);
 
-	/// <summary>Holds the apply-edit hook, which defaults to an immediately completing no-op.</summary>
-	internal Func<CodeAction, Task> ApplyEditAsync { get; set; } = static _ => Task.CompletedTask;
+	/// <summary>Holds the apply-edit hook, which defaults to an immediately completing hook that applies the edit.</summary>
+	internal Func<WorkspaceEdit, Task<bool>> ApplyEditAsync { get; set; } = static _ => Task.FromResult(true);
+
+	/// <summary>The edit that an item of <see cref="CreateItem"/> carries unless the test names another.</summary>
+	internal static WorkspaceEdit DefaultEdit { get; } =
+		new([new TextDocumentEdit(DocumentUri, [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x")])]);
 
 	/// <summary>Creates a code-action item for tests.</summary>
 	/// <param name="title">The action title.</param>
 	/// <param name="isPreferred">Whether the action is preferred.</param>
 	/// <param name="kind">The action kind.</param>
 	/// <param name="payload">The optional host payload.</param>
+	/// <param name="edit">The edit of the item, or <see langword="null"/> for <see cref="DefaultEdit"/>.</param>
 	/// <returns>The created item.</returns>
-	internal static CodeAction CreateItem(string title, bool isPreferred = false, string? kind = "quickfix", object? payload = null) =>
-		new(title, kind: kind, isPreferred: isPreferred, data: payload);
+	internal static CodeAction CreateItem(
+		string title,
+		bool isPreferred = false,
+		string? kind = "quickfix",
+		object? payload = null,
+		WorkspaceEdit? edit = null
+	) => new(title, edit ?? DefaultEdit, kind: kind, isPreferred: isPreferred, data: payload);
 
 	/// <summary>Creates a provider result of one default item, the shape most tests publish.</summary>
 	/// <returns>The result.</returns>
@@ -128,12 +140,12 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 				return BuildRequest(context);
 			},
 
-			ApplyEditAsync: (item, token) =>
+			ApplyEditAsync: (edit, token) =>
 			{
-				Applied.Add(item);
+				Applied.Add(edit);
 				ExecuteTokens.Add(token);
 
-				return ApplyEditAsync(item);
+				return ApplyEditAsync(edit);
 			}
 		);
 	}

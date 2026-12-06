@@ -24,13 +24,12 @@ namespace Nickelony.Samples;
 /// as a rename's does; see <see cref="SampleDocuments.ApplyEditAsync"/>. The controller resolves an action
 /// that a language server offered without an edit before the hook sees it, and refuses an action when the editor's
 /// text differs from the text it was requested for, so the hook applies the edit as it is. The language server runs
-/// the action's command after the hook returned, so an action with a command only has no edit for the hook to apply.
+/// the action's command after the hook applied the edit, and an action with a command only never reaches the hook.
 /// </remarks>
 internal sealed class SampleCodeActions : IDisposable
 {
 	private readonly TextEditor _editor;
 	private readonly DocumentUri _documentUri;
-	private readonly Func<WorkspaceEdit, Task> _applyEditAsync;
 	private readonly CodeActionController _controller;
 	private readonly CodeActionPresenter _presenter;
 
@@ -45,18 +44,17 @@ internal sealed class SampleCodeActions : IDisposable
 		TextEditor editor,
 		ICodeActionProvider provider,
 		DocumentUri documentUri,
-		Func<WorkspaceEdit, Task> applyEditAsync,
+		Func<WorkspaceEdit, Task<bool>> applyEditAsync,
 		ILogger? logger = null
 	)
 	{
 		_editor = editor;
 		_documentUri = documentUri;
-		_applyEditAsync = applyEditAsync;
 
 		_controller = CodeActionControllerFactory.Create(
 			editor: editor.GetCodeEditor(),
 			provider,
-			hooks: new CodeActionControllerHooks(BuildRequest, ApplyEditAsync: ApplyAsync),
+			hooks: new CodeActionControllerHooks(BuildRequest, ApplyEditAsync: (edit, _) => applyEditAsync(edit)),
 			logger: logger
 		);
 
@@ -85,12 +83,4 @@ internal sealed class SampleCodeActions : IDisposable
 	}
 
 	private CodeActionRequest BuildRequest(CodeActionEditorContext selection) => new(_documentUri, selection.GetText(), selection.Range);
-
-	/// <summary>Applies the edit of an action, which an action that carries only a command has none of.</summary>
-	/// <param name="action">The action the controller handed to the hook.</param>
-	/// <param name="applyEditAsync">Applies an edit to every document it names.</param>
-	internal static Task ApplyAsync(CodeAction action, Func<WorkspaceEdit, Task> applyEditAsync) =>
-		action.Edit is { } edit ? applyEditAsync(edit) : Task.CompletedTask;
-
-	private Task ApplyAsync(CodeAction action, CancellationToken cancellationToken) => ApplyAsync(action, _applyEditAsync);
 }

@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Provider.Abstractions;
@@ -21,11 +22,8 @@ public interface ISemanticTokensRangeTarget
 {
 	/// <summary>Requests the semantic tokens of one range of a tracked document.</summary>
 	/// <param name="documentUri">The document, which the provider tracks.</param>
-	/// <param name="startOffset">
-	/// The document offset where the range starts; an offset outside the document is clamped to it.
-	/// </param>
-	/// <param name="endOffset">
-	/// The document offset where the range ends; an offset outside the document is clamped to it.
+	/// <param name="range">
+	/// The range of the document to request; a part of it outside the document is clamped to the document.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
@@ -41,5 +39,5 @@ public interface ISemanticTokensRangeTarget
 	/// A newer range request for the same document cancels the one in flight. The request never cancels the refresh
 	/// of the whole document.
 	/// </remarks>
-	Task RequestSemanticTokensForRangeAsync(DocumentUri documentUri, int startOffset, int endOffset, CancellationToken cancellationToken = default);
+	Task RequestSemanticTokensForRangeAsync(DocumentUri documentUri, TextRange range, CancellationToken cancellationToken = default);
 }

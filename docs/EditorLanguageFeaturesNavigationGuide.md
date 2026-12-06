@@ -151,6 +151,9 @@ if (colorizer!.FindAt(editor.CaretOffset) is { } link)
 
 - The callback receives the target of the link and reports whether the host opened it. A host opens a `file`
   target in a tab and a web address in a browser, and answers `false` for a scheme it does not serve.
+- The token that `OpenAsync` takes reaches the resolver and the callback, linked with the lifetime of the
+  controller. The cancellation of the caller's token ends the task as canceled, and disposing the controller
+  cancels a running resolve or callback and answers `false`.
 - A click that holds the modifiers (Control, or Meta on macOS for Avalonia) over a link opens the link, and
   the editor never sees that press.
 - The definition navigation of `AttachGoToDefinitionOnClick` leaves such a click to the link, whichever of the two
@@ -176,7 +179,8 @@ if (colorizer!.FindAt(editor.CaretOffset) is { } link)
 `DocumentSymbolControllerFactory.Create` keeps the symbols of one document current. It asks an
 `IDocumentSymbolProvider` once on the dispatcher turn after its creation and again after each edit settles,
 and it publishes the last answer as `DocumentSymbolController.Snapshot`, a `DocumentSymbolSnapshot` that holds
-the symbols with the line map of the text they describe, and raises `Changed`. The features that read the
+the symbols with the line map of the text they describe, and raises `Changed`. A provider that has no answer returns
+`null`, and the snapshot keeps the symbols on show. The features that read the
 symbols of a document share one controller and so one request.
 
 `BreadcrumbsControllerFactory.Create` shows the symbol path of the caret in a `BreadcrumbBar`. It takes the
@@ -304,9 +308,10 @@ using IDisposable goToDefinitionOnClick = editor.TextArea.AttachGoToDefinitionOn
 - `GoToTypeDefinitionAsync` and `GoToDeclarationAsync` take an `ITypeDefinitionProvider` and an
   `IDeclarationProvider`, and they navigate the way `GoToDefinitionAsync` does, because the three requests
   carry one parameter set and answer with locations of one shape.
-- `GoToImplementationAsync` takes an `IImplementationProvider` and answers the list of locations. It navigates
-  only when the list holds exactly one location, so a host shows a longer list itself, as the sample does in
-  its references panel.
+- `GoToImplementationAsync` takes an `IImplementationProvider` and answers an `ImplementationNavigationResult`: the list of
+  locations and `Navigated`. It navigates only when the list holds exactly one location, and `Navigated` says whether that
+  navigation worked. A host shows the list itself when `Navigated` is `false` and the list is not empty, because the provider
+  answered several locations or the one location could not be reached, as the sample does in its references panel.
 
 Every entry point shares these rules:
 

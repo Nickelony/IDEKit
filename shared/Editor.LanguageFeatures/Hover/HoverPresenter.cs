@@ -1,6 +1,9 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIA
 using Avalonia;
@@ -67,13 +70,31 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// <description>
 /// With <see cref="HoverQuickFixHooks"/>, the popup of a diagnostic asks the host
 /// after it showed the popup whether the diagnostic has quick fixes, and adds a row below the content that opens
-/// them when it has. A popup without a diagnostic shows no row.
+/// them when it has. A popup without a diagnostic shows no row. A hook that throws is contained and logged
+/// as a warning through the logger of the presenter: no row shows for a fault of the question, and a fault of the
+/// opening leaves the popup closed.
 /// </description>
 /// </item>
 /// </list>
 /// </remarks>
-public sealed class HoverPresenter : IDisposable
+public sealed partial class HoverPresenter : IDisposable
 {
+	[LoggerMessage(
+		EventId = 1013,
+		EventName = "HoverQuickFixLookupFailed",
+		Level = LogLevel.Warning,
+		Message = "The host failed to say whether a diagnostic has quick fixes, so the hover shows no row for them."
+	)]
+	private static partial void LogQuickFixLookupFailed(ILogger logger, Exception exception);
+
+	[LoggerMessage(
+		EventId = 1014,
+		EventName = "HoverQuickFixOpenFailed",
+		Level = LogLevel.Warning,
+		Message = "The host failed to open the quick fixes of a diagnostic."
+	)]
+	private static partial void LogQuickFixOpenFailed(ILogger logger, Exception exception);
+
 	// A hide waits this long for the pointer to reach the popup, which a pointer crossing from the hovered text onto the popup needs. The delay is
 	// the default of the hiding delay of the hover in Visual Studio Code.
 	private static readonly TimeSpan s_hideGrace = TimeSpan.FromMilliseconds(300);
@@ -81,6 +102,7 @@ public sealed class HoverPresenter : IDisposable
 	private readonly Func<HoverInformation?, Diagnostic?, PopupContent?> _buildContent;
 	private readonly TextArea _textArea;
 	private readonly HoverQuickFixHooks? _quickFixHooks;
+	private readonly ILogger _logger;
 	private readonly string _quickFixLabel;
 	private readonly DispatcherDebouncer? _graceHide;
 	private readonly IDisposable? _pointerSubscription;
@@ -104,6 +126,7 @@ public sealed class HoverPresenter : IDisposable
 	/// The hooks that add the row of the quick fixes to the popup of a diagnostic,
 	/// or <see langword="null"/> for a popup that shows none.
 	/// </param>
+	/// <param name="logger">An optional logger for a fault of a quick-fix hook, which the presenter contains.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="textArea"/> or <paramref name="buildContent"/> is <see langword="null"/>.
 	/// </exception>
@@ -114,14 +137,16 @@ public sealed class HoverPresenter : IDisposable
 		TextArea textArea,
 		Func<HoverInformation?, Diagnostic?, PopupContent?> buildContent,
 		HoverPresentationOptions? presentation = null,
-		HoverQuickFixHooks? quickFixHooks = null
+		HoverQuickFixHooks? quickFixHooks = null,
+		ILogger? logger = null
 	)
 		: this(
 			textArea: textArea ?? throw new ArgumentNullException(nameof(textArea)),
 			buildContent: buildContent ?? throw new ArgumentNullException(nameof(buildContent)),
 			presentation,
 			quickFixHooks,
-			readsPointerOverPopup: null
+			readsPointerOverPopup: null,
+			logger
 		) { }
 
 	/// <param name="textArea">The text area whose hovers the popup shows.</param>
@@ -132,12 +157,14 @@ public sealed class HoverPresenter : IDisposable
 	/// Replaces the engine's answer to whether the pointer is over the popup, or <see langword="null"/> to ask
 	/// the engine.
 	/// </param>
+	/// <param name="logger">An optional logger for a fault of a quick-fix hook.</param>
 	internal HoverPresenter(
 		TextArea textArea,
 		Func<HoverInformation?, Diagnostic?, PopupContent?> buildContent,
 		HoverPresentationOptions? presentation,
 		HoverQuickFixHooks? quickFixHooks,
-		Func<bool>? readsPointerOverPopup
+		Func<bool>? readsPointerOverPopup,
+		ILogger? logger = null
 	)
 	{
 		presentation ??= HoverPresentationOptions.Default;
@@ -148,6 +175,7 @@ public sealed class HoverPresenter : IDisposable
 		_buildContent = buildContent;
 		_textArea = textArea;
 		_quickFixHooks = quickFixHooks;
+		_logger = logger ?? NullLogger.Instance;
 		_quickFixLabel = presentation.QuickFixLabel;
 
 		Popup = new FeaturePopupPresenter(
@@ -277,9 +305,10 @@ public sealed class HoverPresenter : IDisposable
 				.ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-		catch (Exception)
+		catch (Exception exception)
 		{
-			// A host that fails to answer shows no row, and the popup has no logger: the controllers of the library log their own failures.
+			// A host that fails to answer shows no row, and the fault is logged because nothing else observes this task.
+			LogQuickFixLookupFailed(_logger, exception);
 		}
 	}
 
@@ -290,7 +319,9 @@ public sealed class HoverPresenter : IDisposable
 			return;
 
 		Hide();
-		_ = hooks.TryOpenQuickFixes(diagnostic, origin);
+
+		// The popup is closed before the call and the presenter does not act on the answer, so a fault is all that is left to report.
+		CallbackContainment.TryRun(() => hooks.TryOpenQuickFixes(diagnostic, origin), exception => LogQuickFixOpenFailed(_logger, exception), out _);
 	}
 
 	private void CancelQuickFixRequest()

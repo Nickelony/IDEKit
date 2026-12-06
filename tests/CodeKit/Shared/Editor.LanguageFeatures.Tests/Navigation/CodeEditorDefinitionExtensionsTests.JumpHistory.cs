@@ -71,14 +71,14 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 	{
 		return AssertRecordsAJumpAsync(async editor =>
 		{
-			IReadOnlyList<DefinitionLocation> locations = await editor.GoToImplementationAsync(
+			ImplementationNavigationResult result = await editor.GoToImplementationAsync(
 				DocumentUri,
 				provider: new RelatedProvider(many: [LocationAt(3, 8)]),
 				offset: 0,
 				cancellationToken: TestContext.CancellationToken
 			);
 
-			return locations.Count == 1;
+			return result.Navigated;
 		});
 	}
 
@@ -104,14 +104,15 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 	{
 		using var host = JumpTestHost.Create();
 
-		IReadOnlyList<DefinitionLocation> locations = await host.Editor.GoToImplementationAsync(
+		ImplementationNavigationResult result = await host.Editor.GoToImplementationAsync(
 			DocumentUri,
 			provider: new RelatedProvider(many: [LocationAt(2, documentUri: DocumentUri), LocationAt(3, documentUri: DocumentUri)]),
 			offset: 0,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.HasCount(2, locations);
+		Assert.HasCount(2, result.Locations);
+		Assert.IsFalse(result.Navigated);
 		host.AssertUntouched();
 	}
 

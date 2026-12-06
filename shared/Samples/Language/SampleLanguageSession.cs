@@ -58,7 +58,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		BreadcrumbBar breadcrumbBar,
 		SampleTheme theme,
 		TimeSpan hoverDelay,
-		Func<WorkspaceEdit, Task> applyEditAsync,
+		Func<WorkspaceEdit, Task<bool>> applyEditAsync,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync = null,
 		ILogger? logger = null,
 		Func<DocumentUri, CancellationToken, Task<bool>>? openLinkAsync = null,

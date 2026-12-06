@@ -94,12 +94,17 @@ data only with the resolved item, such as the additional edits of an auto-import
 - A commit by a typed commit character never waits, because the character reaches the document right after the
   commit. It therefore commits the item as listed, unless the tooltip resolved it.
 - A host with its own completion data resolves the item with `ResolveAsync` and commits the item that it
-  returns. A host that builds the default adapter itself passes the timeout to its constructor.
+  returns. A host that builds the default adapter itself passes the `CompletionPresentationOptions` of its presenter to
+  the constructor, which reads `CommitResolveTimeout` and `ShowKind` from it. Such an adapter does not know when the
+  presenter is disposed, so a commit that waits for the resolve is not ended by the disposal; it ends when the resolve
+  completes or the timeout passes.
 
-The command of the committed item reaches the `RunCommandAsync` hook of `CompletionItemAdapterHooks` once the
-commit has applied the edits. A host passes the `ICodeActionCommandRunner` of its provider, which runs a
-command that the server executes. The adapter never awaits the task, and the host owns the failure of the
-command.
+The command of the committed item reaches the `TryRunCommandAsync` hook of `CompletionItemAdapterHooks` once the
+commit has applied the edits. A host passes the `TryRunAsync` method of the `ICodeActionCommandRunner` of its provider,
+which runs a command that the server executes. The hook receives a token that the disposal of the presenter cancels
+(`CancellationToken.None` for an adapter that a host builds itself), and the commit does not wait for the task. The
+adapter observes it: when it has a logger, it logs an answer of `false` and a fault as warnings, and it ignores the
+cancellation of the token.
 
 The label is the displayed content. The item's documentation text feeds the tooltip, and its priority feeds
 the editor's ranking. A snippet commit text is expanded with `SnippetExpander.Default` before it is inserted.
@@ -141,7 +146,7 @@ var hooks = new CompletionPresenterHooks
         GetImage = item => icons.For(item.Kind),
         CanCommit = item => item.RequestDocumentVersion == documentVersion,
         AdjustInsertion = (snapshot, offset, insertion) => Rewrite(snapshot, offset, insertion),
-        RunCommandAsync = command => provider.TryRunAsync(command)
+        TryRunCommandAsync = provider.TryRunAsync
     }
 };
 ```
@@ -245,9 +250,10 @@ Completion and signature help open on typed characters by default:
 - The scheduled request checks when it runs that the caret is still inside a word in a word scope, so a letter
   followed by a space within the delay requests nothing. `ScheduleRequest` requests at the caret without that
   check.
-- The trigger characters come from a provider that implements `ICompletionTriggerCharacters`.
-  `LanguageServerFeatureProvider` implements it from the server's negotiated capabilities, so the list is
-  empty until the session starts, and a character typed before then opens nothing.
+- The trigger characters come from a provider that implements `ICompletionTriggerCharacters`, which lists them
+  as `char` values. `LanguageServerFeatureProvider` implements it from the server's negotiated capabilities, and
+  keeps the entries of one character, the only ones a typed character can match. The list is empty until the session
+  starts, and a character typed before then opens nothing.
 - A server can announce characters that should not request, such as a space, a parenthesis or a quote. The
   default policy requests at once on each of them, so a host can change only the characters, by wrapping its
   provider in one that answers its own `TriggerCharacters`.

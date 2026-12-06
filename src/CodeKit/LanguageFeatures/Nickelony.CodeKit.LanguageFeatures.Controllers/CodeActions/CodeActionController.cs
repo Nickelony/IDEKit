@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.Editor.LineStatus;
 using Nickelony.CodeKit.Editor.Notifications;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
@@ -88,11 +89,19 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	)]
 	private static partial void LogCommandNotRun(ILogger logger, string command, string title);
 
+	[LoggerMessage(
+		EventId = 1035,
+		EventName = "CodeActionEditRefused",
+		Level = LogLevel.Warning,
+		Message = "The host refused the edit of the code action '{Title}', so its command did not run."
+	)]
+	private static partial void LogEditRefused(ILogger logger, string title);
+
 	private readonly ICodeActionEditorContextSource _contextSource;
 	private readonly IUiDispatcher _dispatcher;
 	private readonly ICodeActionProvider _provider;
 	private readonly Func<CodeActionEditorContext, CodeActionRequest?> _buildRequest;
-	private readonly Func<CodeAction, CancellationToken, Task> _applyEditAsync;
+	private readonly Func<WorkspaceEdit, CancellationToken, Task<bool>> _applyEditAsync;
 	private readonly ILogger _logger;
 	private readonly DispatcherDebouncer _debouncer;
 	private readonly RequestLifetime _lifetime = new();
@@ -188,11 +197,18 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the controller's dispatcher thread; the returned task faults.
 	/// </exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the request ran; the returned task is canceled.
+	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// The request discards a result that was still in flight when it started, even when the request itself concludes
 	/// without admitting a replacement (a vetoed context or a failing request builder), so a superseded request
 	/// can never publish after this call.
+	/// </para>
+	/// <para>
+	/// Only the cancellation of <paramref name="cancellationToken"/> propagates. A request that a newer request or a context change
+	/// superseded, <see cref="CancelInFlightRequest"/> and the disposal of the controller end the task normally.
 	/// </para>
 	/// <para>
 	/// The request states <see cref="CodeActionTriggerKind.Invoked"/> unless the request builder of the host states
@@ -210,6 +226,9 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 		_dispatcher.VerifyAccess();
 
+		// A token that is canceled before the call leaves the published state and the request in flight as they are.
+		cancellationToken.ThrowIfCancellationRequested();
+
 		_debouncer.Cancel();
 		await RequestActionsAsync(CodeActionTriggerKind.Invoked, cancellationToken).ConfigureAwait(true);
 	}
@@ -222,10 +241,16 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// The action to run, normally one of <see cref="Actions"/> or a descendant of one, without children:
 	/// a submenu has nothing to run and ends with <see cref="CodeActionRunOutcome.NotResolved"/>.
 	/// </param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the run; the resolver, the apply-edit hook and the command runner receive it linked with the
+	/// controller's lifetime, so the disposal of the controller cancels them too.
+	/// </param>
 	/// <returns>
 	/// A task that completes with the outcome after the action ran or was refused. A failure of the hook,
 	/// the resolution or the command is contained and logged instead of faulting the task, and the command does not run
-	/// after a failed hook.
+	/// after a failed hook or after a hook that refused the edit (<see cref="CodeActionRunOutcome.EditRefused"/>).
+	/// A run that <paramref name="cancellationToken"/> or the disposal of the controller stopped
+	/// reports <see cref="CodeActionRunOutcome.Canceled"/>, also when the token was canceled before the call.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="action"/> is <see langword="null"/>; the returned task faults.
@@ -239,13 +264,16 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// <description>
 	/// An action without an edit that carries provider data is resolved
 	/// through <see cref="ICodeActionResolver"/> first, once and only for this action, and the hook receives
-	/// the resolved action.
+	/// the edit of the resolved action. An action that has no edit even then skips the hook, and one that has no command
+	/// either, or that has only a command under a provider that cannot run commands, ends with
+	/// <see cref="CodeActionRunOutcome.NotResolved"/>.
 	/// </description>
 	/// </item>
 	/// <item>
 	/// <description>
 	/// A provider that implements <see cref="ICodeActionCommandRunner"/> runs the action's command
-	/// after the hook returned, so the command sees the edit applied.
+	/// after the hook applied the edit, so the command sees the edit applied. A hook that refuses the edit ends
+	/// the run with <see cref="CodeActionRunOutcome.EditRefused"/> and logs it, and the command does not run.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -266,7 +294,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// The host's edit pipeline stays the last guard for text that changes between the hook's start and its edit.
 	/// </para>
 	/// </remarks>
-	public async Task<CodeActionRunOutcome> RunAsync(CodeAction action)
+	public async Task<CodeActionRunOutcome> RunAsync(CodeAction action, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(action);
 
@@ -275,12 +303,15 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 		_dispatcher.VerifyAccess();
 
+		if (cancellationToken.IsCancellationRequested)
+			return CodeActionRunOutcome.Canceled;
+
 		if (!_running.Add(action))
 			return CodeActionRunOutcome.AlreadyRunning;
 
 		try
 		{
-			return await RunCoreAsync(action).ConfigureAwait(true);
+			return await RunCoreAsync(action, cancellationToken).ConfigureAwait(true);
 		}
 		finally
 		{
@@ -457,7 +488,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			// owns the slot, so a superseded failure cannot clear the newer state.
 			requestAdmitted = true;
 
-			await _lifetime
+			RequestOutcome outcome = await _lifetime
 				.RunAsync(
 					state: providerRequest,
 					computeAsync: _provider.GetCodeActionsAsync,
@@ -480,13 +511,18 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 					cancellationToken: cancellationToken
 				)
 				.ConfigureAwait(true);
+
+			// The lifetime reports a canceled caller token as Canceled, like CancelInFlightRequest, which only the token tells apart. The token of
+			// the caller propagates (C21), and the rest of the cancellations stay contained (C7).
+			if (outcome == RequestOutcome.Canceled && !_lifetime.IsDisposed)
+				cancellationToken.ThrowIfCancellationRequested();
 		}
-		catch (OperationCanceledException)
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
 		{
 			// A superseded request reports cancellation, not a failure; the superseding context has
 			// already scheduled its own refresh.
 		}
-		catch (Exception exception)
+		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
 			if (_lifetime.IsDisposed || failureReported)
 				return;
@@ -507,9 +543,11 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		}
 	}
 
-	private async Task<CodeActionRunOutcome> RunCoreAsync(CodeAction action)
+	private async Task<CodeActionRunOutcome> RunCoreAsync(CodeAction action, CancellationToken cancellationToken)
 	{
-		CancellationToken cancellationToken = _lifetime.LifetimeToken;
+		// The disposal of the controller cancels the resolver, the hook and the runner, and so does the caller's own token.
+		using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.LifetimeToken);
+		CancellationToken linkedToken = linkedCancellation.Token;
 
 		// A submenu has nothing of its own to run; its children do.
 		if (action.Children.Count > 0)
@@ -532,9 +570,9 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		{
 			try
 			{
-				resolved = await resolver.ResolveAsync(action, cancellationToken).ConfigureAwait(true);
+				resolved = await resolver.ResolveAsync(action, linkedToken).ConfigureAwait(true);
 			}
-			catch (OperationCanceledException) when (_lifetime.IsDisposed)
+			catch (OperationCanceledException) when (IsStopped(linkedToken))
 			{
 				return CodeActionRunOutcome.Canceled;
 			}
@@ -544,7 +582,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 				return CodeActionRunOutcome.NotResolved;
 			}
 
-			if (_lifetime.IsDisposed)
+			if (IsStopped(linkedToken))
 				return CodeActionRunOutcome.Canceled;
 
 			// The user can type while the provider computes the edit, and the edit addresses the text the action was offered for.
@@ -553,43 +591,43 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 				LogStale(_logger, CutForLog(action.Title));
 				return CodeActionRunOutcome.Stale;
 			}
-
-			if (resolved.Edit is null && resolved.Command is null)
-			{
-				LogNotResolved(_logger, CutForLog(action.Title));
-				return CodeActionRunOutcome.NotResolved;
-			}
 		}
 
-		try
+		// An action without an edit and without a command has nothing for the hook or the runner to do.
+		if (resolved.Edit is null && resolved.Command is null)
 		{
-			await _applyEditAsync(resolved, cancellationToken).ConfigureAwait(true);
-		}
-		catch (OperationCanceledException) when (_lifetime.IsDisposed)
-		{
-			return CodeActionRunOutcome.Canceled;
-		}
-		catch (Exception exception)
-		{
-			LogHostCallbackFailed(_logger, exception);
-			return CodeActionRunOutcome.HookFailed;
+			LogNotResolved(_logger, CutForLog(action.Title));
+			return CodeActionRunOutcome.NotResolved;
 		}
 
-		if (resolved.Command is not { } command || _provider is not ICodeActionCommandRunner runner)
+		if (resolved.Edit is { } edit && await ApplyEditAsync(edit, action, linkedToken).ConfigureAwait(true) is { } failure)
+			return failure;
+
+		if (resolved.Command is not { } command)
 			return CodeActionRunOutcome.Completed;
 
-		if (_lifetime.IsDisposed)
+		// A provider that cannot run commands leaves an action that only has one with nothing to do, and an edit it did apply stands.
+		if (_provider is not ICodeActionCommandRunner runner)
+		{
+			if (resolved.Edit is not null)
+				return CodeActionRunOutcome.Completed;
+
+			LogNotResolved(_logger, CutForLog(action.Title));
+			return CodeActionRunOutcome.NotResolved;
+		}
+
+		if (IsStopped(linkedToken))
 			return CodeActionRunOutcome.Canceled;
 
 		try
 		{
-			if (await runner.TryRunAsync(command, cancellationToken).ConfigureAwait(true))
+			if (await runner.TryRunAsync(command, linkedToken).ConfigureAwait(true))
 				return CodeActionRunOutcome.Completed;
 
 			LogCommandNotRun(_logger, CutForLog(command.Name), CutForLog(action.Title));
 			return CodeActionRunOutcome.CommandFailed;
 		}
-		catch (OperationCanceledException) when (_lifetime.IsDisposed)
+		catch (OperationCanceledException) when (IsStopped(linkedToken))
 		{
 			return CodeActionRunOutcome.Canceled;
 		}
@@ -599,6 +637,39 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			return CodeActionRunOutcome.CommandFailed;
 		}
 	}
+
+	// Hands the edit of the action to the host with the linked token of the run, and reports why the run must end, or null when the host applied the edit.
+	private async Task<CodeActionRunOutcome?> ApplyEditAsync(WorkspaceEdit edit, CodeAction action, CancellationToken cancellationToken)
+	{
+		bool applied;
+
+		try
+		{
+			applied = await _applyEditAsync(edit, cancellationToken).ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (IsStopped(cancellationToken))
+		{
+			return CodeActionRunOutcome.Canceled;
+		}
+		catch (Exception exception)
+		{
+			LogHostCallbackFailed(_logger, exception);
+			return CodeActionRunOutcome.HookFailed;
+		}
+
+		if (applied)
+			return null;
+
+		// A hook that stopped because of the cancellation did not refuse the edit.
+		if (IsStopped(cancellationToken))
+			return CodeActionRunOutcome.Canceled;
+
+		LogEditRefused(_logger, CutForLog(action.Title));
+		return CodeActionRunOutcome.EditRefused;
+	}
+
+	// A run ends as Canceled, not with an exception (C21), when its linked token says that the caller canceled it or the controller was disposed.
+	private bool IsStopped(CancellationToken cancellationToken) => _lifetime.IsDisposed || cancellationToken.IsCancellationRequested;
 
 	private void ReportHostCallbackFault(Exception exception) => LogHostCallbackFailed(_logger, exception);
 

@@ -4,13 +4,16 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Verifies the code-action editor-state context: storage, offset-only equality, and construction guards.
+/// Verifies the code-action editor-state context: storage, equality over the snapshot reference and the offsets, and construction guards.
 /// </summary>
 [TestClass]
 public sealed class CodeActionEditorContextTests
 {
 	private static CodeActionEditorContext Create(string text = "text", int caretOffset = 2, TextRange? selection = null) =>
-		new(new StringTextSnapshot(text), caretOffset, selection ?? new TextRange(1, 2));
+		Create(new StringTextSnapshot(text), caretOffset, selection);
+
+	private static CodeActionEditorContext Create(ITextSnapshot snapshot, int caretOffset = 2, TextRange? selection = null) =>
+		new(snapshot, caretOffset, selection ?? new TextRange(1, 2));
 
 	[TestMethod]
 	public void Constructor_StoresEditorState()
@@ -24,23 +27,30 @@ public sealed class CodeActionEditorContextTests
 	}
 
 	[TestMethod]
-	public void Equality_ComparesOffsetsOnly()
+	public void Equality_ComparesTheSnapshotByReferenceAndTheOffsets()
 	{
-		CodeActionEditorContext context = Create();
+		var snapshot = new StringTextSnapshot("text");
+		CodeActionEditorContext context = Create(snapshot);
 
-		Assert.AreEqual(context, Create());
-		Assert.AreNotEqual(context, Create(caretOffset: 3));
-		Assert.AreNotEqual(context, Create(selection: new TextRange(0, 3)));
-		Assert.AreNotEqual(context, Create(selection: new TextRange(1, 3)));
+		Assert.AreEqual(context, Create(snapshot));
+		Assert.AreEqual(context.GetHashCode(), Create(snapshot).GetHashCode());
+		Assert.IsTrue(context == Create(snapshot));
+		Assert.IsFalse(context != Create(snapshot));
+
+		Assert.AreNotEqual(context, Create(snapshot, caretOffset: 3));
+		Assert.AreNotEqual(context, Create(snapshot, selection: new TextRange(0, 3)));
+		Assert.AreNotEqual(context, Create(snapshot, selection: new TextRange(1, 3)));
 	}
 
 	[TestMethod]
-	public void Equality_ExcludesTheSnapshot()
+	public void Equality_ContextsOverDifferentSnapshotsAreUnequal_EvenForTheSameTextAndOffsets()
 	{
 		CodeActionEditorContext context = Create();
 
-		Assert.AreEqual(context, Create(text: "other"));
-		Assert.AreEqual(context.GetHashCode(), Create(text: "other").GetHashCode());
+		Assert.AreNotEqual(context, Create(text: "text"));
+		Assert.AreNotEqual(context, Create(text: "other"));
+		Assert.IsTrue(context != Create(text: "text"));
+		Assert.IsFalse(context == Create(text: "text"));
 	}
 
 	[TestMethod]

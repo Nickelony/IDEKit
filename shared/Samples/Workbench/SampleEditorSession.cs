@@ -22,7 +22,7 @@ namespace Nickelony.Samples;
 /// </summary>
 internal sealed class SampleEditorSession : IDisposable
 {
-	private readonly Func<WorkspaceEdit, Task> _applyEditAsync;
+	private readonly Func<WorkspaceEdit, Task<bool>> _applyEditAsync;
 	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _tryNavigateToOtherDocumentAsync;
 	private readonly Func<DocumentUri, CancellationToken, Task<bool>>? _openLinkAsync;
 	private readonly Action<string>? _runCommand;
@@ -66,7 +66,7 @@ internal sealed class SampleEditorSession : IDisposable
 		IBookmarkStore bookmarkStore,
 		SampleLanguageFeatures features,
 		TimeSpan hoverDelay,
-		Func<WorkspaceEdit, Task> applyEditAsync,
+		Func<WorkspaceEdit, Task<bool>> applyEditAsync,
 		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync = null,
 		ILogger? logger = null,
 		Func<DocumentUri, CancellationToken, Task<bool>>? openLinkAsync = null,

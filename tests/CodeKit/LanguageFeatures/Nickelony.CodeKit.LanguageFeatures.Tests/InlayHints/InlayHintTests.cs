@@ -54,14 +54,20 @@ public sealed class InlayHintTests
 	}
 
 	[TestMethod]
-	public void RefreshEventArgs_NameExactlyOneFeature()
+	public void RefreshEventArgs_NameADefinedFeature()
 	{
-		Assert.AreEqual(FeatureRefreshKinds.CodeLenses, new FeatureRefreshRequestedEventArgs(FeatureRefreshKinds.CodeLenses).Kind);
+		foreach (FeatureRefreshKind kind in Enum.GetValues<FeatureRefreshKind>())
+			Assert.AreEqual(kind, new FeatureRefreshRequestedEventArgs(kind).Kind);
+	}
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new FeatureRefreshRequestedEventArgs(FeatureRefreshKinds.None));
+	[TestMethod]
+	public void RefreshEventArgs_RejectTheDefaultKindAndAnUndefinedNumber()
+	{
+		// No member has the value 0, so a default kind names no feature.
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new FeatureRefreshRequestedEventArgs(default));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new FeatureRefreshRequestedEventArgs((FeatureRefreshKind)99));
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			_ = new FeatureRefreshRequestedEventArgs(FeatureRefreshKinds.InlayHints | FeatureRefreshKinds.CodeLenses)
-		);
+		// The members are numbers and not bits, so the combination of two of them is the number of a third or of none.
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new FeatureRefreshRequestedEventArgs(FeatureRefreshKind.InlayHints | (FeatureRefreshKind)4));
 	}
 }

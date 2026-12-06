@@ -159,7 +159,7 @@ code of a file next to one for its markup. `CompositeLanguageServerFeatureProvid
 ```csharp
 using var provider = new CompositeLanguageServerFeatureProvider([roslyn, linter]);
 
-formatting.AttachOnTypeFormatting(editor, provider, documentUri, optionsFactory);
+formatting.AttachOnTypeFormatting(editor, documentUri, provider, optionsFactory);
 ```
 
 **The controllers keep one provider each.** Every controller and service of an editor binding takes one
@@ -285,8 +285,12 @@ These rules hold for every language package, whichever server answers.
   be read is dropped alone, and a `codeDescription.href` that is no absolute URI leaves no link.
 - **A profile can mark deprecated codes.** `DiagnosticMappingPolicy.DeprecatedCodes` lists the codes of a
   server that reports a deprecated symbol without the deprecated tag, and the provider adds the tag for them.
-- **A rename with a blank new name returns `null` without a request.**
-- **Formatting returns the server's edits as one `WorkspaceEdit`, or `null` when the server returns none.**
+- **A rename with a blank new name is `Rejected` without a request.** The result of a rename tells why there is no edit: a
+  server's rejection is `Rejected` with its message, and an edit with file operations that the host did not ask for is
+  `FileOperationsWithheld`.
+- **Formatting returns the server's edits as a list of `TextEdit`.** They address the document of the request, so they
+  name no document. An empty list says that the document needs no change, and `null` says that the server does not format or
+  gave no answer.
 - **A code-action request sends the diagnostics it names in `CodeActionRequest.Diagnostics`, whatever the
   cache holds.** A request that names none sends the cached diagnostics that intersect its range, so a
   server's diagnostic quick fixes stay reachable.

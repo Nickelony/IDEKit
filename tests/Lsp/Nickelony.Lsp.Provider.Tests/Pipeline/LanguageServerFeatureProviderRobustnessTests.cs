@@ -60,17 +60,6 @@ public sealed class LanguageServerFeatureProviderRobustnessTests
 				cancellationTokenSource.Token
 			),
 
-			provider.GetRenameEditsAsync(
-				new RenameRequest(
-					documentUri: TestDocumentUris.Of(filePath),
-					documentText: content,
-					symbolOffset: content.OffsetAt(new TextPosition(0, 0)),
-					newName: "renamed"
-				),
-
-				cancellationTokenSource.Token
-			),
-
 			provider.GetFormattingEditsAsync(
 				new FormattingRequest(TestDocumentUris.Of(filePath), content, new FormattingOptions { TabSize = 4, InsertSpaces = true }),
 				cancellationTokenSource.Token
@@ -81,6 +70,22 @@ public sealed class LanguageServerFeatureProviderRobustnessTests
 
 		for (int i = 0; i < canceledRequests.Length; i++)
 			await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => canceledRequests[i]).ConfigureAwait(false);
+
+		// A request whose result states its outcome answers the canceled outcome instead of throwing.
+		RenameResult renamed = await provider
+			.GetRenameEditsAsync(
+				new RenameRequest(
+					documentUri: TestDocumentUris.Of(filePath),
+					documentText: content,
+					symbolOffset: content.OffsetAt(new TextPosition(0, 0)),
+					newName: "renamed"
+				),
+
+				cancellationTokenSource.Token
+			)
+			.ConfigureAwait(false);
+
+		Assert.AreEqual(RenameResult.Canceled(), renamed);
 
 		Assert.AreEqual(0, client.StartCallCount);
 		Assert.IsEmpty(client.GetSentMethodNames());

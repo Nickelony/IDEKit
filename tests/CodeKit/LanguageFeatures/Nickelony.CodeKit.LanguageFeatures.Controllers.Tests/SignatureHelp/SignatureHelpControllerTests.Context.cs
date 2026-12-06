@@ -34,13 +34,13 @@ public sealed partial class SignatureHelpControllerTests
 		await controller.RequestAsync(
 			offset: 5,
 			triggerKind: SignatureHelpTriggerKind.TriggerCharacter,
-			triggerCharacter: "(",
+			triggerCharacter: '(',
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		Assert.HasCount(1, host.Contexts);
 		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, host.Contexts[0].TriggerKind);
-		Assert.AreEqual("(", host.Contexts[0].TriggerCharacter);
+		Assert.AreEqual<char?>('(', host.Contexts[0].TriggerCharacter);
 	}
 
 	[TestMethod]
@@ -110,13 +110,13 @@ public sealed partial class SignatureHelpControllerTests
 			}
 		);
 
-		controller.ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, "(");
+		controller.ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, '(');
 
 		host.Dispatcher.Advance(TimeSpan.FromMilliseconds(1.0));
 
 		// The debounced request runs at the current caret offset and reports the supplied trigger data.
 		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, host.Contexts[0].TriggerKind);
-		Assert.AreEqual("(", host.Contexts[0].TriggerCharacter);
+		Assert.AreEqual<char?>('(', host.Contexts[0].TriggerCharacter);
 		Assert.AreSequenceEqual([5], host.RequestOffsets);
 	}
 }

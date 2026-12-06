@@ -34,10 +34,9 @@ public sealed class RoslynOnTypeFormattingProviderTests
 
 		var roslyn = new RoslynOnTypeFormattingProvider(provider);
 
-		WorkspaceEdit edit = await AskAsync(roslyn, "/") ?? throw new InvalidOperationException("The provider answered no edit.");
+		IReadOnlyList<TextEdit> edits = await AskAsync(roslyn, '/') ?? throw new InvalidOperationException("The provider answered no edit.");
 
-		TextDocumentEdit documentEdit = Assert.IsInstanceOfType<TextDocumentEdit>(Assert.ContainsSingle(edit.Changes));
-		TextEdit textEdit = Assert.ContainsSingle(documentEdit.TextEdits);
+		TextEdit textEdit = Assert.ContainsSingle(edits);
 
 		// The server writes at the caret, after the three slashes, and the text keeps the indentation the server wrote.
 		Assert.AreEqual(new TextPositionRange(new TextPosition(2, 7), new TextPosition(2, 7)), textEdit.Range);
@@ -61,12 +60,24 @@ public sealed class RoslynOnTypeFormattingProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetOnTypeFormattingEditsAsync_AnAnswerThatWritesNothing_ReturnsNull()
+	public async Task GetOnTypeFormattingEditsAsync_AnAnswerThatIsNull_ReturnsNull()
 	{
 		using FakeStatefulLanguageServerClient client = CreateClient(JsonSerializer.SerializeToElement<object?>(null), out _);
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		Assert.IsNull(await AskAsync(new RoslynOnTypeFormattingProvider(provider), "'"));
+		Assert.IsNull(await AskAsync(new RoslynOnTypeFormattingProvider(provider), '\''));
+	}
+
+	[TestMethod]
+	public async Task GetOnTypeFormattingEditsAsync_AnAnswerThatHoldsNoEdit_ReturnsAnEmptyList()
+	{
+		using FakeStatefulLanguageServerClient client = CreateClient(JsonSerializer.SerializeToElement(new { _vs_textEdit = (object?)null }), out _);
+		using LanguageServerFeatureProvider provider = CreateProvider(client);
+
+		IReadOnlyList<TextEdit>? edits = await AskAsync(new RoslynOnTypeFormattingProvider(provider), '\'');
+
+		Assert.IsNotNull(edits);
+		Assert.IsEmpty(edits);
 	}
 
 	[TestMethod]
@@ -76,7 +87,7 @@ public sealed class RoslynOnTypeFormattingProviderTests
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
 		// The provider the wrapper holds answers the character, and the fake server advertises no on-type formatting, so nothing goes out.
-		Assert.IsNull(await AskAsync(new RoslynOnTypeFormattingProvider(provider), ";"));
+		Assert.IsNull(await AskAsync(new RoslynOnTypeFormattingProvider(provider), ';'));
 		Assert.IsEmpty(sent);
 	}
 
@@ -89,12 +100,32 @@ public sealed class RoslynOnTypeFormattingProviderTests
 		IOnTypeFormattingTriggerCharacters characters = new RoslynOnTypeFormattingProvider(provider);
 
 		Assert.AreSequenceEqual(
-			["'", "/", "\n", "\""],
-			[.. characters.TriggerCharacters],
+			['\'', '/', '\n', '"'],
+			characters.TriggerCharacters,
 			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
 		);
 
 		Assert.AreSequenceEqual(RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters, characters.TriggerCharacters);
+	}
+
+	[TestMethod]
+	public async Task GetOnTypeFormattingEditsAsync_AnAnswerWhoseRangeEndsBeforeItStarts_ReturnsNull()
+	{
+		JsonElement reversed = JsonSerializer.SerializeToElement(
+			new
+			{
+				_vs_textEdit = new
+				{
+					range = new { start = new { line = 2, character = 5 }, end = new { line = 1, character = 0 } },
+					newText = "x",
+				},
+			}
+		);
+
+		using FakeStatefulLanguageServerClient client = CreateClient(reversed, out _);
+		using LanguageServerFeatureProvider provider = CreateProvider(client);
+
+		Assert.IsNull(await AskAsync(new RoslynOnTypeFormattingProvider(provider), '/'));
 	}
 
 	[TestMethod]
@@ -192,7 +223,7 @@ public sealed class RoslynOnTypeFormattingProviderTests
 		return provider;
 	}
 
-	private Task<WorkspaceEdit?> AskAsync(RoslynOnTypeFormattingProvider provider, string character)
+	private Task<IReadOnlyList<TextEdit>?> AskAsync(RoslynOnTypeFormattingProvider provider, char character)
 	{
 		return provider.GetOnTypeFormattingEditsAsync(
 			new OnTypeFormattingRequest(

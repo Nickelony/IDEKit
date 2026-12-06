@@ -22,16 +22,15 @@ public sealed class WordDocumentHighlightProvider : IDocumentHighlightProvider
 	private readonly Regex? _wordPattern;
 	private readonly StringComparison _comparison;
 
-	/// <param name="wordPattern">
-	/// The pattern of a word, or <see langword="null"/> for a run of letters, digits and underscores.
+	/// <param name="options">
+	/// The options of the provider, or <see langword="null"/> for <see cref="WordDocumentHighlightOptions.Default"/>.
 	/// </param>
-	/// <param name="ignoreCase">
-	/// Whether words that differ only in case are one word; defaults to <see langword="false"/>.
-	/// </param>
-	public WordDocumentHighlightProvider(Regex? wordPattern = null, bool ignoreCase = false)
+	public WordDocumentHighlightProvider(WordDocumentHighlightOptions? options = null)
 	{
-		_wordPattern = wordPattern;
-		_comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+		options ??= WordDocumentHighlightOptions.Default;
+
+		_wordPattern = options.WordPattern;
+		_comparison = options.IgnoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 	}
 
 	/// <inheritdoc/>

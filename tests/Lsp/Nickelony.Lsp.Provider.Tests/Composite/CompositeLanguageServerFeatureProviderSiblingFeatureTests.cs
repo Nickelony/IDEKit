@@ -569,7 +569,7 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 		var composite = new CompositeLanguageServerFeatureProvider([member]);
 
 		var senders = new List<object?>();
-		var kinds = new List<FeatureRefreshKinds>();
+		var kinds = new List<FeatureRefreshKind>();
 
 		composite.FeatureRefreshRequested += (sender, eventArgs) =>
 		{
@@ -577,13 +577,13 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 			kinds.Add(eventArgs.Kind);
 		};
 
-		member.RaiseFeatureRefreshRequested(member, new FeatureRefreshRequestedEventArgs(FeatureRefreshKinds.CodeLenses));
+		member.RaiseFeatureRefreshRequested(member, new FeatureRefreshRequestedEventArgs(FeatureRefreshKind.CodeLenses));
 
 		Assert.AreSame(composite, Assert.ContainsSingle(senders));
-		Assert.AreEqual(FeatureRefreshKinds.CodeLenses, Assert.ContainsSingle(kinds));
+		Assert.AreEqual(FeatureRefreshKind.CodeLenses, Assert.ContainsSingle(kinds));
 
 		composite.Dispose();
-		member.RaiseFeatureRefreshRequested(member, new FeatureRefreshRequestedEventArgs(FeatureRefreshKinds.InlayHints));
+		member.RaiseFeatureRefreshRequested(member, new FeatureRefreshRequestedEventArgs(FeatureRefreshKind.InlayHints));
 
 		Assert.HasCount(1, kinds);
 	}

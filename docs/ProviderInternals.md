@@ -83,13 +83,13 @@ holds the facade, the provider partials and the types that compose them. `Watchi
 directly in that folder, and `Watching/Changes` is a folder of its own.
 
 A feature folder, such as `Completion/`, `Hover/` or `Navigation/`, holds the internal provider of that
-feature, its response parser and its converters. `Markup/` and `Ranges/` hold only the rules that several
-features share. `Composite/` holds the provider that serves a document from several providers. It talks to
-them only through the provider contract, so it names no other folder.
+feature, its response parser and its converters. `Markup/`, `Ranges/` and `TriggerCharacters/` hold only the rules
+that several features share. `Composite/` holds the provider that serves a document from several providers. It talks to
+them only through the provider contract, so it names no feature folder, only the shared rules of `TriggerCharacters/`.
 
 ```text
-ClientCapabilities, Composite, Globs, Markup, Ranges, Tracking
-Editing
+ClientCapabilities, Globs, Markup, Ranges, Tracking, TriggerCharacters
+Composite, Editing
 (root)
 Scheduling, Session
 Lifecycle, Watching/Changes

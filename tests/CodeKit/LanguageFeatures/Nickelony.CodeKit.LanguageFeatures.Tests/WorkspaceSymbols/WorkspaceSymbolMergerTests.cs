@@ -83,7 +83,7 @@ public sealed class WorkspaceSymbolMergerTests
 	}
 
 	[TestMethod]
-	public async Task MergeAsync_ASymbolThatOneProviderListsTwice_IsListedOnce()
+	public async Task MergeAsync_ASymbolThatOneProviderListsTwice_StaysTwoUnderUniqueKeys()
 	{
 		var server = new RecordingWorkspaceSymbolProvider(
 			Symbol(name: "helperRun", kind: DocumentSymbolKind.Variable, path: "main.lua", line: 4),
@@ -92,7 +92,28 @@ public sealed class WorkspaceSymbolMergerTests
 
 		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server], new DocumentIdentityPolicy()), "helper");
 
-		Assert.HasCount(1, merged.Entries);
+		Assert.AreSequenceEqual(["Variable||helperRun|4:2", "Variable||helperRun|4:2|#2"], [.. merged.Entries.Select(entry => entry.Key)]);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_TheDuplicateRuleHoldsAcrossProvidersOnly_SoALaterProviderLeavesOutWhatAnEarlierOneListed()
+	{
+		var first = new RecordingWorkspaceSymbolProvider(
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua"),
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua")
+		);
+
+		var second = new RecordingWorkspaceSymbolProvider(
+			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua"),
+			Symbol(name: "Other", kind: DocumentSymbolKind.Class, path: "util.lua")
+		);
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([first, second], new DocumentIdentityPolicy()));
+
+		Assert.AreSequenceEqual(["Util", "Util", "Other"], Names(merged));
+		Assert.AreSame(first, merged.Entries[0].Provider);
+		Assert.AreSame(first, merged.Entries[1].Provider);
+		Assert.AreSame(second, merged.Entries[2].Provider);
 	}
 
 	[TestMethod]
@@ -121,7 +142,7 @@ public sealed class WorkspaceSymbolMergerTests
 	}
 
 	[TestMethod]
-	public async Task MergeAsync_TwoSymbolsWithoutARange_AreDuplicatesWhenTheyAreAlikeOtherwise()
+	public async Task MergeAsync_TwoSymbolsWithoutARange_BothStayAndTakeUniqueKeys()
 	{
 		var server = new RecordingWorkspaceSymbolProvider(
 			Symbol("Util", DocumentSymbolKind.Class, "util.lua"),
@@ -131,7 +152,40 @@ public sealed class WorkspaceSymbolMergerTests
 
 		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([server], new DocumentIdentityPolicy()));
 
-		Assert.HasCount(2, merged.Entries);
+		// The keys of the symbols that a provider lists alike are told apart by an occurrence suffix, so a row keyed by a key has one symbol.
+		Assert.AreSequenceEqual(["Class||Util|?", "Class||Util|?|#2", "Class||Util|0:2"], [.. merged.Entries.Select(entry => entry.Key)]);
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_TheKeysOfOneDocumentAreUniqueInTheMergedList_AndTheOccurrenceOfAKeyIsNumberedPerProvider()
+	{
+		var first = new RecordingWorkspaceSymbolProvider(
+			Symbol("Util", DocumentSymbolKind.Class, "util.lua"),
+			Symbol("Util", DocumentSymbolKind.Class, "util.lua"),
+			Symbol("Util", DocumentSymbolKind.Class, "util.lua")
+		);
+
+		var second = new RecordingWorkspaceSymbolProvider(
+			Symbol("Util", DocumentSymbolKind.Class, "other.lua"),
+			Symbol("Util", DocumentSymbolKind.Class, "other.lua")
+		);
+
+		WorkspaceSymbolMergeResult merged = await MergeAsync(new WorkspaceSymbolMerger([first, second], new DocumentIdentityPolicy()));
+
+		Assert.HasCount(5, merged.Entries);
+
+		foreach (IGrouping<string, WorkspaceSymbolEntry> document in merged.Entries.GroupBy(entry => entry.Symbol.Location.DocumentUri.ToString()))
+			Assert.HasCount(document.Count(), document.Select(entry => entry.Key).Distinct());
+
+		Assert.AreSequenceEqual(
+			["Class||Util|?", "Class||Util|?|#2", "Class||Util|?|#3"],
+			[.. merged.Entries.Where(entry => entry.Provider == first).Select(entry => entry.Key)]
+		);
+
+		Assert.AreSequenceEqual(
+			["Class||Util|?", "Class||Util|?|#2"],
+			[.. merged.Entries.Where(entry => entry.Provider == second).Select(entry => entry.Key)]
+		);
 	}
 
 	[TestMethod]
@@ -328,6 +382,30 @@ public sealed class WorkspaceSymbolMergerTests
 		gate.SetResult(true);
 
 		Assert.AreSequenceEqual(["Last"], Names(await merging));
+	}
+
+	[TestMethod]
+	public async Task MergeStreamingAsync_TheSymbolsOfOneProviderAllStay_AndALaterProviderLeavesOutWhatAnEarlierOneListed()
+	{
+		var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var first = new RecordingWorkspaceSymbolProvider { Gate = gate };
+		var second = new RecordingWorkspaceSymbolProvider { Gate = gate };
+
+		IReadOnlyList<WorkspaceSymbolEntry>? latest = null;
+
+		Task<WorkspaceSymbolMergeResult> merging = new WorkspaceSymbolMerger([first, second], new DocumentIdentityPolicy()).MergeStreamingAsync(
+			new WorkspaceSymbolRequest("u"),
+			new SynchronousProgress(entries => latest = entries),
+			TestContext.CancellationToken
+		);
+
+		first.Progress!.Report([Symbol("Util", DocumentSymbolKind.Class, "util.lua"), Symbol("Util", DocumentSymbolKind.Class, "util.lua")]);
+		second.Progress!.Report([Symbol("Util", DocumentSymbolKind.Class, "util.lua"), Symbol("Other", DocumentSymbolKind.Class, "util.lua")]);
+
+		Assert.AreSequenceEqual(["Class||Util|?", "Class||Util|?|#2", "Class||Other|?"], [.. latest!.Select(entry => entry.Key)]);
+
+		gate.SetResult(true);
+		await merging;
 	}
 
 	[TestMethod]

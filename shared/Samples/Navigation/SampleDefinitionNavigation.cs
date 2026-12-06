@@ -143,21 +143,23 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 	/// Asks for the implementations of the symbol at the caret, and moves the caret to the one there is.
 	/// </summary>
 	/// <returns>
-	/// The implementation locations, which are empty when the document has no provider. The caret moves
-	/// only for a single location.
+	/// The implementation locations and whether the editor navigated, which it does only for a single location, or
+	/// <see langword="null"/> when the document has no provider.
 	/// </returns>
-	internal Task<IReadOnlyList<DefinitionLocation>> GoToImplementationAsync()
+	internal async Task<ImplementationNavigationResult?> GoToImplementationAsync()
 	{
-		return _implementations is { } provider
-			? _editor
-				.GetCodeEditor()
-				.GoToImplementationAsync(
-					documentUri: _documentUri,
-					provider,
-					offset: _editor.CaretOffset,
-					tryNavigateToOtherDocumentAsync: _tryNavigateToOtherDocumentAsync
-				)
-			: Task.FromResult<IReadOnlyList<DefinitionLocation>>([]);
+		if (_implementations is not { } provider)
+			return null;
+
+		return await _editor
+			.GetCodeEditor()
+			.GoToImplementationAsync(
+				documentUri: _documentUri,
+				provider,
+				offset: _editor.CaretOffset,
+				tryNavigateToOtherDocumentAsync: _tryNavigateToOtherDocumentAsync
+			)
+			.ConfigureAwait(true);
 	}
 
 	public void Dispose() => _goToDefinitionOnClick?.Dispose();

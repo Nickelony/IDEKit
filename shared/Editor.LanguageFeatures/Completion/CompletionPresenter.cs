@@ -5,6 +5,7 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 #if AVALONIA
 using Avalonia;
@@ -72,14 +73,17 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 	private readonly CompletionPopupOptions _popupOptions;
 	private readonly bool _filterList;
-	private readonly TimeSpan _commitResolveTimeout;
+	private readonly CompletionPresentationOptions _presentation;
 
 	private readonly bool _acceptOnSingleClick;
-	private readonly bool _showKind;
 
 	private readonly Action<CompletionPopup>? _configurePopup;
 	private readonly Func<CompletionItem, ICompletionData>? _completionDataFactory;
 	private readonly CompletionItemAdapterHooks? _itemAdapterHooks;
+	private readonly ILogger _logger;
+
+	// Canceled when the presenter is disposed, so a command that a committed item started stops with it.
+	private readonly CancellationTokenSource _disposal = new();
 
 	private readonly CompletionPopupSizeApplier _sizeApplier;
 	private readonly CompletionCommitCharacterObserver _commitObserver;
@@ -136,9 +140,8 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		_dispatcher = UiDispatcher.From(textArea.Dispatcher);
 		_popupOptions = presentation.PopupOptions;
 		_filterList = presentation.FilterList;
-		_commitResolveTimeout = presentation.CommitResolveTimeout;
+		_presentation = presentation;
 		_acceptOnSingleClick = presentation.AcceptOnSingleClick;
-		_showKind = presentation.ShowKind;
 
 		presentation.PopupOptions.Validate(nameof(presentation));
 		PopupPresenter = new CompletionPopupPresenter(textArea);
@@ -146,6 +149,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		_configurePopup = hooks?.ConfigurePopup;
 		_completionDataFactory = hooks?.CompletionDataFactory;
 		_itemAdapterHooks = hooks?.ItemAdapterHooks;
+		_logger = logger ?? NullLogger.Instance;
 
 		_sizeApplier = new CompletionPopupSizeApplier(textArea, getDisplayInfo: hooks?.GetDisplayInfo, options: _popupOptions);
 
@@ -162,7 +166,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 			horizontalOffset: presentation.TooltipHorizontalOffset,
 			hooks,
 			resolveDebounceDelay: presentation.TooltipResolveDebounceDelay,
-			logger: logger ?? NullLogger.Instance
+			logger: _logger
 		);
 
 		// The popup presenter belongs to this presenter and raises the event for every shown popup it closes,
@@ -549,9 +553,10 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 			items: decisionItems,
 			itemFactory: _completionDataFactory,
 			hooks: _itemAdapterHooks,
-			commitResolveTimeout: _commitResolveTimeout,
+			presentation: _presentation,
 			isPresenterDisposed: () => _isDisposed,
-			showKind: _showKind
+			logger: _logger,
+			cancellationToken: _disposal.Token
 		);
 
 		return OpenOrRefreshOwned(items, replacementRange);
@@ -589,6 +594,11 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		DismissCore();
 
 		_isDisposed = true;
+
+		// Canceled and not disposed: a registration of the host that throws on cancellation must not skip the teardown below, and a
+		// command still running holds the token, which stays readable. The source owns no timer or wait handle. The fault of such a
+		// registration is dropped: it belongs to the host's own callback, and the disposal has no one to report it to and no way to act on it.
+		CallbackContainment.TryCancel(_disposal, static _ => { });
 
 		PopupPresenter.PopupClosed -= HandleTrackedPopupClosed;
 

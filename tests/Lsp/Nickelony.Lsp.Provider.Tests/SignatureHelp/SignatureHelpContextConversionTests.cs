@@ -11,7 +11,7 @@ public sealed class SignatureHelpContextConversionTests
 	[TestMethod]
 	public void ToProtocol_ForATriggerCharacter_CarriesTheKindTheCharacterAndTheRetriggerFlag()
 	{
-		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter: ",", isRetrigger: true);
+		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter: ',', isRetrigger: true);
 
 		Protocol.SignatureHelpContextPayload? payload = SignatureHelpContextConversion.ToProtocol(context);
 

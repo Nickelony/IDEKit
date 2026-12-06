@@ -274,7 +274,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 	{
 		using var host = new SignatureHelpPresenterTestHost();
 
-		host.Provider.TriggerCharacters = ["("];
+		host.Provider.TriggerCharacters = ['('];
 		host.Editor.TextArea.Caret.Offset = OpenOffset - 1;
 
 		TypeThroughInputRoute(host.Editor, "(");
@@ -283,7 +283,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 		SignatureHelpContext context = host.Provider.Contexts[^1];
 
 		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, context.TriggerKind);
-		Assert.AreEqual("(", context.TriggerCharacter);
+		Assert.AreEqual<char?>('(', context.TriggerCharacter);
 		Assert.IsFalse(context.IsRetrigger);
 	}
 
@@ -301,12 +301,12 @@ public sealed class SignatureHelpPresenterScenarioTests
 		Assert.IsFalse(host.Presenter.IsOpen);
 
 		// The factory reads the list when a character is typed, so the parenthesis typed after the server started opens the popup.
-		host.Provider.TriggerCharacters = ["("];
+		host.Provider.TriggerCharacters = ['('];
 		TypeThroughInputRoute(host.Editor, "(");
 		DispatcherTestHelpers.PumpUntil(() => host.Presenter.IsOpen);
 
 		Assert.HasCount(1, host.Provider.Contexts);
-		Assert.AreEqual("(", host.Provider.Contexts[0].TriggerCharacter);
+		Assert.AreEqual<char?>('(', host.Provider.Contexts[0].TriggerCharacter);
 	}
 
 	[TestMethod]
@@ -324,7 +324,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 					hosted.Editor.TextArea.Caret.Offset = 4;
 
 					using var presenter = new SignatureHelpPresenter(hosted.Editor.TextArea, static _ => new TextBlock { Text = "content" });
-					var provider = new ScriptedSignatureHelpProvider { TriggerCharacters = ["("] };
+					var provider = new ScriptedSignatureHelpProvider { TriggerCharacters = ['('] };
 
 					using SignatureHelpController controller = CreateController(hosted.Editor.TextArea, presenter, provider);
 
@@ -336,7 +336,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 					TypeThroughInputRoute(hosted.Editor, "(");
 					DispatcherTestHelpers.PumpUntil(() => presenter.IsOpen);
 
-					Assert.AreEqual("(", provider.Contexts[^1].TriggerCharacter);
+					Assert.AreEqual<char?>('(', provider.Contexts[^1].TriggerCharacter);
 				}
 			}
 		}
@@ -347,7 +347,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 	{
 		using var host = new SignatureHelpPresenterTestHost(activate: false);
 
-		host.Provider.TriggerCharacters = ["("];
+		host.Provider.TriggerCharacters = ['('];
 		host.Editor.TextArea.Caret.Offset = OpenOffset - 1;
 
 		TypeThroughInputRoute(host.Editor, "(");
@@ -374,7 +374,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 	{
 		using var host = new SignatureHelpPresenterTestHost();
 
-		host.Provider.TriggerCharacters = [" "];
+		host.Provider.TriggerCharacters = [' '];
 		host.Editor.TextArea.Caret.Offset = OpenOffset;
 
 		TypeThroughInputRoute(host.Editor, " ");
@@ -383,7 +383,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 		SignatureHelpContext context = host.Provider.Contexts[^1];
 
 		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, context.TriggerKind);
-		Assert.AreEqual(" ", context.TriggerCharacter);
+		Assert.AreEqual<char?>(' ', context.TriggerCharacter);
 	}
 
 	[TestMethod]
@@ -397,7 +397,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 			editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, options)
 		);
 
-		host.Provider.TriggerCharacters = ["("];
+		host.Provider.TriggerCharacters = ['('];
 
 		// The end of the text, where the service closes the pair it opens.
 		host.Editor.TextArea.Caret.Offset = Text.Length;
@@ -406,20 +406,20 @@ public sealed class SignatureHelpPresenterScenarioTests
 		DispatcherTestHelpers.PumpUntil(() => host.Presenter.IsOpen);
 
 		Assert.AreEqual(Text + "()", host.Editor.Text);
-		Assert.AreEqual("(", host.Provider.Contexts[^1].TriggerCharacter);
+		Assert.AreEqual<char?>('(', host.Provider.Contexts[^1].TriggerCharacter);
 	}
 
 	[TestMethod]
 	public void TypedRetriggerCharacter_WhileThePopupIsOpen_RefreshesIt()
 	{
 		using var host = new SignatureHelpPresenterTestHost();
-		host.Provider.RetriggerCharacters = [","];
+		host.Provider.RetriggerCharacters = [','];
 		host.Open();
 
 		TypeThroughInputRoute(host.Editor, ",");
-		DispatcherTestHelpers.PumpUntil(() => host.Provider.Contexts.Any(context => context.TriggerCharacter == ","));
+		DispatcherTestHelpers.PumpUntil(() => host.Provider.Contexts.Any(context => context.TriggerCharacter == ','));
 
-		SignatureHelpContext retrigger = host.Provider.Contexts.Last(context => context.TriggerCharacter == ",");
+		SignatureHelpContext retrigger = host.Provider.Contexts.Last(context => context.TriggerCharacter == ',');
 
 		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, retrigger.TriggerKind);
 		Assert.IsTrue(retrigger.IsRetrigger);
@@ -431,7 +431,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 	{
 		using var host = new SignatureHelpPresenterTestHost();
 
-		host.Provider.RetriggerCharacters = [","];
+		host.Provider.RetriggerCharacters = [','];
 		host.Editor.TextArea.Caret.Offset = OpenOffset;
 
 		TypeThroughInputRoute(host.Editor, ",");
@@ -487,7 +487,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 		{
 			_host.Editor.TextArea.Caret.Offset = OpenOffset;
 
-			Task<bool> request = Controller.RequestAsync(OpenOffset, SignatureHelpTriggerKind.TriggerCharacter, "(");
+			Task<bool> request = Controller.RequestAsync(OpenOffset, SignatureHelpTriggerKind.TriggerCharacter, '(');
 			DispatcherTestHelpers.PumpUntil(() => request.IsCompleted);
 
 			Assert.IsTrue(request.Result);
@@ -538,9 +538,9 @@ public sealed class SignatureHelpPresenterScenarioTests
 	{
 		public List<SignatureHelpContext> Contexts { get; } = [];
 
-		public IReadOnlyList<string> TriggerCharacters { get; set; } = [];
+		public IReadOnlyList<char> TriggerCharacters { get; set; } = [];
 
-		public IReadOnlyList<string> RetriggerCharacters { get; set; } = [];
+		public IReadOnlyList<char> RetriggerCharacters { get; set; } = [];
 
 		public List<int> Offsets { get; } = [];
 

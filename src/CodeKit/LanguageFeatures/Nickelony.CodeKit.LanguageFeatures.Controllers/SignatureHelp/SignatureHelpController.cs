@@ -185,20 +185,25 @@ public sealed partial class SignatureHelpController : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// A task that reports <see langword="true"/>
-	/// when the request published a presentation, and <see langword="false"/> when it was superseded, canceled,
+	/// when the request published a presentation, and <see langword="false"/> when it was superseded, canceled by
+	/// <see cref="CancelInFlightRequest"/>, <see cref="Dismiss"/> or the disposal of the controller,
 	/// dismissed (a provider result of <see langword="null"/>), failed, or produced no popup. It never faults,
 	/// because the controller contains and logs provider failures.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the request ran; the returned task is canceled.
+	/// </exception>
 	/// <remarks>
 	/// Starting the request cancels the previous request's token and drops any scheduled request. The older result
-	/// is discarded even when its provider ignored the cancellation, so the latest request wins.
+	/// is discarded even when its provider ignored the cancellation, so the latest request wins. Only the cancellation of
+	/// <paramref name="cancellationToken"/> ends the task as canceled.
 	/// </remarks>
 	public Task<bool> RequestAsync(
 		int offset,
 		SignatureHelpTriggerKind triggerKind = SignatureHelpTriggerKind.Invoked,
-		string? triggerCharacter = null,
+		char? triggerCharacter = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -208,6 +213,10 @@ public sealed partial class SignatureHelpController : IDisposable
 			return Task.FromResult(false);
 
 		_dispatcher.VerifyAccess();
+
+		// A token that is canceled before the call leaves the request in flight, the scheduled request and the popup as they are.
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled<bool>(cancellationToken);
 
 		return RequestCoreAsync(offset, triggerKind, triggerCharacter, cancellationToken);
 	}
@@ -230,7 +239,7 @@ public sealed partial class SignatureHelpController : IDisposable
 	/// the offset the request carries is read when the debounce elapses, so a caret that moved during the debounce
 	/// delay is honored.
 	/// </remarks>
-	public void ScheduleRequest(SignatureHelpTriggerKind triggerKind = SignatureHelpTriggerKind.ContentChange, string? triggerCharacter = null)
+	public void ScheduleRequest(SignatureHelpTriggerKind triggerKind = SignatureHelpTriggerKind.ContentChange, char? triggerCharacter = null)
 	{
 		if (_lifetime.IsDisposed)
 			return;
@@ -271,12 +280,10 @@ public sealed partial class SignatureHelpController : IDisposable
 		if (_provider is not ISignatureHelpTriggerCharacters characters)
 			return;
 
-		string character = typed.ToString();
-
 		// The provider names its characters from host code, so a failure of either list is contained and counts as naming nothing.
 		if (
 			!CallbackContainment.TryRun(
-				() => characters.TriggerCharacters.Contains(character, StringComparer.Ordinal),
+				() => characters.TriggerCharacters.Contains(typed),
 				ReportHostCallbackFault,
 				out bool isTrigger
 			)
@@ -287,21 +294,21 @@ public sealed partial class SignatureHelpController : IDisposable
 
 		if (isTrigger)
 		{
-			ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, character);
+			ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, typed);
 			return;
 		}
 
 		if (
 			_isVisible
 			&& CallbackContainment.TryRun(
-				() => characters.RetriggerCharacters.Contains(character, StringComparer.Ordinal),
+				() => characters.RetriggerCharacters.Contains(typed),
 				ReportHostCallbackFault,
 				out bool isRetrigger
 			)
 			&& isRetrigger
 		)
 		{
-			ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, character);
+			ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, typed);
 		}
 	}
 
@@ -398,7 +405,7 @@ public sealed partial class SignatureHelpController : IDisposable
 
 	// A debounce callback that starts the scheduled request. The caret is read now rather than at scheduling time, so a caret that moved during the debounce
 	// is requested at its current position. An editor that lost its document cancels the request.
-	private void RunScheduledRequest(SignatureHelpTriggerKind triggerKind, string? triggerCharacter)
+	private void RunScheduledRequest(SignatureHelpTriggerKind triggerKind, char? triggerCharacter)
 	{
 		// A disposal that a tick raced with ends the callback before it reads the host.
 		if (_lifetime.IsDisposed)
@@ -527,7 +534,7 @@ public sealed partial class SignatureHelpController : IDisposable
 		);
 	}
 
-	private SignatureHelpContext CreateRequestContext(SignatureHelpTriggerKind triggerKind, string? triggerCharacter)
+	private SignatureHelpContext CreateRequestContext(SignatureHelpTriggerKind triggerKind, char? triggerCharacter)
 	{
 		// The controller owns the retrigger state: signature help that is currently showing means the
 		// request is a retrigger, and the visible payload lets the provider keep the selected overload
@@ -538,7 +545,7 @@ public sealed partial class SignatureHelpController : IDisposable
 	private async Task<bool> RequestCoreAsync(
 		int offset,
 		SignatureHelpTriggerKind triggerKind,
-		string? triggerCharacter,
+		char? triggerCharacter,
 		CancellationToken cancellationToken
 	)
 	{
@@ -662,6 +669,11 @@ public sealed partial class SignatureHelpController : IDisposable
 			if (!stateClearedOnDispatcher && ReferenceEquals(_inFlightRequest, request))
 				_inFlightRequest = null;
 		}
+
+		// The lifetime reports a canceled caller token as Canceled, like CancelInFlightRequest, which only the token tells apart. The token of
+		// the caller propagates (C21), and the rest of the cancellations stay contained (C7).
+		if (outcome == RequestOutcome.Canceled && !_lifetime.IsDisposed)
+			cancellationToken.ThrowIfCancellationRequested();
 
 		// Only a completed request that actually published a presentation reports success; a superseded,
 		// canceled, rejected, dismissed, or failed request reports false.

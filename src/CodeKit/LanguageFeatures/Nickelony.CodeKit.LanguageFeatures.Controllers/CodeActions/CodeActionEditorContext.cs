@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
@@ -7,7 +8,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// <see cref="Range"/> is an empty range at <see cref="CaretOffset"/> when nothing is selected;
 /// a non-empty selection need not contain the caret, and a multi-range selection collapses to one range.
 /// The document is an <see cref="ITextSnapshot"/>, so building the context copies no text; a host maps the context
-/// to the <c>CodeActionRequest</c> a provider sees.
+/// to the <c>CodeActionRequest</c> a provider sees. Two contexts are equal when they hold the same snapshot object, the same
+/// caret offset and the same selection, so contexts over different snapshots are unequal even when their offsets match.
 /// </remarks>
 public sealed class CodeActionEditorContext : IEquatable<CodeActionEditorContext>
 {
@@ -39,8 +41,8 @@ public sealed class CodeActionEditorContext : IEquatable<CodeActionEditorContext
 
 	/// <summary>The document snapshot the offsets refer to.</summary>
 	/// <remarks>
-	/// The snapshot is immutable, so it does not observe later document edits. Equality and <see cref="ToString"/>
-	/// do not read it.
+	/// The snapshot is immutable, so it does not observe later document edits. Equality compares it by reference,
+	/// and <see cref="ToString"/> does not read it.
 	/// </remarks>
 	public ITextSnapshot Snapshot { get; }
 
@@ -59,36 +61,38 @@ public sealed class CodeActionEditorContext : IEquatable<CodeActionEditorContext
 	public string GetText() => Snapshot.GetText(0, Snapshot.TextLength);
 
 	/// <summary>
-	/// Determines whether this context equals another by value: the caret offset and the selection only.
+	/// Determines whether this context equals another: the same snapshot object, the same caret offset and the same selection.
 	/// </summary>
 	/// <param name="other">The context to compare against.</param>
 	/// <returns>
-	/// <see langword="true"/> when the caret offset and the selection match; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when the snapshot is the same object and the caret offset and the selection match;
+	/// otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// The snapshot is excluded, so two contexts built from different documents that share the same offsets
-	/// compare equal.
+	/// The snapshot is compared by reference, because the offsets address the text of that snapshot: two contexts built from different
+	/// snapshots that share the same offsets are unequal, and so are two snapshots of the same text.
 	/// </remarks>
-	public bool Equals(CodeActionEditorContext? other) => other is not null && CaretOffset == other.CaretOffset && Range == other.Range;
+	public bool Equals(CodeActionEditorContext? other) =>
+		other is not null && ReferenceEquals(Snapshot, other.Snapshot) && CaretOffset == other.CaretOffset && Range == other.Range;
 
 	/// <inheritdoc/>
 	public override bool Equals(object? obj) => Equals(obj as CodeActionEditorContext);
 
-	/// <summary>Determines whether two contexts are equal by value.</summary>
+	/// <summary>Determines whether two contexts are equal, as <see cref="Equals(CodeActionEditorContext?)"/> defines.</summary>
 	/// <param name="left">The left context.</param>
 	/// <param name="right">The right context.</param>
 	/// <returns><see langword="true"/> when the contexts are equal; otherwise, <see langword="false"/>.</returns>
 	public static bool operator ==(CodeActionEditorContext? left, CodeActionEditorContext? right) =>
 		left is null ? right is null : left.Equals(right);
 
-	/// <summary>Determines whether two contexts are unequal by value.</summary>
+	/// <summary>Determines whether two contexts are unequal, as <see cref="Equals(CodeActionEditorContext?)"/> defines.</summary>
 	/// <param name="left">The left context.</param>
 	/// <param name="right">The right context.</param>
 	/// <returns><see langword="true"/> when the contexts are unequal; otherwise, <see langword="false"/>.</returns>
 	public static bool operator !=(CodeActionEditorContext? left, CodeActionEditorContext? right) => !(left == right);
 
 	/// <inheritdoc/>
-	public override int GetHashCode() => HashCode.Combine(CaretOffset, Range);
+	public override int GetHashCode() => HashCode.Combine(RuntimeHelpers.GetHashCode(Snapshot), CaretOffset, Range);
 
 	/// <inheritdoc/>
 	/// <remarks>

@@ -26,7 +26,7 @@ public sealed class DocumentSymbolControllerTests
 		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
 
 		Assert.AreEqual(1, host.Provider.CallCount);
-		Assert.AreEqual(new DocumentSymbolRequest(DocumentUri, host.Text, filterText: string.Empty), host.Provider.Requests[0]);
+		Assert.AreEqual(new DocumentSymbolRequest(DocumentUri, host.Text), host.Provider.Requests[0]);
 		Assert.AreSame(s_symbol, Assert.ContainsSingle(controller.Snapshot.Symbols));
 		Assert.AreEqual(2, controller.Snapshot.LineMap.LineCount);
 	}
@@ -129,6 +129,37 @@ public sealed class DocumentSymbolControllerTests
 
 		Assert.AreSame(s_symbol, Assert.ContainsSingle(controller.Snapshot.Symbols));
 		Assert.AreEqual(1, host.ChangedCount);
+	}
+
+	[TestMethod]
+	public void AnAnswerOfNull_KeepsTheSymbolsOnShow_AndAnEmptyAnswerClearsThem()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		// A provider with no answer says nothing about the document, so the symbols on show stay and nothing changes.
+		host.Provider.Symbols = null;
+		host.Text += "x";
+
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_debounceDelay);
+		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 2);
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreSame(s_symbol, Assert.ContainsSingle(controller.Snapshot.Symbols));
+		Assert.AreEqual(1, host.ChangedCount);
+
+		// An empty list says that the document has no symbols, so the outline empties.
+		host.Provider.Symbols = [];
+		host.Text += "y";
+
+		controller.HandleTextChanged();
+		host.Dispatcher.Advance(s_debounceDelay);
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 2);
+
+		Assert.IsEmpty(controller.Snapshot.Symbols);
 	}
 
 	[TestMethod]

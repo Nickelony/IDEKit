@@ -9,16 +9,21 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 /// </remarks>
 public sealed class DiagnosticsSnapshot
 {
-	/// <param name="diagnostics">The diagnostics of the document.</param>
+	/// <param name="diagnostics">
+	/// The diagnostics of the document. The snapshot keeps this list and does not copy it, because a source reads
+	/// the snapshot on every subscription, so a source passes a list it no longer changes.
+	/// </param>
 	/// <param name="version">
 	/// The version of the text the diagnostics were computed for, which is the number the host gave that text,
 	/// or <see langword="null"/> when the text has no number.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="diagnostics"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="diagnostics"/> contains a <see langword="null"/> element.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is negative.</exception>
 	public DiagnosticsSnapshot(IReadOnlyList<Diagnostic> diagnostics, long? version)
 	{
 		ArgumentNullException.ThrowIfNull(diagnostics);
+		CollectionSnapshots.ValidateElements(diagnostics, "diagnostics", nameof(diagnostics));
 
 		if (version is < 0)
 			throw new ArgumentOutOfRangeException(nameof(version), version, "The version must not be negative.");

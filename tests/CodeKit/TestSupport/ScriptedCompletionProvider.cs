@@ -14,7 +14,7 @@ internal sealed class ScriptedCompletionProvider : ICompletionProvider, IComplet
 	internal Func<CompletionRequest, CancellationToken, Task<IReadOnlyList<CompletionItem>>> Answer { get; set; } =
 		static (_, _) => Task.FromResult<IReadOnlyList<CompletionItem>>([]);
 
-	public IReadOnlyList<string> TriggerCharacters { get; set; } = [];
+	public IReadOnlyList<char> TriggerCharacters { get; set; } = [];
 
 	/// <summary>The requests in the order they arrived.</summary>
 	internal IReadOnlyList<CompletionRequest> Requests => _requests;

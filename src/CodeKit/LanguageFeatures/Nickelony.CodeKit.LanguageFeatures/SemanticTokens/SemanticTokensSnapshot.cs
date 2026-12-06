@@ -9,16 +9,21 @@ namespace Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 /// </remarks>
 public sealed class SemanticTokensSnapshot
 {
-	/// <param name="tokens">The semantic tokens of the document.</param>
+	/// <param name="tokens">
+	/// The semantic tokens of the document. The snapshot keeps this list and does not copy it, because the editor reads
+	/// the snapshot on every subscription and refresh, so a source passes a list it no longer changes.
+	/// </param>
 	/// <param name="version">
 	/// The version of the text the tokens were computed for, which is the number the host gave that text,
 	/// or <see langword="null"/> when the text has no number.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="tokens"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="tokens"/> contains a <see langword="null"/> element.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="version"/> is negative.</exception>
 	public SemanticTokensSnapshot(IReadOnlyList<SemanticToken> tokens, long? version)
 	{
 		ArgumentNullException.ThrowIfNull(tokens);
+		CollectionSnapshots.ValidateElements(tokens, "tokens", nameof(tokens));
 
 		if (version is < 0)
 			throw new ArgumentOutOfRangeException(nameof(version), version, "The version must not be negative.");

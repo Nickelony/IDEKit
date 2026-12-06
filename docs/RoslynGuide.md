@@ -257,11 +257,11 @@ server has no edit for the character.
 ```csharp
 var onType = new RoslynOnTypeFormattingProvider(provider);
 
-formatting.AttachOnTypeFormatting(editor, onType, documentUri, optionsFactory: () => options);
+formatting.AttachOnTypeFormatting(editor, documentUri, onType, optionsFactory: () => options);
 ```
 
-- **The trigger characters** are `RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters` and those that the wrapped provider names. A
-  live test against the server keeps the list equal to the capability.
+- **The trigger characters** are `RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters`, a list of `char` values, and those that the
+  wrapped provider names. A live test against the server keeps the list equal to the capability.
 - **A request for any other character** goes to the wrapped provider, which answers `null` because the server lists no
   on-type formatting.
 - **The server answers a snippet** where the edit places the caret, and the skeleton marks the inside of `<summary>` with `$0`. The
@@ -269,7 +269,8 @@ formatting.AttachOnTypeFormatting(editor, onType, documentUri, optionsFactory: (
   of the host leaves it.
 - **A server that started a moment ago** answers nothing until it has loaded the document, and a typed slash asks once, so the first `///`
   after a start can write nothing.
-- **A range or a character the server does not know** answers `null`, as a request that the server rejects does.
+- **A character the server writes nothing for** answers an empty list, and a request that the server rejects or does not
+  know answers `null`.
 
 The sample attaches the provider for its C# and Visual Basic files, and the live test of the sample types the third
 slash into a language session that a real server answers.

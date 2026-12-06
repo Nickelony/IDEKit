@@ -157,7 +157,7 @@ public sealed partial class CompletionControllerTests
 	{
 		using var host = new CompletionControllerTestHost(text: "string.")
 		{
-			Provider = new ScriptedCompletionProvider { TriggerCharacters = ["."] },
+			Provider = new ScriptedCompletionProvider { TriggerCharacters = ['.'] },
 			GetScopeAt = _ => scope,
 			Options = CompletionControllerOptions.Default with { DebounceDelay = TimeSpan.FromMinutes(10.0) },
 		};
@@ -175,7 +175,7 @@ public sealed partial class CompletionControllerTests
 	[TestMethod]
 	public void HandleCharacterTyped_TriggerCharacterAfterALetter_CancelsTheScheduledWordRequest()
 	{
-		using var host = new CompletionControllerTestHost { Provider = new ScriptedCompletionProvider { TriggerCharacters = ["."] } };
+		using var host = new CompletionControllerTestHost { Provider = new ScriptedCompletionProvider { TriggerCharacters = ['.'] } };
 		using CompletionController controller = host.CreateController();
 
 		controller.HandleCharacterTyped('a', 1);
@@ -192,7 +192,7 @@ public sealed partial class CompletionControllerTests
 	[TestMethod]
 	public void HandleCharacterTyped_TriggerRequestSupersededByTheNextKeystroke_IsCanceledAndItsAnswerIsDiscarded()
 	{
-		using var host = new CompletionControllerTestHost { Provider = new ScriptedCompletionProvider { TriggerCharacters = ["."] } };
+		using var host = new CompletionControllerTestHost { Provider = new ScriptedCompletionProvider { TriggerCharacters = ['.'] } };
 		using CompletionController controller = host.CreateController();
 
 		var first = new CompletionControllerTestHost.GatedAnswer("stale");
@@ -234,7 +234,7 @@ public sealed partial class CompletionControllerTests
 	{
 		using var host = new CompletionControllerTestHost
 		{
-			Provider = new ScriptedCompletionProvider { TriggerCharacters = ["."] },
+			Provider = new ScriptedCompletionProvider { TriggerCharacters = ['.'] },
 			GetScopeAt = static _ => CompletionScopeKinds.None,
 		};
 
@@ -254,7 +254,7 @@ public sealed partial class CompletionControllerTests
 	{
 		using var host = new CompletionControllerTestHost
 		{
-			Provider = new ScriptedCompletionProvider { TriggerCharacters = ["."], Answer = ScriptedCompletionProvider.Answering("member").Answer },
+			Provider = new ScriptedCompletionProvider { TriggerCharacters = ['.'], Answer = ScriptedCompletionProvider.Answering("member").Answer },
 			Options = CompletionControllerOptions.Default with { Triggers = CompletionTriggerPolicy.Manual },
 		};
 
@@ -291,7 +291,7 @@ public sealed partial class CompletionControllerTests
 
 		using var host = new CompletionControllerTestHost
 		{
-			Provider = new ScriptedCompletionProvider { TriggerCharacters = ["."] },
+			Provider = new ScriptedCompletionProvider { TriggerCharacters = ['.'] },
 
 			GetScopeAt = _ =>
 			{
@@ -322,7 +322,7 @@ public sealed partial class CompletionControllerTests
 
 		using var host = new CompletionControllerTestHost
 		{
-			Provider = new ScriptedCompletionProvider { TriggerCharacters = ["."] },
+			Provider = new ScriptedCompletionProvider { TriggerCharacters = ['.'] },
 
 			GetScopeAt = _ =>
 			{

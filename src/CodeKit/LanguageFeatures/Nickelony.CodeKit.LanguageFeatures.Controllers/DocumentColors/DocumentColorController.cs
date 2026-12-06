@@ -222,12 +222,19 @@ public sealed partial class DocumentColorController : IDisposable
 	/// The color to write instead of <paramref name="color"/>, or <see langword="null"/> to write the listed
 	/// color again.
 	/// </param>
-	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the request. The presenter receives it linked with the controller's lifetime,
+	/// so <see cref="Dispose"/> cancels a running presentation request too.
+	/// </param>
 	/// <returns>
 	/// The presentations in the order the presenter prefers, or an empty list when nothing can present colors,
-	/// the document changed since the colors on show were listed, or the controller is disposed or retired.
+	/// the document changed since the colors on show were listed, or the controller is disposed or retired,
+	/// also while the presenter ran.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the request ran; the returned task is canceled.
+	/// </exception>
 	/// <remarks>
 	/// A host with a color picker passes the picked color as <paramref name="replacement"/>, so the presentations
 	/// write the picked color in place of the text of <paramref name="color"/>. Only the presentations of the latest
@@ -246,6 +253,8 @@ public sealed partial class DocumentColorController : IDisposable
 
 		_dispatcher.VerifyAccess();
 
+		cancellationToken.ThrowIfCancellationRequested();
+
 		if (
 			!CallbackContainment.TryRun(_getText, ReportHostCallbackFault, out string? text)
 			|| text is null
@@ -258,12 +267,24 @@ public sealed partial class DocumentColorController : IDisposable
 
 		int callNumber = ++_presentationCallCount;
 
-		IReadOnlyList<ColorPresentation> presentations = await presenter
-			.GetColorPresentationsAsync(
-				new ColorPresentationRequest(documentUri: _documentUri, documentText: text, range: color.Range, color: replacement ?? color.Color),
-				cancellationToken
-			)
-			.ConfigureAwait(true);
+		using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.LifetimeToken);
+
+		IReadOnlyList<ColorPresentation> presentations;
+
+		try
+		{
+			presentations = await presenter
+				.GetColorPresentationsAsync(
+					new ColorPresentationRequest(documentUri: _documentUri, documentText: text, range: color.Range, color: replacement ?? color.Color),
+					linkedCancellation.Token
+				)
+				.ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (_lifetime.IsDisposed && !cancellationToken.IsCancellationRequested)
+		{
+			// The disposal canceled the presenter, and the owner that is gone has nothing left to present.
+			return [];
+		}
 
 		if (!_lifetime.IsDisposed && !_isDocumentReplaced && callNumber == _presentationCallCount)
 			_presented = (text, presentations);

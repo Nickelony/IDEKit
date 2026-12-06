@@ -140,7 +140,7 @@ public sealed class DocumentSymbolControllerFactoryTests
 	{
 		internal List<string> Requests { get; } = [];
 
-		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(
+		public Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(
 			DocumentSymbolRequest request,
 			CancellationToken cancellationToken = default
 		)
@@ -152,7 +152,7 @@ public sealed class DocumentSymbolControllerFactoryTests
 				new DocumentSymbol("whole", DocumentSymbolKind.Function, TextRange.FromBounds(0, request.DocumentText.Length)),
 			];
 
-			return Task.FromResult(symbols);
+			return Task.FromResult<IReadOnlyList<DocumentSymbol>?>(symbols);
 		}
 	}
 }

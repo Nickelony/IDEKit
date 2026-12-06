@@ -14,8 +14,8 @@ public interface IRangeFormattingProvider
 	/// <param name="request">The document, the range and the formatting options.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// The workspace edit to apply, or <see langword="null"/> when range formatting is unsupported or no changes
-	/// are available.
+	/// The edits to apply, which address the requested document and its text; an empty list when the range needs
+	/// no change; or <see langword="null"/> when range formatting is unsupported or the provider has no answer.
 	/// </returns>
-	Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default);
+	Task<IReadOnlyList<TextEdit>?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default);
 }

@@ -74,7 +74,7 @@ public sealed partial class CodeActionControllerTests
 		host.ApplyEditAsync = _ =>
 		{
 			events.Add("apply");
-			return Task.CompletedTask;
+			return Task.FromResult(true);
 		};
 
 		return (host, provider, host.CreateController(logger: logger, provider: provider), events);
@@ -113,7 +113,7 @@ public sealed partial class CodeActionControllerTests
 				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["resolve", "apply"], events);
 				Assert.HasCount(1, host.Applied);
-				Assert.AreSame(resolved, host.Applied[0]);
+				Assert.AreSame(resolved.Edit, host.Applied[0]);
 				Assert.AreEqual("Add using", provider.Resolved[0].Title);
 			}
 		}
@@ -139,7 +139,7 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, leaf));
 				Assert.AreSequenceEqual(["resolve", "apply"], events);
-				Assert.AreSame(resolved, Assert.ContainsSingle(host.Applied));
+				Assert.AreSame(resolved.Edit, Assert.ContainsSingle(host.Applied));
 			}
 		}
 	}
@@ -258,8 +258,8 @@ public sealed partial class CodeActionControllerTests
 				Publish(host, controller, new CodeAction("Mark as defined global", command: s_command));
 
 				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, controller.Actions[0]));
-				Assert.AreSequenceEqual(["apply", "run"], events);
-				Assert.IsNull(host.Applied[0].Edit);
+				Assert.AreSequenceEqual(["run"], events);
+				Assert.IsEmpty(host.Applied);
 			}
 		}
 	}
@@ -289,6 +289,121 @@ public sealed partial class CodeActionControllerTests
 				Assert.AreSequenceEqual(["apply"], events);
 				Assert.IsEmpty(provider.Ran);
 				Assert.AreEqual(1031, logger.Entries[^1].EventId.Id);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void RunAsync_WhenTheHookRefusesTheEdit_ReportsEditRefusedLogsItAndRunsNoCommand()
+	{
+		var logger = new RecordingLogger();
+
+		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController(
+			logger
+		);
+
+		using (host)
+		{
+			using (controller)
+			{
+				host.ApplyEditAsync = _ =>
+				{
+					events.Add("apply");
+					return Task.FromResult(false);
+				};
+
+				Publish(host, controller, new CodeAction("Fix and clean", s_edit, command: s_command));
+
+				Assert.AreEqual(CodeActionRunOutcome.EditRefused, Execute(host, controller, controller.Actions[0]));
+				Assert.AreSequenceEqual(["apply"], events);
+				Assert.IsEmpty(provider.Ran);
+				Assert.AreEqual(1035, logger.Entries[^1].EventId.Id);
+				Assert.AreEqual("CodeActionEditRefused", logger.Entries[^1].EventId.Name);
+				Assert.Contains("Fix and clean", logger.Entries[^1].Message);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void RunAsync_WhenTheHookRefusesTheEditOfAResolvedAction_ReportsEditRefused()
+	{
+		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
+
+		using (host)
+		{
+			using (controller)
+			{
+				host.ApplyEditAsync = _ =>
+				{
+					events.Add("apply");
+					return Task.FromResult(false);
+				};
+
+				provider.Resolve = (_, _) => Task.FromResult(new CodeAction("Add using", s_edit, command: s_command));
+
+				Publish(host, controller, new CodeAction("Add using", data: "offer"));
+
+				Assert.AreEqual(CodeActionRunOutcome.EditRefused, Execute(host, controller, controller.Actions[0]));
+				Assert.AreSequenceEqual(["resolve", "apply"], events);
+				Assert.IsEmpty(provider.Ran);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void RunAsync_WhenTheHookAnswersFalseAfterTheCallerCanceled_ReportsCanceledAndLogsNoRefusal()
+	{
+		var logger = new RecordingLogger();
+
+		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController(
+			logger
+		);
+
+		using (host)
+		{
+			using (controller)
+			{
+				var gate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+				host.ApplyEditAsync = _ => gate.Task;
+
+				Publish(host, controller, new CodeAction("Fix and clean", s_edit, command: s_command));
+
+				using var cancellation = new CancellationTokenSource();
+
+				Task<CodeActionRunOutcome> execution = controller.RunAsync(controller.Actions[0], cancellation.Token);
+
+				host.Dispatcher.PumpUntil(() => host.ExecuteTokens.Count == 1);
+				cancellation.Cancel();
+
+				// A hook that stops because of the token answers false, which is not a refusal of the edit.
+				gate.SetResult(false);
+				host.RunToCompletion(execution);
+
+				Assert.AreEqual(CodeActionRunOutcome.Canceled, execution.Result);
+				Assert.IsEmpty(provider.Ran);
+				Assert.IsEmpty(logger.Entries.Where(static entry => entry.EventId.Id == 1035));
+			}
+		}
+	}
+
+	[TestMethod]
+	public void RunAsync_ForAnActionWithNeitherAnEditNorACommand_ReportsNotResolvedAndAsksTheHostNothing()
+	{
+		var logger = new RecordingLogger();
+		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController(logger);
+
+		using (host)
+		{
+			using (controller)
+			{
+				Publish(host, controller, new CodeAction("Does nothing"));
+
+				Assert.AreEqual(CodeActionRunOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
+				Assert.IsEmpty(events);
+				Assert.IsEmpty(host.Applied);
+				Assert.IsEmpty(provider.Ran);
+				Assert.AreEqual(1033, logger.Entries[^1].EventId.Id);
 			}
 		}
 	}
@@ -593,7 +708,7 @@ public sealed partial class CodeActionControllerTests
 				host.ApplyEditAsync = _ =>
 				{
 					events.Add("apply");
-					return ++calls == 1 ? throw new InvalidOperationException("The edit was refused.") : Task.CompletedTask;
+					return ++calls == 1 ? throw new InvalidOperationException("The edit was refused.") : Task.FromResult(true);
 				};
 
 				Publish(host, controller, new CodeAction("Fix it", s_edit));
@@ -667,24 +782,40 @@ public sealed partial class CodeActionControllerTests
 				Publish(host, controller, new CodeAction("Add using", data: "offer"));
 
 				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, controller.Actions[0]));
-				Assert.AreSequenceEqual(["resolve", "apply", "run"], events);
+				Assert.AreSequenceEqual(["resolve", "run"], events);
+				Assert.IsEmpty(host.Applied);
 			}
 		}
 	}
 
 	[TestMethod]
-	public void RunAsync_ForAProviderThatCannotResolveOrRun_HandsTheActionToTheHookAsItIs()
+	public void RunAsync_ForAProviderThatCannotResolveOrRun_HandsTheEditToTheHookAsItIs()
 	{
 		using var host = new CodeActionTestHost();
 		using CodeActionController controller = host.CreateController();
 
-		Publish(host, controller, new CodeAction("Add using", data: "offer", command: s_command));
+		Publish(host, controller, new CodeAction("Add using", s_edit, data: "offer", command: s_command));
 
 		CodeAction action = controller.Actions[0];
 
 		Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, action));
 		Assert.HasCount(1, host.Applied);
-		Assert.AreSame(action, host.Applied[0]);
+		Assert.AreSame(s_edit, host.Applied[0]);
+	}
+
+	[TestMethod]
+	public void RunAsync_ForAProviderThatCannotResolveOrRun_ReportsNotResolvedForAnActionWithoutAnEdit()
+	{
+		var logger = new RecordingLogger();
+
+		using var host = new CodeActionTestHost();
+		using CodeActionController controller = host.CreateController(logger: logger);
+
+		Publish(host, controller, new CodeAction("Add using", data: "offer", command: s_command));
+
+		Assert.AreEqual(CodeActionRunOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
+		Assert.IsEmpty(host.Applied);
+		Assert.AreEqual(1033, logger.Entries[^1].EventId.Id);
 	}
 
 	[TestMethod]
@@ -729,7 +860,7 @@ public sealed partial class CodeActionControllerTests
 				events.Add("apply");
 				controller.Dispose();
 
-				return Task.CompletedTask;
+				return Task.FromResult(true);
 			};
 
 			Publish(host, controller, new CodeAction("Fix and clean", s_edit, command: s_command));

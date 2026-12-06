@@ -104,6 +104,7 @@ public sealed class SliceGuardTests
 		("Provider/Scheduling", "The scheduler that serializes the operations of each document, which every request uses."),
 		("Provider/Session", "The context, the events, the lifetime and the timeout count that every collaborator of a provider shares."),
 		("Provider/Tracking", "The tracker of the documents mirrored to the server serves every feature and belongs to none."),
+		("Provider/TriggerCharacters", "The mapping of the trigger characters that a server names as strings, which completion, signature help and on-type formatting share."),
 		("Provider/Watching", "The file watching and change forwarding that mirror workspace files to the server belong to no editor feature.")
 	);
 

@@ -129,9 +129,37 @@ public sealed class LanguageServerFeatureProviderConstructionTests
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreSequenceEqual([".", ":"], [.. completion.TriggerCharacters]);
-		Assert.AreSequenceEqual(["("], [.. signatureHelp.TriggerCharacters]);
-		Assert.AreSequenceEqual([")"], [.. signatureHelp.RetriggerCharacters]);
+		Assert.AreSequenceEqual(['.', ':'], completion.TriggerCharacters);
+		Assert.AreSequenceEqual(['('], signatureHelp.TriggerCharacters);
+		Assert.AreSequenceEqual([')'], signatureHelp.RetriggerCharacters);
+	}
+
+	[TestMethod]
+	public async Task TriggerCharacterContracts_LeaveOutTheEntriesOfSeveralCharacters_AndTheSnapshotKeepsThem()
+	{
+		using var client = new FakeStatefulLanguageServerClient
+		{
+			CompletionTriggerCharacters = [".", "->"],
+			SignatureHelpTriggerCharacters = ["(", "(("],
+			SignatureHelpRetriggerCharacters = [",", ", "],
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		await provider.GetHoverAsync(
+			filePath: TestPaths.Script("test.test"),
+			documentText: "local value = 1",
+			position: new TextPosition(0, 0),
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		// A typed character is one character, so no longer entry can match it. The snapshot keeps what the server sent.
+		Assert.AreSequenceEqual(['.'], ((ICompletionTriggerCharacters)provider).TriggerCharacters);
+		Assert.AreSequenceEqual(['('], ((ISignatureHelpTriggerCharacters)provider).TriggerCharacters);
+		Assert.AreSequenceEqual([','], ((ISignatureHelpTriggerCharacters)provider).RetriggerCharacters);
+
+		Assert.AreSequenceEqual([".", "->"], [.. provider.Capabilities.CompletionTriggerCharacters]);
+		Assert.AreSequenceEqual(["(", "(("], [.. provider.Capabilities.SignatureHelpTriggerCharacters]);
 	}
 
 	[TestMethod]

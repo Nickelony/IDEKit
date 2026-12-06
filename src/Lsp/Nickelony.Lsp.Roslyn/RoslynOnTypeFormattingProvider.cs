@@ -47,38 +47,38 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 	/// A live test against the server keeps the list equal to the capability, and a request for a character
 	/// that the server does not handle answers nothing.
 	/// </remarks>
-	public static IReadOnlyList<string> AutoInsertTriggerCharacters { get; } = ["'", "/", "\n", "\""];
+	public static IReadOnlyList<char> AutoInsertTriggerCharacters { get; } = ['\'', '/', '\n', '"'];
 
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The characters of <see cref="AutoInsertTriggerCharacters"/> and those that the wrapped provider names
 	/// for the server's own on-type formatting.
 	/// </remarks>
-	public IReadOnlyList<string> TriggerCharacters =>
+	public IReadOnlyList<char> TriggerCharacters =>
 		[
 			.. AutoInsertTriggerCharacters,
-			.. ((IOnTypeFormattingTriggerCharacters)_provider).TriggerCharacters.Except(AutoInsertTriggerCharacters, StringComparer.Ordinal),
+			.. ((IOnTypeFormattingTriggerCharacters)_provider).TriggerCharacters.Except(AutoInsertTriggerCharacters),
 		];
 
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// An answer that is no edit, one that names a range outside the text, and a server that does not know the request
-	/// all answer <see langword="null"/>.
+	/// An answer that holds no edit answers an empty list. A JSON <c>null</c>, an answer whose range ends before it
+	/// starts and a server that does not know the request are no usable answer, which is <see langword="null"/>.
 	/// </remarks>
-	public Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		if (!AutoInsertTriggerCharacters.Contains(request.TriggerCharacter, StringComparer.Ordinal))
+		if (!AutoInsertTriggerCharacters.Contains(request.TriggerCharacter))
 			return _provider.GetOnTypeFormattingEditsAsync(request, cancellationToken);
 
-		var autoInsert = new DocumentRequest<WorkspaceEdit?>(
+		var autoInsert = new DocumentRequest<IReadOnlyList<TextEdit>?>(
 			documentUri: request.DocumentUri,
 			documentText: request.DocumentText,
 			method: AutoInsertMethod,
 			buildParameters: (document, position) => BuildParameters(document, position, request),
-			parseResponse: (answer, document) => ToWorkspaceEdit(answer, document, request),
+			parseResponse: (answer, document) => ToTextEdits(answer, document, request),
 			fallbackValue: null
 		)
 		{
@@ -94,20 +94,23 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 		{
 			["_vs_textDocument"] = new { uri = document.DocumentUri.ToString() },
 			["_vs_position"] = new { line = position.Line, character = position.Character },
-			["_vs_ch"] = request.TriggerCharacter,
+			["_vs_ch"] = request.TriggerCharacter.ToString(),
 			["_vs_options"] = new { tabSize = request.Options.TabSize, insertSpaces = request.Options.InsertSpaces },
 		};
 	}
 
-	private static WorkspaceEdit? ToWorkspaceEdit(JsonElement answer, RequestedDocument document, OnTypeFormattingRequest request)
+	private static IReadOnlyList<TextEdit>? ToTextEdits(JsonElement answer, RequestedDocument document, OnTypeFormattingRequest request)
 	{
-		if (AutoInsertAnswerParser.Parse(answer) is not { } edit || !document.LineMap.TryGetOffsetRange(edit.Range, out TextRange range))
+		if (AutoInsertAnswerParser.Parse(answer) is not { } edit)
+			return [];
+
+		if (!document.LineMap.TryGetOffsetRange(edit.Range, out TextRange range))
 			return null;
 
 		// The server counts lines its own way, so the range goes through offsets into the line numbering of the host.
 		TextPositionRange hostRange = TextLineMap.Build(request.DocumentText).GetPositionRange(range);
 		string text = edit.IsSnippet ? SnippetPlainText.Reduce(edit.NewText) : edit.NewText;
 
-		return new WorkspaceEdit([new TextDocumentEdit(request.DocumentUri, [new TextEdit(hostRange, text)])]);
+		return [new TextEdit(hostRange, text)];
 	}
 }

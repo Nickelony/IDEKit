@@ -1,5 +1,6 @@
 using System.Reflection;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -107,6 +108,25 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetCompletionItemsAsync_ATypedCharacterThatOnlyStartsAnEntry_GoesToNoMember()
+	{
+		StubFeatureProvider arrow = Member(
+			isAvailable: true,
+			new LanguageServerFeatureProviderCapabilities { SupportsCompletion = true, CompletionTriggerCharacters = ["->"] }
+		);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([arrow]);
+
+		await composite.GetCompletionItemsAsync(
+			new CompletionRequest(documentUri: s_document, documentText: "a-", caretOffset: 2, context: CompletionContext.ForCharacter('-')),
+			TestContext.CancellationToken
+		);
+
+		Assert.DoesNotContain("GetCompletionItemsAsync", arrow.Calls);
+		Assert.IsEmpty(((ICompletionTriggerCharacters)composite).TriggerCharacters);
+	}
+
+	[TestMethod]
 	public async Task GetSignatureHelpAsync_ATypedCharacter_GoesToTheMembersThatListItAsATriggerOrARetrigger()
 	{
 		StubFeatureProvider trigger = Member(
@@ -126,7 +146,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([trigger, retrigger, other]);
 
-		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter: ",");
+		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter: ',');
 
 		await composite.GetSignatureHelpAsync(
 			new SignatureHelpRequest(documentUri: s_document, documentText: "f(a,", caretOffset: 4, context),
@@ -141,7 +161,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	[TestMethod]
 	public async Task GetOnTypeFormattingEditsAsync_GoesOnlyToTheMembersThatListTheTypedCharacter()
 	{
-		var edit = new WorkspaceEdit([]);
+		IReadOnlyList<TextEdit> edit = [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x")];
 
 		StubFeatureProvider braces = Member(
 			isAvailable: true,
@@ -152,16 +172,16 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 				isAvailable: true,
 				new LanguageServerFeatureProviderCapabilities { SupportsOnTypeFormatting = true, OnTypeFormattingTriggerCharacters = [";"] }
 			)
-			.Answer<WorkspaceEdit?>("GetOnTypeFormattingEditsAsync", edit);
+			.Answer<IReadOnlyList<TextEdit>?>("GetOnTypeFormattingEditsAsync", edit);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([braces, semicolons]);
 
-		WorkspaceEdit? answer = await composite.GetOnTypeFormattingEditsAsync(
+		IReadOnlyList<TextEdit>? answer = await composite.GetOnTypeFormattingEditsAsync(
 			new OnTypeFormattingRequest(
 				documentUri: s_document,
 				documentText: "a;",
 				caretOffset: 2,
-				triggerCharacter: ";",
+				triggerCharacter: ';',
 				options: new FormattingOptions()
 			),
 
@@ -170,6 +190,40 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		Assert.AreSame(edit, answer);
 		Assert.DoesNotContain("GetOnTypeFormattingEditsAsync", braces.Calls);
+	}
+
+	[TestMethod]
+	public async Task GetFormattingEditsAsync_TakesTheEditsOfTheFirstMemberThatHasSome()
+	{
+		IReadOnlyList<TextEdit> edits = [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x")];
+
+		StubFeatureProvider noChange = FormattingMember().Answer<IReadOnlyList<TextEdit>?>("GetFormattingEditsAsync", []);
+		StubFeatureProvider formatting = FormattingMember().Answer<IReadOnlyList<TextEdit>?>("GetFormattingEditsAsync", edits);
+		StubFeatureProvider later = FormattingMember().Answer<IReadOnlyList<TextEdit>?>("GetFormattingEditsAsync", [edits[0], edits[0]]);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([noChange, formatting, later]);
+
+		IReadOnlyList<TextEdit>? answer = await composite.GetFormattingEditsAsync(FormattingRequestOf(), TestContext.CancellationToken);
+
+		Assert.AreSame(edits, answer);
+		Assert.IsEmpty(later.Calls);
+	}
+
+	[TestMethod]
+	public async Task GetFormattingEditsAsync_NoMemberHasEdits_AnswersTheEmptyListOfAMemberThatNeedsNoChange_ElseNull()
+	{
+		StubFeatureProvider noChange = FormattingMember().Answer<IReadOnlyList<TextEdit>?>("GetFormattingEditsAsync", []);
+		StubFeatureProvider declining = FormattingMember();
+
+		using var withNoChange = new CompositeLanguageServerFeatureProvider([declining, noChange]);
+		using var withoutAnswer = new CompositeLanguageServerFeatureProvider([FormattingMember(), FormattingMember()]);
+
+		IReadOnlyList<TextEdit>? empty = await withNoChange.GetFormattingEditsAsync(FormattingRequestOf(), TestContext.CancellationToken);
+
+		Assert.IsNotNull(empty);
+		Assert.IsEmpty(empty);
+
+		Assert.IsNull(await withoutAnswer.GetFormattingEditsAsync(FormattingRequestOf(), TestContext.CancellationToken));
 	}
 
 	[TestMethod]
@@ -194,10 +248,10 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		Assert.AreSequenceEqual([".", ":", "<"], ((ICompletionTriggerCharacters)composite).TriggerCharacters);
-		Assert.AreSequenceEqual(["("], ((ISignatureHelpTriggerCharacters)composite).TriggerCharacters);
-		Assert.AreSequenceEqual([","], ((ISignatureHelpTriggerCharacters)composite).RetriggerCharacters);
-		Assert.AreSequenceEqual(["}"], ((IOnTypeFormattingTriggerCharacters)composite).TriggerCharacters);
+		Assert.AreSequenceEqual(['.', ':', '<'], ((ICompletionTriggerCharacters)composite).TriggerCharacters);
+		Assert.AreSequenceEqual(['('], ((ISignatureHelpTriggerCharacters)composite).TriggerCharacters);
+		Assert.AreSequenceEqual([','], ((ISignatureHelpTriggerCharacters)composite).RetriggerCharacters);
+		Assert.AreSequenceEqual(['}'], ((IOnTypeFormattingTriggerCharacters)composite).TriggerCharacters);
 	}
 
 	[TestMethod]
@@ -290,6 +344,37 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		);
 
 		Assert.AreSequenceEqual([shared, own], references);
+	}
+
+	[TestMethod]
+	public async Task GetDocumentSymbolsAsync_NoMemberAnswers_ReturnsNull_AndTheAnswersJoinInMemberOrder()
+	{
+		var request = new DocumentSymbolRequest(s_document, "x");
+
+		StubFeatureProvider first = Member();
+		StubFeatureProvider second = Member();
+		StubFeatureProvider third = Member();
+
+		using var composite = new CompositeLanguageServerFeatureProvider([first, second, third]);
+
+		Assert.IsNull(await composite.GetDocumentSymbolsAsync(request, TestContext.CancellationToken));
+
+		var alpha = new DocumentSymbol("alpha", DocumentSymbolKind.Function, new TextRange(0, 1));
+		var beta = new DocumentSymbol("beta", DocumentSymbolKind.Function, new TextRange(2, 1));
+
+		first.Answer<IReadOnlyList<DocumentSymbol>?>("GetDocumentSymbolsAsync", [alpha]);
+		third.Answer<IReadOnlyList<DocumentSymbol>?>("GetDocumentSymbolsAsync", [beta]);
+
+		Assert.AreSequenceEqual([alpha, beta], await composite.GetDocumentSymbolsAsync(request, TestContext.CancellationToken));
+
+		// A member that answers an empty list has answered: the document has no symbols, which is no reason to keep the ones on show.
+		first.Answer<IReadOnlyList<DocumentSymbol>?>("GetDocumentSymbolsAsync", []);
+		third.Answer<IReadOnlyList<DocumentSymbol>?>("GetDocumentSymbolsAsync", (IReadOnlyList<DocumentSymbol>?)null);
+
+		IReadOnlyList<DocumentSymbol>? empty = await composite.GetDocumentSymbolsAsync(request, TestContext.CancellationToken);
+
+		Assert.IsNotNull(empty);
+		Assert.IsEmpty(empty);
 	}
 
 	[TestMethod]
@@ -445,6 +530,31 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	public async Task RequestSemanticTokensForRangeAsync_HandsTheRangeToTheMembersThatOfferRangeTokens()
+	{
+		var seen = new List<(DocumentUri Document, TextRange Range)>();
+
+		StubFeatureProvider ranged = Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsSemanticTokensRange = true })
+			.Handle(
+				"RequestSemanticTokensForRangeAsync",
+				arguments =>
+				{
+					seen.Add(((DocumentUri)arguments[0]!, (TextRange)arguments[1]!));
+					return Task.CompletedTask;
+				}
+			);
+
+		StubFeatureProvider plain = Member(isAvailable: true);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([plain, ranged]);
+
+		await composite.RequestSemanticTokensForRangeAsync(s_document, new TextRange(4, 12), TestContext.CancellationToken);
+
+		Assert.AreEqual((s_document, new TextRange(4, 12)), Assert.ContainsSingle(seen));
+		Assert.DoesNotContain("RequestSemanticTokensForRangeAsync", plain.Calls);
+	}
+
+	[TestMethod]
 	public async Task GetCodeActionsAsync_ResolvesAndRunsThroughTheMemberThatOfferedTheAction()
 	{
 		var command = new CodeActionCommand("Fix", "second.fix");
@@ -558,6 +668,75 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		Assert.AreEqual(RenamePreparationOutcome.NotRenameable, answer.Outcome);
 		Assert.AreEqual("A keyword.", answer.Message);
+	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_TakesTheEditOfTheFirstMemberThatHasOne_AndAsksNoMemberAfterIt()
+	{
+		var edit = new WorkspaceEdit([]);
+
+		StubFeatureProvider nothing = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.NothingToChange());
+		StubFeatureProvider renaming = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Edited(edit));
+		StubFeatureProvider later = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Edited(new WorkspaceEdit([])));
+
+		using var composite = new CompositeLanguageServerFeatureProvider([nothing, renaming, later]);
+
+		RenameResult answer = await composite.GetRenameEditsAsync(RenameRequestOf(), TestContext.CancellationToken);
+
+		Assert.AreEqual(RenameOutcome.Edited, answer.Outcome);
+		Assert.AreSame(edit, answer.Edit);
+		Assert.IsEmpty(later.Calls);
+	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_NoMemberHasAnEdit_ReportsTheFirstAnswerThatIsNotUnsupported()
+	{
+		StubFeatureProvider unsupported = RenamingMember();
+		StubFeatureProvider rejecting = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Rejected("A keyword."));
+		StubFeatureProvider nothing = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.NothingToChange());
+
+		using var composite = new CompositeLanguageServerFeatureProvider([unsupported, rejecting, nothing]);
+
+		RenameResult answer = await composite.GetRenameEditsAsync(RenameRequestOf(), TestContext.CancellationToken);
+
+		Assert.AreEqual(RenameResult.Rejected("A keyword."), answer);
+	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_ARejectionOfALaterMember_IsNotMaskedByAnEarlierAnswerThatSaysNothing()
+	{
+		StubFeatureProvider failed = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Failed());
+		StubFeatureProvider nothing = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.NothingToChange());
+		StubFeatureProvider rejecting = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Rejected("A keyword."));
+
+		using var composite = new CompositeLanguageServerFeatureProvider([failed, nothing, rejecting]);
+
+		Assert.AreEqual(
+			RenameResult.Rejected("A keyword."),
+			await composite.GetRenameEditsAsync(RenameRequestOf(), TestContext.CancellationToken)
+		);
+	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_ACanceledAnswer_EndsTheSearch()
+	{
+		StubFeatureProvider canceled = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Canceled());
+		StubFeatureProvider later = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Edited(new WorkspaceEdit([])));
+
+		using var composite = new CompositeLanguageServerFeatureProvider([canceled, later]);
+
+		RenameResult answer = await composite.GetRenameEditsAsync(RenameRequestOf(), TestContext.CancellationToken);
+
+		Assert.AreEqual(RenameResult.Canceled(), answer);
+		Assert.IsEmpty(later.Calls);
+	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_NoMemberRenames_IsUnsupported()
+	{
+		using var composite = new CompositeLanguageServerFeatureProvider([Member(isAvailable: true), RenamingMember()]);
+
+		Assert.AreEqual(RenameResult.Unsupported(), await composite.GetRenameEditsAsync(RenameRequestOf(), TestContext.CancellationToken));
 	}
 
 	[TestMethod]
@@ -911,6 +1090,16 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => composite.OpenDocument(null!, "x"));
 	}
+
+	private static StubFeatureProvider FormattingMember() =>
+		Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsFormatting = true });
+
+	private static FormattingRequest FormattingRequestOf() => new(s_document, "abc", new FormattingOptions());
+
+	private static StubFeatureProvider RenamingMember() =>
+		Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsRename = true });
+
+	private static RenameRequest RenameRequestOf() => new(s_document, "abc", symbolOffset: 1, newName: "renamed");
 
 	private static StubFeatureProvider Member(bool isAvailable = false, LanguageServerFeatureProviderCapabilities? capabilities = null) =>
 		new() { IsAvailable = isAvailable, Capabilities = capabilities ?? LanguageServerFeatureProviderCapabilities.None };

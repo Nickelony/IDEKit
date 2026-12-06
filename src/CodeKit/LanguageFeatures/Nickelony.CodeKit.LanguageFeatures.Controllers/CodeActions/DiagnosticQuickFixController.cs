@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -44,8 +45,8 @@ public sealed class DiagnosticQuickFixController : IDisposable
 	private bool _isDisposed;
 
 	/// <param name="editor">The editor whose text the diagnostics address.</param>
-	/// <param name="provider">The provider that supplies the code actions for a request.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
+	/// <param name="provider">The provider that supplies the code actions for a request.</param>
 	/// <param name="applyEditAsync">
 	/// Applies the edit of the invoked action, as <see cref="CodeActionControllerHooks.ApplyEditAsync"/> does.
 	/// </param>
@@ -53,9 +54,9 @@ public sealed class DiagnosticQuickFixController : IDisposable
 	/// <param name="logger">An optional logger for request failures.</param>
 	internal DiagnosticQuickFixController(
 		CodeEditor editor,
-		ICodeActionProvider provider,
 		DocumentUri documentUri,
-		Func<CodeAction, CancellationToken, Task> applyEditAsync,
+		ICodeActionProvider provider,
+		Func<WorkspaceEdit, CancellationToken, Task<bool>> applyEditAsync,
 		IUiDispatcher dispatcher,
 		ILogger? logger
 	)
@@ -100,14 +101,18 @@ public sealed class DiagnosticQuickFixController : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// A task that completes with <see langword="true"/> when the controller published at least one quick
-	/// fix for the diagnostic; otherwise, <see langword="false"/> because the diagnostic has none, the request failed
-	/// or was canceled, or a newer diagnostic or an edit superseded it.
+	/// fix for the diagnostic; otherwise, <see langword="false"/> because the diagnostic has none, the request failed,
+	/// or a newer diagnostic or an edit superseded it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="diagnostic"/> is <see langword="null"/>; the returned task faults.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the editor's thread; the returned task faults.
+	/// </exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the request ran; the returned task is canceled.
+	/// A token that was canceled before the call pins nothing.
 	/// </exception>
 	/// <remarks>
 	/// The caller starts the request and reads the answer when the task completes, so showing the diagnostic
@@ -123,12 +128,14 @@ public sealed class DiagnosticQuickFixController : IDisposable
 
 		_dispatcher.VerifyAccess();
 
+		cancellationToken.ThrowIfCancellationRequested();
+
 		_source.Pin(diagnostic);
 
 		await Controller.RequestAsync(cancellationToken).ConfigureAwait(true);
 
 		// A newer diagnostic or an edit unpinned this one while the provider worked, and the actions that stand belong to what replaced it.
-		return !_isDisposed && !cancellationToken.IsCancellationRequested && ReferenceEquals(_source.Diagnostic, diagnostic) && Controller.HasActions;
+		return !_isDisposed && ReferenceEquals(_source.Diagnostic, diagnostic) && Controller.HasActions;
 	}
 
 	/// <summary>Disposes the controller and releases the editor.</summary>

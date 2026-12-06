@@ -15,8 +15,8 @@ internal sealed class RecordingDocumentSymbolProvider(params DocumentSymbol[] sy
 	private readonly object _sync = new();
 	private readonly List<(DocumentSymbolRequest Request, CancellationToken Token)> _calls = [];
 
-	/// <summary>The outline the provider answers with.</summary>
-	public IReadOnlyList<DocumentSymbol> Symbols { get; set; } = symbols;
+	/// <summary>The outline the provider answers with, or <see langword="null"/> for no answer.</summary>
+	public IReadOnlyList<DocumentSymbol>? Symbols { get; set; } = symbols;
 
 	/// <summary>When set, every answer waits for the gate.</summary>
 	public TaskCompletionSource<bool>? Gate { get; set; }
@@ -54,7 +54,7 @@ internal sealed class RecordingDocumentSymbolProvider(params DocumentSymbol[] sy
 		}
 	}
 
-	public async Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(
+	public async Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(
 		DocumentSymbolRequest request,
 		CancellationToken cancellationToken = default
 	)

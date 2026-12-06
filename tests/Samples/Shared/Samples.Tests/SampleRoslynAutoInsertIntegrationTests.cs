@@ -76,7 +76,7 @@ public sealed class SampleRoslynAutoInsertIntegrationTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			editor.CaretOffset = CaretAfterTwoSlashes;
@@ -108,7 +108,7 @@ public sealed class SampleRoslynAutoInsertIntegrationTests
 					documentUri: TestDocumentUris.Of(filePath),
 					documentText: withThirdSlash,
 					caretOffset: CaretAfterTwoSlashes + 1,
-					triggerCharacter: "/",
+					triggerCharacter: '/',
 					options: new FormattingOptions()
 				)
 			)

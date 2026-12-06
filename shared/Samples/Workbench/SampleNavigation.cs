@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
@@ -182,7 +183,9 @@ internal sealed class SampleNavigation
 	/// Renames the symbol at the caret of the pane in every document the language provider names, open or not.
 	/// </summary>
 	/// <returns>The number of documents the rename changed.</returns>
-	/// <exception cref="CommandUnavailableException">The new name is empty, or the caret is on no symbol.</exception>
+	/// <exception cref="CommandUnavailableException">
+	/// The new name is empty, the caret is on no symbol, or the language provider refused the rename.
+	/// </exception>
 	internal async Task<int> RenameAsync(SamplePane pane, string newName)
 	{
 		if (string.IsNullOrWhiteSpace(newName))
@@ -193,8 +196,10 @@ internal sealed class SampleNavigation
 		if (preparation.Outcome == RenamePreparationOutcome.NotRenameable)
 			throw new CommandUnavailableException(preparation.Message ?? NoSymbolToRename);
 
-		if (await pane.Session.Language.Rename.RequestEditsAsync(newName.Trim()) is not { } edit)
-			throw new CommandUnavailableException(NoSymbolToRename);
+		RenameResult renamed = await pane.Session.Language.Rename.RequestEditsAsync(newName.Trim());
+
+		if (renamed.Edit is not { } edit)
+			throw new CommandUnavailableException(DescribeRefusal(renamed));
 
 		int changed;
 
@@ -206,6 +211,16 @@ internal sealed class SampleNavigation
 
 		return changed;
 	}
+
+	// The server's own explanation of a refusal reaches the user, as the one of the preparation does.
+	internal static string DescribeRefusal(RenameResult result) =>
+		result.Outcome switch
+		{
+			RenameOutcome.Rejected => result.Message ?? "The language server refused the rename.",
+			RenameOutcome.FileOperationsWithheld => "The rename changes files, which this sample does not apply.",
+			RenameOutcome.Failed => "The language server did not answer the rename.",
+			_ => NoSymbolToRename,
+		};
 
 	internal Task<SelectionReading> GoToDefinitionAsync(DocumentArguments arguments) =>
 		GoToAsync(arguments, "definition", static definitions => definitions.GoToDefinitionAsync());
@@ -228,10 +243,12 @@ internal sealed class SampleNavigation
 
 		_tabs.NavigatedPane = null;
 
-		IReadOnlyList<DefinitionLocation> implementations = await pane.Session.Language.Definitions.GoToImplementationAsync();
+		ImplementationNavigationResult? found = await pane.Session.Language.Definitions.GoToImplementationAsync();
 
-		if (implementations.Count == 0)
+		if (found is not { Locations.Count: > 0 })
 			throw new CommandUnavailableException($"No implementation was found at the caret of {pane.Title}.");
+
+		IReadOnlyList<DefinitionLocation> implementations = found.Locations;
 
 		DocumentUri paneUri = SampleDocuments.UriOf(pane.FilePath);
 
@@ -245,7 +262,7 @@ internal sealed class SampleNavigation
 		];
 
 		_panels.ShowReferences(locations, _tabs.Panes.ReadText);
-		_statusBar.Report(implementations.Count == 1 ? "Moved to the implementation" : $"{implementations.Count} implementation(s)");
+		_statusBar.Report(found.Navigated ? "Moved to the implementation" : $"{implementations.Count} implementation(s)");
 
 		return SampleQueries.ReadLocations(_panels.References, _panels.ReferenceLines, arguments.MaxCount);
 	}

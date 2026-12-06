@@ -81,6 +81,44 @@ public sealed class CodeLensControllerFactoryTests
 	}
 
 	[TestMethod]
+	public void AClickWhoseCommandTheRunnerDeclined_IsLoggedAsAWarningWithTheTitleOfTheLens()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source, null);
+
+		using (window)
+		using (var logger = new RecordingLogger())
+		{
+			using CodeLensController controller = Create(editor, tryRunAsync: (_, _) => Task.FromResult(false), logger);
+
+			List<SendOrPostCallback> posted = Click(editor, s_clicked);
+
+			Assert.IsEmpty(posted, "The handler let the exception go to the synchronization context.");
+
+			RecordingLogger.LogEntry entry = Assert.ContainsSingle(logger.Entries);
+
+			Assert.AreEqual(1134, entry.EventId.Id);
+			Assert.AreEqual("CodeLensCommandNotRun", entry.EventId.Name);
+			Assert.AreEqual(LogLevel.Warning, entry.Level);
+			Assert.Contains("Run", entry.Message);
+		}
+	}
+
+	[TestMethod]
+	public void AClickWhoseCommandTheRunnerRan_LogsNothing()
+	{
+		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source, null);
+
+		using (window)
+		using (var logger = new RecordingLogger())
+		{
+			using CodeLensController controller = Create(editor, tryRunAsync: (_, _) => Task.FromResult(true), logger);
+
+			Assert.IsEmpty(Click(editor, s_clicked));
+			Assert.IsEmpty(logger.Entries);
+		}
+	}
+
+	[TestMethod]
 	public void DisposingTheController_CancelsTheTokenOfARunningCommand_WithoutAnEscape()
 	{
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(Source, null);

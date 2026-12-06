@@ -64,7 +64,7 @@ public sealed class SampleLuaFoldingIntegrationTests
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
-				applyEditAsync: static _ => Task.CompletedTask
+				applyEditAsync: static _ => Task.FromResult(true)
 			);
 
 			await SampleTestHost.WaitUntilAsync(

@@ -15,12 +15,13 @@ public sealed partial class RegexDocumentSymbolProviderTests
 	private static async Task<IReadOnlyList<DocumentSymbol>> SymbolsAsync(
 		string text,
 		IReadOnlyList<RegexSymbolRule> rules,
-		bool nestByIndentation = false,
-		string filter = ""
+		bool nestByIndentation = false
 	)
 	{
 		var provider = new RegexDocumentSymbolProvider(rules, nestByIndentation);
-		return await provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.NonFile, text, filter));
+		IReadOnlyList<DocumentSymbol>? symbols = await provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.NonFile, text));
+
+		return symbols ?? throw new InvalidOperationException("The provider answered nothing.");
 	}
 
 	[TestMethod]
@@ -130,13 +131,14 @@ public sealed partial class RegexDocumentSymbolProviderTests
 	}
 
 	[TestMethod]
-	public async Task TheFilter_NarrowsTheOutline()
+	public async Task TheOutline_IsTheWholeOfTheText_ForTheHostToNarrowByName()
 	{
 		const string text = "function alpha()\nend\nfunction beta()\nend\n";
 
-		IReadOnlyList<DocumentSymbol> symbols = await SymbolsAsync(text, [s_functions], filter: "bet");
+		IReadOnlyList<DocumentSymbol> symbols = await SymbolsAsync(text, [s_functions]);
 
-		Assert.AreEqual("beta", Assert.ContainsSingle(symbols).Name);
+		Assert.AreSequenceEqual(["alpha", "beta"], [.. symbols.Select(symbol => symbol.Name)]);
+		Assert.AreEqual("beta", Assert.ContainsSingle(DocumentSymbolFilter.FilterByName(symbols, "bet")).Name);
 	}
 
 	[TestMethod]
@@ -181,7 +183,7 @@ public sealed partial class RegexDocumentSymbolProviderTests
 
 		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
 			new RegexDocumentSymbolProvider([s_functions]).GetDocumentSymbolsAsync(
-				new DocumentSymbolRequest(TestDocumentUris.NonFile, "function f()\nend\n", string.Empty),
+				new DocumentSymbolRequest(TestDocumentUris.NonFile, "function f()\nend\n"),
 				source.Token
 			)
 		);

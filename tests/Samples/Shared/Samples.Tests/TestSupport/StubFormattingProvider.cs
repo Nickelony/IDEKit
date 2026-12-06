@@ -10,9 +10,9 @@ namespace Nickelony.Samples.Wpf.Tests;
 #endif
 
 /// <summary>Answers every formatting request with the edit it was given.</summary>
-/// <param name="edit">The answer, or <see langword="null"/> for a provider that declines.</param>
-internal sealed class StubFormattingProvider(WorkspaceEdit? edit) : IFormattingProvider
+/// <param name="edits">The answer, or <see langword="null"/> for a provider that declines.</param>
+internal sealed class StubFormattingProvider(IReadOnlyList<TextEdit>? edits) : IFormattingProvider
 {
-	public Task<WorkspaceEdit?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default) =>
-		Task.FromResult(edit);
+	public Task<IReadOnlyList<TextEdit>?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default) =>
+		Task.FromResult(edits);
 }

@@ -193,13 +193,18 @@ public sealed partial class CompletionController : IDisposable
 	/// The reason the request was triggered, or <see langword="null"/> for <see cref="CompletionContext.Invoked"/>;
 	/// a typed trigger character passes <see cref="CompletionContext.ForCharacter"/>.
 	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// <see langword="true"/> when the presenter opened
-	/// or refreshed a list; otherwise, <see langword="false"/> when the request was superseded, canceled, failed,
+	/// or refreshed a list; otherwise, <see langword="false"/> when the request was superseded, canceled by
+	/// <see cref="CancelInFlightRequest"/> or by the disposal of the controller, failed,
 	/// discarded because the caret left the word, or produced no list, or when the editor has no document
 	/// or replaced it.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the request ran; the returned task is canceled.
+	/// </exception>
 	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
@@ -227,7 +232,9 @@ public sealed partial class CompletionController : IDisposable
 	/// <item>
 	/// <description>
 	/// A provider failure is logged as a warning, and the task reports <see langword="false"/>, so timer, dispatcher,
-	/// and event-handler callers never observe it. A cancellation reports <see langword="false"/> too.
+	/// and event-handler callers never observe it. A request that a newer request, <see cref="CancelInFlightRequest"/>
+	/// or the disposal canceled reports <see langword="false"/> too, and only the cancellation of
+	/// <paramref name="cancellationToken"/> ends the task as canceled.
 	/// </description>
 	/// </item>
 	/// </list>
@@ -236,12 +243,16 @@ public sealed partial class CompletionController : IDisposable
 	/// it unless <see cref="CompletionControllerOptions.CloseOnEmptyAnswer"/> is <see langword="false"/>.
 	/// </para>
 	/// </remarks>
-	public Task<bool> RequestAsync(CompletionContext? context = null)
+	public Task<bool> RequestAsync(CompletionContext? context = null, CancellationToken cancellationToken = default)
 	{
 		if (_gate.IsDisposed)
 			return Task.FromResult(false);
 
 		_dispatcher.VerifyAccess();
+
+		// A token that is canceled before the call leaves the request in flight and the scheduled request as they are.
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled<bool>(cancellationToken);
 
 		// The snapshot and the caret are taken now, on the dispatcher's thread, so the provider reads the text the request was made for.
 		if (_isDocumentReplaced || _captureContext() is not { } editor)
@@ -250,15 +261,18 @@ public sealed partial class CompletionController : IDisposable
 		_gate.CancelScheduledRequest();
 		_requestSnapshot = editor.Snapshot;
 
-		return _gate.RequestAsync(cancellationToken =>
-			_kernel.GetDirectiveAsync(
-				documentUri: _documentUri,
-				provider: _provider,
-				snapshot: editor.Snapshot,
-				caretOffset: editor.CaretOffset,
-				context,
-				cancellationToken
-			)
+		return _gate.RequestAsync(
+			requestToken =>
+				_kernel.GetDirectiveAsync(
+					documentUri: _documentUri,
+					provider: _provider,
+					snapshot: editor.Snapshot,
+					caretOffset: editor.CaretOffset,
+					context,
+					requestToken
+				),
+
+			cancellationToken
 		);
 	}
 
@@ -282,7 +296,7 @@ public sealed partial class CompletionController : IDisposable
 		// The scope hook and the provider's characters are host code, so a failure of either is logged instead of escaping.
 		try
 		{
-			IReadOnlyList<string> triggerCharacters = (_provider as ICompletionTriggerCharacters)?.TriggerCharacters ?? [];
+			IReadOnlyList<char> triggerCharacters = (_provider as ICompletionTriggerCharacters)?.TriggerCharacters ?? [];
 			CompletionScopeKinds scope = _getScopeAt?.Invoke(caretOffset) ?? CompletionScopeKinds.Code;
 
 			switch (CompletionTriggerResolver.Resolve(typed, scope, triggerCharacters, policy: _options.Triggers))

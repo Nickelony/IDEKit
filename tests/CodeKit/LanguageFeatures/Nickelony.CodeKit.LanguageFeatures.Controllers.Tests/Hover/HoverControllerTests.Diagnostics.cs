@@ -254,7 +254,7 @@ public sealed partial class HoverControllerTests
 
 		using var host = new HoverTestHost
 		{
-			BuildDecision = _ => CreateState(canShowDiagnosticFallback: true, diagnosticInfo: CreateDiagnostic()),
+			BuildDecision = offset => CreateState(requestOffset: offset, canShowDiagnosticFallback: true, diagnosticInfo: CreateDiagnostic()),
 			RequestHoverAsync = (_, _) => completion.Task,
 		};
 
@@ -262,7 +262,8 @@ public sealed partial class HoverControllerTests
 
 		Task request = controller.RequestAsync();
 
-		// Without a request-offset hook the pointer addresses its own offset, which differs from the one the evaluation requested.
+		// Without a request-offset hook the decision built for the hovered offset names the request offset, and the pointer now maps to
+		// a decision that asks for another one than the evaluation requested.
 		host.PointerSource.Offset = static () => 7;
 		completion.TrySetException(new InvalidOperationException("Hover failed."));
 		host.Dispatcher.PumpUntil(() => request.IsCompleted);

@@ -181,14 +181,14 @@ public sealed class SampleLuaProviderTests
 
 		var provider = new IdentifierRenameProvider(() => [(TempFile("lib.lua"), module), (TempFile("main.lua"), caller)]);
 
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
+		WorkspaceEdit? edit = (await provider.GetRenameEditsAsync(
 			new RenameRequest(
 				documentUri: TestDocumentUris.Of(TempFile("lib.lua")),
 				documentText: module,
 				symbolOffset: module.IndexOf("shout", StringComparison.Ordinal) + 2,
 				newName: "yell"
 			)
-		);
+		)).Edit;
 
 		Assert.IsNotNull(edit);
 
@@ -240,14 +240,14 @@ public sealed class SampleLuaProviderTests
 		const string module = "local util = {}\nfunction util.shout(text)\nend\nreturn util";
 		var provider = new IdentifierRenameProvider(() => []);
 
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
+		WorkspaceEdit? edit = (await provider.GetRenameEditsAsync(
 			new RenameRequest(
 				documentUri: TestDocumentUris.Of(TempFile("lib.lua")),
 				documentText: module,
 				symbolOffset: module.IndexOf("util.shout", StringComparison.Ordinal) + 2,
 				newName: "helpers"
 			)
-		);
+		)).Edit;
 
 		Assert.IsNotNull(edit);
 		Assert.AreEqual("local helpers = {}\nfunction helpers.shout(text)\nend\nreturn helpers", ApplyTo(module, edit.DocumentEdits.Single()));
@@ -259,7 +259,7 @@ public sealed class SampleLuaProviderTests
 		const string module = "function util.shout(text)\nend\n\n";
 		var provider = new IdentifierRenameProvider(() => [(TempFile("main.lua"), "print(util.shout(1))")]);
 
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
+		RenameResult result = await provider.GetRenameEditsAsync(
 			new RenameRequest(
 				documentUri: TestDocumentUris.Of(TempFile("lib.lua")),
 				documentText: module,
@@ -268,7 +268,22 @@ public sealed class SampleLuaProviderTests
 			)
 		);
 
-		Assert.IsNull(edit);
+		Assert.AreEqual(RenameResult.NothingToChange(), result);
+	}
+
+	[TestMethod]
+	public void ARefusedRename_ShowsTheExplanationOfTheServer_AndAGenericOneWithoutIt()
+	{
+		Assert.AreEqual("Not a valid name.", SampleNavigation.DescribeRefusal(RenameResult.Rejected("Not a valid name.")));
+		Assert.AreEqual("The language server refused the rename.", SampleNavigation.DescribeRefusal(RenameResult.Rejected()));
+		Assert.AreEqual("The language server did not answer the rename.", SampleNavigation.DescribeRefusal(RenameResult.Failed()));
+
+		Assert.AreEqual(
+			"The rename changes files, which this sample does not apply.",
+			SampleNavigation.DescribeRefusal(RenameResult.FileOperationsWithheld())
+		);
+
+		Assert.AreEqual("There is no symbol to rename at the caret.", SampleNavigation.DescribeRefusal(RenameResult.NothingToChange()));
 	}
 
 	[TestMethod]
@@ -277,14 +292,14 @@ public sealed class SampleLuaProviderTests
 		const string module = "function util.shout(text)\nend";
 		var provider = new IdentifierRenameProvider(() => [(TempFile("main.lua"), "print(other.shout(1))")]);
 
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
+		WorkspaceEdit? edit = (await provider.GetRenameEditsAsync(
 			new RenameRequest(
 				documentUri: TestDocumentUris.Of(TempFile("lib.lua")),
 				documentText: module,
 				symbolOffset: module.IndexOf("shout", StringComparison.Ordinal),
 				newName: "yell"
 			)
-		);
+		)).Edit;
 
 		Assert.IsNotNull(edit);
 

@@ -28,10 +28,27 @@ internal sealed class SampleEditApplier
 		set => _documents.ConfirmAnnotatedEditAsync = value;
 	}
 
-	/// <summary>Applies the edit and reports how many documents changed.</summary>
-	internal async Task ApplyAsync(WorkspaceEdit edit)
+	/// <summary>Applies the edit, reports how many documents changed, and answers whether the edit was applied.</summary>
+	/// <remarks>
+	/// The sample refuses an edit whose confirmation the user declined, so it answers <see langword="false"/>, says so in the status
+	/// bar, and changes nothing. Any other failure of the store is an exception.
+	/// </remarks>
+	internal async Task<bool> ApplyAsync(WorkspaceEdit edit)
 	{
-		int changed = await _documents.ApplyEditAsync(edit);
+		int changed;
+
+		try
+		{
+			changed = await _documents.ApplyEditAsync(edit);
+		}
+		catch (SampleEditDeclinedException exception)
+		{
+			_statusBar.Report($"The edit was not applied: {exception.Message}");
+			return false;
+		}
+
 		_statusBar.Report($"The action changed {changed} document(s)");
+
+		return true;
 	}
 }

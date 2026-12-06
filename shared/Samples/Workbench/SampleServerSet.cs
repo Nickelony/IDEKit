@@ -492,8 +492,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 			)
 				throw new InvalidOperationException("it names a file outside the sample folder");
 
-			await _editApplier.ApplyAsync(edit);
-			applied.SetResult(true);
+			applied.SetResult(await _editApplier.ApplyAsync(edit));
 		}
 		catch (InvalidOperationException exception)
 		{

@@ -52,26 +52,27 @@ public sealed partial class LanguageServerFeatureProvider
 {
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The list is the negotiated <see cref="LanguageServerFeatureProviderCapabilities.CompletionTriggerCharacters"/>,
-	/// so it is empty while the provider is not available.
+	/// The list is the entries of one character of the negotiated
+	/// <see cref="LanguageServerFeatureProviderCapabilities.CompletionTriggerCharacters"/>, so it is empty while the provider is not available.
 	/// </remarks>
-	IReadOnlyList<string> ICompletionTriggerCharacters.TriggerCharacters => Capabilities.CompletionTriggerCharacters;
+	IReadOnlyList<char> ICompletionTriggerCharacters.TriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(Capabilities.CompletionTriggerCharacters);
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The list
-	/// is the negotiated <see cref="LanguageServerFeatureProviderCapabilities.SignatureHelpTriggerCharacters"/>,
-	/// so it is empty while the provider is not available.
+	/// The list is the entries of one character of the negotiated
+	/// <see cref="LanguageServerFeatureProviderCapabilities.SignatureHelpTriggerCharacters"/>, so it is empty while the provider is not available.
 	/// </remarks>
-	IReadOnlyList<string> ISignatureHelpTriggerCharacters.TriggerCharacters => Capabilities.SignatureHelpTriggerCharacters;
+	IReadOnlyList<char> ISignatureHelpTriggerCharacters.TriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(Capabilities.SignatureHelpTriggerCharacters);
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The list
-	/// is the negotiated <see cref="LanguageServerFeatureProviderCapabilities.SignatureHelpRetriggerCharacters"/>,
-	/// so it is empty while the provider is not available.
+	/// The list is the entries of one character of the negotiated
+	/// <see cref="LanguageServerFeatureProviderCapabilities.SignatureHelpRetriggerCharacters"/>, so it is empty while the provider is not available.
 	/// </remarks>
-	IReadOnlyList<string> ISignatureHelpTriggerCharacters.RetriggerCharacters => Capabilities.SignatureHelpRetriggerCharacters;
+	IReadOnlyList<char> ISignatureHelpTriggerCharacters.RetriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(Capabilities.SignatureHelpRetriggerCharacters);
 
 	/// <inheritdoc/>
 	/// <remarks>
@@ -157,14 +158,14 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
+	public Task<RenameResult> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.Rename.GetRenameEditsAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>
-	public Task<WorkspaceEdit?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.Formatting.GetFormattingEditsAsync(request, cancellationToken);
@@ -327,7 +328,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// <remarks>
 	/// The provider asks only a server that advertises <c>inlineValueProvider</c>. An entry without a usable range,
 	/// or without any text to show, look up or evaluate, is left out. The provider raises
-	/// <see cref="FeatureRefreshKinds.InlineValues"/> when the server sends <c>workspace/inlineValue/refresh</c>.
+	/// <see cref="FeatureRefreshKind.InlineValues"/> when the server sends <c>workspace/inlineValue/refresh</c>.
 	/// </remarks>
 	public Task<IReadOnlyList<InlineValue>?> GetInlineValuesAsync(InlineValueRequest request, CancellationToken cancellationToken = default)
 	{
@@ -419,7 +420,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// The provider asks only a server that advertises <c>documentRangeFormattingProvider</c>. The range converts
 	/// to the server's line and character positions with the line terminators the server counts.
 	/// </remarks>
-	public Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.Formatting.GetRangeFormattingEditsAsync(request, cancellationToken);
@@ -430,7 +431,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// The provider asks only a server that advertises <c>documentOnTypeFormattingProvider</c>. The caret offset
 	/// converts to the position the server expects, after the typed character.
 	/// </remarks>
-	public Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.Formatting.GetOnTypeFormattingEditsAsync(request, cancellationToken);
@@ -438,11 +439,11 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The list
-	/// is the negotiated <see cref="LanguageServerFeatureProviderCapabilities.OnTypeFormattingTriggerCharacters"/>,
-	/// so it is empty while the provider is not available.
+	/// The list is the entries of one character of the negotiated
+	/// <see cref="LanguageServerFeatureProviderCapabilities.OnTypeFormattingTriggerCharacters"/>, so it is empty while the provider is not available.
 	/// </remarks>
-	IReadOnlyList<string> IOnTypeFormattingTriggerCharacters.TriggerCharacters => Capabilities.OnTypeFormattingTriggerCharacters;
+	IReadOnlyList<char> IOnTypeFormattingTriggerCharacters.TriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(Capabilities.OnTypeFormattingTriggerCharacters);
 
 	/// <inheritdoc/>
 	public Task<SignatureHelpInformation?> GetSignatureHelpAsync(SignatureHelpRequest request, CancellationToken cancellationToken = default)
@@ -453,10 +454,10 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The provider narrows the server's outline with <see cref="DocumentSymbolFilter.FilterByName"/>
-	/// after the response arrives, because the protocol request carries no filter.
+	/// The provider answers the whole outline of the server. A server that does not list symbols, a request that fails
+	/// and a request that gets no answer are <see langword="null"/>, and a document that has no symbols is an empty list.
 	/// </remarks>
-	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.DocumentSymbols.GetDocumentSymbolsAsync(request, cancellationToken);
@@ -686,15 +687,10 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public Task RequestSemanticTokensForRangeAsync(
-		DocumentUri documentUri,
-		int startOffset,
-		int endOffset,
-		CancellationToken cancellationToken = default
-	)
+	public Task RequestSemanticTokensForRangeAsync(DocumentUri documentUri, TextRange range, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
-		return Composition.SemanticTokensSource.RequestRangeAsync(documentUri, startOffset, endOffset, cancellationToken);
+		return Composition.SemanticTokensSource.RequestRangeAsync(documentUri, range.Offset, range.EndOffset, cancellationToken);
 	}
 
 	/// <inheritdoc/>

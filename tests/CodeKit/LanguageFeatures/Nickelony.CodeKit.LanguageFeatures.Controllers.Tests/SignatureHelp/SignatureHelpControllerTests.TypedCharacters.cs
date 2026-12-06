@@ -15,7 +15,7 @@ public sealed partial class SignatureHelpControllerTests
 	public void HandleCharacterTyped_TriggerCharacter_SchedulesATriggerCharacterRequestAtTheCaret()
 	{
 		using var host = new SignatureHelpTestHost { GetCurrentCaretOffset = () => 7 };
-		using SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ["(", ","]);
+		using SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ['(', ',']);
 
 		controller.HandleCharacterTyped('(');
 
@@ -25,7 +25,7 @@ public sealed partial class SignatureHelpControllerTests
 
 		Assert.AreSequenceEqual([7], host.RequestOffsets);
 		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, host.Contexts[0].TriggerKind);
-		Assert.AreEqual("(", host.Contexts[0].TriggerCharacter);
+		Assert.AreEqual<char?>('(', host.Contexts[0].TriggerCharacter);
 		Assert.IsFalse(host.Contexts[0].IsRetrigger);
 	}
 
@@ -33,7 +33,7 @@ public sealed partial class SignatureHelpControllerTests
 	public void HandleCharacterTyped_CharacterTheProviderDoesNotName_SchedulesNothing()
 	{
 		using var host = new SignatureHelpTestHost();
-		using SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ["("], retriggerCharacters: [","]);
+		using SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ['('], retriggerCharacters: [',']);
 
 		controller.HandleCharacterTyped('x');
 
@@ -91,7 +91,7 @@ public sealed partial class SignatureHelpControllerTests
 			RequestSignatureHelpAsync = (_, _, _) => Task.FromResult<SignatureHelpInformation?>(CreateDefaultSignatureHelp()),
 		};
 
-		using SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ["("], retriggerCharacters: [","]);
+		using SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ['('], retriggerCharacters: [',']);
 
 		await controller.RequestAsync(5, cancellationToken: TestContext.CancellationToken);
 
@@ -103,7 +103,7 @@ public sealed partial class SignatureHelpControllerTests
 		// The refresh is marked as a retrigger of the visible payload, and it carries the typed character.
 		Assert.HasCount(2, host.Contexts);
 		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, host.Contexts[1].TriggerKind);
-		Assert.AreEqual(",", host.Contexts[1].TriggerCharacter);
+		Assert.AreEqual<char?>(',', host.Contexts[1].TriggerCharacter);
 		Assert.IsTrue(host.Contexts[1].IsRetrigger);
 	}
 
@@ -116,7 +116,7 @@ public sealed partial class SignatureHelpControllerTests
 			RequestSignatureHelpAsync = (_, _, _) => Task.FromResult<SignatureHelpInformation?>(CreateDefaultSignatureHelp()),
 		};
 
-		using SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ["("]);
+		using SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ['(']);
 
 		await controller.RequestAsync(5, cancellationToken: TestContext.CancellationToken);
 
@@ -124,19 +124,8 @@ public sealed partial class SignatureHelpControllerTests
 		host.Dispatcher.Advance(TimeSpan.FromMilliseconds(1.0));
 
 		Assert.HasCount(2, host.Contexts);
-		Assert.AreEqual("(", host.Contexts[1].TriggerCharacter);
+		Assert.AreEqual<char?>('(', host.Contexts[1].TriggerCharacter);
 		Assert.IsTrue(host.Contexts[1].IsRetrigger);
-	}
-
-	[TestMethod]
-	public void HandleCharacterTyped_EntryLongerThanOneCharacter_NeverMatches()
-	{
-		using var host = new SignatureHelpTestHost();
-		using SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ["(("]);
-
-		controller.HandleCharacterTyped('(');
-
-		Assert.IsFalse(controller.CurrentPresentation.IsRequestScheduled);
 	}
 
 	[TestMethod]
@@ -163,7 +152,7 @@ public sealed partial class SignatureHelpControllerTests
 
 		Assert.IsFalse(controller.CurrentPresentation.IsRequestScheduled);
 
-		provider.TriggerCharacters = ["("];
+		provider.TriggerCharacters = ['('];
 
 		controller.HandleCharacterTyped('(');
 
@@ -175,7 +164,7 @@ public sealed partial class SignatureHelpControllerTests
 	{
 		using var host = new SignatureHelpTestHost();
 
-		SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ["("]);
+		SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ['(']);
 		controller.Dispose();
 
 		Exception? failure = CaptureOffThreadFailure(() => controller.HandleCharacterTyped('('));
@@ -188,7 +177,7 @@ public sealed partial class SignatureHelpControllerTests
 	public void HandleCharacterTyped_OffTheDispatcherThread_ThrowsInvalidOperationException()
 	{
 		using var host = new SignatureHelpTestHost();
-		using SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ["("]);
+		using SignatureHelpController controller = CreateControllerOverCharacters(host, triggerCharacters: ['(']);
 
 		Exception? failure = CaptureOffThreadFailure(() => controller.HandleCharacterTyped('('));
 
@@ -197,8 +186,8 @@ public sealed partial class SignatureHelpControllerTests
 
 	private static SignatureHelpController CreateControllerOverCharacters(
 		SignatureHelpTestHost host,
-		IReadOnlyList<string> triggerCharacters,
-		IReadOnlyList<string>? retriggerCharacters = null
+		IReadOnlyList<char> triggerCharacters,
+		IReadOnlyList<char>? retriggerCharacters = null
 	)
 	{
 		return CreateController(host, new CharacterProvider(host, triggerCharacters, retriggerCharacters ?? []));
@@ -217,9 +206,9 @@ public sealed partial class SignatureHelpControllerTests
 
 	private sealed class ThrowingCharacterProvider : ISignatureHelpProvider, ISignatureHelpTriggerCharacters
 	{
-		public IReadOnlyList<string> TriggerCharacters => throw new InvalidOperationException("The server is not ready.");
+		public IReadOnlyList<char> TriggerCharacters => throw new InvalidOperationException("The server is not ready.");
 
-		public IReadOnlyList<string> RetriggerCharacters => [];
+		public IReadOnlyList<char> RetriggerCharacters => [];
 
 		public Task<SignatureHelpInformation?> GetSignatureHelpAsync(SignatureHelpRequest request, CancellationToken cancellationToken = default) =>
 			Task.FromResult<SignatureHelpInformation?>(null);
@@ -228,13 +217,13 @@ public sealed partial class SignatureHelpControllerTests
 	// Answers through the host and names the characters, so the typed-character decision runs without an editor.
 	private sealed class CharacterProvider(
 		SignatureHelpTestHost host,
-		IReadOnlyList<string> triggerCharacters,
-		IReadOnlyList<string>? retriggerCharacters = null
+		IReadOnlyList<char> triggerCharacters,
+		IReadOnlyList<char>? retriggerCharacters = null
 	) : ISignatureHelpProvider, ISignatureHelpTriggerCharacters
 	{
-		public IReadOnlyList<string> TriggerCharacters { get; set; } = triggerCharacters;
+		public IReadOnlyList<char> TriggerCharacters { get; set; } = triggerCharacters;
 
-		public IReadOnlyList<string> RetriggerCharacters { get; } = retriggerCharacters ?? [];
+		public IReadOnlyList<char> RetriggerCharacters { get; } = retriggerCharacters ?? [];
 
 		public Task<SignatureHelpInformation?> GetSignatureHelpAsync(SignatureHelpRequest request, CancellationToken cancellationToken = default) =>
 			host.GetSignatureHelpAsync(request, cancellationToken);

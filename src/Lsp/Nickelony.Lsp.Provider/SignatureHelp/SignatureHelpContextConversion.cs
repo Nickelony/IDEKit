@@ -21,7 +21,7 @@ internal static class SignatureHelpContextConversion
 		return new SignatureHelpContextPayload(
 			TriggerKind: SignatureHelpTriggerKindConversion.ToProtocol(context.TriggerKind),
 			IsRetrigger: context.IsRetrigger,
-			TriggerCharacter: context.TriggerCharacter,
+			TriggerCharacter: context.TriggerCharacter?.ToString(),
 			ActiveSignatureHelp: ToProtocolResponse(context.ActiveSignatureHelp)
 		);
 	}

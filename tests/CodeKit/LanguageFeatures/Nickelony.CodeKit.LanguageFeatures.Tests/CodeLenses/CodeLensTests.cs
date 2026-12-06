@@ -40,6 +40,39 @@ public sealed class CodeLensTests
 		Assert.AreEqual(expected, new CodeLens(new TextRange(0, 0), title).Title);
 
 	[TestMethod]
+	public void Title_WhenNoTextIsGiven_IsTheTitleOfTheCommand()
+	{
+		var command = new CodeActionCommand("3 references", "show.references");
+
+		Assert.AreEqual("3 references", new CodeLens(new TextRange(4, 0), command: command).Title);
+		Assert.AreEqual("3 references", new CodeLens(new TextRange(4, 0), "   ", command).Title);
+	}
+
+	[TestMethod]
+	public void Title_AGivenTextWinsOverTheTitleOfTheCommand()
+	{
+		var command = new CodeActionCommand("Show references", "show.references");
+
+		Assert.AreEqual("3 references", new CodeLens(new TextRange(4, 0), "3 references", command).Title);
+	}
+
+	[TestMethod]
+	public void Title_TheTitleOfTheCommandIsTrimmed_AsAGivenOneIs()
+	{
+		var command = new CodeActionCommand("  Show  ", "show.references");
+
+		Assert.AreEqual("Show", new CodeLens(new TextRange(4, 0), command: command).Title);
+		Assert.AreEqual("  Show  ", command.Title);
+	}
+
+	[TestMethod]
+	public void Title_ALensWithNeitherATitleNorACommand_AwaitsItsResolution()
+	{
+		Assert.IsNull(new CodeLens(new TextRange(4, 0), title: " ").Title);
+		Assert.IsNull(new CodeLens(new TextRange(4, 0), command: null).Title);
+	}
+
+	[TestMethod]
 	public void Instances_UseReferenceEquality() => Assert.AreNotEqual(new CodeLens(new TextRange(0, 0)), new CodeLens(new TextRange(0, 0)));
 
 	[TestMethod]

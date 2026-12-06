@@ -9,7 +9,7 @@ internal static class CompletionTriggerResolver
 	/// The scope the character landed in, or <see cref="CompletionScopeKinds.None"/> where completion is off.
 	/// </param>
 	/// <param name="triggerCharacters">
-	/// The provider's trigger characters, compared verbatim with the typed character.
+	/// The provider's trigger characters, which the typed character is looked up in.
 	/// </param>
 	/// <param name="policy">The rule that decides which characters open completion, and in which scopes.</param>
 	/// <returns>
@@ -22,7 +22,7 @@ internal static class CompletionTriggerResolver
 	internal static CompletionTriggerMode Resolve(
 		char typed,
 		CompletionScopeKinds scope,
-		IReadOnlyList<string> triggerCharacters,
+		IReadOnlyList<char> triggerCharacters,
 		CompletionTriggerPolicy policy
 	)
 	{
@@ -33,7 +33,7 @@ internal static class CompletionTriggerResolver
 
 		if (
 			(policy.AllowTriggerCharactersInEveryScope || isInWordScope)
-			&& IsTriggerCharacter(typed, triggerCharacters)
+			&& triggerCharacters.Contains(typed)
 			&& policy.AcceptsTriggerCharacter(typed)
 		)
 		{
@@ -41,16 +41,5 @@ internal static class CompletionTriggerResolver
 		}
 
 		return isInWordScope && policy.IsWordStart(typed) ? CompletionTriggerMode.Scheduled : CompletionTriggerMode.None;
-	}
-
-	private static bool IsTriggerCharacter(char typed, IReadOnlyList<string> triggerCharacters)
-	{
-		for (int index = 0; index < triggerCharacters.Count; index++)
-		{
-			if (triggerCharacters[index] is { Length: 1 } entry && entry[0] == typed)
-				return true;
-		}
-
-		return false;
 	}
 }

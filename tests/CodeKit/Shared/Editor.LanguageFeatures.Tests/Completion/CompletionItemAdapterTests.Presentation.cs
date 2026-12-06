@@ -194,7 +194,7 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	private static CompletionItemAdapter CreateShowingKind(CompletionItem item) =>
-		new(item, hooks: null, commitResolveTimeout: null, timeProvider: TimeProvider.System, isPresenterDisposed: null, showKind: true);
+		new(item, hooks: null, new CompletionPresentationOptions { ShowKind = true });
 
 	[TestMethod]
 	public void Complete_DeprecatedItem_CommitsLikeAnyOtherItem()

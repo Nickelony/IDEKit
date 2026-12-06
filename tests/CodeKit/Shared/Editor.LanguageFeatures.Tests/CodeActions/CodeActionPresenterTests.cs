@@ -132,14 +132,11 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void MenuItemClick_InvokesTheApplyEditHookWithTheItem()
+	public void MenuItemClick_InvokesTheApplyEditHookWithTheEditOfTheItem()
 	{
-		object payload = new();
-
 		using var host = new CodeActionPresenterTestHost
 		{
-			RequestCodeActionsAsync = (_, _) =>
-				Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it", payload: payload)]),
+			RequestCodeActionsAsync = (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
 		};
 
 		using CodeActionController controller = host.CreateController();
@@ -153,14 +150,12 @@ public sealed class CodeActionPresenterTests
 		menuItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 
 		Assert.HasCount(1, host.Applied);
-		Assert.AreSame(payload, host.Applied[0].Data);
+		Assert.AreEqual(CodeActionPresenterTestHost.EditOf("Fix it"), host.Applied[0]);
 	}
 
 	[TestMethod]
 	public void TryOpenMenu_WithAnActionThatHasChildren_ShowsASubmenuWhoseItemsRunTheirActions()
 	{
-		object payload = new();
-
 		using var host = new CodeActionPresenterTestHost
 		{
 			RequestCodeActionsAsync = (_, _) =>
@@ -169,7 +164,7 @@ public sealed class CodeActionPresenterTests
 					{
 						Children =
 						[
-							new CodeAction("Suppress CS0168") { Children = [CodeActionPresenterTestHost.CreateItem("in Source", payload: payload)] },
+							new CodeAction("Suppress CS0168") { Children = [CodeActionPresenterTestHost.CreateItem("in Source")] },
 							CodeActionPresenterTestHost.CreateItem("Configure severity"),
 						],
 					},
@@ -201,7 +196,7 @@ public sealed class CodeActionPresenterTests
 
 		leaf.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 
-		Assert.AreSame(payload, Assert.ContainsSingle(host.Applied).Data);
+		Assert.AreEqual(CodeActionPresenterTestHost.EditOf("in Source"), Assert.ContainsSingle(host.Applied));
 	}
 
 	[TestMethod]
@@ -603,7 +598,7 @@ public sealed class CodeActionPresenterTests
 		((MenuItem)host.Menus[^1].Items[0]!).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 		DispatcherTestHelpers.PumpUntil(() => host.Applied.Count == 1);
 
-		Assert.AreSame(replacement, host.Applied[0]);
+		Assert.AreSame(replacement.Edit, host.Applied[0]);
 	}
 
 	[TestMethod]

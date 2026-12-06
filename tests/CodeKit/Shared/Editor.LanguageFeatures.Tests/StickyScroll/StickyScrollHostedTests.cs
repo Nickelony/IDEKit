@@ -331,12 +331,12 @@ public sealed class StickyScrollHostedTests
 
 	private sealed class FixedSymbolProvider(DocumentSymbol symbol) : IDocumentSymbolProvider
 	{
-		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(
+		public Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(
 			DocumentSymbolRequest request,
 			CancellationToken cancellationToken = default
 		)
 		{
-			return Task.FromResult<IReadOnlyList<DocumentSymbol>>([symbol]);
+			return Task.FromResult<IReadOnlyList<DocumentSymbol>?>([symbol]);
 		}
 	}
 }

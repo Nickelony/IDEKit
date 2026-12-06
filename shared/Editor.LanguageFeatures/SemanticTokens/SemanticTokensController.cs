@@ -33,8 +33,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 /// </para>
 /// <para>
 /// A set that the source computed for an earlier version of the text
-/// is mapped through the typing since when the options give the controller the changes of the text, and is dropped
-/// when they cannot map it. With a range request in the options, the controller asks for the lines on show first,
+/// is mapped through the typing since when the hooks give the controller the changes of the text, and is dropped
+/// when they cannot map it. With a range request in the hooks, the controller asks for the lines on show first,
 /// and the source refreshes the whole document after.
 /// </para>
 /// <para>
@@ -53,6 +53,7 @@ public sealed partial class SemanticTokensController : IDisposable
 
 	private readonly TextArea _textArea;
 	private readonly UiDispatcher _dispatcher;
+	private readonly SemanticTokensControllerHooks _hooks;
 	private readonly SemanticTokensControllerOptions _options;
 	private readonly ILogger _logger;
 	private readonly DispatcherDebouncer? _rangeDebouncer;
@@ -72,11 +73,13 @@ public sealed partial class SemanticTokensController : IDisposable
 		DocumentIdentityPolicy identityPolicy,
 		ISemanticTokensSource source,
 		ISemanticTokenStyleResolver styleResolver,
+		SemanticTokensControllerHooks hooks,
 		SemanticTokensControllerOptions options,
 		ILogger? logger
 	)
 	{
 		_textArea = textArea;
+		_hooks = hooks;
 		_options = options;
 		_logger = logger ?? NullLogger.Instance;
 
@@ -87,7 +90,7 @@ public sealed partial class SemanticTokensController : IDisposable
 		textArea.TextView.LineTransformers.Add(Colorizer);
 		textArea.DocumentChanged += HandleDocumentChanged;
 
-		if (options.RequestRangeAsync is not null)
+		if (hooks.RequestRangeAsync is not null)
 		{
 			_rangeDebouncer = new DispatcherDebouncer(options.RangeDebounceDelay, _dispatcher);
 
@@ -136,9 +139,9 @@ public sealed partial class SemanticTokensController : IDisposable
 
 		// A set that describes an earlier text is mapped to the text now. A source that numbers no text, or a host that gives no changes,
 		// leaves the set to describe the text as it is.
-		if (_options.Changes is { } changes && version is { } number)
+		if (_hooks.Changes is { } changes && version is { } number)
 		{
-			long? since = _options.GetChangesVersion is { } versionOf ? versionOf(number) : number;
+			long? since = _hooks.GetChangesVersion is { } versionOf ? versionOf(number) : number;
 
 			int textLength = _textArea.Document?.TextLength ?? 0;
 
@@ -165,7 +168,7 @@ public sealed partial class SemanticTokensController : IDisposable
 	// redraw that a pushed set causes raises the same view change, and it shows the lines that were asked for, so it asks for nothing.
 	private void RequestVisibleRange()
 	{
-		if (_isRetired || _options.RequestRangeAsync is not { } requestRangeAsync || GetVisibleRange() is not { } range || range == _requestedRange)
+		if (_isRetired || _hooks.RequestRangeAsync is not { } requestRangeAsync || GetVisibleRange() is not { } range || range == _requestedRange)
 			return;
 
 		_requestedRange = range;

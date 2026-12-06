@@ -70,7 +70,7 @@ public sealed class PartialFormattingProviderTests
 				documentUri: s_documentUri,
 				documentText: Document,
 				caretOffset: 9,
-				triggerCharacter: "}",
+				triggerCharacter: '}',
 				options: s_options
 			),
 
@@ -97,7 +97,7 @@ public sealed class PartialFormattingProviderTests
 				documentUri: s_documentUri,
 				documentText: Document,
 				caretOffset: 0,
-				triggerCharacter: "\n",
+				triggerCharacter: '\n',
 				options: s_options
 			),
 
@@ -132,7 +132,7 @@ public sealed class PartialFormattingProviderTests
 					documentUri: s_documentUri,
 					documentText: Document,
 					caretOffset: 0,
-					triggerCharacter: "}",
+					triggerCharacter: '}',
 					options: s_options
 				)
 			)
@@ -140,7 +140,7 @@ public sealed class PartialFormattingProviderTests
 	}
 
 	[TestMethod]
-	public async Task EveryRequest_WithEdits_AnswersOneDocumentEditNamedByTheRequest()
+	public async Task EveryRequest_WithEdits_AnswersTheEditsWithoutADocumentIdentifier()
 	{
 		var pipeline = new RecordingDocumentRequestPipeline
 		{
@@ -151,21 +151,18 @@ public sealed class PartialFormattingProviderTests
 
 		var provider = new FormattingProvider(pipeline);
 
-		WorkspaceEdit? range = await provider.GetRangeFormattingEditsAsync(
+		IReadOnlyList<TextEdit>? range = await provider.GetRangeFormattingEditsAsync(
 			new RangeFormattingRequest(documentUri: s_documentUri, documentText: Document, range: new TextRange(0, 9), options: s_options)
 		);
 
-		WorkspaceEdit? onType = await provider.GetOnTypeFormattingEditsAsync(
-			new OnTypeFormattingRequest(documentUri: s_documentUri, documentText: Document, caretOffset: 9, triggerCharacter: "}", options: s_options)
+		IReadOnlyList<TextEdit>? onType = await provider.GetOnTypeFormattingEditsAsync(
+			new OnTypeFormattingRequest(documentUri: s_documentUri, documentText: Document, caretOffset: 9, triggerCharacter: '}', options: s_options)
 		);
 
-		foreach (WorkspaceEdit? edit in new[] { range, onType })
+		foreach (IReadOnlyList<TextEdit>? edits in new[] { range, onType })
 		{
-			Assert.IsNotNull(edit);
-			TextDocumentEdit documentEdit = Assert.ContainsSingle(edit.DocumentEdits);
-
-			Assert.AreEqual(s_documentUri.ToString(), documentEdit.DocumentUri.ToString());
-			Assert.AreEqual(" ", Assert.ContainsSingle(documentEdit.TextEdits).NewText);
+			Assert.IsNotNull(edits);
+			Assert.AreEqual(" ", Assert.ContainsSingle(edits).NewText);
 		}
 	}
 
@@ -181,17 +178,7 @@ public sealed class PartialFormattingProviderTests
 				documentUri: s_documentUri,
 				documentText: Document,
 				caretOffset: Document.Length + 1,
-				triggerCharacter: "}",
-				options: s_options
-			)
-		);
-
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			_ = new OnTypeFormattingRequest(
-				documentUri: s_documentUri,
-				documentText: Document,
-				caretOffset: 0,
-				triggerCharacter: null!,
+				triggerCharacter: '}',
 				options: s_options
 			)
 		);

@@ -84,15 +84,6 @@ public sealed partial class HoverController : IDisposable
 	[LoggerMessage(EventId = 1011, EventName = "HoverHostCallbackFailed", Level = LogLevel.Warning, Message = "A hover host callback failed.")]
 	private static partial void LogHoverHostCallbackFailed(ILogger logger, Exception? exception);
 
-	[LoggerMessage(
-		EventId = 1012,
-		EventName = "HoverOffsetMismatch",
-		Level = LogLevel.Warning,
-		Message = "BuildDecision requests a different offset than the hovered offset, but no ResolveRequestOffset "
-			+ "hook is supplied. Completed hover results cannot be matched to the pointer position and will be discarded."
-	)]
-	private static partial void LogHoverOffsetMismatch(ILogger logger, Exception? exception);
-
 	private readonly ILogger _logger;
 	private readonly IHoverPointerSource _pointerSource;
 	private readonly IHoverProvider? _provider;
@@ -104,7 +95,6 @@ public sealed partial class HoverController : IDisposable
 	private readonly Func<int>? _getContextVersion;
 
 	private readonly RequestLifetime _lifetime = new();
-	private bool _isOffsetMismatchWarningLogged;
 
 	/// <param name="pointerSource">
 	/// The source of the document offset under the pointer, which the controller owns once this constructor returns
@@ -162,18 +152,30 @@ public sealed partial class HoverController : IDisposable
 	/// Requests hover content for the document offset under the pointer, then shows it or a diagnostic,
 	/// or hides the popup when there is nothing to show.
 	/// </summary>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// A task that completes after the evaluation concluded; a contained failure is logged instead of faulting it.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the controller's dispatcher thread; the returned task faults.
 	/// </exception>
-	public async Task RequestAsync()
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the request ran; the returned task is canceled
+	/// and the evaluation makes no display decision for the canceled request.
+	/// </exception>
+	/// <remarks>
+	/// Only the cancellation of <paramref name="cancellationToken"/> propagates. A request that a newer evaluation superseded,
+	/// <see cref="CancelInFlightRequest"/> and the disposal of the controller end the task normally.
+	/// </remarks>
+	public async Task RequestAsync(CancellationToken cancellationToken = default)
 	{
 		if (_lifetime.IsDisposed)
 			return;
 
 		_dispatcher.VerifyAccess();
+
+		// A token that is canceled before the call leaves the request in flight and the popup as they are.
+		cancellationToken.ThrowIfCancellationRequested();
 
 		int? hoveredOffset = null;
 		HoverDecision decision = default;
@@ -219,11 +221,6 @@ public sealed partial class HoverController : IDisposable
 				return;
 			}
 
-			// A request build that remaps the offset only works with the matching request-offset hook; without
-			// it the completed result can never match the pointer position, so the host is warned once.
-			if (_resolveRequestOffset is null && decision.RequestOffset != hoveredOffset.Value)
-				LogOffsetMismatchOnce();
-
 			int contextVersion = _getContextVersion?.Invoke() ?? 0;
 
 			// The request starts a new generation, so a result of an earlier request cannot publish after this point.
@@ -241,10 +238,10 @@ public sealed partial class HoverController : IDisposable
 			// after the provider's await, which can resume on a thread-pool thread, so the pointer resolution and the host display callback marshal to the owner's thread.
 			
 			// The failure callback runs only while this request owns the slot, so a superseded failure neither reaches the host nor replaces the newer display decision.
-			await _lifetime
+			RequestOutcome outcome = await _lifetime
 				.RunAsync(
 					state: requestState,
-					computeAsync: (_, cancellationToken) => provider.GetHoverAsync(request, cancellationToken),
+					computeAsync: (_, requestToken) => provider.GetHoverAsync(request, requestToken),
 					apply: hoverInfo => _dispatcher.Invoke(() => ShowCompletedHover(requestState, hoveredOffset.Value, hoverInfo)),
 
 					onFailure: exception =>
@@ -252,16 +249,23 @@ public sealed partial class HoverController : IDisposable
 						failureReported = true;
 						LogHoverRequestFailed(_logger, exception);
 						ApplyRequestFailure(requestState, hoveredOffset.Value);
-					}
+					},
+
+					cancellationToken: cancellationToken
 				)
 				.ConfigureAwait(true);
+
+			// The lifetime reports a canceled caller token as Canceled, like CancelInFlightRequest, which only the token tells apart. The token of
+			// the caller propagates (C21), and the rest of the cancellations stay contained (C7).
+			if (outcome == RequestOutcome.Canceled && !_lifetime.IsDisposed)
+				cancellationToken.ThrowIfCancellationRequested();
 		}
-		catch (OperationCanceledException)
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
 		{
 			// A superseded hover request reports cancellation, not a failure; the superseding evaluation applies
 			// its own display decision.
 		}
-		catch (Exception exception)
+		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
 			if (_lifetime.IsDisposed || failureReported)
 				return;
@@ -358,7 +362,9 @@ public sealed partial class HoverController : IDisposable
 	/// The outcome is rejected when the controller is disposed or a newer request, a supersession, a cancellation,
 	/// or an invalidation made the request stale. It is also rejected when the host context version changed
 	/// since the request started, when the pointer resolves to no offset, or when the pointer now maps to a different
-	/// request offset than the one the request carries.
+	/// request offset than the one the request carries. The pointer maps to the request offset of the decision that
+	/// <c>BuildDecision</c> builds for the hovered offset, or to the offset that the <c>ResolveRequestOffset</c> hook
+	/// answers when the host supplies it.
 	/// </remarks>
 	private bool TryResolveDisplayState(
 		(HoverDecision Decision, int ContextVersion, int Generation) state,
@@ -376,26 +382,22 @@ public sealed partial class HoverController : IDisposable
 		if (_pointerSource.GetHoveredOffset() is not { } currentHoveredOffset)
 			return false;
 
-		// A host that supplies the hook owns the hover targeting decision; a null answer means the
-		// host vetoed the position and must not fall back to the raw hovered offset.
-		int? currentRequestOffset = _resolveRequestOffset is null ? currentHoveredOffset : _resolveRequestOffset(currentHoveredOffset);
-
-		if (currentRequestOffset != state.Decision.RequestOffset)
+		// A host that supplies the hook owns the hover targeting decision, and a null answer means the host vetoed the position. The hook is asked
+		// first, so the decision is built only for a match, which is the saving of the hook.
+		if (_resolveRequestOffset is not null && _resolveRequestOffset(currentHoveredOffset) != state.Decision.RequestOffset)
 			return false;
 
 		// The earlier evaluation state is reused when the pointer still targets the same offset.
-		displayState = currentHoveredOffset == hoveredOffset ? state.Decision : _buildDecision(currentHoveredOffset);
+		HoverDecision currentDecision = currentHoveredOffset == hoveredOffset ? state.Decision : _buildDecision(currentHoveredOffset);
+
+		// Without the hook, the decision that the host builds for the hovered offset names the request offset, so a decision that remaps the
+		// offset matches itself.
+		if (_resolveRequestOffset is null && (currentDecision.ShouldRequestHover ? currentDecision.RequestOffset : null) != state.Decision.RequestOffset)
+			return false;
+
+		displayState = currentDecision;
 
 		return true;
-	}
-
-	private void LogOffsetMismatchOnce()
-	{
-		if (_isOffsetMismatchWarningLogged)
-			return;
-
-		_isOffsetMismatchWarningLogged = true;
-		LogHoverOffsetMismatch(_logger, null);
 	}
 
 	// The failure recovery runs a host popup callback from the failure callback. A throwing callback, or a dispatcher that is shutting down while it is marshaled, would escape the caller's event handler, so failures are logged instead.

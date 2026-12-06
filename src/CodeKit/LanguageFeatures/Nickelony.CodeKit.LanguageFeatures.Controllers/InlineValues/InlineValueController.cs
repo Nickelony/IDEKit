@@ -263,7 +263,7 @@ public sealed partial class InlineValueController : IDisposable
 	// The provider raises the event on a thread of its own, so the controller asks on its dispatcher.
 	private void HandleFeatureRefreshRequested(object? sender, FeatureRefreshRequestedEventArgs e)
 	{
-		if (e.Kind != FeatureRefreshKinds.InlineValues)
+		if (e.Kind != FeatureRefreshKind.InlineValues)
 			return;
 
 		_dispatcher.Post(() =>

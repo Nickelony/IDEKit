@@ -68,9 +68,11 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 		IDocumentSymbolProvider provider = providerFor(uri) ?? throw new CommandUnavailableException($"No provider lists the symbols of {path}.");
 		string text = await readTextAsync(uri, cancellationToken).ConfigureAwait(true) ?? throw new CommandUnavailableException($"{path} cannot be read.");
 
-		IReadOnlyList<DocumentSymbol> symbols = await provider
-			.GetDocumentSymbolsAsync(new DocumentSymbolRequest(uri, text, arguments.Filter ?? string.Empty), cancellationToken)
-			.ConfigureAwait(true);
+		// A provider with no answer lists no symbol, and the filter narrows the outline that the provider answered.
+		IReadOnlyList<DocumentSymbol> symbols = DocumentSymbolFilter.FilterByName(
+			await provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(uri, text), cancellationToken).ConfigureAwait(true) ?? [],
+			arguments.Filter ?? string.Empty
+		);
 
 		var lines = TextLineMap.Build(text);
 

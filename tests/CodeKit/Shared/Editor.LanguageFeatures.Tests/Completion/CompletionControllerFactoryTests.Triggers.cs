@@ -120,7 +120,7 @@ public sealed partial class CompletionControllerFactoryTests
 	[DataRow(CompletionScopeKinds.StringLiteral)]
 	public void TypedTriggerCharacter_RequestsAtOnceInEveryScope(CompletionScopeKinds scope)
 	{
-		var provider = new ScriptedCompletionProvider { TriggerCharacters = ["."] };
+		var provider = new ScriptedCompletionProvider { TriggerCharacters = ['.'] };
 
 		(
 			TextEditor Editor,
@@ -163,7 +163,7 @@ public sealed partial class CompletionControllerFactoryTests
 	[TestMethod]
 	public void AutoClosedBracket_ThatTheServiceHandled_TriggersARequest()
 	{
-		var provider = new ScriptedCompletionProvider { TriggerCharacters = ["("] };
+		var provider = new ScriptedCompletionProvider { TriggerCharacters = ['('] };
 		var autoClosing = new AutoClosingService();
 
 		// The service subscribes before the controller, so it applies the pair and marks the input handled first.
@@ -201,7 +201,7 @@ public sealed partial class CompletionControllerFactoryTests
 	[TestMethod]
 	public void OvertypeSkip_ThatOnlyMovesTheCaret_TriggersARequest()
 	{
-		var provider = new ScriptedCompletionProvider { TriggerCharacters = [")"] };
+		var provider = new ScriptedCompletionProvider { TriggerCharacters = [')'] };
 		var autoClosing = new AutoClosingService();
 
 		(
@@ -242,7 +242,7 @@ public sealed partial class CompletionControllerFactoryTests
 	public void CommitCharacterThatIsATriggerCharacter_CommitsBeforeTheTriggerReopensThePopup()
 	{
 		var provider = ScriptedCompletionProvider.Answering("member");
-		provider.TriggerCharacters = ["."];
+		provider.TriggerCharacters = ['.'];
 
 		(
 			TextEditor Editor,
@@ -324,7 +324,7 @@ public sealed partial class CompletionControllerFactoryTests
 	[TestMethod]
 	public void DocumentSwap_WithATypedCharacterPending_RequestsNothing()
 	{
-		var provider = new ScriptedCompletionProvider { TriggerCharacters = ["."] };
+		var provider = new ScriptedCompletionProvider { TriggerCharacters = ['.'] };
 
 		(
 			TextEditor Editor,

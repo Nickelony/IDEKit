@@ -9,7 +9,9 @@ public enum CodeActionRunOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	/// <summary>The apply-edit hook ran, and so did the action's command when it has one.</summary>
+	/// <summary>
+	/// The edit, when the action has one, was applied by the apply-edit hook, and the command, when it has one, ran.
+	/// </summary>
 	Completed = 1,
 
 	/// <summary>
@@ -18,7 +20,10 @@ public enum CodeActionRunOutcome
 	/// </summary>
 	Stale = 2,
 
-	/// <summary>The provider could not resolve the action into an edit or a command, so nothing ran.</summary>
+	/// <summary>
+	/// The provider could not resolve the action into an edit or a command, or the action has only a command and the
+	/// provider cannot run commands, so nothing ran.
+	/// </summary>
 	NotResolved = 3,
 
 	/// <summary>The first execution of the same action was still running, so this call did nothing.</summary>
@@ -27,9 +32,14 @@ public enum CodeActionRunOutcome
 	/// <summary>The apply-edit hook failed, so the command did not run.</summary>
 	HookFailed = 5,
 
-	/// <summary>The edit was applied, but the provider did not run the action's command or failed to.</summary>
+	/// <summary>
+	/// The provider did not run the action's command or failed to; an edit that the action had was applied.
+	/// </summary>
 	CommandFailed = 6,
 
-	/// <summary>The controller was disposed before the action finished.</summary>
+	/// <summary>The caller canceled the run or the controller was disposed before the action finished.</summary>
 	Canceled = 7,
+
+	/// <summary>The apply-edit hook answered <see langword="false"/>, so the host refused the edit and the command did not run.</summary>
+	EditRefused = 8,
 }

@@ -50,10 +50,12 @@ from diagnostics to semantic tokens.
 
 ### Document symbols
 
-- `DocumentSymbolRequest.FilterText` has no protocol counterpart. `DocumentSymbolFilter.FilterByName` is the
-  shared rule: a blank filter keeps every symbol, a symbol matches when its name contains the filter without
-  regard to case, and a symbol stays visible when a descendant matches. A provider applies the rule to its
-  response, or documents its own rule.
+- `IDocumentSymbolProvider` answers the whole outline of a document, and `DocumentSymbolRequest` carries no filter.
+  The answer is a list of symbols, an empty list when the document has no symbols, or `null` when the provider has no
+  answer (no server, the capability missing, a rejected, failed or timed-out request), so a host keeps the symbols it
+  shows, as for the folding ranges. `DocumentSymbolFilter.FilterByName` is the shared rule for a host that narrows the outline by a name: a blank
+  filter keeps every symbol, a symbol matches when its name contains the filter without regard to case, and a symbol
+  stays visible when a descendant matches.
 - Unlike the protocol's document symbol, both ranges are optional, and deprecation annotations are not
   modeled. Providers should keep `SelectionRange` contained in `Range` when both are known. The library stores
   ranges as supplied and does not validate containment, because a provider may supply partial range data.
@@ -149,7 +151,8 @@ from diagnostics to semantic tokens.
   has no lens, and `null` says that the provider has no answer, so a host keeps the lenses it shows.
 - A `CodeLens` names a `TextRange` of the request text, which may be empty, because a lens belongs to the line
   that holds the start of its range. Its `Title` is the text it shows, and its `Command` is what a click runs.
-- A provider that computes the text on demand lists a lens without a `Title`, and implements
+- A lens that carries a `Command` and no text of its own takes the title of the command. A provider that
+  computes the text on demand lists a lens with neither a `Title` nor a command, and implements
   `ICodeLensResolver`. The controller resolves the lenses that the editor shows, with up to
   `CodeLensControllerOptions.MaxConcurrentResolves` running at a time. The language-server provider sends
   `codeLens/resolve` only for a lens that it listed on the connection that is active.
@@ -235,12 +238,14 @@ from diagnostics to semantic tokens.
   the workspaces of several languages. It asks them in parallel with one token, so canceling the token cancels
   them all, and it lists the symbols of the first provider first.
 - The merger lists a symbol that two providers give alike (the same document, kind, container, name and start)
-  once, and a provider that throws costs only its own symbols.
+  once, under the first provider. The rule holds across providers only, so two symbols that one provider lists alike,
+  as it does for symbols without a range, both stay, and the later one takes an occurrence suffix in its `Key`, which
+  keeps the key unique within the document. A provider that throws costs only its own symbols.
 - `WorkspaceSymbolMerger.MergeAsync` answers with the provider of each symbol, so the host resolves a symbol
   with the provider that listed it. The failures go to the `reportFault` callback of
   `GetWorkspaceSymbolsAsync` instead.
-- `MergeStreamingAsync` of `WorkspaceSymbolMerger` reports the entries that arrived so far, without
-  duplicates, and the quick pick lists them.
+- `MergeStreamingAsync` of `WorkspaceSymbolMerger` reports the entries that arrived so far, without what another
+  provider listed first, and the quick pick lists them.
 
 #### Symbols and ranges
 
@@ -293,8 +298,8 @@ from diagnostics to semantic tokens.
 - `SelectionRange` identifies the definition's name. It is expected to be contained in `TargetRange`, and the
   host navigates to its start, or to `TargetRange.Start` when it is `null`.
 - The `GoTo...Async` calls of `CodeEditorDefinitionExtensions` resolve through asynchronous callbacks. An
-  offset outside the text of the editor resolves to no navigation: `false`, or an empty list for
-  `GoToImplementationAsync`.
+  offset outside the text of the editor resolves to no navigation: `false`, or an empty result that did not navigate
+  for `GoToImplementationAsync`.
 - `GoToDefinitionByHoverAsync` composes a hover provider and a definition provider to resolve the symbol under
   the pointer.
 - `DefinitionRequest` names the symbol and carries its `SymbolOffset` when the caller has one, so a language
@@ -303,7 +308,8 @@ from diagnostics to semantic tokens.
   The first two answer a single `DefinitionLocation`, and the implementation provider answers a list. A
   provider that answers by name only does not implement them.
 - `GoToImplementationAsync` resolves a list of locations the way `GoToDefinitionAsync` resolves one, and it
-  leaves out a location in the requested document that the text of the editor cannot hold.
+  leaves out a location in the requested document that the text of the editor cannot hold. Its
+  `ImplementationNavigationResult` says with `Navigated` whether the single location was navigated to.
 
 ### Semantic tokens
 
@@ -316,7 +322,8 @@ computed for, which is the number that the host gave that text, so a consumer ca
 moved since. The version is `null` when the text has no number.
 
 `GetSemanticTokens` returns a `SemanticTokensSnapshot`, which holds the tokens and that version from one read,
-and `SemanticTokensChangedEventArgs` carries the same pair. The [editor language-features decorations
+and `SemanticTokensChangedEventArgs` carries the same pair. The snapshot keeps the list it is given and rejects a
+`null` element, so a source passes a list it no longer changes. The [editor language-features decorations
 guide](EditorLanguageFeaturesDecorationsGuide.md#semantic-tokens) says which number the editor carries a late
 set by.
 

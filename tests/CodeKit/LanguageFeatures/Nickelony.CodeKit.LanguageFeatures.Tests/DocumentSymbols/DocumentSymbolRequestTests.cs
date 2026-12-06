@@ -10,35 +10,28 @@ public sealed class DocumentSymbolRequestTests
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("doc.lua");
 
 	[TestMethod]
-	public void Constructor_StoresDocumentTextAndFilterText()
+	public void Constructor_StoresTheDocumentAndItsText()
 	{
-		var request = new DocumentSymbolRequest(DocumentUri, "document", "filter");
+		var request = new DocumentSymbolRequest(DocumentUri, "document");
 
+		Assert.AreEqual(DocumentUri, request.DocumentUri);
 		Assert.AreEqual("document", request.DocumentText);
-		Assert.AreEqual("filter", request.FilterText);
-	}
-
-	[TestMethod]
-	public void Constructor_EmptyFilterText_IsAccepted()
-	{
-		var request = new DocumentSymbolRequest(DocumentUri, "document", string.Empty);
-		Assert.AreEqual(string.Empty, request.FilterText);
 	}
 
 	[TestMethod]
 	public void Constructor_NullDocumentText_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSymbolRequest(DocumentUri, null!, "filter"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSymbolRequest(DocumentUri, null!));
 
 	[TestMethod]
-	public void Constructor_NullFilter_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSymbolRequest(DocumentUri, "document", null!));
+	public void Constructor_NullDocumentUri_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentSymbolRequest(null!, "document"));
 
 	[TestMethod]
-	public void Equality_ComparesDocumentTextAndFilter()
+	public void Equality_ComparesTheDocumentAndItsText()
 	{
-		var first = new DocumentSymbolRequest(DocumentUri, "document", "filter");
-		var second = new DocumentSymbolRequest(DocumentUri, "document", "filter");
-		var different = new DocumentSymbolRequest(DocumentUri, "document", "other");
+		var first = new DocumentSymbolRequest(DocumentUri, "document");
+		var second = new DocumentSymbolRequest(DocumentUri, "document");
+		var different = new DocumentSymbolRequest(DocumentUri, "other");
 
 		Assert.AreEqual(first, second);
 		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());

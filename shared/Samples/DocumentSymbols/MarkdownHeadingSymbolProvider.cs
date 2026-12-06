@@ -15,14 +15,13 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class MarkdownHeadingSymbolProvider : IDocumentSymbolProvider
 {
-	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
 	{
 		IReadOnlyList<FoundHeading> headings = MarkdownHeadingScanner.Scan(request.DocumentText);
 
 		int next = 0;
-		List<DocumentSymbol> symbols = Nest(headings, textLength: request.DocumentText.Length, ref next, parentLevel: 0);
 
-		return Task.FromResult(DocumentSymbolFilter.FilterByName(symbols, request.FilterText));
+		return Task.FromResult<IReadOnlyList<DocumentSymbol>?>(Nest(headings, textLength: request.DocumentText.Length, ref next, parentLevel: 0));
 	}
 
 	private static List<DocumentSymbol> Nest(IReadOnlyList<FoundHeading> headings, int textLength, ref int next, int parentLevel)

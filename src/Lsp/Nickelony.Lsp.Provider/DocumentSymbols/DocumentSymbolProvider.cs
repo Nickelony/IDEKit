@@ -14,13 +14,13 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, ProviderContext context) : IDocumentSymbolProvider
 {
 	/// <inheritdoc/>
-	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
 	{
 		return pipeline.SendAsync(
 			documentUri: request.DocumentUri,
 			documentText: request.DocumentText,
 
-			request: new DocumentRequestDescriptor<DocumentSymbolResponse?, IReadOnlyList<DocumentSymbol>>(
+			request: new DocumentRequestDescriptor<DocumentSymbolResponse?, IReadOnlyList<DocumentSymbol>?>(
 				buildRequest: static (textDocument, _, _) =>
 					ServerRequest.Create(
 						LspMethodNames.DocumentSymbol,
@@ -29,20 +29,16 @@ internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, 
 					),
 
 				parseResponse: (response, document) =>
-					DocumentSymbolFilter.FilterByName(
-						DocumentSymbolResponseParser.Parse(
-							response,
-							lineMap: document.LineMap,
-							requestDocumentUri: document.DocumentUri,
-							identityPolicy: context.Options.IdentityPolicy,
-							logger: context.Logger,
-							maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
-						),
-
-						request.FilterText
+					DocumentSymbolResponseParser.Parse(
+						response,
+						lineMap: document.LineMap,
+						requestDocumentUri: document.DocumentUri,
+						identityPolicy: context.Options.IdentityPolicy,
+						logger: context.Logger,
+						maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
 					),
 
-				fallbackValue: [],
+				fallbackValue: null,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsDocumentSymbols
 			),
 

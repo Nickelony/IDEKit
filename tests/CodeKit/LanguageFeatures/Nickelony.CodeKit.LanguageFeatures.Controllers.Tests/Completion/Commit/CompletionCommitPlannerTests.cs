@@ -474,7 +474,8 @@ public sealed partial class CompletionCommitPlannerTests
 			CaretOffsetInInsertText: null,
 			AdditionalTextEdits: [],
 			PrimaryEdit: null,
-			IsOverstrikeMode: false
+			IsOverstrikeMode: false,
+			CaretOffset: null
 		);
 
 		var edit = new CompletionTextEdit(new TextRange(0, 0), newText: "y");
@@ -502,7 +503,8 @@ public sealed partial class CompletionCommitPlannerTests
 			CaretOffsetInInsertText: null,
 			AdditionalTextEdits: [],
 			PrimaryEdit: null,
-			IsOverstrikeMode: false
+			IsOverstrikeMode: false,
+			CaretOffset: null
 		);
 
 		CompletionCommitPlanRequest[] requests =
@@ -545,7 +547,8 @@ public sealed partial class CompletionCommitPlannerTests
 			CaretOffsetInInsertText: null,
 			AdditionalTextEdits: [],
 			PrimaryEdit: null,
-			IsOverstrikeMode: false
+			IsOverstrikeMode: false,
+			CaretOffset: null
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionCommitPlanner.ResolvePrimaryRange(request));

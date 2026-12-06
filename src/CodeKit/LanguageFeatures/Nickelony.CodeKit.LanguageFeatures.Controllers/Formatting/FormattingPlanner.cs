@@ -1,21 +1,19 @@
 using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.CodeKit.Text.Editing;
-using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 
 /// <summary>Turns a formatting provider's answer into the validated edit batch that an editor applies.</summary>
 /// <remarks>
-/// The provider's line and character edits for one document become offset edits against the text of the request,
+/// The provider's line and character edits, which address the document of the request, become offset edits against the text of the request,
 /// and <see cref="TextEditKernel"/> validates them as one batch, so a batch with an edit outside the document or two
 /// conflicting edits is rejected in full. The editor binding applies the batch.
 /// </remarks>
 internal static class FormattingPlanner
 {
-	/// <summary>Plans the edits that the answer prescribes for one document.</summary>
+	/// <summary>Plans the edits that the answer prescribes for the document of the request.</summary>
 	/// <param name="documentText">The document text that the request carried.</param>
-	/// <param name="documentUri">The URI of the document; only the edits of this document are planned.</param>
 	/// <param name="response">The provider's answer, or <see langword="null"/> when it declined.</param>
 	/// <param name="edits">
 	/// Receives the validated batch, or an empty batch when the method returns <see langword="false"/>.
@@ -28,8 +26,7 @@ internal static class FormattingPlanner
 	/// <returns><see langword="true"/> when the batch holds at least one effective edit.</returns>
 	internal static bool TryPlan(
 		string documentText,
-		DocumentUri documentUri,
-		WorkspaceEdit? response,
+		IReadOnlyList<TextEdit>? response,
 		out PreparedTextEdits edits,
 		out FormattingOutcome failure
 	)
@@ -37,21 +34,10 @@ internal static class FormattingPlanner
 		edits = TextEditKernel.Prepare([]).Edits;
 		failure = FormattingOutcome.NothingToApply;
 
-		// An answer can list the document in several entries, and the edits of all of them form one batch.
-		if (response is null)
+		if (response is not { Count: > 0 })
 			return false;
 
-		TextEdit[] documentEdits =
-		[
-			.. response
-				.DocumentEdits.Where(edit => string.Equals(edit.DocumentUri.ToString(), documentUri.ToString(), StringComparison.Ordinal))
-				.SelectMany(edit => edit.TextEdits),
-		];
-
-		if (documentEdits.Length == 0)
-			return false;
-
-		if (TextEditConversion.Convert(documentText, documentEdits, out PreparedTextEdits prepared) != TextEditConversionOutcome.Converted)
+		if (TextEditConversion.Convert(documentText, response, out PreparedTextEdits prepared) != TextEditConversionOutcome.Converted)
 		{
 			failure = FormattingOutcome.Rejected;
 			return false;

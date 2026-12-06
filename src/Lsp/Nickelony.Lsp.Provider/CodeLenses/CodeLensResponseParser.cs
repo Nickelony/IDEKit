@@ -64,6 +64,7 @@ internal static class CodeLensResponseParser
 			);
 		}
 
-		return new CodeLens(range, title, command) { Data = offer };
+		// A lens with a command takes the title of the command, so only a lens without one states its text.
+		return new CodeLens(range, title: command is null ? title : null, command) { Data = offer };
 	}
 }

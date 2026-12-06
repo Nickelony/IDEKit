@@ -7,6 +7,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 /// The complete input of one completion commit plan: the document snapshot, the replacement range, the insertion text,
 /// and the item's edits.
 /// </summary>
+/// <remarks>
+/// A later member arrives as an optional init-only property beside the positional ones, so positional construction
+/// and deconstruction keep compiling.
+/// </remarks>
 /// <param name="Snapshot">The snapshot of the document that receives the commit.</param>
 /// <param name="ReplacementRange">
 /// The live range the completion popup supplies as the fallback replacement range.
@@ -27,7 +31,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 /// <param name="CaretOffset">
 /// The caret offset in the document, or <see langword="null"/> when it is unknown. It caps how far an item
 /// range that ends before it extends toward the end of <paramref name="ReplacementRange"/>, and without it no item
-/// range extends.
+/// range extends, so a caller states it and an omitted value cannot stop the extension unnoticed.
 /// </param>
 public readonly record struct CompletionCommitPlanRequest(
 	ITextSnapshot Snapshot,
@@ -37,5 +41,5 @@ public readonly record struct CompletionCommitPlanRequest(
 	IReadOnlyList<CompletionTextEdit> AdditionalTextEdits,
 	CompletionTextEdit? PrimaryEdit,
 	bool IsOverstrikeMode,
-	int? CaretOffset = null
+	int? CaretOffset
 );

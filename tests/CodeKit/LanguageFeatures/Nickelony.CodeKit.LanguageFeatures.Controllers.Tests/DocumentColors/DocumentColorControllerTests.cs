@@ -445,6 +445,66 @@ public sealed class DocumentColorControllerTests
 	}
 
 	[TestMethod]
+	public void GetPresentationsAsync_CanceledByTheCallerWhileThePresenterRuns_CancelsTheTask()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			using var cancellation = new CancellationTokenSource();
+			var provider = (PresentingProvider)host.Provider;
+
+			provider.Gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+			Task<IReadOnlyList<ColorPresentation>> presentations = controller.GetPresentationsAsync(Color(), cancellationToken: cancellation.Token);
+
+			cancellation.Cancel();
+			host.Dispatcher.PumpUntil(() => presentations.IsCompleted);
+
+			Assert.IsTrue(presentations.IsCanceled);
+			Assert.IsTrue(Assert.ContainsSingle(provider.Tokens).IsCancellationRequested);
+		}
+	}
+
+	[TestMethod]
+	public void GetPresentationsAsync_CanceledBeforeTheCall_CancelsTheTaskAndAsksNothing()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			Task<IReadOnlyList<ColorPresentation>> presentations = controller.GetPresentationsAsync(
+				Color(),
+				cancellationToken: new CancellationToken(canceled: true)
+			);
+
+			Assert.IsTrue(presentations.IsCanceled);
+			Assert.IsEmpty(host.Provider.PresentationRequests);
+		}
+	}
+
+	[TestMethod]
+	public void GetPresentationsAsync_DisposedWhileThePresenterRuns_CancelsThePresenterTokenAndAnswersNothing()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using var cancellation = new CancellationTokenSource();
+		var provider = (PresentingProvider)host.Provider;
+
+		provider.Gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		Task<IReadOnlyList<ColorPresentation>> presentations = controller.GetPresentationsAsync(Color(), cancellationToken: cancellation.Token);
+
+		controller.Dispose();
+		host.Dispatcher.PumpUntil(() => presentations.IsCompleted);
+
+		Assert.IsTrue(Assert.ContainsSingle(provider.Tokens).IsCancellationRequested);
+		Assert.IsTrue(presentations.IsCompletedSuccessfully);
+		Assert.IsEmpty(presentations.Result);
+		Assert.IsFalse(cancellation.IsCancellationRequested);
+	}
+
+	[TestMethod]
 	public async Task TryApplyPresentation_AnOlderQueryThatFinishesLast_DoesNotReplaceTheNewerOne()
 	{
 		using Host host = ShownHost(out DocumentColorController controller);
@@ -697,13 +757,23 @@ public sealed class DocumentColorControllerTests
 	{
 		internal Func<ColorPresentationRequest, Task>? BeforeAnswer { get; set; }
 
+		internal List<CancellationToken> Tokens { get; } = [];
+
+		// An answer that waits until the test completes it, and stops when its token is canceled, as a server request does.
+		internal TaskCompletionSource? Gate { get; set; }
+
 		public async Task<IReadOnlyList<ColorPresentation>> GetColorPresentationsAsync(
 			ColorPresentationRequest request,
 			CancellationToken cancellationToken = default
 		)
 		{
+			Tokens.Add(cancellationToken);
+
 			if (BeforeAnswer is { } before)
 				await before(request).ConfigureAwait(true);
+
+			if (Gate is { } gate)
+				await gate.Task.WaitAsync(cancellationToken).ConfigureAwait(true);
 
 			return Present(request);
 		}

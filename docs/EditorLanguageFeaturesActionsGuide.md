@@ -47,8 +47,9 @@ using InlineCompletionController suggestions = InlineCompletionControllerFactory
   host recreates it, as the [language-features
   guide](EditorLanguageFeaturesGuide.md#one-controller-per-document) says.
 - A host with its own editor drives `InlineCompletionController` directly: it supplies the text, the caret and
-  the display through `InlineCompletionControllerHooks`, and reports each edit with `HandleTextChanged` and
-  each caret move on a later dispatcher turn with `HandleCaretMoved`.
+  the display through `InlineCompletionControllerHooks`, and reports each edit with `HandleTextChanged`, which takes the
+  `TextIncrementalEdit` of the edit as `LinkedEditingController` does, and each caret move on a later dispatcher turn with
+  `HandleCaretMoved`.
 
 ## Code lenses
 
@@ -96,7 +97,8 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
 - A command that the server leaves to the client reaches the callback too, and the host interprets it, as the
   [Roslyn guide](RoslynGuide.md#code-lenses) shows for the reference count.
 - The factory contains every exception of the run: a failure is logged, a cancellation is ignored, and
-  disposing the controller cancels the token that the callback received.
+  disposing the controller cancels the token that the callback received. A click whose command did not run, because the
+  lens has none or the callback answered `false`, is logged as a warning too.
 - Each lens anchors to the document, so an edit moves the lens with the text until the answer to the new text
   replaces it. An answer that arrives after an edit is dropped, an answer of `null` keeps the lenses on show,
   and an empty answer removes them.
@@ -154,7 +156,7 @@ linked.IsEnabled = !linked.IsEnabled;
 
 `CodeActionController` is host-driven and engine-free. The host's `BuildRequest` hook builds a
 `CodeActionRequest` from the editor context, and returning `null` vetoes the context. The provider supplies
-the actions, and the host's `ApplyEditAsync` hook applies the invoked action.
+the actions, and the host's `ApplyEditAsync` hook applies the edit of the invoked action and answers whether it did.
 
 The controller sets the `TriggerKind` of a request that leaves it unset: `Automatic` after the caret settles,
 and `Invoked` for `RequestAsync`. So a server that trims automatic answers does so only for the lightbulb.
@@ -169,8 +171,9 @@ the selection and the document of the editor, and runs the controller on the edi
 `CodeActionPresenter` shows the controller's actions in the text area. Its `Margin` renders the indicator, and
 `TryOpenMenu` opens the themed menu at the indicator line. Add the margin to the editor's left margins. Editor
 context changes schedule requests on their own. `RequestAsync` covers provider state that changed without a
-caret move, for example new diagnostics, and it supersedes any scheduled or outstanding request. The host key
-gesture (Ctrl+.) calls `TryOpenMenu`.
+caret move, for example new diagnostics, and it supersedes any scheduled or outstanding request. The cancellation
+of the token that the caller passes to `RequestAsync` ends its task as canceled, while a request that a newer one
+superseded completes normally. The host key gesture (Ctrl+.) calls `TryOpenMenu`.
 
 The published snapshot is readable through `Actions`. The menu opens from the presenter in these ways:
 
@@ -184,8 +187,12 @@ The published snapshot is readable through `Actions`. The menu opens from the pr
   menu, keeps the anchoring and the stale-set closing, and disposes it with the presenter.
 
 An action with `Children` is a submenu. The default menu shows its children as a nested menu, and choosing the
-submenu runs nothing. Only an action without children reaches the apply-edit hook, so `RunAsync` ends
+submenu runs nothing. Only an action without children can reach the apply-edit hook, so `RunAsync` ends
 with `NotResolved` for a submenu.
+
+`RunAsync(action, cancellationToken)` links the token with the lifetime of the controller for the resolver, the
+apply-edit hook and the command runner, so the caller's token and the disposal of the controller cancel them. A run
+that either stopped ends with `CodeActionRunOutcome.Canceled`, also when the token was canceled before the call.
 
 A replacement `ICodeActionMenu` shows the children the same way and invokes its callback only for an action
 that has none. It may call the callback from any thread, because the presenter runs the action on the thread
@@ -211,9 +218,11 @@ reports the line, the margin position and the menu anchor of each press on the i
 
 An action that a provider offered without an edit, with `Data` alone, is resolved when the user chooses it.
 The controller asks the provider's `ICodeActionResolver` for the edit, once and only for that action, and the
-apply-edit hook receives the resolved action. After the hook returns, the provider's `ICodeActionCommandRunner`
-runs the action's command, so the command sees the edit applied. A hook that throws ends the action before the
-command.
+apply-edit hook receives the `WorkspaceEdit` of the resolved action. An action that carries only a command skips
+the hook. After the hook applied the edit, the provider's `ICodeActionCommandRunner` runs the action's command,
+so the command sees the edit applied. A hook that throws ends the action before the command with `HookFailed`.
+A hook that answers `false` refused the edit: the controller logs it with the title of the action and ends the
+action with `EditRefused`, without running the command.
 
 The language-server provider implements both contracts, so a Roslyn quick fix and a LuaLS command action work
 without host code beyond the apply-edit hook. A server command that answers with `workspace/applyEdit` reaches
@@ -221,7 +230,7 @@ the host through `LanguageServerFeatureProviderHooks.ApplyWorkspaceEditAsync`.
 
 Actions are snapshots, and the controller guards them. It refuses an action when the editor's text differs
 from the text of the context that the published actions were requested for, or when the action is neither one
-of `Actions` nor a child of one. The apply-edit hook never receives a stale action. An action that needs the
+of `Actions` nor a child of one. The apply-edit hook never receives the edit of a stale action. An action that needs the
 provider is checked again after the resolution returns, because the user can type while the server computes
 the edit. A second call for an action that is still running returns `AlreadyRunning` and runs nothing.
 
@@ -267,7 +276,7 @@ presenter over this controller shows the fixes in a menu at a position the host 
 
 ```csharp
 using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFactory.Create(
-    editor.GetCodeEditor(), codeActionProvider, documentUri, ApplyCodeActionAsync);
+    editor.GetCodeEditor(), documentUri, codeActionProvider, ApplyCodeActionAsync);
 
 // The margin of this presenter stays out of the editor: the menu opens where the hover popup was.
 using var menu = new CodeActionPresenter(
@@ -291,5 +300,8 @@ using var hoverPopup = new HoverPresenter(
   menu without a line, because no caret line belongs to these actions.
 - A newer request supersedes the one in flight: the older task completes with `false`, so a row never shows
   for a diagnostic the popup has left.
+- The cancellation of the token that the caller passes to `RequestAsync` ends the task as canceled instead, and a
+  token that was canceled before the call pins nothing. The hover row ignores that end, because the token is the
+  one the presenter cancels when the popup changes content or closes.
 - A fix that the provider offers without an edit is resolved when the user chooses it, and its command runs
   after the edit, as for the actions of the caret.

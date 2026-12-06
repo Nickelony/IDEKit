@@ -323,28 +323,133 @@ public sealed partial class HoverControllerTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_RemappedRequestOffsetWithoutHook_LogsWarningOnceWithEventId()
+	public async Task RequestAsync_RequestOffsetHookRejectingAMovedPointer_BuildsNoDecisionAgain()
 	{
-		var logger = new RecordingLogger();
+		int builds = 0;
+		int pointerReads = 0;
 
 		using var host = new HoverTestHost
 		{
-			BuildDecision = _ => CreateState(requestOffset: 7),
-			RequestHoverAsync = static (_, _) => Task.FromResult<HoverInformation?>(null),
+			// The hook answers the offset of the first hover only, so the offset that the pointer moved to is a mismatch.
+			ResolveRequestOffset = static offset => offset == 5 ? 5 : null,
+
+			BuildDecision = offset =>
+			{
+				builds++;
+				return CreateState(requestOffset: offset);
+			},
 		};
+
+		host.PointerSource.Offset = () => pointerReads++ == 0 ? 5 : 9;
+
+		using HoverController controller = host.CreateController();
+		await controller.RequestAsync();
+
+		// The hook rejected the result, and it is the saving of the hook that the rejection builds no second decision.
+		Assert.AreEqual(1, builds);
+		Assert.AreSequenceEqual(Array.Empty<(HoverInformation?, Diagnostic?)>(), host.DisplayCalls);
+	}
+
+	[TestMethod]
+	public async Task RequestAsync_RemappedRequestOffsetWithoutHook_ShowsTheCompletedResultAndLogsNothing()
+	{
+		var logger = new RecordingLogger();
+
+		using var host = new HoverTestHost { BuildDecision = _ => CreateState(requestOffset: 7) };
 
 		using HoverController controller = host.CreateController(logger);
 
 		await controller.RequestAsync();
+
+		// Without the hook, the controller matches the result to the pointer through the decision that BuildDecision builds for the hovered
+		// offset, which names the same request offset, so a decision that remaps the offset needs no second hook and no warning.
+		Assert.HasCount(1, host.DisplayCalls);
+		Assert.AreEqual("hover", host.DisplayCalls[0].HoverInfo?.Content);
+		Assert.AreEqual(7, host.DisplayOffsets[0]);
+		Assert.IsEmpty(logger.Entries);
+	}
+
+	[TestMethod]
+	public async Task RequestAsync_PointerMovedToAnotherHoveredOffsetThatMapsToTheSameRequestOffset_ShowsTheCompletedResultWithTheRebuiltState()
+	{
+		int reads = 0;
+
+		using var host = new HoverTestHost
+		{
+			BuildDecision = offset =>
+				CreateState(requestOffset: 7, canShowDiagnosticFallback: true, diagnosticInfo: CreateDiagnostic(offset == 5 ? "first" : "second")),
+		};
+
+		// The evaluation hovers offset 5; the check before the display reads offset 9, whose decision asks for the same request offset.
+		host.PointerSource.Offset = () => reads++ == 0 ? 5 : 9;
+
+		using HoverController controller = host.CreateController();
+
 		await controller.RequestAsync();
 
-		// A remapped request offset without the matching hook can never match the pointer position, so
-		// the host is warned once with the documented hover event id instead of silently discarding every
-		// completed result.
-		Assert.HasCount(1, logger.Entries);
-		Assert.AreEqual(Microsoft.Extensions.Logging.LogLevel.Warning, logger.Entries[0].Level);
-		Assert.AreEqual(1012, logger.Entries[0].EventId.Id);
-		Assert.Contains("ResolveRequestOffset", logger.Messages[0]);
+		Assert.HasCount(1, host.DisplayCalls);
+		Assert.AreEqual("hover", host.DisplayCalls[0].HoverInfo?.Content);
+		Assert.AreEqual("second", host.DisplayCalls[0].Diagnostic?.Message);
+	}
+
+	[TestMethod]
+	public async Task RequestAsync_PointerMovedToAnotherHoveredOffsetWhoseDecisionAsksForAnotherRequestOffset_DiscardsTheCompletedResult()
+	{
+		int reads = 0;
+
+		using var host = new HoverTestHost { BuildDecision = offset => CreateState(requestOffset: offset == 5 ? 5 : 9) };
+
+		host.PointerSource.Offset = () => reads++ == 0 ? 5 : 9;
+
+		using HoverController controller = host.CreateController();
+
+		await controller.RequestAsync();
+
+		Assert.IsEmpty(host.DisplayCalls);
+	}
+
+	[TestMethod]
+	public async Task RequestAsync_PointerMovedToAnotherHoveredOffsetWhoseDecisionDeclinesTheRequest_DiscardsTheCompletedResult()
+	{
+		int reads = 0;
+
+		using var host = new HoverTestHost { BuildDecision = offset => CreateState(shouldRequestHover: offset == 5, requestOffset: 5) };
+
+		host.PointerSource.Offset = () => reads++ == 0 ? 5 : 9;
+
+		using HoverController controller = host.CreateController();
+
+		await controller.RequestAsync();
+
+		Assert.IsEmpty(host.DisplayCalls);
+	}
+
+	[TestMethod]
+	public async Task RequestAsync_RequestOffsetHook_OverridesTheDecisionOfTheAcceptanceCheck()
+	{
+		int builds = 0;
+		int reads = 0;
+
+		using var host = new HoverTestHost
+		{
+			// The hook accepts the pointer at offset 9 for the request offset 5, which the decision built for offset 9 would not.
+			ResolveRequestOffset = _ => 5,
+
+			BuildDecision = offset =>
+			{
+				builds++;
+				return CreateState(requestOffset: offset == 5 ? 5 : 9);
+			},
+		};
+
+		host.PointerSource.Offset = () => reads++ == 0 ? 5 : 9;
+
+		using HoverController controller = host.CreateController();
+
+		await controller.RequestAsync();
+
+		Assert.HasCount(1, host.DisplayCalls);
+		Assert.AreEqual(2, builds);
 	}
 
 	[TestMethod]

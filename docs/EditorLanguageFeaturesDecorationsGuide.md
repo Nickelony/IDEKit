@@ -26,11 +26,13 @@ Disposing the `SemanticTokensController` clears the tokens, unsubscribes, and re
 area that replaces its document retires the controller the same way, so a host creates a new one for the new
 document.
 
-`SemanticTokensControllerOptions` holds the behaviors a host opts into. `Changes` takes the `ChangeTracker` of
-the editor's text (`EditorChangeTracker.ChangeTracker`), so the controller carries a set that was computed for
+`SemanticTokensControllerHooks` holds the callbacks a host opts into, and `SemanticTokensControllerOptions` the values
+that tune them. `Changes` of the hooks takes the `ChangeTracker` of the editor's text
+(`EditorChangeTracker.ChangeTracker`), so the controller carries a set that was computed for
 earlier text through the typing since. `GetChangesVersion` translates the number that a source gives a text
 into a version of that tracker. `RequestRangeAsync` asks the source for the lines on show before the source
-refreshes the whole document.
+refreshes the whole document. The factory takes the hooks before the options, and a hook object belongs to one
+controller, because its tracker follows one editor.
 
 - **A push redraws only the lines whose tokens changed.** `SetTokens` compares the pushed set with the one
   on show, token by token in paint order.
@@ -65,12 +67,12 @@ refreshes the whole document.
     shows that text, and gives `GetChangesVersion` the lookup. A number the lookup does not know drops the set.
   - A set without a version, or sent to a controller without `Changes`, applies as the text is when it
     arrives. A text the host stated no version for, and a version below zero, state none.
-  - A set whose version the tracker does not hold, or that more than `MaxMappedChanges` changes outdate, is
+  - A set whose version the tracker does not hold, or that more than `MaxMappedChanges` of the options outdate, is
     dropped, and the tokens on show stay until a fresh set arrives.
   - The tracker keeps every change until the host discards it with `DiscardBefore`.
 - **The lines on show are asked for first.** Once the text and the viewport stay unchanged for
-  `RangeDebounceDelay`, and once after the controller is created, `RequestRangeAsync` receives the range of the
-  lines on show.
+  `RangeDebounceDelay` of the options, and once after the controller is created, `RequestRangeAsync` of the hooks receives
+  the range of the lines on show.
   - A redraw that shows the same lines of the same text, such as the one a pushed set causes, asks for
     nothing.
   - The answer reaches the controller through the source, as the answer for the whole document does, so the
@@ -270,7 +272,9 @@ generator!.ColorActivated += async (_, e) =>
   answer removes them. `IsEnabled` turns the swatches off and on without losing the controller.
 - `GetPresentationsAsync` asks for the presentations of a listed color, or of the color a host's picker chose
   when it passes `replacement`. It answers an empty list when the document changed since the colors on show
-  were listed.
+  were listed. The token it takes reaches the presenter, linked with the lifetime of the controller: the
+  cancellation of the caller's token ends the task as canceled, and disposing the controller cancels the presenter
+  and answers an empty list.
 - The presenter is the `PresentationProvider` of `DocumentColorControllerOptions` when the host sets it, and the
   color provider otherwise, when that one implements `IColorPresentationProvider`. A host that keeps the colors
   and the presentations in separate providers sets the option, and it wins over the color provider.

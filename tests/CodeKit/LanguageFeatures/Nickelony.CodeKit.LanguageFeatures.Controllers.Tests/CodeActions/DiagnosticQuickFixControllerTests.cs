@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Testing;
@@ -23,6 +24,10 @@ public sealed class DiagnosticQuickFixControllerTests
 	private static readonly Diagnostic s_second = new(DiagnosticSeverity.Warning, "Second line", new TextRange(4, 3)) { Code = "W1" };
 
 	private static readonly Diagnostic s_third = new(DiagnosticSeverity.Error, "Third line", new TextRange(8, 5)) { Code = "E1" };
+
+	private static readonly WorkspaceEdit s_edit = new([
+		new TextDocumentEdit(s_documentUri, [new TextEdit(new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 3)), "")]),
+	]);
 
 	[TestMethod]
 	public void RequestAsync_DiagnosticAwayFromTheCaret_AsksForTheQuickFixesOfItsRangeWithTheDiagnosticInTheRequest()
@@ -132,15 +137,63 @@ public sealed class DiagnosticQuickFixControllerTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_CanceledToken_ReturnsFalse()
+	public void RequestAsync_TokenCanceledBeforeTheCall_CancelsTheTaskAndPinsNothing()
 	{
 		using var host = new QuickFixHost { Answer = static (_, _) => OneFix("Remove it") };
 		using DiagnosticQuickFixController controller = host.CreateController();
+
+		Task<bool> request = controller.RequestAsync(s_second, new CancellationToken(canceled: true));
+
+		Assert.IsTrue(request.IsCanceled);
+		Assert.IsEmpty(host.Requests);
+		Assert.IsFalse(controller.Controller.HasActions);
+	}
+
+	[TestMethod]
+	public void RequestAsync_TokenCanceledWhileTheProviderWorks_CancelsTheTaskAndPublishesNothing()
+	{
+		using var host = new QuickFixHost();
+		using DiagnosticQuickFixController controller = host.CreateController();
 		using var source = new CancellationTokenSource();
 
+		var answer = new TaskCompletionSource<IReadOnlyList<CodeAction>>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		host.Answer = (_, _) => answer.Task;
+
+		Task<bool> request = controller.RequestAsync(s_second, source.Token);
+
+		host.Dispatcher.PumpUntil(() => host.Requests.Count == 1);
 		source.Cancel();
 
-		Assert.IsFalse(host.Run(controller.RequestAsync(s_second, source.Token)));
+		// A provider that ignores the token answers anyway, and the canceled request publishes nothing.
+		answer.SetResult([new CodeAction("Remove it", kind: "quickfix")]);
+		host.Dispatcher.PumpUntil(() => request.IsCompleted);
+
+		Assert.IsTrue(request.IsCanceled);
+		Assert.IsFalse(controller.Controller.HasActions);
+	}
+
+	[TestMethod]
+	public void RequestAsync_SupersededByANewerDiagnosticWhileTheTokenIsLive_ReturnsFalse()
+	{
+		using var host = new QuickFixHost();
+		using DiagnosticQuickFixController controller = host.CreateController();
+		using var source = new CancellationTokenSource();
+
+		var first = new TaskCompletionSource<IReadOnlyList<CodeAction>>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		host.Answer = (request, _) => request.Range.Offset == s_second.Range.Offset ? first.Task : OneFix("Add it");
+
+		Task<bool> older = controller.RequestAsync(s_second, source.Token);
+
+		host.Dispatcher.PumpUntil(() => host.Requests.Count == 1);
+
+		Assert.IsTrue(host.Run(controller.RequestAsync(s_third)));
+
+		first.SetResult([new CodeAction("Remove it", kind: "quickfix")]);
+
+		Assert.IsFalse(host.Run(older));
+		Assert.AreEqual("Add it", controller.Controller.Actions.Single().Title);
 	}
 
 	[TestMethod]
@@ -194,7 +247,7 @@ public sealed class DiagnosticQuickFixControllerTests
 		CodeActionRunOutcome outcome = host.Run(controller.Controller.RunAsync(controller.Controller.Actions[0]));
 
 		Assert.AreEqual(CodeActionRunOutcome.Completed, outcome);
-		Assert.AreEqual("Remove it", host.Applied.Single().Title);
+		Assert.AreSame(s_edit, host.Applied.Single());
 	}
 
 	[TestMethod]
@@ -228,7 +281,7 @@ public sealed class DiagnosticQuickFixControllerTests
 	}
 
 	private static Task<IReadOnlyList<CodeAction>> OneFix(string title) =>
-		Task.FromResult<IReadOnlyList<CodeAction>>([new CodeAction(title, kind: "quickfix")]);
+		Task.FromResult<IReadOnlyList<CodeAction>>([new CodeAction(title, s_edit, kind: "quickfix")]);
 
 	/// <summary>
 	/// The editor, the dispatcher and the provider a controller under test runs over, which records the requests
@@ -248,7 +301,7 @@ public sealed class DiagnosticQuickFixControllerTests
 
 		internal List<CodeActionRequest> Requests { get; } = [];
 
-		internal List<CodeAction> Applied { get; } = [];
+		internal List<WorkspaceEdit> Applied { get; } = [];
 
 		internal Func<CodeActionRequest, CancellationToken, Task<IReadOnlyList<CodeAction>>> Answer { get; set; } =
 			static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([]);
@@ -263,13 +316,13 @@ public sealed class DiagnosticQuickFixControllerTests
 		{
 			return new DiagnosticQuickFixController(
 				Editor,
-				provider: this,
 				documentUri: s_documentUri,
+				provider: this,
 
-				applyEditAsync: (action, _) =>
+				applyEditAsync: (edit, _) =>
 				{
-					Applied.Add(action);
-					return Task.CompletedTask;
+					Applied.Add(edit);
+					return Task.FromResult(true);
 				},
 
 				Dispatcher,

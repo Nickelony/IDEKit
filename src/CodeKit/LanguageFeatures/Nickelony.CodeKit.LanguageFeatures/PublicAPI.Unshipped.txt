@@ -133,7 +133,7 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.EffectiveReplac
 Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionProvider
 Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionProvider.GetCompletionItemsAsync(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>!>!
 Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters
-Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<char>!
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Code.get -> string?
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Code.init -> void
@@ -255,13 +255,12 @@ Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Sym
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Symbol.init -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest!
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.DocumentSymbolRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, string! filterText) -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.DocumentSymbolRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText) -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.DocumentText.get -> string!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.Equals(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.FilterText.get -> string!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider.GetDocumentSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>!>!
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider.GetDocumentSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>?>!
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit? other) -> bool
@@ -336,22 +335,22 @@ Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.Equals(Nickelony
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.FormattingRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions! options) -> void
 Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest.Options.get -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!
 Nickelony.CodeKit.LanguageFeatures.Formatting.IFormattingProvider
-Nickelony.CodeKit.LanguageFeatures.Formatting.IFormattingProvider.GetFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
+Nickelony.CodeKit.LanguageFeatures.Formatting.IFormattingProvider.GetFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit!>?>!
 Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingProvider
-Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingProvider.GetOnTypeFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
+Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingProvider.GetOnTypeFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit!>?>!
 Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingTriggerCharacters
-Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<char>!
 Nickelony.CodeKit.LanguageFeatures.Formatting.IRangeFormattingProvider
-Nickelony.CodeKit.LanguageFeatures.Formatting.IRangeFormattingProvider.GetRangeFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
+Nickelony.CodeKit.LanguageFeatures.Formatting.IRangeFormattingProvider.GetRangeFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit!>?>!
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest!
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.CaretOffset.get -> int
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.DocumentText.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.Equals(Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.OnTypeFormattingRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int caretOffset, string! triggerCharacter, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions! options) -> void
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.OnTypeFormattingRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int caretOffset, char triggerCharacter, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions! options) -> void
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.Options.get -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!
-Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.TriggerCharacter.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.TriggerCharacter.get -> char
 Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest
 Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest!
 Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.DocumentText.get -> string!
@@ -435,7 +434,7 @@ Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceRequest.IncludeDeclaratio
 Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceRequest.ReferenceRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int symbolOffset, bool includeDeclaration = true) -> void
 Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceRequest.SymbolOffset.get -> int
 Nickelony.CodeKit.LanguageFeatures.Rename.IRenameProvider
-Nickelony.CodeKit.LanguageFeatures.Rename.IRenameProvider.GetRenameEditsAsync(Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
+Nickelony.CodeKit.LanguageFeatures.Rename.IRenameProvider.GetRenameEditsAsync(Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!>!
 Nickelony.CodeKit.LanguageFeatures.Rename.IRenameProvider.PrepareRenameAsync(Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult!>!
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparation
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparation.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparation!
@@ -463,6 +462,21 @@ Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Equals(Nickelo
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Message.get -> string?
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Outcome.get -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationOutcome
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Preparation.get -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparation?
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Canceled = 6 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Edited = 1 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Failed = 5 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.FileOperationsWithheld = 7 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.NothingToChange = 2 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Rejected = 3 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Unknown = 0 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Unsupported = 4 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Edit.get -> Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Equals(Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Message.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Outcome.get -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreview
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreview.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreview!
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreview.EditCount.get -> int
@@ -529,8 +543,8 @@ Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensChangedEventArgs
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpProvider
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpProvider.GetSignatureHelpAsync(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation?>!
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters
-Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters.RetriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters.RetriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<char>!
+Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<char>!
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ParameterInformation
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ParameterInformation.Documentation.get -> Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent?
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ParameterInformation.Label.get -> string!
@@ -545,8 +559,8 @@ Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelecti
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.ActiveSignatureHelp.get -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation?
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.IsRetrigger.get -> bool
-Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.SignatureHelpContext(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind triggerKind = Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind.Invoked, string? triggerCharacter = null, bool isRetrigger = false, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation? activeSignatureHelp = null) -> void
-Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.TriggerCharacter.get -> string?
+Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.SignatureHelpContext(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind triggerKind = Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind.Invoked, char? triggerCharacter = null, bool isRetrigger = false, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation? activeSignatureHelp = null) -> void
+Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.TriggerCharacter.get -> char?
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.TriggerKind.get -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation.ActiveParameterIndex.get -> int?
@@ -1031,14 +1045,13 @@ Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.DocumentUri.get -
 Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.Equals(Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.InlayHintRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.CodeKit.Text.TextRange range) -> void
 Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.Range.get -> Nickelony.CodeKit.Text.TextRange
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds.CodeLenses = 2 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds.InlayHints = 1 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds.InlineValues = 4 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds.None = 0 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind.CodeLenses = 2 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind.InlayHints = 1 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind.InlineValues = 3 -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind
 Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs.FeatureRefreshRequestedEventArgs(Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds kind) -> void
-Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKinds
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs.FeatureRefreshRequestedEventArgs(Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind kind) -> void
+Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs.Kind.get -> Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshKind
 Nickelony.CodeKit.LanguageFeatures.Refresh.IFeatureRefreshSource
 Nickelony.CodeKit.LanguageFeatures.Refresh.IFeatureRefreshSource.FeatureRefreshRequested -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Refresh.FeatureRefreshRequestedEventArgs!>?
 override Nickelony.CodeKit.LanguageFeatures.InlayHints.InlayHintRequest.Equals(object? obj) -> bool
@@ -1361,6 +1374,9 @@ override sealed Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.Equa
 override Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.ToString() -> string!
 static Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile.operator !=(Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile? left, Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile.operator ==(Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile? left, Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile.operator !=(Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile? left, Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile? right) -> bool
@@ -1376,8 +1392,17 @@ static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Failed(
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.NotRenameable(string? message = null) -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult!
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Renameable(Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparation! preparation) -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult!
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Unsupported() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Canceled() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Edited(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit! edit) -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Failed() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.FileOperationsWithheld() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.NothingToChange() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Rejected(string? message = null) -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Unsupported() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.operator !=(Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult? left, Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.operator ==(Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult? left, Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.operator !=(Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult? left, Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.operator ==(Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult? left, Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult? right) -> bool
 virtual Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation? other) -> bool
 virtual Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceChange.EqualityContract.get -> System.Type!
 virtual Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceChange.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceChange? other) -> bool

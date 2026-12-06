@@ -49,7 +49,7 @@ public sealed class SignatureHelpRequestTests
 	[TestMethod]
 	public void Request_Equality_ComparesAllComponents()
 	{
-		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, "(");
+		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, '(');
 		var request = new SignatureHelpRequest(DocumentUri, documentText: "print(", caretOffset: 6, context);
 
 		Assert.AreEqual(request, new SignatureHelpRequest(DocumentUri, documentText: "print(", caretOffset: 6, context));

@@ -201,12 +201,12 @@ public sealed class BreadcrumbsControllerFactoryTests
 
 	private sealed class FixedSymbolProvider(IReadOnlyList<DocumentSymbol> symbols) : IDocumentSymbolProvider
 	{
-		public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(
+		public Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(
 			DocumentSymbolRequest request,
 			CancellationToken cancellationToken = default
 		)
 		{
-			return Task.FromResult(symbols);
+			return Task.FromResult<IReadOnlyList<DocumentSymbol>?>(symbols);
 		}
 	}
 }

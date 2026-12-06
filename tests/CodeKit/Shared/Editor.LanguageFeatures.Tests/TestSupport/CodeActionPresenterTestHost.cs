@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
@@ -69,8 +71,8 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	/// <summary>The requests the controller passed to the provider, in order.</summary>
 	internal List<CodeActionRequest> Requests { get; } = [];
 
-	/// <summary>The actions the controller passed to the apply-edit hook, in order.</summary>
-	internal List<CodeAction> Applied { get; } = [];
+	/// <summary>The edits the controller passed to the apply-edit hook, in order.</summary>
+	internal List<WorkspaceEdit> Applied { get; } = [];
 
 	/// <summary>The managed thread ids that ran the apply-edit hook, in order.</summary>
 	internal List<int> ApplyThreadIds { get; } = [];
@@ -88,8 +90,8 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	internal Func<CodeActionRequest, CancellationToken, Task<IReadOnlyList<CodeAction>>> RequestCodeActionsAsync { get; set; } =
 		static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([]);
 
-	/// <summary>Holds the apply-edit hook, which defaults to an immediately completing no-op.</summary>
-	internal Func<CodeAction, Task> ApplyEditAsync { get; set; } = static _ => Task.CompletedTask;
+	/// <summary>Holds the apply-edit hook, which defaults to an immediately completing hook that applies the edit.</summary>
+	internal Func<WorkspaceEdit, Task<bool>> ApplyEditAsync { get; set; } = static _ => Task.FromResult(true);
 
 	/// <summary>Holds the optional additional menu configuration applied after the recorded one.</summary>
 	internal Action<ContextMenu>? ConfigureMenu { get; set; }
@@ -110,7 +112,13 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	/// <param name="payload">The optional host payload.</param>
 	/// <returns>The created item.</returns>
 	internal static CodeAction CreateItem(string title, bool isPreferred = false, string? kind = "quickfix", object? payload = null) =>
-		new(title, kind: kind, isPreferred: isPreferred, data: payload);
+		new(title, EditOf(title), kind: kind, isPreferred: isPreferred, data: payload);
+
+	/// <summary>Creates the edit that <see cref="CreateItem"/> gives the item of a title, so a test tells which item reached the hook.</summary>
+	/// <param name="title">The title of the item.</param>
+	/// <returns>The edit, which carries the title as its text.</returns>
+	internal static WorkspaceEdit EditOf(string title) =>
+		new([new TextDocumentEdit(DocumentUri, [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)), title)])]);
 
 	/// <summary>
 	/// Runs an asynchronously completing controller operation to completion without blocking the dispatcher.
@@ -144,12 +152,12 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 			hooks: new CodeActionControllerHooks(
 				BuildRequest: static context => new CodeActionRequest(DocumentUri, context.GetText(), context.Range),
 
-				ApplyEditAsync: (item, _) =>
+				ApplyEditAsync: (edit, _) =>
 				{
-					Applied.Add(item);
+					Applied.Add(edit);
 					ApplyThreadIds.Add(Environment.CurrentManagedThreadId);
 
-					return ApplyEditAsync(item);
+					return ApplyEditAsync(edit);
 				}
 			),
 
@@ -205,7 +213,7 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 
 			hooks: new CodeActionControllerHooks(
 				BuildRequest: static context => new CodeActionRequest(DocumentUri, context.GetText(), context.Range),
-				ApplyEditAsync: static (_, _) => Task.CompletedTask
+				ApplyEditAsync: static (_, _) => Task.FromResult(true)
 			)
 		);
 	}

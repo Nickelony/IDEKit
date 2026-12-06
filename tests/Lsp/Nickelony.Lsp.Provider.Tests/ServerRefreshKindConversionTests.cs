@@ -6,17 +6,17 @@ namespace Nickelony.Lsp.Provider.Tests;
 public sealed class ServerRefreshKindConversionTests
 {
 	[TestMethod]
-	[DataRow(ServerRefreshKind.InlayHints, FeatureRefreshKinds.InlayHints)]
-	[DataRow(ServerRefreshKind.CodeLenses, FeatureRefreshKinds.CodeLenses)]
-	[DataRow(ServerRefreshKind.InlineValues, FeatureRefreshKinds.InlineValues)]
-	public void ToFeatureRefreshKind_MapsEachFeatureToItsHostFeature(ServerRefreshKind kind, FeatureRefreshKinds expected) =>
+	[DataRow(ServerRefreshKind.InlayHints, FeatureRefreshKind.InlayHints)]
+	[DataRow(ServerRefreshKind.CodeLenses, FeatureRefreshKind.CodeLenses)]
+	[DataRow(ServerRefreshKind.InlineValues, FeatureRefreshKind.InlineValues)]
+	public void ToFeatureRefreshKind_MapsEachFeatureToItsHostFeature(ServerRefreshKind kind, FeatureRefreshKind expected) =>
 		Assert.AreEqual(expected, ServerRefreshKindConversion.ToFeatureRefreshKind(kind));
 
 	[TestMethod]
 	public void ToFeatureRefreshKind_CoversEveryFeatureThatHasAHostFeature()
 	{
 		foreach (ServerRefreshKind kind in Enum.GetValues<ServerRefreshKind>().Where(static kind => kind < ServerRefreshKind.SemanticTokens))
-			Assert.AreNotEqual(FeatureRefreshKinds.None, ServerRefreshKindConversion.ToFeatureRefreshKind(kind), kind.ToString());
+			Assert.IsTrue(Enum.IsDefined(ServerRefreshKindConversion.ToFeatureRefreshKind(kind)), kind.ToString());
 	}
 
 	[TestMethod]
