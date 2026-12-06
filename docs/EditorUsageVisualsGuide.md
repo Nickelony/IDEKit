@@ -41,8 +41,9 @@ margin reads as clickable before it is used. An icon margin that previews nothin
 default of zero, as `CodeActionMargin` does.
 
 Edits raise no `Changed`, so a host that saves only on `Changed` keeps the old numbers of a bookmarked line
-that an edit moved until the next toggle. It saves again when the document is saved, for example on the
-`SavedTextChanged` of an `ISavedTextSource`. A guarded save looks like this:
+that an edit moved until the next toggle. Such a host also saves the bookmarks after its own save of the
+document succeeds, and after a save as under the new file, once the editor follows it, so the old file keeps
+its entry. A guarded save looks like this:
 
 ```csharp
 void SaveBookmarks()
@@ -55,8 +56,10 @@ void SaveBookmarks()
 }
 
 bookmarks.Changed += (_, _) => SaveBookmarks();
-savedTextSource.SavedTextChanged += (_, _) => SaveBookmarks();
 editor.TextArea.LeftMargins.Add(new BookmarkMargin(bookmarks));
+
+// In the host's save, once the write of the document succeeded:
+SaveBookmarks();
 ```
 
 ## Change markers

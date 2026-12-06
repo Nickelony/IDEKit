@@ -15,7 +15,7 @@ namespace Nickelony.Samples;
 
 /// <summary>
 /// Shows the bookmarks and the unsaved-change markers of one editor in its left margins, and persists the bookmarks
-/// through a store when they change and when the document is saved.
+/// through a store when they change and when the host reports a save.
 /// </summary>
 internal sealed class SampleLineStatus : IDisposable
 {
@@ -23,7 +23,6 @@ internal sealed class SampleLineStatus : IDisposable
 	private readonly UnsavedChangesTracker _unsavedChanges;
 	private readonly IBookmarkStore _store;
 
-	private ISavedTextSource? _savedTextSource;
 	private string? _filePath;
 
 	/// <param name="editor">The editor control whose margins show the markers.</param>
@@ -60,19 +59,9 @@ internal sealed class SampleLineStatus : IDisposable
 	}
 
 	/// <summary>
-	/// Makes the change markers compare the editor text with the saved text of a view, which follows the store, and
-	/// saves the bookmarks again when the view reports a saved text.
+	/// Makes the change markers compare the editor text with the saved text of a view, which follows the store.
 	/// </summary>
-	internal void Follow(ISavedTextSource view)
-	{
-		_unsavedChanges.Follow(view);
-
-		if (_savedTextSource is { } previous)
-			previous.SavedTextChanged -= HandleSavedTextChanged;
-
-		_savedTextSource = view;
-		view.SavedTextChanged += HandleSavedTextChanged;
-	}
+	internal void Follow(ISavedTextSource view) => _unsavedChanges.Follow(view);
 
 	/// <summary>
 	/// Follows the document to the path a rename gave it, so the next save stores the bookmarks under that path.
@@ -88,22 +77,18 @@ internal sealed class SampleLineStatus : IDisposable
 
 	public void Dispose()
 	{
-		if (_savedTextSource is { } view)
-			view.SavedTextChanged -= HandleSavedTextChanged;
-
 		_bookmarks.Dispose();
 		_unsavedChanges.Dispose();
 	}
 
-	// An edit that moves a bookmarked line raises no Changed, so the stored numbers catch up when the document is saved. A view that closes
-	// reports no saved text, and its bookmarks are not saved then.
-	private void HandleSavedTextChanged(object? sender, EventArgs e)
-	{
-		if (sender is ISavedTextSource { SavedText: not null })
-			SaveBookmarks();
-	}
-
-	private void SaveBookmarks()
+	/// <summary>
+	/// Persists the bookmarks under the path of the document, which a host calls once a save of the document succeeded.
+	/// </summary>
+	/// <remarks>
+	/// An edit that moves a bookmarked line raises no Changed, so the stored numbers catch up here. A save as calls
+	/// it after the editor follows the new file, so the new file takes the moved set and the old file keeps its own.
+	/// </remarks>
+	internal void SaveBookmarks()
 	{
 		// A restore raises Changed too, and saving then would write the set that the document truncated back over the stored one.
 		// While the bookmarks are not bound to the current document, SaveTo throws instead of deleting the stored bookmarks.
