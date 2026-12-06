@@ -267,9 +267,10 @@ shortcut as a delegate by command id, and a command with no binding shows none:
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.QuickPick.Commands;
 
-// commands is the ICommandCatalog of the host, and service is the KeyBindingService built above.
+// runner is the CommandRunner of the host, which the keys and the menus share, so the palette runs a command in the same
+// single-run state, on the same dispatcher and into the same event history. service is the KeyBindingService built above.
 var palette = new CommandQuickPickProvider(
-    new CommandRunner(commands),
+    runner,
     new CommandQuickPickHooks { GetShortcutText = descriptor => service.GetShortcutText(descriptor.Id) });
 ```
 

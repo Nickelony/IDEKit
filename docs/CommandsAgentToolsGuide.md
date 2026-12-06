@@ -223,7 +223,8 @@ An agent that needs forty commands makes forty calls, each of which costs a roun
 new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create()], ApproveAsync = AskTheUserAsync }
 ```
 
-The options also set `ApproveAsync` or `ApproveEveryRun`, which `CommandMcpServer.Start` requires of every host.
+The options are the required `options` argument of `CommandMcpServer.Start`, which also set `ApproveAsync` or
+`ApproveEveryRun`, as `Start` requires of every host.
 
 The script sees the table `commands`, which holds a function for each command the agent can reach, keyed by its id:
 `commands["rooms.list"]({ level = 1 })` returns the answer as a Lua value, and a failure raises an error that starts with

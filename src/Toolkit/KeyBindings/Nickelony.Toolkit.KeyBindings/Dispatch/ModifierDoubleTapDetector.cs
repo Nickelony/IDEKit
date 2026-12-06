@@ -14,7 +14,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <para>
 /// The detector holds no clock thread: the second release asks <see cref="TimeProvider.GetTimestamp"/>.
 /// It is not thread-safe, and the host feeds it from its input thread. A toolkit adapter converts its events
-/// to the three calls.
+/// to the four calls: <see cref="HandleModifierDown"/>, <see cref="HandleModifierUp"/>, <see cref="HandleHeldModifiers"/>
+/// and <see cref="HandleOtherInput"/>.
 /// </para>
 /// </remarks>
 public sealed class ModifierDoubleTapDetector

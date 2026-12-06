@@ -111,12 +111,15 @@ public sealed class JsonSettingsStore<T>
 	/// </param>
 	/// <param name="createDefaults">
 	/// Creates the document that stands for a missing or rejected file; it runs when the store is created
-	/// and for each load that finds such a file, on any thread.
+	/// and for each load that finds such a file, on any thread. The store publishes a serializer copy of the document, so a
+	/// member that the serializer skips and that this function sets reads its constructor value in <see cref="Current"/>.
 	/// </param>
 	/// <param name="normalize">
 	/// Returns the canonical form of a document, such as one with every number clamped into its range;
 	/// the function must not return <see langword="null"/>. A <see langword="null"/> function keeps each document
-	/// as it is.
+	/// as it is. The store publishes a serializer copy of the result in <see cref="Current"/> and in the arguments of
+	/// <see cref="Changed"/>, so a member that the serializer skips, such as a <c>[JsonIgnore]</c> member or a value that an
+	/// ignore condition drops, holds its constructor value there, including one that this function sets.
 	/// </param>
 	/// <param name="options">
 	/// The optional behavior, or <see langword="null"/> for <see cref="JsonSettingsStoreOptions.Default"/>.
@@ -185,13 +188,15 @@ public sealed class JsonSettingsStore<T>
 	/// <summary>
 	/// Raised after <see cref="Reload"/> or <see cref="ReloadAsync"/> replaced the current document,
 	/// whatever the file held, and after a save that ended as <see cref="JsonSettingsSaveOutcome.Conflict"/>
-	/// or <see cref="JsonSettingsSaveOutcome.Merged"/> replaced it.
+	/// or <see cref="JsonSettingsSaveOutcome.Merged"/> replaced it; a reload that its token canceled raises nothing.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// A save or an update that ends as <see cref="JsonSettingsSaveOutcome.Saved"/> raises no
 	/// <see cref="Changed"/>, because the caller already holds that document. The store has released its operation
-	/// gate when the event is raised, so a handler may load, save or update.
+	/// gate when the event is raised, so a handler may load, save or update. The document that a handler reads from
+	/// <see cref="ChangedEventArgs{T}.Load"/> is the store's own copy, the instance that <see cref="Current"/> returned when
+	/// the event was raised, shared with every other handler, and must not be changed.
 	/// </para>
 	/// <para>
 	/// Without <see cref="JsonSettingsStoreOptions.Dispatcher"/> the event runs on the thread that completed the load
@@ -212,6 +217,21 @@ public sealed class JsonSettingsStore<T>
 	/// <summary>
 	/// The document that the last load or save produced, or the normalized defaults before the first load.
 	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The returned document is the store's own copy, shared with every handler of <see cref="Changed"/> and every
+	/// reader of this property, and it must not be changed: a change reaches the store without a save, and the next
+	/// <see cref="UpdateAsync"/> writes it. A caller that changes settings calls <see cref="UpdateAsync"/>, or saves a
+	/// document of its own.
+	/// </para>
+	/// <para>
+	/// After a load or a save the store holds a copy that the serializer made, never the instance that the caller of a
+	/// load received or passed to <see cref="SaveAsync"/>. A member that the serializer skips, such as a <c>[JsonIgnore]</c>
+	/// member or a value that an ignore condition drops (<c>WhenWritingNull</c>, <c>WhenWritingDefault</c>), holds its
+	/// constructor value in it, including one that the normalize function or the function that creates the defaults set, so a
+	/// host that keeps runtime-only state on the document moves it off the document or recomputes it from this property.
+	/// </para>
+	/// </remarks>
 	public T Current
 	{
 		get
@@ -231,33 +251,56 @@ public sealed class JsonSettingsStore<T>
 		}
 	}
 
-	/// <summary>Reads the file and replaces the current document.</summary>
-	/// <returns>The load, whose value is the document that the store now holds.</returns>
+	/// <summary>Reads the file and replaces the current document, and raises no <see cref="Changed"/>.</summary>
+	/// <returns>
+	/// The load, whose value is the document that the store read. The store keeps a copy of it, so the caller owns the
+	/// returned document.
+	/// </returns>
+	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="NotSupportedException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The normalize function or the function that creates the defaults returned <see langword="null"/>, the document serializes
+	/// to the JSON value <see langword="null"/>, or a document that merges on a conflict serializes to no JSON object.
+	/// </exception>
+	/// <remarks>
+	/// A host that loads once at startup calls this member. A host that reloads after the first load, because the file
+	/// changed on disk, calls <see cref="Reload"/> or <see cref="ReloadAsync"/>, which raise <see cref="Changed"/> for the
+	/// handlers that apply the new document.
+	/// </remarks>
 	public JsonSettingsLoadResult<T> Load() => LoadAsync(CancellationToken.None).GetAwaiter().GetResult();
 
-	/// <summary>Reads the file and replaces the current document.</summary>
+	/// <summary>Reads the file and replaces the current document, and raises no <see cref="Changed"/>.</summary>
 	/// <param name="cancellationToken">A token that can cancel the load.</param>
 	/// <returns>
-	/// The load; a canceled token ends it as <see cref="JsonSettingsLoadOutcome.Canceled"/> and keeps
-	/// the current document.
+	/// The load, whose value is the document that the store read, which the caller owns because the store keeps a copy; a
+	/// canceled token ends it as <see cref="JsonSettingsLoadOutcome.Canceled"/>, keeps the current document, and returns it
+	/// as the value.
 	/// </returns>
+	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="NotSupportedException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The normalize function or the function that creates the defaults returned <see langword="null"/>, the document serializes
+	/// to the JSON value <see langword="null"/>, or a document that merges on a conflict serializes to no JSON object.
+	/// </exception>
+	/// <remarks>
+	/// A host that loads once at startup calls this member. A host that reloads after the first load, because the file
+	/// changed on disk, calls <see cref="Reload"/> or <see cref="ReloadAsync"/>, which raise <see cref="Changed"/> for the
+	/// handlers that apply the new document.
+	/// </remarks>
 	public async Task<JsonSettingsLoadResult<T>> LoadAsync(CancellationToken cancellationToken = default)
-	{
-		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
-			return new JsonSettingsLoadResult<T>(JsonSettingsLoadOutcome.Canceled, Current);
-
-		try
-		{
-			return await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
-		}
-		finally
-		{
-			_operationGate.Release();
-		}
-	}
+		=> (await LoadGatedAsync(cancellationToken).ConfigureAwait(false)).Load;
 
 	/// <summary>Reads the file, replaces the current document and raises <see cref="Changed"/>.</summary>
-	/// <returns>The load, whose value is the document that the store now holds.</returns>
+	/// <returns>
+	/// The load, whose value is the document that the store read. The store keeps a copy of it, so the caller owns the
+	/// returned document.
+	/// </returns>
+	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="NotSupportedException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The normalize function or the function that creates the defaults returned <see langword="null"/>, the document serializes
+	/// to the JSON value <see langword="null"/>, or a document that merges on a conflict serializes to no JSON object.
+	/// </exception>
 	/// <remarks>
 	/// The call blocks until the file operation and, without a dispatcher in the options, the handlers of
 	/// <see cref="Changed"/> finished, so a handler must not wait for the calling thread.
@@ -269,21 +312,37 @@ public sealed class JsonSettingsStore<T>
 	/// the load.
 	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the reload.</param>
-	/// <returns>The load, whose value is the document that the store now holds.</returns>
+	/// <returns>
+	/// The load, whose value is the document that the store read, which the caller owns because the store keeps a copy; a
+	/// canceled token ends it as <see cref="JsonSettingsLoadOutcome.Canceled"/>, keeps the current document, and raises
+	/// nothing.
+	/// </returns>
+	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="NotSupportedException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The normalize function or the function that creates the defaults returned <see langword="null"/>, the document serializes
+	/// to the JSON value <see langword="null"/>, or a document that merges on a conflict serializes to no JSON object.
+	/// </exception>
 	public async Task<JsonSettingsLoadResult<T>> ReloadAsync(CancellationToken cancellationToken = default)
 	{
-		JsonSettingsLoadResult<T> load = await LoadAsync(cancellationToken).ConfigureAwait(false);
+		LoadCoreResult loaded = await LoadGatedAsync(cancellationToken).ConfigureAwait(false);
 
-		if (load.Outcome is not JsonSettingsLoadOutcome.Canceled)
-			RaiseChanged(load);
+		if (loaded.Load.Outcome is not JsonSettingsLoadOutcome.Canceled)
+			RaiseChanged(loaded.Announced);
 
-		return load;
+		return loaded.Load;
 	}
 
-	/// <summary>Replaces the file with a document and makes it the current one.</summary>
-	/// <param name="document">The document to save; the store keeps its normalized form.</param>
+	/// <summary>Replaces the file with a document and makes a copy of it the current one.</summary>
+	/// <param name="document">The document to save; the store keeps a copy of its normalized form.</param>
 	/// <returns>How the save ended; the file is not written while it is rejected.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The normalize function returned <see langword="null"/>, the document serializes to the JSON value
+	/// <see langword="null"/>, or a document that carries a version or merges on a conflict serializes to no JSON object.
+	/// </exception>
+	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it serialized the document.</exception>
+	/// <exception cref="NotSupportedException">The serializer failed while it serialized the document.</exception>
 	/// <remarks>
 	/// The call blocks until the file operation and, for a save that ends as <see cref="JsonSettingsSaveOutcome.Conflict"/>
 	/// or <see cref="JsonSettingsSaveOutcome.Merged"/> without a dispatcher in the options, the handlers of
@@ -291,16 +350,25 @@ public sealed class JsonSettingsStore<T>
 	/// </remarks>
 	public JsonSettingsSaveResult Save(T document) => SaveAsync(document, CancellationToken.None).GetAwaiter().GetResult();
 
-	/// <summary>Replaces the file with a document and makes it the current one.</summary>
-	/// <param name="document">The document to save; the store keeps its normalized form.</param>
+	/// <summary>Replaces the file with a document and makes a copy of it the current one.</summary>
+	/// <param name="document">The document to save; the store keeps a copy of its normalized form.</param>
 	/// <param name="cancellationToken">A token that can cancel the save.</param>
 	/// <returns>
 	/// How the save ended; the file is not written while it is rejected or when it changed since the store
-	/// last saw it, and a failed write keeps the old file and the old document.
+	/// last saw it, and a failed write keeps the old file and the old document. A task that faults carries the
+	/// exceptions listed below.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The normalize function returned <see langword="null"/>, the document serializes to the JSON value
+	/// <see langword="null"/>, or a document that carries a version or merges on a conflict serializes to no JSON object.
+	/// </exception>
+	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it serialized the document.</exception>
+	/// <exception cref="NotSupportedException">The serializer failed while it serialized the document.</exception>
 	/// <remarks>
-	/// The write
+	/// The call faults its task with the exceptions above, and nothing is written. The store keeps a copy of the
+	/// document that the serializer made, so <see cref="Current"/> never is the instance that the caller passed, and a
+	/// member that the serializer skips holds its constructor value in it. The write
 	/// goes through <see cref="AtomicFileWriter"/>, and the store creates the folder of the file when it is missing.
 	/// A file that another program changed, created or deleted since the last load or save ends the save
 	/// as <see cref="JsonSettingsSaveOutcome.Conflict"/> under <see cref="JsonSettingsConflictPolicy.Refuse"/>,
@@ -308,7 +376,8 @@ public sealed class JsonSettingsStore<T>
 	/// unless the merge cannot read the file, finds a value the document cannot take, or keeps losing
 	/// to another writer, which also ends the save as <see cref="JsonSettingsSaveOutcome.Conflict"/>. On a conflict,
 	/// the store reloads the file, raises <see cref="Changed"/>, and rejects the file when it cannot be read
-	/// as the document. A save writes the form of the document, not an edit of the file, so a comment that the file
+	/// as the document; a reload that the token canceled raises nothing and keeps <see cref="Current"/>. A save writes
+	/// the form of the document, not an edit of the file, so a comment that the file
 	/// held is lost when the serializer skips comments, and so is the layout of a hand edit. A document built from
 	/// <see cref="Current"/> can overwrite a change that another caller of this store saved meanwhile, without
 	/// a conflict, so a caller that changes the current document uses <see cref="UpdateAsync"/> instead.
@@ -322,6 +391,10 @@ public sealed class JsonSettingsStore<T>
 		// The caller may change the document once this call returns, so the call serializes it before it waits for the gate.
 		SavePayload payload = CreatePayload(normalized);
 
+		// The store keeps a copy of its own, so a later change of the caller's document never reaches Current.
+		// A store of the plain form copies from the bytes it wrote, which spares a second serialization.
+		T held = payload.Content is { } written && !_codec.UsesObjectForm ? _codec.CloneFrom(written) : _codec.Clone(normalized);
+
 		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
 			return new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Canceled);
 
@@ -329,7 +402,7 @@ public sealed class JsonSettingsStore<T>
 
 		try
 		{
-			saveResult = await SaveCoreAsync(normalized, payload, cancellationToken).ConfigureAwait(false);
+			saveResult = await SaveCoreAsync(held, payload, cancellationToken).ConfigureAwait(false);
 		}
 		finally
 		{
@@ -397,7 +470,7 @@ public sealed class JsonSettingsStore<T>
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A caller that reads <see cref="Current"/>, changes it and calls <see cref="SaveAsync"/> builds its document
+	/// A caller that copies <see cref="Current"/>, changes the copy and calls <see cref="SaveAsync"/> builds its document
 	/// before the save of another caller lands, and the file then still matches what the store last wrote, so the save
 	/// succeeds and drops the other change without a conflict. This method closes that gap: it takes the gate, loads
 	/// first when the store has not loaded, runs <paramref name="update"/> on the current document, and writes the
@@ -432,7 +505,8 @@ public sealed class JsonSettingsStore<T>
 	/// function sets the member. After <see cref="JsonSettingsSaveOutcome.Merged"/>, <see cref="Current"/> is read
 	/// back from the merged JSON, so the member holds its constructor value either way, and a save that ends as
 	/// <see cref="JsonSettingsSaveOutcome.Merged"/> does the same. A save that ends as
-	/// <see cref="JsonSettingsSaveOutcome.Saved"/> keeps the caller's instance.
+	/// <see cref="JsonSettingsSaveOutcome.Saved"/> holds a copy that the serializer made of the document, never the
+	/// caller's instance, so the member holds its constructor value there too.
 	/// </para>
 	/// <para>
 	/// An exception that <paramref name="update"/> throws propagates and nothing is written, and so does an exception
@@ -496,12 +570,12 @@ public sealed class JsonSettingsStore<T>
 		}
 	}
 
-	private async Task<SaveCoreResult> SaveCoreAsync(T normalized, SavePayload payload, CancellationToken cancellationToken)
+	private async Task<SaveCoreResult> SaveCoreAsync(T held, SavePayload payload, CancellationToken cancellationToken)
 	{
 		if (await PrepareSaveAsync(cancellationToken).ConfigureAwait(false) is { } stop)
 			return stop;
 
-		return await PublishAsync(normalized, payload, cancellationToken).ConfigureAwait(false);
+		return await PublishAsync(held, payload, cancellationToken).ConfigureAwait(false);
 	}
 
 	private async Task<SaveCoreResult> UpdateCoreAsync(Func<T, T> update, CancellationToken cancellationToken)
@@ -523,9 +597,9 @@ public sealed class JsonSettingsStore<T>
 	{
 		if (!IsLoaded)
 		{
-			JsonSettingsLoadResult<T> load = await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
+			LoadCoreResult loaded = await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
 
-			if (load.Outcome is JsonSettingsLoadOutcome.Canceled)
+			if (loaded.Load.Outcome is JsonSettingsLoadOutcome.Canceled)
 				return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Canceled));
 		}
 
@@ -540,14 +614,14 @@ public sealed class JsonSettingsStore<T>
 			? new SavePayload(Object: _codec.ToObject(normalized))
 			: new SavePayload(Content: _codec.Encode(normalized));
 
-	private async Task<SaveCoreResult> PublishAsync(T normalized, SavePayload payload, CancellationToken cancellationToken)
+	private async Task<SaveCoreResult> PublishAsync(T held, SavePayload payload, CancellationToken cancellationToken)
 	{
 		if (CreateFolder() is { } failure)
 			return failure;
 
 		return payload.Object is { } saved
-			? await MergeAsync(normalized, saved, cancellationToken).ConfigureAwait(false)
-			: await WriteAsync(normalized, payload.Content ?? [], cancellationToken).ConfigureAwait(false);
+			? await MergeAsync(held, saved, cancellationToken).ConfigureAwait(false)
+			: await WriteAsync(held, payload.Content ?? [], cancellationToken).ConfigureAwait(false);
 	}
 
 	private SaveCoreResult? CreateFolder()
@@ -565,7 +639,7 @@ public sealed class JsonSettingsStore<T>
 		}
 	}
 
-	private async Task<SaveCoreResult> WriteAsync(T normalized, byte[] content, CancellationToken cancellationToken)
+	private async Task<SaveCoreResult> WriteAsync(T held, byte[] content, CancellationToken cancellationToken)
 	{
 		string? expectedHash;
 
@@ -580,7 +654,7 @@ public sealed class JsonSettingsStore<T>
 			case AtomicWriteOutcome.Written:
 				lock (_stateLock)
 				{
-					_current = normalized;
+					_current = held;
 					_fileHash = HashOf(content);
 				}
 
@@ -601,7 +675,7 @@ public sealed class JsonSettingsStore<T>
 	}
 
 	// Merges the document with the file as it is now and publishes the merge, starting over when another writer replaced the file in between.
-	private async Task<SaveCoreResult> MergeAsync(T normalized, JsonObject saved, CancellationToken cancellationToken)
+	private async Task<SaveCoreResult> MergeAsync(T held, JsonObject saved, CancellationToken cancellationToken)
 	{
 		JsonObject known;
 		string? knownHash;
@@ -656,7 +730,7 @@ public sealed class JsonSettingsStore<T>
 			{
 				case AtomicWriteOutcome.Written:
 					return CommitMerge(
-						normalized,
+						held,
 						saved,
 						mergedDocument,
 						issues: decoding.Issues,
@@ -687,7 +761,7 @@ public sealed class JsonSettingsStore<T>
 	// A merge over a file that did not change since the store saw it leaves the document the caller passed as the current one. Otherwise, the
 	// store holds the merged document and announces it, because the caller's copy is out of date.
 	private SaveCoreResult CommitMerge(
-		T normalized,
+		T held,
 		JsonObject saved,
 		T mergedDocument,
 		IReadOnlyList<JsonSettingsPropertyIssue> issues,
@@ -695,7 +769,7 @@ public sealed class JsonSettingsStore<T>
 		bool tookFromFile
 	)
 	{
-		T current = tookFromFile ? Normalize(mergedDocument) : normalized;
+		T current = tookFromFile ? Normalize(mergedDocument) : held;
 		JsonObject known = tookFromFile ? _codec.ToObject(current) : saved;
 
 		lock (_stateLock)
@@ -737,12 +811,15 @@ public sealed class JsonSettingsStore<T>
 	// The file is not the one the store last saw, so the store takes over what the file holds, which also rejects it when it is unreadable.
 	private async Task<SaveCoreResult> ReloadAfterConflictAsync(CancellationToken cancellationToken)
 	{
-		JsonSettingsLoadResult<T> reload = await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
+		LoadCoreResult reload = await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
 
-		if (reload.Outcome is JsonSettingsLoadOutcome.Canceled)
+		if (reload.Load.Outcome is JsonSettingsLoadOutcome.Canceled)
 			return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Conflict));
 
-		return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Conflict, reload.RejectionReason, reload.Exception), reload);
+		return new SaveCoreResult(
+			new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Conflict, reload.Load.RejectionReason, reload.Load.Exception),
+			reload.Announced
+		);
 	}
 
 	// Runs once the content is staged, so a file that changed since the store last saw it ends the write before anything is published.
@@ -761,25 +838,47 @@ public sealed class JsonSettingsStore<T>
 
 	private static string HashOf(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
-	private async Task<JsonSettingsLoadResult<T>> LoadCoreAsync(CancellationToken cancellationToken)
+	private async Task<LoadCoreResult> LoadGatedAsync(CancellationToken cancellationToken)
+	{
+		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
+		{
+			var canceled = new JsonSettingsLoadResult<T>(JsonSettingsLoadOutcome.Canceled, Current);
+
+			return new LoadCoreResult(canceled, canceled);
+		}
+
+		try
+		{
+			return await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			_operationGate.Release();
+		}
+	}
+
+	private async Task<LoadCoreResult> LoadCoreAsync(CancellationToken cancellationToken)
 	{
 		(JsonSettingsLoadResult<T> load, string? fileHash) = await ReadAsync(cancellationToken).ConfigureAwait(false);
 
 		if (load.Outcome is JsonSettingsLoadOutcome.Canceled)
-			return load;
+			return new LoadCoreResult(load, load);
 
-		JsonObject? known = _options.ConflictPolicy is JsonSettingsConflictPolicy.Merge ? _codec.ToObject(load.Value) : null;
+		// The store keeps a copy of its own: the caller of the load owns load.Value, and the handlers of Changed share the copy that
+		// Current returns.
+		T held = _codec.Clone(load.Value);
+		JsonObject? known = _options.ConflictPolicy is JsonSettingsConflictPolicy.Merge ? _codec.ToObject(held) : null;
 
 		lock (_stateLock)
 		{
-			_current = load.Value;
+			_current = held;
 			_knownObject = known;
 			_rejectionReason = load.RejectionReason;
 			_fileHash = fileHash;
 			_loaded = true;
 		}
 
-		return load;
+		return new LoadCoreResult(load, load with { Value = held });
 	}
 
 	// The hash is that of the bytes the load parsed, or null when the file held none or could not be read.
@@ -900,6 +999,9 @@ public sealed class JsonSettingsStore<T>
 		Normalize(_createDefaults() ?? throw new InvalidOperationException("The function that creates the defaults returned null."));
 
 	private sealed record SaveCoreResult(JsonSettingsSaveResult Result, JsonSettingsLoadResult<T>? Reload = null);
+
+	// What a load produced for its caller, and the same load carrying the store's own copy, which Changed announces.
+	private sealed record LoadCoreResult(JsonSettingsLoadResult<T> Load, JsonSettingsLoadResult<T> Announced);
 
 	// What a save writes: the finished bytes, or the object form of the document that a merge composes the bytes from.
 	private sealed record SavePayload(byte[]? Content = null, JsonObject? Object = null);

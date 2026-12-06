@@ -20,6 +20,12 @@ namespace Nickelony.Toolkit.Commands.Surface;
 /// rebuilds there even when another thread changed the catalog. A runner without one leaves the surface on the thread
 /// that raised the event.
 /// </para>
+/// <para>
+/// The members that a host calls, <see cref="Refresh"/>, <see cref="Rebuild"/> and <see cref="CreateContextMenu"/>, take no lock,
+/// because they write the lists that the emitters and the state notices read. A host calls them on the thread that runs the
+/// handlers of the runner: the thread of its dispatcher, or, when the runner has none, one thread at a time. The surface does
+/// no marshaling for them.
+/// </para>
 /// </remarks>
 public sealed class CommandSurface : IDisposable
 {
@@ -99,7 +105,9 @@ public sealed class CommandSurface : IDisposable
 	/// <remarks>
 	/// A separator that comes first, last or twice in a row is dropped, and so is a submenu with no entries left.
 	/// The same holds inside a submenu. A host composes the list when the menu is requested, so a command it leaves
-	/// out for the state it is in costs nothing.
+	/// out for the state it is in costs nothing. The host calls this method on the thread that runs handlers, the thread of the
+	/// dispatcher of the runner or one thread at a time when the runner has none, because it adds the menu to the list that
+	/// the state notices read.
 	/// </remarks>
 	public SurfaceContextMenu CreateContextMenu(IReadOnlyList<ContextMenuEntry> entries)
 	{
@@ -117,7 +125,9 @@ public sealed class CommandSurface : IDisposable
 	/// <summary>Reads the title, the shortcut, the availability and the checked state of every command again.</summary>
 	/// <remarks>
 	/// The host calls it when a rebound key or a language switch changes the text. A menu that is about to open
-	/// calls it too, because the availability checks are polled and a host can change state without a notice.
+	/// calls it too, because the availability checks are polled and a host can change state without a notice. The host calls
+	/// this method on the thread that runs handlers, the thread of the dispatcher of the runner or one thread at a time when
+	/// the runner has none, because it writes the state that the emitters read.
 	/// </remarks>
 	public void Refresh()
 	{
@@ -138,6 +148,11 @@ public sealed class CommandSurface : IDisposable
 	/// Builds the menus and the toolbars again from the catalog, which also reads the menu headers
 	/// through the hooks again.
 	/// </summary>
+	/// <remarks>
+	/// The host calls this method on the thread that runs handlers, the thread of the dispatcher of the runner or one thread at a
+	/// time when the runner has none, because it replaces the lists that the emitters read and raises <see cref="Rebuilt"/>
+	/// on the calling thread.
+	/// </remarks>
 	public void Rebuild()
 	{
 		Build();

@@ -41,8 +41,8 @@ public sealed class KeyedTurnGate<TKey>
 	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException">The token was canceled before the turn came.</exception>
 	/// <remarks>
-	/// The continuation resumes on the thread pool, so a caller that touches a UI element after the wait marshals itself.
-	/// A turn is not reentrant: a caller that asks for a key it holds waits for itself.
+	/// When the turn is free the call completes on the calling thread; a caller that had to wait resumes on a pool thread, so a
+	/// caller that touches a UI element after the wait marshals itself. A turn is not reentrant: a caller that asks for a key it holds waits for itself.
 	/// </remarks>
 	public async Task<IDisposable> EnterAsync(TKey key, CancellationToken cancellationToken = default)
 	{

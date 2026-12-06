@@ -12,6 +12,8 @@ public sealed class CommandMcpServerLifetimeTests
 {
 	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
 
+	private static readonly CommandMcpServerOptions s_approvingOptions = new() { ApproveEveryRun = true };
+
 	[TestMethod]
 	public async Task Start_IsTheOnlyThingThatOpensThePipe()
 	{
@@ -73,16 +75,22 @@ public sealed class CommandMcpServerLifetimeTests
 	public void Start_ANullName_ThrowsArgumentNull()
 	{
 		var runner = new CommandRunner(new CommandCatalog([]));
-		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start(null!, runner, _ => true));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start(null!, runner, _ => true, s_approvingOptions));
 	}
 
 	[TestMethod]
-	public void Start_ANullRunnerOrRule_Throws()
+	public void Start_ANullRunnerRuleOrOptions_Throws()
 	{
 		var catalog = new CommandCatalog([]);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start("x", null!, _ => true));
-		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start("x", new CommandRunner(catalog), null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start("x", null!, _ => true, s_approvingOptions));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CommandMcpServer.Start("x", new CommandRunner(catalog), null!, s_approvingOptions));
+
+		ArgumentNullException withoutOptions = Assert.ThrowsExactly<ArgumentNullException>(
+			() => CommandMcpServer.Start("x", new CommandRunner(catalog), _ => true, options: null!)
+		);
+
+		Assert.AreEqual("options", withoutOptions.ParamName);
 	}
 
 	[TestMethod]
@@ -91,17 +99,15 @@ public sealed class CommandMcpServerLifetimeTests
 		string name = McpTestHost.UniqueName();
 		var runner = new CommandRunner(new CommandCatalog([]));
 
-		// A null options value, the default options and an options value that set other members all set no way to approve a run.
-		ArgumentException withoutOptions = Assert.ThrowsExactly<ArgumentException>(() => CommandMcpServer.Start(name, runner, _ => true));
+		// The default options and an options value that set other members all set no way to approve a run.
 		ArgumentException withDefault = Assert.ThrowsExactly<ArgumentException>(() => CommandMcpServer.Start(name, runner, _ => true, CommandMcpServerOptions.Default));
 		ArgumentException withOther = Assert.ThrowsExactly<ArgumentException>(
 			() => CommandMcpServer.Start(name, runner, _ => true, new CommandMcpServerOptions { Instructions = "Room ids start at 1." })
 		);
 
-		Assert.AreEqual("options", withoutOptions.ParamName);
 		Assert.AreEqual("options", withDefault.ParamName);
 		Assert.AreEqual("options", withOther.ParamName);
-		Assert.Contains("ApproveEveryRun", withoutOptions.Message);
+		Assert.Contains("ApproveEveryRun", withDefault.Message);
 
 		// The refusal comes before the pipe is served, so the same name starts at once with a way to approve set.
 		Assert.IsFalse(UserPipeOperations.IsServed(CommandMcpPipe.PipeName(name)));

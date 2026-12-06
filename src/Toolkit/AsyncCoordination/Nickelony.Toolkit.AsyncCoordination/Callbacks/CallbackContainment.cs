@@ -23,6 +23,9 @@ public static class CallbackContainment
 	/// <param name="callback">The host callback to run.</param>
 	/// <param name="reportFault">Reports the exception that <paramref name="callback"/> threw.</param>
 	/// <returns><see langword="true"/> when the callback completed; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="callback"/> or <paramref name="reportFault"/> is <see langword="null"/>.
+	/// </exception>
 	public static bool TryRun(Action callback, Action<Exception> reportFault)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
@@ -48,6 +51,9 @@ public static class CallbackContainment
 	/// The callback's result when it completed; otherwise, the default of <typeparamref name="TResult"/>.
 	/// </param>
 	/// <returns><see langword="true"/> when the callback completed; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="callback"/> or <paramref name="reportFault"/> is <see langword="null"/>.
+	/// </exception>
 	public static bool TryRun<TResult>(Func<TResult> callback, Action<Exception> reportFault, [MaybeNullWhen(false)] out TResult result)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
@@ -73,6 +79,9 @@ public static class CallbackContainment
 	/// <param name="fallbackValue">The value returned when <paramref name="callback"/> throws.</param>
 	/// <param name="reportFault">Reports the exception that <paramref name="callback"/> threw.</param>
 	/// <returns>The callback's result, or <paramref name="fallbackValue"/> when the callback threw.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="callback"/> or <paramref name="reportFault"/> is <see langword="null"/>.
+	/// </exception>
 	public static TResult RunOrDefault<TResult>(Func<TResult> callback, TResult fallbackValue, Action<Exception> reportFault)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
@@ -100,6 +109,9 @@ public static class CallbackContainment
 	/// <see langword="true"/> when the source is canceled,
 	/// whether or not a callback threw; otherwise, <see langword="false"/> because the source was already disposed.
 	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="source"/> or <paramref name="reportFault"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// Every registered callback runs even when an earlier one throws, so the token is canceled and the later
 	/// callbacks have run when this call returns. A callback can run inline on the calling thread, so a caller

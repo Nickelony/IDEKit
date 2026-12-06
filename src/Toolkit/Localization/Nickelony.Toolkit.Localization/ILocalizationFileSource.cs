@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.Localization;
 /// A file is the first segment of a key, so the source answers
 /// for <c>TombEditor</c> in <c>TombEditor.MainWindow.Title</c>. The shipped <see cref="FolderLocalizationFileSource"/>
 /// reads a folder with one subfolder per language, and a host or a test supplies another to keep the files in memory
-/// or in resources.
+/// or in resources. Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
 /// </remarks>
 public interface ILocalizationFileSource
 {

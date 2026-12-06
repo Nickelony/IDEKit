@@ -60,6 +60,49 @@ public sealed class JsonSettingsStoreChangedTests
 	}
 
 	[TestMethod]
+	public async Task LoadAsync_RaisesNoChanged_WhileReloadAsyncDoes()
+	{
+		using var temp = new TemporaryFolder();
+
+		string path = temp.GetFilePath("settings.json");
+		await File.WriteAllTextAsync(path, """{"Name":"from file"}""", Token);
+
+		JsonSettingsStore<FakeSettings> store = CreateStore(path, reportFault: null);
+		int raised = 0;
+
+		store.Changed += (_, _) => raised++;
+
+		await store.LoadAsync(Token);
+
+		Assert.AreEqual(0, raised, "A load replaces the current document and announces nothing.");
+
+		await store.ReloadAsync(Token);
+
+		Assert.AreEqual(1, raised);
+	}
+
+	[TestMethod]
+	public async Task ReloadAsync_WithATokenCanceledBeforeTheCall_RaisesNothingAndKeepsTheCurrentDocument()
+	{
+		using var temp = new TemporaryFolder();
+
+		JsonSettingsStore<FakeSettings> store = CreateStore(temp.GetFilePath("settings.json"), reportFault: null);
+		FakeSettings before = store.Current;
+		int raised = 0;
+
+		store.Changed += (_, _) => raised++;
+
+		using var canceled = new CancellationTokenSource();
+		await canceled.CancelAsync();
+
+		JsonSettingsLoadResult<FakeSettings> load = await store.ReloadAsync(canceled.Token);
+
+		Assert.AreEqual(JsonSettingsLoadOutcome.Canceled, load.Outcome);
+		Assert.AreSame(before, store.Current);
+		Assert.AreEqual(0, raised);
+	}
+
+	[TestMethod]
 	public void Reload_AReporterThatThrows_DoesNotReachTheCaller()
 	{
 		using var temp = new TemporaryFolder();

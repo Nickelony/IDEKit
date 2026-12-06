@@ -56,7 +56,9 @@ reflection metadata above.
 
 ## Load
 
-`Load` and `LoadAsync` read the file and replace `Current`. The outcome says which of four things happened:
+`Load` and `LoadAsync` read the file and replace `Current`, and raise no `Changed`: a host that reloads after the first
+load, because the file changed on disk, calls `Reload` or `ReloadAsync` (below). The outcome says which of four things
+happened:
 
 | Outcome | The file | `Current` becomes | A later save |
 | --- | --- | --- | --- |
@@ -66,6 +68,14 @@ reflection metadata above.
 | `Failed` | exists and could not be opened or read now | the normalized defaults | is refused and writes nothing |
 
 - **Canceled** is a fifth outcome: the token stopped the load, and `Current` keeps the value it had.
+- **The store keeps its own copy.** The document of a load result belongs to the caller, except that of a canceled
+  load, whose value is `Current`. `Current` returns a copy that the serializer made, which every reader of `Current` and
+  every handler of `Changed` shares, so none of them changes it: a caller that changes settings calls `Update`, or saves a
+  document of its own.
+- **A member that the serializer skips reads its constructor value in `Current`.** That holds after every load and save,
+  for a `[JsonIgnore]` member, a member the type info leaves out, and a value that an ignore condition drops
+  (`WhenWritingNull`, `WhenWritingDefault`), including one that `normalize` or `createDefaults` set. A host that keeps
+  runtime-only state on the document moves it off the document or recomputes it from `Current`.
 - **A file is rejected** when its text is not valid JSON, when it holds the JSON value `null` or a value of another
   shape, when a member has the wrong type, and when it is larger than the bound of the store. `RejectionReason` carries
   the reason and `Exception` the exception, when there is one: the exception of the parser, of a step or of the
@@ -97,10 +107,15 @@ one copies the file before it asks the user to fix it.
 
 ## Save
 
-`Save` and `SaveAsync` normalize the document, write it through `AtomicFileWriter`, and make it the current one. The
-destination holds the old file or the complete new file whatever happens meanwhile: a crash, a failed write or a
+`Save` and `SaveAsync` normalize the document, write it through `AtomicFileWriter`, and make a copy of it the current
+one. The destination holds the old file or the complete new file whatever happens meanwhile: a crash, a failed write or a
 canceled token leaves the old file and the old `Current`. The outcome is `Saved`, `Rejected`, `Canceled`, `Failed`,
 `Conflict`, `Merged` or `PublishStateUnknown`; a failed write is a result with the exception, not a throw.
+
+- **Some faults still throw.** `Save` throws, and `SaveAsync` faults its task with, `ArgumentNullException` for a `null`
+  document, `InvalidOperationException` when the normalize function returned `null` or the document serializes to the
+  JSON value `null` or, for a document that carries a version or merges on a conflict, to no JSON object, and
+  `JsonException` or `NotSupportedException` from the serializer, the exceptions `Update` lists.
 
 - **`Failed` says the file is as it was.** The write ended before the final replace took effect, so the host may save
   again.
@@ -136,7 +151,7 @@ a UI thread.
 
 ## Why update and not load then save
 
-A caller that reads `Current`, changes it and calls `Save` builds its document before another caller's save lands. The
+A caller that copies `Current`, changes the copy and calls `Save` builds its document before another caller's save lands. The
 file then still matches the bytes the store last wrote, so the second save raises no `Conflict` and replaces the file
 with a document that lacks the first change, and the outcome is `Saved`. Nothing reports the loss. A sequence that is
 safe on one thread is not safe once a settings page, a background task and a window-close handler all change settings.
@@ -160,8 +175,9 @@ JsonSettingsSaveResult saved = await store.UpdateAsync(settings =>
   `[JsonInclude]`, a read-only member, or a field while `IncludeFields` is off holds its constructor value in the copy,
   not the value it has in `Current`. After an update that ends as `Saved`, `Current` holds that constructor value unless
   the function sets the member. After `Merged`, `Current` is read back from the merged JSON, so the member holds its
-  constructor value either way, and a save that ends as `Merged` does the same. A save that ends as `Saved` keeps the
-  instance of the caller.
+  constructor value either way, and a save that ends as `Merged` does the same. A save that ends as `Saved` holds a copy
+  of the document that the serializer made, never the instance of the caller, so the member holds its constructor value
+  there too.
 - **The function runs once, inside the gate.** It runs on the calling thread or a thread-pool thread, so it must not
   touch the UI, and it should be quick. It must not load, reload, save or update through the same store, because those
   wait for the gate that the update holds and never return; reading `Current` or `RejectionReason` is fine.
@@ -201,7 +217,11 @@ var options = new JsonSettingsStoreOptions
         document => Rename(document, from: "Width", to: "Size"),   // version 1 to 2
     ],
 };
+
+var store = new JsonSettingsStore<AppSettings>(path, typeInfo, createDefaults: () => new AppSettings(), options: options);
 ```
+
+The options are the `options:` argument of the constructor, and the examples below build them the same way.
 
 - **The step at index `n` takes a document from version `n` to version `n + 1`.** The first step takes a file written
   before it carried a version, and the version of the current build is the number of steps.
@@ -293,9 +313,13 @@ being saved.
 ## Reload
 
 `Reload` and `ReloadAsync` load the file again and raise `Changed` with the load, whatever the file held: the
-`ChangedEventArgs<T>` of the event carries the same `JsonSettingsLoadResult<T>` that the reload returns. A save that
-succeeds, or an update that ends as `Saved`, does not raise it, because the caller holds the document. A save that ends as `Conflict` or
-`Merged` does, because it replaced the current document with the content of the file.
+`ChangedEventArgs<T>` of the event carries the load that the reload returned, with the store's own copy of the document
+as its value: the instance that `Current` returns, shared with every handler, which no handler changes. A save that
+succeeds, or an update that ends as `Saved`, does not raise it, because the caller holds the document. A save that ends
+as `Conflict` or `Merged` does, because it replaced the current document with the content of the file. After `Merged`
+the outcome of the load is `Read` and the value is the merged document, so the outcome does not tell a read of the file
+from a merged save; after `Conflict` it is the outcome of the reload. A reload that its token canceled raises nothing
+and keeps `Current`.
 
 - **Without a dispatcher the event runs on the thread that completed the load or the save**, usually a thread-pool
   thread, and a synchronous `Reload`, `Save` or `Update` blocks its caller until the handlers return. A handler never

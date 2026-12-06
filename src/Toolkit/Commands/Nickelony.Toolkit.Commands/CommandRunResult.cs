@@ -88,7 +88,10 @@ public enum CommandRunOutcome
 	/// </summary>
 	Completed = 1,
 
-	/// <summary>The caller's token was canceled before the handler started or while it ran.</summary>
+	/// <summary>
+	/// The caller's token, or a cancel request of the <see cref="OperationTracker"/> of the runner, canceled the run before
+	/// the handler started or while it ran.
+	/// </summary>
 	Canceled = 2,
 
 	/// <summary>

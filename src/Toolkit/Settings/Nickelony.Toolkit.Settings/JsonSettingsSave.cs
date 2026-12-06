@@ -35,7 +35,8 @@ public enum JsonSettingsSaveOutcome
 	/// </summary>
 	/// <remarks>
 	/// The store reloads the file, holds what it read, and raises <c>Changed</c>, so the caller applies its edit
-	/// to the reloaded document and saves again, or calls <c>Update</c> again.
+	/// to the reloaded document and saves again, or calls <c>Update</c> again. A reload that the token canceled raises
+	/// nothing and keeps <see cref="JsonSettingsStore{T}.Current"/> as it was.
 	/// </remarks>
 	Conflict = 5,
 

@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-A command is an operation with an id, a record for its inputs and a value for its answer. The runner binds JSON to the record, starts the handler on the thread your application names, wraps the run in one undo step, and reports how the run ended instead of throwing. A parameter schema generated from the record tells an agent what to send. The package references no editor and no UI toolkit, only `Nickelony.Toolkit.AsyncCoordination` for the dispatcher contract.
+A command is an operation with an id, a record for its inputs and a value for its answer. The runner binds JSON to the record, starts the handler on the thread your application names, wraps the run in one undo step, and reports how the run ended instead of throwing. A parameter schema generated from the record tells an agent what to send. The package references no editor and no UI toolkit: `Nickelony.Toolkit.AsyncCoordination` supplies the dispatcher contract, `Nickelony.Toolkit.OperationTracking` the cancelable operations of a run, and `System.Text.Json` the arguments.
 
 ## Getting started
 

@@ -46,7 +46,10 @@ public enum JsonSettingsLoadOutcome
 /// <param name="Outcome">How the load ended.</param>
 /// <param name="Value">
 /// The normalized document: read from the file, or the normalized defaults when the file is missing, rejected or
-/// failed, or the value the store held when the load was canceled.
+/// failed, or the value the store held when the load was canceled. The caller of a load owns the document, because
+/// the store keeps a copy of its own; the value of a canceled load is that copy, and the value in the arguments of
+/// <see cref="JsonSettingsStore{T}.Changed"/> is shared with <see cref="JsonSettingsStore{T}.Current"/> and every handler,
+/// so a handler must not change it.
 /// </param>
 /// <param name="RejectionReason">
 /// Why the store refuses saves of the file, for <see cref="JsonSettingsLoadOutcome.Rejected"/> and

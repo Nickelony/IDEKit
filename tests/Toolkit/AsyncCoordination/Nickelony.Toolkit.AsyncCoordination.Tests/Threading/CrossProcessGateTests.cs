@@ -83,6 +83,19 @@ public sealed class CrossProcessGateTests
 	}
 
 	[TestMethod]
+	public void Enter_WhenTheNameBelongsToAnObjectOfAnotherKind_ThrowsWaitHandleCannotBeOpened()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Inconclusive("Only Windows shares one namespace between mutexes and other named objects.");
+
+		string name = UniqueName();
+
+		using var other = new EventWaitHandle(initialState: false, EventResetMode.ManualReset, name);
+
+		Assert.ThrowsExactly<WaitHandleCannotBeOpenedException>(() => new CrossProcessGate(name).Enter(Token));
+	}
+
+	[TestMethod]
 	public void Enter_OfACanceledToken_ThrowsBeforeItWaits()
 	{
 		using var canceled = new CancellationTokenSource();

@@ -214,7 +214,8 @@ public sealed class JsonSettingsStoreMergeTests
 		JsonSettingsSaveResult saved = await store.SaveAsync(document, Token);
 
 		Assert.AreEqual(JsonSettingsSaveOutcome.Saved, saved.Outcome);
-		Assert.AreSame(document, store.Current);
+		Assert.AreNotSame(document, store.Current, "The store keeps a copy of its own.");
+		Assert.AreEqual("mine", store.Current.Name);
 		Assert.AreEqual(0, raised);
 	}
 

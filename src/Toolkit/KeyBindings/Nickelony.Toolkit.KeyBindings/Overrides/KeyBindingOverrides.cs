@@ -4,7 +4,10 @@ using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
-/// <summary>Collection of key binding overrides with a schema version, serializable as XML or JSON.</summary>
+/// <summary>
+/// Collection of key binding overrides with a schema version, serializable as XML or JSON; the <c>JsonKeyBindingOverrideStore</c>
+/// of <c>Nickelony.Toolkit.Settings.KeyBindings</c> keeps one in a settings file.
+/// </summary>
 /// <remarks>
 /// <list type="bullet">
 /// <item>

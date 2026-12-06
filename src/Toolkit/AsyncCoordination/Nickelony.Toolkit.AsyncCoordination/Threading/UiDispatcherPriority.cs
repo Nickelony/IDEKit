@@ -6,7 +6,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// each member to the closest priority its toolkit's dispatcher defines, so the exact numeric value is not part
 /// of the contract. From the highest to the lowest priority the order is <see cref="Normal"/>, <see cref="Render"/>,
 /// <see cref="Background"/> and <see cref="ContextIdle"/>, which is not the order of the values: a dispatcher runs
-/// queued work of a higher priority first. A dispatcher with a single queue ignores the priority.
+/// queued work of a higher priority first. A dispatcher with a single queue ignores the priority. The enum can grow as the
+/// toolkits share another priority level, so a host that switches over it keeps a default branch.
 /// </remarks>
 public enum UiDispatcherPriority
 {

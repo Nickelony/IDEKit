@@ -13,6 +13,7 @@ namespace Nickelony.Toolkit.Commands.Surface.Avalonia;
 
 #else
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
@@ -31,6 +32,13 @@ namespace Nickelony.Toolkit.Commands.Surface.Wpf;
 /// <description>
 /// A menu item binds to the <see cref="SurfaceCommand.Command"/>, so the control enables with it, and the emitter
 /// copies the text, the shortcut and the checked state onto the item whenever the command changes.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A menu item and a toolbar button carry the automation name (the title), the accelerator key (the shortcut text) and, while
+/// the command is unavailable, the help text (the reason), so an icon-only button has an accessible name. The emitter writes
+/// them again whenever the command changes.
 /// </description>
 /// </item>
 /// <item>
@@ -273,7 +281,7 @@ public static class CommandSurfaceEmitter
 		void SetItemState()
 		{
 			title.Text = command.HeaderText;
-			AutomationProperties.SetName(item, command.Title);
+			SetAutomation(item, command);
 
 			shortcut.Text = command.ShortcutText;
 			item.IsChecked = command.IsChecked;
@@ -294,6 +302,8 @@ public static class CommandSurfaceEmitter
 		{
 			item.Header = command.HeaderText;
 			item.InputGestureText = command.ShortcutText;
+			SetAutomation(item, command);
+
 			item.IsChecked = command.IsChecked;
 
 			// An item inside a menu that is not displayed does not follow the CanExecuteChanged of its command, so the state is written too.
@@ -343,6 +353,8 @@ public static class CommandSurfaceEmitter
 			void SetToggleState()
 			{
 				SetTip(toggle, command);
+				SetAutomation(toggle, command);
+
 				toggle.IsChecked = command.IsChecked;
 			}
 
@@ -361,10 +373,24 @@ public static class CommandSurfaceEmitter
 
 		var button = new Button { Command = command.Command, Content = content };
 
-		SetTip(button, command);
-		subscription.Watch(command, (_, _) => SetTip(button, command));
+		void SetButtonState()
+		{
+			SetTip(button, command);
+			SetAutomation(button, command);
+		}
+
+		SetButtonState();
+		subscription.Watch(command, (_, _) => SetButtonState());
 
 		return button;
+	}
+
+	// A screen reader reads these from the control, and an icon-only button has no other name.
+	private static void SetAutomation(Control control, SurfaceCommand command)
+	{
+		AutomationProperties.SetName(control, command.Title);
+		AutomationProperties.SetAcceleratorKey(control, command.ShortcutText);
+		AutomationProperties.SetHelpText(control, command.IsEnabled ? string.Empty : command.UnavailableReason ?? string.Empty);
 	}
 
 	private static void SetTip(Control control, SurfaceCommand command)

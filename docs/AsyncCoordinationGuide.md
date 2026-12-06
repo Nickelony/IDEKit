@@ -44,6 +44,11 @@ ends the thread and the process, as on a UI thread; an `Invoke` callback's excep
 after the operation has ended; use `ImmediateProgress<T>` where the order or the timing of the handler matters, and
 marshal to the UI thread inside the handler.
 
+`DispatchedProgress<T>(dispatcher, handler)` is the `IProgress<T>` for a handler that touches the UI: it posts each report
+to an `IUiDispatcher`, so the handler runs on the dispatcher thread after `Report` returns, and reports keep their order on
+the dispatcher queue. A handler that throws reaches the unhandled-exception path of the dispatcher, as a `Post` callback
+does. A service that reports from a worker thread takes one, instead of each host writing the same adapter.
+
 ## Turns on a key and across processes
 
 `KeyedTurnGate<TKey>` lets one caller at a time work on a key, in the order the callers arrived, so a read-modify-write of
@@ -67,6 +72,14 @@ holds the turn gives it back, and the next caller takes it over. The mutex belon
 thread disposes the turn; a dispose on another thread throws `InvalidOperationException` and keeps the turn. A section
 that awaits uses a `KeyedTurnGate<TKey>` inside the process and takes this gate on one thread for the part that touches
 the shared folder.
+
+- **The gate has no awaitable form.** A mutex cannot move between threads, so an `EnterAsync` would need a thread of its own.
+  Asynchronous code that must wait for another process uses `ExclusiveFileLock.AcquireAsync` of
+  `Nickelony.Toolkit.AtomicFiles`, which retries with an asynchronous delay and reports a timeout as a result.
+- **`Enter` can throw for an environmental reason.** Besides the cancellation, creating the mutex throws
+  `WaitHandleCannotBeOpenedException` when the name belongs to an object of another kind, `UnauthorizedAccessException`
+  when the mutex exists and the caller may not use it, and `IOException` when the system cannot create or open it. None
+  leaves a turn held, and no result carries them.
 
 ## Request coordination
 

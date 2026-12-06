@@ -70,13 +70,13 @@ foreach (CommandMcpAgentSnippet snippet in CommandMcpAgentSnippetFactory.Create(
   the bridge makes it a setting that is off until the user turns it on.
 - **The rule is the whole reach.** `Start` takes a required rule, so reaching every command is a visible `_ => true`, and a command that the rule rejects answers `NotFound`.
 - **The user approves each command.** `CommandMcpServerOptions.ApproveAsync` asks the user before the first run of a command in a
-  session, and the guide covers the answers. `Start` throws an `ArgumentException` for options that set neither `ApproveAsync` nor
-  `ApproveEveryRun`, so a host that has no user to ask says so with `ApproveEveryRun = true`.
+  session, and the guide covers the answers. `Start` takes the options as a required argument and throws an `ArgumentException` for options that set neither
+  `ApproveAsync` nor `ApproveEveryRun`, `CommandMcpServerOptions.Default` included, so a host that has no user to ask says so with `ApproveEveryRun = true`.
 - **An agent runs through the runner.** The dispatcher, the undo step and `CommandRunCompleted` apply to its runs.
 - **A command that changes state runs alone.** The bridge runs one action at a time across all sessions, and a query runs beside it.
 - **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`. A run whose
   attachment or text passes `MaxAttachmentBytes` or `MaxTextBytes` answers `TooLarge`.
-- **One name serves one running instance.** `Start` throws an `IOException` for a name that another process of the user serves.
+- **One name serves one running instance.** `Start` throws an `IOException` for a name that another process serves, or whose pipe belongs to another user.
 - **The MCP SDK needs a newer `Microsoft.Extensions.Logging.Abstractions`.** A host that pins an older release raises the pin to the
   version that `ModelContextProtocol.Core` lists.
 

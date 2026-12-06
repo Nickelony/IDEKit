@@ -14,6 +14,7 @@ namespace Nickelony.Toolkit.Commands.Surface.Avalonia.Tests;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using Host = Nickelony.Testing.WpfToolkitTestHost;
 using Toolbar = System.Windows.Controls.ToolBar;
@@ -363,6 +364,89 @@ public sealed class CommandSurfaceEmitterTests
 		Assert.IsNotInstanceOfType<Button>(controls[2]);
 		Assert.AreEqual("Undo", ((Button)controls[3]).Content);
 		Assert.AreSame(((SurfaceCommand)surface.Toolbars[0].Entries[0]).Command, ((Button)controls[0]).Command);
+	}
+
+	[TestMethod]
+	public void CreateToolbar_AButtonCarriesTheNameTheAcceleratorAndTheReasonForAutomation_AndFollowsTheCommand()
+	{
+		string? reason = null;
+		string shortcut = "Ctrl+S";
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], saveAvailability: () => reason));
+
+		using var surface = new CommandSurface(
+			runner,
+			new CommandSurfaceHooks { GetShortcutText = descriptor => descriptor.Id == "file.save" ? shortcut : null }
+		);
+
+		// The icon replaces the title as the content, so the automation name is all an icon-only button has.
+		IReadOnlyList<object> controls = ControlsOf(CommandSurfaceEmitter.CreateToolbar(surface, "Main", createIcon: key => $"icon:{key}"));
+
+		var icon = (Button)controls[0];
+		var save = (Button)controls[1];
+
+		Assert.AreEqual("icon:new", icon.Content);
+		Assert.AreEqual("New", AutomationProperties.GetName(icon));
+		Assert.AreEqual("Save", AutomationProperties.GetName(save));
+		Assert.AreEqual("Ctrl+S", AutomationProperties.GetAcceleratorKey(save));
+		Assert.IsTrue(string.IsNullOrEmpty(AutomationProperties.GetAcceleratorKey(icon)));
+		Assert.IsTrue(string.IsNullOrEmpty(AutomationProperties.GetHelpText(save)));
+
+		reason = "Nothing to save.";
+		shortcut = "Ctrl+Alt+S";
+		runner.RaiseCommandStateChanged("file.save");
+		surface.Refresh();
+
+		Assert.AreEqual("Nothing to save.", AutomationProperties.GetHelpText(save));
+		Assert.AreEqual("Ctrl+Alt+S", AutomationProperties.GetAcceleratorKey(save));
+
+		reason = null;
+		runner.RaiseCommandStateChanged("file.save");
+
+		Assert.IsTrue(string.IsNullOrEmpty(AutomationProperties.GetHelpText(save)));
+	}
+
+	[TestMethod]
+	public void CreateToolbar_AToggleButtonCarriesTheNameAndTheAcceleratorForAutomation()
+	{
+		var catalog = new CommandCatalog([
+			TestSurfaceCatalogs.Action("view.wordWrap", "Word wrap").WithChecked(() => false).WithToolbarPlacement("Main"),
+		]);
+
+		using var surface = new CommandSurface(
+			new CommandRunner(catalog),
+			new CommandSurfaceHooks { GetShortcutText = _ => "Alt+Z" }
+		);
+
+		var toggle = (ToggleButton)ControlsOf(CommandSurfaceEmitter.CreateToolbar(surface, "Main"))[0];
+
+		Assert.AreEqual("Word wrap", AutomationProperties.GetName(toggle));
+		Assert.AreEqual("Alt+Z", AutomationProperties.GetAcceleratorKey(toggle));
+	}
+
+	[TestMethod]
+	public void CreateMenu_AnItemCarriesTheNameTheAcceleratorAndTheReasonForAutomation()
+	{
+		string? reason = null;
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], saveAvailability: () => reason));
+
+		using var surface = new CommandSurface(
+			runner,
+			new CommandSurfaceHooks { GetShortcutText = descriptor => descriptor.Id == "file.save" ? "Ctrl+S" : null }
+		);
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+		var save = (MenuItem)ChildrenOf((MenuItem)menu.Items[0]!).Last()!;
+
+		Assert.AreEqual("Save", AutomationProperties.GetName(save));
+		Assert.AreEqual("Ctrl+S", AutomationProperties.GetAcceleratorKey(save));
+		Assert.IsTrue(string.IsNullOrEmpty(AutomationProperties.GetHelpText(save)));
+
+		reason = "Nothing to save.";
+		runner.RaiseCommandStateChanged("file.save");
+
+		Assert.AreEqual("Nothing to save.", AutomationProperties.GetHelpText(save));
 	}
 
 	[TestMethod]

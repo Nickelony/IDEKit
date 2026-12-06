@@ -112,9 +112,10 @@ public sealed class RequestLifetime : IDisposable
 	/// before the request was admitted or before its result could be applied.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="computeAsync"/> or <paramref name="apply"/> is <see langword="null"/>; the returned task faults.
+	/// <paramref name="computeAsync"/> or <paramref name="apply"/> is <see langword="null"/>; the call throws, and the
+	/// task it would return does not fault, as <see cref="LatestRequestGate.RunAsync{TState, TResult}"/> does.
 	/// </exception>
-	public async Task<RequestOutcome> RunAsync<TState, TResult>(
+	public Task<RequestOutcome> RunAsync<TState, TResult>(
 		TState state,
 		Func<TState, CancellationToken, Task<TResult>> computeAsync,
 		Action<TResult> apply,
@@ -123,22 +124,11 @@ public sealed class RequestLifetime : IDisposable
 		CancellationToken cancellationToken = default
 	)
 	{
-		RequestOutcome outcome = await _gate
-			.RunIfAsync(
-				canAdmit: IsActive,
-				state,
-				computeAsync,
-				canApply: (_, _) => IsActive(),
-				apply,
-				continueOnCapturedContext,
-				onFailure,
-				cancellationToken
-			)
-			.ConfigureAwait(false);
+		// The delegates are checked here and not in the async body, so a null one throws from the call and does not fault the returned task.
+		ArgumentNullException.ThrowIfNull(computeAsync);
+		ArgumentNullException.ThrowIfNull(apply);
 
-		// The disposal check is the only check that rejects a result by current state. A disposal between the gate's latest-request
-		// check and the application of the result cancels the owner, so the outcome reports Canceled.
-		return outcome == RequestOutcome.RejectedByCurrentState ? RequestOutcome.Canceled : outcome;
+		return RunCoreAsync(state, computeAsync, apply, continueOnCapturedContext, onFailure, cancellationToken);
 	}
 
 	/// <summary>
@@ -159,6 +149,33 @@ public sealed class RequestLifetime : IDisposable
 		_gate.CancelInFlightRequest();
 		CallbackContainment.TryCancel(_lifetimeCancellation, _reportFault);
 		_lifetimeCancellation.Dispose();
+	}
+
+	private async Task<RequestOutcome> RunCoreAsync<TState, TResult>(
+		TState state,
+		Func<TState, CancellationToken, Task<TResult>> computeAsync,
+		Action<TResult> apply,
+		bool continueOnCapturedContext,
+		Action<Exception>? onFailure,
+		CancellationToken cancellationToken
+	)
+	{
+		RequestOutcome outcome = await _gate
+			.RunIfAsync(
+				canAdmit: IsActive,
+				state,
+				computeAsync,
+				canApply: (_, _) => IsActive(),
+				apply,
+				continueOnCapturedContext,
+				onFailure,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+
+		// The disposal check is the only check that rejects a result by current state. A disposal between the gate's latest-request
+		// check and the application of the result cancels the owner, so the outcome reports Canceled.
+		return outcome == RequestOutcome.RejectedByCurrentState ? RequestOutcome.Canceled : outcome;
 	}
 
 	// The predicate that admission and invalidation evaluate inside the gate's critical section; it reads the

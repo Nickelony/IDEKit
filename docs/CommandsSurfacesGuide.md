@@ -196,6 +196,9 @@ Console.WriteLine(item.IsChecked); // True
   after the catalog raises `CommandsChanged`, and an emitter writes its controls again.
 - **The rebuild runs on the dispatcher thread.** It runs there when the runner has one, whichever thread
   changed the catalog, and a fault of it goes to the `reportFault` callback of the surface.
+- **A host calls `Refresh`, `Rebuild` and `CreateContextMenu` on the thread that runs handlers.** That is the dispatcher
+  thread of the runner, or one thread at a time when the runner has none, because the members write the lists that the
+  emitters read and take no lock. The surface does no marshaling for them.
 - **The changes of one turn are one rebuild.** With a dispatcher the rebuild waits for the turn that is running, so any
   number of registrations in it build the menus and the toolbars once, from the catalog as it is by then. A host that
   reads `Menus` or `Toolbars` in the same turn as a registration reads the lists from before it, and calls `Rebuild()`
@@ -223,6 +226,10 @@ A toolbar button shows the title unless the host supplies content. `createIcon` 
 `createContent` maps the `SurfaceCommand` itself to the content, so a host can key a label by `CommandId` and by
 `Placement.Container`, which an icon key alone cannot tell apart. A `null` result from `createContent` falls back to
 `createIcon`, then to the title.
+
+Each menu item and each toolbar button also carries the automation name (the title), the accelerator key (the shortcut
+text) and, while the command is unavailable, the help text (the reason), so a button that shows only an icon still has an
+accessible name. The emitter writes the three again whenever the command changes, with the title and the shortcut.
 
 ### Context menus
 

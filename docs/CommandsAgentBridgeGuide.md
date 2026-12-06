@@ -27,8 +27,10 @@ await using CommandMcpServer bridge = CommandMcpServer.Start(
 );
 ```
 
-`Start` needs a way to approve a run, so the options of this host that has no user to ask set `ApproveEveryRun`, and a host
-that asks the user sets `ApproveAsync` instead ([Ask the user first](#ask-the-user-first)).
+`Start` takes the options as a required argument, and they need a way to approve a run: the options of this host that has no
+user to ask set `ApproveEveryRun`, and a host that asks the user sets `ApproveAsync` instead
+([Ask the user first](#ask-the-user-first)). `CommandMcpServerOptions.Default` sets neither, so passing it throws an
+`ArgumentException`, and `null` throws an `ArgumentNullException`.
 
 An agent reaches the catalog of the runner, narrowed by the rule. The kind cannot make that decision, because a kind says
 whether a command needs the user and not whether an agent may run it. The rule has these properties:
@@ -54,7 +56,9 @@ an agent is attached and tells the user when it leaves. The audit trail of the r
 
 `AcceptLoopStopped` carries the exception in an `AcceptLoopStoppedEventArgs` when the accept loop ended after
 an unexpected error and not by a disposal. The server object then still looks running and is disposable, but
-no agent can connect, so a host disposes it and starts another.
+no agent can connect, so a host disposes it and starts another. The handler runs inside the accept loop that
+`DisposeAsync` waits for, so it starts the disposal without waiting for it, for example through `Task.Run`, as
+`AgentDisconnected` says for its own case.
 
 ### One action at a time
 
@@ -113,8 +117,9 @@ The policy is fixed, so an agent can expect it:
   every later call for that command with any arguments, and each session keeps its own allowances.
 - **An `AllowOnce` answer is not remembered.** It lets the calls that waited for that question run when their
   arguments equal those the user saw, so the next call asks again.
-- **A script asks for each command call.** A script of `run_script` is asked once for each command call,
-  because its question grants the run that follows it.
+- **A script asks for each command, not once for the script.** Each command call of a `run_script` script goes through
+  the same question as a direct call, because its question grants the run that follows it: a command that the session
+  allowed already runs at once, and any other asks when the script reaches it.
 - **Concurrent calls share a question.** A call for a command that is already being asked waits for that
   answer, and the callback runs once.
 - **A question shows the arguments of its first call.** The arguments the callback sees are those of the call

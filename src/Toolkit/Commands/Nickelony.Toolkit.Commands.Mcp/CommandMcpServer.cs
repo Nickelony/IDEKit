@@ -94,23 +94,25 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// </param>
 	/// <param name="options">
 	/// The choices of the server, which set <see cref="CommandMcpServerOptions.ApproveAsync"/> or
-	/// <see cref="CommandMcpServerOptions.ApproveEveryRun"/>. <see langword="null"/> stands for
-	/// <see cref="CommandMcpServerOptions.Default"/>, which sets neither, so a call without options throws.
+	/// <see cref="CommandMcpServerOptions.ApproveEveryRun"/>. There is no default: <see cref="CommandMcpServerOptions.Default"/>
+	/// sets neither, so it throws like any options that set neither.
 	/// </param>
 	/// <param name="logger">
 	/// The logger that records connections and refusals, or <see langword="null"/> for none.
 	/// </param>
 	/// <returns>The running server, which the host disposes to stop it.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="runner"/> or <paramref name="isExposed"/> is <see langword="null"/>.
+	/// <paramref name="runner"/>, <paramref name="isExposed"/> or <paramref name="options"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character, or
 	/// <paramref name="options"/> sets neither <see cref="CommandMcpServerOptions.ApproveAsync"/> nor
 	/// <see cref="CommandMcpServerOptions.ApproveEveryRun"/>.
 	/// </exception>
-	/// <exception cref="IOException">Another process of the same user serves the name.</exception>
+	/// <exception cref="IOException">Another process serves the name, or its pipe belongs to another user.</exception>
 	/// <remarks>
+	/// The call raises no <see cref="UnauthorizedAccessException"/>: a pipe of the name that another user owns is refused as
+	/// the <see cref="IOException"/> above, so a host catches that one exception to tell that the name is taken.
 	/// A command that the rule rejects is <c>NotFound</c> to an agent in the list, in a description
 	/// and in a run, and the server logs a warning when an agent asks for one by id. The rule runs on a bridge thread,
 	/// once per listed command and once per description or run, so it reads no UI state and stays cheap.
@@ -119,12 +121,13 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		string name,
 		CommandRunner runner,
 		Func<CommandDescriptor, bool> isExposed,
-		CommandMcpServerOptions? options = null,
+		CommandMcpServerOptions options,
 		ILogger? logger = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(runner);
 		ArgumentNullException.ThrowIfNull(isExposed);
+		ArgumentNullException.ThrowIfNull(options);
 
 		UserPipeOperations.ValidateName(name, nameof(name));
 
@@ -136,13 +139,11 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		string name,
 		CommandRunner runner,
 		Func<CommandDescriptor, bool> isExposed,
-		CommandMcpServerOptions? options,
+		CommandMcpServerOptions options,
 		ILogger? logger,
 		Func<string, bool, NamedPipeServerStream> createPipe
 	)
 	{
-		options ??= CommandMcpServerOptions.Default;
-
 		if (options.ApproveAsync is null && !options.ApproveEveryRun)
 		{
 			throw new ArgumentException(
@@ -191,7 +192,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// No agent can connect after that, although the server object
 	/// is still disposable and the pipe name stays served until it is disposed. A host that wants agents again disposes
 	/// the server and starts another. The event runs once, on the thread-pool thread of the loop, and the sessions
-	/// that are open go on. A handler that throws is logged.
+	/// that are open go on. A handler that throws is logged. The handler runs inside the accept loop that
+	/// <see cref="DisposeAsync"/> waits for, so it starts the disposal without waiting for it, for example through
+	/// <c>Task.Run</c>, as <see cref="AgentDisconnected"/> says for its own case.
 	/// </remarks>
 	public event EventHandler<AcceptLoopStoppedEventArgs>? AcceptLoopStopped;
 
