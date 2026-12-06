@@ -193,6 +193,57 @@ public sealed partial class CompletionItemAdapterTests
 		Assert.AreEqual("print, method", data.AccessibleName);
 	}
 
+	[TestMethod]
+	public void DescribeKind_NamesTheKindInTheRowAndInTheAccessibleName()
+	{
+		var presentation = new CompletionPresentationOptions
+		{
+			ShowKind = true,
+			DescribeKind = static kind => kind == CompletionItemKind.EnumMember ? "Enumerationswert" : kind.Identifier.ToUpperInvariant(),
+		};
+
+		var enumMember = new CompletionItemAdapter(new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember }, hooks: null, presentation);
+		var function = new CompletionItemAdapter(new CompletionItem("greet") { Kind = CompletionItemKind.Function }, hooks: null, presentation);
+
+		Assert.AreEqual("Enumerationswert", ((TextBlock)((Grid)enumMember.Content).Children[1]).Text);
+		Assert.AreEqual("slot, Enumerationswert", enumMember.AccessibleName);
+		Assert.AreEqual("FUNCTION", ((TextBlock)((Grid)function.Content).Children[1]).Text);
+		Assert.AreEqual("greet, FUNCTION", function.AccessibleName);
+	}
+
+	[TestMethod]
+	public void DescribeKind_NullOrBlankAnswer_FallsBackToTheEnglishWords()
+	{
+		var blank = new CompletionPresentationOptions { ShowKind = true, DescribeKind = static _ => " " };
+		var none = new CompletionPresentationOptions { ShowKind = true, DescribeKind = static _ => null! };
+		var item = new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember };
+
+		Assert.AreEqual("slot, enum member", new CompletionItemAdapter(item, hooks: null, blank).AccessibleName);
+		Assert.AreEqual("enum member", ((TextBlock)((Grid)new CompletionItemAdapter(item, hooks: null, none).Content).Children[1]).Text);
+	}
+
+	[TestMethod]
+	public void DescribeKind_GenericKind_IsNeverAsked()
+	{
+		int calls = 0;
+
+		var presentation = new CompletionPresentationOptions
+		{
+			ShowKind = true,
+			DescribeKind = kind =>
+			{
+				calls++;
+				return kind.Identifier;
+			},
+		};
+
+		var data = new CompletionItemAdapter(new CompletionItem("plain"), hooks: null, presentation);
+
+		Assert.AreEqual("plain", data.Content);
+		Assert.AreEqual("plain", data.AccessibleName);
+		Assert.AreEqual(0, calls);
+	}
+
 	private static CompletionItemAdapter CreateShowingKind(CompletionItem item) =>
 		new(item, hooks: null, new CompletionPresentationOptions { ShowKind = true });
 

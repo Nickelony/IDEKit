@@ -90,6 +90,7 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 
 	private readonly bool _isDeprecated;
 	private readonly bool _showKind;
+	private readonly Func<CompletionItemKind, string>? _describeKind;
 
 	private readonly CompletionItemAdapterHooks? _hooks;
 	private readonly ILogger? _logger;
@@ -114,9 +115,9 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 	/// needs none.
 	/// </param>
 	/// <param name="presentation">
-	/// The presentation that the adapter reads <see cref="CompletionPresentationOptions.CommitResolveTimeout"/> and
-	/// <see cref="CompletionPresentationOptions.ShowKind"/> from, or <see langword="null"/> for
-	/// <see cref="CompletionPresentationOptions.Default"/>. A host that builds the adapters of its items itself passes the
+	/// The presentation that the adapter reads <see cref="CompletionPresentationOptions.CommitResolveTimeout"/>,
+	/// <see cref="CompletionPresentationOptions.ShowKind"/> and <see cref="CompletionPresentationOptions.DescribeKind"/>
+	/// from, or <see langword="null"/> for <see cref="CompletionPresentationOptions.Default"/>. A host that builds the adapters of its items itself passes the
 	/// presentation it gives the <see cref="CompletionPresenter"/>, so both agree.
 	/// </param>
 	/// <param name="logger">
@@ -153,6 +154,7 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 
 		Item = item;
 		_showKind = presentation.ShowKind;
+		_describeKind = presentation.DescribeKind;
 		_commitResolveTimeout = presentation.CommitResolveTimeout;
 
 		_hooks = hooks;
@@ -504,8 +506,16 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 
 	private static string CutForLog(string text) => TextTruncator.Truncate(text, TextTruncator.MaxLoggedCharacters);
 
+	// The words of the host's function for a kind, or the English words when the host has none or its answer is blank.
+	private string DescribeKind(CompletionItemKind kind)
+	{
+		string? words = _describeKind?.Invoke(kind);
+
+		return string.IsNullOrWhiteSpace(words) ? DescribeKindInEnglish(kind) : words;
+	}
+
 	// A kind identifier is Pascal case, so the words of "EnumMember" are "enum member".
-	private static string DescribeKind(CompletionItemKind kind)
+	private static string DescribeKindInEnglish(CompletionItemKind kind)
 	{
 		var words = new System.Text.StringBuilder(kind.Identifier.Length + 2);
 

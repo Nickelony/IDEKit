@@ -95,7 +95,7 @@ data only with the resolved item, such as the additional edits of an auto-import
   commit. It therefore commits the item as listed, unless the tooltip resolved it.
 - A host with its own completion data resolves the item with `ResolveAsync` and commits the item that it
   returns. A host that builds the default adapter itself passes the `CompletionPresentationOptions` of its presenter to
-  the constructor, which reads `CommitResolveTimeout` and `ShowKind` from it. Such an adapter does not know when the
+  the constructor, which reads `CommitResolveTimeout`, `ShowKind` and `DescribeKind` from it. Such an adapter does not know when the
   presenter is disposed, so a commit that waits for the resolve is not ended by the disposal; it ends when the resolve
   completes or the timeout passes.
 
@@ -123,7 +123,9 @@ provider fills `LabelDetails` from the server's `labelDetails` and advertises `l
 `CompletionPresentationOptions.ShowKind` puts the kind of an item in words, such as "enum member", in the
 place of the description for an item with no description. A snippet and a keyword that share a label then tell
 apart. A row of the default adapter is announced by its text and its kind, such as "greet, function", whether
-or not the row shows the kind. An item of kind `Generic` adds no kind to either.
+or not the row shows the kind. An item of kind `Generic` adds no kind to either. The words are English by default,
+and a host that shows its interface in another language assigns `DescribeKind`, a function from the kind to its
+words, which the row and the announced name both use.
 
 A deprecated item's label renders struck through, without changing selection or committing. On WPF the adapter
 implements `INotifyPropertyChanged` and never raises it, because without the interface, the list's binding

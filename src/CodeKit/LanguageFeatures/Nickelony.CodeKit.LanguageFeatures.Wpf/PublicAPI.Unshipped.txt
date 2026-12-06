@@ -96,6 +96,8 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.ShowKind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.CommitResolveTimeout.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.CommitResolveTimeout.init -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.DescribeKind.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!, string!>?
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.DescribeKind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.CompletionPresentationOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions.FilterList.get -> bool

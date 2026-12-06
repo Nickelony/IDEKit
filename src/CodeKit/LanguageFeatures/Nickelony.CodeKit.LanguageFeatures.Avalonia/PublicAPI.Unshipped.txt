@@ -96,6 +96,8 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOpt
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.ShowKind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.CommitResolveTimeout.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.CommitResolveTimeout.init -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.DescribeKind.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!, string!>?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.DescribeKind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.CompletionPresentationOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.FilterList.get -> bool
