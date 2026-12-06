@@ -120,6 +120,11 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
+			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Threading/DispatchedProgress.cs: DispatchedProgress.Report(value)",
+			"The report reaches the handler as given, inside the callback that the dispatcher runs, so a null is a valid report when the report type allows it, as for ImmediateProgress."
+		),
+
+		(
 			"src/CodeKit/Text/Nickelony.CodeKit.Text/TextOffsetValidation.cs: TextOffsetValidation.ValidateOffset(offsetDescription)",
 			"The text only fills the message of the exception that the method throws."
 		),
