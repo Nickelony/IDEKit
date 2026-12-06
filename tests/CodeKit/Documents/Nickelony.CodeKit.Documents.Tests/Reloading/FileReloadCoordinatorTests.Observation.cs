@@ -73,7 +73,7 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task StartProcessingQueuedFiles_AFaultingPass_ReachesReportPassFaultAndKeepsTheFileQueued()
+	public async Task StartOrJoinObservedPass_AFaultingPass_ReachesReportPassFaultAndKeepsTheFileQueued()
 	{
 		Exception? reported = null;
 		var fault = new InvalidOperationException("Host callback failure.");
@@ -94,7 +94,7 @@ public sealed partial class FileReloadCoordinatorTests
 		coordinator.QueueFiles([Script("one.txt")]);
 
 		// The task completes after the report, and it never faults.
-		await coordinator.StartProcessingQueuedFilesAsync();
+		await coordinator.StartOrJoinObservedPassAsync();
 
 		Assert.AreSame(fault, reported);
 		Assert.IsFalse(coordinator.IsRunning);
@@ -102,7 +102,7 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task StartProcessingQueuedFiles_AThrowingFaultReport_IsContainedAndTheNextPassRuns()
+	public async Task StartOrJoinObservedPass_AThrowingFaultReport_IsContainedAndTheNextPassRuns()
 	{
 		var reloaded = new List<string>();
 
@@ -131,7 +131,7 @@ public sealed partial class FileReloadCoordinatorTests
 
 		coordinator.QueueFiles([Script("one.txt")]);
 
-		await coordinator.StartProcessingQueuedFilesAsync();
+		await coordinator.StartOrJoinObservedPassAsync();
 
 		Assert.IsTrue(reportCalled);
 
@@ -142,7 +142,7 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task StartProcessingQueuedFiles_AFaultingPassWithoutAReportHook_IsDroppedAndTheFileStaysQueued()
+	public async Task StartOrJoinObservedPass_AFaultingPassWithoutAReportHook_IsDroppedAndTheFileStaysQueued()
 	{
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string> { ReloadDocumentAsync = (_, _) => throw new InvalidOperationException("Host callback failure.") }
@@ -151,14 +151,14 @@ public sealed partial class FileReloadCoordinatorTests
 		coordinator.QueueFiles([Script("one.txt")]);
 
 		// The task of an unreported fault still completes without faulting.
-		await coordinator.StartProcessingQueuedFilesAsync();
+		await coordinator.StartOrJoinObservedPassAsync();
 
 		Assert.IsFalse(coordinator.IsRunning);
 		Assert.AreEqual(1, coordinator.PendingFileCount);
 	}
 
 	[TestMethod]
-	public async Task StartProcessingQueuedFiles_ACanceledPass_IsNoFaultAndKeepsTheFileQueued()
+	public async Task StartOrJoinObservedPass_ACanceledPass_IsNoFaultAndKeepsTheFileQueued()
 	{
 		int reported = 0;
 
@@ -186,7 +186,7 @@ public sealed partial class FileReloadCoordinatorTests
 
 		coordinator.QueueFiles([Script("one.txt")]);
 
-		Task started = coordinator.StartProcessingQueuedFilesAsync(cancellation.Token);
+		Task started = coordinator.StartOrJoinObservedPassAsync(cancellation.Token);
 
 		await reloadStarted.Task.WaitAsync(s_observationTimeout, TestContext.CancellationToken);
 		await cancellation.CancelAsync();
@@ -197,7 +197,7 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task StartProcessingQueuedFiles_APassThatRuns_IsJoinedAndItsFaultGoesToTheCallerThatAwaitsItOnly()
+	public async Task StartOrJoinObservedPass_APassThatRuns_IsJoinedAndItsFaultGoesToTheCallerThatAwaitsItOnly()
 	{
 		int reported = 0;
 
@@ -229,7 +229,7 @@ public sealed partial class FileReloadCoordinatorTests
 
 		await reloadStarted.Task.WaitAsync(s_observationTimeout, TestContext.CancellationToken);
 
-		Task joined = coordinator.StartProcessingQueuedFilesAsync();
+		Task joined = coordinator.StartOrJoinObservedPassAsync();
 		release.SetResult();
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => awaited);
@@ -239,7 +239,7 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ProcessFileChangesAsync_ABatch_QueuesTheCreatedAndChangedFilesAndStartsThePass()
+	public async Task StartOrJoinObservedPassAsync_ABatch_QueuesTheCreatedAndChangedFilesAndStartsThePass()
 	{
 		var reloaded = new List<string>();
 
@@ -251,7 +251,7 @@ public sealed partial class FileReloadCoordinatorTests
 			})
 		);
 
-		await coordinator.ProcessFileChangesAsync(
+		await coordinator.StartOrJoinObservedPassAsync(
 			new FileChangeBatch(
 				[
 					new FileChange(Script("created.txt"), FileChangeKind.Created),
@@ -265,14 +265,16 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public void ProcessFileChangesAsync_ANullArgument_Throws()
+	public void StartOrJoinObservedPassAsync_ANullArgument_Throws()
 	{
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			CreateHooks(filePath => CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded))
 		);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => coordinator.ProcessFileChangesAsync(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => FileReloadCoordinatorExtensions.ProcessFileChangesAsync<string>(null!, new FileChangeBatch([])));
+		Assert.ThrowsExactly<ArgumentNullException>(() => coordinator.StartOrJoinObservedPassAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(
+			() => FileReloadCoordinatorExtensions.StartOrJoinObservedPassAsync<string>(null!, new FileChangeBatch([]))
+		);
 	}
 
 	private static DocumentConflictResolutionResult CreateResolution(DocumentReloadResult conflict, DocumentConflictResolutionOutcome outcome) =>

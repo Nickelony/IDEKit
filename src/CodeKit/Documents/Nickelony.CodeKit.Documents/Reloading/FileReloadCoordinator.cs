@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 /// <remarks>
 /// A watcher that awaits a pass inside its dispatch stalls
 /// while a conflict prompt is open, and counts a throwing hook as a failed dispatch, so it queues the paths and starts
-/// the pass without awaiting it, which <see cref="StartProcessingQueuedFilesAsync"/> does while it observes the pass. A
+/// the pass without awaiting it, which <see cref="StartOrJoinObservedPassAsync"/> does while it observes the pass. A
 /// hook must not await the pass it runs in, because that pass waits for the hook. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#reload-coordination">document store concurrency guide</see>
 /// describes the passes and the threads that the hooks run on.
@@ -156,7 +156,7 @@ public sealed class FileReloadCoordinator<TDecision>
 	/// pass ends.
 	/// </para>
 	/// </remarks>
-	public Task StartProcessingQueuedFilesAsync(CancellationToken cancellationToken = default)
+	public Task StartOrJoinObservedPassAsync(CancellationToken cancellationToken = default)
 	{
 		(Task pass, bool started) = StartOrJoinPass(cancellationToken);
 

@@ -48,7 +48,7 @@ public sealed class DocumentViewReloadReportHooks
 
 	/// <summary>
 	/// Receives the exception
-	/// that faulted a pass started by <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFilesAsync"/>,
+	/// that faulted a pass started by <see cref="FileReloadCoordinator{TDecision}.StartOrJoinObservedPassAsync"/>,
 	/// or <see langword="null"/> to report nothing.
 	/// </summary>
 	/// <remarks>
