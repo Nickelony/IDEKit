@@ -7,6 +7,7 @@ Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Children.get -> System
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Children.init -> void
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Data.get -> object?
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Edit.get -> Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?
+Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Edit.init -> void
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Equals(Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.IsPreferred.get -> bool
 Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction.Kind.get -> string?
@@ -263,9 +264,11 @@ Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider.GetDocumentSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>?>!
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.DocumentUri.init -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.TextDocumentEdit(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit!>! textEdits) -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.TextEdits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit!>!
+Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.TextEdits.init -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.Version.get -> long?
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.Version.init -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit
@@ -1314,6 +1317,7 @@ static Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic.operat
 Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile
 Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile.CreateFile(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile.DocumentUri.init -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile.IgnoreIfExists.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile.IgnoreIfExists.init -> void
@@ -1322,6 +1326,7 @@ Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile.Overwrite.init -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile
 Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile.DeleteFile(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile.DocumentUri.init -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile.IgnoreIfNotExists.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile.IgnoreIfNotExists.init -> void
@@ -1332,7 +1337,9 @@ Nickelony.CodeKit.LanguageFeatures.Editing.RenameFile.Equals(Nickelony.CodeKit.L
 Nickelony.CodeKit.LanguageFeatures.Editing.RenameFile.IgnoreIfExists.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Editing.RenameFile.IgnoreIfExists.init -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.RenameFile.NewDocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.Editing.RenameFile.NewDocumentUri.init -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.RenameFile.OldDocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.CodeKit.LanguageFeatures.Editing.RenameFile.OldDocumentUri.init -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.RenameFile.Overwrite.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Editing.RenameFile.Overwrite.init -> void
 Nickelony.CodeKit.LanguageFeatures.Editing.RenameFile.RenameFile(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> void

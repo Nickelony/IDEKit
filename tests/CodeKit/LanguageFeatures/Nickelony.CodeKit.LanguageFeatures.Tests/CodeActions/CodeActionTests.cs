@@ -27,6 +27,21 @@ public sealed class CodeActionTests
 	}
 
 	[TestMethod]
+	public void With_Edit_ReplacesTheEditAndKeepsTheOtherMembers()
+	{
+		var edit = new WorkspaceEdit([new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [])]);
+		var original = new CodeAction(title: "Fix it", kind: "quickfix", isPreferred: true);
+
+		CodeAction changed = original with { Edit = edit };
+
+		Assert.AreSame(edit, changed.Edit);
+		Assert.AreEqual("Fix it", changed.Title);
+		Assert.AreEqual("quickfix", changed.Kind);
+		Assert.IsTrue(changed.IsPreferred);
+		Assert.IsNull(original.Edit);
+	}
+
+	[TestMethod]
 	public void Constructor_OptionalMetadataDefaults_AreNullAndFalse()
 	{
 		var action = new CodeAction("Fix it", new WorkspaceEdit([]));

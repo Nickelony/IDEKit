@@ -11,6 +11,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 /// </remarks>
 public sealed record TextDocumentEdit : WorkspaceChange
 {
+	private readonly DocumentUri _documentUri;
+	private readonly IReadOnlyList<TextEdit> _textEdits;
+
 	/// <param name="documentUri">The URI of the document to update.</param>
 	/// <param name="textEdits">The edits to apply.</param>
 	/// <exception cref="ArgumentNullException">
@@ -24,15 +27,38 @@ public sealed record TextDocumentEdit : WorkspaceChange
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(textEdits);
 
-		DocumentUri = documentUri;
-		TextEdits = CollectionSnapshots.Capture(textEdits, "text edits", nameof(textEdits));
+		_documentUri = documentUri;
+		_textEdits = CollectionSnapshots.Capture(textEdits, "text edits", nameof(textEdits));
 	}
 
 	/// <summary>The URI of the document to update.</summary>
-	public DocumentUri DocumentUri { get; }
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A <c>with</c> expression assigns it, and copies every other member of the edit.
+	/// </remarks>
+	public DocumentUri DocumentUri
+	{
+		get => _documentUri;
+		init => _documentUri = value ?? throw new ArgumentNullException(nameof(value));
+	}
 
 	/// <summary>The immutable snapshot of edits to apply to the document.</summary>
-	public IReadOnlyList<TextEdit> TextEdits { get; }
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">An assigned element is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A <c>with</c> expression assigns it, and the edit copies the list, so a later change to the caller's list does not
+	/// reach it.
+	/// </remarks>
+	public IReadOnlyList<TextEdit> TextEdits
+	{
+		get => _textEdits;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+
+			_textEdits = CollectionSnapshots.Capture(value, "text edits", nameof(value));
+		}
+	}
 
 	/// <summary>
 	/// The version of the document text the edits address, in the numbering the host gave that text
