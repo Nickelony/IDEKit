@@ -13,6 +13,8 @@
 			  which the margin resolves through itself, so a switch of the theme variant repaints it. A host assigns
 			  <see cref="MarkerBrush" /> and <see cref="LineStatusMarginBase.MarginWidth" /> to give the margin its own look.
 			  The type is sealed, so a different shape needs a margin derived from <see cref="LineStatusMarginBase" />.
+			  The name that assistive technology reads for the margin is its <c>AutomationProperties.Name</c>, <c>Changes</c>
+			  until a host sets it, so a host that localizes the editor sets that property on the margin after it creates it.
 			</remarks>
 		</member>
 

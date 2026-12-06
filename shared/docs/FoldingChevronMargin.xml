@@ -16,6 +16,7 @@
 			  <item><description>The margin reads the folds of <see cref="FoldingManager" />, so a host installs a manager and assigns it. A left press anywhere on the row of a fold's first line toggles that fold, and a press on any other row stays unhandled, so the editor keeps the gesture.</description></item>
 			  <item><description>The pen is built from the keys <see cref="EditorResourceKeys.FoldingChevronMarginBrush" /> and <see cref="EditorResourceKeys.FoldingChevronMarginThickness" />, which the margin resolves through itself, so a switch of the theme variant repaints the chevrons. A pen assigned to <see cref="ChevronPen" /> outranks the keys.</description></item>
 			  <item><description>The reserved width follows the editor font size, so the chevron stays proportional to the text.</description></item>
+			  <item><description>The name that assistive technology reads for the margin is its <c>AutomationProperties.Name</c>, <c>Code folding</c> until a host sets it, so a host that localizes the editor sets that property on the margin after it creates it.</description></item>
 			</list>
 		</member>
 

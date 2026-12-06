@@ -1141,9 +1141,41 @@ Nickelony.CodeKit.Editor.Diff.MergeSide
 Nickelony.CodeKit.Editor.Diff.MergeSide.Base = 0 -> Nickelony.CodeKit.Editor.Diff.MergeSide
 Nickelony.CodeKit.Editor.Diff.MergeSide.Current = 1 -> Nickelony.CodeKit.Editor.Diff.MergeSide
 Nickelony.CodeKit.Editor.Diff.MergeSide.Incoming = 2 -> Nickelony.CodeKit.Editor.Diff.MergeSide
+Nickelony.CodeKit.Editor.Diff.DiffPanelLabels
+Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.AutomationName.get -> string!
+Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.AutomationName.init -> void
+Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.RevertMarginName.get -> string!
+Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.RevertMarginName.init -> void
+Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.StageMarginName.get -> string!
+Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.StageMarginName.init -> void
+Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.<Clone>$() -> Nickelony.CodeKit.Editor.Diff.DiffPanelLabels!
+Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.Equals(Nickelony.CodeKit.Editor.Diff.DiffPanelLabels? other) -> bool
+Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.DiffPanelLabels() -> void
+Nickelony.CodeKit.Editor.Diff.MergePanelLabels
+Nickelony.CodeKit.Editor.Diff.MergePanelLabels.AutomationName.get -> string!
+Nickelony.CodeKit.Editor.Diff.MergePanelLabels.AutomationName.init -> void
+Nickelony.CodeKit.Editor.Diff.MergePanelLabels.CurrentMarginName.get -> string!
+Nickelony.CodeKit.Editor.Diff.MergePanelLabels.CurrentMarginName.init -> void
+Nickelony.CodeKit.Editor.Diff.MergePanelLabels.IncomingMarginName.get -> string!
+Nickelony.CodeKit.Editor.Diff.MergePanelLabels.IncomingMarginName.init -> void
+Nickelony.CodeKit.Editor.Diff.MergePanelLabels.<Clone>$() -> Nickelony.CodeKit.Editor.Diff.MergePanelLabels!
+Nickelony.CodeKit.Editor.Diff.MergePanelLabels.Equals(Nickelony.CodeKit.Editor.Diff.MergePanelLabels? other) -> bool
+Nickelony.CodeKit.Editor.Diff.MergePanelLabels.MergePanelLabels() -> void
 override Nickelony.CodeKit.Editor.Diff.MergeRegion.GetHashCode() -> int
 static Nickelony.CodeKit.Editor.Diff.MergeRegion.operator !=(Nickelony.CodeKit.Editor.Diff.MergeRegion left, Nickelony.CodeKit.Editor.Diff.MergeRegion right) -> bool
 static Nickelony.CodeKit.Editor.Diff.MergeRegion.operator ==(Nickelony.CodeKit.Editor.Diff.MergeRegion left, Nickelony.CodeKit.Editor.Diff.MergeRegion right) -> bool
+override Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.ToString() -> string!
+static Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.Default.get -> Nickelony.CodeKit.Editor.Diff.DiffPanelLabels!
+static Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.operator !=(Nickelony.CodeKit.Editor.Diff.DiffPanelLabels? left, Nickelony.CodeKit.Editor.Diff.DiffPanelLabels? right) -> bool
+static Nickelony.CodeKit.Editor.Diff.DiffPanelLabels.operator ==(Nickelony.CodeKit.Editor.Diff.DiffPanelLabels? left, Nickelony.CodeKit.Editor.Diff.DiffPanelLabels? right) -> bool
+override Nickelony.CodeKit.Editor.Diff.MergePanelLabels.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Diff.MergePanelLabels.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Diff.MergePanelLabels.ToString() -> string!
+static Nickelony.CodeKit.Editor.Diff.MergePanelLabels.Default.get -> Nickelony.CodeKit.Editor.Diff.MergePanelLabels!
+static Nickelony.CodeKit.Editor.Diff.MergePanelLabels.operator !=(Nickelony.CodeKit.Editor.Diff.MergePanelLabels? left, Nickelony.CodeKit.Editor.Diff.MergePanelLabels? right) -> bool
+static Nickelony.CodeKit.Editor.Diff.MergePanelLabels.operator ==(Nickelony.CodeKit.Editor.Diff.MergePanelLabels? left, Nickelony.CodeKit.Editor.Diff.MergePanelLabels? right) -> bool
 ~override Nickelony.CodeKit.Editor.Diff.MergeRegion.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Diff.MergeRegion.ToString() -> string
 Nickelony.CodeKit.Editor.Diff.DiffHunkActionKind

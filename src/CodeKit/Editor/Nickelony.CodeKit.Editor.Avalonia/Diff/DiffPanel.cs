@@ -16,9 +16,18 @@ public sealed partial class DiffPanel : TemplatedControl
 		DiffLayoutMode.SideBySide
 	);
 
+	/// <summary>Identifies the <see cref="Labels"/> styled property.</summary>
+	public static readonly StyledProperty<DiffPanelLabels> LabelsProperty = AvaloniaProperty.Register<DiffPanel, DiffPanelLabels>(
+		nameof(Labels),
+		DiffPanelLabels.Default,
+		validate: static value => value is not null
+	);
+
 	static DiffPanel()
 	{
 		FocusableProperty.OverrideDefaultValue<DiffPanel>(false);
+
+		LabelsProperty.Changed.AddClassHandler<DiffPanel>(static (panel, _) => panel.HandleLabelsChanged());
 
 		LayoutProperty.Changed.AddClassHandler<DiffPanel>(
 			static (panel, _) =>
@@ -37,6 +46,21 @@ public sealed partial class DiffPanel : TemplatedControl
 	{
 		get => GetValue(LayoutProperty);
 		set => SetValue(LayoutProperty, value);
+	}
+
+	/// <summary>
+	/// The names that assistive technology reads for the panel and for its two hunk gutters;
+	/// defaults to <see cref="DiffPanelLabels.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A change applies to the panel at once. An automation name that the host set on the panel itself outranks the name
+	/// of the labels.
+	/// </remarks>
+	public DiffPanelLabels Labels
+	{
+		get => GetValue(LabelsProperty);
+		set => SetValue(LabelsProperty, value);
 	}
 
 	/// <inheritdoc/>
@@ -71,6 +95,6 @@ public sealed partial class DiffPanel : TemplatedControl
 
 		protected override string GetClassNameCore() => nameof(DiffPanel);
 
-		protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationName;
+		protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : owner.Labels.AutomationName;
 	}
 }

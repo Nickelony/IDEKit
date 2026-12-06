@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using Nickelony.CodeKit.Editor.Diff;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
@@ -25,6 +26,15 @@ public sealed partial class MergePanel : Control
 
 	/// <summary>Identifies the <see cref="ResultTitle"/> dependency property.</summary>
 	public static readonly DependencyProperty ResultTitleProperty = RegisterTitle(nameof(ResultTitle), "Result");
+
+	/// <summary>Identifies the <see cref="Labels"/> dependency property.</summary>
+	public static readonly DependencyProperty LabelsProperty = DependencyProperty.Register(
+		name: nameof(Labels),
+		propertyType: typeof(MergePanelLabels),
+		ownerType: typeof(MergePanel),
+		typeMetadata: new FrameworkPropertyMetadata(MergePanelLabels.Default, static (panel, _) => ((MergePanel)panel).HandleLabelsChanged()),
+		validateValueCallback: static value => value is not null
+	);
 
 	static MergePanel()
 	{
@@ -74,6 +84,21 @@ public sealed partial class MergePanel : Control
 		set => SetValue(ResultTitleProperty, value ?? throw new ArgumentNullException(nameof(value)));
 	}
 
+	/// <summary>
+	/// The names that assistive technology reads for the panel and for its two conflict gutters;
+	/// defaults to <see cref="MergePanelLabels.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A change applies to the panel at once. An automation name that the host set on the panel itself outranks the name
+	/// of the labels.
+	/// </remarks>
+	public MergePanelLabels Labels
+	{
+		get => (MergePanelLabels)GetValue(LabelsProperty);
+		set => SetValue(LabelsProperty, value);
+	}
+
 	/// <inheritdoc/>
 	public override void OnApplyTemplate()
 	{
@@ -110,6 +135,6 @@ public sealed partial class MergePanel : Control
 
 		protected override string GetClassNameCore() => nameof(MergePanel);
 
-		protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : AutomationName;
+		protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : owner.Labels.AutomationName;
 	}
 }

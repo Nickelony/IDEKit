@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Diff;
 #if AVALONIA
 using Avalonia.Automation.Peers;
 using Avalonia.Media;
@@ -43,6 +44,53 @@ public sealed class EditorMarginAutomationTests
 		EditorGutter.Apply(editor);
 
 		Assert.AreEqual("Line numbers", NameOf(editor.TextArea.LeftMargins.OfType<ActiveLineNumberMargin>().Single()));
+	}
+
+	[TestMethod]
+	public void TheLineNumberMargin_TakesTheNameOfTheOptions()
+	{
+		TextEditor editor = TestHost.CreateEditor("first\nsecond");
+
+		editor.ShowLineNumbers = true;
+
+		EditorGutter.Apply(editor, new EditorGutterOptions { LineNumbersAutomationName = "Zeilennummern" });
+
+		Assert.AreEqual("Zeilennummern", NameOf(editor.TextArea.LeftMargins.OfType<ActiveLineNumberMargin>().Single()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorGutterOptions { LineNumbersAutomationName = null! });
+	}
+
+	[TestMethod]
+	public void TheDiffPanel_NamesItselfAndItsGuttersByItsLabels()
+	{
+		var panel = new DiffPanel();
+
+		Assert.AreEqual("Diff", NameOf(panel));
+		Assert.AreEqual("Diff hunks", NameOf(panel.OriginalEditor.TextArea.LeftMargins.OfType<DiffHunkMargin>().Single()));
+		Assert.AreEqual("Diff hunks", NameOf(panel.ModifiedEditor.TextArea.LeftMargins.OfType<DiffHunkMargin>().Single()));
+
+		panel.Labels = DiffPanelLabels.Default with { AutomationName = "Unterschiede", StageMarginName = "Uebernehmen", RevertMarginName = "Verwerfen" };
+
+		Assert.AreEqual("Unterschiede", NameOf(panel));
+		Assert.AreEqual("Uebernehmen", NameOf(panel.OriginalEditor.TextArea.LeftMargins.OfType<DiffHunkMargin>().Single()));
+		Assert.AreEqual("Verwerfen", NameOf(panel.ModifiedEditor.TextArea.LeftMargins.OfType<DiffHunkMargin>().Single()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DiffPanelLabels.Default with { StageMarginName = null! });
+	}
+
+	[TestMethod]
+	public void TheMergePanel_NamesItselfAndItsGuttersByItsLabels()
+	{
+		var panel = new MergePanel();
+
+		Assert.AreEqual("Merge", NameOf(panel));
+		Assert.AreEqual("Merge conflicts", NameOf(panel.CurrentEditor.TextArea.LeftMargins.OfType<MergeConflictMargin>().Single()));
+		Assert.AreEqual("Merge conflicts", NameOf(panel.IncomingEditor.TextArea.LeftMargins.OfType<MergeConflictMargin>().Single()));
+
+		panel.Labels = MergePanelLabels.Default with { AutomationName = "Zusammenfuehren", CurrentMarginName = "Aktuell", IncomingMarginName = "Eingehend" };
+
+		Assert.AreEqual("Zusammenfuehren", NameOf(panel));
+		Assert.AreEqual("Aktuell", NameOf(panel.CurrentEditor.TextArea.LeftMargins.OfType<MergeConflictMargin>().Single()));
+		Assert.AreEqual("Eingehend", NameOf(panel.IncomingEditor.TextArea.LeftMargins.OfType<MergeConflictMargin>().Single()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => MergePanelLabels.Default with { CurrentMarginName = null! });
 	}
 
 	[TestMethod]

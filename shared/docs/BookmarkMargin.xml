@@ -16,6 +16,8 @@
 			  variant repaints it. A host replaces the brush through <see cref="LineStatusIconMarginBase.IconBrush" />
 			  and the icon through <see cref="LineStatusIconMarginBase.IconGeometry" />,
 			  or draws its own with a <see cref="LineStatusIconMarginBase.DrawMarker" /> override.
+			  The name that assistive technology reads for the margin is its <c>AutomationProperties.Name</c>, <c>Bookmarks</c>
+			  until a host sets it, so a host that localizes the editor sets that property on the margin after it creates it.
 			</remarks>
 		</member>
 

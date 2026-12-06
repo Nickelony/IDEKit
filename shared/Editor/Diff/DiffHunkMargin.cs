@@ -33,7 +33,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// A hunk with no line on the side of this gutter marks the line it precedes, or the last
 /// line when it follows every line. The host assigns the hunks when the diff changes, and the gutter repaints.
 /// The icon takes the brush of <see cref="EditorResourceKeys.DiffPanelActionIconBrush"/>, which a brush assigned
-/// to <see cref="LineStatusIconMarginBase.IconBrush"/> replaces.
+/// to <see cref="LineStatusIconMarginBase.IconBrush"/> replaces. The name that assistive technology reads for the margin
+/// is its <c>AutomationProperties.Name</c>, <c>Diff hunks</c> until it is set. The gutters of a <c>DiffPanel</c> take
+/// their names from <c>DiffPanel.Labels</c>, and a host that creates a margin itself sets the property after it creates it.
 /// </remarks>
 public sealed class DiffHunkMargin : LineStatusIconMarginBase
 {

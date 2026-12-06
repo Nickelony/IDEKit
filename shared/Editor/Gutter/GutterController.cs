@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 #if AVALONIA
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using AvaloniaEdit;
 using AvaloniaEdit.Editing;
@@ -12,6 +13,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Gutter;
 
 #else
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Editing;
@@ -167,6 +169,8 @@ internal sealed class GutterController : IDisposable
 		{
 			Margin = new Thickness(left: _options.LineNumberLeftPadding, top: 0.0, right: _options.LineNumberRightPadding, bottom: 0.0),
 		};
+
+		AutomationProperties.SetName(numbers, _options.LineNumbersAutomationName);
 
 		GutterSeam.BindLineNumbersForeground(numbers, _editor);
 

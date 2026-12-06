@@ -141,6 +141,8 @@ Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.LineNumberRightPadding.g
 Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.LineNumberRightPadding.init -> void
 Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.TextPadding.get -> double
 Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.TextPadding.init -> void
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.LineNumbersAutomationName.get -> string!
+Nickelony.CodeKit.Editor.Wpf.Gutter.EditorGutterOptions.LineNumbersAutomationName.init -> void
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.GetNamedColor(string! name) -> ICSharpCode.AvalonEdit.Highlighting.HighlightingColor?
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.GetNamedRuleSet(string! name) -> ICSharpCode.AvalonEdit.Highlighting.HighlightingRuleSet?
@@ -388,7 +390,11 @@ Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ShowBase.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.SyntaxHighlighting.get -> ICSharpCode.AvalonEdit.Highlighting.IHighlightingDefinition?
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.SyntaxHighlighting.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.UnresolvedCount.get -> int
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.Labels.get -> Nickelony.CodeKit.Editor.Diff.MergePanelLabels!
+Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.Labels.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.HunkActionRequested -> System.EventHandler<Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs!>?
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Labels.get -> Nickelony.CodeKit.Editor.Diff.DiffPanelLabels!
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Labels.set -> void
 Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter
 Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.Engine.get -> ICSharpCode.AvalonEdit.TextEditor!
 Nickelony.CodeKit.Editor.Wpf.TextEditorExtensions
@@ -529,11 +535,13 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelSplitterBackgro
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelCaptionBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.MergePanelCaptionForeground.get -> System.Windows.ComponentResourceKey!
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.LayoutProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.LabelsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.BaseTitleProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.CurrentTitleProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.IncomingTitleProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ResultTitleProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.ShowBaseProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.Diff.MergePanel.LabelsProperty -> System.Windows.DependencyProperty!
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.IndentationGuideRenderer(ICSharpCode.AvalonEdit.Rendering.TextView! textView) -> void
 Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusIconMarginBase.LineStatusIconMarginBase(System.Windows.ComponentResourceKey! iconBrushKey, System.Windows.Media.Brush! fallbackIconBrush) -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.Background.get -> System.Windows.Media.Brush!

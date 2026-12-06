@@ -192,6 +192,10 @@ IDisposable gutter = EditorGutter.Apply(editor, new EditorGutterOptions { TextPa
 - **The line numbers are padded and the caret line is marked.** The call replaces the line number margin of the engine with
   one that has `LineNumberLeftPadding` and `LineNumberRightPadding` around the numbers and draws the number of the caret line
   in the stronger color of the key `EditorSurfaceLineNumbersForegroundActive`.
+- **The line numbers have a name for assistive technology.** `LineNumbersAutomationName` is `Line numbers` by default,
+  so a host that translates the editor sets it in the options. The margin is built inside the call, so the host
+  cannot name it any other way. The margins that a host creates itself, such as `BookmarkMargin`, take the name
+  from `AutomationProperties.Name`, which the host sets after it creates them.
 - **The dotted line goes, and a spacer holds the text padding.** The spacer is the last margin of the gutter and is
   `TextPadding` wide; `KeepSeparator` keeps the dotted line, and a `TextPadding` of `0` adds no spacer.
 - **The shape survives what the engine and the host do to the list.** A toggle of `ShowLineNumbers` creates a

@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.TextDiff;
 #if AVALONIA
 using Avalonia.Controls;
+using Avalonia.Automation;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -14,6 +15,7 @@ using Nickelony.CodeKit.Editor.Avalonia.Editing;
 namespace Nickelony.CodeKit.Editor.Avalonia.Diff;
 
 #else
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -84,9 +86,6 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// </remarks>
 public sealed partial class DiffPanel
 {
-	/// <summary>The name that assistive technology reads for a panel that the host did not name.</summary>
-	internal const string AutomationName = "Diff";
-
 	internal const string OriginalEditorHostPartName = "PART_OriginalEditorHost";
 	internal const string ModifiedEditorHostPartName = "PART_ModifiedEditorHost";
 	internal const string InlineEditorHostPartName = "PART_InlineEditorHost";
@@ -138,6 +137,8 @@ public sealed partial class DiffPanel
 
 		OriginalEditor.TextArea.LeftMargins.Add(_stageMargin);
 		ModifiedEditor.TextArea.LeftMargins.Add(_revertMargin);
+
+		HandleLabelsChanged();
 
 		OriginalEditor.Document.TextChanged += HandleOriginalTextChanged;
 		ModifiedEditor.Document.TextChanged += HandleModifiedTextChanged;
@@ -417,6 +418,13 @@ public sealed partial class DiffPanel
 		Host(ref _originalHost, originalHost, OriginalEditor);
 		Host(ref _modifiedHost, modifiedHost, ModifiedEditor);
 		Host(ref _inlineHost, inlineHost, InlineEditor);
+	}
+
+	// The gutters are built inside the panel, so the panel gives them the names of its labels.
+	private void HandleLabelsChanged()
+	{
+		AutomationProperties.SetName(_stageMargin, Labels.StageMarginName);
+		AutomationProperties.SetName(_revertMargin, Labels.RevertMarginName);
 	}
 
 	private void RequestHunkAction(DiffHunkActionKind action, DiffHunk hunk)

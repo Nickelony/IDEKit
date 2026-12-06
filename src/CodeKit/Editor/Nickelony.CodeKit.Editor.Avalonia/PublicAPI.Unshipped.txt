@@ -141,6 +141,8 @@ Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.LineNumberRightPadd
 Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.LineNumberRightPadding.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.TextPadding.get -> double
 Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.TextPadding.init -> void
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.LineNumbersAutomationName.get -> string!
+Nickelony.CodeKit.Editor.Avalonia.Gutter.EditorGutterOptions.LineNumbersAutomationName.init -> void
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.GetNamedColor(string! name) -> AvaloniaEdit.Highlighting.HighlightingColor?
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.GetNamedRuleSet(string! name) -> AvaloniaEdit.Highlighting.HighlightingRuleSet?
@@ -385,7 +387,11 @@ Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ShowBase.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.SyntaxHighlighting.get -> AvaloniaEdit.Highlighting.IHighlightingDefinition?
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.SyntaxHighlighting.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.UnresolvedCount.get -> int
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.Labels.get -> Nickelony.CodeKit.Editor.Diff.MergePanelLabels!
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.Labels.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.HunkActionRequested -> System.EventHandler<Nickelony.CodeKit.Editor.Diff.HunkActionRequestedEventArgs!>?
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.Labels.get -> Nickelony.CodeKit.Editor.Diff.DiffPanelLabels!
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.Labels.set -> void
 Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter
 Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.Engine.get -> AvaloniaEdit.TextEditor!
 Nickelony.CodeKit.Editor.Avalonia.TextEditorExtensions
@@ -516,11 +522,13 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelSplitterBa
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelCaptionBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelCaptionForeground.get -> string!
 static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.LayoutProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.Diff.DiffLayoutMode>!
+static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.LabelsProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.Diff.DiffPanelLabels!>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.BaseTitleProperty -> Avalonia.StyledProperty<string!>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.CurrentTitleProperty -> Avalonia.StyledProperty<string!>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.IncomingTitleProperty -> Avalonia.StyledProperty<string!>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ResultTitleProperty -> Avalonia.StyledProperty<string!>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ShowBaseProperty -> Avalonia.StyledProperty<bool>!
+static readonly Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.LabelsProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.Diff.MergePanelLabels!>!
 Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer.IndentationGuideRenderer(AvaloniaEdit.Rendering.TextView! textView) -> void
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.LineStatusIconMarginBase(string! iconBrushKey, Avalonia.Media.IBrush! fallbackIconBrush) -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.Background.get -> Avalonia.Media.IBrush!
