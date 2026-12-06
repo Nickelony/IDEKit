@@ -3,6 +3,7 @@ namespace Nickelony.CodeKit.Text;
 /// <summary>Represents a single line within an <see cref="ITextSnapshot"/>.</summary>
 /// <remarks>
 /// Offsets are zero-based and line numbers are one-based.
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
 /// </remarks>
 public interface ITextLine
 {

@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Rename;
 
 /// <summary>Classifies how a request to prepare a rename ended.</summary>
+/// <remarks>
+/// The enum can grow as a preparation learns another way to end, so a host that switches over it keeps a default
+/// branch.
+/// </remarks>
 public enum RenamePreparationOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

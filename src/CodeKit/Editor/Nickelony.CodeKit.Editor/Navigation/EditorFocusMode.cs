@@ -4,6 +4,7 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// <remarks>
 /// The zero value is <see cref="Focus"/>, the most common choice, so a <see langword="default"/> value
 /// focuses the editor; the Framework Design Guidelines give zero to the most common default when no inert member fits.
+/// The set is closed because applying a location either focuses the editor or leaves the focus alone.
 /// </remarks>
 public enum EditorFocusMode
 {

@@ -3,6 +3,7 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 /// <summary>
 /// Determines when existing closing text is skipped (overtyped) or an auto-closing pair is removed on Backspace.
 /// </summary>
+/// <remarks>The enum can grow as the tracking learns another rule, and an existing value keeps its meaning.</remarks>
 public enum AutoClosingTrackingMode
 {
 	/// <summary>

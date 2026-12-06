@@ -12,6 +12,9 @@ namespace Nickelony.CodeKit.Documents.Views;
 public sealed record DocumentViewRefreshResult(DocumentViewRefreshOutcome Outcome, DocumentOperationFailure? Failure = null);
 
 /// <summary>Describes the outcome of refreshing a view.</summary>
+/// <remarks>
+/// The enum can grow as a refresh learns another way to end, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum DocumentViewRefreshOutcome
 {
 	/// <summary>No outcome was recorded; a view never returns it, and the coordinator treats it as a failure.</summary>

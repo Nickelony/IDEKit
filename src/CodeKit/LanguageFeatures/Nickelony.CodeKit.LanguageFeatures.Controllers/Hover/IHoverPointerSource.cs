@@ -13,6 +13,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// The controller asks again when a completed result is about to be shown, so an implementation resolves the pointer
 /// on every call instead of caching an offset that a scroll or an edit can invalidate.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IHoverPointerSource : IDisposable
 {

@@ -3,6 +3,9 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// <summary>
 /// Selects where the caret and the selection go when a conversion replaces the indentation they sit in.
 /// </summary>
+/// <remarks>
+/// The enum can grow as a conversion learns another way to place the caret, and an existing value keeps its meaning.
+/// </remarks>
 public enum IndentationCaretMode
 {
 	/// <summary>

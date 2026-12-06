@@ -5,6 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.InlayHints;
 /// A provider implements this contract beside <see cref="IInlayHintProvider"/> when it lists hints cheaply and computes
 /// their details on demand, as a language server does for <c>inlayHint/resolve</c>. The host that shows a tooltip calls
 /// it for the one hint the user pointed at, never for every listed hint.
+/// Members added after 1.0 arrive as default interface members, so a resolver that the host wrote keeps compiling.
 /// </remarks>
 public interface IInlayHintResolver
 {

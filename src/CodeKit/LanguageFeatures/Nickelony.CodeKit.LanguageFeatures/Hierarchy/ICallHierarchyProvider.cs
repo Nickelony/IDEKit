@@ -6,6 +6,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Hierarchy;
 /// Implementations reject a <see langword="null"/> argument with <see cref="ArgumentNullException"/>, and each call
 /// observes the supplied cancellation token. A host prepares the items at a symbol once and expands an item
 /// when the user opens it, so a provider never computes more than the level it is asked for.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface ICallHierarchyProvider
 {

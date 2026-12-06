@@ -4,6 +4,9 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 /// Determines which pair kinds wrap a selection when the opening token is typed over it, as VS Code's
 /// <c>autoSurround</c> setting does.
 /// </summary>
+/// <remarks>
+/// The enum can grow as the surround rule learns another group of pairs, and an existing value keeps its meaning.
+/// </remarks>
 public enum AutoClosingSurroundMode
 {
 	/// <summary>Each pair decides through <see cref="AutoClosingPair.WrapSelection"/>.</summary>

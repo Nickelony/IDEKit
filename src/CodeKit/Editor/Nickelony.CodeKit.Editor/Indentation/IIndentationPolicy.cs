@@ -10,6 +10,7 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// A strategy of a host that turns smart indentation off applies <see cref="EnterAction.None"/> itself and does not
 /// ask the policy, so an implementation applies its rules without a check for it; a document's first line
 /// is never presented to a policy.
+/// Members added after 1.0 arrive as default interface members, so a policy that the host wrote keeps compiling.
 /// </remarks>
 public interface IIndentationPolicy
 {

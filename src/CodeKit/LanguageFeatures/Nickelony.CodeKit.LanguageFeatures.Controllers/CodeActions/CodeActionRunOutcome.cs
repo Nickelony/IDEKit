@@ -4,6 +4,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// Classifies how <see cref="CodeActionController.RunAsync"/> ended, so a presenter can tell the user
 /// why nothing changed.
 /// </summary>
+/// <remarks>
+/// The enum can grow as the controller learns another way for a run to end, so a host that switches over it keeps a
+/// default branch.
+/// </remarks>
 public enum CodeActionRunOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

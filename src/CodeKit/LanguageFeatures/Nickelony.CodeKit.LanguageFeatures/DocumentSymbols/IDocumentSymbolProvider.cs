@@ -6,6 +6,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 /// the request is an immutable snapshot and no UI state may be touched. The request carries the complete document text,
 /// and the call observes the supplied cancellation token. A <see langword="null"/> request is rejected
 /// with <see cref="ArgumentNullException"/>.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IDocumentSymbolProvider
 {

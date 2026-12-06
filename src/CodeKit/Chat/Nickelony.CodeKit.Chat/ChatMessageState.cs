@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Chat;
 
 /// <summary>Says how far a message of a chat transcript has come.</summary>
+/// <remarks>
+/// The enum can grow as a message gains another stage, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum ChatMessageState
 {
 	/// <summary>The message is complete.</summary>

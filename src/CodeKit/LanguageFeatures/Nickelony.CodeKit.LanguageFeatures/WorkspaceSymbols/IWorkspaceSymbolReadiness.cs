@@ -13,6 +13,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 /// <para>
 /// Implementations must be safe to call from any thread.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface IWorkspaceSymbolReadiness
 {

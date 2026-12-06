@@ -4,6 +4,7 @@ namespace Nickelony.CodeKit.Editor.Editing;
 /// <remarks>
 /// The zero value is <see cref="ScrollToLine"/>, the most common choice, so a <see langword="default"/> value scrolls;
 /// the Framework Design Guidelines give zero to the most common default when no inert member fits.
+/// The set is closed because a line-level operation either scrolls its line into view or leaves the view alone.
 /// </remarks>
 public enum LineScrollingMode
 {

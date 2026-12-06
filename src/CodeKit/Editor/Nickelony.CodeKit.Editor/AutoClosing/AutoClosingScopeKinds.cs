@@ -6,6 +6,8 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 /// <remarks>
 /// A host that tokenizes its text reports one value for a position;
 /// <see cref="AutoClosingPair.NotIn"/> combines the values a pair stays out of.
+/// The flags can grow as the editor learns to tell another kind of text apart around a caret, and an existing flag
+/// keeps its value.
 /// </remarks>
 [Flags]
 public enum AutoClosingScopeKinds : byte

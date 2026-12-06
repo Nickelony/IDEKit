@@ -111,6 +111,10 @@ public sealed record MarkdownTableRow(bool IsHeader, IReadOnlyList<MarkdownTable
 public sealed record MarkdownTableCell(IReadOnlyList<MarkdownBlock> Blocks, MarkdownColumnAlignment? Alignment);
 
 /// <summary>The horizontal alignment of a table column.</summary>
+/// <remarks>
+/// The set is closed because a table column of the Markdown that the parser reads aligns to the left, to the center or
+/// to the right, so a <see langword="switch"/> over it needs no default branch.
+/// </remarks>
 public enum MarkdownColumnAlignment
 {
 	/// <summary>Cell content sits against the left edge of the column.</summary>

@@ -5,6 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Hover;
 /// Implementations must be safe to call from any thread: the request is an immutable
 /// snapshot and no UI state may be touched. Implementations must reject a <see langword="null"/>
 /// request with <see cref="ArgumentNullException"/>, and the call observes the supplied cancellation token.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IHoverProvider
 {

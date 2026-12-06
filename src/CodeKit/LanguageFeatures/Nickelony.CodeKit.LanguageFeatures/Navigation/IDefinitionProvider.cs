@@ -7,6 +7,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Navigation;
 /// request with <see cref="ArgumentNullException"/>. A provider that resolves by name returns <see langword="null"/>
 /// for a blank <see cref="DefinitionRequest.SymbolName"/> instead of failing, and a provider that resolves
 /// by position reads <see cref="DefinitionRequest.SymbolOffset"/>. The call observes the supplied cancellation token.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IDefinitionProvider
 {

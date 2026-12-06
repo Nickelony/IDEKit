@@ -10,6 +10,7 @@ namespace Nickelony.CodeKit.Text.Editing;
 /// then compare before publishing a result prepared against the earlier content. An implementation decides
 /// what advances the stamp and documents the behavior it guarantees; one that wants a cheap read of the last
 /// stamp keeps it on its own type, because the interface offers one read only.
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
 /// </remarks>
 public interface ITextEditVersionSource
 {

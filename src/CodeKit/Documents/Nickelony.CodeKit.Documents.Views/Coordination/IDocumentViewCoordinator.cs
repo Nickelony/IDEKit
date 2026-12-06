@@ -10,6 +10,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// whether attached views blocked the operation or stayed unsynchronized.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md">document views guide</see>
 /// owns the result shape and the blocking rule of each operation.
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
 /// </remarks>
 public interface IDocumentViewCoordinator : IAsyncDisposable
 {

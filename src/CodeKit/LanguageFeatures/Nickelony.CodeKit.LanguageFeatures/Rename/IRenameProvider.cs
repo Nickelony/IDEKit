@@ -8,6 +8,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Rename;
 /// Implementations reject a <see langword="null"/> request with <see cref="ArgumentNullException"/>, and the call
 /// observes the supplied cancellation token. A host that wants the user to see the edits before they apply passes
 /// the edit to <see cref="RenamePreviewBuilder"/>.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IRenameProvider
 {

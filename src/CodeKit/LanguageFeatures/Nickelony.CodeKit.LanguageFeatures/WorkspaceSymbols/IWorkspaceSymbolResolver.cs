@@ -6,6 +6,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 /// symbols cheaply and computes their ranges on demand, as a language server does for <c>workspaceSymbol/resolve</c>.
 /// The host that opens a symbol calls it for the one symbol the user chose, never for every listed symbol,
 /// and only when <see cref="WorkspaceSymbolLocation.Range"/> is <see langword="null"/>.
+/// Members added after 1.0 arrive as default interface members, so a resolver that the host wrote keeps compiling.
 /// </remarks>
 public interface IWorkspaceSymbolResolver
 {

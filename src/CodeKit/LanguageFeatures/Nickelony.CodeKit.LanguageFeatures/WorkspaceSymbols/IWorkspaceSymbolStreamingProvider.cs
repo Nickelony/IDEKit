@@ -12,6 +12,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 /// <para>
 /// Implementations must be safe to call from any thread.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IWorkspaceSymbolStreamingProvider : IWorkspaceSymbolProvider
 {

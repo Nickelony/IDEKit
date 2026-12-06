@@ -7,6 +7,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// A host passes the expander to <see cref="Commit.CompletionInsertionResolver"/>, and passes its
 /// <see cref="Expand"/> method as the <c>ExpandSnippet</c> hook of the binding's <c>CompletionItemAdapterHooks</c>,
 /// which takes a function of the snippet text, so a method group bridges the two shapes.
+/// Members added after 1.0 arrive as default interface members, so an expander that the host wrote keeps compiling.
 /// </remarks>
 public interface ISnippetExpander
 {

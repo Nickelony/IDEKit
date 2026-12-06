@@ -8,6 +8,8 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 /// starts with its opening token is not misclassified. The token-run rule - a token typed directly after the same token
 /// is left to normal text input so runs can be built - applies to quote-like pairs and to any pair whose opening token
 /// and closing text coincide.
+/// The set is closed because the resolution rules tell a bracket-like pair from a quote-like pair and know no third
+/// shape.
 /// </remarks>
 public enum AutoClosingPairKind
 {

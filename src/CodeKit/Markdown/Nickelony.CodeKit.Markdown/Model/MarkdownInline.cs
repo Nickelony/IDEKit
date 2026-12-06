@@ -76,6 +76,10 @@ public sealed record MarkdownTaskCheckbox(bool IsChecked) : MarkdownInline;
 public sealed record MarkdownFootnoteReference(int Number) : MarkdownInline;
 
 /// <summary>The kind of emphasis a <see cref="MarkdownEmphasis"/> node applies.</summary>
+/// <remarks>
+/// The enum can grow as the parser reads another kind of emphasis, so a host that switches over it keeps a default
+/// branch.
+/// </remarks>
 public enum MarkdownEmphasisKind
 {
 	/// <summary>Bold (a doubled <c>*</c> or <c>_</c> delimiter).</summary>

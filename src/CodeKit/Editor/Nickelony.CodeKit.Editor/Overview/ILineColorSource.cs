@@ -5,6 +5,7 @@ namespace Nickelony.CodeKit.Editor.Overview;
 /// A syntax highlighter implements it over its tokens, so the minimap shows the colors of every line
 /// and not only the lines on screen. <see cref="LineColorsChanged"/> may be raised on any thread, so a subscriber
 /// that touches thread-affine state marshals to its own thread.
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
 /// </remarks>
 public interface ILineColorSource
 {

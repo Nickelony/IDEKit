@@ -10,6 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Formatting;
 /// touches no UI state, rejects a <see langword="null"/> request with <see cref="ArgumentNullException"/>
 /// and observes the cancellation token. A provider that names the characters it formats
 /// on also implements <see cref="IOnTypeFormattingTriggerCharacters"/>.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IOnTypeFormattingProvider
 {

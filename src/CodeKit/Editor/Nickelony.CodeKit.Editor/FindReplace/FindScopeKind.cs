@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.Editor.FindReplace;
 
 /// <summary>Where a find bar looks for matches; the values are in the order that the bar lists them.</summary>
+/// <remarks>
+/// The enum can grow as the find bar learns another place to look for matches, so a host that switches over it keeps a
+/// default branch.
+/// </remarks>
 public enum FindScopeKind
 {
 	/// <summary>The innermost block of the document around the caret, which the host of the bar names.</summary>

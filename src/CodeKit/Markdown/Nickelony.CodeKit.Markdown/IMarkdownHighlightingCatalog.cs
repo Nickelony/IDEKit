@@ -5,6 +5,9 @@ namespace Nickelony.CodeKit.Markdown;
 /// so the resolution rules stay engine-neutral while the definition lookup stays engine-specific.
 /// </summary>
 /// <typeparam name="TDefinition">The engine's highlighting-definition type.</typeparam>
+/// <remarks>
+/// Members added after 1.0 arrive as default interface members, so a catalog that the host wrote keeps compiling.
+/// </remarks>
 public interface IMarkdownHighlightingCatalog<TDefinition>
 	where TDefinition : class
 {

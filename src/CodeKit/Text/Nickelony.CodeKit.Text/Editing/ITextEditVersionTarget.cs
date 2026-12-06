@@ -7,6 +7,7 @@ namespace Nickelony.CodeKit.Text.Editing;
 /// <remarks>
 /// The version check and the application happen as one step inside the target's own synchronization
 /// (or on its owning thread), so a batch prepared against earlier content is never applied to changed content.
+/// Members added after 1.0 arrive as default interface members, so a target that the host wrote keeps compiling.
 /// </remarks>
 public interface ITextEditVersionTarget : ITextEditTarget, ITextEditVersionSource
 {

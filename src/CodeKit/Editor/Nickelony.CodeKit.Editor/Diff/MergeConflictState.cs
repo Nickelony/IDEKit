@@ -3,6 +3,10 @@ namespace Nickelony.CodeKit.Editor.Diff;
 /// <summary>
 /// Tells how a conflict of a merge view stands: undecided, or settled by one of the actions or by the user's own edit.
 /// </summary>
+/// <remarks>
+/// The enum can grow as a merge view settles a conflict another way, so a host that switches over it keeps a default
+/// branch.
+/// </remarks>
 public enum MergeConflictState
 {
 	/// <summary>No decision yet; the result shows the conflict markers.</summary>

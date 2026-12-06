@@ -7,6 +7,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <remarks>
 /// The default value, <see cref="Unknown"/>, is no choice, so a request built without a mode never discards unsaved text.
 /// The store rejects it with an <see cref="ArgumentOutOfRangeException"/>, as it rejects any undefined value.
+/// The set is closed because a conflict has two sides, the text on disk and the logical text.
 /// </remarks>
 public enum DocumentConflictResolutionMode
 {

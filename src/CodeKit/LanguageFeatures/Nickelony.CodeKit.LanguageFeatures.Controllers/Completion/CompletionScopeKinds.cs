@@ -4,6 +4,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// <remarks>
 /// A host answers one scope for an offset through the controller's scope hook,
 /// and a <see cref="CompletionTriggerPolicy"/> combines scopes to say where typed word characters open completion.
+/// The flags can grow as the controller learns to tell another kind of text apart, and an existing flag keeps its
+/// value.
 /// </remarks>
 [Flags]
 public enum CompletionScopeKinds

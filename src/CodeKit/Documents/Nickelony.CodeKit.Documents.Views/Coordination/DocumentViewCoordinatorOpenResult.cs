@@ -63,6 +63,10 @@ public sealed record DocumentViewCoordinatorOpenResult(
 }
 
 /// <summary>Describes the outcome of a coordinator open operation, with or without view attachment.</summary>
+/// <remarks>
+/// The enum can grow as the coordinator learns another way for an open to end, so a host that switches over it keeps a
+/// default branch.
+/// </remarks>
 public enum DocumentViewCoordinatorOpenOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

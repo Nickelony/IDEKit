@@ -10,6 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Formatting;
 /// trip implements <c>IDocumentFormatter</c> in <c>Nickelony.CodeKit.Editor</c> instead, and a host adapts one contract
 /// to the other. A formatting answer can address only the document of its request, so the three formatting contracts
 /// answer the list of edits and no document identifiers.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IFormattingProvider
 {

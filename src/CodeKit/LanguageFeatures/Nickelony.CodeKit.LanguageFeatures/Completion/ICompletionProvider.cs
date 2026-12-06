@@ -6,6 +6,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 /// request with <see cref="ArgumentNullException"/>, and may not touch UI state: the request carries a materialized
 /// document text snapshot. The call observes the supplied cancellation token, and a caller that needs supersession
 /// cancels the token and discards stale results.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface ICompletionProvider
 {

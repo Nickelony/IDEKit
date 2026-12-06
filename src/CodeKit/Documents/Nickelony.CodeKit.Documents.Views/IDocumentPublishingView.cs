@@ -9,6 +9,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// that implements this interface before an operation that must see the text the user sees, such as a save, a reload,
 /// or an edit of a language server. A view that implements only <see cref="IDocumentView"/> keeps its pending edits,
 /// and the coordinator reports it as a view that blocks.
+/// Members added after 1.0 arrive as default interface members, so a view that the host wrote keeps compiling.
 /// </remarks>
 public interface IDocumentPublishingView : IDocumentView
 {
