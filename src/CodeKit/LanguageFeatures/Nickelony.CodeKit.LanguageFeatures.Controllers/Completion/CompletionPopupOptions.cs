@@ -89,8 +89,9 @@ public sealed record CompletionPopupOptions
 	/// </exception>
 	/// <remarks>
 	/// Each member validates itself when it is assigned, but a <c>with</c> expression assigns the members
-	/// one at a time, so the relation can only be checked once the options are complete. A host that builds options
-	/// calls this before using them.
+	/// one at a time, so the relation can only be checked once the options are complete. The binding's presenter
+	/// calls this when it is constructed, so a host need not; a host that builds options elsewhere may call it to
+	/// fail early.
 	/// </remarks>
 	public void Validate(string parameterName)
 	{
