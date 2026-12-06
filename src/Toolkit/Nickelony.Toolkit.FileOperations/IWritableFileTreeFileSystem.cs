@@ -16,6 +16,9 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <para>
 /// <see cref="LocalWritableFileTreeFileSystem"/> works on the local disk.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a file system that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IWritableFileTreeFileSystem : IFileTreeFileSystem
 {

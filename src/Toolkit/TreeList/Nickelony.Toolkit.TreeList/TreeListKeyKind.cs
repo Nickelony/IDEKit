@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>A key of the keyboard model of a tree list, as the adapters map the keys of their toolkit.</summary>
+/// <remarks>
+/// The enum can grow as the keyboard model of a tree list gains another key, so a host that switches over it keeps a
+/// default branch.
+/// </remarks>
 public enum TreeListKeyKind
 {
 	/// <summary>The up arrow: the previous row.</summary>

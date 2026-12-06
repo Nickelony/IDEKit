@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 
 /// <summary>Says where a panel stands next to the panel that <see cref="DockedPanel.AnchorId"/> names.</summary>
+/// <remarks>
+/// The set is closed because a panel stands on one side of its anchor or shares the tab group of the anchor.
+/// </remarks>
 public enum DockedPanelRelationKind
 {
 	/// <summary>The panel stands below the anchor, in the same column.</summary>

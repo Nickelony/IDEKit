@@ -1,6 +1,7 @@
 namespace Nickelony.Toolkit.MessageBox;
 
 /// <summary>The set of preset buttons a message box shows, named as the Windows message box names them.</summary>
+/// <remarks>The set is closed because it mirrors the preset button sets of the Windows message box.</remarks>
 public enum MessageBoxButtons
 {
 	/// <summary>One OK button.</summary>

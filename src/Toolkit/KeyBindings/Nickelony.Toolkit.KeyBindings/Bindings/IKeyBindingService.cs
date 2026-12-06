@@ -64,6 +64,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </description>
 /// </item>
 /// </list>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface IKeyBindingService : IKeyBindingResolver
 {

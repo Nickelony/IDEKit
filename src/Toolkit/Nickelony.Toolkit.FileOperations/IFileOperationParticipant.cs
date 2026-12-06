@@ -39,6 +39,9 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileOperationsGuide.md#participants">file operations guide</see>
 /// covers the order of the steps and the document store that a host connects.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a participant that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IFileOperationParticipant
 {

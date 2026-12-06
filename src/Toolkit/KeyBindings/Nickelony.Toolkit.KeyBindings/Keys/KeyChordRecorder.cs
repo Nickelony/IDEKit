@@ -4,6 +4,10 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// How the recorder treated one key event: it recorded a stroke, ignored the event, discarded the draft,
 /// or left the key to the host.
 /// </summary>
+/// <remarks>
+/// The enum can grow as the recorder learns another way to treat a key event, so a host that switches over it keeps a
+/// default branch.
+/// </remarks>
 public enum KeyChordRecordOutcome
 {
 	/// <summary>No operation returns this value; a result built without an outcome reads as unknown.</summary>

@@ -4,6 +4,7 @@ namespace Nickelony.Toolkit.Imaging;
 /// <remarks>
 /// A codec exists for a raster format, whose file holds one image. A document format that holds layers has a
 /// decoder only, because a file with its flattened image alone would be a lossy export that passes for the format.
+/// Members added after 1.0 arrive as default interface members, so a codec that the host wrote keeps compiling.
 /// </remarks>
 public interface IImageCodec : IImageDecoder
 {

@@ -16,6 +16,9 @@ namespace Nickelony.Toolkit.TreeList;
 /// A row with neither takes the kind of the strongest propagating decoration below it, which the controller finds
 /// through the <see cref="ITreeListAncestorSource{TKey}"/> of the item source.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface ITreeListDecorationSource<TKey>
 	where TKey : notnull

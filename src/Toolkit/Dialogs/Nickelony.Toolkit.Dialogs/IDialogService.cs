@@ -16,6 +16,9 @@ namespace Nickelony.Toolkit.Dialogs;
 /// Every call must come from the thread of the UI. A task that a call returns completes on the context that the caller had,
 /// after the dialog closed and the view model was told through <see cref="IDialogViewModel.OnClosed"/>.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface IDialogService
 {

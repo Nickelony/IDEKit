@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Describes the outcome of attempting to start a file watcher.</summary>
+/// <remarks>
+/// The enum can grow as a start learns another way to end, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum FileWatcherStartOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

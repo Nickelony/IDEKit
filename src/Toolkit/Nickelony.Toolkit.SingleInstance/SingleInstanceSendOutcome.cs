@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.SingleInstance;
 
 /// <summary>How the hand-over of a command line to the owning instance ended.</summary>
+/// <remarks>
+/// The enum can grow as a hand-over learns another way to end, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum SingleInstanceSendOutcome
 {
 	/// <summary>No operation returns this value; a result built without an outcome reads as unknown.</summary>

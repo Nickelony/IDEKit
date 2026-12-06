@@ -8,6 +8,8 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <see cref="LineTerminator"/> and not a style, and <see cref="LineTerminatorStyleExtensions.ToTerminator"/> converts a style
 /// that names one. In a <see cref="TextFileFormat"/> of a new file, <see cref="None"/> also means that no terminator is chosen
 /// yet, so the platform default applies.
+/// The set is closed because a text ends its lines in CRLF, LF or CR, mixes them, or holds no line end, so a
+/// <see langword="switch"/> over it needs no default branch.
 /// </remarks>
 public enum LineTerminatorStyle
 {

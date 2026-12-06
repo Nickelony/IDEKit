@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>What a source reports to the controller.</summary>
+/// <remarks>
+/// The enum can grow as a source reports another kind of change, and an existing value keeps its meaning.
+/// </remarks>
 public enum TreeListChangeKind
 {
 	/// <summary>

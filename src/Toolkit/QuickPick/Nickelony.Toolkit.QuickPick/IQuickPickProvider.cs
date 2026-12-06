@@ -37,6 +37,9 @@ namespace Nickelony.Toolkit.QuickPick;
 /// </description>
 /// </item>
 /// </list>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IQuickPickProvider
 {

@@ -43,6 +43,7 @@ public enum EditorTabCloseOutcome
 /// </summary>
 /// <remarks>
 /// The default value is <see cref="Keep"/>, so an answer that nothing set never loses text.
+/// The set is closed because the answer of the host is to keep the tab or to close it.
 /// </remarks>
 public enum EditorTabCloseDecision
 {

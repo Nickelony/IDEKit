@@ -8,6 +8,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// to the triggering operation and leaves the runtime unchanged, and a store that writes before throwing can leave
 /// the persisted document ahead until the next load. The service never runs two saves at once, so a store needs
 /// no locking of its own.
+/// Members added after 1.0 arrive as default interface members, so a store that the host wrote keeps compiling.
 /// </remarks>
 public interface IKeyBindingOverrideStore
 {

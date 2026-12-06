@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>What one step of a file operation does.</summary>
+/// <remarks>
+/// The enum can grow as an operation gains another kind of step, so a host that switches over it keeps a default
+/// branch.
+/// </remarks>
 public enum FileOperationStepKind
 {
 	/// <summary>Creates a folder.</summary>

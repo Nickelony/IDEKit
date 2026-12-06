@@ -219,6 +219,10 @@ public sealed class ExclusiveFileLock : IDisposable
 }
 
 /// <summary>Classifies how an attempt to take an <see cref="ExclusiveFileLock"/> ended.</summary>
+/// <remarks>
+/// The enum can grow as the lock learns another way for an attempt to end, so a host that switches over it keeps a
+/// default branch.
+/// </remarks>
 public enum ExclusiveFileLockOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

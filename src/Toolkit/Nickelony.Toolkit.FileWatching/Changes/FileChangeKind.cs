@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Classifies how a watched file changed.</summary>
+/// <remarks>
+/// The set is closed because a watched file is created, changed or deleted, so a <see langword="switch"/> over it needs
+/// no default branch.
+/// </remarks>
 public enum FileChangeKind
 {
 	/// <summary>The file was created.</summary>

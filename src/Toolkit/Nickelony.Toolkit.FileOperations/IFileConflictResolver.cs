@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>Settles the conflicts of a move or a copy, usually by asking the user once for all of them.</summary>
+/// <remarks>
+/// Members added after 1.0 arrive as default interface members, so a resolver that the host wrote keeps compiling.
+/// </remarks>
 public interface IFileConflictResolver
 {
 	/// <summary>Chooses what happens to each conflict.</summary>

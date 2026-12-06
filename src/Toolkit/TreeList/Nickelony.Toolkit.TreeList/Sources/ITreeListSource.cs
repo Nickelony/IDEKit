@@ -13,6 +13,9 @@ namespace Nickelony.Toolkit.TreeList;
 /// A source raises <see cref="ItemsChanged"/> after its data changed, on any thread, and the controller applies
 /// the change on its own thread.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface ITreeListSource<TItem, TKey>
 	where TKey : notnull

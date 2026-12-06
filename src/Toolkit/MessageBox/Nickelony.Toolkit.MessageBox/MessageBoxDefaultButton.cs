@@ -1,6 +1,7 @@
 namespace Nickelony.Toolkit.MessageBox;
 
 /// <summary>Names which preset button answers the Enter key.</summary>
+/// <remarks>The set is closed because a preset button set has at most three buttons.</remarks>
 public enum MessageBoxDefaultButton
 {
 	/// <summary>No button answers Enter.</summary>

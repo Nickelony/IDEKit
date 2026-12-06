@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.ColorPicker;
 
 /// <summary>Classifies what the user did on a swatch of a <c>ColorSwatchGrid</c>.</summary>
+/// <remarks>
+/// The enum can grow as the grid offers another gesture on a swatch, so a host that switches over it keeps a default
+/// branch.
+/// </remarks>
 public enum ColorSwatchActionKind
 {
 	/// <summary>

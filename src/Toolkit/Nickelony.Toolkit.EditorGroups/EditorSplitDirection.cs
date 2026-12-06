@@ -1,6 +1,7 @@
 namespace Nickelony.Toolkit.EditorGroups;
 
 /// <summary>Says which side of a group a new group of a split goes to.</summary>
+/// <remarks>The set is closed because a new group goes to one of the four sides of its group.</remarks>
 public enum EditorSplitDirection
 {
 	/// <summary>The new group stands to the right, so the two groups are columns.</summary>

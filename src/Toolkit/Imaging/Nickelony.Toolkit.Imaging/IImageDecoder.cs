@@ -11,6 +11,9 @@ namespace Nickelony.Toolkit.Imaging;
 /// <see cref="ImageDecoderOperations"/>. A format with no signature of its own goes last, because its test
 /// accepts the data of other formats by chance.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a decoder that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IImageDecoder
 {

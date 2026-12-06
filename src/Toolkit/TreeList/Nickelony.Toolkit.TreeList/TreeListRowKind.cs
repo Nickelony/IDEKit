@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>What a row of the flattened list stands for.</summary>
+/// <remarks>
+/// The enum can grow as the list shows another kind of row, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum TreeListRowKind
 {
 	/// <summary>An item of the source.</summary>

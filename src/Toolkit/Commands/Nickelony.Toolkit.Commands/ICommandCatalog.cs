@@ -9,6 +9,7 @@ namespace Nickelony.Toolkit.Commands;
 /// A host with other needs implements the interface itself. The runner looks the command up once per run, so a command
 /// that leaves the catalog during a run still finishes. The runner reads the catalog on the thread of its caller
 /// and the agent bridge on pool threads, so an implementation synchronizes itself.
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
 /// </remarks>
 public interface ICommandCatalog
 {

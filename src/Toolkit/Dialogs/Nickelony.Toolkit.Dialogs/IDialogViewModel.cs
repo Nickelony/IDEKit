@@ -17,6 +17,9 @@ namespace Nickelony.Toolkit.Dialogs;
 /// <see cref="DialogViewModelBase{TResult}"/> implements the whole contract, including the validation that disables
 /// the accept command.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a view model that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IDialogViewModel : INotifyPropertyChanged
 {
@@ -86,6 +89,7 @@ public interface IDialogViewModel : INotifyPropertyChanged
 /// The view model ends its dialog by raising <see cref="CloseRequested"/> with the result, and a dialog that the user closes
 /// by another way ends with <see cref="DismissedResult"/>. A view model that completes with a bool is the common case,
 /// and a dialog that picks a value completes with the value.
+/// Members added after 1.0 arrive as default interface members, so a view model that the host wrote keeps compiling.
 /// </remarks>
 public interface IDialogViewModel<TResult> : IDialogViewModel
 {

@@ -8,6 +8,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <see cref="KeyBindingDispatcher"/> routes within one catalog and <see cref="KeyBindingDispatcherChain"/>
 /// walks several of them in priority order. The interface carries no command id, because dispatching a stroke
 /// never exposes it.
+/// Members added after 1.0 arrive as default interface members, so a dispatcher that the host wrote keeps compiling.
 /// </remarks>
 public interface IKeyBindingDispatcher
 {

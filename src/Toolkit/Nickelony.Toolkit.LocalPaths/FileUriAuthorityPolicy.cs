@@ -6,6 +6,7 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// only by the authority of the URI, and a UNC path can make Windows authenticate to the machine the server named,
 /// so <see cref="LocalOnly"/> is the zero value and the default wherever a policy is optional. A host that works
 /// on a network share chooses <see cref="AllowRemote"/>.
+/// The set is closed because a file URI with a remote authority is either refused or converted.
 /// </remarks>
 public enum FileUriAuthorityPolicy
 {

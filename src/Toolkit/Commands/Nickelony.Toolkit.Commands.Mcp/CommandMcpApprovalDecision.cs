@@ -8,6 +8,7 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// The default value is <see cref="Deny"/>, so an answer that nothing set never allows a run.
 /// A value that is none of the members counts as a failure of the callback: the run is refused and the question
 /// is asked again on the next call.
+/// The enum can grow as the bridge learns another span for an approval, and an existing value keeps its meaning.
 /// </remarks>
 public enum CommandMcpApprovalDecision
 {

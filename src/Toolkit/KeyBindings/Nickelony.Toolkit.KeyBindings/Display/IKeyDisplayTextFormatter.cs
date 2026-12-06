@@ -6,6 +6,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// is identical on every host; a host selects a formatter through <c>KeyBindingServiceOptions.DisplayTextFormatter</c>.
 /// A formatter that changes only the labels, the modifier order, or the separators derives from that default
 /// and overrides its text hooks, keeping the stroke sequencing and the uninitialized-stroke contract in one place.
+/// Members added after 1.0 arrive as default interface members, so a formatter that the host wrote keeps compiling.
 /// </remarks>
 public interface IKeyDisplayTextFormatter
 {
