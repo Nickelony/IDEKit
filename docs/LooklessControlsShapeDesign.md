@@ -108,7 +108,9 @@ engine reflects it:
 - **The pseudo-class is the property name in lower case with hyphens, without an `Is` prefix.** `IsBusy`
   becomes `:busy`, and `HasRows` keeps its prefix as `:has-rows`. A WPF trigger of a state tests for `True`, and the
   default value of the part is the one the state leaves.
-- **The engine's own states keep the engine's own names.** The table maps the ones the controls use.
+- **The engine's own states keep the engine's own names.** The table maps the ones the controls use. The parity guard
+  reads a WPF trigger on `IsMouseOver` as the pseudo-class `:pointerover`, which Avalonia sets on every control itself, so
+  the Avalonia control sets no pseudo-class for it and its theme only selects it.
 - **WPF uses triggers and no visual states.** `VisualStateManager` needs `GoToState` calls in code and a state
   group in every template, and it buys transitions that no control here uses.
 - **A look that needs two states is a multi-trigger in WPF and a compound selector in Avalonia.** A selected

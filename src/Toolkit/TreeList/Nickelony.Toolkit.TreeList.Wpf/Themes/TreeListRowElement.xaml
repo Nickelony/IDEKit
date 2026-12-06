@@ -88,18 +88,17 @@
 								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundDimmed}}"
 							/>
 						</Trigger>
-						<!-- The pointer is a state that Avalonia sets as :pointerover, so the trigger reads it through a binding as the quick pick does. -->
-						<MultiDataTrigger>
-							<MultiDataTrigger.Conditions>
-								<Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
-								<Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="False" />
-							</MultiDataTrigger.Conditions>
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="IsMouseOver" Value="True" />
+								<Condition Property="IsSelected" Value="False" />
+							</MultiTrigger.Conditions>
 							<Setter
 								TargetName="Hover"
 								Property="Background"
 								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundHover}}"
 							/>
-						</MultiDataTrigger>
+						</MultiTrigger>
 						<Trigger Property="IsSelected" Value="True">
 							<Setter
 								Property="Background"
