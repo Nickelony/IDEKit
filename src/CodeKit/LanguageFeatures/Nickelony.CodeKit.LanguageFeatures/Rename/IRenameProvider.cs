@@ -30,8 +30,10 @@ public interface IRenameProvider
 	/// before typing one.
 	/// </para>
 	/// <para>
-	/// The default implementation answers <see cref="RenamePreparationOutcome.Unsupported"/>, which a host reads as a
-	/// provider that cannot say whether a position is renamable.
+	/// The default implementation answers <see cref="RenamePreparationOutcome.Unsupported"/>,
+	/// which a host reads as a provider that cannot say whether a position is renamable,
+	/// or <see cref="RenamePreparationOutcome.Canceled"/> when <paramref name="cancellationToken"/>
+	/// is already canceled.
 	/// </para>
 	/// </remarks>
 	Task<RenamePreparationResult> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default)
