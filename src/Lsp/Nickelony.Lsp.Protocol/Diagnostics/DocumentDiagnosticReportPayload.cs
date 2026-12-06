@@ -3,7 +3,10 @@ using System.Text.Json.Serialization;
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents the report returned by a pull-diagnostics request (<c>textDocument/diagnostic</c>).</summary>
-/// <param name="Kind">The report kind: <c>"full"</c> or <c>"unchanged"</c>.</param>
+/// <param name="Kind">
+/// The report kind, <see cref="FullKind"/> or <see cref="UnchangedKind"/>, or <see langword="null"/> when the server
+/// sent none.
+/// </param>
 /// <param name="ResultId">
 /// The report identity a subsequent request may send back as <c>previousResultId</c>,
 /// or <see langword="null"/> when the server did not assign one.
@@ -17,7 +20,8 @@ namespace Nickelony.Lsp.Protocol;
 /// </param>
 /// <remarks>
 /// One type serves a full report (<see cref="IsFull"/>) and an unchanged report (<see cref="IsUnchanged"/>) at the top
-/// level and in <see cref="RelatedDocuments"/>.
+/// level and in <see cref="RelatedDocuments"/>. A report whose kind is <see langword="null"/> or another value is
+/// neither full nor unchanged, and a host ignores it.
 /// </remarks>
 public sealed record DocumentDiagnosticReportPayload(
 	[property: JsonPropertyName("kind")] string? Kind,
@@ -44,10 +48,16 @@ public sealed record DocumentDiagnosticReportPayload(
 	public const string UnchangedKind = "unchanged";
 
 	/// <summary>Whether this is a full report carrying the document's diagnostics in <see cref="Items"/>.</summary>
+	/// <remarks>
+	/// A report whose kind is <see langword="null"/> or another value is neither full nor unchanged; a host ignores it.
+	/// </remarks>
 	[JsonIgnore]
 	public bool IsFull => string.Equals(Kind, FullKind, StringComparison.Ordinal);
 
 	/// <summary>Whether this is an unchanged report, meaning the cached diagnostics still apply.</summary>
+	/// <remarks>
+	/// A report whose kind is <see langword="null"/> or another value is neither full nor unchanged; a host ignores it.
+	/// </remarks>
 	[JsonIgnore]
 	public bool IsUnchanged => string.Equals(Kind, UnchangedKind, StringComparison.Ordinal);
 }
