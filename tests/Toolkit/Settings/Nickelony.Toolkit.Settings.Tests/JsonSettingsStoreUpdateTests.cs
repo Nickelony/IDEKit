@@ -554,10 +554,17 @@ public sealed class JsonSettingsStoreUpdateTests
 			createDefaults: static () => new IgnoringSettings()
 		);
 
-		IgnoringSettings saved = new() { Name = "saved", Session = "kept by save" };
-		await store.SaveAsync(saved, Token);
+		await store.UpdateAsync(
+			settings =>
+			{
+				settings.Name = "set";
+				settings.Session = "set by the function";
+				return settings;
+			},
+			Token
+		);
 
-		Assert.AreEqual("kept by save", store.Current.Session);
+		Assert.AreEqual("set by the function", store.Current.Session, "A function that sets the member keeps it.");
 
 		await store.UpdateAsync(
 			settings =>
