@@ -42,6 +42,10 @@ public sealed class FileIconService
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="size"/> is not a member of <see cref="FileIconSizeKind"/>.
 	/// </exception>
+	/// <remarks>
+	/// This overload answers raster images only. A host that can draw SVG passes a <see cref="FileIconRequest"/>
+	/// that sets <see cref="FileIconRequest.AllowVector"/> to <see langword="true"/> to <see cref="Get(FileIconRequest)"/>.
+	/// </remarks>
 	public FileIconResult Get(string filePath, FileIconSizeKind size)
 	{
 		ArgumentNullException.ThrowIfNull(filePath);
