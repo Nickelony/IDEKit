@@ -449,8 +449,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </item>
 	/// <item>
 	/// <description>
-	/// A profile whose <see cref="LanguageServerProfile.DiagnosticMappingPolicy"/> is <see langword="null"/>, which is
-	/// no default, reports nothing.
+	/// A profile that sets <see cref="LanguageServerProfile.DiagnosticMappingPolicy"/> to <see langword="null"/> reports nothing.
 	/// </description>
 	/// </item>
 	/// <item>

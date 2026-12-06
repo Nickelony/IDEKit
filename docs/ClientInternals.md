@@ -242,8 +242,8 @@ it forces.
 
 The client takes its serializer options from `LspSerialization` in `Nickelony.Lsp.Protocol`. The message
 options register the tolerant converters of every server message with the client's logger, so the session
-factory builds them once per client. The payload options are one shared, read-only instance with lower-camel
-member names, for the payloads that the client serializes itself.
+factory builds them once per client. The payload options are one shared, read-only instance, for the payloads that
+the client serializes itself. Both option sets write lower-camel names for a member without a wire name.
 
 ## Child-process lifetime guard
 

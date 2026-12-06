@@ -145,8 +145,7 @@ public static class MyLanguageServerProfileFactory
             WatchSpecifications = [new("*.mylang", IncludeSubdirectories: true)],
 
             // The message defaults, the empty settings document and the default hooks fit a simple language.
-            // A diagnostic mapping policy turns diagnostics on.
-            DiagnosticMappingPolicy = DiagnosticMappingPolicy.Default,
+            DiagnosticMappingPolicy = DiagnosticMappingPolicy.Default, // the default; null exposes no diagnostics
         };
 }
 ```
