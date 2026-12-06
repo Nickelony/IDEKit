@@ -11,7 +11,28 @@ public sealed class KeyBindingOverridesTests
 {
 	private const string ExampleXml = """
 		<?xml version="1.0" encoding="utf-8"?>
-		<KeyBindingOverrides Version="3">
+		<KeyBindingOverrides Version="5">
+		  <Command Id="Save">
+		    <Binding>
+		      <Stroke Key="K" Modifiers="Control" />
+		      <Stroke Key="S" Modifiers="Control" />
+		    </Binding>
+		  </Command>
+		</KeyBindingOverrides>
+		""";
+
+	private const string ExampleJson = """
+		{
+		  "version": 5,
+		  "commands": [
+		    { "id": "Save", "bindings": [ { "strokes": [ { "key": "K", "modifiers": "Control" }, { "key": "S", "modifiers": "Control" } ] } ] }
+		  ]
+		}
+		""";
+
+	private const string ExampleVersion4Xml = """
+		<?xml version="1.0" encoding="utf-8"?>
+		<KeyBindingOverrides Version="4">
 		  <Command Id="Save">
 		    <Binding>
 		      <Stroke Key="K" Modifiers="2" />
@@ -21,9 +42,9 @@ public sealed class KeyBindingOverridesTests
 		</KeyBindingOverrides>
 		""";
 
-	private const string ExampleJson = """
+	private const string ExampleVersion4Json = """
 		{
-		  "version": 3,
+		  "version": 4,
 		  "commands": [
 		    { "id": "Save", "bindings": [ { "strokes": [ { "key": "K", "modifiers": 2 }, { "key": "S", "modifiers": 2 } ] } ] }
 		  ]
@@ -87,7 +108,7 @@ public sealed class KeyBindingOverridesTests
 		JsonElement firstStroke = firstBinding.GetProperty("strokes")[0];
 
 		Assert.AreEqual("K", firstStroke.GetProperty("key").GetString());
-		Assert.AreEqual((int)KeyModifiers.Control, firstStroke.GetProperty("modifiers").GetInt32());
+		Assert.AreEqual("Control", firstStroke.GetProperty("modifiers").GetString());
 
 		Assert.AreEqual("editor.undo", root.GetProperty("commands")[1].GetProperty("id").GetString());
 	}
@@ -108,11 +129,11 @@ public sealed class KeyBindingOverridesTests
 	{
 		const string xml = """
 			<?xml version="1.0" encoding="utf-8"?>
-			<KeyBindingOverrides Version="3">
+			<KeyBindingOverrides Version="5">
 			  <Command Id="Save">
 			    <Binding>
-			      <Stroke Key="K" Modifiers="2" />
-			      <Stroke Key="K" Modifiers="2" />
+			      <Stroke Key="K" Modifiers="Control" />
+			      <Stroke Key="K" Modifiers="Control" />
 			    </Binding>
 			  </Command>
 			</KeyBindingOverrides>
@@ -129,9 +150,9 @@ public sealed class KeyBindingOverridesTests
 	{
 		const string json = """
 			{
-			  "version": 3,
+			  "version": 5,
 			  "commands": [
-			    { "id": "Save", "bindings": [ { "strokes": [ { "key": "K", "modifiers": 2 }, { "key": "K", "modifiers": 2 } ] } ] }
+			    { "id": "Save", "bindings": [ { "strokes": [ { "key": "K", "modifiers": "Control" }, { "key": "K", "modifiers": "Control" } ] } ] }
 			  ]
 			}
 			""";
@@ -147,6 +168,69 @@ public sealed class KeyBindingOverridesTests
 	}
 
 	[TestMethod]
+	public void Deserialize_ExampleVersion4Xml_ReadsTheFlagNumberAndAppliesToService()
+	{
+		var serializer = new XmlSerializer(typeof(KeyBindingOverrides));
+		using var reader = new StringReader(ExampleVersion4Xml);
+
+		var loaded = (KeyBindingOverrides)serializer.Deserialize(reader)!;
+
+		Assert.AreEqual(4, loaded.Version);
+		Assert.AreEqual("2", loaded.Entries[0].Bindings[0].Strokes[0].Modifiers);
+		AssertExampleAppliesToService(loaded);
+	}
+
+	[TestMethod]
+	public void Deserialize_ExampleVersion4Json_ReadsTheNumberAsItsTextAndAppliesToService()
+	{
+		KeyBindingOverrides loaded = JsonSerializer.Deserialize<KeyBindingOverrides>(ExampleVersion4Json)!;
+
+		Assert.AreEqual(4, loaded.Version);
+		Assert.AreEqual("2", loaded.Entries[0].Bindings[0].Strokes[0].Modifiers);
+		AssertExampleAppliesToService(loaded);
+	}
+
+	[TestMethod]
+	public void Serialize_TheModifiersOfAStroke_AreWrittenAsNamesInBothFormats()
+	{
+		var stroke = new KeyBindingOverrideStroke { KeyName = "S", Modifiers = "Control, Shift" };
+		var chord = new KeyBindingOverrideChord { Strokes = [stroke] };
+
+		var document = new KeyBindingOverrides { Entries = [new KeyBindingOverrideEntry { CommandId = "Save", Bindings = [chord] }] };
+
+		string json = JsonSerializer.Serialize(document);
+
+		Assert.Contains("\"modifiers\":\"Control, Shift\"", json);
+
+		var serializer = new XmlSerializer(typeof(KeyBindingOverrides));
+		using var writer = new StringWriter();
+
+		serializer.Serialize(writer, document);
+
+		Assert.Contains("Modifiers=\"Control, Shift\"", writer.ToString());
+	}
+
+	[TestMethod]
+	public void Deserialize_JsonModifiersThatAreNoStringAndNoWholeNumber_AreRefused()
+	{
+		const string fraction = """{ "version": 5, "commands": [ { "id": "Save", "bindings": [ { "strokes": [ { "key": "S", "modifiers": 2.5 } ] } ] } ] }""";
+		const string flag = """{ "version": 5, "commands": [ { "id": "Save", "bindings": [ { "strokes": [ { "key": "S", "modifiers": true } ] } ] } ] }""";
+
+		Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize<KeyBindingOverrides>(fraction));
+		Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize<KeyBindingOverrides>(flag));
+	}
+
+	[TestMethod]
+	public void Deserialize_JsonWithoutModifiers_ReadsNoModifiers()
+	{
+		const string json = """{ "version": 5, "commands": [ { "id": "Save", "bindings": [ { "strokes": [ { "key": "F5" } ] } ] } ] }""";
+
+		KeyBindingOverrides loaded = JsonSerializer.Deserialize<KeyBindingOverrides>(json)!;
+
+		Assert.AreEqual(string.Empty, loaded.Entries[0].Bindings[0].Strokes[0].Modifiers);
+	}
+
+	[TestMethod]
 	public void Clone_IsDeepCopy()
 	{
 		var collection = new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion };
@@ -158,7 +242,7 @@ public sealed class KeyBindingOverridesTests
 
 				Bindings =
 				[
-					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "S", Modifiers = (int)KeyModifiers.Control }] },
+					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "S", Modifiers = "Control" }] },
 				],
 			}
 		);
@@ -194,8 +278,8 @@ public sealed class KeyBindingOverridesTests
 					{
 						Strokes =
 						[
-							new KeyBindingOverrideStroke { KeyName = "K", Modifiers = (int)KeyModifiers.Control },
-							new KeyBindingOverrideStroke { KeyName = "S", Modifiers = (int)KeyModifiers.Control },
+							new KeyBindingOverrideStroke { KeyName = "K", Modifiers = "Control" },
+							new KeyBindingOverrideStroke { KeyName = "S", Modifiers = "Control" },
 						],
 					},
 				],
@@ -215,7 +299,7 @@ public sealed class KeyBindingOverridesTests
 		Assert.HasCount(1, loaded.Entries[0].Bindings);
 		Assert.HasCount(2, loaded.Entries[0].Bindings[0].Strokes);
 		Assert.AreEqual("K", loaded.Entries[0].Bindings[0].Strokes[0].KeyName);
-		Assert.AreEqual((int)KeyModifiers.Control, loaded.Entries[0].Bindings[0].Strokes[1].Modifiers);
+		Assert.AreEqual("Control", loaded.Entries[0].Bindings[0].Strokes[1].Modifiers);
 		Assert.AreEqual("editor.undo", loaded.Entries[1].CommandId);
 		Assert.IsEmpty(loaded.Entries[1].Bindings);
 	}
@@ -323,7 +407,7 @@ public sealed class KeyBindingOverridesTests
 
 		var unparsed = new KeyBindingOverrideChord();
 
-		unparsed.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = 0 });
+		unparsed.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = "" });
 		entry.Bindings.Insert(1, unparsed);
 
 		overrides.RemoveChords("Save", [save], s_codec);
@@ -341,7 +425,7 @@ public sealed class KeyBindingOverridesTests
 		KeyBindingOverrides overrides = CreateSingleEntryOverrides("Save", save);
 		var unparsed = new KeyBindingOverrideChord();
 
-		unparsed.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = 0 });
+		unparsed.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = "" });
 		overrides.Entries[0].Bindings.Add(unparsed);
 
 		overrides.RemoveChords("Save", [save], s_codec);

@@ -35,7 +35,7 @@ public sealed partial class KeyBindingServiceTests
 	}
 
 	private static KeyBindingOverrideChord SingleStroke(string keyName, KeyModifiers modifiers) =>
-		new() { Strokes = [new KeyBindingOverrideStroke { KeyName = keyName, Modifiers = (int)modifiers }] };
+		new() { Strokes = [new KeyBindingOverrideStroke { KeyName = keyName, Modifiers = KeyBindingTestHelpers.ModifiersText(modifiers) }] };
 
 	private sealed class SuffixFormatter : IKeyDisplayTextFormatter
 	{

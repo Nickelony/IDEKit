@@ -55,6 +55,22 @@ internal static class KeyBindingTestHelpers
 		return overrides;
 	}
 
+	/// <summary>Builds an overrides document whose entry declares one stroke with the persisted modifier text as given.</summary>
+	internal static KeyBindingOverrides CreateOverridesWithModifierText(string commandId, string keyName, string modifierText)
+	{
+		var overrides = new KeyBindingOverrides();
+
+		overrides.Entries.Add(
+			new KeyBindingOverrideEntry
+			{
+				CommandId = commandId,
+				Bindings = [new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = keyName, Modifiers = modifierText }] }],
+			}
+		);
+
+		return overrides;
+	}
+
 	/// <summary>
 	/// Builds an overrides document whose entry declares the supplied chords, each one an ordered stroke sequence
 	/// of <c>(KeyName, Modifiers)</c> pairs.
@@ -68,8 +84,23 @@ internal static class KeyBindingTestHelpers
 		return overrides;
 	}
 
-	private static KeyBindingOverrideChord CreateBinding((string KeyName, int Modifiers)[] strokes) =>
-		new() { Strokes = [.. strokes.Select(stroke => new KeyBindingOverrideStroke { KeyName = stroke.KeyName, Modifiers = stroke.Modifiers })] };
+	private static KeyBindingOverrideChord CreateBinding((string KeyName, int Modifiers)[] strokes)
+	{
+		return new KeyBindingOverrideChord
+		{
+			Strokes =
+			[
+				.. strokes.Select(stroke => new KeyBindingOverrideStroke
+				{
+					KeyName = stroke.KeyName,
+					Modifiers = ModifiersText((KeyModifiers)stroke.Modifiers),
+				}),
+			],
+		};
+	}
+
+	/// <summary>Writes a modifier combination as the persisted text of a stroke: the flag names, or empty for none.</summary>
+	internal static string ModifiersText(KeyModifiers modifiers) => modifiers == KeyModifiers.None ? string.Empty : modifiers.ToString();
 
 	internal static KeyBindingServiceOptions CreateOptions(IKeyDisplayTextFormatter? displayTextFormatter = null)
 	{

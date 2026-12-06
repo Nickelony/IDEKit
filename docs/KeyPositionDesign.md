@@ -279,8 +279,8 @@ Each check applies the rules at its own level:
 
 ### 2.6 Persistence
 
-The override document stores a stroke as a key name and a modifier number. A position stroke stores the
-bracketed name, so `{ "key": "[W]", "modifiers": 2 }` and `<Stroke Key="[W]" Modifiers="2" />` are the
+The override document stores a stroke as a key name and the names of its modifiers. A position stroke stores the
+bracketed name, so `{ "key": "[W]", "modifiers": "Control" }` and `<Stroke Key="[W]" Modifiers="Control" />` are the
 document forms of `Control+[W]`, and a main-row digit stores `[D1]`, the member name that a character stroke
 stores as `D1`.
 
@@ -302,8 +302,9 @@ stores as `D1`.
   `NotSupportedException`, a reload answers `InvalidOverrides`, and `JsonKeyBindingOverrideStore` keeps the
   file as it is.
 - **The package reads two versions.** It writes the current version and reads it and the version before it,
-  because that document holds no binding by position and so reads unchanged. The next write stamps the current
-  version, and a version two or more below the current one is refused like any other.
+  because the codec reads the form of that document too, including the number that it stores for the modifiers
+  of a stroke. The next write stamps the current version, and a version two or more below the current one is
+  refused like any other.
 - **The stores need no other change.** `JsonKeyBindingOverrideStore` persists the document as it is.
 
 ### 2.7 Display and the key binding editor

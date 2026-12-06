@@ -35,7 +35,7 @@ public sealed class KeyBindingServiceLanguageTests
 		Assert.AreEqual("Strg+Umschalt+Entf", service.GetShortcutText(TestCommand.Save));
 		Assert.IsNotNull(saved);
 		Assert.AreEqual("Delete", saved.Entries[0].Bindings[0].Strokes[0].KeyName);
-		Assert.AreEqual((int)(KeyModifiers.Control | KeyModifiers.Shift), saved.Entries[0].Bindings[0].Strokes[0].Modifiers);
+		Assert.AreEqual("Control, Shift", saved.Entries[0].Bindings[0].Strokes[0].Modifiers);
 	}
 
 	[TestMethod]

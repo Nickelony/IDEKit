@@ -77,15 +77,26 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Constructor_UnknownModifierBits_FallsBackToDefaults()
+	public void Constructor_UnknownModifierBitsOfAVersion4Number_FallsBackToDefaults()
 	{
 		var logger = new RecordingLogger();
-		int modifiers = (int)KeyModifiers.Control | 1024;
+		string modifiers = ((int)KeyModifiers.Control | 1024).ToString(CultureInfo.InvariantCulture);
 
-		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("S", modifiers)), logger: logger);
+		KeyBindingService service = CreateService(CreateOverridesWithModifierText(nameof(TestCommand.Save), "S", modifiers), logger: logger);
 
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
-		AssertSingleWarning(logger, 4004, nameof(TestCommand.Save), modifiers.ToString(CultureInfo.InvariantCulture));
+		AssertSingleWarning(logger, 4004, nameof(TestCommand.Save), modifiers);
+	}
+
+	[TestMethod]
+	public void Constructor_AnUnknownModifierName_FallsBackToDefaults()
+	{
+		var logger = new RecordingLogger();
+
+		KeyBindingService service = CreateService(CreateOverridesWithModifierText(nameof(TestCommand.Save), "S", "Control, Hyper"), logger: logger);
+
+		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
+		AssertSingleWarning(logger, 4004, nameof(TestCommand.Save), "Control, Hyper");
 	}
 
 	[TestMethod]

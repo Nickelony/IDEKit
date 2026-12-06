@@ -137,7 +137,7 @@ public sealed class KeyBindingStateScenarioTests
 
 				Bindings =
 				[
-					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = (int)KeyModifiers.Control }] },
+					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = "Control" }] },
 				],
 			}
 		);
@@ -184,7 +184,7 @@ public sealed class KeyBindingStateScenarioTests
 
 				Bindings =
 				[
-					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = (int)KeyModifiers.Control }] },
+					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = "Control" }] },
 				],
 			}
 		);
@@ -232,7 +232,7 @@ public sealed class KeyBindingStateScenarioTests
 
 				Bindings =
 				[
-					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = (int)KeyModifiers.Control }] },
+					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = "Control" }] },
 				],
 			}
 		);

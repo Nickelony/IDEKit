@@ -670,11 +670,14 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 	/// <summary>
 	/// Copies the overrides at the current schema version, so a document of the version before it is held and written
-	/// as the current one.
+	/// as the current one, with the flag numbers of its strokes as names.
 	/// </summary>
 	private static KeyBindingOverrides CloneAtCurrentVersion(KeyBindingOverrides overrides)
 	{
 		KeyBindingOverrides clone = overrides.Clone();
+
+		if (clone.Version != KeyBindingOverrides.CurrentVersion)
+			clone.NormalizeModifiers();
 
 		clone.Version = KeyBindingOverrides.CurrentVersion;
 

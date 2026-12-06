@@ -236,7 +236,7 @@ public sealed class KeyBindingConflictDetectorTests
 
 		var preserved = new KeyBindingOverrideEntry { CommandId = PreservedId };
 
-		preserved.Bindings.Add(new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = 0 }] });
+		preserved.Bindings.Add(new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = "" }] });
 		preserved.Bindings.Add(KeyBindingOverrideCodec.CreateBinding(s_controlW));
 
 		Assert.IsFalse(subject.Detector.CollidesWithPreservedEntry(candidate, Overrides(preserved), subject.Published));

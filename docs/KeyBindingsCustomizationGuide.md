@@ -35,23 +35,23 @@ sealed class SettingsOverridesStore : IKeyBindingOverrideStore
 ```
 
 The model is serialization-ready for both formats with one vocabulary. `KeyBindingOverrides.CurrentVersion` is
-the schema version this package writes, and the service reads that version and the one before it, which holds
-no binding by position. A document with any other version is rejected rather than tolerated:
+the schema version this package writes, and the service reads that version and the one before it, which stores
+the modifiers of a stroke as a number. A document with any other version is rejected rather than tolerated:
 `KeyBindingService.CreateAsync` throws `NotSupportedException`.
 
-The version rose when a binding by position became storable, because a reader of an earlier build skips a
-binding whose key it does not know and could then delete or rewrite its entry. The samples below show the
+The version rose when the modifiers became names, because a reader of an earlier build finds a name where it
+expects a number, skips the stroke, and could then delete or rewrite its entry. The samples below show the
 version as an example value, so read it from `CurrentVersion` instead of copying it.
 
 XML uses the `Version` attribute, `<Command>` elements, `<Binding>` elements that hold one or more `<Stroke>`
 elements, and the `Id`/`Key`/`Modifiers` attributes:
 
 ```xml
-<KeyBindingOverrides Version="4">
+<KeyBindingOverrides Version="5">
   <Command Id="Save">
     <Binding>
-      <Stroke Key="K" Modifiers="2" />
-      <Stroke Key="S" Modifiers="2" />
+      <Stroke Key="K" Modifiers="Control" />
+      <Stroke Key="S" Modifiers="Control" />
     </Binding>
   </Command>
 </KeyBindingOverrides>
@@ -61,21 +61,25 @@ JSON uses the members `version`, `commands`, `id`, `bindings`, `strokes`, `key`,
 
 ```json
 {
-  "version": 4,
+  "version": 5,
   "commands": [
     {
       "id": "Save",
       "bindings": [
-        { "strokes": [ { "key": "K", "modifiers": 2 }, { "key": "S", "modifiers": 2 } ] }
+        { "strokes": [ { "key": "K", "modifiers": "Control" }, { "key": "S", "modifiers": "Control" } ] }
       ]
     }
   ]
 }
 ```
 
-Either format, or both, can be used. A binding nests its strokes because a binding is an ordered chord, and
-`Modifiers` stays a number because the schema stores the flag combination as one in both formats, so the
-`KeyModifiers` numbering is a host-facing contract.
+Either format, or both, can be used. A binding nests its strokes because a binding is an ordered chord.
+
+`Modifiers` holds the names of the `KeyModifiers` flags joined by `, `, such as `Control, Shift`, and nothing for no
+modifier, so a user who edits the file needs no bit arithmetic. The service writes `Control`, `Shift`, `Alt`, `Meta`
+in that order. Loading reads the names `Alt`, `Control`, `Shift` and `Meta` exactly as spelled, in any order, and no
+other word: a stroke with one is skipped with a diagnostic, like an invalid key name. A document of the version
+before stores the flag number (`2` for `Control`) in both formats and still reads, and the next write stores names.
 
 Loading accepts only exact canonical `KeyCode` member names: numeric strings and foreign alias names such as
 `Oem1`, `Next`, or `Snapshot` are ignored. A stroke that cannot be parsed is skipped with a diagnostic, and a
@@ -86,8 +90,8 @@ with an empty binding list, which unbinds the command.
 A binding may repeat a stroke: two identical `<Stroke>` elements, or two identical entries of `strokes`, load
 as the chord `Control+K, Control+K`.
 
-A stroke by position stores its member name in brackets, so `{ "key": "[W]", "modifiers": 2 }` and
-`<Stroke Key="[W]" Modifiers="2" />` are the document forms of `Control+[W]`, and a main-row digit stores
+A stroke by position stores its member name in brackets, so `{ "key": "[W]", "modifiers": "Control" }` and
+`<Stroke Key="[W]" Modifiers="Control" />` are the document forms of `Control+[W]`, and a main-row digit stores
 `[D1]`. The reading is strict: a bracket, the exact member name of a key of the position set, and a bracket. A
 name that brackets any other key is skipped with the diagnostic of an invalid key name, and its binding with
 it.
@@ -101,7 +105,7 @@ produces a document the loader refuses.
 round-trip through `System.Xml.Serialization` and `System.Text.Json`; this is the deliberate exception to the
 package rule that a public payload collection is typed `IReadOnlyList<T>`. A `KeyBindingOverrideEntry` holds
 `KeyBindingOverrideChord` bindings, and a chord holds `KeyBindingOverrideStroke` strokes, each with a
-`KeyName` and a numeric `Modifiers`. The entry types live in the
+`KeyName` and a `Modifiers` text. The entry types live in the
 `Nickelony.Toolkit.KeyBindings.OverrideEntries` namespace, which code that reads or edits an entry imports.
 
 `ApplyAsync`, `ResetAsync`, and `ResetAllAsync` await `SaveAsync` before they publish the rebuilt maps, so the

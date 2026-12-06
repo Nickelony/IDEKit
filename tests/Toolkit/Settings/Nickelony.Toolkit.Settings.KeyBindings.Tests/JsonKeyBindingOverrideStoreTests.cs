@@ -17,7 +17,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	private CancellationToken Token => TestContext.CancellationToken;
 
 	private static string CreateOverridesJson(string commandId, string key) =>
-		$$"""{"version": {{KeyBindingOverrides.CurrentVersion}}, "commands": [{"id": "{{commandId}}", "bindings": [{"strokes": [{"key": "{{key}}", "modifiers": 0}]}]}]}""";
+		$$"""{"version": {{KeyBindingOverrides.CurrentVersion}}, "commands": [{"id": "{{commandId}}", "bindings": [{"strokes": [{"key": "{{key}}", "modifiers": ""}]}]}]}""";
 
 	private static KeyBindingCatalog CreateCatalog()
 	{

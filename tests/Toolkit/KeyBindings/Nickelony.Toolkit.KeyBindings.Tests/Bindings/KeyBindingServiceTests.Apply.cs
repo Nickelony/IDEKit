@@ -48,7 +48,7 @@ public partial class KeyBindingServiceTests
 		Assert.HasCount(1, saved.Entries);
 		Assert.AreEqual(nameof(TestCommand.Save), saved.Entries[0].CommandId);
 		Assert.AreEqual("X", saved.Entries[0].Bindings[0].Strokes[0].KeyName);
-		Assert.AreEqual((int)KeyModifiers.Control, saved.Entries[0].Bindings[0].Strokes[0].Modifiers);
+		Assert.AreEqual("Control", saved.Entries[0].Bindings[0].Strokes[0].Modifiers);
 
 		// The store document is owned by the host and is never mutated by the service.
 		Assert.HasCount(0, overrides.Entries);
@@ -783,9 +783,9 @@ public partial class KeyBindingServiceTests
 		Assert.HasCount(1, saved.Entries[0].Bindings);
 		Assert.HasCount(3, saved.Entries[0].Bindings[0].Strokes);
 		Assert.AreEqual("K", saved.Entries[0].Bindings[0].Strokes[0].KeyName);
-		Assert.AreEqual((int)KeyModifiers.Control, saved.Entries[0].Bindings[0].Strokes[0].Modifiers);
+		Assert.AreEqual("Control", saved.Entries[0].Bindings[0].Strokes[0].Modifiers);
 		Assert.AreEqual("F9", saved.Entries[0].Bindings[0].Strokes[2].KeyName);
-		Assert.AreEqual((int)KeyModifiers.None, saved.Entries[0].Bindings[0].Strokes[2].Modifiers);
+		Assert.AreEqual(string.Empty, saved.Entries[0].Bindings[0].Strokes[2].Modifiers);
 
 		// The persisted document loads into a fresh service and resolves the same chord.
 		KeyBindingService reloaded = CreateChordService(saved.Clone());

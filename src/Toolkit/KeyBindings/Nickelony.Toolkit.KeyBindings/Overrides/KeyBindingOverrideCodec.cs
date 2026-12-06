@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 
@@ -54,11 +53,11 @@ internal sealed partial class KeyBindingOverrideCodec
 
 	[LoggerMessage(
 		EventId = 4004,
-		EventName = "UnknownModifierBits",
+		EventName = "InvalidModifiers",
 		Level = LogLevel.Warning,
-		Message = "Key binding override for '{CommandId}' has unknown modifier bits '{Modifiers}'. Skipping."
+		Message = "Key binding override for '{CommandId}' has invalid modifiers '{Modifiers}'. Skipping."
 	)]
-	private static partial void LogUnknownModifierBits(ILogger logger, string commandId, string modifiers);
+	private static partial void LogInvalidModifiers(ILogger logger, string commandId, string modifiers);
 
 	[LoggerMessage(
 		EventId = 4006,
@@ -96,7 +95,7 @@ internal sealed partial class KeyBindingOverrideCodec
 		var binding = new KeyBindingOverrideChord();
 
 		foreach (KeyStroke stroke in chord.Strokes)
-			binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = GetKeyName(stroke), Modifiers = (int)stroke.Modifiers });
+			binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = GetKeyName(stroke), Modifiers = KeyModifiersText.Format(stroke.Modifiers) });
 
 		return binding;
 	}
@@ -205,15 +204,15 @@ internal sealed partial class KeyBindingOverrideCodec
 			return null;
 		}
 
-		if (((KeyModifiers)stroke.Modifiers).HasUndefinedFlags())
+		if (!KeyModifiersText.TryParse(stroke.Modifiers, out KeyModifiers modifiers))
 		{
 			if (logDiagnostics)
-				LogUnknownModifierBits(_logger, commandId, stroke.Modifiers.ToString(CultureInfo.InvariantCulture));
+				LogInvalidModifiers(_logger, commandId, stroke.Modifiers);
 
 			return null;
 		}
 
-		if (!KeyStroke.TryCreate(key, modifiers: (KeyModifiers)stroke.Modifiers, kind, keyStroke: out KeyStroke created))
+		if (!KeyStroke.TryCreate(key, modifiers, kind, keyStroke: out KeyStroke created))
 		{
 			if (logDiagnostics)
 				LogInvalidGesture(_logger, commandId, $"{key} takes no modifiers");

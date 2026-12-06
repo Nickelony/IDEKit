@@ -8,12 +8,16 @@ namespace Nickelony.Toolkit.KeyBindings.OverrideEntries;
 /// A stroke is one press inside a <see cref="KeyBindingOverrideChord"/>: a one-stroke binding
 /// is a persisted <see cref="KeyStroke"/> and a multi-stroke binding a persisted <see cref="KeyChord"/>.
 /// The members use the persisted shapes, <see cref="KeyName"/> the canonical <see cref="KeyCode"/> member name
-/// and <see cref="Modifiers"/> the raw <see cref="KeyModifiers"/> flag number.
+/// and <see cref="Modifiers"/> the <see cref="KeyModifiers"/> member names.
 /// </remarks>
 public sealed class KeyBindingOverrideStroke
 {
-	/// <summary>Creates a stroke with an empty key name, for a serializer to fill.</summary>
-	public KeyBindingOverrideStroke() => KeyName = string.Empty;
+	/// <summary>Creates a stroke with an empty key name and no modifiers, for a serializer to fill.</summary>
+	public KeyBindingOverrideStroke()
+	{
+		KeyName = string.Empty;
+		Modifiers = string.Empty;
+	}
 
 	/// <summary>The <see cref="KeyCode"/> member name, such as <c>S</c>, <c>F9</c>, or <c>Slash</c>.</summary>
 	/// <remarks>
@@ -25,16 +29,25 @@ public sealed class KeyBindingOverrideStroke
 	[JsonPropertyName("key")]
 	public string KeyName { get; set; }
 
-	/// <summary>The numeric <see cref="KeyModifiers"/> flag combination pressed with the key.</summary>
+	/// <summary>
+	/// The <see cref="KeyModifiers"/> member names pressed with the key, joined by <c>, </c>, such as
+	/// <c>Control, Shift</c>, or an empty string for none.
+	/// </summary>
 	/// <remarks>
-	/// The property stays an <see cref="int"/> because the schema stores the flag
-	/// combination as a number in both formats, so the <see cref="KeyModifiers"/> numbering is a host-facing contract
-	/// rather than an implementation detail. A stroke whose value sets bits outside the defined flags is skipped,
-	/// and its binding with it, when overrides are loaded.
+	/// <para>
+	/// The names are <c>Alt</c>, <c>Control</c>, <c>Shift</c> and <c>Meta</c>, case sensitive and in any order, and the
+	/// service writes them as <c>Control</c>, <c>Shift</c>, <c>Alt</c>, <c>Meta</c>. A stroke with any other word is
+	/// skipped, and its binding with it, when overrides are loaded.
+	/// </para>
+	/// <para>
+	/// A document of the version before the names stores the flag number instead, in both formats, and a text of
+	/// decimal digits reads as that number; a number with a bit that is no flag is skipped like an unknown name.
+	/// </para>
 	/// </remarks>
 	[XmlAttribute("Modifiers")]
 	[JsonPropertyName("modifiers")]
-	public int Modifiers { get; set; }
+	[JsonConverter(typeof(KeyModifiersTextJsonConverter))]
+	public string Modifiers { get; set; }
 
 	/// <summary>Creates a copy of this stroke.</summary>
 	/// <returns>The copied stroke.</returns>

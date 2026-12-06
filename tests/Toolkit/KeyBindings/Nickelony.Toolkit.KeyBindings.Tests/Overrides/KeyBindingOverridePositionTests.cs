@@ -28,7 +28,7 @@ public sealed class KeyBindingOverridePositionTests
 		KeyBindingOverrideStroke stroke = Assert.ContainsSingle(binding.Strokes);
 
 		Assert.AreEqual("[W]", stroke.KeyName);
-		Assert.AreEqual((int)KeyModifiers.Control, stroke.Modifiers);
+		Assert.AreEqual("Control", stroke.Modifiers);
 	}
 
 	[TestMethod]
@@ -86,7 +86,7 @@ public sealed class KeyBindingOverridePositionTests
 		var logger = new RecordingLogger();
 		var binding = new KeyBindingOverrideChord();
 
-		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = keyName, Modifiers = 0 });
+		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = keyName, Modifiers = "" });
 
 		Assert.IsNull(CreateCodec(logger).ParseBinding(binding, "Save", logDiagnostics: true));
 		AssertSingleWarning(logger, eventId: 4003, commandId: "Save", keyName);
@@ -126,10 +126,10 @@ public sealed class KeyBindingOverridePositionTests
 	}
 
 	[TestMethod]
-	public void CurrentVersion_IsOneAboveTheVersionThatHeldNoPosition() => Assert.AreEqual(4, KeyBindingOverrides.CurrentVersion);
+	public void CurrentVersion_IsOneAboveTheVersionThatStoredTheModifiersAsNumbers() => Assert.AreEqual(5, KeyBindingOverrides.CurrentVersion);
 
 	/// <summary>
-	/// A document of the version before holds no binding by position, so it reads unchanged, and the next write stamps
+	/// A document of the version before stores the modifiers as numbers and reads unchanged, and the next write stamps
 	/// the current version.
 	/// </summary>
 	[TestMethod]
@@ -158,6 +158,39 @@ public sealed class KeyBindingOverridePositionTests
 
 		Assert.IsNotNull(saved);
 		Assert.AreEqual(KeyBindingOverrides.CurrentVersion, saved.Version);
+	}
+
+	/// <summary>
+	/// A document of the version before keeps the entry of a command the catalog lacks, and the next write stamps the
+	/// current version over it, so its flag numbers become names and a stroke that did not read stays as stored.
+	/// </summary>
+	[TestMethod]
+	public async Task ADocumentOfTheVersionBefore_IsWrittenWithTheFlagNumbersOfItsKeptEntriesAsNames()
+	{
+		KeyBindingOverrides? saved = null;
+
+		var document = new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion - 1 };
+		document.Entries.Add(KeyBindingTestHelpers.CreateOverridesWithModifierText("editor.unknown", "K", "6").Entries[0]);
+		document.Entries.Add(KeyBindingTestHelpers.CreateOverridesWithModifierText("editor.other", "K", "99").Entries[0]);
+
+		var store = new RecordingOverrideStore(document, snapshot => (saved = snapshot) is not null);
+
+		KeyBindingService service = await KeyBindingService.CreateAsync(
+			KeyBindingTestHelpers.CreateCatalog(),
+			store,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		await service.ApplyAsync(
+			TestCommand.Build,
+			[new KeyChord(new KeyStroke(KeyCode.F8, KeyModifiers.None))],
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.IsNotNull(saved);
+		Assert.AreEqual("Control, Shift", saved.Find("editor.unknown")?.Bindings[0].Strokes[0].Modifiers);
+		Assert.AreEqual("99", saved.Find("editor.other")?.Bindings[0].Strokes[0].Modifiers);
+		Assert.AreEqual("6", document.Entries[0].Bindings[0].Strokes[0].Modifiers, "The document the host holds is not changed.");
 	}
 
 	[TestMethod]

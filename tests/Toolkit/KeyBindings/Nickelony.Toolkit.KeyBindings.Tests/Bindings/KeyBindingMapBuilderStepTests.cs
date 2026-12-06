@@ -108,7 +108,7 @@ public sealed class KeyBindingMapBuilderStepTests
 		var logger = new RecordingLogger();
 		var entry = new KeyBindingOverrideEntry { CommandId = TestCommand.Save };
 
-		entry.Bindings.Add(new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = 0 }] });
+		entry.Bindings.Add(new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = "" }] });
 
 		KeyBindingMapBuilder.ResolvedBindings resolved = Builder(logger).ResolveBindings(Descriptor(TestCommand.Save), entry, logDiagnostics: true);
 
