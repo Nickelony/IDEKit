@@ -16,6 +16,11 @@ public interface ITextEditTarget
 	/// </summary>
 	string Text { get; }
 
+	/// <summary>
+	/// Applies the batch to the target as described in the interface remarks; checks no version, see
+	/// <see cref="ITextEditVersionTarget.TryApply(PreparedTextEdits, long)"/>.
+	/// </summary>
+	/// <param name="edits">The prepared edits to apply as one batch.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="edits"/> is <see langword="null"/>.</exception>
 	void Apply(PreparedTextEdits edits);
 }
