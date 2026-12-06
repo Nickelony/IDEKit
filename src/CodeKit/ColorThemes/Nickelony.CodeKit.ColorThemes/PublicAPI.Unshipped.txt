@@ -1,10 +1,10 @@
 #nullable enable
 Nickelony.CodeKit.ColorThemes.ColorTheme
 Nickelony.CodeKit.ColorThemes.ColorTheme.<Clone>$() -> Nickelony.CodeKit.ColorThemes.ColorTheme!
-Nickelony.CodeKit.ColorThemes.ColorTheme.ColorTheme(string! Name, Nickelony.CodeKit.ColorThemes.ColorThemeKind Kind, Nickelony.CodeKit.TextMate.TextMateTokenTheme! TokenTheme, Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet! SemanticTokenStyles, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>! Colors) -> void
-Nickelony.CodeKit.ColorThemes.ColorTheme.Colors.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>!
-Nickelony.CodeKit.ColorThemes.ColorTheme.Colors.init -> void
-Nickelony.CodeKit.ColorThemes.ColorTheme.Deconstruct(out string! Name, out Nickelony.CodeKit.ColorThemes.ColorThemeKind Kind, out Nickelony.CodeKit.TextMate.TextMateTokenTheme! TokenTheme, out Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet! SemanticTokenStyles, out System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>! Colors) -> void
+Nickelony.CodeKit.ColorThemes.ColorTheme.ColorTheme(string! Name, Nickelony.CodeKit.ColorThemes.ColorThemeKind Kind, Nickelony.CodeKit.TextMate.TextMateTokenTheme! TokenTheme, Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet! SemanticTokenStyles, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>! EditorColors) -> void
+Nickelony.CodeKit.ColorThemes.ColorTheme.Deconstruct(out string! Name, out Nickelony.CodeKit.ColorThemes.ColorThemeKind Kind, out Nickelony.CodeKit.TextMate.TextMateTokenTheme! TokenTheme, out Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet! SemanticTokenStyles, out System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>! EditorColors) -> void
+Nickelony.CodeKit.ColorThemes.ColorTheme.EditorColors.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>!
+Nickelony.CodeKit.ColorThemes.ColorTheme.EditorColors.init -> void
 Nickelony.CodeKit.ColorThemes.ColorTheme.Equals(Nickelony.CodeKit.ColorThemes.ColorTheme? other) -> bool
 Nickelony.CodeKit.ColorThemes.ColorTheme.Kind.get -> Nickelony.CodeKit.ColorThemes.ColorThemeKind
 Nickelony.CodeKit.ColorThemes.ColorTheme.Kind.init -> void

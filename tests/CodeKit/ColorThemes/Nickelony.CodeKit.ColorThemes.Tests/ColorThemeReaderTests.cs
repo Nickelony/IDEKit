@@ -82,9 +82,9 @@ public sealed class ColorThemeReaderTests
 	{
 		ColorTheme theme = Read(DarkTheme);
 
-		Assert.AreEqual(ArgbColor.FromRgb(0x10, 0x18, 0x20), theme.Colors["EditorSurfaceBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0xE0, 0xE0, 0xE0), theme.Colors["EditorSurfaceForeground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0xFF, 0x55, 0x55), theme.Colors["DiagnosticsRendererErrorBrush"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x10, 0x18, 0x20), theme.EditorColors["EditorSurfaceBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xE0, 0xE0, 0xE0), theme.EditorColors["EditorSurfaceForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xFF, 0x55, 0x55), theme.EditorColors["DiagnosticsRendererErrorBrush"]);
 	}
 
 	[TestMethod]
@@ -93,7 +93,7 @@ public sealed class ColorThemeReaderTests
 		ColorTheme theme = Read(DarkTheme);
 
 		// The hexadecimal color of a file writes its alpha last.
-		Assert.AreEqual(new ArgbColor(A: 0x80, R: 0x26, G: 0x4F, B: 0x78), theme.Colors["EditorSurfaceSelectionBrush"]);
+		Assert.AreEqual(new ArgbColor(A: 0x80, R: 0x26, G: 0x4F, B: 0x78), theme.EditorColors["EditorSurfaceSelectionBrush"]);
 	}
 
 	[TestMethod]
@@ -102,7 +102,7 @@ public sealed class ColorThemeReaderTests
 		ColorTheme theme = Read(DarkTheme);
 
 		// 0x80 of white over #101820: 0.502 * 255 + 0.498 * 16, 0.502 * 255 + 0.498 * 24 and 0.502 * 255 + 0.498 * 32, rounded.
-		Assert.AreEqual(ArgbColor.FromRgb(0x88, 0x8C, 0x90), theme.Colors["EditorSurfaceLineNumbersForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x88, 0x8C, 0x90), theme.EditorColors["EditorSurfaceLineNumbersForeground"]);
 	}
 
 	[TestMethod]
@@ -111,14 +111,14 @@ public sealed class ColorThemeReaderTests
 		ColorTheme theme = Read("""{ "type": "light", "colors": { "editor.background": "#00000080" } }""");
 
 		// Half black over the Light background, which is white.
-		Assert.AreEqual(ArgbColor.FromRgb(0x7F, 0x7F, 0x7F), theme.Colors["EditorSurfaceBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x7F, 0x7F, 0x7F), theme.EditorColors["EditorSurfaceBackground"]);
 	}
 
 	[TestMethod]
 	public void Read_AKeyWithTwoSources_TakesTheFirstThatTheFileSets()
 	{
 		ColorTheme theme = Read("""{ "colors": { "editorIndentGuide.background": "#112233", "editorIndentGuide.background1": "#445566" } }""");
-		Assert.AreEqual(ArgbColor.FromRgb(0x44, 0x55, 0x66), theme.Colors["IndentationGuideRendererBrush"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x44, 0x55, 0x66), theme.EditorColors["IndentationGuideRendererBrush"]);
 	}
 
 	[DataRow("dark", ColorThemeKind.Dark, "#1E1E1E", "#264F78", DisplayName = "Dark")]
@@ -133,8 +133,8 @@ public sealed class ColorThemeReaderTests
 		Assert.AreEqual(kind, theme.Kind);
 		Assert.IsTrue(ArgbColor.TryParse(background, out ArgbColor expectedBackground));
 		Assert.IsTrue(ArgbColor.TryParse(selection, out ArgbColor expectedSelection));
-		Assert.AreEqual(expectedBackground, theme.Colors["EditorSurfaceBackground"]);
-		Assert.AreEqual(expectedSelection, theme.Colors["EditorSurfaceSelectionBrush"]);
+		Assert.AreEqual(expectedBackground, theme.EditorColors["EditorSurfaceBackground"]);
+		Assert.AreEqual(expectedSelection, theme.EditorColors["EditorSurfaceSelectionBrush"]);
 	}
 
 	[TestMethod]
@@ -157,7 +157,7 @@ public sealed class ColorThemeReaderTests
 
 		Assert.AreEqual(ColorThemeKind.Light, theme.Kind);
 		Assert.IsTrue(ArgbColor.TryParse("#ADD6FF", out ArgbColor lightSelection));
-		Assert.AreEqual(lightSelection, theme.Colors["EditorSurfaceSelectionBrush"]);
+		Assert.AreEqual(lightSelection, theme.EditorColors["EditorSurfaceSelectionBrush"]);
 	}
 
 	[TestMethod]
@@ -181,17 +181,17 @@ public sealed class ColorThemeReaderTests
 			"""
 		);
 
-		Assert.AreEqual(ArgbColor.FromRgb(0x10, 0x20, 0x30), theme.Colors["BreadcrumbBarBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xB0, 0xC0), theme.Colors["BreadcrumbBarForeground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x20, 0x30, 0x40), theme.Colors["StickyScrollStripBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x30, 0x40, 0x50), theme.Colors["FeaturePopupChromeBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0xC0, 0xD0, 0xE0), theme.Colors["FeaturePopupChromeForeground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0xC0, 0xD0, 0xE0), theme.Colors["MarkdownRendererForeground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x40, 0x50, 0x60), theme.Colors["CompletionPresenterPopupBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x3F, 0xA9, 0xF5), theme.Colors["FeaturePopupChromeLinkForeground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x3F, 0xA9, 0xF5), theme.Colors["MarkdownRendererLinkForeground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x3F, 0xA9, 0xF5), theme.Colors["DocumentLinkColorizerForeground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x0A, 0x0B, 0x0C), theme.Colors["MarkdownRendererCodeBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x10, 0x20, 0x30), theme.EditorColors["BreadcrumbBarBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xB0, 0xC0), theme.EditorColors["BreadcrumbBarForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x20, 0x30, 0x40), theme.EditorColors["StickyScrollStripBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x30, 0x40, 0x50), theme.EditorColors["FeaturePopupChromeBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xC0, 0xD0, 0xE0), theme.EditorColors["FeaturePopupChromeForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xC0, 0xD0, 0xE0), theme.EditorColors["MarkdownRendererForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x40, 0x50, 0x60), theme.EditorColors["CompletionPresenterPopupBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x3F, 0xA9, 0xF5), theme.EditorColors["FeaturePopupChromeLinkForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x3F, 0xA9, 0xF5), theme.EditorColors["MarkdownRendererLinkForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x3F, 0xA9, 0xF5), theme.EditorColors["DocumentLinkColorizerForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x0A, 0x0B, 0x0C), theme.EditorColors["MarkdownRendererCodeBackground"]);
 	}
 
 	[TestMethod]
@@ -201,8 +201,8 @@ public sealed class ColorThemeReaderTests
 			"""{ "type": "dark", "colors": { "editor.background": "#112233", "breadcrumb.foreground": "#A0B0C0" } }"""
 		);
 
-		Assert.AreEqual(ArgbColor.FromRgb(0x11, 0x22, 0x33), theme.Colors["BreadcrumbBarBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xB0, 0xC0), theme.Colors["BreadcrumbBarForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x11, 0x22, 0x33), theme.EditorColors["BreadcrumbBarBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xB0, 0xC0), theme.EditorColors["BreadcrumbBarForeground"]);
 	}
 
 	[TestMethod]
@@ -212,8 +212,8 @@ public sealed class ColorThemeReaderTests
 			"""{ "type": "dark", "colors": { "toolbar.hoverBackground": "#FFFFFF20", "toolbar.activeBackground": "#FFFFFF40" } }"""
 		);
 
-		Assert.IsFalse(theme.Colors.ContainsKey("BreadcrumbBarSegmentBackgroundHover"));
-		Assert.IsFalse(theme.Colors.ContainsKey("BreadcrumbBarSegmentBackgroundPressed"));
+		Assert.IsFalse(theme.EditorColors.ContainsKey("BreadcrumbBarSegmentBackgroundHover"));
+		Assert.IsFalse(theme.EditorColors.ContainsKey("BreadcrumbBarSegmentBackgroundPressed"));
 	}
 
 	[TestMethod]
@@ -223,8 +223,8 @@ public sealed class ColorThemeReaderTests
 			"""{ "type": "dark", "colors": { "breadcrumb.foreground": "#A0B0C0", "toolbar.hoverBackground": "#FFFFFF20" } }"""
 		);
 
-		Assert.AreEqual(new ArgbColor(A: 0x20, R: 0xFF, G: 0xFF, B: 0xFF), theme.Colors["BreadcrumbBarSegmentBackgroundHover"]);
-		Assert.AreEqual(new ArgbColor(A: 0x40, R: 0x80, G: 0x80, B: 0x80), theme.Colors["BreadcrumbBarSegmentBackgroundPressed"]);
+		Assert.AreEqual(new ArgbColor(A: 0x20, R: 0xFF, G: 0xFF, B: 0xFF), theme.EditorColors["BreadcrumbBarSegmentBackgroundHover"]);
+		Assert.AreEqual(new ArgbColor(A: 0x40, R: 0x80, G: 0x80, B: 0x80), theme.EditorColors["BreadcrumbBarSegmentBackgroundPressed"]);
 	}
 
 	[TestMethod]
@@ -234,10 +234,10 @@ public sealed class ColorThemeReaderTests
 			"""{ "type": "light", "colors": { "editorSuggestWidget.background": "#EEEEEE", "textCodeBlock.background": "#E0E0E0" } }"""
 		);
 
-		Assert.AreEqual(ArgbColor.FromRgb(0xE0, 0xE0, 0xE0), theme.Colors["CompletionPresenterTooltipCodeBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x00, 0x66, 0xCC), theme.Colors["CompletionPresenterTooltipLinkForeground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0xD9, 0xD9, 0xD9), theme.Colors["CompletionPresenterTooltipMarkdownBorderBrush"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x73, 0x73, 0x73), theme.Colors["CompletionPresenterTooltipMutedForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xE0, 0xE0, 0xE0), theme.EditorColors["CompletionPresenterTooltipCodeBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x00, 0x66, 0xCC), theme.EditorColors["CompletionPresenterTooltipLinkForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xD9, 0xD9, 0xD9), theme.EditorColors["CompletionPresenterTooltipMarkdownBorderBrush"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x73, 0x73, 0x73), theme.EditorColors["CompletionPresenterTooltipMutedForeground"]);
 	}
 
 	[TestMethod]
@@ -247,8 +247,8 @@ public sealed class ColorThemeReaderTests
 			"""{ "type": "dark", "colors": { "editorHoverWidget.foreground": "#DCDCDC", "textCodeBlock.background": "#0A0A0A" } }"""
 		);
 
-		Assert.IsFalse(theme.Colors.Keys.Any(key => key.StartsWith("CompletionPresenterTooltip", StringComparison.Ordinal)));
-		Assert.AreEqual(ArgbColor.FromRgb(0x0A, 0x0A, 0x0A), theme.Colors["MarkdownRendererCodeBackground"]);
+		Assert.IsFalse(theme.EditorColors.Keys.Any(key => key.StartsWith("CompletionPresenterTooltip", StringComparison.Ordinal)));
+		Assert.AreEqual(ArgbColor.FromRgb(0x0A, 0x0A, 0x0A), theme.EditorColors["MarkdownRendererCodeBackground"]);
 	}
 
 	[TestMethod]
@@ -258,8 +258,8 @@ public sealed class ColorThemeReaderTests
 			"""{ "type": "light", "colors": { "editor.foreground": "#223344", "editorStickyScroll.background": "#EEEEEE" } }"""
 		);
 
-		Assert.AreEqual(ArgbColor.FromRgb(0xEE, 0xEE, 0xEE), theme.Colors["StickyScrollStripBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x22, 0x33, 0x44), theme.Colors["StickyScrollStripForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xEE, 0xEE, 0xEE), theme.EditorColors["StickyScrollStripBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x22, 0x33, 0x44), theme.EditorColors["StickyScrollStripForeground"]);
 	}
 
 	[TestMethod]
@@ -267,10 +267,10 @@ public sealed class ColorThemeReaderTests
 	{
 		ColorTheme theme = Read("""{ "type": "light" }""");
 
-		Assert.IsFalse(theme.Colors.ContainsKey("MarkdownRendererCodeBackground"));
-		Assert.IsFalse(theme.Colors.ContainsKey("FeaturePopupChromeLinkForeground"));
-		Assert.AreEqual(ArgbColor.FromRgb(0xFF, 0xFF, 0xFF), theme.Colors["EditorSurfaceBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0xE2, 0xA5, 0x2C), theme.Colors["OverviewRulerWarningBrush"]);
+		Assert.IsFalse(theme.EditorColors.ContainsKey("MarkdownRendererCodeBackground"));
+		Assert.IsFalse(theme.EditorColors.ContainsKey("FeaturePopupChromeLinkForeground"));
+		Assert.AreEqual(ArgbColor.FromRgb(0xFF, 0xFF, 0xFF), theme.EditorColors["EditorSurfaceBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xE2, 0xA5, 0x2C), theme.EditorColors["OverviewRulerWarningBrush"]);
 	}
 
 	[TestMethod]
@@ -287,8 +287,8 @@ public sealed class ColorThemeReaderTests
 		{
 			ColorTheme theme = Read(json);
 
-			Assert.IsEmpty([.. theme.Colors.Keys.Where(key => prefixes.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal)))]);
-			Assert.IsTrue(theme.Colors.ContainsKey("EditorSurfaceBackground"));
+			Assert.IsEmpty([.. theme.EditorColors.Keys.Where(key => prefixes.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal)))]);
+			Assert.IsTrue(theme.EditorColors.ContainsKey("EditorSurfaceBackground"));
 		}
 	}
 
@@ -313,7 +313,7 @@ public sealed class ColorThemeReaderTests
 		);
 
 		// The breadcrumb bar and the sticky scroll strip sit on the editor surface, so the editor background of the file describes them.
-		Assert.IsEmpty([.. theme.Colors.Keys.Where(key => !SurfaceKeys[EditorBackground].Contains(key) && SurfaceKeys.Any(surface => surface.Value.Contains(key)))]);
+		Assert.IsEmpty([.. theme.EditorColors.Keys.Where(key => !SurfaceKeys[EditorBackground].Contains(key) && SurfaceKeys.Any(surface => surface.Value.Contains(key)))]);
 	}
 
 	[TestMethod]
@@ -323,11 +323,11 @@ public sealed class ColorThemeReaderTests
 			"""{ "type": "dark", "colors": { "editor.background": "#202020", "editor.foreground": "#DCDCDC" } }"""
 		);
 
-		Assert.AreEqual(ArgbColor.FromRgb(0x20, 0x20, 0x20), theme.Colors["BreadcrumbBarBackground"], "A bar of the editor surface has the background of the editor.");
-		Assert.AreEqual(ArgbColor.FromRgb(0xDC, 0xDC, 0xDC), theme.Colors["BreadcrumbBarForeground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x20, 0x20, 0x20), theme.Colors["StickyScrollStripBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0xDC, 0xDC, 0xDC), theme.Colors["StickyScrollStripForeground"]);
-		Assert.IsTrue(theme.Colors.ContainsKey("BreadcrumbBarSegmentBackgroundHover"), "A described surface writes every key of its group.");
+		Assert.AreEqual(ArgbColor.FromRgb(0x20, 0x20, 0x20), theme.EditorColors["BreadcrumbBarBackground"], "A bar of the editor surface has the background of the editor.");
+		Assert.AreEqual(ArgbColor.FromRgb(0xDC, 0xDC, 0xDC), theme.EditorColors["BreadcrumbBarForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x20, 0x20, 0x20), theme.EditorColors["StickyScrollStripBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xDC, 0xDC, 0xDC), theme.EditorColors["StickyScrollStripForeground"]);
+		Assert.IsTrue(theme.EditorColors.ContainsKey("BreadcrumbBarSegmentBackgroundHover"), "A described surface writes every key of its group.");
 	}
 
 	[TestMethod]
@@ -337,8 +337,8 @@ public sealed class ColorThemeReaderTests
 			"""{ "type": "dark", "colors": { "editor.background": "#202020", "editor.foreground": "#DCDCDC", "breadcrumb.background": "#102030", "breadcrumb.foreground": "#A0B0C0" } }"""
 		);
 
-		Assert.AreEqual(ArgbColor.FromRgb(0x10, 0x20, 0x30), theme.Colors["BreadcrumbBarBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xB0, 0xC0), theme.Colors["BreadcrumbBarForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x10, 0x20, 0x30), theme.EditorColors["BreadcrumbBarBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xA0, 0xB0, 0xC0), theme.EditorColors["BreadcrumbBarForeground"]);
 	}
 
 	private const string EditorBackground = "editor.background";
@@ -407,7 +407,7 @@ public sealed class ColorThemeReaderTests
 			{
 				ColorTheme theme = Read($$"""{ "type": "{{type}}", "colors": { "{{describingKey}}": "#336699" } }""");
 
-				string[] written = [.. theme.Colors.Keys.Where(key => SurfaceKeys.Values.Any(keys => keys.Contains(key)))];
+				string[] written = [.. theme.EditorColors.Keys.Where(key => SurfaceKeys.Values.Any(keys => keys.Contains(key)))];
 
 				Assert.AreSequenceEqual(surface.Order(StringComparer.Ordinal), written.Order(StringComparer.Ordinal), $"{type} file with {describingKey}");
 			}
@@ -424,9 +424,9 @@ public sealed class ColorThemeReaderTests
 		);
 
 		Assert.IsTrue(ArgbColor.TryParse(defaultText, out ArgbColor expectedText));
-		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x66, 0x99), theme.Colors["FeaturePopupChromeBackground"]);
-		Assert.AreEqual(expectedText, theme.Colors["FeaturePopupChromeForeground"]);
-		Assert.AreEqual(expectedText, theme.Colors["MarkdownRendererForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x66, 0x99), theme.EditorColors["FeaturePopupChromeBackground"]);
+		Assert.AreEqual(expectedText, theme.EditorColors["FeaturePopupChromeForeground"]);
+		Assert.AreEqual(expectedText, theme.EditorColors["MarkdownRendererForeground"]);
 	}
 
 	[DataRow("#1E1E1E", ColorThemeKind.Dark, DisplayName = "DarkGrey")]
@@ -489,8 +489,8 @@ public sealed class ColorThemeReaderTests
 		ColorTheme dark = Read(DarkTheme);
 		ColorTheme light = Read(DarkTheme.Replace("\"type\": \"dark\"", "\"type\": \"light\"", StringComparison.Ordinal));
 
-		Assert.AreSequenceEqual([.. dark.Colors.Keys], [.. light.Colors.Keys], Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
-		Assert.IsGreaterThan(30, dark.Colors.Count);
+		Assert.AreSequenceEqual([.. dark.EditorColors.Keys], [.. light.EditorColors.Keys], Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
+		Assert.IsGreaterThan(30, dark.EditorColors.Count);
 	}
 
 	[TestMethod]
@@ -520,7 +520,7 @@ public sealed class ColorThemeReaderTests
 		ColorThemeReadResult result = new ColorThemeReader(logger).Read("""{ "colors": { "editor.background": "red" } }""");
 
 		Assert.IsTrue(result.Succeeded);
-		Assert.AreEqual(ArgbColor.FromRgb(0x1E, 0x1E, 0x1E), result.Theme.Colors["EditorSurfaceBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x1E, 0x1E, 0x1E), result.Theme.EditorColors["EditorSurfaceBackground"]);
 		Assert.HasCount(1, logger.Entries);
 		Assert.AreEqual(5001, logger.Entries[0].EventId.Id);
 		Assert.AreEqual(LogLevel.Warning, logger.Entries[0].Level);
@@ -628,7 +628,7 @@ public sealed class ColorThemeReaderTests
 		ColorThemeReadResult result = new ColorThemeReader().Read("""{ "include": "./base.json" }""", directory.Path);
 
 		Assert.IsTrue(result.Succeeded);
-		Assert.AreEqual(ArgbColor.FromRgb(0xAB, 0xCD, 0xEF), result.Theme.Colors["EditorSurfaceForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xAB, 0xCD, 0xEF), result.Theme.EditorColors["EditorSurfaceForeground"]);
 	}
 
 	[TestMethod]
@@ -671,8 +671,8 @@ public sealed class ColorThemeReaderTests
 
 		Assert.AreEqual("Base", theme.Name, "The including file names no theme, so the name of the included file stays.");
 		Assert.AreEqual(ColorThemeKind.Light, theme.Kind, "The including file names no type, so the included type stays.");
-		Assert.AreEqual(ArgbColor.FromRgb(0xFA, 0xFA, 0xFA), theme.Colors["EditorSurfaceBackground"]);
-		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x33, 0x33), theme.Colors["EditorSurfaceForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0xFA, 0xFA, 0xFA), theme.EditorColors["EditorSurfaceBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x33, 0x33), theme.EditorColors["EditorSurfaceForeground"]);
 		Assert.HasCount(2, theme.TokenTheme.Rules);
 		Assert.AreEqual("#999999", theme.TokenTheme.Rules[0].Foreground);
 		Assert.AreEqual("#AAAAAA", theme.TokenTheme.Rules[1].Foreground);
@@ -700,8 +700,8 @@ public sealed class ColorThemeReaderTests
 		Assert.IsTrue(asynchronous.Succeeded, asynchronous.Issue?.Message);
 		Assert.AreEqual(synchronous.Theme.Name, asynchronous.Theme.Name);
 		Assert.AreEqual(synchronous.Theme.Kind, asynchronous.Theme.Kind);
-		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x33, 0x33), asynchronous.Theme.Colors["EditorSurfaceForeground"]);
-		CollectionAssert.AreEquivalent(synchronous.Theme.Colors.ToList(), asynchronous.Theme.Colors.ToList());
+		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x33, 0x33), asynchronous.Theme.EditorColors["EditorSurfaceForeground"]);
+		CollectionAssert.AreEquivalent(synchronous.Theme.EditorColors.ToList(), asynchronous.Theme.EditorColors.ToList());
 	}
 
 	[TestMethod]
@@ -779,12 +779,12 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
-	public void Read_AKeyNoEditorSurfaceReads_IsInTheWorkbenchColorsAndNotInTheColors()
+	public void Read_AKeyNoEditorSurfaceReads_IsInTheWorkbenchColorsAndNotInTheEditorColors()
 	{
 		ColorTheme theme = Read("""{ "colors": { "list.hoverBackground": "#112233", "editor.foreground": "#E0E0E0" } }""");
 
 		Assert.AreEqual(ArgbColor.FromRgb(0x11, 0x22, 0x33), theme.WorkbenchColors["list.hoverBackground"]);
-		Assert.IsFalse(theme.Colors.ContainsKey("list.hoverBackground"));
+		Assert.IsFalse(theme.EditorColors.ContainsKey("list.hoverBackground"));
 		Assert.IsTrue(theme.WorkbenchColors.ContainsKey("editor.foreground"));
 	}
 
@@ -804,7 +804,7 @@ public sealed class ColorThemeReaderTests
 
 		Assert.IsNotNull(theme.WorkbenchColors);
 		Assert.IsEmpty(theme.WorkbenchColors);
-		Assert.AreSame(theme.WorkbenchColors, new ColorTheme("Other", ColorThemeKind.Light, theme.TokenTheme, theme.SemanticTokenStyles, theme.Colors).WorkbenchColors);
+		Assert.AreSame(theme.WorkbenchColors, new ColorTheme("Other", ColorThemeKind.Light, theme.TokenTheme, theme.SemanticTokenStyles, theme.EditorColors).WorkbenchColors);
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = theme with { WorkbenchColors = null! });
 	}
 
@@ -924,6 +924,6 @@ public sealed class ColorThemeReaderTests
 		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("top.json"));
 
 		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
-		Assert.AreEqual(ArgbColor.FromRgb(1, 2, 3), result.Theme.Colors["EditorSurfaceForeground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(1, 2, 3), result.Theme.EditorColors["EditorSurfaceForeground"]);
 	}
 }
