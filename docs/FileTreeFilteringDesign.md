@@ -115,7 +115,7 @@ public sealed record TreeListDecoration
     public TreeListDecorationKind Kind { get; init; }        // None, Dimmed; a later kind adds a member
     public string? Badge { get; init; }                      // a short text at the right edge, such as "M"
     public string? Tooltip { get; init; }                    // a line below the tooltip of the item
-    public bool PropagateToAncestors { get; init; }         // the folders above show the kind of the item
+    public bool PropagateKindToAncestors { get; init; }     // the folders above show the kind of the item
     public static TreeListDecoration Dimmed { get; }
 }
 
@@ -165,7 +165,7 @@ public interface ITreeListDecorationSource<TKey> where TKey : notnull
 
 A package that reads the status of a repository implements `ITreeListDecorationSource<string>` over the paths
 of the tree. `GetDecoration(path)` looks the path up in its status table and returns a decoration with the
-kind of the status, a badge of one letter, a tooltip such as "Modified" and `PropagateToAncestors`.
+kind of the status, a badge of one letter, a tooltip such as "Modified" and `PropagateKindToAncestors`.
 `GetPropagatingKeys` returns the paths of the changed files, and the source raises `DecorationsChanged` after
 each read of the status.
 

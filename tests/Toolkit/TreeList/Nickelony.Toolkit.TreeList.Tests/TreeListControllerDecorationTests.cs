@@ -197,6 +197,21 @@ public sealed class TreeListControllerDecorationTests
 	}
 
 	[TestMethod]
+	public async Task ADecorationWhoseKindIsNone_PropagatesNothingEvenWithTheFlagSet()
+	{
+		_source.Set("c.txt", s_modified with { Kind = TreeListDecorationKind.None });
+
+		using TreeListController<FakeNode, string> controller = Create(Tree());
+
+		await controller.ExpandAsync("a");
+		await controller.ExpandAsync("b");
+
+		Assert.IsNull(RowOf(controller, "a").Decoration);
+		Assert.IsNull(RowOf(controller, "b").Decoration);
+		Assert.AreEqual("M", RowOf(controller, "c.txt").Decoration?.Badge, "The item keeps its own badge.");
+	}
+
+	[TestMethod]
 	public async Task AFolderWithADecorationOfItsOwn_KeepsItWhateverIsBelow()
 	{
 		_source.Set("c.txt", s_modified);
