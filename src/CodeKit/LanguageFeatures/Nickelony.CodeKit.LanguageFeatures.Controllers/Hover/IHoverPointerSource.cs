@@ -6,8 +6,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// <remarks>
 /// <para>
 /// A binding implements the source over its text area, and a host with a pen, touch, or synthetic pointer implements
-/// it over its own input. The controller calls <see cref="GetHoveredOffset"/> only on its dispatcher's thread,
-/// and it can dispose the source on any thread.
+/// it over its own input. The controller calls <see cref="GetHoveredOffset"/> and assigns <see cref="RestDelay"/> only on
+/// its dispatcher's thread, and it can dispose the source on any thread.
 /// </para>
 /// <para>
 /// The controller asks again when a completed result is about to be shown, so an implementation resolves the pointer

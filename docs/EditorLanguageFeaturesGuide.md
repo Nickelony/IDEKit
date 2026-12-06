@@ -239,10 +239,11 @@ again. A host command that hovers a place the pointer is not at, such as the car
 `hover.RequestAsync(offset, cancellationToken)`, which runs the same decision, request and display rules for that
 offset and never reads the pointer.
 
-The controller asks its `IHoverPointerSource` for the document offset under the pointer when a request starts,
-and again when a result is about to be shown. The source maps the tracked position on every read, so a result
-for a pointer that left or moved to another offset is discarded. A request while the source reports no offset
-requests nothing and hides the popup. The source reports no offset when the pointer has left, has not moved
+For a pointer request, the controller asks its `IHoverPointerSource` for the document offset under the pointer when a
+request starts, and again when a result is about to be shown. The source maps the tracked position on every read, so
+a result for a pointer that left or moved to another offset is discarded. A request while the source reports no offset
+requests nothing and hides the popup. A request at an offset of the host does not read the source and does not check
+its result against the pointer. The source reports no offset when the pointer has left, has not moved
 since the source was created, or rests in the blank space past the end of a row.
 
 A host with a pen, touch, or synthetic pointer implements `IHoverPointerSource` over its own input, and it

@@ -14,19 +14,21 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// <remarks>
 /// <para>
 /// The controller asks its <see cref="IHoverPointerSource"/> for the document offset under the pointer, and it shows a
-/// result only under the rules of the list below.
+/// result only under the rules of the list below. A request at an offset of the host,
+/// <see cref="RequestAsync(int, CancellationToken)"/>, reads no pointer: it checks the result against that offset instead.
 /// </para>
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// A completed result is shown only when its request is still current, the source still reports the same request
-/// offset, and the optional host context version is unchanged.
+/// A completed result of a pointer request is shown only when its request is still current, the source still reports the
+/// same request offset, and the optional host context version is unchanged; a request at an offset of the host needs no
+/// source answer.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A request while the source reports no offset, for example after the pointer left the editor with no move since, has
-/// no hover target. The evaluation then requests nothing and asks the host to hide its popup.
+/// A pointer request while the source reports no offset, for example after the pointer left the editor with no move
+/// since, has no hover target. The evaluation then requests nothing and asks the host to hide its popup.
 /// </description>
 /// </item>
 /// <item>
@@ -180,7 +182,11 @@ public sealed partial class HoverController : IDisposable
 	/// Requests hover content for a document offset that the host names, then shows it or a diagnostic, or hides the
 	/// popup when there is nothing to show, as a keyboard command that hovers at the caret does.
 	/// </summary>
-	/// <param name="offset">The zero-based document offset to hover; the pointer plays no part.</param>
+	/// <param name="offset">
+	/// The zero-based document offset to hover; the pointer plays no part. An offset past the end of the document is not
+	/// refused here: it fails inside the decision or the request builder of the host, and the failure is logged as a hover
+	/// failure.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// A task that completes after the evaluation concluded; a contained failure is logged instead of faulting it.
@@ -354,13 +360,13 @@ public sealed partial class HoverController : IDisposable
 		get => _pointerSource.RestDelay;
 		set
 		{
+			if (_lifetime.IsDisposed)
+				return;
+
 			_dispatcher.VerifyAccess();
 
 			if (value is { } delay)
 				NumericValidation.ValidateNonNegative(delay, nameof(RestDelay));
-
-			if (_lifetime.IsDisposed)
-				return;
 
 			_pointerSource.RestDelay = value;
 		}

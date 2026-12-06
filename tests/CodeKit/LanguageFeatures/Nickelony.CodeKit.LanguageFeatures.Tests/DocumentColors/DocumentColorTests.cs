@@ -145,6 +145,7 @@ public sealed class DocumentColorTests
 	{
 		var edit = new TextIncrementalEdit(new TextRange(0, 0), "x");
 
+		// The setter accepts null ([AllowNull]); the ! only keeps the compiler from flagging the read of the property that follows.
 		var presentation = new ColorPresentation("x", edit) { AdditionalTextEdits = null! };
 
 		Assert.IsEmpty(presentation.AdditionalTextEdits);

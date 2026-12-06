@@ -139,6 +139,40 @@ public sealed partial class HoverControllerTests
 	}
 
 	[TestMethod]
+	public async Task RequestAsync_AtAnOffsetWhosePointerIsAway_ShowsTheDiagnosticFallbackAfterAProviderFailure()
+	{
+		using var host = new HoverTestHost
+		{
+			BuildDecision = offset => CreateState(requestOffset: offset, canShowDiagnosticFallback: true, diagnosticInfo: CreateDiagnostic()),
+			RequestHoverAsync = (_, _) => throw new InvalidOperationException("Hover failed."),
+		};
+
+		host.PointerSource.Offset = static () => null;
+
+		using HoverController controller = host.CreateController();
+
+		await controller.RequestAsync(7, CancellationToken.None);
+
+		// The failure fallback is checked against the offset of the host, so the pointer being away does not drop it.
+		Assert.HasCount(1, host.DisplayCalls);
+		Assert.IsNull(host.DisplayCalls[0].HoverInfo);
+		Assert.AreEqual("diagnostic", host.DisplayCalls[0].Diagnostic?.Message);
+		Assert.AreEqual(0, host.PointerSource.ReadCount);
+	}
+
+	[TestMethod]
+	public void RequestAsync_AtAnOffsetOffTheDispatcherThread_FaultsWithInvalidOperationException()
+	{
+		using var host = new HoverTestHost { BuildDecision = RequestAt };
+		using HoverController controller = host.CreateController();
+
+		Exception? failure = CaptureOffThreadFailure(() => controller.RequestAsync(4, CancellationToken.None).GetAwaiter().GetResult());
+
+		Assert.IsInstanceOfType<InvalidOperationException>(failure);
+		Assert.IsEmpty(host.DisplayCalls);
+	}
+
+	[TestMethod]
 	public async Task RequestAsync_AtAnOffsetAfterDisposal_ReportsNoDecision()
 	{
 		using var host = new HoverTestHost { BuildDecision = RequestAt };
@@ -182,6 +216,18 @@ public sealed partial class HoverControllerTests
 	}
 
 	[TestMethod]
+	public void RestDelay_OffTheDispatcherThread_ThrowsInvalidOperationExceptionAndChangesNothing()
+	{
+		using var host = new HoverTestHost();
+		using HoverController controller = host.CreateController();
+
+		Exception? failure = CaptureOffThreadFailure(() => controller.RestDelay = TimeSpan.FromMilliseconds(250.0));
+
+		Assert.IsInstanceOfType<InvalidOperationException>(failure);
+		Assert.IsNull(host.PointerSource.RestDelay);
+	}
+
+	[TestMethod]
 	public void RestDelay_AfterDisposal_ChangesNothing()
 	{
 		using var host = new HoverTestHost();
@@ -192,6 +238,9 @@ public sealed partial class HoverControllerTests
 		controller.RestDelay = TimeSpan.FromMilliseconds(900.0);
 
 		Assert.AreEqual(TimeSpan.FromMilliseconds(250.0), host.PointerSource.RestDelay);
+
+		// A disposed controller ignores the assignment on any thread, as its requests return without effect.
+		Assert.IsNull(CaptureOffThreadFailure(() => controller.RestDelay = TimeSpan.FromMilliseconds(900.0)));
 	}
 
 	[TestMethod]

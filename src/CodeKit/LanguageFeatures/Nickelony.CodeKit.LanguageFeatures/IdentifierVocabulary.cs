@@ -18,8 +18,8 @@ internal static class IdentifierVocabulary
 		return identifier.Trim();
 	}
 
-	// Reports whether a normalized identifier matches a reserved well-known identifier, ignoring case
-	// so a differently-cased spelling of the well-known name is still rejected.
+	// Reports whether a normalized identifier matches a well-known identifier, ignoring case
+	// so a differently-cased spelling of the well-known name is still matched.
 	internal static bool IsReserved(string normalizedIdentifier, string reservedIdentifier) =>
 		string.Equals(normalizedIdentifier, reservedIdentifier, StringComparison.OrdinalIgnoreCase);
 }

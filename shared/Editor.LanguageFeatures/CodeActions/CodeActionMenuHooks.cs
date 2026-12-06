@@ -15,8 +15,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// <summary>Groups the optional host hooks that restyle the menu of a <see cref="CodeActionPresenter"/>.</summary>
 /// <remarks>
 /// The hooks carry toolkit values (<see cref="ContextMenu"/> and <see cref="MenuItem"/>), so they belong to the binding
-/// and not to the neutral <see cref="CodeActionControllerHooks"/>. Both hooks run on the text area's thread, while the
-/// menu opens. Host hooks should not throw: an exception escapes to the caller of the presenter's open member.
+/// and not to the neutral <see cref="CodeActionControllerHooks"/>. Both hooks run on the text area's thread:
+/// <see cref="ConfigureMenu"/> while the menu opens, and <see cref="ConfigureMenuItem"/> for each item the presenter
+/// creates, also when <see cref="CodeActionMenuOptions.RefreshOpenMenu"/> replaces the items of an open menu.
+/// Host hooks should not throw: an exception escapes to the caller of the presenter's open member.
 /// </remarks>
 public sealed class CodeActionMenuHooks
 {
@@ -29,7 +31,7 @@ public sealed class CodeActionMenuHooks
 	/// </remarks>
 	public Action<ContextMenu>? ConfigureMenu { get; init; }
 
-	/// <summary>The optional hook that configures a created menu item before the menu opens.</summary>
+	/// <summary>The optional hook that configures a created menu item before it shows, in a menu that opens or refreshes.</summary>
 	/// <remarks>
 	/// The presenter renders the action
 	/// title as a text element, applies the preferred-action emphasis, and wires the item's click to the controller's

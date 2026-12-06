@@ -99,8 +99,8 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 	/// The source calls it on every read, so a test replaces it rather than placing a real pointer over rendered text.
 	/// </param>
 	/// <param name="restDelay">
-	/// How long the pointer rests before <paramref name="requestHover"/> runs,
-	/// or <see langword="null"/> to never run it.
+	/// How long the pointer rests before <paramref name="requestHover"/> runs, or <see langword="null"/> to never run it
+	/// until the host assigns <see cref="RestDelay"/>.
 	/// </param>
 	/// <param name="requestHover">
 	/// Asks the controller for a hover, or <see langword="null"/> when the host asks itself.

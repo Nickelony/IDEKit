@@ -145,7 +145,7 @@ public sealed class DocumentSymbolKind : IEquatable<DocumentSymbolKind>
 	/// <summary>The stable serialized identifier for this kind.</summary>
 	public string Identifier { get; }
 
-	/// <summary>Creates a custom kind.</summary>
+	/// <summary>Creates a custom kind, or returns the well-known one that the identifier names.</summary>
 	/// <param name="identifier">
 	/// The custom identifier. After trimming, it must not be blank. An identifier that matches a well-known
 	/// kind case-insensitively names that kind.

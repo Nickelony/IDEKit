@@ -8,7 +8,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Folding;
 /// <see cref="Imports"/> and <see cref="Region"/> are the kinds that the Language
 /// Server Protocol names, and <see cref="None"/> is the kind of a range that names none, not a protocol kind.
 /// The type is open, so <see cref="CreateCustom(string)"/> adds a kind whose identifier keeps its exact casing,
-/// and <see cref="FromIdentifier(string)"/> resolves a well-known name to its kind. The protocol bridge
+/// and <see cref="FromIdentifier(string)"/> parses a stored identifier; both give the well-known kind for a
+/// well-known name. The protocol bridge
 /// in <c>Nickelony.Lsp.Provider</c> keeps a kind string that a server names beyond the protocol's as a custom kind,
 /// so this package stays protocol-free.
 /// </remarks>

@@ -132,7 +132,7 @@ internal sealed class SampleLanguageSession : IDisposable
 				editor,
 				provider: features.InlineCompletions,
 				documentUri: _documentUri,
-				isPopupOpen: () => Completion?.Presenter.PopupPresenter.IsPopupOpen == true,
+				isPopupOpen: () => Completion?.Presenter.IsOpen == true,
 				logger
 			);
 

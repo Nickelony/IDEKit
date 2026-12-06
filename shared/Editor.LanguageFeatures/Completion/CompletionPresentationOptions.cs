@@ -134,7 +134,7 @@ public sealed record CompletionPresentationOptions
 	/// A host that shows its interface in another language assigns a function that returns the translated words. The
 	/// function runs on the text area's thread, whenever a row or its name is read, and it returns non-blank text;
 	/// <see langword="null"/> or blank text falls back to the English words. It receives every kind except
-	/// <see cref="CompletionItemKind.Generic"/>, which neither the row nor the name words.
+	/// <see cref="CompletionItemKind.Generic"/>, which neither the row nor the announced name puts in words.
 	/// </para>
 	/// <para>
 	/// The setting applies to the rows that the default item mapping builds; an item factory of the host builds its own.

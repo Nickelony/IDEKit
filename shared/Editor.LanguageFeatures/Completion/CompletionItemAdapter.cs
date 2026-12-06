@@ -300,8 +300,8 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 
 	/// <summary>The documentation of the item as text, whatever its markup kind, or <see langword="null"/> without any.</summary>
 	/// <remarks>
-	/// The text of the item's documentation, whatever its markup kind. A binding with a completion tooltip reads
-	/// the kind from <see cref="Item"/> to render Markdown, so this value never carries it.
+	/// A binding with a completion tooltip reads the kind from <see cref="Item"/> to render Markdown, so this value
+	/// never carries it.
 	/// </remarks>
 	public object? Description => Item.Documentation?.Value;
 
