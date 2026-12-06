@@ -351,10 +351,14 @@ public sealed class NavigationHistory
 	/// <param name="begin">
 	/// Begins the step from the place the user is at, such as <see cref="BeginBack"/> or <see cref="BeginForward"/>;
 	/// a method that needs a snapshot, such as <see cref="BeginPreviousEdit"/>, is wrapped in a lambda that supplies it.
+	/// It runs on the thread of the caller.
 	/// </param>
-	/// <param name="captureHere">Reads the place the user is at now; it runs once for each step that begins.</param>
+	/// <param name="captureHere">
+	/// Reads the place the user is at now; it runs once for each step that begins, on the thread of the caller.
+	/// </param>
 	/// <param name="tryShowAsync">
 	/// Shows the target of a step, which may open a document, and returns <see langword="false"/> when it cannot be shown.
+	/// It starts on the thread of the caller, and the loop resumes there when its task completes.
 	/// </param>
 	/// <param name="cancellationToken">
 	/// A token that stops the navigation before a step begins and that <paramref name="tryShowAsync"/> receives.
@@ -367,8 +371,10 @@ public sealed class NavigationHistory
 	/// A delegate argument is <see langword="null"/>; the returned task is faulted with it.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">
-	/// <paramref name="cancellationToken"/> was canceled, or <paramref name="tryShowAsync"/> threw it; the step that was
-	/// pending is disposed, so the history stays as it was.
+	/// <paramref name="cancellationToken"/> was canceled, or <paramref name="tryShowAsync"/> threw it. The step that was
+	/// pending is disposed and undone, and a target that <paramref name="tryShowAsync"/> answered <see langword="false"/> for
+	/// before the cancel stays forgotten. A cancel that arrives while a target is shown and answered <see langword="false"/>
+	/// forgets nothing.
 	/// </exception>
 	/// <remarks>
 	/// <para>
@@ -408,6 +414,9 @@ public sealed class NavigationHistory
 
 				return true;
 			}
+
+			// A show that gave up because of the cancel did not find the document gone, so the history keeps its places.
+			cancellationToken.ThrowIfCancellationRequested();
 
 			if (target.DocumentUri is { } gone)
 				HandleDocumentDeleted(gone);

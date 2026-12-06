@@ -132,6 +132,38 @@ public sealed class NavigationHistoryNavigateAsyncTests
 	}
 
 	[TestMethod]
+	public async Task NavigateAsync_AShowThatGivesUpBecauseOfTheCancel_ForgetsNothing()
+	{
+		var host = new NavigationHistoryTestHost();
+
+		DocumentUri a = host.Open("a.lua");
+		DocumentUri b = host.Open("b.lua");
+
+		host.MoveTo(a, 10);
+		host.MoveTo(b, 20);
+
+		using var source = new CancellationTokenSource();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() =>
+			host.History.NavigateAsync(
+				host.History.BeginBack,
+				captureHere: () => At(b, 20),
+				tryShowAsync: async (_, _) =>
+				{
+					await source.CancelAsync();
+
+					// A host that answers false for a canceled show instead of throwing.
+					return false;
+				},
+				source.Token
+			)
+		);
+
+		Assert.IsTrue(host.History.CanGoBack, "The document of the place was not found gone.");
+		Assert.AreEqual(At(a, 10), host.GoBack(At(b, 20)));
+	}
+
+	[TestMethod]
 	public async Task NavigateAsync_ATokenCanceledWhileShowing_ThrowsAndAbandonsTheStep()
 	{
 		var host = new NavigationHistoryTestHost();

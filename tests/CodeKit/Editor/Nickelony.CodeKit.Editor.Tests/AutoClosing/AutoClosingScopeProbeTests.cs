@@ -198,16 +198,25 @@ public sealed class AutoClosingScopeProbeTests
 	[TestMethod]
 	public void CreateClassifier_QuestionsFromManyThreads_AllGetTheAnswerOfTheProbe()
 	{
-		const string Text = "x = \"s\" // c";
+		// Each line has its own scopes, so the probe has to rescan whenever another line is asked about.
+		const string Text = "a = \"s\" // c\nb = 'x' /* d */\n\"e\" -- f\n/* g\nh */ i";
 
 		Func<ITextSnapshot, int, AutoClosingScopeKinds> classifier = AutoClosingScopeProbe.CreateClassifier(s_syntax);
 		var snapshots = new StringTextSnapshot[] { new(Text), new(Text) };
-		var expected = new AutoClosingScopeProbe(snapshots[0], s_syntax);
+
+		// The expected answers come from a probe that one thread asks, before the workers start.
+		var expectedProbe = new AutoClosingScopeProbe(snapshots[0], s_syntax);
+		AutoClosingScopeKinds[] expected = [.. Enumerable.Range(0, Text.Length + 1).Select(expectedProbe.GetScopeAt)];
 
 		Parallel.For(
 			0,
-			2_000,
-			index => Assert.AreEqual(expected.GetScopeAt(index % (Text.Length + 1)), classifier(snapshots[index % 2], index % (Text.Length + 1)))
+			4_000,
+			index =>
+			{
+				int offset = (index * 7) % (Text.Length + 1);
+
+				Assert.AreEqual(expected[offset], classifier(snapshots[index % 2], offset), $"offset {offset}");
+			}
 		);
 	}
 

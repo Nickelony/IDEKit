@@ -100,6 +100,16 @@ public sealed class EditorContextDocumentTests
 	}
 
 	[TestMethod]
+	public void DocumentUri_FromAFunctionThatReturnsNull_Throws()
+	{
+		TextEditor editor = TestHost.CreateEditor("one");
+
+		using var document = new EditorContextDocument(editor.GetCodeEditor(), () => null!, () => true);
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => _ = document.DocumentUri);
+	}
+
+	[TestMethod]
 	public void Constructor_ANullUriFunction_Throws()
 	{
 		TextEditor editor = TestHost.CreateEditor("one");

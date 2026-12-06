@@ -339,7 +339,8 @@ bool went = await history.NavigateAsync(history.BeginBack, CaptureCurrentLocatio
 - **`NavigateAsync` runs the whole loop.** It begins a step from the place that `captureHere` returns, shows the
   target through `tryShowAsync`, and completes the step when that returns `true`. When it returns `false`, it
   calls `HandleDocumentDeleted` for the document of the target and begins again, and it returns `false` when no place is
-  left. A canceled token throws `OperationCanceledException` and leaves the history as it was. It runs on the thread
+  left. A canceled token throws `OperationCanceledException`, undoes the pending step, and forgets nothing for a show that gave
+  up because of the cancel; documents that earlier turns forgot stay forgotten. It runs on the thread
   of the caller and resumes there after each await, because the history is not thread-safe; call it on the UI thread.
 - **A step that does not complete changes nothing.** A host that cannot open the target disposes the step, and
   both lists are as they were. The host then calls `HandleDocumentDeleted` for a document that is gone or

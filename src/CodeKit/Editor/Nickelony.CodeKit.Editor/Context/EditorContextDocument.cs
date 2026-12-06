@@ -56,7 +56,8 @@ public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 	/// <param name="editor">The editor whose view the document captures.</param>
 	/// <param name="documentUri">
 	/// Returns the URI the host opened the document with now; it is read on each get of <see cref="DocumentUri"/>, so a
-	/// document that is renamed or saved under another name keeps its context document. The service calls it on its
+	/// document that is renamed or saved under another name keeps its context document. It must not return
+	/// <see langword="null"/>: the get then throws <see cref="InvalidOperationException"/>. The service calls it on its
 	/// dispatcher thread, during <see cref="EditorContextService.Capture"/>.
 	/// </param>
 	/// <param name="isActive">
@@ -107,7 +108,7 @@ public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 	public event EventHandler? Changed;
 
 	/// <inheritdoc/>
-	public DocumentUri DocumentUri => _documentUri();
+	public DocumentUri DocumentUri => _documentUri() ?? throw new InvalidOperationException("The URI function of the document returned null.");
 
 	/// <inheritdoc/>
 	public string? LanguageId { get; }
