@@ -104,7 +104,7 @@ public sealed class CommentContinuationPlannerTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			policy.GetEnterAction(
-				new IndentationRequest(PreviousLineText: null!, CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true)
+				new IndentationRequest(PreviousLineText: null!, CurrentLineText: string.Empty, IndentationUnit: "    ")
 			)
 		);
 	}
@@ -120,7 +120,7 @@ public sealed class CommentContinuationPlannerTests
 		var policy = new CommentContinuationPolicy(new StubPolicy(EnterAction.Indent), s_cLike);
 
 		EnterAction action = policy.GetEnterAction(
-			new IndentationRequest(PreviousLineText: "// then", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true)
+			new IndentationRequest(PreviousLineText: "// then", CurrentLineText: string.Empty, IndentationUnit: "    ")
 		);
 
 		Assert.AreEqual(EnterAction.None with { AppendText = "// " }, action);
@@ -136,8 +136,7 @@ public sealed class CommentContinuationPlannerTests
 			new IndentationRequest(
 				PreviousLineText: "        * factor;",
 				CurrentLineText: string.Empty,
-				IndentationUnit: "    ",
-				UseSmartIndent: true
+				IndentationUnit: "    "
 			)
 			{
 				Snapshot = new StringTextSnapshot(Document),
@@ -155,7 +154,7 @@ public sealed class CommentContinuationPlannerTests
 		const string Document = "/**\n * text";
 
 		EnterAction action = policy.GetEnterAction(
-			new IndentationRequest(PreviousLineText: " * text", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true)
+			new IndentationRequest(PreviousLineText: " * text", CurrentLineText: string.Empty, IndentationUnit: "    ")
 			{
 				Snapshot = new StringTextSnapshot(Document),
 				PreviousLineOffset = Document.IndexOf('\n') + 1,
@@ -171,22 +170,10 @@ public sealed class CommentContinuationPlannerTests
 		var policy = new CommentContinuationPolicy(new StubPolicy(EnterAction.Indent), s_cLike);
 
 		EnterAction action = policy.GetEnterAction(
-			new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: true)
+			new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: string.Empty, IndentationUnit: "    ")
 		);
 
 		Assert.AreEqual(EnterAction.Indent, action);
-	}
-
-	[TestMethod]
-	public void ThePolicy_WithSmartIndentOff_LeavesEveryLineToTheWrappedPolicy()
-	{
-		var policy = new CommentContinuationPolicy(new StubPolicy(EnterAction.None), s_cLike);
-
-		EnterAction action = policy.GetEnterAction(
-			new IndentationRequest(PreviousLineText: "// then", CurrentLineText: string.Empty, IndentationUnit: "    ", UseSmartIndent: false)
-		);
-
-		Assert.AreEqual(EnterAction.None, action);
 	}
 
 	[TestMethod]

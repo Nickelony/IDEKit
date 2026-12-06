@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// <summary>Describes the inputs required to compute the desired indentation for one line.</summary>
 /// <remarks>
 /// <para>
-/// Carries the two line texts, the indentation unit, and the smart-indent flag, so a policy derives what it needs
+/// Carries the two line texts and the indentation unit, so a policy derives what it needs
 /// from the same primitives as the consumer's strategy. <see cref="CurrentLineText"/> includes its leading whitespace;
 /// a <see langword="default"/> instance carries <see langword="null"/> text members.
 /// </para>
@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// leaves them unset, and such a rule then does not apply.
 /// </para>
 /// </remarks>
-public readonly record struct IndentationRequest(string PreviousLineText, string CurrentLineText, string IndentationUnit, bool UseSmartIndent)
+public readonly record struct IndentationRequest(string PreviousLineText, string CurrentLineText, string IndentationUnit)
 {
 	/// <summary>
 	/// The document that holds the previous line, or <see langword="null"/> when the host passes only the line texts.

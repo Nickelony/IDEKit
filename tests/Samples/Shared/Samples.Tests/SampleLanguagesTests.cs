@@ -57,7 +57,7 @@ public sealed class SampleLanguagesTests
 
 			policy
 				.GetEnterAction(
-					new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true)
+					new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: "", IndentationUnit: "    ")
 				)
 				.Kind
 		);
@@ -70,8 +70,7 @@ public sealed class SampleLanguagesTests
 					new IndentationRequest(
 						PreviousLineText: "local function f(a)",
 						CurrentLineText: "",
-						IndentationUnit: "    ",
-						UseSmartIndent: true
+						IndentationUnit: "    "
 					)
 				)
 				.Kind
@@ -82,7 +81,7 @@ public sealed class SampleLanguagesTests
 
 			policy
 				.GetEnterAction(
-					new IndentationRequest(PreviousLineText: "x = 1", CurrentLineText: "end", IndentationUnit: "    ", UseSmartIndent: true)
+					new IndentationRequest(PreviousLineText: "x = 1", CurrentLineText: "end", IndentationUnit: "    ")
 				)
 				.Kind
 		);
@@ -92,7 +91,7 @@ public sealed class SampleLanguagesTests
 
 			policy
 				.GetEnterAction(
-					new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: "end", IndentationUnit: "    ", UseSmartIndent: true)
+					new IndentationRequest(PreviousLineText: "if x then", CurrentLineText: "end", IndentationUnit: "    ")
 				)
 				.Kind
 		);
@@ -102,7 +101,7 @@ public sealed class SampleLanguagesTests
 
 			policy
 				.GetEnterAction(
-					new IndentationRequest(PreviousLineText: "--[[", CurrentLineText: "]]", IndentationUnit: "    ", UseSmartIndent: true)
+					new IndentationRequest(PreviousLineText: "--[[", CurrentLineText: "]]", IndentationUnit: "    ")
 				)
 				.Kind
 		);
@@ -112,7 +111,7 @@ public sealed class SampleLanguagesTests
 
 			policy
 				.GetEnterAction(
-					new IndentationRequest(PreviousLineText: "x = 1", CurrentLineText: "y = 2", IndentationUnit: "    ", UseSmartIndent: true)
+					new IndentationRequest(PreviousLineText: "x = 1", CurrentLineText: "y = 2", IndentationUnit: "    ")
 				)
 				.Kind
 		);

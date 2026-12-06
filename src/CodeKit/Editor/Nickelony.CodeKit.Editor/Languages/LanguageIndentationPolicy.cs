@@ -14,9 +14,6 @@ internal sealed class LanguageIndentationPolicy(LanguageIndentationRules? rules,
 {
 	public EnterAction GetEnterAction(in IndentationRequest request)
 	{
-		if (!request.UseSmartIndent)
-			return EnterAction.None;
-
 		foreach (LanguageOnEnterRule rule in onEnterRules)
 		{
 			if (Applies(rule, request))

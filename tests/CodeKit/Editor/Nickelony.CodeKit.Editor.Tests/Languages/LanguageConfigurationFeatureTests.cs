@@ -24,10 +24,10 @@ public sealed class LanguageConfigurationFeatureTests
 		}
 		""";
 
-	private static EnterAction Enter(IIndentationPolicy policy, string previous, string current = "", bool smart = true)
+	private static EnterAction Enter(IIndentationPolicy policy, string previous, string current = "")
 	{
 		return policy.GetEnterAction(
-			new IndentationRequest(PreviousLineText: previous, CurrentLineText: current, IndentationUnit: "    ", UseSmartIndent: smart)
+			new IndentationRequest(PreviousLineText: previous, CurrentLineText: current, IndentationUnit: "    ")
 		);
 	}
 
@@ -43,15 +43,6 @@ public sealed class LanguageConfigurationFeatureTests
 	[DataRow("x = 1", "--[[ text", EnterActionKind.LeaveUnchanged, DisplayName = "AnUnindentedLineIsKept")]
 	public void TheIndentationRules_ChooseTheActionOfALine(string previous, string current, EnterActionKind expected) =>
 		Assert.AreEqual(expected, Enter(LanguageConfigurationParser.Parse(Lua).CreateIndentationPolicy(), previous, current).Kind);
-
-	[TestMethod]
-	public void WithSmartIndentOff_TheRulesDoNotApply()
-	{
-		Assert.AreEqual(
-			EnterAction.None,
-			Enter(LanguageConfigurationParser.Parse(Lua).CreateIndentationPolicy(), "local function f()", smart: false)
-		);
-	}
 
 	[TestMethod]
 	public void AConfigurationWithNoRules_KeepsTheIndentation() =>
@@ -91,13 +82,13 @@ public sealed class LanguageConfigurationFeatureTests
 
 		IIndentationPolicy policy = LanguageConfigurationParser.Parse(json).CreateIndentationPolicy();
 
-		var withSnapshot = new IndentationRequest(PreviousLineText: "b", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true)
+		var withSnapshot = new IndentationRequest(PreviousLineText: "b", CurrentLineText: "", IndentationUnit: "    ")
 		{
 			Snapshot = new StringTextSnapshot("a\nb"),
 			PreviousLineOffset = 2,
 		};
 
-		var otherAbove = new IndentationRequest(PreviousLineText: "b", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true)
+		var otherAbove = new IndentationRequest(PreviousLineText: "b", CurrentLineText: "", IndentationUnit: "    ")
 		{
 			Snapshot = new StringTextSnapshot("c\nb"),
 			PreviousLineOffset = 2,
@@ -115,7 +106,7 @@ public sealed class LanguageConfigurationFeatureTests
 
 		IIndentationPolicy policy = LanguageConfigurationParser.Parse(json).CreateIndentationPolicy();
 
-		var request = new IndentationRequest(PreviousLineText: "b", CurrentLineText: "", IndentationUnit: "    ", UseSmartIndent: true)
+		var request = new IndentationRequest(PreviousLineText: "b", CurrentLineText: "", IndentationUnit: "    ")
 		{
 			Snapshot = new StringTextSnapshot("b"),
 			PreviousLineOffset = 0,
@@ -144,7 +135,7 @@ public sealed class LanguageConfigurationFeatureTests
 
 			policy
 				.GetEnterAction(
-					new IndentationRequest(PreviousLineText: null!, CurrentLineText: null!, IndentationUnit: "    ", UseSmartIndent: true)
+					new IndentationRequest(PreviousLineText: null!, CurrentLineText: null!, IndentationUnit: "    ")
 				)
 				.Kind
 		);

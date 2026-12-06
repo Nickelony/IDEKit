@@ -180,8 +180,7 @@ public static class PasteReindentPlanner
 				var question = new IndentationRequest(
 					PreviousLineText: previousText,
 					CurrentLineText: prefix + tail,
-					IndentationUnit: request.IndentationUnit,
-					UseSmartIndent: true
+					IndentationUnit: request.IndentationUnit
 				)
 				{
 					Snapshot = snapshot,

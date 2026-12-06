@@ -13,9 +13,9 @@ tabs count as indentation, as the [editor guide](EditorGuide.md#editor-conventio
 - **A policy returns an `EnterAction`, relative to the line above.** `Indent` and `Outdent` move the new line
   one unit from the indentation of the line above, `None` keeps it, and the strategy replaces the leading
   whitespace of the line with the result. `LeaveUnchanged` leaves the line untouched, whether a line break created it or
-  a range is re-indented, so a policy returns it for a line inside a multi-line literal. With
-  `IndentationRequest.UseSmartIndent` set to `false`, a policy returns `EnterAction.None` instead of applying
-  language rules.
+  a range is re-indented, so a policy returns it for a line inside a multi-line literal. A strategy whose host turns
+  smart indentation off applies `EnterAction.None` itself and does not ask the policy, so a policy needs no check
+  for it.
 - **`AppendText` and `IndentOutdent` apply only to a line that a line break created.** `AppendText` goes after
   the indentation of the new line, and a policy sets it on a preset, as in
   `EnterAction.None with { AppendText = " * " }`. `IndentOutdent` moves the text after the caret to a further

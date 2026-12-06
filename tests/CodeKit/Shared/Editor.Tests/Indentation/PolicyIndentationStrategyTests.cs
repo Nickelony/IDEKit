@@ -21,10 +21,11 @@ public sealed class PolicyIndentationStrategyTests
 {
 	private sealed class StubIndentationPolicy : IIndentationPolicy
 	{
+		public int Calls { get; private set; }
+
 		public EnterAction GetEnterAction(in IndentationRequest request)
 		{
-			if (!request.UseSmartIndent)
-				return EnterAction.None;
+			Calls++;
 
 			bool opens = request.PreviousLineText.TrimEnd().EndsWith("open", StringComparison.Ordinal);
 			bool closes = request.CurrentLineText.TrimStart().StartsWith("close", StringComparison.Ordinal);
@@ -104,6 +105,25 @@ public sealed class PolicyIndentationStrategyTests
 		strategy.IndentLine(document, document.GetLineByNumber(2));
 
 		Assert.AreEqual("if value open\r\n", document.Text);
+	}
+
+	[TestMethod]
+	public void IndentLine_SmartIndentPredicateFalse_AppliesNoneWithoutAskingThePolicy()
+	{
+		var policy = new StubIndentationPolicy();
+
+		var strategy = new PolicyIndentationStrategy(
+			new TextEditorOptions { ConvertTabsToSpaces = true, IndentationSize = 4 },
+			policy,
+			shouldUseSmartIndent: (_, _) => false
+		);
+
+		var document = new TextDocument("  if value open\r\nx");
+
+		strategy.IndentLine(document, document.GetLineByNumber(2));
+
+		Assert.AreEqual(0, policy.Calls, "A line that is not indented smartly never reaches the policy.");
+		Assert.AreEqual("  if value open\r\n  x", document.Text, "The line takes the indentation of the line above.");
 	}
 
 	[TestMethod]

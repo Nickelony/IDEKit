@@ -19,6 +19,8 @@ Nickelony.CodeKit.Editor.FindReplace.IFindHost.TryContinueInOtherDocumentAsync(N
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ExtraCaretOffsets.get -> System.Collections.Generic.IReadOnlyList<int>?
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ExtraCaretOffsets.init -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LiteralLineNumbers.get -> System.Collections.Generic.IReadOnlySet<int>!
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Deconstruct(out string! PreviousLineText, out string! CurrentLineText, out string! IndentationUnit) -> void
+Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationRequest(string! PreviousLineText, string! CurrentLineText, string! IndentationUnit) -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.OutputLink(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.Range.get -> Nickelony.CodeKit.Text.TextRange
@@ -545,10 +547,8 @@ Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlanner
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.CurrentLineText.get -> string!
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.CurrentLineText.init -> void
-Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Deconstruct(out string! PreviousLineText, out string! CurrentLineText, out string! IndentationUnit, out bool UseSmartIndent) -> void
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Equals(Nickelony.CodeKit.Editor.Indentation.IndentationRequest other) -> bool
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationRequest() -> void
-Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationRequest(string! PreviousLineText, string! CurrentLineText, string! IndentationUnit, bool UseSmartIndent) -> void
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationUnit.get -> string!
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationUnit.init -> void
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.PreviousLineOffset.get -> int
@@ -557,8 +557,6 @@ Nickelony.CodeKit.Editor.Indentation.IndentationRequest.PreviousLineText.get -> 
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.PreviousLineText.init -> void
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot?
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Snapshot.init -> void
-Nickelony.CodeKit.Editor.Indentation.IndentationRequest.UseSmartIndent.get -> bool
-Nickelony.CodeKit.Editor.Indentation.IndentationRequest.UseSmartIndent.init -> void
 Nickelony.CodeKit.Editor.Indentation.LineTextOperations
 Nickelony.CodeKit.Editor.Indentation.WhitespaceOperations
 Nickelony.CodeKit.Editor.LineEditing.LineEditKind

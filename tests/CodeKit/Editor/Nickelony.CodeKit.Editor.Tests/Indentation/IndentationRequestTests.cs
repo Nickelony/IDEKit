@@ -4,7 +4,7 @@ namespace Nickelony.CodeKit.Editor.Tests;
 public sealed class IndentationRequestTests
 {
 	[TestMethod]
-	public void IndentationRequest_Default_CarriesNullTextAndDisabledSmartIndent()
+	public void IndentationRequest_Default_CarriesNullText()
 	{
 		// A default instance carries null text members even though they are annotated non-nullable;
 		// hosts always construct the request from live line text.
@@ -13,6 +13,5 @@ public sealed class IndentationRequestTests
 		Assert.IsNull(request.PreviousLineText);
 		Assert.IsNull(request.CurrentLineText);
 		Assert.IsNull(request.IndentationUnit);
-		Assert.IsFalse(request.UseSmartIndent);
 	}
 }
