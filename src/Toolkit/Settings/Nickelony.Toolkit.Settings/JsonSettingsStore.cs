@@ -392,7 +392,7 @@ public sealed class JsonSettingsStore<T>
 		SavePayload payload = CreatePayload(normalized);
 
 		// The store keeps a copy of its own, so a later change of the caller's document never reaches Current.
-		// A store of the plain form copies from the bytes it just wrote, which spares a second serialization.
+		// A store of the plain form copies from the bytes it wrote, which spares a second serialization.
 		T held = payload.Content is { } written && !_codec.UsesObjectForm ? _codec.CloneFrom(written) : _codec.Clone(normalized);
 
 		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
