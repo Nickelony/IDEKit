@@ -251,6 +251,25 @@ public sealed class ThreeWayMergerTests
 	}
 
 	[TestMethod]
+	public void Merge_WithABudgetPastTheRangeOfTheClock_MeansNoLimit()
+	{
+		string[] prefix = DiffTestHelpers.Lines(100, "prefix");
+		string[] suffix = DiffTestHelpers.Lines(100, "suffix");
+
+		string[] baseLines = [.. prefix, .. DiffTestHelpers.Lines(2_000, "old"), .. suffix];
+		string[] current = [.. prefix, .. DiffTestHelpers.Lines(2_000, "ours"), .. suffix];
+		string[] incoming = [.. prefix, .. DiffTestHelpers.Lines(2_000, "theirs"), .. suffix];
+
+		foreach (TimeSpan budget in new[] { TimeSpan.MaxValue, Timeout.InfiniteTimeSpan })
+		{
+			MergeResult result = ThreeWayMerger.Merge(baseLines, current, incoming, new MergeOptions { MaxComputationTime = budget });
+
+			Assert.IsFalse(result.HitTimeout, budget.ToString());
+			Assert.HasCount(1, result.Conflicts);
+		}
+	}
+
+	[TestMethod]
 	public void Merge_WithoutOptions_UsesTheDefaultBudgetAndReportsNoTimeoutForASmallMerge()
 	{
 		Assert.IsFalse(ThreeWayMerger.Merge("a\nb\n", "A\nb\n", "a\nB\n").HitTimeout);
