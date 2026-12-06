@@ -767,6 +767,79 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	[DataRow(true, true, true)]
+	[DataRow(true, false, false)]
+	[DataRow(false, true, false)]
+	[DataRow(false, false, false)]
+	public async Task RestartServerAsync_RestartsEveryMemberAndIsReadyWhenEveryMemberIs(bool first, bool second, bool expected)
+	{
+		StubFeatureProvider firstMember = Member().Answer("RestartServerAsync", first);
+		StubFeatureProvider secondMember = Member().Answer("RestartServerAsync", second);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([firstMember, secondMember]);
+
+		Assert.AreEqual(expected, await composite.RestartServerAsync(TestContext.CancellationToken));
+		Assert.Contains("RestartServerAsync", firstMember.Calls);
+		Assert.Contains("RestartServerAsync", secondMember.Calls);
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_AMemberThatThrows_CountsAsNotReadyAndHidesNothingOfTheOther()
+	{
+		StubFeatureProvider broken = Member().Fail("RestartServerAsync", new InvalidOperationException("The member failed."));
+		StubFeatureProvider healthy = Member().Answer("RestartServerAsync", true);
+
+		using var logger = new RecordingLogger();
+		using var composite = new CompositeLanguageServerFeatureProvider([broken, healthy], logger: logger);
+
+		Assert.IsFalse(await composite.RestartServerAsync(TestContext.CancellationToken));
+		Assert.Contains("RestartServerAsync", healthy.Calls);
+		Assert.IsTrue(logger.HasEntryAtLeast(Microsoft.Extensions.Logging.LogLevel.Warning));
+	}
+
+	[TestMethod]
+	public async Task RestartServerAsync_WithoutAMember_IsNotReady()
+	{
+		using var composite = new CompositeLanguageServerFeatureProvider([]);
+
+		Assert.IsFalse(await composite.RestartServerAsync(TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task SetTraceAsync_TellsEveryMemberTheLevelEvenWhenOneThrows()
+	{
+		StubFeatureProvider broken = Member().Fail("SetTraceAsync", new InvalidOperationException("The member failed."));
+		StubFeatureProvider healthy = Member();
+		ServerTraceMode? received = null;
+
+		healthy.Handle(
+			"SetTraceAsync",
+			arguments =>
+			{
+				received = (ServerTraceMode)arguments[0]!;
+				return Task.CompletedTask;
+			}
+		);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([broken, healthy], logger: new RecordingLogger());
+
+		await composite.SetTraceAsync(ServerTraceMode.Verbose, TestContext.CancellationToken);
+
+		Assert.AreEqual(ServerTraceMode.Verbose, received);
+	}
+
+	[TestMethod]
+	public async Task SetTraceAsync_WithAnUndefinedLevel_Throws()
+	{
+		StubFeatureProvider member = Member();
+
+		using var composite = new CompositeLanguageServerFeatureProvider([member]);
+
+		await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() => composite.SetTraceAsync((ServerTraceMode)99, TestContext.CancellationToken));
+		Assert.DoesNotContain("SetTraceAsync", member.Calls);
+	}
+
+	[TestMethod]
 	public async Task AddWorkspaceFolderAsync_TellsEveryMemberAndReportsAppliedWhenOneTookTheFolder()
 	{
 		StubFeatureProvider refusing = Member();

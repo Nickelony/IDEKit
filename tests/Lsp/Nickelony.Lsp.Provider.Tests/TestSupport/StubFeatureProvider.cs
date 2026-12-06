@@ -37,7 +37,8 @@ internal sealed class StubFeatureProvider
 		ICodeLensResolver,
 		IInlayHintResolver,
 		IDocumentLinkResolver,
-		IWorkspaceSymbolResolver
+		IWorkspaceSymbolResolver,
+		ILanguageServerLifecycleTarget
 {
 	private readonly Dictionary<string, Func<object?[], object?>> _handlers = new(StringComparer.Ordinal);
 	private readonly List<string> _calls = [];
@@ -250,6 +251,12 @@ internal sealed class StubFeatureProvider
 
 	public Task<WorkspaceFolderChangeOutcome> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default) =>
 		Run(nameof(AddWorkspaceFolderAsync), [folderPath, cancellationToken], Task.FromResult(WorkspaceFolderChangeOutcome.Unavailable));
+
+	public Task<bool> RestartServerAsync(CancellationToken cancellationToken = default) =>
+		Run(nameof(RestartServerAsync), [cancellationToken], Task.FromResult(false));
+
+	public Task SetTraceAsync(ServerTraceMode level, CancellationToken cancellationToken = default) =>
+		Run(nameof(SetTraceAsync), [level, cancellationToken], Task.CompletedTask);
 
 	public Task<WorkspaceFolderChangeOutcome> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default) =>
 		Run(nameof(RemoveWorkspaceFolderAsync), [folderPath, cancellationToken], Task.FromResult(WorkspaceFolderChangeOutcome.Unavailable));

@@ -39,6 +39,27 @@ public sealed class LanguageServerFeatureProviderDocumentRequestTests
 	}
 
 	[TestMethod]
+	public async Task SendDocumentRequestAsync_ThroughTheTargetInterface_SendsTheSameRequest()
+	{
+		string filePath = TestPaths.Script("test.test");
+
+		using var client = new FakeStatefulLanguageServerClient();
+		client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(JsonSerializer.SerializeToElement(new { lines = 2, line = 0 }));
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		// A language package holds the interface, so a test hands it a fake and the provider serves it unchanged.
+		IDocumentRequestTarget target = provider;
+
+		(int Lines, string Line)? answer = await target.SendDocumentRequestAsync(
+			DescribeRequest(TestDocumentUris.Of(filePath), "first\nsecond", offset: 1),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual((2, "first"), answer);
+	}
+
+	[TestMethod]
 	public async Task SendDocumentRequestAsync_SynchronizesTheDocumentSendsTheRequestAndParsesTheAnswer()
 	{
 		string filePath = TestPaths.Script("test.test");

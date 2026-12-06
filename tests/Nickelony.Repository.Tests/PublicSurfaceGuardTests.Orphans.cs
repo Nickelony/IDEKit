@@ -1471,6 +1471,12 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Provider: ClientInfo", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
 
 		(
+			"Lsp.Provider: ILanguageServerLifecycleTarget",
+			"scenario: A host that holds the provider interface tests for the target to offer a restart command (ConsumerIntegration)."
+		),
+
+
+		(
 			"Lsp.Provider: ProtocolPositionConversion",
 			"scenario: A host that holds a protocol position converts it to and from the text model (TextGuide)."
 		),

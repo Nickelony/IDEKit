@@ -326,7 +326,8 @@ for the features that return those shapes. The provider is sealed and the reques
 language package gets the features as they are.
 
 A language package sends a request that only its server defines, such as a vendor extension about a document,
-through `LanguageServerFeatureProvider.SendDocumentRequestAsync`. The member takes a
+through `SendDocumentRequestAsync`, which `LanguageServerFeatureProvider` implements for `IDocumentRequestTarget`, so a
+package takes the interface and a test hands it a fake. The member takes a
 `DocumentRequest<TResult>`. It holds the document, the method, a delegate that builds the parameters, a
 delegate that parses the JSON result, and the fallback value:
 

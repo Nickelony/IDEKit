@@ -48,7 +48,9 @@ public sealed partial class LanguageServerFeatureProvider
 		IWorkspaceFolderTarget,
 		IWillSaveTarget,
 		IFileOperationTarget,
-		ISemanticTokensRangeTarget
+		ISemanticTokensRangeTarget,
+		IDocumentRequestTarget,
+		ILanguageServerLifecycleTarget
 {
 	/// <inheritdoc/>
 	/// <remarks>
@@ -743,24 +745,7 @@ public sealed partial class LanguageServerFeatureProvider
 		}
 	}
 
-	/// <summary>
-	/// Sends a server-specific request about a document, such as an extension that the language server defines.
-	/// </summary>
-	/// <typeparam name="TResult">The type of the parsed answer.</typeparam>
-	/// <param name="request">
-	/// The method, the document and the delegates that build the parameters and parse the answer.
-	/// </param>
-	/// <param name="cancellationToken">A token that can cancel the request.</param>
-	/// <returns>
-	/// The answer that <see cref="DocumentRequest{TResult}.ParseResponse"/> parsed, or its fallback value.
-	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> is canceled.</exception>
-	/// <remarks>
-	/// The request takes the path of the built-in requests: it starts a stopped server, synchronizes the document
-	/// before it sends, waits its turn on the document's lane and runs under the request timeout
-	/// and the restart policy. A document whose scheme the profile does not serve returns the fallback value.
-	/// </remarks>
+	/// <inheritdoc/>
 	public Task<TResult> SendDocumentRequestAsync<TResult>(DocumentRequest<TResult> request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);

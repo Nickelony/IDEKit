@@ -195,7 +195,10 @@ sentence of the provider unless the profile sets `RestartLimitReachedFailureMess
 A host that offers a restart after a persistent failure calls `RestartServerAsync` on the provider: it ends
 the running session, clears the restart budget and the count of failed starts, and starts the server again
 with the tracked documents opened on the new session, so the provider is not recreated. The call returns
-whether the server is ready afterwards, and a failure of the new start is reported again.
+whether the server is ready afterwards, and a failure of the new start is reported again. A host that holds the
+`ILanguageServerFeatureProvider` interface tests for `ILanguageServerLifecycleTarget`, which
+`LanguageServerFeatureProvider` implements with `RestartServerAsync` and `SetTraceAsync`, and the composite provider
+implements by telling each member that does.
 
 `Exception` holds the cause of the failed attempt, when there was one: the exception of the transport for a launch
 or connect failure, a `LanguageServerConnectionUnavailableException` for a server that exits or a connection that

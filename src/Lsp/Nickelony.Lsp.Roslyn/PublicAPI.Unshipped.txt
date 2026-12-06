@@ -19,6 +19,7 @@ Nickelony.Lsp.Roslyn.RoslynLanguageServerProfileFactory
 Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider
 Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider.GetOnTypeFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Editing.TextEdit!>?>!
 Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider.RoslynOnTypeFormattingProvider(Nickelony.Lsp.Provider.LanguageServerFeatureProvider! provider) -> void
+Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider.RoslynOnTypeFormattingProvider(Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingProvider! provider, Nickelony.Lsp.Provider.IDocumentRequestTarget! target) -> void
 Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<char>!
 override Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.Equals(object? obj) -> bool
 override Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.GetHashCode() -> int

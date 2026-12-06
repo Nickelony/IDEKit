@@ -107,7 +107,9 @@ zero. The [debouncer](ProviderRequestsInternals.md#documentrefreshdebouncer) own
 
 The lifecycle limits are options too. After `MaxConsecutiveStartupFailures` startup failures in a row, or
 `MaxServerRestarts` restarts in `ServerRestartWindow`, the provider stays failed until `RestartServerAsync`
-starts the server again or the provider is recreated.
+starts the server again or the provider is recreated. `RestartServerAsync` and `SetTraceAsync` belong to
+`ILanguageServerLifecycleTarget`, so a host that holds only the `ILanguageServerFeatureProvider` interface reaches them
+by testing for it.
 
 ## Host hooks
 

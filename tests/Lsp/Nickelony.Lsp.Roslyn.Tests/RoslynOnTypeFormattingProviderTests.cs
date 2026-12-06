@@ -132,6 +132,52 @@ public sealed class RoslynOnTypeFormattingProviderTests
 	public void Constructor_WithoutAProvider_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new RoslynOnTypeFormattingProvider(null!));
 
 	[TestMethod]
+	public void Constructor_WithAProviderAndATarget_ThrowsForAMissingArgument()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => new RoslynOnTypeFormattingProvider(null!, new RecordingTarget()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new RoslynOnTypeFormattingProvider(new RecordingWrapped(), null!));
+	}
+
+	[TestMethod]
+	public async Task GetOnTypeFormattingEditsAsync_WithAProviderAndATarget_SendsTheAutoInsertRequestThroughTheTarget()
+	{
+		var wrapped = new RecordingWrapped();
+		var target = new RecordingTarget();
+
+		var roslyn = new RoslynOnTypeFormattingProvider(wrapped, target);
+
+		Assert.IsNull(await AskAsync(roslyn, '/'));
+
+		Assert.AreEqual(AutoInsertMethod, Assert.ContainsSingle(target.Requested));
+		Assert.AreEqual(0, wrapped.Asked);
+
+		// Any other character goes to the wrapped provider, and the target hears nothing.
+		Assert.IsNull(await AskAsync(roslyn, ';'));
+
+		Assert.AreEqual(1, wrapped.Asked);
+		Assert.HasCount(1, target.Requested);
+	}
+
+	[TestMethod]
+	public void TriggerCharacters_WhenTheWrappedProviderListsNone_AreTheAutoInsertCharactersAlone()
+	{
+		IOnTypeFormattingTriggerCharacters characters = new RoslynOnTypeFormattingProvider(new RecordingWrapped(), new RecordingTarget());
+
+		Assert.AreSequenceEqual(RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters, characters.TriggerCharacters);
+	}
+
+	[TestMethod]
+	public void TriggerCharacters_WhenTheWrappedProviderListsSome_JoinTheAutoInsertCharacters()
+	{
+		IOnTypeFormattingTriggerCharacters characters = new RoslynOnTypeFormattingProvider(
+			new RecordingWrappedWithCharacters(),
+			new RecordingTarget()
+		);
+
+		Assert.AreSequenceEqual([.. RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters, ';'], characters.TriggerCharacters);
+	}
+
+	[TestMethod]
 	public async Task GetOnTypeFormattingEditsAsync_WithoutARequest_Throws()
 	{
 		using FakeStatefulLanguageServerClient client = CreateClient(SkeletonAnswer, out _);
@@ -221,6 +267,35 @@ public sealed class RoslynOnTypeFormattingProviderTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Source);
 
 		return provider;
+	}
+
+	// A target that records the method of each request and answers the fallback value, without a server.
+	private sealed class RecordingTarget : IDocumentRequestTarget
+	{
+		internal List<string> Requested { get; } = [];
+
+		public Task<TResult> SendDocumentRequestAsync<TResult>(DocumentRequest<TResult> request, CancellationToken cancellationToken = default)
+		{
+			Requested.Add(request.Method);
+			return Task.FromResult(request.FallbackValue);
+		}
+	}
+
+	// A wrapped provider that is no LanguageServerFeatureProvider and lists no trigger characters.
+	private class RecordingWrapped : IOnTypeFormattingProvider
+	{
+		internal int Asked { get; private set; }
+
+		public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
+		{
+			Asked++;
+			return Task.FromResult<IReadOnlyList<TextEdit>?>(null);
+		}
+	}
+
+	private sealed class RecordingWrappedWithCharacters : RecordingWrapped, IOnTypeFormattingTriggerCharacters
+	{
+		public IReadOnlyList<char> TriggerCharacters { get; } = ['/', ';'];
 	}
 
 	private Task<IReadOnlyList<TextEdit>?> AskAsync(RoslynOnTypeFormattingProvider provider, char character)
