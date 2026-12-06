@@ -121,7 +121,7 @@ Each call takes a token, so that a view that waits learns when the coordinator s
 - **The stop cancels every token.** `StopAsync` cancels the token of the coordinator before it waits for the active
   operations, so a view that passes its token on ends the call, and the operation and the stop end with it. A view
   that ignores the token still holds the stop. A view ends a canceled call by throwing `OperationCanceledException` while
-  its token is canceled. Where the store was already changed (a refresh, an acknowledgement or a release), the operation
+  its token is canceled. Where the store was already changed (a refresh, an acknowledgment or a release), the operation
   reports that view as an issue of kind `Failed` whose failure has the code `Canceled` and keeps the exception. A lease
   acquisition canceled that way, before the store was reached, ends the delete, the folder delete or the folder rename with
   its own `Canceled` outcome after the leases are rolled back, and the canceled acquisition names no failed view.
