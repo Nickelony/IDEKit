@@ -8,8 +8,8 @@ namespace Nickelony.Toolkit.Docking.Dock.Avalonia;
 /// them back, so a host stores the panels as a string, as it stores the panels of the AvalonDock adapter.
 /// </summary>
 /// <remarks>
-/// The text is a JSON array of records with camelCase keys. A key is read in any case, and the former key
-/// <c>size</c> of a share is still read.
+/// The text is a JSON array of records with camelCase keys, which the attributes of <see cref="DockedPanelState"/> name.
+/// A key is read in any case, and the former key <c>size</c> of a share is still read.
 /// </remarks>
 internal static class DockedPanelStateText
 {
@@ -37,6 +37,6 @@ internal static class DockedPanelStateText
 	}
 }
 
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, PropertyNameCaseInsensitive = true)]
+[JsonSourceGenerationOptions(PropertyNameCaseInsensitive = true)]
 [JsonSerializable(typeof(IReadOnlyList<DockedPanelState>))]
 internal sealed partial class DockedPanelStateSerialization : JsonSerializerContext;

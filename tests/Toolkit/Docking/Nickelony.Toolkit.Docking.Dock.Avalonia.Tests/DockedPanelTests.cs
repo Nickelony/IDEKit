@@ -9,8 +9,6 @@ namespace Nickelony.Toolkit.Docking.Dock.Avalonia.Tests;
 [TestClass]
 public sealed class DockedPanelTests
 {
-	private static readonly JsonSerializerOptions s_camelCase = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-
 	private static string TextOf(IReadOnlyList<DockedPanelState> states) => DockedPanelStateText.Write(states);
 
 	private static IReadOnlyList<DockedPanelState> SavedBy(EditorDockPresenter presenter) => DockedPanelStateText.Read(presenter.CapturePanels());
@@ -148,7 +146,7 @@ public sealed class DockedPanelTests
 	[DataRow(true, false)]
 	[DataRow(false, true)]
 	[DataRow(true, true)]
-	public async Task RestorePanels_AStateSavedUnderTheFormerSizeKey_TakesItsValueAsTheShare(bool alsoHoldsShare, bool camelCase)
+	public async Task RestorePanels_AStateSavedUnderTheFormerSizeKey_TakesItsValueAsTheShare(bool alsoHoldsShare, bool pascalCase)
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>
 		{
@@ -158,8 +156,6 @@ public sealed class DockedPanelTests
 				new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left, Share = 0.2 }
 			);
 
-			// The text of an earlier version holds the keys in the case of its serializer, and a key is read in either case.
-			JsonSerializerOptions options = camelCase ? s_camelCase : JsonSerializerOptions.Default;
 			var state = new DockedPanelState
 			{
 				Id = "explorer",
@@ -168,12 +164,16 @@ public sealed class DockedPanelTests
 				Size = 0.4,
 			};
 
-			JsonNode file = JsonSerializer.SerializeToNode(state, options)!;
+			JsonObject file = JsonSerializer.SerializeToNode(state)!.AsObject();
 
 			if (!alsoHoldsShare)
-				_ = file.AsObject().Remove(camelCase ? "share" : "Share");
+				_ = file.Remove("share");
 
-			Assert.IsNotNull(file[camelCase ? "size" : "Size"]);
+			Assert.IsNotNull(file["size"]);
+
+			// The text of an earlier version holds the keys in the case of its serializer, and a key is read in either case.
+			if (pascalCase)
+				file = new JsonObject(file.Select(static pair => KeyValuePair.Create(char.ToUpperInvariant(pair.Key[0]) + pair.Key[1..], pair.Value?.DeepClone())));
 
 			// A file that holds both keys is read by the former one, as the file of a version before the rename holds only that.
 			scene.Presenter.RestorePanels(new JsonArray(file).ToJsonString());

@@ -15,12 +15,15 @@ internal sealed record DockedPanelState
 	internal const double DefaultShare = 0.2;
 
 	/// <summary>The <see cref="DockedPanel.Id"/> of the panel.</summary>
+	[JsonPropertyName("id")]
 	public string Id { get; init; } = string.Empty;
 
 	/// <summary>The edge the panel stands on.</summary>
+	[JsonPropertyName("side")]
 	public DockedPanelSide Side { get; init; } = DockedPanelSide.Left;
 
 	/// <summary>The share of the dock that the panel takes.</summary>
+	[JsonPropertyName("share")]
 	public double Share { get; init; } = DefaultShare;
 
 	/// <summary>
@@ -28,10 +31,12 @@ internal sealed record DockedPanelState
 	/// <see cref="EditorDockPresenter.RestorePanels"/> reads it whenever it is present.
 	/// A save never writes it.
 	/// </summary>
+	[JsonPropertyName("size")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public double? Size { get; init; }
 
 	/// <summary>Whether the panel is shown.</summary>
+	[JsonPropertyName("isVisible")]
 	public bool IsVisible { get; init; } = true;
 
 	// What a restore reads: the share that a file saved under the former name holds, or else the share.
