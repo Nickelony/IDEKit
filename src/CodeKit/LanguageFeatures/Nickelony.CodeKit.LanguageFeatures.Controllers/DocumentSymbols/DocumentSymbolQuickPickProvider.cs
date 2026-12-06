@@ -111,7 +111,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 	// The entries list parents before their children, so the last entry whose extent holds the caret is the innermost one.
 	private static string? FindSymbolAtCaret(CodeEditor target, IReadOnlyList<OutlineEntry> entries)
 	{
-		var caret = new TextPosition(target.CaretLineNumber - 1, target.CaretColumnNumber - 1);
+		TextPosition caret = target.Caret;
 		string? key = null;
 
 		for (int index = 0; index < entries.Count; index++)

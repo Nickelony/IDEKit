@@ -29,7 +29,7 @@ internal sealed class FakeCodeEditor(params int[] lineLengths) : CodeEditor
 
 	/// <summary>
 	/// The calls in order: <c>move:</c> with the line and the column, <c>select:</c> with the range,
-	/// <c>reveal:</c> with the line, <c>save</c> or <c>restore</c>.
+	/// <c>reveal:</c> with the line, <c>set:</c> with the offset and the length, <c>save</c> or <c>restore</c>.
 	/// </summary>
 	public List<string> Log { get; } = [];
 
@@ -117,7 +117,7 @@ internal sealed class FakeCodeEditor(params int[] lineLengths) : CodeEditor
 
 	public override int GetLineLength(int lineNumber) => lineLengths[lineNumber - 1];
 
-	public override void SetSelection(int offset, int length) => throw new NotSupportedException();
+	public override void SetSelection(int offset, int length) => Log.Add($"set:{offset}:{length}");
 
 	public override void MoveCaret(int lineNumber, int columnNumber)
 	{

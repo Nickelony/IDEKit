@@ -293,7 +293,7 @@ public sealed class EditorCommandFactory
 	{
 		(DocumentUri uri, CodeEditor target) = await RequireTargetAsync(arguments.Path, cancellationToken).ConfigureAwait(true);
 
-		var caret = new TextPosition(target.CaretLineNumber - 1, target.CaretColumnNumber - 1);
+		TextPosition caret = target.Caret;
 
 		return new EditorLocationReading(EditorPathResolver.PathOf(uri), new TextPositionRange(caret, caret));
 	}
@@ -305,7 +305,7 @@ public sealed class EditorCommandFactory
 		var position = new TextPosition(arguments.Line, arguments.Character);
 
 		ValidatePosition(target, position, "the position");
-		target.MoveCaret(position.Line + 1, position.Character + 1);
+		target.MoveCaret(position);
 
 		return new EditorLocationReading(EditorPathResolver.PathOf(uri), new TextPositionRange(position, position));
 	}

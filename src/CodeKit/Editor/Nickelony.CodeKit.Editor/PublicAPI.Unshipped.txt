@@ -1362,6 +1362,7 @@ abstract Nickelony.CodeKit.Editor.CodeEditor.TextEdited -> System.EventHandler<N
 abstract Nickelony.CodeKit.Editor.CodeEditor.TextLength.get -> int
 abstract Nickelony.CodeKit.Editor.CodeEditor.UseLineTerminator(Nickelony.Toolkit.TextFiles.LineTerminator terminator) -> System.IDisposable!
 abstract Nickelony.CodeKit.Editor.CodeEditor.VisibleLines.get -> (int First, int Last)?
+virtual Nickelony.CodeKit.Editor.CodeEditor.MoveCaret(Nickelony.CodeKit.Text.TextPosition position) -> void
 virtual Nickelony.CodeKit.Editor.CodeEditor.RestoreView() -> void
 virtual Nickelony.CodeKit.Editor.CodeEditor.SaveView() -> void
 Nickelony.CodeKit.Editor.Comments.BlockCommentService
@@ -1590,6 +1591,8 @@ static Nickelony.CodeKit.Editor.Problems.ProblemTrackerOptions.operator ==(Nicke
 virtual Nickelony.CodeKit.Editor.Output.OutputLinkTarget.EqualityContract.get -> System.Type!
 virtual Nickelony.CodeKit.Editor.Output.OutputLinkTarget.Equals(Nickelony.CodeKit.Editor.Output.OutputLinkTarget? other) -> bool
 virtual Nickelony.CodeKit.Editor.Output.OutputLinkTarget.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual Nickelony.CodeKit.Editor.CodeEditor.Caret.get -> Nickelony.CodeKit.Text.TextPosition
+virtual Nickelony.CodeKit.Editor.CodeEditor.SetSelection(Nickelony.CodeKit.Text.TextRange range) -> void
 ~override Nickelony.CodeKit.Editor.Output.OutputLink.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Output.OutputLink.ToString() -> string
 ~override Nickelony.CodeKit.Editor.Problems.ProblemCounts.Equals(object obj) -> bool

@@ -31,7 +31,7 @@ internal static class ViewPreservingEditApplier
 		{
 			EditorSelection after = EditorSelectionMapper.Map(edits: preparedEdits, before, caretLineNumber, editedText: editor.CaptureSnapshot());
 
-			editor.SetSelection(after.Selection.Offset, after.Selection.Length);
+			editor.SetSelection(after.Selection);
 			editor.CaretOffset = after.CaretOffset;
 		}
 

@@ -70,7 +70,7 @@ public static class SelectionRangeControllerFactory
 		{
 			GetText = () => editor.Text,
 			GetSelection = () => editor.Selection,
-			SetSelection = range => editor.SetSelection(range.Offset, range.Length),
+			SetSelection = editor.SetSelection,
 			Detach = Detach,
 		};
 

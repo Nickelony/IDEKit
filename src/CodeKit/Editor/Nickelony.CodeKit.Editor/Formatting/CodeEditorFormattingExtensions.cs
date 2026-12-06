@@ -78,7 +78,7 @@ public static class CodeEditorFormattingExtensions
 		if (!changed)
 			return false;
 
-		editor.SetSelection(after.Selection.Offset, after.Selection.Length);
+		editor.SetSelection(after.Selection);
 		editor.CaretOffset = after.CaretOffset;
 
 		return true;

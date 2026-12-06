@@ -324,7 +324,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 		)
 		{
 			tabs.ActivePane = opened;
-			opened.CodeEditor.MoveCaret(range.Start.Line + 1, range.Start.Character + 1);
+			opened.CodeEditor.MoveCaret(range.Start);
 		}
 	}
 

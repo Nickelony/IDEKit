@@ -110,7 +110,7 @@ foreach (OutputLink link in scanner.Scan("src/Game.cs(12,5): error CS0103: The n
     {
         // The host opens the document in an editor, then moves the caret to the place the output names.
         CodeEditor editor = host.OpenEditor(file.DocumentUri);
-        editor.MoveCaret(position.Line + 1, position.Character + 1);
+        editor.MoveCaret(position);
     }
 }
 ```
