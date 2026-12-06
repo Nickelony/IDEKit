@@ -17,12 +17,18 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public sealed record WorkspaceSymbolPayload
 {
-	/// <summary>The display name of the symbol.</summary>
+	/// <summary>
+	/// The display name of the symbol, which is never <see langword="null"/> on an entry read
+	/// through <see cref="WorkspaceSymbolResponse"/> and <see langword="null"/> only in a payload read or built alone.
+	/// </summary>
 	[JsonPropertyName("name")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? Name { get; init; }
 
-	/// <summary>The protocol symbol kind.</summary>
+	/// <summary>
+	/// The protocol symbol kind, which is zero when the server sent no kind;
+	/// <see cref="WorkspaceSymbolResponse"/> skips an entry without one.
+	/// </summary>
 	[JsonPropertyName("kind")]
 	public SymbolKind Kind { get; init; }
 

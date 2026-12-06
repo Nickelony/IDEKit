@@ -11,7 +11,10 @@ namespace Nickelony.Lsp.Protocol;
 [JsonConverter(typeof(WorkspaceSymbolResponseJsonConverter))]
 public sealed class WorkspaceSymbolResponse
 {
-	/// <param name="symbols">The usable symbol entries returned by the server.</param>
+	/// <param name="symbols">
+	/// The usable symbol entries returned by the server,
+	/// or <see langword="null"/> for none, which reads as an empty list.
+	/// </param>
 	public WorkspaceSymbolResponse(IReadOnlyList<WorkspaceSymbolPayload>? symbols) => Symbols = symbols is null ? [] : Array.AsReadOnly([.. symbols]);
 
 	/// <summary>The usable symbol entries returned by the server, in response order.</summary>

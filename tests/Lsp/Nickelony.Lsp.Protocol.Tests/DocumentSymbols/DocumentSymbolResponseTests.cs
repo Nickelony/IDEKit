@@ -9,6 +9,9 @@ namespace Nickelony.Lsp.Protocol.Tests;
 public sealed class DocumentSymbolResponseTests
 {
 	[TestMethod]
+	public void Constructor_ANullList_ReadsAsAnEmptyList() => Assert.IsEmpty(new DocumentSymbolResponse(null).Symbols);
+
+	[TestMethod]
 	public void Deserialize_HierarchicalResponse_MapsSymbolsAndChildren()
 	{
 		DocumentSymbolResponse response = DeserializeRequired(
