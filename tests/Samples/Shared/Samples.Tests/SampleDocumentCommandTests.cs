@@ -809,12 +809,7 @@ public sealed class SampleDocumentCommandTests
 			{
 				SamplePane pane = workbench.LuaPane();
 
-				var overlapping = new WorkspaceEdit([
-					new TextDocumentEdit(
-						TestDocumentUris.Of(pane.FilePath),
-						[new TextEdit(new(new(0, 0), new(0, 5)), "a"), new TextEdit(new(new(0, 3), new(0, 8)), "b")]
-					),
-				]);
+				IReadOnlyList<TextEdit> overlapping = [new TextEdit(new(new(0, 0), new(0, 5)), "a"), new TextEdit(new(new(0, 3), new(0, 8)), "b")];
 
 				pane.Session.ReplaceLanguage(
 					SampleLanguageFeatures.CreateLua(openDocuments: () => []) with

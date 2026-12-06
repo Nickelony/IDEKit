@@ -24,7 +24,7 @@ internal sealed class FakePartialFormattingProvider(IReadOnlyList<char>? trigger
 
 	public IReadOnlyList<char> TriggerCharacters => triggerCharacters ?? [];
 
-	public Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		LastRangeRequest = request;
 
@@ -42,10 +42,10 @@ internal sealed class FakePartialFormattingProvider(IReadOnlyList<char>? trigger
 			offset = end + 1;
 		}
 
-		return Task.FromResult<WorkspaceEdit?>(new WorkspaceEdit([new TextDocumentEdit(request.DocumentUri, edits)]));
+		return Task.FromResult<IReadOnlyList<TextEdit>?>(edits);
 	}
 
-	public Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		string[] lines = request.DocumentText.Split('\n');
 		int line = request.DocumentText[..request.CaretOffset].Count(character => character == '\n');
@@ -53,7 +53,7 @@ internal sealed class FakePartialFormattingProvider(IReadOnlyList<char>? trigger
 
 		AddTrim(edits, lines[line], line);
 
-		return Task.FromResult<WorkspaceEdit?>(new WorkspaceEdit([new TextDocumentEdit(request.DocumentUri, edits)]));
+		return Task.FromResult<IReadOnlyList<TextEdit>?>(edits);
 	}
 
 	private static void AddTrim(List<TextEdit> edits, string text, int line)

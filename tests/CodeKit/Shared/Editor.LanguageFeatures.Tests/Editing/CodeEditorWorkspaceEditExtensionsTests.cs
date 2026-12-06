@@ -1,3 +1,4 @@
+using System.IO;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Editing;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
@@ -49,6 +50,28 @@ public sealed class CodeEditorWorkspaceEditExtensionsTests
 
 		editor.Undo();
 		Assert.AreEqual("local a = 1\nprint(a)", editor.Text);
+	}
+
+	[TestMethod]
+	public void ApplyDocumentEdits_AnEditThatSpellsTheDocumentAnotherWay_AppliesUnderAPolicyThatIdentifiesTheSpellings()
+	{
+		TextEditor editor = TestHost.CreateEditor("local a = 1");
+
+		string path = Path.Combine(Path.GetTempPath(), "edit-test", "Script.lua");
+
+		DocumentUri document = DocumentUri.FromLocalPath(path);
+		DocumentUri otherSpelling = DocumentUri.FromLocalPath(path.ToUpperInvariant());
+
+		var edit = new WorkspaceEdit([new TextDocumentEdit(otherSpelling, [EditAt(line: 0, start: 6, end: 7, newText: "count")])]);
+
+		var caseSensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
+		var caseInsensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
+
+		Assert.AreEqual(TextEditConversionOutcome.Converted, editor.GetCodeEditor().ApplyDocumentEdits(edit, document, identityPolicy: caseSensitive));
+		Assert.AreEqual("local a = 1", editor.Text);
+
+		Assert.AreEqual(TextEditConversionOutcome.Converted, editor.GetCodeEditor().ApplyDocumentEdits(edit, document, identityPolicy: caseInsensitive));
+		Assert.AreEqual("local count = 1", editor.Text);
 	}
 
 	[TestMethod]

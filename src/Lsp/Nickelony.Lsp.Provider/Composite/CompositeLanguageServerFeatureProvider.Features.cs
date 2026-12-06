@@ -402,56 +402,54 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The edit of the first member that has one, because the edits of two formatters of one document
-	/// would apply twice.
+	/// The edits of the first member that has some, because the edits of two formatters of one document
+	/// would apply twice. When no member has an edit, an empty list if a member said the document needs no change.
 	/// </remarks>
-	public Task<WorkspaceEdit?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		return _set.FirstAsync(
-			documentUri: request.DocumentUri,
+		return FirstEditsAsync(
+			request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsFormatting,
 			askAsync: member => member.GetFormattingEditsAsync(request, cancellationToken),
-			isAnswer: static answer => answer is not null,
-			fallback: null,
-			cancellationToken
-		);
-	}
-
-	/// <inheritdoc/>
-	public Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
-	{
-		ArgumentNullException.ThrowIfNull(request);
-
-		return _set.FirstAsync(
-			documentUri: request.DocumentUri,
-			offers: static capabilities => capabilities.SupportsRangeFormatting,
-			askAsync: member => member.GetRangeFormattingEditsAsync(request, cancellationToken),
-			isAnswer: static answer => answer is not null,
-			fallback: null,
 			cancellationToken
 		);
 	}
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The edit of the first member that lists the typed character and has one.
+	/// The edits of the first member that has some, as <see cref="GetFormattingEditsAsync"/> answers them.
 	/// </remarks>
-	public Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		return _set.FirstAsync(
-			documentUri: request.DocumentUri,
+		return FirstEditsAsync(
+			request.DocumentUri,
+			offers: static capabilities => capabilities.SupportsRangeFormatting,
+			askAsync: member => member.GetRangeFormattingEditsAsync(request, cancellationToken),
+			cancellationToken
+		);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The edits of the first member that lists the typed character and has some, as <see cref="GetFormattingEditsAsync"/>
+	/// answers them.
+	/// </remarks>
+	public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+
+		return FirstEditsAsync(
+			request.DocumentUri,
 
 			offers: capabilities =>
 				capabilities.SupportsOnTypeFormatting
 				&& TriggerCharacterConversion.Lists(capabilities.OnTypeFormattingTriggerCharacters, request.TriggerCharacter),
 
 			askAsync: member => member.GetOnTypeFormattingEditsAsync(request, cancellationToken),
-			isAnswer: static answer => answer is not null,
-			fallback: null,
 			cancellationToken
 		);
 	}
@@ -1004,6 +1002,40 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			itemOf: static other => other,
 			cancellationToken
 		);
+	}
+
+	// The edits of the first member that has some. A member that answers an empty list says that the document needs no change, which
+	// stands when no member has an edit, and a member that answers null has no answer.
+	private async Task<IReadOnlyList<TextEdit>?> FirstEditsAsync(
+		DocumentUri documentUri,
+		Func<LanguageServerFeatureProviderCapabilities, bool> offers,
+		Func<ILanguageServerFeatureProvider, Task<IReadOnlyList<TextEdit>?>> askAsync,
+		CancellationToken cancellationToken
+	)
+	{
+		IReadOnlyList<TextEdit>? noChange = null;
+
+		IReadOnlyList<TextEdit>? edits = await _set.FirstAsync(
+				documentUri,
+				offers,
+
+				askAsync: async member =>
+				{
+					IReadOnlyList<TextEdit>? answer = await askAsync(member).ConfigureAwait(false);
+
+					if (answer is { Count: 0 })
+						noChange ??= answer;
+
+					return answer;
+				},
+
+				isAnswer: static answer => answer is { Count: > 0 },
+				fallback: null,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+
+		return edits ?? noChange;
 	}
 
 	// The lists of the members that answered joined in member order, with an entry that two members answer listed once

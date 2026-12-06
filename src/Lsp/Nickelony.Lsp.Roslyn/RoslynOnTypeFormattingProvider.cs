@@ -63,22 +63,22 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// An answer that is no edit, one that names a range outside the text, and a server that does not know the request
-	/// all answer <see langword="null"/>.
+	/// An answer that holds no edit and one that names a range outside the text answer an empty list. A JSON
+	/// <c>null</c> and a server that does not know the request are no answer, which is <see langword="null"/>.
 	/// </remarks>
-	public Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
 		if (!AutoInsertTriggerCharacters.Contains(request.TriggerCharacter))
 			return _provider.GetOnTypeFormattingEditsAsync(request, cancellationToken);
 
-		var autoInsert = new DocumentRequest<WorkspaceEdit?>(
+		var autoInsert = new DocumentRequest<IReadOnlyList<TextEdit>?>(
 			documentUri: request.DocumentUri,
 			documentText: request.DocumentText,
 			method: AutoInsertMethod,
 			buildParameters: (document, position) => BuildParameters(document, position, request),
-			parseResponse: (answer, document) => ToWorkspaceEdit(answer, document, request),
+			parseResponse: (answer, document) => ToTextEdits(answer, document, request),
 			fallbackValue: null
 		)
 		{
@@ -99,15 +99,15 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 		};
 	}
 
-	private static WorkspaceEdit? ToWorkspaceEdit(JsonElement answer, RequestedDocument document, OnTypeFormattingRequest request)
+	private static IReadOnlyList<TextEdit> ToTextEdits(JsonElement answer, RequestedDocument document, OnTypeFormattingRequest request)
 	{
 		if (AutoInsertAnswerParser.Parse(answer) is not { } edit || !document.LineMap.TryGetOffsetRange(edit.Range, out TextRange range))
-			return null;
+			return [];
 
 		// The server counts lines its own way, so the range goes through offsets into the line numbering of the host.
 		TextPositionRange hostRange = TextLineMap.Build(request.DocumentText).GetPositionRange(range);
 		string text = edit.IsSnippet ? SnippetPlainText.Reduce(edit.NewText) : edit.NewText;
 
-		return new WorkspaceEdit([new TextDocumentEdit(request.DocumentUri, [new TextEdit(hostRange, text)])]);
+		return [new TextEdit(hostRange, text)];
 	}
 }

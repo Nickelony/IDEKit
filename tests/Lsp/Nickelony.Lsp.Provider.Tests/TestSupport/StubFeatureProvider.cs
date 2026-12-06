@@ -215,14 +215,14 @@ internal sealed class StubFeatureProvider
 	public Task<RenameResult> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetRenameEditsAsync), [request, cancellationToken], Task.FromResult(RenameResult.Unsupported()));
 
-	public Task<WorkspaceEdit?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetFormattingEditsAsync), [request, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	public Task<IReadOnlyList<TextEdit>?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetFormattingEditsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<TextEdit>?>(null));
 
-	public Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetRangeFormattingEditsAsync), [request, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	public Task<IReadOnlyList<TextEdit>?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetRangeFormattingEditsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<TextEdit>?>(null));
 
-	public Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetOnTypeFormattingEditsAsync), [request, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetOnTypeFormattingEditsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<TextEdit>?>(null));
 
 	public Task<IReadOnlyList<FoldingRange>?> GetFoldingRangesAsync(FoldingRangeRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetFoldingRangesAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<FoldingRange>?>(null));

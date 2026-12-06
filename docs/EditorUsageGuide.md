@@ -187,8 +187,9 @@ when the event is already handled, the key is not Backspace, a Ctrl or Alt modif
 document or has an active selection, or the editor's read-only section provider refuses the deletion.
 
 `FormattingService` in `Nickelony.CodeKit.LanguageFeatures.Controllers` is the formatting service for a
-provider: it asks an `IFormattingProvider` to format the document, converts the answer's line and character
-edits to offsets, validates them as one batch, and hands the batch to `IDocumentFormatterService.ApplyEdits`.
+provider: it asks an `IFormattingProvider` to format the document, which answers a list of `TextEdit` for the
+document of the request, converts the answer's line and character edits to offsets, validates them as one batch, and
+hands the batch to `IDocumentFormatterService.ApplyEdits`.
 It reports the result as a `FormattingOutcome` instead of throwing for a provider's answer. An editor without
 a document still throws `InvalidOperationException`. An edit the user makes while the provider works makes the
 outcome `Stale`, so the answer never overwrites it. A token canceled before the edits are applied makes it

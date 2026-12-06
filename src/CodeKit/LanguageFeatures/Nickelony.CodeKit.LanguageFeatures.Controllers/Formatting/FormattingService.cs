@@ -51,7 +51,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
 	/// </exception>
 	/// <remarks>
-	/// The provider's edits for <paramref name="documentUri"/> are the only ones applied,
+	/// The provider's edits address <paramref name="documentUri"/> and are applied as one batch,
 	/// and the document text is compared with the text of the request after the provider answers, so an edit
 	/// the user made in the meantime reports <see cref="FormattingOutcome.Stale"/> instead of being overwritten.
 	/// With a <paramref name="editorTracker"/>, the answer's edits move through the typing since the request,
@@ -76,7 +76,6 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 
 		return await ApplyAnswerAsync(
 				editor,
-				documentUri,
 				editTarget,
 				editorTracker,
 				askAsync: (text, token) => provider.GetFormattingEditsAsync(new FormattingRequest(documentUri, text, options), token),
@@ -130,7 +129,6 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 
 		return await ApplyAnswerAsync(
 				editor,
-				documentUri,
 				editTarget,
 				editorTracker: null,
 
@@ -189,7 +187,6 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 
 		return await ApplyAnswerAsync(
 				editor,
-				documentUri,
 				editTarget,
 				editorTracker: null,
 
@@ -208,10 +205,9 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	// planner validates the rest as one batch. With a tracker, typing since the request moves the edits instead of making the answer stale.
 	private async Task<FormattingOutcome> ApplyAnswerAsync(
 		CodeEditor editor,
-		DocumentUri documentUri,
 		ITextEditTarget? editTarget,
 		EditorChangeTracker? editorTracker,
-		Func<string, CancellationToken, Task<WorkspaceEdit?>> askAsync,
+		Func<string, CancellationToken, Task<IReadOnlyList<TextEdit>?>> askAsync,
 		CancellationToken cancellationToken
 	)
 	{
@@ -223,7 +219,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 
 		string requestedText = editor.Text;
 		long requestedVersion = editorTracker?.ChangeTracker.Version ?? 0;
-		WorkspaceEdit? response;
+		IReadOnlyList<TextEdit>? response;
 
 		try
 		{
@@ -245,12 +241,8 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		if (isTextChanged && editorTracker is null)
 			return FormattingOutcome.Stale;
 
-		if (
-			!FormattingPlanner.TryPlan(documentText: requestedText, documentUri, response, out PreparedTextEdits edits, out FormattingOutcome failure)
-		)
-		{
+		if (!FormattingPlanner.TryPlan(documentText: requestedText, response, out PreparedTextEdits edits, out FormattingOutcome failure))
 			return failure;
-		}
 
 		if (editorTracker is not null && isTextChanged)
 		{

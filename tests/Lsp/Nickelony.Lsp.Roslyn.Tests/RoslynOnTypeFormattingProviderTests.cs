@@ -34,10 +34,9 @@ public sealed class RoslynOnTypeFormattingProviderTests
 
 		var roslyn = new RoslynOnTypeFormattingProvider(provider);
 
-		WorkspaceEdit edit = await AskAsync(roslyn, '/') ?? throw new InvalidOperationException("The provider answered no edit.");
+		IReadOnlyList<TextEdit> edits = await AskAsync(roslyn, '/') ?? throw new InvalidOperationException("The provider answered no edit.");
 
-		TextDocumentEdit documentEdit = Assert.IsInstanceOfType<TextDocumentEdit>(Assert.ContainsSingle(edit.Changes));
-		TextEdit textEdit = Assert.ContainsSingle(documentEdit.TextEdits);
+		TextEdit textEdit = Assert.ContainsSingle(edits);
 
 		// The server writes at the caret, after the three slashes, and the text keeps the indentation the server wrote.
 		Assert.AreEqual(new TextPositionRange(new TextPosition(2, 7), new TextPosition(2, 7)), textEdit.Range);
@@ -61,12 +60,24 @@ public sealed class RoslynOnTypeFormattingProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetOnTypeFormattingEditsAsync_AnAnswerThatWritesNothing_ReturnsNull()
+	public async Task GetOnTypeFormattingEditsAsync_AnAnswerThatIsNull_ReturnsNull()
 	{
 		using FakeStatefulLanguageServerClient client = CreateClient(JsonSerializer.SerializeToElement<object?>(null), out _);
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
 		Assert.IsNull(await AskAsync(new RoslynOnTypeFormattingProvider(provider), '\''));
+	}
+
+	[TestMethod]
+	public async Task GetOnTypeFormattingEditsAsync_AnAnswerThatHoldsNoEdit_ReturnsAnEmptyList()
+	{
+		using FakeStatefulLanguageServerClient client = CreateClient(JsonSerializer.SerializeToElement(new { _vs_textEdit = (object?)null }), out _);
+		using LanguageServerFeatureProvider provider = CreateProvider(client);
+
+		IReadOnlyList<TextEdit>? edits = await AskAsync(new RoslynOnTypeFormattingProvider(provider), '\'');
+
+		Assert.IsNotNull(edits);
+		Assert.IsEmpty(edits);
 	}
 
 	[TestMethod]
@@ -192,7 +203,7 @@ public sealed class RoslynOnTypeFormattingProviderTests
 		return provider;
 	}
 
-	private Task<WorkspaceEdit?> AskAsync(RoslynOnTypeFormattingProvider provider, char character)
+	private Task<IReadOnlyList<TextEdit>?> AskAsync(RoslynOnTypeFormattingProvider provider, char character)
 	{
 		return provider.GetOnTypeFormattingEditsAsync(
 			new OnTypeFormattingRequest(

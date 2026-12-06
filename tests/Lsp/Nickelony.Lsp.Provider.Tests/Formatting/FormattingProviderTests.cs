@@ -106,11 +106,11 @@ public sealed class FormattingProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetFormattingEditsAsync_WithNoEdits_ReturnsNull()
+	public async Task GetFormattingEditsAsync_WithNoEdits_ReturnsAnEmptyList_BecauseTheDocumentNeedsNoChange()
 	{
 		var pipeline = new RecordingDocumentRequestPipeline { Response = Array.Empty<TextEditPayload>() };
 
-		WorkspaceEdit? edit = await new FormattingProvider(pipeline).GetFormattingEditsAsync(
+		IReadOnlyList<TextEdit>? edits = await new FormattingProvider(pipeline).GetFormattingEditsAsync(
 			new FormattingRequest(
 				TestDocumentUris.Of(TestPaths.Script("a.lua")),
 				Document,
@@ -120,11 +120,25 @@ public sealed class FormattingProviderTests
 			CancellationToken.None
 		);
 
-		Assert.IsNull(edit);
+		Assert.IsNotNull(edits);
+		Assert.IsEmpty(edits);
 	}
 
 	[TestMethod]
-	public async Task GetFormattingEditsAsync_WithEdits_ReturnsOneDocumentEditNamedByTheRequest()
+	public async Task GetFormattingEditsAsync_WithoutAResponse_ReturnsNull()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline();
+
+		IReadOnlyList<TextEdit>? edits = await new FormattingProvider(pipeline).GetFormattingEditsAsync(
+			new FormattingRequest(TestDocumentUris.Of(TestPaths.Script("a.lua")), Document, new FormattingOptions { TabSize = 4, InsertSpaces = true }),
+			CancellationToken.None
+		);
+
+		Assert.IsNull(edits);
+	}
+
+	[TestMethod]
+	public async Task GetFormattingEditsAsync_WithEdits_ReturnsThemWithoutADocumentIdentifier()
 	{
 		string filePath = TestPaths.Script("a.lua");
 
@@ -135,16 +149,12 @@ public sealed class FormattingProviderTests
 			),
 		};
 
-		WorkspaceEdit? edit = await new FormattingProvider(pipeline).GetFormattingEditsAsync(
+		IReadOnlyList<TextEdit>? edits = await new FormattingProvider(pipeline).GetFormattingEditsAsync(
 			new FormattingRequest(TestDocumentUris.Of(filePath), Document, new FormattingOptions { TabSize = 4, InsertSpaces = true }),
 			CancellationToken.None
 		);
 
-		Assert.IsNotNull(edit);
-
-		TextDocumentEdit documentEdit = Assert.ContainsSingle(edit.DocumentEdits);
-
-		Assert.AreEqual(TestDocumentUris.Of(filePath).ToString(), documentEdit.DocumentUri.ToString());
-		Assert.AreEqual(" ", Assert.ContainsSingle(documentEdit.TextEdits).NewText);
+		Assert.IsNotNull(edits);
+		Assert.AreEqual(" ", Assert.ContainsSingle(edits).NewText);
 	}
 }

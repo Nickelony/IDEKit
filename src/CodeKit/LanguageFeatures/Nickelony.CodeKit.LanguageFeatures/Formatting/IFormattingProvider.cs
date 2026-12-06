@@ -8,7 +8,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Formatting;
 /// Implementations reject a <see langword="null"/> request with <see cref="ArgumentNullException"/>, and the call
 /// observes the supplied cancellation token. A synchronous whole-document text transform that needs no provider round
 /// trip implements <c>IDocumentFormatter</c> in <c>Nickelony.CodeKit.Editor</c> instead, and a host adapts one contract
-/// to the other.
+/// to the other. A formatting answer can address only the document of its request, so the three formatting contracts
+/// answer the list of edits and no document identifiers.
 /// </remarks>
 public interface IFormattingProvider
 {
@@ -16,8 +17,8 @@ public interface IFormattingProvider
 	/// <param name="request">The document and formatting options.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// The workspace edit to apply, or <see langword="null"/> when formatting is unsupported or no changes
-	/// are available.
+	/// The edits to apply, which address the requested document and its text; an empty list when the document needs
+	/// no change; or <see langword="null"/> when formatting is unsupported or the provider has no answer.
 	/// </returns>
-	Task<WorkspaceEdit?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default);
+	Task<IReadOnlyList<TextEdit>?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default);
 }

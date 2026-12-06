@@ -266,7 +266,8 @@ formatting.AttachOnTypeFormatting(editor, documentUri, onType, optionsFactory: (
   of the host leaves it.
 - **A server that started a moment ago** answers nothing until it has loaded the document, and a typed slash asks once, so the first `///`
   after a start can write nothing.
-- **A range or a character the server does not know** answers `null`, as a request that the server rejects does.
+- **A character the server writes nothing for** answers an empty list, and a request that the server rejects or does not
+  know answers `null`.
 
 The sample attaches the provider for its C# and Visual Basic files, and the live test of the sample types the third
 slash into a language session that a real server answers.

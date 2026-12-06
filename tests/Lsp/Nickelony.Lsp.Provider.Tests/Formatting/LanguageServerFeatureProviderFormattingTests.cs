@@ -37,18 +37,15 @@ public sealed class LanguageServerFeatureProviderFormattingTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		WorkspaceEdit? workspaceEdit = await provider.GetFormattingEditsAsync(
+		IReadOnlyList<TextEdit>? edits = await provider.GetFormattingEditsAsync(
 			new FormattingRequest(TestDocumentUris.Of(requestedFilePath), content, new FormattingOptions { TabSize = 3, InsertSpaces = false }),
 			TestContext.CancellationToken
 		);
 
-		Assert.IsNotNull(workspaceEdit);
-		Assert.HasCount(1, workspaceEdit.DocumentEdits);
-
-		// The edit names the document as the request did, so a host that matches its own identifier ordinally finds it.
-		Assert.AreEqual(TestDocumentUris.Of(requestedFilePath).ToString(), workspaceEdit.DocumentEdits[0].DocumentUri.ToString());
-		Assert.HasCount(1, workspaceEdit.DocumentEdits[0].TextEdits);
-		Assert.AreEqual("local value = 1\r\n", workspaceEdit.DocumentEdits[0].TextEdits[0].NewText);
+		// The edits address the document of the request, so they name no document for a host to match.
+		Assert.IsNotNull(edits);
+		Assert.HasCount(1, edits);
+		Assert.AreEqual("local value = 1\r\n", edits[0].NewText);
 
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/formatting");
 
@@ -93,17 +90,17 @@ public sealed class LanguageServerFeatureProviderFormattingTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		WorkspaceEdit? workspaceEdit = await provider.GetFormattingEditsAsync(
+		IReadOnlyList<TextEdit>? edits = await provider.GetFormattingEditsAsync(
 			new FormattingRequest(TestDocumentUris.NonFile, "local value = 1", new FormattingOptions { TabSize = 4, InsertSpaces = true }),
 			TestContext.CancellationToken
 		);
 
-		Assert.IsNull(workspaceEdit);
+		Assert.IsNull(edits);
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 
 	[TestMethod]
-	public async Task FormatDocumentAsync_EmptyEditList_ReturnsNullAfterTheRequest()
+	public async Task FormatDocumentAsync_EmptyEditList_ReturnsAnEmptyListAfterTheRequest()
 	{
 		string workspaceRoot = TestPaths.Root;
 		string filePath = TestPaths.Script("test.test");
@@ -118,14 +115,15 @@ public sealed class LanguageServerFeatureProviderFormattingTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		WorkspaceEdit? workspaceEdit = await provider.GetFormattingEditsAsync(
+		IReadOnlyList<TextEdit>? edits = await provider.GetFormattingEditsAsync(
 			new FormattingRequest(TestDocumentUris.Of(filePath), content, new FormattingOptions { TabSize = 4, InsertSpaces = true }),
 			TestContext.CancellationToken
 		);
 
-		// An empty edit list means the document is already formatted; the provider reports null
-		// instead of an empty workspace edit.
-		Assert.IsNull(workspaceEdit);
+		// An empty edit list means the document is already formatted, which the provider answers as an empty list
+		// and not as no answer.
+		Assert.IsNotNull(edits);
+		Assert.IsEmpty(edits);
 
 		Assert.AreSequenceEqual(["textDocument/didOpen", "textDocument/formatting"], client.GetSentMethodNames());
 	}
@@ -140,14 +138,14 @@ public sealed class LanguageServerFeatureProviderFormattingTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		WorkspaceEdit? workspaceEdit = await provider.GetFormattingEditsAsync(
+		IReadOnlyList<TextEdit>? edits = await provider.GetFormattingEditsAsync(
 			new FormattingRequest(TestDocumentUris.Of(filePath), "local value=1", new FormattingOptions { TabSize = 4, InsertSpaces = true }),
 			TestContext.CancellationToken
 		);
 
 		// The capability gate runs before document synchronization, so an unsupported request
 		// produces no traffic at all.
-		Assert.IsNull(workspaceEdit);
+		Assert.IsNull(edits);
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 

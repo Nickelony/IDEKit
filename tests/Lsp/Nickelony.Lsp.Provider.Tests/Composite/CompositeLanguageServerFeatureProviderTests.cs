@@ -160,7 +160,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	[TestMethod]
 	public async Task GetOnTypeFormattingEditsAsync_GoesOnlyToTheMembersThatListTheTypedCharacter()
 	{
-		var edit = new WorkspaceEdit([]);
+		IReadOnlyList<TextEdit> edit = [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x")];
 
 		StubFeatureProvider braces = Member(
 			isAvailable: true,
@@ -171,11 +171,11 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 				isAvailable: true,
 				new LanguageServerFeatureProviderCapabilities { SupportsOnTypeFormatting = true, OnTypeFormattingTriggerCharacters = [";"] }
 			)
-			.Answer<WorkspaceEdit?>("GetOnTypeFormattingEditsAsync", edit);
+			.Answer<IReadOnlyList<TextEdit>?>("GetOnTypeFormattingEditsAsync", edit);
 
 		using var composite = new CompositeLanguageServerFeatureProvider([braces, semicolons]);
 
-		WorkspaceEdit? answer = await composite.GetOnTypeFormattingEditsAsync(
+		IReadOnlyList<TextEdit>? answer = await composite.GetOnTypeFormattingEditsAsync(
 			new OnTypeFormattingRequest(
 				documentUri: s_document,
 				documentText: "a;",
@@ -189,6 +189,40 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		Assert.AreSame(edit, answer);
 		Assert.DoesNotContain("GetOnTypeFormattingEditsAsync", braces.Calls);
+	}
+
+	[TestMethod]
+	public async Task GetFormattingEditsAsync_TakesTheEditsOfTheFirstMemberThatHasSome()
+	{
+		IReadOnlyList<TextEdit> edits = [new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x")];
+
+		StubFeatureProvider noChange = FormattingMember().Answer<IReadOnlyList<TextEdit>?>("GetFormattingEditsAsync", []);
+		StubFeatureProvider formatting = FormattingMember().Answer<IReadOnlyList<TextEdit>?>("GetFormattingEditsAsync", edits);
+		StubFeatureProvider later = FormattingMember().Answer<IReadOnlyList<TextEdit>?>("GetFormattingEditsAsync", [edits[0], edits[0]]);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([noChange, formatting, later]);
+
+		IReadOnlyList<TextEdit>? answer = await composite.GetFormattingEditsAsync(FormattingRequestOf(), TestContext.CancellationToken);
+
+		Assert.AreSame(edits, answer);
+		Assert.IsEmpty(later.Calls);
+	}
+
+	[TestMethod]
+	public async Task GetFormattingEditsAsync_NoMemberHasEdits_AnswersTheEmptyListOfAMemberThatNeedsNoChange_ElseNull()
+	{
+		StubFeatureProvider noChange = FormattingMember().Answer<IReadOnlyList<TextEdit>?>("GetFormattingEditsAsync", []);
+		StubFeatureProvider declining = FormattingMember();
+
+		using var withNoChange = new CompositeLanguageServerFeatureProvider([declining, noChange]);
+		using var withoutAnswer = new CompositeLanguageServerFeatureProvider([FormattingMember(), FormattingMember()]);
+
+		IReadOnlyList<TextEdit>? empty = await withNoChange.GetFormattingEditsAsync(FormattingRequestOf(), TestContext.CancellationToken);
+
+		Assert.IsNotNull(empty);
+		Assert.IsEmpty(empty);
+
+		Assert.IsNull(await withoutAnswer.GetFormattingEditsAsync(FormattingRequestOf(), TestContext.CancellationToken));
 	}
 
 	[TestMethod]
@@ -907,6 +941,11 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => composite.OpenDocument(null!, "x"));
 	}
+
+	private static StubFeatureProvider FormattingMember() =>
+		Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsFormatting = true });
+
+	private static FormattingRequest FormattingRequestOf() => new(s_document, "abc", new FormattingOptions());
 
 	private static StubFeatureProvider RenamingMember() =>
 		Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsRename = true });

@@ -165,7 +165,7 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public Task<WorkspaceEdit?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.Formatting.GetFormattingEditsAsync(request, cancellationToken);
@@ -420,7 +420,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// The provider asks only a server that advertises <c>documentRangeFormattingProvider</c>. The range converts
 	/// to the server's line and character positions with the line terminators the server counts.
 	/// </remarks>
-	public Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.Formatting.GetRangeFormattingEditsAsync(request, cancellationToken);
@@ -431,7 +431,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// The provider asks only a server that advertises <c>documentOnTypeFormattingProvider</c>. The caret offset
 	/// converts to the position the server expects, after the typed character.
 	/// </remarks>
-	public Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.Formatting.GetOnTypeFormattingEditsAsync(request, cancellationToken);

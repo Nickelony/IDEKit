@@ -49,7 +49,7 @@ public sealed class PartialFormattingServiceTests
 		{
 			seen = request;
 
-			return CreateEdit(
+			return Edits(
 				new TextEdit(new TextPositionRange(new TextPosition(1, 1), new TextPosition(1, 3)), string.Empty),
 				new TextEdit(new TextPositionRange(new TextPosition(2, 1), new TextPosition(2, 3)), string.Empty)
 			);
@@ -102,7 +102,7 @@ public sealed class PartialFormattingServiceTests
 		var provider = new ScriptedProvider(onTypeAnswer: request =>
 		{
 			seen = request;
-			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 9), new TextPosition(0, 9)), "\n"));
+			return Edits(new TextEdit(new TextPositionRange(new TextPosition(0, 9), new TextPosition(0, 9)), "\n"));
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatOnTypeAsync(
@@ -134,7 +134,7 @@ public sealed class PartialFormattingServiceTests
 		var provider = new ScriptedProvider(onTypeAnswer: _ =>
 		{
 			editor.Document.Insert(0, "yy");
-			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 1), new TextPosition(0, 1)), "\n"));
+			return Edits(new TextEdit(new TextPositionRange(new TextPosition(0, 1), new TextPosition(0, 1)), "\n"));
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatOnTypeAsync(
@@ -193,7 +193,7 @@ public sealed class PartialFormattingServiceTests
 			onTypeAnswer: request =>
 			{
 				asked.Add(request);
-				return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 9), new TextPosition(0, 9)), "\n"));
+				return Edits(new TextEdit(new TextPositionRange(new TextPosition(0, 9), new TextPosition(0, 9)), "\n"));
 			}
 		);
 
@@ -231,7 +231,7 @@ public sealed class PartialFormattingServiceTests
 			onTypeAnswerAsync: (_, token) =>
 			{
 				tokens.Add(token);
-				return new TaskCompletionSource<WorkspaceEdit?>().Task;
+				return new TaskCompletionSource<IReadOnlyList<TextEdit>?>().Task;
 			}
 		);
 
@@ -264,7 +264,7 @@ public sealed class PartialFormattingServiceTests
 			onTypeAnswerAsync: (_, token) =>
 			{
 				tokens.Add(token);
-				return new TaskCompletionSource<WorkspaceEdit?>().Task;
+				return new TaskCompletionSource<IReadOnlyList<TextEdit>?>().Task;
 			}
 		);
 
@@ -423,21 +423,21 @@ public sealed class PartialFormattingServiceTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.AttachOnTypeFormatting(editor, DocumentUri, provider, optionsFactory: null!));
 	}
 
-	private static WorkspaceEdit CreateEdit(params TextEdit[] edits) => new([new TextDocumentEdit(DocumentUri, edits)]);
+	private static IReadOnlyList<TextEdit> Edits(params TextEdit[] edits) => edits;
 
 	private sealed class ScriptedProvider(
-		Func<RangeFormattingRequest, WorkspaceEdit?>? rangeAnswer = null,
-		Func<OnTypeFormattingRequest, WorkspaceEdit?>? onTypeAnswer = null,
-		Func<OnTypeFormattingRequest, CancellationToken, Task<WorkspaceEdit?>>? onTypeAnswerAsync = null,
+		Func<RangeFormattingRequest, IReadOnlyList<TextEdit>?>? rangeAnswer = null,
+		Func<OnTypeFormattingRequest, IReadOnlyList<TextEdit>?>? onTypeAnswer = null,
+		Func<OnTypeFormattingRequest, CancellationToken, Task<IReadOnlyList<TextEdit>?>>? onTypeAnswerAsync = null,
 		IReadOnlyList<char>? triggerCharacters = null
 	) : IRangeFormattingProvider, IOnTypeFormattingProvider, IOnTypeFormattingTriggerCharacters
 	{
 		public IReadOnlyList<char> TriggerCharacters => triggerCharacters ?? [];
 
-		public Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default) =>
+		public Task<IReadOnlyList<TextEdit>?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default) =>
 			Task.FromResult(rangeAnswer?.Invoke(request));
 
-		public Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default) =>
+		public Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default) =>
 			onTypeAnswerAsync is not null ? onTypeAnswerAsync(request, cancellationToken) : Task.FromResult(onTypeAnswer?.Invoke(request));
 	}
 }

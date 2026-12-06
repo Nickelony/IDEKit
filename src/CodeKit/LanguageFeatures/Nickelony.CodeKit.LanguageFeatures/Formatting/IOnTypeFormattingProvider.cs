@@ -19,8 +19,8 @@ public interface IOnTypeFormattingProvider
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// The workspace edit to apply, or <see langword="null"/> when on-type formatting is unsupported or no changes
-	/// are available.
+	/// The edits to apply, which address the requested document and its text; an empty list when nothing needs
+	/// to change; or <see langword="null"/> when on-type formatting is unsupported or the provider has no answer.
 	/// </returns>
-	Task<WorkspaceEdit?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default);
+	Task<IReadOnlyList<TextEdit>?> GetOnTypeFormattingEditsAsync(OnTypeFormattingRequest request, CancellationToken cancellationToken = default);
 }

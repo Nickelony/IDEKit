@@ -47,7 +47,7 @@ public sealed class FormattingServiceTests
 		editor.Document.UndoStack.ClearAll();
 
 		var provider = new ScriptedFormattingProvider(_ =>
-			CreateEdit(
+			Edits(
 				new TextEdit(new TextPositionRange(new TextPosition(0, 11), new TextPosition(0, 14)), string.Empty),
 				new TextEdit(new TextPositionRange(new TextPosition(1, 11), new TextPosition(1, 13)), string.Empty)
 			)
@@ -88,13 +88,34 @@ public sealed class FormattingServiceTests
 	}
 
 	[TestMethod]
+	public async Task FormatDocumentAsync_ADeclinedOrAnEmptyAnswer_HasNothingToApplyAndLeavesTheText()
+	{
+		TextEditor editor = TestHost.CreateEditor("print(1)");
+
+		var declining = new ScriptedFormattingProvider(_ => null);
+		var empty = new ScriptedFormattingProvider(_ => []);
+
+		Assert.AreEqual(
+			FormattingOutcome.NothingToApply,
+			await new FormattingService().FormatDocumentAsync(editor: editor.GetCodeEditor(), declining, DocumentUri, options: s_options)
+		);
+
+		Assert.AreEqual(
+			FormattingOutcome.NothingToApply,
+			await new FormattingService().FormatDocumentAsync(editor: editor.GetCodeEditor(), empty, DocumentUri, options: s_options)
+		);
+
+		Assert.AreEqual("print(1)", editor.Text);
+	}
+
+	[TestMethod]
 	public async Task FormatDocumentAsync_EditsBeforeTheCaret_MoveTheCaretWithItsText()
 	{
 		TextEditor editor = TestHost.CreateEditor("a   \nbcd");
 		editor.CaretOffset = editor.Document.GetOffset(2, 3);
 
 		var provider = new ScriptedFormattingProvider(_ =>
-			CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 1), new TextPosition(0, 4)), string.Empty))
+			Edits(new TextEdit(new TextPositionRange(new TextPosition(0, 1), new TextPosition(0, 4)), string.Empty))
 		);
 
 		await new FormattingService().FormatDocumentAsync(editor: editor.GetCodeEditor(), provider, DocumentUri, options: s_options);
@@ -111,7 +132,7 @@ public sealed class FormattingServiceTests
 		var provider = new ScriptedFormattingProvider(_ =>
 		{
 			editor.Document.Insert(0, "-- typed meanwhile\n");
-			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
+			return Edits(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
@@ -135,7 +156,7 @@ public sealed class FormattingServiceTests
 		var provider = new ScriptedFormattingProvider(_ =>
 		{
 			editor.Document.Insert(0, "-- typed meanwhile\n");
-			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 5)), "PRINT"));
+			return Edits(new TextEdit(new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 5)), "PRINT"));
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
@@ -160,7 +181,7 @@ public sealed class FormattingServiceTests
 		var provider = new ScriptedFormattingProvider(_ =>
 		{
 			editor.Document.Insert(2, "x");
-			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
+			return Edits(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
@@ -187,7 +208,7 @@ public sealed class FormattingServiceTests
 		var provider = new ScriptedFormattingProvider(_ =>
 		{
 			editor.Document.Insert(typedAt, "x");
-			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
+			return Edits(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
@@ -218,7 +239,7 @@ public sealed class FormattingServiceTests
 				// The tracker starts after the typing, so it cannot tell where the typing went.
 				changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
-				return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
+				return Edits(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
 			});
 
 			FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
@@ -299,7 +320,7 @@ public sealed class FormattingServiceTests
 		var provider = new ScriptedFormattingProvider(_ =>
 		{
 			cancellation.Cancel();
-			return CreateEdit(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
+			return Edits(new TextEdit(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 5)), "PRINT"));
 		});
 
 		FormattingOutcome outcome = await new FormattingService().FormatDocumentAsync(
@@ -352,11 +373,11 @@ public sealed class FormattingServiceTests
 		);
 	}
 
-	private static WorkspaceEdit CreateEdit(params TextEdit[] edits) => new([new TextDocumentEdit(DocumentUri, edits)]);
+	private static IReadOnlyList<TextEdit> Edits(params TextEdit[] edits) => edits;
 
-	private sealed class ScriptedFormattingProvider(Func<FormattingRequest, WorkspaceEdit?> answer) : IFormattingProvider
+	private sealed class ScriptedFormattingProvider(Func<FormattingRequest, IReadOnlyList<TextEdit>?> answer) : IFormattingProvider
 	{
-		public Task<WorkspaceEdit?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default) =>
+		public Task<IReadOnlyList<TextEdit>?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default) =>
 			Task.FromResult(answer(request));
 	}
 }

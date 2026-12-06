@@ -329,7 +329,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		using var script = new LiveScript("format.lua", content);
 
-		WorkspaceEdit? formatting = await TestPolling.WaitForAsync(
+		IReadOnlyList<TextEdit>? formatting = await TestPolling.WaitForAsync(
 			action: () =>
 				script.Provider.GetFormattingEditsAsync(
 					new FormattingRequest(
@@ -341,7 +341,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 					TestContext.CancellationToken
 				),
 
-			isSatisfied: edit => edit?.HasChanges == true,
+			isSatisfied: edits => edits is { Count: > 0 },
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected LuaLS to return formatting edits for the unformatted script.",
 			describeLastResult: _ => "No formatting edit was returned."
@@ -349,11 +349,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 		Assert.IsNotNull(formatting);
 
-		// The edit names the document as the host did, and applying it indents each nesting level by the requested unit
-		// and normalizes the spacing of the seeded statements.
-		TextDocumentEdit documentEdit = Assert.ContainsSingle(formatting.DocumentEdits);
-
-		Assert.AreEqual(TestDocumentUris.Of(script.FilePath).ToString(), documentEdit.DocumentUri.ToString());
+		// Applying the edits indents each nesting level by the requested unit and normalizes the spacing of the seeded statements.
 
 		string[] expectedLines =
 		[
@@ -367,7 +363,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			"",
 		];
 
-		Assert.AreEqual(string.Join("\n", expectedLines), ApplyEdits(content, documentEdit.TextEdits).ReplaceLineEndings("\n"));
+		Assert.AreEqual(string.Join("\n", expectedLines), ApplyEdits(content, formatting).ReplaceLineEndings("\n"));
 	}
 
 	[TestMethod]
