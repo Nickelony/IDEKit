@@ -35,7 +35,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider : ILanguageSe
 
 	/// <summary>Creates a composite over an ordered list of providers, which the composite owns and disposes.</summary>
 	/// <param name="providers">
-	/// The members, in the order that decides how their answers merge; the composite owns and disposes them.
+	/// The members, in the order that decides how their answers merge; the composite owns and disposes them once
+	/// the constructor returns.
 	/// </param>
 	/// <param name="options">
 	/// The rules that pick the members of a request,
@@ -46,6 +47,11 @@ public sealed partial class CompositeLanguageServerFeatureProvider : ILanguageSe
 	/// <exception cref="ArgumentException">
 	/// <paramref name="providers"/> holds a <see langword="null"/> entry or the same provider twice.
 	/// </exception>
+	/// <remarks>
+	/// The composite takes ownership of the members only when the constructor returns. A constructor that throws
+	/// disposes none of them, so the members stay with the caller, who disposes them. This differs from
+	/// <see cref="LanguageServerFeatureProvider"/>, which disposes the client that it was given when its construction fails.
+	/// </remarks>
 	public CompositeLanguageServerFeatureProvider(
 		IReadOnlyList<ILanguageServerFeatureProvider> providers,
 		CompositeLanguageServerFeatureProviderOptions? options = null,

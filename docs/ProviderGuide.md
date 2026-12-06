@@ -241,7 +241,8 @@ A member answers a request when it serves the document and offers the feature:
   the members state, because the merged set describes the oldest text.
 - **`WorkspaceDiagnosticsChanged` works the same way.** It carries the lists of every member that serves the
   document.
-- **The composite owns its members** and disposes them with itself.
+- **The composite owns its members** and disposes them with itself. It owns them only once its constructor returns:
+  a constructor that throws, for a `null` entry or a duplicate, disposes none, so the caller disposes the members.
 - **The composite implements every resolver of its items.** A host passes the composite to the controller and
   never picks a member. An item that no member listed goes to the members in order until one resolves it.
 

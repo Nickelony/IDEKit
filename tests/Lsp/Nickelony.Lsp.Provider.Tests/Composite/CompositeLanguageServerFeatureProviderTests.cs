@@ -1194,6 +1194,17 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	public void Constructor_WhenItThrows_DisposesNoMember()
+	{
+		StubFeatureProvider member = Member();
+
+		Assert.ThrowsExactly<ArgumentException>(() => new CompositeLanguageServerFeatureProvider([member, null!]));
+		Assert.ThrowsExactly<ArgumentException>(() => new CompositeLanguageServerFeatureProvider([member, member]));
+
+		Assert.AreEqual(0, member.DisposeCount);
+	}
+
+	[TestMethod]
 	public async Task Requests_WithoutARequest_Throw()
 	{
 		StubFeatureProvider member = Member();
