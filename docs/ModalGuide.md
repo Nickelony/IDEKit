@@ -136,7 +136,9 @@ The overlay is a lookless layer over the owner, and it does four things to keep 
 The focus starts in the content. A content that implements `IModalContent` starts it where it asks, such as the first field
 of a form, and one that does not gets the focus on its default button. A modal with no default button starts with the focus
 on the modal itself, the window or the overlay, because a focused button answers Enter. `OnAccepting` tells the content
-that Enter is about to click the default button, so it brings the enabled state of that button up to date.
+that Enter is about to click the default button, so it brings the enabled state of that button up to date. Every member of
+`IModalContent` has a default (`TryFocusInitial` answers `false` and `OnAccepting` does nothing), so a content implements only
+the members it needs, and a member added after 1.0 arrives with a default too.
 
 ## Change the look
 
