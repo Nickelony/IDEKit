@@ -129,6 +129,12 @@ Each call takes a token, so that a view that waits learns when the coordinator s
   does. A close during the stop receives a canceled token, and a view that observes it releases what it holds without
   waiting for anything that can be skipped.
 
+A view of a host that implements `IDocumentView` without `DocumentTextViewBase` takes part in a delete by implementing
+`IDocumentDeleteLeaseView`. Its `AcquireDeleteLeaseAsync` and `ReleaseDeleteLeaseAsync` each return a
+`DocumentViewDeleteLeaseResult`, whose `DocumentViewDeleteLeaseOutcome` is `Acquired` or `Released`, or `Failed` with a
+failure when the view cannot change its lease state. A view that implements only `IDocumentView` is skipped, because it holds no
+state that a delete would lose.
+
 Each step that checks a state and then acts on it stays closed while a call is pending:
 
 | Step | While a call is pending | Kept closed by |

@@ -210,8 +210,8 @@ as the server sends it. A step closes the documents it opened once its file is w
 `OpenedDocuments` lists the documents of the text steps alone, and a later open of a file the edit touched
 reads the file again.
 
-`ResourceOperations` of the result lists each step that ran, in order, as a `ResourceOperationResult` with an
-`Applied`, `Ignored` or `Failed` outcome and the failure of a failed one. The failed step is the last. For an
+`ResourceOperations` of the result lists each step that ran, in order, as a `ResourceOperationResult` whose
+`ResourceOperationOutcome` is `Applied`, `Ignored` or `Failed`, with the failure of a failed one. The failed step is the last. For an
 edit with file operations, `Plan` and `Replacement` cover the runs of text edits that were planned and
 applied, so a plan with an issue can come with the replacement of the steps before it. An edit of file
 operations alone reports a completed replacement of no document.
@@ -236,6 +236,8 @@ WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
 // result.Confirmation: NotRequired, Accepted, Declined, NoHook or Canceled.
 // result.Outcome: NotConfirmed after a Declined or a NoHook, and Canceled after a Canceled.
 ```
+
+The `Confirmation` of the result is a `WorkspaceEditConfirmationOutcome`:
 
 | `Confirmation` | What happened |
 | --- | --- |

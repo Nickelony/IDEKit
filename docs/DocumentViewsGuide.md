@@ -186,7 +186,7 @@ The publish debounce delay decides when typed text reaches the store:
   acknowledgments and lease acquisitions that way, and it leaves the editor alone. A closed view still releases a
   lease it acquired before the close, so the editor does not stay read-only.
 - **`DirtyChanged` and `DocumentRenamed` let a tab follow the unsaved state and the path.** The view raises
-  `DirtyChanged` on its dispatcher thread, so a handler that updates a tab needs no marshalling. The view raises
+  `DirtyChanged` on its dispatcher thread, so a handler that updates a tab needs no marshaling. The view raises
   `DocumentRenamed` inside the coordinator's acknowledgment, so a handler posts the attach or detach it
   starts.
 
@@ -254,11 +254,16 @@ rejects any other combination when it is created. These sealed results cover the
 and refreshes a snapshot from one shape. Construct these results through their `FromStore` factory, or through
 `Blocked` for the operations that can block; both keep the store and view outcomes consistent.
 
-The open result (`DocumentViewCoordinatorOpenResult`) has no `ViewSynchronization`, and its `Outcome` uses
-the coordinator vocabulary, which can differ from the store outcome. Its `StoreResult` is `null` when view
-validation answered before the store was reached. `Succeeded` is true for `Opened` and `AlreadyOpen`, the two outcomes
-that leave the document open; `Snapshot` can still be `null` for an `AlreadyOpen` of a registered view whose document
-the store does not track, so a host that reads it checks it as well.
+A host that branches on the `Code` of a failure matches it against the codes of the slice that produced it. The failures
+of the coordinator and its views, the file operations of a language-server edit and the undo of one carry the
+`DocumentViewOperationFailureCodes`, and a failure of the store passes through the coordinator with the
+`DocumentOperationFailureCodes` it had. The set of codes is open, so a host keeps a default branch.
+
+The open result (`DocumentViewCoordinatorOpenResult`) has no `ViewSynchronization`, and its `Outcome`, a
+`DocumentViewCoordinatorOpenOutcome`, uses the coordinator vocabulary, which can differ from the store outcome. Its
+`StoreResult` is `null` when view validation answered before the store was reached. `Succeeded` is true for `Opened`
+and `AlreadyOpen`, the two outcomes that leave the document open; `Snapshot` can still be `null` for an `AlreadyOpen`
+of a registered view whose document the store does not track, so a host that reads it checks it as well.
 
 The publication result (`DocumentViewCoordinatorPublicationResult`) carries the `ViewSynchronization` and the
 `Snapshot` that the final check read, and it has no store result.

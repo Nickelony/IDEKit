@@ -3,13 +3,15 @@ using Nickelony.CodeKit.Documents.Failures;
 namespace Nickelony.CodeKit.Documents.Views;
 
 /// <summary>
-/// Lists the stable failure codes produced by view-coordinator operations and by the views they reach.
+/// Lists the stable failure codes of the view layer: the coordinator and its views, the file operations of a
+/// language-server edit and the undo of one.
 /// </summary>
 /// <remarks>
 /// A <see cref="DocumentOperationFailure.Code"/> on a coordinator result carries one of these values for a failure
-/// the coordinator or an attached view produced, such as <see cref="DocumentTextViewBase"/>. store failures keep
-/// the codes listed by <see cref="DocumentOperationFailureCodes"/> and pass through the coordinator unchanged,
-/// so each slice owns its vocabulary and a host matches a failure against the list of the slice it called.
+/// the coordinator or an attached view, such as <see cref="DocumentTextViewBase"/>, produced, and so does the failure
+/// of a file operation of a language-server edit or of the undo of one. Store failures keep the codes listed by
+/// <see cref="DocumentOperationFailureCodes"/> and pass through the coordinator unchanged, so each slice owns its
+/// vocabulary and a host matches a failure against the list of the slice it called.
 /// </remarks>
 public static class DocumentViewOperationFailureCodes
 {

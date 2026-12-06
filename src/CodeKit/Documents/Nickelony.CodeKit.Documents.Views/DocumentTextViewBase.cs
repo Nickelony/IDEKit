@@ -110,7 +110,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// </summary>
 	/// <remarks>
 	/// The view raises it on the dispatcher thread of the view, because the coordinator calls its members there and a
-	/// derived view calls <see cref="HandleTextChanged"/> there, so a handler that updates a tab needs no marshalling.
+	/// derived view calls <see cref="HandleTextChanged"/> there, so a handler that updates a tab needs no marshaling.
 	/// </remarks>
 	public event EventHandler? DirtyChanged;
 
