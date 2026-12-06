@@ -186,6 +186,7 @@ The publish debounce delay decides when typed text reaches the store:
   acknowledgments and lease acquisitions that way, and it leaves the editor alone. A closed view still releases a
   lease it acquired before the close, so the editor does not stay read-only.
 - **`DirtyChanged` and `DocumentRenamed` let a tab follow the unsaved state and the path.** The view raises
+  `DirtyChanged` on its dispatcher thread, so a handler that updates a tab needs no marshalling. The view raises
   `DocumentRenamed` inside the coordinator's acknowledgment, so a handler posts the attach or detach it
   starts.
 
@@ -330,8 +331,8 @@ concurrency](DocumentViewsLifecycleGuide.md#views-on-their-own-dispatcher) descr
 - A view member that throws is isolated (reported through the operation result or recorded as unsynchronized
   state). A fault raised by the dispatcher itself fails the operation, except during the best-effort lease
   release on exit, which records the affected views as unsynchronized.
-- Host-initiated mutations use `ReplaceAsync`; a view that publishes its own edits raises `ApplyRequested` and
-  learns the outcome through `AcknowledgeApplyAsync`, and its publication is never blocked.
+- Host-initiated mutations use `ReplaceAsync`; a view that publishes its own edits raises `ApplyRequested` on its own
+  thread and learns the outcome through `AcknowledgeApplyAsync`, and its publication is never blocked.
 
 > [!WARNING]
 > On the message-loop thread of a UI dispatcher, await the coordinator's tasks. Never block on one with

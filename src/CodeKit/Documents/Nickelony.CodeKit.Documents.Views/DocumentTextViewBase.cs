@@ -108,6 +108,10 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <summary>
 	/// Raised after <see cref="IsDirty"/> changed, so a tab can show whether the document has unsaved changes.
 	/// </summary>
+	/// <remarks>
+	/// The view raises it on the dispatcher thread of the view, because the coordinator calls its members there and a
+	/// derived view calls <see cref="HandleTextChanged"/> there, so a handler that updates a tab needs no marshalling.
+	/// </remarks>
 	public event EventHandler? DirtyChanged;
 
 	/// <inheritdoc/>

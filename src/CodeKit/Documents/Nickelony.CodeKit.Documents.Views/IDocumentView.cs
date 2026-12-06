@@ -73,7 +73,7 @@ public interface IDocumentView
 {
 	/// <summary>Raised when the view requests that edited content be published to the document.</summary>
 	/// <remarks>
-	/// Raise the event with the view instance as the sender; the coordinator identifies
+	/// Raise the event with the view instance as the sender and on the thread of the view; the coordinator identifies
 	/// the publishing view from it. The event request must identify the view's current document key, URI, and version.
 	/// The raise has no synchronous completion channel: the coordinator applies the replacement
 	/// and acknowledges the outcome through <see cref="AcknowledgeApplyAsync"/>, with the current state when the store
