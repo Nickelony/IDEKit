@@ -134,7 +134,8 @@ public sealed record ChatTranscriptLabels
 	/// <summary>
 	/// The note beside the name of a tool call, by its state; a state without an entry keeps its English default.
 	/// </summary>
-	/// <exception cref="ArgumentNullException">The assigned dictionary is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">The assigned dictionary or one of its entries is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">An entry is blank.</exception>
 	/// <remarks>
 	/// The assigned entries replace the defaults of their states, so the getter returns the host's entries together with
 	/// the defaults of the other states.
@@ -149,7 +150,7 @@ public sealed record ChatTranscriptLabels
 			var merged = new Dictionary<ChatToolCallState, string>(s_defaultToolCallStates);
 
 			foreach ((ChatToolCallState state, string text) in value)
-				merged[state] = text;
+				merged[state] = Require(text, nameof(ToolCallStates));
 
 			_toolCallStates = merged;
 		}
