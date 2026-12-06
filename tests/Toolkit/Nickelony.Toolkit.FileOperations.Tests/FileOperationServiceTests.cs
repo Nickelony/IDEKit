@@ -35,6 +35,22 @@ public sealed class FileOperationServiceTests
 	}
 
 	[TestMethod]
+	public async Task TheOperations_WithoutAToken_RunToTheEnd()
+	{
+		FileOperationService service = CreateService();
+		string target = _tree.AddFolder("target");
+
+		FileOperationResult created = await service.CreateAsync(_tree.Root, "a.txt", isFolder: false);
+		FileOperationResult renamed = await service.RenameAsync(_tree.PathOf("a.txt"), "b.txt");
+		FileOperationResult copied = await service.TransferAsync([_tree.PathOf("b.txt")], target, FileTransferMode.Copy);
+		FileOperationResult deleted = await service.DeleteAsync([_tree.PathOf("b.txt")]);
+		FileOperationResult permanent = await service.DeletePermanentlyAsync([_tree.PathOf("target/b.txt")]);
+
+		Assert.IsTrue(created.Succeeded && renamed.Succeeded && copied.Succeeded && deleted.Succeeded && permanent.Succeeded);
+		Assert.AreSequenceEqual(["target"], [.. _tree.Paths()]);
+	}
+
+	[TestMethod]
 	public async Task UndoAsync_OfACreation_RemovesTheCreatedItemsAndRedoCreatesThemAgain()
 	{
 		FileOperationService service = CreateService();

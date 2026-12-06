@@ -210,13 +210,14 @@ public sealed class FileOperationPlanner
 	/// <summary>Finds the items that a move or a copy would put where another item is.</summary>
 	/// <param name="sourcePaths">The items to move or copy.</param>
 	/// <param name="destinationFolderPath">The path of the folder that receives them.</param>
-	/// <param name="isCopy">
-	/// Whether the items are copied, which gives an item that lands in its own folder a new name and no conflict.
-	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="sourcePaths"/> or <paramref name="destinationFolderPath"/> is <see langword="null"/>.
 	/// </exception>
-	public IReadOnlyList<FileConflict> FindTransferConflicts(IReadOnlyList<string> sourcePaths, string destinationFolderPath, bool isCopy)
+	/// <remarks>
+	/// An item that is already in the destination folder conflicts with nothing, for a move and for a copy alike, because a
+	/// move leaves it where it is and <see cref="PlanTransfer"/> gives the copy of it a new name.
+	/// </remarks>
+	public IReadOnlyList<FileConflict> FindTransferConflicts(IReadOnlyList<string> sourcePaths, string destinationFolderPath)
 	{
 		ArgumentNullException.ThrowIfNull(sourcePaths);
 		ArgumentNullException.ThrowIfNull(destinationFolderPath);

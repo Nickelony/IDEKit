@@ -105,11 +105,19 @@ public sealed class FileOperationPlannerTransferTests
 		_ = _tree.AddFile("target/a.txt");
 		_ = _tree.AddFolder("target/b.txt");
 
-		IReadOnlyList<FileConflict> conflicts = CreatePlanner().FindTransferConflicts([a, b], target, isCopy: false);
+		IReadOnlyList<FileConflict> conflicts = CreatePlanner().FindTransferConflicts([a, b], target);
 
 		Assert.HasCount(2, conflicts);
 		Assert.IsFalse(conflicts[0].DestinationIsDirectory);
 		Assert.IsTrue(conflicts[1].DestinationIsDirectory);
+	}
+
+	[TestMethod]
+	public void FindTransferConflicts_AnItemThatIsAlreadyInTheDestinationFolder_ConflictsWithNothing()
+	{
+		string file = _tree.AddFile("src/a.txt");
+
+		Assert.IsEmpty(CreatePlanner().FindTransferConflicts([file], _tree.PathOf("src")));
 	}
 
 	[TestMethod]
@@ -257,7 +265,7 @@ public sealed class FileOperationPlannerTransferTests
 
 		_ = _tree.AddFile("t/a.txt");
 
-		IReadOnlyList<FileConflict> conflicts = CreatePlanner().FindTransferConflicts([first, second], target, isCopy: false);
+		IReadOnlyList<FileConflict> conflicts = CreatePlanner().FindTransferConflicts([first, second], target);
 
 		Assert.AreSequenceEqual([first, second], [.. conflicts.Select(conflict => conflict.SourcePath)]);
 	}
