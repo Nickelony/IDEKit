@@ -10,8 +10,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 
 #endif // AVALONIA
 
-/// <summary>Orders the line transformers of a text view, which run in the order of the list.</summary>
-internal static class LineTransformerOrder
+/// <summary>Provides helpers that order the line transformers of a text view, which run in the order of the list.</summary>
+internal static class TextViewExtensions
 {
 	/// <summary>
 	/// Moves a transformer behind the others of a text view, so its changes to the text runs win over theirs.
@@ -21,7 +21,7 @@ internal static class LineTransformerOrder
 	/// The transformer to move; a transformer that is not in the list, or is last already, stays as it is.
 	/// </param>
 	/// <returns><see langword="true"/> when the transformer moved; otherwise, <see langword="false"/>.</returns>
-	internal static bool MoveToEnd(TextView textView, IVisualLineTransformer transformer)
+	internal static bool MoveLineTransformerToEnd(this TextView textView, IVisualLineTransformer transformer)
 	{
 		IList<IVisualLineTransformer> transformers = textView.LineTransformers;
 		int index = transformers.IndexOf(transformer);

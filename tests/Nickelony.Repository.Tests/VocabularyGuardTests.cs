@@ -71,6 +71,8 @@ public sealed class VocabularyGuardTests
 
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
 
+			.. Nouns("The case shape that a replacement takes from the text it replaces, named as a find box names its preserve-case switch, which no table word names.", "Case"),
+
 			.. Nouns("The window that owns a dialog, a modal or a message box, named as the toolkits name Window.Owner, which no table word names.", "Owner"),
 
 			.. Nouns(

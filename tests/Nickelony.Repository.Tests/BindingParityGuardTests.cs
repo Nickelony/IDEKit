@@ -202,6 +202,11 @@ public sealed class BindingParityGuardTests
 		),
 
 		(
+			"Editor: Wpf only: EditorResourceKeys.EditorSurfaceScrollBarThumbCornerRadius.get",
+			"The WPF binding draws the thumb of its own template and takes its radius from the key, and the Avalonia binding shows the thumb of its theme, which shapes itself and has no radius to follow."
+		),
+
+		(
 			"Editor: Wpf only: EditorResourceKeys.EditorSurfaceSelectionForeground.get",
 			"Only the WPF Classic dictionary recolors the selected text, and the Avalonia binding keeps the syntax colors in every variant."
 		),

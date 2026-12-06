@@ -171,7 +171,7 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 			return;
 
 		// A transformer that another view feature added later sets the foreground again, so the colorizer moves behind it and fades last.
-		LineTransformerOrder.MoveToEnd(_textView, this);
+		_textView.MoveLineTransformerToEnd(this);
 		_textView.Redraw();
 	}
 

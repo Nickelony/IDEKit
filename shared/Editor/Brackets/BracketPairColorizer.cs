@@ -326,7 +326,7 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	/// </remarks>
 	public void MoveToEnd()
 	{
-		if (LineTransformerOrder.MoveToEnd(_textArea.TextView, this))
+		if (_textArea.TextView.MoveLineTransformerToEnd(this))
 			_textArea.TextView.Redraw();
 	}
 
