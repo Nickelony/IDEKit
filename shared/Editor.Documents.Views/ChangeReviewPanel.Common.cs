@@ -109,6 +109,9 @@ public sealed partial class ChangeReviewPanel
 	private int _selectedIndex = -1;
 	private bool _isUpdatingList;
 
+	// Whether the session was resolved when the panel last looked, so a review that turns resolved raises Resolved once.
+	private bool _isSessionResolved;
+
 	// What the panel shows now: the list the session gave, and the document of that list whose texts the diff panel holds.
 	private IReadOnlyList<ChangeReviewDocument>? _shownDocuments;
 	private ChangeReviewDocument? _shownDocument;
@@ -125,7 +128,13 @@ public sealed partial class ChangeReviewPanel
 		DiffPanel.HunkActionRequested += HandleHunkActionRequested;
 	}
 
-	/// <summary>Raised after the user settled the last pending hunk of the review.</summary>
+	/// <summary>Raised once when the review turns resolved, whatever settled its last pending hunk.</summary>
+	/// <remarks>
+	/// An action of this panel, a decision made in an <c>InlineReviewPresenter</c> and a command on the session
+	/// all raise it, and one decision raises it once. A review that a restore made pending again raises it again when
+	/// it is resolved again, and a session that is resolved when it is assigned raises nothing. It is raised on the
+	/// thread of the panel.
+	/// </remarks>
 	public event EventHandler? Resolved;
 
 	/// <summary>
@@ -161,6 +170,8 @@ public sealed partial class ChangeReviewPanel
 				_session.ReviewedDocumentChanged += HandleReviewedDocumentChanged;
 				_session.DocumentsChanged += HandleDocumentsChanged;
 			}
+
+			_isSessionResolved = _session?.IsResolved ?? false;
 
 			ShowSession(selectFirstPending: true);
 		}
@@ -442,12 +453,7 @@ public sealed partial class ChangeReviewPanel
 		try
 		{
 			ChangeReviewResult result = await actionAsync(session, cancellationToken).ConfigureAwait(true);
-
 			ShowSession(selectFirstPending: false, result);
-
-			// A document that closed has left the review, so the others settling it resolves the review.
-			if (result.Outcome is ChangeReviewOutcome.Completed or ChangeReviewOutcome.DocumentClosed && session.IsResolved)
-				Resolved?.Invoke(this, EventArgs.Empty);
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
@@ -487,6 +493,21 @@ public sealed partial class ChangeReviewPanel
 
 		ShowSelectedDocument();
 		SetStatusText(DescribeStatus(documents, result));
+
+		RaiseResolvedWhenSettled();
+	}
+
+	// A document that closed has left the review, so the others settling it resolves the review. Every way to show the session passes here, so a
+	// decision made outside the panel raises the event too, and the flag keeps one decision to one event.
+	private void RaiseResolvedWhenSettled()
+	{
+		bool isResolved = _session?.IsResolved ?? false;
+		bool hasTurned = isResolved && !_isSessionResolved;
+
+		_isSessionResolved = isResolved;
+
+		if (hasTurned)
+			Resolved?.Invoke(this, EventArgs.Empty);
 	}
 
 	// The list part shows the documents and the selection that the panel holds, and the panel keeps both while the template lacks the part.

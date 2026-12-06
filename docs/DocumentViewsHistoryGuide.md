@@ -193,11 +193,12 @@ FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooks
 `Nickelony.CodeKit.Documents.Views.Avalonia` shows a session in a [diff
 view](EditorProblemsAndDiffGuide.md#diff-view): the text before the change on the original side and the text
 after it on the modified side, with the stage icon of a hunk accepting it and the revert icon rejecting it. A
-host that closes its window when the user decided everything listens to `Resolved`.
+host that closes its window when the user decided everything listens to `Resolved`, which the panel raises once when
+the review turns resolved, whatever settled the last hunk.
 
 The panel follows every change of the session, so a decision made through an inline presenter or a command
-shows in the panel too. A click on a hunk of texts that the session has left behind decides nothing and shows
-the review again.
+shows in the panel too and counts for `Resolved` as a decision of the panel does. A click on a hunk of texts that
+the session has left behind decides nothing and shows the review again.
 
 The panel is a lookless control, so its default template names the parts `PART_AcceptAll`, `PART_RejectAll`,
 `PART_Restore`, `PART_Previous`, `PART_Next`, `PART_DocumentList` and `PART_DiffHost`, and `StatusText` and
