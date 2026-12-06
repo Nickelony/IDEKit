@@ -174,8 +174,9 @@ public sealed partial class ColorPicker : Control
 	/// <summary>The committed color, in the range of the picker; defaults to opaque black.</summary>
 	/// <remarks>
 	/// A host sets it to open the picker on a color. Only <see cref="Commit"/> changes
-	/// it from the inside, and an assignment of <see cref="Color"/> or <see cref="Intensity"/> resets
-	/// <see cref="LiveColor"/> and <see cref="LiveIntensity"/> to the committed ones.
+	/// it from the inside, unless <see cref="UpdateColorLive"/> makes it follow the live color, and an assignment of
+	/// <see cref="Color"/> or <see cref="Intensity"/> resets <see cref="LiveColor"/> and <see cref="LiveIntensity"/> to the
+	/// committed ones.
 	/// </remarks>
 	public ArgbColor Color
 	{
@@ -184,7 +185,9 @@ public sealed partial class ColorPicker : Control
 	}
 
 	/// <summary>
-	/// The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>.
+	/// The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>. Only
+	/// <see cref="Commit"/> changes it from the inside, unless <see cref="UpdateColorLive"/> makes it follow the live
+	/// intensity.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
 	/// <remarks>
@@ -283,7 +286,8 @@ public sealed partial class ColorPicker : Control
 	public ColorPalette RecentColors => (ColorPalette)GetValue(RecentColorsProperty);
 
 	/// <summary>
-	/// The intensity that the parts edit, which becomes <see cref="Intensity"/> at <see cref="Commit"/>.
+	/// The intensity that the parts edit, which becomes <see cref="Intensity"/> at <see cref="Commit"/>, or at once while
+	/// <see cref="UpdateColorLive"/> is set.
 	/// </summary>
 	/// <remarks>
 	/// A binding can read it, as it can read <see cref="LiveColor"/>; it is read-only, and it follows the parts, a key and
@@ -338,7 +342,7 @@ public sealed partial class ColorPicker : Control
 	{
 		base.OnPreviewKeyDown(e);
 
-		if (HandleKeyInput(e.Key, Keyboard.Modifiers.HasFlag(ModifierKeys.Control), e.OriginalSource))
+		if (HandleKeyInput(e.Key, Keyboard.Modifiers.HasFlag(ModifierKeys.Control), e.OriginalSource, Keyboard.Modifiers != ModifierKeys.None))
 			e.Handled = true;
 	}
 

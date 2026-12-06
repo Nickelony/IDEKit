@@ -33,11 +33,38 @@ public sealed partial class ColorPickerTests
 		return picker;
 	}
 
-	private static bool Press(ColorPicker picker, Key key, TextBox? field) => picker.HandleKeyInput(key, isControlHeld: false, field);
-
-	// Turns the wheel over a field, as the engine routes it, and tells whether a handler took the turn.
-	private static bool Turn(TextBox field, double notches)
+	// A picker in a window, which is the only place a field can hold the keyboard focus that the wheel needs.
+	private static ColorPicker ShownPicker(ArgbColor color, out IDisposable window, double maxIntensity = 1.0, bool updateColorLive = false)
 	{
+		var picker = new ColorPicker
+		{
+			Color = color,
+			MaxIntensity = maxIntensity,
+			IsExpanded = true,
+			UpdateColorLive = updateColorLive,
+		};
+
+		window = TestHost.ShowInHostWindow(picker);
+
+		return picker;
+	}
+
+	private static bool Press(ColorPicker picker, Key key, TextBox? field, bool hasModifiers = false) =>
+		picker.HandleKeyInput(key, isControlHeld: false, field, hasModifiers);
+
+	private static void Focus(TextBox field)
+	{
+		if (!field.Focus() || !field.IsKeyboardFocusWithin)
+			Assert.Inconclusive("The test session gives no keyboard focus to a field of a hosted window.");
+	}
+
+	// Turns the wheel over a field, as the engine routes it, and tells whether a handler took the turn; the field has the focus
+	// unless the test says it has none.
+	private static bool Turn(TextBox field, double notches, bool hasFocus = true)
+	{
+		if (hasFocus)
+			Focus(field);
+
 #if AVALONIA
 		var args = new PointerWheelEventArgs(
 			source: field,
@@ -206,9 +233,9 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
-	public void TheWheel_StepsAFieldByOneForEachNotch_AndHandlesTheTurn()
+	public void TheWheel_StepsTheFieldThatHasTheFocusByOneForEachNotch_AndHandlesTheTurn()
 	{
-		ColorPicker picker = RealizedPicker(ArgbColor.FromRgb(10, 20, 30), out IDisposable scope);
+		ColorPicker picker = ShownPicker(ArgbColor.FromRgb(10, 20, 30), out IDisposable scope);
 
 		using (scope)
 		{
@@ -228,9 +255,9 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
-	public void TheWheel_OfAFineDevice_AddsUpTheTurnsUntilTheyMakeANotch_AndStartsOverWhenItReverses()
+	public void TheWheel_OfAFineDevice_AddsUpTheTurnsUntilTheyMakeANotch_AndStartsOverWhenItReversesOrTheFieldChanges()
 	{
-		ColorPicker picker = RealizedPicker(ArgbColor.FromRgb(10, 20, 30), out IDisposable scope);
+		ColorPicker picker = ShownPicker(ArgbColor.FromRgb(10, 20, 30), out IDisposable scope);
 
 		using (scope)
 		{
@@ -243,31 +270,68 @@ public sealed partial class ColorPickerTests
 			Assert.IsTrue(Turn(picker.RedFieldPart!, 0.75));
 			Assert.IsTrue(Turn(picker.RedFieldPart!, -0.75));
 			Assert.AreEqual(11, picker.LiveColor.R, "A turn the other way does not add to the one before it.");
+
+			Assert.IsTrue(Turn(picker.RedFieldPart!, 0.5));
+			Assert.IsTrue(Turn(picker.GreenFieldPart!, 0.5));
+			Assert.AreEqual(20, picker.LiveColor.G, "Half a notch on one field does not carry into the next.");
+
+			Assert.IsTrue(Turn(picker.GreenFieldPart!, 0.5));
+			Assert.AreEqual(21, picker.LiveColor.G);
+		}
+	}
+
+	[TestMethod]
+	public void TheWheel_OverAFieldWithoutTheFocus_IsNotTaken_SoThePanelAroundThePickerScrolls_AndNothingChanges()
+	{
+		ColorPicker picker = ShownPicker(ArgbColor.FromRgb(10, 20, 30), out IDisposable scope, updateColorLive: true);
+
+		using (scope)
+		{
+			Focus(picker.HexFieldPart!);
+
+			Assert.IsFalse(Turn(picker.RedFieldPart!, 1.0, hasFocus: false), "The turn goes on to the scroller.");
+			Assert.IsFalse(Turn(picker.RedFieldPart!, -2.0, hasFocus: false));
+			Assert.AreEqual(ArgbColor.FromRgb(10, 20, 30), picker.LiveColor);
+			Assert.AreEqual(ArgbColor.FromRgb(10, 20, 30), picker.Color, "A bound view model sees no change.");
+
+			Assert.IsTrue(Turn(picker.RedFieldPart!, 1.0), "The same turn steps the field once it has the focus.");
+			Assert.AreEqual(11, picker.Color.R);
 		}
 	}
 
 	[TestMethod]
 	public void TheWheel_StepsTheIntensityToo_AndTheStepsOfAFieldFollowColorWhenUpdateColorLiveIsSet()
 	{
-		var picker = new ColorPicker
+		ColorPicker picker = ShownPicker(ArgbColor.FromRgb(10, 20, 30), out IDisposable scope, maxIntensity: 4.0, updateColorLive: true);
+
+		using (scope)
 		{
-			Color = ArgbColor.FromRgb(10, 20, 30),
-			MaxIntensity = 4.0,
-			IsExpanded = true,
-			UpdateColorLive = true,
-		};
+			Assert.IsTrue(Turn(picker.IntensityFieldPart!, 2.0));
+			Assert.AreEqual(3.0, picker.Intensity);
 
-		using IDisposable scope = TestHost.Realize(picker);
+			Assert.IsTrue(Press(picker, Key.Up, picker.GreenFieldPart));
+			Assert.AreEqual(ArgbColor.FromRgb(10, 21, 30), picker.Color);
 
-		Assert.IsTrue(Turn(picker.IntensityFieldPart!, 2.0));
-		Assert.AreEqual(3.0, picker.Intensity);
+			picker.Cancel();
 
-		Assert.IsTrue(Press(picker, Key.Up, picker.GreenFieldPart));
-		Assert.AreEqual(ArgbColor.FromRgb(10, 21, 30), picker.Color);
+			Assert.AreEqual(ArgbColor.FromRgb(10, 20, 30), picker.Color);
+			Assert.AreEqual(1.0, picker.Intensity);
+		}
+	}
 
-		picker.Cancel();
+	[TestMethod]
+	public void AKeyWithAModifier_StaysWithTheTextBox_SoShiftAndArrowStillSelectsInTheField()
+	{
+		ColorPicker picker = RealizedPicker(ArgbColor.FromRgb(10, 20, 30), out IDisposable scope);
 
-		Assert.AreEqual(ArgbColor.FromRgb(10, 20, 30), picker.Color);
-		Assert.AreEqual(1.0, picker.Intensity);
+		using (scope)
+		{
+			Assert.IsFalse(Press(picker, Key.Up, picker.RedFieldPart, hasModifiers: true));
+			Assert.IsFalse(Press(picker, Key.PageDown, picker.IntensityFieldPart, hasModifiers: true));
+			Assert.AreEqual(ArgbColor.FromRgb(10, 20, 30), picker.LiveColor);
+
+			Assert.IsTrue(Press(picker, Key.Up, picker.RedFieldPart));
+			Assert.AreEqual(11, picker.LiveColor.R);
+		}
 	}
 }

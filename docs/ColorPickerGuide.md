@@ -103,11 +103,12 @@ and `#AARRGGBB`, with or without the hash sign, and a text without alpha keeps t
 value marks the field with the error border and changes nothing, and a channel field accepts 0 to 255.
 
 The red, green, blue, alpha and intensity fields also step, and a step is a live change like any other. Up and Down move the
-value by 1, PageUp and PageDown move a channel by 16 and the intensity by 10, and a notch of the mouse wheel over a field
-moves it by 1, where a fine wheel adds its turns up until they make a notch. A step stays inside the range of the field, 0 to
-255 for a channel and 1 to `MaxIntensity` for the intensity, and it starts from the text of the field when that is a value and
-from the live value when it is not. The keys step with no edit pending too, and a wheel over a field is taken, so a picker
-inside a scrolling panel scrolls only outside its fields. The hex field has no step.
+value by 1, PageUp and PageDown move a channel by 16 and the intensity by 10, and a notch of the mouse wheel over the field
+that has the keyboard focus moves it by 1, where a fine wheel adds its turns up until they make a notch. A step stays inside
+the range of the field, 0 to 255 for a channel and 1 to `MaxIntensity` for the intensity, and it starts from the text of the
+field when that is a value and from the live value when it is not. The keys step with no edit pending too, and with Shift,
+Ctrl or Alt held they stay with the text box. A wheel over a field that has no focus is not taken, so a picker inside a
+scrolling panel scrolls over its fields until the user clicks one. The hex field has no step.
 
 ## Open a popup at a rectangle
 

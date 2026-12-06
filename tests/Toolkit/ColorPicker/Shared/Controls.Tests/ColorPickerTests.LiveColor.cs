@@ -108,6 +108,25 @@ public sealed partial class ColorPickerTests
 	}
 
 	[TestMethod]
+	public void UpdateColorLive_AColorOnlyStep_KeepsAnIntensityThatTheHostSetAboveTheMaximum()
+	{
+		var picker = new ColorPicker { Color = s_blue, MaxIntensity = 2.0, UpdateColorLive = true };
+
+		picker.Intensity = 5.0;
+
+		using IDisposable scope = TestHost.Realize(picker);
+
+		PushHue(picker, 120.0);
+
+		Assert.AreEqual(s_green, picker.Color);
+		Assert.AreEqual(2.0, picker.Intensity, "The intensity reads as the maximum.");
+
+		picker.MaxIntensity = 8.0;
+
+		Assert.AreEqual(5.0, picker.Intensity, "The value that the host assigned is still there, as the remarks of Intensity say.");
+	}
+
+	[TestMethod]
 	public void UpdateColorLive_MakesATwoWayBindingSeeEachStepOfADrag_AndTheBoundValueIsNotWrittenBackAsAnotherEdit()
 	{
 		var model = new ColorModel { Color = s_blue };

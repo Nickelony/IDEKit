@@ -39,7 +39,7 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// A part changes <see cref="LiveColor"/>
 /// and nothing else, unless <see cref="UpdateColorLive"/> makes <see cref="Color"/> follow it, and
 /// <see cref="Commit"/> and <see cref="Cancel"/> are the only ways to end an edit.
-/// The channel fields step with the arrow keys, the Page keys and the mouse wheel.
+/// The channel fields step with the arrow keys and the Page keys, and the one that has the focus steps with the mouse wheel.
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ColorPickerGuide.md">guide</see> describes
 /// the gestures.
 /// </para>
@@ -84,8 +84,9 @@ public sealed partial class ColorPicker
 	private ArgbColor _editStartColor;
 	private double _editStartIntensity;
 
-	// The part of a notch of the wheel that has not made a step yet.
+	// The part of a notch of the wheel that has not made a step yet, and the field that it was turned over.
 	private double _wheelRemainder;
+	private TextBox? _wheelField;
 
 	/// <summary>
 	/// Raised after the live color or the live intensity changed, by any part, a key or a swatch, but not by a change
@@ -103,7 +104,10 @@ public sealed partial class ColorPicker
 	/// <summary>Raised after <see cref="Cancel"/> gave the live color back to the committed one.</summary>
 	public event EventHandler? ColorCanceled;
 
-	/// <summary>The color that the parts edit, which becomes <see cref="Color"/> at <see cref="Commit"/>.</summary>
+	/// <summary>
+	/// The color that the parts edit, which becomes <see cref="Color"/> at <see cref="Commit"/>, or at once while
+	/// <see cref="UpdateColorLive"/> is set.
+	/// </summary>
 	/// <remarks>
 	/// The hue of the editor survives a gray, so a slider does not jump back to red when the live color has no hue.
 	/// </remarks>
@@ -388,8 +392,12 @@ public sealed partial class ColorPicker
 
 		try
 		{
-			Color = LiveColor;
-			Intensity = LiveIntensity;
+			// A value that already reads the same stays as it was assigned, so a color-only step keeps an intensity that a host set above the maximum.
+			if (Color != LiveColor)
+				Color = LiveColor;
+
+			if (Intensity != LiveIntensity)
+				Intensity = LiveIntensity;
 		}
 		finally
 		{
@@ -409,8 +417,11 @@ public sealed partial class ColorPicker
 
 		try
 		{
-			Color = _editStartColor;
-			Intensity = _editStartIntensity;
+			if (Color != _editStartColor)
+				Color = _editStartColor;
+
+			if (Intensity != _editStartIntensity)
+				Intensity = _editStartIntensity;
 		}
 		finally
 		{
@@ -491,14 +502,17 @@ public sealed partial class ColorPicker
 	/// <param name="key">The key that was pressed.</param>
 	/// <param name="isControlHeld">Whether Ctrl was held.</param>
 	/// <param name="source">The element that holds the focus.</param>
+	/// <param name="hasModifiers">
+	/// Whether any modifier key was held, which leaves the arrow and Page keys to a text box that selects with them.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the picker took the key, so the event is handled; a picker outside a popup
 	/// that holds no change leaves both keys to the host.
 	/// </returns>
-	internal bool HandleKeyInput(Key key, bool isControlHeld, object? source)
+	internal bool HandleKeyInput(Key key, bool isControlHeld, object? source, bool hasModifiers = false)
 	{
 		// A channel field steps with or without a pending edit, so the keys are no part of the end of an edit.
-		if (source is TextBox steppedField && TryStepKey(steppedField, key))
+		if (!hasModifiers && source is TextBox steppedField && TryStepKey(steppedField, key))
 			return true;
 
 		if (!IsInPopup && !HasPendingEdit)
@@ -753,14 +767,17 @@ public sealed partial class ColorPicker
 		return true;
 	}
 
-	// The wheel steps a field by one for each notch, and the notches that a fine wheel sends add up until they make one.
+	// The wheel steps the field that has the focus by one for each notch, and the notches that a fine wheel sends add up until they make one.
 	private bool HandleWheel(TextBox field, double notches)
 	{
-		if (notches == 0.0)
+		// A field that does not have the focus leaves the turn to the panel that holds it, which scrolls.
+		if (notches == 0.0 || !ColorPickerSeam.HasFocus(field))
 			return false;
 
-		if (Math.Sign(notches) != Math.Sign(_wheelRemainder))
+		if (!ReferenceEquals(field, _wheelField) || Math.Sign(notches) != Math.Sign(_wheelRemainder))
 			_wheelRemainder = 0.0;
+
+		_wheelField = field;
 
 		_wheelRemainder += notches;
 
