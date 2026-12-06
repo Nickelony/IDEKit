@@ -20,8 +20,8 @@ public sealed record AtomicFolderReplaceRequest
 	public required string DestinationFolderPath { get; init; }
 
 	/// <summary>
-	/// Where the old folder waits while the swap runs, or <see langword="null"/> for a hidden sibling
-	/// of the destination; it is on the volume of the destination.
+	/// Where the old folder waits while the swap runs, or <see langword="null"/> for a sibling of the destination named
+	/// with a leading dot, which Linux and macOS hide and Windows shows; it is on the volume of the destination.
 	/// </summary>
 	public string? BackupFolderPath { get; init; }
 
