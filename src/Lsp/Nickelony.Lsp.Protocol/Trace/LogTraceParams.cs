@@ -7,7 +7,8 @@ namespace Nickelony.Lsp.Protocol;
 /// </summary>
 /// <param name="Message">The trace message, or <see langword="null"/> when the server omitted it.</param>
 /// <param name="Verbose">
-/// The details of the message, which a server sends only at the <see cref="TraceValue.Verbose"/> level.
+/// The details of the message, which a server sends only at the <see cref="TraceValue.Verbose"/> level, or
+/// <see langword="null"/> when the server sent none.
 /// </param>
 public readonly record struct LogTraceParams(
 	[property: JsonPropertyName("message")] string? Message,

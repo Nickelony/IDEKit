@@ -178,8 +178,12 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
   connection changes nothing.
 - **Registrations end with the connection.** A restarted server registers again, and the first snapshot of the new
   connection holds only what its `initialize` response stated.
-- **The client advertises `dynamicRegistration` only for what it merges.** `HonoredDynamicCapability` lists
-  those capabilities, and each one is advertised only where the host's capabilities declare it. The client
+- **The client advertises `dynamicRegistration` only for what it merges.** Those are the registrations of
+  `workspace/didChangeWatchedFiles` and of `textDocument/diagnostic`, `workspace/symbol`, completion, hover, signature help,
+  definition, type definition, declaration, implementation, references, document highlight, document symbol, selection range,
+  document link, inlay hint, inline completion, code lens, document color, linked editing range, inline value, code action,
+  formatting, range formatting, on-type formatting, rename, folding range, the call and type hierarchy preparations and
+  semantic tokens. Each one is advertised only where the host's capabilities declare it. The client
   forwards no file change, so a host that wants watchers registered declares `workspace.didChangeWatchedFiles`
   and sends the changes itself. The provider's capability builder declares it, with `relativePatternSupport`,
   because the provider does, unless its profile names no watch specifications.

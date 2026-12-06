@@ -141,7 +141,8 @@ Loading a project makes the server evaluate its MSBuild files and restore its pa
 source generators of a loaded project run in the server, so a folder can supply code that runs on load. The
 bounds limit what a folder costs, not whether it can run code. Pass only workspace roots the user has chosen to
 trust, as an editor does when it opens a folder, and set `MaxAutoLoadProjects` to `0` for a root that is not
-trusted: the profile then asks the server to open no solution or project and omits the launch switch.
+trusted: the profile then asks the server to open no solution or project and omits the launch switch. The option
+belongs to one provider, so a workspace of mixed trust needs one provider for each trust level.
 
 ## Settings and watch set
 

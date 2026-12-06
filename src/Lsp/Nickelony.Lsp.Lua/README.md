@@ -65,7 +65,8 @@ may fire on background threads; marshal to the owning thread before touching thr
 - **The LuaLS executable is required at runtime.** Pass its path to the provider, or pass `serverExecutablePath: null` when no installation is available: the provider still constructs, reports a persistent startup failure, and every call returns its documented fallback until it is recreated with a valid path.
 - **Process settings go on the profile's `Launch`.** An environment variable, an extra LuaLS argument such as
   `--logpath` or the working directory is set with
-  `profile with { Launch = profile.Launch with { ArgumentList = ["--logpath=logs"] } }`.
+  `profile with { Launch = profile.Launch with { ArgumentList = [.. profile.Launch.ArgumentList, "--logpath=logs"] } }`,
+  which keeps any argument that is already set and adds one. An `ArgumentList` of its own replaces them.
 - **Documents must be on disk.** The profile serves `file` documents only. A call about a document of another
   scheme is a no-op, and a query returns its empty or `null` fallback (a `null` argument throws).
 - **Untitled and purely virtual documents are not supported.** LuaLS operates on files on disk, and the profile

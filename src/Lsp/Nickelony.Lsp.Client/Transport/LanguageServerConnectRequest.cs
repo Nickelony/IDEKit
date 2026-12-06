@@ -1,7 +1,7 @@
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Carries everything an <see cref="ILanguageServerTransport"/> needs from the client to open one connection
+/// Carries what the client supplies to an <see cref="ILanguageServerTransport"/> to open one connection
 /// to a language server.
 /// </summary>
 /// <remarks>

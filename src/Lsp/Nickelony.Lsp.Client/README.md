@@ -35,8 +35,15 @@ LanguageServerStartupResult started = await client.EnsureStartedAsync(Cancellati
 if (started.Succeeded)
 {
     // The server has the document only after a textDocument/didOpen notification.
+    const string documentUri = "file:///home/user/workspace/main.lua";
+
+    await client.SendNotificationAsync(
+        LspMethodNames.DidOpen,
+        new DidOpenTextDocumentParams(new TextDocumentItemPayload(documentUri, "lua", 1, "local greeting = 'hi'")),
+        CancellationToken.None);
+
     HoverResponse? hover = await client.RequestHoverAsync(
-        new TextDocumentPositionParams(new TextDocumentIdentifier("file:///home/user/workspace/main.lua"), new PositionPayload(0, 0)),
+        new TextDocumentPositionParams(new TextDocumentIdentifier(documentUri), new PositionPayload(0, 0)),
         CancellationToken.None);
 }
 ```
@@ -59,13 +66,14 @@ channel, such as one the host already spawned.
   contracts on top of this client.
 - **Connection failures are classified by one base type.** Every connection-usability failure derives from `LanguageServerConnectionException` (itself an `IOException`), so one `catch` covers "no ready session yet", "became unavailable", and "superseded"; a server error response surfaces as `LanguageServerResponseErrorException` carrying the JSON-RPC `ErrorCode`. The client never restarts itself.
 - **A start reports its own result.** A failed start carries its exception in `Exception`, and a caller that waited behind another caller's failed start makes its own attempt and reads that attempt's `Exception`.
-- **Sends are concurrent** and capability reads are lock-free snapshot reads; re-read `NegotiatedCapabilities` after `EnsureStartedAsync`. The client raises diagnostics, semantic-token refresh, pull-diagnostics refresh, and connection-unavailable events, each of which may arrive on a background thread.
+- **Sends are concurrent** and capability reads are lock-free snapshot reads; re-read `NegotiatedCapabilities` after `EnsureStartedAsync`. The client raises `DiagnosticsPublished`, `ServerRefreshRequested`, `NegotiatedCapabilitiesChanged`, `WorkspaceFoldersChanged` and `ConnectionUnavailable`. The first three run on the thread pool, and the last two run synchronously on the thread that caused them.
 - **Server messages that answer no request reach the host through a `LanguageServerClientHooks` constructor argument.** Set
-  `ShowMessage`, `ShowMessageRequestAsync`, `Progress` or `ApplyWorkspaceEditAsync` to receive `window/showMessage`,
-  `window/showMessageRequest`, `$/progress` and `workspace/applyEdit`.
+  `ShowMessage`, `ShowMessageRequestAsync`, `LogTrace`, `Progress`, `ApplyWorkspaceEditAsync`, `ShowDocumentAsync` or
+  `TelemetryEvent` to receive `window/showMessage`, `window/showMessageRequest`, `$/logTrace`, `$/progress`,
+  `workspace/applyEdit`, `window/showDocument` and `telemetry/event`.
 - **`ServerMessageHandlers` serves the messages outside the standard set.** It maps a method name, such as an extension message of
   Razor or ESLint, to a handler that receives the raw parameters and returns the result.
-- **A set `Progress` or `ApplyWorkspaceEditAsync` hook also advertises its client capability.** An unset hook keeps the
+- **A set `Progress`, `ApplyWorkspaceEditAsync` or `ShowDocumentAsync` hook also advertises its client capability.** An unset hook keeps the
   default: the logger, a dropped notification or an answer that nothing was applied.
 - **Positions are UTF-16 code units**, workspace folders change through `AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync`, and dynamic registration is opt-in through `LanguageServerClientOptions.HonorDynamicRegistration`.
 

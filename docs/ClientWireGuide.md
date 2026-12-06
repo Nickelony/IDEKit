@@ -12,8 +12,8 @@ the `Nickelony.Lsp.Protocol` namespace. A host that drives a provider imports
 
 The wire model is the contract between the client and the provider framework, and it is a package of its own,
 so code that reads or writes the same messages takes it without taking the client. The converters are
-internal: `LspSerialization` is the one public entry point, and it builds the serializer options that read and
-write the messages. The server capabilities and the initialize response that the handshake reads are internal
+internal: `LspSerialization` is the public entry point that builds the serializer options that read and
+write the messages, and `JsonElementReader` is the public helper that reads one member of a raw JSON element. The server capabilities and the initialize response that the handshake reads are internal
 to `Nickelony.Lsp.Client`, because no host receives them: a host reads the negotiated result through
 `NegotiatedServerCapabilities`, and a new option of a feature never changes a public type. The conventions:
 
