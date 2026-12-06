@@ -4,13 +4,17 @@ using System.Text.Json.Serialization;
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents a single diagnostic entry from a publish-diagnostics notification.</summary>
-/// <param name="Range">The affected document range, or <see langword="null"/> when the server sent none.</param>
+/// <param name="Range">
+/// The affected document range, or <see langword="null"/> when the server sent none.
+/// </param>
 /// <param name="Severity">
 /// The protocol severity, or <see langword="null"/> when the server omitted it. LSP leaves a missing
 /// severity to the client, so the payload keeps <see langword="null"/> for a host to interpret. An unknown value stays
 /// representable as an unnamed <see cref="DiagnosticSeverity"/> value.
 /// </param>
-/// <param name="Message">The user-facing diagnostic message, or <see langword="null"/> when the server sent none.</param>
+/// <param name="Message">
+/// The user-facing diagnostic message, or <see langword="null"/> when the server sent none.
+/// </param>
 /// <param name="Source">The diagnostic source identifier, or <see langword="null"/> when the server sent none.</param>
 /// <param name="Code">
 /// The diagnostic code as the server sent it, a JSON string or number, or <see langword="null"/> when the server sent
@@ -26,8 +30,8 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="Data">The optional server-specific data payload.</param>
 /// <remarks>
 /// <see cref="Range"/> and <see cref="Message"/> stay nullable although LSP marks them required, so a missing member
-/// does not fail deserialization of an entire response. A host treats a diagnostic without a range as unusable and words
-/// one without a message itself.
+/// does not fail deserialization of an entire response. A host treats a diagnostic without a range as unusable and
+/// words one without a message itself.
 /// </remarks>
 public sealed record DiagnosticPayload(
 	[property: JsonPropertyName("range")] RangePayload? Range,
@@ -66,7 +70,9 @@ public readonly record struct CodeDescriptionPayload([property: JsonPropertyName
 
 /// <summary>Represents one related location attached to a diagnostic.</summary>
 /// <param name="Location">The related location, or <see langword="null"/> when the server sent none.</param>
-/// <param name="Message">The message describing the relation, or <see langword="null"/> when the server sent none.</param>
+/// <param name="Message">
+/// The message describing the relation, or <see langword="null"/> when the server sent none.
+/// </param>
 public readonly record struct DiagnosticRelatedInformationPayload(
 	[property: JsonPropertyName("location")] LocationPayload? Location,
 	[property: JsonPropertyName("message")] string? Message

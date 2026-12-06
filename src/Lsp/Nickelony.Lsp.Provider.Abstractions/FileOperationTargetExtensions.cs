@@ -27,10 +27,10 @@ public static class FileOperationTargetExtensions
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// <see cref="IFileOperationTarget.WillRunFileOperationAsync"/> throws the argument exceptions, and the cancellation
-	/// of the token while it asks the server, as <see cref="IFileOperationTarget"/> words them, so nothing has run when
-	/// they surface. A delegate of the host may throw the cancellation later, before the operation has run, and an
-	/// exception of the operation reaches the caller as it is.
+	/// <see cref="IFileOperationTarget.WillRunFileOperationAsync"/> throws the argument exceptions, and the
+	/// cancellation of the token while it asks the server, as <see cref="IFileOperationTarget"/> words them, so nothing
+	/// has run when they surface. A delegate of the host may throw the cancellation later, before the operation has
+	/// run, and an exception of the operation reaches the caller as it is.
 	/// </para>
 	/// <para>
 	/// An edit that the host does not apply does not stop the operation, as an editor proceeds when the user declines

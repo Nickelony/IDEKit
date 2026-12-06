@@ -77,7 +77,7 @@ guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md)
 - **Names separate the editor model from `LanguageServer*`.** A type without the prefix is the protocol-free
   editor model. `LanguageServer*` names the lifecycle and capability types, and a failure payload is named for
   what failed.
-- **The session starts lazily** on the first request or lifecycle operation, and the `Capabilities` flags are
+- **The session starts lazily** on the first request, open or update, and the `Capabilities` flags are
   `false` before the first successful start.
 - **An event is raised on the thread that reports the change.** `StartupFailed`, `WorkspaceFileWatchFailed` and
   `CapabilitiesChanged` run synchronously there, possibly while the provider holds its startup lock, so a handler

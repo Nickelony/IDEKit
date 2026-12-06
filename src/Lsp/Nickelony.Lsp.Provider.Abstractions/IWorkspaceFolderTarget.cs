@@ -22,9 +22,9 @@ public interface IWorkspaceFolderTarget
 	/// <paramref name="cancellationToken"/> was canceled before the change applied.
 	/// </returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="folderPath"/> is empty, whitespace-only or relative. The provider checks this first, so the call
-	/// throws in every state: also when the provider has no language server or ended its server, and for a token that is
-	/// canceled already.
+	/// <paramref name="folderPath"/> is empty, whitespace-only or relative. The provider checks this first, so the
+	/// call throws in every state: also when the provider has no language server or ended its server, and for a token
+	/// that is canceled already.
 	/// </exception>
 	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="NotSupportedException">
@@ -56,9 +56,9 @@ public interface IWorkspaceFolderTarget
 	/// <paramref name="cancellationToken"/> was canceled before the change applied.
 	/// </returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="folderPath"/> is empty, whitespace-only or relative. The provider checks this first, so the call
-	/// throws in every state: also when the provider has no language server or ended its server, and for a token that is
-	/// canceled already.
+	/// <paramref name="folderPath"/> is empty, whitespace-only or relative. The provider checks this first, so the
+	/// call throws in every state: also when the provider has no language server or ended its server, and for a token
+	/// that is canceled already.
 	/// </exception>
 	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="NotSupportedException">

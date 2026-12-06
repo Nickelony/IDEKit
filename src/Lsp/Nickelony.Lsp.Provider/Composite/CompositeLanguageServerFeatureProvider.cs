@@ -50,7 +50,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider : ILanguageSe
 	/// <remarks>
 	/// The composite takes ownership of the members only when the constructor returns. A constructor that throws
 	/// disposes none of them, so the members stay with the caller, who disposes them. This differs from
-	/// <see cref="LanguageServerFeatureProvider"/>, which disposes the client that it was given when its construction fails.
+	/// <c>LanguageServerFeatureProvider</c>, which disposes the client that it was given when its construction fails.
 	/// </remarks>
 	public CompositeLanguageServerFeatureProvider(
 		IReadOnlyList<ILanguageServerFeatureProvider> providers,

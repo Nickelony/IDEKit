@@ -10,7 +10,8 @@ namespace Nickelony.Lsp.Provider;
 /// No delegate runs while the provider is constructed: each runs lazily on the thread
 /// that triggers it, including connection, watcher and scheduler threads. Every property has a default, so a language
 /// sets only the rules it has: <see cref="Default"/> holds a language that has no configuration file, sends an empty
-/// settings document and an empty object as the initialization options, and sends no session-start notifications. A rule added later is an optional init-only property with a default,
+/// settings document and an empty object as the initialization options, and sends no session-start notifications.
+/// A rule added later is an optional init-only property with a default,
 /// never a <see langword="required"/> one, so an initializer compiled against these hooks still builds.
 /// </remarks>
 public sealed class LanguageServerProfileHooks

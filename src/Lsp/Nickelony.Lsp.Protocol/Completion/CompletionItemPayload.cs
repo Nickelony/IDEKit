@@ -6,7 +6,9 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Represents a single typed completion item returned by a language server.</summary>
 public sealed record CompletionItemPayload
 {
-	/// <summary>The display label shown for the completion item, or <see langword="null"/> when the server sent none.</summary>
+	/// <summary>
+	/// The display label shown for the completion item, or <see langword="null"/> when the server sent none.
+	/// </summary>
 	[JsonPropertyName("label")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? Label { get; init; }

@@ -14,8 +14,8 @@ namespace Nickelony.Lsp.Protocol;
 public sealed record CodeActionPayload
 {
 	/// <summary>
-	/// The human-readable action title, or <see langword="null"/> when a <c>codeAction/resolve</c> answer leaves it out;
-	/// every entry of a <see cref="CodeActionResponse"/> has one.
+	/// The human-readable action title, or <see langword="null"/> when a <c>codeAction/resolve</c> answer leaves it
+	/// out; every entry of a <see cref="CodeActionResponse"/> has one.
 	/// </summary>
 	[JsonPropertyName("title")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

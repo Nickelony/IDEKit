@@ -41,8 +41,9 @@ changes a public type. The conventions:
   - `WorkspaceEditPayload` is also the `edit` of a code action and of `ApplyWorkspaceEditParams`.
 - A wire type's shape follows what the type must guarantee:
   - A `readonly record struct` is the default for requests, params, positions, ranges, identifiers, and flat
-    payloads. `default` is a harmless empty value there, so a member the specification requires stays nullable
-    and a missing one does not fail a whole response.
+    payloads. `default` is a harmless empty value there. A payload that a server sends keeps a member the
+    specification requires nullable, so a missing one does not fail a whole response, while the params that a host
+    builds for a request keep their required members non-nullable.
   - A `sealed record` is a type that a struct could not keep honest. `default` would skip a validated or non-null
     member (`DefinitionTargetPayload`, `SymbolLocationPayload`, `MarkupContentPayload`), a non-null collection
     the constructor copies (`WorkspaceDocumentChangePayload`), or state beyond the members

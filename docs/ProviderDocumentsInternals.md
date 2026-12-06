@@ -269,7 +269,8 @@ provider adds the part that talks to the server, and the dispatcher and the supe
   rule of the provider's document identity, unless a replacement factory was given.
 - `FileWatchFailureConversion` turns a supervisor's `FileWatchFailure` into the `WorkspaceFileWatchFailure`
   that a host receives through `WorkspaceFileWatchFailed`. It uses the provider's wording and failure code, and
-  names the profile's server and language, as `StartupFailure` does. The payload is declared in `Provider.Abstractions`, because the provider contract raises the event.
+  names the profile's server and language, as `StartupFailure` does. The payload is declared in
+  `Provider.Abstractions`, because the provider contract raises the event.
 
 A path belongs to the longest-prefix root, unless a registered supervisor selects the path and the profile's
 patterns below that root do not. One change then reaches the server once, whichever watcher saw it.

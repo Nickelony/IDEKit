@@ -125,8 +125,8 @@ public interface ILanguageServerFeatureProvider
 	/// <remarks>
 	/// The event is raised at most once for transient failures and at most once more when failures become persistent.
 	/// A successful start resets both, so a later failure is reported again. The event is raised synchronously on the
-	/// thread that reports the change, possibly while the provider holds its startup lock, so a handler returns promptly
-	/// and posts UI work to the thread of its view.
+	/// thread that reports the change, possibly while the provider holds its startup lock, so a handler returns
+	/// promptly and posts UI work to the thread of its view.
 	/// </remarks>
 	event EventHandler<StartupFailedEventArgs>? StartupFailed;
 
@@ -136,9 +136,9 @@ public interface ILanguageServerFeatureProvider
 	/// <remarks>
 	/// Raised once per unresolved failure; a successful automatic recovery suppresses it. An initial creation
 	/// or activation failure is reported directly because there is no watcher to recover. A missing workspace root
-	/// is logged and does not raise this event. The event is raised synchronously on the thread that reports the change,
-	/// possibly while the provider holds its startup lock, so a handler returns promptly and posts UI work to the thread
-	/// of its view.
+	/// is logged and does not raise this event. The event is raised synchronously on the thread that reports the
+	/// change, possibly while the provider holds its startup lock, so a handler returns promptly and posts UI work to
+	/// the thread of its view.
 	/// </remarks>
 	event EventHandler<WorkspaceFileWatchFailedEventArgs>? WorkspaceFileWatchFailed;
 }
