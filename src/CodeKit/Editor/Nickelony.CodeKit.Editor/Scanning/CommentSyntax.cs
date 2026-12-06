@@ -54,4 +54,18 @@ public readonly record struct CommentSyntax
 		BlockComment = blockComment;
 		StringLiteralStyles = stringLiteralStyles;
 	}
+
+	/// <summary>Creates the syntax of a language that has line comments or none, and no block comments.</summary>
+	/// <param name="lineCommentDelimiter">
+	/// The line-comment delimiter, or <see langword="null"/> or blank for a language without line comments.
+	/// </param>
+	/// <param name="stringLiteralStyles">
+	/// The string-literal styles to recognize while scanning; <see cref="StringLiteralStyles.None"/> recognizes none, so
+	/// a comment delimiter inside a string counts as a comment start, and a host passes the styles of its language.
+	/// </param>
+	/// <remarks>
+	/// The same as <see cref="CommentSyntax(string?, BlockCommentSyntax?, StringLiteralStyles)"/> with no block comment.
+	/// </remarks>
+	public CommentSyntax(string? lineCommentDelimiter, StringLiteralStyles stringLiteralStyles)
+		: this(lineCommentDelimiter, blockComment: null, stringLiteralStyles) { }
 }

@@ -46,7 +46,8 @@ var luaStyle = new CommentSyntax("--", new BlockCommentSyntax("--[[", "]]", allo
 ```
 
 A `null`, empty, or whitespace-only line delimiter disables line-comment awareness, and a `null` block pair
-disables block-comment awareness. An unclosed comment extends to the end of the text, and delimiters are fixed
+disables block-comment awareness. A language with no block comments takes the shorter constructor,
+`new CommentSyntax("//", StringLiteralStyles.DoubleQuoted)`, which passes no block pair. An unclosed comment extends to the end of the text, and delimiters are fixed
 strings, so parameterized long-bracket forms such as Lua's `--[==[` are not modeled.
 
 String-aware scanning ignores delimiters inside multi-line strings, so a `//` inside a raw string is not a
@@ -85,7 +86,7 @@ counts and a marker inside a comment does not:
 ```csharp
 bool continues = ContinuationMarkerProbe.EndsWithContinuationMarker(
     "total = 1 + 2 + ...",
-    new CommentSyntax("%", null, StringLiteralStyles.None),
+    new CommentSyntax("%", StringLiteralStyles.None),
     "...");   // true
 ```
 
@@ -96,10 +97,10 @@ with the marker character:
 ```csharp
 bool ps = ContinuationMarkerProbe.EndsWithContinuationMarker(
     "Get-ChildItem `",
-    new CommentSyntax("#", null, StringLiteralStyles.None),
+    new CommentSyntax("#", StringLiteralStyles.None),
     '`');   // true
 
-var vb = new CommentSyntax("'", null, StringLiteralStyles.None);
+var vb = new CommentSyntax("'", StringLiteralStyles.None);
 bool vbc = ContinuationMarkerProbe.EndsWithContinuationMarker(
     "Dim total As Integer = 1 + _", vb, "_", markerMustBePrecededByWhitespace: true);   // true
 bool vbi = ContinuationMarkerProbe.EndsWithContinuationMarker(

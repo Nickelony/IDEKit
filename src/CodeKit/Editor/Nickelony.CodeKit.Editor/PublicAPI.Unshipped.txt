@@ -737,6 +737,7 @@ Nickelony.CodeKit.Editor.Scanning.CommentSyntax
 Nickelony.CodeKit.Editor.Scanning.CommentSyntax.BlockComment.get -> Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax?
 Nickelony.CodeKit.Editor.Scanning.CommentSyntax.CommentSyntax() -> void
 Nickelony.CodeKit.Editor.Scanning.CommentSyntax.CommentSyntax(string? lineCommentDelimiter, Nickelony.CodeKit.Editor.Scanning.BlockCommentSyntax? blockComment, Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles stringLiteralStyles) -> void
+Nickelony.CodeKit.Editor.Scanning.CommentSyntax.CommentSyntax(string? lineCommentDelimiter, Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles stringLiteralStyles) -> void
 Nickelony.CodeKit.Editor.Scanning.CommentSyntax.Equals(Nickelony.CodeKit.Editor.Scanning.CommentSyntax other) -> bool
 Nickelony.CodeKit.Editor.Scanning.CommentSyntax.LineCommentDelimiter.get -> string?
 Nickelony.CodeKit.Editor.Scanning.CommentSyntax.StringLiteralStyles.get -> Nickelony.CodeKit.Editor.Scanning.StringLiteralStyles
