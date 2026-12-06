@@ -270,7 +270,6 @@ static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.operator !=(Nickelony
 static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle.operator ==(Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle left, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle right) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier.Apply(ICSharpCode.AvalonEdit.Rendering.VisualLineElement! element, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle style) -> void
 static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier.Apply(ICSharpCode.AvalonEdit.Rendering.VisualLineElement! element, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle style, System.Windows.Media.Typeface! typeface) -> void
-static Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyleApplier.CreateTypeface(System.Windows.Media.Typeface! baseTypeface, Nickelony.CodeKit.Editor.Wpf.Rendering.TextRunStyle style) -> System.Windows.Media.Typeface!
 static Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentExtensions.ClampOffset(this ICSharpCode.AvalonEdit.Document.TextDocument! document, int offset) -> int
 static Nickelony.CodeKit.Editor.Wpf.Text.TextDocumentExtensions.ValidateLine(this ICSharpCode.AvalonEdit.Document.TextDocument! document, ICSharpCode.AvalonEdit.Document.DocumentLine! line) -> ICSharpCode.AvalonEdit.Document.DocumentLine!
 static readonly Nickelony.CodeKit.Editor.Wpf.Folding.FoldingChevronMargin.ChevronPenProperty -> System.Windows.DependencyProperty!

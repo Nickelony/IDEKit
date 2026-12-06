@@ -269,7 +269,6 @@ static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.operator !=(Nick
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.operator ==(Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle left, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle right) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.Apply(AvaloniaEdit.Rendering.VisualLineElement! element, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style) -> void
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.Apply(AvaloniaEdit.Rendering.VisualLineElement! element, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style, Avalonia.Media.Typeface typeface) -> void
-static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.CreateTypeface(Avalonia.Media.Typeface baseTypeface, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style) -> Avalonia.Media.Typeface
 static Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions.ClampOffset(this AvaloniaEdit.Document.TextDocument! document, int offset) -> int
 static Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions.ValidateLine(this AvaloniaEdit.Document.TextDocument! document, AvaloniaEdit.Document.DocumentLine! line) -> AvaloniaEdit.Document.DocumentLine!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.IconGeometryProperty -> Avalonia.StyledProperty<Avalonia.Media.Geometry!>!
