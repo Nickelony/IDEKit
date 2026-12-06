@@ -7,6 +7,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 /// The command may change documents on its own account, for example by asking the host to apply an edit,
 /// so the caller runs it after it applied <see cref="CodeAction.Edit"/> and not before. A completion item carries
 /// its command in <see cref="Completion.CompletionItem.Command"/>, and the caller runs it after the commit.
+/// The caller starts a run for one chosen item, on the UI thread. An implementation is safe to call from any thread,
+/// does not block the caller's thread and does not touch UI state, as <see cref="ICodeActionProvider"/> requires.
 /// </remarks>
 public interface ICodeActionCommandRunner
 {

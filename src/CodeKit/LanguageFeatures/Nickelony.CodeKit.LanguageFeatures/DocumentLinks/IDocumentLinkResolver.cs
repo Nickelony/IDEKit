@@ -5,7 +5,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 /// A provider implements this contract beside <see cref="IDocumentLinkProvider"/> when it lists
 /// links cheaply and computes their targets on demand, as a language server does for <c>documentLink/resolve</c>.
 /// The host that opens a link calls it for the one link the user chose, never for every listed link,
-/// and only when <see cref="DocumentLink.Target"/> is <see langword="null"/>.
+/// and only when <see cref="DocumentLink.Target"/> is <see langword="null"/>. The host starts the call on the UI thread.
+/// An implementation is safe to call from any thread, does not block the caller's thread and does not touch UI state.
 /// </remarks>
 public interface IDocumentLinkResolver
 {
