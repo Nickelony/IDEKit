@@ -695,6 +695,8 @@ public sealed class ColorThemeReaderTests
 		Assert.AreEqual(path, issue.FilePath);
 		Assert.AreEqual(1, result.Issue.LineNumber);
 		Assert.AreEqual(1, result.Issue.ColumnNumber);
+		Assert.IsInstanceOfType<IOException>(issue.Exception);
+		Assert.Contains(issue.Exception.Message, issue.Message);
 	}
 
 	[TestMethod]
@@ -712,6 +714,16 @@ public sealed class ColorThemeReaderTests
 		Assert.AreEqual(13, result.Issue.ColumnNumber);
 
 		Assert.Contains("gone.json", result.Issue.Message);
+		Assert.IsInstanceOfType<IOException>(result.Issue.Exception);
+	}
+
+	[TestMethod]
+	public void Read_AFaultOfTheText_CarriesNoException()
+	{
+		ColorThemeReadResult result = new ColorThemeReader().Read("{ \"colors\": ,, }");
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.Issue.Exception);
 	}
 
 	[TestMethod]

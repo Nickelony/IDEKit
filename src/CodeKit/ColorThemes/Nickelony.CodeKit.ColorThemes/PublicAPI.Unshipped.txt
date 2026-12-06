@@ -21,6 +21,8 @@ Nickelony.CodeKit.ColorThemes.ColorThemeIssue.ColumnNumber.get -> int
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.ColumnNumber.init -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Deconstruct(out string! Message, out string? FilePath, out int LineNumber, out int ColumnNumber) -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Equals(Nickelony.CodeKit.ColorThemes.ColorThemeIssue? other) -> bool
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Exception.get -> System.Exception?
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Exception.init -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.FilePath.get -> string?
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.FilePath.init -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.LineNumber.get -> int

@@ -162,7 +162,8 @@ guide describes.
   cannot name a high-contrast kind.
 - **A fault is a result, not an exception.** The `ColorThemeIssue` holds the file, which is the included file
   when the fault lies there, and the one-based line and column. Text that is not JSON, a member of the wrong
-  shape, and an unreadable include each produce one.
+  shape, and an unreadable include each produce one. The issue of a file or an include that cannot be read keeps
+  the caught exception in `ColorThemeIssue.Exception`, for a host that logs it.
 - **The editor keys are always present.** A key of the editor itself that the file leaves out takes the Dark or
   the Light color of its package, chosen by the kind of the theme, so a theme that sets a few colors still looks whole.
 - **The keys beside the editor are present only when the file describes them.** The 39 keys of the

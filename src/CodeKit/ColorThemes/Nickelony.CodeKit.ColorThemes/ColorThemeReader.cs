@@ -19,7 +19,8 @@ namespace Nickelony.CodeKit.ColorThemes;
 /// </para>
 /// <para>
 /// A file that is not valid JSON, a member of the wrong shape and an include that cannot be read end the read
-/// with a <see cref="ColorThemeIssue"/> that holds the place of the fault. A reader is safe to share between threads.
+/// with a <see cref="ColorThemeIssue"/> that holds the place of the fault, and that carries the exception of a file
+/// that cannot be read. A reader is safe to share between threads.
 /// </para>
 /// </remarks>
 public sealed partial class ColorThemeReader
@@ -78,6 +79,9 @@ public sealed partial class ColorThemeReader
 			{
 				throw new ColorThemeFormatException(
 					new ColorThemeIssue(Message: $"The file cannot be read: {exception.Message}", FilePath: fullPath, LineNumber: 1, ColumnNumber: 1)
+					{
+						Exception = exception,
+					}
 				);
 			}
 
@@ -166,7 +170,7 @@ public sealed partial class ColorThemeReader
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			throw file.Fail(include.Offset, $"The included file '{include.Text}' cannot be read: {exception.Message}");
+			throw file.Fail(include.Offset, $"The included file '{include.Text}' cannot be read: {exception.Message}", exception);
 		}
 
 		ThemeDocument included = ReadDocument(
