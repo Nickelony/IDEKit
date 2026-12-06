@@ -35,9 +35,11 @@ public sealed partial class CompletionPopup
 		CompletionList.Classes.Add(LanguageFeaturesResourceKeys.CompletionPresenterPopupStyleClass);
 
 		// The key of the row hover has no value in the theme, because a style that reads a key with no value would set no brush over the hover of
-		// the platform theme. The list says whether a host gave the key a value, once it is in the tree and when its theme variant changes.
+		// the platform theme. The list says whether a host gave the key a value, once it is in the tree, when its theme variant changes and when
+		// its resources change, such as a host that swaps resource dictionaries to change the theme.
 		CompletionList.AttachedToVisualTree += (_, _) => UpdateRowHoverPseudoClass();
 		CompletionList.ActualThemeVariantChanged += (_, _) => UpdateRowHoverPseudoClass();
+		CompletionList.ResourcesChanged += (_, _) => UpdateRowHoverPseudoClass();
 
 		// Neither popup asks for the overlay layer: each is a window of its own where the platform has popup windows, so it can leave the window
 		// of the editor, and an overlay popup where the platform has only overlays, such as a single view.

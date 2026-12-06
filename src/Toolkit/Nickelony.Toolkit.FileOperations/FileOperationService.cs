@@ -26,11 +26,14 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </para>
 /// <para>
 /// A participant runs inside the run, and so does a handler of <see cref="UndoHistory.Changed"/> that the record
-/// of the entry raises, because the entry is recorded while the run is held. A call of this service
-/// from there cannot wait for the run it is in, so an operation throws <see cref="InvalidOperationException"/>,
-/// and an undo or a redo ends as <see cref="UndoOutcome.Refused"/> with its entry kept. A host that wants an operation
-/// to follow the current one without waiting for it starts it where the execution context does not flow,
-/// such as in <c>Task.Run</c> under <c>ExecutionContext.SuppressFlow</c>.
+/// of the entry raises, because the entry is recorded while the run is held; the undo and the redo of an entry call the
+/// participants too. A call of this service from there cannot wait for the run it is in. An operation is refused at the
+/// call, awaited or not: the returned task faults with <see cref="InvalidOperationException"/> before anything runs. An
+/// undo or a redo ends as <see cref="UndoOutcome.Refused"/> with its entry kept when the caller awaits it, and also when
+/// it does not and the caller is inside an undo or a redo of the service. One that a caller inside an operation starts
+/// and does not await is checked only when its entry runs, so it is refused while the run lasts and runs after the run
+/// ends. A host that wants an operation to follow the current one without waiting for it starts it where the execution
+/// context does not flow, such as in <c>Task.Run</c> under <c>ExecutionContext.SuppressFlow</c>.
 /// </para>
 /// <para>
 /// An operation that cannot be undone,

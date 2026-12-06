@@ -94,7 +94,7 @@ public sealed class ExclusiveFileLock : IDisposable
 	/// </summary>
 	/// <param name="path">The path of the lock file, whose folder is created when it is absent.</param>
 	/// <param name="timeout">
-	/// How long to keep trying while another process holds the lock; <see cref="TimeSpan.Zero"/> tries once, and
+	/// How long to keep trying while the lock is held or the file refuses a try; <see cref="TimeSpan.Zero"/> tries once, and
 	/// <see cref="Timeout.InfiniteTimeSpan"/> tries until the token is canceled.
 	/// </param>
 	/// <param name="holderData">

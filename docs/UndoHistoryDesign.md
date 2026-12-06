@@ -360,7 +360,8 @@ never throws for it.
   free history whose next entry spans a held history is refused as well, once the call has read that entry and put its
   own lane back, because the entry would wait for the held lane. A history that no run of the flow holds and whose
   next entry spans none that a run holds is not refused. A run remembers the run whose flow started it, so an undo
-  that an entry starts on another history cannot call back into the history of the first run. The refusal comes
+  that an entry starts on another history cannot call back into the history of the first run, also from a flow that the
+  inner run left behind and that calls after the inner run ended, as long as the first run lasts. The refusal comes
   before the token is looked at, as it does in the file-operations service. The mark ends with the run, and a flow
   that suppressed the capture of the execution context carries none, so those queue behind the run as any other
   call does. A call that the run starts and does not await is inside the run too, so it is refused and not queued.

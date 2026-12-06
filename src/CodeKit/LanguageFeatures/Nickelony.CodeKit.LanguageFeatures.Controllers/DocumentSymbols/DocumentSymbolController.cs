@@ -185,7 +185,7 @@ public sealed partial class DocumentSymbolController : IDisposable
 			if (_dispatcher.CheckAccess())
 				ArmRequestAfterDelay();
 			else
-				_dispatcher.Post(ArmRequestAfterDelay);
+				PostArmRequestAfterDelay();
 
 			throw;
 		}
@@ -255,6 +255,18 @@ public sealed partial class DocumentSymbolController : IDisposable
 
 		if (_detach is { } detach)
 			CallbackContainment.TryRun(detach, ReportHostCallbackFault);
+	}
+
+	private void PostArmRequestAfterDelay()
+	{
+		try
+		{
+			_dispatcher.Post(ArmRequestAfterDelay);
+		}
+		catch (Exception exception) when (exception is OperationCanceledException or InvalidOperationException)
+		{
+			// A dispatcher that has shut down rejects the post, and the controller has nothing left to arm on it, so the refresh still ends as canceled.
+		}
 	}
 
 	private void ArmRequestAfterDelay()

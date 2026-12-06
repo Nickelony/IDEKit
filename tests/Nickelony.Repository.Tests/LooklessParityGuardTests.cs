@@ -81,8 +81,8 @@ public sealed partial class LooklessParityGuardTests
 		)
 	);
 
-	// A key the holder declares that the theme files of an engine do not define, keyed "{package}: {key}". When no engine defines it, a host
-	// defines it for each; when one engine defines it, the other leaves the key to a host, and the reason says why.
+	// A key the holder declares that the theme files of neither engine define, keyed "{package}: {key}": a host defines it for each engine it uses.
+	// A key that one engine defines is no row of this list, and a row that an engine starts to define is reported as unused.
 	private static readonly AllowList s_undefinedKeys = new(
 		"undefined keys",
 
@@ -127,11 +127,6 @@ public sealed partial class LooklessParityGuardTests
 		),
 
 		(
-			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterRowBackgroundHover",
-			"The background of the completion row under the pointer. WPF defines it as transparent, because its item template draws no hover. Avalonia leaves it to a host, because a reference to a key without a value sets a null brush over the hover that Fluent and Simple draw on the item presenter; the popup turns the style of the key on only while a host defined it."
-		),
-
-		(
 			"Nickelony.CodeKit.Documents.Views: ChangeReviewPanelButtonBackgroundPressed",
 			"The background of a pressed toolbar button, which a host defines to tell a pressed button from a hovered one; without it a pressed button shows the hover background, so a host that remaps only the hover pair restyles the pressed button too. A reference to a key without a value would set a null brush over the look of Avalonia, so its panel turns the style of the key on only while a host defined it."
 		),
@@ -142,13 +137,24 @@ public sealed partial class LooklessParityGuardTests
 		),
 
 		(
-			"Nickelony.CodeKit.Documents.Views: ChangeReviewPanelListRowBackgroundHover",
-			"The background of a document row under the pointer. WPF defines it as transparent, because its row template draws no hover. Avalonia leaves it to a host, because a reference to a key without a value sets a null brush over the hover that Fluent and Simple draw on the item presenter; the panel turns the style of the key on only while a host defined it."
+			"Nickelony.Toolkit.TreeList: TreeListRowElementExpanderFontSize",
+			"The font size of the triangle that expands a row, which a host defines to size it apart from the row; without it the triangle follows the font size of the row, as it did before the key existed."
+		)
+	);
+
+	// A key the holder declares that one engine defines and the other leaves to a host, keyed "{engine that leaves it}: {package}: {key}". The row
+	// names the engine, so a key that the other engine starts to define, or that the engines define the other way round, is reported.
+	private static readonly AllowList s_hostDefinedKeys = new(
+		"host-defined keys",
+
+		(
+			"Avalonia: Nickelony.CodeKit.LanguageFeatures: CompletionPresenterRowBackgroundHover",
+			"The background of the completion row under the pointer. WPF defines it as transparent, because its item template draws no hover. Avalonia leaves it to a host, because a reference to a key without a value sets a null brush over the hover that Fluent and Simple draw on the item presenter; the popup turns the style of the key on only while a host defined it."
 		),
 
 		(
-			"Nickelony.Toolkit.TreeList: TreeListRowElementExpanderFontSize",
-			"The font size of the triangle that expands a row, which a host defines to size it apart from the row; without it the triangle follows the font size of the row, as it did before the key existed."
+			"Avalonia: Nickelony.CodeKit.Documents.Views: ChangeReviewPanelListRowBackgroundHover",
+			"The background of a document row under the pointer. WPF defines it as transparent, because its row template draws no hover. Avalonia leaves it to a host, because a reference to a key without a value sets a null brush over the hover that Fluent and Simple draw on the item presenter; the panel turns the style of the key on only while a host defined it."
 		)
 	);
 
@@ -203,7 +209,10 @@ public sealed partial class LooklessParityGuardTests
 			{
 				string entry = $"{package.Name}: {key}";
 
-				if (!wpf.ContainsKey(key) && !avalonia.ContainsKey(key))
+				bool definedByWpf = wpf.ContainsKey(key);
+				bool definedByAvalonia = avalonia.ContainsKey(key);
+
+				if (!definedByWpf && !definedByAvalonia)
 				{
 					if (!s_undefinedKeys.Allows(entry))
 						violations.Add($"{entry}: the holder declares the key and no theme file of either engine defines it.");
@@ -211,11 +220,12 @@ public sealed partial class LooklessParityGuardTests
 					continue;
 				}
 
-				// A key that one engine defines and the other leaves to a host, by a row of the list, needs no value there.
-				if (wpf.ContainsKey(key) != avalonia.ContainsKey(key) && !wpfOnly.Contains(key) && s_undefinedKeys.Allows(entry))
-				{
-					bool definedByWpf = wpf.ContainsKey(key);
+				// A key that one engine defines and the other leaves to a host needs no value there, when a row of the host-defined list names the
+				// engine that leaves it; a key without such a row falls to the checks of each engine below and fails for the engine that lacks it.
+				string engineThatLeavesIt = definedByWpf ? "Avalonia" : "WPF";
 
+				if (definedByWpf != definedByAvalonia && !wpfOnly.Contains(key) && s_hostDefinedKeys.Allows($"{engineThatLeavesIt}: {entry}"))
+				{
 					CheckEngine(
 						package,
 						engine: definedByWpf ? "WPF" : "Avalonia",
@@ -269,6 +279,7 @@ public sealed partial class LooklessParityGuardTests
 		}
 
 		violations.AddRange(s_undefinedKeys.UnmatchedMessages(Guard));
+		violations.AddRange(s_hostDefinedKeys.UnmatchedMessages(Guard));
 
 		Assert.IsEmpty(violations, Report("Keys", violations));
 	}

@@ -2,6 +2,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.Text;
 using Nickelony.Testing;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -11,6 +12,7 @@ public sealed class DocumentSymbolControllerTests
 {
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("symbols-test.lua");
 	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(300.0);
+	private static readonly TimeSpan s_waitLimit = TimeSpan.FromSeconds(10.0);
 
 	private static readonly DocumentSymbol s_symbol = new("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 12));
 
@@ -337,6 +339,37 @@ public sealed class DocumentSymbolControllerTests
 	}
 
 	[TestMethod]
+	public void RefreshAsync_TokenCanceledOffTheDispatcherThread_AShutDownDispatcherDoesNotReplaceTheCancellation()
+	{
+		// A dispatcher without a synchronization context resumes the refresh on the thread that canceled it, which is not the dispatcher thread.
+		using var host = new Host(installSynchronizationContext: false);
+
+		var dispatcher = new RejectingPostDispatcher(host.Dispatcher);
+
+		using DocumentSymbolController controller = host.Create(dispatcher);
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		host.Provider.Gate = new TaskCompletionSource<bool>();
+
+		using var cancellation = new CancellationTokenSource();
+
+		Task refresh = controller.RefreshAsync(cancellation.Token);
+
+		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 2, s_waitLimit);
+
+		// The dispatcher has shut down, so it rejects the post that re-arms the request.
+		dispatcher.RejectsPosts = true;
+
+		Task canceling = Task.Run(cancellation.Cancel);
+
+		host.Dispatcher.PumpUntil(() => refresh.IsCompleted && canceling.IsCompleted, s_waitLimit);
+
+		Assert.IsTrue(refresh.IsCanceled);
+		Assert.AreEqual(1, dispatcher.RejectedPostCount);
+	}
+
+	[TestMethod]
 	public void RefreshAsync_AfterDisposalOrADocumentReplacement_CompletesWithoutAsking()
 	{
 		using var host = new Host();
@@ -409,9 +442,38 @@ public sealed class DocumentSymbolControllerTests
 		);
 	}
 
-	private sealed class Host : IDisposable
+	// A dispatcher that has shut down: it still answers the thread checks, and it rejects a post as the dispatchers of the engines do.
+	private sealed class RejectingPostDispatcher(IUiDispatcher inner) : IUiDispatcher
 	{
-		internal FakePumpedDispatcher Dispatcher { get; } = new(installSynchronizationContext: true);
+		private int _rejectedPostCount;
+
+		public bool RejectsPosts { get; set; }
+		public int RejectedPostCount => Volatile.Read(ref _rejectedPostCount);
+
+		public bool CheckAccess() => inner.CheckAccess();
+		public void VerifyAccess() => inner.VerifyAccess();
+		public void Invoke(Action callback) => inner.Invoke(callback);
+		public TResult Invoke<TResult>(Func<TResult> callback) => inner.Invoke(callback);
+		public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default) => inner.InvokeAsync(callback, cancellationToken);
+
+		public void Post(Action callback, UiDispatcherPriority priority = UiDispatcherPriority.Normal)
+		{
+			if (!RejectsPosts)
+			{
+				inner.Post(callback, priority);
+				return;
+			}
+
+			Interlocked.Increment(ref _rejectedPostCount);
+			throw new InvalidOperationException("The dispatcher has shut down.");
+		}
+
+		public IDisposable Schedule(TimeSpan delay, Action callback) => inner.Schedule(delay, callback);
+	}
+
+	private sealed class Host(bool installSynchronizationContext = true) : IDisposable
+	{
+		internal FakePumpedDispatcher Dispatcher { get; } = new(installSynchronizationContext);
 
 		internal RecordingDocumentSymbolProvider Provider { get; } = new(s_symbol);
 
@@ -423,13 +485,13 @@ public sealed class DocumentSymbolControllerTests
 
 		internal int DetachCount { get; private set; }
 
-		internal DocumentSymbolController Create()
+		internal DocumentSymbolController Create(IUiDispatcher? dispatcher = null)
 		{
 			var controller = new DocumentSymbolController(
 				DocumentUri,
 				Provider,
 				hooks: new DocumentSymbolControllerHooks(GetText: () => Text, Detach: () => DetachCount++),
-				Dispatcher,
+				dispatcher ?? Dispatcher,
 
 				options: DocumentSymbolControllerOptions.Default with
 				{

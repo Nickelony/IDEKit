@@ -146,6 +146,74 @@ public sealed class FileOperationServiceReentryTests
 	}
 
 	[TestMethod]
+	[DataRow(false, DisplayName = "an undo")]
+	[DataRow(true, DisplayName = "a redo")]
+	public async Task AnUndoOrARedoThatAParticipantOfAnUndoStartsWithoutAwaiting_IsRefusedAtOnceAndNeverRuns(bool startsRedo)
+	{
+		FileOperationService service = CreateService();
+
+		_ = await CreateFileAsync(service, "a.txt");
+		_ = await CreateFileAsync(service, "b.txt");
+
+		Task<UndoResult>? started = null;
+
+		// The participant starts the call and goes on, so the run does not wait for it.
+		_participant.OnPrepare = _ =>
+		{
+			started = (startsRedo ? service.History.RedoAsync(Token) : service.History.UndoAsync(Token)).AsTask();
+			return Task.CompletedTask;
+		};
+
+		UndoResult undo = await service.History.UndoAsync(Token).AsTask().WaitAsync(TestPolling.DefaultTimeout, Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, undo.Outcome);
+		Assert.IsNotNull(started);
+
+		UndoResult nested = await started.WaitAsync(TestPolling.DefaultTimeout, Token);
+
+		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
+		Assert.AreSequenceEqual(["a.txt"], [.. _tree.Paths()]);
+		Assert.AreSequenceEqual(["Create a.txt"], [.. service.History.UndoDescriptions]);
+	}
+
+	[TestMethod]
+	public async Task AnUndoThatAParticipantOfAnOperationStartsWithoutAwaiting_IsCheckedWhenItsEntryRunsAndRunsAfterTheRunEnded()
+	{
+		var fileSystem = new HoldingFileSystem(_tree);
+		FileOperationService service = new(fileSystem, namePolicy: FileNamePolicy.Windows, participants: [_participant]);
+
+		_ = await CreateFileAsync(service, "a.txt");
+
+		// The readiness check of the undo reads a.txt on a pool thread and waits here, so it ends after the run of the operation does.
+		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		fileSystem.HoldFileExists("a.txt", release.Task);
+
+		Task<UndoResult>? started = null;
+
+		_participant.OnPrepare = step =>
+		{
+			if (Path.GetFileName(step.TargetPath) == "b.txt")
+				started = service.History.UndoAsync(Token).AsTask();
+
+			return Task.CompletedTask;
+		};
+
+		FileOperationResult result = await CreateFileAsync(service, "b.txt").WaitAsync(TestPolling.DefaultTimeout, Token);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.IsNotNull(started);
+		Assert.IsFalse(started.IsCompleted, "The call is not refused at the start: its entry is checked when the history runs it.");
+
+		release.SetResult();
+
+		UndoResult nested = await started.WaitAsync(TestPolling.DefaultTimeout, Token);
+
+		Assert.AreEqual(UndoOutcome.Applied, nested.Outcome, nested.Message);
+		Assert.AreSequenceEqual(["b.txt"], [.. _tree.Paths()]);
+	}
+
+	[TestMethod]
 	public async Task AHandlerOfTheHistory_ThatBlocksOnAnOperationOrAnUndoOfTheService_IsRefusedAtOnceBecauseTheRecordIsInsideTheRun()
 	{
 		FileOperationService service = CreateService();
@@ -235,6 +303,27 @@ public sealed class FileOperationServiceReentryTests
 
 		Assert.IsTrue((await late!.WaitAsync(TestPolling.DefaultTimeout, Token)).Succeeded);
 		Assert.AreSequenceEqual(["b.txt", "late.txt"], [.. _tree.Paths()]);
+	}
+
+	// A file system whose FileExists of one file name waits for a task, on the thread that asks, so a test decides when a check of the disk ends.
+	private sealed class HoldingFileSystem(IWritableFileTreeFileSystem inner) : WritableFileTreeFileSystemDecorator(inner)
+	{
+		private volatile string? _heldName;
+		private volatile Task? _hold;
+
+		public void HoldFileExists(string name, Task until)
+		{
+			_hold = until;
+			_heldName = name;
+		}
+
+		public override bool FileExists(string path)
+		{
+			if (_hold is { } hold && Path.GetFileName(path) == _heldName)
+				_ = hold.Wait(TestPolling.DefaultTimeout);
+
+			return base.FileExists(path);
+		}
 	}
 
 	private sealed class ScriptedParticipant : IFileOperationParticipant

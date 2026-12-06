@@ -144,8 +144,9 @@ A helper pair in `tests/TestSupport` gives a shared test one call shape, as the 
 - **An override test** sets one key and asserts that the part changed, without touching the template.
 - **The parity guard** compares the part constants with the templates of each engine, the state properties
   with the triggers and the pseudo-classes, and the key sets of each engine and each variant, with the WPF
-  branch of the key holder (section 4.2) for the keys that one engine lacks. It also compares each color
-  fallback in code with its Light entry.
+  branch of the key holder (section 4.2) for the keys that one engine lacks, and with the rows of its host-defined
+  list for the keys that one engine leaves to a host. It also compares each color fallback in code with its Light
+  entry.
 - **A missing include warns once.** A realize test of an Avalonia control without its include asserts one
   warning for each control type.
 - **Behavior tests keep their bodies.** They reach the elements through the control's part accessors instead

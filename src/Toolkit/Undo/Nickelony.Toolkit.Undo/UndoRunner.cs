@@ -49,6 +49,22 @@ internal sealed class UndoRunner(
 
 	internal void Enter(IUndoEntry entry) => Volatile.Write(ref _currentEntry, entry);
 
+	/// <summary>Returns this run while it lasts, otherwise the first run that started it and has not ended.</summary>
+	/// <remarks>
+	/// A flow that an ended run left behind carries the marker of that run, and the run that this method finds
+	/// is the outer run of a call from it.
+	/// </remarks>
+	internal UndoRunner? FirstLiveRun()
+	{
+		for (UndoRunner? run = this; run is not null; run = run._outer)
+		{
+			if (!run.IsEnded)
+				return run;
+		}
+
+		return null;
+	}
+
 	/// <summary>
 	/// Whether this run, or a run that it started inside of, keeps a history busy, which is when a call for that
 	/// history from the flow of this run would wait for the lane that the run holds.
