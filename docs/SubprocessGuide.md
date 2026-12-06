@@ -99,7 +99,9 @@ run, and a shell launch cannot redirect the input, so the runner rejects it.
 ## Ending descendants with a run
 
 A tool can start a descendant that outlives it and keeps the redirected pipes open, so the run reports its output as
-unavailable and the descendant runs on. `ProcessRunnerOptions.KillDescendantsWithRun` ends it:
+unavailable and the descendant runs on. A canceled or timed-out run ends the process tree on Windows by default, as "Stopping a run"
+describes, and a run whose process exits normally leaves its descendants running unless
+`ProcessRunnerOptions.KillDescendantsWithRun` is set:
 
 ```csharp
 var runner = new ProcessRunner(new ProcessRunnerOptions { KillDescendantsWithRun = true });

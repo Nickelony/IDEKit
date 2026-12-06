@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Subprocess;
 
 /// <summary>
-/// Configures the bounded waits of <see cref="ProcessRunner"/>, and how much of each redirected stream a run captures.
+/// Configures the bounded waits and the capture of <see cref="ProcessRunner"/>, and whether a run ends the descendants
+/// of its process.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -118,6 +119,10 @@ public sealed record ProcessRunnerOptions
 	/// which leaves a descendant that outlives its parent running.
 	/// </summary>
 	/// <remarks>
+	/// <para>
+	/// A canceled or timed-out run ends the process tree on Windows whatever this option says, so the option matters
+	/// for a run whose process exits normally, which otherwise leaves its descendants running.
+	/// </para>
 	/// <para>
 	/// A detached descendant can outlive the run and keep the redirected pipes open,
 	/// so the output reports as unavailable after the output-drain grace period. With this option the runner ends
