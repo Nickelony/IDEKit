@@ -10,12 +10,12 @@ public sealed record WindowFitRequest
 	public required IReadOnlyList<ScreenDescriptor> Screens { get; init; }
 
 	/// <summary>
-	/// The least width of the window, which the fit keeps even when the screen is narrower; the default is 0.
+	/// The least width of the window in pixels of the virtual desktop, which the fit keeps even when the screen is narrower; the default is 0.
 	/// </summary>
 	public int MinWidth { get; init; }
 
 	/// <summary>
-	/// The least height of the window, which the fit keeps even when the screen is shorter; the default is 0.
+	/// The least height of the window in pixels of the virtual desktop, which the fit keeps even when the screen is shorter; the default is 0.
 	/// </summary>
 	public int MinHeight { get; init; }
 

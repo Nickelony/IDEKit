@@ -55,7 +55,11 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 | Center over an owner | With `CenterOver` the window centers over those bounds first, and the screen is the one the owner overlaps most. |
 
 - **The plan says whether it changed anything.** `WasAdjusted` is `true` when the bounds differ from the
-  wanted ones, so a host can skip the move when nothing changed.
+  wanted ones, so a host that applies the plan itself, as one with another toolkit does, can skip the move when nothing
+  changed. `FitToScreens` of an adapter has already moved the window when it returns, and its plan tells what it did.
+  `ScreenIndex` counts the screens of the request, so for the Avalonia extension it is the position in
+  `window.Screens.All`, and for the WPF extension it is the order in which Windows lists the monitors, which the package
+  does not expose, so a WPF host reads `Bounds` and `WasAdjusted`.
 - **The fit does not touch the window state.** A host that saved a maximized window stores the bounds it returns to,
   fits them, and then maximizes the window.
 - **A request lists at least one screen.** `Plan` throws `ArgumentException` otherwise, because there is no
@@ -71,7 +75,7 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 | `GetOwnerBounds` | The real bounds of a visible, unminimized owner that is a WPF or a native window | The frame of an owner that is a visible, unminimized `Window` |
 | `TryCenterOverOwner` | Fits the window centered over those bounds, and returns `false` when there is no usable owner | The same |
 | `TryCenterOnCursorScreen`, `SetOwner`, `GetVisibleOwner` | The work area under the mouse cursor, a native `HWND` as the owner, and the visible owner as a native window | None: Avalonia has no cursor position and no foreign owner |
-| Minimum size | The `MinWidth` and `MinHeight` of the window | The same |
+| Minimum size | The `MinWidth` and `MinHeight` of the window, converted from device-independent units to pixels | The same |
 
 - **A WPF host declares per-monitor DPI awareness** in its application manifest, and then the pixels match the
   monitors. A process that is not per-monitor DPI aware gets the scaled coordinates of Windows, which stay

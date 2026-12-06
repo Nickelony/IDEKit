@@ -99,11 +99,15 @@ public static class WindowExtensions
 	/// The bounds of the window to center this one over, such as the owner of a dialog,
 	/// or <see langword="null"/> to keep the position of <paramref name="wanted"/>.
 	/// </param>
-	/// <returns>The plan the window now follows.</returns>
+	/// <returns>
+	/// The plan the window now follows. Its <see cref="WindowFitPlan.ScreenIndex"/> is the position of the monitor in the
+	/// order in which Windows lists the monitors, which this package does not expose, so a host reads
+	/// <see cref="WindowFitPlan.Bounds"/> and <see cref="WindowFitPlan.WasAdjusted"/> instead.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The minimum size of the window is its <see cref="FrameworkElement.MinWidth"/>
-	/// and <see cref="FrameworkElement.MinHeight"/> in pixels. The window state is not changed: a host that saved
+	/// The minimum size is the <see cref="FrameworkElement.MinWidth"/> and <see cref="FrameworkElement.MinHeight"/> of the
+	/// window, converted from device-independent units to pixels. The window state is not changed: a host that saved
 	/// a maximized window sets <see cref="Window.WindowState"/> after this call. A window that has no native handle yet
 	/// gets one, created without showing the window, as <see cref="EnsureNativeWindow"/> does.
 	/// </remarks>
