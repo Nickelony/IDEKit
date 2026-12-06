@@ -162,8 +162,10 @@ same process, so items keep their type with no serialization.
 - **The next drag may begin as soon as the drag of the system ended.** The work behind the earlier drop still runs.
 - **Watching for any drag uses `Changed` and `Active`.** A window that highlights its drop zones while any drag of
   the hub runs reads `DragHub.Active` in a `DragHub.Changed` handler, because `Active` is the session in progress,
-  or `null` when none runs. The event is raised on the thread that made the change, which is a pool thread when the
-  work behind a drop ended there, so the handler marshals to the UI thread before it touches a control.
+  or `null` when none runs, and it turns `null` when the drag of the system ends. The event is raised on the UI thread when
+  a drag begins and when the drag of the system ends, and again when the session ends, on the UI thread when the work behind
+  the drop had already finished and on a pool thread when that work outlasted the drag, so the handler marshals to the UI
+  thread before it touches a control.
 
 ## Payloads from other applications
 
@@ -204,10 +206,12 @@ list.
 
 ## Threads
 
-Every member of the coordinators belongs to the UI thread. `DragHub` takes a lock, so it is safe from any thread. The
-coordinator completes a session on the UI thread, where the source hears the result in `OnDragCompleted`, and the hub then
-ends the session from a pool thread, so `DragHub.Changed` can be raised there. A policy's `DropAsync` starts on the UI thread
-and may continue elsewhere, and the coordinator observes its result on the UI thread. Every other member of `IDropPolicy` and
+Every member of the coordinators belongs to the UI thread. `DragHub` takes a lock, so it is safe from any thread, and
+`DragHub.Changed` is raised on the UI thread when a drag begins and when the drag of the system ends. The coordinator
+completes a session on the UI thread, where the source hears the result in `OnDragCompleted`, and the hub ends the session
+on the UI thread when the work behind the drop had already finished and on a pool thread when that work outlasted the
+drag, so the raise at the end of the session can come from there. A policy's `DropAsync` starts on the UI thread and may
+continue elsewhere, and the coordinator observes its result on the UI thread. Every other member of `IDropPolicy` and
 `IDragSourcePolicy` runs on the UI thread. The `DropAsync` of an earlier drag can still be awaiting while `Decide` runs
 for the next drag of the same hub.
 

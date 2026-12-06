@@ -14,7 +14,8 @@ namespace Nickelony.Toolkit.DragAndDrop;
 /// behind the drop still runs and its session is still found by its id.
 /// </para>
 /// <para>
-/// The members are safe to call from any thread, because a session ends on the thread that completed its work.
+/// The members are safe to call from any thread, because the hub takes a lock; <see cref="Changed"/> says on which thread
+/// it is raised.
 /// </para>
 /// </remarks>
 public sealed class DragHub
@@ -24,10 +25,12 @@ public sealed class DragHub
 
 	private DragSession? _active;
 
-	/// <summary>Raised after a session began or ended, on the thread that made the change.</summary>
+	/// <summary>Raised after a session began, after the drag of the system ended, and after a session ended.</summary>
 	/// <remarks>
-	/// The thread is a pool thread when the work behind a drop ended there, so a handler that touches the UI marshals
-	/// to its thread.
+	/// It is raised on the UI thread when a drag begins and when the drag of the system ends, at which <see cref="Active"/>
+	/// turns <see langword="null"/>. The end of a session raises it again, on the UI thread when the work behind the drop
+	/// had already finished, and on a pool thread when that work outlasted the drag, so a handler that touches the UI
+	/// marshals to its thread.
 	/// </remarks>
 	public event EventHandler? Changed;
 
