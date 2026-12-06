@@ -182,6 +182,8 @@ Nickelony.Lsp.Protocol.CompletionItemPayload.AdditionalTextEdits.init -> void
 Nickelony.Lsp.Protocol.CompletionItemPayload.CommitCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Nickelony.Lsp.Protocol.CompletionItemPayload.CommitCharacters.init -> void
 Nickelony.Lsp.Protocol.CompletionItemPayload.CompletionItemPayload() -> void
+Nickelony.Lsp.Protocol.CompletionItemPayload.Data.get -> System.Text.Json.JsonElement?
+Nickelony.Lsp.Protocol.CompletionItemPayload.Data.init -> void
 Nickelony.Lsp.Protocol.CompletionItemPayload.Detail.get -> string?
 Nickelony.Lsp.Protocol.CompletionItemPayload.Detail.init -> void
 Nickelony.Lsp.Protocol.CompletionItemPayload.Documentation.get -> Nickelony.Lsp.Protocol.MarkupContentPayload?

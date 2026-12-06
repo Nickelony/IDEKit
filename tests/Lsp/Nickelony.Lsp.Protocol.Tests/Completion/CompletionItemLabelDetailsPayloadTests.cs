@@ -45,9 +45,9 @@ public sealed class CompletionItemLabelDetailsPayloadTests
 		);
 
 		Assert.IsNotNull(item);
-		Assert.IsNotNull(item.ExtensionData);
-		Assert.IsFalse(item.ExtensionData.ContainsKey("labelDetails"));
-		Assert.IsTrue(item.ExtensionData.ContainsKey("data"));
+		Assert.IsNotNull(item.Data);
+		Assert.AreEqual(1, item.Data.Value.GetInt32());
+		Assert.IsTrue(item.ExtensionData is null or { Count: 0 });
 	}
 
 	[TestMethod]

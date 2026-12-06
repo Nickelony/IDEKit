@@ -231,9 +231,7 @@ internal static class CompletionResponseParser
 
 	private static bool HasResolveData(Protocol.CompletionItemPayload itemPayload)
 	{
-		return itemPayload.ExtensionData is { Count: > 0 } extensionData
-			&& extensionData.TryGetValue("data", out JsonElement data)
-			&& data.ValueKind is not JsonValueKind.Null and not JsonValueKind.Undefined;
+		return itemPayload.Data is { ValueKind: not JsonValueKind.Null and not JsonValueKind.Undefined };
 	}
 
 	/// <summary>
