@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// The files and folders below a root folder as the source of a tree list, listed on demand and kept current
-/// by a file watcher.
+/// The files and folders below a root folder as the source of a tree list, listed on demand;
+/// <see cref="StartWatching"/> follows the changes made outside the tree.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -73,7 +73,7 @@ public sealed class FileTreeSource
 
 	private bool _isDisposed;
 
-	/// <summary>Creates a source that lists the root folder and follows its changes.</summary>
+	/// <summary>Creates a source that lists the root folder; call <see cref="StartWatching"/> to follow its changes.</summary>
 	/// <param name="rootFolderPath">The root folder.</param>
 	/// <param name="fileSystem">The file system to list.</param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
@@ -133,6 +133,7 @@ public sealed class FileTreeSource
 	/// a new watcher.
 	/// </summary>
 	/// <remarks>
+	/// Raised only after <see cref="StartWatching"/>, because a source whose watcher was never started has none to fail.
 	/// The changes made while no watcher ran are not reported, so the reload is what brings them in. The source restarts a
 	/// failed watcher within a budget of restarts, and a watcher that keeps failing is not replaced beyond it:
 	/// <see cref="FileWatchFailedEventArgs.RestartOutcome"/> tells a restart that took from one that did not, or that was
