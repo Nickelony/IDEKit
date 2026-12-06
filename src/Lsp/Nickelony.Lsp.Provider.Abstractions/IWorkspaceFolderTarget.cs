@@ -23,8 +23,8 @@ public interface IWorkspaceFolderTarget
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative. The provider checks this first, so the
-	/// call throws in every state: also when the provider has no language server or ended its server, and for a token
-	/// that is canceled already.
+	/// call throws in every state: also when the provider has no language server, ended its server or was disposed,
+	/// and for a token that is canceled already.
 	/// </exception>
 	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="NotSupportedException">
@@ -33,8 +33,8 @@ public interface IWorkspaceFolderTarget
 	/// <see cref="WorkspaceFolderChangeOutcome.Unavailable"/> without it.
 	/// </exception>
 	/// <exception cref="PathTooLongException">
-	/// <paramref name="folderPath"/> exceeds the path-length limit of the host. The client checks this as the previous
-	/// exception says.
+	/// <paramref name="folderPath"/> exceeds the path-length limit of the host. The client of the provider checks this,
+	/// so a call that reaches no client answers <see cref="WorkspaceFolderChangeOutcome.Unavailable"/> without it.
 	/// </exception>
 	/// <remarks>
 	/// A server that is not running learns the folder when it starts. A running server that does not ask for workspace
@@ -57,8 +57,8 @@ public interface IWorkspaceFolderTarget
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative. The provider checks this first, so the
-	/// call throws in every state: also when the provider has no language server or ended its server, and for a token
-	/// that is canceled already.
+	/// call throws in every state: also when the provider has no language server, ended its server or was disposed,
+	/// and for a token that is canceled already.
 	/// </exception>
 	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="NotSupportedException">
@@ -67,8 +67,8 @@ public interface IWorkspaceFolderTarget
 	/// <see cref="WorkspaceFolderChangeOutcome.Unavailable"/> without it.
 	/// </exception>
 	/// <exception cref="PathTooLongException">
-	/// <paramref name="folderPath"/> exceeds the path-length limit of the host. The client checks this as the previous
-	/// exception says.
+	/// <paramref name="folderPath"/> exceeds the path-length limit of the host. The client of the provider checks this,
+	/// so a call that reaches no client answers <see cref="WorkspaceFolderChangeOutcome.Unavailable"/> without it.
 	/// </exception>
 	/// <remarks>
 	/// Open documents of the folder stay open, because the host owns them; only the watching and the server's folder
