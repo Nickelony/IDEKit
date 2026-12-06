@@ -141,6 +141,29 @@ public sealed class TreeListDropOverlayTests
 	}
 
 	[TestMethod]
+	public void ADragOrADropOnADisposedView_IsRefused_AndTheCoordinatorOfTheHostIsLeftAlone()
+	{
+		using ViewTestHost host = new(Flat(10), height: 10 * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);
+
+		host.View.Dispose();
+
+		Assert.AreEqual(TransferEffects.None, host.View.HandleDragOver(Over(y: 18.0)));
+		Assert.AreEqual(TransferEffects.None, host.View.HandleDrop(Over(y: 18.0)));
+		Assert.AreEqual(DropState.Idle, host.Coordinator.State);
+	}
+
+	[TestMethod]
+	public void ADragOrADropOnAViewWhoseCoordinatorTheHostDisposed_ThrowsWhereTheHostCanFindTheMistake()
+	{
+		using ViewTestHost host = new(Flat(10), height: 10 * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);
+
+		host.Coordinator.Dispose();
+
+		_ = Assert.Throws<ObjectDisposedException>(() => host.View.HandleDragOver(Over(y: 18.0)));
+		_ = Assert.Throws<ObjectDisposedException>(() => host.View.HandleDrop(Over(y: 18.0)));
+	}
+
+	[TestMethod]
 	public void TheControlsOfTheIndicator_KeepTheirTemplatesWhileThePointerMovesBetweenRows()
 	{
 		using ViewTestHost host = new(Flat(10), height: 10 * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);

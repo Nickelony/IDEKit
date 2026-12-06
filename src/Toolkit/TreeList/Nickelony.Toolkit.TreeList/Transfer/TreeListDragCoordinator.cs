@@ -17,6 +17,11 @@ namespace Nickelony.Toolkit.TreeList;
 /// The work of an accepted drop runs after the drop callback of the system returns, so a dialog of the policy stays
 /// out of the callback. The members belong to the UI thread.
 /// </para>
+/// <para>
+/// The host owns the coordinator, and a view of the tree does not dispose it. After <see cref="Dispose"/>,
+/// <see cref="HandleDragOver"/> and <see cref="HandleDrop"/> throw <see cref="ObjectDisposedException"/>, so
+/// dispose it after the view stopped using it.
+/// </para>
 /// </remarks>
 public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordinator, IDropTargetLayout, IDisposable
 	where TKey : notnull
@@ -169,7 +174,10 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 	/// <inheritdoc/>
 	public void Tick() => _target.Tick();
 
-	/// <summary>Cancels the drops in flight.</summary>
+	/// <summary>
+	/// Cancels the drops in flight. A later <see cref="HandleDragOver"/> or <see cref="HandleDrop"/> throws
+	/// <see cref="ObjectDisposedException"/>.
+	/// </summary>
 	public void Dispose() => _target.Dispose();
 
 	/// <inheritdoc/>

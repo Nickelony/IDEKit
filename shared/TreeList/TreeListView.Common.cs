@@ -915,7 +915,7 @@ public sealed partial class TreeListView : IDisposable
 
 	internal TransferEffects HandleDragOver(DropInput input)
 	{
-		if (_coordinator is null)
+		if (_isDisposed || _coordinator is null)
 			return TransferEffects.None;
 
 		_pointerX = input.X;
@@ -946,7 +946,7 @@ public sealed partial class TreeListView : IDisposable
 
 	internal TransferEffects HandleDrop(DropInput input)
 	{
-		if (_coordinator is null)
+		if (_isDisposed || _coordinator is null)
 			return TransferEffects.None;
 
 		StopTick();
