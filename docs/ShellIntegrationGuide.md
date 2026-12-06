@@ -82,6 +82,9 @@ folder, and `xdg-mime default` makes the entry the default application of the ty
 - **`Clear` leaves one line of `mimeapps.list`.** The line names a type that the clear deleted, and `xdg-mime` has no
   command to remove it.
 - **A missing tool is a `Failed` outcome.** `Message` names the tool.
+- **The calls block, so a host makes them off the UI thread.** On Windows a call takes milliseconds. On Linux, `Set` and
+  `Clear` run `update-mime-database`, `update-desktop-database` and `xdg-mime`, and `GetAssociatedExecutablePath` and
+  `IsAssociatedWith` run `xdg-mime`; each tool is bounded at 20 seconds, plus the grace periods of the process runner.
 
 `GetAssociatedExecutablePath` asks `xdg-mime` for the type of an empty file with the extension, then for the default
 application of that type, and reads the `Exec` key of its desktop entry. The program can be a bare file name such as
@@ -381,6 +384,9 @@ so a host turns them into the image type it already uses. The lookup is host wor
   of two asks to find out whether the system has a larger icon at all.
 - **A `FileIconRequest` asks for a pixel size.** `PixelSize` replaces the shell size with an edge: Windows takes the
   nearest shell size above it, macOS renders the size asked for, and Linux takes the nearest size of the icon theme.
+- **The lookup blocks, so a host calls it off the UI thread.** On Windows and macOS it takes milliseconds. On Linux it
+  starts `xdg-mime` and `gsettings`, which can take a few hundred milliseconds and, for a tool that hangs, up to its
+  10-second timeout plus the grace periods of the process runner.
 - **The outcome says why there is no icon.** `NotFound` means the path does not exist, `NoIcon` means the system knows no
   icon for it, `Unsupported` means the operating system offers no lookup, and `Failed` carries a reason in `Message`,
   and `Exception` holds the exception that the lookup caught, when there was one.

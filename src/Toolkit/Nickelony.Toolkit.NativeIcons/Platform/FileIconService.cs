@@ -13,9 +13,14 @@ namespace Nickelony.Toolkit.NativeIcons.Platform;
 /// that the desktop settings name.
 /// </para>
 /// <para>
-/// The service blocks while it asks, which takes milliseconds, and reports a refusal
-/// in the result and never as an exception. It answers <see cref="FileIconOutcome.Unsupported"/> on an operating system
-/// it has no lookup for, and <see cref="IsAvailable"/> tells a host before it asks.
+/// The service blocks while it asks, and reports a refusal in the result and never as an exception. It answers
+/// <see cref="FileIconOutcome.Unsupported"/> on an operating system it has no lookup for, and
+/// <see cref="IsAvailable"/> tells a host before it asks.
+/// </para>
+/// <para>
+/// On Windows and macOS a lookup takes milliseconds. On Linux it starts <c>xdg-mime</c> and <c>gsettings</c>, which can
+/// take a few hundred milliseconds and, for a tool that hangs, up to its 10-second timeout plus the grace periods of
+/// the process runner. A host calls <see cref="Get(FileIconRequest)"/> off the UI thread.
 /// </para>
 /// </remarks>
 public sealed class FileIconService

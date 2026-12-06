@@ -17,8 +17,11 @@ namespace Nickelony.Toolkit.FileAssociation;
 /// with <see cref="InfoPlistDocumentTypeBuilder"/> at build time.
 /// </para>
 /// <para>
-/// The service blocks while it writes or runs a tool, which takes milliseconds, and reports a refusal in the result
-/// and never as an exception.
+/// The service blocks while it writes or runs a tool, and reports a refusal in the result and never as an exception.
+/// On Windows a call reads or writes the registry and takes milliseconds. On Linux, <see cref="Set"/> and
+/// <see cref="Clear"/> run <c>update-mime-database</c>, <c>update-desktop-database</c> and <c>xdg-mime</c>, and
+/// <see cref="GetAssociatedExecutablePath"/> and <see cref="IsAssociatedWith"/> run <c>xdg-mime</c>; each tool is
+/// bounded at 20 seconds, plus the grace periods of the process runner, so a host calls the service off the UI thread.
 /// </para>
 /// </remarks>
 public sealed class FileAssociationService
@@ -46,7 +49,8 @@ public sealed class FileAssociationService
 	public bool CanApplyAtRunTime => _platform.CanApplyAtRunTime;
 
 	/// <summary>
-	/// Associates an extension with an executable, and replaces the association the current user has for it.
+	/// Registers the association of an extension with an executable for the current user; on Windows a choice the
+	/// user made in the settings stays unless <see cref="FileAssociationRequest.ReplaceUserChoice"/> is set.
 	/// </summary>
 	/// <param name="request">What to associate.</param>
 	/// <returns>
