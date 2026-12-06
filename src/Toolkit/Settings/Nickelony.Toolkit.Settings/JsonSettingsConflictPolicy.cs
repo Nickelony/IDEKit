@@ -4,7 +4,8 @@ namespace Nickelony.Toolkit.Settings;
 /// <remarks>
 /// The policy decides what a load does with a file whose version
 /// is newer than the store's: <see cref="Refuse"/> rejects it, because a save would drop what this build does not know,
-/// and <see cref="Merge"/> reads it and keeps the rest on every save.
+/// and <see cref="Merge"/> reads it and keeps the rest on every save. The enum can grow as the store learns another way to
+/// settle a changed file, so a host that switches over it keeps a default branch.
 /// </remarks>
 public enum JsonSettingsConflictPolicy
 {

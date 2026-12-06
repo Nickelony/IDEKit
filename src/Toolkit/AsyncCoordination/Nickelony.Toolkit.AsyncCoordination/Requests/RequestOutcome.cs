@@ -4,7 +4,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 /// <remarks>
 /// Every admitted request that reaches its classification point reports exactly one member.
 /// An exception other than the compute delegate's <see cref="OperationCanceledException"/> propagates out of the run
-/// instead of being reported as an outcome.
+/// instead of being reported as an outcome. The enum can grow as the gates learn another way to end a request, so a host that
+/// switches over it keeps a default branch.
 /// </remarks>
 public enum RequestOutcome
 {

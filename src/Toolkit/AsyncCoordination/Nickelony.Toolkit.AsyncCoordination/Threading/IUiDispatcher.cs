@@ -15,7 +15,9 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// down never runs a marshaled call, and <see cref="Invoke"/> then throws <see cref="OperationCanceledException"/>
 /// instead of returning as if the callback had run. Another member of a dispatcher that is shutting down may reject
 /// a call with an <see cref="OperationCanceledException"/> or an <see cref="InvalidOperationException"/>;
-/// the components that take a dispatcher treat either as the end of the work.
+/// the components that take a dispatcher treat either as the end of the work. Members added after 1.0 arrive only as
+/// default interface members, and <see cref="InvokeAsync{TResult}"/> is the first such member, so an implementation or a
+/// decorator that forwards the members it knows keeps compiling.
 /// </remarks>
 [SuppressMessage(
 	"ApiDesign",

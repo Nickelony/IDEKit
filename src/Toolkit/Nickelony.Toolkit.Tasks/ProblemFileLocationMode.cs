@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.Tasks;
 
 /// <summary>Chooses how a matcher reads the file name that a tool prints.</summary>
+/// <remarks>
+/// The enum can grow as a matcher learns another way to read a file name, and an existing value keeps its meaning. A host
+/// passes a mode to a matcher and does not switch over it.
+/// </remarks>
 public enum ProblemFileLocationMode
 {
 	/// <summary>

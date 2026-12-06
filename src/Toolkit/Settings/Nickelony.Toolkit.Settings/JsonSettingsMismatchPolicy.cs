@@ -6,6 +6,8 @@ namespace Nickelony.Toolkit.Settings;
 /// </summary>
 /// <remarks>
 /// A property is passed over whole, so a member that holds a list or an object takes its default for the whole value.
+/// The enum can grow as the store learns another way to treat such a property, so a host that switches over it keeps a
+/// default branch.
 /// </remarks>
 public enum JsonSettingsMismatchPolicy
 {
