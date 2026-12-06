@@ -115,11 +115,30 @@ public sealed class SingleAnswerConflictResolverTests
 	}
 
 	[TestMethod]
+	public async Task ResolveAsync_WithAnEmptyList_AnswersWithAnEmptyListAndAsksNobody()
+	{
+		int asked = 0;
+
+		var resolver = new SingleAnswerConflictResolver(
+			(_, _) =>
+			{
+				asked++;
+				return Task.FromResult(FileConflictPolicy.Skip);
+			}
+		);
+
+		IReadOnlyList<FileConflictPolicy> answers = await resolver.ResolveAsync(CreateConflicts(0), CancellationToken.None);
+
+		Assert.IsEmpty(answers);
+		Assert.AreEqual(0, asked);
+	}
+
+	[TestMethod]
 	public void Constructor_WithoutACallback_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => new SingleAnswerConflictResolver(null!));
 
 	[TestMethod]
-	public async Task ResolveAsync_WithoutConflicts_Throws()
+	public async Task ResolveAsync_WithNullConflicts_Throws()
 	{
 		var resolver = new SingleAnswerConflictResolver((_, _) => Task.FromResult(FileConflictPolicy.Skip));
 

@@ -31,11 +31,14 @@ public sealed class SingleAnswerConflictResolver : IFileConflictResolver
 	/// <exception cref="ArgumentNullException"><paramref name="conflicts"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The callback runs on the thread that calls this method, before the first await, and its answer is returned
-	/// once for each conflict.
+	/// once for each conflict. A list with no conflict is answered with an empty list, and the callback is not asked.
 	/// </remarks>
 	public async Task<IReadOnlyList<FileConflictPolicy>> ResolveAsync(IReadOnlyList<FileConflict> conflicts, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(conflicts);
+
+		if (conflicts.Count == 0)
+			return [];
 
 		FileConflictPolicy answer = await _askAsync(conflicts, cancellationToken).ConfigureAwait(false);
 		var answers = new FileConflictPolicy[conflicts.Count];
