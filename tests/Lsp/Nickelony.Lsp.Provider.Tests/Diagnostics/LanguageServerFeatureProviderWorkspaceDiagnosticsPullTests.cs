@@ -78,6 +78,32 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 	}
 
 	[TestMethod]
+	public async Task Pull_ABatchWithAMalformedEntry_StillAppliesTheOtherEntries()
+	{
+		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
+
+		client.CustomRequestHandlers[Method] = (parameters, _) =>
+		{
+			// A null entry, an entry that is no object and an entry without a uri sit beside the usable one.
+			JsonElement batch = Report(null!, 5, new { kind = "full", items = Array.Empty<object>() }, Item("streamed.test", "full", "r1", "From a batch."));
+
+			Assert.IsTrue(client.PartialResults.Stream(PartialToken(parameters), batch));
+			return Task.FromResult(Report());
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
+
+		await StartAsync(provider, client);
+
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 1, TestPolling.DefaultTimeout));
+
+		KeyValuePair<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> listed = Assert.ContainsSingle(provider.GetWorkspaceDiagnostics());
+
+		Assert.EndsWith("streamed.test", listed.Key.ToString());
+		Assert.AreEqual("From a batch.", listed.Value[0].Message);
+	}
+
+	[TestMethod]
 	public async Task Pull_ByDefaultAndForAServerThatAdvertisesNone_SendsNoRequest()
 	{
 		foreach ((bool reports, bool advertises) in new[] { (false, true), (true, false) })

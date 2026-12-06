@@ -105,6 +105,17 @@ public static class LspSerialization
 			)
 		);
 
+		// The document reports of a workspace pull answer, or of one partial result of it, name their document by uri, so a null entry, an entry
+		// that is no object and an entry without a uri are skipped with a warning and the other reports stay. The root is strict as well: an empty
+		// report is a legal answer, and a root that degrades to an empty list would turn a broken payload into a silent clear.
+		serializerOptions.Converters.Add(
+			new TolerantCollectionJsonConverter<WorkspaceDocumentDiagnosticReportPayload>(
+				logger,
+				requireArrayRoot: true,
+				isUsableElement: static report => report.Uri is not null
+			)
+		);
+
 		// Server-request arrays preserve their request positions: the configuration request/response pair is
 		// positional, so a null or malformed entry keeps its slot as a placeholder instead of shifting every
 		// later answer. The registration arrays are order-insensitive and keep the skip-with-a-warning policy.

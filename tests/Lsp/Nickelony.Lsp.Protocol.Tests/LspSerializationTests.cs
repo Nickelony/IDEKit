@@ -126,6 +126,7 @@ public sealed class LspSerializationTests
 	[DataRow(typeof(TextEditPayload[]), "[ null ]", DisplayName = nameof(TextEditPayload) + "[]")]
 	[DataRow(typeof(WorkspaceDocumentChangePayload[]), "[ null ]", DisplayName = nameof(WorkspaceDocumentChangePayload) + "[]")]
 	[DataRow(typeof(DiagnosticPayload[]), "[ null ]", DisplayName = nameof(DiagnosticPayload) + "[]")]
+	[DataRow(typeof(WorkspaceDocumentDiagnosticReportPayload[]), "[ null ]", DisplayName = nameof(WorkspaceDocumentDiagnosticReportPayload) + "[]")]
 	[DataRow(typeof(WorkspaceConfigurationItemPayload[]), "[ 42 ]", DisplayName = nameof(WorkspaceConfigurationItemPayload) + "[]")]
 	[DataRow(typeof(CapabilityRegistrationPayload[]), "5", DisplayName = nameof(CapabilityRegistrationPayload) + "[]")]
 	[DataRow(typeof(CapabilityUnregistrationPayload[]), "5", DisplayName = nameof(CapabilityUnregistrationPayload) + "[]")]
