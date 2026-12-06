@@ -269,7 +269,8 @@ disjoint, so an id identifies one event across these packages:
 
 A package that adds host-facing events takes an unused block and adds it to this table. Inside the Controllers
 block, each feature takes its own decade (1000, 1010, and so on), so the block's upper bound grows by a decade
-per feature. The id and name of each log are declared on the `LoggerMessage` attribute that produces it.
+per feature. The id and name of each log are declared on the `LoggerMessage` attribute that produces it. An id that a package
+retires is never given to another event, so a filter of a host keeps its meaning: the LanguageFeatures block retires `1012`.
 
 ## Terms
 
