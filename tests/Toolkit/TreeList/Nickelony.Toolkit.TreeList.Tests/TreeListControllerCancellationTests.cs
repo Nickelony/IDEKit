@@ -120,6 +120,153 @@ public sealed class TreeListControllerCancellationTests
 	}
 
 	[TestMethod]
+	public async Task ExpandAsync_ThatJoinedALoadWhoseOwnerWasCanceled_StartsALoadOfItsOwnAndEndsExpanded()
+	{
+		(GatedTreeListSource source, TreeListController<FakeNode, string> controller) = Create();
+		using TreeListController<FakeNode, string> disposable = controller;
+		using CancellationTokenSource cancel = new();
+
+		Task owner = controller.ExpandAsync("lib", cancel.Token);
+		Task joiner = controller.ExpandAsync("lib");
+
+		cancel.Cancel();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => owner);
+		await TestPolling.UntilOnCallerContextAsync(() => source.LoadCount == 2, TestPolling.DefaultTimeout, "The joining call did not start a load.");
+
+		source.Release(_lib);
+		await joiner;
+
+		Assert.AreEqual(2, source.LoadCount);
+		Assert.AreSequenceEqual(["lib", "deep", "a.cs", "docs"], Labels(controller));
+		Assert.IsEmpty(_faults);
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_WithATokenThatJoinedALoadWhoseOwnerWasCanceled_AlsoEndsExpanded()
+	{
+		(GatedTreeListSource source, TreeListController<FakeNode, string> controller) = Create();
+		using TreeListController<FakeNode, string> disposable = controller;
+		using CancellationTokenSource owner = new();
+		using CancellationTokenSource joiner = new();
+
+		Task first = controller.ExpandAsync("lib", owner.Token);
+		Task second = controller.ExpandAsync("lib", joiner.Token);
+		Task third = controller.ExpandAsync("lib");
+
+		owner.Cancel();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => first);
+		await TestPolling.UntilOnCallerContextAsync(() => source.LoadCount == 2, TestPolling.DefaultTimeout, "No joining call started a load.");
+
+		source.Release(_lib);
+		await second;
+		await third;
+
+		Assert.AreEqual(2, source.LoadCount, "The joining calls share the one load that the first of them started.");
+		Assert.AreSequenceEqual(["lib", "deep", "a.cs", "docs"], Labels(controller));
+	}
+
+	[TestMethod]
+	public async Task RevealAsync_CanceledAndReplacedByANewRevealOfTheSameItem_ReturnsTheRowOfTheItem()
+	{
+		(GatedTreeListSource source, TreeListController<FakeNode, string> controller) = Create();
+		using TreeListController<FakeNode, string> disposable = controller;
+		using CancellationTokenSource cancel = new();
+
+		Task<int> first = controller.RevealAsync(["lib"], "a.cs", cancel.Token);
+		Task<int> second = controller.RevealAsync(["lib"], "a.cs");
+
+		cancel.Cancel();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => first);
+		await TestPolling.UntilOnCallerContextAsync(() => source.LoadCount == 2, TestPolling.DefaultTimeout, "The new reveal did not start a load.");
+
+		source.Release(_lib);
+
+		Assert.AreEqual(2, await second);
+		Assert.AreSequenceEqual(["lib", "deep", "a.cs", "docs"], Labels(controller));
+	}
+
+	[TestMethod]
+	public async Task RevealAsync_WithNoAncestors_AndACanceledToken_ThrowsAndSelectsNothing()
+	{
+		(_, TreeListController<FakeNode, string> controller) = Create();
+		using TreeListController<FakeNode, string> disposable = controller;
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => controller.RevealAsync([], "docs", new CancellationToken(canceled: true)));
+
+		Assert.AreEqual(0, controller.SelectedCount);
+	}
+
+	[TestMethod]
+	public async Task ALoadThatTheSourceEndsWithItsOwnCancellation_ShowsAnErrorRowAndReportsTheFault()
+	{
+		(GatedTreeListSource source, TreeListController<FakeNode, string> controller) = Create();
+		using TreeListController<FakeNode, string> disposable = controller;
+
+		Task expanding = controller.ExpandAsync("lib");
+
+		source.Fail(_lib, new OperationCanceledException("The request timed out."));
+		await expanding;
+
+		Assert.AreEqual(TreeListRowKind.Error, controller.GetRows(1, 1)[0].Kind);
+		Assert.AreEqual("The request timed out.", Assert.ContainsSingle(_faults).Message);
+
+		controller.Collapse("lib");
+		Task again = controller.ExpandAsync("lib");
+
+		source.Release(_lib);
+		await again;
+
+		Assert.AreSequenceEqual(["lib", "deep", "a.cs", "docs"], Labels(controller), "A later expand loads again.");
+	}
+
+	[TestMethod]
+	public async Task AFilterThatWaitsForALoadWhoseOwnerWasCanceled_LoadsTheFolderItself_AndShowsTheMatch()
+	{
+		(GatedTreeListSource source, TreeListController<FakeNode, string> controller) = Create();
+		using TreeListController<FakeNode, string> disposable = controller;
+		using CancellationTokenSource cancel = new();
+
+		source.FilterMatches.Add(new TreeListFilterMatch<string>("a.cs", ["lib"]));
+
+		Task owner = controller.ExpandAsync("lib", cancel.Token);
+
+		controller.SetFilterText("a.cs");
+		cancel.Cancel();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => owner);
+		await TestPolling.UntilOnCallerContextAsync(() => source.LoadCount == 2, TestPolling.DefaultTimeout, "The filter did not load the folder.");
+
+		source.Release(_lib);
+
+		await TestPolling.UntilOnCallerContextAsync(() => Labels(controller).Contains("a.cs"), TestPolling.DefaultTimeout, "The filter did not show the match.");
+
+		Assert.IsEmpty(_faults);
+	}
+
+	[TestMethod]
+	public async Task BeginCreateAsync_CanceledWhileAnEmptyFolderLoads_LeavesNoExpander()
+	{
+		(GatedTreeListSource source, TreeListController<FakeNode, string> controller) = Create();
+		using TreeListController<FakeNode, string> disposable = controller;
+		using CancellationTokenSource cancel = new();
+
+		FakeNode empty = TreeListTestHost.File("blank");
+		source.Roots.Add(empty);
+		source.RaiseChanged(new ItemsChangedEventArgs<string>());
+
+		Task<bool> creating = controller.BeginCreateAsync("blank", isContainer: false, cancel.Token);
+
+		cancel.Cancel();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => creating);
+
+		Assert.IsFalse(controller.GetRowSnapshot(controller.FindRowIndex("blank"))!.IsExpandable);
+	}
+
+	[TestMethod]
 	public async Task ExpandSubtreeAsync_CanceledBetweenTheFolders_ThrowsAndKeepsWhatWasLoaded()
 	{
 		(GatedTreeListSource source, TreeListController<FakeNode, string> controller) = Create();

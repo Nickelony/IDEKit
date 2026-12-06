@@ -350,6 +350,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <paramref name="cancellationToken"/> was canceled. The nodes that loaded stay, and an item whose load the call
 	/// canceled is collapsed.
 	/// </exception>
+	/// <remarks>
+	/// The call that started a load ends once the source observes the token, so a source that ignores it keeps the call
+	/// waiting for its answer. A call that waits for the load of another call stops at once when its own token is canceled.
+	/// </remarks>
 	public Task ExpandAsync(TKey key, CancellationToken cancellationToken = default)
 	{
 		if (key is null)
@@ -403,6 +407,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		if (key is null)
 			throw new ArgumentNullException(nameof(key));
+
+		cancellationToken.ThrowIfCancellationRequested();
 
 		foreach (TKey ancestor in ancestorKeys)
 			await ExpandAsync(ancestor, cancellationToken).ConfigureAwait(true);
@@ -466,7 +472,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <param name="isContainer">Whether the new item is a container such as a folder.</param>
 	/// <param name="cancellationToken">A token that can cancel the load of the children of the item.</param>
 	/// <returns><see langword="true"/> when the box opened.</returns>
-	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled. The edit that was open stays canceled and the filter stays closed.
+	/// </exception>
 	public async Task<bool> BeginCreateAsync(TKey parentKey, bool isContainer, CancellationToken cancellationToken = default)
 	{
 		if (parentKey is null)

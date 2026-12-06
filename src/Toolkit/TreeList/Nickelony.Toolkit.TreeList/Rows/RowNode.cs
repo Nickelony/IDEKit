@@ -46,6 +46,12 @@ internal sealed class RowNode<TItem, TKey>
 
 	internal bool IsLoading { get; set; }
 
+	/// <summary>
+	/// Whether the last load ended because the call that started it was canceled, which left the node collapsed, so a call
+	/// that waited for that load starts one of its own.
+	/// </summary>
+	internal bool IsLoadAbandoned { get; set; }
+
 	/// <summary>The children; empty while they are not loaded.</summary>
 	internal List<RowNode<TItem, TKey>> Children { get; set; } = [];
 

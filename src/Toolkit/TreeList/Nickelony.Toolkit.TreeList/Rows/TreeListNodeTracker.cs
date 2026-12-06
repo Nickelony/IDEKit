@@ -69,7 +69,9 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	/// <returns>A task that completes when the children are shown, and is canceled when the token is.</returns>
 	/// <remarks>
 	/// The load that a call started also ends with the tracker. A node whose load the caller canceled goes back to the
-	/// collapsed state, so another expand loads it again, and a load that another call started goes on.
+	/// collapsed state, so another expand loads it again, and a call that joined that load starts a load of its own, so
+	/// it ends with the children shown. A call that joined a load stops waiting when its own token is canceled, and
+	/// leaves the load going.
 	/// </remarks>
 	internal Task ExpandAsync(RowNode<TItem, TKey> node, CancellationToken cancellationToken = default)
 	{
@@ -99,22 +101,31 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		RowTree<TItem, TKey>.SetExpanded(node, true);
 		_changed();
 
-		if (!cancellationToken.CanBeCanceled)
-			return node.LoadTask;
+		if (startedLoad)
+			return cancellationToken.CanBeCanceled ? WaitForOwnLoadAsync(node.LoadTask, cancellationToken) : node.LoadTask;
 
-		return WaitAsync(node.LoadTask, cancellationToken, ownsLoad: startedLoad);
+		return node.LoadTask.IsCompleted ? node.LoadTask : JoinAsync(node, cancellationToken);
 	}
 
 	// A load that the caller canceled ends without a fault, so the wait is where the cancellation of the caller shows. The caller waits for the
-	// load that it started to settle, which a source that observes the token does at once, and stops waiting for the load of another call.
-	private static async Task WaitAsync(Task load, CancellationToken cancellationToken, bool ownsLoad)
+	// load that it started to settle, which a source that observes the token does at once.
+	private static async Task WaitForOwnLoadAsync(Task load, CancellationToken cancellationToken)
 	{
-		if (ownsLoad)
-			await load.ConfigureAwait(true);
-		else
-			await load.WaitAsync(cancellationToken).ConfigureAwait(true);
+		await load.ConfigureAwait(true);
 
 		cancellationToken.ThrowIfCancellationRequested();
+	}
+
+	// A call that joined the load of another call stops waiting when its own token is canceled. When that other call canceled its load, the node
+	// is collapsed and this call still wants it expanded, so it expands again, which starts a load of its own or joins one that another joiner started.
+	private async Task JoinAsync(RowNode<TItem, TKey> node, CancellationToken cancellationToken)
+	{
+		await node.LoadTask.WaitAsync(cancellationToken).ConfigureAwait(true);
+
+		cancellationToken.ThrowIfCancellationRequested();
+
+		if (!node.IsDetached && (node.IsLoadAbandoned || node.IsLoading))
+			await ExpandAsync(node, cancellationToken).ConfigureAwait(true);
 	}
 
 	/// <summary>
@@ -143,7 +154,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 			return Task.CompletedTask;
 
 		if (node.IsLoading)
-			return node.LoadTask;
+			return JoinChildrenAsync(node);
 
 		if (_source.TryGetChildren(node.Item, out IReadOnlyList<TItem> items))
 		{
@@ -153,6 +164,16 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 
 		StartLoad(node, showLoading: false);
 		return node.LoadTask;
+	}
+
+	// The load that this call joined may end because the call that started it was canceled, which leaves no children for the filter to read, so
+	// the filter loads them itself.
+	private async Task JoinChildrenAsync(RowNode<TItem, TKey> node)
+	{
+		await node.LoadTask.ConfigureAwait(true);
+
+		if (!node.IsDetached && (node.IsLoadAbandoned || node.IsLoading))
+			await LoadChildrenAsync(node).ConfigureAwait(true);
 	}
 
 	internal void Collapse(RowNode<TItem, TKey> node)
@@ -359,6 +380,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		CountLoad(node);
 
 		node.IsLoading = true;
+		node.IsLoadAbandoned = false;
 		node.ErrorText = null;
 
 		if (showLoading)
@@ -383,11 +405,11 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 			if (node.LoadVersion == version)
 				Apply(() => ApplyChildren(node, items));
 		}
-		catch (OperationCanceledException)
+		catch (OperationCanceledException) when (_cancellationToken.IsCancellationRequested || cancellationToken.IsCancellationRequested)
 		{
-			// A load that the controller or the source ended changes no row, because nothing waits for the children. A load that the caller
-			// canceled sends the node back to the collapsed state, so the next expand loads it again.
-			if (!_cancellationToken.IsCancellationRequested && cancellationToken.IsCancellationRequested && node.LoadVersion == version)
+			// A load that the controller ended changes no row, because nothing waits for the children. A load that the caller canceled sends
+			// the node back to the collapsed state, so the next expand loads it again. Any other cancellation is the source's own failure.
+			if (!_cancellationToken.IsCancellationRequested && node.LoadVersion == version)
 				Apply(() => Abandon(node));
 		}
 		catch (Exception exception)
@@ -424,6 +446,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	private void Abandon(RowNode<TItem, TKey> node)
 	{
 		Forget(node);
+
+		node.IsLoadAbandoned = true;
 
 		_ = _expanded.Remove(node.Key);
 

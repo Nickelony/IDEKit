@@ -87,8 +87,20 @@ internal sealed class TreeListEditSession<TItem, TKey>
 		if (!parent.IsRoot)
 		{
 			// A container that is empty now still takes the new item, so it gains an expander until the source reports the item.
+			bool wasExpandable = parent.IsExpandable;
+
 			parent.IsExpandable = true;
-			await _nodes.ExpandAsync(parent, cancellationToken).ConfigureAwait(true);
+
+			try
+			{
+				await _nodes.ExpandAsync(parent, cancellationToken).ConfigureAwait(true);
+			}
+			catch (OperationCanceledException)
+			{
+				// A canceled call leaves no expander on a folder that had none.
+				parent.IsExpandable = wasExpandable;
+				throw;
+			}
 		}
 
 		if (parent.IsDetached || (!parent.AreChildrenLoaded && !parent.IsRoot))

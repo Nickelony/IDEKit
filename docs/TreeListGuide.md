@@ -50,7 +50,9 @@ the data and the controller never changes it.
 - **The members that load take a token.** `ExpandAsync`, `ExpandSubtreeAsync` (which reads every folder below the item),
   `RevealAsync`, `BeginCreateAsync` and `BeginCreateInRootAsync` end with an `OperationCanceledException` when the token
   is canceled, and the token reaches the source of each load that the call started. The nodes that loaded stay, and an
-  item whose load the call canceled collapses, so the next expand loads it again. Disposing the controller ends every load.
+  item whose load the call canceled collapses, so the next expand loads it again. A call that waited for that load
+  expands the item again and ends with its children shown. A call that started a load ends once the source observes
+  the token, so a source that ignores it keeps the call waiting. Disposing the controller ends every load.
 - **A change names a key.** Its `TreeListChangeKind` says what happened: `Invalidated` reloads the children of one item,
   `Reset` reloads the roots, and `Replaced` gives an item a new key, as a rename does, so its expand state, selection and
   current row follow.
