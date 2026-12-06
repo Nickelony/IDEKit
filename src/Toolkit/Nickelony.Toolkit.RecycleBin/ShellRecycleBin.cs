@@ -98,20 +98,21 @@ public static class ShellRecycleBin
 	/// <summary>Moves a file or a folder with its content to the recycle bin, off the calling thread.</summary>
 	/// <param name="path">The file or folder.</param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel the call until the shell starts, which completes the task with
-	/// <see cref="RecycleOutcome.Canceled"/>; an operation that started is not interrupted.
+	/// A token that the task checks once, when it starts and before it looks at the item: a token that is canceled by then
+	/// completes the task with <see cref="RecycleOutcome.Canceled"/>, and one that is canceled later does not stop the call.
 	/// </param>
 	/// <returns>
 	/// A task that completes with the result that <see cref="Recycle"/> returns, or with <see cref="RecycleOutcome.Canceled"/>
-	/// when <paramref name="cancellationToken"/> was canceled before the shell started.
+	/// when <paramref name="cancellationToken"/> was already canceled when the task started.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
 	/// <exception cref="PlatformNotSupportedException">The system is not Windows; nothing is touched.</exception>
 	/// <exception cref="FileNotFoundException"><paramref name="path"/> names no file and no folder.</exception>
 	/// <remarks>
 	/// The blank path and the system are refused by the call itself, before the task starts; the missing item ends the task.
-	/// The task checks the token first, so a token that is canceled ends it with <see cref="RecycleOutcome.Canceled"/> and
-	/// never with an exception, and the item is not looked at then.
+	/// The task checks the token once, when it starts and before it looks at the item, so a token that is already canceled ends
+	/// it with <see cref="RecycleOutcome.Canceled"/> and never with an exception, and the item is not looked at then. A token
+	/// that is canceled after that check does not stop the call, which completes with the result of the shell.
 	/// </remarks>
 	[SupportedOSPlatform("windows")]
 	public static Task<RecycleResult> RecycleAsync(string path, CancellationToken cancellationToken = default)

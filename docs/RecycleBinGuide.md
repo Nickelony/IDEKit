@@ -47,9 +47,10 @@ that targets every system, while a call of `Recycle` or `RecycleAsync` outside a
   system that is not Windows, with `PlatformNotSupportedException`. They check the system after the blank path and
   before the existence of the item, so the exception does not depend on the path, nothing is touched, and
   `RecycleAsync` throws it from the call and not from the task. `CanRecycle` is `false` there.
-- **A canceled token is a result.** `RecycleAsync` observes its token until the shell starts, and a token that is
-  canceled by then completes the task with `Canceled` and never throws for it; the item is not looked at, so a missing
-  item does not throw then. An operation that started is not interrupted.
+- **A canceled token is a result, checked once.** `RecycleAsync` checks its token once, when the task starts and before
+  it looks at the item. A token that is canceled by then completes the task with `Canceled` and never throws for it; the
+  item is not looked at, so a missing item does not throw then. A token that is canceled after that check does not stop
+  the call, which completes with the result of the shell, because an operation that started is not interrupted.
 - **The call shows nothing.** It shows no dialog, confirmation or error, and the host tells the user.
 - **`RecycleAsync` runs the call off the calling thread.** The shell operation is apartment-threaded, so each call runs it on
   a thread of its own and blocks until it ends, and a host on a UI thread uses `RecycleAsync`.
