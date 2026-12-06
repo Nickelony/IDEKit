@@ -353,7 +353,7 @@ public sealed class NumericUpDownEditingTests
 	[TestMethod]
 	public void TheWheel_StepsOnceForEachNotchAndAddsUpASmoothWheel()
 	{
-		var field = new NumericUpDown { Value = 10.0 };
+		var field = new NumericUpDown { Value = 10.0, RequireFocusForMouseWheel = false };
 
 		using IDisposable scope = WpfToolkitTestHost.Realize(field);
 
@@ -373,7 +373,7 @@ public sealed class NumericUpDownEditingTests
 	[TestMethod]
 	public void TheWheelWithShift_TakesTheLargeStep()
 	{
-		var field = new NumericUpDown { Value = 10.0, LargeIncrement = 4.0 };
+		var field = new NumericUpDown { Value = 10.0, LargeIncrement = 4.0, RequireFocusForMouseWheel = false };
 
 		using IDisposable scope = WpfToolkitTestHost.Realize(field);
 
@@ -385,7 +385,7 @@ public sealed class NumericUpDownEditingTests
 	[TestMethod]
 	public void TheWheel_IsLeftToTheParentWhenTheFieldDoesNotTakeIt()
 	{
-		var field = new NumericUpDown { Value = 10.0, AllowMouseWheel = false };
+		var field = new NumericUpDown { Value = 10.0, AllowMouseWheel = false, RequireFocusForMouseWheel = false };
 
 		using IDisposable scope = WpfToolkitTestHost.Realize(field);
 
@@ -395,15 +395,27 @@ public sealed class NumericUpDownEditingTests
 	}
 
 	[TestMethod]
-	public void TheWheel_CanRequireTheKeyboardFocus()
+	public void TheWheel_ByDefaultNeedsTheKeyboardFocus()
 	{
-		var field = new NumericUpDown { Value = 10.0, RequireFocusForMouseWheel = true };
+		var field = new NumericUpDown { Value = 10.0 };
 
 		using IDisposable scope = WpfToolkitTestHost.Realize(field);
 
 		Assert.IsFalse(field.IsKeyboardFocusWithin);
 		Assert.IsFalse(field.HandleWheel(120, ModifierKeys.None));
 		Assert.AreEqual(10.0, field.Value);
+	}
+
+	[TestMethod]
+	public void TheWheel_ThatDoesNotRequireTheKeyboardFocus_StepsAFieldThatIsNotFocused()
+	{
+		var field = new NumericUpDown { Value = 10.0, RequireFocusForMouseWheel = false };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsFalse(field.IsKeyboardFocusWithin);
+		Assert.IsTrue(field.HandleWheel(120, ModifierKeys.None));
+		Assert.AreEqual(11.0, field.Value);
 	}
 
 	[TestMethod]
@@ -466,7 +478,15 @@ public sealed class NumericUpDownEditingTests
 	[TestMethod]
 	public void TheWheelAndTheSpinnerButtons_TakeTheSameStepAsTheKeys()
 	{
-		var field = new NumericUpDown { Minimum = 0.0, Maximum = 5.0, Increment = 0.5, DecimalPlaces = 0, Value = 2.0 };
+		var field = new NumericUpDown
+		{
+			Minimum = 0.0,
+			Maximum = 5.0,
+			Increment = 0.5,
+			DecimalPlaces = 0,
+			Value = 2.0,
+			RequireFocusForMouseWheel = false,
+		};
 
 		using IDisposable scope = WpfToolkitTestHost.Realize(field);
 

@@ -21,7 +21,7 @@ public sealed class NumericUpDownValueTests
 		Assert.IsNull(field.Culture);
 		Assert.IsFalse(field.WrapAround);
 		Assert.IsTrue(field.AllowMouseWheel);
-		Assert.IsFalse(field.RequireFocusForMouseWheel);
+		Assert.IsTrue(field.RequireFocusForMouseWheel);
 		Assert.AreEqual(TimeSpan.FromMilliseconds(400), field.RepeatDelay);
 		Assert.AreEqual(TimeSpan.FromMilliseconds(60), field.RepeatInterval);
 		Assert.IsTrue(field.AllowScrubbing);

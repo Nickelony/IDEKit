@@ -76,7 +76,9 @@ and pasted text that is no number is refused.
 | Keyboard focus leaving the field | Commit the typed text, also when the focus goes to a toolbar, a menu or another window. |
 
 The wheel steps once for each notch, and a wheel that reports less than a notch at a time adds up to one. `AllowMouseWheel`
-turns the wheel off, and `RequireFocusForMouseWheel` leaves a wheel over an unfocused field to the page that scrolls. A held
+turns the wheel off. `RequireFocusForMouseWheel` defaults to `true`, so a wheel over a field that does not hold the keyboard
+focus is left to the page that scrolls, and a bound value does not change during a scroll. A host whose fields sit in a panel
+that has no page to scroll sets it to `false`, and the wheel then steps the field under the pointer. A held
 spinner button repeats after `RepeatDelay` and then every `RepeatInterval`; both are a `TimeSpan`, so XAML writes
 `RepeatDelay="0:0:0.4"`, and `RepeatInterval` is at least one millisecond. The field gives its focus to its text box, so a label
 with an access key can target it and Tab visits it once.

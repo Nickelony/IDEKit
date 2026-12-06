@@ -78,12 +78,12 @@ internal sealed class SampleNumericUpDownWindow : Window
 
 		AddField(
 			grid,
-			"Wheel needs the focus",
+			"Wheel steps without the focus",
 			new NumericUpDown
 			{
 				Minimum = -50.0,
 				Maximum = 50.0,
-				RequireFocusForMouseWheel = true,
+				RequireFocusForMouseWheel = false,
 			}
 		);
 
@@ -95,7 +95,7 @@ internal sealed class SampleNumericUpDownWindow : Window
 		layout.Children.Add(
 			new TextBlock
 			{
-				Text = "Drag over a field that is not focused to scrub it. Shift scrubs by the large step and Ctrl by a tenth of the step.",
+				Text = "Drag over a field that is not focused to scrub it. Shift scrubs by the large step and Ctrl by a tenth of the step. The wheel steps a field that has the focus, and the last field also while the pointer is over it.",
 				TextWrapping = TextWrapping.Wrap,
 				Margin = new Thickness(left: 0, top: 10, right: 0, bottom: 0),
 			}
