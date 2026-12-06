@@ -123,7 +123,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		FindAndReplace = new SampleFindAndReplace(files, documents, Tabs, Panels, StatusBar, edits, Queries);
 		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
 		Drafts = new SampleDrafts(draftsFolderPath: files.DraftsFolderPath, documents, Tabs, StatusBar, dispatcher);
-		Autosave = new SampleAutosave(documents, settings, StatusBar, dispatcher);
+		Autosave = new SampleAutosave(documents, Tabs, settings, StatusBar, dispatcher);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
 		OutputLinks = new SampleOutputLinks(rootFolderPath: files.RootFolderPath, Tabs, StatusBar);
 		Reviews = new SampleReviews(Tabs, documents, StatusBar);
