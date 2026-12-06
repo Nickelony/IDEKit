@@ -35,5 +35,20 @@ public sealed class DispatchedProgress<T> : IProgress<T>
 	}
 
 	/// <inheritdoc/>
-	public void Report(T value) => _dispatcher.Post(() => _handler(value));
+	/// <remarks>
+	/// A dispatcher that shut down may reject the post with an <see cref="OperationCanceledException"/> or an
+	/// <see cref="InvalidOperationException"/>, which <see cref="IUiDispatcher"/> allows; the report is then dropped and the
+	/// reporting code sees no exception.
+	/// </remarks>
+	public void Report(T value)
+	{
+		try
+		{
+			_dispatcher.Post(() => _handler(value));
+		}
+		catch (Exception exception) when (exception is OperationCanceledException or InvalidOperationException)
+		{
+			// The dispatcher shut down, which ends the work that the report belonged to.
+		}
+	}
 }

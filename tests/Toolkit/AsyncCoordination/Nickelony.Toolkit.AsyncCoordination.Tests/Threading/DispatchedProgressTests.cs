@@ -96,4 +96,40 @@ public sealed class DispatchedProgressTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DispatchedProgress<int>(null!, static _ => { }));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DispatchedProgress<int>(dispatcher, null!));
 	}
+
+	[TestMethod]
+	public void Report_WhenTheDispatcherRejectsThePost_DropsTheReportAndThrowsNothing()
+	{
+		var canceled = new DispatchedProgress<int>(new RejectingDispatcher(new OperationCanceledException()), static _ => { });
+		var invalid = new DispatchedProgress<int>(new RejectingDispatcher(new InvalidOperationException()), static _ => { });
+
+		canceled.Report(1);
+		invalid.Report(1);
+	}
+
+	[TestMethod]
+	public void Report_WhenTheDispatcherThrowsAnotherException_LetsItReachTheReporter()
+	{
+		var progress = new DispatchedProgress<int>(new RejectingDispatcher(new FormatException()), static _ => { });
+
+		Assert.ThrowsExactly<FormatException>(() => progress.Report(1));
+	}
+
+	// A host-implemented dispatcher that is shutting down and refuses a post.
+	private sealed class RejectingDispatcher(Exception rejection) : IUiDispatcher
+	{
+		public bool CheckAccess() => false;
+
+		public void VerifyAccess() { }
+
+		public void Invoke(Action callback) => throw rejection;
+
+		public TResult Invoke<TResult>(Func<TResult> callback) => throw rejection;
+
+		public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default) => throw rejection;
+
+		public void Post(Action callback, UiDispatcherPriority priority = UiDispatcherPriority.Normal) => throw rejection;
+
+		public IDisposable Schedule(TimeSpan delay, Action callback) => throw rejection;
+	}
 }

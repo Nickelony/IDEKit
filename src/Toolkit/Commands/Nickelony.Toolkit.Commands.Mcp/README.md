@@ -76,7 +76,7 @@ foreach (CommandMcpAgentSnippet snippet in CommandMcpAgentSnippetFactory.Create(
 - **A command that changes state runs alone.** The bridge runs one action at a time across all sessions, and a query runs beside it.
 - **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`. A run whose
   attachment or text passes `MaxAttachmentBytes` or `MaxTextBytes` answers `TooLarge`.
-- **One name serves one running instance.** `Start` throws an `IOException` for a name that another process of the user serves.
+- **One name serves one running instance.** `Start` throws an `IOException` for a name that another process serves, or whose pipe belongs to another user.
 - **The MCP SDK needs a newer `Microsoft.Extensions.Logging.Abstractions`.** A host that pins an older release raises the pin to the
   version that `ModelContextProtocol.Core` lists.
 
