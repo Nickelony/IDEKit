@@ -43,8 +43,12 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 
 	private TextDocument? _bookmarkDocument;
 
-	// The latest asynchronous save, which the next one waits for, so the saves reach the store in the order of the calls.
+	// The latest asynchronous save, which the next one waits for, so the saves reach the store in the order of the calls,
+	// and which a restore waits for too, so a load never reads what an earlier save has not written yet.
 	private Task _latestSave = Task.CompletedTask;
+
+	// Counts the toggles, clears and restores, so a restore that a load outlived can tell that the user changed the bookmarks meanwhile.
+	private int _mutationCount;
 
 	private readonly DocumentVersionCache<IReadOnlyList<int>> _bookmarkedLinesCache = new();
 
@@ -60,9 +64,21 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// Edits do not raise this event. An edit that merges bookmarked
 	/// lines can change the resolved bookmark set without a notification. A subscriber that needs the resolved set
 	/// after edits must re-read <see cref="GetMarkedLineNumbers"/>; a <see cref="BookmarkMargin"/> needs no such read,
-	/// because it repaints through the editor's visual-line changes.
+	/// because it repaints through the editor's visual-line changes. While <see cref="RestoreBookmarks"/> raises the event,
+	/// <see cref="IsRestoring"/> is <see langword="true"/>, so a handler that saves the bookmarks skips the echo of a restore,
+	/// which would write the set that the document truncated back to the store.
 	/// </remarks>
 	public event EventHandler? Changed;
+
+	/// <summary>
+	/// Whether <see cref="RestoreBookmarks"/> is raising <see cref="Changed"/> now, which a host that saves on every change
+	/// reads to skip the restore.
+	/// </summary>
+	/// <remarks>
+	/// It is <see langword="true"/> only during that notification, and so also while <see cref="RestoreFrom"/> and
+	/// <see cref="RestoreFromAsync"/> restore. A toggle and a clear leave it <see langword="false"/>.
+	/// </remarks>
+	public bool IsRestoring { get; private set; }
 
 	/// <param name="getDocument">
 	/// Provides the editor's <see cref="TextDocument"/> used for bookmark operations,
@@ -166,6 +182,8 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		else
 			_bookmarkAnchors.Remove(bookmarkAnchor);
 
+		_mutationCount++;
+
 		RaiseChanged();
 	}
 
@@ -211,6 +229,8 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		_ = ReconcileDocument();
 
 		_bookmarkAnchors.Clear();
+		_mutationCount++;
+
 		RaiseChanged();
 	}
 
@@ -232,6 +252,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		TextDocument document = ReconcileDocument();
 
 		_bookmarkAnchors.Clear();
+		_mutationCount++;
 
 		// Each anchor created here sits at the start of its own line and the document does not change meanwhile,
 		// so the line numbers already restored are exactly the lines the anchors resolve to.
@@ -243,7 +264,16 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 				AddBookmark(document, document.GetLineByNumber(lineNumber));
 		}
 
-		RaiseChanged();
+		IsRestoring = true;
+
+		try
+		{
+			RaiseChanged();
+		}
+		finally
+		{
+			IsRestoring = false;
+		}
 	}
 
 	/// <summary>
@@ -356,16 +386,24 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <param name="cancellationToken">A token that can cancel the load before it starts.</param>
 	/// <returns>
 	/// A task whose result is <see langword="true"/> when the load produced a result and the bookmarks were replaced;
-	/// <see langword="false"/> when it failed or the editor shows another document by the time it ends, in which case
-	/// nothing changed.
+	/// <see langword="false"/> when it failed, when the editor shows another document by the time it ends, or when
+	/// <see cref="ToggleBookmark"/>, <see cref="ClearBookmarks"/> or <see cref="RestoreBookmarks"/> ran while the load was
+	/// pending, in which case nothing changed.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The document callback returns <see langword="null"/> and the load produced a result to restore; the task faults.
+	/// </exception>
 	/// <remarks>
 	/// The bookmarks are applied on the thread that called the method, so a caller on the document's
 	/// owner thread awaits it there. The numbers describe the document the call started with, so the tracker drops
-	/// them when the provider returns another document when the load ends.
+	/// them when the provider returns another document when the load ends, and they describe the bookmarks of that
+	/// moment, so the tracker drops them too when the user toggled or cleared a bookmark meanwhile, rather than replace
+	/// that change. A save that <see cref="SaveToAsync"/> started earlier finishes before the load starts, as the saves
+	/// finish in the order of the calls, so the load reads what that save wrote. A canceled token ends the call with an
+	/// <see cref="OperationCanceledException"/>.
 	/// </remarks>
 	public async Task<bool> RestoreFromAsync(IBookmarkStore store, DocumentUri documentUri, CancellationToken cancellationToken = default)
 	{
@@ -373,10 +411,21 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		ArgumentNullException.ThrowIfNull(documentUri);
 
 		TextDocument? document = _getDocument();
+		int mutationCount = _mutationCount;
+
+		try
+		{
+			await _latestSave.ConfigureAwait(true);
+		}
+		catch (Exception)
+		{
+			// The earlier save reports its own failure to the caller that made it, and it must not stop this restore, as it does not stop the next save.
+		}
 
 		BookmarkLoadResult loaded = await store.LoadAsync(documentUri, cancellationToken).ConfigureAwait(true);
 
-		if (!loaded.Succeeded || !ReferenceEquals(_getDocument(), document))
+		// The numbers answer for the document and the bookmarks of the moment the call started, so a swap or a change of the user voids them.
+		if (!loaded.Succeeded || !ReferenceEquals(_getDocument(), document) || mutationCount != _mutationCount)
 			return false;
 
 		RestoreBookmarks(loaded.LineNumbers);

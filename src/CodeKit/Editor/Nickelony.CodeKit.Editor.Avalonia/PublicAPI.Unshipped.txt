@@ -16,6 +16,7 @@ Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.GetMarkedLineNumbers
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.GetNextBookmarkLine(int offset) -> AvaloniaEdit.Document.DocumentLine?
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.GetPreviousBookmarkLine(int offset) -> AvaloniaEdit.Document.DocumentLine?
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.IsBoundToCurrentDocument.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.IsRestoring.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreBookmarks(System.Collections.Generic.IEnumerable<int>! lineNumbers) -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreFrom(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreFromAsync(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!

@@ -83,8 +83,9 @@ internal sealed class SampleLineStatus : IDisposable
 
 	private void SaveBookmarks()
 	{
+		// A restore raises Changed too, and saving then would write the set that the document truncated back over the stored one.
 		// While the bookmarks are not bound to the current document, SaveTo throws instead of deleting the stored bookmarks.
-		if (_filePath is not null && _bookmarks.IsBoundToCurrentDocument)
+		if (_filePath is not null && !_bookmarks.IsRestoring && _bookmarks.IsBoundToCurrentDocument)
 			_bookmarks.SaveTo(_store, SampleDocuments.UriOf(_filePath));
 	}
 }

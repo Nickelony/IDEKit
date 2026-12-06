@@ -261,6 +261,12 @@ Both follow one contract:
   loads them.
 - **A restore can land on a different line.** The bookmark model matches the numbers against the document when
   it restores them, so edits between a save and a restore can move a bookmark.
+- **`RestoreFromAsync` yields to the user and to a pending save.** It waits for the tracker's latest `SaveToAsync`
+  before it loads, so the load reads what that save wrote. It applies the numbers only when the editor still shows
+  the document it started with and no `ToggleBookmark`, `ClearBookmarks` or `RestoreBookmarks` ran while the load was
+  pending; otherwise it returns `false` and changes nothing, so a toggle made during the load is not overwritten.
+  `BookmarkTracker.IsRestoring` is `true` while a restore raises `Changed`, so a handler that saves on every change
+  skips the echo of the restore, which would write the set that the document truncated back to the store.
 - **The I/O is synchronous.** Keep the store off per-change handlers. The [editor
   guide](EditorGuide.md#deliberate-trade-offs) describes what a save guarantees.
 
