@@ -14,6 +14,7 @@ public interface IReferenceProvider
 	/// <returns>
 	/// The reference locations
 	/// in provider order, or an empty list when none are available. The result is never <see langword="null"/>.
+	/// A provider with no answer, such as no server or a rejected or unsupported request, also answers an empty list.
 	/// <see cref="ReferenceRequest.IncludeDeclaration"/> decides whether the symbol declaration may be part of it.
 	/// </returns>
 	Task<IReadOnlyList<ReferenceLocation>> GetReferencesAsync(ReferenceRequest request, CancellationToken cancellationToken = default);

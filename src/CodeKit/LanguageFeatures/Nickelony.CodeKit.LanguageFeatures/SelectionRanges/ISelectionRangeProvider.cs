@@ -15,7 +15,8 @@ public interface ISelectionRangeProvider
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// The chain, in which each range holds the one before it, or an empty list when the provider has no range
-	/// for the offset.
+	/// for the offset. A provider with no answer, such as no server or a rejected or unsupported request, also answers
+	/// an empty list.
 	/// </returns>
 	Task<IReadOnlyList<TextRange>> GetSelectionRangesAsync(SelectionRangeRequest request, CancellationToken cancellationToken = default);
 }
