@@ -40,11 +40,13 @@ internal sealed class SampleAutosave : IDisposable
 			}
 		);
 
-		_autosaver.Autosaved += (_, e) => Announce(e.Result, statusBar);
+		_autosaver.Autosaved += (_, e) => Announce(e, statusBar);
 	}
 
-	private void Announce(DocumentAutosaveResult result, SampleStatusBar statusBar)
+	private void Announce(AutosavedEventArgs e, SampleStatusBar statusBar)
 	{
+		DocumentAutosaveResult result = e.Result;
+
 		SaveBookmarks(result);
 
 		if (result.Saved.Count > 0)
