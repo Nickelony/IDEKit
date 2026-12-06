@@ -171,7 +171,7 @@ public sealed partial class HoverController : IDisposable
 	/// </remarks>
 	[SuppressMessage(
 		"ApiDesign",
-		"RS0027:API with optional parameter(s) should have the most parameters amongst its public overloads",
+		"RS0027:API with optional parameter(s) should have the most parameters among its public overloads",
 		Justification = "The overload with an offset takes a required token, so a call without arguments binds only here."
 	)]
 	public Task RequestAsync(CancellationToken cancellationToken = default) => RequestCoreAsync(pinnedOffset: null, cancellationToken);
