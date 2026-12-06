@@ -31,7 +31,7 @@ Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.AddPanel(Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel! panel) -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.CapturePanels() -> string!
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.Dispose() -> void
-Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.EditorAvalonDockPresenter(Nickelony.Toolkit.EditorGroups.EditorLayout! layout, Nickelony.Toolkit.EditorGroups.EditorTabCloser! closer, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks! hooks, Microsoft.Extensions.Logging.ILogger? logger = null, Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions? options = null) -> void
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.EditorAvalonDockPresenter(Nickelony.Toolkit.EditorGroups.EditorLayout! layout, Nickelony.Toolkit.EditorGroups.EditorTabCloser! closer, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks! hooks, Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.HidePanel(string! id) -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.IsPanelVisible(string! id) -> bool
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.Refresh() -> void

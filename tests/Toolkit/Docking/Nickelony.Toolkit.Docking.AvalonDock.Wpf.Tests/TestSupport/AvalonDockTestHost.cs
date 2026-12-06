@@ -85,8 +85,8 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 				},
 			},
 
-			logger,
-			options
+			options,
+			logger
 		);
 
 		_content = new DockPanel { Children = { Presenter.Root } };
