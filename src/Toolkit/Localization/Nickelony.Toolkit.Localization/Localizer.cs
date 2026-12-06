@@ -152,10 +152,11 @@ public sealed class Localizer : INotifyPropertyChanged
 		if (string.IsNullOrWhiteSpace(languageTag))
 			throw new ArgumentException("The language tag must not be blank.", nameof(languageTag));
 
+		IReadOnlyList<string> own = LanguageFallbackChain.Build(languageTag, fallbackLanguageTag: null);
+
 		// Each tag is asked once, so a failure is reported once, with the tag whose answer failed.
 		var asked = new Dictionary<string, bool?>(StringComparer.OrdinalIgnoreCase);
 
-		IReadOnlyList<string> own = LanguageFallbackChain.Build(languageTag, fallbackLanguageTag: null);
 		List<string> present = [.. LanguageFallbackChain.Build(languageTag, _options.FallbackLanguageTag).Where(tag => Holds(tag, asked) is true)];
 
 		if (present.Exists(tag => own.Contains(tag, StringComparer.OrdinalIgnoreCase)))
