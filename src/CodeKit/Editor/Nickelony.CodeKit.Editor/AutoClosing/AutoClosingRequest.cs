@@ -34,7 +34,8 @@ public readonly record struct AutoClosingRequest(ITextSnapshot Snapshot, int Car
 	/// </summary>
 	/// <remarks>
 	/// The <see cref="int"/> is an offset in <see cref="Snapshot"/>. A <see langword="null"/> callback means nothing is
-	/// tracked, so no closing text qualifies under <see cref="AutoClosingTrackingMode.TrackedOnly"/>.
+	/// tracked, so no closing text qualifies under <see cref="AutoClosingTrackingMode.TrackedOnly"/>. The planner calls
+	/// it synchronously, on the thread that calls the planner, which is the editor thread for the binding service.
 	/// </remarks>
 	public Func<int, bool>? IsTrackedClosingText { get; init; }
 }

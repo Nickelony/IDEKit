@@ -23,12 +23,16 @@ public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 
 	/// <param name="editor">The editor whose view the document captures.</param>
 	/// <param name="documentUri">The URI the host opened the document with.</param>
-	/// <param name="isActive">Tells whether the user works in this document now.</param>
+	/// <param name="isActive">
+	/// Tells whether the user works in this document now; the service calls it on its dispatcher thread, during
+	/// <see cref="EditorContextService.Capture"/>.
+	/// </param>
 	/// <param name="languageId">
 	/// The language of the document, or <see langword="null"/> when the host names none.
 	/// </param>
 	/// <param name="isDirty">
-	/// Tells whether the document has unsaved changes, or <see langword="null"/> when the host does not track it.
+	/// Tells whether the document has unsaved changes, or <see langword="null"/> when the host does not track it; the
+	/// service calls it on its dispatcher thread, during <see cref="EditorContextService.Capture"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="editor"/>, <paramref name="documentUri"/> or <paramref name="isActive"/>
