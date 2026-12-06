@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.LanguageFeatures.DocumentColors;
@@ -32,15 +33,13 @@ public sealed class ColorPresentation
 	public TextIncrementalEdit TextEdit { get; }
 
 	/// <summary>The edits that go with the presentation, such as one that adds an import; empty by default.</summary>
-	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// Assigning <see langword="null"/> yields an empty list, and the stored value is a defensive read-only snapshot.
+	/// </remarks>
+	[AllowNull]
 	public IReadOnlyList<TextIncrementalEdit> AdditionalTextEdits
 	{
 		get => _additionalTextEdits;
-		init =>
-			_additionalTextEdits = CollectionSnapshots.Capture(
-				value ?? throw new ArgumentNullException(nameof(value)),
-				"additional text edits",
-				nameof(AdditionalTextEdits)
-			);
+		init => _additionalTextEdits = CollectionSnapshots.Capture(value, "additional text edits", nameof(AdditionalTextEdits));
 	}
 }
