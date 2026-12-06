@@ -102,9 +102,11 @@ internal sealed class JsonSettingsCodec<T>
 	}
 
 	// A copy that goes through the serializer, so it holds what a save would write and shares nothing with the document.
-	internal T Clone(T document) =>
-		JsonSerializer.Deserialize(JsonSerializer.SerializeToUtf8Bytes(document, _typeInfo), _typeInfo)
-		?? throw new InvalidOperationException("A document serialized to the JSON value null.");
+	internal T Clone(T document) => CloneFrom(JsonSerializer.SerializeToUtf8Bytes(document, _typeInfo));
+
+	// The same copy from bytes that Encode wrote for a store of the plain form, which spares the second serialization of a save.
+	internal T CloneFrom(byte[] plainBytes) =>
+		JsonSerializer.Deserialize(plainBytes, _typeInfo) ?? throw new InvalidOperationException("A document serialized to the JSON value null.");
 
 	internal byte[] Encode(T document) =>
 		UsesObjectForm ? Encode(ToObject(document), Version) : JsonSerializer.SerializeToUtf8Bytes(document, _typeInfo);

@@ -44,6 +44,44 @@ public sealed class JsonSettingsStoreCopyTests
 	}
 
 	[TestMethod]
+	public async Task LoadAsync_WithAMemberThatNormalizeSetAndTheSerializerSkips_HoldsItsConstructorValueInCurrent()
+	{
+		using var temp = new TemporaryFolder();
+
+		var store = new JsonSettingsStore<FakeIgnoringSettings>(
+			temp.GetFilePath("settings.json"),
+			FakeIgnoringSettings.TypeInfo,
+			createDefaults: static () => new FakeIgnoringSettings(),
+			normalize: static settings =>
+			{
+				settings.Session = "set by normalize";
+				return settings;
+			}
+		);
+
+		JsonSettingsLoadResult<FakeIgnoringSettings> load = await store.LoadAsync(Token);
+
+		Assert.AreEqual("set by normalize", load.Value.Session, "The caller of the load owns the normalized document.");
+		Assert.AreEqual("constructed", store.Current.Session);
+	}
+
+	[TestMethod]
+	public async Task SaveAsync_OfAValueThatAnIgnoreConditionDrops_ReadsTheInitializerInCurrent()
+	{
+		using var temp = new TemporaryFolder();
+
+		var store = new JsonSettingsStore<FakeIgnoringSettings>(
+			temp.GetFilePath("settings.json"),
+			FakeIgnoringSettings.TypeInfo,
+			createDefaults: static () => new FakeIgnoringSettings()
+		);
+
+		await store.SaveAsync(new FakeIgnoringSettings { Nickname = null }, Token);
+
+		Assert.AreEqual("initial", store.Current.Nickname);
+	}
+
+	[TestMethod]
 	public async Task SaveAsync_WithAMemberTheSerializerSkips_HoldsItsConstructorValueInCurrent()
 	{
 		using var temp = new TemporaryFolder();
@@ -156,6 +194,9 @@ public sealed class JsonSettingsStoreCopyTests
 
 		[JsonIgnore]
 		public string Session { get; set; } = "constructed";
+
+		[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+		public string? Nickname { get; set; } = "initial";
 
 		internal static JsonTypeInfo<FakeIgnoringSettings> TypeInfo { get; } =
 			(JsonTypeInfo<FakeIgnoringSettings>)

@@ -20,8 +20,8 @@ public sealed class ChangedEventArgs<T> : EventArgs
 	/// <remarks>
 	/// <para>
 	/// <see cref="JsonSettingsLoadResult{T}.Value"/> is the store's own copy, the instance that
-	/// <see cref="JsonSettingsStore{T}.Current"/> returns, and it is shared with every handler, so a handler must not
-	/// change it; a caller that changes settings uses <see cref="JsonSettingsStore{T}.UpdateAsync"/>.
+	/// <see cref="JsonSettingsStore{T}.Current"/> returned when the event was raised, and it is shared with every handler, so a
+	/// handler must not change it; a caller that changes settings uses <see cref="JsonSettingsStore{T}.UpdateAsync"/>.
 	/// </para>
 	/// <para>
 	/// A save that ended as <see cref="JsonSettingsSaveOutcome.Merged"/> reports the outcome

@@ -68,9 +68,14 @@ happened:
 | `Failed` | exists and could not be opened or read now | the normalized defaults | is refused and writes nothing |
 
 - **Canceled** is a fifth outcome: the token stopped the load, and `Current` keeps the value it had.
-- **The store keeps its own copy.** The document of a load result belongs to the caller. `Current` returns a copy that
-  the serializer made, which every reader of `Current` and every handler of `Changed` shares, so none of them changes
-  it: a caller that changes settings calls `Update`, or saves a document of its own.
+- **The store keeps its own copy.** The document of a load result belongs to the caller, except that of a canceled
+  load, whose value is `Current`. `Current` returns a copy that the serializer made, which every reader of `Current` and
+  every handler of `Changed` shares, so none of them changes it: a caller that changes settings calls `Update`, or saves a
+  document of its own.
+- **A member that the serializer skips reads its constructor value in `Current`.** That holds after every load and save,
+  for a `[JsonIgnore]` member, a member the type info leaves out, and a value that an ignore condition drops
+  (`WhenWritingNull`, `WhenWritingDefault`), including one that `normalize` or `createDefaults` set. A host that keeps
+  runtime-only state on the document moves it off the document or recomputes it from `Current`.
 - **A file is rejected** when its text is not valid JSON, when it holds the JSON value `null` or a value of another
   shape, when a member has the wrong type, and when it is larger than the bound of the store. `RejectionReason` carries
   the reason and `Exception` the exception, when there is one: the exception of the parser, of a step or of the
@@ -146,7 +151,7 @@ a UI thread.
 
 ## Why update and not load then save
 
-A caller that reads `Current`, changes it and calls `Save` builds its document before another caller's save lands. The
+A caller that copies `Current`, changes the copy and calls `Save` builds its document before another caller's save lands. The
 file then still matches the bytes the store last wrote, so the second save raises no `Conflict` and replaces the file
 with a document that lacks the first change, and the outcome is `Saved`. Nothing reports the loss. A sequence that is
 safe on one thread is not safe once a settings page, a background task and a window-close handler all change settings.

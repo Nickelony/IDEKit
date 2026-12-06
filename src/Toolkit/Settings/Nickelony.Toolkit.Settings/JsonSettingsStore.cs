@@ -111,12 +111,15 @@ public sealed class JsonSettingsStore<T>
 	/// </param>
 	/// <param name="createDefaults">
 	/// Creates the document that stands for a missing or rejected file; it runs when the store is created
-	/// and for each load that finds such a file, on any thread.
+	/// and for each load that finds such a file, on any thread. The store publishes a serializer copy of the document, so a
+	/// member that the serializer skips and that this function sets reads its constructor value in <see cref="Current"/>.
 	/// </param>
 	/// <param name="normalize">
 	/// Returns the canonical form of a document, such as one with every number clamped into its range;
 	/// the function must not return <see langword="null"/>. A <see langword="null"/> function keeps each document
-	/// as it is.
+	/// as it is. The store publishes a serializer copy of the result in <see cref="Current"/> and in the arguments of
+	/// <see cref="Changed"/>, so a member that the serializer skips, such as a <c>[JsonIgnore]</c> member or a value that an
+	/// ignore condition drops, holds its constructor value there, including one that this function sets.
 	/// </param>
 	/// <param name="options">
 	/// The optional behavior, or <see langword="null"/> for <see cref="JsonSettingsStoreOptions.Default"/>.
@@ -192,8 +195,8 @@ public sealed class JsonSettingsStore<T>
 	/// A save or an update that ends as <see cref="JsonSettingsSaveOutcome.Saved"/> raises no
 	/// <see cref="Changed"/>, because the caller already holds that document. The store has released its operation
 	/// gate when the event is raised, so a handler may load, save or update. The document that a handler reads from
-	/// <see cref="ChangedEventArgs{T}.Load"/> is the store's own copy, shared with <see cref="Current"/> and every other
-	/// handler, and must not be changed.
+	/// <see cref="ChangedEventArgs{T}.Load"/> is the store's own copy, the instance that <see cref="Current"/> returned when
+	/// the event was raised, shared with every other handler, and must not be changed.
 	/// </para>
 	/// <para>
 	/// Without <see cref="JsonSettingsStoreOptions.Dispatcher"/> the event runs on the thread that completed the load
@@ -223,8 +226,10 @@ public sealed class JsonSettingsStore<T>
 	/// </para>
 	/// <para>
 	/// After a load or a save the store holds a copy that the serializer made, never the instance that the caller of a
-	/// load received or passed to <see cref="SaveAsync"/>, so a member that the serializer skips holds its constructor
-	/// value in it.
+	/// load received or passed to <see cref="SaveAsync"/>. A member that the serializer skips, such as a <c>[JsonIgnore]</c>
+	/// member or a value that an ignore condition drops (<c>WhenWritingNull</c>, <c>WhenWritingDefault</c>), holds its
+	/// constructor value in it, including one that the normalize function or the function that creates the defaults set, so a
+	/// host that keeps runtime-only state on the document moves it off the document or recomputes it from this property.
 	/// </para>
 	/// </remarks>
 	public T Current
@@ -253,6 +258,10 @@ public sealed class JsonSettingsStore<T>
 	/// </returns>
 	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it copied the document.</exception>
 	/// <exception cref="NotSupportedException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The normalize function or the function that creates the defaults returned <see langword="null"/>, the document serializes
+	/// to the JSON value <see langword="null"/>, or a document that merges on a conflict serializes to no JSON object.
+	/// </exception>
 	/// <remarks>
 	/// A host that loads once at startup calls this member. A host that reloads after the first load, because the file
 	/// changed on disk, calls <see cref="Reload"/> or <see cref="ReloadAsync"/>, which raise <see cref="Changed"/> for the
@@ -269,6 +278,10 @@ public sealed class JsonSettingsStore<T>
 	/// </returns>
 	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it copied the document.</exception>
 	/// <exception cref="NotSupportedException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The normalize function or the function that creates the defaults returned <see langword="null"/>, the document serializes
+	/// to the JSON value <see langword="null"/>, or a document that merges on a conflict serializes to no JSON object.
+	/// </exception>
 	/// <remarks>
 	/// A host that loads once at startup calls this member. A host that reloads after the first load, because the file
 	/// changed on disk, calls <see cref="Reload"/> or <see cref="ReloadAsync"/>, which raise <see cref="Changed"/> for the
@@ -284,6 +297,10 @@ public sealed class JsonSettingsStore<T>
 	/// </returns>
 	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it copied the document.</exception>
 	/// <exception cref="NotSupportedException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The normalize function or the function that creates the defaults returned <see langword="null"/>, the document serializes
+	/// to the JSON value <see langword="null"/>, or a document that merges on a conflict serializes to no JSON object.
+	/// </exception>
 	/// <remarks>
 	/// The call blocks until the file operation and, without a dispatcher in the options, the handlers of
 	/// <see cref="Changed"/> finished, so a handler must not wait for the calling thread.
@@ -302,6 +319,10 @@ public sealed class JsonSettingsStore<T>
 	/// </returns>
 	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it copied the document.</exception>
 	/// <exception cref="NotSupportedException">The serializer failed while it copied the document.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The normalize function or the function that creates the defaults returned <see langword="null"/>, the document serializes
+	/// to the JSON value <see langword="null"/>, or a document that merges on a conflict serializes to no JSON object.
+	/// </exception>
 	public async Task<JsonSettingsLoadResult<T>> ReloadAsync(CancellationToken cancellationToken = default)
 	{
 		LoadCoreResult loaded = await LoadGatedAsync(cancellationToken).ConfigureAwait(false);
@@ -312,7 +333,7 @@ public sealed class JsonSettingsStore<T>
 		return loaded.Load;
 	}
 
-	/// <summary>Replaces the file with a document and makes it the current one.</summary>
+	/// <summary>Replaces the file with a document and makes a copy of it the current one.</summary>
 	/// <param name="document">The document to save; the store keeps a copy of its normalized form.</param>
 	/// <returns>How the save ended; the file is not written while it is rejected.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
@@ -329,7 +350,7 @@ public sealed class JsonSettingsStore<T>
 	/// </remarks>
 	public JsonSettingsSaveResult Save(T document) => SaveAsync(document, CancellationToken.None).GetAwaiter().GetResult();
 
-	/// <summary>Replaces the file with a document and makes it the current one.</summary>
+	/// <summary>Replaces the file with a document and makes a copy of it the current one.</summary>
 	/// <param name="document">The document to save; the store keeps a copy of its normalized form.</param>
 	/// <param name="cancellationToken">A token that can cancel the save.</param>
 	/// <returns>
@@ -371,7 +392,8 @@ public sealed class JsonSettingsStore<T>
 		SavePayload payload = CreatePayload(normalized);
 
 		// The store keeps a copy of its own, so a later change of the caller's document never reaches Current.
-		T held = _codec.Clone(normalized);
+		// A store of the plain form copies from the bytes it just wrote, which spares a second serialization.
+		T held = payload.Content is { } written && !_codec.UsesObjectForm ? _codec.CloneFrom(written) : _codec.Clone(normalized);
 
 		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
 			return new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Canceled);
@@ -448,7 +470,7 @@ public sealed class JsonSettingsStore<T>
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A caller that reads <see cref="Current"/>, changes it and calls <see cref="SaveAsync"/> builds its document
+	/// A caller that copies <see cref="Current"/>, changes the copy and calls <see cref="SaveAsync"/> builds its document
 	/// before the save of another caller lands, and the file then still matches what the store last wrote, so the save
 	/// succeeds and drops the other change without a conflict. This method closes that gap: it takes the gate, loads
 	/// first when the store has not loaded, runs <paramref name="update"/> on the current document, and writes the
