@@ -2,8 +2,7 @@ namespace Nickelony.Toolkit.Modal;
 
 /// <summary>The keys a button answers, which a modal maps to its default and cancel buttons.</summary>
 /// <remarks>
-/// The set is closed because a modal answers its Enter key with the default button and its Escape key with the cancel
-/// button, and has no other role.
+/// The flags can grow as a modal answers another key with a button, and an existing flag keeps its value.
 /// </remarks>
 [Flags]
 public enum ModalButtonRoles

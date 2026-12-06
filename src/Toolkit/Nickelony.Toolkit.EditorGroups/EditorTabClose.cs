@@ -20,8 +20,9 @@ public sealed record EditorTabCloseResult(EditorTabCloseOutcome Outcome, IReadOn
 
 /// <summary>Describes how a close of tabs ended.</summary>
 /// <remarks>
-/// A <see langword="switch"/> over the outcome treats <see cref="Unknown"/> as a failure and needs
-/// no other default branch.
+/// The set is closed because a close ends with every chosen tab closed, at a tab the host kept, or canceled. A
+/// <see langword="switch"/> over the outcome treats <see cref="Unknown"/> as a failure and needs no other default
+/// branch.
 /// </remarks>
 public enum EditorTabCloseOutcome
 {

@@ -2,7 +2,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 
 /// <summary>Classifies why a host saves a document.</summary>
 /// <remarks>
-/// The enum can grow as a host saves a document for another reason, and an existing value keeps its meaning.
+/// The enum can grow as the library names another reason for a save, so a target that switches over it keeps a default
+/// branch.
 /// </remarks>
 public enum DocumentSaveReason
 {

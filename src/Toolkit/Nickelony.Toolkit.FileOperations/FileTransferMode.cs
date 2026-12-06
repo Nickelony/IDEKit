@@ -1,7 +1,10 @@
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>What a transfer does with the items it brings into a folder.</summary>
-/// <remarks>The set is closed because a transfer either moves the items or copies them.</remarks>
+/// <remarks>
+/// The enum can grow as the operations learn another way to bring items into a folder, such as a link, and an existing
+/// value keeps its meaning.
+/// </remarks>
 public enum FileTransferMode
 {
 	/// <summary>Moves the items, so they leave their folders.</summary>

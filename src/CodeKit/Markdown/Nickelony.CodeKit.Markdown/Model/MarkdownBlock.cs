@@ -112,7 +112,7 @@ public sealed record MarkdownTableCell(IReadOnlyList<MarkdownBlock> Blocks, Mark
 
 /// <summary>The horizontal alignment of a table column.</summary>
 /// <remarks>
-/// The set is closed because a table column of the Markdown that the parser reads aligns to the left, to the center or
+/// The set is closed because a table column of the Markdown that the parser reads aligns to the left, to the center, or
 /// to the right, so a <see langword="switch"/> over it needs no default branch.
 /// </remarks>
 public enum MarkdownColumnAlignment

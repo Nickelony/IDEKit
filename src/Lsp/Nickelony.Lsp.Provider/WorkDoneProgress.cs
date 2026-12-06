@@ -20,7 +20,7 @@ public sealed record WorkDoneProgress(string Token, WorkDoneProgressKind Kind, s
 
 /// <summary>Classifies a <see cref="WorkDoneProgress"/> report within the life of its unit of work.</summary>
 /// <remarks>
-/// The set is closed because a unit of work begins, reports and ends, so a <see langword="switch"/> over it needs no
+/// The set is closed because a unit of work begins, reports, and ends, so a <see langword="switch"/> over it needs no
 /// default branch.
 /// </remarks>
 public enum WorkDoneProgressKind

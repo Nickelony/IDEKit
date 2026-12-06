@@ -2,8 +2,8 @@ namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>What a clipboard key of a tree list asks the host to do.</summary>
 /// <remarks>
-/// The set is closed because the clipboard of a file manager cuts, copies and pastes, so a <see langword="switch"/>
-/// over it needs no default branch.
+/// The enum can grow as a tree list asks the host for another clipboard action, so a host that switches over it keeps a
+/// default branch.
 /// </remarks>
 public enum TreeListClipboardKind
 {
