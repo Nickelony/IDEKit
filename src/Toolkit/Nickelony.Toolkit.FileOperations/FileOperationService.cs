@@ -6,8 +6,15 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The methods run their file work on pool threads and may raise <see cref="FoldersChanged"/> on one, so a host
-/// that updates a window from the event marshals to its UI thread. An operation that cannot be undone,
+/// A method plans on the calling thread and runs on a pool thread. The folder listings of the plan and of the conflict
+/// check run on the calling thread before the first await, so a slow or remote
+/// <see cref="IWritableFileTreeFileSystem"/> blocks the caller there. The conflict resolver runs on the calling thread
+/// too, so it may show a dialog, and a transfer that asked it plans again after its answer, on the thread that resumed.
+/// The steps, the participants and the trash run on a pool thread, and the service may raise
+/// <see cref="FoldersChanged"/> on one, so a host that updates a window from the event marshals to its UI thread.
+/// </para>
+/// <para>
+/// An operation that cannot be undone,
 /// such as a permanent delete or a move that replaces an item, records a barrier in the undo history,
 /// because an undo of an older entry would act on a state that is gone. A service with a <see cref="IFileTrash"/>
 /// deletes into the trash instead, and that delete undoes. The entry of an operation joins the group that is open

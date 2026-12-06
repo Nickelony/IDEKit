@@ -27,6 +27,10 @@ await service.History.UndoAsync();
 - **A plan comes first.** `FileOperationPlanner` returns a `FileOperationPlan`, the steps of an operation or the
   reason it is refused, reading the disk and changing nothing. `FileOperationService` carries the steps out one at a
   time and stops at the first that fails, is refused or is canceled.
+- **Planning runs on the calling thread, and the steps run on a pool thread.** The folder listings of a plan and of the
+  conflict check run on the thread of the caller before the first await, so a slow or remote file system blocks the
+  caller there, and a conflict resolver may show a dialog. The steps, the participants and the trash run on a pool
+  thread.
 - **A refusal or a warning is a `FileOperationIssue`.** Its severity is `Error` when the plan has no steps and
   `Warning` when the plan runs and the user should read the message, such as a nested file that kept its name.
 - **A creation follows the syntax of code editors.** `a/b/c.txt` creates the folders that are missing and the file,
