@@ -21,10 +21,16 @@ public sealed record UndoCommandOptions
 	/// <summary>The run of an undo, or <see langword="null"/> to call <see cref="UndoHistory.UndoAsync"/>.</summary>
 	/// <remarks>
 	/// A host sets it when the history needs a step before the undo, such as publishing what an editor holds back.
+	/// It is called on the thread that runs the handlers of the runner (its dispatcher thread when it has one),
+	/// before the first await of the command.
 	/// </remarks>
 	public Func<UndoHistory, CancellationToken, ValueTask<UndoResult>>? UndoAsync { get; init; }
 
 	/// <summary>The run of a redo, or <see langword="null"/> to call <see cref="UndoHistory.RedoAsync"/>.</summary>
+	/// <remarks>
+	/// It is called on the thread that runs the handlers of the runner (its dispatcher thread when it has one),
+	/// before the first await of the command.
+	/// </remarks>
 	public Func<UndoHistory, CancellationToken, ValueTask<UndoResult>>? RedoAsync { get; init; }
 
 	/// <summary>The options with no dispatcher and the run of the history itself.</summary>

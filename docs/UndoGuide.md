@@ -247,7 +247,8 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
   each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles again. A set that no
   `Attach` connected to a runner tells nobody, so the titles and the availability never refresh.
 - **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the history, such as one
-  that first has the views of a document publish what they hold back.
+  that first has the views of a document publish what they hold back. They are called on the thread that runs the
+  handlers of the runner, before the first await of the command.
 - **A command can return its inverse.** `UndoableCommandFactory.Create` takes a handler that answers an `UndoableAnswer` with
   the result and the entry that takes the change back, records the entry in the group of the run, and answers the caller
   with the result alone.
