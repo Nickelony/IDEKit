@@ -52,7 +52,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task SendNotificationAsync_WhenDidChangeConfigurationPayloadHasNoSettings_WritesThePayloadUnchanged()
+	public async Task SendNotificationAsync_WhenDidChangeConfigurationPayloadHasNoSettings_WritesTheHostObjectInLowerCamelCase()
 	{
 		await using ScriptedClient scripted = await ScriptedClient
 			.StartAsync(options: new LanguageServerClientOptions { SettingsFactory = static () => CreateExampleSettings("4.0") })
@@ -62,7 +62,8 @@ public sealed partial class LanguageServerClientTests
 		RecordingStream recordingStream = scripted.Server.Recording;
 
 		// A payload that is neither a DidChangeConfigurationParams nor carries a settings member cannot be
-		// normalized, so the fallback must forward the host's object untouched instead of wrapping or dropping it.
+		// normalized, so the fallback must forward the host's object instead of wrapping or dropping it. The message options write
+		// its members in lower camel case.
 		await client
 			.SendNotificationAsync("workspace/didChangeConfiguration", new { UnrelatedMember = "value" }, CancellationToken.None)
 			.ConfigureAwait(false);
@@ -70,20 +71,21 @@ public sealed partial class LanguageServerClientTests
 		// StreamJsonRpc completes the notification task once local dispatch is handed off, before the connection has
 		// necessarily flushed the bytes, so the write is polled for instead of read synchronously. The handshake wrote its own
 		// configuration push, so the poll waits for the member that only the fallback carries.
-		await WaitForWrittenTextAsync(recordingStream, "UnrelatedMember").ConfigureAwait(false);
+		await WaitForWrittenTextAsync(recordingStream, "unrelatedMember").ConfigureAwait(false);
 
 		List<(string? Method, string BodyJson)> messages = JsonRpcFrameTestHelpers.ExtractWrittenMessages(recordingStream.GetWrittenText());
 
 		(string? Method, string BodyJson) message = messages.Single(message =>
-			message.Method == "workspace/didChangeConfiguration" && message.BodyJson.Contains("UnrelatedMember", StringComparison.Ordinal)
+			message.Method == "workspace/didChangeConfiguration" && message.BodyJson.Contains("unrelatedMember", StringComparison.Ordinal)
 		);
 
 		using var document = JsonDocument.Parse(message.BodyJson);
 
 		JsonElement parameters = document.RootElement.GetProperty("params");
 
-		Assert.IsTrue(parameters.TryGetProperty("UnrelatedMember", out JsonElement value));
+		Assert.IsTrue(parameters.TryGetProperty("unrelatedMember", out JsonElement value));
 		Assert.AreEqual("value", value.GetString());
+		Assert.IsFalse(parameters.TryGetProperty("UnrelatedMember", out _));
 		Assert.IsFalse(parameters.TryGetProperty("settings", out _));
 	}
 

@@ -245,8 +245,6 @@ A malformed protocol payload follows a per-feature tolerance policy:
   member for a method that takes none.
 - **A host sends only the client-to-server methods.** `LspMethodNames` holds the method strings that the two
   members above take. The client sends the lifecycle methods and handles every server-to-client method itself.
-- **A payload a host builds itself is serialized with `LspSerialization.ForPayloads()`.** The client normalizes only
-  the payloads it builds (capabilities, initialization options, settings).
 - **Completion snippets stay raw.** The client forwards `insertTextFormat`, `insertTextMode` and the snippet text
   untouched, so tabstop expansion and indentation stay the consuming host's commit-time concern.
 - **`workspace/configuration` request items are answered from the global settings snapshot unless the host

@@ -67,9 +67,6 @@ channel, such as one the host already spawned.
   Razor or ESLint, to a handler that receives the raw parameters and returns the result.
 - **A set `Progress` or `ApplyWorkspaceEditAsync` hook also advertises its client capability.** An unset hook keeps the
   default: the logger, a dropped notification or an answer that nothing was applied.
-- **A payload built from the host's own DTO needs the protocol casing.** The records of `Nickelony.Lsp.Protocol`
-  declare their wire names, so serialize any other payload with
-  `LspSerialization.ForPayloads()` before sending it.
 - **Positions are UTF-16 code units**, workspace folders change through `AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync`, and dynamic registration is opt-in through `LanguageServerClientOptions.HonorDynamicRegistration`.
 
 The [client guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md) owns the transport seam and capability negotiation, and the [client wire guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientWireGuide.md) owns the protocol wire-shape conventions and the full limitation list. The [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md) owns the lifecycle, threading, restart, failure-classification, and disposal contract. The [sample hosts](https://github.com/Nickelony/Toolkit/blob/main/samples/README.md) drive the Lua and Roslyn providers, which run over this client.
