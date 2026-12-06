@@ -178,9 +178,8 @@ internal sealed class SampleLanguageSession : IDisposable
 		References = new SampleReferenceSearch(editor, features.References, _documentUri);
 
 		Hierarchy = new SampleHierarchy(editor, calls: features.CallHierarchy, types: features.TypeHierarchy, documentUri: _documentUri);
-		Outline = new SampleOutline(editor, features.DocumentSymbols, _documentUri);
 
-		// The breadcrumbs and the sticky scroll read the same symbols, so one controller asks for them.
+		// The outline, the breadcrumbs and the sticky scroll read the same symbols, so one controller asks for them.
 		if (features.DocumentSymbols is { } documentSymbols)
 		{
 			Symbols = DocumentSymbolControllerFactory.Create(
@@ -197,6 +196,8 @@ internal sealed class SampleLanguageSession : IDisposable
 		{
 			SampleBreadcrumbs.SetShown(breadcrumbBar, false);
 		}
+
+		Outline = new SampleOutline(Symbols);
 
 		Folding = features.Folding is null ? null : new SampleFolding(editor, provider: features.Folding, documentUri: _documentUri, logger);
 
