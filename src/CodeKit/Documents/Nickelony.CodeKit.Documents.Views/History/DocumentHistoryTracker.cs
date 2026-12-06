@@ -251,6 +251,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// an edit it cannot publish.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the final check of the views, so the text may lack what
+	/// they still hold back.
+	/// </exception>
 	public async ValueTask<string?> PublishAndReadTextAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
@@ -258,6 +262,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 		DocumentViewCoordinatorPublicationResult published = await _coordinator
 			.PublishPendingEditsAsync(documentUri, cancellationToken)
 			.ConfigureAwait(false);
+
+		// A canceled publication says nothing about the views, so the text is not read as if they had nothing to publish.
+		if (published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Canceled)
+			throw new OperationCanceledException(cancellationToken);
 
 		return published.Snapshot?.Content;
 	}
