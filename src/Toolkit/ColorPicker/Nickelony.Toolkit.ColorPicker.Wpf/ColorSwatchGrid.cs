@@ -72,6 +72,13 @@ public sealed partial class ColorSwatchGrid : Control
 		FocusableProperty.OverrideMetadata(typeof(ColorSwatchGrid), new FrameworkPropertyMetadata(true));
 	}
 
+	/// <summary>Creates a grid that shows no palette.</summary>
+	public ColorSwatchGrid()
+	{
+		Loaded += (_, _) => HandleShown();
+		Unloaded += (_, _) => HandleHidden();
+	}
+
 	/// <summary>
 	/// Raised when the user chooses, commits, assigns or clears a swatch, and bubbles to the picker or the host
 	/// above the grid.

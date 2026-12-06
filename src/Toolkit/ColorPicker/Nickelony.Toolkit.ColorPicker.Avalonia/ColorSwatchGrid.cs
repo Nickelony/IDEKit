@@ -130,6 +130,14 @@ public sealed partial class ColorSwatchGrid : TemplatedControl
 	{
 		base.OnAttachedToVisualTree(e);
 		MissingTemplateReporter.ReportIfMissing(this, ColorPickerResourceKeys.ThemeUri);
+		HandleShown();
+	}
+
+	/// <inheritdoc/>
+	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnDetachedFromVisualTree(e);
+		HandleHidden();
 	}
 
 	/// <inheritdoc/>
