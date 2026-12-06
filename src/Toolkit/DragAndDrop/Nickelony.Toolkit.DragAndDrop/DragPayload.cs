@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
 /// <summary>
-/// What a drag carries to a drop target: the session of a source in this hub, or the files and the text of a drag from
-/// outside, with the kind of items it names.
+/// What a drag carries to a drop target: the session of a source in this hub, or the files and the text
+/// of a drag from outside, with the kind of items it names.
 /// </summary>
 public sealed class DragPayload
 {

@@ -26,13 +26,14 @@ public enum ColorSwatchActionKind
 	Clear = 2,
 
 	/// <summary>
-	/// The user chose the swatch for good with a double click or the enter key, so the picker takes its color and
-	/// commits it.
+	/// The user chose the swatch for good with a double click or the enter key, so the picker takes its color
+	/// and commits it.
 	/// </summary>
 	/// <remarks>
-	/// On an empty slot, an editable palette stores the live color, and nothing is committed. A picker in a popup, or
-	/// one with an uncommitted change, takes Enter itself: the grid raises <see cref="Choose"/> instead, and the picker
-	/// then commits, also after an empty slot stored the live color.
+	/// On an empty slot, an editable palette
+	/// stores the live color, and nothing is committed. A picker in a popup, or one with an uncommitted change,
+	/// takes Enter itself: the grid raises <see cref="Choose"/> instead, and the picker then commits,
+	/// also after an empty slot stored the live color.
 	/// </remarks>
 	Commit = 3,
 }

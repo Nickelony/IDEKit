@@ -55,8 +55,8 @@ public sealed class AtomicFolderReplacer
 	/// </summary>
 	/// <param name="destinationFolderPath">The folder to be replaced.</param>
 	/// <returns>
-	/// A sibling of the destination that no folder holds, named with a leading dot, so Linux and macOS hide it and
-	/// Windows shows it; the replacer creates nothing.
+	/// A sibling of the destination that no folder holds, named with a leading dot, so Linux and macOS hide
+	/// it and Windows shows it; the replacer creates nothing.
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="destinationFolderPath"/> is blank or names a volume root.
