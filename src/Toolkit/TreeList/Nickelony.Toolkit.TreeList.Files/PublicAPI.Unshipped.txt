@@ -74,17 +74,17 @@ Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.CompactFolders.init -> vo
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.EchoWindow.get -> System.TimeSpan
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.EchoWindow.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.Equals(Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions? other) -> bool
+Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.ExcludeGlobs.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.ExcludeGlobs.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.FileTreeSourceOptions() -> void
-Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.CreateGitIgnore.get -> System.Func<Nickelony.Toolkit.FileEnumeration.GitIgnoreFilter!>?
-Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.CreateGitIgnore.init -> void
+Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.HonorGitIgnore.get -> bool
+Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.HonorGitIgnore.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.MaxFilterMatches.get -> int
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.MaxFilterMatches.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.Nesting.get -> Nickelony.Toolkit.FileOperations.FileNestingPolicy?
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.Nesting.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.PathComparison.init -> void
-Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.PathFilter.get -> Nickelony.Toolkit.FileEnumeration.PathGlobFilter?
-Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.PathFilter.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.ShowRoot.get -> bool
 Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.ShowRoot.init -> void
 Nickelony.Toolkit.TreeList.Files.FileWatchFailedEventArgs

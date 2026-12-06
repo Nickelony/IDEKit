@@ -175,10 +175,11 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 - **The source reads a folder on a pool thread when it expands.** A large or slow folder shows a loading row meanwhile. The
   root listing is read on the thread that asks for the roots, unless `ShowRoot` is set.
 - **The source orders and keys its items.** Folders come before files, both ordered by name, and the key of an item is its
-  path, compared by the rules of the platform. `FileTreeSourceOptions` filters entries with a `PathGlobFilter` or a factory of
-  `GitIgnoreFilter` (`CreateGitIgnore`), and can show the root as one item.
-- **The ignore rules are read again on refresh.** The source calls the factory again on `Refresh` and when a watcher batch
-  names a `.gitignore` file, because a filter caches the rules it read.
+  path, compared by the rules of the platform. `FileTreeSourceOptions` filters entries with `ExcludeGlobs` and, with
+  `HonorGitIgnore`, the `.gitignore` files of the root, and can show the root as one item. The source builds the
+  `PathGlobFilter` and the `GitIgnoreFilter` from its own root folder, file system and `PathComparison`.
+- **The ignore rules are read again on refresh.** The source builds a new `GitIgnoreFilter` on `Refresh` and when a
+  watcher batch names a `.gitignore` file, because a filter caches the rules it read.
 - **Compact folders fold a chain.** A folder that holds exactly one folder shows with it as one row, `src/main/java`,
   keyed by the deepest folder. A drop on one segment of the row goes to the folder of that segment, a rename edits the
   name of the deepest folder, and a new sibling splits the row on the next reload.

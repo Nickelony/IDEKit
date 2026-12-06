@@ -12,8 +12,8 @@ Three things narrow what a tree shows, and each is fixed when the source is made
 
 | Lever | It does | It cannot |
 | --- | --- | --- |
-| `PathGlobFilter` | Leaves out the entries whose name or path matches a glob. | Include only the files that match, read an attribute, or know a project. |
-| `GitIgnoreFilter` | Leaves out what the `.gitignore` files name. | Show the entry dimmed, as Visual Studio Code shows an ignored file. |
+| `ExcludeGlobs`, read by a `PathGlobFilter` | Leaves out the entries whose name or path matches a glob. | Include only the files that match, read an attribute, or know a project. |
+| `HonorGitIgnore`, read by a `GitIgnoreFilter` | Leaves out what the `.gitignore` files name. | Show the entry dimmed, as Visual Studio Code shows an ignored file. |
 | `FileTreeSourceOptions` | Holds both, and the options are an immutable record. | Change while the tree is open. |
 
 Hosts need more than that. The script explorer of TombIDE shows only the files of its script language, `*.lua`

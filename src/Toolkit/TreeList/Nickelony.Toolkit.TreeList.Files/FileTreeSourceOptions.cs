@@ -10,6 +10,8 @@ public sealed record FileTreeSourceOptions
 	private readonly TimeSpan _echoWindow = TimeSpan.FromSeconds(1.5);
 	private readonly int _maxFilterMatches = 500;
 
+	private readonly IReadOnlyList<string> _excludeGlobs = [];
+
 	/// <summary>The options with every default value.</summary>
 	public static FileTreeSourceOptions Default { get; } = new();
 
@@ -25,20 +27,44 @@ public sealed record FileTreeSourceOptions
 	/// </summary>
 	public bool ShowRoot { get; init; }
 
-	/// <summary>The globs of the entries to leave out, or <see langword="null"/> to list everything.</summary>
-	public PathGlobFilter? PathFilter { get; init; }
+	/// <summary>
+	/// The globs of the entries to leave out, in the grammar of <see cref="PathGlobFilter"/>; empty (the default)
+	/// lists everything the other options leave in.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value or a glob is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">A glob is empty or only whitespace.</exception>
+	/// <remarks>
+	/// The source builds the filter from the root folder and <see cref="PathComparison"/>, as the file quick pick
+	/// does with its <c>ExcludeGlobs</c>.
+	/// </remarks>
+	public IReadOnlyList<string> ExcludeGlobs
+	{
+		get => _excludeGlobs;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+
+			foreach (string glob in value)
+			{
+				ArgumentNullException.ThrowIfNull(glob);
+				ArgumentException.ThrowIfNullOrWhiteSpace(glob);
+			}
+
+			_excludeGlobs = [.. value];
+		}
+	}
 
 	/// <summary>
-	/// Creates the filter of the <c>.gitignore</c> rules
-	/// that leave entries out, or <see langword="null"/> to ignore none.
+	/// Whether the <c>.gitignore</c> files of the root folder and of its subfolders keep entries out of the tree;
+	/// defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// A <see cref="GitIgnoreFilter"/> caches the rules it reads, so the source calls the factory
-	/// again on <see cref="FileTreeSource.Refresh"/> and when a batch of the watcher names a <c>.gitignore</c> file,
-	/// and then reloads the folders that were listed. The factory is called on any thread and returns a new filter
-	/// each time.
+	/// The source reads the rules with <see cref="GitIgnoreFilter"/> over its own root folder, file system and
+	/// <see cref="PathComparison"/>. A <see cref="GitIgnoreFilter"/> caches the rules it reads, so the source builds
+	/// a new one on <see cref="FileTreeSource.Refresh"/> and when a batch of the watcher names a <c>.gitignore</c>
+	/// file, and then reloads the folders that were listed.
 	/// </remarks>
-	public Func<GitIgnoreFilter>? CreateGitIgnore { get; init; }
+	public bool HonorGitIgnore { get; init; }
 
 	/// <summary>
 	/// Judges each entry after the globs and the ignore rules, or <see langword="null"/> to judge none.
