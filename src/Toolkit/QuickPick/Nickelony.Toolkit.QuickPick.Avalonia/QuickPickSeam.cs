@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+using Nickelony.Toolkit.FuzzyMatching;
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
 
@@ -53,12 +54,12 @@ internal static class QuickPickSeam
 	}
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SetRuns']/*"/>
-	internal static void SetRuns(TextBlock textBlock, IReadOnlyList<(string Text, bool IsBold)> runs)
+	internal static void SetRuns(TextBlock textBlock, IReadOnlyList<HighlightRun> runs)
 	{
 		List<Inline> inlines = [];
 
-		foreach ((string text, bool isBold) in runs)
-			inlines.Add(isBold ? new Run(text) { FontWeight = FontWeight.Bold } : new Run(text));
+		foreach ((string text, bool isHighlighted) in runs)
+			inlines.Add(isHighlighted ? new Run(text) { FontWeight = FontWeight.Bold } : new Run(text));
 
 		textBlock.Inlines = [.. inlines];
 	}

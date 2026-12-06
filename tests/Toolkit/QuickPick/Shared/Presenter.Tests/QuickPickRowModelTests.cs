@@ -87,10 +87,10 @@ public sealed class QuickPickRowModelTests
 
 		var model = new QuickPickRowModel(QuickPickRow.ForItem(item), resolveIcon: null);
 
-		Assert.AreSequenceEqual([("F", true), ("ormat ", false), ("Doc", true), ("ument", false)], model.TextRuns);
-		Assert.AreSequenceEqual([("E", false), ("di", true), ("t", false)], model.DescriptionRuns);
+		Assert.AreSequenceEqual([new HighlightRun("F", true), new HighlightRun("ormat ", false), new HighlightRun("Doc", true), new HighlightRun("ument", false)], model.TextRuns);
+		Assert.AreSequenceEqual([new HighlightRun("E", false), new HighlightRun("di", true), new HighlightRun("t", false)], model.DescriptionRuns);
 
-		IReadOnlyList<(string Text, bool IsBold)> first = model.TextRuns;
+		IReadOnlyList<HighlightRun> first = model.TextRuns;
 
 		Assert.AreSame(first, model.TextRuns, "The runs are cut once.");
 	}

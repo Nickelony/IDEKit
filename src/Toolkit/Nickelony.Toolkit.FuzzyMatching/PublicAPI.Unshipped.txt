@@ -29,6 +29,15 @@ Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.Score(string! label) -> int
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.Score(string! label, string? description) -> int
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.Score(string! label, string? description, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind kind) -> int
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.TryMatch(string! label, string? description, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatch match) -> bool
+Nickelony.Toolkit.FuzzyMatching.HighlightRun
+Nickelony.Toolkit.FuzzyMatching.HighlightRun.Deconstruct(out string! Text, out bool IsHighlighted) -> void
+Nickelony.Toolkit.FuzzyMatching.HighlightRun.Equals(Nickelony.Toolkit.FuzzyMatching.HighlightRun other) -> bool
+Nickelony.Toolkit.FuzzyMatching.HighlightRun.HighlightRun() -> void
+Nickelony.Toolkit.FuzzyMatching.HighlightRun.HighlightRun(string! Text, bool IsHighlighted) -> void
+Nickelony.Toolkit.FuzzyMatching.HighlightRun.IsHighlighted.get -> bool
+Nickelony.Toolkit.FuzzyMatching.HighlightRun.IsHighlighted.init -> void
+Nickelony.Toolkit.FuzzyMatching.HighlightRun.Text.get -> string!
+Nickelony.Toolkit.FuzzyMatching.HighlightRun.Text.init -> void
 Nickelony.Toolkit.FuzzyMatching.MatchRange
 Nickelony.Toolkit.FuzzyMatching.MatchRange.EndOffset.get -> int
 Nickelony.Toolkit.FuzzyMatching.MatchRange.Equals(Nickelony.Toolkit.FuzzyMatching.MatchRange other) -> bool
@@ -39,12 +48,15 @@ Nickelony.Toolkit.FuzzyMatching.MatchRange.Offset.get -> int
 Nickelony.Toolkit.FuzzyMatching.WordMatcher
 override Nickelony.Toolkit.FuzzyMatching.ApproximateMatch.GetHashCode() -> int
 override Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.GetHashCode() -> int
+override Nickelony.Toolkit.FuzzyMatching.HighlightRun.GetHashCode() -> int
 override Nickelony.Toolkit.FuzzyMatching.MatchRange.GetHashCode() -> int
 static Nickelony.Toolkit.FuzzyMatching.ApproximateMatch.operator !=(Nickelony.Toolkit.FuzzyMatching.ApproximateMatch left, Nickelony.Toolkit.FuzzyMatching.ApproximateMatch right) -> bool
 static Nickelony.Toolkit.FuzzyMatching.ApproximateMatch.operator ==(Nickelony.Toolkit.FuzzyMatching.ApproximateMatch left, Nickelony.Toolkit.FuzzyMatching.ApproximateMatch right) -> bool
 static Nickelony.Toolkit.FuzzyMatching.ApproximateMatcher.Find(string! query, string! text, System.StringComparison comparison) -> Nickelony.Toolkit.FuzzyMatching.ApproximateMatch
 static Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.operator !=(Nickelony.Toolkit.FuzzyMatching.FuzzyMatch left, Nickelony.Toolkit.FuzzyMatching.FuzzyMatch right) -> bool
 static Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.operator ==(Nickelony.Toolkit.FuzzyMatching.FuzzyMatch left, Nickelony.Toolkit.FuzzyMatching.FuzzyMatch right) -> bool
+static Nickelony.Toolkit.FuzzyMatching.HighlightRun.operator !=(Nickelony.Toolkit.FuzzyMatching.HighlightRun left, Nickelony.Toolkit.FuzzyMatching.HighlightRun right) -> bool
+static Nickelony.Toolkit.FuzzyMatching.HighlightRun.operator ==(Nickelony.Toolkit.FuzzyMatching.HighlightRun left, Nickelony.Toolkit.FuzzyMatching.HighlightRun right) -> bool
 static Nickelony.Toolkit.FuzzyMatching.MatchRange.operator !=(Nickelony.Toolkit.FuzzyMatching.MatchRange left, Nickelony.Toolkit.FuzzyMatching.MatchRange right) -> bool
 static Nickelony.Toolkit.FuzzyMatching.MatchRange.operator ==(Nickelony.Toolkit.FuzzyMatching.MatchRange left, Nickelony.Toolkit.FuzzyMatching.MatchRange right) -> bool
 static Nickelony.Toolkit.FuzzyMatching.WordMatcher.TryMatch(string! query, string! text, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! ranges) -> bool
@@ -52,6 +64,8 @@ static Nickelony.Toolkit.FuzzyMatching.WordMatcher.TryMatch(string! query, strin
 ~override Nickelony.Toolkit.FuzzyMatching.ApproximateMatch.ToString() -> string
 ~override Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.ToString() -> string
+~override Nickelony.Toolkit.FuzzyMatching.HighlightRun.Equals(object obj) -> bool
+~override Nickelony.Toolkit.FuzzyMatching.HighlightRun.ToString() -> string
 ~override Nickelony.Toolkit.FuzzyMatching.MatchRange.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.FuzzyMatching.MatchRange.ToString() -> string
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent
@@ -90,7 +104,7 @@ Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent.FuzzyMatchExtent(Nickelony.Tool
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.FuzzyMatch(int score, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind kind, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! labelRanges, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! descriptionRanges) -> void
 Nickelony.Toolkit.FuzzyMatching.FuzzyCandidateComparer<T>.Compare(T? left, T? right) -> int
 Nickelony.Toolkit.FuzzyMatching.HighlightSplitter
-static Nickelony.Toolkit.FuzzyMatching.HighlightSplitter.Split(string! text, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! highlights) -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!
+static Nickelony.Toolkit.FuzzyMatching.HighlightSplitter.Split(string! text, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.MatchRange>! highlights) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.HighlightRun>!
 Nickelony.Toolkit.FuzzyMatching.EditDistanceCalculator
 static Nickelony.Toolkit.FuzzyMatching.EditDistanceCalculator.TryCalculate(string! source, string! target, int maxDistance, System.StringComparison comparison, out int distance) -> bool
 Nickelony.Toolkit.FuzzyMatching.NameSuggester

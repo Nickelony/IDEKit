@@ -204,7 +204,7 @@ controller.SetFilterText("ftsrc");      // keeps FileTreeSource.cs, with F, T, S
 - **Both modes highlight alike.** The window draws a matched run in bold, as the quick pick does, so both
   modes share one path and no key is added. A compact row maps the ranges of its joined label onto its
   segments.
-- **The text splits in one place.** `HighlightSplitter` cuts a text into plain and bold runs by ranges, handles a
+- **The text splits in one place.** `HighlightSplitter` cuts a text into plain and highlighted runs by ranges, handles a
   range that splits a surrogate pair, and serves the quick pick and the tree list, so it lives in
   `Nickelony.Toolkit.FuzzyMatching`, which defines the range.
 

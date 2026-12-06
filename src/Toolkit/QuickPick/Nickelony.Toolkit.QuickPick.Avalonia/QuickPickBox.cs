@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
+using Nickelony.Toolkit.FuzzyMatching;
 using Nickelony.Toolkit.Theming.Avalonia;
 
 namespace Nickelony.Toolkit.QuickPick.Avalonia;
@@ -111,10 +112,10 @@ public sealed partial class QuickPickBox : TemplatedControl
 	/// Identifies the <c>HighlightRuns</c> attached property, which a template sets on a text block to draw runs
 	/// of text.
 	/// </summary>
-	public static readonly AttachedProperty<IReadOnlyList<(string Text, bool IsBold)>?> HighlightRunsProperty = AvaloniaProperty.RegisterAttached<
+	public static readonly AttachedProperty<IReadOnlyList<HighlightRun>?> HighlightRunsProperty = AvaloniaProperty.RegisterAttached<
 		QuickPickBox,
 		TextBlock,
-		IReadOnlyList<(string Text, bool IsBold)>?
+		IReadOnlyList<HighlightRun>?
 	>("HighlightRuns");
 
 	private bool _hasRows;
@@ -138,7 +139,7 @@ public sealed partial class QuickPickBox : TemplatedControl
 		ForegroundProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateActualInputBrushes());
 
 		HighlightRunsProperty.Changed.AddClassHandler<TextBlock>(
-			(textBlock, e) => QuickPickSeam.SetRuns(textBlock, (IReadOnlyList<(string Text, bool IsBold)>?)e.NewValue ?? [])
+			(textBlock, e) => QuickPickSeam.SetRuns(textBlock, (IReadOnlyList<HighlightRun>?)e.NewValue ?? [])
 		);
 	}
 
@@ -268,18 +269,18 @@ public sealed partial class QuickPickBox : TemplatedControl
 
 	/// <summary>Returns the runs of text that the text block draws.</summary>
 	/// <param name="element">The text block.</param>
-	public static IReadOnlyList<(string Text, bool IsBold)>? GetHighlightRuns(TextBlock element)
+	public static IReadOnlyList<HighlightRun>? GetHighlightRuns(TextBlock element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
 		return element.GetValue(HighlightRunsProperty);
 	}
 
-	/// <summary>Sets the runs of text that the text block draws, bold or plain, in place of its text.</summary>
+	/// <summary>Sets the runs of text that the text block draws, highlighted runs bold, in place of its text.</summary>
 	/// <param name="element">The text block.</param>
 	/// <param name="value">
 	/// The runs, such as the <see cref="QuickPickRowModel.TextRuns"/> of a row, or <see langword="null"/> for none.
 	/// </param>
-	public static void SetHighlightRuns(TextBlock element, IReadOnlyList<(string Text, bool IsBold)>? value)
+	public static void SetHighlightRuns(TextBlock element, IReadOnlyList<HighlightRun>? value)
 	{
 		ArgumentNullException.ThrowIfNull(element);
 		element.SetValue(HighlightRunsProperty, value);

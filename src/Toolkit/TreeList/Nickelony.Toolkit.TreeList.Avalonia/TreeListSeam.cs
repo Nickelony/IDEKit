@@ -37,11 +37,11 @@ internal static class TreeListSeam
 	internal static void SetToolTip(Element element, string? text) => ToolTip.SetTip(element, text);
 
 	// Shows a text with the runs of its matched characters bold, or as plain text when no run is bold.
-	internal static void SetRuns(TextBlock block, string text, IReadOnlyList<(string Text, bool IsBold)> runs)
+	internal static void SetRuns(TextBlock block, string text, IReadOnlyList<HighlightRun> runs)
 	{
 		block.Inlines?.Clear();
 
-		if (!runs.Any(run => run.IsBold))
+		if (!runs.Any(run => run.IsHighlighted))
 		{
 			block.Text = text;
 			return;
@@ -50,8 +50,8 @@ internal static class TreeListSeam
 		block.Text = null;
 		block.Inlines ??= [];
 
-		foreach ((string runText, bool isBold) in runs)
-			block.Inlines.Add(new Run(runText) { FontWeight = isBold ? FontWeight.Bold : FontWeight.Normal });
+		foreach ((string runText, bool isHighlighted) in runs)
+			block.Inlines.Add(new Run(runText) { FontWeight = isHighlighted ? FontWeight.Bold : FontWeight.Normal });
 	}
 
 	// Makes a text block draw with the foreground of a control, which it would otherwise inherit, so a TextBlock style of the host cannot override it.

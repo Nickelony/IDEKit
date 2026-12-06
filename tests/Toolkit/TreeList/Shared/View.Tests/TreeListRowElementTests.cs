@@ -722,12 +722,12 @@ public sealed class TreeListRowElementTests
 			iconContent: string.Empty
 		);
 
-		Assert.AreSequenceEqual([("f", true), ("ile.", false), ("cs", true)], RunsOf((TextBlock)row.LabelPart!.Children[0]));
+		Assert.AreSequenceEqual([new HighlightRun("f", true), new HighlightRun("ile.", false), new HighlightRun("cs", true)], RunsOf((TextBlock)row.LabelPart!.Children[0]));
 
 		row.Bind(row: Item("file.cs"), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.AreEqual("file.cs", ((TextBlock)row.LabelPart!.Children[0]).Text);
-		Assert.AreSequenceEqual([("file.cs", false)], RunsOf((TextBlock)row.LabelPart.Children[0]));
+		Assert.AreSequenceEqual([new HighlightRun("file.cs", false)], RunsOf((TextBlock)row.LabelPart.Children[0]));
 	}
 
 	[TestMethod]
@@ -755,9 +755,9 @@ public sealed class TreeListRowElementTests
 
 		TextBlock[] blocks = [.. row.LabelPart!.Children.Cast<TextBlock>()];
 
-		Assert.AreSequenceEqual([("sr", false), ("c", true)], RunsOf(blocks[0]));
-		Assert.AreSequenceEqual([("ma", true), ("in", false)], RunsOf(blocks[2]));
-		Assert.AreSequenceEqual([("java", false)], RunsOf(blocks[4]));
+		Assert.AreSequenceEqual([new HighlightRun("sr", false), new HighlightRun("c", true)], RunsOf(blocks[0]));
+		Assert.AreSequenceEqual([new HighlightRun("ma", true), new HighlightRun("in", false)], RunsOf(blocks[2]));
+		Assert.AreSequenceEqual([new HighlightRun("java", false)], RunsOf(blocks[4]));
 	}
 
 	[TestMethod]
@@ -824,11 +824,11 @@ public sealed class TreeListRowElementTests
 #endif // AVALONIA
 	}
 
-	// The text of a block cut into the runs it shows, each marked bold or not.
-	private static (string Text, bool IsBold)[] RunsOf(TextBlock block)
+	// The text of a block cut into the runs it shows, each marked highlighted when it is bold.
+	private static HighlightRun[] RunsOf(TextBlock block)
 	{
 		if (block.Inlines is not { Count: > 0 } inlines)
-			return [(block.Text ?? string.Empty, false)];
+			return [new HighlightRun(block.Text ?? string.Empty, IsHighlighted: false)];
 
 #if AVALONIA
 		FontWeight bold = FontWeight.Bold;
@@ -836,7 +836,7 @@ public sealed class TreeListRowElementTests
 		FontWeight bold = FontWeights.Bold;
 #endif // AVALONIA
 
-		return [.. inlines.OfType<Run>().Select(run => (run.Text ?? string.Empty, run.FontWeight == bold))];
+		return [.. inlines.OfType<Run>().Select(run => new HighlightRun(run.Text ?? string.Empty, run.FontWeight == bold))];
 	}
 
 	private static bool IsItalic(TreeListRowElement row)

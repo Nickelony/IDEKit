@@ -299,8 +299,8 @@ Avalonia. The box is a text box over a virtualized list in a frame. The presente
 - **The clicks.** A click on a row accepts it, with `OpenToSide` when Ctrl is held. On macOS the Avalonia
   presenter reads Cmd for both.
 - **The rows.** The matched characters of the label and of the description are bold. A host that draws its own
-  list reads `HighlightSplitter.Split` of `Nickelony.Toolkit.FuzzyMatching` for the bold and plain runs of a
-  text.
+  list reads `HighlightSplitter.Split` of `Nickelony.Toolkit.FuzzyMatching` for the `HighlightRun` values, highlighted
+  and plain, of a text.
 - **The dimmed parts.** The description, the detail, the trailing text, the separators and the empty row are
   drawn at reduced opacity, and a disabled item is dimmed as a whole.
 - **The hooks.** `ResolveIcon` maps the `IconKey` of an item to an image for the default row. A hook that
@@ -355,7 +355,7 @@ description, detail and trailing text, a separator, and the message of an empty 
 `QuickPickBox.ItemTemplate` to draw every row with a template of its own. The model reads as follows:
 
 - **`Text`** is the label of an item, the text of a separator or the message, and `TextRuns` cuts the label at its highlight
-  ranges into plain and bold runs.
+  ranges into plain and highlighted `HighlightRun` values.
 - **`Description`, `Detail` and `TrailingText`** are `null` when the item has none, so a template hides the element of a text
   that is `null`, and `DescriptionRuns` cuts the description the way `TextRuns` cuts the label.
 - **`Icon`** is the image that the `ResolveIcon` hook returns for the item. The hook runs when a template first reads the
@@ -371,7 +371,7 @@ var box = new QuickPickBox { Rows = [new QuickPickRowModel(QuickPickRow.ForItem(
 ```
 
 A template draws highlighted text with the `QuickPickBox.HighlightRuns` attached property, which fills a `TextBlock` with the
-runs of the model:
+runs of the model and draws each highlighted run bold:
 
 ```xml
 <TextBlock local:QuickPickBox.HighlightRuns="{Binding TextRuns}" />

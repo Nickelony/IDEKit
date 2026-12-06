@@ -46,7 +46,7 @@ Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowList.QuickPickRowList() -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.AccessibleName.get -> string!
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Description.get -> string?
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.DescriptionRuns.get -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.DescriptionRuns.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.HighlightRun>!
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Detail.get -> string?
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Icon.get -> System.Windows.Media.ImageSource?
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.IsDeprecated.get -> bool
@@ -55,11 +55,11 @@ Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Kind.get -> Nickelony.Toolkit.
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.QuickPickRowModel(Nickelony.Toolkit.QuickPick.QuickPickRow! row, System.Func<string!, System.Windows.Media.ImageSource?>? resolveIcon = null) -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Row.get -> Nickelony.Toolkit.QuickPick.QuickPickRow!
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.Text.get -> string!
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.TextRuns.get -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>!
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.TextRuns.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.HighlightRun>!
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel.TrailingText.get -> string?
 override Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.OnApplyTemplate() -> void
-static Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.GetHighlightRuns(System.Windows.Controls.TextBlock! element) -> System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>?
-static Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.SetHighlightRuns(System.Windows.Controls.TextBlock! element, System.Collections.Generic.IReadOnlyList<(string! Text, bool IsBold)>? value) -> void
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.GetHighlightRuns(System.Windows.Controls.TextBlock! element) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.HighlightRun>?
+static Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.SetHighlightRuns(System.Windows.Controls.TextBlock! element, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.HighlightRun>? value) -> void
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.DarkThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.LightThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.QuickPick.Wpf.QuickPickResourceKeys.QuickPickBoxBackground.get -> System.Windows.ComponentResourceKey!
