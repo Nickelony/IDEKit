@@ -12,10 +12,18 @@ internal sealed class FakeFileClassStore : IFileClassStore
 	/// <summary>When set, every write throws this exception.</summary>
 	internal Exception? WriteFailure { get; set; }
 
+	/// <summary>When set, every read throws this exception.</summary>
+	internal Exception? ReadFailure { get; set; }
+
 	internal int KeyCount => _keys.Count;
 
-	public string? GetValue(string path, string name) =>
-		_keys.TryGetValue(path, out Dictionary<string, string>? values) && values.TryGetValue(name, out string? value) ? value : null;
+	public string? GetValue(string path, string name)
+	{
+		if (ReadFailure is { } failure)
+			throw failure;
+
+		return _keys.TryGetValue(path, out Dictionary<string, string>? values) && values.TryGetValue(name, out string? value) ? value : null;
+	}
 
 	public void SetValue(string path, string name, string value)
 	{
@@ -56,7 +64,13 @@ internal sealed class FakeFileClassStore : IFileClassStore
 		return doomed.Length > 0;
 	}
 
-	public string? GetUserChoice(string extension) => _choices.GetValueOrDefault(extension);
+	public string? GetUserChoice(string extension)
+	{
+		if (ReadFailure is { } failure)
+			throw failure;
+
+		return _choices.GetValueOrDefault(extension);
+	}
 
 	public bool DeleteUserChoice(string extension) => _choices.Remove(extension);
 

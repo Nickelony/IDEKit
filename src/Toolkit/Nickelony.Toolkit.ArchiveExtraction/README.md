@@ -29,7 +29,7 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
 
 ## Remarks
 
-- **Every path is resolved before anything is written.** `ConfinedPathResolver.Resolve` refuses a rooted path and a path that climbs out of the folder on every system, and on Windows a drive-relative path and an alternate stream (a colon), with an `InvalidDataException`, so an archive with one bad entry extracts nothing. On Linux and macOS a colon is an ordinary character of a name.
+- **Every path is resolved before anything is written.** `ConfinedPathResolver.Resolve` refuses an empty or blank name, a rooted path, a name that no path can hold (a device name on Windows, a character that a path cannot contain) and a path that climbs out of the folder on every system, and on Windows a drive-relative path and an alternate stream (a colon), with an `InvalidDataException`, so an archive with one bad entry extracts nothing. On Linux and macOS a colon is an ordinary character of a name.
 - **A file is published whole or not at all.** Each entry is staged beside its target and published through `AtomicFileWriter`, with the modification time of the entry.
 - **The options pick and rename entries.** `Overwrite = false` keeps a file that is there, and `PathPrefixToTrim` and `ShouldExtract` choose the entries before the path check.
 - **`ConfinedPathResolver` serves other formats too.** A host that unpacks another archive format resolves its entry paths with the same rule.

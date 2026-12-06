@@ -264,6 +264,47 @@ public sealed class AtomicFolderReplacerTests
 	}
 
 	[TestMethod]
+	public async Task ReplaceAsync_PathsThatDifferOnlyInCase_AreTheSameFolderUnderAComparisonThatIgnoresCase()
+	{
+		using var temp = new TemporaryFolder();
+		var primitives = new FolderPrimitives { PathComparison = StringComparison.OrdinalIgnoreCase };
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+			new AtomicFolderReplacer(primitives).ReplaceAsync(Request(Path.Combine(temp.Path, "Engine"), Path.Combine(temp.Path, "engine")), Token)
+		);
+	}
+
+	[TestMethod]
+	public async Task ReplaceAsync_PathsThatDifferOnlyInCase_AreTwoFoldersUnderAnOrdinalComparison()
+	{
+		using var temp = new TemporaryFolder();
+		List<string> moved = [];
+
+		var primitives = new FolderPrimitives
+		{
+			PathComparison = StringComparison.Ordinal,
+			DirectoryExists = static _ => true,
+			MoveDirectory = (source, destination) => moved.Add($"{Path.GetFileName(source)}>{Path.GetFileName(destination)}"),
+			DeleteDirectory = static _ => { },
+		};
+
+		AtomicFolderReplaceResult result = await new AtomicFolderReplacer(primitives).ReplaceAsync(
+			Request(Path.Combine(temp.Path, "Engine"), Path.Combine(temp.Path, "engine"), backup: Path.Combine(temp.Path, "backup")),
+			Token
+		);
+
+		Assert.AreEqual(AtomicFolderReplaceOutcome.Replaced, result.Outcome);
+		Assert.AreSequenceEqual(["engine>backup", "Engine>engine"], [.. moved]);
+	}
+
+	[TestMethod]
+	public void FolderPrimitives_Default_IgnoresCaseOnlyWhereTheFileSystemDoes() =>
+		Assert.AreEqual(
+			OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal,
+			FolderPrimitives.Default.PathComparison
+		);
+
+	[TestMethod]
 	public void GetStagedFolderPath_NamesAHiddenUniqueSiblingOfTheDestination()
 	{
 		using var temp = new TemporaryFolder();

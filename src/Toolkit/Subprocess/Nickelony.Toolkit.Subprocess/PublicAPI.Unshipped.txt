@@ -23,9 +23,7 @@ Nickelony.Toolkit.Subprocess.IProcessHandle.KillEntireProcessTree() -> void
 Nickelony.Toolkit.Subprocess.IProcessHandle.ProcessId.get -> int
 Nickelony.Toolkit.Subprocess.IProcessHandle.ReadStandardErrorAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
 Nickelony.Toolkit.Subprocess.IProcessHandle.ReadStandardOutputAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
-Nickelony.Toolkit.Subprocess.IProcessHandle.StandardError.get -> string!
 Nickelony.Toolkit.Subprocess.IProcessHandle.StandardErrorTruncated.get -> bool
-Nickelony.Toolkit.Subprocess.IProcessHandle.StandardOutput.get -> string!
 Nickelony.Toolkit.Subprocess.IProcessHandle.StandardOutputTruncated.get -> bool
 Nickelony.Toolkit.Subprocess.IProcessHandle.TryRequestStop() -> bool
 Nickelony.Toolkit.Subprocess.IProcessHandle.WaitForExit() -> void

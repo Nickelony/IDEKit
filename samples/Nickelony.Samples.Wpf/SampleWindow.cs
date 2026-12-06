@@ -110,7 +110,7 @@ internal sealed class SampleWindow : Window
 
 	private readonly TextBlock _lineTerminator = new() { Margin = new Thickness(left: 0, top: 0, right: 16, bottom: 0), Cursor = Cursors.Hand };
 	private readonly ContextMenu _lineTerminatorMenu = new();
-	private readonly List<(LineTerminatorStyle Style, MenuItem Item)> _lineTerminators = [];
+	private readonly List<(LineTerminator Terminator, MenuItem Item)> _lineTerminators = [];
 	private readonly TextBlock _servers = new();
 	private readonly List<(SampleCommand Command, MenuItem Item)> _menuItems = [];
 
@@ -702,12 +702,12 @@ internal sealed class SampleWindow : Window
 		foreach ((TextFileFormat format, MenuItem item) in _saveEncodings)
 			item.IsChecked = Workbench.Format.UsesFormat(format);
 
-		foreach ((LineTerminatorStyle style, MenuItem item) in _lineTerminators)
-			item.IsChecked = Workbench.Format.UsesLineTerminator(style);
+		foreach ((LineTerminator terminator, MenuItem item) in _lineTerminators)
+			item.IsChecked = Workbench.Format.UsesLineTerminator(terminator);
 	}
 
 	// A click on the encoding in the status bar lists the encodings to reopen the file with and to save it with; a click on the line terminators
-	// lists the styles the text converts to.
+	// lists the terminators the text converts to.
 	private void CreateFormatMenus()
 	{
 		var reopen = new MenuItem { Header = "_Reopen with encoding" };
@@ -739,11 +739,11 @@ internal sealed class SampleWindow : Window
 			_encodingMenu.IsOpen = true;
 		};
 
-		foreach (LineTerminatorStyle style in SampleDocumentFormat.LineTerminatorStyles)
+		foreach (LineTerminator terminator in SampleDocumentFormat.LineTerminators)
 		{
-			MenuItem item = CreateCheckItem(style.GetDisplayName(), () => _ = Workbench.Format.UseLineTerminatorAsync(style));
+			MenuItem item = CreateCheckItem(SampleDocumentFormat.GetLabel(terminator), () => _ = Workbench.Format.UseLineTerminatorAsync(terminator));
 
-			_lineTerminators.Add((style, item));
+			_lineTerminators.Add((terminator, item));
 			_lineTerminatorMenu.Items.Add(item);
 		}
 

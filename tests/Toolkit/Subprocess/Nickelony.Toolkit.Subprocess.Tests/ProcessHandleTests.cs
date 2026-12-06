@@ -12,15 +12,6 @@ namespace Nickelony.Toolkit.Subprocess.Tests;
 public sealed class ProcessHandleTests
 {
 	[TestMethod]
-	public void StandardOutput_RedirectionEnabled_ReturnsCapturedText()
-	{
-		using IProcessHandle handle = StartShell(TestCommands.Echo("captured"), redirectStandardOutput: true);
-
-		Assert.IsTrue(handle.WaitForExit(TestTimeouts.WaitTimeoutMilliseconds));
-		Assert.AreEqual("captured", handle.StandardOutput.Trim());
-	}
-
-	[TestMethod]
 	public async Task ReadStandardOutputAsync_RedirectionEnabled_ReturnsCapturedText()
 	{
 		using IProcessHandle handle = StartShell(TestCommands.Echo("captured async"), redirectStandardOutput: true);
@@ -35,14 +26,14 @@ public sealed class ProcessHandleTests
 	}
 
 	[TestMethod]
-	public void WaitForExit_ProcessExits_ObservesTheExit()
+	public async Task WaitForExit_ProcessExits_ObservesTheExit()
 	{
 		using IProcessHandle handle = StartShell(TestCommands.Echo("blocking"), redirectStandardOutput: true);
 
 		handle.WaitForExit();
 
 		Assert.AreEqual(0, handle.ExitCode);
-		Assert.AreEqual("blocking", handle.StandardOutput.Trim());
+		Assert.AreEqual("blocking", (await handle.ReadStandardOutputAsync(TestContext.CancellationToken)).Trim());
 	}
 
 	[TestMethod]
@@ -68,7 +59,6 @@ public sealed class ProcessHandleTests
 		using IProcessHandle handle = StartShell(TestCommands.Echo("ignored"));
 
 		Assert.IsTrue(handle.WaitForExit(TestTimeouts.WaitTimeoutMilliseconds));
-		Assert.ThrowsExactly<InvalidOperationException>(() => _ = handle.StandardOutput);
 		Assert.ThrowsExactly<InvalidOperationException>(() => handle.ReadStandardOutputAsync(TestContext.CancellationToken));
 	}
 
@@ -78,7 +68,6 @@ public sealed class ProcessHandleTests
 		using IProcessHandle handle = StartShell(TestCommands.Echo("ignored"));
 
 		Assert.IsTrue(handle.WaitForExit(TestTimeouts.WaitTimeoutMilliseconds));
-		Assert.ThrowsExactly<InvalidOperationException>(() => _ = handle.StandardError);
 		Assert.ThrowsExactly<InvalidOperationException>(() => handle.ReadStandardErrorAsync(TestContext.CancellationToken));
 	}
 
@@ -188,8 +177,6 @@ public sealed class ProcessHandleTests
 		handle.Dispose();
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() => _ = handle.ExitCode);
-		Assert.ThrowsExactly<ObjectDisposedException>(() => _ = handle.StandardOutput);
-		Assert.ThrowsExactly<ObjectDisposedException>(() => _ = handle.StandardError);
 		Assert.ThrowsExactly<ObjectDisposedException>(handle.WaitForExit);
 		Assert.ThrowsExactly<ObjectDisposedException>(() => handle.WaitForExit(0));
 
@@ -273,7 +260,7 @@ public sealed class ProcessHandleTests
 	}
 
 	[TestMethod]
-	public void StandardOutput_WrittenBeyondTheCaptureBound_ReportsTruncation()
+	public async Task ReadStandardOutputAsync_WrittenBeyondTheCaptureBound_ReportsTruncation()
 	{
 		using IProcessHandle handle = StartShell(TestCommands.Echo("0123456789"), redirectStandardOutput: true, maxCapturedCharactersPerStream: 4);
 
@@ -281,18 +268,18 @@ public sealed class ProcessHandleTests
 
 		// The drain keeps the first four characters and discards the rest while it keeps reading the pipe,
 		// so the capture is bounded and the truncation is reported instead of silently hidden.
-		Assert.AreEqual("0123", handle.StandardOutput);
+		Assert.AreEqual("0123", await handle.ReadStandardOutputAsync(TestContext.CancellationToken));
 		Assert.IsTrue(handle.StandardOutputTruncated);
 		Assert.IsFalse(handle.StandardErrorTruncated);
 	}
 
 	[TestMethod]
-	public void StandardOutput_WithinTheCaptureBound_IsNotReportedTruncated()
+	public async Task ReadStandardOutputAsync_WithinTheCaptureBound_IsNotReportedTruncated()
 	{
 		using IProcessHandle handle = StartShell(TestCommands.Echo("abcd"), redirectStandardOutput: true, maxCapturedCharactersPerStream: 64);
 
 		Assert.IsTrue(handle.WaitForExit(TestTimeouts.WaitTimeoutMilliseconds));
-		Assert.AreEqual("abcd", handle.StandardOutput.Trim());
+		Assert.AreEqual("abcd", (await handle.ReadStandardOutputAsync(TestContext.CancellationToken)).Trim());
 		Assert.IsFalse(handle.StandardOutputTruncated);
 	}
 

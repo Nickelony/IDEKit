@@ -59,6 +59,44 @@ public sealed class FileAssociationServiceTests
 	public void IsAssociatedWith_NothingAssociated_IsFalse() =>
 		Assert.IsFalse(Windows(new FakeFileClassStore()).IsAssociatedWith(".prj2", FileAssociationTestHelpers.Executable));
 
+	// The registry holds an open command whose program is a bare file name, as the Exec key of a Linux desktop entry often is.
+	private static FileAssociationService WithBareProgram(string program, Func<string, string?> findOnPath)
+	{
+		var registry = new FakeFileClassStore();
+
+		registry.SetValue(".prj2", string.Empty, "Bare.prj2");
+		registry.SetValue(@"Bare.prj2\shell\open\command", string.Empty, $"{program} \"%1\"");
+
+		return new FileAssociationService(new WindowsFileAssociationPlatform(registry), findOnPath);
+	}
+
+	[TestMethod]
+	public void GetAssociatedExecutablePath_ABareProgram_ReturnsItAsWritten()
+	{
+		FileAssociationService service = WithBareProgram("code", static _ => null);
+
+		Assert.AreEqual("code", service.GetAssociatedExecutablePath(".prj2"));
+	}
+
+	[TestMethod]
+	public void IsAssociatedWith_ABareProgramThatPathResolves_ComparesTheResolvedFullPath()
+	{
+		string resolved = Path.Combine(Path.GetTempPath(), "bin", "code");
+		FileAssociationService service = WithBareProgram("code", name => name == "code" ? resolved : null);
+
+		Assert.IsTrue(service.IsAssociatedWith(".prj2", resolved));
+		Assert.IsFalse(service.IsAssociatedWith(".prj2", Path.Combine(Path.GetTempPath(), "apps", "code")));
+	}
+
+	[TestMethod]
+	public void IsAssociatedWith_ABareProgramThatPathDoesNotHold_ComparesTheFileNameAndNotTheWorkingDirectory()
+	{
+		FileAssociationService service = WithBareProgram("code", static _ => null);
+
+		Assert.IsTrue(service.IsAssociatedWith(".prj2", Path.Combine(Path.GetTempPath(), "apps", "code")));
+		Assert.IsFalse(service.IsAssociatedWith(".prj2", Path.Combine(Path.GetTempPath(), "apps", "other")));
+	}
+
 	[TestMethod]
 	public void Clear_AnInvalidExtension_ThrowsBeforeTheRegistryIsTouched()
 	{

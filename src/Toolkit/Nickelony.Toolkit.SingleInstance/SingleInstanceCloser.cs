@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.SingleInstance;
 /// <para>
 /// An update that replaces the files of an install must not end the processes that run
 /// from them without a word, because an editor with unsaved work would lose it. The closer asks each application,
-/// by the name it gave to <see cref="SingleInstanceGate.TryAcquire"/>, all at once, so their users answer side by side.
+/// by the name it gave to <see cref="SingleInstanceGate.Acquire"/>, all at once, so their users answer side by side.
 /// An application answers through its handler after it saved its work or asked its user, and an agreement runs its exit
 /// action once the answer has left.
 /// </para>
@@ -34,8 +34,7 @@ public static class SingleInstanceCloser
 	/// by then report <see cref="SingleInstanceCloseOutcome.Canceled"/>.
 	/// </param>
 	/// <returns>
-	/// One answer for each application, in the order of the request. The task never faults for an I/O failure
-	/// of a pipe.
+	/// One answer for each application, in the order of the request. The task never faults for an I/O failure.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="request"/> or its names are <see langword="null"/>.
@@ -72,8 +71,16 @@ public static class SingleInstanceCloser
 		if (cancellationToken.IsCancellationRequested)
 			return new SingleInstanceCloseAnswer(appName, SingleInstanceCloseOutcome.Canceled);
 
-		if (!InstanceLockFolder.IsHeld(SingleInstanceGate.PipeNameOf(appName)))
-			return new SingleInstanceCloseAnswer(appName, SingleInstanceCloseOutcome.NotRunning);
+		try
+		{
+			if (!InstanceLockFolder.IsHeld(SingleInstanceGate.PipeNameOf(appName)))
+				return new SingleInstanceCloseAnswer(appName, SingleInstanceCloseOutcome.NotRunning);
+		}
+		catch (UnauthorizedAccessException exception)
+		{
+			// The user has no folder for the lock file, or the lock file belongs to another user, so the probe cannot tell whether the name is owned.
+			return new SingleInstanceCloseAnswer(appName, SingleInstanceCloseOutcome.Failed, Exception: exception);
+		}
 
 		using NamedPipeClientStream client = UserPipeOperations.CreateClient(SingleInstanceGate.ClosePipeNameOf(appName));
 
@@ -117,10 +124,15 @@ public static class SingleInstanceCloser
 			return new SingleInstanceCloseAnswer(appName, SingleInstanceCloseOutcome.Failed, Exception: exception);
 		}
 
-		return await WaitForExitAsync(appName, request.ExitTimeout, cancellationToken).ConfigureAwait(false);
+		return await WaitForExitAsync(appName, request.ExitTimeout, InstanceLockFolder.IsHeld, cancellationToken).ConfigureAwait(false);
 	}
 
-	private static async Task<SingleInstanceCloseAnswer> WaitForExitAsync(string appName, TimeSpan timeout, CancellationToken cancellationToken)
+	internal static async Task<SingleInstanceCloseAnswer> WaitForExitAsync(
+		string appName,
+		TimeSpan timeout,
+		Func<string, bool> isHeld,
+		CancellationToken cancellationToken
+	)
 	{
 		string pipeName = SingleInstanceGate.PipeNameOf(appName);
 		using var bound = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -128,10 +140,14 @@ public static class SingleInstanceCloser
 
 		try
 		{
-			while (InstanceLockFolder.IsHeld(pipeName))
+			while (isHeld(pipeName))
 				await Task.Delay(s_exitPollInterval, bound.Token).ConfigureAwait(false);
 
 			return new SingleInstanceCloseAnswer(appName, SingleInstanceCloseOutcome.Closed);
+		}
+		catch (UnauthorizedAccessException exception)
+		{
+			return new SingleInstanceCloseAnswer(appName, SingleInstanceCloseOutcome.Failed, Exception: exception);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{

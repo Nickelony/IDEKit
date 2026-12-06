@@ -32,8 +32,9 @@ public enum FileAssociationOutcome
 	/// with that program.
 	/// </summary>
 	/// <remarks>
-	/// The result names the program, and a request with <see cref="FileAssociationRequest.ReplaceUserChoice"/> set
-	/// replaces the choice.
+	/// <see cref="FileAssociationResult.UserChoiceIdentifier"/> names the program, <see cref="FileAssociationResult.Message"/>
+	/// says so in a sentence, and a request with <see cref="FileAssociationRequest.ReplaceUserChoice"/> set replaces the
+	/// choice.
 	/// </remarks>
 	OverriddenByUserChoice = 6,
 }

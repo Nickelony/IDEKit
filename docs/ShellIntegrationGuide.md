@@ -36,7 +36,7 @@ One request model fits every platform, and the outcome says what the platform di
 | `DeclaredAtBuildTime` | The platform fixes the association when the application is built, and nothing was written. |
 | `Unsupported` | The platform has no association an application can set. |
 | `Failed` | The operating system or a tool refused the change. `Message` names the reason. |
-| `OverriddenByUserChoice` | Windows only: the association is registered, but the user's own choice names another program and wins. `Message` names that program. |
+| `OverriddenByUserChoice` | Windows only: the association is registered, but the user's own choice names another program and wins. `Message` says so in a sentence, and `UserChoiceIdentifier` holds the identifier of that program. |
 
 `CanApplyAtRunTime` tells a host before it asks, so a settings page can hide the control where the answer is
 `DeclaredAtBuildTime` or `Unsupported`.
@@ -49,8 +49,8 @@ A machine-wide association is never touched, so it applies again after a `Clear`
 
 - **The choice of the user wins by default.** The shell stores the program that a user picked in the Windows settings
   apart from the classes, and that choice overrides every registration. `Set` registers the association, leaves the
-  choice alone, and ends as `OverriddenByUserChoice` with the program in `Message` while the choice names another
-  program.
+  choice alone, and ends as `OverriddenByUserChoice` with the program in `UserChoiceIdentifier` while the choice names
+  another program.
 - **`ReplaceUserChoice` is the opt-in to replace it.** Set it on the request after the user asked this application to
   become the program for the extension. `Set` then deletes a choice that names another program, so the association
   takes effect.
@@ -62,7 +62,8 @@ A machine-wide association is never touched, so it applies again after a `Clear`
   command of the identifier names the executable passed, so a second copy of one executable name, which resolves
   the same identifier, cannot remove the registration of the first.
 
-`GetAssociatedExecutablePath` follows the choice of the shell first, then the merged classes of the user and the machine.
+`GetAssociatedExecutablePath` follows the choice of the shell first, then the merged classes of the user and the
+machine, and returns the program of the open command as written, with environment variables expanded.
 
 ### Linux
 
@@ -82,7 +83,9 @@ folder, and `xdg-mime default` makes the entry the default application of the ty
 - **A missing tool is a `Failed` outcome.** `Message` names the tool.
 
 `GetAssociatedExecutablePath` asks `xdg-mime` for the type of an empty file with the extension, then for the default
-application of that type, and reads the `Exec` key of its desktop entry.
+application of that type, and reads the `Exec` key of its desktop entry. The program can be a bare file name such as
+`code`. `IsAssociatedWith` looks a bare name up in the folders of `PATH` and compares full paths, and compares file
+names when `PATH` does not hold the program, so the answer never depends on the working directory.
 
 ### macOS
 
@@ -399,10 +402,11 @@ The service finds the MIME type of the path and the icon of that type in the ico
   The service looks the icon up by the algorithm of the freedesktop icon theme specification: the size folders that
   serve the size, otherwise the nearest, in the theme, its parents and `hicolor`, then the loose files of the pixmaps
   folder. It reads the setting when it first needs it and keeps the name.
-- **A theme with only SVG files answers `FoundVector`.** `FileIconResult.Svg` holds the file, because the package draws
-  no vector graphics. Each theme tries a PNG and an SVG file in a size folder before the lookup moves on to the next
-  theme, so an SVG of the theme wins over a PNG of `hicolor`. A host that draws raster images only sets
-  `FileIconRequest.AllowVector` to `false`, and the lookup then looks for PNG files and goes on to the next icon name.
+- **A host that can draw SVG opts in.** `FileIconRequest.AllowVector` is `false` by default, so a lookup looks for PNG
+  files and goes on to the next icon name, and `FileIconService.Get(path, size)` answers raster images only. A host
+  that sets `AllowVector` to `true` gets `FoundVector` from a theme with only SVG files, and `FileIconResult.Svg`
+  holds the file, because the package draws no vector graphics. Each theme tries a PNG and an SVG file in a size
+  folder before the lookup moves on to the next theme, so an SVG of the theme wins over a PNG of `hicolor`.
 
 ## Installing icons for the current user
 

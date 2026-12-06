@@ -32,12 +32,11 @@ public sealed class SingleInstanceGateCloseRequestTests
 		var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		int exits = 0;
 
-		Assert.IsTrue(
-			SingleInstanceGate.TryAcquire(
-				name,
-				out gate,
-
-				handleCloseRequestAsync: (_, _) =>
+		gate = TestGates.Acquire(
+			name,
+			new SingleInstanceGateOptions
+			{
+				HandleCloseRequestAsync = (_, _) =>
 					Task.FromResult(
 						SingleInstanceCloseDecision.Agree(() =>
 						{
@@ -45,8 +44,8 @@ public sealed class SingleInstanceGateCloseRequestTests
 							gate!.Dispose();
 							exited.SetResult();
 						})
-					)
-			)
+					),
+			}
 		);
 
 		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(name), Token);
@@ -62,17 +61,16 @@ public sealed class SingleInstanceGateCloseRequestTests
 		string name = NewName();
 		string? seen = null;
 
-		Assert.IsTrue(
-			SingleInstanceGate.TryAcquire(
-				name,
-				out SingleInstanceGate? gate,
-
-				handleCloseRequestAsync: (reason, _) =>
+		SingleInstanceGate gate = TestGates.Acquire(
+			name,
+			new SingleInstanceGateOptions
+			{
+				HandleCloseRequestAsync = (reason, _) =>
 				{
 					seen = reason;
 					return Task.FromResult(SingleInstanceCloseDecision.Refuse("busy"));
-				}
-			)
+				},
+			}
 		);
 
 		using (gate)
@@ -85,22 +83,47 @@ public sealed class SingleInstanceGateCloseRequestTests
 	}
 
 	[TestMethod]
+	public async Task CloseAsync_WithoutAReason_PassesAnEmptyReasonToTheHandlerAndNeverNull()
+	{
+		string name = NewName();
+		string? seen = null;
+
+		SingleInstanceGate gate = TestGates.Acquire(
+			name,
+			new SingleInstanceGateOptions
+			{
+				HandleCloseRequestAsync = (reason, _) =>
+				{
+					seen = reason;
+					return Task.FromResult(SingleInstanceCloseDecision.Refuse());
+				},
+			}
+		);
+
+		using (gate)
+		{
+			await SingleInstanceCloser.CloseAsync(Request(name), Token);
+
+			Assert.AreEqual(string.Empty, seen);
+		}
+	}
+
+	[TestMethod]
 	public async Task CloseAsync_CutsAReasonPastTheBoundToTheBound()
 	{
 		string name = NewName();
 		string? seen = null;
 
-		Assert.IsTrue(
-			SingleInstanceGate.TryAcquire(
-				name,
-				out SingleInstanceGate? gate,
-
-				handleCloseRequestAsync: (reason, _) =>
+		SingleInstanceGate gate = TestGates.Acquire(
+			name,
+			new SingleInstanceGateOptions
+			{
+				HandleCloseRequestAsync = (reason, _) =>
 				{
 					seen = reason;
 					return Task.FromResult(SingleInstanceCloseDecision.Refuse());
-				}
-			)
+				},
+			}
 		);
 
 		using (gate)
@@ -116,13 +139,13 @@ public sealed class SingleInstanceGateCloseRequestTests
 		string name = NewName();
 		List<Exception> faults = [];
 
-		Assert.IsTrue(
-			SingleInstanceGate.TryAcquire(
-				appName: name,
-				out SingleInstanceGate? gate,
-				reportFault: faults.Add,
-				handleCloseRequestAsync: (_, _) => throw new InvalidOperationException("The document store is locked.")
-			)
+		SingleInstanceGate gate = TestGates.Acquire(
+			name,
+			new SingleInstanceGateOptions
+			{
+				ReportFault = faults.Add,
+				HandleCloseRequestAsync = (_, _) => throw new InvalidOperationException("The document store is locked."),
+			}
 		);
 
 		using (gate)
@@ -145,13 +168,13 @@ public sealed class SingleInstanceGateCloseRequestTests
 		var dispatcher = new RecordingUiDispatcher();
 		var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		Assert.IsTrue(
-			SingleInstanceGate.TryAcquire(
-				appName: name,
-				out SingleInstanceGate? gate,
-				dispatcher: dispatcher,
-				handleCloseRequestAsync: (_, _) => Task.FromResult(SingleInstanceCloseDecision.Agree(() => exited.SetResult()))
-			)
+		SingleInstanceGate gate = TestGates.Acquire(
+			name,
+			new SingleInstanceGateOptions
+			{
+				Dispatcher = dispatcher,
+				HandleCloseRequestAsync = (_, _) => Task.FromResult(SingleInstanceCloseDecision.Agree(() => exited.SetResult())),
+			}
 		);
 
 		using (gate)
@@ -185,12 +208,11 @@ public sealed class SingleInstanceGateCloseRequestTests
 		var handlerStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var handlerToken = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		Assert.IsTrue(
-			SingleInstanceGate.TryAcquire(
-				name,
-				out SingleInstanceGate? gate,
-
-				handleCloseRequestAsync: async (_, cancellationToken) =>
+		SingleInstanceGate gate = TestGates.Acquire(
+			name,
+			new SingleInstanceGateOptions
+			{
+				HandleCloseRequestAsync = async (_, cancellationToken) =>
 				{
 					handlerToken.SetResult(cancellationToken);
 					handlerStarted.SetResult();
@@ -198,8 +220,8 @@ public sealed class SingleInstanceGateCloseRequestTests
 					await Task.Delay(Timeout.Infinite, cancellationToken);
 
 					return SingleInstanceCloseDecision.Refuse();
-				}
-			)
+				},
+			}
 		);
 
 		Task<SingleInstanceCloseResult> pending = SingleInstanceCloser.CloseAsync(
@@ -213,25 +235,25 @@ public sealed class SingleInstanceGateCloseRequestTests
 
 		await handlerStarted.Task.WaitAsync(TimeSpan.FromSeconds(10), Token);
 
-		gate!.Dispose();
+		gate.Dispose();
 
 		Assert.IsTrue((await handlerToken.Task).IsCancellationRequested);
 		Assert.AreNotEqual(SingleInstanceCloseOutcome.Closed, (await pending).Answers.Single().Outcome);
 	}
 
 	[TestMethod]
-	public async Task TryAcquire_WithACloseHandler_StillTakesTheHandOverOfACommandLine()
+	public async Task Acquire_WithACloseHandler_StillTakesTheHandOverOfACommandLine()
 	{
 		string name = NewName();
 		var received = new TaskCompletionSource<IReadOnlyList<string>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		Assert.IsTrue(
-			SingleInstanceGate.TryAcquire(
-				appName: name,
-				out SingleInstanceGate? gate,
-				handleArguments: received.SetResult,
-				handleCloseRequestAsync: (_, _) => Task.FromResult(SingleInstanceCloseDecision.Refuse())
-			)
+		SingleInstanceGate gate = TestGates.Acquire(
+			name,
+			new SingleInstanceGateOptions
+			{
+				HandleArguments = received.SetResult,
+				HandleCloseRequestAsync = (_, _) => Task.FromResult(SingleInstanceCloseDecision.Refuse()),
+			}
 		);
 
 		using (gate)

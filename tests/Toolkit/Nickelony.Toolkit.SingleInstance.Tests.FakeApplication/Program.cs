@@ -13,7 +13,7 @@ bool hangs = args.Contains("--hang", StringComparer.Ordinal);
 
 using var exited = new ManualResetEventSlim();
 
-Func<string?, CancellationToken, Task<SingleInstanceCloseDecision>>? handler = null;
+Func<string, CancellationToken, Task<SingleInstanceCloseDecision>>? handler = null;
 
 if (listens)
 {
@@ -32,7 +32,9 @@ if (listens)
 	};
 }
 
-if (!SingleInstanceGate.TryAcquire(appName, out SingleInstanceGate? gate, handleCloseRequestAsync: handler))
+SingleInstanceAcquireResult acquired = SingleInstanceGate.Acquire(appName, new SingleInstanceGateOptions { HandleCloseRequestAsync = handler });
+
+if (acquired.Gate is not { } gate)
 	return 1;
 
 Console.Out.WriteLine("ready");

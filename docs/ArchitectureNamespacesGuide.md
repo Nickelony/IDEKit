@@ -147,8 +147,9 @@ nothing:
 - The strict decode and encode of a text file, which a byte-order mark and an ordered list of candidate
   encodings (UTF-8, then an ANSI code page) drive, is in `Nickelony.Toolkit.TextFiles` (`TextFileCodec` and
   `TextEncoding`). A host with no code editor takes it alone.
-- The line-terminator rules are in `TextFiles` too: `LineTerminatorStyle` (the one enum for the style of a
-  text and for the `end_of_line` of an `.editorconfig`), `LineTerminatorMode`, `LineTerminatorDetector`,
+- The line-terminator rules are in `TextFiles` too: `LineTerminator` (the three terminators that an operation
+  or a setting writes, and the type of the `end_of_line` of an `.editorconfig`), `LineTerminatorStyle` (the style
+  of a text that was read, which also says `Mixed` or `None`), `LineTerminatorMode`, `LineTerminatorDetector`,
   `LineTerminatorNormalizer` and `LineTerminatorOperations`. `TextFileFormat`, which pairs an encoding, a
   byte-order mark and a style, is there too.
 - A host with no code editor round-trips a file with the one package, and the text model and the document

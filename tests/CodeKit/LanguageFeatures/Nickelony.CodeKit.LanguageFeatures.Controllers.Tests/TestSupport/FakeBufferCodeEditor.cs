@@ -75,7 +75,7 @@ internal sealed class FakeBufferCodeEditor(string? text) : CodeEditor
 
 	public override int IndentationSize { get; set; } = 4;
 
-	public override LineTerminatorStyle? ChosenLineTerminator => null;
+	public override LineTerminator? ChosenLineTerminator => null;
 
 	public override event EventHandler? DocumentReplaced;
 
@@ -148,7 +148,7 @@ internal sealed class FakeBufferCodeEditor(string? text) : CodeEditor
 
 	public override void Focus() { }
 
-	public override IDisposable UseLineTerminator(LineTerminatorStyle style) => throw new NotSupportedException();
+	public override IDisposable UseLineTerminator(LineTerminator terminator) => throw new NotSupportedException();
 
 	private void RequireDocument()
 	{

@@ -16,7 +16,7 @@ public sealed class LineEditPlannerStartAndTransformTests
 	/// Plans the command and applies its edits; the caret is marked <c>|</c>
 	/// and a selection <c>[</c>...<c>]</c> in the text.
 	/// </summary>
-	private static string Run(string marked, LineEditKind kind, IIndentationPolicy? policy = null, LineTerminatorStyle? fallback = null)
+	private static string Run(string marked, LineEditKind kind, IIndentationPolicy? policy = null, LineTerminator? fallback = null)
 	{
 		(string text, EditorSelection selection) = Parse(marked);
 
@@ -78,7 +78,7 @@ public sealed class LineEditPlannerStartAndTransformTests
 
 	[TestMethod]
 	public void InsertLineBelow_OfTheLastLineWithoutATerminator_TakesTheFallbackLineTerminator() =>
-		Assert.AreEqual("a\r\n|", Run("a|", LineEditKind.InsertLineBelow, fallback: LineTerminatorStyle.CrLf));
+		Assert.AreEqual("a\r\n|", Run("a|", LineEditKind.InsertLineBelow, fallback: LineTerminator.CrLf));
 
 	[TestMethod]
 	public void InsertLineBelow_OfASelection_StartsTheLineBelowTheLastSelectedLine() =>
@@ -103,7 +103,7 @@ public sealed class LineEditPlannerStartAndTransformTests
 
 	[TestMethod]
 	public void InsertLineBelow_InAnEmptyText_StartsASecondLine() =>
-		Assert.AreEqual("\n|", Run("|", LineEditKind.InsertLineBelow, fallback: LineTerminatorStyle.Lf));
+		Assert.AreEqual("\n|", Run("|", LineEditKind.InsertLineBelow, fallback: LineTerminator.Lf));
 
 	[TestMethod]
 	public void InsertLineAbove_StartsAnEmptyLineAboveTheCaretLineWithTheCaretOnIt() =>
@@ -115,7 +115,7 @@ public sealed class LineEditPlannerStartAndTransformTests
 
 	[TestMethod]
 	public void InsertLineAbove_OfTheFirstLine_InsertsAtTheStartWithTheIndentationOfThatLine() =>
-		Assert.AreEqual("  |\n  a", Run("  a|", LineEditKind.InsertLineAbove, fallback: LineTerminatorStyle.Lf));
+		Assert.AreEqual("  |\n  a", Run("  a|", LineEditKind.InsertLineAbove, fallback: LineTerminator.Lf));
 
 	[TestMethod]
 	public void InsertLineAbove_WithAPolicy_AsksForTheLineAfterTheOneAbove() =>

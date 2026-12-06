@@ -181,7 +181,7 @@ public sealed class TextEditorAdapter : CodeEditor
 	}
 
 	/// <inheritdoc/>
-	public override LineTerminatorStyle? ChosenLineTerminator => LineTerminatorSession.GetChosenStyle(Engine);
+	public override LineTerminator? ChosenLineTerminator => LineTerminatorSession.GetChosenTerminator(Engine);
 
 	/// <inheritdoc/>
 	public override event EventHandler? DocumentReplaced
@@ -360,7 +360,7 @@ public sealed class TextEditorAdapter : CodeEditor
 	public override void Focus() => Engine.TextArea.Focus();
 
 	/// <inheritdoc/>
-	public override IDisposable UseLineTerminator(LineTerminatorStyle style) => LineTerminatorSession.Start(Engine, style);
+	public override IDisposable UseLineTerminator(LineTerminator terminator) => LineTerminatorSession.Start(Engine, terminator);
 
 	// A position is zero-based and may lie outside the document; the document clamps the column, so only the line needs clamping here.
 	private static int OffsetOf(TextDocument document, TextPosition position) =>

@@ -11,7 +11,9 @@ public sealed class FileChangeBatch
 
 	/// <summary>Creates a batch of the changes that also names the changes whose file stayed locked.</summary>
 	/// <param name="changes">The changes captured for the batch.</param>
-	/// <param name="lockedChanges">The changes whose file stayed locked until the wait ran out.</param>
+	/// <param name="lockedChanges">
+	/// The changes whose file stayed locked until the wait ran out, which are a subset of <paramref name="changes"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="changes"/> or <paramref name="lockedChanges"/> is <see langword="null"/>.
 	/// </exception>
@@ -27,11 +29,13 @@ public sealed class FileChangeBatch
 	/// <summary>The changes of the batch, in dispatch order.</summary>
 	public IReadOnlyList<FileChange> Changes { get; }
 
-	/// <summary>The changes of files that stayed locked until the locked-file wait of the watcher ran out.</summary>
+	/// <summary>
+	/// The changes of <see cref="Changes"/> whose file stayed locked until the locked-file wait of the watcher ran out.
+	/// </summary>
 	/// <remarks>
-	/// A locked change is held out of <see cref="Changes"/> because its file did not open for reading, and a batch
-	/// holds one only when the watcher waits for locked files. A host that applies only <see cref="Changes"/>
-	/// to the tracked snapshot leaves the file unapplied, so a later recovery or rescan reports it again.
+	/// A batch holds a locked change only when the watcher waits for locked files. The change is in <see cref="Changes"/>
+	/// too, so a host that applies <see cref="Changes"/> applies it, and a read of its file then fails in the host's own read
+	/// path if another program still holds the file. A host that wants to say which files were locked reads this list.
 	/// </remarks>
 	public IReadOnlyList<FileChange> LockedChanges { get; }
 
@@ -45,7 +49,7 @@ public sealed class FileChangeBatch
 	/// </summary>
 	/// <returns>
 	/// This batch when nothing folds; otherwise, a batch with the folded changes
-	/// and the same <see cref="LockedChanges"/>.
+	/// and the same <see cref="LockedChanges"/>, in which a change that folded stands as the change that it became.
 	/// </returns>
 	/// <remarks>
 	/// A program that saves through a replace shows the file as deleted and created again, and the pair
@@ -57,6 +61,7 @@ public sealed class FileChangeBatch
 	{
 		Dictionary<string, int>? openDeletes = null;
 		List<FileChange>? folded = null;
+		List<FileChange>? locked = null;
 
 		for (int index = 0; index < Changes.Count; index++)
 		{
@@ -75,7 +80,17 @@ public sealed class FileChangeBatch
 			)
 			{
 				folded ??= [.. Changes.Take(index)];
-				folded[deleteIndex] = new FileChange(change.FilePath, FileChangeKind.Changed);
+
+				var replacement = new FileChange(change.FilePath, FileChangeKind.Changed);
+
+				folded[deleteIndex] = replacement;
+
+				// A locked change that folds stays named as locked, in the place of the change that it became.
+				if (LockedChanges.Contains(change))
+				{
+					locked ??= [.. LockedChanges];
+					locked[locked.IndexOf(change)] = replacement;
+				}
 
 				continue;
 			}
@@ -83,6 +98,6 @@ public sealed class FileChangeBatch
 			folded?.Add(change);
 		}
 
-		return folded is null ? this : new FileChangeBatch(folded, LockedChanges);
+		return folded is null ? this : new FileChangeBatch(folded, locked ?? LockedChanges);
 	}
 }

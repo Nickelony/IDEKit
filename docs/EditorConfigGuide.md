@@ -4,7 +4,7 @@
 terminator, the charset, the final newline and the trailing whitespace. This guide owns the rules of the reader and how
 its tests relate to the official core test suite.
 
-The package references `Nickelony.Toolkit.TextFiles` for `LineTerminatorStyle`, and nothing else. The
+The package references `Nickelony.Toolkit.TextFiles` for `LineTerminator`, and nothing else. The
 reader depends on no file-system abstraction: it opens the `.editorconfig` files with `System.IO` when
 `EditorConfigReader.Read` is called and caches nothing, so a host that reads many files of one tree keeps the result per
 folder itself.

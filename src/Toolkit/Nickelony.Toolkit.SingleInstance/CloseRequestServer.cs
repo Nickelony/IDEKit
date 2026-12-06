@@ -20,7 +20,7 @@ namespace Nickelony.Toolkit.SingleInstance;
 /// </remarks>
 internal sealed class CloseRequestServer(
 	string pipeName,
-	Func<string?, CancellationToken, Task<SingleInstanceCloseDecision>> handleCloseRequestAsync,
+	Func<string, CancellationToken, Task<SingleInstanceCloseDecision>> handleCloseRequestAsync,
 	IUiDispatcher? dispatcher,
 	Action<Exception> reportFault
 )

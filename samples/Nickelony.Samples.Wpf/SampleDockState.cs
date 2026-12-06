@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Nickelony.Toolkit.Docking;
 using Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 using Nickelony.Toolkit.EditorGroups;
@@ -104,8 +103,7 @@ internal sealed class SampleDockState
 	{
 		return read.Outcome switch
 		{
-			WorkspaceStateReadOutcome.Missing or WorkspaceStateReadOutcome.Read => false,
-			WorkspaceStateReadOutcome.Failed => read.Exception is not JsonException,
+			WorkspaceStateReadOutcome.Missing or WorkspaceStateReadOutcome.Read or WorkspaceStateReadOutcome.Undecodable => false,
 			_ => true,
 		};
 	}

@@ -12,10 +12,10 @@ public sealed class SavePassPlannerTests
 	{
 		InsertFinalNewline = true,
 		TrimTrailingWhitespace = true,
-		LineTerminator = LineTerminatorStyle.CrLf,
+		LineTerminator = LineTerminator.CrLf,
 	};
 
-	private static string Run(string text, SavePassOptions options, int[]? carets = null, LineTerminatorStyle? fallback = null)
+	private static string Run(string text, SavePassOptions options, int[]? carets = null, LineTerminator? fallback = null)
 	{
 		var snapshot = new StringTextSnapshot(text);
 		var request = new SavePassRequest(snapshot, options) { CaretOffsets = carets, FallbackLineTerminator = fallback };
@@ -95,9 +95,9 @@ public sealed class SavePassPlannerTests
 	[TestMethod]
 	public void Plan_TheFinalNewlineOfATextWithNoTerminator_TakesTheFallbackThenThePlatform()
 	{
-		Assert.AreEqual("a\r", Run("a", new SavePassOptions { InsertFinalNewline = true }, fallback: LineTerminatorStyle.Cr));
+		Assert.AreEqual("a\r", Run("a", new SavePassOptions { InsertFinalNewline = true }, fallback: LineTerminator.Cr));
 		Assert.AreEqual("a" + Environment.NewLine, Run("a", new SavePassOptions { InsertFinalNewline = true }));
-		Assert.AreEqual("a" + Environment.NewLine, Run("a", new SavePassOptions { InsertFinalNewline = true }, fallback: LineTerminatorStyle.Mixed));
+		Assert.AreEqual("a" + Environment.NewLine, Run("a", new SavePassOptions { InsertFinalNewline = true }, fallback: LineTerminatorStyle.Mixed.ToTerminator()));
 	}
 
 	[TestMethod]
@@ -120,8 +120,8 @@ public sealed class SavePassPlannerTests
 	[TestMethod]
 	public void Plan_TheLineTerminator_ConvertsEveryOtherStyleAndLeavesTheRest()
 	{
-		Assert.AreEqual("a\nb\nc\n", Run("a\r\nb\rc\n", new SavePassOptions { LineTerminator = LineTerminatorStyle.Lf }));
-		Assert.AreEqual("a\rb\r", Run("a\r\nb\n", new SavePassOptions { LineTerminator = LineTerminatorStyle.Cr }));
+		Assert.AreEqual("a\nb\nc\n", Run("a\r\nb\rc\n", new SavePassOptions { LineTerminator = LineTerminator.Lf }));
+		Assert.AreEqual("a\rb\r", Run("a\r\nb\n", new SavePassOptions { LineTerminator = LineTerminator.Cr }));
 	}
 
 	[TestMethod]
@@ -151,17 +151,28 @@ public sealed class SavePassPlannerTests
 	}
 
 	[TestMethod]
-	public void Plan_AMixedOrMissingTerminatorStyle_IsRejected()
+	public void Plan_AnUndefinedTerminator_IsRejected()
 	{
 		var snapshot = new StringTextSnapshot("a");
 
-		Assert.ThrowsExactly<ArgumentException>(() =>
-			SavePassPlanner.Plan(new SavePassRequest(snapshot, new SavePassOptions { LineTerminator = LineTerminatorStyle.Mixed }))
+		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			SavePassPlanner.Plan(new SavePassRequest(snapshot, new SavePassOptions { LineTerminator = (LineTerminator)42 }))
 		);
 
-		Assert.ThrowsExactly<ArgumentException>(() =>
-			SavePassPlanner.Plan(new SavePassRequest(snapshot, new SavePassOptions { LineTerminator = LineTerminatorStyle.None }))
-		);
+		Assert.AreEqual("request", exception.ParamName);
+	}
+
+	[TestMethod]
+	[DataRow("a", DisplayName = "TextWithoutATerminator")]
+	[DataRow("a\nb\n", DisplayName = "TextWithATerminator")]
+	public void Plan_AnUndefinedFallbackTerminator_IsRejectedWhateverTheText(string text)
+	{
+		var snapshot = new StringTextSnapshot(text);
+		var request = new SavePassRequest(snapshot, s_everything) { FallbackLineTerminator = (LineTerminator)42 };
+
+		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => SavePassPlanner.Plan(request));
+
+		Assert.AreEqual("request", exception.ParamName);
 	}
 
 	[TestMethod]

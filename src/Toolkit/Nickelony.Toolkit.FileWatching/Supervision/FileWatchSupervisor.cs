@@ -14,6 +14,11 @@ public sealed class FileWatchSupervisor : IDisposable
 	private readonly WatcherStartCoordinator _start;
 	private readonly WatcherRecoveryCoordinator _recovery;
 	private readonly ReconciliationRunner _reconciliation;
+	private readonly FileWatchSupervisorHooks _hooks;
+
+	// Every batch of this root reaches the owner through this gate: the batch of the current watcher, one of a failed watcher that still
+	// drains, a recovery replay and a rescan. The semaphore is never disposed, because a call that waits on it may outlive the supervisor.
+	private readonly SemaphoreSlim _dispatchGate = new(1, 1);
 
 	// Disposal cancels the token, so a capture that is walking the root folder stops instead of finishing for a supervisor nobody reads.
 	private readonly CancellationTokenSource _lifetime = new();
@@ -21,7 +26,7 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <summary>Creates a supervisor for one root folder.</summary>
 	/// <param name="request">
 	/// The root, the display name, the watch patterns, the optional watcher and tracker factories, the retry interval
-	/// of a missing root and the clock. Without a retry interval, a missing root is not reported, and the watcher
+	/// of a missing root and the clock. A missing root is reported either way, and without a retry interval the watcher
 	/// starts again only when the owner calls <see cref="EnsureWatcherStartedAsync"/>.
 	/// </param>
 	/// <param name="hooks">
@@ -53,10 +58,12 @@ public sealed class FileWatchSupervisor : IDisposable
 
 		RootFolderPath = request.RootFolderPath;
 
+		_hooks = hooks;
+
 		_context = new SupervisorContext(
 			request,
 			hooks,
-			dispatchAsync: (batch, cancellationToken) => hooks.DispatchAsync(this, batch, cancellationToken),
+			dispatchAsync: DispatchSerializedAsync,
 			onWatcherFailed: HandleWatcherFailure,
 			lifetime: _lifetime,
 			logger: logger ?? NullLogger.Instance
@@ -244,6 +251,20 @@ public sealed class FileWatchSupervisor : IDisposable
 	/// <param name="watcher">The failed watcher.</param>
 	/// <param name="exception">The watcher error, if one was provided.</param>
 	internal void HandleWatcherFailure(IFileWatcher watcher, Exception? exception) => _recovery.HandleWatcherFailure(watcher, exception);
+
+	private async Task DispatchSerializedAsync(FileChangeBatch batch, CancellationToken cancellationToken)
+	{
+		await _dispatchGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+		try
+		{
+			await _hooks.DispatchAsync(this, batch, cancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			_ = _dispatchGate.Release();
+		}
+	}
 
 	private void StartAfterRootRetry()
 	{

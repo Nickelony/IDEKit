@@ -54,23 +54,25 @@ Tomb Editor takes the installed folder as it is, so the steps to a Velopack inst
 
 ## Asking the executables to close
 
-Each executable owns a name through `SingleInstanceGate.TryAcquire` and passes a handler for the request to close. The
+Each executable owns a name through `SingleInstanceGate.Acquire` and passes a handler for the request to close. The
 handler saves, or asks the user, and answers:
 
 ```csharp
 using Nickelony.Toolkit.SingleInstance;
 
-SingleInstanceGate.TryAcquire(
+SingleInstanceAcquireResult acquired = SingleInstanceGate.Acquire(
     "tomb-editor",
-    out SingleInstanceGate? gate,
-    handleArguments: arguments => OpenFiles(arguments),
-    dispatcher: uiDispatcher,
-    handleCloseRequestAsync: async (reason, cancellationToken) =>
+    new SingleInstanceGateOptions
     {
-        if (!await SaveOrAskAsync(reason, cancellationToken))
-            return SingleInstanceCloseDecision.Refuse($"{DocumentWithUnsavedWork} has unsaved work");
+        HandleArguments = arguments => OpenFiles(arguments),
+        Dispatcher = uiDispatcher,
+        HandleCloseRequestAsync = async (reason, cancellationToken) =>
+        {
+            if (!await SaveOrAskAsync(reason, cancellationToken))
+                return SingleInstanceCloseDecision.Refuse($"{DocumentWithUnsavedWork} has unsaved work");
 
-        return SingleInstanceCloseDecision.Agree(exit: () => Application.Exit());
+            return SingleInstanceCloseDecision.Agree(exit: () => Application.Exit());
+        },
     });
 ```
 

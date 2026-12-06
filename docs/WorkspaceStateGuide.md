@@ -139,12 +139,14 @@ WorkspaceStateReadResult<TabsState> read = await state.ReadAsync("tabs.json", Ta
 
 | Member | What it does | Outcomes |
 | --- | --- | --- |
-| `ReadAsync` | Reads a file, as bytes or as a decoded document | `Read`, `Missing`, `Failed`, `Canceled` |
+| `ReadAsync` | Reads a file, as bytes or as a decoded document | `Read`, `Missing`, `Failed`, `Undecodable`, `Canceled` |
 | `WriteAsync` | Replaces a file whole and creates the state folder when it is missing | `Written`, `Failed`, `PublishStateUnknown`, `Canceled` |
-| `UpdateAsync` | Reads the document, lets a callback change it and publishes the result whole | `Written`, `Unchanged`, `Failed`, `PublishStateUnknown`, `Canceled` |
+| `UpdateAsync` | Reads the document, lets a callback change it and publishes the result whole | `Written`, `Unchanged`, `Failed`, `Undecodable`, `PublishStateUnknown`, `Canceled` |
 
 - **A failure is a result and not an exception.** An unreadable file, a read-only folder and a canceled token end the
   call with the outcome and the exception, as `AtomicFileWriter` of `Nickelony.Toolkit.AtomicFiles` does.
+- **The outcome enums can grow.** A host that switches over `WorkspaceStateReadOutcome` or `WorkspaceStateWriteOutcome`
+  keeps a default branch and treats a member it does not know as `Failed`.
 - **A bad argument throws.** A name that is not a single portable file name, a name that ends in `.recovered`, and a
   `null` argument each throw.
 - **A write publishes through `AtomicFileWriter`.** A reader sees the old file or the complete new one, and a failed
@@ -166,12 +168,17 @@ WorkspaceStateReadResult<TabsState> read = await state.ReadAsync("tabs.json", Ta
   follows the link. The recovery file is checked the same way before the kept content moves to it, and a link there
   leaves the content in the staged file named by the `PublishStateUnknown` exception.
 - **A missing file is not a failure.** `ReadAsync` reports `Missing`, and `UpdateAsync` passes `null` to its callback.
-- **A file that does not decode is a failed read and is left untouched.** A file that is not valid JSON for the
-  document, or that holds the JSON value `null`, reports `Failed`.
-- **An oversized file is a failed read.** A read refuses a file past the bound that `WorkspaceStateStore.ReadAsync`
-  documents and reports `Failed`, and the file stays.
-- **A failed read stops an update.** `UpdateAsync` fails without calling its callback and leaves the file.
+- **A file that does not decode is undecodable and is left untouched.** A file that is not valid JSON for the
+  document, or that holds the JSON value `null`, reports `Undecodable` with the `JsonException`. A host that resets
+  damaged state branches on it, because the file was read and is no good.
+- **A file that could not be read is a failed read and is left untouched.** An I/O or access failure reports `Failed`,
+  and so does a file past the bound that `WorkspaceStateStore.ReadAsync` documents. The file may be fine, so a host
+  does not reset it on `Failed`.
+- **A failed or undecodable read stops an update.** `UpdateAsync` reports `Failed` or `Undecodable` without calling its
+  callback and leaves the file.
 - **A write replaces a damaged or oversized file without reading it.** `WriteAsync` is how a host resets one.
+- **A write past the bound that a read accepts is refused.** `WriteAsync` and `UpdateAsync` report `Failed` with an
+  `IOException` and publish nothing, so the store never writes a file that every later read and update would refuse.
 - **A document carries a version that the host checks.** The default JSON contract drops a member that the document
   type does not declare, so an older host that reads and updates a newer file would write it back without that
   member. A host that evolves a file puts a version in the document and treats a version it does not know as a failed

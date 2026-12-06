@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.IO.Pipes;
 using System.Text;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
@@ -54,18 +53,16 @@ public sealed class SingleInstanceGate : IDisposable
 		string pipeName,
 		FileStream lockFile,
 		NamedPipeServerStream firstServer,
-		Action<IReadOnlyList<string>>? handleArguments,
-		IUiDispatcher? dispatcher,
-		Action<Exception>? reportFault,
+		SingleInstanceGateOptions options,
 		CloseRequestServer? closeListener,
 		NamedPipeServerStream? firstCloseServer
 	)
 	{
 		_pipeName = pipeName;
 		_lock = lockFile;
-		_handleArguments = handleArguments;
-		_dispatcher = dispatcher;
-		_reportFault = reportFault ?? (static _ => { });
+		_handleArguments = options.HandleArguments;
+		_dispatcher = options.Dispatcher;
+		_reportFault = options.ReportFault ?? (static _ => { });
 
 		CancellationToken cancellationToken = _listening.Token;
 		_listener = Task.Run(() => ListenAsync(firstServer, cancellationToken));
@@ -88,98 +85,45 @@ public sealed class SingleInstanceGate : IDisposable
 	/// <param name="appName">
 	/// The name of the application, which follows the rules of <see cref="UserPipeOperations.ValidateName"/>.
 	/// </param>
-	/// <param name="gate">
-	/// The gate of the owner, which the caller disposes when the application exits; otherwise, <see langword="null"/>.
-	/// </param>
-	/// <param name="handleArguments">
-	/// Receives the command line of each later instance,
-	/// or <see langword="null"/> to ignore them. An exception it throws goes to <paramref name="reportFault"/>.
-	/// </param>
-	/// <param name="dispatcher">
-	/// The dispatcher that runs <paramref name="handleArguments"/> and <paramref name="handleCloseRequestAsync"/>,
-	/// or <see langword="null"/> for a thread-pool thread.
-	/// </param>
-	/// <param name="reportFault">
-	/// Receives the exception of <paramref name="handleArguments"/> and <paramref name="handleCloseRequestAsync"/>
-	/// and the I/O fault of a connection, or <see langword="null"/> to drop them.
-	/// </param>
-	/// <param name="handleCloseRequestAsync">
-	/// Answers a request of <see cref="SingleInstanceCloser"/> to close, or <see langword="null"/> for an application
-	/// that does not listen for such requests. The handler saves the work or asks the user,
-	/// and answers <see cref="SingleInstanceCloseDecision.Agree"/> with the action that ends the application,
-	/// or <see cref="SingleInstanceCloseDecision.Refuse"/>.
+	/// <param name="options">
+	/// The handlers, the dispatcher and the fault report of the owner, or <see langword="null"/> for
+	/// <see cref="SingleInstanceGateOptions.Default"/>.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when this instance is the owner; otherwise, <see langword="false"/>, and the instance
-	/// hands its command line over with <see cref="SendAsync(string, IReadOnlyList{string}, CancellationToken)"/>
-	/// and exits.
+	/// The result. The instance that gets <see cref="SingleInstanceAcquireOutcome.Owner"/> owns the name and disposes
+	/// <see cref="SingleInstanceAcquireResult.Gate"/> when the application exits. The instance that gets
+	/// <see cref="SingleInstanceAcquireOutcome.AlreadyOwned"/> hands its command line over with
+	/// <see cref="SendAsync(string, IReadOnlyList{string}, CancellationToken)"/> and exits. One that gets
+	/// <see cref="SingleInstanceAcquireOutcome.Unavailable"/> cannot tell, and decides whether to start without the gate.
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="appName"/> breaks the rules of <see cref="UserPipeOperations.ValidateName"/>.
 	/// </exception>
-	/// <exception cref="UnauthorizedAccessException">
-	/// The instance lock cannot be taken, for one of these reasons:
-	/// <list type="bullet">
-	/// <item>
-	/// <description>
-	/// The user has neither a local application data folder nor, outside Windows, a runtime folder.
-	/// </description>
-	/// </item>
-	/// <item>
-	/// <description>
-	/// The lock folder cannot be created, or the lock file cannot be opened by the current user.
-	/// </description>
-	/// </item>
-	/// <item><description>Another user owns the lock folder or the lock file.</description></item>
-	/// </list>
-	/// </exception>
 	/// <remarks>
-	/// <para>
 	/// The owner listens before this call returns, so a later instance that starts at once finds it.
-	/// </para>
-	/// <list type="bullet">
-	/// <item>
-	/// <description>
-	/// Both handlers run on the dispatcher thread when there is a dispatcher, and on a thread-pool thread otherwise.
-	/// </description>
-	/// </item>
-	/// <item><description>A hand-over of a command line does not wait for either handler.</description></item>
-	/// <item>
-	/// <description>
-	/// The argument handler runs once per message, in the order of the messages, and never twice at once.
-	/// </description>
-	/// </item>
-	/// <item>
-	/// <description>The close handler runs one request at a time, and may take as long as the user does.</description>
-	/// </item>
-	/// <item>
-	/// <description>
-	/// The close handler receives an empty reason when the requester gave none, and its token is canceled when the gate
-	/// is disposed.
-	/// </description>
-	/// </item>
-	/// </list>
 	/// </remarks>
-	public static bool TryAcquire(
-		string appName,
-		[NotNullWhen(true)] out SingleInstanceGate? gate,
-		Action<IReadOnlyList<string>>? handleArguments = null,
-		IUiDispatcher? dispatcher = null,
-		Action<Exception>? reportFault = null,
-		Func<string?, CancellationToken, Task<SingleInstanceCloseDecision>>? handleCloseRequestAsync = null
-	)
+	public static SingleInstanceAcquireResult Acquire(string appName, SingleInstanceGateOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(appName);
 
-		gate = null;
+		options ??= SingleInstanceGateOptions.Default;
 
 		UserPipeOperations.ValidateName(appName, nameof(appName));
 
 		string pipeName = UserPipeOperations.PipeName(PipePrefix, appName);
-		FileStream? lockFile = InstanceLockFolder.OpenLock(pipeName);
+		FileStream? lockFile;
+
+		try
+		{
+			lockFile = InstanceLockFolder.OpenLock(pipeName);
+		}
+		catch (UnauthorizedAccessException exception)
+		{
+			return SingleInstanceAcquireResult.Unavailable(exception);
+		}
 
 		if (lockFile is null)
-			return false;
+			return SingleInstanceAcquireResult.AlreadyOwned();
 
 		NamedPipeServerStream? firstServer = null;
 		NamedPipeServerStream? firstCloseServer = null;
@@ -189,7 +133,7 @@ public sealed class SingleInstanceGate : IDisposable
 			firstServer = UserPipeOperations.CreateServer(pipeName, isFirstInstance: true);
 			CloseRequestServer? closeListener = null;
 
-			if (handleCloseRequestAsync is not null)
+			if (options.HandleCloseRequestAsync is { } handleCloseRequestAsync)
 			{
 				string closePipeName = ClosePipeNameOf(appName);
 
@@ -198,14 +142,12 @@ public sealed class SingleInstanceGate : IDisposable
 				closeListener = new CloseRequestServer(
 					pipeName: closePipeName,
 					handleCloseRequestAsync: handleCloseRequestAsync,
-					dispatcher,
-					reportFault: reportFault ?? (static _ => { })
+					options.Dispatcher,
+					reportFault: options.ReportFault ?? (static _ => { })
 				);
 			}
 
-			gate = new SingleInstanceGate(pipeName, lockFile, firstServer, handleArguments, dispatcher, reportFault, closeListener, firstCloseServer);
-
-			return true;
+			return SingleInstanceAcquireResult.Owner(new SingleInstanceGate(pipeName, lockFile, firstServer, options, closeListener, firstCloseServer));
 		}
 		catch (Exception exception) when (exception is UnauthorizedAccessException or IOException)
 		{
@@ -215,12 +157,12 @@ public sealed class SingleInstanceGate : IDisposable
 			firstCloseServer?.Dispose();
 			lockFile.Dispose();
 
-			return false;
+			return SingleInstanceAcquireResult.AlreadyOwned();
 		}
 	}
 
 	/// <summary>Hands a command line to the owner of a name and waits for its acknowledgment.</summary>
-	/// <param name="appName">The name of the application, as given to <see cref="TryAcquire"/>.</param>
+	/// <param name="appName">The name of the application, as given to <see cref="Acquire"/>.</param>
 	/// <param name="arguments">The command line of this instance.</param>
 	/// <param name="cancellationToken">A token that can cancel the hand-over.</param>
 	/// <returns>How the hand-over ended. The task never faults for an I/O failure of the pipe.</returns>
@@ -233,7 +175,7 @@ public sealed class SingleInstanceGate : IDisposable
 	/// <remarks>
 	/// A hand-over that finds no owner, or gets no acknowledgment, within five seconds ends as
 	/// <see cref="SingleInstanceSendOutcome.Unavailable"/>, and the later instance may then call
-	/// <see cref="TryAcquire"/> again to become the owner. A pipe of the name that belongs to another user or to an
+	/// <see cref="Acquire"/> again to become the owner. A pipe of the name that belongs to another user or to an
 	/// elevated process, or a pipe that a process of lower integrity serves, ends as
 	/// <see cref="SingleInstanceSendOutcome.HeldByAnotherOwner"/>, which no owner of this user causes, so the instance
 	/// can start without the gate. A server whose integrity cannot be read, because it hung up as the hand-over

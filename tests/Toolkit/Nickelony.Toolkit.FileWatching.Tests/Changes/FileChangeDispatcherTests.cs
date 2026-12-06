@@ -623,7 +623,7 @@ public sealed class FileChangeDispatcherTests
 	}
 
 	[TestMethod]
-	public async Task DispatchPendingAsync_WithAFileThatStaysLocked_DeliversItAsLockedWhenTheWaitRunsOut()
+	public async Task DispatchPendingAsync_WithAFileThatStaysLocked_DeliversItInChangesAndNamesItLockedWhenTheWaitRunsOut()
 	{
 		using var fixture = new TestHost(maxLockedFileWait: TimeSpan.FromSeconds(1));
 
@@ -639,7 +639,7 @@ public sealed class FileChangeDispatcherTests
 
 		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
 
-		Assert.IsEmpty(batch.Changes);
+		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(batch.Changes));
 		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(batch.LockedChanges));
 		Assert.IsTrue(fixture.Debouncer.IsEmpty);
 	}

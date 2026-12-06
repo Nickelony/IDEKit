@@ -74,7 +74,13 @@ public sealed class ShellRecycleBinTests
 			string file = Path.Combine(folder, "returned.txt");
 			File.WriteAllText(file, "kept in the bin");
 
-			string binPath = ShellRecycleBin.Recycle(file);
+			RecycleResult result = ShellRecycleBin.Recycle(file);
+
+			Assert.AreEqual(RecycleOutcome.Recycled, result.Outcome, result.Failure?.Message);
+			Assert.IsNull(result.Failure);
+			Assert.IsNotNull(result.RecycledPath);
+
+			string binPath = result.RecycledPath;
 
 			try
 			{
@@ -106,7 +112,12 @@ public sealed class ShellRecycleBinTests
 			Directory.CreateDirectory(folder);
 			File.WriteAllText(Path.Combine(folder, "a.txt"), "x");
 
-			string binPath = await ShellRecycleBin.RecycleAsync(folder, Token);
+			RecycleResult result = await ShellRecycleBin.RecycleAsync(folder, Token);
+
+			Assert.AreEqual(RecycleOutcome.Recycled, result.Outcome, result.Failure?.Message);
+			Assert.IsNotNull(result.RecycledPath);
+
+			string binPath = result.RecycledPath;
 
 			try
 			{
@@ -135,8 +146,9 @@ public sealed class ShellRecycleBinTests
 			string file = Path.Combine(folder, "recycled.txt");
 			File.WriteAllText(file, "x");
 
-			ShellRecycleBin.Recycle(file);
+			RecycleResult result = ShellRecycleBin.Recycle(file);
 
+			Assert.AreEqual(RecycleOutcome.Recycled, result.Outcome, result.Failure?.Message);
 			Assert.IsFalse(File.Exists(file));
 			Assert.IsTrue(Directory.Exists(folder), "Only the item goes, not its folder.");
 		}
@@ -157,8 +169,9 @@ public sealed class ShellRecycleBinTests
 			Directory.CreateDirectory(Path.Combine(folder, "inner"));
 			File.WriteAllText(Path.Combine(folder, "inner", "a.txt"), "x");
 
-			await ShellRecycleBin.RecycleAsync(folder, Token);
+			RecycleResult result = await ShellRecycleBin.RecycleAsync(folder, Token);
 
+			Assert.AreEqual(RecycleOutcome.Recycled, result.Outcome, result.Failure?.Message);
 			Assert.IsFalse(Directory.Exists(folder));
 		}
 		finally
@@ -179,7 +192,7 @@ public sealed class ShellRecycleBinTests
 
 	// A share has no recycle bin, so the shell would delete the file for good: the recycle bin refuses and the file stays.
 	[TestMethod]
-	public void Recycle_OfAFileOnAShare_RefusesAndKeepsTheFile()
+	public void Recycle_OfAFileOnAShare_ReturnsRefusedAndKeepsTheFile()
 	{
 		string folder = NewTemporaryFolder();
 
@@ -194,7 +207,10 @@ public sealed class ShellRecycleBinTests
 			if (!File.Exists(share))
 				Assert.Inconclusive($"The administrative share {share} is not reachable from this session.");
 
-			Assert.ThrowsExactly<IOException>(() => ShellRecycleBin.Recycle(share));
+			RecycleResult result = ShellRecycleBin.Recycle(share);
+
+			Assert.AreEqual(RecycleOutcome.Refused, result.Outcome);
+			Assert.IsInstanceOfType<IOException>(result.Failure);
 			Assert.IsTrue(File.Exists(file), "Nothing is deleted permanently.");
 		}
 		finally

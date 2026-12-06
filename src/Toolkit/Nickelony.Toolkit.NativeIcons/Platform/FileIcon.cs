@@ -100,13 +100,15 @@ public sealed record FileIconRequest
 	}
 
 	/// <summary>
-	/// Whether the lookup may answer with an SVG file of the icon theme; defaults to <see langword="true"/>.
+	/// Whether the lookup may answer with an SVG file of the icon theme; defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// A host that cannot draw SVG sets <see langword="false"/>, and the lookup then looks for raster images
-	/// only and goes on to the next icon name. Windows and macOS always answer with a raster image.
+	/// A request that sets nothing looks for raster images only and goes on to the next icon name, so a host
+	/// without an SVG renderer needs no setting. A host that can draw SVG sets <see langword="true"/>, and a theme
+	/// that holds only SVG files then answers <see cref="FileIconOutcome.FoundVector"/>. Windows and macOS always
+	/// answer with a raster image.
 	/// </remarks>
-	public bool AllowVector { get; init; } = true;
+	public bool AllowVector { get; init; }
 }
 
 /// <summary>The icon of a file as the lookup found it, or why it found none.</summary>

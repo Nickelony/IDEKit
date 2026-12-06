@@ -10,7 +10,7 @@ that the `.editorconfig` files above a file give it, as typed values.
 
 A script editor, a formatter or a save pass needs to know whether a file takes tabs or spaces, which line terminator it
 ends with and whether it trims trailing whitespace. The reader walks up from the file, applies each section that matches
-and gives the answer as `IndentStyle`, `LineTerminatorStyle`, `CharsetKind` and numbers, with `null` where no file sets
+and gives the answer as `IndentStyle`, `LineTerminator`, `CharsetKind` and numbers, with `null` where no file sets
 a value. It has no file-system abstraction and caches nothing.
 
 ## Getting started

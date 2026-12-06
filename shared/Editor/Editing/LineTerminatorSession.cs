@@ -21,7 +21,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 #endif // AVALONIA
 
 /// <summary>
-/// Gives the line breaks that an editor inserts into a text with no line terminator the style a host chose.
+/// Gives the line breaks that an editor inserts into a text with no line terminator the terminator a host chose.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -71,7 +71,7 @@ internal sealed class LineTerminatorSession : IDisposable
 	private static readonly ConditionalWeakTable<TextEditor, LineTerminatorSession> s_sessions = [];
 
 	private readonly TextEditor _editor;
-	private readonly LineTerminatorStyle _style;
+	private readonly LineTerminator _terminator;
 
 	private bool _isWatching;
 	private bool _isDisposed;
@@ -80,10 +80,10 @@ internal sealed class LineTerminatorSession : IDisposable
 	private int _lengthBefore;
 	private int _replacedLength;
 
-	private LineTerminatorSession(TextEditor editor, LineTerminatorStyle style)
+	private LineTerminatorSession(TextEditor editor, LineTerminator terminator)
 	{
 		_editor = editor;
-		_style = style;
+		_terminator = terminator;
 
 		editor.TextArea.TextEntering += HandleTextEntering;
 		editor.TextArea.TextEntered += HandleTextEntered;
@@ -97,31 +97,29 @@ internal sealed class LineTerminatorSession : IDisposable
 
 	/// <summary>Starts the session for an editor, and ends the one it had.</summary>
 	/// <param name="editor">The editor whose text input the session follows.</param>
-	/// <param name="style">The style of the line breaks the input inserts into a text with no terminator.</param>
+	/// <param name="terminator">The terminator of the line breaks the input inserts into a text with no terminator.</param>
 	/// <returns>The session, which ends when it is disposed.</returns>
-	/// <exception cref="ArgumentException">
-	/// <paramref name="style"/> is <see cref="LineTerminatorStyle.Mixed"/> or <see cref="LineTerminatorStyle.None"/>.
-	/// </exception>
-	internal static LineTerminatorSession Start(TextEditor editor, LineTerminatorStyle style)
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="terminator"/> is not a defined terminator.</exception>
+	internal static LineTerminatorSession Start(TextEditor editor, LineTerminator terminator)
 	{
-		// The planner rejects a style that names no single terminator, so the check happens before the old session ends.
-		_ = LineTerminatorPlanner.PlanConversion(new StringTextSnapshot(string.Empty), style);
+		// The planner rejects a terminator that is not defined, so the check happens before the old session ends.
+		_ = LineTerminatorPlanner.PlanConversion(new StringTextSnapshot(string.Empty), terminator);
 
 		if (s_sessions.TryGetValue(editor, out LineTerminatorSession? previous))
 			previous.Dispose();
 
-		var session = new LineTerminatorSession(editor, style);
+		var session = new LineTerminatorSession(editor, terminator);
 
 		s_sessions.Add(editor, session);
 
 		return session;
 	}
 
-	/// <summary>Returns the style a host chose for an editor with <see cref="CodeEditor.UseLineTerminator"/>.</summary>
+	/// <summary>Returns the terminator a host chose for an editor with <see cref="CodeEditor.UseLineTerminator"/>.</summary>
 	/// <param name="editor">The editor to ask.</param>
-	/// <returns>The chosen style, or <see langword="null"/> when the host made no choice.</returns>
-	internal static LineTerminatorStyle? GetChosenStyle(TextEditor editor) =>
-		s_sessions.TryGetValue(editor, out LineTerminatorSession? session) ? session._style : null;
+	/// <returns>The chosen terminator, or <see langword="null"/> when the host made no choice.</returns>
+	internal static LineTerminator? GetChosenTerminator(TextEditor editor) =>
+		s_sessions.TryGetValue(editor, out LineTerminatorSession? session) ? session._terminator : null;
 
 	/// <summary>Stops following the text input of the editor.</summary>
 	public void Dispose()
@@ -216,7 +214,7 @@ internal sealed class LineTerminatorSession : IDisposable
 	{
 		IReadOnlyList<TextIncrementalEdit> edits = LineTerminatorPlanner.PlanConversion(
 			new StringTextSnapshot(document.GetText(start, length)),
-			_style
+			_terminator
 		);
 
 		if (edits.Count == 0)

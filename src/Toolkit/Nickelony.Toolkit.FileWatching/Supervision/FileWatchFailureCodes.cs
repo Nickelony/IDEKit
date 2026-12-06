@@ -15,8 +15,8 @@ public static class FileWatchFailureCodes
 
 	/// <summary>The root folder does not exist, so nothing can be watched until it reappears.</summary>
 	/// <remarks>
-	/// Only a supervisor whose request sets a root retry interval reports it. It retries the start on that interval
-	/// and reports the code once.
+	/// A start and a recovery that find the root missing report the code once, whether or not the request sets a root retry
+	/// interval. A supervisor whose request sets one also retries the start on that interval.
 	/// </remarks>
 	public const string RootUnavailable = "RootUnavailable";
 

@@ -16,9 +16,10 @@ internal interface IFileAssociationPlatform
 	/// </summary>
 	FileAssociationResult Clear(string extension, string executablePath, string identifier);
 
-	/// <summary>Finds the executable the operating system opens files of the extension with.</summary>
+	/// <summary>Finds the program the operating system opens files of the extension with.</summary>
 	/// <returns>
-	/// The full path of the executable, or <see langword="null"/> when none is associated or the platform cannot tell.
+	/// The program of the open command as written, which can be a bare file name, or <see langword="null"/> when none is
+	/// associated, the registration cannot be read, or the platform cannot tell.
 	/// </returns>
 	string? GetAssociatedExecutablePath(string extension);
 }

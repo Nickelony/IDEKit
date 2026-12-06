@@ -75,7 +75,8 @@ public sealed class WindowsFileAssociationPlatformTests
 		FileAssociationResult result = Platform.Set(FileAssociationTestHelpers.Request());
 
 		Assert.AreEqual(FileAssociationOutcome.OverriddenByUserChoice, result.Outcome);
-		Assert.AreEqual(@"Applications\notepad.exe", result.Message);
+		Assert.AreEqual(@"Applications\notepad.exe", result.UserChoiceIdentifier);
+		Assert.AreEqual("The user chose another program ('Applications\\notepad.exe') in the Windows settings, and that choice wins.", result.Message);
 		Assert.IsFalse(result.IsInEffect);
 		Assert.AreEqual(@"Applications\notepad.exe", _registry.GetUserChoice(".prj2"), "The choice of the user stays.");
 		Assert.AreEqual("Tomb_Editor.prj2", _registry.GetValue(".prj2", string.Empty), "The association is registered for the day the choice goes.");
@@ -92,6 +93,8 @@ public sealed class WindowsFileAssociationPlatformTests
 		FileAssociationResult second = Platform.Set(FileAssociationTestHelpers.Request());
 
 		Assert.AreEqual(FileAssociationOutcome.OverriddenByUserChoice, second.Outcome);
+		Assert.AreEqual(@"Applications\notepad.exe", second.UserChoiceIdentifier);
+		Assert.IsNotNull(second.Message);
 		Assert.AreEqual(notified, _registry.NotifyCount);
 	}
 
@@ -252,6 +255,29 @@ public sealed class WindowsFileAssociationPlatformTests
 	{
 		_registry.SetValue(".prj2", string.Empty, "Orphan");
 		Assert.IsNull(Platform.GetAssociatedExecutablePath(".prj2"));
+	}
+
+	[TestMethod]
+	public void GetAssociatedExecutablePath_WhenTheRegistryCannotBeRead_ReturnsNull()
+	{
+		_ = Platform.Set(FileAssociationTestHelpers.Request());
+
+		Exception[] failures = [new UnauthorizedAccessException(), new System.Security.SecurityException(), new IOException()];
+
+		foreach (Exception failure in failures)
+		{
+			_registry.ReadFailure = failure;
+
+			Assert.IsNull(Platform.GetAssociatedExecutablePath(".prj2"), failure.GetType().Name);
+		}
+	}
+
+	[TestMethod]
+	public void GetAssociatedExecutablePath_AnExceptionThatIsNoRegistryFailure_Propagates()
+	{
+		_registry.ReadFailure = new InvalidOperationException("A bug, not a registry failure.");
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => Platform.GetAssociatedExecutablePath(".prj2"));
 	}
 
 	[TestMethod]

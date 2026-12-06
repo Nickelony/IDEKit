@@ -21,9 +21,8 @@ public static class CodeEditorFormattingExtensions
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="editor"/> or <paramref name="options"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException">
-	/// <see cref="SavePassOptions.LineTerminator"/> is <see cref="LineTerminatorStyle.Mixed"/>
-	/// or <see cref="LineTerminatorStyle.None"/>.
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <see cref="SavePassOptions.LineTerminator"/> is not a defined terminator.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
@@ -32,7 +31,7 @@ public static class CodeEditorFormattingExtensions
 	/// <para>
 	/// The line of the caret and the lines that the selection
 	/// ends on keep their trailing whitespace, and the caret and the selection stay on their text, also when the pass
-	/// inserts the final newline behind the caret. A final newline in a text with no terminator takes the style
+	/// inserts the final newline behind the caret. A final newline in a text with no terminator takes the terminator
 	/// that <see cref="CodeEditor.ChosenLineTerminator"/> names.
 	/// </para>
 	/// <para>

@@ -576,7 +576,7 @@ public sealed class SampleWindowTests
 
 				workbench.Tabs.ActivePane = split;
 				split.Editor.Document.UndoStack.ClearAll();
-				await workbench.Format.UseLineTerminatorAsync(LineTerminatorStyle.CrLf);
+				await workbench.Format.UseLineTerminatorAsync(LineTerminator.CrLf);
 
 				await SampleTestHost.WaitUntilAsync(
 					() => window.LineTerminatorText == "CRLF" && !first.View.HasPendingEdits && !split.View.HasPendingEdits,

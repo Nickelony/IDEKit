@@ -75,6 +75,10 @@ public sealed class LoginShellEnvironmentReader
 
 			return await ConcludeAsync(run, shell, environmentFile, errorFile, cancellationToken).ConfigureAwait(false);
 		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return Result(LoginShellEnvironmentOutcome.Canceled, shell);
+		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
 			return Result(LoginShellEnvironmentOutcome.Failed, shell, exception: exception);

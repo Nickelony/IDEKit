@@ -54,7 +54,7 @@ public sealed class EditorConfigReaderTests
 		Assert.AreEqual(IndentStyle.Spaces, settings.IndentStyle);
 		Assert.AreEqual(4, settings.IndentSize);
 		Assert.AreEqual(4, settings.TabWidth);
-		Assert.AreEqual(LineTerminatorStyle.CrLf, settings.EndOfLine);
+		Assert.AreEqual(LineTerminator.CrLf, settings.EndOfLine);
 		Assert.AreEqual(CharsetKind.Utf8Bom, settings.Charset);
 		Assert.IsTrue(settings.InsertFinalNewline);
 		Assert.IsFalse(settings.TrimTrailingWhitespace);
@@ -83,7 +83,7 @@ public sealed class EditorConfigReaderTests
 
 		Assert.AreEqual(IndentStyle.Spaces, settings.IndentStyle);
 		Assert.AreEqual(4, settings.IndentSize);
-		Assert.AreEqual(LineTerminatorStyle.CrLf, settings.EndOfLine);
+		Assert.AreEqual(LineTerminator.CrLf, settings.EndOfLine);
 	}
 
 	[TestMethod]
@@ -136,7 +136,7 @@ public sealed class EditorConfigReaderTests
 		EditorConfigSettings settings = EditorConfigReader.Read(Write(directory, "a.txt", "x"));
 
 		Assert.AreEqual(IndentStyle.Tabs, settings.IndentStyle);
-		Assert.AreEqual(LineTerminatorStyle.CrLf, settings.EndOfLine);
+		Assert.AreEqual(LineTerminator.CrLf, settings.EndOfLine);
 	}
 
 	[TestMethod]

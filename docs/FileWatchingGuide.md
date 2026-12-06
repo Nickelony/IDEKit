@@ -96,16 +96,18 @@ probe each created or changed file before it dispatches the change:
 - A file that does not open goes back to the buffer and is probed again after each `DispatchDebounceDelay`, while the other
   files of the batch are dispatched at once. The hold is no failure, so it never counts toward the attempt limit.
 - A file that opens is dispatched in `FileChangeBatch.Changes`, as it is without the option.
-- A file that stays locked until the wait runs out is dispatched in `FileChangeBatch.LockedChanges` and in no entry,
-  and the next change of that file starts a new wait.
+- A file that stays locked until the wait runs out is dispatched in `FileChangeBatch.Changes` like any other change, and
+  `FileChangeBatch.LockedChanges` names it, so a host that wants to say which files were locked reads that list. The
+  next change of that file starts a new wait.
 - The wait of a file starts at the first probe that finds it locked, and a change that arrives meanwhile does not
   restart it.
 - A deletion of a held path supersedes the held change, so the batch carries the deletion alone.
 - A missing file, a folder and a file that cannot be read for another reason are not locked, and neither is a file
   that a cloud provider keeps online only, because opening it would download it.
 
-The default is zero, which probes nothing and dispatches a change as soon as its debounce ends. A host that passes
-only `Changes` to `ApplyTrackedChanges` leaves a locked file unapplied, so a later recovery or rescan reports it again.
+The default is zero, which probes nothing and dispatches a change as soon as its debounce ends. `LockedChanges` is a
+subset of `Changes`, so a host that reads only `Changes` still sees the change, and its own read of a file that another
+program still holds fails visibly.
 
 ## The supervisor
 
@@ -131,9 +133,9 @@ watcher stays inside the root.
    - A replacement that fails before its start settles is replaced in turn, a bounded number of times for one
      failure notice. Then the supervisor releases it and reports `RecoveryFailed`.
 3. An unrecoverable failure reaches the owner once through `FileWatchSupervisorHooks.ReportFailure` as a
-   `FileWatchFailure` with the code `StartFailed`, `RecoveryFailed` or `ReconciliationFailed`, until a watcher
-   starts again or the failure code changes. A root that does not exist reports nothing, because nothing can
-   be watched there, unless the owner opts in to the [retry of a missing root](#a-missing-root).
+   `FileWatchFailure` with the code `StartFailed`, `RecoveryFailed`, `ReconciliationFailed` or `RootUnavailable`, until a
+   watcher starts again or the failure code changes. A root that does not exist reports `RootUnavailable`, whether or
+   not the owner opts in to the [retry of a missing root](#a-missing-root).
 
 The hooks carry the owner's decisions: the enabled and disposed probes, the failure report, the dispatch of
 coalesced batches, and the observation of background tasks. The dispatch names the delivering supervisor, so a
@@ -216,17 +218,17 @@ replacing a watcher.
 
 ### A missing root
 
-A supervisor treats a root that does not exist as unavailable: it starts no watcher and, by default, reports
-nothing, so the watcher starts again only when the owner calls `EnsureWatcherStartedAsync`. An owner that wants the
-supervisor to take care of it sets `RootRetryInterval` on the `FileWatchSupervisorRequest`, and `TimeProvider` when
-a test or a host supplies the clock:
+A supervisor treats a root that does not exist as unavailable: it starts no watcher and reports `RootUnavailable`
+once, so the owner learns of it. By default the watcher starts again only when the owner calls
+`EnsureWatcherStartedAsync`. A recovery that found the root missing keeps the snapshot the owner last saw, with or without a
+`RootRetryInterval`, so the start that follows reconciles what changed while the root was missing instead of replacing the
+snapshot with a new baseline. An owner that wants the supervisor to take care of the start sets `RootRetryInterval` on the
+`FileWatchSupervisorRequest`, and `TimeProvider` when a test or a host supplies the clock:
 
 - The first start and a recovery that find the root missing report `RootUnavailable` once, until a watcher starts
-  again, and arm a timer for one interval.
+  again, whatever the request says. A request with a `RootRetryInterval` also arms a timer for one interval.
 - The timer starts the watcher as a first start does and arms itself again while the root is still missing. A start
   that fails for another reason reports `StartFailed` and ends the retries.
-- A recovery that found the root missing keeps the snapshot the owner last saw, so the start that follows reconciles
-  what changed while the root was missing instead of replacing the snapshot with a new baseline.
 - Disabling watching through `IsEnabled`, or disposing the supervisor, ends the retries.
 
 A real watcher on a deleted or renamed root does not raise a watcher error on every platform, and the native
@@ -388,8 +390,8 @@ await supervisor.EnsureWatcherStartedAsync(lifetime);
 
 A reload that must read each file complete sets `WatcherOptions` to a `FileWatcherOptions` with a positive
 `MaxLockedFileWait`, so a file its writer still holds reloads once the writer closes it. `QueueFileChanges`
-and `ApplyTrackedChanges` read `Changes` only, so a file in `LockedChanges` is neither reloaded nor applied,
-and the host tells the user from that list.
+and `ApplyTrackedChanges` read `Changes`, which holds a file in `LockedChanges` as well, so the file is reloaded and
+applied, and the host tells the user from the `LockedChanges` list when its read of that file fails.
 
 ## Limitations
 

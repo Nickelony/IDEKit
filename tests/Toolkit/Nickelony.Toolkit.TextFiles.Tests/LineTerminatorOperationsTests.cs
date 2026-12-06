@@ -95,13 +95,15 @@ public sealed class LineTerminatorsTests
 		Assert.AreEqual(expected, LineTerminatorOperations.ContainsTerminator(text));
 
 	[TestMethod]
-	[DataRow(LineTerminatorStyle.Lf, "\n", DisplayName = "Lf")]
-	[DataRow(LineTerminatorStyle.CrLf, "\r\n", DisplayName = "CrLf")]
-	[DataRow(LineTerminatorStyle.Cr, "\r", DisplayName = "Cr")]
-	[DataRow(LineTerminatorStyle.Mixed, null, DisplayName = "Mixed")]
-	[DataRow(LineTerminatorStyle.None, null, DisplayName = "None")]
-	public void GetText_NamesTheTerminatorOfASingleStyleAndNothingElse(LineTerminatorStyle style, string? expected) =>
-		Assert.AreEqual(expected, LineTerminatorOperations.GetText(style));
+	[DataRow(LineTerminator.Lf, "\n", DisplayName = "Lf")]
+	[DataRow(LineTerminator.CrLf, "\r\n", DisplayName = "CrLf")]
+	[DataRow(LineTerminator.Cr, "\r", DisplayName = "Cr")]
+	public void GetText_OfATerminator_IsItsText(LineTerminator terminator, string expected) =>
+		Assert.AreEqual(expected, LineTerminatorOperations.GetText(terminator));
+
+	[TestMethod]
+	public void GetText_OfAnUndefinedTerminator_Throws() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => LineTerminatorOperations.GetText((LineTerminator)42));
 
 	[TestMethod]
 	public void PlatformStyle_IsTheStyleOfTheEnvironmentNewLine() =>

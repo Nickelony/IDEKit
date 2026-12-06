@@ -41,7 +41,7 @@ static Nickelony.Toolkit.TextFiles.LineTerminatorNormalizer.NormalizeToLineFeeds
 static Nickelony.Toolkit.TextFiles.LineTerminatorStyleExtensions.GetDisplayName(this Nickelony.Toolkit.TextFiles.LineTerminatorStyle style) -> string!
 static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.ContainsTerminator(System.ReadOnlySpan<char> text) -> bool
 static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.GetTerminatorLength(System.ReadOnlySpan<char> text, int index, Nickelony.Toolkit.TextFiles.LineTerminatorMode mode = Nickelony.Toolkit.TextFiles.LineTerminatorMode.Standard) -> int
-static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.GetText(Nickelony.Toolkit.TextFiles.LineTerminatorStyle style) -> string?
+static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.GetText(Nickelony.Toolkit.TextFiles.LineTerminator terminator) -> string!
 static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.IndexOfTerminator(System.ReadOnlySpan<char> text, Nickelony.Toolkit.TextFiles.LineTerminatorMode mode = Nickelony.Toolkit.TextFiles.LineTerminatorMode.Standard) -> int
 static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.IsCrLfPair(char before, char after) -> bool
 static Nickelony.Toolkit.TextFiles.LineTerminatorOperations.IsTerminator(char character, Nickelony.Toolkit.TextFiles.LineTerminatorMode mode = Nickelony.Toolkit.TextFiles.LineTerminatorMode.Standard) -> bool
@@ -61,3 +61,8 @@ static Nickelony.Toolkit.TextFiles.TextFileFormat.operator !=(Nickelony.Toolkit.
 static Nickelony.Toolkit.TextFiles.TextFileFormat.operator ==(Nickelony.Toolkit.TextFiles.TextFileFormat left, Nickelony.Toolkit.TextFiles.TextFileFormat right) -> bool
 ~override Nickelony.Toolkit.TextFiles.TextFileFormat.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.TextFiles.TextFileFormat.ToString() -> string
+Nickelony.Toolkit.TextFiles.LineTerminator
+Nickelony.Toolkit.TextFiles.LineTerminator.Cr = 2 -> Nickelony.Toolkit.TextFiles.LineTerminator
+Nickelony.Toolkit.TextFiles.LineTerminator.CrLf = 0 -> Nickelony.Toolkit.TextFiles.LineTerminator
+Nickelony.Toolkit.TextFiles.LineTerminator.Lf = 1 -> Nickelony.Toolkit.TextFiles.LineTerminator
+static Nickelony.Toolkit.TextFiles.LineTerminatorStyleExtensions.ToTerminator(this Nickelony.Toolkit.TextFiles.LineTerminatorStyle style) -> Nickelony.Toolkit.TextFiles.LineTerminator?

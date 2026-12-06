@@ -12,7 +12,7 @@ Three things narrow what a tree shows, and each is fixed when the source is made
 
 | Lever | It does | It cannot |
 | --- | --- | --- |
-| `PathGlobFilter` | Leaves out the entries whose name or path matches a glob. | Include only the files that match, read an attribute, or know a project. |
+| `PathGlobFilter` | Matches entries by a list of globs, which a walk uses to leave entries out and a search uses to select them. | Include only the files that match, read an attribute, or know a project. |
 | `GitIgnoreFilter` | Leaves out what the `.gitignore` files name. | Show the entry dimmed, as Visual Studio Code shows an ignored file. |
 | `FileTreeSourceOptions` | Holds both, and the options are an immutable record. | Change while the tree is open. |
 

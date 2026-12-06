@@ -2,10 +2,12 @@ namespace Nickelony.Toolkit.TextFiles;
 
 /// <summary>Identifies the line terminator that a text or a file uses.</summary>
 /// <remarks>
-/// <see cref="LineTerminatorDetector"/> reports it. The style describes the text and does not rewrite its terminators.
-/// <see cref="Mixed"/> and <see cref="None"/> describe a text that was read, so a setting that names
-/// the terminator to write, such as the <c>end_of_line</c> of an <c>.editorconfig</c> file, accepts only <see cref="CrLf"/>,
-/// <see cref="Lf"/> and <see cref="Cr"/>.
+/// <see cref="LineTerminatorDetector"/> reports it, and <see cref="TextFileFormat"/> holds it. The style describes the text and
+/// does not rewrite its terminators. <see cref="Mixed"/> and <see cref="None"/> describe a text that was read, so a member that
+/// names the terminator to write, such as the <c>end_of_line</c> of an <c>.editorconfig</c> file, takes a
+/// <see cref="LineTerminator"/> and not a style, and <see cref="LineTerminatorStyleExtensions.ToTerminator"/> converts a style
+/// that names one. In a <see cref="TextFileFormat"/> of a new file, <see cref="None"/> also means that no terminator is chosen
+/// yet, so the platform default applies.
 /// </remarks>
 public enum LineTerminatorStyle
 {

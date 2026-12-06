@@ -91,7 +91,7 @@ public sealed class FileOperationService
 	/// <param name="rawInput">What the user typed, such as <c>a/b/c.txt</c>.</param>
 	/// <param name="isFolder">Whether the last segment is a folder even without a trailing slash.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
-	public Task<FileOperationResult> CreateAsync(string parentFolderPath, string rawInput, bool isFolder, CancellationToken cancellationToken) =>
+	public Task<FileOperationResult> CreateAsync(string parentFolderPath, string rawInput, bool isFolder, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanCreate(parentFolderPath, rawInput, isFolder), cancellationToken);
 
 	/// <summary>
@@ -100,7 +100,7 @@ public sealed class FileOperationService
 	/// <param name="path">The item.</param>
 	/// <param name="newName">The new name.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
-	public Task<FileOperationResult> RenameAsync(string path, string newName, CancellationToken cancellationToken) =>
+	public Task<FileOperationResult> RenameAsync(string path, string newName, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanRename(path, newName), cancellationToken);
 
 	/// <summary>
@@ -114,13 +114,13 @@ public sealed class FileOperationService
 		IReadOnlyList<string> sourcePaths,
 		string destinationFolderPath,
 		FileTransferMode mode,
-		CancellationToken cancellationToken
+		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(sourcePaths);
 		ArgumentNullException.ThrowIfNull(destinationFolderPath);
 
-		IReadOnlyList<FileConflict> conflicts = Planner.FindTransferConflicts(sourcePaths, destinationFolderPath, mode == FileTransferMode.Copy);
+		IReadOnlyList<FileConflict> conflicts = Planner.FindTransferConflicts(sourcePaths, destinationFolderPath);
 		Dictionary<string, FileConflictPolicy>? resolutions = null;
 
 		if (conflicts.Count > 0 && _conflictResolver is not null)
@@ -153,7 +153,7 @@ public sealed class FileOperationService
 	/// </summary>
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
-	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
+	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
 
 	/// <summary>
@@ -161,7 +161,7 @@ public sealed class FileOperationService
 	/// </summary>
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
-	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken) =>
+	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanDelete(paths), cancellationToken);
 
 	private FileOperationResult CreateCanceledResult() => new(FileOperationOutcome.Canceled, [], []) { Message = Messages.OperationCanceled };

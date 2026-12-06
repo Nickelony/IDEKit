@@ -296,8 +296,8 @@ LanguageConfiguration configuration = LanguageConfigurationParser.Parse(File.Rea
   that line ends inside the literal: the line that opens the string keeps its whitespace and the line that closes it is
   trimmed. The set is empty for none.
 - **The line terminators convert as `LineTerminatorPlanner` converts them**, with one edit per terminator of
-  another style. The planner rejects `Mixed` and `None` of `LineTerminatorStyle`, because they name no single
-  terminator.
+  another style. The planner takes a `LineTerminator`, which holds only the three terminators, and it rejects a value
+  outside them.
 - **The three changes are one batch.** A line that needs more than one change gets one edit, so the edits
   never overlap, and a binding applies the pass as one undo step.
 - **The pass reads no `.editorconfig`.** `SavePassOptions` mirrors its `insert_final_newline`,

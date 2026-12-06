@@ -1,9 +1,8 @@
 #nullable enable
 Nickelony.Toolkit.FileEnumeration.FileTreeWalker
 Nickelony.Toolkit.FileEnumeration.PathGlobFilter
-Nickelony.Toolkit.FileEnumeration.PathGlobFilter.Excludes(string! name, string! relativePath) -> bool
-Nickelony.Toolkit.FileEnumeration.PathGlobFilter.ExcludesPath(string! relativePath) -> bool
 Nickelony.Toolkit.FileEnumeration.PathGlobFilter.Matches(string! relativePath) -> bool
+Nickelony.Toolkit.FileEnumeration.PathGlobFilter.MatchesPathOrAncestor(string! relativePath) -> bool
 Nickelony.Toolkit.FileEnumeration.PathGlobFilter.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.Toolkit.FileEnumeration.PathGlobFilter.PathGlobFilter(System.Collections.Generic.IReadOnlyList<string!>! globs, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison) -> void
 static Nickelony.Toolkit.FileEnumeration.FileTreeWalker.EnumerateFiles(string! folderPath, string! rootFolderPath, Nickelony.Toolkit.FileEnumeration.PathGlobFilter! pathFilter, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IEnumerable<string!>!

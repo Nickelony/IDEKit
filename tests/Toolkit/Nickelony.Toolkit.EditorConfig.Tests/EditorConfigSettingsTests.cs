@@ -6,11 +6,11 @@ namespace Nickelony.Toolkit.EditorConfig.Tests;
 public sealed class EditorConfigSettingsTests
 {
 	[TestMethod]
-	[DataRow(LineTerminatorStyle.CrLf, DisplayName = "CrLf")]
-	[DataRow(LineTerminatorStyle.Lf, DisplayName = "Lf")]
-	[DataRow(LineTerminatorStyle.Cr, DisplayName = "Cr")]
-	public void EndOfLine_OfASingleTerminator_IsStored(LineTerminatorStyle style) =>
-		Assert.AreEqual(style, new EditorConfigSettings { EndOfLine = style }.EndOfLine);
+	[DataRow(LineTerminator.CrLf, DisplayName = "CrLf")]
+	[DataRow(LineTerminator.Lf, DisplayName = "Lf")]
+	[DataRow(LineTerminator.Cr, DisplayName = "Cr")]
+	public void EndOfLine_OfATerminator_IsStored(LineTerminator terminator) =>
+		Assert.AreEqual(terminator, new EditorConfigSettings { EndOfLine = terminator }.EndOfLine);
 
 	[TestMethod]
 	public void EndOfLine_Null_MeansNoFileSetsIt()
@@ -20,22 +20,20 @@ public sealed class EditorConfigSettingsTests
 	}
 
 	[TestMethod]
-	[DataRow(LineTerminatorStyle.Mixed, DisplayName = "Mixed")]
-	[DataRow(LineTerminatorStyle.None, DisplayName = "None")]
-	[DataRow((LineTerminatorStyle)99, DisplayName = "Undefined")]
-	public void EndOfLine_OfNoSingleTerminator_Throws(LineTerminatorStyle style)
+	public void EndOfLine_ChangedByAWithExpression_IsTheNewTerminator()
 	{
-		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => new EditorConfigSettings { EndOfLine = style });
-		Assert.AreEqual("value", exception.ParamName);
+		EditorConfigSettings settings = new() { EndOfLine = LineTerminator.Lf };
+
+		Assert.AreEqual(LineTerminator.Cr, (settings with { EndOfLine = LineTerminator.Cr }).EndOfLine);
+		Assert.AreEqual(LineTerminator.Lf, settings.EndOfLine);
 	}
 
 	[TestMethod]
-	public void EndOfLine_ChangedByAWithExpression_IsCheckedToo()
+	public void EndOfLine_IsTheOneTypeThatNamesATerminatorToWrite_SoAStyleThatNamesNoneCannotBeSet()
 	{
-		EditorConfigSettings settings = new() { EndOfLine = LineTerminatorStyle.Lf };
-
-		Assert.AreEqual(LineTerminatorStyle.Cr, (settings with { EndOfLine = LineTerminatorStyle.Cr }).EndOfLine);
-
-		Assert.ThrowsExactly<ArgumentException>(() => settings with { EndOfLine = LineTerminatorStyle.Mixed });
+		// The property takes a LineTerminator, which has no member for a mixed text or a text without a terminator.
+		Assert.AreEqual(3, Enum.GetValues<LineTerminator>().Length);
+		Assert.IsNull(LineTerminatorStyle.Mixed.ToTerminator());
+		Assert.IsNull(LineTerminatorStyle.None.ToTerminator());
 	}
 }

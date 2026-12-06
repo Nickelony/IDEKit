@@ -31,8 +31,23 @@ internal sealed class SampleDocumentFormat
 	/// <summary>The numbers of columns per level that the status bar offers for the indentation.</summary>
 	internal static IReadOnlyList<int> IndentationSizes { get; } = [1, 2, 3, 4, 5, 6, 7, 8];
 
-	/// <summary>The line terminator styles the status bar offers to convert the active pane to.</summary>
-	internal static IReadOnlyList<LineTerminatorStyle> LineTerminatorStyles { get; } = [LineTerminatorStyle.Lf, LineTerminatorStyle.CrLf];
+	/// <summary>The line terminators the status bar offers to convert the active pane to.</summary>
+	internal static IReadOnlyList<LineTerminator> LineTerminators { get; } = [LineTerminator.Lf, LineTerminator.CrLf];
+
+	/// <summary>Returns the label of a terminator, as the status bar names the style of a text that uses it.</summary>
+	/// <param name="terminator">The terminator to name.</param>
+	internal static string GetLabel(LineTerminator terminator)
+	{
+		LineTerminatorStyle style = terminator switch
+		{
+			LineTerminator.Lf => LineTerminatorStyle.Lf,
+			LineTerminator.CrLf => LineTerminatorStyle.CrLf,
+			LineTerminator.Cr => LineTerminatorStyle.Cr,
+			_ => throw new ArgumentOutOfRangeException(nameof(terminator), terminator, "The terminator is not defined."),
+		};
+
+		return style.GetDisplayName();
+	}
 
 	/// <summary>
 	/// The indentation of the active pane as the status bar shows it, such as "Spaces: 4" or "Tab Size: 4", or an empty
@@ -102,7 +117,7 @@ internal sealed class SampleDocumentFormat
 	/// beyond the publication that this member asks for. A text without a line terminator has nothing to convert,
 	/// and the editor inserts its platform's terminator for the first new line.
 	/// </remarks>
-	internal Task UseLineTerminatorAsync(LineTerminatorStyle style) => RunSafelyAsync(() => UseLineTerminatorCoreAsync(style));
+	internal Task UseLineTerminatorAsync(LineTerminator terminator) => RunSafelyAsync(() => UseLineTerminatorCoreAsync(terminator));
 
 	/// <summary>
 	/// Reads the active pane's file again with another encoding, asking what to do with unsaved changes first.
@@ -118,11 +133,11 @@ internal sealed class SampleDocumentFormat
 	internal Task SaveWithEncodingAsync(TextFileFormat format) => RunSafelyAsync(async () => await _operations.SaveAsync(_tabs.ActivePane, format));
 
 	/// <summary>
-	/// Whether the document of the active pane records the line terminator style, which the status bar marks
-	/// in its list.
+	/// Whether the document of the active pane records the line terminator style of the terminator, which the status bar
+	/// marks in its list.
 	/// </summary>
-	internal bool UsesLineTerminator(LineTerminatorStyle style) =>
-		TryGetActiveFormat(out TextFileFormat format) && format.LineTerminatorStyle == style;
+	internal bool UsesLineTerminator(LineTerminator terminator) =>
+		TryGetActiveFormat(out TextFileFormat format) && format.LineTerminatorStyle.ToTerminator() == terminator;
 
 	/// <summary>
 	/// Whether the document of the active pane is read with the encoding, which the status bar marks in its list
@@ -170,14 +185,14 @@ internal sealed class SampleDocumentFormat
 		return false;
 	}
 
-	private async Task UseLineTerminatorCoreAsync(LineTerminatorStyle style)
+	private async Task UseLineTerminatorCoreAsync(LineTerminator terminator)
 	{
 		if (_tabs.ActivePane is not { } pane)
 			return;
 
-		string label = style.GetDisplayName();
+		string label = GetLabel(terminator);
 
-		if (pane.CodeEditor.ConvertLineTerminators(style))
+		if (pane.CodeEditor.ConvertLineTerminators(terminator))
 		{
 			// The view publishes once typing pauses, so the document records the style at once only when asked.
 			await _documents.PublishAsync(pane.FilePath);
@@ -186,7 +201,7 @@ internal sealed class SampleDocumentFormat
 		else if (pane.Editor.Document.LineCount == 1)
 		{
 			// The choice lasts as long as the editor, so the handle needs no owner.
-			_ = pane.CodeEditor.UseLineTerminator(style);
+			_ = pane.CodeEditor.UseLineTerminator(terminator);
 			_statusBar.Report($"The text has no line terminator yet; the editor inserts {label} for the first new line");
 		}
 		else

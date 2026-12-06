@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>
-/// An executable with a resource section that the writer cannot rewrite: it is signed, or its layout leaves no
-/// place for the new resources.
+/// An executable with a resource section that the writer cannot rewrite: it is signed, its resource directory is not
+/// the whole section, or its layout leaves no place for the new resources.
 /// </summary>
 /// <remarks>
 /// The exception is a <see cref="NotSupportedException"/> to a caller of the public writers, and the application

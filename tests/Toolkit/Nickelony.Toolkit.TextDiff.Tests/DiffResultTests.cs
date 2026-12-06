@@ -153,4 +153,38 @@ public sealed class DiffResultTests
 		Assert.Throws<ArgumentNullException>(() => new DiffEdit(0, 0, "x").ApplyTo(null!));
 		Assert.AreEqual("aXc", new DiffEdit(1, 1, "X").ApplyTo("abc"));
 	}
+
+	[TestMethod]
+	public void DiffEdit_ApplyTo_RejectsARunWithANegativeLength()
+	{
+		var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new DiffEdit(3, -1, "x").ApplyTo("abcdef"));
+
+		Assert.AreEqual("Length", exception.ParamName);
+	}
+
+	[TestMethod]
+	public void GetOriginalSpanAndGetModifiedSpan_LinesPastTheText_NameTheLinesParameter()
+	{
+		DiffResult result = LineDiffer.Compare("a\nb\n", "a\nc\n", s_lineOnly);
+		var pastTheText = new LineSpan(1, 5);
+
+		var original = Assert.Throws<ArgumentOutOfRangeException>(() => result.GetOriginalSpan(pastTheText));
+		var modified = Assert.Throws<ArgumentOutOfRangeException>(() => result.GetModifiedSpan(pastTheText));
+
+		Assert.AreEqual("lines", original.ParamName);
+		Assert.AreEqual("lines", modified.ParamName);
+	}
+
+	[TestMethod]
+	public void GetRevertEdit_AndGetStageEdit_OfAForeignHunk_NameTheHunkParameter()
+	{
+		DiffResult small = LineDiffer.Compare("a\n", "b\n", s_lineOnly);
+		var foreign = new DiffHunk(new LineSpan(10, 1), new LineSpan(10, 1), []);
+
+		var revert = Assert.Throws<ArgumentOutOfRangeException>(() => small.GetRevertEdit(foreign));
+		var stage = Assert.Throws<ArgumentOutOfRangeException>(() => small.GetStageEdit(foreign));
+
+		Assert.AreEqual("hunk", revert.ParamName);
+		Assert.AreEqual("hunk", stage.ParamName);
+	}
 }

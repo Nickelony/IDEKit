@@ -105,8 +105,7 @@ internal sealed class SampleDockState
 	{
 		return read.Outcome switch
 		{
-			WorkspaceStateReadOutcome.Missing or WorkspaceStateReadOutcome.Read => false,
-			WorkspaceStateReadOutcome.Failed => read.Exception is not JsonException,
+			WorkspaceStateReadOutcome.Missing or WorkspaceStateReadOutcome.Read or WorkspaceStateReadOutcome.Undecodable => false,
 			_ => true,
 		};
 	}

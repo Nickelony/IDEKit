@@ -394,7 +394,7 @@ override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.CaretLineNumber.get -> i
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.CaretMoved -> System.EventHandler?
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.CaretOffset.get -> int
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.CaretOffset.set -> void
-override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.ChosenLineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.ChosenLineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminator?
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.CaptureSnapshot() -> Nickelony.CodeKit.Text.ITextSnapshot!
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher!
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.DocumentReplaced -> System.EventHandler?
@@ -423,7 +423,7 @@ override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.Text.get -> string!
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.TextChanged -> System.EventHandler?
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.TextEdited -> System.EventHandler<Nickelony.CodeKit.Editor.TextEditedEventArgs!>?
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.TextLength.get -> int
-override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.UseLineTerminator(Nickelony.Toolkit.TextFiles.LineTerminatorStyle style) -> System.IDisposable!
+override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.UseLineTerminator(Nickelony.Toolkit.TextFiles.LineTerminator terminator) -> System.IDisposable!
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.VisibleLines.get -> (int First, int Last)?
 static Nickelony.CodeKit.Editor.Wpf.TextEditorExtensions.GetCodeEditor(this ICSharpCode.AvalonEdit.TextEditor! textEditor) -> Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter!
 override Nickelony.CodeKit.Editor.Wpf.TextEditorAdapter.GetLineNumber(int offset) -> int

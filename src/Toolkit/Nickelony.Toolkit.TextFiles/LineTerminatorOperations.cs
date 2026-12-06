@@ -21,21 +21,18 @@ public static class LineTerminatorOperations
 	/// </summary>
 	internal static LineTerminatorStyle PlatformStyle { get; } = Environment.NewLine == "\r\n" ? LineTerminatorStyle.CrLf : LineTerminatorStyle.Lf;
 
-	/// <summary>Returns the terminator text of a style.</summary>
-	/// <param name="style">The style to look up.</param>
-	/// <returns>
-	/// LF, CRLF or CR;
-	/// <see langword="null"/> for <see cref="LineTerminatorStyle.Mixed"/> and <see cref="LineTerminatorStyle.None"/>,
-	/// which name no single terminator.
-	/// </returns>
-	public static string? GetText(LineTerminatorStyle style)
+	/// <summary>Returns the text of a terminator.</summary>
+	/// <param name="terminator">The terminator to look up.</param>
+	/// <returns>LF, CRLF or CR as text.</returns>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="terminator"/> is not a defined terminator.</exception>
+	public static string GetText(LineTerminator terminator)
 	{
-		return style switch
+		return terminator switch
 		{
-			LineTerminatorStyle.Lf => "\n",
-			LineTerminatorStyle.CrLf => "\r\n",
-			LineTerminatorStyle.Cr => "\r",
-			_ => null,
+			LineTerminator.Lf => "\n",
+			LineTerminator.CrLf => "\r\n",
+			LineTerminator.Cr => "\r",
+			_ => throw new ArgumentOutOfRangeException(nameof(terminator), terminator, "The terminator is not defined."),
 		};
 	}
 

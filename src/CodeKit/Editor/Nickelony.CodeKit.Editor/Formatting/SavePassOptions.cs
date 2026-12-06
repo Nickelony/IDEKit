@@ -67,11 +67,11 @@ public sealed record SavePassOptions
 	public IReadOnlyList<int>? ExtraCaretOffsets { get; init; }
 
 	/// <summary>
-	/// The style that every line terminator takes, or <see langword="null"/> to keep the terminators the text has.
+	/// The terminator that every line terminator takes, or <see langword="null"/> to keep the terminators the text has.
 	/// </summary>
 	/// <remarks>
-	/// <see cref="LineTerminatorStyle.Mixed"/> and <see cref="LineTerminatorStyle.None"/> name no single terminator,
-	/// and the planner rejects them.
+	/// The property has the name of its type, <see cref="Nickelony.Toolkit.TextFiles.LineTerminator"/>, which C# allows. A host that
+	/// detects the style of a text first converts it with <see cref="LineTerminatorStyleExtensions.ToTerminator"/>.
 	/// </remarks>
-	public LineTerminatorStyle? LineTerminator { get; init; }
+	public LineTerminator? LineTerminator { get; init; }
 }

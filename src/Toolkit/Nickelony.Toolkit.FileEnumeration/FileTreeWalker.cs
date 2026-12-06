@@ -130,7 +130,7 @@ public static class FileTreeWalker
 					continue;
 				}
 
-				if (pathFilter.Excludes(entry.Name, relativePath) || gitIgnore?.Excludes(entry.FilePath, entry.IsDirectory) == true)
+				if (pathFilter.Matches(relativePath) || gitIgnore?.Excludes(entry.FilePath, entry.IsDirectory) == true)
 					continue;
 
 				if (entryFilter?.GetVisibility(entry, relativePath) is FileTreeEntryVisibility.Dimmed or FileTreeEntryVisibility.Hidden)

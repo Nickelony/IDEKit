@@ -302,7 +302,7 @@ internal sealed class WatcherRecoveryCoordinator
 
 		if (rootFolderUnavailable)
 		{
-			if (failedWatcherWasActive && _context.RootRetry is not null)
+			if (failedWatcherWasActive)
 				_reconciliation.RetainOwnerSnapshot();
 
 			_start.ReportRootUnavailable();

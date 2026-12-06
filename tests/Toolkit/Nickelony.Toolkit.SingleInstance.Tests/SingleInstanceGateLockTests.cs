@@ -49,7 +49,72 @@ public sealed class SingleInstanceGateLockTests
 	}
 
 	[TestMethod]
-	public void TryAcquire_KeepsTheLockFileInTheFolderOfTheUserAndNotInTheSharedTemporaryFolder()
+	public void Acquire_ForAFreeName_ReportsTheOwnerWithItsGateAndNoException()
+	{
+		SingleInstanceAcquireResult result = SingleInstanceGate.Acquire(UniqueName());
+
+		using SingleInstanceGate? gate = result.Gate;
+
+		Assert.AreEqual(SingleInstanceAcquireOutcome.Owner, result.Outcome);
+		Assert.IsNotNull(gate);
+		Assert.IsNull(result.Exception);
+	}
+
+	[TestMethod]
+	public void Acquire_ForANameAnotherInstanceOwns_ReportsAlreadyOwnedWithNoGateAndNoException()
+	{
+		string name = UniqueName();
+
+		using SingleInstanceGate owner = TestGates.Acquire(name);
+
+		SingleInstanceAcquireResult result = SingleInstanceGate.Acquire(name);
+
+		Assert.AreEqual(SingleInstanceAcquireOutcome.AlreadyOwned, result.Outcome);
+		Assert.IsNull(result.Gate);
+		Assert.IsNull(result.Exception);
+	}
+
+	[TestMethod]
+	public void Acquire_WhenTheLockFileCannotBeOpened_ReportsUnavailableWithTheFailureAndDoesNotThrow()
+	{
+		string name = UniqueName();
+
+		using var blocked = new FakeForeignLockFile(name);
+
+		SingleInstanceAcquireResult result = SingleInstanceGate.Acquire(name);
+
+		Assert.AreEqual(SingleInstanceAcquireOutcome.Unavailable, result.Outcome);
+		Assert.IsNull(result.Gate);
+		Assert.IsInstanceOfType<UnauthorizedAccessException>(result.Exception);
+	}
+
+	[TestMethod]
+	public void Acquire_WithANullName_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => SingleInstanceGate.Acquire(null!));
+
+	[TestMethod]
+	public void Acquire_WithNoOptions_OwnsTheNameAsTheDefaultOptionsDo()
+	{
+		string name = UniqueName();
+
+		using SingleInstanceGate withNull = TestGates.Acquire(name, options: null);
+
+		SingleInstanceAcquireResult second = SingleInstanceGate.Acquire(name, SingleInstanceGateOptions.Default);
+
+		Assert.AreEqual(SingleInstanceAcquireOutcome.AlreadyOwned, second.Outcome);
+		Assert.IsNull(second.Gate);
+	}
+
+	[TestMethod]
+	public void Default_OfTheGateOptions_SetsNoHook()
+	{
+		Assert.IsNull(SingleInstanceGateOptions.Default.HandleArguments);
+		Assert.IsNull(SingleInstanceGateOptions.Default.Dispatcher);
+		Assert.IsNull(SingleInstanceGateOptions.Default.HandleCloseRequestAsync);
+		Assert.IsNull(SingleInstanceGateOptions.Default.ReportFault);
+	}
+
+	[TestMethod]
+	public void Acquire_KeepsTheLockFileInTheFolderOfTheUserAndNotInTheSharedTemporaryFolder()
 	{
 		string name = UniqueName();
 
@@ -58,7 +123,7 @@ public sealed class SingleInstanceGateLockTests
 			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
 		);
 
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner));
+		SingleInstanceGate owner = TestGates.Acquire(name);
 
 		using (owner)
 		{
@@ -109,7 +174,7 @@ public sealed class SingleInstanceGateLockTests
 	[TestMethod]
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
 	[UnsupportedOSPlatform("windows")]
-	public void TryAcquire_OnUnix_CreatesTheLockFileForItsOwnerAlone()
+	public void Acquire_OnUnix_CreatesTheLockFileForItsOwnerAlone()
 	{
 		string name = UniqueName();
 
@@ -118,7 +183,7 @@ public sealed class SingleInstanceGateLockTests
 			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
 		);
 
-		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner));
+		SingleInstanceGate owner = TestGates.Acquire(name);
 
 		using (owner)
 		{

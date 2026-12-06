@@ -12,7 +12,7 @@ internal static class StateDocumentCodec
 
 	/// <summary>Decodes the bytes of a read to a document.</summary>
 	/// <returns>
-	/// The read result with the document as its value, or a failed result when the content is not valid JSON
+	/// The read result with the document as its value, or an undecodable result when the content is not valid JSON
 	/// for the document or is the literal <c>null</c>; a read that did not reach the content passes through.
 	/// </returns>
 	/// <remarks>
@@ -35,14 +35,14 @@ internal static class StateDocumentCodec
 			return JsonSerializer.Deserialize(json, typeInfo) is { } document
 				? new WorkspaceStateReadResult<T>(WorkspaceStateReadOutcome.Read, document)
 				: new WorkspaceStateReadResult<T>(
-					WorkspaceStateReadOutcome.Failed,
+					WorkspaceStateReadOutcome.Undecodable,
 					null,
 					new JsonException("The file holds the JSON value null, not a document.")
 				);
 		}
 		catch (JsonException exception)
 		{
-			return new WorkspaceStateReadResult<T>(WorkspaceStateReadOutcome.Failed, null, exception);
+			return new WorkspaceStateReadResult<T>(WorkspaceStateReadOutcome.Undecodable, null, exception);
 		}
 	}
 

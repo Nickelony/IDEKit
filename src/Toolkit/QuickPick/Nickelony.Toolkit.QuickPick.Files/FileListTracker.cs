@@ -519,7 +519,7 @@ internal sealed class FileListTracker : IDisposable
 				pathComparison: PathComparison,
 				out string relativePath
 			)
-			|| _filter.ExcludesPath(relativePath)
+			|| _filter.MatchesPathOrAncestor(relativePath)
 		)
 		{
 			return false;

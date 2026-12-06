@@ -229,7 +229,7 @@ public sealed class WorkspaceStateStoreRecoveryTests
 	}
 
 	[TestMethod]
-	public async Task ReadAsync_OfADamagedRecoveryFile_FailsInsteadOfReportingTheFileMissing_AndUpdateAsyncLeavesItAlone()
+	public async Task ReadAsync_OfADamagedRecoveryFile_IsUndecodableInsteadOfReportingTheFileMissing_AndUpdateAsyncLeavesItAlone()
 	{
 		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
@@ -252,8 +252,8 @@ public sealed class WorkspaceStateStoreRecoveryTests
 			cancellationToken: Token
 		);
 
-		Assert.AreEqual(WorkspaceStateReadOutcome.Failed, read.Outcome);
-		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, updated.Outcome);
+		Assert.AreEqual(WorkspaceStateReadOutcome.Undecodable, read.Outcome);
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Undecodable, updated.Outcome);
 		Assert.IsFalse(called);
 		Assert.IsFalse(File.Exists(FilePathOf(store)));
 		Assert.AreEqual("{ this is not json", await File.ReadAllTextAsync(RecoveryPathOf(store), Token));

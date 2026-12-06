@@ -20,7 +20,7 @@ public sealed class FileIconServiceTests
 
 		_ = new FileIconService(platform).Get("a.txt", size);
 
-		Assert.AreEqual(("a.txt", size, edge, true), platform.Calls.Single());
+		Assert.AreEqual(("a.txt", size, edge, false), platform.Calls.Single());
 	}
 
 	[TestMethod]
@@ -46,15 +46,36 @@ public sealed class FileIconServiceTests
 			}
 		);
 
-		Assert.AreEqual(("a.txt", kind, pixels, true), platform.Calls.Single());
+		Assert.AreEqual(("a.txt", kind, pixels, false), platform.Calls.Single());
 	}
 
 	[TestMethod]
-	public void Get_ARequestThatForbidsVectorImages_PassesTheChoiceOn()
+	public void Get_ARequestThatAllowsVectorImages_PassesTheChoiceOn()
 	{
 		var platform = new RecordingPlatform();
 
-		_ = new FileIconService(platform).Get(new FileIconRequest { FilePath = "a.txt", AllowVector = false });
+		_ = new FileIconService(platform).Get(new FileIconRequest { FilePath = "a.txt", AllowVector = true });
+
+		Assert.IsTrue(platform.Calls.Single().AllowVector);
+	}
+
+	[TestMethod]
+	public void Get_ARequestThatSetsNothing_AsksForRasterImagesOnly()
+	{
+		var platform = new RecordingPlatform();
+
+		_ = new FileIconService(platform).Get(new FileIconRequest { FilePath = "a.txt" });
+
+		Assert.IsFalse(new FileIconRequest { FilePath = "a.txt" }.AllowVector);
+		Assert.IsFalse(platform.Calls.Single().AllowVector);
+	}
+
+	[TestMethod]
+	public void Get_ThePathAndSizeShorthand_AsksForRasterImagesOnly()
+	{
+		var platform = new RecordingPlatform();
+
+		_ = new FileIconService(platform).Get("a.txt", FileIconSizeKind.Large);
 
 		Assert.IsFalse(platform.Calls.Single().AllowVector);
 	}

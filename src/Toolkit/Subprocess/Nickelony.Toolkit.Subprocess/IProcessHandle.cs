@@ -24,8 +24,9 @@ namespace Nickelony.Toolkit.Subprocess;
 /// </para>
 /// <para>
 /// A drain completes when every writer closes the pipe - possibly including descendants that inherited
-/// the redirected streams - so the blocking accessors can wait for as long as a writer keeps the stream open;
-/// the asynchronous accessors accept a cancellation token to bound that wait.
+/// the redirected streams - so a read can wait for as long as a writer keeps the stream open. The read members
+/// accept a cancellation token to bound that wait, and a caller that must block calls
+/// <c>GetAwaiter().GetResult()</c> on the task and chooses its own bound.
 /// </para>
 /// </remarks>
 public interface IProcessHandle : IDisposable
@@ -41,42 +42,6 @@ public interface IProcessHandle : IDisposable
 	/// <exception cref="InvalidOperationException">The process has not exited.</exception>
 	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
 	int ExitCode { get; }
-
-	/// <summary>The standard output captured from the redirected output stream.</summary>
-	/// <exception cref="InvalidOperationException">
-	/// The process was started without standard-output redirection.
-	/// </exception>
-	/// <exception cref="System.Text.DecoderFallbackException">
-	/// The redirected stream contains a sequence the configured encoding rejects.
-	/// </exception>
-	/// <exception cref="IOException">The redirected stream failed while its capture was read.</exception>
-	/// <exception cref="OperationCanceledException">
-	/// The capture was canceled, typically because the handle was disposed while the read was in progress.
-	/// </exception>
-	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
-	/// <remarks>
-	/// Reading the property blocks until the stream closes. Prefer <see cref="ReadStandardOutputAsync"/> to await
-	/// the capture or to bound the wait with a token.
-	/// </remarks>
-	string StandardOutput { get; }
-
-	/// <summary>The standard error captured from the redirected error stream.</summary>
-	/// <exception cref="InvalidOperationException">
-	/// The process was started without standard-error redirection.
-	/// </exception>
-	/// <exception cref="System.Text.DecoderFallbackException">
-	/// The redirected stream contains a sequence the configured encoding rejects.
-	/// </exception>
-	/// <exception cref="IOException">The redirected stream failed while its capture was read.</exception>
-	/// <exception cref="OperationCanceledException">
-	/// The capture was canceled, typically because the handle was disposed while the read was in progress.
-	/// </exception>
-	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
-	/// <remarks>
-	/// Reading the property blocks until the stream closes. Prefer <see cref="ReadStandardErrorAsync"/> to await
-	/// the capture or to bound the wait with a token.
-	/// </remarks>
-	string StandardError { get; }
 
 	/// <summary>Whether the captured standard output reached the capture bound and the excess was discarded.</summary>
 	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
@@ -139,7 +104,9 @@ public interface IProcessHandle : IDisposable
 	/// The redirected stream contains a sequence the configured encoding rejects.
 	/// </exception>
 	/// <exception cref="IOException">The redirected stream failed while its capture was read.</exception>
-	/// <exception cref="OperationCanceledException">The <paramref name="cancellationToken"/> is canceled.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// The <paramref name="cancellationToken"/> is canceled, or the handle is disposed while the read is in progress.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
 	/// <remarks>
 	/// The returned task completes when the stream closes. When the token is canceled, the read ends
@@ -158,7 +125,9 @@ public interface IProcessHandle : IDisposable
 	/// The redirected stream contains a sequence the configured encoding rejects.
 	/// </exception>
 	/// <exception cref="IOException">The redirected stream failed while its capture was read.</exception>
-	/// <exception cref="OperationCanceledException">The <paramref name="cancellationToken"/> is canceled.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// The <paramref name="cancellationToken"/> is canceled, or the handle is disposed while the read is in progress.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
 	/// <remarks>
 	/// The returned task completes when the stream closes. When the token is canceled, the read ends

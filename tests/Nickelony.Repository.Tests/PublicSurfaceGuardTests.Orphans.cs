@@ -42,6 +42,16 @@ public sealed partial class PublicSurfaceGuardTests
 		("Toolkit.RecycleBin: ShellRecycleBin", "scenario: A Windows host sends a deleted file or folder to the recycle bin and never deletes permanently (RecycleBinGuide)."),
 
 		(
+			"Toolkit.RecycleBin: RecycleResult",
+			"scenario: A Windows host reads from the result of the send whether the item is in the recycle bin, and keeps its place there as the token of a restore (RecycleBinGuide)."
+		),
+
+		(
+			"Toolkit.RecycleBin: RecycleOutcome",
+			"scenario: A Windows host tells an item that is in the recycle bin from one that stayed or whose place is unknown (RecycleBinGuide)."
+		),
+
+		(
 			"Toolkit.TreeList: ITreeListDecorationSource",
 			"scenario: A host with a version control status or the problems of a file decorates the rows of a file tree by path, with a color kind, a badge and a tooltip that repaint with no reload (TreeListGuide)."
 		),
@@ -446,6 +456,21 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.SingleInstance: SingleInstanceGate",
 			"scenario: A desktop host takes the name at start-up and hands its command line to the first instance when it is a later one (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.SingleInstance: SingleInstanceGateOptions",
+			"scenario: A desktop host passes the handlers of a hand-over and of a request to close, its dispatcher and its fault report when it takes the name (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.SingleInstance: SingleInstanceAcquireResult",
+			"scenario: A desktop host reads whether it owns the name, and takes the gate of the owner, from the result of taking the name (SingleInstanceGuide)."
+		),
+
+		(
+			"Toolkit.SingleInstance: SingleInstanceAcquireOutcome",
+			"scenario: A desktop host decides whether to run, to hand its command line over or to start without the gate from how taking the name ended (SingleInstanceGuide)."
 		),
 
 		(
@@ -1199,7 +1224,10 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host reads it from the controller to learn whether a popup is showing (EditorBindingGuide)."
 		),
 
-		("Toolkit.Subprocess: IProcessHandle", "adopter: tomb-gate4 tests return it from their fake process launcher."),
+		(
+			"Toolkit.Subprocess: IProcessHandle",
+			"scenario: A host that drives a started process itself, or fakes the launcher for it, takes this handle (SubprocessGuide)."
+		),
 
 		(
 			"Toolkit.Subprocess: IProcessLauncher",

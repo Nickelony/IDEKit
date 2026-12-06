@@ -58,18 +58,6 @@ internal sealed class FakeProcessHandle : IProcessHandle
 
 	public int ExitCode => Exited ? ExitCodeValue : throw new InvalidOperationException("The process has not exited.");
 
-	/// <summary>
-	/// The captured standard output; throws while the capture is pending, so a test never blocks on it.
-	/// </summary>
-	/// <exception cref="InvalidOperationException">The capture has not completed with text.</exception>
-	public string StandardOutput => Captured(StandardOutputSource, "standard output");
-
-	/// <summary>
-	/// The captured standard error; throws while the capture is pending, so a test never blocks on it.
-	/// </summary>
-	/// <exception cref="InvalidOperationException">The capture has not completed with text.</exception>
-	public string StandardError => Captured(StandardErrorSource, "standard error");
-
 	public bool Exited => ExitSource.Task.IsCompleted;
 
 	private TaskCompletionSource ExitSource => _exitSource ??= CreateExitSource();
@@ -160,13 +148,6 @@ internal sealed class FakeProcessHandle : IProcessHandle
 	public void ReleaseStandardOutput(string text) => StandardOutputSource.TrySetResult(text);
 
 	public void Dispose() => Disposed = true;
-
-	private static string Captured(TaskCompletionSource<string> source, string stream)
-	{
-		return source.Task.IsCompletedSuccessfully
-			? source.Task.Result
-			: throw new InvalidOperationException($"The {stream} capture has not completed with text.");
-	}
 
 	private TaskCompletionSource CreateExitSource()
 	{

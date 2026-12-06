@@ -11,7 +11,7 @@ Nickelony.Toolkit.EditorConfig.EditorConfigSettings.<Clone>$() -> Nickelony.Tool
 Nickelony.Toolkit.EditorConfig.EditorConfigSettings.Charset.get -> Nickelony.Toolkit.EditorConfig.CharsetKind?
 Nickelony.Toolkit.EditorConfig.EditorConfigSettings.Charset.init -> void
 Nickelony.Toolkit.EditorConfig.EditorConfigSettings.EditorConfigSettings() -> void
-Nickelony.Toolkit.EditorConfig.EditorConfigSettings.EndOfLine.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.EndOfLine.get -> Nickelony.Toolkit.TextFiles.LineTerminator?
 Nickelony.Toolkit.EditorConfig.EditorConfigSettings.EndOfLine.init -> void
 Nickelony.Toolkit.EditorConfig.EditorConfigSettings.Equals(Nickelony.Toolkit.EditorConfig.EditorConfigSettings? other) -> bool
 Nickelony.Toolkit.EditorConfig.EditorConfigSettings.IndentSize.get -> int?

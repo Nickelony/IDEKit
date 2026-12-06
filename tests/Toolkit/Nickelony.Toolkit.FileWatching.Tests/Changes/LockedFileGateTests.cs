@@ -7,6 +7,7 @@ public sealed class LockedFileGateTests
 
 	private static readonly string s_first = Path.Combine(Path.GetTempPath(), "gate-tests", "first.ext");
 	private static readonly string s_second = Path.Combine(Path.GetTempPath(), "gate-tests", "second.ext");
+	private static readonly string s_third = Path.Combine(Path.GetTempPath(), "gate-tests", "third.ext");
 
 	private sealed class GateTestHost
 	{
@@ -66,7 +67,7 @@ public sealed class LockedFileGateTests
 	}
 
 	[TestMethod]
-	public void Split_WhenTheFileStaysLockedForTheWholeWait_ReportsItAsLockedOnce()
+	public void Split_WhenTheFileStaysLockedForTheWholeWait_DeliversItInChangesAndNamesItLockedOnce()
 	{
 		var host = new GateTestHost();
 		host.LockedPaths.Add(s_first);
@@ -80,7 +81,25 @@ public sealed class LockedFileGateTests
 
 		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first));
 
-		Assert.AreEqual(0, ready.Count);
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(ready.Changes));
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(ready.LockedChanges));
+		Assert.AreEqual(0, held.Count);
+	}
+
+	[TestMethod]
+	public void Split_WithAnExpiredFileAmongReadyOnes_DeliversEveryChangeInTheOrderOfTheBatchAndNamesOnlyTheExpiredOneLocked()
+	{
+		var host = new GateTestHost();
+		host.LockedPaths.Add(s_first);
+
+		FileChange created = new(s_second, FileChangeKind.Created);
+
+		host.Split(Changed(s_first));
+		host.Time.Advance(s_maxWait);
+
+		(FileChangeBatch ready, FileChangeBatch held) = host.Split(created, Changed(s_first), new FileChange(s_third, FileChangeKind.Deleted));
+
+		Assert.AreSequenceEqual([created, Changed(s_first), new FileChange(s_third, FileChangeKind.Deleted)], [.. ready.Changes]);
 		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(ready.LockedChanges));
 		Assert.AreEqual(0, held.Count);
 	}

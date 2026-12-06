@@ -163,7 +163,7 @@ public static class FileSearchOperations
 				normalizedFolder: rootFolderPath,
 				pathComparison: query.PathComparison,
 				out string relativePath
-			) && includes.ExcludesPath(relativePath);
+			) && includes.MatchesPathOrAncestor(relativePath);
 	}
 
 	private static string? ReadDiskText(string path, FileSearchQuery query, FileSearchOptions options)

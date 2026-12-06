@@ -27,5 +27,6 @@ File.WriteAllBytes(path, TextFileCodec.Encode(text, encoding, hasBom));
 ## Line terminators
 
 `LineTerminatorDetector` names the terminator that a text uses as a `LineTerminatorStyle`, and `TextFileFormat` pairs it
-with the encoding and the mark of a file. `Mixed` and `None` describe a text that was read, so a setting that names the
-terminator to write rejects them.
+with the encoding and the mark of a file. `Mixed` and `None` describe a text that was read, so the terminator to write is
+a `LineTerminator`, which holds only `CrLf`, `Lf` and `Cr`; `ToTerminator` of a style gives it, or `null` for `Mixed` and
+`None`.

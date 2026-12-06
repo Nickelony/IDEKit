@@ -90,6 +90,8 @@ Nickelony.Toolkit.TreeList.Files.FileTreeSourceOptions.ShowRoot.init -> void
 Nickelony.Toolkit.TreeList.Files.FileWatchFailedEventArgs
 Nickelony.Toolkit.TreeList.Files.FileWatchFailedEventArgs.Error.get -> System.Exception!
 Nickelony.Toolkit.TreeList.Files.FileWatchFailedEventArgs.FileWatchFailedEventArgs(System.Exception! error) -> void
+Nickelony.Toolkit.TreeList.Files.FileWatchFailedEventArgs.RestartOutcome.get -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome?
+Nickelony.Toolkit.TreeList.Files.FileWatchFailedEventArgs.RestartOutcome.init -> void
 override Nickelony.Toolkit.TreeList.Files.FileMoveRequest.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.Files.FileMoveRequest.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.Files.FileMoveRequest.ToString() -> string!

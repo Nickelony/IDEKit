@@ -96,6 +96,10 @@ public sealed class ExclusiveFileLock : IDisposable
 
 			stream.CopyTo(buffer);
 
+			// A holder that wrote nothing, or has not written yet, leaves an empty file, which reads as no data and not as empty data.
+			if (buffer.Length == 0)
+				return null;
+
 			return buffer.ToArray();
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -127,7 +131,7 @@ public enum ExclusiveFileLockOutcome
 /// <param name="Lock">The lock for <see cref="ExclusiveFileLockOutcome.Acquired"/>, which the caller disposes; otherwise, <see langword="null"/>.</param>
 /// <param name="HolderData">
 /// The bytes that the holder wrote into the file for <see cref="ExclusiveFileLockOutcome.HeldByOther"/>, or <see langword="null"/>
-/// when the holder has not written them yet or the lock refuses the read, as it does on a Unix-like system.
+/// when the holder has not written yet or wrote nothing, or the lock refuses the read, as it does on a Unix-like system.
 /// </param>
 /// <param name="Exception">The error for <see cref="ExclusiveFileLockOutcome.Unavailable"/>; otherwise, <see langword="null"/>.</param>
 public sealed record ExclusiveFileLockResult(

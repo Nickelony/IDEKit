@@ -25,6 +25,23 @@ public sealed class FileChangeBatchTests
 	}
 
 	[TestMethod]
+	public void FoldReplacements_OfALockedCreationThatFollowsADeletion_NamesTheFoldedChangeAsLocked()
+	{
+		string path = TestPaths.Script("replaced.test");
+
+		var batch = new FileChangeBatch(
+			[new FileChange(path, FileChangeKind.Deleted), new FileChange(path, FileChangeKind.Created), Change("other.test", FileChangeKind.Changed)],
+			[new FileChange(path, FileChangeKind.Created)]
+		);
+
+		FileChangeBatch folded = batch.FoldReplacements();
+
+		Assert.AreEqual(2, folded.Count);
+		Assert.AreEqual(new FileChange(path, FileChangeKind.Changed), Assert.ContainsSingle(folded.LockedChanges));
+		Assert.IsTrue(folded.LockedChanges.All(folded.Changes.Contains), "The locked changes stay a subset of the changes.");
+	}
+
+	[TestMethod]
 	public void Constructor_CopiesTheSequencesItIsGiven()
 	{
 		List<FileChange> changes = [Change("a.test", FileChangeKind.Created)];

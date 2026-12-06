@@ -41,13 +41,16 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// Creates a watcher of the files below <paramref name="rootFolderPath"/> that match the specifications.
 	/// </summary>
 	/// <param name="rootFolderPath">The root folder to watch.</param>
-	/// <param name="dispatchAsync">The callback that forwards coalesced changes to the owner.</param>
+	/// <param name="dispatchAsync">
+	/// The callback that forwards coalesced changes to the owner. It runs on a thread-pool thread, one call at a time for
+	/// this watcher.
+	/// </param>
 	/// <param name="watchSpecifications">
 	/// The explicit file patterns that should be watched under the root folder. The list is copied on assignment.
 	/// </param>
 	/// <param name="onWatcherFailed">
-	/// The callback that reports a watcher failure to the owner. It runs under the watcher's notification lock,
-	/// so it returns promptly and leaves long work to a background task.
+	/// The callback that reports a watcher failure to the owner. It runs on a thread-pool thread under the watcher's
+	/// notification lock, so it returns promptly and leaves long work to a background task.
 	/// </param>
 	/// <param name="pathComparison">
 	/// The comparison that decides whether file-name casing matters,

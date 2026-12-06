@@ -39,5 +39,8 @@ public sealed record ArchiveExtractionProgress(int Processed, int Total, string 
 /// <param name="FilesSkipped">
 /// The number of files that were left alone because they existed and <see cref="ArchiveExtractionOptions.Overwrite"/> was off.
 /// </param>
-/// <param name="FoldersCreated">The number of folder entries that were created.</param>
+/// <param name="FoldersCreated">
+/// The number of folders that the extraction created below the destination folder, for folder entries and for the parent
+/// folders of file entries.
+/// </param>
 public sealed record ArchiveExtractionResult(int FilesWritten, int FilesSkipped, int FoldersCreated);

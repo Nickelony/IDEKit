@@ -200,28 +200,36 @@ internal sealed class WatcherStartCoordinator
 	}
 
 	/// <summary>
-	/// Reports a missing root once until a watcher starts again, and arms the retry, when the owner opted
-	/// in with a root retry interval.
+	/// Reports a missing root once until a watcher starts again, and arms the retry when the owner opted in with a root
+	/// retry interval.
 	/// </summary>
 	/// <remarks>
-	/// An owner that did not opt in sees nothing: the root stays unwatched until it calls
+	/// The report does not depend on the opt-in. Without an interval, the root stays unwatched until the owner calls
 	/// <see cref="EnsureStartedAsync"/> again.
 	/// </remarks>
 	internal void ReportRootUnavailable()
 	{
-		if (_context.RootRetry is not { } rootRetry)
-			return;
-
-		rootRetry.Arm();
+		_context.RootRetry?.Arm();
 
 		if (!_state.TryClaimFailureReport(FileWatchFailureCodes.RootUnavailable))
 			return;
 
-		_context.Logger.LogWarning(
-			"{DisplayName} file watching is unavailable for '{RootFolder}' because the root folder does not exist. The start is retried until the folder reappears.",
-			_context.DisplayName,
-			_context.RootFolderPath
-		);
+		if (_context.RootRetry is null)
+		{
+			_context.Logger.LogWarning(
+				"{DisplayName} file watching is unavailable for '{RootFolder}' because the root folder does not exist. The owner starts it again.",
+				_context.DisplayName,
+				_context.RootFolderPath
+			);
+		}
+		else
+		{
+			_context.Logger.LogWarning(
+				"{DisplayName} file watching is unavailable for '{RootFolder}' because the root folder does not exist. The start is retried until the folder reappears.",
+				_context.DisplayName,
+				_context.RootFolderPath
+			);
+		}
 
 		_context.ReportFailure(new FileWatchFailure(FileWatchFailureCodes.RootUnavailable, _context.RootFolderPath, Exception: null));
 	}

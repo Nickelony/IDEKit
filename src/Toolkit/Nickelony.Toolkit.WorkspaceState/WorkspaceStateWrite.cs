@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.WorkspaceState;
 
 /// <summary>Classifies how a write or an update of a state file ended.</summary>
+/// <remarks>
+/// The enum can grow, so a host that switches over it keeps a default branch and treats a member it does not know as
+/// <see cref="Failed"/>.
+/// </remarks>
 public enum WorkspaceStateWriteOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
@@ -17,8 +21,10 @@ public enum WorkspaceStateWriteOutcome
 
 	/// <summary>The file was not written, and <see cref="WorkspaceStateWriteResult.Exception"/> says why.</summary>
 	/// <remarks>
-	/// An update fails this way when the file exists but does not decode, and then leaves it untouched.
-	/// Otherwise the file holds the content it held before.
+	/// The file holds the content it held before. An update fails this way when the file exists but could not be read, and
+	/// then leaves it untouched. Content past the size bound of
+	/// <see cref="WorkspaceStateStore.WriteAsync(string, ReadOnlyMemory{byte}, CancellationToken)"/> fails this way too, with an
+	/// <see cref="IOException"/>, and nothing is published.
 	/// </remarks>
 	Failed = 3,
 
@@ -34,12 +40,24 @@ public enum WorkspaceStateWriteOutcome
 	/// save starts from the entries that it holds and removes it.
 	/// </remarks>
 	PublishStateUnknown = 5,
+
+	/// <summary>
+	/// An update found a file that was read but is not valid JSON for the document or holds the JSON value <c>null</c>, so
+	/// the callback did not run.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="WorkspaceStateWriteResult.Exception"/> is the <see cref="System.Text.Json.JsonException"/>, and the file
+	/// stays as it was. A host that resets damaged state writes the file with
+	/// <see cref="WorkspaceStateStore.WriteAsync(string, ReadOnlyMemory{byte}, CancellationToken)"/>. A write never ends this
+	/// way, because it reads nothing.
+	/// </remarks>
+	Undecodable = 6,
 }
 
 /// <summary>Contains the outcome of a write or an update of a state file.</summary>
 /// <param name="Outcome">How the write ended.</param>
 /// <param name="Exception">
-/// The error that ended a <see cref="WorkspaceStateWriteOutcome.Failed"/>
+/// The error that ended a <see cref="WorkspaceStateWriteOutcome.Failed"/>, <see cref="WorkspaceStateWriteOutcome.Undecodable"/>
 /// or <see cref="WorkspaceStateWriteOutcome.PublishStateUnknown"/> write; the message of an unknown publish names
 /// the file that holds the new content.
 /// </param>

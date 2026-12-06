@@ -51,8 +51,9 @@ foreach (string file in FileTreeWalker.EnumerateFiles(rootFolderPath, rootFolder
 
 - **Names and paths.** A glob without a slash matches the name of an entry at any depth. A glob with a slash before its last name,
   or at its start, is anchored at the root and matches segment by segment, and its `**` segment spans folders.
-- **Folders.** A matching folder is skipped with everything below it, and `ExcludesPath` tests each folder of a path.
-- **Selecting.** `Matches` tells whether one path is chosen by a glob itself, without looking at the folders above it.
+- **Folders.** A matching folder is skipped with everything below it, and `MatchesPathOrAncestor` tests each folder of a path.
+- **Selecting.** `Matches` tells whether a glob matches one path itself, without looking at the folders above it, so a caller
+  that selects entries reads it as the inclusion test and one that leaves entries out reads it as the exclusion test.
 - **Case.** The `LocalPathComparisonPolicy` decides whether casing matters.
 - **Links.** The walk includes hidden files and skips every link, such as a symbolic link or a junction. A cloud-sync placeholder
   carries the reparse-point attribute without a link target, so the walk lists it and opens none, whatever the placeholder

@@ -60,9 +60,10 @@ internal static class ResourceSectionWriter
 	/// <param name="image">The image, which must carry no certificate table, since the rewrite moves what the digest covers.</param>
 	/// <param name="resources">The tree that takes the place of the resource section.</param>
 	/// <returns>The bytes of the new image; the checksum is recomputed when the image had one.</returns>
-	/// <exception cref="NotSupportedException">
-	/// The image has no resource section, its resource directory is not the whole section, or no placement of the
-	/// new section applies; the message names the constraint of each placement.
+	/// <exception cref="NotSupportedException">The image has no resource section.</exception>
+	/// <exception cref="UnrewritableExecutableException">
+	/// The resource directory does not start at the start of its section, or no placement of the new section applies;
+	/// the message names the constraint of each placement.
 	/// </exception>
 	internal static byte[] Write(PeImage image, ResourceDirectory resources) => Write(image, resources, canGrowHeaders: true);
 
@@ -75,7 +76,7 @@ internal static class ResourceSectionWriter
 		SectionHeader section = image.Headers.SectionHeaders[image.ResourceSection];
 
 		if (peHeader.ResourceTableDirectory.RelativeVirtualAddress != section.VirtualAddress)
-			throw new NotSupportedException("The resource directory does not start at the start of its section.");
+			throw new UnrewritableExecutableException("The resource directory does not start at the start of its section.");
 
 		int oldStart = section.PointerToRawData;
 

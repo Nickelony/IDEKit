@@ -230,8 +230,8 @@ public sealed class WorkspaceStateStore
 	/// <param name="cancellationToken">A token that can cancel the read.</param>
 	/// <returns>
 	/// The document when the file exists and decodes. A file that is damaged, holds the JSON value <c>null</c>,
-	/// or was written in a form this version does not decode is <see cref="WorkspaceStateReadOutcome.Failed"/>,
-	/// and the file stays as it is.
+	/// or was written in a form this version does not decode is <see cref="WorkspaceStateReadOutcome.Undecodable"/>,
+	/// and the file stays as it is. A file that could not be read is <see cref="WorkspaceStateReadOutcome.Failed"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="typeInfo"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
@@ -269,8 +269,11 @@ public sealed class WorkspaceStateStore
 	/// </exception>
 	/// <remarks>
 	/// The write replaces the file without looking at it, including a damaged
-	/// or oversized one, which is how a host resets a file. State that several writers share goes
-	/// through <see cref="UpdateAsync{T}(string, JsonTypeInfo{T}, Func{T, T}, CancellationToken)"/>.
+	/// or oversized one, which is how a host resets a file. Content past the 64 MiB that
+	/// <see cref="ReadAsync(string, CancellationToken)"/> accepts ends as <see cref="WorkspaceStateWriteOutcome.Failed"/>
+	/// with an <see cref="IOException"/> and publishes nothing, because every later read and update would refuse the file.
+	/// State that several writers share goes through
+	/// <see cref="UpdateAsync{T}(string, JsonTypeInfo{T}, Func{T, T}, CancellationToken)"/>.
 	/// </remarks>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public async Task<WorkspaceStateWriteResult> WriteAsync(
@@ -293,7 +296,8 @@ public sealed class WorkspaceStateStore
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>
 	/// The outcome of the write,
-	/// as <see cref="WriteAsync(string, ReadOnlyMemory{byte}, CancellationToken)"/> reports it.
+	/// as <see cref="WriteAsync(string, ReadOnlyMemory{byte}, CancellationToken)"/> reports it, including the size bound
+	/// of the document once it is encoded.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="document"/> or <paramref name="typeInfo"/> is <see langword="null"/>.
@@ -349,8 +353,15 @@ public sealed class WorkspaceStateStore
 	/// </item>
 	/// <item>
 	/// <description>
-	/// <see cref="WorkspaceStateWriteOutcome.Failed"/> when the file exists but does not decode, in which case the file
+	/// <see cref="WorkspaceStateWriteOutcome.Undecodable"/> when the file exists but does not decode, in which case the file
 	/// stays and <paramref name="update"/> does not run.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="WorkspaceStateWriteOutcome.Failed"/> when the file could not be read or written, or when the new document
+	/// is past the size bound of <see cref="WriteAsync(string, ReadOnlyMemory{byte}, CancellationToken)"/>, in which case
+	/// nothing is published.
 	/// </description>
 	/// </item>
 	/// <item>

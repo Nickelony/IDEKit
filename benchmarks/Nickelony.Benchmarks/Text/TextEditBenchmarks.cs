@@ -82,8 +82,8 @@ public class TextEditBenchmarks
 	public int ComputeHunkEditsForTwentyEditedLines() => TextIncrementalEditCalculator.ComputeHunkEdits(_text, _linesEdited).Count;
 
 	[Benchmark]
-	public int PlanConversionFromCrLfToLf() => LineTerminatorPlanner.PlanConversion(_crlfSnapshot, LineTerminatorStyle.Lf).Count;
+	public int PlanConversionFromCrLfToLf() => LineTerminatorPlanner.PlanConversion(_crlfSnapshot, LineTerminator.Lf).Count;
 
 	[Benchmark]
-	public int PlanConversionWhenNothingChanges() => LineTerminatorPlanner.PlanConversion(_snapshot, LineTerminatorStyle.Lf).Count;
+	public int PlanConversionWhenNothingChanges() => LineTerminatorPlanner.PlanConversion(_snapshot, LineTerminator.Lf).Count;
 }

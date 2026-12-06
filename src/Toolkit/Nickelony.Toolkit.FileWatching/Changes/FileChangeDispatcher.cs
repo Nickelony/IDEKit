@@ -152,7 +152,7 @@ internal sealed class FileChangeDispatcher
 				if (held.Count > 0)
 					_debouncer.Requeue(held, _retryBaseDelay);
 
-				if (ready.Count == 0 && ready.LockedChanges.Count == 0)
+				if (ready.Count == 0)
 					return;
 
 				delivery = ready;
