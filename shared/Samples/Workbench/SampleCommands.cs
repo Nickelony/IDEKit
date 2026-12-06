@@ -1201,7 +1201,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "_Sort lines ascending",
 				kind: LineEditKind.SortLinesAscending,
 				unchanged: "There are no two lines to sort, or they are in order already",
-				description: "Sorts the lines of the selection in code point order, as one undo step, and answers the document after the change. A collapsed fold counts as one line, sorted by its first line.",
+				description: "Sorts the lines of the selection in ordinal order, as one undo step, and answers the document after the change. A collapsed fold counts as one line, sorted by its first line.",
 				beginsGroup: true
 			),
 
@@ -1210,7 +1210,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Sort lines _descending",
 				kind: LineEditKind.SortLinesDescending,
 				unchanged: "There are no two lines to sort, or they are in order already",
-				description: "Sorts the lines of the selection in descending code point order, as one undo step, and answers the document after the change. A collapsed fold counts as one line, sorted by its first line."
+				description: "Sorts the lines of the selection in descending ordinal order, as one undo step, and answers the document after the change. A collapsed fold counts as one line, sorted by its first line."
 			),
 
 			Transform(

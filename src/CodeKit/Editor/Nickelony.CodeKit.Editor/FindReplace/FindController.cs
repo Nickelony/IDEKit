@@ -428,7 +428,8 @@ public sealed class FindController : IDisposable
 	}
 
 	/// <summary>
-	/// Makes the match that the selection covers current, or clears the current match when the selection covers none.
+	/// Makes the match whose range equals the selection current, or clears the current match when no match
+	/// has that range.
 	/// </summary>
 	/// <param name="selection">The selection of the editor.</param>
 	public void HandleSelectionChanged(TextRange selection)

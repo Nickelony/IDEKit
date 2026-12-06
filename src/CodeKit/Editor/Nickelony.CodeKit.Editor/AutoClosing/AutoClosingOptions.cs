@@ -72,10 +72,11 @@ public sealed record AutoClosingOptions
 	/// </summary>
 	/// <remarks>
 	/// The character after the caret always allows auto-closing
-	/// when it is the end of the text or whitespace; otherwise, it must be listed here (or belong to the kind's
+	/// when it is the end of the text, whitespace, or, when <see cref="GetScopeAt"/> is set, a character that starts
+	/// or ends a string or a comment; otherwise, it must be listed here (or belong to the kind's
 	/// preset when this is <see langword="null"/>). Assigning a set replaces the kind's preset
-	/// rather than narrowing it, so an empty set admits only whitespace and the end of the text; wrapping a selection
-	/// does not consult this property.
+	/// rather than narrowing it, so an empty set admits only those boundaries; wrapping a selection does not consult
+	/// this property.
 	/// </remarks>
 	public string? AutoCloseBefore { get; init; }
 
@@ -167,10 +168,12 @@ public sealed record AutoClosingOptions
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The planner reads the classification over the snapshot of the request, with the offset clamped to the snapshot,
-	/// so the pairs that name a kind in <see cref="AutoClosingPair.NotIn"/> stay out of it.
-	/// <see cref="AutoClosingScopeProbe"/> answers from a comment syntax; a host with a tokenizer answers
-	/// from its tokens. Record equality compares the delegate by reference.
+	/// The planner reads the classification over the snapshot of the request, with the offset
+	/// clamped to the snapshot, so the pairs that name a kind in <see cref="AutoClosingPair.NotIn"/> stay
+	/// out of it. <see cref="AutoClosingScopeProbe"/> answers from a comment syntax; a host with a tokenizer answers
+	/// from its tokens. The planner also treats a character after the caret that starts or ends a string or a comment
+	/// as one that allows auto-closing, as <see cref="AutoCloseBefore"/> describes. Record equality compares
+	/// the delegate by reference.
 	/// </para>
 	/// <para>
 	/// The planner calls the delegate synchronously, on the thread that calls the planner, which is the editor thread for

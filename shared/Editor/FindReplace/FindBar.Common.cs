@@ -1217,6 +1217,9 @@ public partial class FindBar
 	{
 		cancellationToken.ThrowIfCancellationRequested();
 
+		if (!IsOpen)
+			return false;
+
 		if (!ScopeSpansDocuments)
 			return ReplaceCurrent();
 

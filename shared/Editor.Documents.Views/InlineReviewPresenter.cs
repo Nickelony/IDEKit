@@ -33,8 +33,8 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// <item><description>The editor keeps its text, its caret and its undo history.</description></item>
 /// <item>
 /// <description>
-/// The lines of a hunk that the editor holds are tinted, and the lines that it does not hold stand
-/// above them as a read-only block.
+/// The lines of a hunk that the editor holds are tinted, and the lines that it does not hold stand next
+/// to them as a read-only block: above them for an applied change, and after them for a proposal.
 /// </description>
 /// </item>
 /// <item>

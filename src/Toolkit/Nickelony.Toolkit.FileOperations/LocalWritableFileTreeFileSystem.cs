@@ -177,7 +177,8 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			// The new folder is in place, so a leftover that is locked is only garbage under a hidden name, and reporting a failure would be wrong.
+			// The new folder is in place, so a leftover that is locked is only garbage under a name with a leading dot,
+			// and reporting a failure would be wrong.
 		}
 	}
 

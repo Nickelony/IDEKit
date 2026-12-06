@@ -294,9 +294,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// Every tracked descendant is validated against the tracked stamp before the move
-	/// and rebased onto the destination afterwards. When the source folder does not exist and every tracked
-	/// descendant is unsaved, the documents are retargeted without a move, as a file rename of an unsaved document
+	/// Every tracked
+	/// descendant is validated against the tracked stamp before the move and rebased onto the destination afterwards.
+	/// When the source folder does not exist and at least one tracked descendant is below it, none of which has a file,
+	/// the documents are retargeted without a move, as a file rename of an unsaved document
 	/// is, and anything at the destination reports <see cref="DocumentFolderRenameOutcome.DestinationExists"/>.
 	/// While the move runs, the source and destination subtrees are reserved,
 	/// as the

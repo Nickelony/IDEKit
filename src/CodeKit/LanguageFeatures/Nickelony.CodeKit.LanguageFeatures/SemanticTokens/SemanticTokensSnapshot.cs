@@ -32,7 +32,7 @@ public sealed class SemanticTokensSnapshot
 		Version = version;
 	}
 
-	/// <summary>The set of a document that has no tokens.</summary>
+	/// <summary>The answer for a document that the source has no computed set for: no tokens and no version.</summary>
 	public static SemanticTokensSnapshot Empty { get; } = new([], version: null);
 
 	/// <summary>The semantic tokens of the document, which are empty when the source holds none.</summary>
@@ -40,7 +40,11 @@ public sealed class SemanticTokensSnapshot
 
 	/// <summary>
 	/// The number the host gave the text that the tokens were computed for, or <see langword="null"/> when that text
-	/// has no number or the source holds no tokens.
+	/// has no number or the source has no computed set for the document.
 	/// </summary>
+	/// <remarks>
+	/// A computed set keeps the number of its text also when it holds no token, so an empty <see cref="Tokens"/>
+	/// does not mean a <see langword="null"/> version.
+	/// </remarks>
 	public long? Version { get; }
 }

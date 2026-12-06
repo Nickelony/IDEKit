@@ -25,6 +25,7 @@ dotnet add package Nickelony.CodeKit.LanguageFeatures.Controllers --prerelease
 using Nickelony.CodeKit.Text;              // StringTextSnapshot
 using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
+using Nickelony.Toolkit.LocalPaths;        // DocumentUri
 
 // MyCompletionProvider is the host's ICompletionProvider, as in the LanguageFeatures package readme.
 var kernel = new CompletionSessionKernel();
@@ -32,7 +33,7 @@ var provider = new MyCompletionProvider();
 const string documentText = "pri";
 
 CompletionSessionDirective directive = await kernel.GetDirectiveAsync(
-    "C:/scripts/main.lua",
+    DocumentUri.FromLocalPath("C:/scripts/main.lua"),
     provider,
     new StringTextSnapshot(documentText),
     documentText.Length,

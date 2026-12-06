@@ -18,7 +18,11 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <param name="SelectionLength">The number of selected UTF-16 code units; 0 when nothing is selected.</param>
 /// <param name="Selection">The selected range by line and character, whose end is exclusive.</param>
 /// <param name="SelectedText">The selected text, cut to a bound.</param>
-/// <param name="SelectedTextTruncated">Whether <paramref name="SelectedText"/> is shorter than the selection.</param>
+/// <param name="SelectedTextTruncated">
+/// Whether <paramref name="SelectedText"/>
+/// was cut to <see cref="Context.EditorContextOptions.MaxSelectedTextCharacters"/>;
+/// <see langword="false"/> when the options expose no selected text.
+/// </param>
 /// <param name="FirstVisibleLineIndex">
 /// The zero-based first line the editor shows, or <see langword="null"/> when it has not been laid out.
 /// </param>

@@ -240,11 +240,12 @@ drawn-surface keys](ThemingEditorKeysGuide.md) page owns.
   brackets, double quotes, and single quotes); language-specific tokens such as angle brackets and backticks
   are opt-in through `AutoClosingPair` presets, and quote-like pairs are configured explicitly with
   `AutoClosingPair.Kind`.
-  - Auto-closing applies when the character after the caret is the end of the text, whitespace, or
-    belongs to the pair kind's default auto-close-before preset
-    (`AutoClosingOptions.DefaultBracketAutoCloseBefore` or `...DefaultQuoteAutoCloseBefore`).
-  - `AutoCloseBefore` replaces that preset rather than narrowing it, so an empty set admits only
-    whitespace and the end of the text.
+  - Auto-closing applies when the character after the caret is the end of the text, whitespace, a character that
+    starts or ends a string or a comment (when `AutoClosingOptions.GetScopeAt` is set), or a character of the
+    pair kind's default auto-close-before preset (`AutoClosingOptions.DefaultBracketAutoCloseBefore` or
+    `...DefaultQuoteAutoCloseBefore`).
+  - `AutoCloseBefore` replaces that preset rather than narrowing it, so an empty set admits only whitespace, the
+    end of the text, and those string and comment boundaries.
   - Skipping existing closing text and Backspace pair deletion default to
     `AutoClosingTrackingMode.TrackedOnly`. Under that mode, both apply only to closing text the service
     inserted and tracked itself. A host that applies resolutions through its own edit path selects

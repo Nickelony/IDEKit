@@ -52,11 +52,15 @@ public enum LineEditKind
 	/// </summary>
 	ToggleCase = 9,
 
-	/// <summary>Sorts the lines of the selection in code point order, and keeps equal lines in their order.</summary>
+	/// <summary>
+	/// Sorts the lines of the selection in ordinal order, which compares UTF-16 code units, and keeps equal lines
+	/// in their order.
+	/// </summary>
 	SortLinesAscending = 10,
 
 	/// <summary>
-	/// Sorts the lines of the selection in descending code point order, and keeps equal lines in their order.
+	/// Sorts the lines of the selection in descending ordinal order, which compares UTF-16 code units, and keeps equal
+	/// lines in their order.
 	/// </summary>
 	SortLinesDescending = 11,
 

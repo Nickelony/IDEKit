@@ -20,7 +20,10 @@ public enum DocumentViewRefreshOutcome
 	/// <summary>No outcome was recorded; a view never returns it, and the coordinator treats it as a failure.</summary>
 	Unknown = 0,
 
-	/// <summary>The view applied the document content.</summary>
+	/// <summary>
+	/// The view holds the document content: it applied the snapshot, or it already held a newer one and ignored
+	/// this one.
+	/// </summary>
 	Refreshed = 1,
 
 	/// <summary>

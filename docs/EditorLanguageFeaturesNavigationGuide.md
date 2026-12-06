@@ -152,8 +152,9 @@ if (colorizer!.FindAt(editor.CaretOffset) is { } link)
 - The callback receives the target of the link and reports whether the host opened it. A host opens a `file`
   target in a tab and a web address in a browser, and answers `false` for a scheme it does not serve.
 - The token that `OpenAsync` takes reaches the resolver and the callback, linked with the lifetime of the
-  controller. The cancellation of the caller's token ends the task as canceled, and disposing the controller
-  cancels a running resolve or callback and answers `false`.
+  controller. The cancellation of the caller's token ends the task as canceled. Disposing the controller cancels
+  a running resolve or callback and answers `false`, unless the callback finishes anyway and reports that it
+  opened the target.
 - A click that holds the modifiers (Control, or Meta on macOS for Avalonia) over a link opens the link, and
   the editor never sees that press.
 - The definition navigation of `AttachGoToDefinitionOnClick` leaves such a click to the link, whichever of the two

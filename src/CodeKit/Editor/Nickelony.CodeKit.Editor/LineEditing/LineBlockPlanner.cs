@@ -14,7 +14,8 @@ namespace Nickelony.CodeKit.Editor.LineEditing;
 internal static class LineBlockPlanner
 {
 	/// <summary>
-	/// Sorts the units by the text of their first line, in code point order, and keeps equal lines in their order.
+	/// Sorts the units by the text of their first line, in ordinal order, which compares UTF-16 code units,
+	/// and keeps equal lines in their order.
 	/// </summary>
 	internal static LineEditPlan? Sort(ITextSnapshot snapshot, IReadOnlyList<(int First, int Last)> units, bool descending)
 	{

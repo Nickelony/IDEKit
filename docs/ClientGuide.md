@@ -51,11 +51,13 @@ debug level and keeps the connection.
 
 `TcpLanguageServerTransport` runs the protocol over a TCP socket. It comes in two forms:
 
-- `Attach(port)` connects to a server that already listens. It tries once, because a refusal then means nothing listens.
-- `Launch(serverExecutablePath, port, launch)` starts the server with the same `LanguageServerLaunchOptions` as the stdio
-  transport and connects once it listens. The arguments in `launch` name the port, because the transport knows no
-  command line of a server. It retries a refused connection until the server listens, exits, or `ListenTimeout` of
-  `TcpLanguageServerTransportOptions` passes, which ends the start with a `TimeoutException`.
+- `Attach(port)` creates a transport that connects to a server that already listens. It tries once at each
+  connect, because a refusal then means nothing listens.
+- `Launch(serverExecutablePath, port, launch)` creates a transport that starts the server at each connect,
+  with the same `LanguageServerLaunchOptions` as the stdio transport, and connects once it listens. The
+  arguments in `launch` name the port, because the transport knows no command line of a server. It retries a
+  refused connection until the server listens, exits, or `ListenTimeout` of `TcpLanguageServerTransportOptions`
+  passes, which ends the start with a `TimeoutException`.
 
 `TcpLanguageServerTransportOptions.Host` defaults to the IPv4 loopback address. A server the transport starts is watched,
 read for standard error and ended like a stdio server, and the transport discards its standard output, because the protocol

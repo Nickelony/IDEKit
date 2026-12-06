@@ -93,10 +93,11 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 	/// </summary>
 	/// <param name="request">The query to ask every provider.</param>
 	/// <param name="progress">
-	/// Receives the entries that have arrived so far each time a provider that implements
-	/// <see cref="IWorkspaceSymbolStreamingProvider"/> reports a batch. The entries are in arrival order
-	/// and hold no duplicate, and each report holds the entries of the earlier ones, so a host replaces what it listed.
-	/// Reports are serialized and run on the thread of the provider.
+	/// Receives the entries that have arrived so far each time a batch of a provider that implements
+	/// <see cref="IWorkspaceSymbolStreamingProvider"/> adds an entry; an empty batch, or one whose symbols
+	/// another provider listed first, reports nothing. The entries are in arrival order and hold no duplicate,
+	/// and each report holds the entries of the earlier ones, so a host replaces what it listed. Reports are serialized
+	/// and run on the thread of the provider.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>

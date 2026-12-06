@@ -126,14 +126,14 @@ public sealed record MarkdownRenderOptions
 	public bool? AllowLinkFocus { get; init; }
 
 	/// <summary>
-	/// Whether an embedded code block takes keyboard focus and a Tab stop;
-	/// defaults to <see cref="MarkdownCodeBlockFocusMode.None"/>.
+	/// Whether a code block, embedded or from <c>MarkdownRenderer.CreateCodeBlockEditor</c>, takes keyboard focus
+	/// and a Tab stop; defaults to <see cref="MarkdownCodeBlockFocusMode.None"/>.
 	/// </summary>
 	/// <remarks>
 	/// A host that needs keyboard copy of a code block, or a code block in the reading order of a keyboard user,
 	/// sets <see cref="MarkdownCodeBlockFocusMode.Focusable"/> or <see cref="MarkdownCodeBlockFocusMode.TabStop"/>.
-	/// A standalone editor from <c>MarkdownRenderer.CreateCodeBlockEditor</c> belongs to the host,
-	/// which makes it focusable itself.
+	/// A standalone editor from <c>MarkdownRenderer.CreateCodeBlockEditor</c> follows it too and belongs to the host,
+	/// which can change its focus afterwards.
 	/// </remarks>
 	public MarkdownCodeBlockFocusMode CodeBlockFocus { get; init; }
 

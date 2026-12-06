@@ -228,8 +228,8 @@ public sealed partial class DocumentColorController : IDisposable
 	/// </param>
 	/// <returns>
 	/// The presentations in the order the presenter prefers, or an empty list when nothing can present colors,
-	/// the document changed since the colors on show were listed, or the controller is disposed or retired,
-	/// also while the presenter ran.
+	/// the document changed since the colors on show were listed, or the controller is disposed or retired
+	/// before the presenter answers.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <exception cref="OperationCanceledException">
@@ -286,7 +286,11 @@ public sealed partial class DocumentColorController : IDisposable
 			return [];
 		}
 
-		if (!_lifetime.IsDisposed && !_isDocumentReplaced && callNumber == _presentationCallCount)
+		// A controller that was disposed or retired while the presenter ran can apply none of its presentations, so it offers none.
+		if (_lifetime.IsDisposed || _isDocumentReplaced)
+			return [];
+
+		if (callNumber == _presentationCallCount)
 			_presented = (text, presentations);
 
 		return presentations;

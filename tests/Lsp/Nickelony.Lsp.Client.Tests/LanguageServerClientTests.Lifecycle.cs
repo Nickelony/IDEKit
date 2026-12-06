@@ -212,6 +212,51 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task EnsureStartedAsync_WhenDisposalBeginsWhileWaitingAtTheGate_ReturnsNotReadyWithoutAnException()
+	{
+		var releaseTeardown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		using var client = new LanguageServerClient(
+			workspaceRootFolderPaths: [TestPaths.Root],
+			transport: s_exampleTransport,
+			hooks: null,
+			options: s_defaultClientOptions,
+			logger: null,
+			testHooks: new LanguageServerClientTestHooks { BeforeTeardown = () => releaseTeardown.Task }
+		);
+
+		SemaphoreSlim startLock = client.Composition.StartLock;
+
+		startLock.Wait(TestContext.CancellationToken);
+
+		Task disposeTask = Task.CompletedTask;
+		LanguageServerStartupResult result;
+
+		try
+		{
+			Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
+
+			// The teardown is parked at its first step, so the client counts as disposed while its lifetime token is not canceled
+			// yet. The waiter that takes the gate in this window meets the disposal after the gate, where the entry checks are past.
+			disposeTask = client.DisposeAsync().AsTask();
+
+			startLock.Release();
+
+			result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			// A failure above must not leave the teardown parked, because the disposal of the client waits for it.
+			releaseTeardown.TrySetResult(true);
+		}
+
+		await disposeTask.ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.Exception, "A disposal that ends the call is not a startup failure.");
+	}
+
+	[TestMethod]
 	public async Task EnsureStartedAsync_WhenDisposalAlreadyBegan_DoesNotReportReadySuccess()
 	{
 		var releaseTeardown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -226,13 +271,22 @@ public sealed partial class LanguageServerClientTests
 		// this test asserts on are still in place.
 		Task disposeTask = client.DisposeAsync().AsTask();
 
-		Assert.IsTrue(client.IsReady, "Readiness must still be visible immediately after disposal begins.");
+		try
+		{
+			Assert.IsTrue(client.IsReady, "Readiness must still be visible immediately after disposal begins.");
 
-		await Assert
-			.ThrowsExactlyAsync<ObjectDisposedException>(async () => await client.EnsureStartedAsync(CancellationToken.None).ConfigureAwait(false))
-			.ConfigureAwait(false);
+			await Assert
+				.ThrowsExactlyAsync<ObjectDisposedException>(
+					async () => await client.EnsureStartedAsync(CancellationToken.None).ConfigureAwait(false)
+				)
+				.ConfigureAwait(false);
+		}
+		finally
+		{
+			// A failed assertion must not leave the teardown parked, because the disposal of the client waits for it.
+			releaseTeardown.TrySetResult(true);
+		}
 
-		releaseTeardown.TrySetResult(true);
 		await disposeTask.ConfigureAwait(false);
 	}
 

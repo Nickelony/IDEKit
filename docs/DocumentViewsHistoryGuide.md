@@ -234,7 +234,7 @@ presenter.Resolved += (_, _) => review.Dispose(); // every hunk is decided
 ```
 
 - **The editor keeps its text, its caret and its undo history.** The lines of a hunk that the editor holds are
-  tinted, and the lines that it does not hold stand above them as a read-only block that no caret or selection
+  tinted, and the lines that it does not hold stand next to them as a read-only block that no caret or selection
   enters.
 - **Which lines the editor holds follows the kind of change.** An applied change leaves the added lines in the
   editor and shows the removed lines in the block. A proposal leaves the lines it would replace in the editor

@@ -20,7 +20,10 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// The selected text, cut to <see cref="EditorContextOptions.MaxSelectedTextCharacters"/>; empty when nothing is
 /// selected or the options expose none.
 /// </param>
-/// <param name="SelectedTextTruncated">Whether <paramref name="SelectedText"/> is shorter than the selection.</param>
+/// <param name="SelectedTextTruncated">
+/// Whether <paramref name="SelectedText"/> was cut to <see cref="EditorContextOptions.MaxSelectedTextCharacters"/>;
+/// <see langword="false"/> when the options expose no selected text.
+/// </param>
 /// <param name="FirstVisibleLineIndex">
 /// The zero-based first line the editor shows, or <see langword="null"/> when it has not been laid out.
 /// </param>

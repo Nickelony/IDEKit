@@ -158,8 +158,8 @@ public sealed class StreamedMarkdown
 	/// </summary>
 	/// <remarks>
 	/// The answer can turn <see langword="true"/> while the text arrives, and never goes back. A line that only looks
-	/// like a definition, such as an indented code line, counts too, because rendering the whole text as one document
-	/// is harmless.
+	/// like a definition, such as one that continues a paragraph, counts too, because rendering the whole text
+	/// as one document is harmless.
 	/// </remarks>
 	public bool HasDefinitions { get; private set; }
 

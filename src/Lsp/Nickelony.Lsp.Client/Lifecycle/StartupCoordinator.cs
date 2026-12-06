@@ -128,7 +128,10 @@ internal sealed class StartupCoordinator
 
 		try
 		{
-			_lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
+			// A disposal that began while this call waited for the gate leaves nothing to start, and the teardown owns every session
+			// by then, so the call is not ready and reports no failure, as the waiter above does.
+			if (_lifetime.IsDisposed)
+				return LanguageServerStartupResult.NotReady;
 
 			// A caller that waited behind a start that succeeded reports that session instead of replacing it.
 			if (_state.IsReady)

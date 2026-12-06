@@ -285,7 +285,8 @@ public static class CodeEditorEditingExtensions
 	/// </exception>
 	/// <remarks>
 	/// The edits are the ones <see cref="TextIncrementalEditCalculator.ComputeHunkEdits"/> computes:
-	/// one per changed run of lines, each trimmed to the characters that differ, and applied as one batch.
+	/// one per changed line, or per changed run of lines that adds or removes lines,
+	/// each trimmed to the characters that differ, and applied as one batch.
 	/// A caret or a selection that no edit replaces keeps its place, also between two edits, and one inside a replaced
 	/// span moves to the end of the line that has the caret's old line number. A change that rewrites many lines in place,
 	/// such as an undo of a conversion of the indentation, therefore leaves the caret and the selection on their text.

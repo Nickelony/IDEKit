@@ -495,6 +495,19 @@ streamed.
 Done when a completed message with a footnote and a fenced block shows the buttons of its hooks in both sample heads, and a test in
 each binding pins that the buttons call the hooks with the block's code.
 
+### EDITOR-297 - Count a definition inside a list item that the list indents past three spaces
+**Value 25 · S · fix · Nickelony.CodeKit.Chat**
+
+`StreamedMarkdown.HasDefinitions` tells a view that a message defines a link reference or a footnote, so the view
+renders the whole text as one document after the message completes. The check of a definition line refuses any line
+that is indented four or more spaces, so a real definition inside a list item whose content starts at column 4 or
+later, such as one under `1.  item`, never sets the flag, and a reference to it stays unresolved in the blocks that
+render alone. The case is rare in chat text, and no host has reported it. The fix reads the content column of the open
+list item and counts a line that is indented by that column plus at most three spaces.
+
+Done when a message with a definition under `1.  item` sets `HasDefinitions`, a line indented by four spaces outside a
+list item leaves `HasDefinitions` false, and a test pins each.
+
 ### THEMING-12 - Raise `Changed` from the Avalonia `MotionPreference` when the Windows setting changes
 **Value 20 · S · feature · Nickelony.Toolkit.Theming.Avalonia**
 

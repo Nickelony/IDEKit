@@ -505,6 +505,55 @@ public sealed class DocumentColorControllerTests
 	}
 
 	[TestMethod]
+	public void GetPresentationsAsync_DisposedWhileAPresenterThatIgnoresItsTokenRuns_AnswersNothing()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		var answerGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var provider = (PresentingProvider)host.Provider;
+
+		provider.BeforeAnswer = _ => answerGate.Task;
+
+		Task<IReadOnlyList<ColorPresentation>> presentations = controller.GetPresentationsAsync(
+			Color(),
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		controller.Dispose();
+		answerGate.SetResult();
+		host.Dispatcher.PumpUntil(() => presentations.IsCompleted);
+
+		Assert.IsTrue(presentations.IsCompletedSuccessfully);
+		Assert.IsEmpty(presentations.Result, "A disposed controller applies no presentation, so it offers none.");
+	}
+
+	[TestMethod]
+	public void GetPresentationsAsync_RetiredWhileThePresenterRuns_AnswersNothing()
+	{
+		using Host host = ShownHost(out DocumentColorController controller);
+
+		using (controller)
+		{
+			var answerGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			var provider = (PresentingProvider)host.Provider;
+
+			provider.BeforeAnswer = _ => answerGate.Task;
+
+			Task<IReadOnlyList<ColorPresentation>> presentations = controller.GetPresentationsAsync(
+				Color(),
+				cancellationToken: TestContext.CancellationToken
+			);
+
+			controller.HandleDocumentReplaced();
+			answerGate.SetResult();
+			host.Dispatcher.PumpUntil(() => presentations.IsCompleted);
+
+			Assert.IsTrue(presentations.IsCompletedSuccessfully);
+			Assert.IsEmpty(presentations.Result, "A retired controller applies no presentation, so it offers none.");
+		}
+	}
+
+	[TestMethod]
 	public async Task TryApplyPresentation_AnOlderQueryThatFinishesLast_DoesNotReplaceTheNewerOne()
 	{
 		using Host host = ShownHost(out DocumentColorController controller);

@@ -43,7 +43,10 @@ namespace Nickelony.CodeKit.ColorThemes;
 /// <see cref="WorkbenchColors"/> is the raw map, for a host that themes its own shell from the same file.
 /// </para>
 /// <para>
-/// The record compares its members by reference, as the compiler synthesizes the equality.
+/// The record equality is the one the compiler synthesizes: <see cref="Name"/> and <see cref="Kind"/>
+/// compare by value, <see cref="SemanticTokenStyles"/>, <see cref="EditorColors"/>,
+/// and <see cref="WorkbenchColors"/> by reference, and <see cref="TokenTheme"/> by its own record equality,
+/// which compares its rules by reference. Two themes read from the same file are therefore not equal.
 /// </para>
 /// </remarks>
 public sealed record ColorTheme(

@@ -131,15 +131,13 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </item>
 	/// <item>
 	/// <description>
-	/// A call that loaded the document and ends without an attached view closes it again, so no outcome
-	/// other than <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/> leaves a document tracked
-	/// that this call loaded.
+	/// A call that loaded the document and ends without an attached view closes it again, unless another view shows
+	/// it or a caller without a view opened it meanwhile.
 	/// </description>
 	/// </item>
 	/// </list>
 	/// <para>
-	/// A document that the store tracked before the call,
-	/// or that a caller without a view opened meanwhile, stays tracked. A missing view throws synchronously. The
+	/// A document that the store tracked before the call stays tracked. A missing view throws synchronously. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#reuse-and-closure">document views lifecycle guide</see>
 	/// lists the outcomes.
 	/// </para>

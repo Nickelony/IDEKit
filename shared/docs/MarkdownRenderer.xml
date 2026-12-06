@@ -76,8 +76,9 @@
 			<para>
 			  Unlike <see cref="MarkdownRenderer.CreateContent" />,
 			  the result is not wrapped in a viewer, so a host can present the same rendering in its own container
-			  and decide the selection, focus, and sizing behavior itself. Links are keyboard-reachable
-			  only when <see cref="MarkdownRenderOptions.AllowContentInteraction" /> is enabled,
+			  and decide the selection, focus, and sizing behavior itself. An activatable link is keyboard-reachable
+			  when <see cref="MarkdownRenderOptions.AllowLinkFocus" /> is <see langword="true" />, or when it is
+			  <see langword="null" /> and <see cref="MarkdownRenderOptions.AllowContentInteraction" /> is enabled,
 			  and embedded code blocks still follow <see cref="MarkdownRenderOptions.AllowCodeBlockSelection" />,
 			  <see cref="MarkdownRenderOptions.AllowScrolling" />, and
 			  <see cref="MarkdownRenderTheme.MaxVisibleCodeBlockLines" />; the rendering pipeline and code-block
@@ -119,7 +120,7 @@
 			  <item><description>Built-in resolution tries the language as a highlighting definition name with the supplied casing, then case-insensitively against the registered definition names, then as a file extension, and finally through the aliases configured in <see cref="MarkdownRenderOptions.HighlightingAliases" />, which default to an empty map.</description></item>
 			  <item><description>A definition the editor engine does not ship must be registered by the host or supplied through the custom highlighting installer.</description></item>
 			  <item><description>The displayed text has its line endings normalized to line feeds and its conventional final terminator removed; authored trailing blank lines are preserved.</description></item>
-			  <item><description>The editor is read-only and does not accept keyboard focus; mouse selection and drag-and-drop follow <see cref="MarkdownRenderOptions.AllowCodeBlockSelection" /> and are disabled by default.</description></item>
+			  <item><description>The editor is read-only and takes keyboard focus only as <see cref="MarkdownRenderOptions.CodeBlockFocus" /> allows, which by default it does not; mouse selection and drag-and-drop follow <see cref="MarkdownRenderOptions.AllowCodeBlockSelection" /> and are disabled by default.</description></item>
 			  <item><description>The returned editor is host-owned, so a host can change it afterwards; it is the extension point for hosts that render code outside tooltip content.</description></item>
 			</list>
 		</member>
