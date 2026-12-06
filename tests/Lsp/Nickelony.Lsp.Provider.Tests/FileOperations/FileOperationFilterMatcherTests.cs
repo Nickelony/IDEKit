@@ -15,7 +15,7 @@ public sealed class FileOperationFilterMatcherTests
 		bool? ignoreCase = null
 	) => new(scheme, new FileOperationPatternPayload(glob, matches, ignoreCase is { } ignore ? new FileOperationPatternOptionsPayload(ignore) : null));
 
-	private static FileOperationDescriptor File(string path, bool isFolder = false) => new(DocumentUri.FromLocalPath(path), isFolder);
+	private static FileOperationDescriptor File(string path, bool isFolder = false) => new(DocumentUri.FromLocalPath(path), IsFolder: isFolder);
 
 	private static string[] Select(FileOperationFilterPayload[] filters, params FileOperationDescriptor[] files)
 	{
