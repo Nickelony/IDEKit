@@ -391,7 +391,7 @@ public static class AutoClosingPlanner
 			return true;
 
 		// A configured set replaces the kind's default set; an empty set therefore admits no character
-		// besides whitespace and the end of the text.
+		// besides whitespace, the end of the text, and a string or comment boundary.
 		if (context.Options.AutoCloseBefore is { } autoCloseBefore)
 			return autoCloseBefore.Contains(nextCharacter);
 
