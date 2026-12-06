@@ -92,13 +92,21 @@ public sealed class SingleInstanceGateLockTests
 	public void Acquire_WithANullName_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => SingleInstanceGate.Acquire(null!));
 
 	[TestMethod]
-	public void Acquire_WithNoOptions_UsesTheDefaultOptions()
+	public void Acquire_WithNoOptions_OwnsTheNameAsTheDefaultOptionsDo()
 	{
 		string name = UniqueName();
 
 		using SingleInstanceGate withNull = TestGates.Acquire(name, options: null);
-		using SingleInstanceGate other = TestGates.Acquire(UniqueName(), SingleInstanceGateOptions.Default);
 
+		SingleInstanceAcquireResult second = SingleInstanceGate.Acquire(name, SingleInstanceGateOptions.Default);
+
+		Assert.AreEqual(SingleInstanceAcquireOutcome.AlreadyOwned, second.Outcome);
+		Assert.IsNull(second.Gate);
+	}
+
+	[TestMethod]
+	public void Default_OfTheGateOptions_SetsNoHook()
+	{
 		Assert.IsNull(SingleInstanceGateOptions.Default.HandleArguments);
 		Assert.IsNull(SingleInstanceGateOptions.Default.Dispatcher);
 		Assert.IsNull(SingleInstanceGateOptions.Default.HandleCloseRequestAsync);
