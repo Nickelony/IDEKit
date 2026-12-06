@@ -228,6 +228,9 @@ editor on a click or a drag. The facts that the signatures do not show:
   every line and not only the lines on screen.
 - **A line that the tokenizer has not reached paints in the plain color.** It stays plain until
   `LineColorsChanged` repaints it.
+- **The ruler has no `Dispose`, so a host unhooks the sources that outlive the editor.** The ruler subscribes to
+  its color source, its find controller and the sources of its tracks. Before the host drops the ruler, it sets
+  `ColorSource` and `FindController` to `null` and calls `ClearTracks`.
 
 ## Wheel zoom
 

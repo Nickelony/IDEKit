@@ -81,6 +81,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 /// The ruler subscribes to the editor and lives as long as it. The members run on the thread that owns the editor.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// The ruler is not <see cref="IDisposable"/>, as the margins of the package are not. A source that outlives the editor,
+/// such as a color source or a find controller that the host keeps, holds the ruler through its events, so before the host
+/// drops the ruler it sets <see cref="ColorSource"/> and <see cref="FindController"/> to <see langword="null"/> and calls
+/// <see cref="ClearTracks"/>. The setters and <see cref="ClearTracks"/> already unsubscribe from what they held.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public partial class OverviewRuler
