@@ -5,7 +5,7 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents a dynamic capability registration request from the language server.</summary>
 /// <param name="Registrations">
-/// The requested capability registrations. The options of <see cref="LspSerialization.ForMessages"/> skip a
+/// The requested capability registrations. The options of <c>LspSerialization.ForMessages</c> skip a
 /// <see langword="null"/> entry while they bind the list, and a default <see cref="JsonSerializerOptions"/> throws on it.
 /// </param>
 public readonly record struct CapabilityRegistrationParams(

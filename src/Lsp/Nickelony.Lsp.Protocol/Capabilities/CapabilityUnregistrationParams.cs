@@ -5,7 +5,7 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents a dynamic capability unregistration request from the language server.</summary>
 /// <param name="Unregistrations">
-/// The requested capability removals. The options of <see cref="LspSerialization.ForMessages"/> skip a
+/// The requested capability removals. The options of <c>LspSerialization.ForMessages</c> skip a
 /// <see langword="null"/> entry while they bind the list, and a default <see cref="JsonSerializerOptions"/> throws on it.
 /// </param>
 /// <remarks>
