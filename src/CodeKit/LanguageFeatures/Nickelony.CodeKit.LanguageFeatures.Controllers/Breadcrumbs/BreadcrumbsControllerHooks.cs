@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.Text;
 
@@ -17,8 +18,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 /// which the controller calls once, from <see cref="BreadcrumbsController.Dispose"/>.
 /// </param>
 /// <remarks>
-/// The controller runs every hook on its dispatcher thread. A hook should not throw: a failure that escapes
-/// one is contained and logged. The controller rejects a <see cref="ShowSegments"/> or <see cref="MoveCaretTo"/>
+/// The controller has no dispatcher: it runs a hook on the thread that constructs it, that calls
+/// <see cref="BreadcrumbsController.HandleCaretMoved"/>, <see cref="BreadcrumbsController.Pick"/> or
+/// <see cref="BreadcrumbsController.Dispose"/>, or that raises <see cref="DocumentSymbolController.Changed"/>, which is
+/// the dispatcher thread when the symbol controller is used as documented. A hook should not throw: a failure that
+/// escapes one is contained and logged. The controller rejects a <see cref="ShowSegments"/> or <see cref="MoveCaretTo"/>
 /// that is <see langword="null"/>.
 /// </remarks>
 public readonly record struct BreadcrumbsControllerHooks(
