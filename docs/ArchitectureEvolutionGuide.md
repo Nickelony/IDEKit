@@ -47,11 +47,11 @@ supports. Where a default cannot be written, the new member goes on a sibling in
 
 ### Growth routes
 
-Each kind of public type has one route for new members. The remarks of an interface that a host implements, and of
-an enum or code set that a host branches on, state its route in one sentence, so a reader of the type needs no
-guide: an interface says that a member added after 1.0 arrives as a default interface member, and an enum says
-whether it can grow. A host that meets an outcome it does not know reads it as not done. Other remarks state a rule
-of their own only where the type differs from the route below.
+Each kind of public type has one route for new members. The remarks of every public interface and every public enum,
+and of a code set that a host branches on, state its route in one sentence, so a reader of the type needs no guide: an
+interface says how a member added after 1.0 arrives, as a default interface member unless it names another route below,
+and an enum says whether it can grow. A host that meets an outcome it does not know reads it as not done. Other
+remarks state a rule of their own only where the type differs from the route below.
 
 - **Outcome enums.** Every public `...Outcome` enum can grow, so a host `switch` over one keeps a default
   branch, unless the enum's remarks say its set is closed by definition, as those of
