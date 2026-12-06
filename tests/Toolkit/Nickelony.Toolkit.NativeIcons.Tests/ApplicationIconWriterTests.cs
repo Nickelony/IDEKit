@@ -1,4 +1,6 @@
+using System.Buffers.Binary;
 using System.Diagnostics;
+using System.Reflection.PortableExecutable;
 using System.Text;
 using Nickelony.Toolkit.NativeIcons.Platform;
 
@@ -314,6 +316,38 @@ public sealed class ApplicationIconWriterTests
 		);
 
 		Assert.AreEqual(IconTargetOutcome.NoResourceSection, result.Targets.Single().Outcome);
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_AResourceDirectoryThatDoesNotStartItsSection_ReportsUnsupportedExecutableAndKeepsTheFile()
+	{
+		using var directory = new TemporaryFolder("icons-all-");
+		string executable = directory.GetFilePath("PLAY.exe");
+		ResourceDirectory tree = PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1)]));
+		byte[] image = PeImageTestHelpers.Build(tree);
+
+		PEHeaders headers = PeImageTestHelpers.Headers(image);
+		SectionHeader section = headers.SectionHeaders.Single(header => header.Name == ".rsrc");
+
+		// The tree moves 0x10 bytes into its section, and the third entry of the data directory table, 16 bytes in, names it there.
+		byte[] moved = tree.Serialize((uint)(section.VirtualAddress + 0x10));
+		int resourceEntry = headers.PEHeaderStartOffset + 112 + 16;
+
+		Assert.IsLessThanOrEqualTo(section.SizeOfRawData, 0x10 + moved.Length);
+
+		moved.CopyTo(image.AsSpan(section.PointerToRawData + 0x10));
+		BinaryPrimitives.WriteInt32LittleEndian(image.AsSpan(resourceEntry), section.VirtualAddress + 0x10);
+
+		await File.WriteAllBytesAsync(executable, image, TestContext.CancellationToken);
+
+		ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(
+			new ApplicationIconRequest { Source = Source(256), ExecutablePath = executable },
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(IconTargetOutcome.UnsupportedExecutable, result.Targets.Single().Outcome, result.Targets.Single().Message);
+		Assert.Contains("does not start at the start of its section", result.Targets.Single().Message!);
+		Assert.AreSequenceEqual(image, await File.ReadAllBytesAsync(executable, TestContext.CancellationToken));
 	}
 
 	[TestMethod]
