@@ -30,9 +30,10 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <remarks>
 /// A factory
 /// left <see langword="null"/> selects the stock type: a <see cref="FileWatcher"/> over the watch specifications,
-/// and a <see cref="FileSnapshotTracker"/>, each with the path comparison
-/// of the platform and the logger of the supervisor. A host that observes another file view than the real file system
-/// supplies both factories, because the two must agree on it. The first start and a recovery report a missing root once
+/// and a <see cref="FileSnapshotTracker"/>, each with the <see cref="PathComparison"/> and the logger of the
+/// supervisor. A host that observes another file view than the real file system supplies both factories, because the
+/// two must agree on it, and a host that only compares paths by another rule sets <see cref="PathComparison"/> and
+/// keeps both stock types. The first start and a recovery report a missing root once
 /// through <see cref="FileWatchSupervisorHooks.ReportFailure"/> with the code <see cref="FileWatchFailureCodes.RootUnavailable"/>,
 /// whatever the <see cref="RootRetryInterval"/> says, and the interval only decides whether the supervisor starts again on
 /// its own.
@@ -46,4 +47,15 @@ public sealed record FileWatchSupervisorRequest(
 	TimeSpan? RootRetryInterval = null,
 	TimeProvider? TimeProvider = null,
 	FileWatcherOptions? WatcherOptions = null
-);
+)
+{
+	/// <summary>
+	/// The comparison that decides which paths are one file, which the stock watcher and the stock tracker share,
+	/// or <see langword="null"/> for the current platform's.
+	/// </summary>
+	/// <remarks>
+	/// A watcher or a tracker that a factory builds keeps its own comparison, so a host that supplies a factory passes
+	/// the comparison to the object that the factory creates.
+	/// </remarks>
+	public LocalPathComparisonPolicy? PathComparison { get; init; }
+}

@@ -342,8 +342,10 @@ and a `FileSnapshotTrackerFactory`. The two must agree on the file view, because
 the real file system produces a delta that does not match the changes of a substituted watcher.
 
 A `FileWatchSupervisorRequest` that leaves both factories `null` selects the stock `FileWatcher` and
-`FileSnapshotTracker`, each with the path comparison of the platform and the logger of the supervisor. The
-stock watcher takes the `FileWatcherOptions` of the request's `WatcherOptions`, or the defaults.
+`FileSnapshotTracker`, each with the logger of the supervisor and the `LocalPathComparisonPolicy` of the request's
+`PathComparison`, or the comparison of the platform when it is `null`. A host that only compares paths by its own
+rule sets `PathComparison` and keeps both stock types. The stock watcher takes the `FileWatcherOptions` of the
+request's `WatcherOptions`, or the defaults.
 
 A substituted watcher answers `IFileWatcher.Start` with a `FileWatcherStartResult`. Its
 `FileWatcherStartOutcome` is `Started` or `AlreadyRunning` for a watcher that runs, and `Disposed`,
