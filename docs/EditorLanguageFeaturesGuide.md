@@ -112,7 +112,9 @@ var marks = new WordDocumentHighlightProvider(new WordDocumentHighlightOptions {
   - The range of a symbol runs from the start of the line that holds its name to the start of the next symbol
     that is not deeper.
 - **`WordDocumentHighlightProvider` marks whole words.** A word that the text holds once marks nothing, and
-  every mark is of kind `Text`, because the text of a word cannot tell a read from a write.
+  every mark is of kind `Text`, because the text of a word cannot tell a read from a write. The scan runs on the
+  thread pool, like the scan of `WordCompletionProvider`, so the caret pause of a large document does not hold the
+  UI thread.
 - **Each pattern runs with its own match timeout.** A pattern that runs past its timeout ends its scan, and
   the answer keeps what that scan found by then.
 - **A language has one answerer.** A host gives a language its server or these providers and not both, because
