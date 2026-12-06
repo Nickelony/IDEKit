@@ -91,8 +91,39 @@ public sealed class LanguageServerFeatureProviderBaseTests
 		await provider.DisposeAsync();
 	}
 
+	[TestMethod]
+	public async Task DisposeAsync_ReachesASubclassThatOverridesOnlyDispose()
+	{
+		var provider = new DisposingFake();
+
+		await provider.DisposeAsync();
+
+		Assert.AreEqual(1, provider.DisposeCount);
+	}
+
+	[TestMethod]
+	public void Raise_WithoutEventData_Throws()
+	{
+		using var provider = new Fake();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => provider.RaiseDiagnosticsWithoutData());
+	}
+
+	private sealed class DisposingFake : LanguageServerFeatureProviderBase
+	{
+		internal int DisposeCount { get; private set; }
+
+		public override void Dispose()
+		{
+			DisposeCount++;
+			base.Dispose();
+		}
+	}
+
 	private sealed class Fake : LanguageServerFeatureProviderBase
 	{
+		internal void RaiseDiagnosticsWithoutData() => RaiseDiagnosticsChanged(null!);
+
 		internal void Raise()
 		{
 			RaiseCapabilitiesChanged();

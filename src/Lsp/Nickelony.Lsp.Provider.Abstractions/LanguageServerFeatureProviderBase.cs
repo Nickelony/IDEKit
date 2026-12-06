@@ -45,6 +45,15 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// a subclass that serves it implements the sibling itself. A feature that is added to the provider after 1.0 arrives as
 /// such a sibling, so this class keeps compiling and keeps its meaning.
 /// </para>
+/// <para>
+/// The members check no argument and observe no token. The exceptions that the inherited member docs list describe the
+/// contract that an override which serves the feature keeps, not what this class does.
+/// </para>
+/// <para>
+/// <see cref="DisposeAsync"/> calls <see cref="Dispose"/> by default, so a subclass with synchronous teardown overrides
+/// only <see cref="Dispose"/> and is released by <c>await using</c> and by a composite provider. A subclass with
+/// asynchronous teardown overrides both.
+/// </para>
 /// </remarks>
 public abstract class LanguageServerFeatureProviderBase : ILanguageServerFeatureProvider
 {
@@ -71,30 +80,66 @@ public abstract class LanguageServerFeatureProviderBase : ILanguageServerFeature
 
 	/// <summary>Raises <see cref="StartupFailed"/> with this provider as the sender.</summary>
 	/// <param name="eventArgs">The data of the event.</param>
-	protected void RaiseStartupFailed(StartupFailedEventArgs eventArgs) => StartupFailed?.Invoke(this, eventArgs);
+	/// <exception cref="ArgumentNullException"><paramref name="eventArgs"/> is <see langword="null"/>.</exception>
+	protected void RaiseStartupFailed(StartupFailedEventArgs eventArgs)
+	{
+		ArgumentNullException.ThrowIfNull(eventArgs);
+
+		StartupFailed?.Invoke(this, eventArgs);
+	}
 
 	/// <summary>Raises <see cref="WorkspaceFileWatchFailed"/> with this provider as the sender.</summary>
 	/// <param name="eventArgs">The data of the event.</param>
-	protected void RaiseWorkspaceFileWatchFailed(WorkspaceFileWatchFailedEventArgs eventArgs) => WorkspaceFileWatchFailed?.Invoke(this, eventArgs);
+	/// <exception cref="ArgumentNullException"><paramref name="eventArgs"/> is <see langword="null"/>.</exception>
+	protected void RaiseWorkspaceFileWatchFailed(WorkspaceFileWatchFailedEventArgs eventArgs)
+	{
+		ArgumentNullException.ThrowIfNull(eventArgs);
+
+		WorkspaceFileWatchFailed?.Invoke(this, eventArgs);
+	}
 
 	/// <summary>Raises <see cref="CapabilitiesChanged"/> with this provider as the sender.</summary>
 	protected void RaiseCapabilitiesChanged() => CapabilitiesChanged?.Invoke(this, EventArgs.Empty);
 
 	/// <summary>Raises <see cref="DiagnosticsChanged"/> with this provider as the sender.</summary>
 	/// <param name="eventArgs">The data of the event.</param>
-	protected void RaiseDiagnosticsChanged(DiagnosticsChangedEventArgs eventArgs) => DiagnosticsChanged?.Invoke(this, eventArgs);
+	/// <exception cref="ArgumentNullException"><paramref name="eventArgs"/> is <see langword="null"/>.</exception>
+	protected void RaiseDiagnosticsChanged(DiagnosticsChangedEventArgs eventArgs)
+	{
+		ArgumentNullException.ThrowIfNull(eventArgs);
+
+		DiagnosticsChanged?.Invoke(this, eventArgs);
+	}
 
 	/// <summary>Raises <see cref="SemanticTokensChanged"/> with this provider as the sender.</summary>
 	/// <param name="eventArgs">The data of the event.</param>
-	protected void RaiseSemanticTokensChanged(SemanticTokensChangedEventArgs eventArgs) => SemanticTokensChanged?.Invoke(this, eventArgs);
+	/// <exception cref="ArgumentNullException"><paramref name="eventArgs"/> is <see langword="null"/>.</exception>
+	protected void RaiseSemanticTokensChanged(SemanticTokensChangedEventArgs eventArgs)
+	{
+		ArgumentNullException.ThrowIfNull(eventArgs);
+
+		SemanticTokensChanged?.Invoke(this, eventArgs);
+	}
 
 	/// <summary>Raises <see cref="WorkspaceDiagnosticsChanged"/> with this provider as the sender.</summary>
 	/// <param name="eventArgs">The data of the event.</param>
-	protected void RaiseWorkspaceDiagnosticsChanged(WorkspaceDiagnosticsChangedEventArgs eventArgs) => WorkspaceDiagnosticsChanged?.Invoke(this, eventArgs);
+	/// <exception cref="ArgumentNullException"><paramref name="eventArgs"/> is <see langword="null"/>.</exception>
+	protected void RaiseWorkspaceDiagnosticsChanged(WorkspaceDiagnosticsChangedEventArgs eventArgs)
+	{
+		ArgumentNullException.ThrowIfNull(eventArgs);
+
+		WorkspaceDiagnosticsChanged?.Invoke(this, eventArgs);
+	}
 
 	/// <summary>Raises <see cref="FeatureRefreshRequested"/> with this provider as the sender.</summary>
 	/// <param name="eventArgs">The data of the event.</param>
-	protected void RaiseFeatureRefreshRequested(FeatureRefreshRequestedEventArgs eventArgs) => FeatureRefreshRequested?.Invoke(this, eventArgs);
+	/// <exception cref="ArgumentNullException"><paramref name="eventArgs"/> is <see langword="null"/>.</exception>
+	protected void RaiseFeatureRefreshRequested(FeatureRefreshRequestedEventArgs eventArgs)
+	{
+		ArgumentNullException.ThrowIfNull(eventArgs);
+
+		FeatureRefreshRequested?.Invoke(this, eventArgs);
+	}
 
 	/// <inheritdoc/>
 	public virtual bool IsAvailable => false;
@@ -316,7 +361,9 @@ public abstract class LanguageServerFeatureProviderBase : ILanguageServerFeature
 	/// <inheritdoc/>
 	public virtual ValueTask DisposeAsync()
 	{
+		Dispose();
 		GC.SuppressFinalize(this);
+
 		return ValueTask.CompletedTask;
 	}
 }
