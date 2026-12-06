@@ -55,10 +55,10 @@ Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetTitle
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetTitle.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.<Clone>$() -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions!
-Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.BottomSpansFullWidth.get -> bool
-Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.BottomSpansFullWidth.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.EditorAvalonDockPresenterOptions() -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.Equals(Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions? other) -> bool
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.SpanBottomFullWidth.get -> bool
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.SpanBottomFullWidth.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys
 override Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.GetHashCode() -> int

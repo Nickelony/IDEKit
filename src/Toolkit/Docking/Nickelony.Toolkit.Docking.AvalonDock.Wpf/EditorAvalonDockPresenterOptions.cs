@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A host passes <c>new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true }</c>, or nothing for
+/// A host passes <c>new EditorAvalonDockPresenterOptions { SpanBottomFullWidth = true }</c>, or nothing for
 /// <see cref="Default"/>. The presenter reads an option when it places a panel.
 /// </para>
 /// <para>
@@ -35,5 +35,5 @@ public sealed record EditorAvalonDockPresenterOptions
 	/// <see cref="EditorAvalonDockPresenter.CapturePanels"/> writes.
 	/// </para>
 	/// </remarks>
-	public bool BottomSpansFullWidth { get; init; }
+	public bool SpanBottomFullWidth { get; init; }
 }

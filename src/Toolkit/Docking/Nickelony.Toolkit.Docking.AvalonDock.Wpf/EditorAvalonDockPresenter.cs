@@ -126,7 +126,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		_root = Root.Layout;
 		_target = new AvalonDockEditorTarget(Root, hooks);
-		_panels = new AvalonDockPanelLayout(Root, _target.Area, (options ?? EditorAvalonDockPresenterOptions.Default).BottomSpansFullWidth);
+		_panels = new AvalonDockPanelLayout(Root, _target.Area, (options ?? EditorAvalonDockPresenterOptions.Default).SpanBottomFullWidth);
 
 		_target.WindowCreated = control => HandleWindowCreated(this, new LayoutFloatingWindowControlCreatedEventArgs(control));
 

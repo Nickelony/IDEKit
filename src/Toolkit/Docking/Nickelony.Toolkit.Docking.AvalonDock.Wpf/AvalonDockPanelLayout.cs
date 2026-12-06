@@ -19,14 +19,14 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 /// A panel stands on the edge its <see cref="DockedPanel.Side"/>
 /// names until the user moves it. The frame is a row of the left pane, the center and the right pane,
 /// and the center is a column of the editor area and the bottom pane. With
-/// <see cref="EditorAvalonDockPresenterOptions.BottomSpansFullWidth"/> the frame is a column instead: the row of the left
+/// <see cref="EditorAvalonDockPresenterOptions.SpanBottomFullWidth"/> the frame is a column instead: the row of the left
 /// pane, the editor area and the right pane above the bottom pane. AvalonDock owns the rest: the user floats, hides,
 /// auto-hides and resizes a panel, and the serializer keeps that. A restore reattaches the content of each panel
 /// by its id, drops what the application does not offer, recreates the panels that the saved layout lacks,
 /// and sets the minimum sizes again, because the application owns them.
 /// </para>
 /// </remarks>
-internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutDocumentPaneGroup> getArea, bool bottomSpansFullWidth)
+internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutDocumentPaneGroup> getArea, bool spanBottomFullWidth)
 {
 	private readonly List<DockedPanel> _panels = [];
 
@@ -287,7 +287,7 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 	}
 
 	// A layout that holds a full-width bottom already keeps it, whatever the option says, so a restore of such a layout never breaks its frame.
-	private LayoutPanel BottomHost() => bottomSpansFullWidth || FrameRow() is not null ? Frame() : Center();
+	private LayoutPanel BottomHost() => spanBottomFullWidth || FrameRow() is not null ? Frame() : Center();
 
 	// The row above the bottom pane of a frame whose bottom pane spans the whole width, or null while the layout has no such frame.
 	private LayoutPanel? FrameRow()

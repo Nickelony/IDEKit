@@ -74,7 +74,7 @@ public sealed class AvalonDockPanelLayoutTests
 	[TestMethod]
 	public async Task ByDefault_TheBottomPaneStandsUnderTheEditorColumnOnly()
 	{
-		Assert.IsFalse(EditorAvalonDockPresenterOptions.Default.BottomSpansFullWidth);
+		Assert.IsFalse(EditorAvalonDockPresenterOptions.Default.SpanBottomFullWidth);
 
 		await using var scene = new AvalonDockTestHost(show: false);
 
@@ -92,9 +92,9 @@ public sealed class AvalonDockPanelLayoutTests
 	}
 
 	[TestMethod]
-	public async Task WithBottomSpansFullWidth_TheBottomPaneStandsUnderTheLeftEditorAndRightPanes()
+	public async Task WithSpanBottomFullWidth_TheBottomPaneStandsUnderTheLeftEditorAndRightPanes()
 	{
-		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true });
+		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { SpanBottomFullWidth = true });
 
 		DockedPanel output = Panel("output", DockedPanelSide.Bottom);
 
@@ -117,9 +117,9 @@ public sealed class AvalonDockPanelLayoutTests
 	}
 
 	[TestMethod]
-	public async Task WithBottomSpansFullWidth_AFrameWithNoBottomPanelIsTheOrdinaryRow()
+	public async Task WithSpanBottomFullWidth_AFrameWithNoBottomPanelIsTheOrdinaryRow()
 	{
-		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true });
+		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { SpanBottomFullWidth = true });
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 		scene.Presenter.AddPanel(Panel("inspector", DockedPanelSide.Right));
@@ -129,9 +129,9 @@ public sealed class AvalonDockPanelLayoutTests
 	}
 
 	[TestMethod]
-	public async Task WithBottomSpansFullWidth_APanelAddedLaterStillStandsInTheRowOrUnderIt()
+	public async Task WithSpanBottomFullWidth_APanelAddedLaterStillStandsInTheRowOrUnderIt()
 	{
-		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true });
+		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { SpanBottomFullWidth = true });
 
 		scene.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
 		scene.Presenter.AddPanel(Panel("explorer"));
@@ -150,7 +150,7 @@ public sealed class AvalonDockPanelLayoutTests
 	[TestMethod]
 	public async Task AFullWidthFrame_SurvivesARestore_AndKeepsTakingPanelsThatTheTextLacks()
 	{
-		var fullWidth = new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true };
+		var fullWidth = new EditorAvalonDockPresenterOptions { SpanBottomFullWidth = true };
 
 		await using var scene = new AvalonDockTestHost(show: false, options: fullWidth);
 
@@ -178,7 +178,7 @@ public sealed class AvalonDockPanelLayoutTests
 	[TestMethod]
 	public async Task AHiddenBottomPanel_ComesBackInTheFullWidthFrame()
 	{
-		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true });
+		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { SpanBottomFullWidth = true });
 
 		DockedPanel output = Panel("output", DockedPanelSide.Bottom);
 

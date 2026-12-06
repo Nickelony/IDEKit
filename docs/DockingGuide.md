@@ -273,7 +273,7 @@ window.Content = dock.Root;
   saves the text beside the `EditorLayoutState` of `EditorLayout.Capture`.
 - **The bottom pane stands under the editor column, or under the whole frame.** By default the frame is a row of the
   left panes, a column of the editor area above the bottom pane, and the right panes. A host that wants the frame of
-  most IDEs passes `new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true }`, which makes the frame a
+  most IDEs passes `new EditorAvalonDockPresenterOptions { SpanBottomFullWidth = true }`, which makes the frame a
   column of the row of the left panes, the editor area and the right panes, above the bottom pane. The presenter makes
   the frame when the first bottom panel is added, and `RestorePanels` keeps the frame of the text it loads, so a host
   never rewrites that text to change the frame.
