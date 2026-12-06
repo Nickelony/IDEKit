@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using Avalonia.Input;
@@ -113,7 +115,7 @@ public static class InlineCompletionControllerFactory
 		TextDocument? document = null;
 
 		void HandleDocumentTextChanged(object? sender, DocumentChangeEventArgs e) =>
-			controller?.HandleTextChanged(e.Offset, e.RemovalLength, e.InsertedText.Text);
+			controller?.HandleTextChanged(new TextIncrementalEdit(new TextRange(e.Offset, e.RemovalLength), e.InsertedText.Text));
 
 		// The caret of a typed character moves before or after the edit is reported, so the move is judged on a later turn.
 		void HandleCaretPositionChanged(object? sender, EventArgs e) => dispatcher.Post(() => controller?.HandleCaretMoved());

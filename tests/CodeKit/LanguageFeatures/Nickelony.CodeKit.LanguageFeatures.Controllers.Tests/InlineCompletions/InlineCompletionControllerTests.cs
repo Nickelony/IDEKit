@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 using Nickelony.CodeKit.LanguageFeatures.InlineCompletions;
 using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -299,6 +300,28 @@ public sealed class InlineCompletionControllerTests
 	}
 
 	[TestMethod]
+	public void AnEditThatReplacesTextAtTheCaret_RemovesTheSuggestion_EvenWhenItsTextContinuesIt()
+	{
+		using var host = new Host { Text = "fo", Caret = 2 };
+		using InlineCompletionController controller = host.Create();
+
+		host.Provider.Answer = [Item("for", new TextRange(0, 2))];
+		host.Ask(controller);
+
+		// The range of the edit has a length, so the edit removed a character, and it is no continuation of the shown text.
+		host.Text = "fr";
+		controller.HandleTextChanged(new TextIncrementalEdit(new TextRange(1, 1), "r"));
+		host.Caret = 2;
+		controller.HandleCaretMoved();
+
+		Assert.IsNull(controller.Current);
+
+		host.Dispatcher.Advance(s_debounceDelay);
+
+		Assert.HasCount(2, host.Provider.Requests);
+	}
+
+	[TestMethod]
 	public void AnEditElsewhere_AndACaretMoveToAnotherPlace_RemoveTheSuggestion()
 	{
 		using var host = new Host { Text = "fo\nbar", Caret = 2 };
@@ -317,7 +340,7 @@ public sealed class InlineCompletionControllerTests
 
 		Assert.IsNotNull(controller.Current);
 
-		controller.HandleTextChanged(offset: 3, removedLength: 0, insertedText: "z");
+		controller.HandleTextChanged(new TextIncrementalEdit(new TextRange(3, 0), "z"));
 
 		Assert.IsNull(controller.Current);
 	}
@@ -709,7 +732,7 @@ public sealed class InlineCompletionControllerTests
 					Text = Text[..range.Offset] + text + Text[range.EndOffset..];
 					Caret = range.Offset + text.Length;
 
-					_reportsTo?.HandleTextChanged(range.Offset, range.Length, text);
+					_reportsTo?.HandleTextChanged(new TextIncrementalEdit(range, text));
 				},
 
 				Detach = () => DetachCount++,
@@ -747,7 +770,7 @@ public sealed class InlineCompletionControllerTests
 			Text = Text[..offset] + text + Text[offset..];
 			Caret = offset + text.Length;
 
-			controller.HandleTextChanged(offset, 0, text);
+			controller.HandleTextChanged(new TextIncrementalEdit(new TextRange(offset, 0), text));
 			controller.HandleCaretMoved();
 		}
 

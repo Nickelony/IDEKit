@@ -47,8 +47,9 @@ using InlineCompletionController suggestions = InlineCompletionControllerFactory
   host recreates it, as the [language-features
   guide](EditorLanguageFeaturesGuide.md#one-controller-per-document) says.
 - A host with its own editor drives `InlineCompletionController` directly: it supplies the text, the caret and
-  the display through `InlineCompletionControllerHooks`, and reports each edit with `HandleTextChanged` and
-  each caret move on a later dispatcher turn with `HandleCaretMoved`.
+  the display through `InlineCompletionControllerHooks`, and reports each edit with `HandleTextChanged`, which takes the
+  `TextIncrementalEdit` of the edit as `LinkedEditingController` does, and each caret move on a later dispatcher turn with
+  `HandleCaretMoved`.
 
 ## Code lenses
 

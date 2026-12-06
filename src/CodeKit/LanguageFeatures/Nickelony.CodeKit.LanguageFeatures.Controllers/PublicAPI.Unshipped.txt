@@ -1099,7 +1099,7 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletio
 Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.HandleCaretMoved() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.HandleDocumentReplaced() -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.HandleTextChanged(int offset, int removedLength, string! insertedText) -> void
+Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.HandleTextChanged(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit change) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.InlineCompletionController(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.LanguageFeatures.InlineCompletions.IInlineCompletionProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerHooks! hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.IsEnabled.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions.InlineCompletionController.IsEnabled.set -> void
