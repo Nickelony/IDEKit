@@ -1054,6 +1054,21 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Editor: LanguageConfigurationReadResult",
+			"scenario: A host that reads a language configuration that a user edits branches on the configuration or the issue of the result (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LanguageManifestReadResult",
+			"scenario: A host that reads the manifest of an extension that a user adds branches on the definitions or the issue of the result (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LanguageReadIssue",
+			"scenario: A host reports the member and the caught exception of a language file that it could not read from the issue of the result (EditorGuide)."
+		),
+
+		(
 			"CodeKit.Editor: ContinuationMarkerProbe",
 			"scenario: A host that joins continued lines (Visual Basic _ , MATLAB ...) asks whether the code of a line ends with the marker, comments ignored (EditorGuide)."
 		),

@@ -51,7 +51,7 @@ public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 		string? languageId = null,
 		Func<bool>? isDirty = null
 	)
-		: this(editor, Constant(documentUri), isActive, languageId, isDirty) { }
+		: this(editor, Constant(documentUri ?? throw new ArgumentNullException(nameof(documentUri))), isActive, languageId, isDirty) { }
 
 	/// <param name="editor">The editor whose view the document captures.</param>
 	/// <param name="documentUri">
@@ -153,12 +153,7 @@ public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 		_editor.ScrollChanged -= HandleEditorChanged;
 	}
 
-	private static Func<DocumentUri> Constant(DocumentUri documentUri)
-	{
-		ArgumentNullException.ThrowIfNull(documentUri);
-
-		return () => documentUri;
-	}
+	private static Func<DocumentUri> Constant(DocumentUri documentUri) => () => documentUri;
 
 	private void HandleEditorChanged(object? sender, EventArgs e) => Changed?.Invoke(this, EventArgs.Empty);
 }

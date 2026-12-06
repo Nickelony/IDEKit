@@ -17,7 +17,7 @@ public sealed record LanguageReadIssue(string Message, string Member)
 	/// <summary>
 	/// The exception that the reader caught and turned into this issue, such as the <see cref="System.Text.Json.JsonException"/>
 	/// of text that is not JSON or the <see cref="ArgumentException"/> of a pattern that .NET rejects, or
-	/// <see langword="null"/> when the member simply has the wrong shape.
+	/// <see langword="null"/> when the member has the wrong shape.
 	/// </summary>
 	/// <remarks>
 	/// The property is not a positional parameter, so the constructor and <c>Deconstruct</c> keep their shape.
