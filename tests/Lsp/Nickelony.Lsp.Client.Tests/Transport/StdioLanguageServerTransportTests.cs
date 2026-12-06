@@ -85,14 +85,14 @@ public sealed class StdioLanguageServerTransportTests
 
 	[TestMethod]
 	[Timeout(30_000, CooperativeCancellation = true)]
-	public async Task ConnectAsync_LaunchesWithTheArgumentsAndEnvironmentVariablesOfTheOptions()
+	public async Task ConnectAsync_LaunchesWithTheArgumentsAndEnvironmentVariablesOfTheLaunchSettings()
 	{
 		(string fileName, string[] arguments) = CreateLongRunningCommand();
 
 		var transport = new StdioLanguageServerTransport(
 			fileName,
 
-			new LanguageServerLaunchOptions
+			launch: new LanguageServerLaunchOptions
 			{
 				ArgumentList = arguments,
 				EnvironmentVariables = new Dictionary<string, string> { ["LS_TEST_VARIABLE"] = "ls-test-value" },

@@ -19,10 +19,10 @@ namespace Nickelony.Lsp.Client;
 public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 {
 	private readonly string _serverExecutablePath;
-	private readonly LanguageServerLaunchOptions _options;
+	private readonly LanguageServerLaunchOptions _launch;
 
 	/// <param name="serverExecutablePath">The language-server executable path.</param>
-	/// <param name="options">
+	/// <param name="launch">
 	/// The launch settings, or <see langword="null"/> for <see cref="LanguageServerLaunchOptions.Default"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
@@ -31,12 +31,12 @@ public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 	/// <exception cref="ArgumentException">
 	/// <paramref name="serverExecutablePath"/> is empty or whitespace-only.
 	/// </exception>
-	public StdioLanguageServerTransport(string serverExecutablePath, LanguageServerLaunchOptions? options = null)
+	public StdioLanguageServerTransport(string serverExecutablePath, LanguageServerLaunchOptions? launch = null)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(serverExecutablePath);
 
 		_serverExecutablePath = serverExecutablePath;
-		_options = options ?? LanguageServerLaunchOptions.Default;
+		_launch = launch ?? LanguageServerLaunchOptions.Default;
 	}
 
 	/// <inheritdoc/>
@@ -59,7 +59,7 @@ public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		Process process = ServerProcessLauncher.Start(_serverExecutablePath, _options, request.Logger);
+		Process process = ServerProcessLauncher.Start(_serverExecutablePath, _launch, request.Logger);
 
 		return Task.FromResult<ILanguageServerConnection>(new StdioLanguageServerConnection(process));
 	}
