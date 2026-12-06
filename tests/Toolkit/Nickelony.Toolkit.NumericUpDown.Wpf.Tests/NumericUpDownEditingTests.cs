@@ -390,7 +390,7 @@ public sealed class NumericUpDownEditingTests
 		using IDisposable scope = WpfToolkitTestHost.Realize(field);
 
 		Assert.IsFalse(field.HandleWheel(120, ModifierKeys.None));
-		Assert.IsFalse(new NumericUpDown().HandleWheel(0, ModifierKeys.None));
+		Assert.IsFalse(new NumericUpDown { RequireFocusForMouseWheel = false }.HandleWheel(0, ModifierKeys.None));
 		Assert.AreEqual(10.0, field.Value);
 	}
 
@@ -404,6 +404,21 @@ public sealed class NumericUpDownEditingTests
 		Assert.IsFalse(field.IsKeyboardFocusWithin);
 		Assert.IsFalse(field.HandleWheel(120, ModifierKeys.None));
 		Assert.AreEqual(10.0, field.Value);
+	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void TheWheel_ByDefault_StepsAFieldThatHoldsTheKeyboardFocus()
+	{
+		var field = new NumericUpDown { Value = 10.0 };
+
+		using HostWindow window = WpfToolkitTestHost.ShowInHostWindow(field);
+
+		Focus(field.InputPart!);
+
+		Assert.IsTrue(field.IsKeyboardFocusWithin);
+		Assert.IsTrue(field.HandleWheel(120, ModifierKeys.None));
+		Assert.AreEqual(11.0, field.Value);
 	}
 
 	[TestMethod]
@@ -531,6 +546,13 @@ public sealed class NumericUpDownEditingTests
 		LoseFocusTo(field, new ContextMenu { PlacementTarget = new Button() });
 
 		Assert.AreEqual(10.0, field.Value);
+	}
+
+	// The session may give a hosted window no keyboard focus, which is the environment and not the field.
+	private static void Focus(UIElement part)
+	{
+		if (!part.Focus() || !part.IsKeyboardFocusWithin)
+			Assert.Inconclusive("The test session gives no keyboard focus to a field of a hosted window.");
 	}
 
 	private static void LoseFocusTo(NumericUpDown field, IInputElement newFocus) =>
