@@ -50,7 +50,8 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// <description>
 /// Every await of <see cref="WriteAsync"/> and <see cref="WriteStreamAsync"/> resumes without the context of the caller
 /// (<c>ConfigureAwait(false)</c>), and the delays of the retries are bounded, so a synchronous caller may block
-/// on the task without a deadlock, as long as a callback that it passes does not wait for the blocked thread.
+/// on the task without a deadlock, as long as a callback that it passes does not wait for the blocked thread,
+/// such as by an await that resumes on the context of the caller.
 /// </description>
 /// </item>
 /// </list>
