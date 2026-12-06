@@ -20,6 +20,9 @@ public static class InfoPlistDocumentTypeBuilder
 	/// </param>
 	/// <param name="requests">The associations to declare.</param>
 	/// <returns>The plist elements as text, to place inside the top-level <c>dict</c> of the plist.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="typeIdentifierPrefix"/> or <paramref name="requests"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// The arguments are one of the following:
 	/// <list type="bullet">
@@ -29,7 +32,7 @@ public static class InfoPlistDocumentTypeBuilder
 	/// <paramref name="typeIdentifierPrefix"/> holds a character other than a letter, a digit, <c>.</c> or <c>-</c>.
 	/// </description>
 	/// </item>
-	/// <item><description><paramref name="requests"/> is empty.</description></item>
+	/// <item><description><paramref name="requests"/> is empty or holds a <see langword="null"/> request.</description></item>
 	/// </list>
 	/// </exception>
 	public static string Build(string typeIdentifierPrefix, IEnumerable<FileAssociationRequest> requests)
