@@ -675,13 +675,13 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <remarks>
 	/// The composite is loading while a member is, and holds no load after disposal.
 	/// </remarks>
-	public bool IsLoading => !_set.IsClosed && _set.Members.Any(static member => member.IsLoading);
+	bool IWorkspaceSymbolReadiness.IsLoading => !_set.IsClosed && _set.Members.Any(static member => member.IsLoading);
 
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The wait ends when every member has finished loading. A member that throws counts as loaded.
 	/// </remarks>
-	public async Task WaitUntilLoadedAsync(CancellationToken cancellationToken = default)
+	async Task IWorkspaceSymbolReadiness.WaitUntilLoadedAsync(CancellationToken cancellationToken)
 	{
 		await _set.CollectAsync(
 				documentUri: null,

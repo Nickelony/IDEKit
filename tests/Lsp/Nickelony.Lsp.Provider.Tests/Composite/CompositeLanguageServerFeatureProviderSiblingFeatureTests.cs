@@ -446,9 +446,11 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([ready, loading]);
 
-		Assert.IsTrue(composite.IsLoading);
+		IWorkspaceSymbolReadiness readiness = composite;
 
-		Task wait = composite.WaitUntilLoadedAsync(TestContext.CancellationToken);
+		Assert.IsTrue(readiness.IsLoading);
+
+		Task wait = readiness.WaitUntilLoadedAsync(TestContext.CancellationToken);
 
 		Assert.IsFalse(wait.IsCompleted);
 
@@ -456,7 +458,7 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 		await wait;
 		loading.IsLoading = false;
 
-		Assert.IsFalse(composite.IsLoading);
+		Assert.IsFalse(readiness.IsLoading);
 		Assert.Contains("WaitUntilLoadedAsync", ready.Calls);
 	}
 
@@ -467,7 +469,7 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([broken]);
 
-		await composite.WaitUntilLoadedAsync(TestContext.CancellationToken);
+		await ((IWorkspaceSymbolReadiness)composite).WaitUntilLoadedAsync(TestContext.CancellationToken);
 	}
 
 	[TestMethod]
@@ -644,7 +646,7 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 		using var composite = new CompositeLanguageServerFeatureProvider([loading]);
 		using var cancellation = new CancellationTokenSource();
 
-		Task wait = composite.WaitUntilLoadedAsync(cancellation.Token);
+		Task wait = ((IWorkspaceSymbolReadiness)composite).WaitUntilLoadedAsync(cancellation.Token);
 
 		Assert.IsFalse(wait.IsCompleted);
 
