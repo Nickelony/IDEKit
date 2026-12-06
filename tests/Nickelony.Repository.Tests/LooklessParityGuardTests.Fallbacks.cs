@@ -72,9 +72,14 @@ public sealed partial class LooklessParityGuardTests
 
 				string key = keyMatch.Groups["key"].Value;
 
-				// A key that no theme defines has no Light value to repeat, because the host defines it, and a key of a number is no color.
-				if (s_undefinedKeys.Entries.Any(entry => entry.EndsWith(": " + key, StringComparison.Ordinal)) || s_numberKey.IsMatch(key))
+				// A key that a theme of an engine leaves to a host has no Light value to repeat there, and a key of a number is no color.
+				if (
+					s_undefinedKeys.Entries.Concat(s_hostDefinedKeys.Entries).Any(entry => entry.EndsWith(": " + key, StringComparison.Ordinal))
+					|| s_numberKey.IsMatch(key)
+				)
+				{
 					continue;
+				}
 
 				sites++;
 
