@@ -66,8 +66,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 	private AutoClosingOptions _autoClosingOptions = AutoClosingOptions.Default;
 
 	private CommentSyntax _scopeSyntax;
-	private ITextSnapshot? _scopeSnapshot;
-	private AutoClosingScopeProbe? _scopeProbe;
+	private Func<ITextSnapshot, int, AutoClosingScopeKinds> _scopeClassifier = AutoClosingScopeProbe.CreateClassifier(default);
 
 	/// <param name="editor">The editor control the features serve.</param>
 	/// <param name="kind">
@@ -129,7 +128,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 
 		// A Markdown or JSON document holds no code, so its text has no scopes to stay out of.
 		_scopeSyntax = CodeSyntaxOf(kind) ?? default;
-		_scopeProbe = null;
+		_scopeClassifier = AutoClosingScopeProbe.CreateClassifier(_scopeSyntax);
 
 		// A language with a configuration file takes its pairs from the file, and the others keep the pairs set here.
 		_autoClosingOptions = configuration?.CreateAutoClosingOptions() ?? CreateAutoClosingOptions();
@@ -199,17 +198,8 @@ internal sealed class SampleEditingFeatures : IDisposable
 		};
 	}
 
-	private AutoClosingScopeKinds GetScopeAt(ITextSnapshot snapshot, int offset)
-	{
-		// A probe scans the caret's line once, and the questions of one keystroke all read the same snapshot.
-		if (_scopeProbe is null || !ReferenceEquals(_scopeSnapshot, snapshot))
-		{
-			_scopeSnapshot = snapshot;
-			_scopeProbe = new AutoClosingScopeProbe(snapshot, _scopeSyntax);
-		}
-
-		return _scopeProbe.GetScopeAt(offset);
-	}
+	// The classifier keeps one probe for the snapshot that the questions of one keystroke read.
+	private AutoClosingScopeKinds GetScopeAt(ITextSnapshot snapshot, int offset) => _scopeClassifier(snapshot, offset);
 
 	/// <summary>
 	/// Comments the selected lines, or uncomments them when every one is already commented; the delimiters line up.

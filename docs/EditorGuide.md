@@ -169,7 +169,9 @@ No policy interface replaces them until a second host needs rules the flags cann
 - **`AutoClosingScopeProbe` classifies from a comment syntax.** On each question it scans the snapshot from
   its start through the end of the line that holds the point. The cost therefore grows with the caret's
   position and not with the size of the document. A host creates one probe for each snapshot, or answers from
-  its tokens when it has a tokenizer.
+  its tokens when it has a tokenizer. A host that has only a comment syntax passes
+  `AutoClosingScopeProbe.CreateClassifier(syntax)` as `GetScopeAt`, which keeps one probe while the snapshot is the
+  same reference and is safe to call from any thread.
 - **An insertion point is in a string or a comment by position.** Inside a string it lies after the opening
   quote and before the closing one. Inside a comment it lies after the delimiter, up to the end of the line
   for a line comment, and before the closer for a block comment.

@@ -2044,3 +2044,4 @@ static Nickelony.CodeKit.Editor.FindReplace.FindScopeItem.operator ==(Nickelony.
 Nickelony.CodeKit.Editor.FindReplace.FindHistory.FindHistory() -> void
 Nickelony.CodeKit.Editor.FindReplace.FindHistory.FindHistory(int maxItems) -> void
 static Nickelony.CodeKit.Editor.FindReplace.FindHistory.DefaultMaxItems.get -> int
+static Nickelony.CodeKit.Editor.AutoClosing.AutoClosingScopeProbe.CreateClassifier(Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax) -> System.Func<Nickelony.CodeKit.Text.ITextSnapshot!, int, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingScopeKinds>!
