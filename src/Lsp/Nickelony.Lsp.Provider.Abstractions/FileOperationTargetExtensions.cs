@@ -16,7 +16,22 @@ public static class FileOperationTargetExtensions
 	/// <param name="cancellationToken">A token that can cancel the sequence until the operation has run.</param>
 	/// <returns>A task that completes once the server was told, or once the operation failed.</returns>
 	/// <exception cref="ArgumentNullException">An argument other than the token is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="files"/> contains a <see langword="null"/> entry,
+	/// or <paramref name="kind"/> is <see cref="FileOperationKind.Rename"/> and an entry
+	/// has no <see cref="FileOperationDescriptor.NewDocumentUri"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined operation.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> is canceled before the operation has run.
+	/// </exception>
 	/// <remarks>
+	/// <para>
+	/// <see cref="IFileOperationTarget.WillRunFileOperationAsync"/> throws the argument exceptions, and the
+	/// cancellation of the token while it asks the server, as <see cref="IFileOperationTarget"/> words them, so nothing
+	/// has run when they surface. A delegate of the host may throw the cancellation later, before the operation has
+	/// run, and an exception of the operation reaches the caller as it is.
+	/// </para>
 	/// <para>
 	/// An edit that the host does not apply does not stop the operation, as an editor proceeds when the user declines
 	/// the edit of a rename. An operation that throws sends no notification, because nothing happened that the server

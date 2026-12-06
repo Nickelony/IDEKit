@@ -70,15 +70,21 @@ guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md)
 - **Payloads are owned snapshots.** The edit collections, event-args lists, and modifier lists are copied on
   construction, so a provider may reuse or mutate its source.
 - **Requests carry zero-based UTF-16 offsets.** The provider maps them to protocol positions, and a request
-  rejects an offset outside its document text. The location results carry zero-based line and character
-  positions.
+  rejects an offset outside its document text: the request records of `Nickelony.CodeKit.LanguageFeatures` throw
+  `ArgumentOutOfRangeException`, for example `HoverRequest`. Two inputs clamp instead: the range of
+  `RequestSemanticTokensForRangeAsync` and `DocumentRequest.Offset` of `Nickelony.Lsp.Provider`. The location results
+  carry zero-based line and character positions.
 - **Names separate the editor model from `LanguageServer*`.** A type without the prefix is the protocol-free
   editor model. `LanguageServer*` names the lifecycle and capability types, and a failure payload is named for
   what failed.
-- **The session starts lazily** on the first request or lifecycle operation, and the `Capabilities` flags are
+- **The session starts lazily** on the first request, open or update, and the `Capabilities` flags are
   `false` before the first successful start.
+- **An event is raised on the thread that reports the change.** `StartupFailed`, `WorkspaceFileWatchFailed` and
+  `CapabilitiesChanged` run synchronously there, possibly while the provider holds its startup lock, so a handler
+  returns promptly and posts UI work to the thread of its view.
 - **Read the snapshot again after `CapabilitiesChanged`**, compare it with the last one read (equal content
-  means an equal snapshot), and decide on `IsAvailable` whether a request goes out.
+  means an equal snapshot), and read `IsAvailable` to show whether a session is ready. A request, an open or an
+  update starts a stopped server, so a host that gates its requests on `IsAvailable` opens its documents first.
 
 The [consumer integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ConsumerIntegration.md)
 owns the lifecycle, threading, and disposal contract.

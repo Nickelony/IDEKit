@@ -10,7 +10,11 @@ namespace Nickelony.Lsp.Protocol;
 [JsonConverter(typeof(CodeActionResponseJsonConverter))]
 public sealed class CodeActionResponse
 {
-	/// <param name="actions">The usable code-action entries returned by the server.</param>
+	/// <summary>Creates a response that holds a read-only copy of the code-action entries.</summary>
+	/// <param name="actions">
+	/// The usable code-action entries returned by the server, or <see langword="null"/> for none, which reads as an
+	/// empty list.
+	/// </param>
 	public CodeActionResponse(IReadOnlyList<CodeActionPayload>? actions) =>
 		Actions = actions is null ? [] : Array.AsReadOnly([.. actions]);
 

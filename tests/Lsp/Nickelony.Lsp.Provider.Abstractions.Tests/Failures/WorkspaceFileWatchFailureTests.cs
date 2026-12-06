@@ -52,6 +52,29 @@ public sealed class WorkspaceFileWatchFailureTests
 	}
 
 	[TestMethod]
+	public void Names_DefaultToNull()
+	{
+		var failure = new WorkspaceFileWatchFailure(ProviderFailureCodes.FileWatchStartFailed, "message");
+
+		Assert.IsNull(failure.ServerDisplayName);
+		Assert.IsNull(failure.LanguageDisplayName);
+	}
+
+	[TestMethod]
+	public void Names_AreStoredAndTakePartInEquality()
+	{
+		var failure = new WorkspaceFileWatchFailure(ProviderFailureCodes.FileWatchStartFailed, "message")
+		{
+			ServerDisplayName = "Lua language server",
+			LanguageDisplayName = "Lua",
+		};
+
+		Assert.AreEqual("Lua language server", failure.ServerDisplayName);
+		Assert.AreEqual("Lua", failure.LanguageDisplayName);
+		Assert.AreNotEqual(new WorkspaceFileWatchFailure(ProviderFailureCodes.FileWatchStartFailed, "message"), failure);
+	}
+
+	[TestMethod]
 	public void Constructor_StoresWorkspaceRootFolderPath()
 	{
 		string workspaceRoot = Path.Combine(Path.GetTempPath(), "Workspace", "scripts");

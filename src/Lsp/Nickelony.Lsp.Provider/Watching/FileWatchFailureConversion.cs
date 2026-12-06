@@ -3,14 +3,22 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Converts a failure of the watching engine to the failure payload that a host receives.</summary>
 internal static class FileWatchFailureConversion
 {
-	/// <summary>Converts a watcher failure, adding the provider's host-neutral wording and failure code.</summary>
+	/// <summary>
+	/// Converts a watcher failure, adding the provider's host-neutral wording, its failure code and the names of its
+	/// server and language.
+	/// </summary>
 	/// <param name="failure">The failure that a watch supervisor reported.</param>
-	/// <param name="providerDisplayName">The provider display name used in the message.</param>
+	/// <param name="providerDisplayName">The provider display name used in the message, and the language name.</param>
+	/// <param name="serverDisplayName">The display name of the language server.</param>
 	/// <returns>The failure payload of the provider.</returns>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The code of <paramref name="failure"/> is not a <see cref="FileWatchFailureCodes"/> value.
 	/// </exception>
-	internal static WorkspaceFileWatchFailure ToWorkspaceFileWatchFailure(FileWatchFailure failure, string providerDisplayName)
+	internal static WorkspaceFileWatchFailure ToWorkspaceFileWatchFailure(
+		FileWatchFailure failure,
+		string providerDisplayName,
+		string serverDisplayName
+	)
 	{
 		string root = failure.RootFolderPath;
 
@@ -51,6 +59,10 @@ internal static class FileWatchFailureConversion
 			message: $"{firstSentence}\n\n{consequence}",
 			workspaceRootFolderPath: root,
 			exception: failure.Exception
-		);
+		)
+		{
+			ServerDisplayName = serverDisplayName,
+			LanguageDisplayName = providerDisplayName,
+		};
 	}
 }

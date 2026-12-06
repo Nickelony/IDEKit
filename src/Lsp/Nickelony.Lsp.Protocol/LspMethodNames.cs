@@ -14,6 +14,8 @@ namespace Nickelony.Lsp.Protocol;
 /// through <c>ILanguageServerClient.SendRequestAsync</c> and <c>ILanguageServerClient.SendNotificationAsync</c>.
 /// The client sends the lifecycle methods and handles every server-to-client method itself, and a host that sent
 /// <c>initialize</c> or <c>shutdown</c> through the send members would corrupt the session.
+/// <see cref="SemanticTokens"/> is the one name that no peer sends: it is the key under which a server registers
+/// its semantic-token provider dynamically.
 /// </para>
 /// </remarks>
 public static class LspMethodNames
@@ -264,10 +266,6 @@ public static class LspMethodNames
 	/// <summary>The wire name of the <c>textDocument/foldingRange</c> method.</summary>
 	public const string FoldingRange = "textDocument/foldingRange";
 
-	// The method under which a server registers its semantic-token provider dynamically; the requests use the full and range methods.
-	/// <summary>The wire name of the <c>textDocument/semanticTokens</c> method.</summary>
-	public const string SemanticTokens = "textDocument/semanticTokens";
-
 	/// <summary>The wire name of the <c>textDocument/semanticTokens/full</c> method.</summary>
 	public const string SemanticTokensFull = "textDocument/semanticTokens/full";
 
@@ -282,4 +280,15 @@ public static class LspMethodNames
 
 	/// <summary>The wire name of the <c>textDocument/willSaveWaitUntil</c> method.</summary>
 	public const string WillSaveWaitUntil = "textDocument/willSaveWaitUntil";
+
+	// Registration keys
+	/// <summary>
+	/// The method under which a server registers its semantic-token provider dynamically, the wire name
+	/// <c>textDocument/semanticTokens</c>.
+	/// </summary>
+	/// <remarks>
+	/// It is no request: send <see cref="SemanticTokensFull"/>, <see cref="SemanticTokensFullDelta"/>
+	/// or <see cref="SemanticTokensRange"/>.
+	/// </remarks>
+	public const string SemanticTokens = "textDocument/semanticTokens";
 }

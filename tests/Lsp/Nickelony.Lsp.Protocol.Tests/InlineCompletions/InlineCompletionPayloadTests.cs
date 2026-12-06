@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Lsp.Protocol.Tests;
 
@@ -52,7 +53,7 @@ public sealed class InlineCompletionPayloadTests
 	}
 
 	[TestMethod]
-	public void Response_RejectsMissingItems() => Assert.ThrowsExactly<ArgumentNullException>(() => new InlineCompletionResponse(null!));
+	public void Response_ANullList_ReadsAsAnEmptyList() => Assert.IsEmpty(new InlineCompletionResponse(null).Items);
 
 	[TestMethod]
 	public void Deserialize_AMalformedItemIsSkippedAndTheOthersStay()
@@ -63,6 +64,23 @@ public sealed class InlineCompletionPayloadTests
 
 		// The numeric insert text reads as no text, and the item stays for a parser that skips it.
 		Assert.AreSequenceEqual(["a"], response.Items.Where(item => item.InsertText is not null).Select(item => item.InsertText!.Value));
+	}
+
+	[TestMethod]
+	public void ForMessages_AnItemThatIsNoObject_IsSkippedWithAWarningAndANullItemWithout()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		JsonSerializerOptions options = LspSerialization.ForMessages(logger);
+
+		InlineCompletionResponse? withNull = JsonSerializer.Deserialize<InlineCompletionResponse>("""[ null, { "insertText": "a" } ]""", options);
+
+		Assert.HasCount(1, withNull!.Items);
+		Assert.IsFalse(logger.HasEntryAtLeast(LogLevel.Warning), string.Join(Environment.NewLine, logger.Logs));
+
+		InlineCompletionResponse? withNumber = JsonSerializer.Deserialize<InlineCompletionResponse>("""[ 5, { "insertText": "a" } ]""", options);
+
+		Assert.HasCount(1, withNumber!.Items);
+		Assert.IsTrue(logger.HasEntryAtLeast(LogLevel.Warning), "A non-object item is reported to the logger of the options.");
 	}
 
 	[TestMethod]

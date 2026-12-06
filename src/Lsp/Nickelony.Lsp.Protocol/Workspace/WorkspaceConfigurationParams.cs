@@ -2,8 +2,10 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
+/// <summary>Represents the parameters of a <c>workspace/configuration</c> request.</summary>
 /// <param name="Items">
-/// The requested configuration sections in request order; a <see langword="null"/> or malformed entry is preserved
+/// The requested configuration sections in request order, or <see langword="null"/> when the server sent none, which
+/// reads as no entries; a <see langword="null"/> or malformed entry is preserved
 /// as a <see cref="WorkspaceConfigurationItemPayload.IsMalformed"/> placeholder so the response stays positionally
 /// aligned with the request.
 /// </param>

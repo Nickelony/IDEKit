@@ -13,6 +13,7 @@ internal sealed record WorkspaceChangeDispatcherContext(
 	IReadOnlyList<string> WorkspaceRootFolderPaths,
 	string WorkspaceRootFolderPathsDisplayText,
 	string ProviderDisplayName,
+	string ServerDisplayName,
 	IReadOnlyList<FileWatchSpecification> WatchSpecifications,
 	FileWatcherFactory FileWatcherFactory,
 	RegisteredFileWatcherFactory RegisteredFileWatcherFactory,

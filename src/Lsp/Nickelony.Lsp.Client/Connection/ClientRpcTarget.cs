@@ -38,6 +38,7 @@ internal sealed class ClientRpcTarget
 	private readonly SemaphoreSlim _applyWorkspaceEditGate;
 	private readonly ConnectionState _state;
 	private readonly bool _honorDynamicRegistration;
+	private readonly JsonSerializerOptions _messageOptions;
 
 	/// <param name="context">
 	/// The shared connection-collaborator context (the generation predicate, logger, workspace folders,
@@ -49,6 +50,9 @@ internal sealed class ClientRpcTarget
 	/// <param name="settingsSnapshotCache">
 	/// The cached settings snapshot that answers the configuration requests.
 	/// </param>
+	/// <param name="messageOptions">
+	/// The options that read every server message, which the client builds once and shares with every connection.
+	/// </param>
 	/// <param name="connectionGeneration">The connection generation associated with the RPC target.</param>
 	/// <param name="sessionEnded">
 	/// A token that is canceled when the session of the connection ends, which cancels the host hooks the target
@@ -58,6 +62,7 @@ internal sealed class ClientRpcTarget
 		ConnectionCollaboratorContext context,
 		ServerMessageRouter serverMessageRouter,
 		SettingsSnapshotCache settingsSnapshotCache,
+		JsonSerializerOptions messageOptions,
 		long connectionGeneration,
 		CancellationToken sessionEnded = default
 	)
@@ -65,6 +70,7 @@ internal sealed class ClientRpcTarget
 		_canAcceptServerMessagesForGeneration = context.CanAcceptServerMessagesForGeneration;
 		_serverMessageRouter = serverMessageRouter;
 		_settingsSnapshotCache = settingsSnapshotCache;
+		_messageOptions = messageOptions;
 		_logger = context.Logger;
 		_roots = context.Roots;
 		_hooks = context.Hooks;
@@ -706,14 +712,14 @@ internal sealed class ClientRpcTarget
 		CallbackContainment.TryRun(() => hook(workDone), exception => LogHookFailure(LspMethodNames.Progress, exception));
 	}
 
-	private static ProgressParams? ReadWorkDone(JsonElement parameters)
+	private ProgressParams? ReadWorkDone(JsonElement parameters)
 	{
 		if (parameters.ValueKind != JsonValueKind.Object)
 			return null;
 
 		try
 		{
-			return parameters.Deserialize<ProgressParams>(LspSerialization.ForPayloads());
+			return parameters.Deserialize<ProgressParams>(_messageOptions);
 		}
 		catch (JsonException)
 		{

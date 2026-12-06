@@ -112,7 +112,11 @@ Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.<Clone>$() -> Nick
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Code.get -> string!
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Equals(Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure? other) -> bool
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Exception.get -> System.Exception?
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.LanguageDisplayName.get -> string?
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.LanguageDisplayName.init -> void
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Message.get -> string!
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.ServerDisplayName.get -> string?
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.ServerDisplayName.init -> void
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.WorkspaceFileWatchFailure(string! code, string! message, string? workspaceRootFolderPath = null, System.Exception? exception = null) -> void
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.WorkspaceRootFolderPath.get -> string?
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome

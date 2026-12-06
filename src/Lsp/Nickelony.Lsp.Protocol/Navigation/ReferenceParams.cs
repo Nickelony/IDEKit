@@ -6,6 +6,7 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="IncludeDeclaration">Whether declaration locations should be included in the response.</param>
 public readonly record struct ReferenceContextPayload([property: JsonPropertyName("includeDeclaration")] bool IncludeDeclaration);
 
+/// <summary>Represents the parameters of a <c>textDocument/references</c> request.</summary>
 /// <param name="TextDocument">The targeted document.</param>
 /// <param name="Position">The symbol position to query.</param>
 /// <param name="Context">The request context controlling declaration inclusion.</param>

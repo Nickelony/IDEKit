@@ -14,7 +14,7 @@ public sealed class DefinitionTargetPayloadTests
 	public void Constructor_BlankUri_Throws(string uri)
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => new DefinitionTargetPayload(uri, s_range));
-		Assert.AreEqual("uri", exception.ParamName);
+		Assert.AreEqual("Uri", exception.ParamName);
 	}
 
 	[TestMethod]
@@ -23,7 +23,8 @@ public sealed class DefinitionTargetPayloadTests
 	public void WithExpression_BlankUri_Throws(string uri)
 	{
 		var target = new DefinitionTargetPayload("file:///a.lua", s_range);
-		Assert.ThrowsExactly<ArgumentException>(() => target with { Uri = uri });
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => target with { Uri = uri });
+		Assert.AreEqual("value", exception.ParamName);
 	}
 
 	[TestMethod]

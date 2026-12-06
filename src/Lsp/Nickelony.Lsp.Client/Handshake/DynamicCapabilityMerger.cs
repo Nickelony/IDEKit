@@ -220,7 +220,7 @@ internal sealed class DynamicCapabilityMerger
 		try
 		{
 			DidChangeWatchedFilesRegistrationOptionsPayload parsed = options.Deserialize<DidChangeWatchedFilesRegistrationOptionsPayload>(
-				LspSerialization.ForPayloads()
+				_serializerOptions
 			);
 
 			foreach (FileSystemWatcherPayload watcher in parsed.Watchers ?? [])

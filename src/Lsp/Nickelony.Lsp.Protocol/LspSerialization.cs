@@ -22,21 +22,27 @@ public static class LspSerialization
 	// outgoing parameters). It is read-only, so a caller that extends the options works on a copy and this instance is never mutated.
 	private static readonly JsonSerializerOptions s_payloads = CreatePayloadOptions();
 
-	/// <summary>Returns the shared, read-only options for the payloads that a peer serializes itself.</summary>
+	/// <summary>
+	/// Returns the shared, read-only options that write an object a host builds, with lower-camel member names.
+	/// </summary>
 	/// <remarks>
+	/// Read server messages with <see cref="ForMessages"/>: these options carry none of its tolerant converters.
 	/// The instance is shared, so a caller that needs other settings copies
 	/// it with <c>new JsonSerializerOptions(options)</c> first.
 	/// </remarks>
 	public static JsonSerializerOptions ForPayloads() => s_payloads;
 
-	/// <summary>Builds the options that read and write every message of a peer.</summary>
+	/// <summary>
+	/// Builds the options for reading every message that a server sends, which also write the requests and
+	/// notifications of the host.
+	/// </summary>
 	/// <param name="logger">The logger that receives the payload problems the tolerant converters recover from.</param>
 	/// <returns>A new options instance owned by the caller.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="logger"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The options read the messages of the server tolerantly and match member names without regard to case. They write
 	/// the requests and notifications of the host, so an object of the host without wire names goes out with lower-camel
-	/// member names.
+	/// member names. <see cref="ForPayloads"/> writes the same names but reads none of the server messages tolerantly.
 	/// </remarks>
 	public static JsonSerializerOptions ForMessages(ILogger logger)
 	{
@@ -141,6 +147,7 @@ public static class LspSerialization
 		serializerOptions.Converters.Add(new WorkspaceSymbolResponseJsonConverter(logger));
 		serializerOptions.Converters.Add(new SignatureHelpPayloadJsonConverter(logger));
 		serializerOptions.Converters.Add(new SignatureInformationPayloadJsonConverter(logger));
+		serializerOptions.Converters.Add(new InlineCompletionResponseJsonConverter(logger));
 
 		// The markup payload is a member of several payloads, so its converter carries the logger for all of them.
 		serializerOptions.Converters.Add(new MarkupContentPayloadJsonConverter(logger));

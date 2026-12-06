@@ -36,6 +36,7 @@ public sealed class ClientRpcTargetTests
 				context: Host.Context,
 				serverMessageRouter: Host.Router,
 				settingsSnapshotCache: Host.SettingsCache,
+				messageOptions: LspSerialization.ForMessages(Logger),
 				connectionGeneration: Generation
 			);
 
@@ -108,6 +109,7 @@ public sealed class ClientRpcTargetTests
 			context: host.Context,
 			serverMessageRouter: host.Router,
 			settingsSnapshotCache: host.SettingsCache,
+			messageOptions: LspSerialization.ForMessages(logger),
 			connectionGeneration: Generation
 		);
 

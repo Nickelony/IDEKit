@@ -698,14 +698,14 @@ public sealed partial class LanguageServerFeatureProvider
 	/// <inheritdoc/>
 	public Task<WorkspaceFolderChangeOutcome> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
+		WorkspaceFolderPathValidation.Validate(folderPath);
 		return ChangeWorkspaceFolderAsync(static (client, path, token) => client.AddWorkspaceFolderAsync(path, token), folderPath, cancellationToken);
 	}
 
 	/// <inheritdoc/>
 	public Task<WorkspaceFolderChangeOutcome> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
+		WorkspaceFolderPathValidation.Validate(folderPath);
 
 		return ChangeWorkspaceFolderAsync(
 			static (client, path, token) => client.RemoveWorkspaceFolderAsync(path, token),

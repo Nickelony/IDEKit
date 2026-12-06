@@ -105,6 +105,27 @@ public sealed class LanguageServerFeatureProviderDocumentRequestTests
 	}
 
 	[TestMethod]
+	[DataRow(99, 1, 6, DisplayName = "An offset past the text clamps to its end")]
+	[DataRow(-5, 0, 0, DisplayName = "A negative offset clamps to the start")]
+	public async Task SendDocumentRequestAsync_ForAnOffsetOutsideTheText_ClampsItInsteadOfThrowing(int offset, int expectedLine, int expectedCharacter)
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+		client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(JsonSerializer.SerializeToElement(new { lines = 2, line = 0 }));
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		await provider.SendDocumentRequestAsync(
+			DescribeRequest(TestDocumentUris.Of(TestPaths.Script("test.test")), "first\nsecond", offset),
+			TestContext.CancellationToken
+		);
+
+		JsonElement position = client.GetLastRequestParameters(Method).GetProperty("position");
+
+		Assert.AreEqual(expectedLine, position.GetProperty("line").GetInt32());
+		Assert.AreEqual(expectedCharacter, position.GetProperty("character").GetInt32());
+	}
+
+	[TestMethod]
 	public async Task SendDocumentRequestAsync_SendsTheTextOfTheRequestToTheServerBeforeTheRequestAfterTheHostOpenedTheDocument()
 	{
 		string filePath = TestPaths.Script("test.test");
@@ -206,6 +227,50 @@ public sealed class LanguageServerFeatureProviderDocumentRequestTests
 		);
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => provider.SendDocumentRequestAsync(request, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task SendDocumentRequestAsync_WhenTheServerAnswersNothingInTime_TimesOutAsARepeatableReadAndCountsTowardTheRestart()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+
+		// The server holds the answer until the request timeout ends the wait, which only a repeatable read has.
+		client.CustomRequestHandlers[Method] = async (_, cancellationToken) =>
+		{
+			await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+			return default;
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			[TestPaths.Root],
+			client,
+			options: new LanguageServerFeatureProviderOptions { RequestTimeout = TimeSpan.FromMilliseconds(100), RequestTimeoutRestartThreshold = 1 }
+		);
+
+		(int Lines, string Line)? answer = await provider.SendDocumentRequestAsync(
+			DescribeRequest(TestDocumentUris.Of(TestPaths.Script("test.test")), "text"),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsNull(answer);
+		Assert.AreEqual(1, client.MarkConnectionUnhealthyCallCount);
+	}
+
+	[TestMethod]
+	public async Task SendDocumentRequestAsync_AtAConnectionBoundary_SendsTheRequestOnceMore()
+	{
+		using var client = new FakeStatefulLanguageServerClient { ConnectionChangedRequestFailuresRemaining = 1 };
+		client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(JsonSerializer.SerializeToElement(new { lines = 1, line = 0 }));
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		(int Lines, string Line)? answer = await provider.SendDocumentRequestAsync(
+			DescribeRequest(TestDocumentUris.Of(TestPaths.Script("test.test")), "text"),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual((1, "text"), answer);
+		Assert.AreEqual(2, client.GetSentMethodCount(Method));
 	}
 
 	[TestMethod]

@@ -42,6 +42,7 @@ public sealed class ClientRpcTargetRegistrationTests
 				context: Host.Context,
 				serverMessageRouter: Host.Router,
 				settingsSnapshotCache: Host.SettingsCache,
+				messageOptions: LspSerialization.ForMessages(Logger),
 				connectionGeneration: Generation
 			);
 		}

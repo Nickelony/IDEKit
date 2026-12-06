@@ -79,4 +79,24 @@ public sealed class JsonElementReaderTests
 		using var document = JsonDocument.Parse("{}");
 		Assert.ThrowsExactly<ArgumentNullException>(() => JsonElementReader.GetString(document.RootElement, null!));
 	}
+
+	[TestMethod]
+	[DataRow("""{ "flag": true }""", true)]
+	[DataRow("""{ "Flag": false }""", false)]
+	[DataRow("""{ "flag": "true" }""", null)]
+	[DataRow("""{ "flag": 1 }""", null)]
+	[DataRow("""{ "other": true }""", null)]
+	[DataRow("""[true]""", null)]
+	public void GetBoolean_ReadsOnlyABooleanPropertyWithTheNameOrItsCaseInsensitiveMatch(string json, bool? expected)
+	{
+		using var document = JsonDocument.Parse(json);
+		Assert.AreEqual(expected, JsonElementReader.GetBoolean(document.RootElement, "flag"));
+	}
+
+	[TestMethod]
+	public void GetBoolean_NullName_Throws()
+	{
+		using var document = JsonDocument.Parse("{}");
+		Assert.ThrowsExactly<ArgumentNullException>(() => JsonElementReader.GetBoolean(document.RootElement, null!));
+	}
 }

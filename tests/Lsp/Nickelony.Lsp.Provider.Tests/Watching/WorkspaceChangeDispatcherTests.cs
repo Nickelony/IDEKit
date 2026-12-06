@@ -56,6 +56,7 @@ public sealed class WorkspaceChangeDispatcherTests
 					WorkspaceRootFolderPaths: workspaceRootFolderPaths,
 					WorkspaceRootFolderPathsDisplayText: string.Join(", ", workspaceRootFolderPaths),
 					ProviderDisplayName: "Test",
+					ServerDisplayName: "Test server",
 					WatchSpecifications: hasWatchSpecifications ? [new FileWatchSpecification("*.test", IncludeSubdirectories: true)] : [],
 					FileWatcherFactory: Watchers.Factory,
 
@@ -191,6 +192,8 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		Assert.AreEqual(ProviderFailureCodes.FileWatchRootUnavailable, failure.Code);
 		Assert.AreEqual(s_rootA, failure.WorkspaceRootFolderPath);
+		Assert.AreEqual("Test server", failure.ServerDisplayName);
+		Assert.AreEqual("Test", failure.LanguageDisplayName);
 		Assert.IsNull(fixture.Watchers.GetActiveWatcher(s_rootA));
 
 		fixture.Time.Advance(LanguageServerFeatureProviderOptions.Default.MissingRootRetryInterval);
