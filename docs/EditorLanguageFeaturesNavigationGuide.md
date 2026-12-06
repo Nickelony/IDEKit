@@ -179,7 +179,8 @@ if (colorizer!.FindAt(editor.CaretOffset) is { } link)
 `DocumentSymbolControllerFactory.Create` keeps the symbols of one document current. It asks an
 `IDocumentSymbolProvider` once on the dispatcher turn after its creation and again after each edit settles,
 and it publishes the last answer as `DocumentSymbolController.Snapshot`, a `DocumentSymbolSnapshot` that holds
-the symbols with the line map of the text they describe, and raises `Changed`. The features that read the
+the symbols with the line map of the text they describe, and raises `Changed`. A provider that has no answer returns
+`null`, and the snapshot keeps the symbols on show. The features that read the
 symbols of a document share one controller and so one request.
 
 `BreadcrumbsControllerFactory.Create` shows the symbol path of the caret in a `BreadcrumbBar`. It takes the

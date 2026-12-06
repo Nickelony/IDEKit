@@ -78,7 +78,7 @@ public sealed class EditorSymbolCommandTests
 		Assert.ThrowsExactly<ArgumentException>(() => new EditorCommandTestHost(symbolProviderFor: _ => null));
 
 	[TestMethod]
-	public async Task GetDocumentSymbols_AnswersTheTreeWithPositionsAndPassesTheTextAndTheFilterToTheProvider()
+	public async Task GetDocumentSymbols_AnswersTheTreeWithPositionsAndPassesTheTextToTheProvider()
 	{
 		DocumentSymbol[] symbols =
 		[
@@ -90,12 +90,12 @@ public sealed class EditorSymbolCommandTests
 
 		using var host = new EditorCommandTestHost(readText: (_, _) => Task.FromResult<string?>(Text), symbolProviderFor: _ => provider);
 
-		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getDocumentSymbols", new { path = s_path, filter = "gre" }));
+		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getDocumentSymbols", new { path = s_path }));
 
 		DocumentSymbolRequest request = Assert.ContainsSingle(provider.Requests);
 
 		Assert.AreEqual(Text, request.DocumentText);
-		Assert.AreEqual("gre", request.FilterText);
+		Assert.AreEqual(s_document, request.DocumentUri);
 		Assert.AreEqual(s_path, answer.GetProperty("path").GetString());
 		Assert.AreEqual(3, answer.GetProperty("total").GetInt32());
 		Assert.IsFalse(answer.GetProperty("truncated").GetBoolean());
@@ -109,6 +109,47 @@ public sealed class EditorSymbolCommandTests
 		Assert.AreEqual(1, greet.GetProperty("selectionRange").GetProperty("end").GetProperty("line").GetInt32());
 		Assert.AreEqual("a", greet.GetProperty("children")[0].GetProperty("name").GetString());
 		Assert.AreEqual(2, greet.GetProperty("children")[0].GetProperty("range").GetProperty("start").GetProperty("line").GetInt32());
+	}
+
+	[TestMethod]
+	public async Task GetDocumentSymbols_NarrowsTheAnswerOfTheProviderWithTheFilter_AndKeepsTheAncestorOfAMatch()
+	{
+		DocumentSymbol[] symbols =
+		[
+			Symbol("greet", DocumentSymbolKind.Function, 12, 33, Symbol(name: "loud", kind: DocumentSymbolKind.Variable, offset: 33, length: 8)),
+			Symbol("holder", DocumentSymbolKind.Class, 50, 20, Symbol(name: "greeting", kind: DocumentSymbolKind.Variable, offset: 55, length: 8)),
+			Symbol(name: "zeta", kind: DocumentSymbolKind.Variable, offset: 80, length: 4),
+		];
+
+		var provider = new RecordingDocumentSymbolProvider(symbols);
+
+		using var host = new EditorCommandTestHost(readText: (_, _) => Task.FromResult<string?>(Text), symbolProviderFor: _ => provider);
+
+		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getDocumentSymbols", new { path = s_path, filter = "GRE" }));
+
+		// The filter narrows what the provider answered: the match keeps its place, the child that does not match goes, and the symbol
+		// that only holds a match stays as its ancestor.
+		Assert.AreEqual(3, answer.GetProperty("total").GetInt32());
+		Assert.AreEqual(2, answer.GetProperty("symbols").GetArrayLength());
+		Assert.AreEqual("greet", answer.GetProperty("symbols")[0].GetProperty("name").GetString());
+		Assert.AreEqual(0, answer.GetProperty("symbols")[0].GetProperty("children").GetArrayLength());
+		Assert.AreEqual("holder", answer.GetProperty("symbols")[1].GetProperty("name").GetString());
+		Assert.AreEqual("greeting", answer.GetProperty("symbols")[1].GetProperty("children")[0].GetProperty("name").GetString());
+	}
+
+	[TestMethod]
+	public async Task GetDocumentSymbols_AProviderWithNoAnswer_ListsNoSymbols()
+	{
+		using var host = new EditorCommandTestHost(
+			readText: (_, _) => Task.FromResult<string?>(Text),
+			symbolProviderFor: _ => new RecordingDocumentSymbolProvider(symbols: null)
+		);
+
+		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getDocumentSymbols", new { path = s_path }));
+
+		Assert.AreEqual(0, answer.GetProperty("total").GetInt32());
+		Assert.IsFalse(answer.GetProperty("truncated").GetBoolean());
+		Assert.AreEqual(0, answer.GetProperty("symbols").GetArrayLength());
 	}
 
 	[TestMethod]

@@ -1,5 +1,6 @@
 using System.Reflection;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
+using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.Folding;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
@@ -343,6 +344,37 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		);
 
 		Assert.AreSequenceEqual([shared, own], references);
+	}
+
+	[TestMethod]
+	public async Task GetDocumentSymbolsAsync_NoMemberAnswers_ReturnsNull_AndTheAnswersJoinInMemberOrder()
+	{
+		var request = new DocumentSymbolRequest(s_document, "x");
+
+		StubFeatureProvider first = Member();
+		StubFeatureProvider second = Member();
+		StubFeatureProvider third = Member();
+
+		using var composite = new CompositeLanguageServerFeatureProvider([first, second, third]);
+
+		Assert.IsNull(await composite.GetDocumentSymbolsAsync(request, TestContext.CancellationToken));
+
+		var alpha = new DocumentSymbol("alpha", DocumentSymbolKind.Function, new TextRange(0, 1));
+		var beta = new DocumentSymbol("beta", DocumentSymbolKind.Function, new TextRange(2, 1));
+
+		first.Answer<IReadOnlyList<DocumentSymbol>?>("GetDocumentSymbolsAsync", [alpha]);
+		third.Answer<IReadOnlyList<DocumentSymbol>?>("GetDocumentSymbolsAsync", [beta]);
+
+		Assert.AreSequenceEqual([alpha, beta], await composite.GetDocumentSymbolsAsync(request, TestContext.CancellationToken));
+
+		// A member that answers an empty list has answered: the document has no symbols, which is no reason to keep the ones on show.
+		first.Answer<IReadOnlyList<DocumentSymbol>?>("GetDocumentSymbolsAsync", []);
+		third.Answer<IReadOnlyList<DocumentSymbol>?>("GetDocumentSymbolsAsync", (IReadOnlyList<DocumentSymbol>?)null);
+
+		IReadOnlyList<DocumentSymbol>? empty = await composite.GetDocumentSymbolsAsync(request, TestContext.CancellationToken);
+
+		Assert.IsNotNull(empty);
+		Assert.IsEmpty(empty);
 	}
 
 	[TestMethod]

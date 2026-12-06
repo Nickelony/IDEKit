@@ -148,7 +148,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_RequestsTheOutlineWithTheDocumentTextAndNoFilter()
+	public async Task GetItemsAsync_RequestsTheWholeOutlineWithTheDocumentText()
 	{
 		var outline = new RecordingDocumentSymbolProvider(Outline());
 		DocumentSymbolQuickPickProvider provider = ProviderOver(outline, Target());
@@ -158,7 +158,6 @@ public sealed class DocumentSymbolQuickPickProviderTests
 		Assert.HasCount(1, outline.Requests);
 		Assert.AreEqual(DocumentUri, outline.Requests[0].DocumentUri);
 		Assert.AreEqual(Text, outline.Requests[0].DocumentText);
-		Assert.AreEqual(string.Empty, outline.Requests[0].FilterText);
 	}
 
 	[TestMethod]

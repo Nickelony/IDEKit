@@ -79,13 +79,17 @@ internal sealed class SampleOutline : IDisposable
 			state: _editor.Text,
 
 			computeAsync: (text, token) =>
-				provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(_documentUri, text, filterText: string.Empty), token),
+				provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(_documentUri, text), token),
 
 			// An answer for an older text would point at the wrong ranges.
 			canApply: (text, _) => string.Equals(text, _editor.Text, StringComparison.Ordinal),
 
 			apply: symbols =>
 			{
+				// A provider with no answer leaves the symbols on show.
+				if (symbols is null)
+					return;
+
 				_symbols = symbols;
 				Changed?.Invoke(this, EventArgs.Empty);
 			}

@@ -217,7 +217,7 @@ public sealed partial class DocumentSymbolController : IDisposable
 			// The provider's continuation can resume on any thread, so the currency check and the publication are one step on the dispatcher.
 			await _lifetime
 				.RunAsync(
-					state: new DocumentSymbolRequest(_documentUri, text, filterText: string.Empty),
+					state: new DocumentSymbolRequest(_documentUri, text),
 					computeAsync: _provider.GetDocumentSymbolsAsync,
 
 					apply: symbols =>

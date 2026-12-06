@@ -179,9 +179,9 @@ internal sealed class StubFeatureProvider
 	public Task<IReadOnlyList<CodeAction>> GetCodeActionsAsync(CodeActionRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetCodeActionsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<CodeAction>>([]));
 
-	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
 	{
-		return Run(nameof(GetDocumentSymbolsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<DocumentSymbol>>([]));
+		return Run(nameof(GetDocumentSymbolsAsync), [request, cancellationToken], Task.FromResult<IReadOnlyList<DocumentSymbol>?>(null));
 	}
 
 	public Task<IReadOnlyList<WorkspaceSymbol>> GetWorkspaceSymbolsAsync(

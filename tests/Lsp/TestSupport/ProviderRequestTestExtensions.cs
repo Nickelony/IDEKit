@@ -59,11 +59,10 @@ internal static class ProviderRequestTestExtensions
 	}
 
 	/// <summary>
-	/// Forwards to <see cref="IDocumentSymbolProvider.GetDocumentSymbolsAsync(DocumentSymbolRequest, CancellationToken)"/>
-	/// without a filter.
+	/// Forwards to <see cref="IDocumentSymbolProvider.GetDocumentSymbolsAsync(DocumentSymbolRequest, CancellationToken)"/>.
 	/// </summary>
-	/// <returns>The document symbols, or an empty list when unavailable.</returns>
-	internal static Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(
+	/// <returns>The document symbols, or <see langword="null"/> when unavailable.</returns>
+	internal static Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(
 		this IDocumentSymbolProvider provider,
 		string filePath,
 		string documentText,
@@ -72,10 +71,7 @@ internal static class ProviderRequestTestExtensions
 	{
 		ArgumentNullException.ThrowIfNull(provider);
 
-		return provider.GetDocumentSymbolsAsync(
-			new DocumentSymbolRequest(TestDocumentUris.Of(filePath), documentText, filterText: string.Empty),
-			cancellationToken
-		);
+		return provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(TestDocumentUris.Of(filePath), documentText), cancellationToken);
 	}
 
 	/// <summary>

@@ -84,7 +84,8 @@ like `.luarc.json~` does not trigger a reload.
   children) onto the shared offset-based `DocumentSymbol` model.
   - The client advertises `hierarchicalDocumentSymbolSupport`, so LuaLS normally answers with the hierarchical form;
     the flat `SymbolInformation` fallback is still handled.
-  - Symbols are best-effort: a server that does not advertise the capability yields an empty outline without a request.
+  - Symbols are best-effort: a server that does not advertise the capability yields no answer (`null`) without a request, so
+    a host keeps the outline on show.
 - **Folding ranges** come from `textDocument/foldingRange`, and the client advertises `lineFoldingOnly`, so each range
   names lines only.
   - LuaLS ends the range of a block on the line before its closing `end`, so a folded function keeps `end` visible.

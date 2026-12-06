@@ -255,13 +255,12 @@ Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Sym
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolPathSegment.Symbol.init -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest!
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.DocumentSymbolRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, string! filterText) -> void
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.DocumentSymbolRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText) -> void
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.DocumentText.get -> string!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.Equals(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest.FilterText.get -> string!
 Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider
-Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider.GetDocumentSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>!>!
+Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.IDocumentSymbolProvider.GetDocumentSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!>?>!
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit? other) -> bool

@@ -26,7 +26,7 @@ internal sealed class DeclarationDocumentSymbolProvider : IDocumentSymbolProvide
 		SelectionRangeSelector = variable => variable.NameRange,
 	};
 
-	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
 	{
 		// The builder turns the scanner's records into symbols: a root per function with its parameters as children, and a flat symbol per variable.
 		IReadOnlyList<DocumentSymbol> functions = DocumentSymbolOutlineBuilder.Build(
@@ -41,8 +41,6 @@ internal sealed class DeclarationDocumentSymbolProvider : IDocumentSymbolProvide
 			s_variableHooks
 		);
 
-		List<DocumentSymbol> symbols = [.. functions.Concat(variables).OrderBy(symbol => symbol.Range?.Offset ?? 0)];
-
-		return Task.FromResult(DocumentSymbolFilter.FilterByName(symbols, request.FilterText));
+		return Task.FromResult<IReadOnlyList<DocumentSymbol>?>([.. functions.Concat(variables).OrderBy(symbol => symbol.Range?.Offset ?? 0)]);
 	}
 }

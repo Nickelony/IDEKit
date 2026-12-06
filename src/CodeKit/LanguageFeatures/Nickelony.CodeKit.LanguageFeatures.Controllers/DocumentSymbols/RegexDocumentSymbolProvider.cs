@@ -52,7 +52,7 @@ public sealed class RegexDocumentSymbolProvider : IDocumentSymbolProvider
 
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
-	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -94,9 +94,7 @@ public sealed class RegexDocumentSymbolProvider : IDocumentSymbolProvider
 			open.Push(node);
 		}
 
-		IReadOnlyList<DocumentSymbol> symbols = [.. roots.Select(ToSymbol)];
-
-		return Task.FromResult(DocumentSymbolFilter.FilterByName(symbols, request.FilterText));
+		return Task.FromResult<IReadOnlyList<DocumentSymbol>?>([.. roots.Select(ToSymbol)]);
 	}
 
 	private List<Entry> FindEntries(string text, CancellationToken cancellationToken)

@@ -157,15 +157,15 @@ public sealed class LuaLanguageServerRealIntegrationTests
 	{
 		using var script = new LiveScript("symbols.lua", UpdatedContent);
 
-		IReadOnlyList<DocumentSymbol> documentSymbols = await TestPolling.WaitForAsync(
+		IReadOnlyList<DocumentSymbol>? documentSymbols = await TestPolling.WaitForAsync(
 			action: () => script.Provider.GetDocumentSymbolsAsync(script.FilePath, UpdatedContent, TestContext.CancellationToken),
-			isSatisfied: symbols => symbols.Any(symbol => string.Equals(symbol.Name, "updated_local", StringComparison.Ordinal)),
+			isSatisfied: symbols => symbols is not null && symbols.Any(symbol => string.Equals(symbol.Name, "updated_local", StringComparison.Ordinal)),
 			timeout: s_integrationTimeout,
 			failureMessage: "Expected LuaLS to return document symbols for the opened document.",
-			describeLastResult: symbols => "Last symbol names: " + string.Join(", ", symbols.Select(symbol => symbol.Name))
+			describeLastResult: symbols => "Last symbol names: " + string.Join(", ", (symbols ?? []).Select(symbol => symbol.Name))
 		);
 
-		DocumentSymbol localSymbol = documentSymbols.First(symbol => string.Equals(symbol.Name, "updated_local", StringComparison.Ordinal));
+		DocumentSymbol localSymbol = documentSymbols!.First(symbol => string.Equals(symbol.Name, "updated_local", StringComparison.Ordinal));
 
 		Assert.AreEqual(DocumentSymbolKind.Variable, localSymbol.Kind);
 		Assert.IsNotNull(localSymbol.SelectionRange);

@@ -208,19 +208,25 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The outlines of the members, in member order.
+	/// The outlines of the members that answered, in member order; <see langword="null"/> when no member answered.
 	/// </remarks>
-	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(
+		DocumentSymbolRequest request,
+		CancellationToken cancellationToken = default
+	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		return _set.CollectListAsync(
-			documentUri: request.DocumentUri,
-			offers: static capabilities => capabilities.SupportsDocumentSymbols,
-			askAsync: member => member.GetDocumentSymbolsAsync(request, cancellationToken),
-			distinct: false,
-			cancellationToken
-		);
+		List<IReadOnlyList<DocumentSymbol>?> answers = await _set.CollectAsync(
+				documentUri: request.DocumentUri,
+				offers: static capabilities => capabilities.SupportsDocumentSymbols,
+				askAsync: member => member.GetDocumentSymbolsAsync(request, cancellationToken),
+				fallback: null,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+
+		return JoinAnswered(answers, distinct: false);
 	}
 
 	/// <inheritdoc/>

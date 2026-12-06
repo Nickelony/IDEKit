@@ -211,10 +211,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		{
 			IReadOnlyList<DocumentSymbol> symbols =
 				await document
-					.Provider.GetDocumentSymbolsAsync(
-						new DocumentSymbolRequest(document.DocumentUri, document.DocumentText, string.Empty),
-						cancellation.Token
-					)
+					.Provider.GetDocumentSymbolsAsync(new DocumentSymbolRequest(document.DocumentUri, document.DocumentText), cancellation.Token)
 					.ConfigureAwait(false)
 				?? [];
 

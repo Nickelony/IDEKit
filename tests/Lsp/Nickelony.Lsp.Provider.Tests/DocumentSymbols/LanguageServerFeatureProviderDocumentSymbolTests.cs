@@ -45,7 +45,7 @@ public sealed class LanguageServerFeatureProviderDocumentSymbolTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		IReadOnlyList<DocumentSymbol> symbols = await provider.GetDocumentSymbolsAsync(filePath, content, TestContext.CancellationToken);
+		IReadOnlyList<DocumentSymbol> symbols = await provider.GetDocumentSymbolsAsync(filePath, content, TestContext.CancellationToken) ?? [];
 
 		JsonElement parameters = client.GetLastRequestParameters("textDocument/documentSymbol");
 
@@ -62,7 +62,7 @@ public sealed class LanguageServerFeatureProviderDocumentSymbolTests
 	}
 
 	[TestMethod]
-	public async Task GetDocumentSymbolsAsync_WhenUnsupported_ReturnsEmptyAndSendsNoRequest()
+	public async Task GetDocumentSymbolsAsync_WhenUnsupported_HasNoAnswerAndSendsNoRequest()
 	{
 		string workspaceRoot = TestPaths.Root;
 		string filePath = TestPaths.Script("test.test");
@@ -70,29 +70,29 @@ public sealed class LanguageServerFeatureProviderDocumentSymbolTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsDocumentSymbols = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		IReadOnlyList<DocumentSymbol> symbols = await provider.GetDocumentSymbolsAsync(filePath, "local value = 1", TestContext.CancellationToken);
+		IReadOnlyList<DocumentSymbol>? symbols = await provider.GetDocumentSymbolsAsync(filePath, "local value = 1", TestContext.CancellationToken);
 
 		// The member is capability-gated: without a negotiated document-symbol provider the request is
 		// skipped before the document is synchronized, so no traffic is produced at all.
-		Assert.IsEmpty(symbols);
+		Assert.IsNull(symbols);
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 
 	[TestMethod]
-	public async Task GetDocumentSymbolsAsync_ADocumentThatIsNoFile_ReturnsEmptyWithoutSending()
+	public async Task GetDocumentSymbolsAsync_ADocumentThatIsNoFile_HasNoAnswerAndSendsNothing()
 	{
 		string workspaceRoot = TestPaths.Root;
 
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		IReadOnlyList<DocumentSymbol> symbols = await provider.GetDocumentSymbolsAsync(
+		IReadOnlyList<DocumentSymbol>? symbols = await provider.GetDocumentSymbolsAsync(
 			TestDocumentUris.NonFile.ToString(),
 			"local value = 1",
 			TestContext.CancellationToken
 		);
 
-		Assert.IsEmpty(symbols);
+		Assert.IsNull(symbols);
 		Assert.IsEmpty(client.GetSentMethodNames());
 	}
 

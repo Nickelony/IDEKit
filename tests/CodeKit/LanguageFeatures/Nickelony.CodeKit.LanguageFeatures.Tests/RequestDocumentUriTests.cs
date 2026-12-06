@@ -27,7 +27,7 @@ public sealed class RequestDocumentUriTests
 		yield return Factory(static uri => new CompletionRequest(uri, "text", 1));
 		yield return Factory(static uri => new DiagnosticsRequest(uri, "text"));
 		yield return Factory(static uri => new DocumentLinkRequest(uri, "text"));
-		yield return Factory(static uri => new DocumentSymbolRequest(uri, "text", filterText: string.Empty));
+		yield return Factory(static uri => new DocumentSymbolRequest(uri, "text"));
 		yield return Factory(static uri => new FoldingRangeRequest(uri, "text"));
 		yield return Factory(static uri => new HoverRequest(uri, "text", 1));
 		yield return Factory(static uri => new DefinitionRequest(uri, "text", "name"));

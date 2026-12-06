@@ -35,9 +35,9 @@ public sealed class SampleLocalProvidersTests
 
 	private static async Task<IReadOnlyList<DocumentSymbol>> OutlineAsync(SamplePane pane)
 	{
-		return await pane.Session.Features.DocumentSymbols!.GetDocumentSymbolsAsync(
-			new DocumentSymbolRequest(TestDocumentUris.Of(pane.FilePath), pane.Editor.Text, string.Empty)
-		);
+		return (await pane.Session.Features.DocumentSymbols!.GetDocumentSymbolsAsync(
+			new DocumentSymbolRequest(TestDocumentUris.Of(pane.FilePath), pane.Editor.Text)
+		))!;
 	}
 
 	[TestMethod]

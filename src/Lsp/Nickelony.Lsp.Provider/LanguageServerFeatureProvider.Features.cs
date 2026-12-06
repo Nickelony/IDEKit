@@ -454,10 +454,10 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The provider narrows the server's outline with <see cref="DocumentSymbolFilter.FilterByName"/>
-	/// after the response arrives, because the protocol request carries no filter.
+	/// The provider answers the whole outline of the server. A server that does not list symbols, a request that fails
+	/// and a request that gets no answer are <see langword="null"/>, and a document that has no symbols is an empty list.
 	/// </remarks>
-	public Task<IReadOnlyList<DocumentSymbol>> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
+	public Task<IReadOnlyList<DocumentSymbol>?> GetDocumentSymbolsAsync(DocumentSymbolRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.DocumentSymbols.GetDocumentSymbolsAsync(request, cancellationToken);

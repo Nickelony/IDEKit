@@ -460,7 +460,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 	[TestMethod]
 	public async Task GetDocumentSymbolsAsync_SendsADocumentSymbolRequest()
 	{
-		var request = new DocumentSymbolRequest(TestDocumentUris.Of(s_filePath), Content, filterText: string.Empty);
+		var request = new DocumentSymbolRequest(TestDocumentUris.Of(s_filePath), Content);
 		await AssertReachesTheServerAsync(provider => provider.GetDocumentSymbolsAsync(request), LspMethodNames.DocumentSymbol);
 	}
 
