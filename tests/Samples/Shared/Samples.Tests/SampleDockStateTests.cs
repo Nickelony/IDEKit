@@ -83,13 +83,7 @@ public sealed class SampleDockStateTests
 		using var directory = new TemporaryFolder("sample-");
 
 		// A null group is no exception type that the arranger names, so the restore must catch every non-fatal exception, not one kind.
-#if AVALONIA
-		const string panels = "[]";
-#else
-		const string panels = "\"\"";
-#endif
-
-		WriteLayoutFile(directory, "{\"version\": 1, \"editors\": {\"groups\": [null]}, \"panels\": " + panels + "}");
+		WriteLayoutFile(directory, "{\"version\": " + SampleDockLayout.CurrentVersion + ", \"editors\": {\"groups\": [null]}, \"panels\": \"\"}");
 
 		await SampleTestHost.RunWindowAsync(
 			directory,
