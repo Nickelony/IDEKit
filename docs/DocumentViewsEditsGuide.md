@@ -247,9 +247,11 @@ WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
 
 A declined edit, and one with no hook to ask, comes back with a plan that names nothing, with no `Replacement`
 and no file operation, and `Outcome` is `NotConfirmed`. A host that reports the outcome to a server counts an edit as
-applied only when `Succeeded` is true: an accepted edit can still have a refused plan. The hook runs on the thread that called `ApplyAsync`, before the apply first
-awaits, so it can show a window. Two applies running at once can ask at once, so the hook must be reentrant.
-An exception of the hook ends the apply with that exception, and no document changed.
+applied only when `Succeeded` is true: an accepted edit can still have a refused plan.
+
+The hook runs on the thread that called `ApplyAsync`, before the apply first awaits, so it can show a window. Two
+applies running at once can ask at once, because the applier does not serialize the hook, so the hook must be
+reentrant. An exception of the hook ends the apply with that exception, and no document changed.
 
 A host that sets the hook also sets `LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits`, which tells
 the server that annotations are welcome (the [provider framework guide](ProviderGuide.md#options)). A refused
