@@ -134,6 +134,24 @@ public sealed class TreeListDragCoordinatorLevelTests
 	}
 
 	[TestMethod]
+	public async Task TheDescriptorOfTheLayout_NeverFillsTheEndingAncestors_WhichOnlyTheOwnZoneResolutionAsksFor()
+	{
+		using TreeListTestHost host = await CreateHostAsync();
+		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host, s_reorderable);
+
+		DropItemDescriptor? leaf = ((IDropTargetLayout)coordinator).GetDescriptor(2);
+
+		Assert.IsNotNull(leaf);
+		Assert.AreEqual("leaf", leaf.Key);
+		Assert.IsEmpty(leaf.EndingAncestors, "The leaf ends the subtrees of two folders, and the layout member leaves them out.");
+		Assert.IsNull(((IDropTargetLayout)coordinator).GetDescriptor(99));
+
+		_ = Over(coordinator, row: 2, y: 0.9, level: 1);
+
+		Assert.AreEqual("mid", _policy.Decided[^1].Position.TargetKey, "The zone resolution of the coordinator still reads them.");
+	}
+
+	[TestMethod]
 	public async Task TheEndingAncestorsOfARow_AreTheFoldersWhoseSubtreeItEnds()
 	{
 		using TreeListTestHost host = await CreateHostAsync();

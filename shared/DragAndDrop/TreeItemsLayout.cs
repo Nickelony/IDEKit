@@ -107,7 +107,10 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	}
 
 	/// <inheritdoc/>
-	public DropItemDescriptor? GetDescriptor(int index, bool includeEndingAncestors)
+	public DropItemDescriptor? GetDescriptor(int index) => GetDescriptor(index, includeEndingAncestors: false);
+
+	// The zone of a drop at the left of a row closes folders, so its own resolution asks for the folders whose subtree the row ends.
+	private DropItemDescriptor? GetDescriptor(int index, bool includeEndingAncestors)
 	{
 		if (index < 0 || index >= _rows.Count)
 			return null;

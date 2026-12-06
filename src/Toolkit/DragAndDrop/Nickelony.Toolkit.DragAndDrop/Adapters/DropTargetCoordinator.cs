@@ -260,7 +260,7 @@ public sealed class DropTargetCoordinator : IDisposable
 			decision is { IsAccepted: true, ExpandTarget: true }
 			&& position.Placement == DropPlacementKind.Inside
 			&& position.TargetKey is { } key
-			&& _layout.GetDescriptor(_layout.IndexOf(key), includeEndingAncestors: false) is { IsExpandable: true, IsExpanded: false }
+			&& _layout.GetDescriptor(_layout.IndexOf(key)) is { IsExpandable: true, IsExpanded: false }
 		)
 		{
 			_hover.Rest(key);

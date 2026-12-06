@@ -28,7 +28,7 @@ internal sealed class RecordingLayout : IDropTargetLayout
 
 	public bool IsInsideDragged(object key, IReadOnlyList<object> draggedKeys) => InsideDragged.Contains(key) || draggedKeys.Contains(key);
 
-	public DropItemDescriptor? GetDescriptor(int index, bool includeEndingAncestors)
+	public DropItemDescriptor? GetDescriptor(int index)
 	{
 		if (index < 0 || index >= Keys.Count)
 			return null;

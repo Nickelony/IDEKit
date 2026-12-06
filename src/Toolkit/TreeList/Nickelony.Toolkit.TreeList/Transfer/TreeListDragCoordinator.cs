@@ -183,8 +183,8 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		key is TKey typed && _controller.IsSelfOrDescendant(typed, [.. draggedKeys.OfType<TKey>()]);
 
 	/// <inheritdoc/>
-	DropItemDescriptor? IDropTargetLayout.GetDescriptor(int index, bool includeEndingAncestors) =>
-		_controller.GetRowSnapshot(index) is { } row ? Describe(row, index, includeEndingAncestors) : null;
+	DropItemDescriptor? IDropTargetLayout.GetDescriptor(int index) =>
+		_controller.GetRowSnapshot(index) is { } row ? Describe(row, index, includeEndingAncestors: false) : null;
 
 	/// <inheritdoc/>
 	Task IDropTargetLayout.ExpandAsync(object key) => key is TKey typed ? _controller.ExpandAsync(typed) : Task.CompletedTask;
