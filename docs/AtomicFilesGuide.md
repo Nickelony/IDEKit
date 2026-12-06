@@ -86,6 +86,13 @@ result. `Canceled` throws `OperationCanceledException`, and a `Failed` result th
 `UnauthorizedAccessException` rethrows that exception. Every other outcome throws an `IOException` that names the
 outcome and wraps the result's exception; `PublishStateUnknown` also names `StagedFilePath` when the writer kept it.
 
+`AtomicFolderReplaceResult.ThrowIfNotReplaced(path, cancellationToken)` does the same for a replaced folder:
+`Replaced` returns, even when it reports a backup that could not be deleted. `Canceled` throws
+`OperationCanceledException`, and a `Failed` or `RolledBack` result that carries an `IOException` or an
+`UnauthorizedAccessException` rethrows that exception. `RollbackFailed` throws an `IOException` that says the
+destination does not exist and names `BackupFolderPath`, where the old content waits, and every other outcome throws an
+`IOException` that names the outcome and wraps the result's exception.
+
 ## A lock file for a folder
 
 `ExclusiveFileLock.Acquire` takes a lock that one process at a time can hold, as a file that stays open without sharing
