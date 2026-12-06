@@ -260,8 +260,8 @@ Both follow one contract:
 - **A rename replaces what the new document held.** Numbers stored for the new document are replaced by the
   old one's, or cleared when the old one had none. `TryRename` returns `false` when the move failed, and then
   the numbers of the old document are whole.
-- **A host that deletes a document clears its entry.** `TryRemove` removes the entry (its default saves an empty
-  set). A deleted document that leaves its entry behind hands its bookmarks to a new document of the same name, which
+- **A host that deletes a document clears its entry.** `TryRemove` removes the entry (the interface default saves an empty
+  set, and both bundled stores declare it). A deleted document that leaves its entry behind hands its bookmarks to a new document of the same name, which
   loads them.
 - **A folder has its own members.** `TryRenameFolder` and `TryRemoveFolder` act on every document below a folder. The
   workspace store moves or removes the entries below the prefix in one read and one write of its state file, where a
@@ -285,13 +285,13 @@ Both follow one contract:
 
 To replace the sidecar store with the workspace store, import once. Load from the workspace store, and when it
 holds nothing, load from the sidecar store. When the sidecar holds numbers, save them into the workspace
-store, and then delete the sidecar by saving the empty set through the sidecar store:
+store, and then delete the sidecar through the sidecar store:
 
 ```csharp
 if (workspace.TryLoad(documentUri, out var numbers) && numbers.Count == 0 && sidecars.TryLoad(documentUri, out var old) && old.Count > 0)
 {
     if (workspace.TrySave(documentUri, old))
-        sidecars.TrySave(documentUri, []);
+        sidecars.TryRemove(documentUri);
 
     numbers = old;
 }

@@ -128,6 +128,17 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 	/// <inheritdoc/>
 	/// <remarks>
+	/// The same as <see cref="TrySave"/> with an empty set, so the entry of the document goes, and a document with no entry creates no file.
+	/// </remarks>
+	public bool TryRemove(DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		return TrySave(documentUri, []);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
 	/// The state file is read and written with asynchronous I/O that does not capture the context of the caller. A canceled
 	/// token cancels the read or the write that is pending: the task ends canceled, and awaiting it throws
 	/// <see cref="OperationCanceledException"/>.

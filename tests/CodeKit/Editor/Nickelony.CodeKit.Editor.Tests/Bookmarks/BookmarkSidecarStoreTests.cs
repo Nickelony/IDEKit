@@ -354,7 +354,7 @@ public sealed class BookmarkSidecarStoreTests
 	}
 
 	[TestMethod]
-	public void TryRemove_Default_DeletesTheSidecar()
+	public void TryRemove_DeletesTheSidecar()
 	{
 		using var directory = new TemporaryFolder("bookmark-sidecar-");
 		var store = new BookmarkSidecarStore(Extension);
@@ -363,7 +363,7 @@ public sealed class BookmarkSidecarStoreTests
 
 		store.TrySave(document, [1]);
 
-		Assert.IsTrue(((IBookmarkStore)store).TryRemove(document));
+		Assert.IsTrue(store.TryRemove(document));
 		Assert.IsFalse(File.Exists(directory.GetFilePath("a.lua") + Extension));
 	}
 

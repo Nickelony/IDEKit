@@ -93,6 +93,17 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 
 	/// <inheritdoc/>
 	/// <remarks>
+	/// The same as <see cref="TrySave"/> with an empty set, so the sidecar of the document is deleted.
+	/// </remarks>
+	public bool TryRemove(DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		return TrySave(documentUri, []);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
 	/// The sidecar I/O is synchronous, so the call runs <see cref="TrySave"/> on the thread pool. A canceled token cancels
 	/// the save before it starts.
 	/// </remarks>

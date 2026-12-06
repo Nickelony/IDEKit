@@ -116,12 +116,7 @@ internal sealed class SampleExplorerHooks
 		bool cleared = true;
 
 		if (_removing.TryRemove(path, out string[]? removedFiles))
-		{
-			// A deleted document leaves its entry in the store, and a document that later takes its name would inherit it, so the entry is
-			// cleared by saving the empty set. A file with no entry costs one read of the state file.
-			foreach (string file in removedFiles)
-				cleared &= _bookmarks.TrySave(DocumentUri.FromLocalPath(file), []);
-		}
+			cleared = RemoveBookmarks(path, isFolder, removedFiles);
 
 		await ReportAsync($"Delete of {Path.GetFileName(path)}: Deleted{(cleared ? string.Empty : "; some bookmarks stayed")}").ConfigureAwait(false);
 	}
@@ -137,12 +132,34 @@ internal sealed class SampleExplorerHooks
 	// The status bar raises an event that the window answers by changing a control, so the report runs on the UI thread.
 	private Task ReportAsync(string message) => _dispatcher.InvokeAsync(() => _statusBar.Report(message));
 
+	// A deleted document leaves its entry in the store, and a document that later takes its name would inherit it, so the entry is removed.
+	// The store removes a folder in one update; a store that has no folder form answers false, and each file that the listing held then goes alone.
+	private bool RemoveBookmarks(string path, bool isFolder, string[] listedFiles)
+	{
+		if (!isFolder)
+			return _bookmarks.TryRemove(DocumentUri.FromLocalPath(path));
+
+		if (_bookmarks.TryRemoveFolder(DocumentUri.FromLocalPath(path)))
+			return true;
+
+		bool cleared = true;
+
+		foreach (string file in listedFiles)
+			cleared &= _bookmarks.TryRemove(DocumentUri.FromLocalPath(file));
+
+		return cleared;
+	}
+
 	// A document with nothing stored renames successfully in the store and leaves nothing under the new name, so only a failed store call makes
-	// the result false. A folder carries the bookmarks of each file that it now holds, whether or not a tab shows the file.
+	// the result false. A folder carries the bookmarks of each file that it now holds, whether or not a tab shows the file, in one update of
+	// the store; a store that has no folder form answers false, and each file is then renamed alone.
 	private bool MoveBookmarks(string path, string newPath)
 	{
 		if (!Directory.Exists(newPath))
 			return _bookmarks.TryRename(DocumentUri.FromLocalPath(path), DocumentUri.FromLocalPath(newPath));
+
+		if (_bookmarks.TryRenameFolder(DocumentUri.FromLocalPath(path), DocumentUri.FromLocalPath(newPath)))
+			return true;
 
 		bool moved = true;
 

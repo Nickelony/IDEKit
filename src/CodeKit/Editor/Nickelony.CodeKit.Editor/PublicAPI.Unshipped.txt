@@ -257,6 +257,7 @@ Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.Succeeded.init -> void
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.LoadAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult>!
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TryLoad(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TryRemove(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TryRemoveFolder(Nickelony.Toolkit.LocalPaths.DocumentUri! folderUri) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TryRename(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TryRenameAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
@@ -266,6 +267,7 @@ Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TrySaveAsync(Nickelony.T
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.LoadAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult>!
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TryLoad(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TryRemove(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TryRemoveFolder(Nickelony.Toolkit.LocalPaths.DocumentUri! folderUri) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TryRename(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TryRenameAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
