@@ -71,7 +71,9 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// </remarks>
 	public event EventHandler<IssueReportedEventArgs>? IssueReported;
 
-	/// <summary>The instance that a markup extension reads; a host sets it once at startup.</summary>
+	/// <summary>
+	/// The instance that a markup extension reads, or <see langword="null"/> until a host sets it once at startup.
+	/// </summary>
 	public static Localizer? Current { get; set; }
 
 	/// <summary>
