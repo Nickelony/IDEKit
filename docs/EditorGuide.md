@@ -230,6 +230,10 @@ IIndentationPolicy indentation = lua.CreateIndentationPolicy();  // the indentat
 - **A failure names the member.** `Parse` throws `FormatException` for text that is no JSON, a member of the
   wrong shape, or a pattern that .NET rejects, and the message names the member. A member that the editor has
   no feature for, such as `colorizedBracketPairs`, is ignored.
+- **A file that a user edits is read with `Read`.** `LanguageConfigurationParser.Read` returns a
+  `LanguageConfigurationReadResult`: the `Configuration`, or a `LanguageReadIssue` whose `Member` names the member
+  that is wrong (`(document)` for text that is no JSON) and whose `Exception` carries the exception that the reader caught,
+  as the `ColorThemeReader` of the theming guide does. `Parse` is the throwing form of `Read`.
 - **The on-enter rules decide before the indentation rules.** The policy tries `onEnterRules` in order, and it
   takes the first rule whose patterns all match. `beforeText` reads the text before the caret, and `afterText`
   reads the text after it. `previousLineText` reads the line above the line that the break splits, which needs
@@ -276,6 +280,9 @@ LanguageConfiguration configuration = LanguageConfigurationParser.Parse(File.Rea
   one, as an extension that is installed later does in Visual Studio Code.
 - **The manifest reader opens no file.** The host reads the configuration with `LanguageConfigurationParser`,
   and it reads the grammar with the [TextMate guide](TextMateGuide.md#grammars-from-files).
+- **A manifest that a user adds is read with `Read`.** `LanguageManifestParser.Read` returns a
+  `LanguageManifestReadResult`: the `Definitions`, or the `LanguageReadIssue` that stopped the read, which names the
+  member and carries the caught exception. `Parse` is the throwing form of `Read`.
 
 ## Save pass
 

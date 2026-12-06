@@ -26,12 +26,15 @@ public static class LanguageManifestParser
 {
 	private static readonly JsonDocumentOptions s_documentOptions = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
-	/// <summary>Reads the languages of a manifest.</summary>
+	/// <summary>Reads the languages of a manifest and throws when the text is malformed.</summary>
 	/// <param name="json">The text of the manifest.</param>
 	/// <param name="baseDirectory">
 	/// The folder that holds the manifest, against which the relative paths of the entries resolve.
 	/// </param>
 	/// <returns>One definition per entry of <c>languages</c>, in the order of the manifest.</returns>
+	/// <remarks>
+	/// A host that reads a manifest that a user adds calls <see cref="Read"/>, which returns the same fault as a result.
+	/// </remarks>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="json"/> or <paramref name="baseDirectory"/> is <see langword="null"/>.
 	/// </exception>
@@ -41,9 +44,47 @@ public static class LanguageManifestParser
 	/// </exception>
 	public static IReadOnlyList<LanguageDefinition> Parse(string json, string baseDirectory)
 	{
+		LanguageManifestReadResult result = Read(json, baseDirectory);
+
+		if (!result.Succeeded)
+			throw new FormatException(result.Issue.Message, result.Issue.Exception);
+
+		return result.Definitions;
+	}
+
+	/// <summary>Reads the languages of a manifest and returns a malformed manifest as an issue.</summary>
+	/// <param name="json">The text of the manifest.</param>
+	/// <param name="baseDirectory">
+	/// The folder that holds the manifest, against which the relative paths of the entries resolve.
+	/// </param>
+	/// <returns>
+	/// One definition per entry of <c>languages</c>, in the order of the manifest, or the issue that stopped the read,
+	/// which names the member and carries the exception that the reader caught.
+	/// </returns>
+	/// <remarks>
+	/// A manifest that a user adds is an expected failure, so the fault is a result and not an exception, as
+	/// <c>ColorThemeReader.Read</c> of <c>Nickelony.CodeKit.ColorThemes</c> returns it.
+	/// </remarks>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="json"/> or <paramref name="baseDirectory"/> is <see langword="null"/>.
+	/// </exception>
+	public static LanguageManifestReadResult Read(string json, string baseDirectory)
+	{
 		ArgumentNullException.ThrowIfNull(json);
 		ArgumentNullException.ThrowIfNull(baseDirectory);
 
+		try
+		{
+			return new LanguageManifestReadResult(Build(json, baseDirectory), issue: null);
+		}
+		catch (LanguageFormatException exception)
+		{
+			return new LanguageManifestReadResult(definitions: null, exception.Issue);
+		}
+	}
+
+	private static List<LanguageDefinition> Build(string json, string baseDirectory)
+	{
 		using JsonDocument document = Open(json);
 		JsonElement root = document.RootElement;
 
@@ -89,7 +130,8 @@ public static class LanguageManifestParser
 				string path = $"languages[{index++}]";
 				ValidateObject(language, path);
 
-				string id = ReadText(language, "id", path) ?? throw new FormatException($"The manifest member '{path}' has no 'id' member.");
+				string id =
+					ReadText(language, "id", path) ?? throw new LanguageFormatException(path, $"The manifest member '{path}' has no 'id' member.");
 				(string ScopeName, string Path) grammar = grammars.GetValueOrDefault(id);
 
 				languages.Add(
@@ -124,7 +166,7 @@ public static class LanguageManifestParser
 		}
 		catch (JsonException exception)
 		{
-			throw new FormatException($"The manifest is not valid JSON: {exception.Message}", exception);
+			throw new LanguageFormatException("(document)", $"The manifest is not valid JSON: {exception.Message}", exception);
 		}
 	}
 
@@ -182,7 +224,11 @@ public static class LanguageManifestParser
 		}
 		catch (ArgumentException exception)
 		{
-			throw new FormatException($"The manifest member '{path}' is not a regular expression that .NET accepts: {exception.Message}", exception);
+			throw new LanguageFormatException(
+				path,
+				$"The manifest member '{path}' is not a regular expression that .NET accepts: {exception.Message}",
+				exception
+			);
 		}
 	}
 
@@ -194,5 +240,6 @@ public static class LanguageManifestParser
 			throw Malformed(path, "an object");
 	}
 
-	private static FormatException Malformed(string path, string expected) => new($"The manifest member '{path}' must be {expected}.");
+	private static LanguageFormatException Malformed(string path, string expected)
+		=> new(path, $"The manifest member '{path}' must be {expected}.");
 }

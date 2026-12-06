@@ -21,6 +21,25 @@ Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ExtraCaretOffsets.init -> vo
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LiteralLineNumbers.get -> System.Collections.Generic.IReadOnlySet<int>!
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.Deconstruct(out string! PreviousLineText, out string! CurrentLineText, out string! IndentationUnit) -> void
 Nickelony.CodeKit.Editor.Indentation.IndentationRequest.IndentationRequest(string! PreviousLineText, string! CurrentLineText, string! IndentationUnit) -> void
+Nickelony.CodeKit.Editor.Languages.LanguageConfigurationReadResult
+Nickelony.CodeKit.Editor.Languages.LanguageConfigurationReadResult.Configuration.get -> Nickelony.CodeKit.Editor.Languages.LanguageConfiguration?
+Nickelony.CodeKit.Editor.Languages.LanguageConfigurationReadResult.Issue.get -> Nickelony.CodeKit.Editor.Languages.LanguageReadIssue?
+Nickelony.CodeKit.Editor.Languages.LanguageConfigurationReadResult.Succeeded.get -> bool
+Nickelony.CodeKit.Editor.Languages.LanguageManifestReadResult
+Nickelony.CodeKit.Editor.Languages.LanguageManifestReadResult.Definitions.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Languages.LanguageDefinition!>?
+Nickelony.CodeKit.Editor.Languages.LanguageManifestReadResult.Issue.get -> Nickelony.CodeKit.Editor.Languages.LanguageReadIssue?
+Nickelony.CodeKit.Editor.Languages.LanguageManifestReadResult.Succeeded.get -> bool
+Nickelony.CodeKit.Editor.Languages.LanguageReadIssue
+Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.<Clone>$() -> Nickelony.CodeKit.Editor.Languages.LanguageReadIssue!
+Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.Deconstruct(out string! Message, out string! Member) -> void
+Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.Equals(Nickelony.CodeKit.Editor.Languages.LanguageReadIssue? other) -> bool
+Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.Exception.get -> System.Exception?
+Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.Exception.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.LanguageReadIssue(string! Message, string! Member) -> void
+Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.Member.get -> string!
+Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.Member.init -> void
+Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.Message.get -> string!
+Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.Message.init -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.OutputLink(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.Range.get -> Nickelony.CodeKit.Text.TextRange
@@ -102,9 +121,16 @@ Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.Message.init -> void
 Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.ProblemRelatedInformation(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, Nickelony.CodeKit.Text.TextPositionRange Range, string! Message) -> void
 Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.Range.get -> Nickelony.CodeKit.Text.TextPositionRange
 Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.Range.init -> void
+override Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.GetHashCode() -> int
+override Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.ToString() -> string!
 override Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.ToString() -> string!
+static Nickelony.CodeKit.Editor.Languages.LanguageConfigurationParser.Read(string! json) -> Nickelony.CodeKit.Editor.Languages.LanguageConfigurationReadResult!
+static Nickelony.CodeKit.Editor.Languages.LanguageManifestParser.Read(string! json, string! baseDirectory) -> Nickelony.CodeKit.Editor.Languages.LanguageManifestReadResult!
+static Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.operator !=(Nickelony.CodeKit.Editor.Languages.LanguageReadIssue? left, Nickelony.CodeKit.Editor.Languages.LanguageReadIssue? right) -> bool
+static Nickelony.CodeKit.Editor.Languages.LanguageReadIssue.operator ==(Nickelony.CodeKit.Editor.Languages.LanguageReadIssue? left, Nickelony.CodeKit.Editor.Languages.LanguageReadIssue? right) -> bool
 static Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.operator !=(Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation? left, Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation? right) -> bool
 static Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation.operator ==(Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation? left, Nickelony.CodeKit.Editor.Problems.ProblemRelatedInformation? right) -> bool
 ~override Nickelony.CodeKit.Editor.Diff.DiffLineSpan.Equals(object obj) -> bool

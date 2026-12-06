@@ -130,6 +130,62 @@ public sealed class LanguageManifestParserTests
 		Assert.ThrowsExactly<FormatException>(() => LanguageManifestParser.Parse(json, s_folder));
 
 	[TestMethod]
+	public void Read_AManifestThatTheFormatAccepts_ReturnsTheDefinitions()
+	{
+		LanguageManifestReadResult result = LanguageManifestParser.Read(VsCodeLua, s_folder);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.IsNull(result.Issue);
+		Assert.AreEqual("lua", result.Definitions.Single().Id);
+	}
+
+	[TestMethod]
+	public void Read_AManifestWithNoLanguages_SucceedsWithNone()
+	{
+		LanguageManifestReadResult result = LanguageManifestParser.Read("{}", s_folder);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.IsEmpty(result.Definitions);
+	}
+
+	[TestMethod]
+	[DataRow("not json", "(document)", true, DisplayName = "TextThatIsNoJson")]
+	[DataRow("[]", "(document)", false, DisplayName = "ADocumentThatIsNoObject")]
+	[DataRow("""{ "languages": {} }""", "languages", false, DisplayName = "LanguagesThatAreNoArray")]
+	[DataRow("""{ "languages": [ { "extensions": [".x"] } ] }""", "languages[0]", false, DisplayName = "ALanguageWithNoId")]
+	[DataRow("""{ "languages": [ { "id": "x", "extensions": [1] } ] }""", "languages[0].extensions[0]", false, DisplayName = "AnExtensionThatIsNoString")]
+	[DataRow("""{ "languages": [ { "id": "x", "firstLine": "(" } ] }""", "languages[0].firstLine", true, DisplayName = "AFirstLineThatIsNoRegularExpression")]
+	public void Read_AManifestThatBreaksTheFormat_ReturnsTheIssueThatNamesTheMember(string json, string member, bool hasException)
+	{
+		LanguageManifestReadResult result = LanguageManifestParser.Read(json, s_folder);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.Definitions);
+		Assert.AreEqual(member, result.Issue.Member);
+		Assert.Contains(member == "(document)" ? "manifest" : member, result.Issue.Message);
+		Assert.AreEqual(hasException, result.Issue.Exception is not null);
+	}
+
+	[TestMethod]
+	public void Parse_AManifestThatBreaksTheFormat_ThrowsTheMessageAndTheExceptionOfTheIssue()
+	{
+		LanguageReadIssue issue = LanguageManifestParser.Read("not json", s_folder).Issue!;
+
+		FormatException exception = Assert.ThrowsExactly<FormatException>(() => LanguageManifestParser.Parse("not json", s_folder));
+
+		Assert.AreEqual(issue.Message, exception.Message);
+		Assert.AreEqual(issue.Exception?.GetType(), exception.InnerException?.GetType());
+		Assert.AreEqual(issue.Exception?.Message, exception.InnerException?.Message);
+	}
+
+	[TestMethod]
+	public void Read_ANullArgument_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => LanguageManifestParser.Read(null!, s_folder));
+		Assert.ThrowsExactly<ArgumentNullException>(() => LanguageManifestParser.Read("{}", null!));
+	}
+
+	[TestMethod]
 	public void ANullArgument_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => LanguageManifestParser.Parse(null!, s_folder));

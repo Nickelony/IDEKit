@@ -277,6 +277,58 @@ public sealed class LanguageConfigurationParserTests
 	public void ANullText_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => LanguageConfigurationParser.Parse(null!));
 
 	[TestMethod]
+	public void Read_AFileThatTheFormatAccepts_ReturnsTheConfiguration()
+	{
+		LanguageConfigurationReadResult result = LanguageConfigurationParser.Read(VsCodeLua);
+
+		Assert.IsTrue(result.Succeeded);
+		Assert.IsNull(result.Issue);
+		Assert.AreEqual(LanguageConfigurationParser.Parse(VsCodeLua).Comments, result.Configuration.Comments);
+	}
+
+	[TestMethod]
+	[DataRow("not json", "(document)", true, DisplayName = "TextThatIsNoJson")]
+	[DataRow("[]", "(document)", false, DisplayName = "ADocumentThatIsNoObject")]
+	[DataRow("""{ "comments": [] }""", "comments", false, DisplayName = "CommentsThatAreNoObject")]
+	[DataRow("""{ "comments": { "blockComment": ["/*"] } }""", "comments.blockComment", false, DisplayName = "ABlockCommentOfOneDelimiter")]
+	[DataRow("""{ "autoClosingPairs": [ { "open": "(" } ] }""", "autoClosingPairs[0]", false, DisplayName = "APairWithNoCloser")]
+	[DataRow("""{ "wordPattern": "(" }""", "wordPattern", true, DisplayName = "APatternThatIsNoRegularExpression")]
+	[DataRow("""{ "folding": { "offSide": "yes" } }""", "folding.offSide", false, DisplayName = "AnOffSideThatIsNoBoolean")]
+	public void Read_AFileThatBreaksTheFormat_ReturnsTheIssueThatNamesTheMember(string json, string member, bool hasException)
+	{
+		LanguageConfigurationReadResult result = LanguageConfigurationParser.Read(json);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.Configuration);
+		Assert.AreEqual(member, result.Issue.Member);
+		Assert.IsNotNull(result.Issue.Message);
+		Assert.AreEqual(hasException, result.Issue.Exception is not null);
+	}
+
+	[TestMethod]
+	public void Read_APatternThatIsNoRegularExpression_CarriesTheCaughtException()
+	{
+		LanguageConfigurationReadResult result = LanguageConfigurationParser.Read("""{ "wordPattern": "(" }""");
+
+		Assert.IsInstanceOfType<ArgumentException>(result.Issue?.Exception);
+	}
+
+	[TestMethod]
+	public void Parse_AFileThatBreaksTheFormat_ThrowsTheMessageAndTheExceptionOfTheIssue()
+	{
+		LanguageReadIssue issue = LanguageConfigurationParser.Read("""{ "wordPattern": "(" }""").Issue!;
+
+		FormatException exception = Assert.ThrowsExactly<FormatException>(() => LanguageConfigurationParser.Parse("""{ "wordPattern": "(" }"""));
+
+		Assert.AreEqual(issue.Message, exception.Message);
+		Assert.AreEqual(issue.Exception?.GetType(), exception.InnerException?.GetType());
+		Assert.AreEqual(issue.Exception?.Message, exception.InnerException?.Message);
+	}
+
+	[TestMethod]
+	public void Read_ANullText_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => LanguageConfigurationParser.Read(null!));
+
+	[TestMethod]
 	public void EveryPatternOfAFile_HasAMatchTimeout()
 	{
 		LanguageConfiguration configuration = LanguageConfigurationParser.Parse(
