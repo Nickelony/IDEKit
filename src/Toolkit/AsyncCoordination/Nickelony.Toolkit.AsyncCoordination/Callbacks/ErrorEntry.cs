@@ -12,7 +12,10 @@ namespace Nickelony.Toolkit.AsyncCoordination.Callbacks;
 /// <param name="Details">
 /// The whole text of the exception, with its stack trace and its inner exceptions, which identifies the error.
 /// </param>
-/// <param name="Count">How many times the error was reported, which is 1 for an error that came once.</param>
+/// <param name="Count">
+/// How many times the error was reported, which is 1 for an error that came once. An error past the bound of the list is
+/// never listed, so its repeats count in <see cref="ErrorTracker.UnlistedCount"/> and not here.
+/// </param>
 public sealed record ErrorEntry(
 	DateTimeOffset FirstReportedAt,
 	DateTimeOffset LastReportedAt,

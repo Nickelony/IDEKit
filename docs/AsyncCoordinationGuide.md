@@ -238,15 +238,20 @@ CallbackContainment.TryRun(() => hostCallback(), errors.Report);
 - **Two reports are one error when the whole text of their exceptions is.** The text includes the stack trace, so the
   same failure from the same line is one `ErrorEntry`, which keeps the first and the last time it came and its count.
 - **The same exception instance reported twice counts once.** An exception that a dispatcher caught and that then
-  faults its task reaches the tracker from two places.
+  faults its task reaches the tracker from two places. `Clear` forgets the instances too, so a cleared tracker lists
+  an instance again.
 - **The list holds a bounded number of different errors.** `ErrorTracker.DefaultMaxEntries` is the default, and an error
-  past the bound counts in `UnlistedCount` and reports with `IsListed` set to `false`; a host that logs every report keeps
-  the rest in its log.
+  past the bound counts in `UnlistedCount` and reports with `IsListed` set to `false`, and its `Entry.Count` stays 1;
+  a host that logs every report keeps the rest in its log.
 - **`Report` is an `Action<Exception>`.** It fits the `reportFault` parameter of `CallbackContainment` and
   `TaskFaultObserver`, and `ObserveAsync` reports the fault of a task and never a cancellation.
-- **`ErrorReported` is raised outside the lock of the tracker.** It runs on the reporting thread, or on the dispatcher
-  the tracker was given, for a first report and for each repeat. Its `ErrorReportedEventArgs` carry the entry and whether
-  the list holds it.
+- **`ErrorReported` is raised outside the lock of the tracker.** It runs inline on the reporting thread, or on the
+  dispatcher the tracker was given, for a first report and for each repeat. Its `ErrorReportedEventArgs` carry the entry
+  and whether the list holds it.
+- **A handler of `ErrorReported` that throws is contained.** Each handler runs on its own, so the fault reaches neither
+  the code that reported nor the dispatcher, and the handlers after it still run. The fault is dropped and not
+  reported, because `Report` is the receiver that the host wires to every place an exception ends, and the fault of a
+  handler would raise the event again.
 
 ### Subscriptions
 
