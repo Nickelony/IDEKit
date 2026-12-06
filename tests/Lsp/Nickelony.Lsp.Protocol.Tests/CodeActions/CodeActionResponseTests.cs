@@ -12,6 +12,9 @@ public sealed class CodeActionResponseTests
 	private static readonly JsonSerializerOptions s_caseInsensitiveOptions = new() { PropertyNameCaseInsensitive = true };
 
 	[TestMethod]
+	public void Constructor_ANullList_ReadsAsAnEmptyList() => Assert.IsEmpty(new CodeActionResponse(null).Actions);
+
+	[TestMethod]
 	public void Deserialize_EditActions_MapTitleKindPreferredAndChangeMap()
 	{
 		CodeActionResponse response = DeserializeRequired(

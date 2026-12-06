@@ -6,7 +6,7 @@ namespace Nickelony.Lsp.Protocol;
 /// <summary>Represents a single typed completion item returned by a language server.</summary>
 public sealed record CompletionItemPayload
 {
-	/// <summary>The display label shown for the completion item.</summary>
+	/// <summary>The display label shown for the completion item, or <see langword="null"/> when the server sent none.</summary>
 	[JsonPropertyName("label")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? Label { get; init; }
@@ -24,7 +24,7 @@ public sealed record CompletionItemPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public CompletionItemKind? Kind { get; init; }
 
-	/// <summary>The optional detail text shown beside the label.</summary>
+	/// <summary>The detail text shown beside the label, or <see langword="null"/> when the server sent none.</summary>
 	[JsonPropertyName("detail")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? Detail { get; init; }
@@ -65,12 +65,18 @@ public sealed record CompletionItemPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public InsertTextMode? InsertTextMode { get; init; }
 
-	/// <summary>The optional filter text used for completion matching.</summary>
+	/// <summary>
+	/// The filter text used for completion matching, or <see langword="null"/> when the server sent none, in which case
+	/// the label matches.
+	/// </summary>
 	[JsonPropertyName("filterText")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? FilterText { get; init; }
 
-	/// <summary>The protocol sort text that orders the item relative to other items.</summary>
+	/// <summary>
+	/// The protocol sort text that orders the item relative to other items, or <see langword="null"/> when the server
+	/// sent none, in which case the label orders it.
+	/// </summary>
 	[JsonPropertyName("sortText")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? SortText { get; init; }
@@ -106,7 +112,10 @@ public sealed record CompletionItemPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public IReadOnlyList<string>? CommitCharacters { get; init; }
 
-	/// <summary>The text edit applied when the completion item is committed.</summary>
+	/// <summary>
+	/// The text edit applied when the completion item is committed, or <see langword="null"/> when neither the item nor
+	/// the list defaults carry one.
+	/// </summary>
 	/// <remarks>
 	/// A commit inserts <see cref="TextEdit"/> when it is set, else <see cref="InsertText"/>, else <see cref="Label"/>.
 	/// Reading a completion list can fill this member from the <c>editRange</c> of the list defaults, with the
@@ -161,6 +170,9 @@ public sealed record CompletionItemPayload
 	[JsonExtensionData]
 	public IDictionary<string, JsonElement>? ExtensionData { get; init; }
 
+	/// <summary>
+	/// Whether the item is deprecated, by its Deprecated tag or by the older deprecated member a server may still send.
+	/// </summary>
 	/// <remarks>
 	/// The item is deprecated when the <c>tags</c> array carries <see cref="CompletionItemTag.Deprecated"/>,
 	/// or when an unmodeled <c>deprecated</c> member is <see langword="true"/>.

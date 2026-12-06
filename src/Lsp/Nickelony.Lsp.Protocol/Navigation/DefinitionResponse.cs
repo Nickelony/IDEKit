@@ -13,7 +13,11 @@ namespace Nickelony.Lsp.Protocol;
 [JsonConverter(typeof(DefinitionResponseJsonConverter))]
 public sealed class DefinitionResponse
 {
-	/// <param name="targets">The usable definition targets returned by the server.</param>
+	/// <summary>Creates a response that holds a read-only copy of the definition targets.</summary>
+	/// <param name="targets">
+	/// The usable definition targets returned by the server, or <see langword="null"/> for none, which reads as an
+	/// empty list.
+	/// </param>
 	public DefinitionResponse(IReadOnlyList<DefinitionTargetPayload>? targets) => Targets = targets is null ? [] : Array.AsReadOnly([.. targets]);
 
 	/// <summary>The usable definition targets returned by the server, in response order.</summary>

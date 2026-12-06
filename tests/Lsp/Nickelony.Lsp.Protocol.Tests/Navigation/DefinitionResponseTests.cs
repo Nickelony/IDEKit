@@ -8,6 +8,9 @@ namespace Nickelony.Lsp.Protocol.Tests;
 public sealed class DefinitionResponseTests
 {
 	[TestMethod]
+	public void Constructor_ANullList_ReadsAsAnEmptyList() => Assert.IsEmpty(new DefinitionResponse(null).Targets);
+
+	[TestMethod]
 	public void Deserialize_PreservesLocationLinkOriginSelectionRange()
 	{
 		string filePath = TestPaths.Script("first.ext");

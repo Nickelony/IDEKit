@@ -56,6 +56,9 @@ to `Nickelony.Lsp.Client`, because no host receives them: a host reads the negot
   - A union is an `abstract record` with one `sealed record` per case (`CompletionTextEditPayload`).
 - A required member that a type validates is validated in its initializer and in its constructor, so a
   `with` expression cannot bypass the check.
+- A member that the specification requires but the type keeps nullable says so in its doc ("stays nullable although
+  LSP marks it required") and what a host does with the missing value. Every other nullable member says when it is
+  null, usually as "or null when the server sent none".
 - The DTOs and converters are maintained by hand against the LSP specification, because no protocol package
   supplies this subset without an unwanted dependency.
 - No type here references a shared editor model; a new bridge between an LSP payload and an editor payload

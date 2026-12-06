@@ -13,6 +13,7 @@ public readonly record struct CompletionContextPayload(
 		string? TriggerCharacter = null
 );
 
+/// <summary>Represents the parameters of a <c>textDocument/completion</c> request.</summary>
 /// <param name="TextDocument">The targeted document.</param>
 /// <param name="Position">The caret position for the completion request.</param>
 /// <param name="Context">

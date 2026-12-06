@@ -85,5 +85,7 @@ public sealed record CodeActionPayload
 }
 
 /// <summary>Marks a code action as disabled together with the reason the server supplied.</summary>
-/// <param name="Reason">The user-facing reason the action is disabled.</param>
+/// <param name="Reason">
+/// The user-facing reason the action is disabled, or <see langword="null"/> when the server sent none.
+/// </param>
 public readonly record struct CodeActionDisabledPayload([property: JsonPropertyName("reason")] string? Reason);
