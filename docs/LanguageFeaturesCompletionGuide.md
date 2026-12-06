@@ -52,8 +52,9 @@ actions, editing, inline completions and linked editing.
 - A transform that does not apply keeps its source text as written and creates no tabstop from its format: one
   on a tabstop (`${1/a/b/}`), one on an unknown name, one whose regular expression does not compile, and one
   that runs past its time bound.
-- The expander is an `ISnippetExpander`, so a host passes it where the commit path resolves a snippet, such as
-  the `ExpandSnippet` hook of `CompletionItemAdapterHooks`. `SnippetExpander.Default` resolves no variable.
+- The expander is an `ISnippetExpander`, so a host passes it to `CompletionInsertionResolver.Resolve`, and passes
+  its `Expand` method as the `ExpandSnippet` hook of the binding's `CompletionItemAdapterHooks`, which takes a
+  `Func<string, SnippetExpansion>`. `SnippetExpander.Default` resolves no variable.
 - The expansion is a data model only: it holds no navigation, rendering, or undo behavior.
 
 ### Session kernel
