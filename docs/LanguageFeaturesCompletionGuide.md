@@ -220,6 +220,7 @@ the listed item with the edit that the command stands for.
 
 - `WorkspaceEdit.Changes` lists the steps of an edit in the order they apply. A step is a `TextDocumentEdit`
   for the text of one document, or a `CreateFile`, `RenameFile` or `DeleteFile` for a file operation.
+- `WorkspaceEdit.ForDocument(documentUri, textEdits)` builds the common edit of one document with the one step.
 - `DocumentEdits` lists the text steps alone, so a host that applies only text reads it and misses the file
   operations.
 - A provider returns a file operation only to a host that opted in. For any other host, it fails closed rather

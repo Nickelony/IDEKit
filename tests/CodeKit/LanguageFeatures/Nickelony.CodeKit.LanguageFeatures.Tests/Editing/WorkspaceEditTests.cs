@@ -12,6 +12,32 @@ public sealed class WorkspaceEditTests
 	public void Constructor_NullElement_ThrowsArgumentException() => Assert.ThrowsExactly<ArgumentException>(() => new WorkspaceEdit([null!]));
 
 	[TestMethod]
+	public void ForDocument_HoldsOneStepForTheDocument()
+	{
+		DocumentUri uri = TestDocumentUris.Of("a.lua");
+		TextEdit textEdit = new(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x");
+
+		WorkspaceEdit edit = WorkspaceEdit.ForDocument(uri, [textEdit]);
+
+		TextDocumentEdit step = Assert.IsInstanceOfType<TextDocumentEdit>(Assert.ContainsSingle(edit.Changes));
+
+		Assert.AreEqual(uri.ToString(), step.DocumentUri.ToString());
+		Assert.AreSequenceEqual([textEdit], step.TextEdits);
+		Assert.AreEqual(new WorkspaceEdit([new TextDocumentEdit(uri, [textEdit])]), edit);
+		Assert.IsTrue(edit.HasChanges);
+	}
+
+	[TestMethod]
+	public void ForDocument_NullArgumentsOrAnEditElement_Throw()
+	{
+		DocumentUri uri = TestDocumentUris.Of("a.lua");
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => WorkspaceEdit.ForDocument(null!, []));
+		Assert.ThrowsExactly<ArgumentNullException>(() => WorkspaceEdit.ForDocument(uri, null!));
+		Assert.ThrowsExactly<ArgumentException>(() => WorkspaceEdit.ForDocument(uri, [null!]));
+	}
+
+	[TestMethod]
 	public void With_ResourceOperationUris_CopiesEveryOtherMember()
 	{
 		var annotation = new ChangeAnnotation("Rename the module");
