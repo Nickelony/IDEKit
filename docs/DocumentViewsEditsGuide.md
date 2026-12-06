@@ -145,6 +145,30 @@ store tracked before the apply. A host therefore closes a document only when `Op
 it leaves the others to whatever else holds them. The [view lifecycle and concurrency
 guide](DocumentViewsLifecycleGuide.md#closing-documents) describes closing documents.
 
+The option `CloseSavedOpenedDocuments`, off by default, makes the apply do that close for the documents it saved. It
+runs after the saves, so it needs `SaveUnattachedDocuments`, and it closes each document of `SavedDocuments` that
+`OpenedDocuments` names. A document that the store tracked before the apply, one that a view shows, and one whose save
+failed or that stayed unsaved is never closed. A close that did not happen, because another operation holds the
+document (`OperationInProgress`), a view attached meanwhile or the token was canceled, leaves the document tracked, and
+`NotClosedDocuments` lists it for the host to close again. `OpenedDocuments` still names every document
+that the text steps opened, the closed ones included. A close is no part of `Outcome`, as a save is none.
+
+```csharp
+var edits = new WorkspaceEditApplier(
+    coordinator,
+    new WorkspaceEditApplierOptions
+    {
+        OpenOptions = openOptions,
+        SaveUnattachedDocuments = true,
+        CloseSavedOpenedDocuments = true,
+    });
+
+WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
+
+foreach (DocumentUri documentUri in result.NotClosedDocuments)
+    ShowStatus($"{documentUri} stays open: it could not be closed.");
+```
+
 ### The verdict of an apply
 
 `Outcome` of the result is the one verdict of an apply, and `Succeeded` is true only for `Applied`. The applier reads
@@ -161,7 +185,7 @@ server or to tell the user:
 | `Canceled` | The token was canceled before the apply changed any document or file; `Failure` says where. |
 
 The saves that `SaveUnattachedDocuments` runs are no part of the verdict: `FailedSaves` and `NotSavedDocuments` report
-them. A host that switches over `Outcome` keeps a default branch, because the set can grow, and counts a member it does
+them, and `NotClosedDocuments` reports the closes after them. A host that switches over `Outcome` keeps a default branch, because the set can grow, and counts a member it does
 not know as not applied.
 
 ### File operations in an edit

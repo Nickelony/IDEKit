@@ -1089,6 +1089,121 @@ public sealed class WorkspaceEditApplierTests
 		Assert.HasCount(2, result.SavedDocuments);
 	}
 
+	private static WorkspaceEditApplier ClosingApplier(TestHost host, bool saves = true) =>
+		new(
+			host.Coordinator,
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = saves, CloseSavedOpenedDocuments = true }
+		);
+
+	[TestMethod]
+	public async Task ApplyAsync_CloseSavedOpenedDocuments_ClosesTheDocumentsItOpenedAndSaved()
+	{
+		await using var host = new TestHost();
+
+		WorkspaceEditApplyResult result = await ClosingApplier(host).ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Applied, result.Outcome);
+		Assert.HasCount(2, result.SavedDocuments);
+		Assert.HasCount(2, result.OpenedDocuments);
+		Assert.IsEmpty(result.NotClosedDocuments);
+		Assert.IsEmpty(host.Coordinator.Documents.GetSnapshots());
+		Assert.AreEqual("local renamed = 1\nprint(renamed)", File.ReadAllText(host.First));
+		Assert.AreEqual("return renamed", File.ReadAllText(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ByDefault_LeavesTheDocumentsItOpenedAndSavedTracked()
+	{
+		await using var host = new TestHost();
+
+		var applier = new WorkspaceEditApplier(
+			host.Coordinator,
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = true }
+		);
+
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.HasCount(2, result.SavedDocuments);
+		Assert.IsEmpty(result.NotClosedDocuments);
+		Assert.HasCount(2, host.Coordinator.Documents.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_CloseSavedOpenedDocuments_WithoutTheSaveOption_ClosesNothing()
+	{
+		await using var host = new TestHost();
+
+		WorkspaceEditApplyResult result = await ClosingApplier(host, saves: false).ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		// Nothing was saved, so the documents hold unsaved text that a close would refuse to drop.
+		Assert.IsEmpty(result.SavedDocuments);
+		Assert.IsEmpty(result.NotClosedDocuments);
+		Assert.HasCount(2, host.Coordinator.Documents.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_CloseSavedOpenedDocuments_KeepsTheDocumentsItDidNotOpen()
+	{
+		await using var host = new TestHost();
+
+		// The store tracks the first document before the apply, and a view shows the second one.
+		await host.Coordinator.OpenAsync(host.First, s_openOptions, TestContext.CancellationToken);
+		TextView shown = await host.AttachAsync(host.Second, "shown");
+
+		WorkspaceEditApplyResult result = await ClosingApplier(host).ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Applied, result.Outcome);
+		Assert.IsEmpty(result.OpenedDocuments);
+		Assert.IsEmpty(result.NotClosedDocuments);
+		Assert.HasCount(2, host.Coordinator.Documents.GetSnapshots());
+		Assert.AreEqual("return renamed", shown.Text);
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_CloseSavedOpenedDocuments_ListsACloseThatDidNotHappen()
+	{
+		await using var host = new TestHost();
+
+		// Another writer changes the first document between its save and its close, so the close addresses an older version.
+		host.Recorder.OnMember = member =>
+		{
+			if (member == nameof(IDocumentStore.Close))
+			{
+				host.Recorder.OnMember = null;
+				host.Type(host.First, "typed");
+			}
+		};
+
+		WorkspaceEditApplyResult result = await ClosingApplier(host).ApplyAsync(Rename(host), TestContext.CancellationToken);
+
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Applied, result.Outcome);
+		Assert.AreEqual(host.First, Assert.ContainsSingle(result.NotClosedDocuments).LocalPath);
+		Assert.AreEqual("typed", host.ContentOf(host.First));
+		Assert.IsFalse(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.Second), out _));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_CloseSavedOpenedDocuments_ATokenCanceledDuringTheSaves_ListsTheSavedDocumentAsNotClosed()
+	{
+		await using var host = new TestHost();
+		using var cancellation = new CancellationTokenSource();
+
+		int saves = 0;
+
+		host.Recorder.OnMember = member =>
+		{
+			if (member == nameof(IDocumentStore.SaveAsync) && ++saves == 2)
+				cancellation.Cancel();
+		};
+
+		WorkspaceEditApplyResult result = await ClosingApplier(host).ApplyAsync(Rename(host), cancellation.Token);
+
+		// The close reports the canceled token as a close that did not happen, and never throws for it.
+		Assert.AreEqual(host.First, Assert.ContainsSingle(result.SavedDocuments).DocumentUri.LocalPath);
+		Assert.AreEqual(host.First, Assert.ContainsSingle(result.NotClosedDocuments).LocalPath);
+		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out _));
+	}
+
 	// Two Lua files and a coordinator whose dispatcher runs each action inline on the calling thread.
 	private sealed class TestHost : IAsyncDisposable
 	{

@@ -61,10 +61,31 @@ public sealed record WorkspaceEditApplierOptions
 	/// <para>
 	/// The result names the documents that were saved and the saves that failed. A saved document is clean,
 	/// so the host closes it through <see cref="Coordination.IDocumentViewCoordinator.CloseAsync"/>
-	/// when <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
+	/// when <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it, or sets
+	/// <see cref="CloseSavedOpenedDocuments"/> to have the apply do so.
 	/// </para>
 	/// </remarks>
 	public bool SaveUnattachedDocuments { get; init; }
+
+	/// <summary>
+	/// Whether the apply closes each document that it opened and saved, so the store does not keep the text of a file
+	/// that the apply loaded only to change it; <see langword="false"/> by default.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// After the saves, the apply closes each document of <see cref="WorkspaceEditApplyResult.SavedDocuments"/> that
+	/// <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names. A close that did not happen, such as one that
+	/// another operation holds back with <see cref="DocumentCloseOutcome.OperationInProgress"/>, leaves the document
+	/// tracked and lists it in <see cref="WorkspaceEditApplyResult.NotClosedDocuments"/>.
+	/// </para>
+	/// <para>
+	/// A document that the store tracked before the apply, one that a view shows, and one whose save failed or that
+	/// stayed unsaved is never closed. The option closes what the saves left clean, so it does nothing unless
+	/// <see cref="SaveUnattachedDocuments"/> is set. A host that sets neither closes the documents itself, as
+	/// <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> describes.
+	/// </para>
+	/// </remarks>
+	public bool CloseSavedOpenedDocuments { get; init; }
 
 	/// <summary>
 	/// The hook that asks the user before an edit with a change annotation that needs confirmation is applied,

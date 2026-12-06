@@ -87,6 +87,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			{
 				OpenOptions = SampleEncodings.OpenOptions with { CreateIfMissing = false },
 				SaveUnattachedDocuments = true,
+				CloseSavedOpenedDocuments = true,
 				ConfirmAnnotatedEditAsync = (groups, cancellationToken) => ConfirmAnnotatedEditAsync(groups, cancellationToken),
 				Histories = Undo,
 			}
@@ -546,8 +547,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// The edit cannot be applied as asked, or the store refused a replacement.
 	/// </exception>
 	/// <remarks>
-	/// The applier opens a document that no view shows and saves each one the edit changed, so the edit
-	/// does not leave a change nobody can see, and the sample then closes it, so the store does not keep its text.
+	/// The applier opens a document that no view shows and saves each one the edit changed, so the edit does not leave
+	/// a change nobody can see, and it closes the ones it opened and saved, so the store does not keep their text.
 	/// A document that the coordinator reports a view of keeps its edited text unsaved. An edit with a plan issue,
 	/// such as an invalid range or a view that did not publish its text, changes nothing; a replacement that fails
 	/// keeps the documents replaced before it. The file operations of an edit run in order, and the first
@@ -559,14 +560,6 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 		if (applied.Outcome == WorkspaceEditApplyOutcome.NotConfirmed)
 			throw new SampleEditDeclinedException();
-
-		// A saved document is clean, so the store need not keep the ones the apply opened; a document whose save failed or that stayed
-		// unsaved keeps its text, and a document the store tracked before the apply stays tracked.
-		foreach (DocumentSnapshot saved in applied.SavedDocuments)
-		{
-			if (applied.OpenedDocuments.Contains(saved.DocumentUri, _coordinator.Documents.Options.IdentityPolicy.Comparer))
-				await _coordinator.CloseAsync(new DocumentCloseRequest(saved.Identity));
-		}
 
 		if (!applied.Succeeded)
 			throw new InvalidOperationException(DescribeFailure(applied));

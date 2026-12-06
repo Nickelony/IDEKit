@@ -6,9 +6,10 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// The applier sets it from the detail members of the <see cref="WorkspaceEditApplyResult"/>, so a host that
 /// answers the server or tells the user needs no other member to learn whether the edit applied. The saves of the
 /// documents that no view shows stay out of it: <see cref="WorkspaceEditApplyResult.FailedSaves"/> and
-/// <see cref="WorkspaceEditApplyResult.NotSavedDocuments"/> report them. So does the follow of the views: a document
-/// that the store holds replaced counts as applied, and <see cref="WorkspaceEditApplyResult.ViewSynchronization"/> says
-/// which views did not follow.
+/// <see cref="WorkspaceEditApplyResult.NotSavedDocuments"/> report them, and
+/// <see cref="WorkspaceEditApplyResult.NotClosedDocuments"/> the closes after them. So does the follow of the views: a
+/// document that the store holds replaced counts as applied, and
+/// <see cref="WorkspaceEditApplyResult.ViewSynchronization"/> says which views did not follow.
 /// </para>
 /// <para>
 /// The set can grow in a minor release, so a <see langword="switch"/> over it keeps a default branch, and a member

@@ -29,6 +29,7 @@ public sealed class WorkspaceEditApplier
 	private readonly bool _checkDocumentVersions;
 	private readonly DocumentReplacementApplierOptions _replacementOptions;
 	private readonly bool _saveUnattachedDocuments;
+	private readonly bool _closeSavedOpenedDocuments;
 	private readonly WorkspaceEditApplierOptions _options;
 	private readonly Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>>? _confirmAnnotatedEditAsync;
 
@@ -52,6 +53,7 @@ public sealed class WorkspaceEditApplier
 		_checkDocumentVersions = options.CheckDocumentVersions;
 		_replacementOptions = options.ReplacementOptions;
 		_saveUnattachedDocuments = options.SaveUnattachedDocuments;
+		_closeSavedOpenedDocuments = options.CloseSavedOpenedDocuments;
 		_confirmAnnotatedEditAsync = options.ConfirmAnnotatedEditAsync;
 	}
 
@@ -333,6 +335,7 @@ public sealed class WorkspaceEditApplier
 			OpenedDocuments = [.. texts.SelectMany(static text => text.OpenedDocuments).Distinct(options.IdentityPolicy.Comparer)],
 			SavedDocuments = [.. texts.SelectMany(static text => text.SavedDocuments)],
 			NotSavedDocuments = [.. texts.SelectMany(static text => text.NotSavedDocuments)],
+			NotClosedDocuments = [.. texts.SelectMany(static text => text.NotClosedDocuments).Distinct(options.IdentityPolicy.Comparer)],
 			FailedSaves = failedSaves,
 			ResourceOperations = operations,
 		};
@@ -486,9 +489,14 @@ public sealed class WorkspaceEditApplier
 
 		WorkspaceEditApplyResult applied = new(plan, replacement, viewSynchronization);
 
-		return _saveUnattachedDocuments
-			? await SaveUnattachedDocumentsAsync(applied, replacement, documents, cancellationToken).ConfigureAwait(false)
-			: applied;
+		if (!_saveUnattachedDocuments)
+			return applied;
+
+		WorkspaceEditApplyResult saved = await SaveUnattachedDocumentsAsync(applied, replacement, documents, cancellationToken).ConfigureAwait(false);
+
+		return _closeSavedOpenedDocuments
+			? await CloseSavedOpenedDocumentsAsync(saved, opened, comparer, cancellationToken).ConfigureAwait(false)
+			: saved;
 	}
 
 	// Each changed document that no view shows is saved on its own, and a failed save is reported without touching the
@@ -535,6 +543,36 @@ public sealed class WorkspaceEditApplier
 			SavedDocuments = saved,
 			NotSavedDocuments = notSaved,
 			FailedSaves = failed,
+		};
+	}
+
+	// A saved document is clean, so the store need not keep the ones this apply opened. A close that does not happen leaves the document tracked,
+	// and the result lists it for the host to close again; a document that is not tracked any more is what the close asks for.
+	private async Task<WorkspaceEditApplyResult> CloseSavedOpenedDocumentsAsync(
+		WorkspaceEditApplyResult applied,
+		List<DocumentUri> opened,
+		DocumentUriComparer comparer,
+		CancellationToken cancellationToken
+	)
+	{
+		List<DocumentUri> notClosed = [];
+
+		foreach (DocumentSnapshot saved in applied.SavedDocuments)
+		{
+			if (!opened.Contains(saved.DocumentUri, comparer))
+				continue;
+
+			DocumentViewCoordinatorDocumentResult<DocumentCloseResult> closed = await _coordinator
+				.CloseAsync(new DocumentCloseRequest(saved.Identity), cancellationToken)
+				.ConfigureAwait(false);
+
+			if (closed.StoreResult is not { Outcome: DocumentCloseOutcome.Closed or DocumentCloseOutcome.DocumentNotFound })
+				notClosed.Add(saved.DocumentUri);
+		}
+
+		return applied with
+		{
+			NotClosedDocuments = notClosed,
 		};
 	}
 

@@ -38,8 +38,9 @@ public sealed record WorkspaceEditApplyResult(
 	/// The applier sets it from the detail members in the order the apply can end: the confirmation, then the file
 	/// operation that failed, then a plan with an issue, then the replacement. The saves of
 	/// <see cref="WorkspaceEditApplierOptions.SaveUnattachedDocuments"/> are no part of it, because
-	/// <see cref="FailedSaves"/> and <see cref="NotSavedDocuments"/> report them. A result that no applier built
-	/// reports <see cref="WorkspaceEditApplyOutcome.Unknown"/>.
+	/// <see cref="FailedSaves"/> and <see cref="NotSavedDocuments"/> report them, and neither are the closes after
+	/// them, which <see cref="NotClosedDocuments"/> reports. A result that no applier built reports
+	/// <see cref="WorkspaceEditApplyOutcome.Unknown"/>.
 	/// </remarks>
 	public WorkspaceEditApplyOutcome Outcome { get; init; }
 
@@ -88,9 +89,11 @@ public sealed record WorkspaceEditApplyResult(
 	/// <remarks>
 	/// The apply leaves these tracked,
 	/// a canceled or partial apply included, so a host that wants the store to forget what the apply loaded closes
-	/// the ones it saved or discarded through <see cref="IDocumentViewCoordinator.CloseAsync"/>. A document the store
-	/// tracked before the apply is never listed, so it stays tracked for whatever else holds it. A file operation opens
-	/// the documents it needs as well, but it closes them once its file is written or moved, so it lists none.
+	/// the ones it saved or discarded through <see cref="IDocumentViewCoordinator.CloseAsync"/>, or sets
+	/// <see cref="WorkspaceEditApplierOptions.CloseSavedOpenedDocuments"/> to have the apply close the ones it saved. A
+	/// document the store tracked before the apply is never listed, so it stays tracked for whatever else holds it. A
+	/// file operation opens the documents it needs as well, but it closes them once its file is written or moved, so it
+	/// lists none.
 	/// </remarks>
 	public IReadOnlyList<DocumentUri> OpenedDocuments { get; init; } = [];
 
@@ -104,7 +107,8 @@ public sealed record WorkspaceEditApplyResult(
 	/// documents that no view showed and that a completed replacement left, unlike <see cref="Replacement"/>,
 	/// which lists every document the apply changed. A saved document is clean, so the host
 	/// closes it through <see cref="IDocumentViewCoordinator.CloseAsync"/> with the identity in its snapshot
-	/// when <see cref="OpenedDocuments"/> names it.
+	/// when <see cref="OpenedDocuments"/> names it, unless
+	/// <see cref="WorkspaceEditApplierOptions.CloseSavedOpenedDocuments"/> had the apply close it.
 	/// </remarks>
 	public IReadOnlyList<DocumentSnapshot> SavedDocuments { get; init; } = [];
 
@@ -133,4 +137,16 @@ public sealed record WorkspaceEditApplyResult(
 	/// and it does not undo the replacement or the save of any other document.
 	/// </remarks>
 	public IReadOnlyDictionary<DocumentUri, DocumentSaveResult> FailedSaves { get; init; } = new Dictionary<DocumentUri, DocumentSaveResult>();
+
+	/// <summary>
+	/// The saved documents that <see cref="WorkspaceEditApplierOptions.CloseSavedOpenedDocuments"/> could not close, in
+	/// the order of their replacement; empty when the option is off or every close succeeded.
+	/// </summary>
+	/// <remarks>
+	/// A close does not happen when another operation holds the document
+	/// (<see cref="DocumentCloseOutcome.OperationInProgress"/>), a view attached meanwhile, or the token was canceled,
+	/// and the document stays tracked. The host closes it again through
+	/// <see cref="IDocumentViewCoordinator.CloseAsync"/>. A close that fails is no part of <see cref="Outcome"/>.
+	/// </remarks>
+	public IReadOnlyList<DocumentUri> NotClosedDocuments { get; init; } = [];
 }

@@ -675,6 +675,8 @@ Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Operation.init
 Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome
 Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult.ResourceOperationResult(Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation! Operation, Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationOutcome Outcome, Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure? Failure = null) -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.CloseSavedOpenedDocuments.get -> bool
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.CloseSavedOpenedDocuments.init -> void
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.ResourceOperations.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.Views.Editing.ResourceOperationResult!>!
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.ResourceOperations.init -> void
 const Nickelony.CodeKit.Documents.Views.DocumentViewOperationFailureCodes.ResourceExists = "ResourceExists" -> string!
@@ -716,6 +718,8 @@ Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome.ResourceOper
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Failure.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.NotClosedDocuments.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.LocalPaths.DocumentUri!>!
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.NotClosedDocuments.init -> void
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Succeeded.get -> bool
