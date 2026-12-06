@@ -44,6 +44,10 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
   target text in this version.
 - **Later archives win.** `ExtractArchivesAsync` extracts in the order given, so an entry of a later file replaces one of an
   earlier file.
+- **The work before the first await runs on the calling thread.** `ExtractArchivesAsync` opens the archives there, and
+  the `ZipArchive` constructor reads the central directory of each zip file. Both methods plan every entry there,
+  calling `ShouldExtract` for each, and create the destination folder there. After that only the copy of the entries
+  is asynchronous, so a UI caller that opens large archives on a slow drive wraps the call in `Task.Run`.
 
 The [atomic files guide](AtomicFilesGuide.md) owns the publication of a file, and the [local paths
 guide](LocalPathsGuide.md) owns the containment test that `ConfinedPathResolver` uses.
