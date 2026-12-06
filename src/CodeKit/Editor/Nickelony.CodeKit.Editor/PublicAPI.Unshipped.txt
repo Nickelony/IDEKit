@@ -1389,6 +1389,7 @@ Nickelony.CodeKit.Editor.Context.EditorContextDocument.Changed -> System.EventHa
 Nickelony.CodeKit.Editor.Context.EditorContextDocument.Dispose() -> void
 Nickelony.CodeKit.Editor.Context.EditorContextDocument.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.Editor.Context.EditorContextDocument.EditorContextDocument(Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Func<bool>! isActive, string? languageId = null, System.Func<bool>? isDirty = null) -> void
+Nickelony.CodeKit.Editor.Context.EditorContextDocument.EditorContextDocument(Nickelony.CodeKit.Editor.CodeEditor! editor, System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!>! documentUri, System.Func<bool>! isActive, string? languageId = null, System.Func<bool>? isDirty = null) -> void
 Nickelony.CodeKit.Editor.Context.EditorContextDocument.IsActive.get -> bool
 Nickelony.CodeKit.Editor.Context.EditorContextDocument.IsDirty.get -> bool
 Nickelony.CodeKit.Editor.Context.EditorContextDocument.LanguageId.get -> string?

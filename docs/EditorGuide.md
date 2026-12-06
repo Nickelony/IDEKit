@@ -330,6 +330,9 @@ EditorContextSnapshot snapshot = context.Capture();
 - **The host hands over the documents.** `SetDocuments` replaces the set whenever a tab opens, closes or takes
   the focus. `EditorContextDocument` reads one `CodeEditor`. A host with a document that has no editor
   implements `IEditorContextDocument` itself, and it returns an `EditorViewSnapshot` from `CaptureView`.
+- **A renamed document keeps its context document.** The constructor that takes a `DocumentUri` fixes it. The one that
+  takes a `Func<DocumentUri>` reads it on each get of `DocumentUri`, as the service polls `isActive` and `isDirty`, so a
+  host that renames or saves a document under another name needs no dispose and rebuild.
 - **The host decides what is exposed.** `EditorContextOptions` can leave out the selected text, the open
   documents or the diagnostics. It bounds the selected text and the diagnostics of each document, and it hides
   a document with `IsDocumentExposed`. A hidden document appears nowhere and is never the active one.
