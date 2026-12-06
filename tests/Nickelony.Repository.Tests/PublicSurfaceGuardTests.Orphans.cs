@@ -1530,6 +1530,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Docking.AvalonDock.Wpf: EditorAvalonDockPresenterOptions",
+			"scenario: A host that wants the bottom pane under the left and right panels, as most IDEs frame it, passes the option instead of rewriting the layout text of AvalonDock (DockingGuide)."
+		),
+
+		(
 			"CodeKit.LanguageFeatures.Controllers: CompletionItemFilter",
 			"scenario: A host that ranks the items of its own provider hands the completion session kernel a filter in place of the default one (EditorLanguageFeaturesCompletionPopupGuide)."
 		),

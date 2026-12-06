@@ -26,6 +26,24 @@ public sealed class AvalonDockPanelLayoutTests
 	private static LayoutAnchorable AnchorableOf(AvalonDockTestHost scene, string id) =>
 		scene.Root.Descendents().OfType<LayoutAnchorable>().Single(anchorable => anchorable.ContentId == id);
 
+	// Names the children of a panel in order: the id of the panel that a pane holds first, the empty text for the editor area,
+	// and the name of the type for anything else.
+	private static string[] FrameOf(LayoutPanel panel)
+	{
+		return
+		[
+			.. panel.Children.Select(child =>
+				child switch
+				{
+					LayoutAnchorablePane pane => ((LayoutAnchorable)pane.Children[0]).ContentId,
+					LayoutDocumentPaneGroup => string.Empty,
+					LayoutPanel nested when nested.Descendents().OfType<LayoutDocumentPaneGroup>().Any() => string.Empty,
+					_ => child.GetType().Name,
+				}
+			),
+		];
+	}
+
 	[TestMethod]
 	public async Task APanel_StandsOnItsSide_AndKeepsItsContent()
 	{
@@ -51,6 +69,132 @@ public sealed class AvalonDockPanelLayoutTests
 		LayoutPanel center = Assert.IsInstanceOfType<LayoutPanel>(bottom.Parent!.Parent);
 
 		Assert.AreEqual(Orientation.Vertical, center.Orientation);
+	}
+
+	[TestMethod]
+	public async Task ByDefault_TheBottomPaneStandsUnderTheEditorColumnOnly()
+	{
+		Assert.IsFalse(EditorAvalonDockPresenterOptions.Default.BottomSpansFullWidth);
+
+		await using var scene = new AvalonDockTestHost(show: false);
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
+		scene.Presenter.AddPanel(Panel("inspector", DockedPanelSide.Right));
+
+		Assert.AreEqual(Orientation.Horizontal, scene.Root.RootPanel.Orientation);
+		Assert.AreSequenceEqual(["explorer", "", "inspector"], FrameOf(scene.Root.RootPanel));
+
+		LayoutPanel center = Assert.IsInstanceOfType<LayoutPanel>(scene.Root.RootPanel.Children[1]);
+
+		Assert.AreEqual(Orientation.Vertical, center.Orientation);
+		Assert.AreSequenceEqual(["", "output"], FrameOf(center));
+	}
+
+	[TestMethod]
+	public async Task WithBottomSpansFullWidth_TheBottomPaneStandsUnderTheLeftEditorAndRightPanes()
+	{
+		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true });
+
+		DockedPanel output = Panel("output", DockedPanelSide.Bottom);
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(output);
+		scene.Presenter.AddPanel(Panel("inspector", DockedPanelSide.Right));
+
+		LayoutPanel root = scene.Root.RootPanel;
+
+		Assert.AreEqual(Orientation.Vertical, root.Orientation);
+		Assert.AreEqual(2, root.ChildrenCount);
+
+		LayoutPanel row = Assert.IsInstanceOfType<LayoutPanel>(root.Children[0]);
+
+		Assert.AreEqual(Orientation.Horizontal, row.Orientation);
+		Assert.AreSequenceEqual(["explorer", "", "inspector"], FrameOf(row));
+		Assert.AreSequenceEqual(["", "output"], FrameOf(root));
+		Assert.AreSame(output.Content, AnchorableOf(scene, "output").Content);
+		Assert.AreSame(row, scene.Root.Descendents().OfType<LayoutDocumentPaneGroup>().Single().Parent);
+	}
+
+	[TestMethod]
+	public async Task WithBottomSpansFullWidth_AFrameWithNoBottomPanelIsTheOrdinaryRow()
+	{
+		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true });
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(Panel("inspector", DockedPanelSide.Right));
+
+		Assert.AreEqual(Orientation.Horizontal, scene.Root.RootPanel.Orientation);
+		Assert.AreSequenceEqual(["explorer", "", "inspector"], FrameOf(scene.Root.RootPanel));
+	}
+
+	[TestMethod]
+	public async Task WithBottomSpansFullWidth_APanelAddedLaterStillStandsInTheRowOrUnderIt()
+	{
+		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true });
+
+		scene.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(Panel("inspector", DockedPanelSide.Right));
+		scene.Presenter.AddPanel(Panel("problems", DockedPanelSide.Bottom));
+
+		LayoutPanel root = scene.Root.RootPanel;
+		LayoutPanel row = Assert.IsInstanceOfType<LayoutPanel>(root.Children[0]);
+
+		Assert.AreEqual(Orientation.Vertical, root.Orientation);
+		Assert.AreSequenceEqual(["explorer", "", "inspector"], FrameOf(row));
+		Assert.AreSame(AnchorableOf(scene, "output").Parent, AnchorableOf(scene, "problems").Parent, "A second bottom panel is a tab of the bottom pane.");
+		Assert.AreEqual(2, root.ChildrenCount);
+	}
+
+	[TestMethod]
+	public async Task AFullWidthFrame_SurvivesARestore_AndKeepsTakingPanelsThatTheTextLacks()
+	{
+		var fullWidth = new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true };
+
+		await using var scene = new AvalonDockTestHost(show: false, options: fullWidth);
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
+
+		string state = scene.Presenter.CapturePanels();
+
+		// The presenter that loads the text has the default frame, and it still has to keep the frame of the text.
+		await using var other = new AvalonDockTestHost(show: false);
+
+		other.Presenter.AddPanel(Panel("explorer"));
+		other.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
+		other.Presenter.AddPanel(Panel("inspector", DockedPanelSide.Right));
+		other.Presenter.RestorePanels(state);
+
+		LayoutPanel root = other.Root.RootPanel;
+		LayoutPanel row = Assert.IsInstanceOfType<LayoutPanel>(root.Children[0]);
+
+		Assert.AreEqual(Orientation.Vertical, root.Orientation);
+		Assert.AreSequenceEqual(["explorer", "", "inspector"], FrameOf(row));
+		Assert.AreSequenceEqual(["", "output"], FrameOf(root));
+	}
+
+	[TestMethod]
+	public async Task AHiddenBottomPanel_ComesBackInTheFullWidthFrame()
+	{
+		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { BottomSpansFullWidth = true });
+
+		DockedPanel output = Panel("output", DockedPanelSide.Bottom);
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(output);
+		scene.Presenter.HidePanel("output");
+
+		Assert.IsFalse(scene.Presenter.IsPanelVisible("output"));
+
+		scene.Presenter.ShowPanel("output");
+
+		LayoutAnchorable shown = AnchorableOf(scene, "output");
+
+		Assert.IsTrue(scene.Presenter.IsPanelVisible("output"));
+		Assert.AreSame(output.Content, shown.Content);
+		Assert.AreSame(scene.Root.RootPanel, shown.Parent!.Parent, "The bottom pane is a child of the frame, under the row.");
 	}
 
 	[TestMethod]

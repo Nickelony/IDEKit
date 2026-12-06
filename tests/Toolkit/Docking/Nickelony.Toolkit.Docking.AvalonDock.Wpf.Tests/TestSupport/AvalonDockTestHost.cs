@@ -27,7 +27,8 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 	/// <param name="show">
 	/// Whether the host window is shown; a test that only reads the layout model leaves it hidden, so it needs no interactive desktop.
 	/// </param>
-	public AvalonDockTestHost(ILogger? logger = null, bool show = true)
+	/// <param name="options">The options of the presenter, or <see langword="null"/> for the defaults.</param>
+	public AvalonDockTestHost(ILogger? logger = null, bool show = true, EditorAvalonDockPresenterOptions? options = null)
 	{
 		var dispatcher = UiDispatcher.FromCurrent();
 
@@ -84,7 +85,8 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 				},
 			},
 
-			logger
+			logger,
+			options
 		);
 
 		_content = new DockPanel { Children = { Presenter.Root } };

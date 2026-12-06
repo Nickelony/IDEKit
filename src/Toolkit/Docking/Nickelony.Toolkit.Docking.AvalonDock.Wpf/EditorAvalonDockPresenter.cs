@@ -90,15 +90,20 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	/// <param name="logger">
 	/// Receives a reconcile of the library that failed, or <see langword="null"/> to log nothing.
 	/// </param>
+	/// <param name="options">
+	/// The choices that shape the frame of the panels, or <see langword="null"/> for
+	/// <see cref="EditorAvalonDockPresenterOptions.Default"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// An argument other than <paramref name="logger"/> is <see langword="null"/>.
+	/// An argument other than <paramref name="logger"/> and <paramref name="options"/> is <see langword="null"/>.
 	/// </exception>
 	public EditorAvalonDockPresenter(
 		EditorLayout layout,
 		EditorTabCloser closer,
 		IUiDispatcher dispatcher,
 		EditorAvalonDockPresenterHooks hooks,
-		ILogger? logger = null
+		ILogger? logger = null,
+		EditorAvalonDockPresenterOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
@@ -121,7 +126,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		_root = Root.Layout;
 		_target = new AvalonDockEditorTarget(Root, hooks);
-		_panels = new AvalonDockPanelLayout(Root, _target.Area);
+		_panels = new AvalonDockPanelLayout(Root, _target.Area, (options ?? EditorAvalonDockPresenterOptions.Default).BottomSpansFullWidth);
 
 		_target.WindowCreated = control => HandleWindowCreated(this, new LayoutFloatingWindowControlCreatedEventArgs(control));
 
