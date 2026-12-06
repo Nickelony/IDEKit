@@ -12,4 +12,19 @@ namespace Nickelony.CodeKit.ColorThemes;
 /// <param name="ColumnNumber">
 /// The one-based column of the problem, which counts UTF-16 code units from the start of its line.
 /// </param>
-public sealed record ColorThemeIssue(string Message, string? FilePath, int LineNumber, int ColumnNumber);
+/// <remarks>
+/// Equality compares <see cref="Exception"/> by reference, so two issues of the same place and message are equal
+/// only when they carry the same exception, or none.
+/// </remarks>
+public sealed record ColorThemeIssue(string Message, string? FilePath, int LineNumber, int ColumnNumber)
+{
+	/// <summary>
+	/// The exception that the reader caught and turned into this issue, such as the <see cref="IOException"/> of a file
+	/// that cannot be read, or <see langword="null"/> when the problem is a fault of the text itself.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="Message"/> keeps the message of the exception. The property is not a positional parameter, so the
+	/// constructor and <c>Deconstruct</c> keep their shape.
+	/// </remarks>
+	public Exception? Exception { get; init; }
+}

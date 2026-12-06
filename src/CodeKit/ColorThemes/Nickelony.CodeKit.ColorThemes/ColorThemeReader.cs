@@ -15,11 +15,15 @@ namespace Nickelony.CodeKit.ColorThemes;
 /// </para>
 /// <para>
 /// The reader returns the editor colors, the <c>tokenColors</c> and the <c>semanticTokenColors</c>.
-/// A key of <c>colors</c> that no editor surface reads is ignored and logged once for the read.
+/// A key of <c>colors</c> that no editor surface reads is left out of <see cref="ColorTheme.Colors"/> and logged
+/// once for the read, and it stays in <see cref="ColorTheme.WorkbenchColors"/>, which holds every color of the file,
+/// after the includes are merged, keyed as the file writes it and with its alpha, for a host that themes its own
+/// shell from the same file.
 /// </para>
 /// <para>
 /// A file that is not valid JSON, a member of the wrong shape and an include that cannot be read end the read
-/// with a <see cref="ColorThemeIssue"/> that holds the place of the fault. A reader is safe to share between threads.
+/// with a <see cref="ColorThemeIssue"/> that holds the place of the fault, and that carries the exception of a file
+/// that cannot be read. A reader is safe to share between threads.
 /// </para>
 /// </remarks>
 public sealed partial class ColorThemeReader
@@ -60,6 +64,8 @@ public sealed partial class ColorThemeReader
 	/// <returns>
 	/// The theme, or the issue that stopped the read; a file that cannot be read is an issue at line 1, column 1.
 	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="path"/> is empty, or is no valid path.</exception>
 	public ColorThemeReadResult ReadFile(string path, ColorThemeKind? kind = null)
 	{
 		ArgumentNullException.ThrowIfNull(path);
@@ -76,13 +82,66 @@ public sealed partial class ColorThemeReader
 			}
 			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 			{
-				throw new ColorThemeFormatException(
-					new ColorThemeIssue(Message: $"The file cannot be read: {exception.Message}", FilePath: fullPath, LineNumber: 1, ColumnNumber: 1)
-				);
+				throw new ColorThemeFormatException(CreateUnreadableIssue(fullPath, exception));
 			}
 
 			HashSet<string> chain = new(s_pathComparer) { fullPath };
 			ThemeDocument document = ReadDocument(file: new ThemeFile(utf8, fullPath), baseDirectory: Path.GetDirectoryName(fullPath), chain, depth: 0);
+
+			return Complete(document, hostKind: kind, fallbackName: Path.GetFileNameWithoutExtension(fullPath), description: fullPath);
+		}
+		catch (ColorThemeFormatException exception)
+		{
+			return new ColorThemeReadResult(theme: null, exception.Issue);
+		}
+	}
+
+	/// <summary>Reads a theme file and the files its <c>include</c> chain names, without blocking the caller on the file reads.</summary>
+	/// <param name="path">The path of the theme file.</param>
+	/// <param name="kind">
+	/// The kind that the host knows, such as the one the <c>uiTheme</c> of the contributing extension names;
+	/// <see langword="null"/> takes the <c>type</c> of the file, or the kind of its background when it has none.
+	/// </param>
+	/// <param name="cancellationToken">A token that stops the read between and during the file reads.</param>
+	/// <returns>
+	/// The theme, or the issue that stopped the read, as <see cref="ReadFile"/> returns it.
+	/// </returns>
+	/// <remarks>
+	/// The file reads are asynchronous and the parsing is synchronous: it runs on the thread that completes a read, which is a
+	/// pool thread after a read that completes asynchronously.
+	/// </remarks>
+	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="path"/> is empty, or is no valid path.</exception>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task<ColorThemeReadResult> ReadFileAsync(string path, ColorThemeKind? kind = null, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(path);
+
+		string fullPath = Path.GetFullPath(path);
+
+		try
+		{
+			byte[] utf8;
+
+			try
+			{
+				utf8 = await ReadUtf8Async(fullPath, cancellationToken).ConfigureAwait(false);
+			}
+			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+			{
+				throw new ColorThemeFormatException(CreateUnreadableIssue(fullPath, exception));
+			}
+
+			HashSet<string> chain = new(s_pathComparer) { fullPath };
+
+			ThemeDocument document = await ReadDocumentAsync(
+					file: new ThemeFile(utf8, fullPath),
+					baseDirectory: Path.GetDirectoryName(fullPath),
+					chain,
+					depth: 0,
+					cancellationToken
+				)
+				.ConfigureAwait(false);
 
 			return Complete(document, hostKind: kind, fallbackName: Path.GetFileNameWithoutExtension(fullPath), description: fullPath);
 		}
@@ -103,6 +162,11 @@ public sealed partial class ColorThemeReader
 	/// <see langword="null"/> takes the <c>type</c> of the text, or the kind of its background when it has none.
 	/// </param>
 	/// <returns>The theme, or the issue that stopped the read.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="json"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The text names an <c>include</c> and <paramref name="baseDirectory"/> is not a fully qualified path.
+	/// An include that is no valid path, such as one with a null character, is an issue at the include instead.
+	/// </exception>
 	public ColorThemeReadResult Read(string json, string? baseDirectory = null, ColorThemeKind? kind = null)
 	{
 		ArgumentNullException.ThrowIfNull(json);
@@ -124,40 +188,25 @@ public sealed partial class ColorThemeReader
 		}
 	}
 
-	private static byte[] ReadUtf8(string path)
-	{
-		byte[] bytes = File.ReadAllBytes(path);
+	private static ColorThemeIssue CreateUnreadableIssue(string fullPath, Exception exception)
+		=> new(Message: $"The file cannot be read: {exception.Message}", FilePath: fullPath, LineNumber: 1, ColumnNumber: 1) { Exception = exception };
 
-		// The reader of JSON rejects a byte order mark, which editors on Windows write.
-		return bytes is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes;
-	}
+	private static byte[] ReadUtf8(string path) => StripByteOrderMark(File.ReadAllBytes(path));
+
+	private static async Task<byte[]> ReadUtf8Async(string path, CancellationToken cancellationToken)
+		=> StripByteOrderMark(await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false));
+
+	// The reader of JSON rejects a byte order mark, which editors on Windows write.
+	private static byte[] StripByteOrderMark(byte[] bytes) => bytes is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes;
 
 	private ThemeDocument ReadDocument(ThemeFile file, string? baseDirectory, HashSet<string> chain, int depth)
 	{
-		ThemeJsonNode root = ThemeJsonParser.Parse(file.Utf8, file.FilePath);
+		(ThemeDocument own, ThemeJsonNode? include) = ReadOwn(file);
 
-		if (root.Kind != ThemeJsonKind.Object)
-			throw file.Fail(root.Offset, "A color theme file holds one JSON object.");
-
-		ThemeDocument own = _documentReader.Read(root, file);
-
-		if (root.FindEntry("include") is not { Value: var include })
+		if (include is null)
 			return own;
 
-		if (include.Kind != ThemeJsonKind.String || string.IsNullOrWhiteSpace(include.Text))
-			throw file.Fail(include.Offset, "The member 'include' must be the path of a theme file.");
-
-		if (baseDirectory is null)
-			throw file.Fail(include.Offset, "The theme names an include, but a theme read from text has no folder to resolve it in.");
-
-		if (depth >= MaxIncludeDepth)
-			throw file.Fail(include.Offset, "The includes nest too deeply.");
-
-		string includedPath = Path.GetFullPath(include.Text, baseDirectory);
-
-		if (!chain.Add(includedPath))
-			throw file.Fail(include.Offset, $"The include '{include.Text}' leads back to a file that is being read.");
-
+		string includedPath = ResolveInclude(file, include, baseDirectory, chain, depth);
 		byte[] utf8;
 
 		try
@@ -166,7 +215,7 @@ public sealed partial class ColorThemeReader
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			throw file.Fail(include.Offset, $"The included file '{include.Text}' cannot be read: {exception.Message}");
+			throw CreateUnreadableIncludeFault(file, include, exception);
 		}
 
 		ThemeDocument included = ReadDocument(
@@ -181,16 +230,109 @@ public sealed partial class ColorThemeReader
 		return ThemeDocument.Merge(included, own);
 	}
 
+	private async Task<ThemeDocument> ReadDocumentAsync(
+		ThemeFile file,
+		string? baseDirectory,
+		HashSet<string> chain,
+		int depth,
+		CancellationToken cancellationToken
+	)
+	{
+		(ThemeDocument own, ThemeJsonNode? include) = ReadOwn(file);
+
+		if (include is null)
+			return own;
+
+		string includedPath = ResolveInclude(file, include, baseDirectory, chain, depth);
+		byte[] utf8;
+
+		try
+		{
+			utf8 = await ReadUtf8Async(includedPath, cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			throw CreateUnreadableIncludeFault(file, include, exception);
+		}
+
+		ThemeDocument included = await ReadDocumentAsync(
+				file: new ThemeFile(utf8, includedPath),
+				baseDirectory: Path.GetDirectoryName(includedPath),
+				chain,
+				depth: depth + 1,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+
+		chain.Remove(includedPath);
+
+		return ThemeDocument.Merge(included, own);
+	}
+
+	// Reads what the file itself holds and finds its include, which the caller reads next.
+	private (ThemeDocument Own, ThemeJsonNode? Include) ReadOwn(ThemeFile file)
+	{
+		ThemeJsonNode root = ThemeJsonParser.Parse(file.Utf8, file.FilePath);
+
+		if (root.Kind != ThemeJsonKind.Object)
+			throw file.Fail(root.Offset, "A color theme file holds one JSON object.");
+
+		ThemeDocument own = _documentReader.Read(root, file);
+
+		return (own, root.FindEntry("include")?.Value);
+	}
+
+	// Checks the include and returns the full path of the file it names, which it adds to the chain.
+	private static string ResolveInclude(ThemeFile file, ThemeJsonNode include, string? baseDirectory, HashSet<string> chain, int depth)
+	{
+		if (include.Kind != ThemeJsonKind.String || string.IsNullOrWhiteSpace(include.Text))
+			throw file.Fail(include.Offset, "The member 'include' must be the path of a theme file.");
+
+		if (baseDirectory is null)
+			throw file.Fail(include.Offset, "The theme names an include, but a theme read from text has no folder to resolve it in.");
+
+		if (depth >= MaxIncludeDepth)
+			throw file.Fail(include.Offset, "The includes nest too deeply.");
+
+		if (!Path.IsPathFullyQualified(baseDirectory))
+			throw new ArgumentException("The folder of an include must be a fully qualified path.", nameof(baseDirectory));
+
+		string includedPath;
+
+		try
+		{
+			includedPath = Path.GetFullPath(include.Text, baseDirectory);
+		}
+		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+		{
+			throw file.Fail(include.Offset, $"The include '{include.Text}' is not a valid path: {exception.Message}", exception);
+		}
+
+		if (!chain.Add(includedPath))
+			throw file.Fail(include.Offset, $"The include '{include.Text}' leads back to a file that is being read.");
+
+		return includedPath;
+	}
+
+	private static ColorThemeFormatException CreateUnreadableIncludeFault(ThemeFile file, ThemeJsonNode include, Exception exception)
+		=> file.Fail(include.Offset, $"The included file '{include.Text}' cannot be read: {exception.Message}", exception);
+
 	private ColorThemeReadResult Complete(ThemeDocument document, ColorThemeKind? hostKind, string fallbackName, string description)
 	{
 		Dictionary<string, ArgbColor> fileColors = new(document.Colors.Count, StringComparer.Ordinal);
+		Dictionary<string, ArgbColor> workbenchColors = new(document.Colors.Count, StringComparer.Ordinal);
 		List<string> unmapped = [];
 
 		foreach ((string key, string text) in document.Colors)
 		{
+			bool isColor = TextMateColorParser.TryParse(text, out ArgbColor color);
+
+			if (isColor)
+				workbenchColors[key] = color;
+
 			if (!EditorColorMap.IsMapped(key))
 				unmapped.Add(key);
-			else if (TextMateColorParser.TryParse(text, out ArgbColor color))
+			else if (isColor)
 				fileColors[key] = color;
 			else
 				_documentReader.LogIgnored("color", key, description);
@@ -212,7 +354,10 @@ public sealed partial class ColorThemeReader
 			TokenTheme: new TextMateTokenTheme { Rules = document.TokenRules },
 			SemanticTokenStyles: new SemanticTokenStyleSet(document.SemanticRules),
 			Colors: new ReadOnlyDictionary<string, ArgbColor>(EditorColorMap.Resolve(fileColors, kind))
-		);
+		)
+		{
+			WorkbenchColors = new ReadOnlyDictionary<string, ArgbColor>(workbenchColors),
+		};
 
 		return new ColorThemeReadResult(theme, issue: null);
 	}

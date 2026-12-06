@@ -594,6 +594,32 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
+	public void Read_AnIncludeWithANullCharacter_ReportsTheIssueAtTheIncludeInsteadOfThrowing()
+	{
+		using var directory = new TemporaryFolder("themes-");
+
+		ColorThemeReadResult result = new ColorThemeReader().Read("""{ "include": "./base\u0000.json" }""", directory.Path);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.AreEqual(1, result.Issue.LineNumber);
+		Assert.AreEqual(14, result.Issue.ColumnNumber);
+		Assert.IsInstanceOfType<ArgumentException>(result.Issue.Exception);
+	}
+
+	[TestMethod]
+	public void Read_AnIncludeWithAFolderThatIsNotFullyQualified_Throws()
+		=> Assert.ThrowsExactly<ArgumentException>(() => new ColorThemeReader().Read("""{ "include": "./base.json" }""", "themes"));
+
+	[TestMethod]
+	public void Read_ANullText_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new ColorThemeReader().Read(null!));
+
+	[TestMethod]
+	public void ReadFile_ANullPath_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new ColorThemeReader().ReadFile(null!));
+
+	[TestMethod]
+	public void ReadFile_AnEmptyPath_Throws() => Assert.ThrowsExactly<ArgumentException>(() => new ColorThemeReader().ReadFile(string.Empty));
+
+	[TestMethod]
 	public void Read_AnIncludeWithAFolder_ResolvesTheFileInIt()
 	{
 		using var directory = new TemporaryFolder("themes-");
@@ -655,6 +681,134 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
+	public async Task ReadFileAsync_AnInclude_ReadsTheSameThemeAsReadFile()
+	{
+		using var directory = new TemporaryFolder("themes-");
+
+		File.WriteAllText(
+			directory.GetFilePath("base.json"),
+			"""{ "name": "Base", "type": "light", "colors": { "editor.background": "#FAFAFA", "editor.foreground": "#222222" } }"""
+		);
+
+		File.WriteAllText(directory.GetFilePath("child.json"), """{ "include": "./base.json", "colors": { "editor.foreground": "#333333" } }""");
+
+		var reader = new ColorThemeReader();
+		ColorThemeReadResult synchronous = reader.ReadFile(directory.GetFilePath("child.json"));
+		ColorThemeReadResult asynchronous = await reader.ReadFileAsync(directory.GetFilePath("child.json"));
+
+		Assert.IsTrue(synchronous.Succeeded, synchronous.Issue?.Message);
+		Assert.IsTrue(asynchronous.Succeeded, asynchronous.Issue?.Message);
+		Assert.AreEqual(synchronous.Theme.Name, asynchronous.Theme.Name);
+		Assert.AreEqual(synchronous.Theme.Kind, asynchronous.Theme.Kind);
+		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x33, 0x33), asynchronous.Theme.Colors["EditorSurfaceForeground"]);
+		CollectionAssert.AreEquivalent(synchronous.Theme.Colors.ToList(), asynchronous.Theme.Colors.ToList());
+	}
+
+	[TestMethod]
+	public async Task ReadFileAsync_AMissingFileAndAMissingInclude_ReportTheIssueWithTheException()
+	{
+		using var directory = new TemporaryFolder("themes-");
+		string childPath = directory.GetFilePath("child.json");
+		File.WriteAllText(childPath, "{\n\t\"include\": \"./gone.json\"\n}");
+
+		ColorThemeReadResult missing = await new ColorThemeReader().ReadFileAsync(directory.GetFilePath("missing.json"));
+		ColorThemeReadResult include = await new ColorThemeReader().ReadFileAsync(childPath);
+
+		Assert.IsFalse(missing.Succeeded);
+		Assert.AreEqual(1, missing.Issue.LineNumber);
+		Assert.IsInstanceOfType<IOException>(missing.Issue.Exception);
+
+		Assert.IsFalse(include.Succeeded);
+		Assert.AreEqual(childPath, include.Issue.FilePath);
+		Assert.AreEqual(2, include.Issue.LineNumber);
+		Assert.IsInstanceOfType<IOException>(include.Issue.Exception);
+	}
+
+	[TestMethod]
+	public async Task ReadFileAsync_ACanceledToken_ThrowsOperationCanceled()
+	{
+		using var directory = new TemporaryFolder("themes-");
+		File.WriteAllText(directory.GetFilePath("theme.json"), "{}");
+
+		using var source = new CancellationTokenSource();
+		await source.CancelAsync();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(
+			() => new ColorThemeReader().ReadFileAsync(directory.GetFilePath("theme.json"), cancellationToken: source.Token)
+		);
+	}
+
+	[TestMethod]
+	public async Task ReadFileAsync_ANullPath_Throws()
+		=> await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new ColorThemeReader().ReadFileAsync(null!));
+
+	[TestMethod]
+	public void ReadFile_AnIncludeWhereBothFilesSetColors_KeepsTheIncludingFileInTheWorkbenchColors()
+	{
+		using var directory = new TemporaryFolder("themes-");
+
+		File.WriteAllText(
+			directory.GetFilePath("base.json"),
+			"""{ "colors": { "list.hoverBackground": "#111111", "list.activeSelectionBackground": "#222222", "editor.foreground": "#222222" } }"""
+		);
+
+		File.WriteAllText(
+			directory.GetFilePath("child.json"),
+			"""{ "include": "./base.json", "colors": { "list.hoverBackground": "#333333", "editor.foreground": "#444444" } }"""
+		);
+
+		ColorThemeReadResult result = new ColorThemeReader().ReadFile(directory.GetFilePath("child.json"));
+
+		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
+
+		IReadOnlyDictionary<string, ArgbColor> workbench = result.Theme.WorkbenchColors;
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x33, 0x33), workbench["list.hoverBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x22, 0x22, 0x22), workbench["list.activeSelectionBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x44, 0x44, 0x44), workbench["editor.foreground"]);
+		Assert.HasCount(3, workbench);
+	}
+
+	[TestMethod]
+	public void Read_ATranslucentWorkbenchColor_KeepsItsAlphaAndIsNotComposed()
+	{
+		ColorTheme theme = Read("""{ "colors": { "editor.background": "#101820", "list.hoverBackground": "#FFFFFF1A" } }""");
+
+		Assert.AreEqual(new ArgbColor(A: 0x1A, R: 0xFF, G: 0xFF, B: 0xFF), theme.WorkbenchColors["list.hoverBackground"]);
+		Assert.AreEqual(ArgbColor.FromRgb(0x10, 0x18, 0x20), theme.WorkbenchColors["editor.background"]);
+	}
+
+	[TestMethod]
+	public void Read_AKeyNoEditorSurfaceReads_IsInTheWorkbenchColorsAndNotInTheColors()
+	{
+		ColorTheme theme = Read("""{ "colors": { "list.hoverBackground": "#112233", "editor.foreground": "#E0E0E0" } }""");
+
+		Assert.AreEqual(ArgbColor.FromRgb(0x11, 0x22, 0x33), theme.WorkbenchColors["list.hoverBackground"]);
+		Assert.IsFalse(theme.Colors.ContainsKey("list.hoverBackground"));
+		Assert.IsTrue(theme.WorkbenchColors.ContainsKey("editor.foreground"));
+	}
+
+	[TestMethod]
+	public void Read_AWorkbenchColorThatIsNoColor_IsLeftOut()
+	{
+		ColorTheme theme = Read("""{ "colors": { "list.hoverBackground": "red", "list.focusBackground": "#112233", "editor.foreground": "nonsense" } }""");
+
+		Assert.HasCount(1, theme.WorkbenchColors);
+		Assert.IsTrue(theme.WorkbenchColors.ContainsKey("list.focusBackground"));
+	}
+
+	[TestMethod]
+	public void ColorTheme_ABuiltByHandTheme_HasNoWorkbenchColors()
+	{
+		var theme = new ColorTheme("Hand", ColorThemeKind.Dark, new TextMateTokenTheme(), SemanticTokenStyleSet.Empty, new Dictionary<string, ArgbColor>());
+
+		Assert.IsNotNull(theme.WorkbenchColors);
+		Assert.IsEmpty(theme.WorkbenchColors);
+		Assert.AreSame(theme.WorkbenchColors, new ColorTheme("Other", ColorThemeKind.Light, theme.TokenTheme, theme.SemanticTokenStyles, theme.Colors).WorkbenchColors);
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = theme with { WorkbenchColors = null! });
+	}
+
+	[TestMethod]
 	public void ReadFile_ATheme_TakesItsNameFromTheFileWhenItHasNone()
 	{
 		using var directory = new TemporaryFolder("themes-");
@@ -695,6 +849,8 @@ public sealed class ColorThemeReaderTests
 		Assert.AreEqual(path, issue.FilePath);
 		Assert.AreEqual(1, result.Issue.LineNumber);
 		Assert.AreEqual(1, result.Issue.ColumnNumber);
+		Assert.IsInstanceOfType<IOException>(issue.Exception);
+		Assert.Contains(issue.Exception.Message, issue.Message);
 	}
 
 	[TestMethod]
@@ -712,6 +868,16 @@ public sealed class ColorThemeReaderTests
 		Assert.AreEqual(13, result.Issue.ColumnNumber);
 
 		Assert.Contains("gone.json", result.Issue.Message);
+		Assert.IsInstanceOfType<IOException>(result.Issue.Exception);
+	}
+
+	[TestMethod]
+	public void Read_AFaultOfTheText_CarriesNoException()
+	{
+		ColorThemeReadResult result = new ColorThemeReader().Read("{ \"colors\": ,, }");
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.Issue.Exception);
 	}
 
 	[TestMethod]

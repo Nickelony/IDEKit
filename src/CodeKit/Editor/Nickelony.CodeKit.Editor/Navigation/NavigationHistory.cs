@@ -55,6 +55,12 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// and <see cref="AvailabilityChanged"/> is raised on that thread.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// <see cref="NavigateAsync"/> runs the loop that a navigation needs: begin a step, show its target, complete the step,
+/// and forget the document of a target that cannot be shown before it begins again.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed class NavigationHistory
@@ -337,6 +343,84 @@ public sealed class NavigationHistory
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 		return BeginEdit(kind: NavigationStepKind.NextEdit, here, snapshot, direction: 1);
+	}
+
+	/// <summary>
+	/// Carries out one navigation: begins a step, shows its target, and begins another step when the target cannot be shown.
+	/// </summary>
+	/// <param name="begin">
+	/// Begins the step from the place the user is at, such as <see cref="BeginBack"/> or <see cref="BeginForward"/>;
+	/// a method that needs a snapshot, such as <see cref="BeginPreviousEdit"/>, is wrapped in a lambda that supplies it.
+	/// It runs on the thread of the caller.
+	/// </param>
+	/// <param name="captureHere">
+	/// Reads the place the user is at now; it runs once for each step that begins, on the thread of the caller.
+	/// </param>
+	/// <param name="tryShowAsync">
+	/// Shows the target of a step, which may open a document, and returns <see langword="false"/> when it cannot be shown.
+	/// It starts on the thread of the caller, and the loop resumes there when its task completes.
+	/// </param>
+	/// <param name="cancellationToken">
+	/// A token that stops the navigation before a step begins and that <paramref name="tryShowAsync"/> receives.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when a place was shown and the step completed; <see langword="false"/> when no place is left to
+	/// begin a step from.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// A delegate argument is <see langword="null"/>; the returned task is faulted with it.
+	/// </exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled, or <paramref name="tryShowAsync"/> threw it. The step that was
+	/// pending is disposed and undone, and a target that <paramref name="tryShowAsync"/> answered <see langword="false"/> for
+	/// before the cancel stays forgotten. A cancel that arrives while a target is shown and answered <see langword="false"/>
+	/// forgets nothing.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The loop is the one that every host writes: begin a step from <paramref name="captureHere"/>, show its target, and call
+	/// <see cref="NavigationStep.Complete"/> when the target was shown. A target that cannot be shown is a place that is
+	/// gone, so the history forgets its document through <see cref="HandleDocumentDeleted"/> and begins the step again, which
+	/// reaches the next place instead of the same one.
+	/// </para>
+	/// <para>
+	/// The method runs on the thread of the caller and resumes there after each await, because the history is not
+	/// thread-safe and the editors that it observes belong to that thread. A host calls it on its UI thread.
+	/// </para>
+	/// </remarks>
+	public async Task<bool> NavigateAsync(
+		Func<NavigationLocation, NavigationStep?> begin,
+		Func<NavigationLocation> captureHere,
+		Func<NavigationLocation, CancellationToken, Task<bool>> tryShowAsync,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ArgumentNullException.ThrowIfNull(begin);
+		ArgumentNullException.ThrowIfNull(captureHere);
+		ArgumentNullException.ThrowIfNull(tryShowAsync);
+
+		while (true)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+
+			using NavigationStep? step = begin(captureHere());
+
+			if (step?.Target is not { } target)
+				return false;
+
+			if (await tryShowAsync(target, cancellationToken).ConfigureAwait(true))
+			{
+				step.Complete();
+
+				return true;
+			}
+
+			// A show that gave up because of the cancel did not find the document gone, so the history keeps its places.
+			cancellationToken.ThrowIfCancellationRequested();
+
+			if (target.DocumentUri is { } gone)
+				HandleDocumentDeleted(gone);
+		}
 	}
 
 	/// <summary>Begins a jump, which the host performs itself, from the place it leaves.</summary>

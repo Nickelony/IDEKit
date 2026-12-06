@@ -12,5 +12,9 @@ internal sealed record ThemeFile(byte[] Utf8, string? FilePath)
 	internal string Description => FilePath ?? "(text)";
 
 	/// <summary>Creates the exception that carries an issue at the value that starts at the offset.</summary>
-	internal ColorThemeFormatException Fail(long offset, string message) => new(ThemeJsonParser.CreateIssue(Utf8, FilePath, offset, message));
+	/// <param name="offset">The byte offset of the value.</param>
+	/// <param name="message">What is wrong.</param>
+	/// <param name="cause">The exception that the reader caught, which the issue keeps, or <see langword="null"/>.</param>
+	internal ColorThemeFormatException Fail(long offset, string message, Exception? cause = null) =>
+		new(ThemeJsonParser.CreateIssue(Utf8, FilePath, offset, message) with { Exception = cause });
 }

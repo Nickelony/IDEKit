@@ -151,4 +151,95 @@ public sealed class AutoClosingScopeProbeTests
 
 	[TestMethod]
 	public void ANullSnapshot_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new AutoClosingScopeProbe(null!, s_syntax));
+
+	[TestMethod]
+	public void CreateClassifier_AnswersAsAProbeDoes()
+	{
+		const string Text = "a = \"s\" // c\n/* b */ x";
+
+		Func<ITextSnapshot, int, AutoClosingScopeKinds> classifier = AutoClosingScopeProbe.CreateClassifier(s_syntax);
+		var snapshot = new StringTextSnapshot(Text);
+		var probe = new AutoClosingScopeProbe(snapshot, s_syntax);
+
+		for (int offset = 0; offset <= Text.Length; offset++)
+			Assert.AreEqual(probe.GetScopeAt(offset), classifier(snapshot, offset), $"offset {offset}");
+	}
+
+	[TestMethod]
+	public void CreateClassifier_ASnapshotThatStaysTheSame_ScansItsLineOnce()
+	{
+		var snapshot = new CountingSnapshot(new StringTextSnapshot("a = \"s\" // c\nb"));
+		Func<ITextSnapshot, int, AutoClosingScopeKinds> classifier = AutoClosingScopeProbe.CreateClassifier(s_syntax);
+
+		classifier(snapshot, 5);
+		classifier(snapshot, 7);
+		classifier(snapshot, 11);
+
+		Assert.AreEqual(1, snapshot.Reads);
+
+		classifier(new CountingSnapshot(new StringTextSnapshot("a")), 0);
+		classifier(snapshot, 5);
+
+		Assert.AreEqual(2, snapshot.Reads, "Another snapshot replaces the probe, so the first snapshot is scanned again.");
+	}
+
+	[TestMethod]
+	public void CreateClassifier_ADefaultSyntax_FindsNeitherStringsNorComments()
+	{
+		Func<ITextSnapshot, int, AutoClosingScopeKinds> classifier = AutoClosingScopeProbe.CreateClassifier(default);
+
+		Assert.AreEqual(AutoClosingScopeKinds.None, classifier(new StringTextSnapshot("\"a\" // b"), 6));
+	}
+
+	[TestMethod]
+	public void CreateClassifier_ANullSnapshot_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => AutoClosingScopeProbe.CreateClassifier(s_syntax)(null!, 0));
+
+	[TestMethod]
+	public void CreateClassifier_QuestionsFromManyThreads_AllGetTheAnswerOfTheProbe()
+	{
+		// Each line has its own scopes, so the probe has to rescan whenever another line is asked about.
+		const string Text = "a = \"s\" // c\nb = 'x' /* d */\n\"e\" -- f\n/* g\nh */ i";
+
+		Func<ITextSnapshot, int, AutoClosingScopeKinds> classifier = AutoClosingScopeProbe.CreateClassifier(s_syntax);
+		var snapshots = new StringTextSnapshot[] { new(Text), new(Text) };
+
+		// The expected answers come from a probe that one thread asks, before the workers start.
+		var expectedProbe = new AutoClosingScopeProbe(snapshots[0], s_syntax);
+		AutoClosingScopeKinds[] expected = [.. Enumerable.Range(0, Text.Length + 1).Select(expectedProbe.GetScopeAt)];
+
+		Parallel.For(
+			0,
+			4_000,
+			index =>
+			{
+				int offset = (index * 7) % (Text.Length + 1);
+
+				Assert.AreEqual(expected[offset], classifier(snapshots[index % 2], offset), $"offset {offset}");
+			}
+		);
+	}
+
+	private sealed class CountingSnapshot(StringTextSnapshot inner) : ITextSnapshot
+	{
+		public int Reads { get; private set; }
+
+		public int TextLength => inner.TextLength;
+
+		public int LineCount => inner.LineCount;
+
+		public IReadOnlyList<ITextLine> Lines => inner.Lines;
+
+		public char GetCharAt(int offset) => inner.GetCharAt(offset);
+
+		public string GetText(int offset, int length)
+		{
+			Reads++;
+			return inner.GetText(offset, length);
+		}
+
+		public ITextLine GetLineByOffset(int offset) => inner.GetLineByOffset(offset);
+
+		public ITextLine GetLineByNumber(int lineNumber) => inner.GetLineByNumber(lineNumber);
+	}
 }

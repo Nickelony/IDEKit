@@ -39,7 +39,7 @@ public sealed class EditorContextDocumentTests
 		TextEditor editor = TestHost.CreateEditor("one");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorContextDocument(null!, s_uri, () => true));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorContextDocument(editor.GetCodeEditor(), null!, () => true));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorContextDocument(editor.GetCodeEditor(), (DocumentUri)null!, () => true));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorContextDocument(editor.GetCodeEditor(), s_uri, null!));
 	}
 
@@ -69,6 +69,52 @@ public sealed class EditorContextDocumentTests
 
 		Assert.IsTrue(document.IsActive);
 		Assert.IsTrue(document.IsDirty);
+	}
+
+	[TestMethod]
+	public void DocumentUri_FromAFunction_IsReadOnEachGetSoARenameIsFollowed()
+	{
+		TextEditor editor = TestHost.CreateEditor("one");
+
+		DocumentUri current = s_uri;
+		int reads = 0;
+
+		using var document = new EditorContextDocument(
+			editor: editor.GetCodeEditor(),
+			documentUri: () =>
+			{
+				reads++;
+				return current;
+			},
+			isActive: () => true
+		);
+
+		Assert.AreEqual(0, reads, "The constructor reads nothing.");
+		Assert.AreSame(s_uri, document.DocumentUri);
+
+		DocumentUri renamed = TestDocumentUris.Of("renamed.lua");
+		current = renamed;
+
+		Assert.AreSame(renamed, document.DocumentUri);
+		Assert.AreEqual(2, reads);
+	}
+
+	[TestMethod]
+	public void DocumentUri_FromAFunctionThatReturnsNull_Throws()
+	{
+		TextEditor editor = TestHost.CreateEditor("one");
+
+		using var document = new EditorContextDocument(editor.GetCodeEditor(), () => null!, () => true);
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => _ = document.DocumentUri);
+	}
+
+	[TestMethod]
+	public void Constructor_ANullUriFunction_Throws()
+	{
+		TextEditor editor = TestHost.CreateEditor("one");
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorContextDocument(editor.GetCodeEditor(), (Func<DocumentUri>)null!, () => true));
 	}
 
 	[TestMethod]

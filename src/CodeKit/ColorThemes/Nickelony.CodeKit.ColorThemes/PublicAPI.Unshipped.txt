@@ -14,6 +14,8 @@ Nickelony.CodeKit.ColorThemes.ColorTheme.SemanticTokenStyles.get -> Nickelony.Co
 Nickelony.CodeKit.ColorThemes.ColorTheme.SemanticTokenStyles.init -> void
 Nickelony.CodeKit.ColorThemes.ColorTheme.TokenTheme.get -> Nickelony.CodeKit.TextMate.TextMateTokenTheme!
 Nickelony.CodeKit.ColorThemes.ColorTheme.TokenTheme.init -> void
+Nickelony.CodeKit.ColorThemes.ColorTheme.WorkbenchColors.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>!
+Nickelony.CodeKit.ColorThemes.ColorTheme.WorkbenchColors.init -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.<Clone>$() -> Nickelony.CodeKit.ColorThemes.ColorThemeIssue!
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.ColorThemeIssue(string! Message, string? FilePath, int LineNumber, int ColumnNumber) -> void
@@ -21,6 +23,8 @@ Nickelony.CodeKit.ColorThemes.ColorThemeIssue.ColumnNumber.get -> int
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.ColumnNumber.init -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Deconstruct(out string! Message, out string? FilePath, out int LineNumber, out int ColumnNumber) -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Equals(Nickelony.CodeKit.ColorThemes.ColorThemeIssue? other) -> bool
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Exception.get -> System.Exception?
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Exception.init -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.FilePath.get -> string?
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.FilePath.init -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeIssue.LineNumber.get -> int
@@ -40,6 +44,7 @@ Nickelony.CodeKit.ColorThemes.ColorThemeReader
 Nickelony.CodeKit.ColorThemes.ColorThemeReader.ColorThemeReader(Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeReader.Read(string! json, string? baseDirectory = null, Nickelony.CodeKit.ColorThemes.ColorThemeKind? kind = null) -> Nickelony.CodeKit.ColorThemes.ColorThemeReadResult!
 Nickelony.CodeKit.ColorThemes.ColorThemeReader.ReadFile(string! path, Nickelony.CodeKit.ColorThemes.ColorThemeKind? kind = null) -> Nickelony.CodeKit.ColorThemes.ColorThemeReadResult!
+Nickelony.CodeKit.ColorThemes.ColorThemeReader.ReadFileAsync(string! path, Nickelony.CodeKit.ColorThemes.ColorThemeKind? kind = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.ColorThemes.ColorThemeReadResult!>!
 Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet
 Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet.Resolve(string! tokenType, System.Collections.Generic.IReadOnlyList<string!>? modifiers = null, string? languageId = null) -> Nickelony.CodeKit.TextMate.TokenStyle
 override Nickelony.CodeKit.ColorThemes.ColorTheme.Equals(object? obj) -> bool

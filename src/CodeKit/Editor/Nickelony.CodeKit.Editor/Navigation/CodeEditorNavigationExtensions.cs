@@ -178,7 +178,7 @@ public static class CodeEditorNavigationExtensions
 			editor.Focus();
 
 		// The selection is set first, because it puts the caret at its end, and the recorded caret is then assigned inside it.
-		editor.SetSelection(plan.Selection.Offset, plan.Selection.Length);
+		editor.SetSelection(plan.Selection);
 		editor.CaretOffset = plan.CaretOffset;
 
 		editor.RevealLine(plan.ScrollLineNumber ?? editor.GetLineNumber(plan.Selection.Offset));
@@ -244,7 +244,7 @@ public static class CodeEditorNavigationExtensions
 			return null;
 
 		return attachment.History.BeginJump(
-			new NavigationLocation(documentUri, CaretOffset: editor.CaretOffset, Selection: editor.Selection, PreferredLineNumber: null)
+			new NavigationLocation(documentUri, CaretOffset: editor.CaretOffset, Selection: editor.Selection)
 		);
 	}
 

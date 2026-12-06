@@ -46,8 +46,10 @@ var luaStyle = new CommentSyntax("--", new BlockCommentSyntax("--[[", "]]", allo
 ```
 
 A `null`, empty, or whitespace-only line delimiter disables line-comment awareness, and a `null` block pair
-disables block-comment awareness. An unclosed comment extends to the end of the text, and delimiters are fixed
-strings, so parameterized long-bracket forms such as Lua's `--[==[` are not modeled.
+disables block-comment awareness. A language with no block comments takes the shorter constructor,
+`new CommentSyntax("//", StringLiteralStyles.DoubleQuoted)`, which passes no block pair. An unclosed comment
+extends to the end of the text, and delimiters are fixed strings, so parameterized long-bracket forms such as
+Lua's `--[==[` are not modeled.
 
 String-aware scanning ignores delimiters inside multi-line strings, so a `//` inside a raw string is not a
 comment:
@@ -85,7 +87,7 @@ counts and a marker inside a comment does not:
 ```csharp
 bool continues = ContinuationMarkerProbe.EndsWithContinuationMarker(
     "total = 1 + 2 + ...",
-    new CommentSyntax("%", null, StringLiteralStyles.None),
+    new CommentSyntax("%", StringLiteralStyles.None),
     "...");   // true
 ```
 
@@ -96,10 +98,10 @@ with the marker character:
 ```csharp
 bool ps = ContinuationMarkerProbe.EndsWithContinuationMarker(
     "Get-ChildItem `",
-    new CommentSyntax("#", null, StringLiteralStyles.None),
+    new CommentSyntax("#", StringLiteralStyles.None),
     '`');   // true
 
-var vb = new CommentSyntax("'", null, StringLiteralStyles.None);
+var vb = new CommentSyntax("'", StringLiteralStyles.None);
 bool vbc = ContinuationMarkerProbe.EndsWithContinuationMarker(
     "Dim total As Integer = 1 + _", vb, "_", markerMustBePrecededByWhitespace: true);   // true
 bool vbi = ContinuationMarkerProbe.EndsWithContinuationMarker(
@@ -168,7 +170,9 @@ No policy interface replaces them until a second host needs rules the flags cann
 - **`AutoClosingScopeProbe` classifies from a comment syntax.** On each question it scans the snapshot from
   its start through the end of the line that holds the point. The cost therefore grows with the caret's
   position and not with the size of the document. A host creates one probe for each snapshot, or answers from
-  its tokens when it has a tokenizer.
+  its tokens when it has a tokenizer. A host that has only a comment syntax passes
+  `AutoClosingScopeProbe.CreateClassifier(syntax)` as `GetScopeAt`, which keeps one probe while the snapshot is the
+  same reference and is safe to call from any thread.
 - **An insertion point is in a string or a comment by position.** Inside a string it lies after the opening
   quote and before the closing one. Inside a comment it lies after the delimiter, up to the end of the line
   for a line comment, and before the closer for a block comment.
@@ -230,6 +234,10 @@ IIndentationPolicy indentation = lua.CreateIndentationPolicy();  // the indentat
 - **A failure names the member.** `Parse` throws `FormatException` for text that is no JSON, a member of the
   wrong shape, or a pattern that .NET rejects, and the message names the member. A member that the editor has
   no feature for, such as `colorizedBracketPairs`, is ignored.
+- **A file that a user edits is read with `Read`.** `LanguageConfigurationParser.Read` returns a
+  `LanguageConfigurationReadResult`: the `Configuration`, or a `LanguageReadIssue` whose `Member` names the member
+  that is wrong (`(document)` for text that is no JSON) and whose `Exception` carries the exception that the reader caught,
+  as the `ColorThemeReader` of the theming guide does. `Parse` is the throwing form of `Read`.
 - **The on-enter rules decide before the indentation rules.** The policy tries `onEnterRules` in order, and it
   takes the first rule whose patterns all match. `beforeText` reads the text before the caret, and `afterText`
   reads the text after it. `previousLineText` reads the line above the line that the break splits, which needs
@@ -276,6 +284,9 @@ LanguageConfiguration configuration = LanguageConfigurationParser.Parse(File.Rea
   one, as an extension that is installed later does in Visual Studio Code.
 - **The manifest reader opens no file.** The host reads the configuration with `LanguageConfigurationParser`,
   and it reads the grammar with the [TextMate guide](TextMateGuide.md#grammars-from-files).
+- **A manifest that a user adds is read with `Read`.** `LanguageManifestParser.Read` returns a
+  `LanguageManifestReadResult`: the `Definitions`, or the `LanguageReadIssue` that stopped the read, which names the
+  member and carries the caught exception. `Parse` is the throwing form of `Read`.
 
 ## Save pass
 
@@ -320,6 +331,9 @@ EditorContextSnapshot snapshot = context.Capture();
 - **The host hands over the documents.** `SetDocuments` replaces the set whenever a tab opens, closes or takes
   the focus. `EditorContextDocument` reads one `CodeEditor`. A host with a document that has no editor
   implements `IEditorContextDocument` itself, and it returns an `EditorViewSnapshot` from `CaptureView`.
+- **A renamed document keeps its context document.** The constructor that takes a `DocumentUri` fixes it. The one that
+  takes a `Func<DocumentUri>` reads it on each get of `DocumentUri`, as the service polls `isActive` and `isDirty`, so a
+  host that renames or saves a document under another name needs no dispose and rebuild.
 - **The host decides what is exposed.** `EditorContextOptions` can leave out the selected text, the open
   documents or the diagnostics. It bounds the selected text and the diagnostics of each document, and it hides
   a document with `IsDocumentExposed`. A hidden document appears nowhere and is never the active one.

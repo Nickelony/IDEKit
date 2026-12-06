@@ -493,10 +493,290 @@ public sealed class BookmarkWorkspaceStoreTests
 	}
 
 	[TestMethod]
+	public async Task TheAsyncMembers_SaveLoadAndRenameLikeTheSynchronousOnes()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
+		DocumentUri oldUri = TestDocumentUris.Of(directory.GetFilePath("old.lua"));
+		DocumentUri newUri = TestDocumentUris.Of(directory.GetFilePath("new.lua"));
+
+		Assert.IsTrue(await store.TrySaveAsync(oldUri, [5, 2]));
+
+		BookmarkLoadResult loaded = await store.LoadAsync(oldUri);
+
+		Assert.IsTrue(loaded.Succeeded);
+		Assert.AreSequenceEqual([2, 5], [.. loaded.LineNumbers]);
+
+		Assert.IsTrue(await store.TryRenameAsync(oldUri, newUri));
+
+		Assert.AreSequenceEqual([2, 5], [.. (await store.LoadAsync(newUri)).LineNumbers]);
+		Assert.IsEmpty((await store.LoadAsync(oldUri)).LineNumbers);
+	}
+
+	[TestMethod]
+	public async Task TheAsyncMembers_AFailureReportsFalse_AndAnUnreadableFileFailsTheLoad()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		WorkspaceStateStore workspace = CreateWorkspace(directory);
+		var store = new BookmarkWorkspaceStore(workspace);
+
+		DocumentUri document = TestDocumentUris.Of(directory.GetFilePath("a.lua"));
+
+		Directory.CreateDirectory(workspace.StateFolderPath);
+		File.WriteAllText(FileOf(workspace), "not json");
+
+		Assert.IsFalse((await store.LoadAsync(document)).Succeeded);
+		Assert.IsFalse(await store.TrySaveAsync(document, [1]));
+		Assert.IsFalse(await store.TryRenameAsync(document, TestDocumentUris.Of(directory.GetFilePath("b.lua"))));
+		Assert.IsFalse((await store.LoadAsync(TestDocumentUris.Of("untitled:Untitled-1"))).Succeeded);
+	}
+
+	[TestMethod]
+	public async Task TheAsyncMembers_ACanceledToken_CancelsTheTask()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+		using var canceled = new CancellationTokenSource();
+
+		DocumentUri document = TestDocumentUris.Of(directory.GetFilePath("a.lua"));
+
+		Assert.IsTrue(store.TrySave(document, [4]));
+
+		await canceled.CancelAsync();
+
+		Task<BookmarkLoadResult> load = store.LoadAsync(document, canceled.Token);
+		Task<bool> save = store.TrySaveAsync(document, [1], canceled.Token);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => load);
+		await Assert.ThrowsAsync<OperationCanceledException>(() => save);
+
+		Assert.IsTrue(load.IsCanceled);
+		Assert.IsTrue(save.IsCanceled);
+
+		Assert.AreSequenceEqual([4], [.. Load(store, directory.GetFilePath("a.lua"))]);
+	}
+
+	[TestMethod]
+	public void TryRenameFolder_MovesEveryEntryBelowTheFolderInOnePublish()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
+		string oldFolder = Path.Combine(directory.Path, "old");
+		string newFolder = Path.Combine(directory.Path, "moved", "new");
+
+		store.TrySave(TestDocumentUris.Of(Path.Combine(oldFolder, "a.lua")), [1]);
+		store.TrySave(TestDocumentUris.Of(Path.Combine(oldFolder, "sub", "b.lua")), [2, 3]);
+		store.TrySave(TestDocumentUris.Of(Path.Combine(directory.Path, "older", "c.lua")), [4]);
+		store.TrySave(TestDocumentUris.Of(directory.GetFilePath("d.lua")), [5]);
+
+		Assert.IsTrue(store.TryRenameFolder(TestDocumentUris.Of(oldFolder), TestDocumentUris.Of(newFolder)));
+
+		Assert.AreSequenceEqual([1], [.. Load(store, Path.Combine(newFolder, "a.lua"))]);
+		Assert.AreSequenceEqual([2, 3], [.. Load(store, Path.Combine(newFolder, "sub", "b.lua"))]);
+		Assert.IsEmpty(Load(store, Path.Combine(oldFolder, "a.lua")));
+		Assert.IsEmpty(Load(store, Path.Combine(oldFolder, "sub", "b.lua")));
+
+		// A sibling that shares the name prefix of the folder is no document of it.
+		Assert.AreSequenceEqual([4], [.. Load(store, Path.Combine(directory.Path, "older", "c.lua"))]);
+		Assert.AreSequenceEqual([5], [.. Load(store, directory.GetFilePath("d.lua"))]);
+	}
+
+	[TestMethod]
+	public void TryRenameFolder_WritesTheFileOnce()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		WorkspaceStateStore workspace = CreateWorkspace(directory);
+		var store = new BookmarkWorkspaceStore(workspace);
+
+		string oldFolder = Path.Combine(directory.Path, "old");
+
+		for (int index = 0; index < 5; index++)
+			store.TrySave(TestDocumentUris.Of(Path.Combine(oldFolder, $"{index}.lua")), [index + 1]);
+
+		// One save is one publish of the file, however the file system reports a publish, so it calibrates the count.
+		int onePublish = CountFileEvents(workspace, () => store.TrySave(TestDocumentUris.Of(directory.GetFilePath("other.lua")), [1]));
+
+		Assert.IsGreaterThan(0, onePublish);
+
+		// The count tells a loop from one update: five saves publish the file five times.
+		int fivePublishes = CountFileEvents(
+			workspace,
+			() =>
+			{
+				for (int index = 0; index < 5; index++)
+					store.TrySave(TestDocumentUris.Of(Path.Combine(directory.Path, "loop", $"{index}.lua")), [index + 1]);
+			}
+		);
+
+		Assert.IsGreaterThan(onePublish * 2, fivePublishes);
+
+		int folderPublishes = CountFileEvents(
+			workspace,
+			() => Assert.IsTrue(store.TryRenameFolder(TestDocumentUris.Of(oldFolder), TestDocumentUris.Of(Path.Combine(directory.Path, "new"))))
+		);
+
+		Assert.AreEqual(onePublish, folderPublishes, "Five documents moved in one publish, not five.");
+
+		using var file = JsonDocument.Parse(File.ReadAllBytes(FileOf(workspace)));
+		string[] keys = [.. file.RootElement.GetProperty("documents").EnumerateObject().Select(property => property.Name)];
+
+		Assert.AreEqual(11, keys.Length);
+		Assert.AreEqual(5, keys.Count(key => key.StartsWith("new/", StringComparison.Ordinal)));
+	}
+
+	// Counts the events that the file system raises in the state folder while the action runs, and waits until they stop.
+	private static int CountFileEvents(WorkspaceStateStore workspace, Action action)
+	{
+		int count = 0;
+
+		using var watcher = new FileSystemWatcher(workspace.StateFolderPath)
+		{
+			NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size,
+		};
+
+		watcher.Created += (_, _) => Interlocked.Increment(ref count);
+		watcher.Changed += (_, _) => Interlocked.Increment(ref count);
+		watcher.Renamed += (_, _) => Interlocked.Increment(ref count);
+		watcher.Deleted += (_, _) => Interlocked.Increment(ref count);
+		watcher.EnableRaisingEvents = true;
+
+		action();
+
+		int previous = -1;
+
+		while (previous != Volatile.Read(ref count))
+		{
+			previous = Volatile.Read(ref count);
+			Thread.Sleep(300);
+		}
+
+		return count;
+	}
+
+	[TestMethod]
+	public void TryRenameFolder_AFolderWithNoEntry_SucceedsAndCreatesNoFile()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		WorkspaceStateStore workspace = CreateWorkspace(directory);
+		var store = new BookmarkWorkspaceStore(workspace);
+
+		Assert.IsTrue(
+			store.TryRenameFolder(
+				TestDocumentUris.Of(Path.Combine(directory.Path, "old")),
+				TestDocumentUris.Of(Path.Combine(directory.Path, "new"))
+			)
+		);
+
+		Assert.IsFalse(File.Exists(FileOf(workspace)));
+	}
+
+	[TestMethod]
+	public void TryRenameFolder_ToTheSameFolder_ChangesNothing()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
+		string document = Path.Combine(directory.Path, "old", "a.lua");
+		store.TrySave(TestDocumentUris.Of(document), [1]);
+
+		DocumentUri folder = TestDocumentUris.Of(Path.Combine(directory.Path, "old"));
+
+		Assert.IsTrue(store.TryRenameFolder(folder, folder));
+		Assert.AreSequenceEqual([1], [.. Load(store, document)]);
+	}
+
+	[TestMethod]
+	public void TryRenameFolder_WhereCaseIsIgnored_MovesTheEntriesWhateverTheSpellingOfTheFolder()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory, LocalPathComparisonPolicy.CaseInsensitive));
+
+		store.TrySave(TestDocumentUris.Of(Path.Combine(directory.Path, "Old", "a.lua")), [1]);
+
+		Assert.IsTrue(
+			store.TryRenameFolder(
+				TestDocumentUris.Of(Path.Combine(directory.Path, "OLD")),
+				TestDocumentUris.Of(Path.Combine(directory.Path, "new"))
+			)
+		);
+
+		Assert.AreSequenceEqual([1], [.. Load(store, Path.Combine(directory.Path, "new", "a.lua"))]);
+		Assert.IsEmpty(Load(store, Path.Combine(directory.Path, "Old", "a.lua")));
+	}
+
+	[TestMethod]
+	public void TryRemoveFolder_RemovesEveryEntryBelowTheFolderAndKeepsTheOthers()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
+		string folder = Path.Combine(directory.Path, "gone");
+
+		store.TrySave(TestDocumentUris.Of(Path.Combine(folder, "a.lua")), [1]);
+		store.TrySave(TestDocumentUris.Of(Path.Combine(folder, "sub", "b.lua")), [2]);
+		store.TrySave(TestDocumentUris.Of(Path.Combine(directory.Path, "gone-not", "c.lua")), [3]);
+
+		Assert.IsTrue(store.TryRemoveFolder(TestDocumentUris.Of(folder)));
+
+		Assert.IsEmpty(Load(store, Path.Combine(folder, "a.lua")));
+		Assert.IsEmpty(Load(store, Path.Combine(folder, "sub", "b.lua")));
+		Assert.AreSequenceEqual([3], [.. Load(store, Path.Combine(directory.Path, "gone-not", "c.lua"))]);
+	}
+
+	[TestMethod]
+	public void TryRemoveFolder_AFolderWithNoEntry_SucceedsAndCreatesNoFile()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		WorkspaceStateStore workspace = CreateWorkspace(directory);
+		var store = new BookmarkWorkspaceStore(workspace);
+
+		Assert.IsTrue(store.TryRemoveFolder(TestDocumentUris.Of(Path.Combine(directory.Path, "gone"))));
+		Assert.IsFalse(File.Exists(FileOf(workspace)));
+	}
+
+	[TestMethod]
+	public void TryRemove_RemovesTheEntryOfTheDocumentOnly()
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
+		store.TrySave(TestDocumentUris.Of(directory.GetFilePath("a.lua")), [1]);
+		store.TrySave(TestDocumentUris.Of(directory.GetFilePath("b.lua")), [2]);
+
+		Assert.IsTrue(store.TryRemove(TestDocumentUris.Of(directory.GetFilePath("a.lua"))));
+		Assert.IsEmpty(Load(store, directory.GetFilePath("a.lua")));
+		Assert.AreSequenceEqual([2], [.. Load(store, directory.GetFilePath("b.lua"))]);
+	}
+
+	[TestMethod]
+	[DataRow("untitled:Untitled-1")]
+	[DataRow("git:/repo/folder?ref=HEAD")]
+	public void TheFolderMembers_AFolderThatIsNoFile_ReportFalse(string folderUri)
+	{
+		using var directory = new TemporaryFolder("bookmark-workspace-");
+		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
+		DocumentUri folder = TestDocumentUris.Of(folderUri);
+
+		Assert.IsFalse(store.TryRenameFolder(folder, TestDocumentUris.Of(directory.Path)));
+		Assert.IsFalse(store.TryRenameFolder(TestDocumentUris.Of(directory.Path), folder));
+		Assert.IsFalse(store.TryRemoveFolder(folder));
+	}
+
+	[TestMethod]
 	public void NullArguments_Throw()
 	{
 		using var directory = new TemporaryFolder("bookmark-workspace-");
 		var store = new BookmarkWorkspaceStore(CreateWorkspace(directory));
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySaveAsync(null!, [1]));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySaveAsync(TestDocumentUris.Of("a.lua"), null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.LoadAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRenameAsync(null!, TestDocumentUris.Of("b.lua")));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRenameFolder(null!, TestDocumentUris.Of("b")));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.TryRemoveFolder(null!));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySave(null!, [1]));
 		Assert.ThrowsExactly<ArgumentNullException>(() => store.TrySave(TestDocumentUris.Of("a.lua"), null!));

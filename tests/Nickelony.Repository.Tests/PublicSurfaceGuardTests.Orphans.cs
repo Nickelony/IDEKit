@@ -861,7 +861,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor: BookmarkSidecarStore",
-			"adopter: tomb-gate4 TextEditorServiceComposition builds one with the extension of its bookmark sidecars."
+			"scenario: A host with no workspace keeps the bookmarks of each document in a sidecar file next to it (EditorNavigationGuide)."
 		),
 
 		(
@@ -1057,7 +1057,25 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: CommentOperations.EnumerateComments returns it to a host that scans comments in one forward pass (EditorGuide)."
 		),
 
-		("CodeKit.Editor: ContinuationMarkerProbe", "adopter: tomb-gate4 ErrorDetector calls EndsWithContinuationMarker."),
+		(
+			"CodeKit.Editor: LanguageConfigurationReadResult",
+			"scenario: A host that reads a language configuration that a user edits branches on the configuration or the issue of the result (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LanguageManifestReadResult",
+			"scenario: A host that reads the manifest of an extension that a user adds branches on the definitions or the issue of the result (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LanguageReadIssue",
+			"scenario: A host reports the member and the caught exception of a language file that it could not read from the issue of the result (EditorGuide)."
+		),
+
+		(
+			"CodeKit.Editor: ContinuationMarkerProbe",
+			"scenario: A host that joins continued lines (Visual Basic _ , MATLAB ...) asks whether the code of a line ends with the marker, comments ignored (EditorGuide)."
+		),
 
 		(
 			"CodeKit.Editor: LanguageFoldingRules",

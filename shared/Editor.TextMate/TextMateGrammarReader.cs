@@ -42,7 +42,8 @@ public static class TextMateGrammarReader
 	/// an <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/> for a file that cannot be read,
 	/// and an <see cref="InvalidDataException"/> for a file that holds no grammar or that the loader cannot read, such
 	/// as a truncated JSON file, a grammar without a <c>scopeName</c>, or a property list, whose inner exception is
-	/// the loader failure.
+	/// the loader failure. The loader of TextMateSharp reads the file only synchronously, so the method has no async
+	/// form and takes no cancellation token.
 	/// </remarks>
 	public static TextMateGrammarReadResult ReadFile(string path)
 	{

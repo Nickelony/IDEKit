@@ -127,6 +127,11 @@ public sealed partial class AwaitContextGuardTests
 		(
 			"shared/Editor.Documents.Views/InlineReviewPresenter.cs: InlineReviewPresenter.DecideAsync",
 			"The presenter belongs to the thread of the editor, which a shared home compiles for both bindings, and it raises the completion of a click on that thread after the await."
+		),
+
+		(
+			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Navigation/NavigationHistory.cs: NavigationHistory.NavigateAsync",
+			"The history is not thread-safe and belongs to the thread of the editors it observes, so the loop completes the step and forgets a document on the thread of the caller after each await."
 		)
 	);
 

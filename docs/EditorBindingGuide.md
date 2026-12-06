@@ -121,7 +121,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 
 - **Auto-closing** (`Editor.AutoClosing`): `AutoClosingPlanner`.
 - **Comment and string scanning** (`Editor.Scanning`): `CommentOperations`.
-- **Line comments** (`Editor.Comments`): `LineCommentPlanner`, `BlockCommentPlanner` and `CommentContinuationPlanner`.
+- **Line comments** (`Editor.Comments`): `LineCommentPlanner`, `BlockCommentPlanner` and `CommentContinuationPolicy`.
 - **Brackets** (`Editor.Brackets`): `BracketOperations`.
 - **Character marks** (`Editor.CharacterMarks`): `CharacterMarkOperations`.
 - **Line commands** (`Editor.LineEditing`): `LineEditPlanner`.

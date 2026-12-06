@@ -111,6 +111,13 @@ public abstract class CodeEditor
 	/// <summary>The one-based column of the caret.</summary>
 	public abstract int CaretColumnNumber { get; }
 
+	/// <summary>The caret as a zero-based position of the text model.</summary>
+	/// <remarks>
+	/// The default builds the position from <see cref="CaretLineNumber"/> and <see cref="CaretColumnNumber"/>, which
+	/// count from one, so a holder of a <see cref="TextPosition"/> needs no conversion by hand.
+	/// </remarks>
+	public virtual TextPosition Caret => new(CaretLineNumber - 1, CaretColumnNumber - 1);
+
 	/// <summary>
 	/// The first and last zero-based line the editor drew last, or <see langword="null"/> when it has not been laid
 	/// out since an edit.
@@ -145,12 +152,18 @@ public abstract class CodeEditor
 	/// <summary>
 	/// Raised after the text of the document changed, once for an edit or for a batch that was applied as one update.
 	/// </summary>
+	/// <remarks>
+	/// <see cref="TextEdited"/> is raised for each replacement first, and this event once after the edit or the batch.
+	/// </remarks>
 	public abstract event EventHandler? TextChanged;
 
 	/// <summary>
 	/// Raised immediately after each replacement of the text of the document, with the replacements in the order
 	/// they happened.
 	/// </summary>
+	/// <remarks>
+	/// A batch raises this event for each of its replacements, and then <see cref="TextChanged"/> once.
+	/// </remarks>
 	public abstract event EventHandler<TextEditedEventArgs>? TextEdited;
 
 	/// <summary>Raised after the caret moved.</summary>
@@ -216,7 +229,22 @@ public abstract class CodeEditor
 	/// </param>
 	/// <exception cref="InvalidOperationException">The editor has no document.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">The range lies outside the document.</exception>
+	/// <remarks>
+	/// The call neither scrolls nor takes the keyboard focus, and it throws for a range outside the document;
+	/// <see cref="SelectRange"/> clamps the range and scrolls the selection into view, and <see cref="MoveCaret(int, int)"/>
+	/// scrolls the caret into view.
+	/// </remarks>
 	public abstract void SetSelection(int offset, int length);
+
+	/// <summary>Selects a range of the text model with the caret at its end.</summary>
+	/// <param name="range">The range to select; an empty range clears the selection and places the caret.</param>
+	/// <exception cref="InvalidOperationException">The editor has no document.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">The range lies outside the document.</exception>
+	/// <remarks>
+	/// The default calls <see cref="SetSelection(int, int)"/> with the offset and the length of the range, so it behaves
+	/// and throws as that member does, and it neither scrolls nor takes the keyboard focus.
+	/// </remarks>
+	public virtual void SetSelection(TextRange range) => SetSelection(range.Offset, range.Length);
 
 	/// <summary>
 	/// Moves the caret to a position, clears the selection and scrolls the position into view,
@@ -228,6 +256,17 @@ public abstract class CodeEditor
 	/// An editor without a document ignores the call.
 	/// </remarks>
 	public abstract void MoveCaret(int lineNumber, int columnNumber);
+
+	/// <summary>
+	/// Moves the caret to a position of the text model, clears the selection and scrolls the position into view,
+	/// without taking the keyboard focus.
+	/// </summary>
+	/// <param name="position">The zero-based position; a position outside the document clamps to it.</param>
+	/// <remarks>
+	/// The default calls <see cref="MoveCaret(int, int)"/> with the one-based line and column, so it clamps and
+	/// scrolls as that member does, and an editor without a document ignores the call.
+	/// </remarks>
+	public virtual void MoveCaret(TextPosition position) => MoveCaret(position.Line + 1, position.Character + 1);
 
 	/// <summary>
 	/// Selects a range with the caret at its end and scrolls the line of its start and then the caret into view,
@@ -282,7 +321,7 @@ public abstract class CodeEditor
 	/// Remembers the caret, the selection and the scroll position for a later <see cref="RestoreView"/>.
 	/// </summary>
 	/// <remarks>
-	/// The two members work as a pair that a mode calls around a run of <see cref="MoveCaret"/>
+	/// The two members work as a pair that a mode calls around a run of <see cref="MoveCaret(int, int)"/>
 	/// and <see cref="SelectRange"/> calls, so a preview that scrolled the editor leaves no trace.
 	/// One saved view is kept, and a later call replaces it.
 	/// </remarks>

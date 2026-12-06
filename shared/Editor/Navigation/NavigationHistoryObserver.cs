@@ -134,7 +134,7 @@ public sealed class NavigationHistoryObserver : IDisposable
 				? new TextRange(caretOffset, 0)
 				: TextRange.FromBounds(segment.Offset, segment.EndOffset);
 
-		return new NavigationLocation(DocumentUri: _documentUri, caretOffset, selection, PreferredLineNumber: null);
+		return new NavigationLocation(DocumentUri: _documentUri, caretOffset, selection);
 	}
 
 	/// <summary>
@@ -205,12 +205,7 @@ public sealed class NavigationHistoryObserver : IDisposable
 		TextChange last = changes[^1];
 		int caretOffset = last.Offset + last.InsertedLength;
 
-		var location = new NavigationLocation(
-			DocumentUri: _documentUri,
-			caretOffset,
-			Selection: new TextRange(caretOffset, 0),
-			PreferredLineNumber: null
-		);
+		var location = new NavigationLocation(DocumentUri: _documentUri, caretOffset, Selection: new TextRange(caretOffset, 0));
 
 		_history.RecordEdit(location, new TextDocumentSnapshot(document));
 	}

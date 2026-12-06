@@ -15,6 +15,17 @@ public sealed class NavigationLocationTests
 		new(documentUri, caretOffset, Selection: new TextRange(caretOffset, 0), PreferredLineNumber: null);
 
 	[TestMethod]
+	public void Constructor_WithoutAPreferredLineNumber_HasNone()
+	{
+		var shortForm = new NavigationLocation(TestDocumentUris.Of("Path.lua"), 5, new TextRange(5, 3));
+		var longForm = new NavigationLocation(TestDocumentUris.Of("Path.lua"), 5, new TextRange(5, 3), PreferredLineNumber: null);
+
+		Assert.IsNull(shortForm.PreferredLineNumber);
+		Assert.AreEqual(longForm, shortForm);
+		Assert.AreEqual(7, new NavigationLocation(TestDocumentUris.Of("Path.lua"), 5, new TextRange(5, 3), 7).PreferredLineNumber);
+	}
+
+	[TestMethod]
 	public void IsEquivalentTo_IgnoresPreferredLineNumber()
 	{
 		var first = new NavigationLocation(

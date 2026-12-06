@@ -34,7 +34,7 @@ using Nickelony.CodeKit.Text;
 
 const string line = "let total = 1; // running total";
 var snapshot = new StringTextSnapshot(line);
-var syntax = new CommentSyntax("//", null, StringLiteralStyles.DoubleQuoted);
+var syntax = new CommentSyntax("//", StringLiteralStyles.DoubleQuoted);
 
 TextRange codeRange = CommentOperations.GetCodeRange(line, syntax);
 string code = codeRange.GetTextFrom(snapshot).TrimEnd();       // "let total = 1;"

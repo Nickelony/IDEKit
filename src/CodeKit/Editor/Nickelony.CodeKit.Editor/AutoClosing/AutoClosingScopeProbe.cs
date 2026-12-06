@@ -44,6 +44,24 @@ public sealed class AutoClosingScopeProbe
 		_syntax = syntax;
 	}
 
+	/// <summary>
+	/// Creates the classifier that <see cref="AutoClosingOptions.GetScopeAt"/> takes, from a comment syntax alone.
+	/// </summary>
+	/// <param name="syntax">
+	/// The comment syntax of the language; a <see langword="default"/> syntax finds neither strings nor comments.
+	/// </param>
+	/// <returns>
+	/// A function that answers for a snapshot and an offset with one probe, which it keeps while the snapshot is the same
+	/// reference and replaces when another snapshot comes. The function holds the last snapshot until another one replaces
+	/// it, and it is safe to call from any thread.
+	/// </returns>
+	/// <remarks>
+	/// The options ask with a snapshot each time, and the probe belongs to one snapshot, so a host that has only a
+	/// comment syntax needs this cache. The questions that one keystroke asks all read one snapshot, so they cost one scan
+	/// of the line of the caret.
+	/// </remarks>
+	public static Func<ITextSnapshot, int, AutoClosingScopeKinds> CreateClassifier(CommentSyntax syntax) => new ClassifierCache(syntax).GetScopeAt;
+
 	/// <summary>Classifies the insertion point at an offset.</summary>
 	/// <param name="offset">The zero-based offset of the insertion point; a value outside the text is clamped.</param>
 	/// <returns>
@@ -130,5 +148,28 @@ public sealed class AutoClosingScopeProbe
 
 		return length >= block.Open.Length + block.Close.Length
 			&& text.AsSpan(comment.DelimiterStart, length).EndsWith(block.Close, StringComparison.Ordinal);
+	}
+
+	// One probe serves the questions that one keystroke asks of one snapshot.
+	private sealed class ClassifierCache(CommentSyntax syntax)
+	{
+		private readonly object _gate = new();
+
+		private ITextSnapshot? _snapshot;
+		private AutoClosingScopeProbe? _probe;
+
+		internal AutoClosingScopeKinds GetScopeAt(ITextSnapshot snapshot, int offset)
+		{
+			lock (_gate)
+			{
+				if (_probe is null || !ReferenceEquals(_snapshot, snapshot))
+				{
+					_probe = new AutoClosingScopeProbe(snapshot, syntax);
+					_snapshot = snapshot;
+				}
+
+				return _probe.GetScopeAt(offset);
+			}
+		}
 	}
 }

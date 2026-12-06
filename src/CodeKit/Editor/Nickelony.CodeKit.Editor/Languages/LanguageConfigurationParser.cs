@@ -45,11 +45,14 @@ public static class LanguageConfigurationParser
 
 	private static readonly JsonDocumentOptions s_documentOptions = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
-	/// <summary>Reads a language configuration from its JSON text.</summary>
+	/// <summary>Reads a language configuration from its JSON text and throws when the text is malformed.</summary>
 	/// <param name="json">The text of the file.</param>
 	/// <returns>
 	/// The configuration the file declares; a file with no known member gives a configuration that declares nothing.
 	/// </returns>
+	/// <remarks>
+	/// A host that reads a file that a user edits calls <see cref="Read"/>, which returns the same fault as a result.
+	/// </remarks>
 	/// <exception cref="ArgumentNullException"><paramref name="json"/> is <see langword="null"/>.</exception>
 	/// <exception cref="FormatException">
 	/// The text is not JSON, the document is not an object, a member has another shape
@@ -58,8 +61,42 @@ public static class LanguageConfigurationParser
 	/// </exception>
 	public static LanguageConfiguration Parse(string json)
 	{
+		LanguageConfigurationReadResult result = Read(json);
+
+		if (!result.Succeeded)
+			throw new FormatException(result.Issue.Message, result.Issue.Exception);
+
+		return result.Configuration;
+	}
+
+	/// <summary>Reads a language configuration from its JSON text and returns a malformed file as an issue.</summary>
+	/// <param name="json">The text of the file.</param>
+	/// <returns>
+	/// The configuration the file declares, or the issue that stopped the read, which names the member and carries the
+	/// exception that the reader caught.
+	/// </returns>
+	/// <remarks>
+	/// A file that a user adds or edits is an expected failure, so the fault is a result and not an exception, as
+	/// <c>ColorThemeReader.Read</c> of <c>Nickelony.CodeKit.ColorThemes</c> returns it. The issue holds a text that is not JSON,
+	/// a document that is not an object, a member of the wrong shape and a pattern that .NET rejects.
+	/// </remarks>
+	/// <exception cref="ArgumentNullException"><paramref name="json"/> is <see langword="null"/>.</exception>
+	public static LanguageConfigurationReadResult Read(string json)
+	{
 		ArgumentNullException.ThrowIfNull(json);
 
+		try
+		{
+			return new LanguageConfigurationReadResult(Build(json), issue: null);
+		}
+		catch (LanguageFormatException exception)
+		{
+			return new LanguageConfigurationReadResult(configuration: null, exception.Issue);
+		}
+	}
+
+	private static LanguageConfiguration Build(string json)
+	{
 		using JsonDocument document = Open(json);
 		JsonElement root = document.RootElement;
 
@@ -103,7 +140,7 @@ public static class LanguageConfigurationParser
 		}
 		catch (JsonException exception)
 		{
-			throw new FormatException($"The language configuration is not valid JSON: {exception.Message}", exception);
+			throw new LanguageFormatException("(document)", $"The language configuration is not valid JSON: {exception.Message}", exception);
 		}
 	}
 
@@ -434,7 +471,8 @@ public static class LanguageConfigurationParser
 		}
 		catch (ArgumentException exception)
 		{
-			throw new FormatException(
+			throw new LanguageFormatException(
+				path,
 				$"The language configuration member '{path}' is not a regular expression that .NET accepts: {exception.Message}",
 				exception
 			);
@@ -446,7 +484,8 @@ public static class LanguageConfigurationParser
 		owner.TryGetProperty(name, out JsonElement value) && value.ValueKind != JsonValueKind.Null ? value : null;
 
 	private static JsonElement Required(JsonElement owner, string name, string ownerPath) =>
-		Optional(owner, name) ?? throw new FormatException($"The language configuration member '{ownerPath}' has no '{name}' member.");
+		Optional(owner, name)
+		?? throw new LanguageFormatException(ownerPath, $"The language configuration member '{ownerPath}' has no '{name}' member.");
 
 	private static string ReadString(JsonElement element, string path)
 	{
@@ -462,7 +501,8 @@ public static class LanguageConfigurationParser
 			throw Malformed(path, expected);
 	}
 
-	private static FormatException Malformed(string path, string expected) => new($"The language configuration member '{path}' must be {expected}.");
+	private static LanguageFormatException Malformed(string path, string expected)
+		=> new(path, $"The language configuration member '{path}' must be {expected}.");
 
 	private readonly record struct PairEntry(string Open, string Close, AutoClosingScopeKinds NotIn);
 }

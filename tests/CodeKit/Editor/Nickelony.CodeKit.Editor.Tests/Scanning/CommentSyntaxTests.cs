@@ -16,6 +16,23 @@ public sealed class CommentSyntaxTests
 	}
 
 	[TestMethod]
+	public void Constructor_WithoutBlockComments_IsTheSameAsANullBlockPair()
+	{
+		var forwarded = new CommentSyntax("--", StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted);
+
+		Assert.AreEqual(new CommentSyntax("--", null, StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted), forwarded);
+		Assert.AreEqual("--", forwarded.LineCommentDelimiter);
+		Assert.IsNull(forwarded.BlockComment);
+	}
+
+	[TestMethod]
+	public void Constructor_WithoutBlockCommentsAndABlankDelimiter_DisablesLineComments()
+	{
+		Assert.IsNull(new CommentSyntax(null, StringLiteralStyles.None).LineCommentDelimiter);
+		Assert.IsNull(new CommentSyntax(" ", StringLiteralStyles.None).LineCommentDelimiter);
+	}
+
+	[TestMethod]
 	public void Constructor_NullOrEmptyLineDelimiter_DisablesLineComments()
 	{
 		var nullDelimiter = new CommentSyntax(null, null, StringLiteralStyles.None);

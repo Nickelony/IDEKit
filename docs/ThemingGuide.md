@@ -82,7 +82,7 @@ its own, and any other part logs nothing.
 | --- | --- | --- |
 | Light | The default; `Themes/Light.xaml` is merged by `Generic.xaml`. | `RequestedThemeVariant` is `Light`. |
 | Dark | Merge `Themes/Dark.xaml` into the application resources; replace it with `Light.xaml`, or remove it, to go back. | `RequestedThemeVariant` is `Dark`. |
-| High contrast | WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. The host writes no code. | `ThemeVariantResolver.Follow(application, requested)` assigns the `HighContrast` variant while the platform asks for high contrast, and the requested variant otherwise. |
+| High contrast | WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. The host merges no variant while `SystemParameters.HighContrast` is set. | `ThemeVariantResolver.Follow(application, requested)` assigns the `HighContrast` variant while the platform asks for high contrast, and the requested variant otherwise. |
 
 - **A merged `Dark.xaml` outranks the themed dictionary.** A WPF host merges no variant while
   `SystemParameters.HighContrast` is set, so the system colors reach the controls.
@@ -149,6 +149,9 @@ guide describes.
 - **An `include` names another theme file.** Its path is relative to the folder of the file that names it. The
   including file wins a color, and its rules come after the included rules. A chain that leads back to a file,
   or nests too deeply, is an issue.
+- **`ReadFileAsync` reads the files without blocking the caller.** It takes the arguments of `ReadFile` and a
+  `CancellationToken`, reads the file and its includes with asynchronous file reads, and returns the same result.
+  A canceled token throws `OperationCanceledException`. The parsing itself is synchronous.
 - **The kind comes from the host, then the file, then the background.** The `kind` argument of `ReadFile`
   wins. Without it, the reader takes the `type` of the file, which is `dark`, `light`, `hc` or `hcLight`.
 - **Without a `type`, the background decides.** The kind is Light when the luma of `editor.background` is
@@ -162,7 +165,13 @@ guide describes.
   cannot name a high-contrast kind.
 - **A fault is a result, not an exception.** The `ColorThemeIssue` holds the file, which is the included file
   when the fault lies there, and the one-based line and column. Text that is not JSON, a member of the wrong
-  shape, and an unreadable include each produce one.
+  shape, and an unreadable include each produce one. The issue of a file or an include that cannot be read keeps
+  the caught exception in `ColorThemeIssue.Exception`, for a host that logs it.
+- **`ColorTheme.WorkbenchColors` holds the raw `colors` of the file.** `Colors` holds the keys of the editor that
+  the reader maps, resolved and composed. `WorkbenchColors` holds every entry of the file that parses as a color, keyed by
+  the key of Visual Studio Code exactly as written (for example `list.hoverBackground`), after the `include` chain is
+  merged, with the alpha of a `#RRGGBBAA` value kept and nothing composed over anything. A host that themes its own
+  shell from the same file reads it; an entry that is no color is left out, and a theme built by hand has an empty map.
 - **The editor keys are always present.** A key of the editor itself that the file leaves out takes the Dark or
   the Light color of its package, chosen by the kind of the theme, so a theme that sets a few colors still looks whole.
 - **The keys beside the editor are present only when the file describes them.** The 39 keys of the

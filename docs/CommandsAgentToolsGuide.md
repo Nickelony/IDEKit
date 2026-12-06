@@ -111,9 +111,10 @@ var hooks = new EditorCommandHooks
     ReviewChangeAsync = ShowReviewAsync,
 };
 
+var identityPolicy = new DocumentIdentityPolicy();   // which spellings of a path name one document, and the case rule of the path check
 var editorOptions = new EditorCommandOptions { WorkspaceRootFolderPaths = [folder] };
 
-IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCommands(context, hooks, editorOptions);
+IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCommands(context, hooks, identityPolicy, editorOptions);
 ```
 
 | Command | Kind | What it does |

@@ -32,6 +32,21 @@ public sealed class ProblemTrackerSourceTests
 	private static ProblemTracker SourceTracker() => new(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.Document] });
 
 	[TestMethod]
+	public void TheSameProblemOfASourceSetAndADocumentSet_IsNeverMergedAndCountsTwice()
+	{
+		ProblemTracker tracker = SourceTracker();
+
+		tracker.SetDocumentProblems(s_first, [Entry(s_first, "unused")]);
+		tracker.SetSourceProblems("build", [Entry(s_first, "unused")]);
+
+		Assert.AreEqual(2, tracker.TotalCounts.Total);
+		Assert.AreEqual(2, tracker.ShownCounts.Total);
+		Assert.HasCount(2, tracker.Entries);
+		Assert.HasCount(2, tracker.GetEntries(s_first));
+		Assert.AreEqual(2, tracker.Groups.Sum(group => group.Counts.Total));
+	}
+
+	[TestMethod]
 	public void SetSourceProblems_FilesEachProblemUnderItsOwnDocumentAndStampsTheSource()
 	{
 		ProblemTracker tracker = SourceTracker();

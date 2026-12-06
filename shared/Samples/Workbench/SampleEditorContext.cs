@@ -229,23 +229,14 @@ internal sealed class SampleEditorContext : IDisposable
 		{
 			DocumentUri uri = SampleDocuments.UriOf(pane.FilePath);
 
-			// A rename gives the pane another URI, and a document keeps the URI it was built with.
-			if (
-				_contextDocuments.TryGetValue(pane, out EditorContextDocument? existing)
-				&& !SampleDocuments.UriComparer.Equals(existing.DocumentUri, uri)
-			)
-			{
-				existing.Dispose();
-				_contextDocuments.Remove(pane);
-			}
-
 			if (!_contextDocuments.TryGetValue(pane, out EditorContextDocument? document))
 			{
 				SamplePane captured = pane;
 
+				// The document reads the URI of the pane on each get, so a rename keeps it.
 				document = new EditorContextDocument(
 					editor: pane.CodeEditor,
-					documentUri: uri,
+					documentUri: () => SampleDocuments.UriOf(captured.FilePath),
 					isActive: () => captured == _tabs.ActivePane,
 					languageId: pane.Session.Kind.ToString().ToLowerInvariant(),
 					isDirty: () => captured.View.IsDirty

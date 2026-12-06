@@ -166,10 +166,16 @@ public sealed record AutoClosingOptions
 	/// or <see langword="null"/> to treat all text as code.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// The planner reads the classification over the snapshot of the request, with the offset clamped to the snapshot,
 	/// so the pairs that name a kind in <see cref="AutoClosingPair.NotIn"/> stay out of it.
 	/// <see cref="AutoClosingScopeProbe"/> answers from a comment syntax; a host with a tokenizer answers
 	/// from its tokens. Record equality compares the delegate by reference.
+	/// </para>
+	/// <para>
+	/// The planner calls the delegate synchronously, on the thread that calls the planner, which is the editor thread for
+	/// the binding service, so a delegate that reads the editor needs no dispatch.
+	/// </para>
 	/// </remarks>
 	public Func<ITextSnapshot, int, AutoClosingScopeKinds>? GetScopeAt { get; init; }
 }

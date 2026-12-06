@@ -13,10 +13,13 @@ public abstract record OutputLinkTarget
 /// <param name="DocumentUri">The file, which exists when the scanner returns it.</param>
 /// <param name="Position">
 /// The zero-based line and character, or <see langword="null"/> when the output named none. A host moves the caret
-/// of a <see cref="CodeEditor"/> with <c>MoveCaret(Position.Line + 1, Position.Character + 1)</c>.
+/// of a <see cref="CodeEditor"/> with <see cref="CodeEditor.MoveCaret(TextPosition)"/>.
 /// </param>
 public sealed record OutputFileTarget(DocumentUri DocumentUri, TextPosition? Position) : OutputLinkTarget;
 
 /// <summary>A web address.</summary>
-/// <param name="Address">The absolute address, which uses <c>http</c> or <c>https</c>.</param>
+/// <param name="Address">
+/// The absolute address. The scanner returns only <c>http</c> and <c>https</c> addresses; a host that builds one itself
+/// checks the scheme before it opens it.
+/// </param>
 public sealed record OutputWebTarget(Uri Address) : OutputLinkTarget;

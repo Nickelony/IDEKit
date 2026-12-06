@@ -94,6 +94,37 @@ public sealed class BookmarkStoreAsyncTests
 	}
 
 	[TestMethod]
+	public void TryRemove_Default_SavesAnEmptySet()
+	{
+		var store = new GatedStore(gate: null);
+		IBookmarkStore contract = store;
+
+		Assert.IsTrue(contract.TryRemove(s_document));
+		Assert.AreEqual(s_document, store.SavedUri);
+		Assert.IsEmpty(store.SavedNumbers);
+	}
+
+	[TestMethod]
+	public void TryRenameFolderAndTryRemoveFolder_Default_ReportFalseSoAHostFallsBackToTheDocuments()
+	{
+		IBookmarkStore contract = new GatedStore(gate: null);
+
+		Assert.IsFalse(contract.TryRenameFolder(s_document, s_other));
+		Assert.IsFalse(contract.TryRemoveFolder(s_document));
+	}
+
+	[TestMethod]
+	public void FolderMembers_NullArguments_Throw()
+	{
+		IBookmarkStore contract = new GatedStore(gate: null);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => contract.TryRemove(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => contract.TryRenameFolder(null!, s_other));
+		Assert.ThrowsExactly<ArgumentNullException>(() => contract.TryRenameFolder(s_document, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => contract.TryRemoveFolder(null!));
+	}
+
+	[TestMethod]
 	public void AsyncMembers_NullArguments_Throw()
 	{
 		IBookmarkStore contract = new GatedStore(gate: null);

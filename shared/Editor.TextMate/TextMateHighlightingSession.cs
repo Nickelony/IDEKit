@@ -294,7 +294,7 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 	/// of indentation leaves alone through <see cref="IndentationConversionOptions.LiteralLineNumbers"/>, and a save pass takes
 	/// through <see cref="Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LiteralLineNumbers"/>;
 	/// or <see langword="null"/> while the tokenizer has not reached every line of the document, because a line
-	/// it has not read may begin inside a string.
+	/// it has not read may begin inside a string, and <see langword="null"/> for good once the session is disposed.
 	/// </returns>
 	/// <remarks>
 	/// <list type="bullet">

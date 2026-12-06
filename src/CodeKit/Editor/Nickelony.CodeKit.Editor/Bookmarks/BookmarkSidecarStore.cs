@@ -11,7 +11,8 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 /// <see langword="false"/> for it. The numbers are persisted sorted and de-duplicated, and a bookmark model matches
 /// them against the document's lines when it restores them, so edits between a save and a restore can move a bookmark
 /// to a different line. A save, a load or a rename that fails reports <see langword="false"/> and logs the outcome and
-/// the exception to the logger the host gives the constructor, because the interface carries no reason.
+/// the exception to the logger the host gives the constructor, because the interface carries no reason. The sidecar
+/// I/O is synchronous, so the asynchronous members run it on the thread pool.
 /// </remarks>
 public sealed class BookmarkSidecarStore : IBookmarkStore
 {
@@ -88,5 +89,81 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 		return oldDocumentUri.LocalPath is { } oldFilePath
 			&& newDocumentUri.LocalPath is { } newFilePath
 			&& SidecarLineFile.Rename(oldFilePath, newFilePath, _sidecarExtension, _logger);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The same as <see cref="TrySave"/> with an empty set, so the sidecar of the document is deleted.
+	/// </remarks>
+	public bool TryRemove(DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		return TrySave(documentUri, []);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The sidecar I/O is synchronous, so the call runs <see cref="TrySave"/> on the thread pool. A canceled token cancels
+	/// the save before it starts.
+	/// </remarks>
+	public Task<bool> TrySaveAsync(DocumentUri documentUri, IReadOnlyList<int> bookmarkLineNumbers, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(bookmarkLineNumbers);
+
+		return Task.Run(() => TrySave(documentUri, bookmarkLineNumbers), cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The sidecar I/O is synchronous, so the call runs <see cref="TryLoad"/> on the thread pool. A canceled token cancels
+	/// the load before it starts.
+	/// </remarks>
+	public Task<BookmarkLoadResult> LoadAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		return Task.Run(() => new BookmarkLoadResult(TryLoad(documentUri, out IReadOnlyList<int> bookmarkLineNumbers), bookmarkLineNumbers), cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The sidecar I/O is synchronous, so the call runs <see cref="TryRename"/> on the thread pool. A canceled token cancels
+	/// the rename before it starts.
+	/// </remarks>
+	public Task<bool> TryRenameAsync(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(oldDocumentUri);
+		ArgumentNullException.ThrowIfNull(newDocumentUri);
+
+		return Task.Run(() => TryRename(oldDocumentUri, newDocumentUri), cancellationToken);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The sidecar of a document sits beside its file, so a folder that moves carries the sidecars of its documents with it
+	/// and the store has nothing to move. The method does no I/O and returns <see langword="true"/> for a <c>file</c> folder;
+	/// a folder that is no <c>file</c> URI reports <see langword="false"/>.
+	/// </remarks>
+	public bool TryRenameFolder(DocumentUri oldFolderUri, DocumentUri newFolderUri)
+	{
+		ArgumentNullException.ThrowIfNull(oldFolderUri);
+		ArgumentNullException.ThrowIfNull(newFolderUri);
+
+		return oldFolderUri.LocalPath is not null && newFolderUri.LocalPath is not null;
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The sidecar of a document sits beside its file, so a folder that is deleted takes the sidecars of its documents with
+	/// it and the store has nothing to remove. The method does no I/O and returns <see langword="true"/> for a
+	/// <c>file</c> folder; a folder that is no <c>file</c> URI reports <see langword="false"/>.
+	/// </remarks>
+	public bool TryRemoveFolder(DocumentUri folderUri)
+	{
+		ArgumentNullException.ThrowIfNull(folderUri);
+
+		return folderUri.LocalPath is not null;
 	}
 }

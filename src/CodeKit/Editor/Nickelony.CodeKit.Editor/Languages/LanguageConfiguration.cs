@@ -158,7 +158,7 @@ public sealed record LanguageConfiguration
 		{
 			Pairs = AutoClosingPairs,
 			AutoCloseBefore = AutoCloseBefore,
-			GetScopeAt = Comments == default ? null : new ScopeCache(Comments).GetScopeAt,
+			GetScopeAt = Comments == default ? null : AutoClosingScopeProbe.CreateClassifier(Comments),
 		};
 	}
 
@@ -170,27 +170,4 @@ public sealed record LanguageConfiguration
 	/// of the line above. A host that continues comments wraps it in a <see cref="CommentContinuationPolicy"/>.
 	/// </returns>
 	public IIndentationPolicy CreateIndentationPolicy() => new LanguageIndentationPolicy(IndentationRules, OnEnterRules);
-
-	// One probe serves the questions that one keystroke asks of one snapshot.
-	private sealed class ScopeCache(CommentSyntax syntax)
-	{
-		private readonly object _gate = new();
-
-		private ITextSnapshot? _snapshot;
-		private AutoClosingScopeProbe? _probe;
-
-		internal AutoClosingScopeKinds GetScopeAt(ITextSnapshot snapshot, int offset)
-		{
-			lock (_gate)
-			{
-				if (_probe is null || !ReferenceEquals(_snapshot, snapshot))
-				{
-					_snapshot = snapshot;
-					_probe = new AutoClosingScopeProbe(snapshot, syntax);
-				}
-
-				return _probe.GetScopeAt(offset);
-			}
-		}
-	}
 }

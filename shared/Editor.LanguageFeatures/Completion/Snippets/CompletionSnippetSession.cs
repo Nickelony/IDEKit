@@ -183,7 +183,7 @@ internal sealed class CompletionSnippetSession
 
 		try
 		{
-			_editor.SetSelection(range.Offset, range.Length);
+			_editor.SetSelection(range);
 			_editor.RevealCaret();
 		}
 		finally
