@@ -7,6 +7,8 @@ public sealed partial class PublicSurfaceGuardTests
 		"untested public types",
 		("CodeKit.Editor: IDocumentFormatterService", "The contract of DocumentFormatterService, whose suites drive the implementation."),
 		("CodeKit.Markdown: MarkdownListItemPlan", "An item of a list plan, which the planner suites read through the list plan that holds it."),
-		("CodeKit.Markdown: MarkdownTableRowPlan", "A row of a table plan, which the planner suites read through the table plan that holds it.")
+		("CodeKit.Markdown: MarkdownTableRowPlan", "A row of a table plan, which the planner suites read through the table plan that holds it."),
+		("CodeKit.LanguageFeatures.Controllers: CompletionItemFilter", "A delegate that the completion session kernel takes, which the kernel suites pass as a lambda."),
+		("CodeKit.LanguageFeatures.Controllers: CompletionWordLocator", "A delegate that the completion session kernel takes, which the kernel suites pass as a lambda.")
 	);
 }
