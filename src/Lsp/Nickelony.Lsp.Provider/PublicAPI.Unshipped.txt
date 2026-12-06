@@ -343,7 +343,7 @@ static Nickelony.Lsp.Provider.DiagnosticMappingPolicy.operator !=(Nickelony.Lsp.
 static Nickelony.Lsp.Provider.DiagnosticMappingPolicy.operator ==(Nickelony.Lsp.Provider.DiagnosticMappingPolicy? left, Nickelony.Lsp.Provider.DiagnosticMappingPolicy? right) -> bool
 static Nickelony.Lsp.Provider.ClientInfo.operator !=(Nickelony.Lsp.Provider.ClientInfo? left, Nickelony.Lsp.Provider.ClientInfo? right) -> bool
 static Nickelony.Lsp.Provider.ClientInfo.operator ==(Nickelony.Lsp.Provider.ClientInfo? left, Nickelony.Lsp.Provider.ClientInfo? right) -> bool
-static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesBuilder.Build(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions! options, bool applyResourceOperations = false, bool supportsChangeAnnotations = false) -> System.Text.Json.Nodes.JsonObject!
+static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesBuilder.Build(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions! options, Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions? providerOptions = null) -> System.Text.Json.Nodes.JsonObject!
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.Default.get -> Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions!
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.operator !=(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? left, Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? right) -> bool
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.operator ==(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? left, Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? right) -> bool

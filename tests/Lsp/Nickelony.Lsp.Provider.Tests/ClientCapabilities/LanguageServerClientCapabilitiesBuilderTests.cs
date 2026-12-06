@@ -6,22 +6,24 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class LanguageServerClientCapabilitiesBuilderTests
 {
-	private static JsonElement Build(
-		LanguageServerClientCapabilitiesOptions options,
-		bool applyResourceOperations = false,
-		bool supportsChangeAnnotations = false
-	)
-	{
-		return JsonSerializer.SerializeToElement(
-			LanguageServerClientCapabilitiesBuilder.Build(options, applyResourceOperations, supportsChangeAnnotations)
-		);
-	}
+	private static JsonElement Build(LanguageServerClientCapabilitiesOptions options, LanguageServerFeatureProviderOptions? providerOptions = null) =>
+		JsonSerializer.SerializeToElement(LanguageServerClientCapabilitiesBuilder.Build(options, providerOptions));
 
 	private static string?[] Strings(JsonElement array) => [.. array.EnumerateArray().Select(entry => entry.GetString())];
 
 	[TestMethod]
 	public void Create_NullOptions_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => LanguageServerClientCapabilitiesBuilder.Build(null!));
+
+	[TestMethod]
+	public void Create_WithoutProviderOptions_BuildsWhatTheDefaultProviderOptionsBuild()
+	{
+		JsonElement withoutOptions = Build(LanguageServerClientCapabilitiesOptions.Default);
+		JsonElement withDefaultOptions = Build(LanguageServerClientCapabilitiesOptions.Default, LanguageServerFeatureProviderOptions.Default);
+
+		Assert.AreEqual(withDefaultOptions.GetRawText(), withoutOptions.GetRawText());
+		Assert.IsFalse(withoutOptions.GetProperty("workspace").TryGetProperty("workspaceEdit", out _));
+	}
 
 	[TestMethod]
 	public void Create_DefaultOptions_AdvertiseInlayHintsWithResolveAndRefresh()
@@ -421,7 +423,10 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	[TestMethod]
 	public void Create_ForAHostThatAppliesResourceOperations_AdvertisesTheOperationsAndAbortHandling()
 	{
-		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default, applyResourceOperations: true);
+		JsonElement capabilities = Build(
+			LanguageServerClientCapabilitiesOptions.Default,
+			new LanguageServerFeatureProviderOptions { ApplyResourceOperations = true }
+		);
 
 		JsonElement workspaceEdit = capabilities.GetProperty("workspace").GetProperty("workspaceEdit");
 
@@ -440,7 +445,10 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	[TestMethod]
 	public void Create_ForAHostThatConfirmsAnnotatedEdits_DeclaresDocumentChangesAndGroupedChangeAnnotations()
 	{
-		JsonElement capabilities = Build(LanguageServerClientCapabilitiesOptions.Default, supportsChangeAnnotations: true);
+		JsonElement capabilities = Build(
+			LanguageServerClientCapabilitiesOptions.Default,
+			new LanguageServerFeatureProviderOptions { ConfirmAnnotatedEdits = true }
+		);
 
 		JsonElement workspaceEdit = capabilities.GetProperty("workspace").GetProperty("workspaceEdit");
 
@@ -454,8 +462,7 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	{
 		JsonElement workspaceEdit = Build(
 				LanguageServerClientCapabilitiesOptions.Default,
-				applyResourceOperations: true,
-				supportsChangeAnnotations: true
+				new LanguageServerFeatureProviderOptions { ApplyResourceOperations = true, ConfirmAnnotatedEdits = true }
 			)
 			.GetProperty("workspace")
 			.GetProperty("workspaceEdit");
@@ -469,7 +476,10 @@ public sealed class LanguageServerClientCapabilitiesBuilderTests
 	{
 		JsonElement plain = Build(LanguageServerClientCapabilitiesOptions.Default).GetProperty("workspace");
 
-		JsonElement applying = Build(LanguageServerClientCapabilitiesOptions.Default, applyResourceOperations: true)
+		JsonElement applying = Build(
+				LanguageServerClientCapabilitiesOptions.Default,
+				new LanguageServerFeatureProviderOptions { ApplyResourceOperations = true }
+			)
 			.GetProperty("workspace")
 			.GetProperty("workspaceEdit");
 

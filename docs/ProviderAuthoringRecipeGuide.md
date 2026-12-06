@@ -135,7 +135,8 @@ the profile apply only to a client that the provider creates.
   Build the settings document, and any initialization options that depend on the session options, in dedicated
   builders, so tests can pin them. Lua uses `LuaLanguageServerProfileFactory.ClientCapabilities` and
   `SettingsBuilder`, and Roslyn uses `InitializationOptionsBuilder`.
-  `LanguageServerClientCapabilitiesBuilder.Build` builds the neutral capability baseline from that value.
+  `LanguageServerClientCapabilitiesBuilder.Build` builds the neutral capability baseline from that value, and
+  reads `ApplyResourceOperations` and `ConfirmAnnotatedEdits` from the `LanguageServerFeatureProviderOptions` it is given.
 - Spell the settings document's member names exactly as the server expects them. The client applies no naming
   policy to a `JsonNode`, so a section such as LuaLS's `Lua` keeps its casing.
 

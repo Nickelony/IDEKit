@@ -60,31 +60,27 @@ public static class LanguageServerClientCapabilitiesBuilder
 
 	/// <summary>Builds the capabilities payload for the initialize request.</summary>
 	/// <param name="options">The per-language deltas.</param>
-	/// <param name="applyResourceOperations">
-	/// Whether the host carries out the file operations of a workspace edit.
-	/// </param>
-	/// <param name="supportsChangeAnnotations">
-	/// Whether the host confirms the edits whose change annotations ask for it.
+	/// <param name="providerOptions">
+	/// The options of the host, or <see langword="null"/> for <see cref="LanguageServerFeatureProviderOptions.Default"/>.
 	/// </param>
 	/// <returns>The capabilities payload.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The payload omits <c>workspace.workspaceEdit</c> unless <paramref name="applyResourceOperations"/>
-	/// or <paramref name="supportsChangeAnnotations"/> is set, so a server keeps the simple
-	/// changes form and sends no file operation and no annotation. With <paramref name="applyResourceOperations"/>,
+	/// The payload omits <c>workspace.workspaceEdit</c> unless
+	/// <see cref="LanguageServerFeatureProviderOptions.ApplyResourceOperations"/>
+	/// or <see cref="LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits"/> is set, so a server keeps the simple
+	/// changes form and sends no file operation and no annotation. With <c>ApplyResourceOperations</c>,
 	/// the payload declares <c>documentChanges</c>, create,
-	/// rename and delete, and the <c>abort</c> failure handling. With <paramref name="supportsChangeAnnotations"/>,
+	/// rename and delete, and the <c>abort</c> failure handling. With <c>ConfirmAnnotatedEdits</c>,
 	/// it declares <c>documentChanges</c> and <c>changeAnnotationSupport</c> with <c>groupsOnLabel</c>.
-	/// The provider passes the <c>ApplyResourceOperations</c> and <c>ConfirmAnnotatedEdits</c> options of the host,
-	/// because the host decides whether it applies such an edit and a language cannot.
+	/// The host decides whether it applies such an edit and a language cannot, so both settings come from
+	/// <paramref name="providerOptions"/> and not from <paramref name="options"/>.
 	/// </remarks>
-	public static JsonObject Build(
-		LanguageServerClientCapabilitiesOptions options,
-		bool applyResourceOperations = false,
-		bool supportsChangeAnnotations = false
-	)
+	public static JsonObject Build(LanguageServerClientCapabilitiesOptions options, LanguageServerFeatureProviderOptions? providerOptions = null)
 	{
 		ArgumentNullException.ThrowIfNull(options);
+
+		providerOptions ??= LanguageServerFeatureProviderOptions.Default;
 
 		JsonObject workspace = new()
 		{
@@ -255,7 +251,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 			["publishDiagnostics"] = DiagnosticDetailCapabilities(new JsonObject { ["versionSupport"] = true }),
 		};
 
-		if (applyResourceOperations)
+		if (providerOptions.ApplyResourceOperations)
 		{
 			// The applier stops at the first step that fails and keeps the steps before it, which is the protocol's abort handling. It cannot
 			// undo a step, so the transactional modes stay unsaid.
@@ -267,7 +263,7 @@ public static class LanguageServerClientCapabilitiesBuilder
 			};
 		}
 
-		if (supportsChangeAnnotations)
+		if (providerOptions.ConfirmAnnotatedEdits)
 		{
 			// An annotation rides on an entry of documentChanges, so the form is declared with it. The host shows the changes of equal labels as
 			// one group, and it asks before it applies an annotated change that needs confirmation.
