@@ -3,6 +3,15 @@ namespace Nickelony.Lsp.Client.Tests;
 [TestClass]
 public sealed class LanguageServerLaunchOptionsTests
 {
+	// The setters accept null without a nullable warning, and the getters never return it. The helper keeps the assigned null out of the
+	// flow state of the reads in the test.
+	private static LanguageServerLaunchOptions WithNullCollections() =>
+		LanguageServerLaunchOptions.Default with
+		{
+			ArgumentList = null,
+			EnvironmentVariables = null,
+		};
+
 	[TestMethod]
 	public void Default_HasTheDocumentedDefaults()
 	{
@@ -34,12 +43,7 @@ public sealed class LanguageServerLaunchOptionsTests
 		Assert.AreEqual("--log=debug", configured.ArgumentList[0]);
 		Assert.AreEqual("value", configured.EnvironmentVariables["VAR"]);
 
-		LanguageServerLaunchOptions nulled = LanguageServerLaunchOptions.Default with
-		{
-			// The options normalize null collections to empty instances.
-			ArgumentList = null!,
-			EnvironmentVariables = null!,
-		};
+		LanguageServerLaunchOptions nulled = WithNullCollections();
 
 		Assert.IsEmpty(nulled.ArgumentList);
 		Assert.IsEmpty(nulled.EnvironmentVariables);

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Nickelony.Lsp.Protocol;
 
@@ -49,6 +50,7 @@ public sealed record ClientCodeAction
 	/// <remarks>
 	/// The entry copies the list. A <see langword="null"/> value is the empty list.
 	/// </remarks>
+	[AllowNull]
 	public IReadOnlyList<ClientCodeAction> Children
 	{
 		get => _children;
