@@ -101,7 +101,7 @@ public sealed class TreeListControllerKeyboardTests
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(1, InputModifiers.None);
 
-		_ = host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.Control, 10);
+		_ = host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.Primary, 10);
 
 		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 		Assert.AreSequenceEqual(["apple"], [.. host.Controller.SelectedKeys]);
@@ -112,9 +112,9 @@ public sealed class TreeListControllerKeyboardTests
 	{
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(1, InputModifiers.None);
-		_ = host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.Control, 10);
+		_ = host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.Primary, 10);
 
-		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Space, InputModifiers.Control, 10));
+		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Space, InputModifiers.Primary, 10));
 
 		Assert.AreSequenceEqual(["apple", "banana"], [.. host.Controller.SelectedKeys]);
 		Assert.IsFalse(host.Controller.HandleKey(TreeListKeyKind.Space, InputModifiers.None, 10));
@@ -168,7 +168,7 @@ public sealed class TreeListControllerKeyboardTests
 	{
 		using TreeListTestHost host = CreateHost();
 
-		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.SelectAll, InputModifiers.Control, 10));
+		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.SelectAll, InputModifiers.Primary, 10));
 
 		Assert.AreEqual(4, host.Controller.SelectedCount);
 	}
@@ -209,7 +209,7 @@ public sealed class TreeListControllerKeyboardTests
 		host.Controller.DeleteRequested += (object? _, DeleteRequestedEventArgs<string> args) => requested.AddRange(args.Keys);
 
 		host.Controller.SelectRow(0, InputModifiers.None);
-		host.Controller.SelectRow(1, InputModifiers.Control);
+		host.Controller.SelectRow(1, InputModifiers.Primary);
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Delete, InputModifiers.None, 10));
 

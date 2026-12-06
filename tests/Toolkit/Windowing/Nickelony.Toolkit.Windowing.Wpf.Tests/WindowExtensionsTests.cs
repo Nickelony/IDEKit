@@ -47,7 +47,7 @@ public sealed class WindowExtensionsTests
 	{
 		RunOnWindow(window =>
 		{
-			NativeWindow native = window.GetNativeWindow();
+			NativeWindow native = window.EnsureNativeWindow();
 
 			Assert.AreEqual(NativeWindowKind.Win32, native.Kind);
 			Assert.AreEqual(new WindowInteropHelper(window).Handle, native.Handle);
@@ -132,7 +132,7 @@ public sealed class WindowExtensionsTests
 			Window dialog = NewWindow();
 			dialog.Owner = owner;
 
-			Assert.AreEqual(owner.GetNativeWindow(), dialog.GetVisibleOwner());
+			Assert.AreEqual(owner.EnsureNativeWindow(), dialog.GetVisibleOwner());
 		});
 	}
 
@@ -142,9 +142,9 @@ public sealed class WindowExtensionsTests
 		RunOnWindow(owner =>
 		{
 			Window dialog = NewWindow();
-			dialog.SetOwner(owner.GetNativeWindow());
+			dialog.SetOwner(owner.EnsureNativeWindow());
 
-			Assert.AreEqual(owner.GetNativeWindow(), dialog.GetVisibleOwner());
+			Assert.AreEqual(owner.EnsureNativeWindow(), dialog.GetVisibleOwner());
 		});
 	}
 
@@ -155,7 +155,7 @@ public sealed class WindowExtensionsTests
 
 		Assert.IsNull(dialog.GetVisibleOwner());
 		Assert.IsNull(dialog.GetOwnerBounds());
-		Assert.IsFalse(dialog.CenterOverOwner());
+		Assert.IsFalse(dialog.TryCenterOverOwner());
 	}
 
 	[TestMethod]
@@ -179,7 +179,7 @@ public sealed class WindowExtensionsTests
 
 			try
 			{
-				Assert.IsTrue(dialog.CenterOverOwner());
+				Assert.IsTrue(dialog.TryCenterOverOwner());
 
 				WindowBounds ownerBounds = owner.GetBounds();
 				WindowBounds dialogBounds = dialog.GetBounds();
@@ -219,7 +219,7 @@ public sealed class WindowExtensionsTests
 			WindowBounds? area = WindowExtensions.GetCursorScreenWorkingArea();
 
 			Assert.IsNotNull(area);
-			Assert.IsTrue(window.CenterOnCursorScreen());
+			Assert.IsTrue(window.TryCenterOnCursorScreen());
 
 			WindowBounds bounds = window.GetBounds();
 
@@ -233,13 +233,13 @@ public sealed class WindowExtensionsTests
 	public void Extensions_OfNoWindow_Throw()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).CreateTaskbarProgress());
-		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetNativeWindow());
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).EnsureNativeWindow());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetBounds());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).FitToScreens(default));
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetVisibleOwner());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetOwnerBounds());
-		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).CenterOverOwner());
-		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).CenterOnCursorScreen());
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).TryCenterOverOwner());
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).TryCenterOnCursorScreen());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).SetOwner(default));
 	}
 

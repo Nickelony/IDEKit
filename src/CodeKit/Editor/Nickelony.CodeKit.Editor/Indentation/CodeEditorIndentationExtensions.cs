@@ -196,7 +196,7 @@ public static class CodeEditorIndentationExtensions
 	/// It sets <see cref="CodeEditor.InsertSpaces"/> and <see cref="CodeEditor.IndentationSize"/> and leaves
 	/// the text alone.
 	/// </remarks>
-	public static IndentationDetection DetectIndentation(this CodeEditor editor, bool defaultInsertSpaces, int defaultSize)
+	public static IndentationDetection ApplyDetectedIndentation(this CodeEditor editor, bool defaultInsertSpaces, int defaultSize)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 

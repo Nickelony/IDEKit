@@ -163,7 +163,7 @@ public sealed class WireTrafficTrackerTests
 
 			HangReportOptions.Default with
 			{
-				RecentMessagesPerDirection = 2,
+				MaxRecentMessagesPerDirection = 2,
 				RequestWaitThreshold = s_shortBound,
 			}
 		);

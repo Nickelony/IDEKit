@@ -54,7 +54,7 @@ public sealed class SampleQuickPickTests
 				Assert.AreEqual("Command palette...", ItemOf(workbench, SampleCommandIds.CommandPalette).Label);
 
 				Assert.AreEqual(
-					workbench.Commands.Catalog.Descriptors.Count(command => command.RunsWithoutArguments && command.Kind != CommandKind.Query),
+					workbench.Commands.Catalog.Descriptors.Count(command => command.BindsWithoutArguments && command.Kind != CommandKind.Query),
 					workbench.Commands.QuickPick.Controller.State.Rows.Count(row => row.Item is not null)
 				);
 

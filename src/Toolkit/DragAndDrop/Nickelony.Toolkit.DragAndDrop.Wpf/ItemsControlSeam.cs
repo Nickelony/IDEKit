@@ -410,7 +410,7 @@ internal static class ItemsControlSeam
 		InputModifiers modifiers = InputModifiers.None;
 
 		if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
-			modifiers |= InputModifiers.Control;
+			modifiers |= InputModifiers.Primary;
 
 		if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
 			modifiers |= InputModifiers.Shift;

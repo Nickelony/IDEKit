@@ -97,7 +97,7 @@ public sealed class SystemDragTests
 		Assert.IsEmpty(over[1].FilePaths);
 		Assert.AreEqual(30.0, over[1].X);
 		Assert.AreEqual(12.0, over[1].Y);
-		Assert.AreEqual(InputModifiers.Control, over[1].Modifiers);
+		Assert.AreEqual(InputModifiers.Primary, over[1].Modifiers);
 		Assert.AreEqual(TransferEffects.Move | TransferEffects.Copy, over[1].AllowedEffects);
 
 		window.DragDrop(

@@ -94,7 +94,7 @@ public sealed class ListDropPolicyTests
 		ListDropOptions options = ListDropOptions.Default with { CloneItem = item => item };
 
 		DropDecision decision = new ListDropPolicy(options).Decide(
-			Drop(payload: Dragging(list, options, items: "a"), target: list, insertIndex: 3, modifiers: InputModifiers.Control)
+			Drop(payload: Dragging(list, options, items: "a"), target: list, insertIndex: 3, modifiers: InputModifiers.Primary)
 		);
 
 		Assert.AreEqual(TransferEffects.Move, decision.Effect);
@@ -122,7 +122,7 @@ public sealed class ListDropPolicyTests
 
 		ListDropOptions options = ListDropOptions.Default with { CloneItem = item => item + "'" };
 
-		DropRequest request = Drop(payload: Dragging(origin, options, items: ["a", "b"]), target, insertIndex: 1, modifiers: InputModifiers.Control);
+		DropRequest request = Drop(payload: Dragging(origin, options, items: ["a", "b"]), target, insertIndex: 1, modifiers: InputModifiers.Primary);
 		TransferResult result = await RunAsync(new ListDropPolicy(options), request);
 
 		Assert.AreSequenceEqual(["x", "a'", "b'"], target);
@@ -139,7 +139,7 @@ public sealed class ListDropPolicyTests
 		List<string> target = [];
 
 		DropDecision decision = new ListDropPolicy().Decide(
-			Drop(payload: Dragging(origin, items: "a"), target, insertIndex: 0, modifiers: InputModifiers.Control)
+			Drop(payload: Dragging(origin, items: "a"), target, insertIndex: 0, modifiers: InputModifiers.Primary)
 		);
 
 		Assert.AreEqual(TransferEffects.Move, decision.Effect);

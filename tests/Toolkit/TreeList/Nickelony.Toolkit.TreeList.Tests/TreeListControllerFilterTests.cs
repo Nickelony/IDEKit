@@ -124,7 +124,7 @@ public sealed class TreeListControllerFilterTests
 	{
 		using TreeListTestHost host = CreateHost();
 
-		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Filter, InputModifiers.Control, pageSize: 5));
+		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Filter, InputModifiers.Primary, pageSize: 5));
 		Assert.AreEqual(string.Empty, host.Controller.FilterText);
 
 		host.Controller.SetFilterText("readme");
@@ -188,7 +188,7 @@ public sealed class TreeListControllerFilterTests
 
 		host.Controller.SetFilterText("a.");
 
-		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.SelectAll, InputModifiers.Control, pageSize: 5));
+		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.SelectAll, InputModifiers.Primary, pageSize: 5));
 		Assert.AreSequenceEqual(["src", "core", "a.cs", "tests", "a.test.cs"], [.. host.Controller.SelectedKeys]);
 
 		host.Controller.ClearFilter();

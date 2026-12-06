@@ -53,8 +53,8 @@ Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetWorkspaceDiagnosticsAsyn
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetWorkspaceDiagnosticsAsync.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReviewChangeAsync.get -> System.Func<Nickelony.CodeKit.Editor.Commands.ChangeReviewRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision!>!>!>?
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReviewChangeAsync.init -> void
-Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.RunCommandAsync.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
-Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.RunCommandAsync.init -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.TryRunCommandAsync.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.TryRunCommandAsync.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Commands.EditorCommandOptions!
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.AdditionalDocumentSchemes.get -> System.Collections.Generic.IReadOnlyList<string!>!

@@ -210,7 +210,7 @@ public sealed class SampleExplorerTests
 
 				await SampleTestHost.WaitUntilAsync(() => explorer.Controller.FindRowIndex(readme) >= 0, "The explorer did not list the file.");
 
-				TransferResult copy = await DropOnto(workbench, entry: readme, folder: lib, modifiers: InputModifiers.Control).Completion;
+				TransferResult copy = await DropOnto(workbench, entry: readme, folder: lib, modifiers: InputModifiers.Primary).Completion;
 
 				Assert.AreEqual(TransferOutcome.Completed, copy.Outcome);
 				Assert.AreEqual(0, questions);

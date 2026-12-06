@@ -23,7 +23,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 public sealed class SampleExplorerClipboardTests
 {
 	private static void Press(SampleExplorer explorer, TreeListKeyKind key) =>
-		Assert.IsTrue(explorer.Controller.HandleKey(key, InputModifiers.Control, 10), $"The explorer did not use {key}.");
+		Assert.IsTrue(explorer.Controller.HandleKey(key, InputModifiers.Primary, 10), $"The explorer did not use {key}.");
 
 	private static void Focus(SampleExplorer explorer, string path) =>
 		explorer.Controller.SelectRow(explorer.Controller.FindRowIndex(path), InputModifiers.None);

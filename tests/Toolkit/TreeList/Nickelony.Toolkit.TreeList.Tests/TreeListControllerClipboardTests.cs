@@ -30,10 +30,10 @@ public sealed class TreeListControllerClipboardTests
 		List<(TreeListClipboardKind Kind, string[] Keys)> requests = Listen(host);
 
 		host.Controller.SelectRow(4, InputModifiers.None);
-		host.Controller.SelectRow(1, InputModifiers.Control);
-		host.Controller.SelectRow(0, InputModifiers.Control);
+		host.Controller.SelectRow(1, InputModifiers.Primary);
+		host.Controller.SelectRow(0, InputModifiers.Primary);
 
-		Assert.IsTrue(host.Controller.HandleKey(key, InputModifiers.Control, 10));
+		Assert.IsTrue(host.Controller.HandleKey(key, InputModifiers.Primary, 10));
 
 		Assert.HasCount(1, requests);
 		Assert.AreEqual(expected, requests[0].Kind);
@@ -48,10 +48,10 @@ public sealed class TreeListControllerClipboardTests
 		List<(TreeListClipboardKind Kind, string[] Keys)> requests = Listen(host);
 
 		host.Controller.SelectRow(1, InputModifiers.None);
-		host.Controller.SelectRow(1, InputModifiers.Control);
+		host.Controller.SelectRow(1, InputModifiers.Primary);
 
 		Assert.AreEqual(0, host.Controller.SelectedCount);
-		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Copy, InputModifiers.Control, 10));
+		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Copy, InputModifiers.Primary, 10));
 
 		Assert.AreSequenceEqual(["apple"], requests.Single().Keys);
 	}
@@ -62,8 +62,8 @@ public sealed class TreeListControllerClipboardTests
 		using TreeListTestHost host = new([]);
 		List<(TreeListClipboardKind Kind, string[] Keys)> requests = Listen(host);
 
-		Assert.IsFalse(host.Controller.HandleKey(TreeListKeyKind.Cut, InputModifiers.Control, 10));
-		Assert.IsFalse(host.Controller.HandleKey(TreeListKeyKind.Copy, InputModifiers.Control, 10));
+		Assert.IsFalse(host.Controller.HandleKey(TreeListKeyKind.Cut, InputModifiers.Primary, 10));
+		Assert.IsFalse(host.Controller.HandleKey(TreeListKeyKind.Copy, InputModifiers.Primary, 10));
 		Assert.IsEmpty(requests);
 	}
 
@@ -75,7 +75,7 @@ public sealed class TreeListControllerClipboardTests
 
 		host.Controller.SelectRow(2, InputModifiers.None);
 
-		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Paste, InputModifiers.Control, 10));
+		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Paste, InputModifiers.Primary, 10));
 
 		Assert.AreEqual(TreeListClipboardKind.Paste, requests.Single().Kind);
 		Assert.AreSequenceEqual(["banana"], requests.Single().Keys);
@@ -87,7 +87,7 @@ public sealed class TreeListControllerClipboardTests
 		using TreeListTestHost host = CreateHost();
 		List<(TreeListClipboardKind Kind, string[] Keys)> requests = Listen(host);
 
-		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Paste, InputModifiers.Control, 10));
+		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Paste, InputModifiers.Primary, 10));
 
 		Assert.AreEqual(TreeListClipboardKind.Paste, requests.Single().Kind);
 		Assert.IsEmpty(requests.Single().Keys);
@@ -102,6 +102,6 @@ public sealed class TreeListControllerClipboardTests
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(1, InputModifiers.None);
 
-		Assert.IsFalse(host.Controller.HandleKey(key, InputModifiers.Control, 10));
+		Assert.IsFalse(host.Controller.HandleKey(key, InputModifiers.Primary, 10));
 	}
 }

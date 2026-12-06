@@ -36,5 +36,5 @@ public sealed record TreeListDecoration
 	/// Whether the rows above the item show its kind, without its badge and its tooltip, so a folder tells
 	/// that something inside it is decorated.
 	/// </summary>
-	public bool PropagateToAncestors { get; init; }
+	public bool PropagateKindToAncestors { get; init; }
 }

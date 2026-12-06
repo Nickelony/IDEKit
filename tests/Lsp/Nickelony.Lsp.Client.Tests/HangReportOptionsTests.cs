@@ -6,7 +6,7 @@ public sealed class HangReportOptionsTests
 	[TestMethod]
 	public void Default_KeepsSixteenMessagesEachWayAndReportsAfterThirtySeconds()
 	{
-		Assert.AreEqual(16, HangReportOptions.Default.RecentMessagesPerDirection);
+		Assert.AreEqual(16, HangReportOptions.Default.MaxRecentMessagesPerDirection);
 		Assert.AreEqual(TimeSpan.FromSeconds(30), HangReportOptions.Default.RequestWaitThreshold);
 		Assert.AreEqual(2048, HangReportOptions.Default.MaxMessageCharacters);
 	}
@@ -14,8 +14,8 @@ public sealed class HangReportOptionsTests
 	[TestMethod]
 	public void RecentMessagesPerDirection_AcceptsZeroAndRejectsANegativeCount()
 	{
-		Assert.AreEqual(0, (HangReportOptions.Default with { RecentMessagesPerDirection = 0 }).RecentMessagesPerDirection);
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { RecentMessagesPerDirection = -1 });
+		Assert.AreEqual(0, (HangReportOptions.Default with { MaxRecentMessagesPerDirection = 0 }).MaxRecentMessagesPerDirection);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { MaxRecentMessagesPerDirection = -1 });
 	}
 
 	[TestMethod]

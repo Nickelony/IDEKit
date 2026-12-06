@@ -6,10 +6,10 @@ namespace Nickelony.CodeKit.Text;
 /// <remarks>
 /// Each line exposes its content and its line terminator separately. The final line is always yielded,
 /// with an empty terminator when the text does not end with one, so an empty text yields a single empty line.
-/// Before the first <see cref="MoveNext"/> call, <see cref="StartOffset"/> is <c>0</c> and <see cref="Content"/>
+/// Before the first <see cref="Read"/> call, <see cref="StartOffset"/> is <c>0</c> and <see cref="Content"/>
 /// and <see cref="Terminator"/> are empty spans.
 /// </remarks>
-public ref struct TextLineEnumerator
+public ref struct TextLineReader
 {
 	private readonly ReadOnlySpan<char> _text;
 	private readonly LineTerminatorMode _mode;
@@ -21,12 +21,12 @@ public ref struct TextLineEnumerator
 	private bool _finished;
 
 	/// <param name="text">The text to enumerate.</param>
-	public TextLineEnumerator(ReadOnlySpan<char> text)
+	public TextLineReader(ReadOnlySpan<char> text)
 		: this(text, LineTerminatorMode.Standard) { }
 
 	/// <param name="text">The text to enumerate.</param>
 	/// <param name="mode">The mode whose terminators end a line.</param>
-	internal TextLineEnumerator(ReadOnlySpan<char> text, LineTerminatorMode mode)
+	internal TextLineReader(ReadOnlySpan<char> text, LineTerminatorMode mode)
 	{
 		_text = text;
 		_mode = mode;
@@ -49,7 +49,7 @@ public ref struct TextLineEnumerator
 
 	/// <summary>Advances to the next line.</summary>
 	/// <returns><see langword="true"/> while a line is available; otherwise, <see langword="false"/>.</returns>
-	public bool MoveNext()
+	public bool Read()
 	{
 		if (_finished)
 			return false;

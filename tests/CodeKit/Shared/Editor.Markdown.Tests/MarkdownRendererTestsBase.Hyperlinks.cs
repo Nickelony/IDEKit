@@ -118,7 +118,7 @@ public abstract partial class MarkdownRendererTestsBase
 		{
 			OpenLink = _ => throw new InvalidOperationException("opener failure"),
 
-			OpenExternalUri = _ =>
+			OpenLinkFallback = _ =>
 			{
 				externalOpenerCalled = true;
 				return true;
@@ -286,7 +286,7 @@ public abstract partial class MarkdownRendererTestsBase
 		{
 			OpenLink = _ => false,
 
-			OpenExternalUri = uri =>
+			OpenLinkFallback = uri =>
 			{
 				externalOpenedUri = uri;
 				return true;
@@ -308,7 +308,7 @@ public abstract partial class MarkdownRendererTestsBase
 		{
 			OpenLink = _ => true,
 
-			OpenExternalUri = _ =>
+			OpenLinkFallback = _ =>
 			{
 				externalOpenerCalled = true;
 				return true;
@@ -342,7 +342,7 @@ public abstract partial class MarkdownRendererTestsBase
 		var options = new MarkdownRenderOptions
 		{
 			OpenLink = _ => false,
-			OpenExternalUri = _ => false,
+			OpenLinkFallback = _ => false,
 			Logger = logger,
 		};
 
@@ -356,7 +356,7 @@ public abstract partial class MarkdownRendererTestsBase
 	public void CreateContent_OpenExternalUriThrows_LogsWarningEvent2001()
 	{
 		var logger = new RecordingLogger();
-		var options = new MarkdownRenderOptions { OpenExternalUri = _ => throw new InvalidOperationException("opener failure"), Logger = logger };
+		var options = new MarkdownRenderOptions { OpenLinkFallback = _ => throw new InvalidOperationException("opener failure"), Logger = logger };
 
 		ActivateSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
 

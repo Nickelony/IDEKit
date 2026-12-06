@@ -186,7 +186,7 @@ internal static class DragAndDropSeam
 		InputModifiers modifiers = InputModifiers.None;
 
 		if (states.HasFlag(DragDropKeyStates.ControlKey))
-			modifiers |= InputModifiers.Control;
+			modifiers |= InputModifiers.Primary;
 
 		if (states.HasFlag(DragDropKeyStates.ShiftKey))
 			modifiers |= InputModifiers.Shift;

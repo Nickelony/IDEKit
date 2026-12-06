@@ -11,11 +11,11 @@ public sealed class TransferEffectResolverTests
 
 	[TestMethod]
 	[DataRow(All, InputModifiers.None, TransferEffects.Move, TransferEffects.Move)]
-	[DataRow(All, InputModifiers.Control, TransferEffects.Move, TransferEffects.Copy)]
-	[DataRow(All, InputModifiers.Control | InputModifiers.Shift, TransferEffects.Move, TransferEffects.Link)]
+	[DataRow(All, InputModifiers.Primary, TransferEffects.Move, TransferEffects.Copy)]
+	[DataRow(All, InputModifiers.Primary | InputModifiers.Shift, TransferEffects.Move, TransferEffects.Link)]
 	[DataRow(TransferEffects.Copy, InputModifiers.None, TransferEffects.Move, TransferEffects.Copy)]
-	[DataRow(TransferEffects.Copy, InputModifiers.Control, TransferEffects.Move, TransferEffects.Copy)]
-	[DataRow(TransferEffects.Move, InputModifiers.Control, TransferEffects.Move, TransferEffects.Move)]
+	[DataRow(TransferEffects.Copy, InputModifiers.Primary, TransferEffects.Move, TransferEffects.Copy)]
+	[DataRow(TransferEffects.Move, InputModifiers.Primary, TransferEffects.Move, TransferEffects.Move)]
 	[DataRow(TransferEffects.Link, InputModifiers.None, TransferEffects.Copy, TransferEffects.Link)]
 	[DataRow(TransferEffects.None, InputModifiers.None, TransferEffects.Move, TransferEffects.None)]
 	[DataRow(All, InputModifiers.None, TransferEffects.Copy, TransferEffects.Copy)]
@@ -25,7 +25,7 @@ public sealed class TransferEffectResolverTests
 	[TestMethod]
 	public void ForPlatform_CopiesWithControlEverywhereButMacOs_WhereItCopiesWithOption()
 	{
-		Assert.AreEqual(InputModifiers.Control, DragOptions.ForPlatform(isMacOS: false).CopyModifiers);
+		Assert.AreEqual(InputModifiers.Primary, DragOptions.ForPlatform(isMacOS: false).CopyModifiers);
 		Assert.AreEqual(InputModifiers.Alt, DragOptions.ForPlatform(isMacOS: true).CopyModifiers);
 		Assert.AreEqual(DragOptions.ForPlatform(OperatingSystem.IsMacOS()), DragOptions.Default);
 	}
@@ -51,7 +51,7 @@ public sealed class TransferEffectResolverTests
 
 		Assert.AreEqual(
 			TransferEffects.Move,
-			TransferEffectResolver.Resolve(allowed: All, modifiers: InputModifiers.Control, preferred: TransferEffects.Move, options)
+			TransferEffectResolver.Resolve(allowed: All, modifiers: InputModifiers.Primary, preferred: TransferEffects.Move, options)
 		);
 	}
 
@@ -60,7 +60,7 @@ public sealed class TransferEffectResolverTests
 	{
 		foreach (TransferEffects allowed in Enum.GetValues<TransferEffects>().Concat([All]))
 		{
-			foreach (InputModifiers modifiers in new[] { InputModifiers.None, InputModifiers.Control, InputModifiers.Shift, InputModifiers.Alt })
+			foreach (InputModifiers modifiers in new[] { InputModifiers.None, InputModifiers.Primary, InputModifiers.Shift, InputModifiers.Alt })
 			{
 				TransferEffects effect = TransferEffectResolver.Resolve(allowed, modifiers, preferred: TransferEffects.Move, options: s_options);
 				Assert.IsTrue(effect is TransferEffects.None or TransferEffects.Move or TransferEffects.Copy or TransferEffects.Link);

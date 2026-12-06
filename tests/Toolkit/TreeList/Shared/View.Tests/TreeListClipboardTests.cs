@@ -25,7 +25,7 @@ public sealed class TreeListClipboardTests
 	[DataRow(Key.C, TreeListKeyKind.Copy)]
 	[DataRow(Key.V, TreeListKeyKind.Paste)]
 	public void MapKey_OfALetterWithControl_GivesTheClipboardKey(Key letter, TreeListKeyKind expected) =>
-		Assert.AreEqual(expected, TreeListSeam.MapKey(letter, InputModifiers.Control));
+		Assert.AreEqual(expected, TreeListSeam.MapKey(letter, InputModifiers.Primary));
 
 	[TestMethod]
 	[DataRow(Key.X)]
@@ -34,31 +34,31 @@ public sealed class TreeListClipboardTests
 	public void MapKey_OfALetterWithShiftOrAltOrNoControl_GivesNone(Key letter)
 	{
 		Assert.IsNull(TreeListSeam.MapKey(letter, InputModifiers.None));
-		Assert.IsNull(TreeListSeam.MapKey(letter, InputModifiers.Control | InputModifiers.Shift));
-		Assert.IsNull(TreeListSeam.MapKey(letter, InputModifiers.Control | InputModifiers.Alt));
+		Assert.IsNull(TreeListSeam.MapKey(letter, InputModifiers.Primary | InputModifiers.Shift));
+		Assert.IsNull(TreeListSeam.MapKey(letter, InputModifiers.Primary | InputModifiers.Alt));
 		Assert.IsNull(TreeListSeam.MapKey(letter, InputModifiers.Shift));
 	}
 
 	[TestMethod]
 	public void MapKey_OfFWithControl_GivesTheFilterKey_AndOfFWithShiftOrAltOrNoControl_GivesNone()
 	{
-		Assert.AreEqual(TreeListKeyKind.Filter, TreeListSeam.MapKey(Key.F, InputModifiers.Control));
+		Assert.AreEqual(TreeListKeyKind.Filter, TreeListSeam.MapKey(Key.F, InputModifiers.Primary));
 
 		Assert.IsNull(TreeListSeam.MapKey(Key.F, InputModifiers.None));
-		Assert.IsNull(TreeListSeam.MapKey(Key.F, InputModifiers.Control | InputModifiers.Shift));
-		Assert.IsNull(TreeListSeam.MapKey(Key.F, InputModifiers.Control | InputModifiers.Alt));
+		Assert.IsNull(TreeListSeam.MapKey(Key.F, InputModifiers.Primary | InputModifiers.Shift));
+		Assert.IsNull(TreeListSeam.MapKey(Key.F, InputModifiers.Primary | InputModifiers.Alt));
 	}
 
 #if AVALONIA
 	[TestMethod]
-	public void MapKey_OfFWithCommand_GivesTheFilterKey() => Assert.AreEqual(TreeListKeyKind.Filter, TreeListSeam.MapKey(Key.F, InputModifiers.Meta));
+	public void MapKey_OfFWithCommand_GivesTheFilterKey() => Assert.AreEqual(TreeListKeyKind.Filter, TreeListSeam.MapKey(Key.F, InputModifiers.Secondary));
 
 	[TestMethod]
 	[DataRow(Key.X, TreeListKeyKind.Cut)]
 	[DataRow(Key.C, TreeListKeyKind.Copy)]
 	[DataRow(Key.V, TreeListKeyKind.Paste)]
 	public void MapKey_OfALetterWithCommand_GivesTheClipboardKey(Key letter, TreeListKeyKind expected) =>
-		Assert.AreEqual(expected, TreeListSeam.MapKey(letter, InputModifiers.Meta));
+		Assert.AreEqual(expected, TreeListSeam.MapKey(letter, InputModifiers.Secondary));
 #endif // AVALONIA
 
 	[TestMethod]
@@ -70,12 +70,12 @@ public sealed class TreeListClipboardTests
 		host.Press(1);
 		host.Release(1);
 
-		Assert.IsFalse(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Copy, Text: null, InputModifiers.Control)));
+		Assert.IsFalse(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Copy, Text: null, InputModifiers.Primary)));
 
 		host.Controller.ClipboardRequested += (object? _, ClipboardRequestedEventArgs<string> args) => kinds.Add(args.Kind);
 
-		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Copy, Text: null, InputModifiers.Control)));
-		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Paste, Text: null, InputModifiers.Control)));
+		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Copy, Text: null, InputModifiers.Primary)));
+		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Paste, Text: null, InputModifiers.Primary)));
 
 		Assert.AreSequenceEqual([TreeListClipboardKind.Copy, TreeListClipboardKind.Paste], kinds);
 	}
@@ -92,7 +92,7 @@ public sealed class TreeListClipboardTests
 
 		_ = host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Rename, Text: null, InputModifiers.None));
 
-		Assert.IsFalse(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Paste, Text: null, InputModifiers.Control)));
+		Assert.IsFalse(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Paste, Text: null, InputModifiers.Primary)));
 		Assert.AreEqual(0, requests);
 	}
 }

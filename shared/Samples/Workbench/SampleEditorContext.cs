@@ -123,7 +123,7 @@ internal sealed class SampleEditorContext : IDisposable
 		var hooks = new EditorCommandHooks
 		{
 			OpenDocumentAsync = OpenDocumentAsync,
-			RunCommandAsync = RunCommandAsync,
+			TryRunCommandAsync = RunCommandAsync,
 			ReadTextAsync = ReadTextAsync,
 			GetDocumentVersionAsync = GetDocumentVersionAsync,
 			GetDiagnosticsAsync = GetDiagnosticsAsync,

@@ -85,8 +85,8 @@ public sealed class TreeListViewTests
 
 		host.Press(1);
 		host.Release(1);
-		host.Press(3, InputModifiers.Control);
-		host.Release(3, InputModifiers.Control);
+		host.Press(3, InputModifiers.Primary);
+		host.Release(3, InputModifiers.Primary);
 
 		host.View.HandlePressed(
 			new TreeListPointerInput(X: 100.0, Y: ViewTestHost.RowY(1), Modifiers: InputModifiers.None, IsPrimary: false, ClickCount: 1, Source: null)
@@ -112,10 +112,10 @@ public sealed class TreeListViewTests
 		host.Press(1);
 		host.Release(1);
 
-		host.Press(3, InputModifiers.Control);
-		host.Release(3, InputModifiers.Control);
-		host.Press(1, InputModifiers.Control);
-		host.Release(1, InputModifiers.Control);
+		host.Press(3, InputModifiers.Primary);
+		host.Release(3, InputModifiers.Primary);
+		host.Press(1, InputModifiers.Primary);
+		host.Release(1, InputModifiers.Primary);
 
 		Assert.AreSequenceEqual(["item3"], [.. host.Controller.SelectedKeys]);
 	}
@@ -319,7 +319,7 @@ public sealed class TreeListViewTests
 	{
 		using ViewTestHost host = new(Tree());
 
-		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Filter, Text: null, InputModifiers.Control)));
+		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Filter, Text: null, InputModifiers.Primary)));
 		Assert.IsTrue(host.View.FilterBox.IsOpen);
 		Assert.AreEqual(string.Empty, host.Controller.FilterText);
 

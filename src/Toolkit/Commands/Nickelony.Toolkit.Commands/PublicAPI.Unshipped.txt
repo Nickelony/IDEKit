@@ -36,7 +36,7 @@ Nickelony.Toolkit.Commands.CommandDescriptor.Kind.get -> Nickelony.Toolkit.Comma
 Nickelony.Toolkit.Commands.CommandDescriptor.MenuPlacement.get -> Nickelony.Toolkit.Commands.CommandPlacement?
 Nickelony.Toolkit.Commands.CommandDescriptor.ParameterSchema.get -> System.Text.Json.JsonElement
 Nickelony.Toolkit.Commands.CommandDescriptor.PresetTargetId.get -> string?
-Nickelony.Toolkit.Commands.CommandDescriptor.RunsWithoutArguments.get -> bool
+Nickelony.Toolkit.Commands.CommandDescriptor.BindsWithoutArguments.get -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.SearchAliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.Commands.CommandDescriptor.Title.get -> string?
 Nickelony.Toolkit.Commands.CommandDescriptor.ToolbarPlacement.get -> Nickelony.Toolkit.Commands.CommandPlacement?

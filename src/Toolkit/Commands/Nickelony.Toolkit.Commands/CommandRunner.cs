@@ -132,7 +132,7 @@ public sealed class CommandRunner
 	/// <param name="commandId">The id of the command.</param>
 	/// <returns>
 	/// <see langword="true"/> when the catalog
-	/// holds the command, a request without arguments binds (<see cref="CommandDescriptor.RunsWithoutArguments"/>),
+	/// holds the command, a request without arguments binds (<see cref="CommandDescriptor.BindsWithoutArguments"/>),
 	/// and <see cref="GetUnavailableReason"/> names no reason; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
@@ -147,7 +147,7 @@ public sealed class CommandRunner
 		ArgumentNullException.ThrowIfNull(commandId);
 
 		return Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor)
-			&& descriptor.RunsWithoutArguments
+			&& descriptor.BindsWithoutArguments
 			&& FindUnavailableReason(descriptor) is null;
 	}
 

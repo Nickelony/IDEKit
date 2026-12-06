@@ -85,7 +85,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 
 		using (host)
 		{
-			DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.Control, allowedEffects: MoveOrCopy);
+			DropResult drop = host.Coordinator.HandleDrop(payload, hit: Over(0), modifiers: InputModifiers.Primary, allowedEffects: MoveOrCopy);
 			host.Coordinator.HandleDragFinished(drop.Effect);
 			TransferResult result = await drop.Completion;
 

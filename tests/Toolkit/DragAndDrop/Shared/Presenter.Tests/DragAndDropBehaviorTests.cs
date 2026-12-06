@@ -135,14 +135,14 @@ public sealed class DragAndDropBehaviorTests
 
 		Assert.AreEqual(
 			TransferEffects.Copy,
-			second.HandleDragOver(host.OverItem(list: 1, index: 0, along: UpperHalf, modifiers: InputModifiers.Control))
+			second.HandleDragOver(host.OverItem(list: 1, index: 0, along: UpperHalf, modifiers: InputModifiers.Primary))
 		);
 
 		Assert.AreEqual(TransferEffects.Move, second.HandleDragOver(host.OverItem(1, index: 0, UpperHalf)));
 
 		Assert.AreEqual(
 			TransferEffects.Copy,
-			second.HandleDrop(host.OverItem(list: 1, index: 0, along: UpperHalf, modifiers: InputModifiers.Control))
+			second.HandleDrop(host.OverItem(list: 1, index: 0, along: UpperHalf, modifiers: InputModifiers.Primary))
 		);
 
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -258,10 +258,10 @@ public sealed class DragAndDropBehaviorTests
 
 		host.Select(list: 0, 0, 1, 2);
 
-		Assert.IsTrue(host.Press(list: 0, index: 1, InputModifiers.Control));
+		Assert.IsTrue(host.Press(list: 0, index: 1, InputModifiers.Primary));
 		Assert.HasCount(3, host.SelectedOf(0));
 
-		host.Release(list: 0, index: 1, InputModifiers.Control);
+		host.Release(list: 0, index: 1, InputModifiers.Primary);
 
 		Assert.AreSequenceEqual(["a", "c"], [.. host.SelectedOf(0)]);
 	}
@@ -273,7 +273,7 @@ public sealed class DragAndDropBehaviorTests
 
 		host.Select(list: 0, 0, 1, 2);
 
-		Assert.IsNotNull(host.Start(list: 0, index: 1, InputModifiers.Control));
+		Assert.IsNotNull(host.Start(list: 0, index: 1, InputModifiers.Primary));
 		Assert.AreSequenceEqual(["a", "b", "c"], [.. host.Request!.Session.Items]);
 
 		host.EndDrag(TransferEffects.None);

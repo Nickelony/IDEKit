@@ -455,7 +455,7 @@ internal static class ItemsControlSeam
 		InputModifiers modifiers = InputModifiers.None;
 
 		if (keys.HasFlag(command))
-			modifiers |= InputModifiers.Control;
+			modifiers |= InputModifiers.Primary;
 
 		if (keys.HasFlag(KeyModifiers.Shift))
 			modifiers |= InputModifiers.Shift;
@@ -464,7 +464,7 @@ internal static class ItemsControlSeam
 			modifiers |= InputModifiers.Alt;
 
 		if (keys.HasFlag(other))
-			modifiers |= InputModifiers.Meta;
+			modifiers |= InputModifiers.Secondary;
 
 		return modifiers;
 	}

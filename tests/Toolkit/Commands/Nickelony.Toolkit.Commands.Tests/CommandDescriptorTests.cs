@@ -392,9 +392,9 @@ public sealed class CommandDescriptorTests
 			(_, _, _) => Task.FromResult(1)
 		);
 
-		Assert.IsFalse(s_rotate.RunsWithoutArguments);
-		Assert.IsFalse(required.RunsWithoutArguments);
-		Assert.IsFalse(requiredProperty.RunsWithoutArguments);
+		Assert.IsFalse(s_rotate.BindsWithoutArguments);
+		Assert.IsFalse(required.BindsWithoutArguments);
+		Assert.IsFalse(requiredProperty.BindsWithoutArguments);
 	}
 
 	[TestMethod]
@@ -411,17 +411,17 @@ public sealed class CommandDescriptorTests
 
 		var preset = CommandDescriptor.Preset("rooms.rotateClockwise", s_rotate, new TestCommands.RotateRoomsArguments(-1));
 
-		Assert.IsTrue(none.RunsWithoutArguments);
-		Assert.IsTrue(withoutResult.RunsWithoutArguments);
-		Assert.IsTrue(defaulted.RunsWithoutArguments);
-		Assert.IsTrue(preset.RunsWithoutArguments);
+		Assert.IsTrue(none.BindsWithoutArguments);
+		Assert.IsTrue(withoutResult.BindsWithoutArguments);
+		Assert.IsTrue(defaulted.BindsWithoutArguments);
+		Assert.IsTrue(preset.BindsWithoutArguments);
 	}
 
 	[TestMethod]
 	public void RunsWithoutArguments_SurvivesACopyWithATitleAndACategory()
 	{
-		Assert.IsFalse(s_rotate.WithTitle("Rotate").WithCategory("Rooms").RunsWithoutArguments);
-		Assert.IsTrue(TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1)).WithTitle("Reset").RunsWithoutArguments);
+		Assert.IsFalse(s_rotate.WithTitle("Rotate").WithCategory("Rooms").BindsWithoutArguments);
+		Assert.IsTrue(TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1)).WithTitle("Reset").BindsWithoutArguments);
 	}
 
 	private static void AssertArgumentsTypeIsRefused<TArguments>()
@@ -456,7 +456,7 @@ public sealed class CommandDescriptorTests
 		foreach (CommandDescriptor command in commands)
 		{
 			CommandRunResult result = await runner.RunAsync(new CommandRunRequest(command.Id));
-			Assert.AreEqual(command.RunsWithoutArguments, result.Outcome != CommandRunOutcome.InvalidArguments, command.Id);
+			Assert.AreEqual(command.BindsWithoutArguments, result.Outcome != CommandRunOutcome.InvalidArguments, command.Id);
 		}
 	}
 }

@@ -381,9 +381,9 @@ public sealed class MergeSession
 	private static MergeDecision CreateEdit(string text)
 	{
 		var lines = new List<string>();
-		var enumerator = new TextLineEnumerator(text);
+		var enumerator = new TextLineReader(text);
 
-		while (enumerator.MoveNext())
+		while (enumerator.Read())
 		{
 			int length = enumerator.Content.Length + enumerator.Terminator.Length;
 
@@ -396,9 +396,9 @@ public sealed class MergeSession
 
 	private static bool HasConflictMarker(string text)
 	{
-		var enumerator = new TextLineEnumerator(text);
+		var enumerator = new TextLineReader(text);
 
-		while (enumerator.MoveNext())
+		while (enumerator.Read())
 		{
 			if (
 				enumerator.Content.StartsWith("<<<<<<<", StringComparison.Ordinal)
@@ -523,10 +523,10 @@ public sealed class MergeSession
 		if (inserted[^1] is not ('\n' or '\r'))
 			return 0;
 
-		var lines = new TextLineEnumerator(inserted);
+		var lines = new TextLineReader(inserted);
 
 		// The first line start that leaves a rendering decides the lead, so an undo that spans from the line before keeps that line out.
-		while (lines.MoveNext())
+		while (lines.Read())
 		{
 			if (TryFindRendering(index, combined[lines.StartOffset..], out _))
 				return lines.StartOffset;

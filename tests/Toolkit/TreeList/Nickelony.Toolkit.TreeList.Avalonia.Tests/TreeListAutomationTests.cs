@@ -213,7 +213,7 @@ public sealed class TreeListAutomationTests
 		using HostWindow window = Show(host);
 
 		host.Controller.SelectRow(0, InputModifiers.None);
-		host.Controller.SelectRow(2, InputModifiers.Control);
+		host.Controller.SelectRow(2, InputModifiers.Primary);
 
 		host.View.Refresh();
 

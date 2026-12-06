@@ -54,14 +54,14 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner)
 	void ISelectionItemProvider.AddToSelection()
 	{
 		if (Item is { IsSelected: false } row && LiveIndex(row) is >= 0 and var index)
-			Element.View.Controller.SelectRow(index, InputModifiers.Control);
+			Element.View.Controller.SelectRow(index, InputModifiers.Primary);
 	}
 
 	/// <inheritdoc/>
 	void ISelectionItemProvider.RemoveFromSelection()
 	{
 		if (Item is { IsSelected: true } row && LiveIndex(row) is >= 0 and var index)
-			Element.View.Controller.SelectRow(index, InputModifiers.Control);
+			Element.View.Controller.SelectRow(index, InputModifiers.Primary);
 	}
 
 	/// <inheritdoc/>

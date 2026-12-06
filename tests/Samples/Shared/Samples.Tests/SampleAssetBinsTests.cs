@@ -45,7 +45,7 @@ public sealed class SampleAssetBinsTests
 		bins.Slots.SelectRow(rows[0], InputModifiers.None);
 
 		foreach (int row in rows.Skip(1))
-			bins.Slots.SelectRow(row, InputModifiers.Control);
+			bins.Slots.SelectRow(row, InputModifiers.Primary);
 
 		bins.SlotsDrag.HandlePress(rows[^1], InputModifiers.None);
 

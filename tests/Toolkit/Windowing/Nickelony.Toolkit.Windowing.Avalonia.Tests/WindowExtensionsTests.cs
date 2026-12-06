@@ -229,7 +229,7 @@ public sealed class WindowExtensionsTests
 
 		try
 		{
-			Assert.IsTrue(dialog.CenterOverOwner());
+			Assert.IsTrue(dialog.TryCenterOverOwner());
 
 			WindowBounds ownerBounds = owner.GetBounds();
 			WindowBounds dialogBounds = dialog.GetBounds();
@@ -253,7 +253,7 @@ public sealed class WindowExtensionsTests
 		try
 		{
 			Assert.IsNull(window.GetOwnerBounds());
-			Assert.IsFalse(window.CenterOverOwner());
+			Assert.IsFalse(window.TryCenterOverOwner());
 		}
 		finally
 		{
@@ -265,7 +265,7 @@ public sealed class WindowExtensionsTests
 	public void GetOwnerBounds_OfANullWindow_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetOwnerBounds());
-		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).CenterOverOwner());
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).TryCenterOverOwner());
 	}
 
 	[TestMethod]

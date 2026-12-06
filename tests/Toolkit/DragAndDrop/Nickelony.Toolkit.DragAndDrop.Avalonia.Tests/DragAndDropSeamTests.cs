@@ -9,12 +9,12 @@ namespace Nickelony.Toolkit.DragAndDrop.Avalonia.Tests;
 public sealed class DragAndDropSeamTests
 {
 	[TestMethod]
-	[DataRow(KeyModifiers.Control, false, InputModifiers.Control)]
-	[DataRow(KeyModifiers.Meta, false, InputModifiers.Meta)]
-	[DataRow(KeyModifiers.Meta, true, InputModifiers.Control)]
-	[DataRow(KeyModifiers.Control, true, InputModifiers.Meta)]
+	[DataRow(KeyModifiers.Control, false, InputModifiers.Primary)]
+	[DataRow(KeyModifiers.Meta, false, InputModifiers.Secondary)]
+	[DataRow(KeyModifiers.Meta, true, InputModifiers.Primary)]
+	[DataRow(KeyModifiers.Control, true, InputModifiers.Secondary)]
 	[DataRow(KeyModifiers.Alt | KeyModifiers.Shift, true, InputModifiers.Alt | InputModifiers.Shift)]
-	[DataRow(KeyModifiers.Alt | KeyModifiers.Meta, true, InputModifiers.Alt | InputModifiers.Control)]
+	[DataRow(KeyModifiers.Alt | KeyModifiers.Meta, true, InputModifiers.Alt | InputModifiers.Primary)]
 	public void ReadModifiers_ReportsTheCommandKeyOfThePlatformAsControl(KeyModifiers keys, bool isMacOS, InputModifiers expected) =>
 		Assert.AreEqual(expected, ItemsControlSeam.ReadModifiers(keys, isMacOS));
 

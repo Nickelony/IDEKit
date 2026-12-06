@@ -374,7 +374,7 @@ internal static class TreeListSeam
 		InputModifiers modifiers = InputModifiers.None;
 
 		if (keys.HasFlag(command))
-			modifiers |= InputModifiers.Control;
+			modifiers |= InputModifiers.Primary;
 
 		if (keys.HasFlag(KeyModifiers.Shift))
 			modifiers |= InputModifiers.Shift;
@@ -383,7 +383,7 @@ internal static class TreeListSeam
 			modifiers |= InputModifiers.Alt;
 
 		if (keys.HasFlag(other))
-			modifiers |= InputModifiers.Meta;
+			modifiers |= InputModifiers.Secondary;
 
 		return modifiers;
 	}
@@ -406,7 +406,7 @@ internal static class TreeListSeam
 			Key.Delete => TreeListKeyKind.Delete,
 			Key.Multiply => TreeListKeyKind.ExpandSubtree,
 			Key.Escape => TreeListKeyKind.Escape,
-			Key.A when modifiers.HasFlag(InputModifiers.Control) => TreeListKeyKind.SelectAll,
+			Key.A when modifiers.HasFlag(InputModifiers.Primary) => TreeListKeyKind.SelectAll,
 			Key.X when IsCommandChord(modifiers) => TreeListKeyKind.Cut,
 			Key.C when IsCommandChord(modifiers) => TreeListKeyKind.Copy,
 			Key.V when IsCommandChord(modifiers) => TreeListKeyKind.Paste,
@@ -418,7 +418,7 @@ internal static class TreeListSeam
 	// Control, or Command on macOS, with the letter alone: Shift or Alt makes the stroke another shortcut of the application.
 	private static bool IsCommandChord(InputModifiers modifiers)
 	{
-		return (modifiers.HasFlag(InputModifiers.Control) || modifiers.HasFlag(InputModifiers.Meta))
+		return (modifiers.HasFlag(InputModifiers.Primary) || modifiers.HasFlag(InputModifiers.Secondary))
 			&& !modifiers.HasFlag(InputModifiers.Shift)
 			&& !modifiers.HasFlag(InputModifiers.Alt);
 	}

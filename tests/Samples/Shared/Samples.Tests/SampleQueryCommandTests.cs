@@ -324,7 +324,7 @@ public sealed class SampleQueryCommandTests
 				{
 					Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(id, out CommandDescriptor? command), id);
 					Assert.AreEqual(CommandKind.Query, command.Kind, id);
-					Assert.IsTrue(command.RunsWithoutArguments, id);
+					Assert.IsTrue(command.BindsWithoutArguments, id);
 
 					JsonElement schema = command.ParameterSchema;
 

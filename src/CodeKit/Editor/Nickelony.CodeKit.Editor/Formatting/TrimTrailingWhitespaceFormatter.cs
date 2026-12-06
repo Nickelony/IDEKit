@@ -26,9 +26,9 @@ public sealed class TrimTrailingWhitespaceFormatter : IDocumentFormatter
 		// line that needs trimming is reached, so an already-trimmed document is returned by reference
 		// without a second enumeration.
 		StringBuilder? builder = null;
-		var enumerator = new TextLineEnumerator(content);
+		var enumerator = new TextLineReader(content);
 
-		while (enumerator.MoveNext())
+		while (enumerator.Read())
 		{
 			ReadOnlySpan<char> line = enumerator.Content;
 

@@ -42,7 +42,7 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
 		host.Controller.SelectRow(3, InputModifiers.None);
-		host.Controller.SelectRow(2, InputModifiers.Control);
+		host.Controller.SelectRow(2, InputModifiers.Primary);
 
 		coordinator.HandlePress(2, InputModifiers.None);
 		SystemDragRequest? request = coordinator.StartDrag();

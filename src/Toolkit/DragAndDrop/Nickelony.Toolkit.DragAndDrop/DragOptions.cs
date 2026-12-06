@@ -42,13 +42,13 @@ public sealed record DragOptions
 	}
 
 	/// <summary>
-	/// The modifiers that turn a move into a copy; defaults to <see cref="InputModifiers.Control"/>,
+	/// The modifiers that turn a move into a copy; defaults to <see cref="InputModifiers.Primary"/>,
 	/// and to <see cref="InputModifiers.Alt"/> on macOS, where it is the Option key.
 	/// </summary>
 	public InputModifiers CopyModifiers { get; init; } = GetCopyModifiers(OperatingSystem.IsMacOS());
 
 	/// <summary>The modifiers that turn a drop into a link.</summary>
-	public InputModifiers LinkModifiers { get; init; } = InputModifiers.Control | InputModifiers.Shift;
+	public InputModifiers LinkModifiers { get; init; } = InputModifiers.Primary | InputModifiers.Shift;
 
 	/// <summary>
 	/// The reason shown beside the pointer over a target that has no drop policy; defaults to "This list accepts
@@ -142,7 +142,7 @@ public sealed record DragOptions
 		init => _itemCountFormat = CompositeFormatValidation.ValidatePlural(value ?? throw new ArgumentNullException(nameof(ItemCountFormat)), nameof(ItemCountFormat), 1);
 	}
 
-	internal static InputModifiers GetCopyModifiers(bool isMacOS) => isMacOS ? InputModifiers.Alt : InputModifiers.Control;
+	internal static InputModifiers GetCopyModifiers(bool isMacOS) => isMacOS ? InputModifiers.Alt : InputModifiers.Primary;
 
 	internal static DragOptions ForPlatform(bool isMacOS) => new() { CopyModifiers = GetCopyModifiers(isMacOS) };
 }

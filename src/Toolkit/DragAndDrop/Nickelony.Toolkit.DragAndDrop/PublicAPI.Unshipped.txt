@@ -300,8 +300,8 @@ Nickelony.Toolkit.DragAndDrop.IDropPolicy.Decide(Nickelony.Toolkit.DragAndDrop.D
 Nickelony.Toolkit.DragAndDrop.IDropPolicy.DropAsync(Nickelony.Toolkit.DragAndDrop.DropRequest! request, Nickelony.Toolkit.DragAndDrop.DropDecision! decision, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragAndDrop.TransferResult!>!
 Nickelony.Toolkit.DragAndDrop.InputModifiers
 Nickelony.Toolkit.DragAndDrop.InputModifiers.Alt = 4 -> Nickelony.Toolkit.DragAndDrop.InputModifiers
-Nickelony.Toolkit.DragAndDrop.InputModifiers.Control = 1 -> Nickelony.Toolkit.DragAndDrop.InputModifiers
-Nickelony.Toolkit.DragAndDrop.InputModifiers.Meta = 8 -> Nickelony.Toolkit.DragAndDrop.InputModifiers
+Nickelony.Toolkit.DragAndDrop.InputModifiers.Primary = 1 -> Nickelony.Toolkit.DragAndDrop.InputModifiers
+Nickelony.Toolkit.DragAndDrop.InputModifiers.Secondary = 8 -> Nickelony.Toolkit.DragAndDrop.InputModifiers
 Nickelony.Toolkit.DragAndDrop.InputModifiers.None = 0 -> Nickelony.Toolkit.DragAndDrop.InputModifiers
 Nickelony.Toolkit.DragAndDrop.InputModifiers.Shift = 2 -> Nickelony.Toolkit.DragAndDrop.InputModifiers
 Nickelony.Toolkit.DragAndDrop.ListDragSourcePolicy

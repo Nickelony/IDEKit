@@ -29,7 +29,7 @@ namespace Nickelony.Lsp.Client;
 /// </list>
 /// <para>
 /// The kept messages can hold document content, so a host that must not log such text sets
-/// <see cref="RecentMessagesPerDirection"/> to zero.
+/// <see cref="MaxRecentMessagesPerDirection"/> to zero.
 /// </para>
 /// </remarks>
 /// <example>
@@ -42,7 +42,7 @@ namespace Nickelony.Lsp.Client;
 /// </example>
 public sealed record HangReportOptions
 {
-	private int _recentMessagesPerDirection = 16;
+	private int _maxRecentMessagesPerDirection = 16;
 	private int _maxMessageCharacters = 2048;
 
 	private TimeSpan _requestWaitThreshold = TimeSpan.FromSeconds(30.0);
@@ -54,14 +54,14 @@ public sealed record HangReportOptions
 	/// The number of messages kept for each direction; defaults to 16, and zero turns the report off.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
-	public int RecentMessagesPerDirection
+	public int MaxRecentMessagesPerDirection
 	{
-		get => _recentMessagesPerDirection;
+		get => _maxRecentMessagesPerDirection;
 		init =>
-			_recentMessagesPerDirection =
+			_maxRecentMessagesPerDirection =
 				value >= 0
 					? value
-					: throw new ArgumentOutOfRangeException(nameof(RecentMessagesPerDirection), value, "The count must not be negative.");
+					: throw new ArgumentOutOfRangeException(nameof(MaxRecentMessagesPerDirection), value, "The count must not be negative.");
 	}
 
 	/// <summary>The most characters the report keeps of one message; defaults to 2,048.</summary>

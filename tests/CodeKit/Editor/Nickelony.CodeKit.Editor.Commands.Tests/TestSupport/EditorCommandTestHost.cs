@@ -42,7 +42,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 				return Task.FromResult<CodeEditor?>(_editors.GetValueOrDefault(uri));
 			},
 
-			RunCommandAsync = withRunCommand
+			TryRunCommandAsync = withRunCommand
 				? (id, _) =>
 				{
 					RunEditorCommands.Add(id);

@@ -563,7 +563,7 @@ public sealed class SampleCommandTests
 				Assert.DoesNotContain(SampleCommandIds.RenameTo, keys);
 
 				Assert.IsFalse(
-					workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.OpenFile, out CommandDescriptor? open) && open.RunsWithoutArguments
+					workbench.Commands.Catalog.TryGetDescriptor(SampleCommandIds.OpenFile, out CommandDescriptor? open) && open.BindsWithoutArguments
 				);
 
 				Assert.IsTrue(

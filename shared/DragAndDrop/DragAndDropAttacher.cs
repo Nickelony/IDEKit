@@ -217,7 +217,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 		if (!press.IsDeferred)
 			return;
 
-		if (press.Input.Modifiers.HasFlag(InputModifiers.Control))
+		if (press.Input.Modifiers.HasFlag(InputModifiers.Primary))
 			_layout.ToggleSelection(press.Index);
 		else
 			_layout.SelectOnly(press.Index);

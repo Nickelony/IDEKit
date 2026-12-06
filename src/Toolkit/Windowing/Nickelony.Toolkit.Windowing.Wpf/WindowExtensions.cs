@@ -29,7 +29,7 @@ public static class WindowExtensions
 	/// <param name="window">The window.</param>
 	/// <returns>The <c>HWND</c> of the window.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
-	public static NativeWindow GetNativeWindow(this Window window)
+	public static NativeWindow EnsureNativeWindow(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 		return new NativeWindow(new WindowInteropHelper(window).EnsureHandle(), NativeWindowKind.Win32);
@@ -47,7 +47,7 @@ public static class WindowExtensions
 	public static WindowAttentionHandle RequestAttention(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
-		return WindowAttentionHandle.Request(window.GetNativeWindow());
+		return WindowAttentionHandle.Request(window.EnsureNativeWindow());
 	}
 
 	/// <summary>Creates the progress that the taskbar button of the window shows.</summary>
@@ -60,7 +60,7 @@ public static class WindowExtensions
 	public static TaskbarProgressHandle CreateTaskbarProgress(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
-		return TaskbarProgressHandle.Create(window.GetNativeWindow());
+		return TaskbarProgressHandle.Create(window.EnsureNativeWindow());
 	}
 
 	/// <summary>Reads the bounds of the frame of a window in the pixels of the virtual desktop.</summary>
@@ -75,7 +75,7 @@ public static class WindowExtensions
 		ArgumentNullException.ThrowIfNull(window);
 
 		if (window.WindowState is WindowState.Normal)
-			return WindowsInterop.GetWindowBounds(window.GetNativeWindow().Handle);
+			return WindowsInterop.GetWindowBounds(window.EnsureNativeWindow().Handle);
 
 		Rect restore = window.RestoreBounds;
 		DpiScale dpi = VisualTreeHelper.GetDpi(window);
@@ -106,7 +106,7 @@ public static class WindowExtensions
 	{
 		ArgumentNullException.ThrowIfNull(window);
 
-		nint handle = window.GetNativeWindow().Handle;
+		nint handle = window.EnsureNativeWindow().Handle;
 		DpiScale dpi = VisualTreeHelper.GetDpi(window);
 
 		WindowFitPlan plan = WindowFitPlanner.Plan(
@@ -193,7 +193,7 @@ public static class WindowExtensions
 	/// <see cref="WindowStartupLocation.CenterOwner"/> centers with the size the window has before it is shown and misses a
 	/// native owner. A window that learns its size once it is on screen calls this again then.
 	/// </remarks>
-	public static bool CenterOverOwner(this Window window)
+	public static bool TryCenterOverOwner(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 
@@ -209,7 +209,7 @@ public static class WindowExtensions
 	/// <param name="window">The window, whose size is final.</param>
 	/// <returns><see langword="true"/> when the window was centered; <see langword="false"/> when Windows reports no screen.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
-	public static bool CenterOnCursorScreen(this Window window)
+	public static bool TryCenterOnCursorScreen(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 

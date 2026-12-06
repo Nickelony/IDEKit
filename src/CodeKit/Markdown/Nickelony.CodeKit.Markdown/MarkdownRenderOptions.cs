@@ -200,7 +200,7 @@ public sealed record MarkdownRenderOptions
 	/// The callback runs on the UI
 	/// thread when a link whose scheme is listed in <see cref="SupportedLinkSchemes"/> is activated.
 	/// Return <see langword="true"/> when the link was handled. A <see langword="false"/> result or an exception
-	/// counts as not handled and falls through to <see cref="OpenExternalUri"/>, except an out-of-memory
+	/// counts as not handled and falls through to <see cref="OpenLinkFallback"/>, except an out-of-memory
 	/// or cancellation exception, which propagates. When neither callback handles the activation, the click is ignored;
 	/// exclude a scheme from <see cref="SupportedLinkSchemes"/> to keep its links from being treated
 	/// as activatable at all. An exception that falls through is reported as a warning through <see cref="Logger"/>
@@ -216,7 +216,7 @@ public sealed record MarkdownRenderOptions
 	/// This callback is the last step of the activation chain; see <see cref="OpenLink"/> for the chain contract,
 	/// which governs the result and exceptions of both callbacks.
 	/// </remarks>
-	public Func<Uri, bool>? OpenExternalUri { get; init; }
+	public Func<Uri, bool>? OpenLinkFallback { get; init; }
 
 	/// <summary>
 	/// An optional logger for rendering diagnostics; defaults to <see langword="null"/>, which does not log.

@@ -10,7 +10,7 @@ public enum InputModifiers
 	/// <summary>
 	/// The key that toggles a selection: the Control key, and on macOS the Command key, which the adapters report here.
 	/// </summary>
-	Control = 1,
+	Primary = 1,
 
 	/// <summary>The Shift key.</summary>
 	Shift = 2,
@@ -19,5 +19,5 @@ public enum InputModifiers
 	Alt = 4,
 
 	/// <summary>The Windows key on Windows, the Super key on Linux and the Control key on macOS.</summary>
-	Meta = 8,
+	Secondary = 8,
 }

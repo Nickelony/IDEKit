@@ -11,8 +11,8 @@ Nickelony.Lsp.Client.HangReportOptions.Equals(Nickelony.Lsp.Client.HangReportOpt
 Nickelony.Lsp.Client.HangReportOptions.HangReportOptions() -> void
 Nickelony.Lsp.Client.HangReportOptions.MaxMessageCharacters.get -> int
 Nickelony.Lsp.Client.HangReportOptions.MaxMessageCharacters.init -> void
-Nickelony.Lsp.Client.HangReportOptions.RecentMessagesPerDirection.get -> int
-Nickelony.Lsp.Client.HangReportOptions.RecentMessagesPerDirection.init -> void
+Nickelony.Lsp.Client.HangReportOptions.MaxRecentMessagesPerDirection.get -> int
+Nickelony.Lsp.Client.HangReportOptions.MaxRecentMessagesPerDirection.init -> void
 Nickelony.Lsp.Client.HangReportOptions.RequestWaitThreshold.get -> System.TimeSpan
 Nickelony.Lsp.Client.HangReportOptions.RequestWaitThreshold.init -> void
 Nickelony.Lsp.Client.ILanguageServerClient

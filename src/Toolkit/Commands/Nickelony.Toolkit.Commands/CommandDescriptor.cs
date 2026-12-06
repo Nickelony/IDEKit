@@ -182,7 +182,7 @@ public sealed class CommandDescriptor
 	/// record gives every member a default. A command can still end as <see cref="CommandRunOutcome.Unavailable"/>,
 	/// because binding is not availability.
 	/// </remarks>
-	public bool RunsWithoutArguments => _invoker.BindsWithoutArguments;
+	public bool BindsWithoutArguments => _invoker.BindsWithoutArguments;
 
 	/// <summary>The JSON schema of the arguments, generated from the arguments record on first use.</summary>
 	/// <remarks>
@@ -547,7 +547,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithMenuPlacement(string menu, bool beginsGroup = false)
 	{
 		var placement = new CommandPlacement(menu, beginsGroup, isPath: true);
-		ValidateRunsWithoutArguments();
+		ValidateBindsWithoutArguments();
 
 		return Copy(GetSurface() with { MenuPlacement = placement });
 	}
@@ -572,7 +572,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithToolbarPlacement(string toolbar, bool beginsGroup = false, int order = 0)
 	{
 		var placement = new CommandPlacement(toolbar, beginsGroup, isPath: false, order);
-		ValidateRunsWithoutArguments();
+		ValidateBindsWithoutArguments();
 
 		return Copy(GetSurface() with { ToolbarPlacement = placement });
 	}
@@ -748,9 +748,9 @@ public sealed class CommandDescriptor
 	private CommandDescriptor Copy(DescriptorState state) =>
 		new(Id, Kind, invoker: _invoker, Title, Category, Description, getUnavailableReason: _getUnavailableReason, surface: GetSurface(), state);
 
-	private void ValidateRunsWithoutArguments()
+	private void ValidateBindsWithoutArguments()
 	{
-		if (!RunsWithoutArguments)
+		if (!BindsWithoutArguments)
 			throw new ArgumentException($"The command '{Id}' needs arguments, and a menu or a toolbar sends none, so it cannot be placed on one.");
 	}
 

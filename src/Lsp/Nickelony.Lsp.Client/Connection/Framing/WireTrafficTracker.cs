@@ -54,7 +54,7 @@ internal sealed class WireTrafficTracker : IDisposable
 	private readonly Dictionary<RequestId, PendingRequest> _awaitingServer = [];
 	private readonly Dictionary<RequestId, PendingRequest> _awaitingClient = [];
 
-	private readonly int _capacity;
+	private readonly int _maxRecentMessagesPerDirection;
 	private readonly int _maxMessageCharacters;
 
 	private readonly TimeSpan _requestWaitThreshold;
@@ -90,7 +90,7 @@ internal sealed class WireTrafficTracker : IDisposable
 		ILogger logger
 	)
 	{
-		_capacity = options.RecentMessagesPerDirection;
+		_maxRecentMessagesPerDirection = options.MaxRecentMessagesPerDirection;
 		_maxMessageCharacters = Math.Min(options.MaxMessageCharacters, maxLoggedTextCharacters ?? int.MaxValue);
 		_requestWaitThreshold = options.RequestWaitThreshold;
 		_connectionGeneration = connectionGeneration;
@@ -150,7 +150,7 @@ internal sealed class WireTrafficTracker : IDisposable
 			Queue<RecordedMessage> recent = sent ? _sent : _received;
 			recent.Enqueue(new RecordedMessage(timestamp, text));
 
-			while (recent.Count > _capacity)
+			while (recent.Count > _maxRecentMessagesPerDirection)
 				recent.Dequeue();
 
 			if (!sent)

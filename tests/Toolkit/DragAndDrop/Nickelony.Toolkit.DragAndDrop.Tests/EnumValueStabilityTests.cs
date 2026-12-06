@@ -8,10 +8,10 @@ public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
 	[DataRow(InputModifiers.None, 0)]
-	[DataRow(InputModifiers.Control, 1)]
+	[DataRow(InputModifiers.Primary, 1)]
 	[DataRow(InputModifiers.Shift, 2)]
 	[DataRow(InputModifiers.Alt, 4)]
-	[DataRow(InputModifiers.Meta, 8)]
+	[DataRow(InputModifiers.Secondary, 8)]
 	public void InputModifiers_Member_KeepsItsValue(InputModifiers member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]

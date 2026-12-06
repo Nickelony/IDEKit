@@ -42,7 +42,7 @@ public sealed class EditorCommandHooks
 	/// has not accepted with that approval, such as one that closes, reverts or deletes.
 	/// </para>
 	/// </remarks>
-	public Func<string, CancellationToken, Task<bool>>? RunCommandAsync { get; init; }
+	public Func<string, CancellationToken, Task<bool>>? TryRunCommandAsync { get; init; }
 
 	/// <summary>
 	/// Reads the text of a document as the user sees it now, or returns <see langword="null"/> when the host

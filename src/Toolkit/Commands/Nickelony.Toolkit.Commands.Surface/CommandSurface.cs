@@ -207,7 +207,7 @@ public sealed class CommandSurface : IDisposable
 		if (!_runner.Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor))
 			throw new ArgumentException($"The catalog has no command '{commandId}', so a context menu cannot list it.");
 
-		if (!descriptor.RunsWithoutArguments)
+		if (!descriptor.BindsWithoutArguments)
 		{
 			throw new ArgumentException(
 				$"The command '{descriptor.Id}' needs arguments, and a menu item sends none, so a context menu cannot list it."

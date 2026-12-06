@@ -476,9 +476,9 @@ Nickelony.Toolkit.TreeList.TreeListDecoration.Kind.get -> Nickelony.Toolkit.Tree
 Nickelony.Toolkit.TreeList.TreeListDecoration.Kind.init -> void
 Nickelony.Toolkit.TreeList.TreeListDecoration.Badge.get -> string?
 Nickelony.Toolkit.TreeList.TreeListDecoration.Badge.init -> void
-Nickelony.Toolkit.TreeList.TreeListDecoration.PropagateToAncestors.get -> bool
+Nickelony.Toolkit.TreeList.TreeListDecoration.PropagateKindToAncestors.get -> bool
 Nickelony.Toolkit.TreeList.TreeListDecoration.Tooltip.get -> string?
-Nickelony.Toolkit.TreeList.TreeListDecoration.PropagateToAncestors.init -> void
+Nickelony.Toolkit.TreeList.TreeListDecoration.PropagateKindToAncestors.init -> void
 Nickelony.Toolkit.TreeList.TreeListDecoration.Tooltip.init -> void
 Nickelony.Toolkit.TreeList.TreeListFilterQuery.TreeListFilterQuery(string! Text, Nickelony.Toolkit.TreeList.TreeListFilterMode Mode) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.SetFilterMode(Nickelony.Toolkit.TreeList.TreeListFilterMode mode) -> void

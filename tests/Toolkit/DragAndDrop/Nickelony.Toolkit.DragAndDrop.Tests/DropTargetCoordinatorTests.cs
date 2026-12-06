@@ -66,7 +66,7 @@ public sealed class DropTargetCoordinatorTests
 		Assert.HasCount(1, _policy.Decided);
 
 		_ = coordinator.HandleDragOver(Over(payload, "a", DropPlacementKind.Before));
-		_ = coordinator.HandleDragOver(Over(payload, key: "a", placement: DropPlacementKind.Before, modifiers: InputModifiers.Control));
+		_ = coordinator.HandleDragOver(Over(payload, key: "a", placement: DropPlacementKind.Before, modifiers: InputModifiers.Primary));
 
 		Assert.HasCount(3, _policy.Decided);
 	}

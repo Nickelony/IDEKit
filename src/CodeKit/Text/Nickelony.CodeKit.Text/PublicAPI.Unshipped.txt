@@ -140,13 +140,13 @@ Nickelony.CodeKit.Text.StringTextSnapshot.LineCount.get -> int
 Nickelony.CodeKit.Text.StringTextSnapshot.Lines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.ITextLine!>!
 Nickelony.CodeKit.Text.StringTextSnapshot.StringTextSnapshot(string? text) -> void
 Nickelony.CodeKit.Text.StringTextSnapshot.TextLength.get -> int
-Nickelony.CodeKit.Text.TextLineEnumerator
-Nickelony.CodeKit.Text.TextLineEnumerator.Content.get -> System.ReadOnlySpan<char>
-Nickelony.CodeKit.Text.TextLineEnumerator.MoveNext() -> bool
-Nickelony.CodeKit.Text.TextLineEnumerator.StartOffset.get -> int
-Nickelony.CodeKit.Text.TextLineEnumerator.Terminator.get -> System.ReadOnlySpan<char>
-Nickelony.CodeKit.Text.TextLineEnumerator.TextLineEnumerator() -> void
-Nickelony.CodeKit.Text.TextLineEnumerator.TextLineEnumerator(System.ReadOnlySpan<char> text) -> void
+Nickelony.CodeKit.Text.TextLineReader
+Nickelony.CodeKit.Text.TextLineReader.Content.get -> System.ReadOnlySpan<char>
+Nickelony.CodeKit.Text.TextLineReader.Read() -> bool
+Nickelony.CodeKit.Text.TextLineReader.StartOffset.get -> int
+Nickelony.CodeKit.Text.TextLineReader.Terminator.get -> System.ReadOnlySpan<char>
+Nickelony.CodeKit.Text.TextLineReader.TextLineReader() -> void
+Nickelony.CodeKit.Text.TextLineReader.TextLineReader(System.ReadOnlySpan<char> text) -> void
 Nickelony.CodeKit.Text.TextLineMap
 Nickelony.CodeKit.Text.TextLineMap.GetLineLength(int lineIndex) -> int
 Nickelony.CodeKit.Text.TextLineMap.GetLineStartOffset(int lineIndex) -> int

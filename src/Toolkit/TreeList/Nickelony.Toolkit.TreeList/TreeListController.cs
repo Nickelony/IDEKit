@@ -502,7 +502,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 			_hasDeferredPress = true;
 			_deferredPressKey = node.Key;
-			_deferredPressModifiers = modifiers & InputModifiers.Control;
+			_deferredPressModifiers = modifiers & InputModifiers.Primary;
 
 			Publish();
 
@@ -899,7 +899,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	{
 		TKey key = node.Key;
 
-		bool control = (modifiers & InputModifiers.Control) != InputModifiers.None;
+		bool control = (modifiers & InputModifiers.Primary) != InputModifiers.None;
 		bool shift = (modifiers & InputModifiers.Shift) != InputModifiers.None;
 
 		if (_options.SelectionMode == TreeListSelectionMode.None || (keyboard && control && !shift))
@@ -1013,7 +1013,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	private bool HandleSpace(int currentRowIndex, InputModifiers modifiers)
 	{
-		if ((modifiers & InputModifiers.Control) == InputModifiers.None || _options.SelectionMode != TreeListSelectionMode.Extended)
+		if ((modifiers & InputModifiers.Primary) == InputModifiers.None || _options.SelectionMode != TreeListSelectionMode.Extended)
 			return false;
 
 		if (ItemNodeAt(currentRowIndex) is not { } node)

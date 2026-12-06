@@ -99,10 +99,10 @@ public static class WhitespaceOperations
 		// non-null builder is exactly the "something converted" signal the reference-identity
 		// contract needs, so no separate change flag is required.
 		StringBuilder? builder = null;
-		var enumerator = new TextLineEnumerator(text);
+		var enumerator = new TextLineReader(text);
 		int lineStart = 0;
 
-		while (enumerator.MoveNext())
+		while (enumerator.Read())
 		{
 			ReadOnlySpan<char> line = enumerator.Content;
 

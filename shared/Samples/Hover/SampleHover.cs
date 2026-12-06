@@ -140,7 +140,7 @@ internal sealed class SampleHover : IDisposable
 			},
 
 			OpenLink = link => OpenRelatedInformation(diagnostic, link),
-			OpenExternalUri = OpenInBrowser,
+			OpenLinkFallback = OpenInBrowser,
 		};
 	}
 

@@ -509,7 +509,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorIndentationExtensions.ConvertIndentationToTabs(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorIndentationExtensions.ConvertIndentationToSpaces(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorIndentationExtensions.ResizeIndentation(null!, 2, 4));
-		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorIndentationExtensions.DetectIndentation(null!, true, 4));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorIndentationExtensions.ApplyDetectedIndentation(null!, true, 4));
 	}
 
 	[TestMethod]
@@ -518,7 +518,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 		var editor = new TextEditor { Document = null };
 
 		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ConvertIndentationToTabs());
-		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().DetectIndentation(true, 4));
+		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ApplyDetectedIndentation(true, 4));
 	}
 
 	[TestMethod]
@@ -622,7 +622,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor("a\n  b\n    c\n  d\ne\n");
 		editor.Options.ConvertTabsToSpaces = false;
 
-		IndentationDetection detection = editor.GetCodeEditor().DetectIndentation(defaultInsertSpaces: false, defaultSize: 8);
+		IndentationDetection detection = editor.GetCodeEditor().ApplyDetectedIndentation(defaultInsertSpaces: false, defaultSize: 8);
 
 		Assert.AreEqual(new IndentationDetection(InsertSpaces: true, Size: 2, InsertSpacesDetected: true, SizeDetected: true), detection);
 		Assert.IsTrue(editor.Options.ConvertTabsToSpaces);
@@ -634,7 +634,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\n\tb\n\t\tc\n\td\ne\n");
 
-		IndentationDetection detection = editor.GetCodeEditor().DetectIndentation(defaultInsertSpaces: true, defaultSize: 3);
+		IndentationDetection detection = editor.GetCodeEditor().ApplyDetectedIndentation(defaultInsertSpaces: true, defaultSize: 3);
 
 		Assert.AreEqual(new IndentationDetection(InsertSpaces: false, Size: 3, InsertSpacesDetected: true, SizeDetected: false), detection);
 		Assert.IsFalse(editor.Options.ConvertTabsToSpaces);
@@ -647,7 +647,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 		TextEditor editor = CreateEditor("print(1)\n");
 		editor.Options.ConvertTabsToSpaces = false;
 
-		IndentationDetection detection = editor.GetCodeEditor().DetectIndentation(defaultInsertSpaces: true, defaultSize: 6);
+		IndentationDetection detection = editor.GetCodeEditor().ApplyDetectedIndentation(defaultInsertSpaces: true, defaultSize: 6);
 
 		Assert.IsFalse(detection.InsertSpacesDetected);
 		Assert.IsFalse(detection.SizeDetected);
@@ -664,8 +664,8 @@ public sealed class CodeEditorIndentationExtensionsTests
 		TextEditor late = CreateEditor(unindented + indented);
 		TextEditor early = CreateEditor(indented + unindented);
 
-		IndentationDetection lateDetection = late.GetCodeEditor().DetectIndentation(true, 2);
-		IndentationDetection earlyDetection = early.GetCodeEditor().DetectIndentation(true, 2);
+		IndentationDetection lateDetection = late.GetCodeEditor().ApplyDetectedIndentation(true, 2);
+		IndentationDetection earlyDetection = early.GetCodeEditor().ApplyDetectedIndentation(true, 2);
 
 		Assert.IsFalse(lateDetection.SizeDetected);
 		Assert.AreEqual(2, late.Options.IndentationSize);
@@ -679,10 +679,10 @@ public sealed class CodeEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor(BigSpaceIndented(100_000));
 
-		_ = editor.GetCodeEditor().DetectIndentation(true, 4);
+		_ = editor.GetCodeEditor().ApplyDetectedIndentation(true, 4);
 
 		long before = GC.GetAllocatedBytesForCurrentThread();
-		_ = editor.GetCodeEditor().DetectIndentation(true, 4);
+		_ = editor.GetCodeEditor().ApplyDetectedIndentation(true, 4);
 		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
 		// The whole text is about 3.6 MB of UTF-16; the first 10,000 lines are about a tenth of it.
@@ -695,7 +695,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 	public void DetectIndentation_DefaultSizeOutsideTheLimits_Throws(int defaultSize)
 	{
 		TextEditor editor = CreateEditor("a");
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().DetectIndentation(true, defaultSize));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ApplyDetectedIndentation(true, defaultSize));
 	}
 
 	[TestMethod]
@@ -703,7 +703,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\n  b\n    c\n  d\ne\n");
 
-		editor.GetCodeEditor().DetectIndentation(true, 4);
+		editor.GetCodeEditor().ApplyDetectedIndentation(true, 4);
 		editor.GetCodeEditor().ConvertIndentationToTabs();
 
 		Assert.AreEqual("a\n\tb\n\t\tc\n\td\ne\n", editor.Text);

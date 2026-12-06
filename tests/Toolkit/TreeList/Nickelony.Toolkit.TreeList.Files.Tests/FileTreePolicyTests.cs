@@ -485,7 +485,7 @@ public sealed class FileTreePolicyTests
 		TransferEffects control = host.Coordinator.HandleDragOver(
 			payload,
 			hit: Over(0),
-			modifiers: InputModifiers.Control,
+			modifiers: InputModifiers.Primary,
 			allowedEffects: Both,
 			pointerY: 100.0,
 			viewportHeight: 400.0

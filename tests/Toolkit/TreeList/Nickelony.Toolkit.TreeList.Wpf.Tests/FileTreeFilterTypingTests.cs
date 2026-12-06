@@ -62,7 +62,7 @@ public sealed class FileTreeFilterTypingTests
 				for (int file = 0; file < FilesPerFolder; file += 5)
 				{
 					Badges.Map[_tree.PathOf($"dir{folder:D3}/file{folder:D3}_{file:D2}.cs")] =
-						new TreeListDecoration { Kind = TreeListDecorationKind.Dimmed, Badge = "M", PropagateToAncestors = true };
+						new TreeListDecoration { Kind = TreeListDecorationKind.Dimmed, Badge = "M", PropagateKindToAncestors = true };
 				}
 			}
 

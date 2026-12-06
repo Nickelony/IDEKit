@@ -9,9 +9,9 @@ namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 public sealed class TreeListSeamTests
 {
 	[TestMethod]
-	[DataRow(KeyModifiers.Control, false, InputModifiers.Control)]
-	[DataRow(KeyModifiers.Meta, true, InputModifiers.Control)]
-	[DataRow(KeyModifiers.Control, true, InputModifiers.Meta)]
+	[DataRow(KeyModifiers.Control, false, InputModifiers.Primary)]
+	[DataRow(KeyModifiers.Meta, true, InputModifiers.Primary)]
+	[DataRow(KeyModifiers.Control, true, InputModifiers.Secondary)]
 	[DataRow(KeyModifiers.Alt | KeyModifiers.Shift, true, InputModifiers.Alt | InputModifiers.Shift)]
 	public void ReadModifiers_ReportsTheCommandKeyOfThePlatformAsControl(KeyModifiers keys, bool isMacOS, InputModifiers expected) =>
 		Assert.AreEqual(expected, TreeListSeam.ReadModifiers(keys, isMacOS));

@@ -49,22 +49,22 @@ public sealed class TextLineEnumeratorTests
 	[TestMethod]
 	public void MoveNext_AfterTheFinalLine_KeepsReturningFalse()
 	{
-		var enumerator = new TextLineEnumerator("one\ntwo");
+		var enumerator = new TextLineReader("one\ntwo");
 
-		Assert.IsTrue(enumerator.MoveNext());
-		Assert.IsTrue(enumerator.MoveNext());
-		Assert.IsFalse(enumerator.MoveNext());
-		Assert.IsFalse(enumerator.MoveNext());
+		Assert.IsTrue(enumerator.Read());
+		Assert.IsTrue(enumerator.Read());
+		Assert.IsFalse(enumerator.Read());
+		Assert.IsFalse(enumerator.Read());
 	}
 
 	[TestMethod]
 	public void MoveNext_AfterTheFinalLine_KeepsTheFinalLineReadable()
 	{
-		var enumerator = new TextLineEnumerator("one\ntwo");
+		var enumerator = new TextLineReader("one\ntwo");
 
 		int lineCount = 0;
 
-		while (enumerator.MoveNext())
+		while (enumerator.Read())
 			lineCount++;
 
 		Assert.AreEqual(2, lineCount);
@@ -76,7 +76,7 @@ public sealed class TextLineEnumeratorTests
 	[TestMethod]
 	public void Members_BeforeTheFirstMoveNext_AreEmptyAtOffsetZero()
 	{
-		var enumerator = new TextLineEnumerator("one\ntwo");
+		var enumerator = new TextLineReader("one\ntwo");
 
 		Assert.AreEqual(0, enumerator.StartOffset);
 		Assert.IsTrue(enumerator.Content.IsEmpty);
@@ -107,9 +107,9 @@ public sealed class TextLineEnumeratorTests
 	private static List<(int Start, string Content, string Terminator)> Enumerate(string text)
 	{
 		List<(int Start, string Content, string Terminator)> lines = [];
-		var enumerator = new TextLineEnumerator(text);
+		var enumerator = new TextLineReader(text);
 
-		while (enumerator.MoveNext())
+		while (enumerator.Read())
 			lines.Add((enumerator.StartOffset, enumerator.Content.ToString(), enumerator.Terminator.ToString()));
 
 		return lines;

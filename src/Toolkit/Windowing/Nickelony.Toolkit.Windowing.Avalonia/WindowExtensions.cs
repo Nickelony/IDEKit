@@ -201,7 +201,7 @@ public static class WindowExtensions
 	/// <see cref="WindowStartupLocation.CenterOwner"/> centers with the size the window has before it is shown. A window
 	/// that learns its size once it is on screen calls this again then.
 	/// </remarks>
-	public static bool CenterOverOwner(this Window window)
+	public static bool TryCenterOverOwner(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 

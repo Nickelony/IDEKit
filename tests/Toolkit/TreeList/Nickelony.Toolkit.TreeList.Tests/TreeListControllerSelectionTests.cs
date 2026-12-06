@@ -38,8 +38,8 @@ public sealed class TreeListControllerSelectionTests
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(1, InputModifiers.None);
 
-		host.Controller.SelectRow(3, InputModifiers.Control);
-		host.Controller.SelectRow(1, InputModifiers.Control);
+		host.Controller.SelectRow(3, InputModifiers.Primary);
+		host.Controller.SelectRow(1, InputModifiers.Primary);
 
 		Assert.AreSequenceEqual(["e"], [.. host.Controller.SelectedKeys]);
 	}
@@ -74,9 +74,9 @@ public sealed class TreeListControllerSelectionTests
 		using TreeListTestHost host = CreateHost();
 
 		host.Controller.SelectRow(0, InputModifiers.None);
-		host.Controller.SelectRow(2, InputModifiers.Control);
+		host.Controller.SelectRow(2, InputModifiers.Primary);
 
-		host.Controller.SelectRow(3, InputModifiers.Control | InputModifiers.Shift);
+		host.Controller.SelectRow(3, InputModifiers.Primary | InputModifiers.Shift);
 
 		Assert.AreSequenceEqual(["src", "d", "e"], [.. host.Controller.SelectedKeys]);
 	}
@@ -99,7 +99,7 @@ public sealed class TreeListControllerSelectionTests
 		using TreeListTestHost host = CreateHost(TreeListSelectionMode.Single);
 		host.Controller.SelectRow(1, InputModifiers.None);
 
-		host.Controller.SelectRow(3, InputModifiers.Control | InputModifiers.Shift);
+		host.Controller.SelectRow(3, InputModifiers.Primary | InputModifiers.Shift);
 
 		Assert.AreSequenceEqual(["e"], [.. host.Controller.SelectedKeys]);
 	}
@@ -145,8 +145,8 @@ public sealed class TreeListControllerSelectionTests
 		await host.Controller.ExpandAsync("src");
 
 		host.Controller.SelectRow(0, InputModifiers.None);
-		host.Controller.SelectRow(1, InputModifiers.Control);
-		host.Controller.SelectRow(3, InputModifiers.Control);
+		host.Controller.SelectRow(1, InputModifiers.Primary);
+		host.Controller.SelectRow(3, InputModifiers.Primary);
 
 		string[] roots = [.. host.Controller.GetSelectedRoots().Select(row => row.Key)];
 
@@ -207,7 +207,7 @@ public sealed class TreeListControllerSelectionTests
 		host.Controller.SelectRow(1, InputModifiers.None);
 		host.Controller.SelectRow(3, InputModifiers.Shift);
 
-		bool deferred = host.Controller.BeginPress(2, InputModifiers.Control);
+		bool deferred = host.Controller.BeginPress(2, InputModifiers.Primary);
 
 		Assert.IsTrue(deferred);
 		Assert.AreEqual(3, host.Controller.SelectedCount);
@@ -221,7 +221,7 @@ public sealed class TreeListControllerSelectionTests
 		host.Controller.SelectRow(1, InputModifiers.None);
 		host.Controller.SelectRow(3, InputModifiers.Shift);
 
-		_ = host.Controller.BeginPress(2, InputModifiers.Control);
+		_ = host.Controller.BeginPress(2, InputModifiers.Primary);
 		host.Controller.CompletePress(2, InputModifiers.None);
 
 		Assert.AreSequenceEqual(["c", "e"], [.. host.Controller.SelectedKeys]);
@@ -235,10 +235,10 @@ public sealed class TreeListControllerSelectionTests
 		host.Controller.SelectRow(1, InputModifiers.None);
 		host.Controller.SelectRow(3, InputModifiers.Shift);
 
-		_ = host.Controller.BeginPress(2, InputModifiers.Control);
+		_ = host.Controller.BeginPress(2, InputModifiers.Primary);
 
 		host.Controller.CancelPress();
-		host.Controller.CompletePress(2, InputModifiers.Control);
+		host.Controller.CompletePress(2, InputModifiers.Primary);
 
 		Assert.AreEqual(3, host.Controller.SelectedCount);
 	}
@@ -249,7 +249,7 @@ public sealed class TreeListControllerSelectionTests
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(2, InputModifiers.None);
 
-		bool deferred = host.Controller.BeginPress(2, InputModifiers.Control);
+		bool deferred = host.Controller.BeginPress(2, InputModifiers.Primary);
 
 		Assert.IsFalse(deferred);
 		Assert.AreEqual(0, host.Controller.SelectedCount);

@@ -48,9 +48,9 @@ public static class IndentationDetector
 		int previousIndentLength = 0;
 		int scannedLineCount = 0;
 
-		var lines = new TextLineEnumerator(text);
+		var lines = new TextLineReader(text);
 
-		while (scannedLineCount < MaxScannedLines && lines.MoveNext())
+		while (scannedLineCount < MaxScannedLines && lines.Read())
 		{
 			scannedLineCount++;
 

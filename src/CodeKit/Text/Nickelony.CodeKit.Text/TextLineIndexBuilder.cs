@@ -24,10 +24,10 @@ internal static class TextLineIndexBuilder
 		int[] startOffsets = new int[lineCount];
 		int[] lengths = new int[lineCount];
 
-		var enumerator = new TextLineEnumerator(text, mode);
+		var enumerator = new TextLineReader(text, mode);
 		int index = 0;
 
-		while (enumerator.MoveNext())
+		while (enumerator.Read())
 		{
 			startOffsets[index] = enumerator.StartOffset;
 			lengths[index] = enumerator.Content.Length;
@@ -45,9 +45,9 @@ internal static class TextLineIndexBuilder
 	internal static int CountLines(string text, LineTerminatorMode mode = LineTerminatorMode.Standard)
 	{
 		int lineCount = 0;
-		var enumerator = new TextLineEnumerator(text, mode);
+		var enumerator = new TextLineReader(text, mode);
 
-		while (enumerator.MoveNext())
+		while (enumerator.Read())
 			lineCount++;
 
 		return lineCount;

@@ -158,7 +158,7 @@ public sealed class SampleDragListSetTests
 			allowed: [TransferEffects.Move, TransferEffects.Copy]
 		);
 
-		DropRequest copy = Drop(payload, target: lists.Spare, targetItem: null, insertIndex: 0, modifiers: InputModifiers.Control);
+		DropRequest copy = Drop(payload, target: lists.Spare, targetItem: null, insertIndex: 0, modifiers: InputModifiers.Primary);
 		DropDecision copyDecision = lists.SpareDrop.Decide(copy);
 
 		Assert.AreEqual(TransferEffects.Copy, copyDecision.Effect);

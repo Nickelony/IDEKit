@@ -56,7 +56,7 @@ internal sealed class TreeListDecorationTracker<TKey>
 		{
 			foreach (TKey key in _source.GetPropagatingKeys())
 			{
-				if (_source.GetDecoration(key) is not { PropagateToAncestors: true, Kind: not TreeListDecorationKind.None } decoration)
+				if (_source.GetDecoration(key) is not { PropagateKindToAncestors: true, Kind: not TreeListDecorationKind.None } decoration)
 					continue;
 
 				foreach (TKey ancestor in _ancestors.GetAncestorKeys(key))

@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <c>editor.revealLine</c>. The hooks of the host add the others:
 /// <list type="bullet">
 /// <item>
-/// <description><c>editor.runCommand</c> with <see cref="EditorCommandHooks.RunCommandAsync"/></description>
+/// <description><c>editor.runCommand</c> with <see cref="EditorCommandHooks.TryRunCommandAsync"/></description>
 /// </item>
 /// <item>
 /// <description><c>editor.getDiagnostics</c> with <see cref="EditorCommandHooks.GetDiagnosticsAsync"/></description>
@@ -215,7 +215,7 @@ public sealed class EditorCommandFactory
 				),
 		];
 
-		if (_hooks.RunCommandAsync is { } runAsync)
+		if (_hooks.TryRunCommandAsync is { } runAsync)
 		{
 			commands.Add(
 				CommandDescriptor
