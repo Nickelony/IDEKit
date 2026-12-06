@@ -146,10 +146,10 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_TryOpenLinkThrows_LogsWarningAndUsesExternalOpener()
+	public void CreateContent_TryOpenLinkThrows_LogsWarningAndUsesTheFallback()
 	{
 		var logger = new RecordingLogger();
-		bool externalOpenerCalled = false;
+		bool fallbackCalled = false;
 
 		var options = new MarkdownRenderOptions
 		{
@@ -157,7 +157,7 @@ public abstract partial class MarkdownRendererTestsBase
 
 			TryOpenLinkFallback = _ =>
 			{
-				externalOpenerCalled = true;
+				fallbackCalled = true;
 				return true;
 			},
 
@@ -166,7 +166,7 @@ public abstract partial class MarkdownRendererTestsBase
 
 		ActivateSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
 
-		Assert.IsTrue(externalOpenerCalled);
+		Assert.IsTrue(fallbackCalled);
 
 		RecordingLogger.LogEntry entry = logger.Entries.Single();
 
@@ -334,9 +334,9 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_TryOpenLinkDeclines_UsesExternalOpener()
+	public void CreateContent_TryOpenLinkDeclines_UsesTheFallback()
 	{
-		Uri? externalOpenedUri = null;
+		Uri? fallbackUri = null;
 
 		var options = new MarkdownRenderOptions
 		{
@@ -344,21 +344,21 @@ public abstract partial class MarkdownRendererTestsBase
 
 			TryOpenLinkFallback = uri =>
 			{
-				externalOpenedUri = uri;
+				fallbackUri = uri;
 				return true;
 			},
 		};
 
 		bool handled = ActivateSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
 
-		Assert.AreEqual("https://example.com/", externalOpenedUri?.AbsoluteUri);
+		Assert.AreEqual("https://example.com/", fallbackUri?.AbsoluteUri);
 		Assert.IsTrue(handled);
 	}
 
 	[TestMethod]
-	public void CreateContent_TryOpenLinkHandles_SkipsExternalOpener()
+	public void CreateContent_TryOpenLinkHandles_SkipsTheFallback()
 	{
-		bool externalOpenerCalled = false;
+		bool fallbackCalled = false;
 
 		var options = new MarkdownRenderOptions
 		{
@@ -366,14 +366,14 @@ public abstract partial class MarkdownRendererTestsBase
 
 			TryOpenLinkFallback = _ =>
 			{
-				externalOpenerCalled = true;
+				fallbackCalled = true;
 				return true;
 			},
 		};
 
 		ActivateSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
 
-		Assert.IsFalse(externalOpenerCalled, "A handled activation ends the chain.");
+		Assert.IsFalse(fallbackCalled, "A handled activation ends the chain.");
 	}
 
 	[TestMethod]

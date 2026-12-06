@@ -311,9 +311,9 @@ number.
 
 The renderer never opens a link on its own. Only links whose scheme is in `SupportedLinkSchemes`
 (HTTP and HTTPS by default) can be activated, and only while the host sets an opener. Activation runs the host's
-`TryOpenLink` callback first, then `TryOpenLinkFallback`, which receives every link that `TryOpenLink` declined, threw on or
-is not set for; a host with one opener sets `TryOpenLink`. A callback that returns `false`, or throws a non-fatal
-exception, counts as not handled, and when no callback handles the activation the click is ignored.
+`TryOpenLink` callback first, then `TryOpenLinkFallback`, which receives every link that `TryOpenLink` declined,
+threw on or is not set for; a host with one opener sets `TryOpenLink`. A callback that returns `false`, or throws a
+non-fatal exception, counts as not handled, and when no callback handles the activation the click is ignored.
 
 The renderer never passes a link to the operating system's protocol handler. The target comes from untrusted
 content, and a shell open would hand it to whichever handler is registered for its scheme, so a link opens
