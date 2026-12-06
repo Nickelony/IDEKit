@@ -27,9 +27,12 @@ public sealed class InMemoryQuickPickRecentStore : IQuickPickRecentStore
 
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="keysByPrefix"/> is <see langword="null"/>.</exception>
-	public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix)
+	public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(keysByPrefix);
+
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled<bool>(cancellationToken);
 
 		Volatile.Write(
 			ref _keysByPrefix,

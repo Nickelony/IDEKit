@@ -55,6 +55,46 @@ public sealed class JsonKeyBindingOverrideStoreTests
 	}
 
 	[TestMethod]
+	public async Task AServiceOverAFileThatCannotBeOpened_PropagatesTheIOExceptionAndNotAnInvalidDataException()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("keybindings.json");
+		await File.WriteAllTextAsync(path, CreateOverridesJson(Save, "F6"), Token);
+		var store = JsonKeyBindingOverrideStore.Create(path);
+
+		using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+		{
+			IOException failure = await Assert.ThrowsAsync<IOException>(() =>
+				KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token)
+			);
+
+			Assert.IsNotInstanceOfType<InvalidDataException>(failure);
+		}
+
+		Assert.IsNotNull(store.RejectionReason, "The store refuses saves until a load reads the file.");
+
+		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token);
+
+		Assert.AreEqual(new KeyStroke(KeyCode.F6, KeyModifiers.None), service.GetBindings(Save)[0]);
+		Assert.IsNull(store.RejectionReason);
+	}
+
+	[TestMethod]
+	public async Task AServiceOverAFolderInThePlaceOfTheFile_PropagatesTheUnauthorizedAccessException()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("keybindings.json");
+
+		Directory.CreateDirectory(path);
+
+		var store = JsonKeyBindingOverrideStore.Create(path);
+
+		await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token));
+
+		Assert.IsFalse(await store.SaveAsync(new KeyBindingOverrides(), Token), "The store refuses saves until a load reads the file.");
+	}
+
+	[TestMethod]
 	public async Task AServiceOverAFileOfInvalidJson_RefusesTheDocument_AndAfterTheHostRejectsItStartsWithTheDefaults()
 	{
 		using var temp = new TemporaryFolder();
@@ -193,7 +233,7 @@ public sealed class JsonKeyBindingOverrideStoreTests
 		await File.WriteAllTextAsync(path, unsupported, Token);
 		var store = JsonKeyBindingOverrideStore.Create(path);
 
-		Exception refusal = await Assert.ThrowsAsync<NotSupportedException>(() =>
+		Exception refusal = await Assert.ThrowsExactlyAsync<InvalidDataException>(() =>
 			KeyBindingService.CreateAsync(CreateCatalog(), store, cancellationToken: Token)
 		);
 

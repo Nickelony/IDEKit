@@ -313,7 +313,7 @@ try
 {
 	service = await KeyBindingService.CreateAsync(catalog, store);
 }
-catch (Exception exception) when (exception is InvalidDataException or ArgumentException or NotSupportedException or InvalidOperationException)
+catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException)
 {
 	log.Warning(exception.Message);
 	service = KeyBindingService.Create(catalog, store, new KeyBindingOverrides());

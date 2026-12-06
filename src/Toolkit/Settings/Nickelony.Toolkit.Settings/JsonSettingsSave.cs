@@ -3,6 +3,9 @@ using Nickelony.Toolkit.AtomicFiles;
 namespace Nickelony.Toolkit.Settings;
 
 /// <summary>How the save of a settings file ended.</summary>
+/// <remarks>
+/// The enum can grow as the store learns another way to end a save, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum JsonSettingsSaveOutcome
 {
 	/// <summary>No operation returns this value; a result built without an outcome reads as unknown.</summary>
@@ -19,10 +22,11 @@ public enum JsonSettingsSaveOutcome
 	/// <summary>The token canceled the save before the file was replaced, so the file holds the old document.</summary>
 	Canceled = 3,
 
-	/// <summary>
-	/// The write failed, so the store keeps the old document; the file holds the old
-	/// one unless the final replace failed, as <see cref="AtomicWriteOutcome.PublishStateUnknown"/> says.
-	/// </summary>
+	/// <summary>The write failed, so the file is as it was and the store keeps the old document.</summary>
+	/// <remarks>
+	/// A write whose final replace raised an error that does not say whether it took effect ends as
+	/// <see cref="PublishStateUnknown"/> instead.
+	/// </remarks>
 	Failed = 4,
 
 	/// <summary>
@@ -44,6 +48,18 @@ public enum JsonSettingsSaveOutcome
 	/// <see cref="JsonSettingsStore{T}.Current"/> and not the document it passed.
 	/// </remarks>
 	Merged = 6,
+
+	/// <summary>
+	/// The final replace of the file raised an error that does not say whether it took effect, so the file holds the new
+	/// document or the old one; the store keeps the old document.
+	/// </summary>
+	/// <remarks>
+	/// The next save ends as <see cref="Conflict"/> when the file did change, and reloads it. A host that must know now
+	/// calls <see cref="JsonSettingsStore{T}.Reload"/>, which reads what the file holds, and a host that only retries
+	/// saves again after it. <see cref="JsonSettingsSaveResult.Exception"/> names the error, as
+	/// <see cref="AtomicWriteOutcome.PublishStateUnknown"/> describes it.
+	/// </remarks>
+	PublishStateUnknown = 7,
 }
 
 /// <summary>How a save ended, and why when it did not save.</summary>
@@ -54,6 +70,8 @@ public enum JsonSettingsSaveOutcome
 /// as the document; otherwise, <see langword="null"/>.
 /// </param>
 /// <param name="Exception">
-/// The exception of a failed write, or of the unreadable file that ended a conflict; otherwise, <see langword="null"/>.
+/// The exception of a write that ended as <see cref="JsonSettingsSaveOutcome.Failed"/> or
+/// <see cref="JsonSettingsSaveOutcome.PublishStateUnknown"/>, or of the unreadable file that ended a conflict; otherwise,
+/// <see langword="null"/>.
 /// </param>
 public sealed record JsonSettingsSaveResult(JsonSettingsSaveOutcome Outcome, string? RejectionReason = null, Exception? Exception = null);

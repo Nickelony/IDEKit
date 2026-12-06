@@ -37,7 +37,8 @@ sealed class SettingsOverridesStore : IKeyBindingOverrideStore
 The model is serialization-ready for both formats with one vocabulary. `KeyBindingOverrides.CurrentVersion` is
 the schema version this package writes, and the service reads that version and the one before it, which stores
 the modifiers of a stroke as a number. A document with any other version is rejected rather than tolerated:
-`KeyBindingService.CreateAsync` throws `NotSupportedException`.
+`KeyBindingService.CreateAsync` and `Create` throw `InvalidDataException`, which they throw for every other overrides
+document that cannot be used as well.
 
 The version rose when the modifiers became names, because a reader of an earlier build finds a name where it
 expects a number, skips the stroke, and could then delete or rewrite its entry. The samples below show the
@@ -338,7 +339,8 @@ store again, checks the document as `CreateAsync` does, publishes it as one chan
 `BindingsChanged` with `AffectsAllCommands`, so the subscribers of the event stay. A document that cannot be
 applied ends the call as `KeyBindingOutcome.InvalidOverrides` and leaves the bindings as they were, and so
 does a store that throws `InvalidDataException` because it cannot read its document at all, such as a file
-that is not valid JSON. The reload writes nothing back. A store that throws any other exception propagates it.
+that is not valid JSON. The service logs the reason of either once as a warning. The reload writes nothing back. A store
+that throws any other exception propagates it, such as the `IOException` of a file that is locked now.
 
 ### Skipping an apply that changes nothing
 

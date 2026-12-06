@@ -37,6 +37,8 @@ JsonSettingsLoadResult<AppSettings> load = store.Load();
 
 if (load.Outcome is JsonSettingsLoadOutcome.Rejected)
     statusLine.Show($"settings.json is ignored until it is fixed: {load.RejectionReason}");
+else if (load.Outcome is JsonSettingsLoadOutcome.Failed)
+    statusLine.Show($"settings.json cannot be opened now: {load.RejectionReason}");
 
 store.Update(settings =>
 {
@@ -54,19 +56,25 @@ reflection metadata above.
 
 ## Load
 
-`Load` and `LoadAsync` read the file and replace `Current`. The outcome says which of three things happened:
+`Load` and `LoadAsync` read the file and replace `Current`. The outcome says which of four things happened:
 
 | Outcome | The file | `Current` becomes | A later save |
 | --- | --- | --- | --- |
 | `Read` | exists and holds the document | the normalized document | replaces the file |
 | `Missing` | does not exist | the normalized defaults | creates the file, and the folder when it is missing |
-| `Rejected` | exists and could not be read as the document | the normalized defaults | is refused and writes nothing |
+| `Rejected` | exists and its content could not be read as the document | the normalized defaults | is refused and writes nothing |
+| `Failed` | exists and could not be opened or read now | the normalized defaults | is refused and writes nothing |
 
-- **Canceled** is a fourth outcome: the token stopped the load, and `Current` keeps the value it had.
+- **Canceled** is a fifth outcome: the token stopped the load, and `Current` keeps the value it had.
 - **A file is rejected** when its text is not valid JSON, when it holds the JSON value `null` or a value of another
-  shape, when a member has the wrong type, when it is larger than the bound of the store, and when it cannot be
-  opened or read. `RejectionReason` carries the reason and `Exception` the exception, when there is one. A member with
-  the wrong type can take its default instead, as [the mismatch policy](#values-of-the-wrong-kind) says.
+  shape, when a member has the wrong type, and when it is larger than the bound of the store. `RejectionReason` carries
+  the reason and `Exception` the exception, when there is one. A member with the wrong type can take its default
+  instead, as [the mismatch policy](#values-of-the-wrong-kind) says.
+- **A load fails** when the file cannot be opened or read now, because another program holds it or the user lacks the
+  access. `Exception` is the `IOException` or the `UnauthorizedAccessException`, and `RejectionReason` its message.
+  The user cannot fix the content, so the host reloads once the file is free: a host that tells a corrupt file from a
+  locked one tests the outcome and no longer the type of the exception.
+- **The set of outcomes can grow**, so a host that switches over them keeps a default branch.
 - **A missing member keeps its default.** The document type declares the defaults as property initializers, so a file
   that omits a member reads with the default of that member.
 
@@ -78,7 +86,8 @@ with the defaults would erase the user's work. The store therefore refuses every
 - **A save returns `Rejected` and writes nothing.** The file stays byte for byte as the user left it.
 - **A save before the first load loads first**, so it cannot overwrite a file that would have been rejected.
 - **A load or a reload that reads the file, or finds it missing, ends the rejection.** The user fixes or removes the
-  file, and the host calls `Reload`.
+  file, and the host calls `Reload`. A load that ended as `Failed` refuses saves the same way until a load reads the
+  file.
 - **`Reject(reason)` rejects the file for the host.** Call it when the host applied a document that read well and
   found it invalid in a way the store cannot see, such as two commands on one key chord.
 
@@ -90,7 +99,14 @@ one copies the file before it asks the user to fix it.
 `Save` and `SaveAsync` normalize the document, write it through `AtomicFileWriter`, and make it the current one. The
 destination holds the old file or the complete new file whatever happens meanwhile: a crash, a failed write or a
 canceled token leaves the old file and the old `Current`. The outcome is `Saved`, `Rejected`, `Canceled`, `Failed`,
-`Conflict` or `Merged`; a failed write is a result with the exception, not a throw.
+`Conflict`, `Merged` or `PublishStateUnknown`; a failed write is a result with the exception, not a throw.
+
+- **`Failed` says the file is as it was.** The write ended before the final replace took effect, so the host may save
+  again.
+- **`PublishStateUnknown` says the file may hold the new document.** The final replace raised an error that does not
+  say whether it took effect. The store keeps the old document, and the next save ends as `Conflict` and reloads the
+  file when it did change. A host that must know now calls `Reload`, which reads what the file holds.
+- **The set of outcomes can grow**, so a host that switches over them keeps a default branch.
 
 A hand edit made after the store last read or wrote the file is never overwritten. The store remembers a hash of the
 bytes it saw, and a save compares it with the file once the new content is staged:
@@ -258,10 +274,16 @@ being saved.
 `Reload` and `ReloadAsync` load the file again and raise `Changed` with the load, whatever the file held: the
 `ChangedEventArgs<T>` of the event carries the same `JsonSettingsLoadResult<T>` that the reload returns. A save that
 succeeds, or an update that ends as `Saved`, does not raise it, because the caller holds the document. A save that ends as `Conflict` or
-`Merged` does, because it replaced the current document with the content of the file. A host that reloads from a file
-watcher passes its `IUiDispatcher` in `JsonSettingsStoreOptions`, so a handler runs on the UI thread. When the options
-name a dispatcher, the event is posted, so a handler that throws reaches the unhandled-exception path of the
-dispatcher.
+`Merged` does, because it replaced the current document with the content of the file.
+
+- **Without a dispatcher the event runs on the thread that completed the load or the save**, usually a thread-pool
+  thread, and a synchronous `Reload`, `Save` or `Update` blocks its caller until the handlers return. A handler never
+  waits for the thread that called one of them.
+- **A UI host passes its `IUiDispatcher` in `JsonSettingsStoreOptions`**, so the store posts the event and a handler
+  runs on the UI thread.
+- **A handler that throws is contained.** The store raises each handler on its own and passes the exception to the
+  `reportFault` callback of its constructor, so it reaches neither the caller of the load or the save, nor the
+  dispatcher, nor the handlers after it.
 
 ## Adapters
 
@@ -281,7 +303,7 @@ try
 {
     service = await KeyBindingService.CreateAsync(catalog, overrides);
 }
-catch (Exception exception) when (exception is InvalidDataException or ArgumentException or NotSupportedException or InvalidOperationException)
+catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException)
 {
     statusLine.Show($"keybindings.json is ignored until it is fixed: {exception.Message}");
     overrides.Reject(exception.Message);
@@ -290,12 +312,16 @@ catch (Exception exception) when (exception is InvalidDataException or ArgumentE
 ```
 
 - **A file that is not an override document is refused.** `LoadAsync` throws `InvalidDataException`, so
-  `CreateAsync` propagates it. `ReloadAsync` answers `KeyBindingOutcome.InvalidOverrides` and the service keeps the
-  bindings it holds, because an empty document would replace them. Every rebinding reports
-  `KeyBindingOutcome.PersistenceFailed` until a load reads the file, because the save is refused.
+  `CreateAsync` propagates it. `ReloadAsync` answers `KeyBindingOutcome.InvalidOverrides`, logs the reason once as a
+  warning, and the service keeps the bindings it holds, because an empty document would replace them. Every rebinding
+  reports `KeyBindingOutcome.PersistenceFailed` until a load reads the file, because the save is refused.
+- **A file that cannot be opened now throws the exception of the open.** `LoadAsync` throws the `IOException` or the
+  `UnauthorizedAccessException` that the read raised, so `CreateAsync` and `ReloadAsync` propagate it, and saves are
+  refused until a load reads the file. Both stores return `false` from a save that did not take effect, and
+  `SaveAsync` takes a token that a canceled save answers with `OperationCanceledException`.
 - **A load that reads the file again ends the rejection.** The user fixes the file and the host calls `ReloadAsync`.
-- **A document that the service refuses is rejected by the host.** The service throws for a schema version it does
-  not read or for two commands on one chord. The host calls `Reject`, and from then on a load returns no overrides
+- **A document that the service refuses is rejected by the host.** The service throws `InvalidDataException` for a
+  schema version it does not read or for two commands on one chord. The host calls `Reject`, and from then on a load returns no overrides
   without reading the file, so the service starts with the catalog defaults. The rejection lasts for the life of the
   store, so the host creates a new store once the user fixed the file.
 - **A damaged recent-items file costs the recent items and nothing else.** The quick pick lists without them and the

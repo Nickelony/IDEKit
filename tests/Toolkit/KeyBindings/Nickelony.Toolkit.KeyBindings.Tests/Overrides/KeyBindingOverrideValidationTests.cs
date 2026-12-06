@@ -13,20 +13,18 @@ public sealed class KeyBindingOverrideValidationTests
 		overrides.Entries.Add(KeyBindingOverrideCodec.CreateEntry("Save", [new KeyChord(new KeyStroke(KeyCode.S, KeyModifiers.Control))]));
 		overrides.Entries.Add(new KeyBindingOverrideEntry { CommandId = "Unbound" });
 
-		KeyBindingOverrideValidation.Validate(new KeyBindingOverrides(), "overrides");
-		KeyBindingOverrideValidation.Validate(overrides, "overrides");
+		KeyBindingOverrideValidation.Validate(new KeyBindingOverrides());
+		KeyBindingOverrideValidation.Validate(overrides);
 	}
 
 	[TestMethod]
-	public void Validate_UnsetMember_ThrowsNamingTheParameter()
+	public void Validate_UnsetMember_ThrowsInvalidDataWithAReason()
 	{
 		foreach (KeyBindingOverrides malformed in CreateMalformedOverrides())
 		{
-			ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-				KeyBindingOverrideValidation.Validate(malformed, "overridesStore")
-			);
+			InvalidDataException exception = Assert.ThrowsExactly<InvalidDataException>(() => KeyBindingOverrideValidation.Validate(malformed));
 
-			Assert.AreEqual("overridesStore", exception.ParamName);
+			Assert.IsFalse(string.IsNullOrWhiteSpace(exception.Message));
 		}
 	}
 

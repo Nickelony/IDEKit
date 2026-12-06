@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Nickelony.Toolkit.KeyBindings;
@@ -15,6 +16,11 @@ namespace Nickelony.Toolkit.Settings.KeyBindings;
 /// so <see cref="KeyBindingService.CreateAsync"/> propagates it, and <see cref="IKeyBindingService.ReloadAsync"/> answers
 /// <see cref="KeyBindingOutcome.InvalidOverrides"/> and keeps its bindings. The store refuses every save until a load
 /// reads the file, so the edit stays until the user fixes or removes it.
+/// </para>
+/// <para>
+/// A file that cannot be opened or read now, such as one that another program holds, makes <see cref="LoadAsync"/> throw the
+/// <see cref="IOException"/> or the <see cref="UnauthorizedAccessException"/> of the read, so <c>CreateAsync</c> and
+/// <c>ReloadAsync</c> propagate it, and every save returns <see langword="false"/> until a later load reads the file.
 /// </para>
 /// <para>
 /// A host calls <see cref="Reject"/> after the service refused a document, or to start over a file
@@ -75,6 +81,10 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 	/// <exception cref="InvalidDataException">
 	/// The file cannot be read as an override document, and <see cref="Reject"/> has not been called.
 	/// </exception>
+	/// <exception cref="IOException">The file cannot be opened or read now, and <see cref="Reject"/> has not been called.</exception>
+	/// <exception cref="UnauthorizedAccessException">
+	/// The process lacks the access to the file, and <see cref="Reject"/> has not been called.
+	/// </exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public async Task<KeyBindingOverrides> LoadAsync(CancellationToken cancellationToken)
 	{
@@ -85,8 +95,15 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		if (load.Outcome is JsonSettingsLoadOutcome.Rejected)
-			throw new InvalidDataException(load.RejectionReason, load.Exception);
+		switch (load.Outcome)
+		{
+			case JsonSettingsLoadOutcome.Rejected:
+				throw new InvalidDataException(load.RejectionReason, load.Exception);
+
+			case JsonSettingsLoadOutcome.Failed when load.Exception is { } failure:
+				ExceptionDispatchInfo.Throw(failure);
+				break;
+		}
 
 		return load.Value;
 	}

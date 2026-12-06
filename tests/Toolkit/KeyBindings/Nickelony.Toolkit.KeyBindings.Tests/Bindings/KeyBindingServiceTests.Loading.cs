@@ -173,7 +173,7 @@ public partial class KeyBindingServiceTests
 			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Save), Bindings = [SingleStroke("Q", KeyModifiers.Control)] }
 		);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(overrides));
 	}
 
 	[TestMethod]
@@ -185,7 +185,7 @@ public partial class KeyBindingServiceTests
 			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Undo), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
 		);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(overrides));
 	}
 
 	[TestMethod]
@@ -220,14 +220,14 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Constructor_UnsupportedSchemaVersion_Throws()
 	{
-		Assert.ThrowsExactly<NotSupportedException>(() => CreateService(new KeyBindingOverrides { Version = 0 }));
-		Assert.ThrowsExactly<NotSupportedException>(() => CreateService(new KeyBindingOverrides { Version = 1 }));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(new KeyBindingOverrides { Version = 0 }));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(new KeyBindingOverrides { Version = 1 }));
 
-		Assert.ThrowsExactly<NotSupportedException>(() =>
+		Assert.ThrowsExactly<InvalidDataException>(() =>
 			CreateService(new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion + 1 })
 		);
 
-		Assert.ThrowsExactly<NotSupportedException>(() =>
+		Assert.ThrowsExactly<InvalidDataException>(() =>
 			CreateService(new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion - 2 })
 		);
 	}
@@ -279,11 +279,11 @@ public partial class KeyBindingServiceTests
 		var nullCommandId = new KeyBindingOverrides();
 		nullCommandId.Entries.Add(new KeyBindingOverrideEntry { CommandId = null!, Bindings = [] });
 
-		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullList));
-		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullEntry));
-		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullBindings));
-		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullBindingEntry));
-		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullCommandId));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(nullList));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(nullEntry));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(nullBindings));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(nullBindingEntry));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(nullCommandId));
 	}
 
 	[TestMethod]
@@ -295,7 +295,7 @@ public partial class KeyBindingServiceTests
 			[("K", (int)KeyModifiers.Control), ("S", (int)KeyModifiers.Control)]
 		);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateChordService(overrides));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateChordService(overrides));
 	}
 
 	[TestMethod]
@@ -357,6 +357,6 @@ public partial class KeyBindingServiceTests
 
 		overrides.Entries.AddRange(CreateOverrides(nameof(TestCommand.Undo), ("K", control)).Entries);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(overrides));
 	}
 }

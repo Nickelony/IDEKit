@@ -65,11 +65,87 @@ public sealed class JsonQuickPickRecentStoreTests
 
 		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => store.LoadAsync(Token));
 
-		bool saved = await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["a"] });
+		bool saved = await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["a"] }, Token);
 
 		Assert.IsFalse(saved);
 		Assert.IsNotNull(store.RejectionReason);
 		Assert.AreEqual("{ not json", await File.ReadAllTextAsync(path, Token));
+	}
+
+	[TestMethod]
+	public async Task LoadAsync_OfAFileThatCannotBeOpened_ThrowsTheOriginalExceptionAndSaveRefusesUntilALoadReadsTheFile()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("recents.json");
+
+		// A folder in the place of the file cannot be opened as a file.
+		Directory.CreateDirectory(path);
+
+		var store = JsonQuickPickRecentStore.Create(path);
+
+		await Assert.ThrowsExactlyAsync<UnauthorizedAccessException>(() => store.LoadAsync(Token));
+
+		Assert.IsFalse(await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["a"] }, Token));
+		Assert.IsNotNull(store.RejectionReason);
+
+		Directory.Delete(path);
+
+		Assert.IsEmpty(await store.LoadAsync(Token));
+		Assert.IsNull(store.RejectionReason);
+		Assert.IsTrue(await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["a"] }, Token));
+	}
+
+	[TestMethod]
+	public async Task LoadAsync_OfAFileAnotherProgramHolds_ThrowsAnIOExceptionAndNotAnInvalidDataException()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("recents.json");
+		await File.WriteAllTextAsync(path, """{">":["a"]}""", Token);
+
+		var store = JsonQuickPickRecentStore.Create(path);
+
+		using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+		{
+			IOException failure = await Assert.ThrowsAsync<IOException>(() => store.LoadAsync(Token));
+
+			Assert.IsNotInstanceOfType<InvalidDataException>(failure);
+		}
+
+		IReadOnlyDictionary<string, IReadOnlyList<string>> loaded = await store.LoadAsync(Token);
+
+		Assert.AreSequenceEqual(["a"], [.. loaded[">"]]);
+	}
+
+	[TestMethod]
+	public async Task SaveAsync_WithACanceledToken_ThrowsOperationCanceledAndWritesNothing()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("recents.json");
+		var store = JsonQuickPickRecentStore.Create(path);
+
+		using var canceled = new CancellationTokenSource();
+
+		await canceled.CancelAsync();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() =>
+			store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["a"] }, canceled.Token)
+		);
+
+		Assert.IsFalse(File.Exists(path));
+	}
+
+	[TestMethod]
+	public async Task SaveAsync_AfterAnotherWriterChangedTheFile_ReturnsFalse()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("recents.json");
+		var store = JsonQuickPickRecentStore.Create(path);
+
+		Assert.IsTrue(await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["a"] }, Token));
+
+		await File.WriteAllTextAsync(path, """{">":["edited by hand"]}""", Token);
+
+		Assert.IsFalse(await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["b"] }, Token), "A conflict keeps the other writer's file.");
 	}
 
 	[TestMethod]
@@ -99,10 +175,10 @@ public sealed class JsonQuickPickRecentStoreTests
 		public Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken) =>
 			inner.LoadAsync(cancellationToken);
 
-		public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix)
+		public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
 		{
 			string? keys = keysByPrefix.TryGetValue(">", out IReadOnlyList<string>? value) ? string.Join(',', value) : null;
-			bool saved = await inner.SaveAsync(keysByPrefix).ConfigureAwait(false);
+			bool saved = await inner.SaveAsync(keysByPrefix, cancellationToken).ConfigureAwait(false);
 
 			_lastSavedPrefixKeys = keys;
 

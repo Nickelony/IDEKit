@@ -389,7 +389,7 @@ internal sealed partial class SampleCommands : IDisposable
 			return CreateKeyBindings(overridesStore);
 		}
 		catch (Exception exception)
-			when (exception is InvalidDataException or NotSupportedException or InvalidOperationException or ArgumentException)
+			when (exception is InvalidDataException or IOException or UnauthorizedAccessException)
 		{
 			LogKeyBindingsRejected(_logger, exception, files.KeyBindingsPath);
 			overridesStore.Reject(exception.Message);

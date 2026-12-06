@@ -327,8 +327,9 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// A host that watches the settings document calls it when the file changes, so it keeps the subscribers
 	/// of <see cref="BindingsChanged"/> instead of creating the service again. The event of a successful
 	/// reload sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/>. A reload that returns
-	/// <see cref="KeyBindingOutcome.InvalidOverrides"/> leaves the runtime state as it was, and a store that throws
-	/// any other exception propagates it and changes nothing.
+	/// <see cref="KeyBindingOutcome.InvalidOverrides"/> leaves the runtime state as it was and logs the reason once as a
+	/// warning, and a store that throws any other exception propagates it and changes nothing, such as the
+	/// <see cref="IOException"/> of a file that is locked now.
 	/// </remarks>
 	Task<KeyBindingOutcome> ReloadAsync(CancellationToken cancellationToken = default);
 }

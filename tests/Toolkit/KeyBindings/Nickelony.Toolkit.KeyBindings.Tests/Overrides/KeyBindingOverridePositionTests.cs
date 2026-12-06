@@ -198,7 +198,7 @@ public sealed class KeyBindingOverridePositionTests
 	{
 		var store = new RecordingOverrideStore(new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion - 2 });
 
-		await Assert.ThrowsExactlyAsync<NotSupportedException>(async () =>
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(async () =>
 			await KeyBindingService.CreateAsync(KeyBindingTestHelpers.CreateCatalog(), store, cancellationToken: TestContext.CancellationToken)
 		);
 	}

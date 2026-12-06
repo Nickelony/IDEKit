@@ -299,7 +299,7 @@ stores as `D1`.
   binding. An entry whose bindings all fail to parse falls back to the catalog defaults, and a later remove or
   apply by that reader deletes or rewrites the entry, so the user's binding is lost and not only skipped.
 - **A reader refuses a document of another version whole.** `KeyBindingService.CreateAsync` throws
-  `NotSupportedException`, a reload answers `InvalidOverrides`, and `JsonKeyBindingOverrideStore` keeps the
+  `InvalidDataException`, a reload answers `InvalidOverrides`, and `JsonKeyBindingOverrideStore` keeps the
   file as it is.
 - **The package reads two versions.** It writes the current version and reads it and the version before it,
   because the codec reads the form of that document too, including the number that it stores for the modifiers

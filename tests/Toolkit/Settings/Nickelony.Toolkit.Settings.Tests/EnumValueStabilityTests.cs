@@ -12,10 +12,11 @@ public sealed class EnumValueStabilityTests
 	[DataRow(JsonSettingsLoadOutcome.Missing, 2)]
 	[DataRow(JsonSettingsLoadOutcome.Rejected, 3)]
 	[DataRow(JsonSettingsLoadOutcome.Canceled, 4)]
+	[DataRow(JsonSettingsLoadOutcome.Failed, 5)]
 	public void JsonSettingsLoadOutcome_Member_KeepsItsValue(JsonSettingsLoadOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
 
 	[TestMethod]
-	public void JsonSettingsLoadOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(5, Enum.GetValues<JsonSettingsLoadOutcome>());
+	public void JsonSettingsLoadOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(6, Enum.GetValues<JsonSettingsLoadOutcome>());
 
 	[TestMethod]
 	[DataRow(JsonSettingsSaveOutcome.Unknown, 0)]
@@ -25,10 +26,11 @@ public sealed class EnumValueStabilityTests
 	[DataRow(JsonSettingsSaveOutcome.Failed, 4)]
 	[DataRow(JsonSettingsSaveOutcome.Conflict, 5)]
 	[DataRow(JsonSettingsSaveOutcome.Merged, 6)]
+	[DataRow(JsonSettingsSaveOutcome.PublishStateUnknown, 7)]
 	public void JsonSettingsSaveOutcome_Member_KeepsItsValue(JsonSettingsSaveOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
 
 	[TestMethod]
-	public void JsonSettingsSaveOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(7, Enum.GetValues<JsonSettingsSaveOutcome>());
+	public void JsonSettingsSaveOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(8, Enum.GetValues<JsonSettingsSaveOutcome>());
 
 	[TestMethod]
 	[DataRow(JsonSettingsMismatchPolicy.Reject, 0)]

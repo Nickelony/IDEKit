@@ -219,7 +219,7 @@ public sealed class ConflictRuleScenarioTests
 
 		if (scenario.ExpectConflict)
 		{
-			Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides, catalog: catalog));
+			Assert.ThrowsExactly<InvalidDataException>(() => CreateService(overrides, catalog: catalog));
 			return true;
 		}
 

@@ -17,12 +17,12 @@ public sealed record JsonSettingsStoreOptions
 
 	/// <summary>
 	/// The dispatcher that raises <see cref="JsonSettingsStore{T}.Changed"/>, or <see langword="null"/> to raise
-	/// it on the thread that reloads.
+	/// it on the thread that completed the load or the save that replaced the document.
 	/// </summary>
 	/// <remarks>
 	/// A host that reloads from a file watcher passes the dispatcher of its UI, so a handler touches the UI
-	/// on its own thread. The store posts the event, so a handler that throws reaches the unhandled-exception path
-	/// of the dispatcher.
+	/// on its own thread. The store posts the event, and a handler that throws is contained and reported to
+	/// <c>reportFault</c> of the store, so it does not reach the unhandled-exception path of the dispatcher.
 	/// </remarks>
 	public IUiDispatcher? Dispatcher { get; init; }
 
