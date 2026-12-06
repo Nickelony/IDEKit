@@ -31,6 +31,10 @@ await service.History.UndoAsync();
   conflict check run on the thread of the caller before the first await, so a slow or remote file system blocks the
   caller there, and a conflict resolver may show a dialog. The steps, the participants and the trash run on a pool
   thread.
+- **A plan is made at the call, before the operation waits for its turn.** A service runs one operation at a time,
+  so an operation that waited runs the plan it made then: a step that an earlier operation made impossible fails,
+  such as the creation of a file that the operation before it created, and a delete takes what the folder holds
+  when it runs.
 - **A refusal or a warning is a `FileOperationIssue`.** Its severity is `Error` when the plan has no steps and
   `Warning` when the plan runs and the user should read the message, such as a nested file that kept its name.
 - **A creation follows the syntax of code editors.** `a/b/c.txt` creates the folders that are missing and the file,
@@ -111,9 +115,13 @@ rows nest.
 An `IFileOperationParticipant` sees each step before and after it runs and can refuse it. An editor host keeps open
 documents in step with a rename and keeps unsaved ones from a delete, and the package knows no store. The members run
 on a pool thread, one step at a time, in the order of registration. A service runs one operation at a time, and the undo
-and the redo of its entries wait for it too, so a participant is called by one operation at a time and needs no lock for
-that. It does not start another operation of the same service and wait for it, because that operation waits for the run
-the participant is in.
+and the redo of its entries wait for it too, so a participant is called by one operation at a time and needs no lock
+for that. It does not start an operation, an undo or a redo of the same service and wait for it, because the call
+would wait for the run the participant is in: the service throws `InvalidOperationException` for an operation
+and refuses an undo or a redo, which keeps its entry. A handler of `UndoHistory.Changed` that the record of an entry
+raises runs inside the run too, so the same holds there. A host that wants an operation to follow the current
+one without waiting for it starts it where the execution context does not flow,
+such as in `Task.Run` under `ExecutionContext.SuppressFlow`.
 `Nickelony.CodeKit.Documents.Views.FileOperations` supplies the participant and the file system for a host with a
 `Nickelony.CodeKit.Documents` store: a move or a delete goes through the view coordinator, so the document is re-keyed
 and its views follow or close, and a delete that would lose unsaved text, edits that a view has not published

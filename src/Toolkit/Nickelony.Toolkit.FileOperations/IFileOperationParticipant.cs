@@ -24,8 +24,9 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <para>
 /// A service runs one operation at a time, and the undo and the redo of its entries wait for it too, so a participant
 /// is called by one operation at a time and needs no lock against the operations of that service. A participant
-/// that two services share is called by both at once. A member does not start another operation of the same service
-/// and wait for it, because that operation waits for the run the member is in.
+/// that two services share is called by both at once. A member does not start an operation, an undo or a redo
+/// of the same service and wait for it, because the call would wait for the run the member is in: the service throws
+/// <see cref="InvalidOperationException"/> for an operation and refuses an undo or a redo.
 /// </para>
 /// <para>
 /// A participant that throws from <see cref="PrepareAsync"/> refuses the step with the message of the exception.

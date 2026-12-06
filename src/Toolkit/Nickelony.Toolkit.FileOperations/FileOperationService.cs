@@ -16,11 +16,21 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <para>
 /// A service runs one operation at a time, and the undo and the redo of its entries wait their turn too,
 /// so a participant sees one operation at a time and the history records the entries in the order the operations ran.
-/// An operation that waits ends as <see cref="FileOperationOutcome.Canceled"/> when its token is canceled. The history
-/// checks an undo before the undo waits for its turn, so the undo checks again once the run is held, and it refuses,
-/// with its entry kept, when the run in front of it changed what the entry needs. A participant that waits
-/// for another operation of the same service from inside one of its members deadlocks, because that operation waits
-/// for the run the participant is in.
+/// An operation that waits ends as <see cref="FileOperationOutcome.Canceled"/> when its token is canceled.
+/// </para>
+/// <para>
+/// A method plans at the call, before it waits for its turn, so an operation that waited runs the plan it made then:
+/// a step that an earlier operation made impossible fails, and a delete takes what the folder holds when it runs.
+/// An undo is the exception, because the history checks it before it waits for its turn: it checks again once the run
+/// is held, and it refuses, with its entry kept, when the run in front of it changed what the entry needs.
+/// </para>
+/// <para>
+/// A participant runs inside the run, and so does a handler of <see cref="UndoHistory.Changed"/> that the record
+/// of the entry raises, because the entry is recorded while the run is held. A call of this service
+/// from there cannot wait for the run it is in, so an operation throws <see cref="InvalidOperationException"/>,
+/// and an undo or a redo ends as <see cref="UndoOutcome.Refused"/> with its entry kept. A host that wants an operation
+/// to follow the current one without waiting for it starts it where the execution context does not flow,
+/// such as in <c>Task.Run</c> under <c>ExecutionContext.SuppressFlow</c>.
 /// </para>
 /// <para>
 /// An operation that cannot be undone,
@@ -110,8 +120,18 @@ public sealed class FileOperationService
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="parentFolderPath"/> or <paramref name="rawInput"/> is <see langword="null"/>.
 	/// </exception>
-	public Task<FileOperationResult> CreateAsync(string parentFolderPath, string rawInput, bool isFolder, CancellationToken cancellationToken = default) =>
-		RunAsync(Planner.PlanCreate(parentFolderPath, rawInput, isFolder), cancellationToken);
+	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
+	public Task<FileOperationResult> CreateAsync(
+		string parentFolderPath,
+		string rawInput,
+		bool isFolder,
+		CancellationToken cancellationToken = default
+	)
+	{
+		ThrowIfInsideRun();
+
+		return RunAsync(Planner.PlanCreate(parentFolderPath, rawInput, isFolder), cancellationToken);
+	}
 
 	/// <summary>
 	/// Renames a file or a folder, and the files nested under a file when the service has a nesting policy.
@@ -122,8 +142,13 @@ public sealed class FileOperationService
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="path"/> or <paramref name="newName"/> is <see langword="null"/>.
 	/// </exception>
-	public Task<FileOperationResult> RenameAsync(string path, string newName, CancellationToken cancellationToken = default) =>
-		RunAsync(Planner.PlanRename(path, newName), cancellationToken);
+	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
+	public Task<FileOperationResult> RenameAsync(string path, string newName, CancellationToken cancellationToken = default)
+	{
+		ThrowIfInsideRun();
+
+		return RunAsync(Planner.PlanRename(path, newName), cancellationToken);
+	}
 
 	/// <summary>
 	/// Moves or copies items into a folder, asking the resolver what to do with an item that lands on an existing one.
@@ -135,6 +160,7 @@ public sealed class FileOperationService
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="sourcePaths"/> or <paramref name="destinationFolderPath"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
 	public async Task<FileOperationResult> TransferAsync(
 		IReadOnlyList<string> sourcePaths,
 		string destinationFolderPath,
@@ -142,6 +168,8 @@ public sealed class FileOperationService
 		CancellationToken cancellationToken = default
 	)
 	{
+		ThrowIfInsideRun();
+
 		ArgumentNullException.ThrowIfNull(sourcePaths);
 		ArgumentNullException.ThrowIfNull(destinationFolderPath);
 
@@ -179,8 +207,13 @@ public sealed class FileOperationService
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
-	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
-		RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
+	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
+	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default)
+	{
+		ThrowIfInsideRun();
+
+		return RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
+	}
 
 	/// <summary>
 	/// Deletes items for good, whether or not the service has a trash, which empties the undo history.
@@ -188,8 +221,19 @@ public sealed class FileOperationService
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
-	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
-		RunAsync(Planner.PlanDelete(paths), cancellationToken);
+	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
+	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default)
+	{
+		ThrowIfInsideRun();
+
+		return RunAsync(Planner.PlanDelete(paths), cancellationToken);
+	}
+
+	private void ThrowIfInsideRun()
+	{
+		if (_runner.IsInsideRun)
+			throw new InvalidOperationException(FileOperationRunner.ReentryMessage);
+	}
 
 	private FileOperationResult CreateCanceledResult() => new(FileOperationOutcome.Canceled, [], []) { Message = Messages.OperationCanceled };
 

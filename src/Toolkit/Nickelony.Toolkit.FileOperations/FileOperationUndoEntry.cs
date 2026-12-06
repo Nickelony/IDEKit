@@ -73,11 +73,27 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 
 	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckUndo, cancellationToken));
 
-	public async ValueTask UndoAsync(CancellationToken cancellationToken) =>
-		_ = await RunAsync(plan: _inverse, whileHeld: null, beforeSteps: CheckUndoAgain, cancellationToken).ConfigureAwait(false);
+	public async ValueTask UndoAsync(CancellationToken cancellationToken)
+	{
+		RefuseInsideRun();
 
-	public async ValueTask RedoAsync(CancellationToken cancellationToken) =>
+		_ = await RunAsync(plan: _inverse, whileHeld: null, beforeSteps: CheckUndoAgain, cancellationToken).ConfigureAwait(false);
+	}
+
+	public async ValueTask RedoAsync(CancellationToken cancellationToken)
+	{
+		RefuseInsideRun();
+
 		_ = await RunAsync(plan: _forward, whileHeld: RefreshAfterRedo, beforeSteps: null, cancellationToken).ConfigureAwait(false);
+	}
+
+	// An undo or a redo that a participant of the same service waits for would wait for the run that waits for it, so the history is told
+	// to keep the entry, as it is for any refusal before a change.
+	private void RefuseInsideRun()
+	{
+		if (_runner.IsInsideRun)
+			throw new UndoRefusedException(UndoReadiness.Blocked(FileOperationRunner.ReentryMessage));
+	}
 
 	// The history checked the undo before it waited for the run in front of it, and that run may have changed what the check read, such as
 	// a file that it moved into a copy. The check is made again once the run is held, and the undo stays in the history when it refuses.
