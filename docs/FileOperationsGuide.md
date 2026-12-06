@@ -125,6 +125,37 @@ leaves that to a host that implements `IFileTrash` over it. The [recycle bin gui
 send to the recycle bin of Windows that such a host can use, with the path of the item in the bin as the token. A
 participant sees a trashed delete as a `Delete` step with `ToTrash` set, and its undo as a `Restore` step.
 
+A host that sends a delete to the recycle bin but has no restore does not implement `IFileTrash` with a `CanRestore`
+that answers `false`, because the service then records an undo that only reports the item gone. It derives from
+`WritableFileTreeFileSystemDecorator`, which forwards every member of `IWritableFileTreeFileSystem` to an inner file
+system, overrides `Delete`, and gives the service no trash:
+
+```csharp
+[SupportedOSPlatform("windows")]
+sealed class RecycleBinFileSystem(IWritableFileTreeFileSystem inner) : WritableFileTreeFileSystemDecorator(inner)
+{
+    public override void Delete(string path, bool onlyIfEmpty)
+    {
+        // The undo of a creation passes onlyIfEmpty, and an item that holds nothing needs no bin.
+        if (onlyIfEmpty)
+        {
+            Inner.Delete(path, onlyIfEmpty);
+            return;
+        }
+
+        RecycleResult result = ShellRecycleBin.Recycle(path);
+
+        if (result.Outcome is RecycleOutcome.Refused or RecycleOutcome.Failed)
+            throw result.Failure as IOException ?? new IOException($"'{path}' could not be recycled.", result.Failure);
+    }
+}
+
+var service = new FileOperationService(new RecycleBinFileSystem(LocalWritableFileTreeFileSystem.Instance));
+```
+
+The service plans such a delete as a delete for good, so each one is a barrier in the undo history. The `Delete`
+override also runs for the undo of a copy.
+
 ## Undo
 
 `FileOperationService.History` is an `UndoHistory` of [`Nickelony.Toolkit.Undo`](UndoGuide.md), the one history type of

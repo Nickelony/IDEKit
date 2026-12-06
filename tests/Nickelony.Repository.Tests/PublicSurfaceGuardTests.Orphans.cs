@@ -258,6 +258,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.FileOperations: WritableFileTreeFileSystemDecorator",
+			"scenario: A host that sends a delete to the recycle bin, or changes any other single operation of its file system, derives from it and overrides that member (FileOperationsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views.FileOperations: DocumentFileOperationMessages",
 			"scenario: A host that translates the failures of its document file system and the refusals of its participant fills this record from its localizer and passes it to both (FileOperationsGuide)."
 		),

@@ -54,5 +54,6 @@ that targets every system, while a call of `Recycle` or `RecycleAsync` outside a
 `Nickelony.Toolkit.FileOperations` keeps the trash seam, `IFileTrash`, and references this package nowhere. A host that
 wants a delete into the recycle bin implements `IFileTrash` itself: its `MoveToTrash` sends the item through
 `ShellRecycleBin.Recycle` and returns the `RecycledPath` of the result as the token, which its `CanRestore` and `Restore` take,
-and its `Restore` needs native code of the system, which neither package supplies. The [file operations
-guide](FileOperationsGuide.md#the-trash) describes the trash and what an undo of a trashed delete refuses.
+and its `Restore` needs native code of the system, which neither package supplies. A host that has no restore overrides
+`Delete` of a `WritableFileTreeFileSystemDecorator` instead, and the delete is a barrier in the undo history. The [file
+operations guide](FileOperationsGuide.md#the-trash) describes the trash and what an undo of a trashed delete refuses.
