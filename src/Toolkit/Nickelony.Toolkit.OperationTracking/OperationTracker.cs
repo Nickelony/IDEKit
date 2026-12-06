@@ -39,7 +39,7 @@ public sealed class OperationTracker
 	/// <summary>Creates a tracker with no operation running.</summary>
 	/// <param name="dispatcher">
 	/// The dispatcher that raises <see cref="OperationChanged"/>, or <see langword="null"/> to raise it on the
-	/// reporting thread.
+	/// reporting thread or on another thread that is already raising earlier events.
 	/// </param>
 	/// <param name="reportFault">
 	/// Receives the exception of a subscriber or of a cancel callback that threw, or <see langword="null"/> to drop it.
@@ -53,6 +53,9 @@ public sealed class OperationTracker
 	/// <summary>Raised after an operation began, reported progress or ended.</summary>
 	/// <remarks>
 	/// With a dispatcher, the event is posted to its thread, so a handler that touches the UI is safe.
+	/// Without one, the event runs on the reporting thread or on another thread that is already raising earlier
+	/// events, in change order, never nested and never twice at once. A begin, report or end from inside a subscriber
+	/// is raised after the event in progress has reached every subscriber.
 	/// The snapshot in the event is the operation at the moment of the change, not at the moment the handler runs.
 	/// </remarks>
 	public event EventHandler<OperationChangedEventArgs>? OperationChanged;

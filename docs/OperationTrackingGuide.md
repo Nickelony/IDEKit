@@ -60,7 +60,9 @@ that reports at a high rate throttles its reports.
 
 - **The events keep the order of the changes.** A surface that applies them in order stays in step.
 - **A dispatcher marshals the event.** With an `IUiDispatcher`, the event is posted to its thread; without one, the
-  calling thread raises it outside the lock of the tracker, unless another thread is already raising the queued events.
+  calling thread raises it outside the lock of the tracker, unless another thread is already raising the queued events,
+  and the thread that is raising raises the later ones too. The event is never nested and never raised twice at once,
+  so a begin, report or end from inside a subscriber is raised after the event in progress has reached every subscriber.
 - **A subscriber that throws changes no operation.** Its exception goes to the fault report of the tracker.
 
 ## Commands
