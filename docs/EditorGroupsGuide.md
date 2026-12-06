@@ -80,8 +80,8 @@ layout.Split(tab, EditorSplitDirection.Right, tag: beside);
 - **A tab moves whole with `MoveToNewGroup`.** It moves the tab itself beside a group on any side, so no tab
   closes and nothing asks about unsaved text.
 - **A group moves whole with `MoveGroup`.** It moves the group, with its tabs, its order of use and its id,
-  beside another group, into another area, or, with a `null` kind, into the strip of its target by the rule of
-  `Move`.
+  beside another group, which may stand in another area. `MergeGroup` folds its tabs into the strip of the
+  target by the rule of `Move`.
 - **`Arrange` reshapes the groups, and a tab closes only where a merge meets a group that shows its document
   already.** An `EditorArrangement` holds an
   `EditorAreaArrangement` for each area. Each area is made of `EditorArrangementNode`s that name a group by

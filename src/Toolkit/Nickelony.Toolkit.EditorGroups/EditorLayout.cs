@@ -618,15 +618,10 @@ public sealed class EditorLayout
 		return area;
 	}
 
-	/// <summary>
-	/// Moves a whole group beside another group, which may stand in another area, or into the strip of that group.
-	/// </summary>
+	/// <summary>Moves a whole group beside another group, which may stand in another area.</summary>
 	/// <param name="group">The group to move, with its tabs, its order of use and its identity.</param>
-	/// <param name="target">The group to move it beside or into.</param>
-	/// <param name="direction">
-	/// Which side of <paramref name="target"/> the group stands on, or <see langword="null"/> to merge its tabs
-	/// into the strip of <paramref name="target"/>.
-	/// </param>
+	/// <param name="target">The group to move it beside.</param>
+	/// <param name="direction">Which side of <paramref name="target"/> the group stands on.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="group"/> or <paramref name="target"/> is <see langword="null"/>.
 	/// </exception>
@@ -634,15 +629,45 @@ public sealed class EditorLayout
 	/// <paramref name="group"/> or <paramref name="target"/> is not a group of this layout.
 	/// </exception>
 	/// <exception cref="InvalidEnumArgumentException">
-	/// <paramref name="direction"/> is not <see langword="null"/> and no member of <see cref="EditorSplitDirection"/>.
+	/// <paramref name="direction"/> is no member of <see cref="EditorSplitDirection"/>.
 	/// </exception>
 	/// <remarks>
 	/// A group that was the whole of a floating area closes the area, and the only group of the main
-	/// area leaves a new empty group behind. A merge follows the rule of <see cref="Move"/>: a tab whose document
-	/// <paramref name="target"/> shows closes, and the others join the end of the strip. Moving a group
-	/// beside itself changes nothing.
+	/// area leaves a new empty group behind. Moving a group beside itself changes nothing. To fold the tabs of a
+	/// group into another strip instead, call <see cref="MergeGroup"/>.
 	/// </remarks>
-	public void MoveGroup(EditorGroup group, EditorGroup target, EditorSplitDirection? direction)
+	public void MoveGroup(EditorGroup group, EditorGroup target, EditorSplitDirection direction)
+	{
+		ArgumentNullException.ThrowIfNull(group);
+		ArgumentNullException.ThrowIfNull(target);
+
+		ValidateGroup(group);
+		ValidateGroup(target);
+		ValidateDirection(direction);
+
+		if (ReferenceEquals(group, target))
+			return;
+
+		PlaceGroupBeside(group, target, direction);
+
+		Publish();
+	}
+
+	/// <summary>Merges the tabs of a group into the strip of another group, and closes the emptied group.</summary>
+	/// <param name="group">The group whose tabs move.</param>
+	/// <param name="target">The group that receives them.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="group"/> or <paramref name="target"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="group"/> or <paramref name="target"/> is not a group of this layout.
+	/// </exception>
+	/// <remarks>
+	/// The merge follows the rule of <see cref="Move"/>: a tab whose document <paramref name="target"/> shows closes,
+	/// and the others join the end of the strip. A group that was the whole of a floating area closes the area, and the
+	/// only group of the main area leaves a new empty group behind. Merging a group into itself changes nothing.
+	/// </remarks>
+	public void MergeGroup(EditorGroup group, EditorGroup target)
 	{
 		ArgumentNullException.ThrowIfNull(group);
 		ArgumentNullException.ThrowIfNull(target);
@@ -650,16 +675,20 @@ public sealed class EditorLayout
 		ValidateGroup(group);
 		ValidateGroup(target);
 
-		if (direction is { } side)
-			ValidateDirection(side);
-
 		if (ReferenceEquals(group, target))
 			return;
 
-		if (direction is { } place)
-			PlaceGroupBeside(group, target, place);
+		bool wasActive = ReferenceEquals(ActiveGroup, group);
+		EditorTab? shown = MergeTabs(group, target);
+
+		if (wasActive && shown is not null)
+			Show(target, shown);
 		else
-			MergeGroup(group, target);
+			EnsureActive(target);
+
+		RemoveEmptyGroup(group);
+
+		_isChanged = true;
 
 		Publish();
 	}
@@ -1303,21 +1332,6 @@ public sealed class EditorLayout
 		EditorTree.InsertBeside(area: target.Area, target, node: group, direction);
 
 		group.Area = target.Area;
-	}
-
-	private void MergeGroup(EditorGroup group, EditorGroup target)
-	{
-		bool wasActive = ReferenceEquals(ActiveGroup, group);
-		EditorTab? shown = MergeTabs(group, target);
-
-		if (wasActive && shown is not null)
-			Show(target, shown);
-		else
-			EnsureActive(target);
-
-		RemoveEmptyGroup(group);
-
-		_isChanged = true;
 	}
 
 	// Moves the tabs of a group into another by the rule of Move, and returns the tab of the target that stands for the one the source showed.

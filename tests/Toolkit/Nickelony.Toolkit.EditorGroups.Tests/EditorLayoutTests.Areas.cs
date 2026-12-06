@@ -452,7 +452,7 @@ public sealed partial class EditorLayoutTests
 	}
 
 	[TestMethod]
-	public void MoveGroup_WithNoDirection_MergesTheTabsByTheRuleOfMove()
+	public void MergeGroup_MergesTheTabsByTheRuleOfMove()
 	{
 		var layout = new EditorLayout();
 
@@ -473,7 +473,7 @@ public sealed partial class EditorLayoutTests
 		layout.TabClosed += (_, e) => closed.Add(e);
 		layout.Activate(c);
 
-		layout.MoveGroup(a2.Group!, a.Group!, direction: null);
+		layout.MergeGroup(a2.Group!, a.Group!);
 
 		Assert.AreSame(layout.MainArea.Root, a.Group, "The group that merged left the layout.");
 		Assert.AreEqual("x y a b c", Names(a.Group!));
@@ -496,7 +496,7 @@ public sealed partial class EditorLayoutTests
 		layout.Changed += (_, _) => changed++;
 
 		layout.MoveGroup(a.Group!, a.Group!, EditorSplitDirection.Right);
-		layout.MoveGroup(a.Group!, a.Group!, direction: null);
+		layout.MergeGroup(a.Group!, a.Group!);
 
 		Assert.AreEqual(0, changed);
 		Assert.AreSame(a.Group, layout.MainArea.Root);
@@ -559,6 +559,8 @@ public sealed partial class EditorLayoutTests
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Float(foreign));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveGroup(a.Group!, foreign.Group!, EditorSplitDirection.Right));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveGroup(stale, a.Group!, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.MergeGroup(a.Group!, foreign.Group!));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.MergeGroup(stale, a.Group!));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveToNewGroup(b, foreign.Group!, EditorSplitDirection.Right));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveToNewGroup(foreign, a.Group!, EditorSplitDirection.Right));
 		Assert.ThrowsExactly<System.ComponentModel.InvalidEnumArgumentException>(() => layout.MoveToNewGroup(b, a.Group!, (EditorSplitDirection)9));
@@ -567,6 +569,8 @@ public sealed partial class EditorLayoutTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Float((EditorGroup)null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveGroup(null!, a.Group!, EditorSplitDirection.Right));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveGroup(a.Group!, null!, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MergeGroup(null!, a.Group!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MergeGroup(a.Group!, null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveToNewGroup(null!, a.Group!, EditorSplitDirection.Right));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveToNewGroup(b, null!, EditorSplitDirection.Right));
 	}

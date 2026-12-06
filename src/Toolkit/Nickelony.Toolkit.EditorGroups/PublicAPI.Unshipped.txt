@@ -86,8 +86,9 @@ Nickelony.Toolkit.EditorGroups.EditorLayout.FloatingAreas.get -> System.Collecti
 Nickelony.Toolkit.EditorGroups.EditorLayout.Groups.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorGroup!>!
 Nickelony.Toolkit.EditorGroups.EditorLayout.KeepOpen(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
 Nickelony.Toolkit.EditorGroups.EditorLayout.MainArea.get -> Nickelony.Toolkit.EditorGroups.EditorArea!
+Nickelony.Toolkit.EditorGroups.EditorLayout.MergeGroup(Nickelony.Toolkit.EditorGroups.EditorGroup! group, Nickelony.Toolkit.EditorGroups.EditorGroup! target) -> void
 Nickelony.Toolkit.EditorGroups.EditorLayout.Move(Nickelony.Toolkit.EditorGroups.EditorTab! tab, Nickelony.Toolkit.EditorGroups.EditorGroup! group, int? index = null) -> void
-Nickelony.Toolkit.EditorGroups.EditorLayout.MoveGroup(Nickelony.Toolkit.EditorGroups.EditorGroup! group, Nickelony.Toolkit.EditorGroups.EditorGroup! target, Nickelony.Toolkit.EditorGroups.EditorSplitDirection? direction) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.MoveGroup(Nickelony.Toolkit.EditorGroups.EditorGroup! group, Nickelony.Toolkit.EditorGroups.EditorGroup! target, Nickelony.Toolkit.EditorGroups.EditorSplitDirection direction) -> void
 Nickelony.Toolkit.EditorGroups.EditorLayout.MoveToNewGroup(Nickelony.Toolkit.EditorGroups.EditorTab! tab, Nickelony.Toolkit.EditorGroups.EditorGroup! beside, Nickelony.Toolkit.EditorGroups.EditorSplitDirection direction) -> Nickelony.Toolkit.EditorGroups.EditorGroup!
 Nickelony.Toolkit.EditorGroups.EditorLayout.Open(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, object? tag = null, Nickelony.Toolkit.EditorGroups.EditorGroup? group = null, bool activate = true, int? index = null, bool isPreview = false) -> Nickelony.Toolkit.EditorGroups.EditorTab!
 Nickelony.Toolkit.EditorGroups.EditorLayout.OpenBeside(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.Toolkit.EditorGroups.EditorGroup! beside, Nickelony.Toolkit.EditorGroups.EditorSplitDirection direction, object? tag = null, bool activate = true, bool isPreview = false) -> Nickelony.Toolkit.EditorGroups.EditorTab!
