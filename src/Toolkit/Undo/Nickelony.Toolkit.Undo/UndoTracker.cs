@@ -38,7 +38,8 @@ public sealed class UndoTracker
 	/// Receives the exception of an entry whose disposal or merge threw, and of a handler of
 	/// <see cref="RunCompleted"/>, <see cref="ActiveHistoryChanged"/> or <see cref="UndoHistory.Changed"/> that threw,
 	/// on the thread that ran it; the tracker contains the fault and goes on. A <see langword="null"/> action drops
-	/// the fault.
+	/// the fault. An action that itself throws is not contained, so its exception reaches the caller of the operation
+	/// that raised the fault.
 	/// </param>
 	public UndoTracker(UndoTrackerOptions? options = null, Action<Exception>? reportFault = null)
 	{

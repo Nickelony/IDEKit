@@ -39,6 +39,12 @@ public sealed class SurfaceCommand : SurfaceEntry
 	}
 
 	/// <summary>Raised after the title, the shortcut, the availability or the checked state changed.</summary>
+	/// <remarks>
+	/// It is raised once for each refresh that changed one of them, on the thread that refreshed, which for a state
+	/// notice is the thread of the dispatcher of the runner, or the thread that raised the notice when the runner has
+	/// none. A handler that throws is contained and reported to <c>reportFault</c> of the surface, so it reaches neither
+	/// the code that refreshed nor the handlers after it.
+	/// </remarks>
 	public event EventHandler? Changed;
 
 	/// <summary>The id of the command that the item runs.</summary>

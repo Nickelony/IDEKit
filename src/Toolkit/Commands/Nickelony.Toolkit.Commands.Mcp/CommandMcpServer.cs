@@ -93,7 +93,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// <c>_ =&gt; true</c> in host code. A delegate that throws ends that call as <c>Failed</c> and exposes nothing.
 	/// </param>
 	/// <param name="options">
-	/// The choices of the server, or <see langword="null"/> for <see cref="CommandMcpServerOptions.Default"/>.
+	/// The choices of the server, which set <see cref="CommandMcpServerOptions.ApproveAsync"/> or
+	/// <see cref="CommandMcpServerOptions.ApproveEveryRun"/>. <see langword="null"/> stands for
+	/// <see cref="CommandMcpServerOptions.Default"/>, which sets neither, so a call without options throws.
 	/// </param>
 	/// <param name="logger">
 	/// The logger that records connections and refusals, or <see langword="null"/> for none.

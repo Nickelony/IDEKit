@@ -92,7 +92,9 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 
 		JsonSettingsSaveResult save = await _store.SaveAsync(document, cancellationToken).ConfigureAwait(false);
 
-		cancellationToken.ThrowIfCancellationRequested();
+		// A token canceled after the file was written leaves a save that took effect, so only the outcome of a canceled save throws.
+		if (save.Outcome is JsonSettingsSaveOutcome.Canceled)
+			throw new OperationCanceledException(cancellationToken);
 
 		return save.Outcome is JsonSettingsSaveOutcome.Saved or JsonSettingsSaveOutcome.Merged;
 	}

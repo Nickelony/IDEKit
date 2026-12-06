@@ -799,7 +799,7 @@ public sealed class JsonSettingsStore<T>
 		{
 			return (new JsonSettingsLoadResult<T>(JsonSettingsLoadOutcome.Missing, CreateNormalizedDefaults()), null);
 		}
-		catch (OversizedFileException exception)
+		catch (InvalidDataException exception)
 		{
 			return (RejectedLoad(exception.Message, exception), null);
 		}
@@ -855,7 +855,7 @@ public sealed class JsonSettingsStore<T>
 		long length = RandomAccess.GetLength(handle);
 
 		if (length > MaxDocumentBytes)
-			throw new OversizedFileException($"The file holds {length} bytes, which is past the {MaxDocumentBytes} bytes that a settings file may hold.");
+			throw new InvalidDataException($"The file holds {length} bytes, which is past the {MaxDocumentBytes} bytes that a settings file may hold.");
 
 		byte[] buffer = new byte[length];
 		int total = 0;
@@ -898,9 +898,6 @@ public sealed class JsonSettingsStore<T>
 
 	private T CreateNormalizedDefaults() =>
 		Normalize(_createDefaults() ?? throw new InvalidOperationException("The function that creates the defaults returned null."));
-
-	// A file past the bound is content that no document can be read from, which a load rejects, and no I/O failure that a later load may not meet.
-	private sealed class OversizedFileException(string message) : IOException(message);
 
 	private sealed record SaveCoreResult(JsonSettingsSaveResult Result, JsonSettingsLoadResult<T>? Reload = null);
 

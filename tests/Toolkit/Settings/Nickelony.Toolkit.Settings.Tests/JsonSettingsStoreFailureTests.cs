@@ -123,7 +123,7 @@ public sealed class JsonSettingsStoreFailureTests
 		JsonSettingsLoadResult<FakeSettings> load = await CreateStore(path).LoadAsync(Token);
 
 		Assert.AreEqual(JsonSettingsLoadOutcome.Rejected, load.Outcome);
-		Assert.IsInstanceOfType<IOException>(load.Exception);
+		Assert.IsInstanceOfType<InvalidDataException>(load.Exception, "A rejected load never carries an I/O exception, which only a failed load does.");
 	}
 
 	[TestMethod]

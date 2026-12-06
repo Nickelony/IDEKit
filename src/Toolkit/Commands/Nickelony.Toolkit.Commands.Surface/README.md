@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references `Nickelony.Toolkit.Commands` and no key-binding, UI-toolkit or `CodeKit` package. The shortcut text and the translated titles are hooks, so a host joins the surface to its key bindings and its translations in one line each. `Nickelony.Toolkit.Commands.Surface.Wpf` and `Nickelony.Toolkit.Commands.Surface.Avalonia` write the model as controls.
+The package references `Nickelony.Toolkit.Commands` and `Nickelony.Toolkit.AsyncCoordination`, which contains the faults of its events, and no key-binding, UI-toolkit or `CodeKit` package. The shortcut text and the translated titles are hooks, so a host joins the surface to its key bindings and its translations in one line each. `Nickelony.Toolkit.Commands.Surface.Wpf` and `Nickelony.Toolkit.Commands.Surface.Avalonia` write the model as controls.
 
 ## Getting started
 

@@ -379,7 +379,9 @@ internal sealed partial class SampleCommands : IDisposable
 	}
 
 	// A keybindings.json that the store cannot read or that the service rejects, such as one of another schema version or with two commands on one
-	// chord, leaves the catalog defaults in force. The store then refuses every save, so the file stays as the user wrote it.
+	// chord, leaves the catalog defaults in force. The store then refuses every save, so the file stays as the user wrote it. The sample reads the
+	// file once and never calls ReloadAsync, so it rejects a file that is locked at startup for the whole session; a host that reloads rejects only
+	// an InvalidDataException and lets a later ReloadAsync read a file that is free again.
 	private SampleKeyBindings CreateKeyBindings(SampleFiles files)
 	{
 		var overridesStore = JsonKeyBindingOverrideStore.Create(files.KeyBindingsPath);

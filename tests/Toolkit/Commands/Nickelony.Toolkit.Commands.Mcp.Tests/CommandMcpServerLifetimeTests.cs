@@ -62,7 +62,11 @@ public sealed class CommandMcpServerLifetimeTests
 	public void Start_AnInvalidName_Throws(string name)
 	{
 		var runner = new CommandRunner(new CommandCatalog([]));
-		Assert.ThrowsExactly<ArgumentException>(() => CommandMcpServer.Start(name, runner, _ => true));
+		var options = new CommandMcpServerOptions { ApproveEveryRun = true };
+
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => CommandMcpServer.Start(name, runner, _ => true, options));
+
+		Assert.AreEqual("name", exception.ParamName);
 	}
 
 	[TestMethod]
