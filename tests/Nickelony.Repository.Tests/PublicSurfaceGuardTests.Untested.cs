@@ -6,7 +6,6 @@ public sealed partial class PublicSurfaceGuardTests
 	private static readonly AllowList s_untestedTypes = new(
 		"untested public types",
 		("CodeKit.Editor: IDocumentFormatterService", "The contract of DocumentFormatterService, whose suites drive the implementation."),
-		("CodeKit.Text: ITextEditVersionSource", "The read half of ITextEditVersionTarget, which TextEditTargetVersionContractTests pins."),
 		("CodeKit.Markdown: MarkdownListItemPlan", "An item of a list plan, which the planner suites read through the list plan that holds it."),
 		("CodeKit.Markdown: MarkdownTableRowPlan", "A row of a table plan, which the planner suites read through the table plan that holds it.")
 	);

@@ -58,6 +58,13 @@ public sealed class TextEditTargetVersionContractTests
 	}
 
 	[TestMethod]
+	public void TheVersionSource_OffersTheObservingReadOnly()
+	{
+		Assert.IsNull(typeof(ITextEditVersionSource).GetProperty("Version"), "A stamp that nothing observes detects nothing, so the interface has one read.");
+		Assert.IsNotNull(typeof(ITextEditVersionSource).GetMethod(nameof(ITextEditVersionSource.CaptureVersion)));
+	}
+
+	[TestMethod]
 	public void TryApply_NullEdits_Throws()
 	{
 		var target = new StampedTextEditTarget("abcdef");
