@@ -617,6 +617,93 @@ public sealed class CodeLensControllerTests
 	}
 
 	[TestMethod]
+	public void RunAsync_CanceledByTheCallerWhileTheHostRuns_CancelsTheTask()
+	{
+		using var host = new Host { RunGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+		using CodeLensController controller = host.Create();
+		using var cancellation = new CancellationTokenSource();
+
+		Task<bool> run = controller.RunAsync(Titled(), cancellation.Token);
+
+		cancellation.Cancel();
+		host.Dispatcher.PumpUntil(() => run.IsCompleted);
+
+		Assert.IsTrue(run.IsCanceled);
+		Assert.IsTrue(Assert.ContainsSingle(host.RunTokens).IsCancellationRequested);
+	}
+
+	[TestMethod]
+	public void RunAsync_CanceledByTheCallerWhileTheLensResolves_CancelsTheTask()
+	{
+		using var host = new Host();
+		using CodeLensController controller = host.Create();
+		using var cancellation = new CancellationTokenSource();
+
+		host.Provider.ResolveGate = new TaskCompletionSource();
+		host.Provider.ResolveObservesToken = true;
+
+		Task<bool> run = controller.RunAsync(new CodeLens(new TextRange(15, 0)), cancellation.Token);
+
+		cancellation.Cancel();
+		host.Dispatcher.PumpUntil(() => run.IsCompleted);
+
+		Assert.IsTrue(run.IsCanceled);
+		Assert.IsTrue(Assert.ContainsSingle(host.Provider.ResolveTokens).IsCancellationRequested);
+		Assert.IsEmpty(host.Run);
+	}
+
+	[TestMethod]
+	public void RunAsync_CanceledBeforeTheCall_CancelsTheTaskAndResolvesAndRunsNothing()
+	{
+		using var host = new Host();
+		using CodeLensController controller = host.Create();
+
+		Task<bool> run = controller.RunAsync(new CodeLens(new TextRange(15, 0)), new CancellationToken(canceled: true));
+
+		Assert.IsTrue(run.IsCanceled);
+		Assert.IsEmpty(host.Provider.Resolved);
+		Assert.IsEmpty(host.Run);
+	}
+
+	[TestMethod]
+	public void RunAsync_DisposedWhileTheHostRuns_CancelsTheHostTokenAndReportsFalse()
+	{
+		using var host = new Host { RunGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+		CodeLensController controller = host.Create();
+		using var cancellation = new CancellationTokenSource();
+
+		Task<bool> run = controller.RunAsync(Titled(), cancellation.Token);
+
+		controller.Dispose();
+		host.Dispatcher.PumpUntil(() => run.IsCompleted);
+
+		Assert.IsTrue(Assert.ContainsSingle(host.RunTokens).IsCancellationRequested);
+		Assert.IsTrue(run.IsCompletedSuccessfully);
+		Assert.IsFalse(run.Result);
+		Assert.IsFalse(cancellation.IsCancellationRequested);
+	}
+
+	[TestMethod]
+	public void RunAsync_DisposedWhileTheLensResolves_CancelsTheResolveAndReportsFalse()
+	{
+		using var host = new Host();
+		CodeLensController controller = host.Create();
+
+		host.Provider.ResolveGate = new TaskCompletionSource();
+		host.Provider.ResolveObservesToken = true;
+
+		Task<bool> run = controller.RunAsync(new CodeLens(new TextRange(15, 0)), TestContext.CancellationToken);
+
+		controller.Dispose();
+		host.Dispatcher.PumpUntil(() => run.IsCompleted);
+
+		Assert.IsTrue(Assert.ContainsSingle(host.Provider.ResolveTokens).IsCancellationRequested);
+		Assert.IsTrue(run.IsCompletedSuccessfully);
+		Assert.IsFalse(run.Result);
+		Assert.IsEmpty(host.Run);
+	}
+
+	[TestMethod]
 	public void HandleDocumentReplaced_RemovesTheLenses_RetiresTheController_AndDisposeDetachesOnce()
 	{
 		using var host = new Host();
@@ -779,6 +866,9 @@ public sealed class CodeLensControllerTests
 
 		internal TaskCompletionSource? ResolveGate { get; set; }
 
+		// Whether a resolve call that waits for its gate stops when its token is canceled, as a server request does.
+		internal bool ResolveObservesToken { get; set; }
+
 		internal IReadOnlyList<CodeLens>? Answer { get; set; } = [];
 
 		internal Exception? Failure { get; set; }
@@ -832,7 +922,20 @@ public sealed class CodeLensControllerTests
 
 			CodeLens resolved = new(lens.Range, $"resolved {lens.Range.Offset}", new CodeActionCommand("resolved", "show.references"));
 
-			return ResolveGate is { } gate ? gate.Task.ContinueWith(_ => resolved, TaskScheduler.Default) : Task.FromResult(resolved);
+			if (ResolveGate is not { } gate)
+				return Task.FromResult(resolved);
+
+			if (ResolveObservesToken)
+				return ResolveObservingAsync(gate.Task, resolved, cancellationToken);
+
+			return gate.Task.ContinueWith(_ => resolved, TaskScheduler.Default);
+		}
+
+		private static async Task<CodeLens> ResolveObservingAsync(Task gate, CodeLens resolved, CancellationToken cancellationToken)
+		{
+			await gate.WaitAsync(cancellationToken).ConfigureAwait(true);
+
+			return resolved;
 		}
 	}
 
@@ -853,6 +956,11 @@ public sealed class CodeLensControllerTests
 
 		internal List<CodeActionCommand> Run { get; } = [];
 
+		internal List<CancellationToken> RunTokens { get; } = [];
+
+		// A host run that waits until the test completes it, and stops when its token is canceled.
+		internal TaskCompletionSource? RunGate { get; set; }
+
 		internal Exception? ShowFailure { get; init; }
 
 		internal int DetachCount { get; private set; }
@@ -872,10 +980,15 @@ public sealed class CodeLensControllerTests
 						throw failure;
 				},
 
-				TryRunAsync = (command, _) =>
+				TryRunAsync = async (command, token) =>
 				{
 					Run.Add(command);
-					return Task.FromResult(true);
+					RunTokens.Add(token);
+
+					if (RunGate is { } gate)
+						await gate.Task.WaitAsync(token).ConfigureAwait(true);
+
+					return true;
 				},
 
 				Detach = () => DetachCount++,

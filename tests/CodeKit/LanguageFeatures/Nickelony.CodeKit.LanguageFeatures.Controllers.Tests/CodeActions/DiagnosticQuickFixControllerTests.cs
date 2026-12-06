@@ -132,15 +132,63 @@ public sealed class DiagnosticQuickFixControllerTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_CanceledToken_ReturnsFalse()
+	public void RequestAsync_TokenCanceledBeforeTheCall_CancelsTheTaskAndPinsNothing()
 	{
 		using var host = new QuickFixHost { Answer = static (_, _) => OneFix("Remove it") };
 		using DiagnosticQuickFixController controller = host.CreateController();
+
+		Task<bool> request = controller.RequestAsync(s_second, new CancellationToken(canceled: true));
+
+		Assert.IsTrue(request.IsCanceled);
+		Assert.IsEmpty(host.Requests);
+		Assert.IsFalse(controller.Controller.HasActions);
+	}
+
+	[TestMethod]
+	public void RequestAsync_TokenCanceledWhileTheProviderWorks_CancelsTheTaskAndPublishesNothing()
+	{
+		using var host = new QuickFixHost();
+		using DiagnosticQuickFixController controller = host.CreateController();
 		using var source = new CancellationTokenSource();
 
+		var answer = new TaskCompletionSource<IReadOnlyList<CodeAction>>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		host.Answer = (_, _) => answer.Task;
+
+		Task<bool> request = controller.RequestAsync(s_second, source.Token);
+
+		host.Dispatcher.PumpUntil(() => host.Requests.Count == 1);
 		source.Cancel();
 
-		Assert.IsFalse(host.Run(controller.RequestAsync(s_second, source.Token)));
+		// A provider that ignores the token answers anyway, and the canceled request publishes nothing.
+		answer.SetResult([new CodeAction("Remove it", kind: "quickfix")]);
+		host.Dispatcher.PumpUntil(() => request.IsCompleted);
+
+		Assert.IsTrue(request.IsCanceled);
+		Assert.IsFalse(controller.Controller.HasActions);
+	}
+
+	[TestMethod]
+	public void RequestAsync_SupersededByANewerDiagnosticWhileTheTokenIsLive_ReturnsFalse()
+	{
+		using var host = new QuickFixHost();
+		using DiagnosticQuickFixController controller = host.CreateController();
+		using var source = new CancellationTokenSource();
+
+		var first = new TaskCompletionSource<IReadOnlyList<CodeAction>>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		host.Answer = (request, _) => request.Range.Offset == s_second.Range.Offset ? first.Task : OneFix("Add it");
+
+		Task<bool> older = controller.RequestAsync(s_second, source.Token);
+
+		host.Dispatcher.PumpUntil(() => host.Requests.Count == 1);
+
+		Assert.IsTrue(host.Run(controller.RequestAsync(s_third)));
+
+		first.SetResult([new CodeAction("Remove it", kind: "quickfix")]);
+
+		Assert.IsFalse(host.Run(older));
+		Assert.AreEqual("Add it", controller.Controller.Actions.Single().Title);
 	}
 
 	[TestMethod]

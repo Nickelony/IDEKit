@@ -162,18 +162,30 @@ public sealed partial class HoverController : IDisposable
 	/// Requests hover content for the document offset under the pointer, then shows it or a diagnostic,
 	/// or hides the popup when there is nothing to show.
 	/// </summary>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// A task that completes after the evaluation concluded; a contained failure is logged instead of faulting it.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the controller's dispatcher thread; the returned task faults.
 	/// </exception>
-	public async Task RequestAsync()
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the request ran; the returned task is canceled
+	/// and the evaluation makes no display decision for the canceled request.
+	/// </exception>
+	/// <remarks>
+	/// Only the cancellation of <paramref name="cancellationToken"/> propagates. A request that a newer evaluation superseded,
+	/// <see cref="CancelInFlightRequest"/> and the disposal of the controller end the task normally.
+	/// </remarks>
+	public async Task RequestAsync(CancellationToken cancellationToken = default)
 	{
 		if (_lifetime.IsDisposed)
 			return;
 
 		_dispatcher.VerifyAccess();
+
+		// A token that is canceled before the call leaves the request in flight and the popup as they are.
+		cancellationToken.ThrowIfCancellationRequested();
 
 		int? hoveredOffset = null;
 		HoverDecision decision = default;
@@ -241,10 +253,10 @@ public sealed partial class HoverController : IDisposable
 			// after the provider's await, which can resume on a thread-pool thread, so the pointer resolution and the host display callback marshal to the owner's thread.
 			
 			// The failure callback runs only while this request owns the slot, so a superseded failure neither reaches the host nor replaces the newer display decision.
-			await _lifetime
+			RequestOutcome outcome = await _lifetime
 				.RunAsync(
 					state: requestState,
-					computeAsync: (_, cancellationToken) => provider.GetHoverAsync(request, cancellationToken),
+					computeAsync: (_, requestToken) => provider.GetHoverAsync(request, requestToken),
 					apply: hoverInfo => _dispatcher.Invoke(() => ShowCompletedHover(requestState, hoveredOffset.Value, hoverInfo)),
 
 					onFailure: exception =>
@@ -252,16 +264,23 @@ public sealed partial class HoverController : IDisposable
 						failureReported = true;
 						LogHoverRequestFailed(_logger, exception);
 						ApplyRequestFailure(requestState, hoveredOffset.Value);
-					}
+					},
+
+					cancellationToken: cancellationToken
 				)
 				.ConfigureAwait(true);
+
+			// The lifetime reports a canceled caller token as Canceled, like CancelInFlightRequest, which only the token tells apart. The token of
+			// the caller propagates (C21), and the rest of the cancellations stay contained (C7).
+			if (outcome == RequestOutcome.Canceled && !_lifetime.IsDisposed)
+				cancellationToken.ThrowIfCancellationRequested();
 		}
-		catch (OperationCanceledException)
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
 		{
 			// A superseded hover request reports cancellation, not a failure; the superseding evaluation applies
 			// its own display decision.
 		}
-		catch (Exception exception)
+		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
 			if (_lifetime.IsDisposed || failureReported)
 				return;

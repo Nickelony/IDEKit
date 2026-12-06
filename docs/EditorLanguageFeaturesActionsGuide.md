@@ -169,8 +169,9 @@ the selection and the document of the editor, and runs the controller on the edi
 `CodeActionPresenter` shows the controller's actions in the text area. Its `Margin` renders the indicator, and
 `TryOpenMenu` opens the themed menu at the indicator line. Add the margin to the editor's left margins. Editor
 context changes schedule requests on their own. `RequestAsync` covers provider state that changed without a
-caret move, for example new diagnostics, and it supersedes any scheduled or outstanding request. The host key
-gesture (Ctrl+.) calls `TryOpenMenu`.
+caret move, for example new diagnostics, and it supersedes any scheduled or outstanding request. The cancellation
+of the token that the caller passes to `RequestAsync` ends its task as canceled, while a request that a newer one
+superseded completes normally. The host key gesture (Ctrl+.) calls `TryOpenMenu`.
 
 The published snapshot is readable through `Actions`. The menu opens from the presenter in these ways:
 
@@ -186,6 +187,10 @@ The published snapshot is readable through `Actions`. The menu opens from the pr
 An action with `Children` is a submenu. The default menu shows its children as a nested menu, and choosing the
 submenu runs nothing. Only an action without children reaches the apply-edit hook, so `RunAsync` ends
 with `NotResolved` for a submenu.
+
+`RunAsync(action, cancellationToken)` links the token with the lifetime of the controller for the resolver, the
+apply-edit hook and the command runner, so the caller's token and the disposal of the controller cancel them. A run
+that either stopped ends with `CodeActionRunOutcome.Canceled`, also when the token was canceled before the call.
 
 A replacement `ICodeActionMenu` shows the children the same way and invokes its callback only for an action
 that has none. It may call the callback from any thread, because the presenter runs the action on the thread
@@ -291,5 +296,8 @@ using var hoverPopup = new HoverPresenter(
   menu without a line, because no caret line belongs to these actions.
 - A newer request supersedes the one in flight: the older task completes with `false`, so a row never shows
   for a diagnostic the popup has left.
+- The cancellation of the token that the caller passes to `RequestAsync` ends the task as canceled instead, and a
+  token that was canceled before the call pins nothing. The hover row ignores that end, because the token is the
+  one the presenter cancels when the popup changes content or closes.
 - A fix that the provider offers without an edit is resolved when the user chooses it, and its command runs
   after the edit, as for the actions of the caret.

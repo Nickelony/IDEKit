@@ -302,13 +302,26 @@ normative contract for request coordination. This section is an orientation, not
   - `InvalidateRequests` rejects results without canceling.
   - `Dismiss` does each of those, then invokes the host dismiss callback.
   - `RequestAsync` reports `true` when it published a presentation, and `false` when the request was
-    superseded, canceled, dismissed, or failed.
+    superseded, canceled by `CancelInFlightRequest` or `Dismiss`, dismissed, or failed.
   - `SignatureHelpControllerOptions` configures navigation and timing.
 
 Each controller owns an internal request lifetime built on `LatestRequestGate`, from
 `Nickelony.Toolkit.AsyncCoordination`. The gate cancels the superseded request's token and rejects its result,
 so a provider that ignores cancellation cannot publish a canceled decision. A request that starts after
 disposal calls no provider. Disposal cancels the request in flight without superseding it.
+
+The request and run members of the controllers take a `CancellationToken` as their last parameter, and one rule
+covers it. The cancellation of the token that the caller passes propagates, as the cancellation of any other
+asynchronous operation does: `RequestAsync` of `HoverController`, `CompletionController`, `SignatureHelpController`,
+`CodeActionController` and `DiagnosticQuickFixController`, `OpenAsync` of `DocumentLinkController`, `RunAsync` of
+`CodeLensController` and `GetPresentationsAsync` of `DocumentColorController` end their task as canceled, also for a
+token that was canceled before the call, which leaves the state and the request in flight alone. A member that
+reports an outcome returns the outcome instead: `CodeActionController.RunAsync` reports
+`CodeActionRunOutcome.Canceled`. The controller contains the other cancellations of its own requests: a request that a
+newer request superseded, `CancelInFlightRequest`, a dismissal and the disposal complete normally with the
+result that the member documents for them, and `Dispose` cancels the resolve and the host call of a running
+`CodeLensController.RunAsync`, `DocumentLinkController.OpenAsync` and `CodeActionController.RunAsync`, and the
+presenter of a running `DocumentColorController.GetPresentationsAsync`.
 
 Provider failures follow one convention across the controllers. A failure of a provider call or a host hook
 inside a controller-owned pipeline is contained and logged through the controller's logger, and the operation

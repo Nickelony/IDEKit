@@ -160,13 +160,19 @@ public sealed partial class DocumentLinkController : IDisposable
 	/// Opens the target of a link the user chose through <see cref="DocumentLinkControllerHooks.TryOpenAsync"/>.
 	/// </summary>
 	/// <param name="link">A link the provider listed.</param>
-	/// <param name="cancellationToken">A token that can cancel the resolution and the opening.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel the resolution and the opening. The resolver and the host hook receive it linked with the controller's
+	/// lifetime, so <see cref="Dispose"/> cancels a running resolve and a running host call too.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the host opened the target; <see langword="false"/> when the link has no target,
-	/// the host did not open it, or the controller is disposed.
+	/// the host did not open it, or the controller is disposed, also while the resolve or the host call ran.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="link"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the opening ended; the returned task is canceled.
+	/// </exception>
 	/// <remarks>
 	/// A link without a target is resolved first, when the provider implements <see cref="IDocumentLinkResolver"/>.
 	/// The opening works after <see cref="HandleDocumentReplaced"/>, because the target does not depend on the text.
@@ -181,12 +187,25 @@ public sealed partial class DocumentLinkController : IDisposable
 
 		_dispatcher.VerifyAccess();
 
-		DocumentLink resolved =
-			link.Target is null && _provider is IDocumentLinkResolver resolver
-				? await resolver.ResolveAsync(link, cancellationToken).ConfigureAwait(true)
-				: link;
+		cancellationToken.ThrowIfCancellationRequested();
 
-		return resolved.Target is { } target && !_lifetime.IsDisposed && await _tryOpenAsync(target, cancellationToken).ConfigureAwait(true);
+		using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.LifetimeToken);
+		CancellationToken openToken = linkedCancellation.Token;
+
+		try
+		{
+			DocumentLink resolved =
+				link.Target is null && _provider is IDocumentLinkResolver resolver
+					? await resolver.ResolveAsync(link, openToken).ConfigureAwait(true)
+					: link;
+
+			return resolved.Target is { } target && !_lifetime.IsDisposed && await _tryOpenAsync(target, openToken).ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (_lifetime.IsDisposed && !cancellationToken.IsCancellationRequested)
+		{
+			// The disposal canceled the resolve or the host call, and the owner that is gone has nothing left to open.
+			return false;
+		}
 	}
 
 	/// <summary>

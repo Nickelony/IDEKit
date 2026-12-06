@@ -125,9 +125,6 @@ public static partial class CodeLensControllerFactory
 		CodeLensController? controller = null;
 		TextDocument? document = null;
 
-		// Canceled by Detach, so a command that still runs when the controller is disposed stops with it.
-		var lifetime = new CancellationTokenSource();
-
 		void HandleTextChanged(object? sender, EventArgs e) => controller?.HandleTextChanged();
 
 		void HandleVisualLinesChanged(object? sender, EventArgs e) => controller?.HandleViewportChanged();
@@ -156,11 +153,11 @@ public static partial class CodeLensControllerFactory
 			try
 			{
 				if (controller is not null)
-					await controller.RunAsync(e.Lens, lifetime.Token).ConfigureAwait(true);
+					await controller.RunAsync(e.Lens).ConfigureAwait(true);
 			}
 			catch (OperationCanceledException)
 			{
-				// The host's runner gave up, or the controller was disposed while the command ran; neither is a failure to report.
+				// The host's runner gave up; that is not a failure to report. The controller returns false when its disposal stopped the command.
 			}
 			catch (Exception exception)
 			{
@@ -175,19 +172,10 @@ public static partial class CodeLensControllerFactory
 			generator.LensActivated -= HandleLensActivated;
 			textView.VisualLinesChanged -= HandleVisualLinesChanged;
 
-			try
-			{
-				Attach(null);
+			Attach(null);
 
-				textView.ElementGenerators.Remove(generator);
-				textView.Redraw();
-			}
-			finally
-			{
-				// Canceled last and not disposed: a registration of the host that throws on cancellation must not skip the removal above, a click that
-				// still runs holds the token, and the source owns no timer or wait handle.
-				lifetime.Cancel();
-			}
+			textView.ElementGenerators.Remove(generator);
+			textView.Redraw();
 		}
 
 		var hooks = new CodeLensControllerHooks

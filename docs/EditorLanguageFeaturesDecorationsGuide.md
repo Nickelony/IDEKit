@@ -270,7 +270,9 @@ generator!.ColorActivated += async (_, e) =>
   answer removes them. `IsEnabled` turns the swatches off and on without losing the controller.
 - `GetPresentationsAsync` asks for the presentations of a listed color, or of the color a host's picker chose
   when it passes `replacement`. It answers an empty list when the document changed since the colors on show
-  were listed.
+  were listed. The token it takes reaches the presenter, linked with the lifetime of the controller: the
+  cancellation of the caller's token ends the task as canceled, and disposing the controller cancels the presenter
+  and answers an empty list.
 - The presenter is the `PresentationProvider` of `DocumentColorControllerOptions` when the host sets it, and the
   color provider otherwise, when that one implements `IColorPresentationProvider`. A host that keeps the colors
   and the presentations in separate providers sets the option, and it wins over the color provider.

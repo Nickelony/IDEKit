@@ -185,15 +185,20 @@ public sealed partial class SignatureHelpController : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// A task that reports <see langword="true"/>
-	/// when the request published a presentation, and <see langword="false"/> when it was superseded, canceled,
+	/// when the request published a presentation, and <see langword="false"/> when it was superseded, canceled by
+	/// <see cref="CancelInFlightRequest"/>, <see cref="Dismiss"/> or the disposal of the controller,
 	/// dismissed (a provider result of <see langword="null"/>), failed, or produced no popup. It never faults,
 	/// because the controller contains and logs provider failures.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the request ran; the returned task is canceled.
+	/// </exception>
 	/// <remarks>
 	/// Starting the request cancels the previous request's token and drops any scheduled request. The older result
-	/// is discarded even when its provider ignored the cancellation, so the latest request wins.
+	/// is discarded even when its provider ignored the cancellation, so the latest request wins. Only the cancellation of
+	/// <paramref name="cancellationToken"/> ends the task as canceled.
 	/// </remarks>
 	public Task<bool> RequestAsync(
 		int offset,
@@ -208,6 +213,10 @@ public sealed partial class SignatureHelpController : IDisposable
 			return Task.FromResult(false);
 
 		_dispatcher.VerifyAccess();
+
+		// A token that is canceled before the call leaves the request in flight, the scheduled request and the popup as they are.
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled<bool>(cancellationToken);
 
 		return RequestCoreAsync(offset, triggerKind, triggerCharacter, cancellationToken);
 	}
@@ -658,6 +667,11 @@ public sealed partial class SignatureHelpController : IDisposable
 			if (!stateClearedOnDispatcher && ReferenceEquals(_inFlightRequest, request))
 				_inFlightRequest = null;
 		}
+
+		// The lifetime reports a canceled caller token as Canceled, like CancelInFlightRequest, which only the token tells apart. The token of
+		// the caller propagates (C21), and the rest of the cancellations stay contained (C7).
+		if (outcome == RequestOutcome.Canceled && !_lifetime.IsDisposed)
+			cancellationToken.ThrowIfCancellationRequested();
 
 		// Only a completed request that actually published a presentation reports success; a superseded,
 		// canceled, rejected, dismissed, or failed request reports false.

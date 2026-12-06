@@ -163,26 +163,37 @@ internal sealed partial class CompletionRequestGate : IDisposable
 	/// rejects a superseded, canceled, or stale result and applies an accepted one.
 	/// </summary>
 	/// <param name="requestAsync">The callback that computes the directive for this request.</param>
+	/// <param name="cancellationToken">A token that can cancel the request; the callback receives it linked with the request's own token.</param>
 	/// <returns>
 	/// A task whose result is <see langword="true"/> when the directive was applied and the apply
-	/// delegate reported a popup; <see langword="false"/> when the request was superseded, canceled, failed,
+	/// delegate reported a popup; <see langword="false"/> when the request was superseded, failed,
 	/// or produced no popup.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the gate's dispatcher thread; the returned task faults.
 	/// </exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the request ran; the returned task is canceled.
+	/// </exception>
 	/// <remarks>
-	/// Starting a request cancels the token of the request in flight. The callback may report cancellation
-	/// by throwing <see cref="OperationCanceledException"/>, which the task reports as <see langword="false"/>;
-	/// any other failure is logged and reported the same way, so no caller observes a provider exception.
+	/// Starting a request cancels the token of the request in flight. The callback may report that cancellation
+	/// by throwing <see cref="OperationCanceledException"/>, which the task reports as <see langword="false"/>, as it does for
+	/// <see cref="CancelInFlightRequest"/>; only the cancellation of <paramref name="cancellationToken"/> propagates.
+	/// Any other failure is logged and reported as <see langword="false"/>, so no caller observes a provider exception.
 	/// After disposal the task yields <see langword="false"/>.
 	/// </remarks>
-	internal async Task<bool> RequestAsync(Func<CancellationToken, Task<CompletionSessionDirective>> requestAsync)
+	internal async Task<bool> RequestAsync(
+		Func<CancellationToken, Task<CompletionSessionDirective>> requestAsync,
+		CancellationToken cancellationToken = default
+	)
 	{
 		if (_lifetime.IsDisposed)
 			return false;
 
 		_dispatcher.VerifyAccess();
+
+		// A token that is canceled before the call leaves the request in flight and the scheduled request as they are.
+		cancellationToken.ThrowIfCancellationRequested();
 
 		bool directiveApplied = false;
 
@@ -203,20 +214,27 @@ internal sealed partial class CompletionRequestGate : IDisposable
 				apply: directive =>
 					directiveApplied = _dispatcher.Invoke(() =>
 						_lifetime.IsCurrent(generation) && IsContextVersionCurrent(contextVersion) && _applyDirective(directive)
-					)
+					),
+
+				cancellationToken: cancellationToken
 			);
 
 			RequestOutcome outcome = await request.ConfigureAwait(true);
 
+			// The lifetime reports a canceled caller token as Canceled, like CancelInFlightRequest, which only the token tells apart. The token of
+			// the caller propagates (C21), and the rest of the cancellations stay contained (C7).
+			if (outcome == RequestOutcome.Canceled && !_lifetime.IsDisposed)
+				cancellationToken.ThrowIfCancellationRequested();
+
 			// The run completes only after the directive was applied, so the recorded result carries whether the applied directive produced a popup.
 			return outcome == RequestOutcome.Completed && directiveApplied;
 		}
-		catch (OperationCanceledException)
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
 		{
 			// A superseded or canceled request reports cancellation, not a failure.
 			return false;
 		}
-		catch (Exception exception)
+		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
 			if (!_lifetime.IsDisposed)
 				LogCompletionRequestFailed(_logger, exception);

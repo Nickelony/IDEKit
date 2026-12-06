@@ -188,8 +188,9 @@ rule](#answers-that-arrive-after-typing).
 `RequestAsync` applies the directive on the editor thread through the dispatcher, even when the continuation
 already runs there.
 
-Cancellation and provider or callback failure are contained, and they report `false` rather than throwing. A
-failure is also logged.
+A request that a newer request, `CancelInFlightRequest` or the disposal canceled, and a provider or callback
+failure, are contained, and they report `false` rather than throwing. A failure is also logged. The cancellation
+of the `CancellationToken` that the caller passes to `RequestAsync` is the exception: it ends the task as canceled.
 
 A host that runs its own request steps, such as extra provider round trips or several sources, puts them in
 its `ICompletionProvider`, which receives the request's token. A host can instead pass a kernel with its own

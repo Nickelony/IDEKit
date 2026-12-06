@@ -30,6 +30,6 @@ public enum CodeActionRunOutcome
 	/// <summary>The edit was applied, but the provider did not run the action's command or failed to.</summary>
 	CommandFailed = 6,
 
-	/// <summary>The controller was disposed before the action finished.</summary>
+	/// <summary>The caller canceled the run or the controller was disposed before the action finished.</summary>
 	Canceled = 7,
 }

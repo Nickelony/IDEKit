@@ -254,6 +254,93 @@ public sealed class DocumentLinkControllerTests
 	}
 
 	[TestMethod]
+	public void OpenAsync_CanceledByTheCallerWhileTheHostOpens_CancelsTheTask()
+	{
+		using var host = new Host { OpenGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+		using DocumentLinkController controller = host.Create();
+		using var cancellation = new CancellationTokenSource();
+
+		Task<bool> open = controller.OpenAsync(LinkWithATarget(), cancellation.Token);
+
+		cancellation.Cancel();
+		host.Dispatcher.PumpUntil(() => open.IsCompleted);
+
+		Assert.IsTrue(open.IsCanceled);
+		Assert.IsTrue(Assert.ContainsSingle(host.OpenTokens).IsCancellationRequested);
+	}
+
+	[TestMethod]
+	public void OpenAsync_CanceledByTheCallerWhileTheLinkResolves_CancelsTheTask()
+	{
+		using var host = new Host();
+		using DocumentLinkController controller = host.Create();
+		using var cancellation = new CancellationTokenSource();
+
+		host.Provider.ResolveGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		host.Provider.ResolvedTarget = s_target;
+
+		Task<bool> open = controller.OpenAsync(new DocumentLink(new TextRange(22, 8)), cancellation.Token);
+
+		cancellation.Cancel();
+		host.Dispatcher.PumpUntil(() => open.IsCompleted);
+
+		Assert.IsTrue(open.IsCanceled);
+		Assert.IsTrue(Assert.ContainsSingle(host.Provider.ResolveTokens).IsCancellationRequested);
+		Assert.IsEmpty(host.Opened);
+	}
+
+	[TestMethod]
+	public void OpenAsync_CanceledBeforeTheCall_CancelsTheTaskAndResolvesAndOpensNothing()
+	{
+		using var host = new Host();
+		using DocumentLinkController controller = host.Create();
+
+		Task<bool> open = controller.OpenAsync(new DocumentLink(new TextRange(22, 8)), new CancellationToken(canceled: true));
+
+		Assert.IsTrue(open.IsCanceled);
+		Assert.IsEmpty(host.Provider.Resolved);
+		Assert.IsEmpty(host.Opened);
+	}
+
+	[TestMethod]
+	public void OpenAsync_DisposedWhileTheHostOpens_CancelsTheHostTokenAndReportsFalse()
+	{
+		using var host = new Host { OpenGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously) };
+		DocumentLinkController controller = host.Create();
+		using var cancellation = new CancellationTokenSource();
+
+		Task<bool> open = controller.OpenAsync(LinkWithATarget(), cancellation.Token);
+
+		controller.Dispose();
+		host.Dispatcher.PumpUntil(() => open.IsCompleted);
+
+		Assert.IsTrue(Assert.ContainsSingle(host.OpenTokens).IsCancellationRequested);
+		Assert.IsTrue(open.IsCompletedSuccessfully);
+		Assert.IsFalse(open.Result);
+		Assert.IsFalse(cancellation.IsCancellationRequested);
+	}
+
+	[TestMethod]
+	public void OpenAsync_DisposedWhileTheLinkResolves_CancelsTheResolveAndReportsFalse()
+	{
+		using var host = new Host();
+		DocumentLinkController controller = host.Create();
+
+		host.Provider.ResolveGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		host.Provider.ResolvedTarget = s_target;
+
+		Task<bool> open = controller.OpenAsync(new DocumentLink(new TextRange(22, 8)), TestContext.CancellationToken);
+
+		controller.Dispose();
+		host.Dispatcher.PumpUntil(() => open.IsCompleted);
+
+		Assert.IsTrue(Assert.ContainsSingle(host.Provider.ResolveTokens).IsCancellationRequested);
+		Assert.IsTrue(open.IsCompletedSuccessfully);
+		Assert.IsFalse(open.Result);
+		Assert.IsEmpty(host.Opened);
+	}
+
+	[TestMethod]
 	public async Task OpenAsync_RejectsANullLink()
 	{
 		using var host = new Host();
@@ -448,6 +535,10 @@ public sealed class DocumentLinkControllerTests
 
 		internal List<DocumentLink> Resolved { get; } = [];
 
+		internal List<CancellationToken> ResolveTokens { get; } = [];
+
+		internal TaskCompletionSource? ResolveGate { get; set; }
+
 		internal IReadOnlyList<DocumentLink>? Answer { get; set; } = [];
 
 		internal Exception? Failure { get; set; }
@@ -474,14 +565,19 @@ public sealed class DocumentLinkControllerTests
 			return pending.Answer;
 		}
 
-		public Task<DocumentLink> ResolveAsync(DocumentLink link, CancellationToken cancellationToken = default)
+		public async Task<DocumentLink> ResolveAsync(DocumentLink link, CancellationToken cancellationToken = default)
 		{
 			Resolved.Add(link);
+			ResolveTokens.Add(cancellationToken);
 
 			if (ResolveFailure is { } failure)
-				return Task.FromException<DocumentLink>(failure);
+				throw failure;
 
-			return Task.FromResult(ResolvedTarget is { } target ? new DocumentLink(link.Range, target) : link);
+			// A resolve call that waits for its gate stops when its token is canceled, as a server request does.
+			if (ResolveGate is { } gate)
+				await gate.Task.WaitAsync(cancellationToken).ConfigureAwait(true);
+
+			return ResolvedTarget is { } target ? new DocumentLink(link.Range, target) : link;
 		}
 	}
 
@@ -499,6 +595,11 @@ public sealed class DocumentLinkControllerTests
 		internal List<IReadOnlyList<DocumentLink>> Shown { get; } = [];
 
 		internal List<DocumentUri> Opened { get; } = [];
+
+		internal List<CancellationToken> OpenTokens { get; } = [];
+
+		// A host opening that waits until the test completes it, and stops when its token is canceled.
+		internal TaskCompletionSource? OpenGate { get; set; }
 
 		internal Exception? ShowFailure { get; set; }
 
@@ -522,10 +623,18 @@ public sealed class DocumentLinkControllerTests
 						throw failure;
 				},
 
-				TryOpenAsync = (target, _) =>
+				TryOpenAsync = async (target, token) =>
 				{
 					Opened.Add(target);
-					return OpenFailure is { } failure ? Task.FromException<bool>(failure) : Task.FromResult(OpenResult);
+					OpenTokens.Add(token);
+
+					if (OpenFailure is { } failure)
+						throw failure;
+
+					if (OpenGate is { } gate)
+						await gate.Task.WaitAsync(token).ConfigureAwait(true);
+
+					return OpenResult;
 				},
 
 				Detach = () => DetachCount++,

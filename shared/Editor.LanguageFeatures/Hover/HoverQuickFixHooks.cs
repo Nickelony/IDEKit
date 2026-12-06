@@ -15,7 +15,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// <param name="HasQuickFixesAsync">
 /// Asks whether a diagnostic has quick fixes after the popup showed it, and completes with <see langword="true"/>
 /// when it has, adding the row. The token is canceled when the popup changes content or closes, so a superseded answer
-/// is never used.
+/// is never used, and a hook ends with an <see cref="OperationCanceledException"/> when it observes that token, as
+/// <c>DiagnosticQuickFixController.RequestAsync</c> does.
 /// </param>
 /// <param name="TryOpenQuickFixes">
 /// Opens the quick fixes of a diagnostic at a position in the coordinate space of the text area,

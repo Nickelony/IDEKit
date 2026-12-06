@@ -22,7 +22,7 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.Changed -> System.EventHandler?
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.CodeActionController(Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.ICodeActionEditorContextSource! contextSource, Nickelony.CodeKit.LanguageFeatures.CodeActions.ICodeActionProvider! provider, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerHooks hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionControllerOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.Dispose() -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.RunAsync(Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction! action) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionRunOutcome>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.RunAsync(Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeAction! action, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionRunOutcome>!
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.HasActions.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.CodeActionController.InvalidateRequests() -> void
@@ -150,7 +150,7 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.H
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.HandleDocumentReplaced() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.InvalidateRequests() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.IsDisposed.get -> bool
-Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.RequestAsync(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? context = null) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.RequestAsync(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionContext? context = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionController.ScheduleRequest() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerHooks
 Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.CompletionControllerHooks.CompletionControllerHooks() -> void
@@ -525,7 +525,7 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.CancelInFli
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.HoverController(Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.IHoverPointerSource! pointerSource, Nickelony.CodeKit.LanguageFeatures.Hover.IHoverProvider? provider, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks! hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.InvalidateRequests() -> void
-Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.RequestAsync() -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.RequestAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.BuildDecision.get -> System.Func<int, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision>?
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.BuildDecision.init -> void
