@@ -6,8 +6,8 @@ namespace Nickelony.Toolkit.QuickPick;
 /// The user picks a mode by the text typed: the provider whose prefix
 /// is the longest prefix of the text answers the query that follows it, and the provider with an empty prefix answers
 /// a text that starts with no other prefix. A host offers the provider as a <see cref="QuickPickMode"/>, and its prefix
-/// is <see cref="Prefix"/> unless the host gives another. The controller reads the prefix once, when it is created,
-/// and calls every other member on its dispatcher thread, so a member that describes the mode can throw
+/// is <see cref="Prefix"/> unless the host gives another. The controller reads the prefix once, when the mode set
+/// is given, and calls every other member on its dispatcher thread, so a member that describes the mode can throw
 /// without escaping the controller.
 /// </para>
 /// <list type="bullet">
@@ -87,6 +87,23 @@ public interface IQuickPickProvider
 	/// </remarks>
 	TimeSpan? QueryDebounceDelay => null;
 
+	/// <summary>
+	/// Raised when the candidates of the provider changed, so the controller asks the provider again; the default
+	/// never raises it.
+	/// </summary>
+	/// <remarks>
+	/// The controller listens while the provider is the mode of the open session, and maps each raise to
+	/// <c>QuickPickController.RequestRefresh</c>, so the event may be raised on any thread, the active item stays when
+	/// the new answer holds it, and a burst of raises costs one query. A provider whose candidates never change
+	/// by themselves leaves the default alone, and a host that watches such a provider calls
+	/// <c>QuickPickController.RequestRefresh</c> itself.
+	/// </remarks>
+	event EventHandler? ItemsChanged
+	{
+		add { }
+		remove { }
+	}
+
 	/// <summary>Returns the part of the typed query that the controller filters and ranks the items by.</summary>
 	/// <param name="query">The text typed after the prefix.</param>
 	/// <returns>The part to filter by; the default is the whole query.</returns>
@@ -165,8 +182,9 @@ public interface IQuickPickProvider
 	/// <remarks>
 	/// The controller calls this member on its dispatcher thread once per stay
 	/// in the mode: after the session ended, with or without an accept, and after typed text switched to another mode.
-	/// It runs after <see cref="CancelPreview"/> and before <see cref="AcceptAsync"/>, so an accept uses the item
-	/// and not what the provider kept. The mode starts a new stay with its next query.
+	/// It runs after <see cref="CancelPreview"/> when the session ends without an accept or typed text leaves the mode,
+	/// and before <see cref="AcceptAsync"/> on an accept, which never calls <see cref="CancelPreview"/>, so an accept uses
+	/// the item and not what the provider kept. The mode starts a new stay with its next query.
 	/// </remarks>
 	void OnDeactivated() { }
 }

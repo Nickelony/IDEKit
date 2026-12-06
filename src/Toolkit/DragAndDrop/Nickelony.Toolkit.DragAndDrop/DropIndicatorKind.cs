@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
 /// <summary>What an adapter draws to show where a drop would land.</summary>
+/// <remarks>
+/// The enum can grow as an adapter learns another way to draw a drop, so a host that switches over it keeps
+/// a default branch.
+/// </remarks>
 public enum DropIndicatorKind
 {
 	/// <summary>Nothing: the pointer is not over a place that accepts the drop.</summary>

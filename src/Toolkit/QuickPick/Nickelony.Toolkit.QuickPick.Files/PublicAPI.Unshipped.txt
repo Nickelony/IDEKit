@@ -34,6 +34,7 @@ Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.FilesChanged -> System.E
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.GetFilterText(string! query) -> string!
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.GetItemsAsync(Nickelony.Toolkit.QuickPick.QuickPickRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickItem!>!>!
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.ItemsChanged -> System.EventHandler?
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.Name.get -> string!
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.Placeholder.get -> string!
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.Prefix.get -> string!

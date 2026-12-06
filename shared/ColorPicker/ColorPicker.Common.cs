@@ -91,11 +91,6 @@ public sealed partial class ColorPicker
 	/// </remarks>
 	public ArgbColor LiveColor => _live.ToRgb().ToArgb();
 
-	/// <summary>
-	/// The intensity that the parts edit, which becomes <see cref="Intensity"/> at <see cref="Commit"/>.
-	/// </summary>
-	public double LiveIntensity { get; private set; } = 1.0;
-
 	/// <summary>The square, or <see langword="null"/> while the template lacks it.</summary>
 	internal ColorSquare? SquarePart { get; private set; }
 

@@ -81,6 +81,12 @@ public sealed partial class ColorPicker : TemplatedControl
 		picker => picker.LiveColor
 	);
 
+	/// <summary>Identifies the <see cref="LiveIntensity"/> direct property.</summary>
+	public static readonly DirectProperty<ColorPicker, double> LiveIntensityProperty = AvaloniaProperty.RegisterDirect<ColorPicker, double>(
+		nameof(LiveIntensity),
+		picker => picker.LiveIntensity
+	);
+
 	/// <summary>Identifies the <see cref="HasIntensity"/> direct property.</summary>
 	public static readonly DirectProperty<ColorPicker, bool> HasIntensityProperty = AvaloniaProperty.RegisterDirect<ColorPicker, bool>(
 		nameof(HasIntensity),
@@ -94,6 +100,7 @@ public sealed partial class ColorPicker : TemplatedControl
 	);
 
 	private ArgbColor _liveColor = ArgbColor.Black;
+	private double _liveIntensity = 1.0;
 
 	private bool _hasIntensity;
 	private bool _hasRecentColors;
@@ -144,7 +151,7 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// <remarks>
 	/// A host sets it to open the picker on a color. Only <see cref="Commit"/> changes
 	/// it from the inside, and an assignment of <see cref="Color"/> or <see cref="Intensity"/> resets
-	/// <see cref="LiveColor"/> to the committed color.
+	/// <see cref="LiveColor"/> and <see cref="LiveIntensity"/> to the committed ones.
 	/// </remarks>
 	public ArgbColor Color
 	{
@@ -229,14 +236,31 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// </summary>
 	public ColorPalette RecentColors { get; }
 
+	/// <summary>
+	/// The intensity that the parts edit, which becomes <see cref="Intensity"/> at <see cref="Commit"/>.
+	/// </summary>
+	/// <remarks>
+	/// A binding can read it, as it can read <see cref="LiveColor"/>; it is read-only, and it follows the parts, a key and
+	/// a change of <see cref="Intensity"/> or <see cref="MaxIntensity"/>.
+	/// </remarks>
+	public double LiveIntensity
+	{
+		get => _liveIntensity;
+		private set => SetAndRaise(LiveIntensityProperty, ref _liveIntensity, value);
+	}
+
 	/// <summary>Whether <see cref="MaxIntensity"/> is above <c>1</c>, so the intensity parts show.</summary>
 	public bool HasIntensity => _hasIntensity;
 
-	/// <summary>Whether <see cref="RecentColors"/> holds a color, so its swatches show.</summary>
+	/// <summary>
+	/// Whether <see cref="RecentColors"/> has a slot, so its swatches show; a list that a host filled with empty slots
+	/// counts.
+	/// </summary>
 	public bool HasRecentColors => _hasRecentColors;
 
 	/// <summary>Returns whether the text of a field is no value of its channel.</summary>
 	/// <param name="element">The field whose text is checked.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/>.</exception>
 	public static bool GetIsInvalid(TextBox element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -249,6 +273,7 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// </summary>
 	/// <param name="element">The field.</param>
 	/// <param name="value">Whether the text is no value.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/>.</exception>
 	public static void SetIsInvalid(TextBox element, bool value)
 	{
 		ArgumentNullException.ThrowIfNull(element);

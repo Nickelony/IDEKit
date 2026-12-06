@@ -62,13 +62,15 @@ public sealed class EditorTabCloser : IDisposable
 	/// <param name="isDirty">
 	/// Says whether the document of a URI has unsaved changes. The closer calls it on the dispatcher thread, and it must
 	/// answer without waiting. A host that keeps its documents in a <c>DocumentViewCoordinator</c> passes the
-	/// <c>IsDocumentDirty</c> extension method of its coordinator.
+	/// <c>IsDocumentDirty</c> extension method of its coordinator. The <c>IsDirty</c> hook of a docking presenter should
+	/// answer the same fact, so a tab that shows the unsaved marker is the one whose close asks.
 	/// </param>
 	/// <param name="confirmCloseAsync">
 	/// Asks the host what to do with the unsaved changes of a tab's document that is about to close:
 	/// save them or drop them. The closer calls it on the dispatcher thread before the first await,
 	/// and never twice at once, so the code before that await may show a window. The token is canceled when the close
-	/// is canceled or the closer is disposed.
+	/// is canceled or the closer is disposed. A close that is canceled after the answer leaves the tab open, whatever the
+	/// answer was.
 	/// </param>
 	/// <param name="dispatcher">
 	/// The dispatcher of the thread that owns the layout, on which every layout change and every call of the hook runs.
@@ -281,7 +283,7 @@ public sealed class EditorTabCloser : IDisposable
 	{
 		IReadOnlyList<EditorTab> chosen = [];
 
-		await _dispatcher.InvokeAsync(() => chosen = choose(), CancellationToken.None).ConfigureAwait(false);
+		await _dispatcher.InvokeAsync(() => chosen = choose(), cancellationToken).ConfigureAwait(false);
 
 		foreach (EditorTab tab in chosen)
 		{
@@ -289,7 +291,7 @@ public sealed class EditorTabCloser : IDisposable
 
 			bool needsAnswer = false;
 
-			await _dispatcher.InvokeAsync(() => needsAnswer = NeedsAnswer(tab), CancellationToken.None).ConfigureAwait(false);
+			await _dispatcher.InvokeAsync(() => needsAnswer = NeedsAnswer(tab), cancellationToken).ConfigureAwait(false);
 
 			if (needsAnswer && await AskAsync(tab, cancellationToken).ConfigureAwait(false) != EditorTabCloseDecision.Close)
 				return new EditorTabCloseResult(EditorTabCloseOutcome.Declined, closed, tab);
@@ -304,7 +306,7 @@ public sealed class EditorTabCloser : IDisposable
 						_layout.Remove(tab);
 					},
 
-					CancellationToken.None
+					cancellationToken
 				)
 				.ConfigureAwait(false);
 
@@ -321,7 +323,7 @@ public sealed class EditorTabCloser : IDisposable
 	{
 		Task<EditorTabCloseDecision>? asked = null;
 
-		await _dispatcher.InvokeAsync(() => asked = _confirmCloseAsync(tab, cancellationToken), CancellationToken.None).ConfigureAwait(false);
+		await _dispatcher.InvokeAsync(() => asked = _confirmCloseAsync(tab, cancellationToken), cancellationToken).ConfigureAwait(false);
 
 		return await (asked ?? throw new InvalidOperationException("The dispatcher completed the call without running the hook.")).ConfigureAwait(
 			false

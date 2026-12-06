@@ -677,6 +677,54 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task ItemsChanged_IsRaisedWithFilesChanged_AndSurvivesAHandlerThatThrows()
+	{
+		using var host = new FileListTestHost();
+		var order = new List<string>();
+
+		using FileQuickPickProvider provider = host.CreateProvider();
+
+		provider.ItemsChanged += (sender, _) =>
+		{
+			Assert.AreSame(provider, sender);
+			order.Add("items");
+		};
+
+		provider.FilesChanged += (_, _) =>
+		{
+			order.Add("files");
+			throw new InvalidOperationException("handler failed");
+		};
+
+		await ItemsAsync(provider);
+		await host.DeliverAsync(new FileChange(host.Write("new.txt"), FileChangeKind.Created));
+
+		Assert.AreSequenceEqual(["items", "files"], order);
+		Assert.AreEqual("handler failed", host.Faults.Single().Message);
+	}
+
+	[TestMethod]
+	public void ItemsChanged_WhileTheModeIsOpen_RefreshesTheController()
+	{
+		using var host = new FileListTestHost();
+
+		host.Write("alpha.cs");
+
+		using FileQuickPickProvider provider = host.CreateProvider();
+		using var controller = new QuickPickTestHost(provider);
+
+		controller.Open();
+
+		Assert.AreSequenceEqual(["alpha.cs"], controller.Labels);
+
+		// The test thread has a pumped context, so it never awaits; the delivery completes synchronously.
+		host.DeliverAsync(new FileChange(host.Write("beta.cs"), FileChangeKind.Created)).GetAwaiter().GetResult();
+		controller.Dispatcher.PumpUntil(() => controller.Labels.Count == 2);
+
+		Assert.AreSequenceEqual(["alpha.cs", "beta.cs"], controller.Labels);
+	}
+
+	[TestMethod]
 	public void Open_TheRecentFilesComeFirstUnderAnyQueryEvenWhenAnotherFileScoresHigher()
 	{
 		using var host = new FileListTestHost();

@@ -107,8 +107,6 @@ var controller = new QuickPickController(
     ],
     recentStore);
 
-files.FilesChanged += (_, _) => controller.RequestRefresh();
-
 IReadOnlyList<OpenTabDescriptor> ListTabs() =>
     [.. tabs.Select(tab => new OpenTabDescriptor(tab.Title, tab.DocumentUri, tab.IsDirty) { Tag = tab })];
 ```
@@ -171,8 +169,10 @@ the casing of a glob.
 - **`FileQuickPickOptions.MaxFiles` bounds the list across all roots.** Each root takes what the roots
   before it left, so an earlier root can fill the list and leave none for a later one. A file created while
   the list is full is ignored.
-- **`FilesChanged` is raised on a pool thread.** A host calls `controller.RequestRefresh()` from its handler,
-  and the controller refreshes on its dispatcher thread, keeping the active file when the new list holds it.
+- **The list refreshes by itself while its mode is open.** The provider raises `ItemsChanged` on a pool thread, the
+  controller listens while the files mode is the mode of the open session, and it refreshes on its dispatcher thread,
+  keeping the active file when the new list holds it. A host wires nothing and needs no lazy wrapper, because
+  construction does no I/O. `FilesChanged` is raised with it for a host that reacts to a change in another way.
 - **Opening to the side** is requested by Ctrl+Enter, or a Ctrl-click on a row, in the popup of a presenter.
   The accept carries `QuickPickAcceptRequest.OpenToSide`, which the provider copies to
   `FileOpenRequest.OpenToSide`. The Avalonia presenter reads Cmd in place of Ctrl on macOS. The host maps the
@@ -212,7 +212,7 @@ the casing of a glob.
     `FileQuickPickOptions.ExcludeGlobs` give the details.
   - A folder that matches is skipped with everything below it.
 
-Dispose the provider with the quick pick, which stops its watchers. A query that is still running then ends as
+Dispose the provider with the quick pick, after the controller, which stops its watchers. A query that is still running then ends as
 canceled. `reportFault` receives each failure the provider contained, such as a watcher that cannot start.
 
 ### Open editors

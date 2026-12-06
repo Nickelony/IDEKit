@@ -24,7 +24,7 @@ Section 10 shows how the tree list uses them.
 | `DropTargetRequest` | The input of one pointer event over a target: the fields of a `DropRequest` before the source narrows the allowed effects, and the auto-scroll step. The coordinator turns it into a `DropRequest` when a place is new. |
 | `DropPosition` | Where a drop lands relative to its target: the placement, the level, whether the zone moved to the parent, the segment of a compact row and, for a tree, the key of the target. |
 | `DropDecision` | `Accept(effect)`, `Reject(reason)`, or `Defer(resolveAsync)`, with a hint and `ExpandTarget`. `Accept` takes exactly one flag. |
-| `TransferResult` | The outcome of the work behind a drop, with the keys that arrived, a message, and whether only the system reported the effect. |
+| `TransferResult` | The outcome of the work behind a drop, with the keys that arrived, a message, the exception that ended it when one did, and whether only the system reported the effect. |
 | `DropResult` | The effect for the system now and the task of the work behind it. |
 | `DropState` | What the pointer is doing over a target, as an adapter draws it: over, accepted, effect, the kind of indicator, its index, whether a line sits below its item, its level and count, the hint, and the auto-scroll step. |
 | `DropHit` | Where the pointer is over a list, as an adapter measured it: the item index, the fraction along the layout axis, the offset, the segment, and the level of the pointer. |

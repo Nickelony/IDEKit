@@ -78,6 +78,35 @@ public sealed class ColorPaletteTests
 	}
 
 	[TestMethod]
+	public void Slots_ACastOfTheList_ReachesNoStorageOfThePalette()
+	{
+		var palette = new ColorPalette("Custom", [s_red, s_green]);
+
+		Assert.IsNotInstanceOfType<ArgbColor?[]>(palette.Slots);
+
+		IList<ArgbColor?> asList = (IList<ArgbColor?>)palette.Slots;
+
+		Assert.IsTrue(asList.IsReadOnly);
+		Assert.ThrowsExactly<NotSupportedException>(() => asList[0] = s_green);
+		Assert.AreEqual(s_red, palette.Slots[0]);
+	}
+
+	[TestMethod]
+	public void SetSlot_AndReplace_AlsoGiveAListThatACastCannotWrite()
+	{
+		var palette = new ColorPalette("Custom", [s_red]);
+
+		palette.SetSlot(0, s_green);
+
+		Assert.IsNotInstanceOfType<ArgbColor?[]>(palette.Slots);
+
+		palette.Replace([s_red, s_green]);
+
+		Assert.IsNotInstanceOfType<ArgbColor?[]>(palette.Slots);
+		Assert.IsTrue(((IList<ArgbColor?>)palette.Slots).IsReadOnly);
+	}
+
+	[TestMethod]
 	public void SetSlot_RejectsAnIndexOutsideTheSlots()
 	{
 		var palette = new ColorPalette("Custom", [s_red]);

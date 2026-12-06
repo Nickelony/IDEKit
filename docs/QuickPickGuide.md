@@ -71,9 +71,9 @@ mode from the text of the input:
 | Starts with no offered prefix | The mode with an empty prefix, or the list of modes when there is none. |
 
 A prefix may end in a space, such as `edt `, and is compared ordinally. The controller reads the prefix of
-each mode once, when it is created. A change of mode clears the rows at once, because they belong to the old
-mode, and cancels its preview. While the help mode is on, a text that starts with `?` is a mode of its own, so
-a host that shows the command mode by default clears the `>` before it types `?`.
+each mode once, when the mode set is given, which is the constructor or `SetModes`. A change of mode clears the rows
+at once, because they belong to the old mode, and cancels its preview. While the help mode is on, a text that starts
+with `?` is a mode of its own, so a host that shows the command mode by default clears the `>` before it types `?`.
 
 ### Choose the modes
 
@@ -160,11 +160,17 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   preview changed. An accept never calls `CancelPreview`, so the accept keeps the preview.
 - **`OnDeactivated` ends a stay in the mode.** The controller calls it once after the session ended, with or without
   an accept, and after the typed text switched to another mode.
-- **`OnDeactivated` runs between `CancelPreview` and `AcceptAsync`.** A provider releases what it kept for the stay
-  there, such as a request in flight.
+- **`OnDeactivated` follows `CancelPreview` and precedes `AcceptAsync`.** When the session ends without an accept,
+  or typed text leaves the mode, `CancelPreview` runs first and `OnDeactivated` second. An accept never calls
+  `CancelPreview`, so `OnDeactivated` runs before `AcceptAsync`. A provider releases what it kept for the stay in it,
+  such as a request in flight.
 - **`QueryDebounceDelay` sets how long typed text rests before a query.** A mode that costs a request to a
   server returns a longer delay than the controller's, and `null`, the default, keeps the delay of the
   controller.
+- **`ItemsChanged` asks the controller for a new list.** A provider whose candidates change by themselves, such as
+  `FileQuickPickProvider` after a file was created, raises it on any thread. The controller listens while the
+  provider is the mode of the open session and maps each raise to `RequestRefresh`; the default event is never
+  raised, so a provider that does not implement it needs no change.
 - **`InitialActiveKey` names the item that starts active.** The controller reads it when the first answer of a
   session arrives and starts on that item, or on the first selectable item when no row has the key. Later
   answers keep the active item, and `null`, the default, names none.
@@ -188,7 +194,8 @@ reports it to its fault callback, lists without recent items and saves nothing, 
 stays as it is. A store that prefers a fresh start returns an empty document instead. A save that throws, and a save
 that returns `false`, are reported the same way. The keys stay in memory for the session, so the next accept saves the
 whole document again. `SaveAsync` takes a token, as `LoadAsync` does: the controller passes `CancellationToken.None`,
-because a requested save runs to its end.
+because a requested save runs to its end. Members added to `IQuickPickRecentStore` after 1.0 arrive as default
+interface members, so a store that the host wrote keeps compiling.
 
 The first query of a mode with recent items waits until the load ends. An accept never waits for a save, and a save
 that is still running when another accept arrives is followed by one save of the newest document, so a slow store
@@ -257,13 +264,14 @@ which is the thread that created the controller, except `RequestRefresh`.
 | Member | Effect |
 | --- | --- |
 | `Open(text)` | Starts a session with the text, replacing an open one. The first query starts at once. |
+| `SetModes(modes)` | Replaces the set of modes, checked as the constructor checks it, from the next `Open`. An open session keeps the modes it started with, and the recent items stay, because they are kept by prefix. |
 | `SetText(text)` | Changes the text, as typing does. The query starts after the `QueryDebounceDelay` of the mode, or of the controller when the mode sets none. |
 | `MoveActiveRow(delta, wrap)` | Moves the active row over the enabled items, skipping separators. |
 | `SetActiveRow(index)` | Makes an enabled row active, as a click does. |
 | `AcceptAsync(openToSide)` | Waits for the answer to the typed text, closes the session, then calls the provider. `openToSide: true` sets `QuickPickAcceptRequest.OpenToSide` for the provider, as Ctrl+Enter or a Ctrl-click does in the window. |
 | `Dismiss()` | Ends the session without an accept and cancels the preview. |
 | `Refresh()` | Runs the query again and keeps the item that is active when the answer arrives, unless typed text still waits for its answer. |
-| `RequestRefresh()` | Asks for `Refresh()` from any thread, such as the pool thread that raises `FilesChanged`; the dispatcher thread runs it, and a disposed controller ignores it. |
+| `RequestRefresh()` | Asks for `Refresh()` from any thread, such as the pool thread that raises `ItemsChanged`, which the controller already maps for the open mode; the dispatcher thread runs it, and a disposed controller ignores it. |
 
 - **A newer text never lets an older answer show.** The controller cancels the query in flight and drops its
   answer, and the list keeps the rows of the last answer until the new one arrives.
@@ -291,6 +299,9 @@ which is the thread that created the controller, except `RequestRefresh`.
     the closed state run there when the thread pumps its context.
   - Two disposals tear down once.
   - A dispatcher thread that is gone drops the posted part, and the fault callback hears nothing of it.
+- **The controller disposes neither its providers nor the recent store.** A host disposes a provider that
+  implements `IDisposable`, such as `FileQuickPickProvider`, after it disposes the controller, and it disposes the
+  presenter before the controller.
 
 ## The popup
 

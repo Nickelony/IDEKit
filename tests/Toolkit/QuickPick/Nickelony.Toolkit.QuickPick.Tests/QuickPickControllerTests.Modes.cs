@@ -207,4 +207,232 @@ public sealed partial class QuickPickControllerTests
 
 		Assert.HasCount(2, symbols.Requests);
 	}
+
+	[TestMethod]
+	public void ItemsChanged_WhileTheModeIsOpen_RefreshesTheQuery()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("", "alpha");
+
+		using var host = new QuickPickTestHost(provider);
+
+		host.Open();
+
+		provider.Items.Add(ScriptedQuickPickProvider.Item("beta"));
+		provider.RaiseItemsChanged();
+		host.Dispatcher.PumpUntil(() => host.Keys.Count == 2);
+
+		Assert.AreSequenceEqual(["alpha", "beta"], host.Keys);
+		Assert.HasCount(2, provider.Requests);
+	}
+
+	[TestMethod]
+	public void ItemsChanged_OnAPoolThread_RefreshesOnTheDispatcherThread()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf("", "alpha");
+
+		using var host = new QuickPickTestHost(provider);
+
+		host.Open();
+
+		provider.Items.Add(ScriptedQuickPickProvider.Item("beta"));
+
+		// A dedicated thread is never the test thread, while Task.Run(...).Wait() can run the task inline on it.
+		var raiser = new Thread(provider.RaiseItemsChanged);
+
+		raiser.Start();
+		raiser.Join();
+		host.Dispatcher.PumpUntil(() => host.Keys.Count == 2);
+
+		Assert.AreSequenceEqual(["alpha", "beta"], host.Keys);
+		Assert.AreEqual(host.Dispatcher.OwnerThreadId, provider.RequestThreadIds[1]);
+	}
+
+	[TestMethod]
+	public void ItemsChanged_OfAModeThatIsNotOpen_RefreshesNothing()
+	{
+		ScriptedQuickPickProvider files = ProviderOf("", "alpha");
+		ScriptedQuickPickProvider commands = ProviderOf(">", "run");
+
+		using var host = new QuickPickTestHost(files, commands);
+
+		host.Open();
+
+		Assert.AreEqual(1, files.ItemsChangedListenerCount);
+		Assert.AreEqual(0, commands.ItemsChangedListenerCount);
+
+		commands.RaiseItemsChanged();
+		host.Dispatcher.Advance(TimeSpan.FromSeconds(1));
+
+		Assert.IsEmpty(commands.Requests);
+		Assert.HasCount(1, files.Requests);
+	}
+
+	[TestMethod]
+	public void ItemsChanged_TheControllerListensOnlyToTheModeOfTheOpenSession()
+	{
+		ScriptedQuickPickProvider files = ProviderOf("", "alpha");
+		ScriptedQuickPickProvider commands = ProviderOf(">", "run");
+
+		using var host = new QuickPickTestHost(files, commands);
+
+		Assert.AreEqual(0, files.ItemsChangedListenerCount);
+
+		host.Open();
+		host.Controller.SetText(">");
+
+		Assert.AreEqual(0, files.ItemsChangedListenerCount);
+		Assert.AreEqual(1, commands.ItemsChangedListenerCount);
+
+		host.Controller.Dismiss();
+
+		Assert.AreEqual(0, commands.ItemsChangedListenerCount);
+
+		host.Open();
+		host.Controller.Dispose();
+
+		Assert.AreEqual(0, files.ItemsChangedListenerCount);
+	}
+
+	[TestMethod]
+	public void SetModes_BeforeTheNextOpen_StartsTheSessionWithTheNewModes()
+	{
+		ScriptedQuickPickProvider oldFiles = ProviderOf("", "old");
+		ScriptedQuickPickProvider newFiles = ProviderOf("", "new");
+		ScriptedQuickPickProvider commands = ProviderOf(">", "run");
+
+		using var host = new QuickPickTestHost(oldFiles);
+
+		host.Controller.SetModes(Modes(newFiles, commands));
+		host.Open();
+
+		Assert.AreSequenceEqual(["new"], host.Keys);
+		Assert.IsEmpty(oldFiles.Requests);
+
+		host.Controller.SetText(">");
+		host.PassDebounce();
+
+		Assert.HasCount(1, commands.Requests);
+	}
+
+	[TestMethod]
+	public void SetModes_WhileASessionIsOpen_KeepsTheModesOfThatSessionUntilTheNextOpen()
+	{
+		ScriptedQuickPickProvider oldFiles = ProviderOf("", "old");
+		ScriptedQuickPickProvider newFiles = ProviderOf("", "new");
+
+		using var host = new QuickPickTestHost(oldFiles);
+
+		host.Open();
+		host.Controller.SetModes(Modes(newFiles));
+		host.Refresh();
+
+		Assert.AreSequenceEqual(["old"], host.Keys);
+		Assert.IsEmpty(newFiles.Requests);
+		Assert.IsEmpty(oldFiles.DeactivationLog);
+		Assert.AreEqual(1, oldFiles.ItemsChangedListenerCount);
+		Assert.AreEqual(0, newFiles.ItemsChangedListenerCount);
+
+		host.Controller.Dismiss();
+		host.Open();
+
+		Assert.AreSequenceEqual(["new"], host.Keys);
+		Assert.HasCount(1, newFiles.Requests);
+		Assert.AreEqual(0, oldFiles.ItemsChangedListenerCount);
+		Assert.AreEqual(1, newFiles.ItemsChangedListenerCount);
+	}
+
+	[TestMethod]
+	public void SetModes_AnAcceptInTheSessionThatWasOpenAtTheCall_RecordsUnderItsPrefix_AndTheNextOpenListsIt()
+	{
+		ScriptedQuickPickProvider oldFiles = ProviderOf("", "a", "b");
+		ScriptedQuickPickProvider newFiles = ProviderOf("", "a", "b");
+
+		oldFiles.RecentGroup = new QuickPickGroup("recent", "recently used");
+		newFiles.RecentGroup = new QuickPickGroup("recent", "recently used");
+
+		using var host = new QuickPickTestHost(oldFiles);
+		var store = new RecordingQuickPickRecentStore();
+
+		QuickPickController controller = host.CreateController(recentStore: store);
+
+		host.Open();
+		controller.SetModes(Modes(newFiles));
+		controller.SetActiveRow(1);
+		Assert.IsTrue(host.Accept());
+		host.Open();
+
+		Assert.AreSequenceEqual(["--recently used--", "b", "a"], host.RowTexts);
+		Assert.HasCount(1, newFiles.Requests);
+		Assert.AreSequenceEqual(["b"], [.. store.KeysOf("")]);
+	}
+
+	[TestMethod]
+	public void SetModes_AnInvalidSet_ThrowsAndKeepsTheModes()
+	{
+		ScriptedQuickPickProvider files = ProviderOf("", "alpha");
+
+		using var host = new QuickPickTestHost(files);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => host.Controller.SetModes(null!));
+		Assert.ThrowsExactly<ArgumentException>(() => host.Controller.SetModes([null!]));
+		Assert.ThrowsExactly<ArgumentException>(() => host.Controller.SetModes(Modes(ProviderOf(">"), ProviderOf(">"))));
+		Assert.ThrowsExactly<ArgumentException>(() => host.Controller.SetModes(Modes(ProviderOf("?"))));
+		Assert.ThrowsExactly<ArgumentException>(() => host.Controller.SetModes([new QuickPickMode(files), new QuickPickMode(files, ">")]));
+		Assert.ThrowsExactly<ArgumentException>(() => host.Controller.SetModes([new QuickPickMode(new ScriptedQuickPickProvider(null!))]));
+
+		host.Open();
+
+		Assert.AreSequenceEqual(["alpha"], host.Keys);
+	}
+
+	[TestMethod]
+	public void SetModes_WithoutAnEmptyPrefixWhileTheHelpModeIsOff_ThrowsAndKeepsTheModes()
+	{
+		ScriptedQuickPickProvider files = ProviderOf("", "alpha");
+
+		using var host = new QuickPickTestHost(files);
+
+		QuickPickController controller = host.CreateController(options: QuickPickControllerOptions.Default with { EnableHelpMode = false });
+
+		Assert.ThrowsExactly<ArgumentException>(() => controller.SetModes(Modes(ProviderOf(">"))));
+
+		host.Open();
+
+		Assert.AreSequenceEqual(["alpha"], host.Keys);
+	}
+
+	[TestMethod]
+	public void SetModes_OnAnotherThread_Throws()
+	{
+		using var host = new QuickPickTestHost(ProviderOf("", "alpha"));
+		QuickPickController controller = host.Controller;
+		Exception? thrown = null;
+
+		var thread = new Thread(() =>
+		{
+			try
+			{
+				controller.SetModes(Modes(ProviderOf("", "beta")));
+			}
+			catch (Exception exception)
+			{
+				thrown = exception;
+			}
+		});
+
+		thread.Start();
+		thread.Join();
+
+		Assert.IsInstanceOfType<InvalidOperationException>(thrown);
+	}
+
+	[TestMethod]
+	public void SetModes_AfterDispose_DoesNothing()
+	{
+		var host = new QuickPickTestHost(ProviderOf("", "alpha"));
+		QuickPickController controller = host.Controller;
+
+		host.Dispose();
+		controller.SetModes(Modes(ProviderOf("", "beta")));
+	}
 }

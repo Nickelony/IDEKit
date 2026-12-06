@@ -22,6 +22,7 @@ public sealed class SwatchActionRequestedEventArgs : RoutedEventArgs
 		Palette = palette;
 		Index = index;
 		Action = action;
+		Color = palette.Slots[index];
 	}
 
 	/// <summary>The palette that the grid shows.</summary>
@@ -34,5 +35,9 @@ public sealed class SwatchActionRequestedEventArgs : RoutedEventArgs
 	public ColorSwatchActionKind Action { get; }
 
 	/// <summary>The color of the slot when the gesture was made, or <see langword="null"/> for an empty slot.</summary>
-	public ArgbColor? Color => Palette.Slots[Index];
+	/// <remarks>
+	/// The color is a snapshot taken when the args were created, so a handler that changes the palette does not change
+	/// what the handlers after it, or a closure that kept the args, read.
+	/// </remarks>
+	public ArgbColor? Color { get; }
 }

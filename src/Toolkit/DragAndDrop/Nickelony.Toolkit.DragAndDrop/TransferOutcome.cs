@@ -2,7 +2,7 @@ namespace Nickelony.Toolkit.DragAndDrop;
 
 /// <summary>How a drop or another transfer ended.</summary>
 /// <remarks>
-/// The set can grow after 1.0, so a switch over it keeps a default branch.
+/// The enum can grow as a drop learns another way to end, so a host that switches over it keeps a default branch.
 /// </remarks>
 public enum TransferOutcome
 {

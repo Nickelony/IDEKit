@@ -177,4 +177,5 @@ async Task<EditorTabCloseDecision> ConfirmCloseAsync(EditorTab tab, Cancellation
 - **A window that left the layout closes no tab.** `CloseAreaAsync` of an area that docked back, or that belongs to
   another layout, closes nothing, because the tabs of its group stand in another area now.
 - **Operations run one after another.** The host is asked on the dispatcher thread, never twice at once, and a token
-  that is canceled or a closer that is disposed ends the operation as `Canceled` with the tabs closed so far.
+  that is canceled or a closer that is disposed ends the operation as `Canceled` with the tabs closed so far. A close
+  that is canceled after the host answered `Close` leaves that tab open.

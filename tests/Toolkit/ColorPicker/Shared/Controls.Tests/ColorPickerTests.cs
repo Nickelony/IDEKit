@@ -583,6 +583,40 @@ public sealed class ColorPickerTests
 	}
 
 	[TestMethod]
+	public void TheLiveIntensity_HasAPropertyThatABindingReadsAsItChanges()
+	{
+		var picker = new ColorPicker { MaxIntensity = 2.0 };
+
+		int notifications = 0;
+
+#if AVALONIA
+		picker.PropertyChanged += (_, e) =>
+		{
+			if (e.Property == ColorPicker.LiveIntensityProperty)
+				notifications++;
+		};
+#else
+		System.ComponentModel.DependencyPropertyDescriptor
+			.FromProperty(ColorPicker.LiveIntensityProperty, typeof(ColorPicker))
+			.AddValueChanged(picker, (_, _) => notifications++);
+#endif // AVALONIA
+
+		using IDisposable scope = TestHost.Realize(picker);
+
+		Assert.AreEqual(1.0, picker.GetValue(ColorPicker.LiveIntensityProperty));
+
+		picker.IntensitySliderPart!.Value = 1.75;
+
+		Assert.AreEqual(1.75, picker.GetValue(ColorPicker.LiveIntensityProperty));
+		Assert.AreEqual(1, notifications, "A binding hears the change of the live intensity once.");
+
+		picker.Cancel();
+
+		Assert.AreEqual(1.0, picker.GetValue(ColorPicker.LiveIntensityProperty));
+		Assert.AreEqual(2, notifications);
+	}
+
+	[TestMethod]
 	public void ALowerMaximum_PullsTheIntensityDown()
 	{
 		var picker = new ColorPicker { MaxIntensity = 3.0, Intensity = 2.5 };

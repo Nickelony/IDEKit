@@ -3,12 +3,19 @@ namespace Nickelony.Toolkit.DragAndDrop;
 /// <summary>What a drop did, as the target reports it to its control and to the source of the drag.</summary>
 public sealed record TransferResult
 {
-	private TransferResult(TransferOutcome outcome, TransferEffects effect, IReadOnlyList<object> newKeys, string? message)
+	private TransferResult(
+		TransferOutcome outcome,
+		TransferEffects effect,
+		IReadOnlyList<object> newKeys,
+		string? message,
+		Exception? exception = null
+	)
 	{
 		Outcome = outcome;
 		Effect = effect;
 		NewKeys = newKeys;
 		Message = message;
+		Exception = exception;
 	}
 
 	/// <summary>How the transfer ended.</summary>
@@ -26,6 +33,15 @@ public sealed record TransferResult
 
 	/// <summary>What went wrong, or <see langword="null"/> when nothing did.</summary>
 	public string? Message { get; }
+
+	/// <summary>
+	/// The exception that ended the transfer, or <see langword="null"/> when it did not end on one.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="Message"/> carries its message. The property is set by <see cref="Failed(string, Exception)"/>,
+	/// which the drop target coordinator uses for an exception that a policy throws.
+	/// </remarks>
+	public Exception? Exception { get; }
 
 	/// <summary>
 	/// Creates the result of a drop on another application, of which only the effect that the operating system reported
@@ -62,6 +78,23 @@ public sealed record TransferResult
 	{
 		ArgumentNullException.ThrowIfNull(message);
 		return new TransferResult(outcome: TransferOutcome.Failed, effect: TransferEffects.None, newKeys: [], message);
+	}
+
+	/// <summary>Creates the result of a transfer that failed on an exception.</summary>
+	/// <param name="message">What went wrong.</param>
+	/// <param name="exception">The exception that ended the transfer.</param>
+	public static TransferResult Failed(string message, Exception exception)
+	{
+		ArgumentNullException.ThrowIfNull(message);
+		ArgumentNullException.ThrowIfNull(exception);
+
+		return new TransferResult(
+			outcome: TransferOutcome.Failed,
+			effect: TransferEffects.None,
+			newKeys: [],
+			message,
+			exception
+		);
 	}
 
 	/// <summary>Creates the result of a transfer that was canceled.</summary>

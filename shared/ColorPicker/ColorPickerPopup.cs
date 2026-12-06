@@ -32,8 +32,12 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// </remarks>
 public sealed class ColorPickerPopup : IDisposable
 {
+	// The click that dismisses the popup of an anchor reaches the anchor too, and it would open the popup again at once.
+	private static readonly TimeSpan s_reopenGuard = TimeSpan.FromMilliseconds(250);
+
 	private readonly PlacementTarget _placementTarget;
 	private object? _focusBeforeOpen;
+	private long? _dismissedAt;
 
 	private bool _isEnding;
 	private bool _isDisposed;
@@ -76,6 +80,9 @@ public sealed class ColorPickerPopup : IDisposable
 	/// <summary>The popup, which a test reads for its placement and its content.</summary>
 	internal Popup Popup { get; }
 
+	/// <summary>The clock that measures the guard against a reopen, which a test replaces.</summary>
+	internal TimeProvider TimeProvider { get; init; } = TimeProvider.System;
+
 	/// <summary>Opens the popup below an area of the placement target.</summary>
 	/// <param name="anchor">
 	/// The area in the coordinates of the target that the popup keeps clear
@@ -83,13 +90,19 @@ public sealed class ColorPickerPopup : IDisposable
 	/// </param>
 	/// <exception cref="ObjectDisposedException">The popup was disposed.</exception>
 	/// <remarks>
-	/// The call does nothing while the popup is open.
+	/// The call does nothing while the popup is open, and for 250 milliseconds after the user dismissed it, with a click
+	/// outside it or a loss of the focus of the window, because the click that dismissed it can reach the element that
+	/// opens it and ask for it again. A call after <see cref="Close"/> or after an answer of the picker is not
+	/// affected, so a host that opens the popup from its own button needs no guard of its own.
 	/// </remarks>
 	public void Open(Rect? anchor = null)
 	{
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
 		if (Popup.IsOpen)
+			return;
+
+		if (_dismissedAt is { } dismissedAt && TimeProvider.GetElapsedTime(dismissedAt) < s_reopenGuard)
 			return;
 
 		_isEnding = false;
@@ -173,6 +186,7 @@ public sealed class ColorPickerPopup : IDisposable
 		if (!_isEnding)
 		{
 			_isEnding = true;
+			_dismissedAt = TimeProvider.GetTimestamp();
 			Picker.Commit();
 		}
 

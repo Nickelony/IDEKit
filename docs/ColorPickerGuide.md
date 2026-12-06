@@ -88,6 +88,9 @@ A drag, a key, a click on a swatch and a field that is applied change only the l
 A host that applies each live change, as a realtime dialog does, restores what it showed when it sees
 `ColorCanceled`. Setting `Color` from the host resets the live color without an event.
 
+`LiveColor`, `LiveIntensity`, `HasIntensity` and `HasRecentColors` are read-only properties that a binding can read: a
+dependency property in WPF and a direct property in Avalonia, each with a `...Property` identifier.
+
 A field applies when it loses the focus and when Enter is pressed in it. A hex text accepts `#RGB`, `#ARGB`, `#RRGGBB`
 and `#AARRGGBB`, with or without the hash sign, and a text without alpha keeps the alpha of the color. A text that is no
 value marks the field with the error border and changes nothing, and a channel field accepts 0 to 255.
@@ -113,6 +116,12 @@ Escape and the Cancel button end it with `ColorCanceled`. It moves the focus int
 back when it closes. It resolves the theme through its element, so a theme and the keys of the host reach the picker
 while it is open.
 
+The click that dismisses the popup can reach the element that opens it, such as a swatch beside the text, and ask for
+the popup again at once. `Open` ignores a call within 250 milliseconds of such a dismissal, so the opener needs no
+clock of its own; a call after `Close()`, an answer of the picker or a later moment opens the popup as usual.
+`Picker.Commit()` and `Picker.Cancel()` end the edit and close the popup, also for the popup of a
+`ColorPickerButton`.
+
 ## Palettes and recent colors
 
 A `ColorPalette` is a name and a list of slots that each hold a color or nothing, and it lives in
@@ -128,8 +137,9 @@ fills them again at start-up.
 | Delete | An editable palette empties the slot. |
 | Arrow keys, Home, End | The keyboard moves between the swatches. |
 
-The grid changes nothing itself: it raises `SwatchActionRequested` for each gesture, and the `SwatchActionRequestedEventArgs` carry the
-palette, the index and a `ColorSwatchActionKind`, which is `Choose`, `Assign`, `Clear` or `Commit`. The template of a
+The grid changes nothing itself: it raises `SwatchActionRequested` for each gesture, and the
+`SwatchActionRequestedEventArgs` carry the palette, the index, the color of the slot as it was at the gesture and a
+`ColorSwatchActionKind`, which is `Choose`, `Assign`, `Clear` or `Commit`. The template of a
 swatch reads a `ColorSwatchModel`, whose `Color` and `Brush` paint the swatch and whose `IsSelected` and `IsCurrent`
 mark it.
 

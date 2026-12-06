@@ -397,6 +397,35 @@ public sealed class EditorTabCloserTests
 	}
 
 	[TestMethod]
+	public async Task ATokenCanceledByTheHostWhileItAnswersClose_KeepsTheTabAndReportsCanceled()
+	{
+		using var host = new CloserTestHost();
+
+		EditorTab dirty = host.Open("dirty", isDirty: true);
+
+		using var cancellation = new CancellationTokenSource();
+
+		using var closer = new EditorTabCloser(
+			host.Layout,
+			isDirty: host.IsDirty,
+
+			confirmCloseAsync: (_, _) =>
+			{
+				cancellation.Cancel();
+				return Task.FromResult(EditorTabCloseDecision.Close);
+			},
+
+			host.Dispatcher
+		);
+
+		EditorTabCloseResult result = await closer.CloseAsync(dirty, cancellation.Token);
+
+		Assert.AreEqual(EditorTabCloseOutcome.Canceled, result.Outcome);
+		Assert.IsEmpty(result.ClosedTabs);
+		Assert.IsTrue(dirty.IsOpen);
+	}
+
+	[TestMethod]
 	public async Task ACloseThatWaitsBehindAnother_ReportsCanceledWhenItsTokenIsCanceled()
 	{
 		using var host = new CloserTestHost { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };

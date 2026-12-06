@@ -88,7 +88,7 @@ public sealed partial class AwaitContextGuardTests
 			"The coordinators resume on the thread of their target after a deferred answer, the expansion of a node or the work of a drop, and the hub, the session and the policies do not."
 		),
 
-		("Nickelony.Toolkit.QuickPick", "The quick-pick controller resumes on its creating thread, and the provider query and the gates do not."),
+		("Nickelony.Toolkit.QuickPick", "The quick-pick controller and its accept gate resume on the creating thread; the provider query does not."),
 
 		(
 			"Nickelony.Toolkit.TreeList",

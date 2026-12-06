@@ -223,8 +223,8 @@ controller.SetFilterText("ftsrc");      // keeps FileTreeSource.cs, with F, T, S
 - **A change that a watcher reports is checked against the filter.** The tracker reads the attributes of the
   path and of each folder above it, once for each folder in a batch, so a created file in a hidden folder
   never enters the list.
-- **A change of the filter walks again.** It makes the tracker walk again, which raises `FilesChanged`, and
-  the host refreshes the open quick pick as it does for any change of the files.
+- **A change of the filter walks again.** It makes the tracker walk again, which raises `ItemsChanged` and
+  `FilesChanged`, and the controller refreshes the open quick pick by itself, as it does for any change of the files.
 - **The recent files follow the list.** A recent path that the list does not hold is left out, so a
   hidden file leaves the recently opened group unless a document of it is open.
 

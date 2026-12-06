@@ -12,6 +12,10 @@ public sealed class EditorDockPresenterHooks
 	/// Gives the text of the tab of a document, which the presenter reads
 	/// again on <see cref="EditorDockPresenter.Refresh"/>.
 	/// </summary>
+	/// <remarks>
+	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on
+	/// <see cref="EditorDockPresenter.Refresh"/>.
+	/// </remarks>
 	public required Func<EditorTab, string> GetTitle { get; init; }
 
 	/// <summary>
@@ -24,13 +28,21 @@ public sealed class EditorDockPresenterHooks
 	/// <para>
 	/// An editor therefore keeps its text and its caret.
 	/// </para>
+	/// <para>
+	/// The presenter calls it on the UI thread, once for each tab.
+	/// </para>
 	/// </remarks>
 	public required Func<EditorTab, Control> GetContent { get; init; }
 
 	/// <summary>
 	/// Answers whether the document of a tab has unsaved changes, which the dock marks in the tab;
-	/// <see langword="null"/> marks none.
+	/// <see langword="null"/> marks none. It should answer as the <c>isDirty</c> of the <see cref="EditorTabCloser"/>
+	/// does for the document of the tab, so a marked tab is the one whose close asks.
 	/// </summary>
+	/// <remarks>
+	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on
+	/// <see cref="EditorDockPresenter.Refresh"/>.
+	/// </remarks>
 	public Func<EditorTab, bool>? IsDirty { get; init; }
 
 	/// <summary>

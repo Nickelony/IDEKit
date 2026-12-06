@@ -12,6 +12,10 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// Gives the text of the tab of a document, which the presenter reads
 	/// again on <see cref="EditorAvalonDockPresenter.Refresh"/>.
 	/// </summary>
+	/// <remarks>
+	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on
+	/// <see cref="EditorAvalonDockPresenter.Refresh"/>.
+	/// </remarks>
 	public required Func<EditorTab, string> GetTitle { get; init; }
 
 	/// <summary>
@@ -24,20 +28,28 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// <para>
 	/// An editor therefore keeps its text and its caret.
 	/// </para>
+	/// <para>
+	/// The presenter calls it on the UI thread, once for each tab.
+	/// </para>
 	/// </remarks>
 	public required Func<EditorTab, UIElement> GetContent { get; init; }
 
 	/// <summary>
 	/// Answers whether the document of a tab has unsaved changes, which the tab header marks;
-	/// <see langword="null"/> marks none.
+	/// <see langword="null"/> marks none. It should answer as the <c>isDirty</c> of the <see cref="EditorTabCloser"/>
+	/// does for the document of the tab, so a marked tab is the one whose close asks.
 	/// </summary>
+	/// <remarks>
+	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on
+	/// <see cref="EditorAvalonDockPresenter.Refresh"/>.
+	/// </remarks>
 	public Func<EditorTab, bool>? IsDirty { get; init; }
 
 	/// <summary>
 	/// Gives the context menu of the header of a tab, or <see langword="null"/> for the menu of AvalonDock.
 	/// </summary>
 	/// <remarks>
-	/// The presenter asks each time the user presses the right button on a header, so a menu may fill
+	/// The presenter asks on the UI thread each time the user presses the right button on a header, so a menu may fill
 	/// itself when it opens with the commands that suit the tab as it is then.
 	/// </remarks>
 	public Func<EditorTab, System.Windows.Controls.ContextMenu?>? GetContextMenu { get; init; }

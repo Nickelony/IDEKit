@@ -78,6 +78,7 @@ public sealed record OpenEditorsQuickPickOptions
 	/// or <see langword="null"/> to show none.
 	/// </summary>
 	/// <remarks>
+	/// The default is "unsaved", the text of the files mode, so the two modes agree.
 	/// The item of an unsaved document also carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>, which a host maps
 	/// to an image. A host that shows another language assigns its own text here.
 	/// </remarks>

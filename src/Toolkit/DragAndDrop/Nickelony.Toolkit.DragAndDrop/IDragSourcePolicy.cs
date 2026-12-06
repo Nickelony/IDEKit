@@ -3,7 +3,8 @@ namespace Nickelony.Toolkit.DragAndDrop;
 /// <summary>The rules of a host for what a control lets the user drag out.</summary>
 /// <remarks>
 /// The items are objects, because the attached property of a control cannot be generic, so one policy class serves
-/// a list box and a tree list. A policy reads the items with a cast or <c>OfType</c>.
+/// a list box and a tree list. A policy reads the items with a cast or <c>OfType</c>. Members added after 1.0 arrive
+/// as default interface members, so a policy that the host wrote keeps compiling.
 /// </remarks>
 public interface IDragSourcePolicy
 {

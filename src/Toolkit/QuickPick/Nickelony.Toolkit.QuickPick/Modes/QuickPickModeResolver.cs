@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// or the default mode.
 /// </summary>
 /// <remarks>
-/// The resolver reads the prefix of each mode once, when it is created,
+/// The resolver reads the prefix of each mode once, when the mode set is given,
 /// and holds the list of modes that the reserved prefix <c>?</c> shows while the help
 /// mode is on. A text that starts with the reserved prefix selects the list of modes. Otherwise, the longest registered
 /// prefix that the text starts with wins, so a mode whose prefix extends another's still answers

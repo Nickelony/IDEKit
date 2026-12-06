@@ -112,6 +112,13 @@ public sealed partial class ColorPicker : Control
 		typeMetadata: new FrameworkPropertyMetadata(ArgbColor.Black)
 	);
 
+	private static readonly DependencyPropertyKey s_liveIntensityPropertyKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(LiveIntensity),
+		propertyType: typeof(double),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(1.0)
+	);
+
 	private static readonly DependencyPropertyKey s_hasIntensityPropertyKey = DependencyProperty.RegisterReadOnly(
 		name: nameof(HasIntensity),
 		propertyType: typeof(bool),
@@ -131,6 +138,9 @@ public sealed partial class ColorPicker : Control
 
 	/// <summary>Identifies the <see cref="LiveColor"/> dependency property.</summary>
 	public static readonly DependencyProperty LiveColorProperty = s_liveColorPropertyKey.DependencyProperty;
+
+	/// <summary>Identifies the <see cref="LiveIntensity"/> dependency property.</summary>
+	public static readonly DependencyProperty LiveIntensityProperty = s_liveIntensityPropertyKey.DependencyProperty;
 
 	/// <summary>Identifies the <see cref="HasIntensity"/> dependency property.</summary>
 	public static readonly DependencyProperty HasIntensityProperty = s_hasIntensityPropertyKey.DependencyProperty;
@@ -157,7 +167,7 @@ public sealed partial class ColorPicker : Control
 	/// <remarks>
 	/// A host sets it to open the picker on a color. Only <see cref="Commit"/> changes
 	/// it from the inside, and an assignment of <see cref="Color"/> or <see cref="Intensity"/> resets
-	/// <see cref="LiveColor"/> to the committed color.
+	/// <see cref="LiveColor"/> and <see cref="LiveIntensity"/> to the committed ones.
 	/// </remarks>
 	public ArgbColor Color
 	{
@@ -242,14 +252,31 @@ public sealed partial class ColorPicker : Control
 	/// </summary>
 	public ColorPalette RecentColors => (ColorPalette)GetValue(RecentColorsProperty);
 
+	/// <summary>
+	/// The intensity that the parts edit, which becomes <see cref="Intensity"/> at <see cref="Commit"/>.
+	/// </summary>
+	/// <remarks>
+	/// A binding can read it, as it can read <see cref="LiveColor"/>; it is read-only, and it follows the parts, a key and
+	/// a change of <see cref="Intensity"/> or <see cref="MaxIntensity"/>.
+	/// </remarks>
+	public double LiveIntensity
+	{
+		get => (double)GetValue(LiveIntensityProperty);
+		private set => SetValue(s_liveIntensityPropertyKey, value);
+	}
+
 	/// <summary>Whether <see cref="MaxIntensity"/> is above <c>1</c>, so the intensity parts show.</summary>
 	public bool HasIntensity => (bool)GetValue(HasIntensityProperty);
 
-	/// <summary>Whether <see cref="RecentColors"/> holds a color, so its swatches show.</summary>
+	/// <summary>
+	/// Whether <see cref="RecentColors"/> has a slot, so its swatches show; a list that a host filled with empty slots
+	/// counts.
+	/// </summary>
 	public bool HasRecentColors => (bool)GetValue(HasRecentColorsProperty);
 
 	/// <summary>Returns whether the text of a field is no value of its channel.</summary>
 	/// <param name="element">The field whose text is checked.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/>.</exception>
 	public static bool GetIsInvalid(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
@@ -262,6 +289,7 @@ public sealed partial class ColorPicker : Control
 	/// </summary>
 	/// <param name="element">The field.</param>
 	/// <param name="value">Whether the text is no value.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/>.</exception>
 	public static void SetIsInvalid(DependencyObject element, bool value)
 	{
 		ArgumentNullException.ThrowIfNull(element);

@@ -353,4 +353,27 @@ public sealed class ColorSwatchGridTests
 		Assert.AreEqual(1, received.Index);
 		Assert.AreEqual(ColorSwatchActionKind.Choose, received.Action);
 	}
+
+	[TestMethod]
+	public void TheGesture_KeepsTheColorOfTheSlotWhenTheGestureWasMade_AfterThePaletteChanged()
+	{
+		var palette = new ColorPalette("Basic", [s_red, s_green], isEditable: true);
+		var grid = new ColorSwatchGrid { Palette = palette };
+
+		SwatchActionRequestedEventArgs? received = null;
+
+		grid.SwatchActionRequested += (_, e) => received = e;
+		grid.HandleKey(Key.Right, isControlHeld: false);
+		grid.HandleKey(Key.Space, isControlHeld: false);
+
+		Assert.IsNotNull(received);
+
+		palette.SetSlot(1, s_red);
+
+		Assert.AreEqual(s_green, received.Color);
+
+		palette.Replace([s_red]);
+
+		Assert.AreEqual(s_green, received.Color);
+	}
 }

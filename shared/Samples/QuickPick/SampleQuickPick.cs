@@ -191,9 +191,6 @@ internal sealed partial class SampleQuickPick : IDisposable
 			options: QuickPickControllerOptions.Default,
 			reportFault: exception => LogContainedFailure(logger, exception)
 		);
-
-		// The list follows the folder on a background thread, and the controller moves the request for a new list to the UI thread.
-		_files.FilesChanged += (_, _) => Controller.RequestRefresh();
 	}
 
 	/// <summary>The controller of the palette, which a popup shows through <see cref="Attach"/>.</summary>
@@ -241,10 +238,9 @@ internal sealed partial class SampleQuickPick : IDisposable
 	{
 		_tabs.TabsChanged -= HandleTabsChanged;
 
-		// The file list stops first, so its background thread raises no more refreshes of a controller that is going away.
-		_files.Dispose();
 		_presenter?.Dispose();
 		Controller.Dispose();
+		_files.Dispose();
 	}
 
 	private void HandleTabsChanged(object? sender, EventArgs e)
