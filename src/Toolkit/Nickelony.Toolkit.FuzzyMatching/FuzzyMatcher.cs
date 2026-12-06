@@ -115,30 +115,6 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 		return ScoreCandidate(label, description, labelPositions: null, descriptionPositions: null, kind: out _);
 	}
 
-	/// <summary>Scores a candidate and reports the kind of its match, which a host compares before the score.</summary>
-	/// <param name="label">
-	/// The primary text of the candidate: a name, or a file name in <see cref="FuzzyMatchMode.Path"/>.
-	/// </param>
-	/// <param name="description">
-	/// The secondary text of the candidate, such as a qualifier or a folder path, or <see langword="null"/> for none.
-	/// </param>
-	/// <param name="kind">
-	/// The kind of the match, or <see cref="FuzzyMatchKind.None"/> when the query does not match the candidate
-	/// or is empty.
-	/// </param>
-	/// <returns>
-	/// A positive score when the query matches the candidate, and <c>0</c> when it does not or the query is empty.
-	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
-	/// <remarks>
-	/// The call does not allocate for an ordinary candidate, whose working storage fits the stack.
-	/// </remarks>
-	public int Score(string label, string? description, out FuzzyMatchKind kind)
-	{
-		ArgumentNullException.ThrowIfNull(label);
-		return ScoreCandidate(label, description, labelPositions: null, descriptionPositions: null, out kind);
-	}
-
 	/// <summary>
 	/// Scores a candidate and reports the kind and the extent of the match without building the ranges.
 	/// </summary>
@@ -162,7 +138,8 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 	/// <remarks>
 	/// The score and the kind equal those of <see cref="TryMatch"/>, and so do the first and the last matched character
 	/// of each part. A host that ranks many candidates calls this for each of them and builds the ranges of the rows
-	/// it lists with <see cref="TryMatch"/>.
+	/// it lists with <see cref="TryMatch"/>. The call does not allocate for an ordinary candidate, once the calling
+	/// thread has scored one.
 	/// </remarks>
 	public int Score(string label, string? description, out FuzzyMatchKind kind, out FuzzyMatchExtent extent)
 	{

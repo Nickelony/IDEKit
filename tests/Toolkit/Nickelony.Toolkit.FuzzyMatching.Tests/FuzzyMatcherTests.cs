@@ -253,7 +253,7 @@ public sealed class FuzzyMatcherTests
 	}
 
 	[TestMethod]
-	public void Score_ForAnOrdinaryCandidateWithAKind_AllocatesNothing()
+	public void Score_ForAnOrdinaryCandidateWithAKindAndAnExtent_AllocatesNothing()
 	{
 		var matcher = new FuzzyMatcher("fmtdoc");
 
@@ -261,12 +261,12 @@ public sealed class FuzzyMatcherTests
 		string description = "Edit";
 
 		for (int index = 0; index < 100; index++)
-			_ = matcher.Score(label, description, out _);
+			_ = matcher.Score(label, description, out _, out _);
 
 		long before = GC.GetAllocatedBytesForCurrentThread();
 
 		for (int index = 0; index < 1000; index++)
-			_ = matcher.Score(label, description, out _);
+			_ = matcher.Score(label, description, out _, out _);
 
 		Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - before);
 	}
@@ -274,17 +274,17 @@ public sealed class FuzzyMatcherTests
 	[TestMethod]
 	public void Score_QueryThatMatchesNeitherOrIsEmpty_ReportsNone()
 	{
-		Assert.AreEqual(0, new FuzzyMatcher("zzz").Score("Format Document", "Edit", out FuzzyMatchKind kind));
+		Assert.AreEqual(0, new FuzzyMatcher("zzz").Score("Format Document", "Edit", out FuzzyMatchKind kind, out _));
 		Assert.AreEqual(FuzzyMatchKind.None, kind);
 
-		Assert.AreEqual(0, new FuzzyMatcher("  ").Score("Format Document", null, out kind));
+		Assert.AreEqual(0, new FuzzyMatcher("  ").Score("Format Document", null, out kind, out _));
 		Assert.AreEqual(FuzzyMatchKind.None, kind);
 	}
 
 	[TestMethod]
 	public void Score_MatchOnTheDescriptionOnly_ReportsDescription()
 	{
-		Assert.IsGreaterThan(0, new FuzzyMatcher("edit").Score("Format", "Edit", out FuzzyMatchKind kind));
+		Assert.IsGreaterThan(0, new FuzzyMatcher("edit").Score("Format", "Edit", out FuzzyMatchKind kind, out _));
 		Assert.AreEqual(FuzzyMatchKind.Description, kind);
 	}
 
@@ -293,7 +293,7 @@ public sealed class FuzzyMatcherTests
 	{
 		string text = new('a', 250);
 
-		int score = new FuzzyMatcher(text).Score("zzz", text, out FuzzyMatchKind kind);
+		int score = new FuzzyMatcher(text).Score("zzz", text, out FuzzyMatchKind kind, out _);
 
 		// The character scores of a long run exceed the base of a label match, which the kind does not read.
 		Assert.IsGreaterThan(1 << 16, score);
@@ -303,29 +303,29 @@ public sealed class FuzzyMatcherTests
 	[TestMethod]
 	public void Score_MatchInsideTheLabel_ReportsLabel()
 	{
-		Assert.IsGreaterThan(0, new FuzzyMatcher("mat").Score("Format Document", null, out FuzzyMatchKind kind));
+		Assert.IsGreaterThan(0, new FuzzyMatcher("mat").Score("Format Document", null, out FuzzyMatchKind kind, out _));
 		Assert.AreEqual(FuzzyMatchKind.Label, kind);
 	}
 
 	[TestMethod]
 	public void Score_LabelThatStartsWithTheQuery_ReportsLabelPrefix()
 	{
-		Assert.IsGreaterThan(0, new FuzzyMatcher("for").Score("Format Document", null, out FuzzyMatchKind kind));
+		Assert.IsGreaterThan(0, new FuzzyMatcher("for").Score("Format Document", null, out FuzzyMatchKind kind, out _));
 		Assert.AreEqual(FuzzyMatchKind.LabelPrefix, kind);
 	}
 
 	[TestMethod]
 	public void Score_PathThatEqualsTheQuery_ReportsPathIdentity()
 	{
-		Assert.IsGreaterThan(0, new FuzzyMatcher("src/App/Main.cs", FuzzyMatchMode.Path).Score("Main.cs", "src/App", out FuzzyMatchKind kind));
+		Assert.IsGreaterThan(0, new FuzzyMatcher("src/App/Main.cs", FuzzyMatchMode.Path).Score("Main.cs", "src/App", out FuzzyMatchKind kind, out _));
 		Assert.AreEqual(FuzzyMatchKind.PathIdentity, kind);
 	}
 
 	[TestMethod]
 	public void Score_TwoPiecesThatMatchInsideTheLabel_ReportLabelPrefixBecauseTheBandsAdd()
 	{
-		Assert.IsGreaterThan(0, new FuzzyMatcher("mat").Score("Format Document", null, out FuzzyMatchKind single));
-		Assert.IsGreaterThan(0, new FuzzyMatcher("mat ume").Score("Format Document", null, out FuzzyMatchKind pair));
+		Assert.IsGreaterThan(0, new FuzzyMatcher("mat").Score("Format Document", null, out FuzzyMatchKind single, out _));
+		Assert.IsGreaterThan(0, new FuzzyMatcher("mat ume").Score("Format Document", null, out FuzzyMatchKind pair, out _));
 
 		Assert.AreEqual(FuzzyMatchKind.Label, single);
 		Assert.AreEqual(FuzzyMatchKind.LabelPrefix, pair);
@@ -334,15 +334,15 @@ public sealed class FuzzyMatcherTests
 	[TestMethod]
 	public void Score_OnePieceOnTheLabelAndOneOnTheDescription_ReportsLabel()
 	{
-		Assert.IsGreaterThan(0, new FuzzyMatcher("mat edit").Score("Format", "Edit", out FuzzyMatchKind kind));
+		Assert.IsGreaterThan(0, new FuzzyMatcher("mat edit").Score("Format", "Edit", out FuzzyMatchKind kind, out _));
 		Assert.AreEqual(FuzzyMatchKind.Label, kind);
 	}
 
 	[TestMethod]
-	public void Score_WithAKind_ReturnsTheScoreOfTheOverloadWithoutOne()
+	public void Score_WithAKindAndAnExtent_ReturnsTheScoreOfTheOverloadWithoutThem()
 	{
 		var matcher = new FuzzyMatcher("fmtdoc");
-		Assert.AreEqual(matcher.Score("Format Document", "Edit"), matcher.Score("Format Document", "Edit", out _));
+		Assert.AreEqual(matcher.Score("Format Document", "Edit"), matcher.Score("Format Document", "Edit", out _, out _));
 	}
 
 	[TestMethod]
@@ -361,7 +361,7 @@ public sealed class FuzzyMatcherTests
 			var matcher = new FuzzyMatcher(query);
 
 			Assert.IsTrue(matcher.TryMatch(label, description, out FuzzyMatch match));
-			Assert.AreEqual(matcher.Score(label, description, out FuzzyMatchKind kind), match.Score);
+			Assert.AreEqual(matcher.Score(label, description, out FuzzyMatchKind kind, out _), match.Score);
 			Assert.AreEqual(kind, match.Kind);
 		}
 	}

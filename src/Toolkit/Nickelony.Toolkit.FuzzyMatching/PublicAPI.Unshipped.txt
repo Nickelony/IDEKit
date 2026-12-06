@@ -27,7 +27,6 @@ Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.FuzzyMatcher(string! query, Nickelo
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.IsEmpty.get -> bool
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.Score(string! label) -> int
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.Score(string! label, string? description) -> int
-Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.Score(string! label, string? description, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind kind) -> int
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatcher.TryMatch(string! label, string? description, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatch match) -> bool
 Nickelony.Toolkit.FuzzyMatching.MatchRange
 Nickelony.Toolkit.FuzzyMatching.MatchRange.EndOffset.get -> int
