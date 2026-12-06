@@ -38,7 +38,8 @@ namespace Nickelony.CodeKit.ColorThemes;
 /// <para>
 /// <see cref="WorkbenchColors"/> holds the other half of the same <c>colors</c> of the file: every entry that parses as a
 /// color, keyed by the key of Visual Studio Code exactly as the file writes it, such as <c>list.hoverBackground</c>,
-/// whether or not an editor surface reads it. <see cref="EditorColors"/> is the editor's own map, resolved and composed;
+/// whether or not an editor surface reads it.
+/// <see cref="EditorColors"/> is the editor's own map, resolved and composed;
 /// <see cref="WorkbenchColors"/> is the raw map, for a host that themes its own shell from the same file.
 /// </para>
 /// <para>
