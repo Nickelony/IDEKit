@@ -8,7 +8,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 /// <remarks>
 /// A source announces each change with <see cref="SemanticTokensChanged"/> and holds
 /// the latest tokens of each document for <see cref="GetSemanticTokens"/>, with the version of the text they describe.
-/// Handlers run serially on the thread that raises the event.
+/// The event is raised on a thread of the source's choosing, serially, so a handler marshals to the thread of its view
+/// and returns quickly; <see cref="GetSemanticTokens"/> is safe to call from any thread.
 /// </remarks>
 public interface ISemanticTokensSource
 {
