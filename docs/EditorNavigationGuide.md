@@ -130,7 +130,14 @@ implements:
 reach the host. `FindNext` and `ReplaceAll` stay inside the document. The bar runs one call of the host at a time: a
 key, a click or a call that would reach the host while one runs does nothing, and a member that returns a result returns
 `false` or zero then. A fault of a call that a key or a click started reaches the unhandled-exception path of the
-dispatcher.
+dispatcher; a cancellation does not, so an Esc that cancels a call ends nothing but the call.
+
+Each of the three host members takes a `CancellationToken` as its last parameter, and each of the five bar members takes
+one as `CancellationToken cancellationToken = default`. The bar links the token of the caller with a source that it
+cancels when it closes, when its `Host` is replaced and when its document changes, and it passes the linked token to the
+host. A call that the bar ended itself completes with `false` or zero, and the token of the caller propagates as an
+`OperationCanceledException`. A cross-document `ReplaceAllAsync` changes state, so a host observes the token only before
+it writes its first document, or ends with the count written so far, because the bar cannot take back a replacement.
 
 ### History and width
 

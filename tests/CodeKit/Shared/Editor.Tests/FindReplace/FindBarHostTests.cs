@@ -46,27 +46,46 @@ public sealed class FindBarHostTests
 
 		public List<(FindScopeKind Kind, FindBarState State)> ReplaceAlls { get; } = [];
 
+		// The token of each call of the host, in the order of the calls, so a test can tell what cancels it.
+		public List<CancellationToken> Tokens { get; } = [];
+
+		// A step that ends only when its token is canceled, as a host that waits for the user does.
+		public bool WaitsForCancellation { get; set; }
+
 		public bool Supports(FindScopeKind kind) => supported.Contains(kind);
 
 		public FindBlock? GetBlock(int offset) => Block is { } block && offset >= block.Range.Offset && offset <= block.Range.EndOffset ? block : null;
 
-		public Task<bool> TryContinueInOtherDocumentAsync(FindScopeKind kind, FindBarState state, bool forward)
+		public Task<bool> TryContinueInOtherDocumentAsync(FindScopeKind kind, FindBarState state, bool forward, CancellationToken cancellationToken)
 		{
 			Steps.Add((kind, state, forward));
+			Tokens.Add(cancellationToken);
+
+			if (WaitsForCancellation)
+				return WaitForCancellationAsync(cancellationToken);
 
 			return PendingStep ?? Task.FromResult(StepResult);
 		}
 
-		public Task FindAllAsync(FindScopeKind kind, FindBarState state, TextRange? range)
+		private static async Task<bool> WaitForCancellationAsync(CancellationToken cancellationToken)
+		{
+			await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(true);
+
+			return false;
+		}
+
+		public Task FindAllAsync(FindScopeKind kind, FindBarState state, TextRange? range, CancellationToken cancellationToken)
 		{
 			FindAlls.Add((kind, state, range));
+			Tokens.Add(cancellationToken);
 
 			return Task.CompletedTask;
 		}
 
-		public Task<int> ReplaceAllAsync(FindScopeKind kind, FindBarState state)
+		public Task<int> ReplaceAllAsync(FindScopeKind kind, FindBarState state, CancellationToken cancellationToken)
 		{
 			ReplaceAlls.Add((kind, state));
+			Tokens.Add(cancellationToken);
 
 			return Task.FromResult(ReplaceResult);
 		}
@@ -397,6 +416,137 @@ public sealed class FindBarHostTests
 			Assert.IsTrue(await running);
 			Assert.IsTrue(await bar.FindNextAsync(), "The bar calls the host again once its call ended.");
 			Assert.HasCount(2, host.Steps);
+		}
+	}
+
+	[TestMethod]
+	public async Task ClosingTheBar_DuringACallOfTheHost_CancelsTheTokenOfTheHostAndEndsTheStepWithoutReopeningTheBar()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments) { WaitsForCancellation = true };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+			bar.Scope = FindScopeKind.OpenDocuments;
+
+			editor.Select(Sections.LastIndexOf("foo", StringComparison.Ordinal), 3);
+
+			Task<bool> running = bar.FindNextAsync();
+
+			Assert.IsFalse(running.IsCompleted);
+			Assert.IsFalse(host.Tokens.Single().IsCancellationRequested);
+
+			bar.Close();
+
+			Assert.IsTrue(host.Tokens.Single().IsCancellationRequested, "Closing the bar cancels the call of the host.");
+			Assert.IsFalse(await running, "The bar ended the call itself, so the step ends without a match and without an exception.");
+			Assert.IsFalse(bar.IsOpen, "The step that the canceled call ended must not reopen the bar.");
+		}
+	}
+
+	[TestMethod]
+	public async Task ReplacingTheHost_DuringACallOfTheHost_CancelsTheTokenOfTheOldHost()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments) { WaitsForCancellation = true };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+			bar.Scope = FindScopeKind.OpenDocuments;
+
+			editor.Select(Sections.LastIndexOf("foo", StringComparison.Ordinal), 3);
+
+			Task<bool> running = bar.FindNextAsync();
+
+			bar.Host = new FakeHost(FindScopeKind.OpenDocuments);
+
+			Assert.IsTrue(host.Tokens.Single().IsCancellationRequested);
+			Assert.IsFalse(await running);
+		}
+	}
+
+	[TestMethod]
+	public async Task ASwapOfTheDocument_DuringACallOfTheHost_CancelsTheTokenOfTheHost()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments) { WaitsForCancellation = true };
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+			bar.Scope = FindScopeKind.OpenDocuments;
+
+			editor.Select(Sections.LastIndexOf("foo", StringComparison.Ordinal), 3);
+
+			Task<bool> running = bar.FindNextAsync();
+
+			editor.Document = new TextDocument(Sections);
+
+			Assert.IsTrue(host.Tokens.Single().IsCancellationRequested);
+			Assert.IsFalse(await running);
+		}
+	}
+
+	[TestMethod]
+	public async Task ATokenTheCallerCancels_ReachesTheHostAndPropagatesAsAnOperationCanceledException()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments) { WaitsForCancellation = true };
+		var bar = new FindBar(editor) { Host = host };
+		using var source = new CancellationTokenSource();
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+			bar.Scope = FindScopeKind.OpenDocuments;
+
+			editor.Select(Sections.LastIndexOf("foo", StringComparison.Ordinal), 3);
+
+			Task<bool> running = bar.FindNextAsync(source.Token);
+
+			source.Cancel();
+
+			await Assert.ThrowsAsync<OperationCanceledException>(async () => await running);
+
+			Assert.IsTrue(host.Tokens.Single().IsCancellationRequested);
+			Assert.IsTrue(bar.IsOpen, "A cancellation by the caller leaves the bar as it was.");
+
+			host.WaitsForCancellation = false;
+
+			Assert.IsTrue(await bar.FindNextAsync(), "The bar calls the host again once the canceled call ended, and wraps in the document when the host has no other.");
+			Assert.HasCount(2, host.Tokens);
+		}
+	}
+
+	[TestMethod]
+	public async Task ATokenCanceledBeforeTheCall_ThrowsWithoutAskingTheHost()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var host = new FakeHost(FindScopeKind.OpenDocuments);
+		var bar = new FindBar(editor) { Host = host };
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+			bar.Query = new FindQuery("foo");
+			bar.Scope = FindScopeKind.OpenDocuments;
+
+			editor.Select(Sections.LastIndexOf("foo", StringComparison.Ordinal), 3);
+
+			await Assert.ThrowsAsync<OperationCanceledException>(async () => await bar.ReplaceAllAsync(new CancellationToken(canceled: true)));
+			await Assert.ThrowsAsync<OperationCanceledException>(async () => await bar.FindAllAsync(new CancellationToken(canceled: true)));
+
+			Assert.IsEmpty(host.ReplaceAlls);
+			Assert.IsEmpty(host.FindAlls);
 		}
 	}
 

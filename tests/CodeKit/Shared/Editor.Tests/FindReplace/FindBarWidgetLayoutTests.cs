@@ -617,15 +617,16 @@ public sealed class FindBarWidgetLayoutTests
 
 		public FindBlock? GetBlock(int offset) => null;
 
-		public Task<bool> TryContinueInOtherDocumentAsync(FindScopeKind kind, FindBarState state, bool forward) => Task.FromResult(false);
+		public Task<bool> TryContinueInOtherDocumentAsync(FindScopeKind kind, FindBarState state, bool forward, CancellationToken cancellationToken) =>
+			Task.FromResult(false);
 
-		public Task FindAllAsync(FindScopeKind kind, FindBarState state, Nickelony.CodeKit.Text.TextRange? range)
+		public Task FindAllAsync(FindScopeKind kind, FindBarState state, Nickelony.CodeKit.Text.TextRange? range, CancellationToken cancellationToken)
 		{
 			listed.Add(kind);
 
 			return Task.CompletedTask;
 		}
 
-		public Task<int> ReplaceAllAsync(FindScopeKind kind, FindBarState state) => Task.FromResult(0);
+		public Task<int> ReplaceAllAsync(FindScopeKind kind, FindBarState state, CancellationToken cancellationToken) => Task.FromResult(0);
 	}
 }

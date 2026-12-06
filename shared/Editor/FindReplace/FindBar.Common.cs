@@ -199,6 +199,7 @@ public partial class FindBar
 	private FindHistory _replaceHistory = new();
 	private readonly HistoryChangeForwarder _historyForwarder;
 	private bool _isHostCallRunning;
+	private CancellationTokenSource? _hostCallSource;
 	private IFindHost? _host;
 	private List<FindScopeItem> _scopeItems = [];
 
@@ -326,6 +327,9 @@ public partial class FindBar
 		get => _host;
 		set
 		{
+			// A call that the replaced host runs no longer matches the bar, so it is canceled.
+			CancelHostCall();
+
 			_host = value;
 
 			if (Scope.SpansDocuments() && value?.Supports(Scope) != true)
@@ -900,6 +904,8 @@ public partial class FindBar
 
 		IsOpen = false;
 
+		CancelHostCall();
+
 		ShowBar(false);
 		ReleaseScope();
 		UpdateStates();
@@ -927,28 +933,35 @@ public partial class FindBar
 	/// Selects the next match after the selection; when the scope spans documents and no match follows in this document,
 	/// the host opens the next document that has one, and when no other document has one the search wraps in this document.
 	/// </summary>
+	/// <param name="cancellationToken">A token that cancels the call of the host.</param>
 	/// <returns>
 	/// <see langword="true"/> when a match was selected, here or in another document; otherwise, <see langword="false"/>, also
-	/// while a call of the host runs, which leaves the selection alone.
+	/// while a call of the host runs, which leaves the selection alone, and when the bar ended the call itself by closing,
+	/// by a change of its host or by a change of its document.
 	/// </returns>
-	public Task<bool> FindNextAsync() => StepAsync(forward: true);
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public Task<bool> FindNextAsync(CancellationToken cancellationToken = default) => StepAsync(forward: true, cancellationToken);
 
 	/// <summary>
 	/// Selects the previous match before the selection, and moves to the previous document that has one as
 	/// <see cref="FindNextAsync"/> moves to the next.
 	/// </summary>
+	/// <param name="cancellationToken">A token that cancels the call of the host.</param>
 	/// <returns>
 	/// <see langword="true"/> when a match was selected, here or in another document; otherwise, <see langword="false"/>, also
-	/// while a call of the host runs, which leaves the selection alone.
+	/// while a call of the host runs, which leaves the selection alone, and when the bar ended the call itself.
 	/// </returns>
-	public Task<bool> FindPreviousAsync() => StepAsync(forward: false);
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public Task<bool> FindPreviousAsync(CancellationToken cancellationToken = default) => StepAsync(forward: false, cancellationToken);
 
 	/// <summary>Lists every match of the scope where the <see cref="Host"/> lists results.</summary>
+	/// <param name="cancellationToken">A token that cancels the call of the host.</param>
 	/// <returns>
 	/// A task that completes when the host listed them; it completes at once while the bar has no host or no query, or while a
-	/// call of the host runs.
+	/// call of the host runs, and when the bar ended the call itself.
 	/// </returns>
-	public async Task FindAllAsync()
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task FindAllAsync(CancellationToken cancellationToken = default)
 	{
 		if (Host is not { } host || _isHostCallRunning)
 			return;
@@ -964,34 +977,66 @@ public partial class FindBar
 
 		TextRange? range = Scope is FindScopeKind.CurrentBlock or FindScopeKind.Selection ? ReadScopeRange() : null;
 
-		_ = await CallHostAsync(async () =>
-			{
-				await host.FindAllAsync(Scope, State, range).ConfigureAwait(true);
+		_ = await CallHostAsync(
+				async hostToken =>
+				{
+					await host.FindAllAsync(Scope, State, range, hostToken).ConfigureAwait(true);
 
-				return true;
-			})
+					return true;
+				},
+
+				cancellationToken
+			)
 			.ConfigureAwait(true);
 	}
 
 	// A call of the host can open a document or ask the user, and a key can come again meanwhile, so the bar runs one call of the host at a time
-	// and drops a stroke that arrives while one runs; the members that would call the host again return at once then.
-	private async Task<T> CallHostAsync<T>(Func<Task<T>> callAsync)
+	// and drops a stroke that arrives while one runs; the members that would call the host again return at once then. The host gets a token
+	// that links the one of the caller with a source that the bar cancels when it closes, when its host changes and when its document changes.
+	// The cancellation of that source alone is the bar's own, so the call ends with an empty result; the one of the caller's token propagates.
+	private async Task<HostCallResult<T>> CallHostAsync<T>(Func<CancellationToken, Task<T>> callAsync, CancellationToken cancellationToken)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
+		using var source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+		_hostCallSource = source;
 		_isHostCallRunning = true;
 
 		try
 		{
-			return await callAsync().ConfigureAwait(true);
+			return new HostCallResult<T>(IsCanceledByBar: false, await callAsync(source.Token).ConfigureAwait(true));
+		}
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && source.IsCancellationRequested)
+		{
+			return new HostCallResult<T>(IsCanceledByBar: true, Value: default);
 		}
 		finally
 		{
 			_isHostCallRunning = false;
+			_hostCallSource = null;
 		}
 	}
 
-	// A key, a button or a menu item has no caller to take the fault of a call of the host, so the fault reaches the unhandled-exception path of the
-	// dispatcher, as the fault of an event handler does, instead of vanishing with a discarded task.
-	private static async void RunFromInput(Task operation) => await operation.ConfigureAwait(true);
+	private void CancelHostCall() => _hostCallSource?.Cancel();
+
+	// A key, a button or a menu item has no caller to take the fault of a call of the host, so a fault of the host reaches the unhandled-exception
+	// path of the dispatcher, as the fault of an event handler does, instead of vanishing with a discarded task: the documented exception to C32,
+	// because the binding has no logger and the faulting code is the host's own hook. A cancellation is no fault, though: an Esc that cancels a call
+	// of the host must not end the host.
+	private static async void RunFromInput(Task operation)
+	{
+		try
+		{
+			await operation.ConfigureAwait(true);
+		}
+		catch (OperationCanceledException)
+		{
+			// The bar canceled the call itself, or the host reported its own cancellation, and no caller waits for the result.
+		}
+	}
+
+	private readonly record struct HostCallResult<T>(bool IsCanceledByBar, T? Value);
 
 	/// <summary>The query, the replacement, the preserve-case switch and the scope, which a host hands to the bar of another document.</summary>
 	public FindBarState State => new(ReadQuery(), ReplaceInput, PreserveCaseOn, Scope, IsReplaceVisible);
@@ -1054,7 +1099,7 @@ public partial class FindBar
 		Reveal(fromEnd ? Controller.MoveToPrevious(new TextRange(_editor.Document?.TextLength ?? 0, 0)) : Controller.MoveToNearest(0));
 	}
 
-	private async Task<bool> StepAsync(bool forward)
+	private async Task<bool> StepAsync(bool forward, CancellationToken cancellationToken = default)
 	{
 		// A step while the host still opens the next document would move the selection of a document that the user is leaving.
 		if (_isHostCallRunning)
@@ -1071,12 +1116,20 @@ public partial class FindBar
 		{
 			TextRange selection = ReadSelection();
 
-			if (
-				!(forward ? Controller.HasNext(selection) : Controller.HasPrevious(selection))
-				&& await CallHostAsync(() => host.TryContinueInOtherDocumentAsync(Scope, State, forward)).ConfigureAwait(true)
-			)
+			if (!(forward ? Controller.HasNext(selection) : Controller.HasPrevious(selection)))
 			{
-				return true;
+				HostCallResult<bool> call = await CallHostAsync(
+						hostToken => host.TryContinueInOtherDocumentAsync(Scope, State, forward, hostToken),
+						cancellationToken
+					)
+					.ConfigureAwait(true);
+
+				// A bar that ended the call by closing or by a swap of its document has no selection left to move.
+				if (call.IsCanceledByBar)
+					return false;
+
+				if (call.Value)
+					return true;
 			}
 		}
 
@@ -1097,11 +1150,13 @@ public partial class FindBar
 	/// Replaces the current match as <see cref="ReplaceCurrent"/> does, and then goes on to the next match as
 	/// <see cref="FindNextAsync"/> does, so a scope that spans documents moves on to the next document.
 	/// </summary>
+	/// <param name="cancellationToken">A token that cancels the call of the host.</param>
 	/// <returns>
 	/// <see langword="true"/> when a match was replaced; otherwise, <see langword="false"/>, also while a call of the host runs,
 	/// which replaces nothing.
 	/// </returns>
-	public async Task<bool> ReplaceCurrentAsync()
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task<bool> ReplaceCurrentAsync(CancellationToken cancellationToken = default)
 	{
 		if (!ScopeSpansDocuments)
 			return ReplaceCurrent();
@@ -1109,9 +1164,11 @@ public partial class FindBar
 		if (_isHostCallRunning)
 			return false;
 
+		cancellationToken.ThrowIfCancellationRequested();
+
 		bool replaced = ReplaceCurrentCore(advance: false);
 
-		_ = await StepAsync(forward: true).ConfigureAwait(true);
+		_ = await StepAsync(forward: true, cancellationToken).ConfigureAwait(true);
 
 		return replaced;
 	}
@@ -1177,8 +1234,13 @@ public partial class FindBar
 	/// Replaces every match of the scope: as <see cref="ReplaceAll"/> does inside one document, and through the <see cref="Host"/> when the scope
 	/// spans documents, which asks the user first.
 	/// </summary>
-	/// <returns>The number of matches that were replaced; zero while a call of the host runs, which replaces nothing.</returns>
-	public async Task<int> ReplaceAllAsync()
+	/// <param name="cancellationToken">A token that cancels the call of the host.</param>
+	/// <returns>
+	/// The number of matches that were replaced; zero while a call of the host runs, which replaces nothing, and when the bar
+	/// ended the call itself.
+	/// </returns>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task<int> ReplaceAllAsync(CancellationToken cancellationToken = default)
 	{
 		if (!IsOpen)
 			return 0;
@@ -1192,7 +1254,9 @@ public partial class FindBar
 		RecordSearch();
 		RecordReplace();
 
-		return await CallHostAsync(() => host.ReplaceAllAsync(Scope, State)).ConfigureAwait(true);
+		HostCallResult<int> call = await CallHostAsync(hostToken => host.ReplaceAllAsync(Scope, State, hostToken), cancellationToken).ConfigureAwait(true);
+
+		return call.Value;
 	}
 
 	private bool Step(bool forward)
@@ -1580,6 +1644,9 @@ public partial class FindBar
 
 	private void HandleDocumentChanged()
 	{
+		// A call of the host that moves on from the old document ends with the document swap.
+		CancelHostCall();
+
 		_scopeStart = null;
 		_scopeEnd = null;
 		_scopeKind = FindScopeKind.CurrentDocument;

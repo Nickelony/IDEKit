@@ -13,6 +13,9 @@ Nickelony.CodeKit.Editor.Editing.EditorSelection.Deconstruct(out int CaretOffset
 Nickelony.CodeKit.Editor.Editing.EditorSelection.EditorSelection() -> void
 Nickelony.CodeKit.Editor.Editing.EditorSelection.EditorSelection(int CaretOffset, Nickelony.CodeKit.Text.TextRange Selection) -> void
 Nickelony.CodeKit.Editor.Editing.EditorSelection.Equals(Nickelony.CodeKit.Editor.Editing.EditorSelection other) -> bool
+Nickelony.CodeKit.Editor.FindReplace.IFindHost.FindAllAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, Nickelony.CodeKit.Text.TextRange? range, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Editor.FindReplace.IFindHost.ReplaceAllAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+Nickelony.CodeKit.Editor.FindReplace.IFindHost.TryContinueInOtherDocumentAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, bool forward, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Output.OutputLink.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.OutputLink(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.Range.get -> Nickelony.CodeKit.Text.TextRange
@@ -1996,10 +1999,7 @@ Nickelony.CodeKit.Editor.FindReplace.FindScopeItem.Kind.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindScopeItem.Label.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindScopeItem.Label.init -> void
 Nickelony.CodeKit.Editor.FindReplace.IFindHost
-Nickelony.CodeKit.Editor.FindReplace.IFindHost.FindAllAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, Nickelony.CodeKit.Text.TextRange? range) -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Editor.FindReplace.IFindHost.GetBlock(int offset) -> Nickelony.CodeKit.Editor.FindReplace.FindBlock?
-Nickelony.CodeKit.Editor.FindReplace.IFindHost.ReplaceAllAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state) -> System.Threading.Tasks.Task<int>!
-Nickelony.CodeKit.Editor.FindReplace.IFindHost.TryContinueInOtherDocumentAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, bool forward) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.FindReplace.IFindHost.Supports(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind) -> bool
 override Nickelony.CodeKit.Editor.FindReplace.FindBarState.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.FindReplace.FindBarState.GetHashCode() -> int

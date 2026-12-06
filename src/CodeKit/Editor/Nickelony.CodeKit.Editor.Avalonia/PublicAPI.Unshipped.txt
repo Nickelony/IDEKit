@@ -113,6 +113,11 @@ Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.RevertHunk(Nickelony.Toolkit.Te
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.StageHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> void
 Nickelony.CodeKit.Editor.Avalonia.Editing.DocumentChangeConversion
 Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindNextAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindPreviousAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceCurrentAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ChevronPen.get -> Avalonia.Media.IPen!
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ChevronPen.set -> void
@@ -573,15 +578,10 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Labels.get -> Nickelony.Co
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Labels.set -> void
 static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.LabelsProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!>!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Open(Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, bool fromEnd, bool focusQueryBox) -> void
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindAllAsync() -> System.Threading.Tasks.Task!
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindNextAsync() -> System.Threading.Tasks.Task<bool>!
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindPreviousAsync() -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Host.get -> Nickelony.CodeKit.Editor.FindReplace.IFindHost?
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Host.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.MaxBarWidth.get -> double
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.MinBarWidth.get -> double
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceAllAsync() -> System.Threading.Tasks.Task<int>!
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceCurrentAsync() -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceHistory.get -> Nickelony.CodeKit.Editor.FindReplace.FindHistory!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceHistory.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.RequestedWidth.get -> double
