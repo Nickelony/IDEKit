@@ -53,6 +53,11 @@ the data and the controller never changes it.
   item whose load the call canceled collapses, so the next expand loads it again. A call that waited for that load
   expands the item again and ends with its children shown. A call that started a load ends once the source observes
   the token, so a source that ignores it keeps the call waiting. Disposing the controller ends every load.
+- **`RevealAsync` has two forms, and `SelectKeys` does not wait.** `RevealAsync(key)` reads the ancestors from a source
+  that implements `ITreeListAncestorSource`, expands them, selects the item and ends with the index of its row; it throws
+  `InvalidOperationException` for a source that names no ancestors. `RevealAsync(ancestorKeys, key)` takes the ancestors from
+  the caller, such as the outline tree of a host that supplies its own. `SelectKeys` starts the same reveal for a key that
+  has no row and returns at once, so a caller that needs the end of it awaits `RevealAsync`.
 - **A change names a key.** Its `TreeListChangeKind` says what happened: `Invalidated` reloads the children of one item,
   `Reset` reloads the roots, and `Replaced` gives an item a new key, as a rename does, so its expand state, selection and
   current row follow.

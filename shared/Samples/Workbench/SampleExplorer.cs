@@ -236,7 +236,7 @@ internal sealed class SampleExplorer : IDisposable
 		if (Source.KeyComparer.Equals(SelectedPath ?? string.Empty, path))
 			return Controller.FindRowIndex(path);
 
-		return await Controller.RevealAsync(Source.GetAncestorKeys(path), path);
+		return await Controller.RevealAsync(path);
 	}
 
 	/// <summary>
