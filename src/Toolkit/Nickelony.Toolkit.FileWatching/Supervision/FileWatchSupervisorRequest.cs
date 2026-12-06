@@ -36,7 +36,8 @@ namespace Nickelony.Toolkit.FileWatching;
 /// keeps both stock types. The first start and a recovery report a missing root once
 /// through <see cref="FileWatchSupervisorHooks.ReportFailure"/> with the code <see cref="FileWatchFailureCodes.RootUnavailable"/>,
 /// whatever the <see cref="RootRetryInterval"/> says, and the interval only decides whether the supervisor starts again on
-/// its own.
+/// its own. A later member arrives as an optional init-only property beside the positional ones, as
+/// <see cref="PathComparison"/> did, so positional construction and deconstruction keep compiling.
 /// </remarks>
 public sealed record FileWatchSupervisorRequest(
 	string RootFolderPath,
