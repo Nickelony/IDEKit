@@ -11,7 +11,8 @@ from diagnostics to semantic tokens.
 - `Diagnostic.ContainsOffset` treats an empty range as containing exactly its offset, so a zero-length
   diagnostic stays reachable through exact-offset selection.
 - A host that looks for the diagnostics near a range calls `TextRange.IntersectsWith` on `Diagnostic.Range`, where
-  touching ranges intersect.
+  touching ranges intersect. `OverlapsWith` asks for a shared character, and `Touches(offset)` is the closed rule of
+  a caret, where `Diagnostic.ContainsOffset` is the half-open rule with the empty-range exception above.
 - `Diagnostic.Tags` marks text that an editor draws differently. `Unnecessary` marks unused text, which an
   editor fades, and `Deprecated` marks obsolete text, which an editor strikes through.
 - A diagnostic can carry both tags, whatever its severity, and `DiagnosticSpanConversion.ToSpans` carries

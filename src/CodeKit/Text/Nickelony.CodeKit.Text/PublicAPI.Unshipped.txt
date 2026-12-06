@@ -184,6 +184,8 @@ Nickelony.CodeKit.Text.TextPositionRange.Start.init -> void
 Nickelony.CodeKit.Text.TextPositionRange.TextPositionRange() -> void
 Nickelony.CodeKit.Text.TextPositionRange.TextPositionRange(Nickelony.CodeKit.Text.TextPosition Start, Nickelony.CodeKit.Text.TextPosition End) -> void
 Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Text.TextRange.Contains(Nickelony.CodeKit.Text.TextRange other) -> bool
+Nickelony.CodeKit.Text.TextRange.Contains(int offset) -> bool
 Nickelony.CodeKit.Text.TextRange.EndOffset.get -> int
 Nickelony.CodeKit.Text.TextRange.Equals(Nickelony.CodeKit.Text.TextRange other) -> bool
 Nickelony.CodeKit.Text.TextRange.FitsWithin(int textLength) -> bool
@@ -193,8 +195,10 @@ Nickelony.CodeKit.Text.TextRange.IntersectsWith(Nickelony.CodeKit.Text.TextRange
 Nickelony.CodeKit.Text.TextRange.IsEmpty.get -> bool
 Nickelony.CodeKit.Text.TextRange.Length.get -> int
 Nickelony.CodeKit.Text.TextRange.Offset.get -> int
+Nickelony.CodeKit.Text.TextRange.OverlapsWith(Nickelony.CodeKit.Text.TextRange other) -> bool
 Nickelony.CodeKit.Text.TextRange.TextRange() -> void
 Nickelony.CodeKit.Text.TextRange.TextRange(int offset, int length) -> void
+Nickelony.CodeKit.Text.TextRange.Touches(int offset) -> bool
 Nickelony.CodeKit.Text.TextTruncator
 Nickelony.CodeKit.Text.Validation.NumericValidation
 Nickelony.CodeKit.Text.Validation.OptionalTextNormalizer

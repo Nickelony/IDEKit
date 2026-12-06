@@ -16,6 +16,10 @@ themselves.
   line indexes.
 - **Line lengths and end offsets** exclude the terminator. LF, CRLF, and lone CR terminate a line, and CRLF counts
   as one terminator.
+- **A `TextRange` answers its boundary questions with four members**, so a host picks the rule by name. `Contains(offset)`
+  is half-open (`Offset` is in, `EndOffset` is out, and an empty range holds nothing), `Touches(offset)` is the closed
+  rule of a caret, `Contains(range)` asks whether a range encloses another, and `OverlapsWith(range)` asks for a
+  shared character. `IntersectsWith(range)` is the closed rule for two ranges, in which touching ranges meet.
 - **Blank lines** are empty or hold only spaces and tabs. A `null` line text counts as blank where a member accepts
   it.
 - **Parameter names** follow one vocabulary: a raw text operand is `text`, a line's content is `lineText`, and a whole

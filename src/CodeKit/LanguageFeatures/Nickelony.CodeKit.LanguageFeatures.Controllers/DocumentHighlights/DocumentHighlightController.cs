@@ -263,7 +263,7 @@ public sealed partial class DocumentHighlightController : IDisposable
 		}
 	}
 
-	private bool IsInsideAShownRange(int caret) => _shown.Any(highlight => highlight.Range.Offset <= caret && caret <= highlight.Range.EndOffset);
+	private bool IsInsideAShownRange(int caret) => _shown.Any(highlight => highlight.Range.Touches(caret));
 
 	private void Show(IReadOnlyList<DocumentHighlight> highlights)
 	{
