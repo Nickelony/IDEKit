@@ -217,6 +217,55 @@ public sealed class ThreeWayMergerTests
 	}
 
 	[TestMethod]
+	public void MergeOptions_AreFiveSecondsByDefault_AndRefuseABudgetThatIsNotPositive()
+	{
+		Assert.AreEqual(TimeSpan.FromSeconds(5), MergeOptions.Default.MaxComputationTime);
+		Assert.AreEqual(TimeSpan.FromSeconds(5), new MergeOptions().MaxComputationTime);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(200), new MergeOptions { MaxComputationTime = TimeSpan.FromMilliseconds(200) }.MaxComputationTime);
+
+		Assert.Throws<ArgumentOutOfRangeException>(() => new MergeOptions { MaxComputationTime = TimeSpan.Zero });
+		Assert.Throws<ArgumentOutOfRangeException>(() => new MergeOptions { MaxComputationTime = TimeSpan.FromSeconds(-1) });
+	}
+
+	[TestMethod]
+	public void Merge_WithOptions_ASideThatRunsOutOfTheBudget_ReportsHitTimeoutAndStillMerges()
+	{
+		string[] prefix = DiffTestHelpers.Lines(100, "prefix");
+		string[] suffix = DiffTestHelpers.Lines(100, "suffix");
+
+		string[] baseLines = [.. prefix, .. DiffTestHelpers.Lines(20_000, "old"), .. suffix];
+		string[] current = [.. prefix, .. DiffTestHelpers.Lines(20_000, "ours"), .. suffix];
+		string[] incoming = [.. prefix, .. DiffTestHelpers.Lines(20_000, "theirs"), .. suffix];
+
+		var options = new MergeOptions { MaxComputationTime = TimeSpan.FromTicks(1) };
+
+		MergeResult fromLines = ThreeWayMerger.Merge(baseLines, current, incoming, options);
+		MergeResult fromText = ThreeWayMerger.Merge(string.Concat(baseLines), string.Concat(current), string.Concat(incoming), options);
+
+		Assert.IsTrue(fromLines.HitTimeout);
+		Assert.IsTrue(fromText.HitTimeout);
+		Assert.IsTrue(fromLines.HasConflicts);
+		Assert.AreEqual(string.Concat(prefix), string.Concat(fromLines.Segments[0].CurrentLines));
+	}
+
+	[TestMethod]
+	public void Merge_WithoutOptions_UsesTheDefaultBudgetAndReportsNoTimeoutForASmallMerge()
+	{
+		Assert.IsFalse(ThreeWayMerger.Merge("a\nb\n", "A\nb\n", "a\nB\n").HitTimeout);
+		Assert.IsFalse(ThreeWayMerger.Merge("a\nb\n", "A\nb\n", "a\nB\n", MergeOptions.Default).HitTimeout);
+	}
+
+	[TestMethod]
+	public void Merge_WithOptions_ANullArgument_Throws()
+	{
+		string[] lines = ["a\n"];
+
+		Assert.Throws<ArgumentNullException>(() => ThreeWayMerger.Merge("a", "b", "c", null!));
+		Assert.Throws<ArgumentNullException>(() => ThreeWayMerger.Merge(lines, lines, lines, null!));
+		Assert.Throws<ArgumentNullException>(() => ThreeWayMerger.Merge(null!, "b", "c", MergeOptions.Default));
+	}
+
+	[TestMethod]
 	public void Merge_RandomEditsOfOneBase_AlwaysReplayToATextThatKeepsEverySideChangeOrConflicts()
 	{
 		var random = new Random(11);

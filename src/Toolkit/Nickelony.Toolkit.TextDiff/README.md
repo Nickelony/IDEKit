@@ -45,7 +45,8 @@ string merged = merge.GetText();
 ## Remarks
 
 - **A budget bounds every search.** `DiffOptions.MaxComputationTime` is five seconds by default. A search that runs out
-  keeps the lines it matched, reports the rest as changed and sets `DiffResult.HitTimeout`.
+  keeps the lines it matched, reports the rest as changed and sets `DiffResult.HitTimeout`. A merge has the same budget
+  for the diff of each side, which `MergeOptions.MaxComputationTime` changes, and sets `MergeResult.HitTimeout`.
 - **Hunks are independent.** `GetRevertEdit` and `GetStageEdit` return an edit for one hunk, and the edits of several
   hunks apply from the last to the first.
 - **Whitespace modes decide equality only.** A hunk keeps the exact lines, so a revert or a stage writes them as

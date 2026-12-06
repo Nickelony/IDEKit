@@ -111,6 +111,7 @@ public sealed partial class MergePanel
 	private const string AcceptIconData = "M 3,0 L 7,0 L 7,5 L 10,5 L 5,10 L 0,5 L 3,5 Z";
 
 	private static readonly DiffOptions s_sideOptions = new() { MaxComputationTime = TimeSpan.FromSeconds(1) };
+	private static readonly MergeOptions s_mergeOptions = new() { MaxComputationTime = TimeSpan.FromSeconds(1) };
 
 	private readonly MergeRegionRenderer _currentRegions;
 	private readonly MergeRegionRenderer _incomingRegions;
@@ -279,8 +280,11 @@ public sealed partial class MergePanel
 	/// <exception cref="ArgumentNullException">A text is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// Setting a merge clears the undo history of every editor and raises <see cref="ResolutionChanged"/>.
+	/// The diff of each side against the base may run for one second, so a text too large for the budget shows
+	/// larger conflicts, and <see cref="MergeResult.HitTimeout"/> of <see cref="Result"/> says so.
 	/// </remarks>
-	public void SetMerge(string baseText, string currentText, string incomingText) => SetMerge(ThreeWayMerger.Merge(baseText, currentText, incomingText));
+	public void SetMerge(string baseText, string currentText, string incomingText)
+		=> SetMerge(ThreeWayMerger.Merge(baseText, currentText, incomingText, s_mergeOptions));
 
 	/// <summary>Shows a merge, with the decisions it already holds applied to the result text.</summary>
 	/// <param name="result">The merge, such as one a host settled with <see cref="MergeResult.DecideAll"/>.</param>
