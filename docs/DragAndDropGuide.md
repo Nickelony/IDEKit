@@ -203,7 +203,9 @@ list.
 
 Every member of the coordinators belongs to the UI thread. `DragHub` takes a lock, so it is safe from any thread, and a
 session ends on the thread that completed its work. A policy's `DropAsync` starts on the UI thread and may continue
-elsewhere.
+elsewhere, and the coordinator observes its result on the UI thread. Every other member of `IDropPolicy` and
+`IDragSourcePolicy` runs on the UI thread. The `DropAsync` of an earlier drag can still be awaiting while `Decide` runs
+for the next drag of the same hub.
 
 ## Limits
 
