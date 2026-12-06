@@ -125,4 +125,11 @@ public sealed class WorkspaceDiagnosticPayloadTests
 		WorkspaceDiagnosticReportPayload report = WireJsonTestHelpers.Deserialize<WorkspaceDiagnosticReportPayload>("""{ "items": [] }""");
 		Assert.IsEmpty(report.Items!);
 	}
+
+	[TestMethod]
+	public void WorkspaceDiagnosticReportPayload_ReadsAnAnswerWithoutAnItemsMemberAsNull()
+	{
+		WorkspaceDiagnosticReportPayload report = WireJsonTestHelpers.Deserialize<WorkspaceDiagnosticReportPayload>("{ }");
+		Assert.IsNull(report.Items);
+	}
 }
