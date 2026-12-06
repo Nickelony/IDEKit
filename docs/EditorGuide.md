@@ -321,8 +321,8 @@ caret, its selection and the lines on screen, and the open documents with their 
 The result is an `EditorContextSnapshot` of plain records, so it carries no transport and no agent type.
 
 ```csharp
-using var context = new EditorContextService(dispatcher, diagnostics);
 using var document = new EditorContextDocument(editor.GetCodeEditor(), uri, isActive: () => true, languageId: "lua");
+using var context = new EditorContextService(dispatcher, diagnostics);
 
 context.SetDocuments([document]);
 

@@ -32,6 +32,7 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 	private readonly WorkspaceStateStore _workspaceState;
 	private readonly StringComparer _keyComparer;
 	private readonly ILogger _logger;
+
 	private int _publishCount;
 
 	/// <param name="workspaceState">The state of the workspace whose documents the store keeps bookmarks for.</param>
@@ -194,6 +195,9 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 		return UpdateAsync(entries => RemoveFolder(entries, folder), CancellationToken.None).GetAwaiter().GetResult();
 	}
 
+	// The number of changes that were handed to the state file to publish; a test counts it to tell one update from a loop of updates.
+	internal int PublishCount => Volatile.Read(ref _publishCount);
+
 	private Task<bool> SaveAsync(DocumentUri documentUri, IReadOnlyList<int> bookmarkLineNumbers, CancellationToken cancellationToken)
 	{
 		if (!TryGetKey(documentUri, out string key) || BookmarkLineNormalizer.Normalize(bookmarkLineNumbers) is not { } lineNumbers)
@@ -316,9 +320,6 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 			&& LocalPath.TryGetRelativePath(filePath, folder, _workspaceState.PathComparison, out relativePath)
 			&& relativePath.Length > 0;
 	}
-
-	// The number of changes that were handed to the state file to publish; a test counts it to tell one update from a loop of updates.
-	internal int PublishCount => Volatile.Read(ref _publishCount);
 
 	private bool TryGetKey(DocumentUri documentUri, out string key)
 	{

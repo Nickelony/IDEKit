@@ -62,7 +62,9 @@ public sealed class IndentationCaretMapperTests
 	public void MapOffset_AnInvalidSize_ThrowsEvenForAnOffsetOutsideEveryReplacedIndentation(int size)
 	{
 		var snapshot = new StringTextSnapshot("a\n\tb\nc");
-		PreparedTextEdits edits = TextEditKernel.Prepare(snapshot, IndentationConversionPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).Edits).Edits;
+		PreparedTextEdits edits = TextEditKernel
+			.Prepare(snapshot, IndentationConversionPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).Edits)
+			.Edits;
 
 		var exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			IndentationCaretMapper.MapOffset(edits, before: snapshot, offset: 0, indentationSize: size)

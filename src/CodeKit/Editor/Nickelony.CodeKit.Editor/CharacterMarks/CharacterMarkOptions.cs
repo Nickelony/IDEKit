@@ -21,7 +21,9 @@ public sealed record CharacterMarkOptions
 	/// </summary>
 	public bool MarkBidirectionalControls { get; init; } = true;
 
-	/// <summary>Whether the zero-width and the other invisible characters are marked; defaults to <see langword="true"/>.</summary>
+	/// <summary>
+	/// Whether the zero-width and the other invisible characters are marked; defaults to <see langword="true"/>.
+	/// </summary>
 	public bool MarkInvisibleCharacters { get; init; } = true;
 
 	/// <summary>Whether the no-break spaces are marked; defaults to <see langword="true"/>.</summary>

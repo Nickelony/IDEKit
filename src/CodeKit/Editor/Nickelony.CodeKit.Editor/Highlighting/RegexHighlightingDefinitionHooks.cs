@@ -18,8 +18,8 @@ public sealed record RegexHighlightingDefinitionHooks
 	/// </summary>
 	/// <remarks>
 	/// The callback runs on the thread that reads the rule set, once per read, and possibly on several threads at once
-	/// with no lock held. It must be cheap and thread-safe, and it must
-	/// not read the rule set: that access throws <see cref="InvalidOperationException"/>.
+	/// with no lock held. It must be cheap and thread-safe, and it must not read the rule set: that access throws
+	/// <see cref="InvalidOperationException"/>.
 	/// </remarks>
 	public Func<int>? GetCacheVersion { get; init; }
 }

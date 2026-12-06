@@ -55,8 +55,8 @@ public sealed record EditorContextOptions
 	}
 
 	/// <summary>
-	/// The most diagnostics that the snapshot carries for one document; the document still reports its full count.
-	/// Defaults to 100.
+	/// The most diagnostics that the snapshot carries for one document; the document still reports its full count;
+	/// defaults to 100.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned count is negative.</exception>
 	public int MaxDiagnosticsPerDocument
