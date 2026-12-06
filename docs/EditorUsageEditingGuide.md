@@ -72,12 +72,13 @@ IndentationConversionPlan plan = codeEditor.ConvertIndentationToTabs(
 `IndentationGuideRenderer` draws a dim vertical line at each indentation level of the visible lines:
 
 ```csharp
-using var guides = new IndentationGuideRenderer(editor.TextArea);
+var guides = new IndentationGuideRenderer(editor.TextArea);
 ```
 
 - The renderer adds itself to the background renderers of the text view in its constructor and removes itself in
   `Dispose`, as `BracketPairColorizer` and `CharacterMarkRenderer` do, so a host that adds it as well draws the guides
-  twice. A renderer without a `Dispose`, such as `DiagnosticsRenderer`, is added by its host or factory.
+  twice. The host disposes the renderer when it drops the editor, which detaches it. A renderer without a `Dispose`, such as
+  `DiagnosticsRenderer`, is added by its host or factory.
 - A guide sits at each indentation level that a line's leading whitespace reaches, so a tab advances to the
   next level. `Options.IndentationSize` sets the columns of one level.
 - A renderer made with a text area marks the guide of the caret's scope with `ActivePen`: the block that the caret

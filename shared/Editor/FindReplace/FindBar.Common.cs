@@ -336,8 +336,9 @@ public partial class FindBar
 		get => _host;
 		set
 		{
-			// A call that the replaced host runs no longer matches the bar, so it is canceled.
-			CancelHostCall();
+			// A call that the replaced host runs no longer matches the bar, so it is canceled; the same host again keeps its call.
+			if (!ReferenceEquals(value, _host))
+				CancelHostCall();
 
 			_host = value;
 
@@ -716,6 +717,11 @@ public partial class FindBar
 	{
 		bool hasQuery = Controller.Query.Text.Length > 0;
 
+		// An editor that became read-only takes the replace row away at the next refresh; WPF has no change event of the property to wait for without
+		// a handler that would keep the bar alive, and Avalonia also reacts to its own event.
+		if (IsReplaceVisible && IsEditorReadOnly)
+			ShowReplaceRow(false);
+
 		// A search that runs in the background has no count yet, and the find widget enables the steps from the count only, so the steps keep the
 		// state of the last count meanwhile. A step that a keystroke disabled while it held the focus would move the focus out of the bar.
 		if (!IsOpen || !Controller.IsSearching)
@@ -980,6 +986,8 @@ public partial class FindBar
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public async Task FindAllAsync(CancellationToken cancellationToken = default)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		if (Host is not { } host || _isHostCallRunning)
 			return;
 
@@ -1118,6 +1126,8 @@ public partial class FindBar
 
 	private async Task<bool> StepAsync(bool forward, CancellationToken cancellationToken = default)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		// A step while the host still opens the next document would move the selection of a document that the user is leaving.
 		if (_isHostCallRunning)
 			return false;
@@ -1179,13 +1189,13 @@ public partial class FindBar
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public async Task<bool> ReplaceCurrentAsync(CancellationToken cancellationToken = default)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		if (!ScopeSpansDocuments)
 			return ReplaceCurrent();
 
 		if (_isHostCallRunning)
 			return false;
-
-		cancellationToken.ThrowIfCancellationRequested();
 
 		bool replaced = ReplaceCurrentCore(advance: false);
 
@@ -1267,6 +1277,8 @@ public partial class FindBar
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public async Task<int> ReplaceAllAsync(CancellationToken cancellationToken = default)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		if (!IsOpen)
 			return 0;
 

@@ -44,7 +44,11 @@ internal sealed class EditorPathResolver
 
 		return IsReachable(active.DocumentUri)
 			? active.DocumentUri
-			: throw new CommandUnavailableException("The active document is outside the workspace folders. Name a document with its path.");
+			: throw new CommandUnavailableException(
+				_workspaceRootFolderPaths is { Count: 0 }
+					? "The host lists no workspace folder, so the active document cannot be served. Name a document with its path."
+					: "The active document is outside the workspace folders. Name a document with its path."
+			);
 	}
 
 	/// <summary>Resolves a path argument that the command cannot do without.</summary>

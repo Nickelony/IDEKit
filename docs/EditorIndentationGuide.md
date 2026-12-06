@@ -41,7 +41,7 @@ tabs count as indentation, as the [editor guide](EditorGuide.md#editor-conventio
   expands every tab.
 - **A resize works on spaces.** `ResizeIndentation` gives each whole level the new size and keeps a remainder
   that is not a whole level, and it leaves a line whose leading whitespace holds a tab as it is.
-- **A plan converts a snapshot without copying it.** `IndentationConversionPlanner` returns one edit per line whose
+- **A plan converts a snapshot without copying it.** `IndentationConversionPlanner` returns a plan whose `Edits` hold one edit per line whose
   leading whitespace changes, by the same rules as `WhitespaceOperations`, so a binding applies a conversion
   as one batch.
 - **A conversion leaves the text of a literal alone.** The leading whitespace of a line inside a multi-line

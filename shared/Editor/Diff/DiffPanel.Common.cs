@@ -324,10 +324,10 @@ public sealed partial class DiffPanel
 	{
 		ArgumentNullException.ThrowIfNull(hunk);
 
+		ThrowIfNotAHunkOfResult(hunk);
+
 		if (!TryUseCurrentDiff())
 			return false;
-
-		ThrowIfNotAHunkOfResult(hunk);
 
 		DiffEdit edit = Result.GetRevertEdit(hunk);
 		ModifiedEditor.Document.Replace(edit.Start, edit.Length, edit.NewText);
@@ -358,10 +358,10 @@ public sealed partial class DiffPanel
 	{
 		ArgumentNullException.ThrowIfNull(hunk);
 
+		ThrowIfNotAHunkOfResult(hunk);
+
 		if (!TryUseCurrentDiff())
 			return false;
-
-		ThrowIfNotAHunkOfResult(hunk);
 
 		DiffEdit edit = Result.GetStageEdit(hunk);
 		OriginalEditor.Document.Replace(edit.Start, edit.Length, edit.NewText);

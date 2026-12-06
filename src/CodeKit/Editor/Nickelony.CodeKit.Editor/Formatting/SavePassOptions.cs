@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Editor.Formatting;
@@ -17,7 +18,7 @@ namespace Nickelony.CodeKit.Editor.Formatting;
 /// </remarks>
 public sealed record SavePassOptions
 {
-	private static readonly IReadOnlySet<int> s_noLineNumbers = new HashSet<int>();
+	private static readonly IReadOnlySet<int> s_noLineNumbers = FrozenSet<int>.Empty;
 
 	private readonly IReadOnlySet<int> _literalLineNumbers = s_noLineNumbers;
 

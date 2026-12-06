@@ -67,11 +67,14 @@ public sealed class FindBarHostTests
 			return PendingStep ?? Task.FromResult(StepResult);
 		}
 
-		private static async Task<bool> WaitForCancellationAsync(CancellationToken cancellationToken)
+		// The task ends inside the Cancel call, on the thread that cancels, so the continuation of the bar never lands on a pool thread.
+		private static Task<bool> WaitForCancellationAsync(CancellationToken cancellationToken)
 		{
-			await Task.Delay(Timeout.Infinite, cancellationToken).ConfigureAwait(true);
+			var completion = new TaskCompletionSource<bool>();
 
-			return false;
+			_ = cancellationToken.Register(() => completion.TrySetCanceled(cancellationToken));
+
+			return completion.Task;
 		}
 
 		public Task FindAllAsync(FindScopeKind kind, FindBarState state, TextRange? range, CancellationToken cancellationToken)

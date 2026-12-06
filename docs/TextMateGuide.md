@@ -46,9 +46,13 @@ of the extension (see [languages by file name](EditorGuide.md#languages-by-file-
 TextMateGrammarReadResult read = TextMateGrammarReader.ReadFile(language.GrammarPath!);
 
 if (read.Succeeded)
-    TextMateHighlightingSession.Start(editor.TextArea.TextView, read.Grammar, theme);
+{
+	var session = TextMateHighlightingSession.Start(editor.TextArea.TextView, read.Grammar, theme);
+}
 else
-    logger.LogWarning(read.Exception, "{Message}", read.Message);
+{
+	logger.LogWarning(read.Exception, "{Message}", read.Message);
+}
 ```
 
 - **A grammar is read once.** It is immutable, so a host shares one between the editors of its language.

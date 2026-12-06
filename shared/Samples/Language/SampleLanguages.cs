@@ -87,7 +87,7 @@ internal sealed class SampleLanguages
 	/// </returns>
 	internal LanguageConfiguration? ConfigurationOf(SampleDocumentKind kind) => kind == SampleDocumentKind.Lua ? ConfigurationOf(LuaId) : null;
 
-	/// <summary>Reads the grammar of a language, once.</summary>
+	/// <summary>Reads the grammar of a language and keeps it; a file that cannot be read is read again by the next call.</summary>
 	/// <returns>
 	/// The grammar, or <see langword="null"/> when the language is unknown, names none or names a file that cannot be read.
 	/// </returns>

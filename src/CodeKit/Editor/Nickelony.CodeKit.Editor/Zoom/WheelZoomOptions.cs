@@ -38,7 +38,7 @@ public sealed record WheelZoomOptions
 	/// <summary>How much one wheel notch changes the font size.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned step is not finite or is not greater than zero.</exception>
 	/// <remarks>
-	/// A step of zero or below would make the zoom do nothing, or move the wrong way into the bounds, so it is refused.
+	/// A step of zero or below would leave the zoom dead, so it is refused.
 	/// </remarks>
 	public double FontSizeStep
 	{

@@ -26,7 +26,9 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// <description>
 /// Each task member takes the token of the call, which the bar cancels when it closes, when its host changes and when
 /// its document changes, besides the token of the caller of the bar. A canceled call may throw
-/// <see cref="OperationCanceledException"/>, and the bar contains the one that it caused itself.
+/// <see cref="OperationCanceledException"/>, and the bar contains the one that it caused itself. A host that continues a
+/// search by showing another document in the same editor swaps the document of the bar, which cancels the token, so
+/// it observes the token only before it swaps.
 /// </description>
 /// </item>
 /// <item>

@@ -200,6 +200,12 @@ public sealed partial class FindBar : TemplatedControl
 	{
 		_editor.SizeChanged += (_, _) => ApplyWidth();
 
+		_editor.PropertyChanged += (_, e) =>
+		{
+			if (e.Property == AvaloniaEdit.TextEditor.IsReadOnlyProperty)
+				ShowReplaceRow(IsReplaceVisible);
+		};
+
 		ApplyWidth();
 	}
 
