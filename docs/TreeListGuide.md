@@ -217,7 +217,9 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   creation or deletion each, so the watcher's first report of the same change reloads nothing and a later change of the
   same path does.
 - **A move keeps the state below the moved item.** A moved or renamed item keeps its expanded and selected items below it,
-  because `Follow` reports the move as a `Replaced` change with a key map before it reloads.
+  because `Follow` reports the move as a `Replaced` change with a key map before it reloads. A host that reports its own
+  operations through `HandleFoldersChanged` gives the source no moves, so a moved item reloads as a deletion and a creation
+  and loses its expand state and selection.
 - **A failed watcher is replaced, within a budget.** A watcher that fails while it runs is replaced after a short pause,
   at most three times within a minute. The whole tree reloads, because the failed watcher dropped its changes, and
   `FileWatchFailed` is raised with the `RestartOutcome` of the replacement, which is `null` when the budget ran out. A

@@ -472,6 +472,20 @@ public sealed class FileTreeSource
 	/// <paramref name="folderPaths"/>, <paramref name="createdPaths"/> or <paramref name="deletedPaths"/>
 	/// is <see langword="null"/>.
 	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The three lists answer different questions and are not checked against each other. Each folder of
+	/// <paramref name="folderPaths"/> reloads, and a folder outside the root is ignored. A path of
+	/// <paramref name="createdPaths"/> or <paramref name="deletedPaths"/> only names a report of the watcher to expect once,
+	/// so a host lists the folder that holds each created or deleted item in <paramref name="folderPaths"/> too, as
+	/// <see cref="FoldersChangedEventArgs"/> of a service does.
+	/// </para>
+	/// <para>
+	/// The call knows no moves. An item that moved is reported as a deletion and a creation, so it reloads as a new item and
+	/// loses its expand state and selection. <see cref="Follow"/> keeps them, because it reads the move steps of the service
+	/// and tells the tree which new key each old key became before it reloads.
+	/// </para>
+	/// </remarks>
 	public void HandleFoldersChanged(IEnumerable<string> folderPaths, IEnumerable<string> createdPaths, IEnumerable<string> deletedPaths)
 	{
 		ArgumentNullException.ThrowIfNull(folderPaths);
