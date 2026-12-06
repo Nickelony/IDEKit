@@ -25,6 +25,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// The default menu is a themed context menu that restores the focus of the editor when it closes;
 /// a replacement does that itself.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a replacement keeps compiling.
+/// </para>
 /// </remarks>
 public interface ICodeActionMenu : IDisposable
 {

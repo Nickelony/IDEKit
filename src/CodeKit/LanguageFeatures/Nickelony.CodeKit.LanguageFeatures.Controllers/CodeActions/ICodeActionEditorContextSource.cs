@@ -23,6 +23,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// shows another document, after the source attached to it; the controller then clears its published state
 /// before it schedules the refresh.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface ICodeActionEditorContextSource : IChangeNotificationSource, IDisposable
 {

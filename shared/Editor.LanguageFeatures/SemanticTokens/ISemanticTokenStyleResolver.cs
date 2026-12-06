@@ -18,6 +18,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 /// on the UI thread each time the text view draws a line that holds the token, so a resolver answers from the theme
 /// it holds now, returns quickly and does not throw: an exception reaches the render pass. A host that changes
 /// the theme redraws the text view to show it. Return a style without formatting when a token should not be styled.
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
 /// </remarks>
 public interface ISemanticTokenStyleResolver
 {
