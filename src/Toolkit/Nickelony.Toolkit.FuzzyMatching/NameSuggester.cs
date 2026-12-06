@@ -97,7 +97,7 @@ public static class NameSuggester
 				continue;
 
 			// Only a candidate as near as the best one so far can still matter, so the bound shrinks with it.
-			if (!EditDistanceCalculator.TryCalculate(source: input, target: candidate, maxDistance: bound, comparison, out int distance))
+			if (!EditDistanceCalculator.TryCalculate(source: input, target: candidate, comparison, maxDistance: bound, out int distance))
 				continue;
 
 			if (distance < bound || best is null)
@@ -172,7 +172,7 @@ public static class NameSuggester
 
 		foreach (string candidate in candidates)
 		{
-			if (seen.Add(candidate) && EditDistanceCalculator.TryCalculate(source: input, target: candidate, maxDistance: bound, comparison, out int distance))
+			if (seen.Add(candidate) && EditDistanceCalculator.TryCalculate(source: input, target: candidate, comparison, maxDistance: bound, out int distance))
 				found.Add(new NameSuggestion(candidate, distance));
 		}
 

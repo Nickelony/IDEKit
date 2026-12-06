@@ -10,8 +10,8 @@ public sealed class EditDistanceCalculatorTests
 	[TestMethod]
 	public void TryCalculate_NullString_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => EditDistanceCalculator.TryCalculate(null!, "a", 1, StringComparison.Ordinal, out _));
-		Assert.ThrowsExactly<ArgumentNullException>(() => EditDistanceCalculator.TryCalculate("a", null!, 1, StringComparison.Ordinal, out _));
+		Assert.ThrowsExactly<ArgumentNullException>(() => EditDistanceCalculator.TryCalculate(null!, "a", StringComparison.Ordinal, 1, out _));
+		Assert.ThrowsExactly<ArgumentNullException>(() => EditDistanceCalculator.TryCalculate("a", null!, StringComparison.Ordinal, 1, out _));
 	}
 
 	[TestMethod]
@@ -19,7 +19,7 @@ public sealed class EditDistanceCalculatorTests
 	[DataRow(int.MinValue)]
 	public void TryCalculate_NegativeMaxDistance_Throws(int maxDistance) =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			EditDistanceCalculator.TryCalculate("a", "a", maxDistance, StringComparison.Ordinal, out _)
+			EditDistanceCalculator.TryCalculate("a", "a", StringComparison.Ordinal, maxDistance, out _)
 		);
 
 	[TestMethod]
@@ -29,7 +29,7 @@ public sealed class EditDistanceCalculatorTests
 	[DataRow(StringComparison.InvariantCultureIgnoreCase)]
 	[DataRow((StringComparison)99)]
 	public void TryCalculate_ComparisonThatIsNotOrdinal_Throws(StringComparison comparison) =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => EditDistanceCalculator.TryCalculate("a", "a", 1, comparison, out _));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => EditDistanceCalculator.TryCalculate("a", "a", comparison, 1, out _));
 
 	[TestMethod]
 	public void TryCalculate_EqualStrings_AreAtDistanceZero()
@@ -78,46 +78,46 @@ public sealed class EditDistanceCalculatorTests
 	[TestMethod]
 	public void TryCalculate_EmptyStringBeyondTheBound_IsRejected()
 	{
-		Assert.IsFalse(EditDistanceCalculator.TryCalculate("", "abc", 2, StringComparison.Ordinal, out int distance));
+		Assert.IsFalse(EditDistanceCalculator.TryCalculate("", "abc", StringComparison.Ordinal, 2, out int distance));
 		Assert.AreEqual(0, distance);
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate("", "abc", 3, StringComparison.Ordinal, out distance));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate("", "abc", StringComparison.Ordinal, 3, out distance));
 		Assert.AreEqual(3, distance);
 	}
 
 	[TestMethod]
 	public void TryCalculate_MaxDistanceZero_AcceptsOnlyEqualStrings()
 	{
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate("same", "same", 0, StringComparison.Ordinal, out int distance));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate("same", "same", StringComparison.Ordinal, 0, out int distance));
 		Assert.AreEqual(0, distance);
 
-		Assert.IsFalse(EditDistanceCalculator.TryCalculate("same", "sane", 0, StringComparison.Ordinal, out distance));
-		Assert.IsFalse(EditDistanceCalculator.TryCalculate("same", "sam", 0, StringComparison.Ordinal, out _));
-		Assert.IsFalse(EditDistanceCalculator.TryCalculate("same", "smae", 0, StringComparison.Ordinal, out _));
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate("", "", 0, StringComparison.Ordinal, out _));
-		Assert.IsFalse(EditDistanceCalculator.TryCalculate("", "a", 0, StringComparison.Ordinal, out _));
+		Assert.IsFalse(EditDistanceCalculator.TryCalculate("same", "sane", StringComparison.Ordinal, 0, out distance));
+		Assert.IsFalse(EditDistanceCalculator.TryCalculate("same", "sam", StringComparison.Ordinal, 0, out _));
+		Assert.IsFalse(EditDistanceCalculator.TryCalculate("same", "smae", StringComparison.Ordinal, 0, out _));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate("", "", StringComparison.Ordinal, 0, out _));
+		Assert.IsFalse(EditDistanceCalculator.TryCalculate("", "a", StringComparison.Ordinal, 0, out _));
 	}
 
 	[TestMethod]
 	public void TryCalculate_DistanceAtTheBound_IsAcceptedAndOneBeyondIsNot()
 	{
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate("kitten", "sitting", 3, StringComparison.Ordinal, out int distance));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate("kitten", "sitting", StringComparison.Ordinal, 3, out int distance));
 		Assert.AreEqual(3, distance);
 
-		Assert.IsFalse(EditDistanceCalculator.TryCalculate("kitten", "sitting", 2, StringComparison.Ordinal, out distance));
+		Assert.IsFalse(EditDistanceCalculator.TryCalculate("kitten", "sitting", StringComparison.Ordinal, 2, out distance));
 		Assert.AreEqual(0, distance, "A rejected pair reports no distance.");
 	}
 
 	[TestMethod]
 	public void TryCalculate_LengthsThatDifferByMoreThanTheBound_AreRejectedWithoutReading()
 	{
-		Assert.IsFalse(EditDistanceCalculator.TryCalculate("a", "abcdefghij", 3, StringComparison.Ordinal, out _));
-		Assert.IsFalse(EditDistanceCalculator.TryCalculate("abcdefghij", "a", 3, StringComparison.Ordinal, out _));
+		Assert.IsFalse(EditDistanceCalculator.TryCalculate("a", "abcdefghij", StringComparison.Ordinal, 3, out _));
+		Assert.IsFalse(EditDistanceCalculator.TryCalculate("abcdefghij", "a", StringComparison.Ordinal, 3, out _));
 	}
 
 	[TestMethod]
 	public void TryCalculate_MaxDistanceOfIntMaxValue_ReportsTheExactDistance()
 	{
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate("kitten", "sitting", int.MaxValue, StringComparison.Ordinal, out int distance));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate("kitten", "sitting", StringComparison.Ordinal, int.MaxValue, out int distance));
 		Assert.AreEqual(3, distance);
 	}
 
@@ -127,10 +127,10 @@ public sealed class EditDistanceCalculatorTests
 	[TestMethod]
 	public void TryCalculate_OrdinalIgnoreCase_IgnoresACaseDifferenceInEitherString()
 	{
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate("Level", "LEVEL", 0, StringComparison.OrdinalIgnoreCase, out int distance));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate("Level", "LEVEL", StringComparison.OrdinalIgnoreCase, 0, out int distance));
 		Assert.AreEqual(0, distance);
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate("LEVEL", "level", 0, StringComparison.OrdinalIgnoreCase, out _));
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate("TSET", "test", 1, StringComparison.OrdinalIgnoreCase, out distance));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate("LEVEL", "level", StringComparison.OrdinalIgnoreCase, 0, out _));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate("TSET", "test", StringComparison.OrdinalIgnoreCase, 1, out distance));
 		Assert.AreEqual(1, distance);
 	}
 
@@ -142,8 +142,8 @@ public sealed class EditDistanceCalculatorTests
 	public void TryCalculate_OrdinalIgnoreCase_UnitsThatShareAnUpperCaseAreEqual(string first, string second)
 	{
 		Assert.IsTrue(string.Equals(first, second, StringComparison.OrdinalIgnoreCase));
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate(first, second, 0, StringComparison.OrdinalIgnoreCase, out _));
-		Assert.IsFalse(EditDistanceCalculator.TryCalculate(first, second, 0, StringComparison.Ordinal, out _));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate(first, second, StringComparison.OrdinalIgnoreCase, 0, out _));
+		Assert.IsFalse(EditDistanceCalculator.TryCalculate(first, second, StringComparison.Ordinal, 0, out _));
 	}
 
 	[TestMethod]
@@ -154,14 +154,14 @@ public sealed class EditDistanceCalculatorTests
 	public void TryCalculate_OrdinalIgnoreCase_UnitsThatStringEqualsKeepsApartAreOneEditAway(string first, string second)
 	{
 		Assert.IsFalse(string.Equals(first, second, StringComparison.OrdinalIgnoreCase));
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate(first, second, 1, StringComparison.OrdinalIgnoreCase, out int distance));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate(first, second, StringComparison.OrdinalIgnoreCase, 1, out int distance));
 		Assert.AreEqual(1, distance);
 	}
 
 	[TestMethod]
 	public void TryCalculate_OrdinalIgnoreCase_SwapOfFoldedUnits_CostsOne()
 	{
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate("\U000003C3a", "A\U000003A3", 1, StringComparison.OrdinalIgnoreCase, out int distance));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate("\U000003C3a", "A\U000003A3", StringComparison.OrdinalIgnoreCase, 1, out int distance));
 		Assert.AreEqual(1, distance);
 	}
 
@@ -195,7 +195,7 @@ public sealed class EditDistanceCalculatorTests
 
 				for (int maxDistance = 0; maxDistance <= 6; maxDistance++)
 				{
-					bool accepted = EditDistanceCalculator.TryCalculate(source, target, maxDistance, StringComparison.Ordinal, out int distance);
+					bool accepted = EditDistanceCalculator.TryCalculate(source, target, StringComparison.Ordinal, maxDistance, out int distance);
 					string input = $"'{source}' to '{target}' within {maxDistance}";
 
 					Assert.AreEqual(expected <= maxDistance, accepted, input);
@@ -217,7 +217,7 @@ public sealed class EditDistanceCalculatorTests
 			{
 				int expected = ReferenceDistance(source.ToUpperInvariant(), target.ToUpperInvariant());
 
-				Assert.IsTrue(EditDistanceCalculator.TryCalculate(source, target, 8, StringComparison.OrdinalIgnoreCase, out int distance));
+				Assert.IsTrue(EditDistanceCalculator.TryCalculate(source, target, StringComparison.OrdinalIgnoreCase, 8, out int distance));
 				Assert.AreEqual(expected, distance, $"'{source}' to '{target}'");
 			}
 		}
@@ -251,9 +251,9 @@ public sealed class EditDistanceCalculatorTests
 		string target = new(changed);
 		int expected = ReferenceDistance(source, target);
 
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate(source, target, expected, StringComparison.Ordinal, out int distance));
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate(source, target, StringComparison.Ordinal, expected, out int distance));
 		Assert.AreEqual(expected, distance);
-		Assert.IsFalse(EditDistanceCalculator.TryCalculate(source, target, expected - 1, StringComparison.Ordinal, out _));
+		Assert.IsFalse(EditDistanceCalculator.TryCalculate(source, target, StringComparison.Ordinal, expected - 1, out _));
 	}
 
 	[TestMethod]
@@ -269,7 +269,7 @@ public sealed class EditDistanceCalculatorTests
 
 			for (int maxDistance = Math.Max(0, expected - 2); maxDistance <= expected + 2; maxDistance++)
 			{
-				bool accepted = EditDistanceCalculator.TryCalculate(source, target, maxDistance, StringComparison.Ordinal, out int distance);
+				bool accepted = EditDistanceCalculator.TryCalculate(source, target, StringComparison.Ordinal, maxDistance, out int distance);
 				string input = $"'{source}' to '{target}' within {maxDistance}";
 
 				Assert.AreEqual(expected <= maxDistance, accepted, input);
@@ -280,14 +280,14 @@ public sealed class EditDistanceCalculatorTests
 
 	private static void AssertDistance(int expected, string source, string target, StringComparison comparison = StringComparison.Ordinal)
 	{
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate(source, target, expected, comparison, out int distance), $"'{source}' to '{target}'");
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate(source, target, comparison, expected, out int distance), $"'{source}' to '{target}'");
 		Assert.AreEqual(expected, distance, $"'{source}' to '{target}'");
 
-		Assert.IsTrue(EditDistanceCalculator.TryCalculate(target, source, expected, comparison, out distance), $"'{target}' to '{source}'");
+		Assert.IsTrue(EditDistanceCalculator.TryCalculate(target, source, comparison, expected, out distance), $"'{target}' to '{source}'");
 		Assert.AreEqual(expected, distance, $"'{target}' to '{source}'");
 
 		if (expected > 0)
-			Assert.IsFalse(EditDistanceCalculator.TryCalculate(source, target, expected - 1, comparison, out _), $"'{source}' to '{target}' below");
+			Assert.IsFalse(EditDistanceCalculator.TryCalculate(source, target, comparison, expected - 1, out _), $"'{source}' to '{target}' below");
 	}
 
 	// The optimal string alignment distance from the full table, with no bound and no early stop.
