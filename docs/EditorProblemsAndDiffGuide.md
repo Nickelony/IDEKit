@@ -162,7 +162,9 @@ panel.Layout = DiffLayoutMode.Inline;
   the original text. `RevertHunk` and `StageHunk` do the same from code. Each is one change of the document,
   so one undo step undoes it.
 - **A hunk action during the pause only recomputes the diff.** A call to `RevertHunk` or `StageHunk` during
-  the pause after an edit only computes the diff, because its hunk may describe older text.
+  the pause after an edit only computes the diff, because its hunk may describe older text, and returns `false`; a call
+  that applied the hunk returns `true`. Both throw `ArgumentException` for a hunk that is not one of `Result.Hunks`, such
+  as a hunk of an older diff or of another panel, because such a hunk can fall inside the texts and act on the wrong lines.
 - **A host can take over the icons.** `HunkActionRequested` is raised when the user clicks a hunk icon, before
   the panel stages or reverts the hunk. It carries the hunk and a `DiffHunkActionKind`. A handler that sets
   `Handled` performs the action itself, and the panel leaves its texts alone. The [undo, review and autosave

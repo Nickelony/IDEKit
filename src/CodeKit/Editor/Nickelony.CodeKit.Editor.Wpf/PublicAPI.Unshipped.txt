@@ -110,8 +110,8 @@ Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.OriginalText.set -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.OriginalTextChanged -> System.EventHandler?
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Refresh() -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.Result.get -> Nickelony.Toolkit.TextDiff.DiffResult!
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.RevertHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> void
-Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.StageHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> void
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.RevertHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> bool
+Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.StageHunk(Nickelony.Toolkit.TextDiff.DiffHunk! hunk) -> bool
 Nickelony.CodeKit.Editor.Wpf.Editing.DocumentChangeConversion
 Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.FindAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!

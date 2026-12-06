@@ -307,44 +307,68 @@ public sealed partial class DiffPanel
 	/// Gives the lines of <paramref name="hunk"/> their original text back, in one undo step of the modified editor.
 	/// </summary>
 	/// <param name="hunk">A hunk of <see cref="Result"/>.</param>
+	/// <returns>
+	/// <see langword="true"/> when the lines were given back; <see langword="false"/> when the call fell in the pause after an
+	/// edit and only computed the diff, so the caller reads <see cref="Result"/> again and decides.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="hunk"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="hunk"/> is not a hunk of <see cref="Result"/>, such as a hunk of an older diff or of another panel,
+	/// whose lines may still lie inside the texts.
+	/// </exception>
 	/// <remarks>
 	/// A call during the pause after an edit computes the diff and does nothing else, because the hunk may describe
 	/// older text.
 	/// </remarks>
-	public void RevertHunk(DiffHunk hunk)
+	public bool RevertHunk(DiffHunk hunk)
 	{
 		ArgumentNullException.ThrowIfNull(hunk);
 
 		if (!TryUseCurrentDiff())
-			return;
+			return false;
+
+		ThrowIfNotAHunkOfResult(hunk);
 
 		DiffEdit edit = Result.GetRevertEdit(hunk);
 		ModifiedEditor.Document.Replace(edit.Start, edit.Length, edit.NewText);
 
 		Refresh();
+
+		return true;
 	}
 
 	/// <summary>
 	/// Copies the modified lines of <paramref name="hunk"/> into the original text, so the two texts agree on the hunk.
 	/// </summary>
 	/// <param name="hunk">A hunk of <see cref="Result"/>.</param>
+	/// <returns>
+	/// <see langword="true"/> when the lines were copied; <see langword="false"/> when the call fell in the pause after an
+	/// edit and only computed the diff, so the caller reads <see cref="Result"/> again and decides.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="hunk"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="hunk"/> is not a hunk of <see cref="Result"/>, such as a hunk of an older diff or of another panel,
+	/// whose lines may still lie inside the texts.
+	/// </exception>
 	/// <remarks>
 	/// A host that keeps the original text elsewhere, such as an index,
 	/// reads <see cref="OriginalText"/> when <see cref="OriginalTextChanged"/> is raised.
 	/// </remarks>
-	public void StageHunk(DiffHunk hunk)
+	public bool StageHunk(DiffHunk hunk)
 	{
 		ArgumentNullException.ThrowIfNull(hunk);
 
 		if (!TryUseCurrentDiff())
-			return;
+			return false;
+
+		ThrowIfNotAHunkOfResult(hunk);
 
 		DiffEdit edit = Result.GetStageEdit(hunk);
 		OriginalEditor.Document.Replace(edit.Start, edit.Length, edit.NewText);
 
 		Refresh();
+
+		return true;
 	}
 
 	/// <summary>Moves the caret to the first line of the next hunk after the caret line.</summary>
@@ -403,6 +427,13 @@ public sealed partial class DiffPanel
 	{
 		DiffEditorOperations.ReplaceText(editor, text);
 		Refresh();
+	}
+
+	// A hunk of another diff may still fall inside the texts and then act on the wrong lines, so the actions take only a hunk of the current result.
+	private void ThrowIfNotAHunkOfResult(DiffHunk hunk)
+	{
+		if (!Result.Hunks.Contains(hunk))
+			throw new ArgumentException("The hunk is not a hunk of Result.", nameof(hunk));
 	}
 
 	// A hunk of an older diff may not describe the text, so an action waits for the diff of the text on screen.
