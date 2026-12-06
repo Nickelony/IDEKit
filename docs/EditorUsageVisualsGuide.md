@@ -40,9 +40,9 @@ A row without a bookmark previews the flag at `HoverPreviewOpacity` while the po
 margin reads as clickable before it is used. An icon margin that previews nothing leaves that value at its
 default of zero, as `CodeActionMargin` does.
 
-Edits raise no `Changed`, so a host that saves only on `Changed` keeps the old numbers of a bookmarked line that an
-edit moved until the next toggle. It saves again when the document is saved, for example on the `SavedTextChanged` of
-an `ISavedTextSource`. A guarded save looks like this:
+Edits raise no `Changed`, so a host that saves only on `Changed` keeps the old numbers of a bookmarked line
+that an edit moved until the next toggle. It saves again when the document is saved, for example on the
+`SavedTextChanged` of an `ISavedTextSource`. A guarded save looks like this:
 
 ```csharp
 void SaveBookmarks()
