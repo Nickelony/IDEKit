@@ -26,16 +26,16 @@ public sealed class TrimTrailingWhitespaceFormatter : IDocumentFormatter
 		// line that needs trimming is reached, so an already-trimmed document is returned by reference
 		// without a second enumeration.
 		StringBuilder? builder = null;
-		var enumerator = new TextLineReader(content);
+		var reader = new TextLineReader(content);
 
-		while (enumerator.Read())
+		while (reader.Read())
 		{
-			ReadOnlySpan<char> line = enumerator.Content;
+			ReadOnlySpan<char> line = reader.Content;
 
 			if (!EndsInSpaceOrTab(line))
 			{
 				builder?.Append(line);
-				builder?.Append(enumerator.Terminator);
+				builder?.Append(reader.Terminator);
 
 				continue;
 			}
@@ -45,11 +45,11 @@ public sealed class TrimTrailingWhitespaceFormatter : IDocumentFormatter
 			if (builder is null)
 			{
 				builder = new StringBuilder(content.Length);
-				builder.Append(content.AsSpan(0, enumerator.StartOffset));
+				builder.Append(content.AsSpan(0, reader.StartOffset));
 			}
 
 			builder.Append(line.TrimEnd(" \t"));
-			builder.Append(enumerator.Terminator);
+			builder.Append(reader.Terminator);
 		}
 
 		return builder?.ToString() ?? content;

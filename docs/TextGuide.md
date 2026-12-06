@@ -67,8 +67,9 @@ Pick the entry point by what the caller needs:
 | `TextLineMap` | Coordinates may be stale or from a different revision | Out-of-range line indexes and characters clamp |
 | `TextLineSplitter.Split` | A plain `string[]` is enough | No metadata; one string per line |
 
-`TextLineEnumerator` walks the lines of a `ReadOnlySpan<char>` without allocating. It yields each line's content
-and its terminator apart, and it always yields a final line, so an empty text is one empty line. A
+`TextLineReader` reads the lines of a `ReadOnlySpan<char>` without allocating: `Read()` moves to the next line, and
+`Content`, `Terminator` and `StartOffset` hold the line it moved to, as a `Utf8JsonReader` holds its token. It keeps each
+line's content and its terminator apart, and it always reads a final line, so an empty text is one empty line. A
 `ref struct` cannot cross an `await` boundary or be stored in a field, so keep its lifetime local to a
 synchronous method.
 
