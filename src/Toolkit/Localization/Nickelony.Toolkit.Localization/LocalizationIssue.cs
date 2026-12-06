@@ -24,7 +24,7 @@ public enum LocalizationIssueKind
 	/// </summary>
 	InvalidPlaceholder = 4,
 
-	/// <summary>The language requested has no files in the source.</summary>
+	/// <summary>The source does not hold the language that was requested.</summary>
 	MissingLanguage = 5,
 
 	/// <summary>

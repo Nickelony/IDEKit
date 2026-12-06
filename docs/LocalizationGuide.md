@@ -144,7 +144,7 @@ A defect raises `IssueReported` once, on the thread that met it, with an `IssueR
 | `MissingFile` | The file of the key exists in no language of the chain. |
 | `InvalidFile` | A file cannot be read or is not valid JSON, so it holds no strings, or the source cannot tell whether a language exists. |
 | `InvalidPlaceholder` | A placeholder stayed unfilled. |
-| `MissingLanguage` | The source has no files for the language that was requested. |
+| `MissingLanguage` | The source does not hold the language that was requested. |
 | `MissingPluralRule` | The language whose file holds the forms has no plural rule, so `GetPlural` selects by the English rule. |
 | `UnsupportedMarker` | A file holds a `$` member that this version does not read, so the member or its object is skipped. |
 

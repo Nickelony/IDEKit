@@ -171,7 +171,7 @@ public sealed class Localizer : INotifyPropertyChanged
 		Report(
 			new LocalizationIssue(
 				LocalizationIssueKind.MissingLanguage,
-				$"The language '{languageTag}' has no localization files.",
+				$"The source does not hold the language '{languageTag}'.",
 				LanguageTag: languageTag
 			)
 		);
