@@ -122,11 +122,7 @@ public sealed class MarkdownBlockFallbackTests
 	private static MarkdownBlockPlan PlanOf(string markdown)
 	{
 		return MarkdownRenderPlanner
-			.Plan(
-				MarkdownDocumentModelBuilder.Build(markdown, MarkdownRenderOptions.Default.SupportedLinkSchemes),
-				MarkdownRenderTheme.Default,
-				MarkdownRenderOptions.Default
-			)
+			.Plan(MarkdownDocumentModelBuilder.Build(markdown), MarkdownRenderTheme.Default, MarkdownRenderOptions.Default)
 			.Single();
 	}
 

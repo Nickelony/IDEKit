@@ -208,7 +208,7 @@ public sealed partial class ChatTranscriptView
 
 	/// <summary>
 	/// The options the Markdown renders with; the default shows a block at its full height and lets the text
-	/// be selected.
+	/// be selected, and its links are text until the options set an opener.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned options are <see langword="null"/>.</exception>
 	public MarkdownRenderOptions MarkdownOptions

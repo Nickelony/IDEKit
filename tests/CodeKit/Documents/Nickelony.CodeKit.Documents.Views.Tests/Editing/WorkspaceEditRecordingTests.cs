@@ -298,8 +298,8 @@ public sealed class WorkspaceEditRecordingTests
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.First,
-			options: s_openOptions,
 			view,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -323,8 +323,8 @@ public sealed class WorkspaceEditRecordingTests
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.First,
-			options: s_openOptions,
 			view,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 

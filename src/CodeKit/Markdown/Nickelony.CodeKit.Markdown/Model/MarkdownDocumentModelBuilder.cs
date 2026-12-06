@@ -35,9 +35,6 @@ public static class MarkdownDocumentModelBuilder
 	/// </summary>
 	public static int MaxNestingDepth => 64;
 
-	// The text of an image that has no URL, which MarkdownRenderOptions offers a host to replace.
-	internal const string DefaultImagePlaceholderText = "image";
-
 	private static readonly MarkdownPipeline s_pipeline = new MarkdownPipelineBuilder()
 		.UsePipeTables()
 		.UseAutoLinks()
@@ -51,63 +48,45 @@ public static class MarkdownDocumentModelBuilder
 	/// The Markdown content to parse; its line terminators should be line feeds, because code text keeps
 	/// them unchanged.
 	/// </param>
-	/// <param name="supportedSchemes">
-	/// The URI schemes a link target may use to be reported as openable, matched against the lowercase scheme
-	/// of the target.
-	/// </param>
-	/// <param name="imagePlaceholderText">
-	/// The text that stands for an image that has no URL, such as a localized word; <c>image</c> by default.
-	/// </param>
 	/// <returns>The document model.</returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="markdown"/>, <paramref name="supportedSchemes"/> or <paramref name="imagePlaceholderText"/>
-	/// is <see langword="null"/>.
-	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="imagePlaceholderText"/> is empty or white space.</exception>
-	public static MarkdownDocumentModel Build(
-		string markdown,
-		IReadOnlySet<string> supportedSchemes,
-		string imagePlaceholderText = DefaultImagePlaceholderText
-	)
+	/// <exception cref="ArgumentNullException"><paramref name="markdown"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The model is the parse and holds no decision of the host: a link keeps its target as written, and an image keeps
+	/// its target and its alt content. <c>MarkdownRenderPlanner</c> decides which links open and what an image
+	/// without alt text shows, from the <c>MarkdownRenderOptions</c> of the render.
+	/// </remarks>
+	public static MarkdownDocumentModel Build(string markdown)
 	{
 		ArgumentNullException.ThrowIfNull(markdown);
-		ArgumentNullException.ThrowIfNull(supportedSchemes);
-
-		ArgumentException.ThrowIfNullOrWhiteSpace(imagePlaceholderText);
 
 		MarkdownDocument document = MarkdigMarkdown.Parse(markdown, s_pipeline);
 
-		return new MarkdownDocumentModel(
-			BuildChildren(container: document, markdown, context: new MarkdownBuildContext(supportedSchemes, imagePlaceholderText), depth: 0)
-		);
+		return new MarkdownDocumentModel(BuildChildren(container: document, markdown, depth: 0));
 	}
 
-	// What a walk needs besides the syntax tree: the schemes that make a link openable and the text of an image that has no URL.
-	private sealed record MarkdownBuildContext(IReadOnlySet<string> SupportedSchemes, string ImagePlaceholderText);
-
-	private static MarkdownBlock? BuildBlock(MarkdigBlock block, string markdown, MarkdownBuildContext context, int depth)
+	private static MarkdownBlock? BuildBlock(MarkdigBlock block, string markdown, int depth)
 	{
 		return block switch
 		{
-			ParagraphBlock paragraphBlock => BuildParagraph(paragraphBlock.Inline, context, depth),
-			HeadingBlock headingBlock => new MarkdownHeading(headingBlock.Level, BuildInlines(headingBlock.Inline, context, depth)),
+			ParagraphBlock paragraphBlock => BuildParagraph(paragraphBlock.Inline, depth),
+			HeadingBlock headingBlock => new MarkdownHeading(headingBlock.Level, BuildInlines(headingBlock.Inline, depth)),
 			FencedCodeBlock fencedCodeBlock => new MarkdownCodeBlock(fencedCodeBlock.Info?.Trim() ?? string.Empty, LineGroupText(fencedCodeBlock)),
 			CodeBlock codeBlock => new MarkdownCodeBlock(null, LineGroupText(codeBlock)),
-			QuoteBlock quoteBlock => new MarkdownQuote(BuildChildren(container: quoteBlock, markdown, context, depth: depth + 1)),
-			ListBlock listBlock => BuildList(listBlock, markdown, context, depth),
+			QuoteBlock quoteBlock => new MarkdownQuote(BuildChildren(container: quoteBlock, markdown, depth: depth + 1)),
+			ListBlock listBlock => BuildList(listBlock, markdown, depth),
 			ThematicBreakBlock => new MarkdownThematicBreak(),
-			MarkdigTable tableBlock => BuildTable(tableBlock, markdown, context, depth),
+			MarkdigTable tableBlock => BuildTable(tableBlock, markdown, depth),
 			// Raw HTML is not interpreted; the documented contract is that unsupported constructs render as literal text, and dropping
 			// the block would also merge the surrounding paragraphs visually. The line group is normalized (line feeds, terminator
 			// dropped) exactly like a code block's, so the literal text does not carry the terminator that ends its last line.
 			HtmlBlock htmlBlock => new MarkdownParagraph([new MarkdownText(MarkdownBlockTextNormalizer.Normalize(LineGroupText(htmlBlock)))]),
 			// Defensive fallback for a leaf block with inline content that the enabled pipeline does not produce;
 			// unsupported constructs are handled as literal text before they reach this point.
-			_ => block is LeafBlock { Inline: not null } leafBlock ? BuildParagraph(leafBlock.Inline, context, depth) : null,
+			_ => block is LeafBlock { Inline: not null } leafBlock ? BuildParagraph(leafBlock.Inline, depth) : null,
 		};
 	}
 
-	private static List<MarkdownBlock> BuildChildren(ContainerBlock container, string markdown, MarkdownBuildContext context, int depth)
+	private static List<MarkdownBlock> BuildChildren(ContainerBlock container, string markdown, int depth)
 	{
 		if (depth >= MaxNestingDepth)
 			return FlattenToParagraphs(container);
@@ -118,11 +97,11 @@ public static class MarkdownDocumentModelBuilder
 		{
 			if (child is FootnoteGroup footnoteGroup)
 			{
-				AddFootnotes(blocks, group: footnoteGroup, markdown, context, depth);
+				AddFootnotes(blocks, group: footnoteGroup, markdown, depth);
 				continue;
 			}
 
-			MarkdownBlock? modelBlock = BuildBlock(block: child, markdown, context, depth);
+			MarkdownBlock? modelBlock = BuildBlock(block: child, markdown, depth);
 
 			if (modelBlock is not null)
 				blocks.Add(modelBlock with { SourceText = GetSourceText(child, markdown) });
@@ -134,7 +113,7 @@ public static class MarkdownDocumentModelBuilder
 	// Markdig puts every footnote definition into one group at the end of the document and drops the ones no reference uses, and the span it gives
 	// the group covers the whole document. The group becomes a rule and an ordered list without a source range of their own, whose items keep the
 	// numbers the references show.
-	private static void AddFootnotes(List<MarkdownBlock> blocks, FootnoteGroup group, string markdown, MarkdownBuildContext context, int depth)
+	private static void AddFootnotes(List<MarkdownBlock> blocks, FootnoteGroup group, string markdown, int depth)
 	{
 		var items = new List<MarkdownListItem>(group.Count);
 
@@ -146,7 +125,7 @@ public static class MarkdownDocumentModelBuilder
 			if (items.Count == 0)
 				startNumber = Math.Max(1, footnote.Order);
 
-			List<MarkdownBlock> footnoteBlocks = BuildChildren(container: footnote, markdown, context, depth: depth + 1);
+			List<MarkdownBlock> footnoteBlocks = BuildChildren(container: footnote, markdown, depth: depth + 1);
 
 			isLoose |= footnoteBlocks.Count > 1;
 			items.Add(new MarkdownListItem(footnoteBlocks));
@@ -173,17 +152,16 @@ public static class MarkdownDocumentModelBuilder
 		return lines.Count == 0 ? string.Empty : lines.ToString() + lines.Lines[lines.Count - 1].NewLine.AsString();
 	}
 
-	private static MarkdownParagraph BuildParagraph(ContainerInline? inline, MarkdownBuildContext context, int depth) =>
-		new(BuildInlines(inline, context, depth));
+	private static MarkdownParagraph BuildParagraph(ContainerInline? inline, int depth) => new(BuildInlines(inline, depth));
 
-	private static MarkdownList BuildList(ListBlock listBlock, string markdown, MarkdownBuildContext context, int depth)
+	private static MarkdownList BuildList(ListBlock listBlock, string markdown, int depth)
 	{
 		var items = new List<MarkdownListItem>(listBlock.Count);
 
 		foreach (MarkdigBlock item in listBlock)
 		{
 			if (item is ListItemBlock listItemBlock)
-				items.Add(new MarkdownListItem(BuildChildren(container: listItemBlock, markdown, context, depth: depth + 1)));
+				items.Add(new MarkdownListItem(BuildChildren(container: listItemBlock, markdown, depth: depth + 1)));
 		}
 
 		// The text marker styles reject a start number below one, while CommonMark allows an ordered list to
@@ -201,7 +179,7 @@ public static class MarkdownDocumentModelBuilder
 		return new MarkdownList(IsOrdered: listBlock.IsOrdered, startNumber, IsLoose: listBlock.IsLoose, items);
 	}
 
-	private static MarkdownTable BuildTable(MarkdigTable tableBlock, string markdown, MarkdownBuildContext context, int depth)
+	private static MarkdownTable BuildTable(MarkdigTable tableBlock, string markdown, int depth)
 	{
 		var columnAlignments = new List<MarkdownColumnAlignment?>(tableBlock.ColumnDefinitions.Count);
 
@@ -219,7 +197,7 @@ public static class MarkdownDocumentModelBuilder
 			{
 				cells.Add(
 					new MarkdownTableCell(
-						BuildChildren(container: markdownCell, markdown, context, depth: depth + 1),
+						BuildChildren(container: markdownCell, markdown, depth: depth + 1),
 						GetColumnAlignment(tableBlock, columnIndex)
 					)
 				);
@@ -254,7 +232,7 @@ public static class MarkdownDocumentModelBuilder
 		};
 	}
 
-	private static List<MarkdownInline> BuildInlines(ContainerInline? container, MarkdownBuildContext context, int depth)
+	private static List<MarkdownInline> BuildInlines(ContainerInline? container, int depth)
 	{
 		if (container is null)
 			return [];
@@ -271,7 +249,7 @@ public static class MarkdownDocumentModelBuilder
 		while (current is not null)
 		{
 			MarkdigInline? next = current.NextSibling;
-			MarkdownInline? modelInline = BuildInline(current, context, depth);
+			MarkdownInline? modelInline = BuildInline(current, depth);
 
 			if (modelInline is not null)
 				inlines.Add(modelInline);
@@ -282,7 +260,7 @@ public static class MarkdownDocumentModelBuilder
 		return inlines;
 	}
 
-	private static MarkdownInline? BuildInline(MarkdigInline inline, MarkdownBuildContext context, int depth)
+	private static MarkdownInline? BuildInline(MarkdigInline inline, int depth)
 	{
 		return inline switch
 		{
@@ -295,36 +273,31 @@ public static class MarkdownDocumentModelBuilder
 			// The back reference that Markdig appends to the last paragraph of a footnote has no counterpart in a display-only reference.
 			FootnoteLink { IsBackLink: true } => null,
 			FootnoteLink footnoteLink => new MarkdownFootnoteReference(footnoteLink.Footnote.Order),
-			LinkInline linkInline => BuildLink(linkInline, context, depth),
-			AutolinkInline autolinkInline => BuildAutolink(autolinkInline, context),
-			EmphasisInline emphasisInline => new MarkdownEmphasis(GetEmphasisKind(emphasisInline), BuildInlines(emphasisInline, context, depth + 1)),
+			LinkInline linkInline => BuildLink(linkInline, depth),
+			AutolinkInline autolinkInline => BuildAutolink(autolinkInline),
+			EmphasisInline emphasisInline => new MarkdownEmphasis(GetEmphasisKind(emphasisInline), BuildInlines(emphasisInline, depth + 1)),
 			// CommonMark soft breaks join the lines of a paragraph with a space; only hard breaks
 			// (two trailing spaces or a trailing backslash) start a new line.
 			LineBreakInline lineBreakInline => lineBreakInline.IsHard ? new MarkdownLineBreak() : new MarkdownText(" "),
 			// Raw inline HTML is shown literally instead of being dropped, matching the contract that
 			// unsupported constructs render as literal text.
 			HtmlInline htmlInline => new MarkdownText(htmlInline.Tag ?? string.Empty),
-			_ => inline is ContainerInline container ? new MarkdownSpan(BuildInlines(container, context, depth + 1)) : null,
+			_ => inline is ContainerInline container ? new MarkdownSpan(BuildInlines(container, depth + 1)) : null,
 		};
 	}
 
-	private static MarkdownInline BuildLink(LinkInline linkInline, MarkdownBuildContext context, int depth)
+	private static MarkdownInline BuildLink(LinkInline linkInline, int depth)
 	{
-		List<MarkdownInline> inlines = BuildInlines(linkInline, context, depth + 1);
+		List<MarkdownInline> inlines = BuildInlines(linkInline, depth + 1);
 
+		// A blank target is no target, so the planner shows the placeholder text of an image that has none.
 		if (linkInline.IsImage)
-		{
-			// An image whose alt text is empty would otherwise render as nothing at all; the image target is
-			// shown as a muted italic placeholder so the image stays visible in the flow.
-			return inlines.Count == 0
-				? new MarkdownSpan([new MarkdownImagePlaceholder(GetImagePlaceholderText(linkInline, context))])
-				: new MarkdownSpan(inlines);
-		}
+			return new MarkdownImage(string.IsNullOrWhiteSpace(linkInline.Url) ? null : linkInline.Url, inlines);
 
-		return new MarkdownLink(ResolveOpenableUri(linkInline.Url, context), inlines);
+		return new MarkdownLink(linkInline.Url ?? string.Empty, inlines);
 	}
 
-	private static MarkdownLink BuildAutolink(AutolinkInline autolinkInline, MarkdownBuildContext context)
+	private static MarkdownLink BuildAutolink(AutolinkInline autolinkInline)
 	{
 		// An email autolink carries the bare address as its URL, so the mailto target is added here;
 		// the display text stays the address, matching CommonMark. A "mailto:" autolink keeps both the
@@ -332,14 +305,8 @@ public static class MarkdownDocumentModelBuilder
 		string url = autolinkInline.Url;
 		string target = autolinkInline.IsEmail && url.Length > 0 ? "mailto:" + url : url;
 
-		return new MarkdownLink(ResolveOpenableUri(target, context), [new MarkdownText(url)]);
+		return new MarkdownLink(target, [new MarkdownText(url)]);
 	}
-
-	private static Uri? ResolveOpenableUri(string? url, MarkdownBuildContext context) =>
-		Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) && context.SupportedSchemes.Contains(uri.Scheme) ? uri : null;
-
-	private static string GetImagePlaceholderText(LinkInline image, MarkdownBuildContext context) =>
-		string.IsNullOrWhiteSpace(image.Url) ? context.ImagePlaceholderText : image.Url!;
 
 	// Content past the depth cap keeps its words and loses its structure. Both walks are iterative, because the depth that needs the cap
 	// is the depth a recursive walk cannot survive.

@@ -24,36 +24,39 @@ public sealed class DocumentReplacementApplier
 	private readonly bool _continueOnFailure;
 
 	/// <summary>Creates an applier that replaces documents through <paramref name="replaceAsync"/>.</summary>
+	/// <param name="documents">
+	/// The documents the replacements reach, whose <see cref="IDocumentReader.Options"/> identity policy compares the
+	/// document URIs of the targets and results.
+	/// </param>
 	/// <param name="replaceAsync">
 	/// Replaces the logical content of one tracked document and returns the store's result, such as the result
 	/// of <see cref="IDocumentStore.Replace"/> in a completed task, or refuses before it reaches the document.
 	/// </param>
-	/// <param name="storeOptions">
-	/// The store options whose identity policy compares the document URIs of the targets and results;
-	/// the default follows the operating system.
-	/// </param>
 	/// <param name="options">
 	/// The behavior choices of the applier; the default stops at the first target that is not applied.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="replaceAsync"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documents"/> or <paramref name="replaceAsync"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// The delegate receives the token passed to <see cref="ApplyAsync"/>, and it reports that token as canceled,
 	/// with <see cref="DocumentMutationOutcome.Canceled"/> or an <see cref="OperationCanceledException"/>
 	/// of that token, only before it reaches the document. The identity policy de-duplicates the changed
 	/// and unknown document URIs of the results, and groups the targets that share a document under any spelling,
-	/// for version chaining and same-document rejection propagation. Supply the options that the store uses,
+	/// for version chaining and same-document rejection propagation. The applier reads the policy from the reader,
 	/// so neither can drift from document identity.
 	/// </remarks>
 	public DocumentReplacementApplier(
+		IDocumentReader documents,
 		Func<DocumentReplaceRequest, CancellationToken, Task<DocumentReplacementAttemptResult>> replaceAsync,
-		DocumentStoreOptions? storeOptions = null,
 		DocumentReplacementApplierOptions? options = null
 	)
 	{
+		ArgumentNullException.ThrowIfNull(documents);
 		ArgumentNullException.ThrowIfNull(replaceAsync);
 
 		_replaceAsync = replaceAsync;
-		_storeOptions = storeOptions ?? DocumentStoreOptions.Default;
+		_storeOptions = documents.Options;
 		_continueOnFailure = (options ?? DocumentReplacementApplierOptions.Default).ContinueOnFailure;
 	}
 
@@ -103,7 +106,7 @@ public sealed class DocumentReplacementApplier
 	)
 	{
 		if (targets.Count == 0)
-			return CreateAppliedResult([], [], _storeOptions);
+			return CreateAppliedResult(changes: [], targetResults: [], _storeOptions);
 
 		var state = new ApplicationState(_replaceAsync, _storeOptions, targets.Count);
 		DocumentOperationFailure? firstFailure = null;
@@ -171,7 +174,7 @@ public sealed class DocumentReplacementApplier
 
 	private static DocumentReplacementTargetResult CreateResult(
 		DocumentReplacementTarget target,
-		int preparedOperationCount,
+		bool hasPreparedOperation,
 		DocumentReplacementTargetOutcome outcome,
 		DocumentOperationFailure? failure,
 		long? observedVersion
@@ -182,7 +185,7 @@ public sealed class DocumentReplacementApplier
 			DocumentUri = target.Identity.DocumentUri,
 			ExpectedVersion = target.Identity.Version,
 			ObservedVersion = observedVersion,
-			PreparedOperationCount = preparedOperationCount,
+			HasPreparedOperation = hasPreparedOperation,
 			Outcome = outcome,
 			Failure = failure,
 		};
@@ -217,7 +220,7 @@ public sealed class DocumentReplacementApplier
 			targetResults.Add(
 				CreateResult(
 					target: targets[index],
-					preparedOperationCount: GetPreparedReplacementCount(targets[index]),
+					hasPreparedOperation: HasPreparedReplacement(targets[index]),
 					outcome: DocumentReplacementTargetOutcome.NotApplied,
 					failure: null,
 					observedVersion: null
@@ -226,13 +229,12 @@ public sealed class DocumentReplacementApplier
 		}
 	}
 
-	// A target contributes one prepared replacement operation when its content or format differs from
-	// the before state.
-	private static int GetPreparedReplacementCount(DocumentReplacementTarget target)
+	// A target has a prepared replacement operation when its content or format differs from the before state.
+	private static bool HasPreparedReplacement(DocumentReplacementTarget target)
 	{
-		return string.Equals(target.BeforeContent, target.AfterContent, StringComparison.Ordinal) && target.BeforeFileFormat == target.AfterFileFormat
-			? 0
-			: 1;
+		bool isSameContent = string.Equals(target.BeforeContent, target.AfterContent, StringComparison.Ordinal);
+
+		return !isSameContent || target.BeforeFileFormat != target.AfterFileFormat;
 	}
 
 	// Store outcomes that prove the replacement did not touch the document: they are returned before
@@ -247,12 +249,12 @@ public sealed class DocumentReplacementApplier
 	}
 
 	private static DocumentReplacementResult CreateAppliedResult(
-		IReadOnlyList<DocumentReplacementChange> documentChanges,
+		IReadOnlyList<DocumentReplacementChange> changes,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		DocumentStoreOptions storeOptions
 	)
 	{
-		return DocumentReplacementResult.Applied(targetResults, new DocumentReplacementChanges(documentChanges), storeOptions);
+		return DocumentReplacementResult.Applied(targetResults, changes, storeOptions);
 	}
 
 	// No partial application exists when no failure occurred and no change was recorded: each processed target was a no-op or
@@ -312,13 +314,7 @@ public sealed class DocumentReplacementApplier
 		DocumentStoreOptions storeOptions
 	)
 	{
-		return DocumentReplacementResult.PartiallyApplied(
-			targetResults,
-			unknownDocumentUris,
-			failure,
-			changes: new DocumentReplacementChanges(documentChanges),
-			storeOptions
-		);
+		return DocumentReplacementResult.PartiallyApplied(targetResults, documentChanges, unknownDocumentUris, failure, storeOptions);
 	}
 
 	// How one target ended: applied, failed with the failure that explains it, or ended the whole application because the caller's token was canceled.
@@ -386,7 +382,7 @@ public sealed class DocumentReplacementApplier
 				TargetResults.Add(
 					CreateResult(
 						target,
-						preparedOperationCount: 0,
+						hasPreparedOperation: false,
 						outcome: DocumentReplacementTargetOutcome.Applied,
 						failure: null,
 						observedVersion: noOpVersion
@@ -410,7 +406,7 @@ public sealed class DocumentReplacementApplier
 				TargetResults.Add(
 					CreateResult(
 						target,
-						preparedOperationCount: GetPreparedReplacementCount(target),
+						hasPreparedOperation: HasPreparedReplacement(target),
 						outcome: DocumentReplacementTargetOutcome.NotApplied,
 						failure: rejectedFailure,
 						observedVersion: null
@@ -513,7 +509,7 @@ public sealed class DocumentReplacementApplier
 				UnknownDocumentUris.Add(target.Identity.DocumentUri);
 
 			TargetResults.Add(
-				CreateResult(target, preparedOperationCount: GetPreparedReplacementCount(target), outcome, failure, observedVersion: null)
+				CreateResult(target, hasPreparedOperation: HasPreparedReplacement(target), outcome, failure, observedVersion: null)
 			);
 
 			return TargetStep.Failed(failure);
@@ -558,7 +554,7 @@ public sealed class DocumentReplacementApplier
 			TargetResults.Add(
 				CreateResult(
 					target,
-					preparedOperationCount: GetPreparedReplacementCount(target),
+					hasPreparedOperation: HasPreparedReplacement(target),
 					outcome: DocumentReplacementTargetOutcome.Applied,
 					failure: null,
 					observedVersion: result.Snapshot?.Version ?? result.RequestedIdentity.Version

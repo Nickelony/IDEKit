@@ -33,8 +33,8 @@ public sealed class DocumentAutosaverTests
 
 		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync(
 			initialText: string.Empty,
-			options: null,
 			view: host.View,
+			options: null,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -42,8 +42,12 @@ public sealed class DocumentAutosaverTests
 
 		DocumentAutosaveResult result = await autosaver.SaveAllAsync(TestContext.CancellationToken);
 
+		DocumentAutosaveSkip skip = Assert.ContainsSingle(result.NotSaved);
+
 		Assert.IsEmpty(result.Saved);
-		Assert.AreEqual("untitled:Untitled-1", result.NotSaved.Single().ToString());
+		Assert.AreEqual(DocumentAutosaveSkipKind.Untitled, skip.Kind);
+		Assert.AreEqual("untitled:Untitled-1", skip.DocumentUri.ToString());
+		Assert.IsNull(skip.SaveResult);
 	}
 
 	[TestMethod]
@@ -58,8 +62,12 @@ public sealed class DocumentAutosaverTests
 
 		DocumentAutosaveResult result = await autosaver.SaveAllAsync(TestContext.CancellationToken);
 
+		DocumentAutosaveSkip skip = Assert.ContainsSingle(result.NotSaved);
+
 		Assert.IsEmpty(result.Saved);
-		Assert.AreEqual(host.DocumentPath, result.NotSaved.Single().LocalPath);
+		Assert.AreEqual(host.DocumentPath, skip.DocumentUri.LocalPath);
+		Assert.AreEqual(DocumentAutosaveSkipKind.SaveFailed, skip.Kind);
+		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, skip.SaveResult?.Outcome);
 		Assert.AreEqual("changed by another program", File.ReadAllText(host.DocumentPath));
 	}
 
@@ -79,6 +87,7 @@ public sealed class DocumentAutosaverTests
 		Assert.HasCount(1, first.NotSaved);
 		Assert.IsEmpty(second.Saved);
 		Assert.HasCount(1, second.NotSaved);
+		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, second.NotSaved[0].SaveResult?.Outcome);
 		Assert.AreEqual("changed by another program", File.ReadAllText(host.DocumentPath));
 
 		// The reload still reports the conflict, and resolving it for the typed text lets the next save through.
@@ -126,6 +135,70 @@ public sealed class DocumentAutosaverTests
 		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, first.StoreResult.Outcome);
 		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, second.StoreResult?.Outcome);
 		Assert.AreEqual("changed by another program", File.ReadAllText(host.DocumentPath));
+	}
+
+	[TestMethod]
+	public async Task SaveAllAsync_AViewThatCannotPublish_ListsTheDocumentAsHeldByTheView()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var autosaver = new DocumentAutosaver(host.Coordinator, new FakeUiDispatcher());
+
+		var view = new FakePublishingView("editor");
+
+		DocumentSnapshot opened = (await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, cancellationToken: TestContext.CancellationToken))
+			.Snapshot!;
+
+		view.Type("typed, not yet published");
+		view.ThrowOnPublish = true;
+
+		DocumentAutosaveResult result = await autosaver.SaveAllAsync(TestContext.CancellationToken);
+
+		DocumentAutosaveSkip skip = Assert.ContainsSingle(result.NotSaved);
+
+		Assert.IsEmpty(result.Saved);
+		Assert.AreEqual(opened.DocumentUri, skip.DocumentUri);
+		Assert.AreEqual(DocumentAutosaveSkipKind.HeldByView, skip.Kind);
+		Assert.IsNull(skip.SaveResult);
+		Assert.AreEqual("initial", File.ReadAllText(host.DocumentPath));
+	}
+
+	[TestMethod]
+	public async Task SaveAllAsync_ADocumentThatClosedWhileTheViewsPublished_IsNotListed()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var autosaver = new DocumentAutosaver(host.Coordinator, new FakeUiDispatcher());
+
+		var view = new FakePublishingView("editor");
+
+		DocumentSnapshot opened = (await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, cancellationToken: TestContext.CancellationToken))
+			.Snapshot!;
+
+		view.OnPublish = () => host.Store.Close(new DocumentCloseRequest(opened.Identity));
+
+		DocumentAutosaveResult result = await autosaver.SaveAllAsync(TestContext.CancellationToken);
+
+		// The document is gone, so it has nothing to save and keeps no text that a close could lose.
+		Assert.IsEmpty(result.Saved);
+		Assert.IsEmpty(result.NotSaved);
+	}
+
+	[TestMethod]
+	public async Task SaveAllAsync_ATokenCanceledWhileTheViewsPublish_ThrowsInsteadOfListingTheDocument()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var autosaver = new DocumentAutosaver(host.Coordinator, new FakeUiDispatcher());
+		using var cancellation = new CancellationTokenSource();
+
+		var view = new FakePublishingView("editor");
+
+		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, cancellationToken: TestContext.CancellationToken);
+
+		view.Type("typed");
+		view.OnPublish = cancellation.Cancel;
+
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => autosaver.SaveAllAsync(cancellation.Token));
+
+		Assert.AreEqual("initial", File.ReadAllText(host.DocumentPath));
 	}
 
 	[TestMethod]
@@ -218,7 +291,7 @@ public sealed class DocumentAutosaverTests
 
 		var view = new FakePublishingView("editor");
 
-		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, options: null, view, cancellationToken: TestContext.CancellationToken);
+		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, view, options: null, cancellationToken: TestContext.CancellationToken);
 
 		// The view publishes nothing until it is asked, so no event of the store announces the typing.
 		view.Type("typed, not yet published");

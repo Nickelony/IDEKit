@@ -135,8 +135,8 @@ public sealed class DocumentHistoryTrackerTests
 
 		_ = await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: new FakeCoordinatorView(host, "second-view"),
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -181,8 +181,8 @@ public sealed class DocumentHistoryTrackerTests
 
 		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync(
 			initialText: string.Empty,
-			options: s_openOptions,
 			view: host.View,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -488,8 +488,8 @@ public sealed class DocumentHistoryTrackerTests
 
 		_ = await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: new FakeCoordinatorView(host, "second-view"),
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 

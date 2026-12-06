@@ -142,7 +142,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <paramref name="request"/> is <see langword="null"/>, or it names no document URI.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The request's conflict resolution choice is not a defined value.
+	/// The request's conflict resolution choice is <see cref="DocumentConflictResolutionMode.Unknown"/> or not a defined value.
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
@@ -219,7 +219,8 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <param name="cancellationToken">A token that can cancel the rename.</param>
 	/// <returns>The rename outcome with the current snapshot when the document is still tracked.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="request"/> is <see langword="null"/>, or it names no document URI.
+	/// <paramref name="request"/> is <see langword="null"/>, it names no document URI, or its
+	/// <see cref="DocumentRenameRequest.DestinationPath"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
@@ -238,7 +239,8 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>The save-as outcome with the current snapshot when the document is still tracked.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="request"/> is <see langword="null"/>, or it names no document URI.
+	/// <paramref name="request"/> is <see langword="null"/>, it names no document URI, or its
+	/// <see cref="DocumentSaveAsRequest.DestinationPath"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
@@ -275,7 +277,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <param name="request">The folder-rename request.</param>
 	/// <param name="cancellationToken">A token that can cancel the rename.</param>
 	/// <returns>The rename outcome with the current snapshots of the tracked descendants.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/>, its <see cref="DocumentFolderRenameRequest.SourceFolderPath"/> or its
+	/// <see cref="DocumentFolderRenameRequest.DestinationFolderPath"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// Every tracked descendant is validated against the tracked stamp before the move
@@ -293,7 +298,9 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <param name="request">The folder-delete request.</param>
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>The delete outcome with the snapshots of the removed tracked descendants.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/> or its <see cref="DocumentFolderDeleteRequest.FolderPath"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// Every tracked

@@ -94,11 +94,7 @@ public static class MarkdownRenderPipeline
 	{
 		try
 		{
-			MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(
-				normalizedContent,
-				options.SupportedLinkSchemes,
-				options.ImagePlaceholderText
-			);
+			MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(normalizedContent);
 
 			return emit(model);
 		}

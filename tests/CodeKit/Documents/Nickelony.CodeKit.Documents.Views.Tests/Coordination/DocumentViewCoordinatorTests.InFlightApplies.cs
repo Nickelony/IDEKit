@@ -35,8 +35,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		{
 			Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(
 				fixture.DocumentPath,
-				s_openOptions,
-				fixture.View
+				fixture.View,
+				s_openOptions
 			);
 
 			await RunPendingUntilCompletedAsync(opening);

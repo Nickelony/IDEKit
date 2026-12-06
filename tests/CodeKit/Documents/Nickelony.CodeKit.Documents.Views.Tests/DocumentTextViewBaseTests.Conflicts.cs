@@ -13,7 +13,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost();
 		var view = new TestTextView(publishDebounceDelay: TimeSpan.Zero);
 
-		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions);
 
 		File.Delete(host.DocumentPath);
 
@@ -83,15 +83,15 @@ public sealed partial class DocumentTextViewBaseTests
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: first,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: second,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -130,15 +130,15 @@ public sealed partial class DocumentTextViewBaseTests
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: first,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: second,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -202,15 +202,15 @@ public sealed partial class DocumentTextViewBaseTests
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: first,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: second,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -331,15 +331,15 @@ public sealed partial class DocumentTextViewBaseTests
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: first,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: second,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -391,15 +391,15 @@ public sealed partial class DocumentTextViewBaseTests
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: other,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: conflicted,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -440,15 +440,15 @@ public sealed partial class DocumentTextViewBaseTests
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: first,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		await host.Coordinator.OpenWithViewAsync(
 			filePath: host.DocumentPath,
-			options: s_openOptions,
 			view: second,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 

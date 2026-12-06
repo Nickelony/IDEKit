@@ -143,6 +143,8 @@ async Task<DocumentConflictResolutionResult?> ReloadAndResolveAsync(
 - `ResolveWithDisk` ends in `ResolvedWithDisk`: the document adopts the text of the file and drops its
   unsaved changes.
 - `ResolveWithLogical` ends in `ResolvedWithLogical`: the text of the document is written over the file.
+- `Unknown`, the default of the enum, is no choice: the call throws `ArgumentOutOfRangeException` and the document keeps
+  its unsaved text, as it does for any undefined value.
 
 A hook runs on the thread that started the pass until the pass has to wait for a hook that has not completed,
 and the hooks after that run on the thread that completes it, usually a thread-pool thread, so a hook that
@@ -155,7 +157,7 @@ the dispatcher thread. A host can also receive each reload that changed the text
 and after, to review the outside write in the [document views history
 guide](DocumentViewsHistoryGuide.md#an-outside-write-to-an-open-document).
 
-A reload that the views blocked reaches no store, so the hooks report it as `OperationInProgress` with the current
+A reload that the views blocked reaches no store, so the hooks report it as `BlockedByViews` with the current
 snapshot, and a token canceled during the publication is reported as `Canceled`. A resolution counts as resolved
 once the store applied it, even when a view stayed unsynchronized: the coordinator keeps that view marked, and it
 blocks the operations that would lose its state until a later refresh succeeds.
@@ -192,8 +194,8 @@ describes the applier that carries out the file operations of an edit.
 
 ```csharp
 var applier = new DocumentReplacementApplier(
-    (request, _) => Task.FromResult(DocumentReplacementAttemptResult.Reached(store.Replace(request))),
-    store.Options);
+    store,
+    (request, _) => Task.FromResult(DocumentReplacementAttemptResult.Reached(store.Replace(request))));
 DocumentReplacementResult result = await applier.ApplyAsync(targets);
 ```
 
@@ -231,9 +233,9 @@ reported as `StateUnknown`. So is a delegate that throws or faults. A target fai
 
 `TargetResults` holds one `DocumentReplacementTargetResult` per target, in application order, and its
 `Outcome` is a `DocumentReplacementTargetOutcome`: `Applied` (a confirmed no-op too), `NotApplied` or
-`StateUnknown`. `Changes` is a `DocumentReplacementChanges` of the confirmed before-and-after changes, and a
-replacement that the store reports as `Unchanged` adds none. The result is not atomic and offers no rollback. A
-host that persists or undoes the changes does so from `Changes`.
+`StateUnknown`. `Changes` is the list of `DocumentReplacementChange` records of the confirmed before-and-after
+changes, each with both formats, and a replacement that the store reports as `Unchanged` adds none. The result is
+not atomic and offers no rollback. A host that persists or undoes the changes does so from `Changes`.
 
 ### Cancellation and validation
 
@@ -251,9 +253,8 @@ otherwise surface as a `NullReferenceException` while the per-target results are
 Use the `DocumentReplacementResult` factories so the outcome, failure, and change-set members cannot
 contradict each other. Changed and unknown document URIs are de-duplicated with the identity policy of the
 `DocumentStoreOptions` supplied to the factories, preserving first-occurrence order. The default follows the
-operating system; supply the options that the store uses, so the comparison cannot drift.
-
-A producer that applies changes without format knowledge leaves both format values null.
+operating system; supply the options that the store uses, so the comparison cannot drift. The applier takes the
+reader of the documents instead, so it reads the policy from the store itself.
 
 ## Drafts
 
@@ -266,6 +267,13 @@ draft.
   `Nickelony.Toolkit.AtomicFiles`, so a crash leaves the previous draft or the complete new one.
 - **A draft names the file it was typed over.** `DocumentDraft.BaseStamp` is the stamp of the file at the time, so a
   restore can tell that the file changed since. An untitled document keeps its untitled URI and the missing stamp.
+- **A draft is named for the document's identity.** The file name hashes the key that the identity policy of the
+  documents the store serves gives the URI (`DocumentIdentityPolicy.GetIdentityKey`), so every spelling that the
+  policy treats as one document shares one file. A case-only rename on a case-insensitive volume therefore replaces
+  and deletes the one draft, and `ReadAllAsync` returns the URI as the document had it.
+  An earlier version named the file for a hash of the URI text as given. `ReadAllAsync` still returns such a draft,
+  and a write or a delete of that URI removes it too, so a draft survives the upgrade and then moves to its new name;
+  when both names hold a draft of one document, the read returns only the one under the new name.
 - **A file that does not parse stays.** `ReadAllAsync` lists the drafts oldest first and the paths it could not read,
   and deletes none of them.
 

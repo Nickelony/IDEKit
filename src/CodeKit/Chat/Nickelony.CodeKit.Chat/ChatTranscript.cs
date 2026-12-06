@@ -115,6 +115,10 @@ public sealed class ChatTranscript
 	/// <exception cref="InvalidOperationException">
 	/// The message is not streaming, or it belongs to another transcript.
 	/// </exception>
+	/// <remarks>
+	/// Every call of the message that is not completed, failed or denied becomes <see cref="ChatToolCallState.Canceled"/>,
+	/// an approved call that the host has not started included, and each raises <see cref="MessagesChanged"/>.
+	/// </remarks>
 	public void Fail(ChatMessage message, string reason)
 	{
 		ArgumentNullException.ThrowIfNull(message);
@@ -129,6 +133,10 @@ public sealed class ChatTranscript
 	/// <exception cref="InvalidOperationException">
 	/// The message is not streaming, or it belongs to another transcript.
 	/// </exception>
+	/// <remarks>
+	/// Every call of the message that is not completed, failed or denied becomes <see cref="ChatToolCallState.Canceled"/>,
+	/// an approved call that the host has not started included, and each raises <see cref="MessagesChanged"/>.
+	/// </remarks>
 	public void Cancel(ChatMessage message)
 	{
 		ArgumentNullException.ThrowIfNull(message);
@@ -266,12 +274,14 @@ public sealed class ChatTranscript
 		message.State = state;
 		message.FailureReason = failureReason;
 
-		// A call that was not decided or not finished cannot go on once its answer ended, and a view hears each call it ended.
+		// A call that was not decided, not started or not finished cannot go on once its answer ended, and a view hears each call it ended.
 		if (state != ChatMessageState.Completed)
 		{
 			ChatToolCall[] unfinished =
 			[
-				.. message.ToolCalls.Where(call => call.State is ChatToolCallState.AwaitingApproval or ChatToolCallState.Running),
+				.. message.ToolCalls.Where(call =>
+					call.State is ChatToolCallState.AwaitingApproval or ChatToolCallState.Approved or ChatToolCallState.Running
+				),
 			];
 
 			foreach (ChatToolCall call in unfinished)

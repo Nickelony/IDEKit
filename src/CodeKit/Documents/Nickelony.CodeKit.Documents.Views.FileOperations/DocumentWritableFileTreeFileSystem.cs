@@ -142,12 +142,10 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 		// The runner calls on a pool thread, so waiting here never blocks the dispatcher that the coordinator reaches the views through.
 		DocumentRenameResult result = _coordinator
 			.RenameAsync(
-				new DocumentRenameRequest(
-					Identity: snapshot.Identity,
-					ExpectedOnDiskStamp: snapshot.OnDiskStamp,
-					destinationPath,
-					Overwrite: overwrite
-				)
+				new DocumentRenameRequest(Identity: snapshot.Identity, ExpectedOnDiskStamp: snapshot.OnDiskStamp, destinationPath)
+				{
+					Overwrite = overwrite,
+				}
 			)
 			.GetAwaiter()
 			.GetResult()
@@ -187,7 +185,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 		DocumentFolderRenameResult? result =
 			_coordinator
-				.RenameFolderAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath, Overwrite: overwrite))
+				.RenameFolderAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath) { Overwrite = overwrite })
 				.GetAwaiter()
 				.GetResult()
 				.StoreResult

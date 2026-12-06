@@ -1,21 +1,23 @@
 #nullable enable
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.AcceptAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RefreshAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RejectAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RestoreAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView
+Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView.Editor.get -> ICSharpCode.AvalonEdit.TextEditor!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView.EditorDocumentView(string! viewId, ICSharpCode.AvalonEdit.TextEditor! editor, System.TimeSpan? publishDebounceDelay = null) -> void
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel
-Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.AcceptAllAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.ChangeReviewPanel() -> void
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.DiffPanel.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel!
-Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RefreshAsync() -> System.Threading.Tasks.Task!
-Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RejectAllAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Resolved -> System.EventHandler?
-Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RestoreAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Session.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession?
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.Session.set -> void
 
+Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder.EditorUndoRecorder(Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView! view, Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker! histories, Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions? options = null) -> void
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter
+Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.InlineReviewPresenter(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession! session) -> void
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.ReviewActionCompleted -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Wpf.ReviewActionCompletedEventArgs!>?
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.InlineReviewPresenter(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession! session, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
 Nickelony.CodeKit.Documents.Views.Wpf.InlineReviewPresenter.Resolved -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.Wpf.ReviewActionCompletedEventArgs
 Nickelony.CodeKit.Documents.Views.Wpf.ReviewActionCompletedEventArgs.Result.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult!
@@ -48,7 +50,6 @@ Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.Equals(Nickelony
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.EditorUndoRecorderOptions() -> void
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder
-Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder.EditorUndoRecorder(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView! view, Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker! histories, Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions? options = null) -> void
 static readonly Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.HasSeveralDocumentsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.StatusTextProperty -> System.Windows.DependencyProperty!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.TypingMergeWindow.init -> void

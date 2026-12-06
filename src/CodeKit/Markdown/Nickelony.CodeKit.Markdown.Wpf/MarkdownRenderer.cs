@@ -24,7 +24,7 @@ public static class MarkdownRenderer
 	/// </param>
 	/// <returns>
 	/// A <see cref="FlowDocumentScrollViewer"/> for rendered content, or a <see cref="ScrollViewer"/>
-	/// for the plain-text fallback.
+	/// for the plain-text fallback. The common base, <see cref="FrameworkElement"/>, is the contract.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="markdown"/> is <see langword="null"/>.</exception>
 	/// <remarks>

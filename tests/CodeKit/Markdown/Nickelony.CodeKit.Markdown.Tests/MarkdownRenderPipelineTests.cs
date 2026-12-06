@@ -78,15 +78,25 @@ public sealed class MarkdownRenderPipelineTests
 	}
 
 	[TestMethod]
-	public void CreateContent_OptionsSchemes_DecideWhichLinksAreOpenable()
+	public void CreateContent_OptionsSchemes_DecideWhichPlannedLinksAreOpenable()
 	{
 		var emitted = new List<MarkdownDocumentModel>();
-		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string> { "ftp" } };
+
+		var options = new MarkdownRenderOptions
+		{
+			SupportedLinkSchemes = new HashSet<string> { "ftp" },
+			OpenLink = _ => true,
+		};
 
 		RenderContent("[a](ftp://host/file) [b](https://example.com)", model => RecordModel(emitted, model), options);
 
-		var paragraph = (MarkdownParagraph)emitted.Single().Blocks[0];
-		Uri?[] targets = [.. paragraph.Inlines.OfType<MarkdownLink>().Select(link => link.OpenableUri)];
+		MarkdownDocumentModel parsed = emitted.Single();
+		var paragraph = (MarkdownParagraph)parsed.Blocks[0];
+
+		Assert.AreSequenceEqual(["ftp://host/file", "https://example.com"], [.. paragraph.Inlines.OfType<MarkdownLink>().Select(link => link.Url)]);
+
+		var planned = (MarkdownParagraphPlan)MarkdownRenderPlanner.Plan(parsed, MarkdownRenderTheme.Default, options).Single();
+		Uri?[] targets = [.. planned.Inlines.OfType<MarkdownLinkPlan>().Select(link => link.OpenableUri)];
 
 		Assert.AreSequenceEqual([new Uri("ftp://host/file"), null], targets);
 	}

@@ -8,6 +8,24 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 public sealed partial class DocumentViewCoordinatorTests
 {
 	[TestMethod]
+	public async Task ResolveExternalConflict_ARequestWithNoMode_IsRefusedAndTheDocumentKeepsItsText()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
+
+		await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() =>
+			fixture.Coordinator.ResolveExternalConflictAsync(
+				new DocumentConflictResolutionRequest(snapshot.Identity, snapshot.OnDiskStamp, DocumentConflictResolutionMode.Unknown),
+				TestContext.CancellationToken
+			)
+		);
+
+		Assert.IsTrue(fixture.Store.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? current));
+		Assert.AreEqual(snapshot.Content, current.Content);
+	}
+
+	[TestMethod]
 	public async Task Rename_ProceedsWhileAViewHasPendingEditsAndConflict()
 	{
 		await using var fixture = new CoordinatorTestHost();
@@ -86,8 +104,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenWithViewAsync(
 			filePath: fixture.DocumentPath,
-			options: s_openOptions,
 			view: secondView,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -553,8 +571,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorOpenResult second = await fixture.Coordinator.OpenWithViewAsync(
 			filePath: secondPath,
-			options: s_openOptions,
 			view: secondView,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 

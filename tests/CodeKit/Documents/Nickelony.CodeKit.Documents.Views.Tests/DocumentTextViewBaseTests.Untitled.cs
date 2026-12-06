@@ -18,8 +18,8 @@ public sealed partial class DocumentTextViewBaseTests
 
 		DocumentViewCoordinatorOpenResult created = await host.Coordinator.CreateUntitledWithViewAsync(
 			initialText: "typed",
-			options: s_openOptions,
 			view,
+			options: s_openOptions,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -61,8 +61,8 @@ public sealed partial class DocumentTextViewBaseTests
 		DocumentSnapshot untitled = (
 			await host.Coordinator.CreateUntitledWithViewAsync(
 				initialText: "typed",
-				options: s_openOptions,
 				view,
+				options: s_openOptions,
 				cancellationToken: TestContext.CancellationToken
 			)
 		).Snapshot!;

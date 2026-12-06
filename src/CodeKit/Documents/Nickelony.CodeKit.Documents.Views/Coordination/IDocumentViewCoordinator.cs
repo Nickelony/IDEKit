@@ -85,11 +85,11 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 
 	/// <summary>Opens a document and attaches a view to it.</summary>
 	/// <param name="filePath">The path to open.</param>
+	/// <param name="view">The view to attach to the opened document.</param>
 	/// <param name="options">
 	/// The encoding and new-file format defaults for the load,
 	/// or <see langword="null"/> for <see cref="DocumentStoreOptions.OpenDefaults"/>.
 	/// </param>
-	/// <param name="view">The view to attach to the opened document.</param>
 	/// <param name="cancellationToken">A token that can cancel the open and attachment.</param>
 	/// <returns>The open outcome; a failed attachment carries the loaded snapshot and the attachment failure.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="view"/> is <see langword="null"/>.</exception>
@@ -145,18 +145,18 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </remarks>
 	Task<DocumentViewCoordinatorOpenResult> OpenWithViewAsync(
 		string? filePath,
-		DocumentOpenOptions? options,
 		IDocumentView view,
+		DocumentOpenOptions? options = null,
 		CancellationToken cancellationToken = default
 	);
 
 	/// <summary>Creates an untitled document and attaches a view to it.</summary>
 	/// <param name="initialText">The text the document starts with.</param>
+	/// <param name="view">The view to attach to the new document.</param>
 	/// <param name="options">
 	/// The new-file format and the encoding candidates of the document,
 	/// or <see langword="null"/> for <see cref="DocumentStoreOptions.OpenDefaults"/>.
 	/// </param>
-	/// <param name="view">The view to attach to the new document.</param>
 	/// <param name="cancellationToken">A token that can cancel the creation and attachment.</param>
 	/// <returns>
 	/// The open outcome; a view that refused the document carries the snapshot of the document the call closed,
@@ -178,8 +178,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </remarks>
 	Task<DocumentViewCoordinatorOpenResult> CreateUntitledWithViewAsync(
 		string initialText,
-		DocumentOpenOptions? options,
 		IDocumentView view,
+		DocumentOpenOptions? options = null,
 		CancellationToken cancellationToken = default
 	);
 
@@ -217,6 +217,9 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <param name="cancellationToken">A token that can cancel the resolution.</param>
 	/// <returns>The resolution outcome with the view-synchronization result and the current snapshot.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The request's choice is <see cref="DocumentConflictResolutionMode.Unknown"/> or not a defined value.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// A view with pending edits
@@ -284,7 +287,9 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <param name="request">The rename request.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>The rename outcome with the view-synchronization result and the current snapshot.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/> or its <see cref="DocumentRenameRequest.DestinationPath"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// Attached view state does not block the operation: the move cannot lose view edits,
@@ -300,7 +305,9 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <param name="request">The save-as request.</param>
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>The save-as outcome with the view-synchronization result and the current snapshot.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/> or its <see cref="DocumentSaveAsRequest.DestinationPath"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// The source file is retained. Attached view state does not block the operation: the write cannot lose view edits,
@@ -333,7 +340,10 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <param name="request">The folder-rename request.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>The rename outcome with the view-synchronization result and the current snapshots.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/>, its <see cref="DocumentFolderRenameRequest.SourceFolderPath"/> or its
+	/// <see cref="DocumentFolderRenameRequest.DestinationFolderPath"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// Attached views are leased before the move and acknowledge their new identities afterward;
@@ -349,7 +359,9 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <param name="request">The folder-delete request.</param>
 	/// <param name="cancellationToken">A token that can cancel the delete.</param>
 	/// <returns>The delete outcome with the view-synchronization result and the current snapshots.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/> or its <see cref="DocumentFolderDeleteRequest.FolderPath"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// A view with pending edits, a conflict, or an unsynchronized failure blocks the delete. Attached views are leased

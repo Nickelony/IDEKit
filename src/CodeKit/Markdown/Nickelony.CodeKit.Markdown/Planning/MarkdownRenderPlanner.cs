@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.Markdown.Planning;
 /// The planner walks the model once and makes every decision that does not depend on a toolkit:
 /// which blocks and inlines render, their spacing and heading size, and the list markers (none for a bulleted
 /// list of tasks) and indent. It also decides which blocks of a tight list or a table cell lose their vertical spacing,
-/// the table cell structure, which links are keyboard stops, and whether inline code is text or an embedded surface.
+/// the table cell structure, which links are activatable and keyboard stops, and whether inline code is text or an embedded surface.
 /// It never touches a toolkit type, so an emitter resolves brushes and fonts from the theme and decides
 /// only how its elements are created.
 /// </remarks>
@@ -40,7 +40,8 @@ public static class MarkdownRenderPlanner
 	/// <param name="model">The document model to plan.</param>
 	/// <param name="theme">The theme that supplies the block spacing and the heading scales.</param>
 	/// <param name="options">
-	/// The rendering options that decide which links are keyboard stops and whether inline code is selectable text.
+	/// The rendering options that decide which links are activatable and keyboard stops, what an image without alt text
+	/// shows, and whether inline code is selectable text.
 	/// </param>
 	/// <returns>
 	/// The plans of the blocks that render, in source order; a block of a kind the planner does not know is left out.
@@ -318,26 +319,52 @@ public static class MarkdownRenderPlanner
 			MarkdownText text => new MarkdownTextPlan(text.Text),
 			MarkdownCodeSpan codeSpan => PlanCodeSpan(codeSpan, theme, options),
 
-			MarkdownLink link => new MarkdownLinkPlan(
-				OpenableUri: link.OpenableUri,
-				// Only an openable link becomes a keyboard stop when interaction is enabled; a link the
-				// renderer cannot open must not add a dead stop.
-				IsFocusable: link.OpenableUri is not null && (options.AllowLinkFocus ?? options.AllowContentInteraction),
-				Inlines: PlanInlines(link.Inlines, theme, options)
-			)
-			{
-				IsUnderlined = options.UnderlineLinks,
-				UsesHandCursor = options.UseHandCursorOverLinks,
-			},
-
+			MarkdownLink link => PlanLink(link, theme, options),
 			MarkdownEmphasis emphasis => new MarkdownEmphasisPlan(emphasis.Kind, PlanInlines(emphasis.Inlines, theme, options)),
 			MarkdownLineBreak => new MarkdownLineBreakPlan(),
 			MarkdownTaskCheckbox checkbox => new MarkdownTaskCheckboxPlan(checkbox.IsChecked, checkbox.IsChecked ? CheckedGlyph : UncheckedGlyph),
 			MarkdownFootnoteReference reference => new MarkdownFootnoteReferencePlan(reference.Number, ToSuperscript(reference.Number)),
-			MarkdownImagePlaceholder placeholder => new MarkdownImagePlaceholderPlan(placeholder.Text),
+			MarkdownImage image => PlanImage(image, theme, options),
 			MarkdownSpan span => new MarkdownSpanPlan(PlanInlines(span.Inlines, theme, options)),
 			_ => null,
 		};
+	}
+
+	private static MarkdownLinkPlan PlanLink(MarkdownLink link, MarkdownRenderTheme theme, MarkdownRenderOptions options)
+	{
+		Uri? openableUri = GetOpenableUri(link.Url, options);
+
+		// A link is activatable only when its target can be opened and an opener is set. Only an activatable link is a keyboard stop or shows
+		// the hand cursor, so a link that a click cannot open adds no dead stop and does not promise a click.
+		bool isActivatable = openableUri is not null;
+
+		return new MarkdownLinkPlan(
+			OpenableUri: openableUri,
+			IsFocusable: isActivatable && (options.AllowLinkFocus ?? options.AllowContentInteraction),
+			Inlines: PlanInlines(link.Inlines, theme, options)
+		)
+		{
+			IsUnderlined = options.UnderlineLinks,
+			UsesHandCursor = isActivatable && options.UseHandCursorOverLinks,
+		};
+	}
+
+	private static Uri? GetOpenableUri(string url, MarkdownRenderOptions options)
+	{
+		if (options.OpenLink is null && options.OpenLinkFallback is null)
+			return null;
+
+		return Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) && options.SupportedLinkSchemes.Contains(uri.Scheme) ? uri : null;
+	}
+
+	// An image whose alt text is empty would otherwise render as nothing at all; its target is shown as a muted italic placeholder so the
+	// image stays visible in the flow.
+	private static MarkdownInlinePlan PlanImage(MarkdownImage image, MarkdownRenderTheme theme, MarkdownRenderOptions options)
+	{
+		if (image.AltInlines.Count == 0)
+			return new MarkdownImagePlaceholderPlan(image.Url ?? options.ImagePlaceholderText);
+
+		return new MarkdownSpanPlan(PlanInlines(image.AltInlines, theme, options));
 	}
 
 	private static string ToSuperscript(int number)

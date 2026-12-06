@@ -39,9 +39,9 @@
 		<member name="MarkdownRenderer.Remarks.Links">
 			<para>
 			  Only absolute links whose schemes are listed in the effective
-			  options are activatable; see <see cref="MarkdownRenderOptions.OpenLink" /> for the opener callback
-			  chain and the activation contract. A link that cannot be opened keeps the link color and underline,
-			  shows the arrow instead of the hand cursor, and stays out of the keyboard tab order.
+			  options are activatable, and only while the options set an opener; see <see cref="MarkdownRenderOptions.OpenLink" />
+			  for the opener callback chain and the activation contract. A link that is not activatable keeps the link color
+			  and underline, shows the arrow instead of the hand cursor, and stays out of the keyboard tab order.
 			</para>
 		</member>
 

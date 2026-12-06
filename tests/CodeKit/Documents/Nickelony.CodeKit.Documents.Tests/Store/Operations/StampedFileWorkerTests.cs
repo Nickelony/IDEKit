@@ -228,7 +228,7 @@ public sealed class StampedFileWorkerTests
 	[TestMethod]
 	public void DecodeContent_ForBytesThatDoNotDecode_ReportsTheInvalidEncodingFailureWithTheException()
 	{
-		var file = FileReadResult.FromBytes(StampOf("a"), new byte[] { 0xC3, 0x28 });
+		var file = FileReadResult.FromBytes(new byte[] { 0xC3, 0x28 }, StampOf("a"));
 
 		DocumentOperationFailure? failure = StampedFileWorker.DecodeContent(
 			file,
@@ -248,7 +248,7 @@ public sealed class StampedFileWorkerTests
 	public void DecodeContent_ForBytesThatHoldAZeroByte_ReportsTheBinaryFileFailureBeforeAnyCandidateDecodes()
 	{
 		// Valid UTF-8: only the zero byte makes the file binary.
-		var file = FileReadResult.FromBytes(StampOf("a"), new byte[] { 0x61, 0x00, 0x62 });
+		var file = FileReadResult.FromBytes(new byte[] { 0x61, 0x00, 0x62 }, StampOf("a"));
 
 		DocumentOperationFailure? failure = StampedFileWorker.DecodeContent(
 			file,
@@ -284,7 +284,7 @@ public sealed class StampedFileWorkerTests
 	public void DecodeContent_ForBytesWithoutABom_DecodesWithTheNoBomEncodingOfTheDocument()
 	{
 		// "ab" as UTF-16 little endian without a byte-order mark; UTF-8 would read the same bytes as four characters with NULs.
-		var file = FileReadResult.FromBytes(StampOf("a"), new byte[] { 0x61, 0x00, 0x62, 0x00 });
+		var file = FileReadResult.FromBytes(new byte[] { 0x61, 0x00, 0x62, 0x00 }, StampOf("a"));
 
 		DocumentOperationFailure? failure = StampedFileWorker.DecodeContent(
 			file,

@@ -16,6 +16,8 @@ namespace Nickelony.CodeKit.Documents;
 /// so its reload with an <paramref name="Encoding"/> reports <see cref="DocumentReloadOutcome.UnsavedChanges"/>. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreFileSystemGuide.md#encoding">document store file systems guide</see>
 /// describes how the encoding interacts with the byte-order mark and the candidates of the open.
+/// A later member arrives as an optional init-only property beside the positional ones, so positional
+/// construction and deconstruction keep compiling.
 /// </remarks>
 public sealed record DocumentReloadRequest(DocumentRequestIdentity Identity, TextEncoding? Encoding = null);
 
@@ -71,6 +73,14 @@ public enum DocumentReloadOutcome
 	/// as any other dirty reload.
 	/// </remarks>
 	FileMissing = 12,
+
+	/// <summary>
+	/// A view of the document holds edits it could not publish or a conflict, so the reload did not reach the store.
+	/// </summary>
+	/// <remarks>
+	/// The store never returns it; the reload hooks of <c>Nickelony.CodeKit.Documents.Views</c> do, and the document is as it was.
+	/// </remarks>
+	BlockedByViews = 13,
 }
 
 /// <summary>Contains the outcome of reloading a document.</summary>

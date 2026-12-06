@@ -87,8 +87,8 @@ public sealed class WorkspaceEditPlannerTests
 		Assert.AreEqual("return renamed", plan.Targets[1].AfterContent);
 
 		DocumentReplacementResult result = await new DocumentReplacementApplier(
-			(request, _) => Task.FromResult(DocumentReplacementAttemptResult.Reached(store.Replace(request))),
-			store.Options
+			store,
+			(request, _) => Task.FromResult(DocumentReplacementAttemptResult.Reached(store.Replace(request)))
 		).ApplyAsync(plan.Targets, TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);

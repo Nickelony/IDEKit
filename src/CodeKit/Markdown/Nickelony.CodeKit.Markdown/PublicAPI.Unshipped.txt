@@ -80,7 +80,6 @@ Nickelony.CodeKit.Markdown.MarkdownWideContentMode
 Nickelony.CodeKit.Markdown.MarkdownWideContentMode.Clip = 0 -> Nickelony.CodeKit.Markdown.MarkdownWideContentMode
 Nickelony.CodeKit.Markdown.MarkdownWideContentMode.ScrollHorizontally = 1 -> Nickelony.CodeKit.Markdown.MarkdownWideContentMode
 Nickelony.CodeKit.Markdown.Model.MarkdownBlock
-Nickelony.CodeKit.Markdown.Model.MarkdownBlock.MarkdownBlock() -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownBlock.MarkdownBlock(Nickelony.CodeKit.Markdown.Model.MarkdownBlock! original) -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownBlock.SourceText.get -> string?
 Nickelony.CodeKit.Markdown.Model.MarkdownBlock.SourceText.init -> void
@@ -137,26 +136,27 @@ Nickelony.CodeKit.Markdown.Model.MarkdownHeading.Inlines.init -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownHeading.Level.get -> int
 Nickelony.CodeKit.Markdown.Model.MarkdownHeading.Level.init -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownHeading.MarkdownHeading(int Level, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownInline!>! Inlines) -> void
-Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder
-Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.Deconstruct(out string! Text) -> void
-Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder? other) -> bool
-Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.MarkdownImagePlaceholder(string! Text) -> void
-Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.Text.get -> string!
-Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.Text.init -> void
+Nickelony.CodeKit.Markdown.Model.MarkdownImage
+Nickelony.CodeKit.Markdown.Model.MarkdownImage.AltInlines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownInline!>!
+Nickelony.CodeKit.Markdown.Model.MarkdownImage.AltInlines.init -> void
+Nickelony.CodeKit.Markdown.Model.MarkdownImage.Deconstruct(out string? Url, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownInline!>! AltInlines) -> void
+Nickelony.CodeKit.Markdown.Model.MarkdownImage.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownImage? other) -> bool
+Nickelony.CodeKit.Markdown.Model.MarkdownImage.MarkdownImage(string? Url, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownInline!>! AltInlines) -> void
+Nickelony.CodeKit.Markdown.Model.MarkdownImage.Url.get -> string?
+Nickelony.CodeKit.Markdown.Model.MarkdownImage.Url.init -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownInline
-Nickelony.CodeKit.Markdown.Model.MarkdownInline.MarkdownInline() -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownInline.MarkdownInline(Nickelony.CodeKit.Markdown.Model.MarkdownInline! original) -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownLineBreak
 Nickelony.CodeKit.Markdown.Model.MarkdownLineBreak.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownLineBreak? other) -> bool
 Nickelony.CodeKit.Markdown.Model.MarkdownLineBreak.MarkdownLineBreak() -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownLink
-Nickelony.CodeKit.Markdown.Model.MarkdownLink.Deconstruct(out System.Uri? OpenableUri, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownInline!>! Inlines) -> void
+Nickelony.CodeKit.Markdown.Model.MarkdownLink.Deconstruct(out string! Url, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownInline!>! Inlines) -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownLink.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownLink? other) -> bool
 Nickelony.CodeKit.Markdown.Model.MarkdownLink.Inlines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownInline!>!
 Nickelony.CodeKit.Markdown.Model.MarkdownLink.Inlines.init -> void
-Nickelony.CodeKit.Markdown.Model.MarkdownLink.MarkdownLink(System.Uri? OpenableUri, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownInline!>! Inlines) -> void
-Nickelony.CodeKit.Markdown.Model.MarkdownLink.OpenableUri.get -> System.Uri?
-Nickelony.CodeKit.Markdown.Model.MarkdownLink.OpenableUri.init -> void
+Nickelony.CodeKit.Markdown.Model.MarkdownLink.MarkdownLink(string! Url, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownInline!>! Inlines) -> void
+Nickelony.CodeKit.Markdown.Model.MarkdownLink.Url.get -> string!
+Nickelony.CodeKit.Markdown.Model.MarkdownLink.Url.init -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownList
 Nickelony.CodeKit.Markdown.Model.MarkdownList.Deconstruct(out bool IsOrdered, out int StartNumber, out bool IsLoose, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownListItem!>! Items) -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownList.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownList? other) -> bool
@@ -471,10 +471,10 @@ override Nickelony.CodeKit.Markdown.Model.MarkdownHeading.<Clone>$() -> Nickelon
 override Nickelony.CodeKit.Markdown.Model.MarkdownHeading.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Markdown.Model.MarkdownHeading.GetHashCode() -> int
 override Nickelony.CodeKit.Markdown.Model.MarkdownHeading.ToString() -> string!
-override Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.<Clone>$() -> Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder!
-override Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.GetHashCode() -> int
-override Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.ToString() -> string!
+override Nickelony.CodeKit.Markdown.Model.MarkdownImage.<Clone>$() -> Nickelony.CodeKit.Markdown.Model.MarkdownImage!
+override Nickelony.CodeKit.Markdown.Model.MarkdownImage.Equals(object? obj) -> bool
+override Nickelony.CodeKit.Markdown.Model.MarkdownImage.GetHashCode() -> int
+override Nickelony.CodeKit.Markdown.Model.MarkdownImage.ToString() -> string!
 override Nickelony.CodeKit.Markdown.Model.MarkdownInline.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Markdown.Model.MarkdownInline.GetHashCode() -> int
 override Nickelony.CodeKit.Markdown.Model.MarkdownInline.ToString() -> string!
@@ -615,7 +615,7 @@ override sealed Nickelony.CodeKit.Markdown.Model.MarkdownCodeSpan.Equals(Nickelo
 override sealed Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownInline? other) -> bool
 override sealed Nickelony.CodeKit.Markdown.Model.MarkdownFootnoteReference.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownInline? other) -> bool
 override sealed Nickelony.CodeKit.Markdown.Model.MarkdownHeading.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownBlock? other) -> bool
-override sealed Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownInline? other) -> bool
+override sealed Nickelony.CodeKit.Markdown.Model.MarkdownImage.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownInline? other) -> bool
 override sealed Nickelony.CodeKit.Markdown.Model.MarkdownLineBreak.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownInline? other) -> bool
 override sealed Nickelony.CodeKit.Markdown.Model.MarkdownLink.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownInline? other) -> bool
 override sealed Nickelony.CodeKit.Markdown.Model.MarkdownList.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownBlock? other) -> bool
@@ -664,14 +664,15 @@ static Nickelony.CodeKit.Markdown.Model.MarkdownCodeSpan.operator !=(Nickelony.C
 static Nickelony.CodeKit.Markdown.Model.MarkdownCodeSpan.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownCodeSpan? left, Nickelony.CodeKit.Markdown.Model.MarkdownCodeSpan? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel? left, Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel? left, Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel? right) -> bool
+static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.Build(string! markdown) -> Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!
 static Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis? left, Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis? left, Nickelony.CodeKit.Markdown.Model.MarkdownEmphasis? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownFootnoteReference.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownFootnoteReference? left, Nickelony.CodeKit.Markdown.Model.MarkdownFootnoteReference? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownFootnoteReference.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownFootnoteReference? left, Nickelony.CodeKit.Markdown.Model.MarkdownFootnoteReference? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownHeading.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownHeading? left, Nickelony.CodeKit.Markdown.Model.MarkdownHeading? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownHeading.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownHeading? left, Nickelony.CodeKit.Markdown.Model.MarkdownHeading? right) -> bool
-static Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder? left, Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder? right) -> bool
-static Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder? left, Nickelony.CodeKit.Markdown.Model.MarkdownImagePlaceholder? right) -> bool
+static Nickelony.CodeKit.Markdown.Model.MarkdownImage.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownImage? left, Nickelony.CodeKit.Markdown.Model.MarkdownImage? right) -> bool
+static Nickelony.CodeKit.Markdown.Model.MarkdownImage.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownImage? left, Nickelony.CodeKit.Markdown.Model.MarkdownImage? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownInline.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownInline? left, Nickelony.CodeKit.Markdown.Model.MarkdownInline? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownInline.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownInline? left, Nickelony.CodeKit.Markdown.Model.MarkdownInline? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownLineBreak.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownLineBreak? left, Nickelony.CodeKit.Markdown.Model.MarkdownLineBreak? right) -> bool
@@ -794,7 +795,6 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.IsUnderlined.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.UsesHandCursor.get -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.UsesHandCursor.init -> void
 static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.MaxNestingDepth.get -> int
-static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.Build(string! markdown, System.Collections.Generic.IReadOnlySet<string!>! supportedSchemes, string! imagePlaceholderText = "image") -> Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!
 Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Bottom.get -> double
 Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Bottom.init -> void

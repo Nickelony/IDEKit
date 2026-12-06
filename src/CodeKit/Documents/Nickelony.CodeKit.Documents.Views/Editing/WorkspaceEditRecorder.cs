@@ -43,7 +43,7 @@ internal sealed class WorkspaceEditRecorder(
 
 		HashSet<DocumentUri> saved = new(result.SavedDocuments.Select(static snapshot => snapshot.DocumentUri), _comparer);
 
-		foreach (DocumentReplacementChange change in replacement.Changes.DocumentChanges)
+		foreach (DocumentReplacementChange change in replacement.Changes)
 		{
 			if (histories.IsRecorded(histories.GetOrCreateHistory(change.DocumentUri)))
 				continue;

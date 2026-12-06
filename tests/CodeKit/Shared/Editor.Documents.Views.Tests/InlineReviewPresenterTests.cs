@@ -77,7 +77,7 @@ public sealed class InlineReviewPresenterTests
 	public void AnAppliedChange_TintsTheAddedLines_AndShowsTheRemovedLinesAsABlockAboveThem()
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		Assert.AreEqual(After, host.Editor.Document.Text);
 
@@ -103,7 +103,7 @@ public sealed class InlineReviewPresenterTests
 	public void AProposal_TintsTheLinesItWouldReplace_AndShowsTheProposedLinesAsABlockAfterThem()
 	{
 		using var host = PresenterHost.Create(applied: false, TestContext.CancellationToken);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		Assert.AreEqual(Before, host.Editor.Document.Text);
 
@@ -128,7 +128,7 @@ public sealed class InlineReviewPresenterTests
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new InlineReviewPresenter(host.Editor, host.Session, TestDocumentUris.Of(host.Path + ".other"))
+			new InlineReviewPresenter(host.Editor, TestDocumentUris.Of(host.Path + ".other"), host.Session)
 		);
 	}
 
@@ -136,7 +136,7 @@ public sealed class InlineReviewPresenterTests
 	public void RejectingAHunk_OnAnAppliedChange_GivesTheEditorTheEarlierLines_AndTheMarksFollow()
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		DiffHunk first = host.Session.Documents[0].Diff.Hunks[0];
 
@@ -158,7 +158,7 @@ public sealed class InlineReviewPresenterTests
 	public void AcceptingAHunk_OnAnAppliedChange_KeepsTheTextAndDropsTheMarksOfThatHunk_AndTheLastOneRaisesResolved()
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		int resolved = 0;
 
@@ -183,7 +183,7 @@ public sealed class InlineReviewPresenterTests
 	public void AcceptingAHunk_OnAProposal_ReplacesTheLinesInTheEditorInOneUndoStep()
 	{
 		using var host = PresenterHost.Create(applied: false, TestContext.CancellationToken);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		Await(host.Session.AcceptHunkAsync(host.Uri, host.Session.Documents[0].Diff.Hunks[0]));
 		TestHost.PumpDispatcher(host.Editor.Dispatcher, DispatcherPriority.Background);
@@ -197,7 +197,7 @@ public sealed class InlineReviewPresenterTests
 	public void TypingInTheEditor_HidesTheMarksAtOnce_AndTheSessionDiffsTheNewTextAfterThePublication()
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		host.Editor.Document.Insert(host.Editor.Document.TextLength, "typed\n");
 
@@ -218,7 +218,7 @@ public sealed class InlineReviewPresenterTests
 	public void TypingInTheEditor_WithAViewThatPublishesOnRequest_ShowsTheMarksAgainOnceTypingPauses()
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		host.Editor.Document.Insert(host.Editor.Document.TextLength, "typed\n");
 
@@ -235,7 +235,7 @@ public sealed class InlineReviewPresenterTests
 	public void ARenamedDocument_KeepsTheMarksOfThePresenter_AndTheIconsStillDecide()
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		DocumentUri renamed = host.Rename("renamed.txt");
 
@@ -264,7 +264,7 @@ public sealed class InlineReviewPresenterTests
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		TextView textView = host.Editor.TextArea.TextView;
 
-		var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		presenter.Dispose();
 
@@ -283,14 +283,14 @@ public sealed class InlineReviewPresenterTests
 	public void ASecondPresenter_OverAnotherEditorOfTheDocument_FollowsTheDecisionOfTheFirst()
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
-		using var first = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var first = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		TextEditor otherEditor = TestHost.CreateEditor(string.Empty);
 		var otherView = new EditorDocumentView("other", otherEditor, publishDebounceDelay: null);
 
 		Await(host.Coordinator.AttachViewAsync(host.Uri, otherView, TestContext.CancellationToken));
 
-		using var second = new InlineReviewPresenter(otherEditor, host.Session, host.Uri);
+		using var second = new InlineReviewPresenter(otherEditor, host.Uri, host.Session);
 
 		Assert.HasCount(2, otherEditor.TextArea.TextView.BackgroundRenderers.OfType<DiffHighlightRenderer>().Single().Highlights.LineSpans);
 
@@ -307,7 +307,7 @@ public sealed class InlineReviewPresenterTests
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		TextView textView = host.Editor.TextArea.TextView;
 
@@ -328,7 +328,7 @@ public sealed class InlineReviewPresenterTests
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		TextView textView = host.Editor.TextArea.TextView;
 
@@ -372,7 +372,7 @@ public sealed class InlineReviewPresenterTests
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		Assert.AreEqual(new ArgbColor(A: 0x30, R: 0xF8, G: 0x51, B: 0x49), ColorOf(host.Blocks.RemovedTint));
 
@@ -397,7 +397,7 @@ public sealed class InlineReviewPresenterTests
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		TextView textView = host.Editor.TextArea.TextView;
 
@@ -429,7 +429,7 @@ public sealed class InlineReviewPresenterTests
 	{
 		using var host = PresenterHost.Create(applied: true, TestContext.CancellationToken);
 		using HostWindow window = TestHost.ShowInHostWindow(host.Editor);
-		using var presenter = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
+		using var presenter = new InlineReviewPresenter(host.Editor, host.Uri, host.Session);
 
 		ChangeReviewOutcome? outcome = null;
 
@@ -581,7 +581,7 @@ public sealed class InlineReviewPresenterTests
 			File.WriteAllText(host.Path, Before);
 
 			DocumentViewCoordinatorOpenResult opened = Await(
-				host.Coordinator.OpenWithViewAsync(filePath: host.Path, options: s_openOptions, view: host.View, cancellationToken)
+				host.Coordinator.OpenWithViewAsync(filePath: host.Path, view: host.View, options: s_openOptions, cancellationToken)
 			);
 
 			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome, opened.Failure?.Message);
@@ -590,17 +590,22 @@ public sealed class InlineReviewPresenterTests
 			{
 				host.Replace(After, cancellationToken);
 
-				host.Session = Await(
-					ChangeReviewSession.StartAppliedAsync(host.Coordinator, [new AppliedChange(host.Uri, Before)], cancellationToken)
+				host.Session = Started(
+					Await(ChangeReviewSession.StartAppliedAsync(host.Coordinator, [new AppliedChange(host.Uri, Before)], cancellationToken))
 				);
 			}
 			else
 			{
-				host.Session = Await(ChangeReviewSession.StartAsync(host.Coordinator, [new ChangeProposal(host.Uri, After)], cancellationToken));
+				host.Session = Started(
+					Await(ChangeReviewSession.StartAsync(host.Coordinator, [new ChangeProposal(host.Uri, After)], cancellationToken))
+				);
 			}
 
 			return host;
 		}
+
+		private static ChangeReviewSession Started(ChangeReviewStartResult result) =>
+			result.Session ?? throw new AssertFailedException($"The review did not start: {result.Outcome}.");
 
 		// Renames the file of the document through the coordinator, so the store gives the document its new URI.
 		internal DocumentUri Rename(string newName)

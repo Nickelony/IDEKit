@@ -33,7 +33,8 @@ namespace Nickelony.CodeKit.Documents.Views.Drafts;
 /// <item>
 /// <description>
 /// <see cref="Dispose"/> stops recording and deletes nothing, so the drafts of a normal exit stay for the next start.
-/// A host that wants them gone deletes them through the store.
+/// A host that wants them gone deletes them through the store. It also drops the writes that still wait for their quiet
+/// period, so a host that wants them calls <see cref="FlushAsync"/> first.
 /// </description>
 /// </item>
 /// </list>
@@ -97,10 +98,14 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 	/// has had its draft written or deleted, and each other attached document with unsaved changes, including the edits
 	/// its views hold back, has had its draft written.
 	/// </returns>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before every draft was written or deleted.
+	/// </exception>
 	/// <remarks>
 	/// A host calls it when the window loses the focus and before it closes, so the drafts are as new
 	/// as the text. A clean document that has no pending write keeps the draft it has, because the draft may belong
-	/// to an earlier run.
+	/// to an earlier run. A canceled flush throws and leaves the drafts it did not write pending, each with its own
+	/// quiet period, so the typing is not left waiting for the next edit.
 	/// </remarks>
 	public async Task FlushAsync(CancellationToken cancellationToken = default)
 	{
@@ -118,17 +123,33 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 
 		var seen = new HashSet<DocumentUri>(pending.Select(static write => write.Key), _coordinator.Documents.Options.IdentityPolicy.Comparer);
 
-		foreach ((DocumentUri documentUri, PendingWriteEntry write) in pending)
-			await SyncAsync(documentUri, write.Deletion, cancellationToken).ConfigureAwait(false);
+		for (int index = 0; index < pending.Length; index++)
+		{
+			(DocumentUri documentUri, PendingWriteEntry write) = pending[index];
+
+			if (await SyncAsync(documentUri, write.Deletion, cancellationToken).ConfigureAwait(false))
+				continue;
+
+			// The entries that were taken out and not synced go back, so the drafts they stand for are written when their timers fire.
+			Requeue(pending.AsSpan(index));
+			cancellationToken.ThrowIfCancellationRequested();
+		}
 
 		foreach (DocumentSnapshot snapshot in _coordinator.AttachedDocuments)
 		{
-			if (seen.Add(snapshot.DocumentUri))
-				await SyncAsync(snapshot.DocumentUri, DraftDeletionPolicy.Never, cancellationToken).ConfigureAwait(false);
+			if (!seen.Add(snapshot.DocumentUri))
+				continue;
+
+			if (!await SyncAsync(snapshot.DocumentUri, DraftDeletionPolicy.Never, cancellationToken).ConfigureAwait(false))
+				cancellationToken.ThrowIfCancellationRequested();
 		}
 	}
 
 	/// <inheritdoc/>
+	/// <remarks>
+	/// The synchronizer deletes no draft. It drops the writes that still wait for their quiet period, so a host that
+	/// wants them calls <see cref="FlushAsync"/> first.
+	/// </remarks>
 	public void Dispose()
 	{
 		lock (_syncRoot)
@@ -193,7 +214,26 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 			if (_pending.Remove(documentUri, out PendingWriteEntry? earlier))
 				earlier.Timer.Dispose();
 
-			_pending[documentUri] = new PendingWriteEntry(_dispatcher.Schedule(delay, () => Fire(documentUri)), deletion);
+			_pending[documentUri] = new PendingWriteEntry(_dispatcher.Schedule(delay, () => Fire(documentUri)), deletion, delay);
+		}
+	}
+
+	// Puts the entries of a stopped flush back with their own delay and deletion policy. A document that changed while the flush ran armed
+	// itself again, and that entry is the newer one, so it stays.
+	private void Requeue(ReadOnlySpan<KeyValuePair<DocumentUri, PendingWriteEntry>> entries)
+	{
+		lock (_syncRoot)
+		{
+			if (_isDisposed)
+				return;
+
+			foreach ((DocumentUri documentUri, PendingWriteEntry write) in entries)
+			{
+				if (_pending.ContainsKey(documentUri))
+					continue;
+
+				_pending[documentUri] = new PendingWriteEntry(_dispatcher.Schedule(write.Delay, () => Fire(documentUri)), write.Deletion, write.Delay);
+			}
 		}
 	}
 
@@ -213,8 +253,10 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 	}
 
 	// Writes the draft of a document that is tracked with unsaved changes and, as the deletion allows, deletes the draft of any other. The decision reads
-	// the document when the operation runs, after the views published, so a stale event never writes a draft over newer text.
-	private async Task SyncAsync(DocumentUri documentUri, DraftDeletionPolicy deletion, CancellationToken cancellationToken)
+	// the document when the operation runs, after the views published, so a stale event never writes a draft over newer text. Returns
+	// false when the token ended the sync before it finished, so a flush of the caller can put the entry back and throw; the timer path
+	// ignores it, because only the end of the synchronizer cancels that token.
+	private async Task<bool> SyncAsync(DocumentUri documentUri, DraftDeletionPolicy deletion, CancellationToken cancellationToken)
 	{
 		try
 		{
@@ -222,7 +264,7 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 		}
 		catch (OperationCanceledException)
 		{
-			return;
+			return false;
 		}
 
 		try
@@ -235,31 +277,43 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 			{
 				result = await _drafts.WriteAsync(snapshot, cancellationToken).ConfigureAwait(false);
 
-				if (result.Failure is null)
+				if (result.Outcome == DocumentDraftOutcome.Written)
 					RecordWritten(documentUri, isWritten: true);
 			}
-			else if (cancellationToken.IsCancellationRequested || !MayDelete(documentUri, deletion))
+			else if (cancellationToken.IsCancellationRequested)
 			{
-				return;
+				return false;
+			}
+			else if (!MayDelete(documentUri, deletion))
+			{
+				return true;
 			}
 			else
 			{
 				result = await _drafts.DeleteAsync(documentUri, cancellationToken).ConfigureAwait(false);
 
-				if (result.Failure is null)
+				if (result.Outcome == DocumentDraftOutcome.Deleted)
 					RecordWritten(documentUri, isWritten: false);
 			}
 
 			if (result.Failure is { } failure)
 				Report(documentUri, failure);
+
+			return result.Outcome != DocumentDraftOutcome.Canceled;
+		}
+		catch (OperationCanceledException)
+		{
+			return false;
 		}
 		catch (ObjectDisposedException)
 		{
 			// The coordinator or the store stopped first. A stopped store holds no document to judge, so the drafts stay for the next start.
+			return true;
 		}
-		catch (Exception exception) when (exception is not OperationCanceledException)
+		catch (Exception exception)
 		{
 			Report(documentUri, new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, exception.Message, exception));
+			return true;
 		}
 		finally
 		{
@@ -334,5 +388,5 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 		OnlyWritten,
 	}
 
-	private sealed record PendingWriteEntry(IDisposable Timer, DraftDeletionPolicy Deletion);
+	private sealed record PendingWriteEntry(IDisposable Timer, DraftDeletionPolicy Deletion, TimeSpan Delay);
 }

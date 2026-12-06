@@ -16,7 +16,7 @@ var histories = new DocumentHistoryTracker(coordinator);
 UndoHistory explorer = histories.Tracker.CreateHistory("explorer");
 
 // Once the view is attached to its document:
-var recorder = new EditorUndoRecorder(editor, view, histories);
+var recorder = new EditorUndoRecorder(view, histories);
 
 // A menu item or a command undoes the history of the document, after the views published what they hold back:
 UndoResult undone = await histories.UndoAsync(recorder.History);
@@ -73,9 +73,14 @@ of another program to its file, and nothing changes until the user rejects a hun
 document holds the lines of the after text, and rejecting means it holds the lines of the before text:
 
 ```csharp
-using ChangeReviewSession review = await ChangeReviewSession.StartAsync(
+ChangeReviewStartResult started = await ChangeReviewSession.StartAsync(
     coordinator,
     [new ChangeProposal(DocumentUri.FromLocalPath(path), proposedText)]);
+
+if (!started.Succeeded)
+    return; // started.Outcome says why: DocumentNotTracked, NoView, Blocked or Canceled.
+
+using ChangeReviewSession review = started.Session;
 
 ChangeReviewDocument document = review.Documents[0];
 
@@ -84,9 +89,11 @@ await review.RejectAllAsync();                                             // th
 ```
 
 - **The documents must be open.** A hunk that lands in a document nobody sees would change it unseen, so
-  `StartAsync` and `StartAppliedAsync` refuse such documents. They throw `ArgumentException` when a document
-  is not tracked or no view shows it, `InvalidOperationException` when a view of a document holds edits it
-  cannot publish or a conflict, and `OperationCanceledException` when the token is canceled.
+  `StartAsync` and `StartAppliedAsync` refuse such documents through their `ChangeReviewStartResult`, whose
+  `ChangeReviewStartOutcome` is `DocumentNotTracked` when the store tracks no such document, `NoView` when no view
+  shows it, `Blocked` when a view of a document holds edits it cannot publish or a conflict, and `Canceled` when
+  the token is canceled. Every later action of the session reports its state the same way. Only an empty list and a
+  document named twice throw `ArgumentException`.
 - **The pending hunks are the diff of the before text against the after text.** `ChangeReviewDocument.Diff`
   lists them, `BeforeText` and `AfterText` are its two sides, `IsApplied` says which of the two the document
   holds, and `AcceptedHunkCount` and `RejectedHunkCount` count the hunks the user accepted and rejected.
@@ -147,17 +154,19 @@ FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooks
         if (!reviews.TryAdd(after.DocumentUri, null))
             return;
 
-        try
-        {
-            reviews[after.DocumentUri] = await ChangeReviewSession.StartAppliedAsync(
-                coordinator,
-                [new AppliedChange(after.DocumentUri, before.Content)],
-                cancellationToken);
-        }
-        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+        ChangeReviewStartResult started = await ChangeReviewSession.StartAppliedAsync(
+            coordinator,
+            [new AppliedChange(after.DocumentUri, before.Content)],
+            cancellationToken);
+
+        if (started.Session is null)
         {
             reviews.Remove(after.DocumentUri);
-            ShowStatus($"{after.DocumentUri} changed on disk, and the change cannot be reviewed: {exception.Message}");
+            ShowStatus($"{after.DocumentUri} changed on disk, and the change cannot be reviewed: {started.Outcome}");
+        }
+        else
+        {
+            reviews[after.DocumentUri] = started.Session;
         }
     });
 ```
@@ -171,8 +180,8 @@ FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooks
   only for a document that has none, because a second session over one document would compete with the first.
 - **A fault of the callback does not fail the reload.** The reload has succeeded by then, so the hooks post
   the fault to the dispatcher, where the unhandled-exception handler sees it, and the files that wait behind
-  it still reload. A start that cannot succeed, such as a document that closed meanwhile, is caught in the
-  callback.
+  it still reload. A start that cannot succeed, such as a document that closed meanwhile, ends through its result,
+  which the callback reads.
 
 ### Showing a review
 
@@ -215,7 +224,7 @@ own number.
 so the user decides in the text itself:
 
 ```csharp
-using var presenter = new InlineReviewPresenter(editor, review, documentUri);
+using var presenter = new InlineReviewPresenter(editor, documentUri, review);
 
 presenter.Resolved += (_, _) => review.Dispose(); // every hunk is decided
 ```
@@ -272,11 +281,14 @@ bool mayClose = result.NotSaved.Count == 0;
 ```
 
 - **The file wins a conflict.** A document whose file changed since it was read is not written, by this save
-  or by any later one, until the host resolves the conflict. It is listed in `NotSaved` with the untitled
-  documents, the documents a view held back, and the documents whose write failed. The autosaver never
-  resolves a conflict or asks.
+  or by any later one, until the host resolves the conflict. It is listed in `NotSaved` as `SaveFailed`, with the
+  untitled documents, the documents a view held back (`HeldByView`), and the documents whose write failed. Each
+  entry is a `DocumentAutosaveSkip` that names the document and a `DocumentAutosaveSkipKind` as the reason, and a
+  failed save carries the store's `DocumentSaveResult`, so a host tells a conflict from a busy document and from a
+  write that may have happened. The autosaver never resolves a conflict or asks.
 - **Saves run one at a time.** `SaveAllAsync` waits for a save in progress, so its result describes the
-  documents as they stand when it returns.
+  documents as they stand when it returns. A token canceled before or during a publication or a save throws
+  `OperationCanceledException`, and the documents saved by then stay saved.
 - **`Autosaved` is raised on the dispatcher.** It is raised after a save that the autosaver started, and only
   when that save wrote or left a document.
 
@@ -289,8 +301,10 @@ in this run. So a draft that a restore refused lasts until the next edit of that
 of it while it holds unsaved changes.
 
 `FlushAsync` writes the pending drafts now, for a host that wants them as new as the text when the window
-loses the focus. `Dispose` stops the synchronizer and deletes nothing, so the drafts of a normal exit stay for
-the next start.
+loses the focus. A flush that its token cancels throws `OperationCanceledException` and leaves the drafts it did
+not write pending, so a host that bounds its exit flush with a timeout learns that the drafts were not all written.
+`Dispose` stops the synchronizer and deletes nothing, so the drafts of a normal exit stay for the next start. It
+also drops the writes that still wait for their quiet period, so a host that wants them calls `FlushAsync` first.
 
 Keep one synchronizer for the life of the coordinator. It knows the drafts it wrote only while it lives, so a
 second one leaves a draft of the first behind when the text returns to the saved text, and the next start
@@ -304,7 +318,7 @@ document's view.
 At the next start, the host lists the drafts and offers them back:
 
 ```csharp
-var drafts = new DocumentDraftStore(Path.Combine(userDataFolder, "drafts"));
+var drafts = new DocumentDraftStore(coordinator.Documents, Path.Combine(userDataFolder, "drafts"));
 var restorer = new DocumentDraftRestorer(coordinator);
 
 DocumentDraftReadResult found = await drafts.ReadAllAsync();

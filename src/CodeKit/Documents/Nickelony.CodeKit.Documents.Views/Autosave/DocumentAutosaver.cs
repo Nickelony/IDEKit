@@ -13,8 +13,9 @@ namespace Nickelony.CodeKit.Documents.Views.Autosave;
 /// <para>
 /// A save has the views publish their pending edits and then saves each document
 /// that has a file, as a user's save does, so a document whose file changed on disk since it was read is not written
-/// and stays in <see cref="DocumentAutosaveResult.NotSaved"/>. A host closes only after <see cref="SaveAllAsync"/>
-/// returns an empty list there. The autosaver never resolves a conflict, saves an untitled document or asks a question.
+/// and stays in <see cref="DocumentAutosaveResult.NotSaved"/> with the reason. A host closes only after
+/// <see cref="SaveAllAsync"/> returns an empty list there. The autosaver never resolves a conflict, saves an untitled
+/// document or asks a question.
 /// </para>
 /// <para>
 /// Saves run one at a time. Create it on the thread of the dispatcher and keep it for the life of the coordinator;
@@ -84,12 +85,12 @@ public sealed class DocumentAutosaver : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the save.</param>
 	/// <returns>The documents that were written and the documents with unsaved changes that were not.</returns>
 	/// <exception cref="OperationCanceledException">
-	/// The token was canceled; documents saved before then stay saved.
+	/// The token was canceled, before or during a publication or a save; documents saved before then stay saved.
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The coordinator was stopped or disposed.</exception>
 	/// <remarks>
 	/// A host calls it before it closes. It waits for a save in progress first, so the result describes the documents
-	/// as they stand when it returns.
+	/// as they stand when it returns. A document that closed while the save ran has nothing to save and is not listed.
 	/// </remarks>
 	public async Task<DocumentAutosaveResult> SaveAllAsync(CancellationToken cancellationToken = default)
 	{
@@ -170,7 +171,7 @@ public sealed class DocumentAutosaver : IDisposable
 	private async Task<DocumentAutosaveResult> SaveDirtyDocumentsAsync(CancellationToken cancellationToken)
 	{
 		List<DocumentSnapshot> saved = [];
-		List<DocumentUri> notSaved = [];
+		List<DocumentAutosaveSkip> notSaved = [];
 
 		foreach (DocumentSnapshot snapshot in _coordinator.Documents.GetSnapshots())
 		{
@@ -185,9 +186,16 @@ public sealed class DocumentAutosaver : IDisposable
 					.PublishPendingEditsAsync(snapshot.DocumentUri, cancellationToken)
 					.ConfigureAwait(false);
 
+				// A publication that the caller canceled says nothing about the views, so the save ends instead of listing the document.
+				if (published.ViewSynchronization.Outcome == DocumentViewSynchronizationOutcome.Canceled)
+					throw new OperationCanceledException(cancellationToken);
+
 				if (published.Snapshot is not { } synchronized)
 				{
-					notSaved.Add(snapshot.DocumentUri);
+					// A document that closed meanwhile has nothing to save; a tracked one that publishes no snapshot is held by a view.
+					if (published.IsTracked)
+						notSaved.Add(new DocumentAutosaveSkip(snapshot.DocumentUri, DocumentAutosaveSkipKind.HeldByView));
+
 					continue;
 				}
 
@@ -199,7 +207,7 @@ public sealed class DocumentAutosaver : IDisposable
 
 			if (!current.DocumentUri.IsFile)
 			{
-				notSaved.Add(current.DocumentUri);
+				notSaved.Add(new DocumentAutosaveSkip(current.DocumentUri, DocumentAutosaveSkipKind.Untitled));
 				continue;
 			}
 
@@ -207,10 +215,24 @@ public sealed class DocumentAutosaver : IDisposable
 				.SaveAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), cancellationToken)
 				.ConfigureAwait(false);
 
-			if (saveResult.StoreResult is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written })
-				saved.Add(written);
-			else
-				notSaved.Add(snapshot.DocumentUri);
+			switch (saveResult.StoreResult)
+			{
+				case { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written }:
+					saved.Add(written);
+					break;
+
+				case null:
+					// A view blocked the save before it reached the store.
+					notSaved.Add(new DocumentAutosaveSkip(snapshot.DocumentUri, DocumentAutosaveSkipKind.HeldByView));
+					break;
+
+				case { Outcome: DocumentSaveOutcome.Canceled } when cancellationToken.IsCancellationRequested:
+					throw new OperationCanceledException(cancellationToken);
+
+				case { } failed:
+					notSaved.Add(new DocumentAutosaveSkip(snapshot.DocumentUri, DocumentAutosaveSkipKind.SaveFailed, failed));
+					break;
+			}
 		}
 
 		return new DocumentAutosaveResult(saved, notSaved);

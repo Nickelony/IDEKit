@@ -41,12 +41,13 @@ public sealed record MarkdownCodeSpanPlan(
 /// </remarks>
 public sealed record MarkdownCodeTextPlan(string Text) : MarkdownInlinePlan;
 
-/// <summary>A link, which keeps its link affordances whether or not its target can be opened.</summary>
+/// <summary>A link, which keeps its link affordances whether or not a click can open it.</summary>
 /// <param name="OpenableUri">
-/// The absolute target the renderer may open, or <see langword="null"/> when the link is not activatable.
+/// The absolute target the renderer may open, or <see langword="null"/> when the link is not activatable: its target
+/// is not absolute, its scheme is not supported, or the options set no opener.
 /// </param>
 /// <param name="IsFocusable">
-/// Whether the link is a keyboard stop, which only an openable link is and only while content interaction is enabled.
+/// Whether the link is a keyboard stop, which only an activatable link is and only while content interaction is enabled.
 /// </param>
 /// <param name="Inlines">The link's displayed content.</param>
 public sealed record MarkdownLinkPlan(Uri? OpenableUri, bool IsFocusable, IReadOnlyList<MarkdownInlinePlan> Inlines) : MarkdownInlinePlan
@@ -56,7 +57,7 @@ public sealed record MarkdownLinkPlan(Uri? OpenableUri, bool IsFocusable, IReadO
 
 	/// <summary>
 	/// Whether the pointer shows the hand cursor over the link,
-	/// which only an openable link has; <see langword="true"/> unless the options turn it off.
+	/// which only an activatable link has; <see langword="true"/> for such a link unless the options turn it off.
 	/// </summary>
 	public bool UsesHandCursor { get; init; } = true;
 }
@@ -70,7 +71,9 @@ public sealed record MarkdownEmphasisPlan(MarkdownEmphasisKind Kind, IReadOnlyLi
 public sealed record MarkdownLineBreakPlan : MarkdownInlinePlan;
 
 /// <summary>The muted, italic placeholder shown for an image that has no alt text.</summary>
-/// <param name="Text">The placeholder text: the image target, or a generic marker when the image has none.</param>
+/// <param name="Text">
+/// The placeholder text: the image target, or <see cref="MarkdownRenderOptions.ImagePlaceholderText"/> when the image has none.
+/// </param>
 public sealed record MarkdownImagePlaceholderPlan(string Text) : MarkdownInlinePlan;
 
 /// <summary>A task-list checkbox, drawn as a text glyph in the surrounding block's style.</summary>

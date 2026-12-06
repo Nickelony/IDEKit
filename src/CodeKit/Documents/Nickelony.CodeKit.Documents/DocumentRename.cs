@@ -7,17 +7,13 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="ExpectedOnDiskStamp">The source stamp that must still match before the move.</param>
 /// <param name="DestinationPath">The path that receives the moved file.</param>
-/// <param name="Overwrite">
-/// Whether a file that exists at the destination is replaced by the move, so the document follows the file onto a path
-/// that an overwrite replaces; defaults to <see langword="false"/>.
-/// </param>
 /// <remarks>
 /// The expected source stamp protects the move from an external change to the source file. A request whose expected
 /// stamp is missing retargets the document identity without a file-system move, and keeps the missing stamp,
 /// so a later save creates the file at the new path. In that case, the source is re-checked before the retarget:
 /// a file or folder that appeared reports <see cref="DocumentRenameOutcome.ExternalFileConflict"/>,
 /// and an existing destination reports <see cref="DocumentRenameOutcome.DestinationExists"/>,
-/// even with <paramref name="Overwrite"/>.
+/// even with <see cref="Overwrite"/>.
 /// A replacing rename sets the destination file aside only after the source
 /// file proved current, moves the source, and deletes the aside copy after the move succeeded, clearing the read-only
 /// attribute first when that refuses the delete. <see cref="DocumentRenameResult.LeftoverPath"/> names a copy
@@ -27,13 +23,17 @@ namespace Nickelony.CodeKit.Documents;
 /// folder reports <see cref="DocumentRenameOutcome.DestinationExists"/>, because neither is replaced silently. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#document-scope">document store guide</see>
 /// describes the order of those steps.
+/// A later member arrives as an optional init-only property beside the positional ones, so positional
+/// construction and deconstruction keep compiling.
 /// </remarks>
-public sealed record DocumentRenameRequest(
-	DocumentRequestIdentity Identity,
-	FileStamp ExpectedOnDiskStamp,
-	string DestinationPath,
-	bool Overwrite = false
-);
+public sealed record DocumentRenameRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp, string DestinationPath)
+{
+	/// <summary>
+	/// Whether a file that exists at the destination is replaced by the move, so the document follows the file onto a path
+	/// that an overwrite replaces; defaults to <see langword="false"/>.
+	/// </summary>
+	public bool Overwrite { get; init; }
+}
 
 /// <summary>Describes the outcome of renaming a document.</summary>
 public enum DocumentRenameOutcome
@@ -53,7 +53,7 @@ public enum DocumentRenameOutcome
 	/// </summary>
 	Unchanged = 2,
 
-	/// <summary>The destination path is <see langword="null"/>, blank, or cannot be normalized.</summary>
+	/// <summary>The destination path is blank or cannot be normalized.</summary>
 	InvalidPath = 3,
 
 	/// <summary>The tracked document's version differs from the request's version.</summary>

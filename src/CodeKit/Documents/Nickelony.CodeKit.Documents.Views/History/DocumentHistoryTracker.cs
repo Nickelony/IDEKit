@@ -62,21 +62,21 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <param name="historyOptions">
 	/// The options of each history that is created, or <see langword="null"/> for the defaults.
 	/// </param>
+	/// <param name="openOptions">
+	/// The options that open a file again when an entry undoes the text of a document that the store does not track,
+	/// or <see langword="null"/> for <see cref="DocumentOpenOptions.Default"/>.
+	/// </param>
 	/// <param name="reportFault">
 	/// Receives the exception of an entry whose disposal or merge threw, or of a recorder that threw as the recording
 	/// came to it, on the thread that ran it, which for a grant is the thread that released the recording,
 	/// or <see langword="null"/> to ignore it.
 	/// </param>
-	/// <param name="openOptions">
-	/// The options that open a file again when an entry undoes the text of a document that the store does not track,
-	/// or <see langword="null"/> for <see cref="DocumentOpenOptions.Default"/>.
-	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="coordinator"/> is <see langword="null"/>.</exception>
 	public DocumentHistoryTracker(
 		IDocumentViewCoordinator coordinator,
 		UndoHistoryOptions? historyOptions = null,
-		Action<Exception>? reportFault = null,
-		DocumentOpenOptions? openOptions = null
+		DocumentOpenOptions? openOptions = null,
+		Action<Exception>? reportFault = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);

@@ -28,7 +28,7 @@ public sealed class SampleDraftsTests
 			DocumentSnapshot opened = documents.OpenAsync(files.LuaPath).GetAwaiter().GetResult().Snapshot!;
 			DocumentSnapshot typed = documents.Replace(new DocumentReplaceRequest(opened.Identity, content, opened.FileFormat)).Snapshot!;
 
-			new DocumentDraftStore(files.DraftsFolderPath).WriteAsync(typed).GetAwaiter().GetResult();
+			new DocumentDraftStore(documents, files.DraftsFolderPath).WriteAsync(typed).GetAwaiter().GetResult();
 		}
 		finally
 		{

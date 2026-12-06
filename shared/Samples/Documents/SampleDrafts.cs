@@ -35,7 +35,7 @@ internal sealed class SampleDrafts : IDisposable
 		_tabs = tabs;
 		_statusBar = statusBar;
 
-		_store = new DocumentDraftStore(draftsFolderPath);
+		_store = new DocumentDraftStore(documents.Coordinator.Documents, draftsFolderPath);
 
 		_synchronizer = new DocumentDraftSynchronizer(
 			coordinator: documents.Coordinator,

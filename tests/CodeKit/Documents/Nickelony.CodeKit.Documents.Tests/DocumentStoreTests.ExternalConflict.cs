@@ -321,6 +321,38 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
+	public async Task ResolveExternalConflict_ARequestBuiltWithoutAMode_IsRejectedAndKeepsTheUnsavedText()
+	{
+		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+
+		DocumentMutationResult edited = store.Replace(
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "typed", initial.FileFormat)
+		);
+
+		// The default value is no choice, so it never takes the branch that discards the unsaved text.
+		Assert.AreEqual(DocumentConflictResolutionMode.Unknown, default(DocumentConflictResolutionMode));
+
+		await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() =>
+			store.ResolveExternalConflictAsync(
+				new DocumentConflictResolutionRequest(
+					new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version),
+					initial.OnDiskStamp,
+					default
+				),
+
+				TestContext.CancellationToken
+			)
+		);
+
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out DocumentSnapshot? current));
+		Assert.AreEqual("typed", current.Content);
+		Assert.IsTrue(current.IsDirty);
+	}
+
+	[TestMethod]
 	public async Task ResolveExternalConflict_UseDisk_ReturnsStaleAfterLogicalEditDuringRead()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
@@ -790,7 +822,7 @@ public sealed partial class DocumentStoreTests
 		FileStamp externalStamp = new(Exists: true, Length: 4, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "disk");
 
 		// "ab" as UTF-16 little endian without a byte-order mark: the document's own no-BOM encoding decodes it, where UTF-8 reads four characters.
-		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.FromBytes(externalStamp, new ReadOnlyMemory<byte>([0x61, 0x00, 0x62, 0x00]))));
+		fileSystem.ReadResults.Enqueue(Task.FromResult(FileReadResult.FromBytes(new ReadOnlyMemory<byte>([0x61, 0x00, 0x62, 0x00]), externalStamp)));
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(

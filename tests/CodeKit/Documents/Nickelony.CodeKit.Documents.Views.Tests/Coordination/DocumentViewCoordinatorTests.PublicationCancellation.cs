@@ -11,7 +11,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		var view = new FakePublishingView("publisher");
 
-		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
+		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions)).Snapshot!;
 		view.Type("edited");
 
 		using var cancellation = new CancellationTokenSource();
@@ -38,7 +38,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		var view = new FakePublishingView("publisher") { OnPublish = cancellation.Cancel };
 
-		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
+		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions)).Snapshot!;
 		view.Type("edited");
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(
@@ -68,8 +68,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		{
 			Task<DocumentViewCoordinatorOpenResult> opening = fixture.Coordinator.OpenWithViewAsync(
 				fixture.DocumentPath,
-				s_openOptions,
-				fixture.View
+				fixture.View,
+				s_openOptions
 			);
 
 			await dispatch.RunUntilCompletedAsync(opening, deadline.Token);
@@ -132,7 +132,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		var view = new FakePublishingView("publisher");
 
-		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view)).Snapshot!;
+		DocumentSnapshot opened = (await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions)).Snapshot!;
 		armed = true;
 
 		DocumentViewCoordinatorPublicationResult published = await fixture.Coordinator.PublishPendingEditsAsync(

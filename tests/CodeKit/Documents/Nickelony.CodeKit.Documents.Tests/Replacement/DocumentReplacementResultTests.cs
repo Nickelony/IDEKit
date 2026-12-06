@@ -25,18 +25,18 @@ public sealed class DocumentReplacementResultTests
 			? DocumentReplacementResult.Applied(targetResults: [], CreateChanges(changedDocumentIds), options)
 			: DocumentReplacementResult.PartiallyApplied(
 				targetResults: [],
+				changes: CreateChanges(changedDocumentIds),
 				unknownDocumentUris: [.. unknownDocumentNames.Select(Document)],
 				failure: new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change."),
-				changes: CreateChanges(changedDocumentIds),
 				options
 			);
 	}
 
 	// The changed target ids are derived from the changes, so a requested id list is expressed
 	// as changes carrying one change per id.
-	private static DocumentReplacementChanges CreateChanges(IReadOnlyList<string> changedDocumentIds)
+	private static IReadOnlyList<DocumentReplacementChange> CreateChanges(IReadOnlyList<string> changedDocumentIds)
 	{
-		return new([
+		return ([
 			.. changedDocumentIds.Select(documentId => new DocumentReplacementChange
 			{
 				DocumentUri = Document(documentId),
@@ -165,8 +165,7 @@ public sealed class DocumentReplacementResultTests
 		Assert.IsEmpty(result.UnknownDocumentUris);
 		Assert.HasCount(1, result.Issues);
 		Assert.IsNull(result.Failure);
-		Assert.IsFalse(result.Changes.HasChanges);
-		Assert.IsEmpty(result.Changes.DocumentChanges);
+		Assert.IsEmpty(result.Changes);
 	}
 
 	[TestMethod]
@@ -177,7 +176,7 @@ public sealed class DocumentReplacementResultTests
 			DocumentUri = Document("first.lua"),
 			ExpectedVersion = 4,
 			ObservedVersion = 5,
-			PreparedOperationCount = 2,
+			HasPreparedOperation = true,
 			Outcome = DocumentReplacementTargetOutcome.Applied,
 		};
 
@@ -186,25 +185,24 @@ public sealed class DocumentReplacementResultTests
 			DocumentUri = Document("second.lua"),
 			ExpectedVersion = 4,
 			ObservedVersion = 6,
-			PreparedOperationCount = 1,
+			HasPreparedOperation = true,
 			Outcome = DocumentReplacementTargetOutcome.Applied,
 		};
 
-		DocumentReplacementChanges changes = CreateChanges(["first.lua", "second.lua"]);
+		IReadOnlyList<DocumentReplacementChange> changes = CreateChanges(["first.lua", "second.lua"]);
 
 		var result = DocumentReplacementResult.Applied(targetResults: [first, second], changes);
 
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 
-		// The total is derived from the per-target results (2 + 1).
-		Assert.AreEqual(3, result.PreparedOperationCount);
+		// The total is derived from the per-target results, which both have an operation.
+		Assert.AreEqual(2, result.PreparedOperationCount);
 		Assert.AreSequenceEqual([first, second], [.. result.TargetResults]);
 		Assert.AreSequenceEqual([Document("first.lua"), Document("second.lua")], [.. result.ChangedDocumentUris]);
 		Assert.IsEmpty(result.UnknownDocumentUris);
 		Assert.IsEmpty(result.Issues);
 		Assert.IsNull(result.Failure);
-		Assert.AreSame(changes, result.Changes);
-		Assert.IsTrue(result.Changes.HasChanges);
+		Assert.AreSequenceEqual(changes, [.. result.Changes]);
 	}
 
 	[TestMethod]
@@ -217,18 +215,18 @@ public sealed class DocumentReplacementResultTests
 			DocumentUri = Document("first.lua"),
 			ExpectedVersion = 4,
 			ObservedVersion = null,
-			PreparedOperationCount = 1,
+			HasPreparedOperation = true,
 			Outcome = DocumentReplacementTargetOutcome.StateUnknown,
 			Failure = failure,
 		};
 
-		DocumentReplacementChanges changes = CreateChanges(["second.lua"]);
+		IReadOnlyList<DocumentReplacementChange> changes = CreateChanges(["second.lua"]);
 
 		var result = DocumentReplacementResult.PartiallyApplied(
 			targetResults: [target],
+			changes,
 			unknownDocumentUris: [Document("first.lua"), Document("FIRST.LUA")],
 			failure,
-			changes,
 
 			options: new DocumentStoreOptions
 			{
@@ -238,8 +236,7 @@ public sealed class DocumentReplacementResultTests
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Outcome);
 
-		// The total is derived from the single target's own count, so a caller cannot report a total
-		// that disagrees with its parts.
+		// The total is derived from the single target, so a caller cannot report a total that disagrees with its parts.
 		Assert.AreEqual(1, result.PreparedOperationCount);
 		Assert.AreSequenceEqual([target], [.. result.TargetResults]);
 		Assert.AreSequenceEqual([Document("second.lua")], [.. result.ChangedDocumentUris]);
@@ -249,8 +246,7 @@ public sealed class DocumentReplacementResultTests
 
 		Assert.IsEmpty(result.Issues);
 		Assert.AreSame(failure, result.Failure);
-		Assert.AreSame(changes, result.Changes);
-		Assert.IsTrue(result.Changes.HasChanges);
+		Assert.AreSequenceEqual(changes, [.. result.Changes]);
 	}
 
 	[TestMethod]
@@ -261,7 +257,7 @@ public sealed class DocumentReplacementResultTests
 			DocumentUri = Document("first.lua"),
 			ExpectedVersion = 4,
 			ObservedVersion = null,
-			PreparedOperationCount = 1,
+			HasPreparedOperation = true,
 			Outcome = DocumentReplacementTargetOutcome.NotApplied,
 		};
 
@@ -274,11 +270,11 @@ public sealed class DocumentReplacementResultTests
 		Assert.IsEmpty(result.UnknownDocumentUris);
 		Assert.IsEmpty(result.Issues);
 		Assert.IsNull(result.Failure);
-		Assert.IsFalse(result.Changes.HasChanges);
+		Assert.IsEmpty(result.Changes);
 	}
 
 	[TestMethod]
-	public void Changes_HasChangesReflectsCapturedDocumentChanges()
+	public void Changes_HoldsTheCapturedDocumentChanges()
 	{
 		var change = new DocumentReplacementChange
 		{
@@ -289,15 +285,12 @@ public sealed class DocumentReplacementResultTests
 			AfterFileFormat = TestSnapshots.FileFormat,
 		};
 
-		var emptyTransaction = new DocumentReplacementChanges([]);
+		Assert.IsEmpty(DocumentReplacementResult.Applied(targetResults: [], changes: []).Changes);
 
-		Assert.IsFalse(emptyTransaction.HasChanges);
+		var result = DocumentReplacementResult.Applied(targetResults: [], changes: [change]);
 
-		var result = DocumentReplacementResult.Applied(targetResults: [], new DocumentReplacementChanges([change]));
-
-		Assert.IsTrue(result.Changes.HasChanges);
-		Assert.HasCount(1, result.Changes.DocumentChanges);
-		Assert.AreEqual(Document("doc.lua"), result.Changes.DocumentChanges[0].DocumentUri);
+		Assert.HasCount(1, result.Changes);
+		Assert.AreEqual(Document("doc.lua"), result.Changes[0].DocumentUri);
 	}
 
 	[TestMethod]
@@ -341,7 +334,7 @@ public sealed class DocumentReplacementResultTests
 			DocumentUri = Document("doc.lua"),
 			ExpectedVersion = 4,
 			ObservedVersion = 4,
-			PreparedOperationCount = 2,
+			HasPreparedOperation = true,
 			Outcome = DocumentReplacementTargetOutcome.Applied,
 			Failure = failure,
 		};
@@ -351,7 +344,7 @@ public sealed class DocumentReplacementResultTests
 			DocumentUri = Document("doc.lua"),
 			ExpectedVersion = 4,
 			ObservedVersion = 4,
-			PreparedOperationCount = 2,
+			HasPreparedOperation = true,
 			Outcome = DocumentReplacementTargetOutcome.Applied,
 			Failure = failure,
 		};
@@ -398,26 +391,11 @@ public sealed class DocumentReplacementResultTests
 			DocumentUri = Document("doc.lua"),
 			ExpectedVersion = 4,
 			ObservedVersion = 4,
-			PreparedOperationCount = 2,
+			HasPreparedOperation = true,
 			Outcome = DocumentReplacementTargetOutcome.Applied,
 		};
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => result with { DocumentUri = null! });
-	}
-
-	[TestMethod]
-	public void DocumentReplacementTargetResult_WithNegativePreparedOperationCount_Throws()
-	{
-		var result = new DocumentReplacementTargetResult
-		{
-			DocumentUri = Document("doc.lua"),
-			ExpectedVersion = 4,
-			ObservedVersion = 4,
-			PreparedOperationCount = 2,
-			Outcome = DocumentReplacementTargetOutcome.Applied,
-		};
-
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => result with { PreparedOperationCount = -1 });
 	}
 
 	[TestMethod]
@@ -438,26 +416,30 @@ public sealed class DocumentReplacementResultTests
 	public void ApplicationResultFactories_NullCollectionsAndFailureAreRejected()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			DocumentReplacementResult.Applied(targetResults: null!, changes: new DocumentReplacementChanges([]))
+			DocumentReplacementResult.Applied(targetResults: null!, changes: [])
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentReplacementResult.Applied(targetResults: [], changes: null!));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
+			DocumentReplacementResult.PartiallyApplied(targetResults: [], changes: [], unknownDocumentUris: [], failure: null!)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			DocumentReplacementResult.PartiallyApplied(
 				targetResults: [],
-				unknownDocumentUris: [],
-				failure: null!,
-				changes: new DocumentReplacementChanges([])
+				changes: [],
+				unknownDocumentUris: null!,
+				failure: new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change.")
 			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			DocumentReplacementResult.PartiallyApplied(
 				targetResults: [],
-				unknownDocumentUris: null!,
-				failure: new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change."),
-				changes: new DocumentReplacementChanges([])
+				changes: null!,
+				unknownDocumentUris: [],
+				failure: new DocumentOperationFailure(DocumentReplacementFailureCodes.TargetNotChanged, "The target did not change.")
 			)
 		);
 
@@ -471,7 +453,7 @@ public sealed class DocumentReplacementResultTests
 		{
 			DocumentUri = Document("first.lua"),
 			ExpectedVersion = 1,
-			PreparedOperationCount = 1,
+			HasPreparedOperation = true,
 			Outcome = DocumentReplacementTargetOutcome.Applied,
 		};
 
@@ -479,11 +461,11 @@ public sealed class DocumentReplacementResultTests
 		{
 			DocumentUri = Document("second.lua"),
 			ExpectedVersion = 1,
-			PreparedOperationCount = 0,
+			HasPreparedOperation = false,
 			Outcome = DocumentReplacementTargetOutcome.NotApplied,
 		};
 
-		var result = DocumentReplacementResult.Applied(targetResults: [first, second], new DocumentReplacementChanges([]));
+		var result = DocumentReplacementResult.Applied(targetResults: [first, second], changes: []);
 
 		Assert.AreEqual(1, result.PreparedOperationCount);
 	}
@@ -503,7 +485,7 @@ public sealed class DocumentReplacementResultTests
 			},
 		};
 
-		var captured = new DocumentReplacementChanges(changes);
+		DocumentReplacementResult captured = DocumentReplacementResult.Applied(targetResults: [], changes);
 
 		changes.Add(
 			new DocumentReplacementChange
@@ -516,8 +498,9 @@ public sealed class DocumentReplacementResultTests
 			}
 		);
 
-		Assert.HasCount(1, captured.DocumentChanges);
-		Assert.AreEqual(Document("doc.lua"), captured.DocumentChanges[0].DocumentUri);
+		Assert.HasCount(1, captured.Changes);
+		Assert.AreEqual(Document("doc.lua"), captured.Changes[0].DocumentUri);
+		Assert.AreSequenceEqual([Document("doc.lua")], [.. captured.ChangedDocumentUris]);
 	}
 
 	private static DocumentReplacementTarget CreateTarget()

@@ -91,7 +91,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		if (!own.Attached)
 		{
-			DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(own.Path, s_openOptions, own.View);
+			DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(own.Path, own.View, s_openOptions);
 
 			log.Record("OpenWithView", opened.Outcome, opened.Failure);
 			log.Observe(opened.Snapshot);
@@ -340,7 +340,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		if (basis is null || random.Next(6) == 0)
 		{
 			FakeCoordinatorView view = views[random.Next(views.Length)];
-			DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, s_openOptions, view);
+			DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, view, s_openOptions);
 
 			log.Record("OpenWithView", opened.Outcome, opened.Failure);
 			log.Observe(opened.Snapshot);

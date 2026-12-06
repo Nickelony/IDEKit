@@ -52,8 +52,8 @@ using var view = new MyDocumentView("main", editor, dispatcher);
 
 DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(
     scriptPath,
-    DocumentOpenOptions.Default,
-    view);
+    view,
+    DocumentOpenOptions.Default);
 
 if (opened.Outcome == DocumentViewCoordinatorOpenOutcome.Opened)
 {

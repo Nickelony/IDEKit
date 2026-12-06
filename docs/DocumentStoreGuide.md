@@ -73,9 +73,10 @@ A stale expectation produces a result outcome such as `StaleVersion` or `Externa
 of mutating a different state; a `null` document URI is an argument error.
 
 The request's document URI is validated after the disposal check, so a disposed store reports
-`ObjectDisposedException` before an argument error. Path-taking members treat a null, blank, or unnormalizable
-path as invalid input, reported through the result rather than thrown. A lookup by a URI that no document of
-the store has reports that the document is not tracked.
+`ObjectDisposedException` before an argument error. `OpenAsync` reports a null, blank, relative, or unnormalizable
+path as `InvalidPath`. The path members of the rename, save-as, folder rename, and folder delete requests reject
+`null` with an `ArgumentNullException` at the call, and report a blank or unnormalizable one through the result. A
+lookup by a URI that no document of the store has reports that the document is not tracked.
 
 ### Document identity
 
@@ -146,7 +147,8 @@ A folder rename does the same when the source folder does not exist on disk and 
 has no file: it retargets them without a move and reports `DestinationExists` when anything exists at the
 destination.
 
-A rename with `Overwrite` takes these steps once the source file proved current:
+A rename with `Overwrite` takes these steps once the source file proved current. `Overwrite` is an init member of
+the request and not a positional argument, so the destructive choice reads `{ Overwrite = true }` at the call site:
 
 1. It sets the file at the destination aside as a hidden sibling named `.<8 hex>.replaced`, so that a
    destination whose name takes the whole length of a path component can be replaced.

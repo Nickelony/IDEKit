@@ -33,8 +33,8 @@ public sealed partial class DocumentViewCoordinatorTests
 					(
 						await host.Coordinator.OpenWithViewAsync(
 							filePath: await UntrackedFileAsync(host),
-							options: s_openOptions,
 							view: new FakeCoordinatorView(host, "second"),
+							options: s_openOptions,
 							cancellationToken: canceled
 						)
 					).Outcome == DocumentViewCoordinatorOpenOutcome.Canceled

@@ -15,7 +15,6 @@ public sealed record DocumentReplacementTargetResult
 	// The initializers only satisfy nullable analysis; every construction path assigns the fields
 	// through the validating init accessors below.
 	private DocumentUri? _documentUri;
-	private readonly int _preparedOperationCount;
 
 	/// <summary>The URI of the document this result belongs to, as the host supplied it.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
@@ -39,19 +38,9 @@ public sealed record DocumentReplacementTargetResult
 	public long? ObservedVersion { get; init; }
 
 	/// <summary>
-	/// The number of replacement operations the target contributes: one when its content or format differs
-	/// from the before state, otherwise zero.
+	/// Whether the target has a replacement operation to apply: its content or format differs from the before state.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
-	public required int PreparedOperationCount
-	{
-		get => _preparedOperationCount;
-		init
-		{
-			ArgumentOutOfRangeException.ThrowIfNegative(value);
-			_preparedOperationCount = value;
-		}
-	}
+	public required bool HasPreparedOperation { get; init; }
 
 	/// <summary>The state of the target after the application: applied, not applied, or unknown.</summary>
 	public required DocumentReplacementTargetOutcome Outcome { get; init; }

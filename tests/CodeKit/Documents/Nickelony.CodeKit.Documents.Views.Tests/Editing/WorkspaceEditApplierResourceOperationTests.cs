@@ -146,7 +146,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		using var host = new TestHost();
 		var view = new FakeDocumentView("view");
 
-		await host.Coordinator.OpenWithViewAsync(host.First, s_openOptions, view);
+		await host.Coordinator.OpenWithViewAsync(host.First, view, s_openOptions);
 
 		string moved = host.PathOf("moved.lua");
 
@@ -206,7 +206,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		using var host = new TestHost();
 		var view = new FakeDocumentView("view");
 
-		await host.Coordinator.OpenWithViewAsync(host.First, s_openOptions, view);
+		await host.Coordinator.OpenWithViewAsync(host.First, view, s_openOptions);
 
 		DocumentSnapshot dirty = (await host.Coordinator.OpenAsync(host.Second, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
@@ -359,7 +359,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		using var host = new TestHost();
 		var view = new FakeDocumentView("view");
 
-		await host.Coordinator.OpenWithViewAsync(host.First, s_openOptions, view);
+		await host.Coordinator.OpenWithViewAsync(host.First, view, s_openOptions);
 
 		WorkspaceEditApplyResult result = await Applier(host)
 			.ApplyAsync(new WorkspaceEdit([new DeleteFile(TestDocumentUris.Of(host.First))]), TestContext.CancellationToken);
@@ -425,7 +425,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		using var host = new TestHost();
 		var view = new FakeDocumentView("held");
 
-		await host.Coordinator.OpenWithViewAsync(host.First, s_openOptions, view);
+		await host.Coordinator.OpenWithViewAsync(host.First, view, s_openOptions);
 		view.HasPendingEdits = true;
 
 		WorkspaceEditApplyResult result = await Applier(host)

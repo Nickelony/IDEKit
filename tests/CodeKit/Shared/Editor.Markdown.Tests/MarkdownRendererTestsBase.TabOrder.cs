@@ -25,7 +25,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_AllowLinkFocusWithoutContentInteraction_ReachesTheOpenableLinkWithTab()
 	{
-		var options = new MarkdownRenderOptions { AllowLinkFocus = true };
+		var options = new MarkdownRenderOptions { AllowLinkFocus = true, OpenLink = _ => true };
 
 		IReadOnlyList<string> stops = TabThrough(
 			MarkdownRenderer.CreateContent("See [docs](https://example.com) now.", MarkdownRenderTheme.Default, options)
@@ -37,7 +37,10 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_LinkWithoutAllowLinkFocusOrContentInteraction_IsNotReachedWithTab()
 	{
-		IReadOnlyList<string> stops = TabThrough(MarkdownRenderer.CreateContent("See [docs](https://example.com) now."));
+		IReadOnlyList<string> stops = TabThrough(
+			MarkdownRenderer.CreateContent("See [docs](https://example.com) now.", MarkdownRenderTheme.Default, WithOpener())
+		);
+
 		Assert.DoesNotContain(LinkStop, stops);
 	}
 

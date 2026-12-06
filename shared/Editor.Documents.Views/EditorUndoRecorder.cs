@@ -98,23 +98,22 @@ public sealed class EditorUndoRecorder : IDisposable
 	private long _sequence;
 	private EditorUndoMirrorEntry? _topOwner;
 
-	/// <param name="editor">The editor of the view.</param>
-	/// <param name="view">The view of the document that the editor shows, which is attached already.</param>
+	/// <param name="view">
+	/// The view of the document, which is attached already; the recorder records the edits of its
+	/// <see cref="EditorDocumentView.Editor"/>.
+	/// </param>
 	/// <param name="histories">Holds the history of the document and the store that the entries fall back on.</param>
 	/// <param name="options">
 	/// The recorder options, or <see langword="null"/> for <see cref="EditorUndoRecorderOptions.Default"/>.
 	/// </param>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/>, <paramref name="view"/> or <paramref name="histories"/> is <see langword="null"/>.
-	/// </exception>
+	/// <exception cref="ArgumentNullException"><paramref name="view"/> or <paramref name="histories"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The view shows no document.</exception>
-	public EditorUndoRecorder(TextEditor editor, EditorDocumentView view, DocumentHistoryTracker histories, EditorUndoRecorderOptions? options = null)
+	public EditorUndoRecorder(EditorDocumentView view, DocumentHistoryTracker histories, EditorUndoRecorderOptions? options = null)
 	{
-		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(view);
 		ArgumentNullException.ThrowIfNull(histories);
 
-		_editor = editor;
+		_editor = view.Editor;
 		_view = view;
 		_histories = histories;
 		_options = options ?? EditorUndoRecorderOptions.Default;

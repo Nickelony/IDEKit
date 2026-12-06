@@ -6,6 +6,7 @@ Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.DocumentIdentityPolicy() -> 
 Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.Equals(Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy? other) -> bool
 Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.DefaultPathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy
 Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.DefaultPathComparison.init -> void
+Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.GetIdentityKey(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> string!
 Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.VolumePathComparisons.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy>!
 Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy.VolumePathComparisons.init -> void
 Nickelony.Toolkit.LocalPaths.DocumentUri

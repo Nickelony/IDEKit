@@ -27,6 +27,26 @@ public sealed partial class MarkdownRendererTests : MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
+	public void CreateContent_RenderedAndBlankContent_AreScrollViewers()
+	{
+		ScrollViewer rendered = MarkdownRenderer.CreateContent("**bold**");
+		ScrollViewer blank = MarkdownRenderer.CreateContent("  ");
+
+		Assert.IsInstanceOfType<StackPanel>(rendered.Content);
+		Assert.IsInstanceOfType<TextBlock>(blank.Content);
+	}
+
+	[TestMethod]
+	public void CreateContentTree_RenderedAndBlankContent_AreBlockPanels()
+	{
+		StackPanel rendered = MarkdownRenderer.CreateContentTree("**bold**");
+		StackPanel blank = MarkdownRenderer.CreateContentTree("  ");
+
+		Assert.IsNotEmpty(rendered.Children);
+		Assert.IsEmpty(blank.Children);
+	}
+
+	[TestMethod]
 	public void CreateContent_InlineCode_BoundsTheTextByTheMaxCodeWidth()
 	{
 		Border border = GetInlineCodeBorder(MarkdownRenderer.CreateContent("Use `TextEditor` here."));

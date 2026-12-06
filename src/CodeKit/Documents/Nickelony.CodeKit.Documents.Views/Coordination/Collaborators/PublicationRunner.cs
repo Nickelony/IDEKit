@@ -84,6 +84,7 @@ internal sealed class PublicationRunner
 			// land between them. A view with a dispatcher of its own answers the check in a later action, and the snapshot is read after the answer.
 			List<DocumentViewSynchronizationIssue> blocking = [];
 			DocumentSnapshot? published = null;
+			bool isTracked = true;
 
 			await ViewSection
 				.RunAsync(
@@ -95,15 +96,15 @@ internal sealed class PublicationRunner
 
 						section.Then(() =>
 						{
-							if (blocking.Count == 0 && _store.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
-								published = snapshot;
+							if (blocking.Count == 0)
+								isTracked = _store.TryGetSnapshot(documentUri, out published);
 						});
 					}
 				)
 				.ConfigureAwait(false);
 
 			return blocking.Count == 0
-				? new DocumentViewCoordinatorPublicationResult(DocumentViewSynchronizationResult.Synchronized, published)
+				? new DocumentViewCoordinatorPublicationResult(DocumentViewSynchronizationResult.Synchronized, published) { IsTracked = isTracked }
 				: new DocumentViewCoordinatorPublicationResult(DocumentViewSynchronizationResult.Blocked(blocking));
 		});
 	}

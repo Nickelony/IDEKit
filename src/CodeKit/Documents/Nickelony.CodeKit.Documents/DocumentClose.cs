@@ -5,6 +5,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <remarks>
 /// The close drops the document and its text from memory and writes nothing to disk. The store closes
 /// only a document without unsaved changes, so the caller saves or discards them first.
+/// A later member arrives as an optional init-only property beside the positional ones, so positional
+/// construction and deconstruction keep compiling.
 /// </remarks>
 public sealed record DocumentCloseRequest(DocumentRequestIdentity Identity);
 

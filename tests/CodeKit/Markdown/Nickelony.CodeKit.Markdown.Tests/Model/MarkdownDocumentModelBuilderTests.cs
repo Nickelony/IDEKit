@@ -12,14 +12,7 @@ namespace Nickelony.CodeKit.Markdown.Tests;
 [TestClass]
 public sealed class MarkdownDocumentModelBuilderTests
 {
-	private static readonly IReadOnlySet<string> s_defaultSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-	{
-		Uri.UriSchemeHttp,
-		Uri.UriSchemeHttps,
-	};
-
-	private static MarkdownDocumentModel Build(string markdown, IReadOnlySet<string>? supportedSchemes = null) =>
-		MarkdownDocumentModelBuilder.Build(markdown, supportedSchemes ?? s_defaultSchemes);
+	private static MarkdownDocumentModel Build(string markdown) => MarkdownDocumentModelBuilder.Build(markdown);
 
 	private static MarkdownBlock SingleBlock(MarkdownDocumentModel model) => model.Blocks.Single();
 
@@ -54,8 +47,8 @@ public sealed class MarkdownDocumentModelBuilderTests
 				builder.Append(codeSpan.Text);
 				break;
 
-			case MarkdownImagePlaceholder placeholder:
-				builder.Append(placeholder.Text);
+			case MarkdownImage image:
+				AppendText(builder, image.AltInlines);
 				break;
 
 			case MarkdownLineBreak:
@@ -137,125 +130,102 @@ public sealed class MarkdownDocumentModelBuilderTests
 	}
 
 	[TestMethod]
-	public void Build_HttpsLink_ProducesOpenableUri()
+	public void Build_HttpsLink_KeepsTheTargetAsWritten()
 	{
 		var link = (MarkdownLink)SingleParagraph(Build("[docs](https://example.com)")).Inlines.Single();
 
-		Assert.AreEqual("https://example.com/", link.OpenableUri?.AbsoluteUri);
+		Assert.AreEqual("https://example.com", link.Url);
 		Assert.AreEqual("docs", GetText(link.Inlines));
 	}
 
 	[TestMethod]
-	public void Build_UnsupportedSchemeLink_ProducesLinkWithoutOpenableUri()
+	public void Build_AnyTarget_IsKeptWhateverItsSchemeBecauseThePlannerDecidesWhichOpen()
 	{
-		var link = (MarkdownLink)SingleParagraph(Build("[x](javascript:alert(1))")).Inlines.Single();
+		var scripted = (MarkdownLink)SingleParagraph(Build("[x](javascript:alert(1))")).Inlines.Single();
+		var relative = (MarkdownLink)SingleParagraph(Build("[x](docs/a.md)")).Inlines.Single();
+		var empty = (MarkdownLink)SingleParagraph(Build("[x]()")).Inlines.Single();
 
-		Assert.IsNull(link.OpenableUri);
-		Assert.AreEqual("x", GetText(link.Inlines));
+		Assert.AreEqual("javascript:alert(1)", scripted.Url);
+		Assert.AreEqual("docs/a.md", relative.Url);
+		Assert.AreEqual(string.Empty, empty.Url);
+		Assert.AreEqual("x", GetText(scripted.Inlines));
 	}
 
 	[TestMethod]
 	public void Build_ReferenceLink_ResolvesTargetFromDefinition()
 	{
 		var link = (MarkdownLink)SingleParagraph(Build("[docs][ref]\n\n[ref]: https://example.com")).Inlines.Single();
-		Assert.AreEqual("https://example.com/", link.OpenableUri?.AbsoluteUri);
+		Assert.AreEqual("https://example.com", link.Url);
 	}
 
 	[TestMethod]
-	public void Build_Autolink_ProducesOpenableUri()
+	public void Build_Autolink_KeepsTheTarget()
 	{
 		MarkdownParagraph paragraph = SingleParagraph(Build("See <https://example.com> for details."));
 
 		MarkdownLink link = paragraph.Inlines.OfType<MarkdownLink>().Single();
 
-		Assert.AreEqual("https://example.com/", link.OpenableUri?.AbsoluteUri);
+		Assert.AreEqual("https://example.com", link.Url);
 	}
 
 	[TestMethod]
-	public void Build_EmailAutolink_WithoutMailtoScheme_HasBareAddressTextAndNoOpenableUri()
+	public void Build_EmailAutolink_HasTheMailtoTargetAndTheBareAddressAsText()
 	{
 		MarkdownParagraph paragraph = SingleParagraph(Build("Write to <user@example.com> today."));
 		MarkdownLink link = paragraph.Inlines.OfType<MarkdownLink>().Single();
 
-		// The mailto target is only reported as openable when the supported schemes include it; the
-		// displayed address is the bare address either way.
-		Assert.IsNull(link.OpenableUri);
+		Assert.AreEqual("mailto:user@example.com", link.Url);
 		Assert.AreEqual("user@example.com", GetText(link.Inlines));
 	}
 
 	[TestMethod]
-	public void Build_EmailAutolinkWithMailtoScheme_ReportsOpenableUri()
+	public void Build_ImageWithAltText_ProducesImageWithTargetAndAltContent()
 	{
-		var supportedSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mailto" };
+		var image = (MarkdownImage)SingleParagraph(Build("![alt text](https://example.com/image.png)")).Inlines.Single();
 
-		MarkdownParagraph paragraph = SingleParagraph(Build("Write to <user@example.com> today.", supportedSchemes));
-		MarkdownLink link = paragraph.Inlines.OfType<MarkdownLink>().Single();
-
-		Assert.AreEqual("mailto:user@example.com", link.OpenableUri?.AbsoluteUri);
+		Assert.AreEqual("https://example.com/image.png", image.Url);
+		Assert.AreEqual("alt text", GetText(image.AltInlines));
 	}
 
 	[TestMethod]
-	public void Build_ImageWithAltText_ProducesSpanWithAltText()
+	public void Build_ImageWithoutAltText_ProducesImageWithTargetAndNoAltContent()
 	{
-		var span = (MarkdownSpan)SingleParagraph(Build("![alt text](https://example.com/image.png)")).Inlines.Single();
+		var image = (MarkdownImage)SingleParagraph(Build("![](https://example.com/image.png)")).Inlines.Single();
 
-		Assert.AreEqual("alt text", GetText(span.Inlines));
-		Assert.IsEmpty(span.Inlines.OfType<MarkdownImagePlaceholder>());
+		Assert.AreEqual("https://example.com/image.png", image.Url);
+		Assert.IsEmpty(image.AltInlines);
 	}
 
 	[TestMethod]
-	public void Build_ImageWithoutAltText_ProducesPlaceholderWithTarget()
+	public void Build_ImageWithoutAltTextOrTarget_ProducesImageWithoutTarget()
 	{
-		var span = (MarkdownSpan)SingleParagraph(Build("![](https://example.com/image.png)")).Inlines.Single();
-		MarkdownImagePlaceholder placeholder = span.Inlines.OfType<MarkdownImagePlaceholder>().Single();
+		var image = (MarkdownImage)SingleParagraph(Build("![]()")).Inlines.Single();
 
-		Assert.AreEqual("https://example.com/image.png", placeholder.Text);
+		Assert.IsNull(image.Url);
+		Assert.IsEmpty(image.AltInlines);
 	}
 
 	[TestMethod]
-	public void Build_ImageWithoutAltTextOrTarget_ProducesGenericPlaceholder()
+	public void Build_ImageWithABlankTarget_ProducesImageWithoutTarget()
 	{
-		var span = (MarkdownSpan)SingleParagraph(Build("![]()")).Inlines.Single();
-		MarkdownImagePlaceholder placeholder = span.Inlines.OfType<MarkdownImagePlaceholder>().Single();
+		var image = (MarkdownImage)SingleParagraph(Build("![alt](< >)")).Inlines.Single();
 
-		Assert.AreEqual("image", placeholder.Text);
+		Assert.IsNull(image.Url);
+		Assert.AreEqual("alt", GetText(image.AltInlines));
 	}
 
 	[TestMethod]
-	public void Build_ImageWithoutAltTextOrTarget_UsesTheGivenPlaceholderText()
-	{
-		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build("![]()", new HashSet<string>(), "Bild");
-
-		var span = (MarkdownSpan)SingleParagraph(model).Inlines.Single();
-
-		Assert.AreEqual("Bild", span.Inlines.OfType<MarkdownImagePlaceholder>().Single().Text);
-	}
+	public void Build_Null_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => MarkdownDocumentModelBuilder.Build(null!));
 
 	[TestMethod]
-	public void Build_AnImageWithATarget_KeepsTheTargetWhateverThePlaceholderText()
-	{
-		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build("![](https://example.com/a.png)", new HashSet<string>(), "Bild");
-
-		var span = (MarkdownSpan)SingleParagraph(model).Inlines.Single();
-
-		Assert.AreEqual("https://example.com/a.png", span.Inlines.OfType<MarkdownImagePlaceholder>().Single().Text);
-	}
-
-	[TestMethod]
-	public void Build_ABlankOrNullPlaceholderText_Throws()
-	{
-		Assert.ThrowsExactly<ArgumentException>(() => MarkdownDocumentModelBuilder.Build("x", new HashSet<string>(), " "));
-		Assert.ThrowsExactly<ArgumentNullException>(() => MarkdownDocumentModelBuilder.Build("x", new HashSet<string>(), null!));
-	}
-
-	[TestMethod]
-	public void Build_LinkedImage_ProducesLinkSpanningAltTextOnly()
+	public void Build_LinkedImage_ProducesLinkHoldingTheImage()
 	{
 		MarkdownParagraph paragraph = SingleParagraph(Build("[![alt text](https://example.com/image.png)](https://example.com)"));
 		MarkdownLink link = paragraph.Inlines.OfType<MarkdownLink>().Single();
 
-		Assert.AreEqual("https://example.com/", link.OpenableUri?.AbsoluteUri);
+		Assert.AreEqual("https://example.com", link.Url);
 		Assert.AreEqual("alt text", GetText(link.Inlines));
+		Assert.IsInstanceOfType<MarkdownImage>(link.Inlines.Single());
 	}
 
 	[TestMethod]
@@ -575,6 +545,7 @@ public sealed class MarkdownDocumentModelBuilderTests
 			MarkdownTable table => table.Rows.SelectMany(row => row.Cells).SelectMany(cell => cell.Blocks),
 			MarkdownEmphasis emphasis => emphasis.Inlines,
 			MarkdownLink link => link.Inlines,
+			MarkdownImage image => image.AltInlines,
 			MarkdownSpan span => span.Inlines,
 			_ => [],
 		};

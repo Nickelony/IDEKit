@@ -5,10 +5,6 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Requests a folder move and the document identity updates it implies.</summary>
 /// <param name="SourceFolderPath">The folder path that is moved.</param>
 /// <param name="DestinationFolderPath">The path that receives the moved folder.</param>
-/// <param name="Overwrite">
-/// Whether a folder at the destination is replaced by the move, so the documents follow the folder onto a path
-/// that an overwrite replaces; defaults to <see langword="false"/>.
-/// </param>
 /// <remarks>
 /// Every tracked descendant of the source folder is part of the operation: the move applies to the complete
 /// folder on disk, so each descendant's identity path is rebased onto the destination, and its file stamp is validated
@@ -51,8 +47,17 @@ namespace Nickelony.CodeKit.Documents;
 /// </item>
 /// <item><description>A rename that only changes the case of the folder replaces nothing.</description></item>
 /// </list>
+/// A later member arrives as an optional init-only property beside the positional ones, so positional
+/// construction and deconstruction keep compiling.
 /// </remarks>
-public sealed record DocumentFolderRenameRequest(string SourceFolderPath, string DestinationFolderPath, bool Overwrite = false);
+public sealed record DocumentFolderRenameRequest(string SourceFolderPath, string DestinationFolderPath)
+{
+	/// <summary>
+	/// Whether a folder at the destination is replaced by the move, so the documents follow the folder onto a path
+	/// that an overwrite replaces; defaults to <see langword="false"/>.
+	/// </summary>
+	public bool Overwrite { get; init; }
+}
 
 /// <summary>Describes the outcome of renaming a folder and its tracked documents.</summary>
 public enum DocumentFolderRenameOutcome
@@ -69,7 +74,7 @@ public enum DocumentFolderRenameOutcome
 	/// </summary>
 	Unchanged = 2,
 
-	/// <summary>The source or destination path is <see langword="null"/>, blank, or cannot be normalized.</summary>
+	/// <summary>The source or destination path is blank or cannot be normalized.</summary>
 	InvalidPath = 3,
 
 	/// <summary>A file operation holds a document in the folder, so nothing moved.</summary>

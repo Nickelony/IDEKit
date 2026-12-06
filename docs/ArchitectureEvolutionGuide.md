@@ -74,8 +74,9 @@ where the type differs from the route below.
 - **Wire records.** A record of `Nickelony.Lsp.Protocol` grows the same way, because most of its public types
   are positional records.
 - **Markdown nodes.** The `MarkdownBlock` and `MarkdownInline` records of the content model and the
-  `MarkdownBlockPlan` and `MarkdownInlinePlan` records of the render plan are open families. A new node type
-  is additive, and a host `switch` over one keeps a default branch.
+  `MarkdownBlockPlan` and `MarkdownInlinePlan` records of the render plan are closed to a host: their constructors
+  are `private protected`, so only the library adds node types. A new node type is additive, and a host `switch` over
+  one keeps a default branch.
 - **Markdown emitters.** The emitters of the bindings throw on an unknown plan node, because the planner and
   the emitters ship at one version, so a node type arrives with its case.
 - **Bridge tools and text.** An MCP client lists the tools of the agent bridge at run time, so a new tool is

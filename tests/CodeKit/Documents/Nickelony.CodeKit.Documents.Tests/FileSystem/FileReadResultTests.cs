@@ -10,9 +10,34 @@ public sealed class FileReadResultTests
 	private static readonly FileStamp s_stamp = new(Exists: true, Length: 3, LastWriteTimeUtc: DateTime.UnixEpoch, ContentHash: "hash");
 
 	[TestMethod]
+	public void Directory_CarriesTheDirectoryStampAndNotTheMissingFileStamp()
+	{
+		FileReadResult directory = FileReadResult.Directory;
+
+		Assert.IsTrue(directory.IsDirectory);
+		Assert.IsTrue(directory.OnDiskStamp.IsDirectory);
+		Assert.IsFalse(directory.OnDiskStamp.Exists);
+		Assert.AreEqual(FileStamp.Directory, directory.OnDiskStamp);
+		Assert.AreNotEqual(FileStamp.Missing, directory.OnDiskStamp);
+		Assert.IsFalse(FileReadResult.Missing.IsDirectory);
+	}
+
+	[TestMethod]
+	public void FromBytes_TakesTheBytesFirstAndTheStampLast_LikeFromContent()
+	{
+		var bytes = FileReadResult.FromBytes("A"u8.ToArray(), s_stamp);
+		var decoded = FileReadResult.FromContent("A", default, s_stamp);
+
+		Assert.AreEqual(s_stamp, bytes.OnDiskStamp);
+		Assert.AreEqual(s_stamp, decoded.OnDiskStamp);
+		Assert.AreSequenceEqual("A"u8.ToArray(), bytes.RawBytes!.Value.ToArray());
+		Assert.IsNull(decoded.RawBytes);
+	}
+
+	[TestMethod]
 	public void ResolveContent_NullCandidates_ThrowsForEveryKindOfRead()
 	{
-		var bytes = FileReadResult.FromBytes(s_stamp, "A"u8.ToArray());
+		var bytes = FileReadResult.FromBytes("A"u8.ToArray(), s_stamp);
 		var decoded = FileReadResult.FromContent("A", default, s_stamp);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => bytes.ResolveContent(default, null!, out _));
@@ -22,7 +47,7 @@ public sealed class FileReadResultTests
 	[TestMethod]
 	public void ResolveContent_ARawBytesReadDecodesWithTheCandidatesAndAnInvalidListIsAnArgumentError()
 	{
-		var bytes = FileReadResult.FromBytes(s_stamp, new byte[] { 0xE9 });
+		var bytes = FileReadResult.FromBytes(new byte[] { 0xE9 }, s_stamp);
 
 		string content = bytes.ResolveContent(default, [TextEncoding.Utf8, TextEncoding.Windows1252], out TextFileFormat format);
 
@@ -114,7 +139,7 @@ public sealed class FileReadResultTests
 	public void ResolveContent_OfRawBytes_RecordsTheLineTerminatorStyleOfTheDecodedText(string content, LineTerminatorStyle expected)
 	{
 		string decoded = FileReadResult
-			.FromBytes(s_stamp, Encoding.UTF8.GetBytes(content))
+			.FromBytes(Encoding.UTF8.GetBytes(content), s_stamp)
 			.ResolveContent(default, [TextEncoding.Utf8], out TextFileFormat format);
 
 		Assert.AreEqual(content, decoded);

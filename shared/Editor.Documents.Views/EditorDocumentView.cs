@@ -27,8 +27,6 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// </remarks>
 public sealed class EditorDocumentView : DocumentTextViewBase
 {
-	private readonly TextEditor _editor;
-
 	/// <param name="viewId">The stable identifier of the view, which the coordinator reports in its results.</param>
 	/// <param name="editor">The editor the view shows the document in.</param>
 	/// <param name="publishDebounceDelay">
@@ -39,28 +37,31 @@ public sealed class EditorDocumentView : DocumentTextViewBase
 	public EditorDocumentView(string viewId, TextEditor editor, TimeSpan? publishDebounceDelay = null)
 		: base(viewId, UiDispatcher.From((editor ?? throw new ArgumentNullException(nameof(editor))).Dispatcher), publishDebounceDelay)
 	{
-		_editor = editor;
-		_editor.TextChanged += HandleEditorTextChanged;
+		Editor = editor;
+		Editor.TextChanged += HandleEditorTextChanged;
 	}
+
+	/// <summary>The editor the view shows the document in.</summary>
+	public TextEditor Editor { get; }
 
 	/// <inheritdoc/>
 	protected override bool IsReadOnly
 	{
-		get => _editor.IsReadOnly;
-		set => _editor.IsReadOnly = value;
+		get => Editor.IsReadOnly;
+		set => Editor.IsReadOnly = value;
 	}
 
 	/// <inheritdoc/>
-	protected override string ReadText() => _editor.Text;
+	protected override string ReadText() => Editor.Text;
 
 	/// <inheritdoc/>
-	protected override void ReplaceText(string text) => _editor.GetCodeEditor().ReplaceText(text);
+	protected override void ReplaceText(string text) => Editor.GetCodeEditor().ReplaceText(text);
 
 	/// <inheritdoc/>
 	protected override void Dispose(bool disposing)
 	{
 		if (disposing)
-			_editor.TextChanged -= HandleEditorTextChanged;
+			Editor.TextChanged -= HandleEditorTextChanged;
 
 		base.Dispose(disposing);
 	}

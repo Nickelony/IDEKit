@@ -95,6 +95,7 @@ public sealed class ChatTranscriptTests
 
 		ChatToolCall waiting = transcript.AddToolCall(message: answer, id: "t1", name: "read_file", arguments: "{}", requiresApproval: true);
 		ChatToolCall done = transcript.AddToolCall(message: answer, id: "t2", name: "list", arguments: "{}", requiresApproval: false);
+		ChatToolCall approved = transcript.AddToolCall(message: answer, id: "t3", name: "stat", arguments: "{}", requiresApproval: false);
 
 		transcript.SetToolCallState(done, ChatToolCallState.Completed, "ok");
 		transcript.Cancel(answer);
@@ -103,6 +104,26 @@ public sealed class ChatTranscriptTests
 		Assert.AreEqual("Partial", answer.Text);
 		Assert.AreEqual(ChatToolCallState.Canceled, waiting.State);
 		Assert.AreEqual(ChatToolCallState.Completed, done.State);
+		Assert.AreEqual(ChatToolCallState.Canceled, approved.State);
+	}
+
+	[TestMethod]
+	public void Fail_CancelsAnApprovedCallThatTheHostHasNotStarted_AndKeepsTheOnesThatEnded()
+	{
+		var transcript = new ChatTranscript();
+		ChatMessage answer = transcript.BeginAnswer();
+
+		ChatToolCall approved = transcript.AddToolCall(message: answer, id: "t1", name: "list", arguments: "{}", requiresApproval: false);
+		ChatToolCall denied = transcript.AddToolCall(message: answer, id: "t2", name: "read_file", arguments: "{}", requiresApproval: true);
+		ChatToolCall failed = transcript.AddToolCall(message: answer, id: "t3", name: "stat", arguments: "{}", requiresApproval: false);
+
+		transcript.Deny(denied);
+		transcript.SetToolCallState(failed, ChatToolCallState.Failed, "no such file");
+		transcript.Fail(answer, "The connection dropped.");
+
+		Assert.AreEqual(ChatToolCallState.Canceled, approved.State);
+		Assert.AreEqual(ChatToolCallState.Denied, denied.State);
+		Assert.AreEqual(ChatToolCallState.Failed, failed.State);
 	}
 
 	[TestMethod]
@@ -114,6 +135,7 @@ public sealed class ChatTranscriptTests
 		ChatToolCall waiting = transcript.AddToolCall(message: answer, id: "t1", name: "read_file", arguments: "{}", requiresApproval: true);
 		ChatToolCall running = transcript.AddToolCall(message: answer, id: "t2", name: "list", arguments: "{}", requiresApproval: false);
 		ChatToolCall done = transcript.AddToolCall(message: answer, id: "t3", name: "stat", arguments: "{}", requiresApproval: false);
+		ChatToolCall approved = transcript.AddToolCall(message: answer, id: "t4", name: "find", arguments: "{}", requiresApproval: false);
 
 		transcript.SetToolCallState(running, ChatToolCallState.Running);
 		transcript.SetToolCallState(done, ChatToolCallState.Completed, "ok");
@@ -128,6 +150,7 @@ public sealed class ChatTranscriptTests
 			[
 				(ChatTranscriptChangeKind.ToolCallChanged, (ChatToolCall?)waiting),
 				(ChatTranscriptChangeKind.ToolCallChanged, (ChatToolCall?)running),
+				(ChatTranscriptChangeKind.ToolCallChanged, (ChatToolCall?)approved),
 				(ChatTranscriptChangeKind.MessageStateChanged, null),
 			],
 

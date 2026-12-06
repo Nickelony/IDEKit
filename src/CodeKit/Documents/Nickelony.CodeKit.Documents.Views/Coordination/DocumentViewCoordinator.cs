@@ -185,8 +185,8 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// <inheritdoc/>
 	public Task<DocumentViewCoordinatorOpenResult> OpenWithViewAsync(
 		string? filePath,
-		DocumentOpenOptions? options,
 		IDocumentView view,
+		DocumentOpenOptions? options = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -202,8 +202,8 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// <inheritdoc/>
 	public Task<DocumentViewCoordinatorOpenResult> CreateUntitledWithViewAsync(
 		string initialText,
-		DocumentOpenOptions? options,
 		IDocumentView view,
+		DocumentOpenOptions? options = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -368,6 +368,8 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(request.DestinationPath);
+
 		return _follow.RenameAsync(request, cancellationToken);
 	}
 
@@ -378,6 +380,8 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(request.DestinationPath);
+
 		return _follow.SaveAsAsync(request, cancellationToken);
 	}
 
@@ -398,6 +402,9 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(request.SourceFolderPath);
+		ArgumentNullException.ThrowIfNull(request.DestinationFolderPath);
+
 		return _follow.RenameFolderAsync(request, cancellationToken);
 	}
 
@@ -408,6 +415,8 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(request.FolderPath);
+
 		return _destroy.DeleteFolderAsync(request, cancellationToken);
 	}
 

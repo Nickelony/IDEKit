@@ -14,7 +14,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		var secondView = new FakeCoordinatorView(fixture, "second-view");
 
 		await fixture.OpenViewAsync();
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, secondView);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, secondView, s_openOptions);
 
 		Assert.AreSequenceEqual(["Opened document.txt"], changes);
 		Assert.HasCount(1, fixture.Coordinator.AttachedDocuments);
@@ -215,7 +215,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, new FakeCoordinatorView(fixture, "second-view"));
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, new FakeCoordinatorView(fixture, "second-view"), s_openOptions);
 
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
@@ -267,7 +267,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		var view = new FakePublishingView("editor");
 
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions);
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
 		view.Type("typed, not yet published");
@@ -283,7 +283,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		var view = new FakePublishingView("editor");
 
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, view);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, view, s_openOptions);
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
 		fixture.Coordinator.DetachView(view);
@@ -295,7 +295,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		var second = new FakePublishingView("second");
 
-		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, second);
+		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, second, s_openOptions);
 
 		await fixture.Coordinator.StopAsync();
 		changes.Clear();
@@ -350,7 +350,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.Coordinator.AttachedDocumentChanged += (_, _) => throw fault;
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
-		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, fixture.View);
+		DocumentViewCoordinatorOpenResult opened = await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, fixture.View, s_openOptions);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
 		Assert.AreSequenceEqual(["Opened document.txt"], changes);
@@ -405,7 +405,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		File.WriteAllText(secondPath, "second");
 
 		await fixture.OpenViewAsync();
-		await fixture.Coordinator.OpenWithViewAsync(secondPath, s_openOptions, new FakeCoordinatorView(fixture, "second-view"));
+		await fixture.Coordinator.OpenWithViewAsync(secondPath, new FakeCoordinatorView(fixture, "second-view"), s_openOptions);
 
 		int closes = 0;
 

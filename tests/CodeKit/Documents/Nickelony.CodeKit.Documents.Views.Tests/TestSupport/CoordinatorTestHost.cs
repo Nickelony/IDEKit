@@ -104,7 +104,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 
 	public async Task<DocumentSnapshot> OpenViewAsync()
 	{
-		DocumentViewCoordinatorOpenResult result = await Coordinator.OpenWithViewAsync(DocumentPath, s_openOptions, View);
+		DocumentViewCoordinatorOpenResult result = await Coordinator.OpenWithViewAsync(DocumentPath, View, s_openOptions);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, result.Outcome);
 		return result.Snapshot!;
@@ -146,7 +146,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 		{
 			try
 			{
-				attach.TrySetResult(await Coordinator.OpenWithViewAsync(DocumentPath, s_openOptions, view));
+				attach.TrySetResult(await Coordinator.OpenWithViewAsync(DocumentPath, view, s_openOptions));
 			}
 			catch (Exception exception)
 			{

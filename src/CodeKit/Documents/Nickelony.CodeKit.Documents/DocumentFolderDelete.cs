@@ -10,6 +10,8 @@ namespace Nickelony.CodeKit.Documents;
 /// the store currently tracks, and a descendant whose file changed since the store last observed it stops
 /// the operation with <see cref="DocumentFolderDeleteOutcome.ExternalFileConflict"/>. Deletion follows the policy
 /// on <see cref="IDocumentFileSystem.DeleteAsync"/>.
+/// A later member arrives as an optional init-only property beside the positional ones, so positional
+/// construction and deconstruction keep compiling.
 /// </remarks>
 public sealed record DocumentFolderDeleteRequest(string FolderPath);
 
@@ -22,7 +24,7 @@ public enum DocumentFolderDeleteOutcome
 	/// <summary>The folder was recursively deleted and the tracked descendants were removed.</summary>
 	Deleted = 1,
 
-	/// <summary>The folder path is <see langword="null"/>, blank, or cannot be normalized.</summary>
+	/// <summary>The folder path is blank or cannot be normalized.</summary>
 	InvalidPath = 2,
 
 	/// <summary>A document under the folder is held by another operation, so nothing was deleted.</summary>

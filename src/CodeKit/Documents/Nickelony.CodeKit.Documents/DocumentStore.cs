@@ -167,6 +167,7 @@ public sealed class DocumentStore : IDocumentStore
 		ArgumentNullException.ThrowIfNull(request);
 
 		_operationGate.EnsureNotStopping();
+		ArgumentNullException.ThrowIfNull(request.DestinationPath);
 
 		return await _relocator.RenameAsync(request, cancellationToken).ConfigureAwait(false);
 	}
@@ -177,6 +178,7 @@ public sealed class DocumentStore : IDocumentStore
 		ArgumentNullException.ThrowIfNull(request);
 
 		_operationGate.EnsureNotStopping();
+		ArgumentNullException.ThrowIfNull(request.DestinationPath);
 
 		return await _relocator.SaveAsAsync(request, cancellationToken).ConfigureAwait(false);
 	}
@@ -200,6 +202,8 @@ public sealed class DocumentStore : IDocumentStore
 		ArgumentNullException.ThrowIfNull(request);
 
 		_operationGate.EnsureNotStopping();
+		ArgumentNullException.ThrowIfNull(request.SourceFolderPath);
+		ArgumentNullException.ThrowIfNull(request.DestinationFolderPath);
 
 		return await _folders.RenameAsync(request, cancellationToken).ConfigureAwait(false);
 	}
@@ -213,6 +217,7 @@ public sealed class DocumentStore : IDocumentStore
 		ArgumentNullException.ThrowIfNull(request);
 
 		_operationGate.EnsureNotStopping();
+		ArgumentNullException.ThrowIfNull(request.FolderPath);
 
 		return await _folders.DeleteAsync(request, cancellationToken).ConfigureAwait(false);
 	}

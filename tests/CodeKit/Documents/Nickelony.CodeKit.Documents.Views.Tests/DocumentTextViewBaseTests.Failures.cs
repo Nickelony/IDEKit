@@ -112,7 +112,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost();
 		var view = new TestTextView { ThrowOnReadOnlyWrite = 2 };
 
-		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions);
 
 		using var destination = new TemporaryFolder();
 
@@ -162,7 +162,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost();
 		var view = new TestTextView();
 
-		_ = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+		_ = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions);
 		List<DocumentReplaceRequest> published = CapturePublications(view);
 
 		// A disposed store makes the apply path throw, so no acknowledgment reaches the view.
@@ -210,7 +210,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
 		var view = new TestTextView();
 
-		_ = await coordinator.OpenWithViewAsync(filePath: path, options: s_openOptions, view, cancellationToken: TestContext.CancellationToken);
+		_ = await coordinator.OpenWithViewAsync(filePath: path, view, options: s_openOptions, cancellationToken: TestContext.CancellationToken);
 
 		// A disposed store makes the apply throw, so the coordinator ends the lost publication through the dispatcher.
 		await store.DisposeAsync();

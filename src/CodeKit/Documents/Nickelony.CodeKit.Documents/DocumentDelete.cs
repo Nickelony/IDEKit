@@ -9,6 +9,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <remarks>
 /// Deletion uses the file system supplied to the store, so it follows the policy
 /// on <see cref="IDocumentFileSystem.DeleteAsync"/>.
+/// A later member arrives as an optional init-only property beside the positional ones, so positional
+/// construction and deconstruction keep compiling.
 /// </remarks>
 public sealed record DocumentDeleteRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp);
 

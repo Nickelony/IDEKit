@@ -118,15 +118,15 @@ public sealed class InlineReviewPresenter : IDisposable
 	/// <param name="editor">
 	/// The editor that holds the text of the document, which the document view keeps in step with the store.
 	/// </param>
-	/// <param name="session">The review.</param>
 	/// <param name="documentUri">The document of the review that <paramref name="editor"/> shows.</param>
+	/// <param name="session">The review.</param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The review does not hold <paramref name="documentUri"/>.</exception>
-	public InlineReviewPresenter(TextEditor editor, ChangeReviewSession session, DocumentUri documentUri)
+	public InlineReviewPresenter(TextEditor editor, DocumentUri documentUri, ChangeReviewSession session)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
-		ArgumentNullException.ThrowIfNull(session);
 		ArgumentNullException.ThrowIfNull(documentUri);
+		ArgumentNullException.ThrowIfNull(session);
 
 		if (!session.TryGetDocument(documentUri, out ChangeReviewDocument? document))
 			throw new ArgumentException($"The review does not hold {documentUri}.", nameof(documentUri));

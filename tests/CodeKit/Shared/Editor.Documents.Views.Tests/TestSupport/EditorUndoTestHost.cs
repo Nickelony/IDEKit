@@ -90,7 +90,7 @@ internal sealed class EditorUndoTestHost : IAsyncDisposable
 		var editor = new TextEditor();
 		var view = new EditorDocumentView($"view-{_panes.Count}", editor);
 
-		DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, s_openOptions, view);
+		DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, view, s_openOptions);
 
 		return Add(editor, view, options, uri: opened.Snapshot!.DocumentUri);
 	}
@@ -134,7 +134,6 @@ internal sealed class EditorUndoTestHost : IAsyncDisposable
 	private Pane Add(TextEditor editor, EditorDocumentView view, EditorUndoRecorderOptions? options, DocumentUri uri)
 	{
 		var recorder = new EditorUndoRecorder(
-			editor,
 			view,
 			Histories,
 

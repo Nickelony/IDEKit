@@ -1,6 +1,6 @@
 namespace Nickelony.CodeKit.Documents.Replacement;
 
-/// <summary>Identifies one target's runtime state after workspace-edit application.</summary>
+/// <summary>Identifies the state of one target after the replacements were applied.</summary>
 public enum DocumentReplacementTargetOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

@@ -171,7 +171,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		});
 
 		DocumentViewCoordinatorOpenResult open = await RunQueuedAsync(
-			fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, fixture.View)
+			fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, fixture.View, s_openOptions)
 		);
 
 		// The replacement queues its action before it returns, and the typing lands behind it on the views' thread.

@@ -1,6 +1,5 @@
 using System.Collections.Frozen;
 using Microsoft.Extensions.Logging;
-using Nickelony.CodeKit.Markdown.Model;
 
 namespace Nickelony.CodeKit.Markdown;
 
@@ -32,7 +31,7 @@ public sealed record MarkdownRenderOptions
 
 	private readonly IReadOnlySet<string> _supportedLinkSchemes = s_defaultSupportedLinkSchemes;
 	private readonly IReadOnlyDictionary<string, string> _highlightingAliases = s_defaultHighlightingAliases;
-	private readonly string _imagePlaceholderText = MarkdownDocumentModelBuilder.DefaultImagePlaceholderText;
+	private readonly string _imagePlaceholderText = "image";
 
 	/// <summary>Whether content that exceeds the theme limits may scroll; defaults to <see langword="true"/>.</summary>
 	/// <remarks>
@@ -75,16 +74,16 @@ public sealed record MarkdownRenderOptions
 
 	/// <summary>
 	/// Whether rendered content allows interaction: text selection in the rendered viewer and keyboard focus
-	/// on openable links; defaults to <see langword="false"/>.
+	/// on activatable links; defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
 	/// When <see langword="false"/>, the rendered content is passive, matching tooltip semantics:
 	/// the viewer does not allow text selection, links are not keyboard-reachable, and inline code
 	/// is a bordered chip. When <see langword="true"/>, hosts presenting content in a document-style surface can let
-	/// users select text and reach openable links with the keyboard, and inline code is text of its paragraph
+	/// users select text and reach activatable links with the keyboard, and inline code is text of its paragraph
 	/// in the code font on the code background, so select-all and copy include it. Rendered content is never editable,
-	/// and code-block interaction stays governed by <see cref="AllowCodeBlockSelection"/>. A link whose scheme
-	/// is not allowed stays unfocusable, so interaction-enabled content adds no dead keyboard stops.
+	/// and code-block interaction stays governed by <see cref="AllowCodeBlockSelection"/>. A link that is not
+	/// activatable stays unfocusable, so interaction-enabled content adds no dead keyboard stops.
 	/// </remarks>
 	public bool AllowContentInteraction { get; init; }
 
@@ -108,21 +107,20 @@ public sealed record MarkdownRenderOptions
 	public bool UnderlineLinks { get; init; } = true;
 
 	/// <summary>
-	/// Whether the pointer shows the hand cursor over a link whose target can be opened;
-	/// defaults to <see langword="true"/>.
+	/// Whether the pointer shows the hand cursor over an activatable link; defaults to <see langword="true"/>.
 	/// </summary>
 	/// <remarks>
-	/// When <see langword="false"/>, an openable link shows the arrow, as a link that cannot be opened always does.
+	/// When <see langword="false"/>, an activatable link shows the arrow, as a link that is not activatable always does.
 	/// </remarks>
 	public bool UseHandCursorOverLinks { get; init; } = true;
 
 	/// <summary>
-	/// Whether an openable link is a keyboard stop, or <see langword="null"/> (the default)
+	/// Whether an activatable link is a keyboard stop, or <see langword="null"/> (the default)
 	/// to follow <see cref="AllowContentInteraction"/>.
 	/// </summary>
 	/// <remarks>
-	/// A link whose target cannot be opened is never a keyboard stop, so a value of <see langword="true"/> adds no dead
-	/// stop either.
+	/// A link that is not activatable, because its target cannot be opened or no opener is set, is never a keyboard
+	/// stop, so a value of <see langword="true"/> adds no dead stop either.
 	/// </remarks>
 	public bool? AllowLinkFocus { get; init; }
 
@@ -160,7 +158,8 @@ public sealed record MarkdownRenderOptions
 	/// The assigned set is copied and frozen on assignment and always compared case-insensitively,
 	/// so later changes to the assigned collection are not observed and scheme casing never matters.
 	/// Email autolinks (for example <c>&lt;user@example.com&gt;</c>) target <c>mailto:</c> and stay unopenable
-	/// until the set allows the <c>mailto</c> scheme.
+	/// until the set allows the <c>mailto</c> scheme. A link is activatable only while <see cref="OpenLink"/> or
+	/// <see cref="OpenLinkFallback"/> is set.
 	/// </remarks>
 	public IReadOnlySet<string> SupportedLinkSchemes
 	{
@@ -197,20 +196,24 @@ public sealed record MarkdownRenderOptions
 
 	/// <summary>The callback that opens a supported link; defaults to <see langword="null"/>.</summary>
 	/// <remarks>
-	/// The callback runs on the UI
+	/// <para>
+	/// A host with one opener sets <see cref="OpenLink"/>. The callback runs on the UI
 	/// thread when a link whose scheme is listed in <see cref="SupportedLinkSchemes"/> is activated.
 	/// Return <see langword="true"/> when the link was handled. A <see langword="false"/> result or an exception
 	/// counts as not handled and falls through to <see cref="OpenLinkFallback"/>, except an out-of-memory
-	/// or cancellation exception, which propagates. When neither callback handles the activation, the click is ignored;
-	/// exclude a scheme from <see cref="SupportedLinkSchemes"/> to keep its links from being treated
-	/// as activatable at all. An exception that falls through is reported as a warning through <see cref="Logger"/>
-	/// when one is set.
+	/// or cancellation exception, which propagates. When neither callback handles the activation, the click is ignored.
+	/// An exception that falls through is reported as a warning through <see cref="Logger"/> when one is set.
+	/// </para>
+	/// <para>
+	/// A link is activatable only while <see cref="OpenLink"/> or <see cref="OpenLinkFallback"/> is set. Without
+	/// either, a link keeps its color and underline, shows the arrow and stays out of the keyboard tab order.
+	/// </para>
 	/// </remarks>
 	public Func<Uri, bool>? OpenLink { get; init; }
 
 	/// <summary>
-	/// The callback that opens a supported link which <see cref="OpenLink"/> did not handle,
-	/// including the case where <see cref="OpenLink"/> is not configured; defaults to <see langword="null"/>.
+	/// The callback that opens a supported link which <see cref="OpenLink"/> declined, threw on, or is not set for,
+	/// whatever the scheme of the link; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
 	/// This callback is the last step of the activation chain; see <see cref="OpenLink"/> for the chain contract,

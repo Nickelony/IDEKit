@@ -85,11 +85,6 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/CodeKit/Markdown/Nickelony.CodeKit.Markdown/Model/MarkdownDocumentModelBuilder.cs: MarkdownDocumentModelBuilder.GetImagePlaceholderText: image.Url!",
-			"The other arm of the conditional rejects a null or blank Url."
-		),
-
-		(
 			"src/Lsp/Nickelony.Lsp.Client/ServerMessages/SequentialSubscription.cs: SequentialSubscription.ScheduleDrain: state!",
 			"QueueUserWorkItem passes the subscription itself as the state."
 		),

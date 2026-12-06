@@ -45,7 +45,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost();
 		var view = new TestTextView();
 
-		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions);
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
 		Assert.AreEqual("initial", view.Text);
@@ -162,7 +162,7 @@ public sealed partial class DocumentTextViewBaseTests
 		await using var host = new CoordinatorTestHost();
 		var view = new TestTextView();
 
-		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
+		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, s_openOptions);
 		using var destination = new TemporaryFolder();
 		string destinationPath = Path.Combine(destination.Path, "moved");
 
@@ -280,8 +280,8 @@ public sealed partial class DocumentTextViewBaseTests
 		var editing = new TestTextView("editing");
 		var other = new TestTextView("other");
 
-		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, editing);
-		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, other);
+		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, editing, s_openOptions);
+		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, other, s_openOptions);
 
 		editing.Type("saved");
 		await host.Coordinator.PublishPendingEditsAsync(editing.DocumentUri!, TestContext.CancellationToken);
@@ -309,8 +309,8 @@ public sealed partial class DocumentTextViewBaseTests
 		var editing = new TestTextView("editing");
 		var other = new TestTextView("other");
 
-		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, editing);
-		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, other);
+		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, editing, s_openOptions);
+		await host.Coordinator.OpenWithViewAsync(host.DocumentPath, other, s_openOptions);
 
 		editing.Type("logical");
 		await host.Coordinator.PublishPendingEditsAsync(editing.DocumentUri!, TestContext.CancellationToken);

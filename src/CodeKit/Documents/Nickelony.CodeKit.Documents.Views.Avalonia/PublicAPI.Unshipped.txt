@@ -1,21 +1,23 @@
 #nullable enable
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.AcceptAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RefreshAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RejectAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RestoreAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView.Editor.get -> AvaloniaEdit.TextEditor!
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView.EditorDocumentView(string! viewId, AvaloniaEdit.TextEditor! editor, System.TimeSpan? publishDebounceDelay = null) -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel
-Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.AcceptAllAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.ChangeReviewPanel() -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.DiffPanel.get -> Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel!
-Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RefreshAsync() -> System.Threading.Tasks.Task!
-Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RejectAllAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.Resolved -> System.EventHandler?
-Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RestoreAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.Session.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession?
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.Session.set -> void
 
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder.EditorUndoRecorder(Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView! view, Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker! histories, Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions? options = null) -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter
+Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.InlineReviewPresenter(AvaloniaEdit.TextEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession! session) -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.ReviewActionCompleted -> System.EventHandler<Nickelony.CodeKit.Documents.Views.Avalonia.ReviewActionCompletedEventArgs!>?
 Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.Dispose() -> void
-Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.InlineReviewPresenter(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Documents.Views.Review.ChangeReviewSession! session, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.InlineReviewPresenter.Resolved -> System.EventHandler?
 Nickelony.CodeKit.Documents.Views.Avalonia.ReviewActionCompletedEventArgs
 Nickelony.CodeKit.Documents.Views.Avalonia.ReviewActionCompletedEventArgs.Result.get -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewResult!
@@ -46,7 +48,6 @@ Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.Equals(Nick
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions!
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.EditorUndoRecorderOptions() -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder
-Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder.EditorUndoRecorder(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView! view, Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker! histories, Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions? options = null) -> void
 static readonly Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.HasSeveralDocumentsProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel!, bool>!
 static readonly Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.StatusTextProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel!, string!>!
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.TypingMergeWindow.get -> System.TimeSpan
