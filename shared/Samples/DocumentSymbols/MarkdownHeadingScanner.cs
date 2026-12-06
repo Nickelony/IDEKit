@@ -9,8 +9,7 @@ namespace Nickelony.Samples;
 /// of <c>Nickelony.CodeKit.Markdown</c>.
 /// </summary>
 /// <remarks>
-/// The model carries no offsets, so a heading is found in the text by the source
-/// it was parsed from, searching forward from the block before it.
+/// A block carries the range of the text it was parsed from, so a heading is found without a search for its source.
 /// </remarks>
 internal static class MarkdownHeadingScanner
 {
@@ -22,28 +21,20 @@ internal static class MarkdownHeadingScanner
 		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(text);
 
 		List<FoundHeading> headings = [];
-		int cursor = 0;
 
-		FindHeadings(blocks: model.Blocks, text, headings, ref cursor);
+		FindHeadings(blocks: model.Blocks, headings);
 
 		return headings;
 	}
 
-	// Walks the blocks in document order. A block with a source is found from the end of the one before it, so a line of a code block that
-	// repeats a heading is not taken for it; a container is entered at its start and left at its end.
-	private static void FindHeadings(IReadOnlyList<MarkdownBlock> blocks, string text, List<FoundHeading> headings, ref int cursor)
+	// Walks the blocks in document order; a container is entered at its start and left at its end.
+	private static void FindHeadings(IReadOnlyList<MarkdownBlock> blocks, List<FoundHeading> headings)
 	{
 		foreach (MarkdownBlock block in blocks)
 		{
-			string source = block.SourceText ?? string.Empty;
-			int start = source.Length > 0 ? text.IndexOf(source, cursor, StringComparison.Ordinal) : -1;
-
-			if (start >= 0)
-				cursor = start;
-
 			switch (block)
 			{
-				case MarkdownHeading heading when start >= 0:
+				case MarkdownHeading { SourceRange: { } range, SourceText: { } source } heading:
 					// A Setext heading spans two lines, and the first one holds the name.
 					int nameEnd = source.AsSpan().IndexOfAny('\r', '\n');
 
@@ -51,20 +42,20 @@ internal static class MarkdownHeadingScanner
 						new FoundHeading(
 							Level: heading.Level,
 							Name: PlainText(heading.Inlines),
-							Range: new TextRange(start, source.Length),
-							NameRange: new TextRange(start, nameEnd < 0 ? source.Length : nameEnd)
+							Range: range,
+							NameRange: new TextRange(range.Offset, nameEnd < 0 ? range.Length : nameEnd)
 						)
 					);
 
 					break;
 
 				case MarkdownQuote quote:
-					FindHeadings(blocks: quote.Blocks, text, headings, ref cursor);
+					FindHeadings(blocks: quote.Blocks, headings);
 					break;
 
 				case MarkdownList list:
 					foreach (MarkdownListItem item in list.Items)
-						FindHeadings(blocks: item.Blocks, text, headings, ref cursor);
+						FindHeadings(blocks: item.Blocks, headings);
 
 					break;
 
@@ -72,7 +63,7 @@ internal static class MarkdownHeadingScanner
 					foreach (MarkdownTableRow row in table.Rows)
 					{
 						foreach (MarkdownTableCell cell in row.Cells)
-							FindHeadings(blocks: cell.Blocks, text, headings, ref cursor);
+							FindHeadings(blocks: cell.Blocks, headings);
 					}
 
 					break;
@@ -82,9 +73,6 @@ internal static class MarkdownHeadingScanner
 				or MarkdownThematicBreak:
 					break;
 			}
-
-			if (start >= 0)
-				cursor = start + source.Length;
 		}
 	}
 

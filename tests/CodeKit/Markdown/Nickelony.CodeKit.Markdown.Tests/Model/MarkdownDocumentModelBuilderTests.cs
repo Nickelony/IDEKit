@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Markdown.Model;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.Markdown.Tests;
 
@@ -459,6 +460,46 @@ public sealed class MarkdownDocumentModelBuilderTests
 		Assert.IsNotNull(list.SourceText);
 		Assert.AreEqual("item", ((MarkdownParagraph)list.Items.Single().Blocks[0]).SourceText);
 		Assert.Contains("```sh", list.Items.Single().Blocks[1].SourceText!);
+	}
+
+	[TestMethod]
+	public void Build_Blocks_CarryTheOffsetsOfTheirSourceText()
+	{
+		const string Source = "# Title\n\ntext line one\ntext line two\n\n```lua\nx = 1\n```\n\n- item\n  ```sh\n  ls\n  ```";
+
+		MarkdownDocumentModel model = Build(Source);
+
+		Assert.AreEqual(new TextRange(0, 7), model.Blocks[0].SourceRange);
+		Assert.AreEqual(new TextRange(9, 27), model.Blocks[1].SourceRange);
+		Assert.AreEqual(new TextRange(38, 16), model.Blocks[2].SourceRange);
+
+		// Every block that has source text names the range of that text, at every depth, and a block with none has no range.
+		List<MarkdownBlock> blocks = [.. model.Blocks];
+
+		for (int index = 0; index < blocks.Count; index++)
+		{
+			MarkdownBlock block = blocks[index];
+
+			if (block.SourceText is null)
+				Assert.IsNull(block.SourceRange);
+			else
+				Assert.AreEqual(block.SourceText, Source.Substring(block.SourceRange!.Value.Offset, block.SourceRange.Value.Length));
+
+			if (block is MarkdownList list)
+				blocks.AddRange(list.Items.SelectMany(item => item.Blocks));
+		}
+
+		Assert.IsGreaterThan(model.Blocks.Count, blocks.Count);
+	}
+
+	[TestMethod]
+	public void Build_FootnoteList_HasNoSourceRange()
+	{
+		MarkdownDocumentModel model = Build("One[^a].\n\n[^a]: Ay.");
+
+		Assert.IsNull(model.Blocks[1].SourceRange);
+		Assert.IsNull(model.Blocks[2].SourceRange);
+		Assert.AreEqual(new TextRange(0, 8), model.Blocks[0].SourceRange);
 	}
 
 	[TestMethod]

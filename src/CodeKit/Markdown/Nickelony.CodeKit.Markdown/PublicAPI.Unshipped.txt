@@ -81,6 +81,8 @@ Nickelony.CodeKit.Markdown.MarkdownWideContentMode.Clip = 0 -> Nickelony.CodeKit
 Nickelony.CodeKit.Markdown.MarkdownWideContentMode.ScrollHorizontally = 1 -> Nickelony.CodeKit.Markdown.MarkdownWideContentMode
 Nickelony.CodeKit.Markdown.Model.MarkdownBlock
 Nickelony.CodeKit.Markdown.Model.MarkdownBlock.MarkdownBlock(Nickelony.CodeKit.Markdown.Model.MarkdownBlock! original) -> void
+Nickelony.CodeKit.Markdown.Model.MarkdownBlock.SourceRange.get -> Nickelony.CodeKit.Text.TextRange?
+Nickelony.CodeKit.Markdown.Model.MarkdownBlock.SourceRange.init -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownBlock.SourceText.get -> string?
 Nickelony.CodeKit.Markdown.Model.MarkdownBlock.SourceText.init -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownCodeBlock

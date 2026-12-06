@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Text;
+
 namespace Nickelony.CodeKit.Markdown.Model;
 
 /// <summary>A block-level node of the engine-neutral Markdown content model.</summary>
@@ -21,8 +23,20 @@ public abstract record MarkdownBlock
 	/// An emitter that fails to render the block shows this text as plain text,
 	/// so the blocks around it stay rendered. A block built without a source range, such as the list that holds
 	/// a document's footnotes, has none, and its failure falls to the block that contains it.
+	/// <see cref="SourceRange"/> says where the text lies in the document.
 	/// </remarks>
 	public string? SourceText { get; init; }
+
+	/// <summary>
+	/// The offsets of <see cref="SourceText"/> in the text that <see cref="MarkdownDocumentModelBuilder.Build"/>
+	/// received, or <see langword="null"/> when the block has no source text.
+	/// </summary>
+	/// <remarks>
+	/// The range addresses UTF-16 code units of the parsed text, so a host that maps a block back to the text it was
+	/// parsed from needs no search. It is <see langword="null"/> exactly when <see cref="SourceText"/> is, and
+	/// <see cref="SourceText"/> is the text of the range.
+	/// </remarks>
+	public TextRange? SourceRange { get; init; }
 }
 
 /// <summary>A paragraph: inline content rendered with the theme's body style and a trailing block spacing.</summary>

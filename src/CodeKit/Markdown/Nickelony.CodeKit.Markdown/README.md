@@ -45,7 +45,8 @@ foreach (MarkdownBlock block in model.Blocks)
 - A task-list checkbox is a `MarkdownTaskCheckbox` inline, and a footnote reference is a `MarkdownFootnoteReference`.
   The definitions of the footnotes become a thematic break and an ordered list at the end of the document.
 - A block carries the `SourceText` it was parsed from, which an emitter shows as plain text when that block alone
-  fails; `MarkdownBlockFallback.Emit` does this for every emitter.
+  fails; `MarkdownBlockFallback.Emit` does this for every emitter. Its `SourceRange` says where that text lies in the text
+  that `Build` received.
 - The model is the parse and decides nothing for the host: a `MarkdownLink` keeps its `Url` as written, and a
   `MarkdownImage` keeps its `Url` and its alt content. `MarkdownRenderPlanner` gives a link an `OpenableUri` only when
   it is absolute, its scheme is in `SupportedLinkSchemes` and an opener is set; any other link keeps its text and has no
