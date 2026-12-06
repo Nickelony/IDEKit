@@ -559,7 +559,7 @@ public sealed class DocumentStoreEncodingTests
 		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(TextEncoding.Utf8), TestContext.CancellationToken)).Snapshot!;
 
 		// The same stamp, with bytes that the candidates cannot decode: nothing would be adopted, so nothing needs reading.
-		fileSystem.Transform = read => FileReadResult.FromBytes(read.OnDiskStamp, new byte[] { 0xE9 });
+		fileSystem.Transform = read => FileReadResult.FromBytes(new byte[] { 0xE9 }, read.OnDiskStamp);
 
 		DocumentReloadResult result = await store.ReloadAsync(ReloadRequest(opened), TestContext.CancellationToken);
 

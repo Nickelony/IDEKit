@@ -31,7 +31,11 @@ public sealed class EnumValueStabilityTests
 
 	[TestMethod]
 	public void DocumentConflictResolutionModeValues_AreStable() =>
-		AssertPinnedValues((DocumentConflictResolutionMode.ResolveWithDisk, 0), (DocumentConflictResolutionMode.ResolveWithLogical, 1));
+		AssertPinnedValues(
+			(DocumentConflictResolutionMode.Unknown, 0),
+			(DocumentConflictResolutionMode.ResolveWithDisk, 1),
+			(DocumentConflictResolutionMode.ResolveWithLogical, 2)
+		);
 
 	[TestMethod]
 	public void DocumentConflictResolutionOutcomeValues_AreStable()
@@ -164,7 +168,8 @@ public sealed class EnumValueStabilityTests
 			(DocumentReloadOutcome.Canceled, 9),
 			(DocumentReloadOutcome.UnsavedChanges, 10),
 			(DocumentReloadOutcome.NotOnDisk, 11),
-			(DocumentReloadOutcome.FileMissing, 12)
+			(DocumentReloadOutcome.FileMissing, 12),
+			(DocumentReloadOutcome.BlockedByViews, 13)
 		);
 	}
 

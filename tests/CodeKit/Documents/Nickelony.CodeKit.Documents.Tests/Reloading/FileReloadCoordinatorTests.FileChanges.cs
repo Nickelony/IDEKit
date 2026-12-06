@@ -32,18 +32,23 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public void QueueFileChanges_ABatch_QueuesWithoutStartingAPassAndCountsTheQueuedPaths()
+	public void QueueFileChanges_ABatch_QueuesTheCreatedAndChangedPathsWithoutStartingAPass()
 	{
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			CreateHooks(filePath => CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded))
 		);
 
-		int queued = coordinator.QueueFileChanges(
-			new FileChangeBatch([new FileChange(Script("a.txt"), FileChangeKind.Changed), new FileChange(Script("b.txt"), FileChangeKind.Deleted)])
+		coordinator.QueueFileChanges(
+			new FileChangeBatch(
+				[
+					new FileChange(Script("a.txt"), FileChangeKind.Changed),
+					new FileChange(Script("b.txt"), FileChangeKind.Deleted),
+					new FileChange(Script("c.txt"), FileChangeKind.Created),
+				]
+			)
 		);
 
-		Assert.AreEqual(1, queued);
-		Assert.AreEqual(1, coordinator.PendingFileCount);
+		Assert.AreEqual(2, coordinator.PendingFileCount);
 		Assert.IsFalse(coordinator.IsRunning);
 	}
 

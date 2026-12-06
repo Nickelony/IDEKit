@@ -11,6 +11,8 @@ namespace Nickelony.CodeKit.Documents;
 /// persistence is performed by <see cref="IDocumentStore.SaveAsync(DocumentSaveRequest, CancellationToken)"/>.
 /// The supplied format is stored as-is: <see cref="TextFileFormat.LineTerminatorStyle"/> is never recomputed to match
 /// the new content.
+/// A later member arrives as an optional init-only property beside the positional ones, so positional
+/// construction and deconstruction keep compiling.
 /// </remarks>
 public sealed record DocumentReplaceRequest(DocumentRequestIdentity Identity, string Content, TextFileFormat FileFormat);
 
@@ -18,6 +20,8 @@ public sealed record DocumentReplaceRequest(DocumentRequestIdentity Identity, st
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <remarks>
 /// The document is restored to its last saved content and format if it is dirty.
+/// A later member arrives as an optional init-only property beside the positional ones, so positional
+/// construction and deconstruction keep compiling.
 /// </remarks>
 public sealed record DocumentDiscardRequest(DocumentRequestIdentity Identity);
 

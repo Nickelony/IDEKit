@@ -6,6 +6,10 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Requests persistence of the current logical document content.</summary>
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="ExpectedOnDiskStamp">The on-disk stamp that must still match before writing.</param>
+/// <remarks>
+/// A later member arrives as an optional init-only property beside the positional ones, so positional
+/// construction and deconstruction keep compiling.
+/// </remarks>
 public sealed record DocumentSaveRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp);
 
 /// <summary>Describes the outcome of persisting a document.</summary>

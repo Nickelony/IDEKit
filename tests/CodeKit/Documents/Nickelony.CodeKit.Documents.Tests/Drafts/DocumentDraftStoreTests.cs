@@ -1,7 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Drafts;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.AtomicFiles;
+using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Tests;
@@ -28,7 +30,7 @@ public sealed class DocumentDraftStoreTests
 		TextFileFormat crlf = opened.FileFormat with { LineTerminatorStyle = LineTerminatorStyle.CrLf };
 		DocumentSnapshot typed = documents.Replace(new DocumentReplaceRequest(opened.Identity, "typed\r\ntext", crlf)).Snapshot!;
 
-		var drafts = new DocumentDraftStore(Path.Combine(temp.Path, "drafts"));
+		var drafts = new DocumentDraftStore(documents, Path.Combine(temp.Path, "drafts"));
 
 		DocumentDraftResult written = await drafts.WriteAsync(typed, TestContext.CancellationToken);
 		DocumentDraftReadResult read = await drafts.ReadAllAsync(TestContext.CancellationToken);
@@ -54,7 +56,7 @@ public sealed class DocumentDraftStoreTests
 		DocumentSnapshot first = documents.CreateUntitled("one").Snapshot!;
 		DocumentSnapshot second = documents.Replace(new DocumentReplaceRequest(first.Identity, "two", first.FileFormat)).Snapshot!;
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(documents, temp.Path);
 
 		await drafts.WriteAsync(first, TestContext.CancellationToken);
 		await drafts.WriteAsync(second, TestContext.CancellationToken);
@@ -73,7 +75,7 @@ public sealed class DocumentDraftStoreTests
 		await using var documents = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentSnapshot snapshot = documents.CreateUntitled("text").Snapshot!;
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(documents, temp.Path);
 
 		await drafts.WriteAsync(snapshot, TestContext.CancellationToken);
 
@@ -89,7 +91,7 @@ public sealed class DocumentDraftStoreTests
 	public async Task DeleteAsync_AbsentFolder_HasNothingToDelete()
 	{
 		using var temp = new TemporaryFolder();
-		var drafts = new DocumentDraftStore(Path.Combine(temp.Path, "never-created"));
+		var drafts = new DocumentDraftStore(new OptionsReader(), Path.Combine(temp.Path, "never-created"));
 
 		DocumentDraftResult result = await drafts.DeleteAsync(TestDocumentUris.NonFile, TestContext.CancellationToken);
 
@@ -101,7 +103,7 @@ public sealed class DocumentDraftStoreTests
 	public async Task ReadAllAsync_AbsentFolder_HoldsNoDraft()
 	{
 		using var temp = new TemporaryFolder();
-		var drafts = new DocumentDraftStore(Path.Combine(temp.Path, "never-created"));
+		var drafts = new DocumentDraftStore(new OptionsReader(), Path.Combine(temp.Path, "never-created"));
 
 		DocumentDraftReadResult read = await drafts.ReadAllAsync(TestContext.CancellationToken);
 
@@ -115,7 +117,7 @@ public sealed class DocumentDraftStoreTests
 		using var temp = new TemporaryFolder();
 		await using var documents = new DocumentStore(new LocalDocumentFileSystem());
 
-		var drafts = new DocumentDraftStore(temp.Path);
+		var drafts = new DocumentDraftStore(documents, temp.Path);
 
 		await drafts.WriteAsync(documents.CreateUntitled("good").Snapshot!, TestContext.CancellationToken);
 
@@ -140,7 +142,7 @@ public sealed class DocumentDraftStoreTests
 		DocumentSnapshot first = documents.CreateUntitled("kept").Snapshot!;
 		DocumentSnapshot second = documents.Replace(new DocumentReplaceRequest(first.Identity, "lost", first.FileFormat)).Snapshot!;
 
-		await new DocumentDraftStore(temp.Path).WriteAsync(first, TestContext.CancellationToken);
+		await new DocumentDraftStore(documents, temp.Path).WriteAsync(first, TestContext.CancellationToken);
 
 		AtomicFilePrimitives failing = AtomicFilePrimitives.Default with
 		{
@@ -148,7 +150,7 @@ public sealed class DocumentDraftStoreTests
 			MoveFile = static (_, _) => throw new IOException("The disk went away."),
 		};
 
-		var drafts = new DocumentDraftStore(temp.Path, new AtomicFileWriter(failing));
+		var drafts = new DocumentDraftStore(documents, temp.Path, new AtomicFileWriter(failing));
 
 		DocumentDraftResult result = await drafts.WriteAsync(second, TestContext.CancellationToken);
 
@@ -166,7 +168,7 @@ public sealed class DocumentDraftStoreTests
 		string blocker = temp.GetFilePath("drafts");
 		File.WriteAllText(blocker, "a file, not a folder");
 
-		var drafts = new DocumentDraftStore(blocker);
+		var drafts = new DocumentDraftStore(documents, blocker);
 
 		DocumentDraftResult result = await drafts.WriteAsync(documents.CreateUntitled("text").Snapshot!, TestContext.CancellationToken);
 
@@ -177,8 +179,81 @@ public sealed class DocumentDraftStoreTests
 	[TestMethod]
 	public void Constructor_RelativeOrBlankFolder_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => new DocumentDraftStore("drafts"));
-		Assert.ThrowsExactly<ArgumentException>(() => new DocumentDraftStore(" "));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentDraftStore(null!));
+		Assert.ThrowsExactly<ArgumentException>(() => new DocumentDraftStore(new OptionsReader(), "drafts"));
+		Assert.ThrowsExactly<ArgumentException>(() => new DocumentDraftStore(new OptionsReader(), " "));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentDraftStore(new OptionsReader(), null!));
+	}
+
+	[TestMethod]
+	public void Constructor_NullDocuments_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentDraftStore(null!, Path.GetTempPath()));
+
+	[TestMethod]
+	public async Task WriteAsync_ASpellingThatTheIdentityPolicyTreatsAsTheSameDocument_ReplacesTheDraftAndDeleteFindsIt()
+	{
+		using var temp = new TemporaryFolder();
+		var caseInsensitive = new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive } };
+		var drafts = new DocumentDraftStore(new OptionsReader(caseInsensitive), temp.GetFilePath("drafts"));
+
+		DocumentUri lower = TestDocumentUris.Of(temp.GetFilePath("notes.txt"));
+		DocumentUri upper = TestDocumentUris.Of(temp.GetFilePath("NOTES.TXT"));
+
+		await drafts.WriteAsync(TestSnapshots.Create(lower, "first"), TestContext.CancellationToken);
+		await drafts.WriteAsync(TestSnapshots.Create(upper, "second"), TestContext.CancellationToken);
+
+		DocumentDraft draft = (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single();
+
+		// One file holds the newer text, and the draft keeps the URI as the last write had it.
+		Assert.AreEqual("second", draft.Content);
+		Assert.AreEqual(upper.ToString(), draft.DocumentUri.ToString());
+
+		DocumentDraftResult deleted = await drafts.DeleteAsync(lower, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentDraftOutcome.Deleted, deleted.Outcome);
+		Assert.IsEmpty((await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_ASpellingThatTheIdentityPolicyKeepsApart_KeepsASeparateDraft()
+	{
+		using var temp = new TemporaryFolder();
+		var caseSensitive = new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive } };
+		var drafts = new DocumentDraftStore(new OptionsReader(caseSensitive), temp.GetFilePath("drafts"));
+
+		await drafts.WriteAsync(TestSnapshots.Create(TestDocumentUris.Of(temp.GetFilePath("notes.txt")), "first"), TestContext.CancellationToken);
+		await drafts.WriteAsync(TestSnapshots.Create(TestDocumentUris.Of(temp.GetFilePath("NOTES.TXT")), "second"), TestContext.CancellationToken);
+
+		Assert.HasCount(2, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_ADocumentWithoutAFile_IsNamedForItsOrdinalUri()
+	{
+		using var temp = new TemporaryFolder();
+		var drafts = new DocumentDraftStore(new OptionsReader(), temp.Path);
+
+		DocumentUri first = DocumentUri.Untitled("Untitled-1");
+		DocumentUri second = DocumentUri.Untitled("untitled-1");
+
+		await drafts.WriteAsync(TestSnapshots.Create(first, "one"), TestContext.CancellationToken);
+		await drafts.WriteAsync(TestSnapshots.Create(second, "two"), TestContext.CancellationToken);
+
+		Assert.HasCount(2, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+	}
+
+	// Answers only the options, which is all the draft store asks of the documents it serves.
+	private sealed class OptionsReader(DocumentStoreOptions? options = null) : IDocumentReader
+	{
+		public DocumentStoreOptions Options => options ?? DocumentStoreOptions.Default;
+
+		public IReadOnlyList<DocumentSnapshot> GetSnapshots() => [];
+
+		public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath) => [];
+
+		public bool TryGetSnapshot(DocumentUri? documentUri, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
+		{
+			snapshot = null;
+			return false;
+		}
 	}
 }

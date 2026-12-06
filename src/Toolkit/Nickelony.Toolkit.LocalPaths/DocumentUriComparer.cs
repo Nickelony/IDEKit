@@ -160,7 +160,7 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 		return true;
 	}
 
-	private string GetKey(DocumentUri uri) => uri.LocalPath is { } path ? FileKeyPrefix + GetPathKey(path) : uri.ToString();
+	internal string GetKey(DocumentUri uri) => uri.LocalPath is { } path ? FileKeyPrefix + GetPathKey(path) : uri.ToString();
 
 	private string GetPathKey(string path)
 	{

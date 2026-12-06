@@ -63,8 +63,8 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReadResults.Enqueue(
 			Task.FromResult(
 				FileReadResult.FromBytes(
-					new FileStamp(Exists: true, Length: 2, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "bytes"),
-					new ReadOnlyMemory<byte>([0xC3, 0x28])
+					new ReadOnlyMemory<byte>([0xC3, 0x28]),
+					new FileStamp(Exists: true, Length: 2, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "bytes")
 				)
 			)
 		);
@@ -113,8 +113,8 @@ public sealed partial class DocumentStoreTests
 		fileSystem.ReadResults.Enqueue(
 			Task.FromResult(
 				FileReadResult.FromBytes(
-					new FileStamp(Exists: true, Length: 4, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "bytes"),
-					new ReadOnlyMemory<byte>([0x61, 0x00, 0x62, 0x00])
+					new ReadOnlyMemory<byte>([0x61, 0x00, 0x62, 0x00]),
+					new FileStamp(Exists: true, Length: 4, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "bytes")
 				)
 			)
 		);

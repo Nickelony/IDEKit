@@ -256,6 +256,41 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
+	public async Task NullPaths_AreAnArgumentErrorAtTheCallInsteadOfAnInvalidPathOutcome()
+	{
+		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+		DocumentRequestIdentity identity = new(initial.DocumentKey, initial.DocumentUri, initial.Version);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			store.RenameAsync(new DocumentRenameRequest(identity, initial.OnDiskStamp, null!), TestContext.CancellationToken)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			store.SaveAsAsync(new DocumentSaveAsRequest(identity, initial.OnDiskStamp, null!), TestContext.CancellationToken)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			store.RenameFolderAsync(new DocumentFolderRenameRequest(null!, TestPath("moved")), TestContext.CancellationToken)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			store.RenameFolderAsync(new DocumentFolderRenameRequest(TestPath("folder"), null!), TestContext.CancellationToken)
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+			store.DeleteFolderAsync(new DocumentFolderDeleteRequest(null!), TestContext.CancellationToken)
+		);
+
+		// A blank or unnormalizable path is still an outcome of the call, which the store reports without reading or writing.
+		Assert.AreEqual(1, fileSystem.ReadCount);
+		Assert.AreEqual(0, fileSystem.ReplaceCount);
+		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
+	}
+
+	[TestMethod]
 	public async Task RelativePaths_AreReportedAsInvalidWithoutResolvingThem()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);

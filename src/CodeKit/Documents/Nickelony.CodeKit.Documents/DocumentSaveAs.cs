@@ -9,6 +9,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="DestinationPath">The path that receives the written copy.</param>
 /// <remarks>
 /// The source file is retained; the tracked document is retargeted to the destination on success.
+/// A later member arrives as an optional init-only property beside the positional ones, so positional
+/// construction and deconstruction keep compiling.
 /// </remarks>
 public sealed record DocumentSaveAsRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp, string DestinationPath);
 
@@ -24,7 +26,7 @@ public enum DocumentSaveAsOutcome
 	/// </summary>
 	SavedAs = 1,
 
-	/// <summary>The destination path is <see langword="null"/>, blank, or cannot be normalized.</summary>
+	/// <summary>The destination path is blank or cannot be normalized.</summary>
 	InvalidPath = 2,
 
 	/// <summary>The tracked document's version differs from the request's version.</summary>

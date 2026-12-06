@@ -5,7 +5,7 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Replacement;
 
-/// <summary>Identifies the outcome of multi-file workspace-edit application.</summary>
+/// <summary>Identifies the outcome of applying prepared whole-content replacements to several documents.</summary>
 /// <remarks>
 /// <see cref="ValidationFailed"/> comes from the host's edit-preparation layer before any mutation,
 /// together with the preparation issues; the library's <see cref="DocumentReplacementApplier"/> produces
@@ -53,7 +53,7 @@ public sealed class DocumentReplacementResult
 		IReadOnlyList<DocumentUri> unknownDocumentUris,
 		IReadOnlyList<TextEditPreparationIssue> issues,
 		DocumentOperationFailure? failure,
-		DocumentReplacementChanges changes,
+		IReadOnlyList<DocumentReplacementChange> changes,
 		DocumentStoreOptions? options = null
 	)
 	{
@@ -61,22 +61,25 @@ public sealed class DocumentReplacementResult
 
 		Outcome = outcome;
 		TargetResults = Array.AsReadOnly([.. targetResults]);
-		PreparedOperationCount = SumPreparedOperationCounts(TargetResults);
-		ChangedDocumentUris = Array.AsReadOnly([.. changes.DocumentChanges.Select(change => change.DocumentUri).Distinct(comparer)]);
+		PreparedOperationCount = CountPreparedOperations(TargetResults);
+		Changes = Array.AsReadOnly([.. changes]);
+		ChangedDocumentUris = Array.AsReadOnly([.. Changes.Select(change => change.DocumentUri).Distinct(comparer)]);
 		UnknownDocumentUris = Array.AsReadOnly([.. unknownDocumentUris.Distinct(comparer)]);
 		Issues = Array.AsReadOnly([.. issues]);
 		Failure = failure;
-		Changes = changes;
 	}
 
-	// The result's prepared-operation count is the sum over the per-target results, which every
+	// The result's prepared-operation count is the number of per-target results that hold one, which every
 	// construction path populates in application order, so the total cannot drift from its parts.
-	private static int SumPreparedOperationCounts(IReadOnlyList<DocumentReplacementTargetResult> targetResults)
+	private static int CountPreparedOperations(IReadOnlyList<DocumentReplacementTargetResult> targetResults)
 	{
 		int total = 0;
 
 		for (int index = 0; index < targetResults.Count; index++)
-			total += targetResults[index].PreparedOperationCount;
+		{
+			if (targetResults[index].HasPreparedOperation)
+				total++;
+		}
 
 		return total;
 	}
@@ -94,7 +97,7 @@ public sealed class DocumentReplacementResult
 	/// </exception>
 	public static DocumentReplacementResult Applied(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
-		DocumentReplacementChanges changes,
+		IReadOnlyList<DocumentReplacementChange> changes,
 		DocumentStoreOptions? options = null
 	)
 	{
@@ -117,9 +120,9 @@ public sealed class DocumentReplacementResult
 	/// after a confirmed change.
 	/// </summary>
 	/// <param name="targetResults">The per-target outcomes in application order.</param>
+	/// <param name="changes">The before-and-after content captured for confirmed target transformations.</param>
 	/// <param name="unknownDocumentUris">The targets whose final content could not be confirmed.</param>
 	/// <param name="failure">The failure detail that stopped the application.</param>
-	/// <param name="changes">The before-and-after content captured for confirmed target transformations.</param>
 	/// <param name="options">
 	/// The options
 	/// whose identity policy de-duplicates <see cref="ChangedDocumentUris"/> and <see cref="UnknownDocumentUris"/>;
@@ -127,21 +130,21 @@ public sealed class DocumentReplacementResult
 	/// from document identity.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="targetResults"/>, <paramref name="unknownDocumentUris"/>, <paramref name="failure"/>,
-	/// or <paramref name="changes"/> is <see langword="null"/>.
+	/// <paramref name="targetResults"/>, <paramref name="changes"/>, <paramref name="unknownDocumentUris"/>
+	/// or <paramref name="failure"/> is <see langword="null"/>.
 	/// </exception>
 	public static DocumentReplacementResult PartiallyApplied(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
+		IReadOnlyList<DocumentReplacementChange> changes,
 		IReadOnlyList<DocumentUri> unknownDocumentUris,
 		DocumentOperationFailure failure,
-		DocumentReplacementChanges changes,
 		DocumentStoreOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(targetResults);
+		ArgumentNullException.ThrowIfNull(changes);
 		ArgumentNullException.ThrowIfNull(unknownDocumentUris);
 		ArgumentNullException.ThrowIfNull(failure);
-		ArgumentNullException.ThrowIfNull(changes);
 
 		return new(outcome: DocumentReplacementOutcome.PartiallyApplied, targetResults, unknownDocumentUris, issues: [], failure, changes, options);
 	}
@@ -170,7 +173,7 @@ public sealed class DocumentReplacementResult
 			unknownDocumentUris: [],
 			issues: [],
 			failure,
-			changes: new DocumentReplacementChanges([]),
+			changes: [],
 			options
 		);
 	}
@@ -199,7 +202,7 @@ public sealed class DocumentReplacementResult
 			unknownDocumentUris: [],
 			issues,
 			failure,
-			changes: new DocumentReplacementChanges([]),
+			changes: [],
 			options
 		);
 	}
@@ -208,9 +211,8 @@ public sealed class DocumentReplacementResult
 	public DocumentReplacementOutcome Outcome { get; }
 
 	/// <summary>
-	/// The total number of prepared replacement
-	/// operations across all targets: the sum of <see cref="DocumentReplacementTargetResult.PreparedOperationCount"/>
-	/// over <see cref="TargetResults"/>.
+	/// The number of targets that have a prepared replacement operation: those of <see cref="TargetResults"/> whose
+	/// <see cref="DocumentReplacementTargetResult.HasPreparedOperation"/> is <see langword="true"/>.
 	/// </summary>
 	/// <remarks>
 	/// A prepared operation is not necessarily an applied one: an operation rejected before it changed content
@@ -241,5 +243,10 @@ public sealed class DocumentReplacementResult
 	public DocumentOperationFailure? Failure { get; }
 
 	/// <summary>The non-atomic before-and-after changes for confirmed target transformations.</summary>
-	public DocumentReplacementChanges Changes { get; }
+	/// <remarks>
+	/// The factories copy the list they are given, so a later change of the caller's list cannot leak into the result.
+	/// The changes are captured after the fact and provide no rollback or all-target atomicity; persisting or rolling
+	/// back the recorded changes is the host's responsibility.
+	/// </remarks>
+	public IReadOnlyList<DocumentReplacementChange> Changes { get; }
 }

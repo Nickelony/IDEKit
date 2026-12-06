@@ -146,7 +146,8 @@ A folder rename does the same when the source folder does not exist on disk and 
 has no file: it retargets them without a move and reports `DestinationExists` when anything exists at the
 destination.
 
-A rename with `Overwrite` takes these steps once the source file proved current:
+A rename with `Overwrite` takes these steps once the source file proved current. `Overwrite` is an init member of
+the request and not a positional argument, so the destructive choice reads `{ Overwrite = true }` at the call site:
 
 1. It sets the file at the destination aside as a hidden sibling named `.<8 hex>.replaced`, so that a
    destination whose name takes the whole length of a path component can be replaced.

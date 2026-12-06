@@ -40,9 +40,11 @@ public sealed partial class DocumentStoreTests
 				request: new DocumentRenameRequest(
 					Identity: opened.Identity,
 					ExpectedOnDiskStamp: opened.OnDiskStamp,
-					DestinationPath: destination,
-					Overwrite: true
-				),
+					DestinationPath: destination
+				)
+				{
+					Overwrite = true,
+				},
 
 				cancellationToken: TestContext.CancellationToken
 			);
@@ -73,9 +75,11 @@ public sealed partial class DocumentStoreTests
 			request: new DocumentRenameRequest(
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
-				DestinationPath: destination,
-				Overwrite: true
-			),
+				DestinationPath: destination
+			)
+			{
+				Overwrite = true,
+			},
 
 			cancellationToken: TestContext.CancellationToken
 		);
@@ -104,9 +108,11 @@ public sealed partial class DocumentStoreTests
 			request: new DocumentRenameRequest(
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
-				DestinationPath: destination,
-				Overwrite: true
-			),
+				DestinationPath: destination
+			)
+			{
+				Overwrite = true,
+			},
 
 			cancellationToken: TestContext.CancellationToken
 		);
@@ -136,9 +142,11 @@ public sealed partial class DocumentStoreTests
 			request: new DocumentRenameRequest(
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
-				DestinationPath: destination,
-				Overwrite: true
-			),
+				DestinationPath: destination
+			)
+			{
+				Overwrite = true,
+			},
 
 			cancellationToken: TestContext.CancellationToken
 		);
@@ -167,9 +175,11 @@ public sealed partial class DocumentStoreTests
 			request: new DocumentRenameRequest(
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
-				DestinationPath: destination,
-				Overwrite: true
-			),
+				DestinationPath: destination
+			)
+			{
+				Overwrite = true,
+			},
 
 			cancellationToken: TestContext.CancellationToken
 		);
@@ -209,7 +219,7 @@ public sealed partial class DocumentStoreTests
 		using (Hold(held))
 		{
 			renamed = await store.RenameFolderAsync(
-				new DocumentFolderRenameRequest(source, destination, Overwrite: true),
+				new DocumentFolderRenameRequest(source, destination) { Overwrite = true },
 				TestContext.CancellationToken
 			);
 		}
@@ -249,7 +259,7 @@ public sealed partial class DocumentStoreTests
 		using (Hold(held))
 		{
 			renamed = await store.RenameFolderAsync(
-				new DocumentFolderRenameRequest(source, destination, Overwrite: true),
+				new DocumentFolderRenameRequest(source, destination) { Overwrite = true },
 				TestContext.CancellationToken
 			);
 		}
@@ -281,7 +291,7 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(destination, "old.txt"), "old");
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
-			new DocumentFolderRenameRequest(source, destination, Overwrite: true),
+			new DocumentFolderRenameRequest(source, destination) { Overwrite = true },
 			TestContext.CancellationToken
 		);
 
@@ -301,7 +311,7 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(destination, "keep.txt"), "the only copy");
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
-			new DocumentFolderRenameRequest(Path.Combine(temp.Path, "no-such-folder"), destination, Overwrite: true),
+			new DocumentFolderRenameRequest(Path.Combine(temp.Path, "no-such-folder"), destination) { Overwrite = true },
 			TestContext.CancellationToken
 		);
 
@@ -324,7 +334,7 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(source, "file");
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
-			new DocumentFolderRenameRequest(source, destination, Overwrite: true),
+			new DocumentFolderRenameRequest(source, destination) { Overwrite = true },
 			TestContext.CancellationToken
 		);
 
@@ -348,7 +358,7 @@ public sealed partial class DocumentStoreTests
 		await store.OpenAsync(Path.Combine(source, "a.txt"), s_openOptions, TestContext.CancellationToken);
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
-			new DocumentFolderRenameRequest(source, destination, Overwrite: true),
+			new DocumentFolderRenameRequest(source, destination) { Overwrite = true },
 			TestContext.CancellationToken
 		);
 

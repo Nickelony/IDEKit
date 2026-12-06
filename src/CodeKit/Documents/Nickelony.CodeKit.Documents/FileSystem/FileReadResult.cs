@@ -6,9 +6,9 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// Contains the content or the raw bytes captured while reading a path, together with the metadata of that read.
 /// </summary>
 /// <remarks>
-/// <see cref="ResolveContent"/> is the single way to obtain the text and the format to adopt, so a caller cannot read
-/// <see cref="Content"/> and miss <see cref="RawBytes"/>; a missing file has no on-disk format to adopt, so the caller
-/// supplies the fallback format for that case.
+/// A caller decodes a read through <see cref="ResolveContent"/>, which returns the text and the format to adopt, so it
+/// does not read <see cref="Content"/> and miss <see cref="RawBytes"/>; a missing file has no on-disk format to adopt,
+/// so the caller supplies the fallback format for that case.
 /// </remarks>
 public sealed class FileReadResult
 {
@@ -30,18 +30,20 @@ public sealed class FileReadResult
 
 	/// <summary>The result of a read of a path that exists as a folder instead of a file.</summary>
 	/// <remarks>
-	/// The result carries the missing-file stamp so a caller can reject the path instead of treating
-	/// it as a missing file, and sets <see cref="IsDirectory"/> so it can distinguish the two.
+	/// The result carries <see cref="FileStamp.Directory"/> and sets <see cref="IsDirectory"/>, so a caller rejects the
+	/// path instead of treating it as a missing file.
 	/// </remarks>
 	public static FileReadResult Directory { get; } =
-		new(content: string.Empty, fileFormat: default, onDiskStamp: FileStamp.Missing, rawBytes: null, isDirectory: true);
+		new(content: string.Empty, fileFormat: default, onDiskStamp: FileStamp.Directory, rawBytes: null, isDirectory: true);
 
 	/// <summary>Creates the result of a read that produced raw bytes.</summary>
+	/// <param name="rawBytes">The bytes that the read captured.</param>
+	/// <param name="onDiskStamp">The stamp captured while reading.</param>
 	/// <remarks>
 	/// <see cref="LocalDocumentFileSystem"/> uses this state for an existing file so the document store can apply
 	/// its selected no-BOM encoding. Callers resolve the text through <see cref="ResolveContent"/>.
 	/// </remarks>
-	public static FileReadResult FromBytes(FileStamp onDiskStamp, ReadOnlyMemory<byte> rawBytes) =>
+	public static FileReadResult FromBytes(ReadOnlyMemory<byte> rawBytes, FileStamp onDiskStamp) =>
 		new(content: string.Empty, fileFormat: default, onDiskStamp, rawBytes, isDirectory: false);
 
 	/// <summary>Creates the result of a read that already decoded the file content.</summary>

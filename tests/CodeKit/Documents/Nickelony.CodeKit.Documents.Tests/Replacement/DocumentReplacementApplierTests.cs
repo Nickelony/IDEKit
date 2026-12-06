@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Replacement;
@@ -22,7 +23,7 @@ public sealed class DocumentReplacementApplierTests
 		DocumentReplacementResult result = await applier.ApplyAsync([], TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
-		Assert.IsFalse(result.Changes.HasChanges);
+		Assert.IsEmpty(result.Changes);
 		Assert.IsEmpty(result.TargetResults);
 		Assert.AreEqual(0, result.PreparedOperationCount);
 	}
@@ -42,7 +43,7 @@ public sealed class DocumentReplacementApplierTests
 		DocumentReplacementResult result = await applier.ApplyAsync([target], TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
-		Assert.IsFalse(result.Changes.HasChanges);
+		Assert.IsEmpty(result.Changes);
 		Assert.AreEqual(0, replaceCount);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[0].Outcome);
 
@@ -82,9 +83,9 @@ public sealed class DocumentReplacementApplierTests
 		// the targets whose content actually differs.
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 		Assert.AreEqual(1, result.PreparedOperationCount);
-		Assert.AreEqual(0, result.TargetResults[0].PreparedOperationCount);
-		Assert.AreEqual(1, result.TargetResults[1].PreparedOperationCount);
-		Assert.HasCount(1, result.Changes.DocumentChanges);
+		Assert.IsFalse(result.TargetResults[0].HasPreparedOperation);
+		Assert.IsTrue(result.TargetResults[1].HasPreparedOperation);
+		Assert.HasCount(1, result.Changes);
 		Assert.HasCount(1, requests);
 	}
 
@@ -117,7 +118,7 @@ public sealed class DocumentReplacementApplierTests
 		DocumentReplacementResult result = await applier.ApplyAsync([first, second], TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
-		Assert.IsTrue(result.Changes.HasChanges);
+		Assert.IsNotEmpty(result.Changes);
 		Assert.HasCount(2, result.TargetResults);
 
 		Assert.AreSequenceEqual([Document("first.txt"), Document("second.txt")], [.. result.ChangedDocumentUris], SequenceOrder.InAnyOrder);
@@ -125,7 +126,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.HasCount(2, requests);
 		Assert.AreEqual("after", requests[0].Content);
 		Assert.AreEqual("new", requests[1].Content);
-		Assert.HasCount(2, result.Changes.DocumentChanges);
+		Assert.HasCount(2, result.Changes);
 
 		// The replacement delegate returns bumped snapshot versions, so the post-mutation version is
 		// reported instead of the caller's pre-mutation expected version (4).
@@ -159,8 +160,8 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(7, result.TargetResults[0].ObservedVersion);
 		Assert.IsEmpty(result.ChangedDocumentUris);
 		Assert.IsEmpty(result.UnknownDocumentUris);
-		Assert.IsFalse(result.Changes.HasChanges);
-		Assert.IsEmpty(result.Changes.DocumentChanges);
+		Assert.IsEmpty(result.Changes);
+		Assert.IsEmpty(result.Changes);
 	}
 
 	[TestMethod]
@@ -223,7 +224,7 @@ public sealed class DocumentReplacementApplierTests
 
 		// Both replacements were prepared; the unreached target still reports its prepared operation.
 		Assert.AreEqual(2, result.PreparedOperationCount);
-		Assert.AreEqual(1, result.TargetResults[1].PreparedOperationCount);
+		Assert.IsTrue(result.TargetResults[1].HasPreparedOperation);
 	}
 
 	[TestMethod]
@@ -279,9 +280,9 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
 		Assert.Contains(Document("first.txt"), [.. result.ChangedDocumentUris]);
 		Assert.IsEmpty(result.UnknownDocumentUris);
-		Assert.HasCount(1, result.Changes.DocumentChanges);
-		Assert.AreEqual("before", result.Changes.DocumentChanges[0].BeforeContent);
-		Assert.AreEqual("after", result.Changes.DocumentChanges[0].AfterContent);
+		Assert.HasCount(1, result.Changes);
+		Assert.AreEqual("before", result.Changes[0].BeforeContent);
+		Assert.AreEqual("after", result.Changes[0].AfterContent);
 	}
 
 	[TestMethod]
@@ -292,8 +293,11 @@ public sealed class DocumentReplacementApplierTests
 	}
 
 	[TestMethod]
-	public void Constructor_NullReplacerIsAnArgumentError() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentReplacementApplier(null!));
+	public void Constructor_NullDocumentsOrReplacerIsAnArgumentError()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentReplacementApplier(null!, (_, _) => throw new InvalidOperationException()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentReplacementApplier(new OptionsReader(), null!));
+	}
 
 	[TestMethod]
 	public void ApplyAsync_NullTargetEntryIsAnArgumentError()
@@ -390,7 +394,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.HasCount(2, requests);
 		Assert.AreEqual(4, requests[0].Identity.Version);
 		Assert.AreEqual(1, requests[1].Identity.Version);
-		Assert.HasCount(2, result.Changes.DocumentChanges);
+		Assert.HasCount(2, result.Changes);
 	}
 
 	[TestMethod]
@@ -421,7 +425,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(1, result.TargetResults[0].ObservedVersion);
 		Assert.AreEqual(1, result.TargetResults[1].ObservedVersion);
 		Assert.IsNull(result.TargetResults[1].Failure);
-		Assert.HasCount(1, result.Changes.DocumentChanges);
+		Assert.HasCount(1, result.Changes);
 	}
 
 	[TestMethod]
@@ -458,7 +462,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
-		Assert.HasCount(1, result.Changes.DocumentChanges);
+		Assert.HasCount(1, result.Changes);
 	}
 
 	[TestMethod]
@@ -501,7 +505,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[1].Outcome);
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetNotChanged, result.Failure?.Code);
-		Assert.HasCount(1, result.Changes.DocumentChanges);
+		Assert.HasCount(1, result.Changes);
 	}
 
 	[TestMethod]
@@ -546,8 +550,8 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
 		Assert.IsNull(result.TargetResults[1].ObservedVersion);
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetSkipped, result.TargetResults[1].Failure?.Code);
-		Assert.IsFalse(result.Changes.HasChanges);
-		Assert.IsEmpty(result.Changes.DocumentChanges);
+		Assert.IsEmpty(result.Changes);
+		Assert.IsEmpty(result.Changes);
 	}
 
 	[TestMethod]
@@ -600,7 +604,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(0, replaceCount);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[0].Outcome);
-		Assert.IsFalse(result.Changes.HasChanges);
+		Assert.IsEmpty(result.Changes);
 		Assert.IsEmpty(result.ChangedDocumentUris);
 		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
 	}
@@ -629,7 +633,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(0, replaceCount);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
-		Assert.IsFalse(result.Changes.HasChanges);
+		Assert.IsEmpty(result.Changes);
 	}
 
 	[TestMethod]
@@ -667,7 +671,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure!.Code);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
-		Assert.IsFalse(result.Changes.HasChanges);
+		Assert.IsEmpty(result.Changes);
 	}
 
 	[TestMethod]
@@ -709,9 +713,9 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 		Assert.HasCount(1, requests);
 		Assert.AreEqual(1, result.PreparedOperationCount);
-		Assert.HasCount(1, result.Changes.DocumentChanges);
-		Assert.AreEqual(TestSnapshots.FileFormat, result.Changes.DocumentChanges[0].BeforeFileFormat);
-		Assert.AreEqual(bomFormat, result.Changes.DocumentChanges[0].AfterFileFormat);
+		Assert.HasCount(1, result.Changes);
+		Assert.AreEqual(TestSnapshots.FileFormat, result.Changes[0].BeforeFileFormat);
+		Assert.AreEqual(bomFormat, result.Changes[0].AfterFileFormat);
 	}
 
 	[TestMethod]
@@ -780,6 +784,7 @@ public sealed class DocumentReplacementApplierTests
 		List<CancellationToken> tokens = [];
 
 		var applier = new DocumentReplacementApplier(
+			new OptionsReader(),
 			(request, cancellationToken) =>
 			{
 				tokens.Add(cancellationToken);
@@ -795,7 +800,7 @@ public sealed class DocumentReplacementApplierTests
 	[TestMethod]
 	public async Task ApplyAsync_ReplacementThatThrowsBeforeReturningATask_MarksUnknown()
 	{
-		var applier = new DocumentReplacementApplier((_, _) => throw new InvalidOperationException("Store unavailable."));
+		var applier = new DocumentReplacementApplier(new OptionsReader(), (_, _) => throw new InvalidOperationException("Store unavailable."));
 
 		DocumentReplacementResult result = await applier.ApplyAsync([CreateTarget("first.txt", "before", "after")], TestContext.CancellationToken);
 
@@ -810,6 +815,7 @@ public sealed class DocumentReplacementApplierTests
 		List<DocumentReplaceRequest> requests = [];
 
 		var applier = new DocumentReplacementApplier(
+			new OptionsReader(),
 			(request, _) =>
 			{
 				requests.Add(request);
@@ -853,6 +859,7 @@ public sealed class DocumentReplacementApplierTests
 		int requestCount = 0;
 
 		var applier = new DocumentReplacementApplier(
+			new OptionsReader(),
 			(_, _) =>
 			{
 				requestCount++;
@@ -885,6 +892,7 @@ public sealed class DocumentReplacementApplierTests
 		int requestCount = 0;
 
 		var applier = new DocumentReplacementApplier(
+			new OptionsReader(),
 			async (request, cancellationToken) =>
 			{
 				if (++requestCount == 2)
@@ -919,6 +927,7 @@ public sealed class DocumentReplacementApplierTests
 		using var cancellation = new CancellationTokenSource();
 
 		var applier = new DocumentReplacementApplier(
+			new OptionsReader(),
 			async (_, cancellationToken) =>
 			{
 				await cancellation.CancelAsync();
@@ -940,6 +949,7 @@ public sealed class DocumentReplacementApplierTests
 		int requestCount = 0;
 
 		var applier = new DocumentReplacementApplier(
+			new OptionsReader(),
 			(request, _) =>
 				Task.FromResult(
 					Reached(
@@ -972,6 +982,7 @@ public sealed class DocumentReplacementApplierTests
 	public async Task ApplyAsync_TheDelegateReportsACanceledMutationBeforeAnyChange_TheResultIsCanceled()
 	{
 		var applier = new DocumentReplacementApplier(
+			new OptionsReader(),
 			(request, _) => Task.FromResult(Reached(new DocumentMutationResult(DocumentMutationOutcome.Canceled, request.Identity, null)))
 		);
 
@@ -979,7 +990,7 @@ public sealed class DocumentReplacementApplierTests
 
 		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[0].Outcome);
-		Assert.IsFalse(result.Changes.HasChanges);
+		Assert.IsEmpty(result.Changes);
 	}
 
 	[TestMethod]
@@ -990,6 +1001,7 @@ public sealed class DocumentReplacementApplierTests
 		var thrown = new OperationCanceledException(cancellation.Token);
 
 		var applier = new DocumentReplacementApplier(
+			new OptionsReader(),
 			(_, _) =>
 			{
 				cancellation.Cancel();
@@ -1011,7 +1023,7 @@ public sealed class DocumentReplacementApplierTests
 			result.TargetResults.Select(target => target.Outcome)
 		);
 
-		Assert.IsFalse(result.Changes.HasChanges);
+		Assert.IsEmpty(result.Changes);
 	}
 
 	[TestMethod]
@@ -1021,6 +1033,7 @@ public sealed class DocumentReplacementApplierTests
 		await other.CancelAsync();
 
 		var applier = new DocumentReplacementApplier(
+			new OptionsReader(),
 			(_, _) => Task.FromException<DocumentReplacementAttemptResult>(new OperationCanceledException(other.Token))
 		);
 
@@ -1069,16 +1082,32 @@ public sealed class DocumentReplacementApplierTests
 	{
 		// Each replacement completes after a yield, so the applier never depends on a replacement that completes synchronously.
 		return new DocumentReplacementApplier(
+			new OptionsReader(options),
 			async (request, _) =>
 			{
 				await Task.Yield();
 				return Reached(replace(request));
 			},
 
-			options,
 			new DocumentReplacementApplierOptions { ContinueOnFailure = continueOnFailure }
 		);
 	}
 
 	public required TestContext TestContext { get; set; }
+
+	// Answers only the options, which is all the applier asks of the documents it replaces through.
+	private sealed class OptionsReader(DocumentStoreOptions? options = null) : IDocumentReader
+	{
+		public DocumentStoreOptions Options => options ?? DocumentStoreOptions.Default;
+
+		public IReadOnlyList<DocumentSnapshot> GetSnapshots() => [];
+
+		public IReadOnlyList<DocumentSnapshot> GetSnapshotsUnderFolder(string? folderPath) => [];
+
+		public bool TryGetSnapshot(DocumentUri? documentUri, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
+		{
+			snapshot = null;
+			return false;
+		}
+	}
 }

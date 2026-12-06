@@ -543,7 +543,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		FileReadResult result = await fileSystem.ReadAsync(directoryPath, CancellationToken.None);
 
 		Assert.IsTrue(result.IsDirectory);
-		Assert.AreEqual(FileStamp.Missing, result.OnDiskStamp);
+		Assert.AreEqual(FileStamp.Directory, result.OnDiskStamp);
 		Assert.AreEqual(string.Empty, result.Content);
 	}
 

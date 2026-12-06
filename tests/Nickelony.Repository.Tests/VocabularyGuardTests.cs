@@ -376,7 +376,6 @@ public sealed class VocabularyGuardTests
 				"Calls",
 				"Candidate",
 				"Change",
-				"Changes",
 				"Chord",
 				"Claim",
 				"Closing",

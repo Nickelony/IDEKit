@@ -46,7 +46,7 @@ internal static class FileStampReader
 		}
 
 		FileStamp stamp = CreateStampFromBytes(path, bytes, contentHash, cancellationToken);
-		return FileReadResult.FromBytes(stamp, bytes);
+		return FileReadResult.FromBytes(bytes, stamp);
 	}
 
 	internal static async Task<FileStamp> CaptureAsync(string path, CancellationToken cancellationToken)

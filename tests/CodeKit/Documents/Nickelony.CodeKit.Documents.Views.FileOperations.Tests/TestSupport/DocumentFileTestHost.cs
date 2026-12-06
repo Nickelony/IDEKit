@@ -44,7 +44,7 @@ internal sealed class DocumentFileTestHost : IAsyncDisposable
 	{
 		DocumentViewCoordinatorOpenResult opened = view is null
 			? await Coordinator.OpenAsync(path)
-			: await Coordinator.OpenWithViewAsync(path, options: null, view);
+			: await Coordinator.OpenWithViewAsync(path, view);
 
 		return opened.Snapshot ?? throw new InvalidOperationException($"The document of {path} did not open: {opened.Outcome}.");
 	}

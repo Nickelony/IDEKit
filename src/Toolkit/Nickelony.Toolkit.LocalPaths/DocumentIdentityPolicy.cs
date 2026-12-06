@@ -57,6 +57,24 @@ public sealed record DocumentIdentityPolicy
 	/// <summary>The comparer that implements the policy, which is the same instance on every access.</summary>
 	public DocumentUriComparer Comparer => _comparer;
 
+	/// <summary>Returns the key that names the document a URI names under this policy.</summary>
+	/// <param name="documentUri">The URI to name.</param>
+	/// <returns>
+	/// A key that is the same for every spelling of a document that the policy treats as one, and differs between
+	/// documents. A <c>file</c> URI keys its path under the case rule of the innermost declared volume that contains
+	/// it, and every other scheme keys its ordinal text.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The key is the one that <see cref="Comparer"/> compares, so a host that hashes it, as a store that keeps one
+	/// file per document does, names two spellings of a document alike. The key is text for that use, not a URI or a path.
+	/// </remarks>
+	public string GetIdentityKey(DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+		return _comparer.GetKey(documentUri);
+	}
+
 	/// <summary>
 	/// Determines whether two policies have the same <see cref="DefaultPathComparison"/> and the same
 	/// <see cref="VolumePathComparisons"/> by content.

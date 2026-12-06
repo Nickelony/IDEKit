@@ -192,9 +192,11 @@ public sealed class DocumentStoreSoakTests
 								new DocumentRenameRequest(
 									Identity: toRename.Identity,
 									ExpectedOnDiskStamp: toRename.OnDiskStamp,
-									DestinationPath: AnyPath(),
-									Overwrite: random.Next(3) == 0
+									DestinationPath: AnyPath()
 								)
+								{
+									Overwrite = random.Next(3) == 0,
+								}
 							);
 
 							log.Observe(renamed.Snapshot);
@@ -229,7 +231,7 @@ public sealed class DocumentStoreSoakTests
 							string onto = favorFreeDestinations ? FreeFolder() ?? AnyFolder() : AnyFolder();
 
 							DocumentFolderRenameResult folderRenamed = await store.RenameFolderAsync(
-								new DocumentFolderRenameRequest(from, onto, Overwrite: random.Next(3) == 0)
+								new DocumentFolderRenameRequest(from, onto) { Overwrite = random.Next(3) == 0 }
 							);
 
 							foreach (DocumentSnapshot moved in folderRenamed.Snapshots)

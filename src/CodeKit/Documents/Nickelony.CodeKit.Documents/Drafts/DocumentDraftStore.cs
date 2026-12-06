@@ -29,8 +29,9 @@ namespace Nickelony.CodeKit.Documents.Drafts;
 /// <item><description>The store creates the folder when it writes the first draft.</description></item>
 /// <item>
 /// <description>
-/// A draft is named for a hash of its document URI, so each document has one file, and a write replaces
-/// its earlier draft.
+/// A draft is named for a hash of the identity key of its document under the identity policy of the documents the store
+/// serves, so every spelling that the policy treats as one document shares one file, and a write replaces its earlier
+/// draft. A draft keeps the URI as the document had it, and <see cref="ReadAllAsync"/> returns that spelling.
 /// </description>
 /// </item>
 /// </list>
@@ -45,24 +46,32 @@ public sealed class DocumentDraftStore
 {
 	private const string DraftFileSuffix = ".draft.json";
 
+	private readonly DocumentIdentityPolicy _identityPolicy;
 	private readonly string _folderPath;
 	private readonly AtomicFileWriter _writer;
 
-	/// <summary>Creates a store that keeps the drafts in the folder at <paramref name="folderPath"/>.</summary>
+	/// <summary>Creates a store that keeps the drafts of the documents of a reader in the folder at <paramref name="folderPath"/>.</summary>
+	/// <param name="documents">
+	/// The documents the drafts belong to, whose <see cref="IDocumentReader.Options"/> identity policy decides which
+	/// spellings of a URI share a draft.
+	/// </param>
 	/// <param name="folderPath">The absolute path of the folder that holds the drafts.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documents"/> or <paramref name="folderPath"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="folderPath"/> is blank or not an absolute path.</exception>
-	public DocumentDraftStore(string folderPath)
-		: this(folderPath, new AtomicFileWriter()) { }
+	public DocumentDraftStore(IDocumentReader documents, string folderPath)
+		: this(documents ?? throw new ArgumentNullException(nameof(documents)), folderPath, new AtomicFileWriter()) { }
 
 	// The writer is the seam that lets a test fail a write without a full disk.
-	internal DocumentDraftStore(string folderPath, AtomicFileWriter writer)
+	internal DocumentDraftStore(IDocumentReader documents, string folderPath, AtomicFileWriter writer)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
 
 		if (!Path.IsPathFullyQualified(folderPath))
 			throw new ArgumentException("The folder path must be absolute.", nameof(folderPath));
 
+		_identityPolicy = documents.Options.IdentityPolicy;
 		_folderPath = Path.GetFullPath(folderPath);
 		_writer = writer;
 	}
@@ -128,6 +137,11 @@ public sealed class DocumentDraftStore
 	/// with the <see cref="DocumentOperationFailureCodes.DeleteFailed"/> code.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The returned task may complete synchronously, so a caller assumes neither a completed task nor a run off the
+	/// calling thread. The draft that goes is the one of every spelling of the URI that the identity policy treats
+	/// as the same document.
+	/// </remarks>
 	public Task<DocumentDraftResult> DeleteAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
@@ -227,8 +241,12 @@ public sealed class DocumentDraftStore
 		}
 	}
 
-	private string GetDraftPath(DocumentUri documentUri) =>
-		Path.Combine(_folderPath, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(documentUri.ToString())))[..32] + DraftFileSuffix);
+	private string GetDraftPath(DocumentUri documentUri)
+	{
+		byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(_identityPolicy.GetIdentityKey(documentUri)));
+
+		return Path.Combine(_folderPath, Convert.ToHexString(hash)[..32] + DraftFileSuffix);
+	}
 
 	private static DocumentDraftResult Failed(string code, Exception? exception) =>
 		new(DocumentDraftOutcome.Failed, new DocumentOperationFailure(code, exception?.Message ?? "The draft file could not be written.", exception));

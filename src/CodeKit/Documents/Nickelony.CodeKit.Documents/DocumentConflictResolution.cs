@@ -4,13 +4,20 @@ using Nickelony.CodeKit.Documents.FileSystem;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Selects the source of truth when logical content conflicts with disk content.</summary>
+/// <remarks>
+/// The default value, <see cref="Unknown"/>, is no choice, so a request built without a mode never discards unsaved text.
+/// The store rejects it with an <see cref="ArgumentOutOfRangeException"/>, as it rejects any undefined value.
+/// </remarks>
 public enum DocumentConflictResolutionMode
 {
+	/// <summary>No mode was chosen; the store rejects it.</summary>
+	Unknown = 0,
+
 	/// <summary>Resolve with the content currently on disk.</summary>
-	ResolveWithDisk,
+	ResolveWithDisk = 1,
 
 	/// <summary>Resolve by keeping the logical document content and writing it to disk.</summary>
-	ResolveWithLogical,
+	ResolveWithLogical = 2,
 }
 
 /// <summary>Requests resolution of an external document conflict.</summary>
@@ -19,6 +26,10 @@ public enum DocumentConflictResolutionMode
 /// The disk stamp that caused the conflict; it is revalidated before the resolution is applied.
 /// </param>
 /// <param name="Mode">The source of truth to use when resolving the conflict.</param>
+/// <remarks>
+/// A later member arrives as an optional init-only property beside the positional ones, so positional
+/// construction and deconstruction keep compiling.
+/// </remarks>
 public sealed record DocumentConflictResolutionRequest(
 	DocumentRequestIdentity Identity,
 	FileStamp ObservedOnDiskStamp,
