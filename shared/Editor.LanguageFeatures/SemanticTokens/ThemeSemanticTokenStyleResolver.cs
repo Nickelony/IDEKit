@@ -82,7 +82,12 @@ public sealed class ThemeSemanticTokenStyleResolver : ISemanticTokenStyleResolve
 
 	/// <summary>The language of the styled documents, or <see langword="null"/> when it is not known.</summary>
 	/// <remarks>
+	/// <para>
 	/// A rule of the set that names a language never matches while the language is <see langword="null"/>.
+	/// </para>
+	/// <para>
+	/// The assignment takes effect when the text view next draws a line, so the host redraws the text view.
+	/// </para>
 	/// </remarks>
 	public string? LanguageId { get; set; }
 

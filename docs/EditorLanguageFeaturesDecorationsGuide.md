@@ -13,8 +13,9 @@ because the colorizer registers no event handlers.
 A host with a color theme of Visual Studio Code needs no resolver of its own: `ThemeSemanticTokenStyleResolver`
 resolves each token through the `SemanticTokenStyleSet` of `ColorTheme.SemanticTokenStyles`, converts the result to the
 brush and the decorations of the engine, and shares one brush among the tokens that resolve alike. Assign the
-`Styles` of the next theme and redraw the text view to switch themes, and set `LanguageId` for the rules that name
-a language. A token that no rule styles resolves to a style without formatting, so the TextMate colors show through.
+`Styles` of the next theme to switch themes, and set `LanguageId` for the rules that name a language. Either
+assignment takes effect when the view next draws a line, so the host redraws the text view after it. A token that no
+rule styles resolves to a style without formatting, so the TextMate colors show through.
 
 A host that colors the tokens of a source creates the whole wiring with
 `SemanticTokensControllerFactory.Create`, which adds a colorizer to the text area's view and subscribes it to
