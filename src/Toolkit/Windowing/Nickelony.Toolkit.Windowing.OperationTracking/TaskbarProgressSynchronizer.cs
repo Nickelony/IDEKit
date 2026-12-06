@@ -17,6 +17,10 @@ namespace Nickelony.Toolkit.Windowing.OperationTracking;
 /// the synchronizer on the user interface thread, because the shell's taskbar list is single-threaded.
 /// Disposing it stops the mirroring and clears the progress it showed.
 /// </para>
+/// <para>
+/// The caller keeps the ownership of the <see cref="TaskbarProgressHandle"/> and disposes it after the synchronizer;
+/// disposing the synchronizer never disposes the handle.
+/// </para>
 /// </remarks>
 public sealed class TaskbarProgressSynchronizer : IDisposable
 {
@@ -32,7 +36,8 @@ public sealed class TaskbarProgressSynchronizer : IDisposable
 	/// <summary>Starts to mirror the running operations of a tracker, and shows the ones that run now.</summary>
 	/// <param name="tracker">The tracker whose running operations the button shows.</param>
 	/// <param name="taskbar">
-	/// The progress of the taskbar button, which the synchronizer drives until it is disposed.
+	/// The progress of the taskbar button, which the synchronizer drives until it is disposed. The caller keeps the
+	/// ownership of the handle and disposes it after the synchronizer; <see cref="Dispose"/> never disposes it.
 	/// </param>
 	/// <param name="dispatcher">The dispatcher of the user interface, which every update of the button runs on.</param>
 	/// <exception cref="ArgumentNullException">

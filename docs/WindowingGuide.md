@@ -198,6 +198,8 @@ using var synchronizer = new TaskbarProgressSynchronizer(tracker, progress, disp
   and the refresh reads the operations that run then, so a high rate of reports costs one call per turn of the
   dispatcher.
 - **The synchronizer lives on the UI thread.** Disposing it stops the mirroring and clears the progress it showed.
+- **The caller owns the handle.** `TaskbarProgressSynchronizer` never disposes the `TaskbarProgressHandle` that it drives, so the
+  host disposes the handle after the synchronizer.
 
 ## Which processes hold a file
 
