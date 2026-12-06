@@ -120,8 +120,9 @@ public sealed record ProcessRunnerOptions
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// A canceled or timed-out run ends the process tree on Windows whatever this option says, so the option matters
-	/// for a run whose process exits normally, which otherwise leaves its descendants running.
+	/// A canceled or timed-out run ends the process tree whatever this option says, so the option matters for a run
+	/// whose process exits normally, which otherwise leaves its descendants running. On Linux and macOS the run ends
+	/// the descendants that existed when it asked the process to stop, and that end is untested there.
 	/// </para>
 	/// <para>
 	/// A detached descendant can outlive the run and keep the redirected pipes open,

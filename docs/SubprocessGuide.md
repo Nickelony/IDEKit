@@ -99,9 +99,9 @@ run, and a shell launch cannot redirect the input, so the runner rejects it.
 ## Ending descendants with a run
 
 A tool can start a descendant that outlives it and keeps the redirected pipes open, so the run reports its output as
-unavailable and the descendant runs on. A canceled or timed-out run ends the process tree on Windows by default, as "Stopping a run"
-describes, and a run whose process exits normally leaves its descendants running unless
-`ProcessRunnerOptions.KillDescendantsWithRun` is set:
+unavailable and the descendant runs on. A canceled or timed-out run ends the process tree by default, as
+[Stopping a run](#stopping-a-run) describes, and a run whose process exits normally leaves its descendants running
+unless `ProcessRunnerOptions.KillDescendantsWithRun` is set:
 
 ```csharp
 var runner = new ProcessRunner(new ProcessRunnerOptions { KillDescendantsWithRun = true });
@@ -168,9 +168,9 @@ does not terminate the process. `ProcessRunner` implements `IProcessLauncher` be
 that only waits for an outcome types against `IProcessRunner` and its fake needs no handle.
 
 A fake writes `RunAsync` alone: `Run` has a default body that blocks the calling thread on it, and `ProcessRunner`
-implements `Run` itself. An implementation whose `RunAsync` resumes on the context of the caller, such as an `await` without
-`ConfigureAwait(false)`, deadlocks when `Run` is called on a UI thread through that body, so a decorator forwards `Run` to
-the `Run` of the runner it wraps.
+implements `Run` itself. An implementation whose `RunAsync` resumes on the context of the caller, such as an `await`
+without `ConfigureAwait(false)`, deadlocks when `Run` is called on a UI thread through that body, so a decorator
+forwards `Run` to the `Run` of the runner it wraps.
 
 ## Ending a child with its parent
 
