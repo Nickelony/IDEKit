@@ -44,13 +44,7 @@ public sealed class FolderCycleGuardTests
 	private static readonly string[] s_splitFolders = [ClientProject + "/Connection", ProviderProject + "/Watching"];
 
 	// A group of folders that depend on each other, keyed "{project below Nickelony}: {folders in alphabetical order}".
-	private static readonly AllowList s_knownCycles = new(
-		"folder cycles",
-		(
-			"Lsp.Provider: (root), ClientCapabilities",
-			"The capabilities builder reads the workspace-edit settings of the provider options that the root holds, and the profile and the client specification of the root name the builder and its options."
-		)
-	);
+	private static readonly AllowList s_knownCycles = new("folder cycles");
 
 	// A package whose source sits at the package root, so it has no folder graph, keyed by the project name.
 	private static readonly AllowList s_packagesWithoutFolders = new(
