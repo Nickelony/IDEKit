@@ -79,7 +79,9 @@ the font of the editor, so the first open measures the font that the open popup 
 
 All numeric options are validated. The popup frame takes its colors and border from the
 `LanguageFeaturesResourceKeys` keys that start with `CompletionPresenterPopup`. A switch of the theme variant
-therefore restyles an open popup, and a host overrides a key to change the frame.
+therefore restyles an open popup, and a host overrides a key to change the frame. The row under the pointer takes
+`CompletionPresenterRowBackgroundHover` unless it is selected. The key is transparent by default, so a host that
+wants a hover that the platform theme does not draw gives it a color.
 
 `ConfigurePopup` runs before the presenter sizes the popup, on every open and on every in-place refresh. An
 item template, a font or a border that the hook sets therefore reaches the width. A host that needs an exact

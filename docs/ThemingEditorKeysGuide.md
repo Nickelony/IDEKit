@@ -35,8 +35,10 @@ The Avalonia popup adds the style classes `CompletionPresenterPopupStyleClass` t
 `CompletionPresenterTooltipStyleClass` to the tooltip.
 
 The keys that start with `CompletionPresenterPopup` give the frame its colors and border, and
-`CompletionPresenterTooltip` gives the tooltip its colors, border and padding. The side and the offset of the
-tooltip are the options `TooltipPlacement` and `TooltipHorizontalOffset` of `CompletionPresentationOptions`,
+`CompletionPresenterTooltip` gives the tooltip its colors, border and padding. `CompletionPresenterRowBackgroundHover`
+gives the row of the list under the pointer a background, which a selected row does not take. It is transparent by
+default, so a row shows the hover that the platform theme draws until a host gives the key a color. The side and the
+offset of the tooltip are the options `TooltipPlacement` and `TooltipHorizontalOffset` of `CompletionPresentationOptions`,
 because they decide layout.
 
 The code-action menu does the same with the keys that start with `CodeActionPresenterMenu`, the keyed style

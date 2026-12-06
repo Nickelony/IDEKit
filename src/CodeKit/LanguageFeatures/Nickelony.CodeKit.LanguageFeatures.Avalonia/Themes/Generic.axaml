@@ -31,6 +31,10 @@
 		<Setter Property="BorderThickness" Value="{DynamicResource CompletionPresenterPopupBorderThickness}" />
 	</Style>
 
+	<Style Selector="ae|CompletionList.nickelony-completion-popup ListBoxItem:pointerover:not(:selected)">
+		<Setter Property="Background" Value="{DynamicResource CompletionPresenterRowBackgroundHover}" />
+	</Style>
+
 	<Style Selector="ToolTip.nickelony-completion-tooltip">
 		<Setter Property="Background" Value="{DynamicResource CompletionPresenterTooltipBackground}" />
 		<Setter Property="Foreground" Value="{DynamicResource CompletionPresenterTooltipForeground}" />

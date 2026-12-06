@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -49,6 +50,58 @@ public sealed partial class CompletionPresenterPopupTests
 					double rightEdge = description.TranslatePoint(new Point(description.Bounds.Width, 0), container)!.Value.X;
 
 					Assert.AreEqual(container.Bounds.Width - container.Padding.Right - description.Margin.Right, rightEdge, delta: 1.0);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void CompletionRow_UnderThePointer_TakesTheHoverKey_UnlessItIsSelected()
+	{
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CreateHostedController();
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					var hover = new SolidColorBrush(Color.FromRgb(0x2A, 0x2D, 0x2E));
+
+					hosted.HostWindow.Resources[LanguageFeaturesResourceKeys.CompletionPresenterRowBackgroundHover] = hover;
+
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(new CompletionItem("print"))], TextRange.FromBounds(0, 5)));
+
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
+
+					ListBox listBox = completionPopup.CompletionList.ListBox;
+
+					completionPopup.CompletionList.UpdateLayout();
+					DispatcherTestHelpers.PumpUntil(() => listBox.ContainerFromIndex(0) is not null);
+					completionPopup.CompletionList.UpdateLayout();
+
+					var container = (ListBoxItem)listBox.ContainerFromIndex(0)!;
+					var classes = (IPseudoClasses)container.Classes;
+
+					// The style makes an immutable copy of the brush, so the rows are compared by color.
+					Assert.AreNotEqual(hover.Color, (container.Background as ISolidColorBrush)?.Color);
+
+					classes.Set(":selected", false);
+					classes.Set(":pointerover", true);
+
+					Assert.AreEqual(hover.Color, (container.Background as ISolidColorBrush)?.Color);
+
+					// The selection of the row is drawn by the theme of the list, so the hover leaves a selected row alone.
+					classes.Set(":selected", true);
+
+					Assert.AreNotEqual(hover.Color, (container.Background as ISolidColorBrush)?.Color);
+
+					classes.Set(":selected", false);
+					classes.Set(":pointerover", false);
+
+					Assert.AreNotEqual(hover.Color, (container.Background as ISolidColorBrush)?.Color);
 				}
 			}
 		}
