@@ -204,7 +204,8 @@ alone is larger.
   first run in turn. A call of a history that no run of the flow holds, and whose next entry spans none that a run
   holds, is no re-entry and runs. A flow that does not carry the execution context, such as a task started under
   `ExecutionContext.SuppressFlow()`, is not inside the run and queues behind it, which is how a host asks for an
-  undo to follow the current one. A flow that outlives the run is not inside it either. `Changed` of the history
+  undo to follow the current one. A flow that outlives the run is not inside it either, but a flow that a run left
+  behind after it ended still belongs to the run that started it while that run lasts. `Changed` of the history
   that the run moved is raised after the lanes were released, so an undo that its handler starts is a run of its own.
 - **A record from outside is held while a run is in flight on its history** and applies when the run ends. A record
   made in the async flow of the run belongs to the running entry and adds no step, and

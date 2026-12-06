@@ -204,6 +204,69 @@ public sealed class UndoReentryTests
 	}
 
 	[TestMethod]
+	public async Task ACallOfAFlowThatAnEndedInnerRunLeftBehind_IsRefusedWhileTheRunThatStartedTheInnerRunLasts()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory first = tracker.CreateHistory("first");
+		UndoHistory second = tracker.CreateHistory("second");
+
+		TaskCompletionSource innerRunEnded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		Task<UndoResult>? leftBehind = null;
+		UndoResult? fromLeftBehind = null;
+
+		second.Record(
+			UndoEntryFactory.Create(
+				"second step",
+
+				cancellationToken =>
+				{
+					// The task carries the marker of the inner run, which has ended when the task calls the first history.
+					leftBehind = Task.Run(
+						async () =>
+						{
+							await innerRunEnded.Task.WaitAsync(s_timeout, cancellationToken);
+							return await first.UndoAsync(cancellationToken);
+						},
+
+						cancellationToken
+					);
+
+					return ValueTask.CompletedTask;
+				},
+
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		first.Record(
+			UndoEntryFactory.Create(
+				"first step",
+
+				async cancellationToken =>
+				{
+					_ = await second.UndoAsync(cancellationToken);
+
+					innerRunEnded.SetResult();
+
+					if (leftBehind is not null)
+						fromLeftBehind = await AnswerOrNullAsync(new ValueTask<UndoResult>(leftBehind));
+				},
+
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		UndoResult outer = await first.UndoAsync(Token);
+
+		Assert.IsNotNull(fromLeftBehind, "The call of the flow waited for the lane of the first run, which waits for it.");
+		Assert.AreEqual(UndoOutcome.Refused, fromLeftBehind.Outcome);
+
+		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
+		Assert.IsFalse(first.CanUndo || second.CanUndo);
+	}
+
+	[TestMethod]
 	[DataRow("undo", DisplayName = "an undo whose newest entry spans a held history")]
 	[DataRow("undo here only", DisplayName = "an undo here only whose newest entry spans a held history")]
 	[DataRow("redo", DisplayName = "a redo whose newest entry spans a held history")]
