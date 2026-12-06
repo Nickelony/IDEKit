@@ -69,6 +69,7 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 	/// An optional predicate that receives the document and the line before the line being indented,
 	/// and decides whether smart indentation applies to that line; returning <see langword="false"/> gives the line
 	/// <see cref="EnterAction.None"/>, without asking the policy. If omitted, smart indentation is enabled.
+	/// It runs on the thread of the editor, while a line is indented.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="options"/> or <paramref name="policy"/> is <see langword="null"/>.

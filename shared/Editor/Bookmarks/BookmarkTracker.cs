@@ -83,7 +83,8 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <param name="getDocument">
 	/// Provides the editor's <see cref="TextDocument"/> used for bookmark operations,
 	/// or <see langword="null"/> when no document is current; reads report the absence of bookmarks in that state
-	/// instead of throwing.
+	/// instead of throwing. It runs on the thread of the editor, inside a render pass when a margin reads the marked
+	/// lines and from the members of the tracker, so it answers from data it holds and does not wait.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="getDocument"/> is <see langword="null"/>.
