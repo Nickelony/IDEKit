@@ -51,6 +51,22 @@ public sealed class FileOperationServiceTests
 	}
 
 	[TestMethod]
+	public async Task TheOperations_WithANullArgument_ThrowArgumentNullException()
+	{
+		FileOperationService service = CreateService();
+
+		// Four members throw at the call and TransferAsync faults its task, which an awaiting caller cannot tell apart.
+		_ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () => await service.CreateAsync(null!, "a.txt", isFolder: false));
+		_ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () => await service.CreateAsync(_tree.Root, null!, isFolder: false));
+		_ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () => await service.RenameAsync(null!, "b.txt"));
+		_ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () => await service.RenameAsync(_tree.Root, null!));
+		_ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () => await service.TransferAsync(null!, _tree.Root, FileTransferMode.Copy));
+		_ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () => await service.TransferAsync([], null!, FileTransferMode.Copy));
+		_ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () => await service.DeleteAsync(null!));
+		_ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () => await service.DeletePermanentlyAsync(null!));
+	}
+
+	[TestMethod]
 	public async Task UndoAsync_OfACreation_RemovesTheCreatedItemsAndRedoCreatesThemAgain()
 	{
 		FileOperationService service = CreateService();

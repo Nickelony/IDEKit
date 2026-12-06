@@ -154,9 +154,16 @@ public static class LocalPath
 	/// <paramref name="normalizedPath"/> or <paramref name="normalizedFolder"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// A sibling that shares a name prefix with the folder is not beneath it. Both arguments must be normalized:
 	/// a path that spells a separator with the alternate character, where the platform has one, does not continue
 	/// the folder.
+	/// </para>
+	/// <para>
+	/// The policy applies one case rule to the whole path. A host whose folders lie on volumes with different rules
+	/// uses <see cref="DocumentUriComparer.IsFolderOrDescendant"/>, which applies the rule of the volume
+	/// that holds each part.
+	/// </para>
 	/// </remarks>
 	public static bool IsFolderOrDescendant(string normalizedPath, string normalizedFolder, LocalPathComparisonPolicy pathComparison)
 	{
@@ -325,9 +332,16 @@ public static class LocalPath
 	/// <paramref name="normalizedPath"/> or <paramref name="normalizedFolder"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// The policy decides which paths lie beneath the folder,
 	/// whereas <see cref="Path.GetRelativePath(string, string)"/> compares ordinally on a Unix-like system and walks
 	/// up with <c>..</c> instead of reporting a path outside. The remainder keeps the casing of the path.
+	/// </para>
+	/// <para>
+	/// The policy applies one case rule to the whole path. A host whose folders lie on volumes with different rules
+	/// uses <see cref="DocumentUriComparer.TryGetRelativePath"/>, which applies the rule of the volume
+	/// that holds each part.
+	/// </para>
 	/// </remarks>
 	public static bool TryGetRelativePath(
 		string normalizedPath,

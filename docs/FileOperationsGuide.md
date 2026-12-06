@@ -27,6 +27,14 @@ await service.History.UndoAsync();
 - **A plan comes first.** `FileOperationPlanner` returns a `FileOperationPlan`, the steps of an operation or the
   reason it is refused, reading the disk and changing nothing. `FileOperationService` carries the steps out one at a
   time and stops at the first that fails, is refused or is canceled.
+- **Planning runs on the calling thread, and the steps run on a pool thread.** The folder listings of a plan and of the
+  conflict check run on the thread of the caller before the first await, so a slow or remote file system blocks the
+  caller there, and a conflict resolver may show a dialog. The steps, the participants and the trash run on a pool
+  thread.
+- **A plan is made at the call, before the operation waits for its turn.** A service runs one operation at a time,
+  so an operation that waited runs the plan it made then: a step that an earlier operation made impossible fails,
+  such as the creation of a file that the operation before it created, and a delete takes what the folder holds
+  when it runs.
 - **A refusal or a warning is a `FileOperationIssue`.** Its severity is `Error` when the plan has no steps and
   `Warning` when the plan runs and the user should read the message, such as a nested file that kept its name.
 - **A creation follows the syntax of code editors.** `a/b/c.txt` creates the folders that are missing and the file,
@@ -53,6 +61,10 @@ overwrite or cancel. Two items of one name never overwrite each other: the secon
 With no resolver, every conflict keeps both. Overwrite replaces a folder as a whole for a copy and for a move alike: a
 file of the old folder that the new one lacks is gone. A keep-both name appends " copy" to the whole name of a folder,
 so `my.folder` becomes `my.folder copy`, and puts it before the extension of a file.
+
+A host that asks the user once for all the conflicts passes a `SingleAnswerConflictResolver` with the callback that
+shows the question. The resolver gives every conflict that answer, so the list never has the wrong length, which would
+cancel the operation without a word. A host that answers each conflict on its own implements `IFileConflictResolver`.
 
 ## When a step fails
 
@@ -102,7 +114,14 @@ rows nest.
 
 An `IFileOperationParticipant` sees each step before and after it runs and can refuse it. An editor host keeps open
 documents in step with a rename and keeps unsaved ones from a delete, and the package knows no store. The members run
-on a pool thread, one step at a time, in the order of registration.
+on a pool thread, one step at a time, in the order of registration. A service runs one operation at a time, and the undo
+and the redo of its entries wait for it too, so a participant is called by one operation at a time and needs no lock
+for that. It does not start an operation, an undo or a redo of the same service and wait for it, because the call
+would wait for the run the participant is in: the service throws `InvalidOperationException` for an operation
+and refuses an undo or a redo, which keeps its entry. A handler of `UndoHistory.Changed` that the record of an entry
+raises runs inside the run too, so the same holds there. A host that wants an operation to follow the current
+one without waiting for it starts it where the execution context does not flow,
+such as in `Task.Run` under `ExecutionContext.SuppressFlow`.
 `Nickelony.CodeKit.Documents.Views.FileOperations` supplies the participant and the file system for a host with a
 `Nickelony.CodeKit.Documents` store: a move or a delete goes through the view coordinator, so the document is re-keyed
 and its views follow or close, and a delete that would lose unsaved text, edits that a view has not published
@@ -117,6 +136,41 @@ leaves that to a host that implements `IFileTrash` over it. The [recycle bin gui
 send to the recycle bin of Windows that such a host can use, with the path of the item in the bin as the token. A
 participant sees a trashed delete as a `Delete` step with `ToTrash` set, and its undo as a `Restore` step.
 
+A host that sends a delete to the recycle bin but has no restore does not implement `IFileTrash` with a `CanRestore`
+that answers `false`, because the service then records an undo that only reports the item gone. It derives from
+`WritableFileTreeFileSystemDecorator`, which forwards every member of `IWritableFileTreeFileSystem` to an inner file
+system, overrides `Delete`, and gives the service no trash:
+
+```csharp
+[SupportedOSPlatform("windows")]
+sealed class RecycleBinFileSystem(IWritableFileTreeFileSystem inner) : WritableFileTreeFileSystemDecorator(inner)
+{
+    public override void Delete(string path, bool onlyIfEmpty)
+    {
+        // The undo of a creation passes onlyIfEmpty, and an item that holds nothing needs no bin.
+        if (onlyIfEmpty)
+        {
+            Inner.Delete(path, onlyIfEmpty);
+            return;
+        }
+
+        RecycleResult result = ShellRecycleBin.Recycle(path);
+
+        // An outcome that a later version adds counts as an item that is not in the bin, and so does Unknown.
+        if (result.Outcome is not (RecycleOutcome.Recycled or RecycleOutcome.LocationUnknown))
+            throw result.Failure as IOException ?? new IOException($"'{path}' could not be recycled.", result.Failure);
+    }
+}
+
+FileOperationService service = OperatingSystem.IsWindows()
+    ? new FileOperationService(new RecycleBinFileSystem(LocalWritableFileTreeFileSystem.Instance))
+    : new FileOperationService(LocalWritableFileTreeFileSystem.Instance);
+```
+
+The service plans such a delete as a delete for good, so each one is a barrier in the undo history. The `Delete`
+override also runs for the undo of a copy. `LocationUnknown` means that the item left its place, which is what a delete
+needs.
+
 ## Undo
 
 `FileOperationService.History` is an `UndoHistory` of [`Nickelony.Toolkit.Undo`](UndoGuide.md), the one history type of
@@ -130,7 +184,8 @@ that command.
 - **A barrier replaces an entry that cannot revert.** A permanent delete and a move that overwrites record a barrier,
   because an undo of an older entry would act on a state that is gone.
 - **The undo of a copy can be blocked.** It deletes the copy, so the entry blocks it once a file of the copy was edited
-  or a file was added to it.
+  or a file was added to it. The check is made again once the service holds the run, so a file that an operation in
+  front of the undo put into the copy blocks the undo too, and the entry stays.
 - **The undo of a trashed delete can be blocked.** It waits while the name or the folder above it is taken or gone, and
   it is obsolete, so the history drops the entry, once the trash lost the item.
 

@@ -22,6 +22,6 @@ override Nickelony.Toolkit.RecycleBin.RecycleResult.GetHashCode() -> int
 override Nickelony.Toolkit.RecycleBin.RecycleResult.ToString() -> string!
 static Nickelony.Toolkit.RecycleBin.RecycleResult.operator !=(Nickelony.Toolkit.RecycleBin.RecycleResult? left, Nickelony.Toolkit.RecycleBin.RecycleResult? right) -> bool
 static Nickelony.Toolkit.RecycleBin.RecycleResult.operator ==(Nickelony.Toolkit.RecycleBin.RecycleResult? left, Nickelony.Toolkit.RecycleBin.RecycleResult? right) -> bool
-static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.CanRecycle(string! path) -> bool
+static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.CanRecycle(string? path) -> bool
 static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.Recycle(string! path) -> Nickelony.Toolkit.RecycleBin.RecycleResult!
 static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.RecycleAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.RecycleBin.RecycleResult!>!

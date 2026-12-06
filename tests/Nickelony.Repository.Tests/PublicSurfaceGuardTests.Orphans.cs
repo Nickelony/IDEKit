@@ -261,6 +261,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.FileOperations: WritableFileTreeFileSystemDecorator",
+			"scenario: A host that sends a delete to the recycle bin, or changes any other single operation of its file system, derives from it and overrides that member (FileOperationsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views.FileOperations: DocumentFileOperationMessages",
 			"scenario: A host that translates the failures of its document file system and the refusals of its participant fills this record from its localizer and passes it to both (FileOperationsGuide)."
 		),
@@ -839,12 +844,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.FuzzyMatching: ApproximateMatch",
-			"adopter: tomb-gate4 SearchableComboBox, FormSearch, ContentBrowserViewModel, FormFunctionList and PopUpSearch read the distance of the best occurrence through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
+			"adopter: tomb-gate4 SearchableComboBox, SearchWindow, ContentBrowserViewModel, FormFunctionList and PopUpSearch read the distance of the best occurrence through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
 		),
 
 		(
 			"Toolkit.FuzzyMatching: ApproximateMatcher",
-			"adopter: tomb-gate4 SearchableComboBox, FormSearch, ContentBrowserViewModel, FormFunctionList and PopUpSearch compare the distance of the best occurrence with their own threshold through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
+			"adopter: tomb-gate4 SearchableComboBox, SearchWindow, ContentBrowserViewModel, FormFunctionList and PopUpSearch compare the distance of the best occurrence with their own threshold through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
 		),
 
 		(

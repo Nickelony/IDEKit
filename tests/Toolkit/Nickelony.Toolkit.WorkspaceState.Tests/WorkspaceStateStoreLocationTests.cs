@@ -151,4 +151,17 @@ public sealed class WorkspaceStateStoreLocationTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceStateStore(null!, s_userData, policy));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceStateStore(s_root, null!, policy));
 	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void TheConstructorAndBothFactories_WithAPathThatNamesAStream_ThrowNotSupported()
+	{
+		LocalPathComparisonPolicy policy = LocalPathComparisonPolicy.ForCurrentPlatform;
+		string stream = s_root + ":stream";
+
+		Assert.ThrowsExactly<NotSupportedException>(() => new WorkspaceStateStore(stream, s_userData, policy));
+		Assert.ThrowsExactly<NotSupportedException>(() => WorkspaceStateStore.CreateInWorkspace(stream, ".state", policy));
+		Assert.ThrowsExactly<NotSupportedException>(() => WorkspaceStateStore.CreateInUserData(stream, s_userData, policy));
+		Assert.ThrowsExactly<NotSupportedException>(() => WorkspaceStateStore.CreateInUserData(s_root, stream, policy));
+	}
 }

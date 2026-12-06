@@ -412,6 +412,51 @@ public sealed class ArchiveExtractorTests
 	}
 
 	[TestMethod]
+	public async Task ExtractAsync_WithoutEntriesOrWithABlankDestination_ThrowsArgumentExceptions()
+	{
+		var extractor = new ArchiveExtractor();
+
+		_ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () =>
+			await extractor.ExtractAsync(null!, "out", cancellationToken: Token)
+		);
+
+		_ = await Assert.ThrowsExactlyAsync<ArgumentException>(async () => await extractor.ExtractAsync([], " ", cancellationToken: Token));
+	}
+
+	[TestMethod]
+	public async Task ExtractArchivesAsync_WithoutPathsOrWithABlankDestination_ThrowsArgumentExceptions()
+	{
+		var extractor = new ArchiveExtractor();
+
+		_ = await Assert.ThrowsExactlyAsync<ArgumentNullException>(async () =>
+			await extractor.ExtractArchivesAsync(null!, "out", cancellationToken: Token)
+		);
+
+		_ = await Assert.ThrowsExactlyAsync<ArgumentException>(async () =>
+			await extractor.ExtractArchivesAsync([], " ", cancellationToken: Token)
+		);
+	}
+
+	[TestMethod]
+	public async Task ExtractArchivesAsync_WithAnArchiveThatIsNotThere_ThrowsFileNotFoundOrDirectoryNotFoundAndWritesNothing()
+	{
+		using var temp = new TemporaryFolder();
+
+		var extractor = new ArchiveExtractor();
+		string target = temp.GetFilePath("out");
+
+		_ = await Assert.ThrowsExactlyAsync<FileNotFoundException>(async () =>
+			await extractor.ExtractArchivesAsync([temp.GetFilePath("missing.zip")], target, cancellationToken: Token)
+		);
+
+		_ = await Assert.ThrowsExactlyAsync<DirectoryNotFoundException>(async () =>
+			await extractor.ExtractArchivesAsync([temp.GetFilePath("nowhere/missing.zip")], target, cancellationToken: Token)
+		);
+
+		Assert.IsFalse(Directory.Exists(target));
+	}
+
+	[TestMethod]
 	public void ConfinedPathResolver_Resolve_OfAnArgumentThatIsNoEntryName_ThrowsArgumentExceptions()
 	{
 		using var temp = new TemporaryFolder();

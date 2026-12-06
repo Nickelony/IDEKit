@@ -11,6 +11,8 @@ public interface IFileConflictResolver
 	/// </returns>
 	/// <remarks>
 	/// The service calls it on the thread of the caller before it changes anything, so a resolver may show a dialog.
+	/// <see cref="SingleAnswerConflictResolver"/> is the ready resolver for the usual case, which gives every conflict
+	/// the one answer of a callback.
 	/// </remarks>
 	Task<IReadOnlyList<FileConflictPolicy>> ResolveAsync(IReadOnlyList<FileConflict> conflicts, CancellationToken cancellationToken);
 }

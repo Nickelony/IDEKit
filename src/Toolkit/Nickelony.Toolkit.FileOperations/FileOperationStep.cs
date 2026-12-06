@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <param name="TargetPath">The path the step creates, moves or copies to, restores to, or deletes.</param>
 public sealed record FileOperationStep(FileOperationStepKind Kind, string TargetPath)
 {
-	/// <summary>The path a move or a copy reads from.</summary>
+	/// <summary>The path a move or a copy reads from; <see langword="null"/> for a step of another kind.</summary>
 	public string? SourcePath { get; init; }
 
 	/// <summary>

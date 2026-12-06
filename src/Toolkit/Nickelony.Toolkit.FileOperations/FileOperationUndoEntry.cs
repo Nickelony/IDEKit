@@ -73,11 +73,43 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 
 	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckUndo, cancellationToken));
 
-	public async ValueTask UndoAsync(CancellationToken cancellationToken) => _ = await RunAsync(_inverse, cancellationToken).ConfigureAwait(false);
+	public async ValueTask UndoAsync(CancellationToken cancellationToken)
+	{
+		RefuseInsideRun();
+
+		_ = await RunAsync(plan: _inverse, whileHeld: null, beforeSteps: CheckUndoAgain, cancellationToken).ConfigureAwait(false);
+	}
 
 	public async ValueTask RedoAsync(CancellationToken cancellationToken)
 	{
-		FileOperationResult result = await RunAsync(_forward, cancellationToken).ConfigureAwait(false);
+		RefuseInsideRun();
+
+		_ = await RunAsync(plan: _forward, whileHeld: RefreshAfterRedo, beforeSteps: null, cancellationToken).ConfigureAwait(false);
+	}
+
+	// An undo or a redo that a participant of the same service waits for would wait for the run that waits for it, so the history is told
+	// to keep the entry, as it is for any refusal before a change.
+	private void RefuseInsideRun()
+	{
+		if (_runner.IsInsideRun)
+			throw new UndoRefusedException(UndoReadiness.Blocked(FileOperationRunner.ReentryMessage));
+	}
+
+	// The history checked the undo before it waited for the run in front of it, and that run may have changed what the check read, such as
+	// a file that it moved into a copy. The check is made again once the run is held, and the undo stays in the history when it refuses.
+	private void CheckUndoAgain()
+	{
+		UndoReadiness readiness = CheckUndo();
+
+		if (readiness.Kind != UndoReadinessKind.Ready)
+			throw new UndoRefusedException(readiness);
+	}
+
+	// The redo of a completed run refreshes what the entry keeps for its undo, while the service still holds the run.
+	private void RefreshAfterRedo(FileOperationResult result)
+	{
+		if (result.Outcome != FileOperationOutcome.Completed)
+			return;
 
 		// The redone copy is a new set of files, so it is captured again; a copy that cannot be read back has no snapshot, and its undo is refused.
 		_copies = CopySnapshot.CaptureCopies(_fileSystem, _forward.Steps) ?? [];
@@ -169,9 +201,14 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 			: null;
 	}
 
-	private async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
+	private async Task<FileOperationResult> RunAsync(
+		FileOperationPlan plan,
+		Action<FileOperationResult>? whileHeld,
+		Action? beforeSteps,
+		CancellationToken cancellationToken
+	)
 	{
-		FileOperationResult result = await _runner.RunAsync(plan, cancellationToken).ConfigureAwait(false);
+		FileOperationResult result = await _runner.RunAsync(plan, cancellationToken, whileHeld, beforeSteps).ConfigureAwait(false);
 		_changed(result);
 
 		return result.Outcome switch

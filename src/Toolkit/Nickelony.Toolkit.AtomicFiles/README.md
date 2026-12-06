@@ -47,7 +47,7 @@ if (result.Outcome != AtomicWriteOutcome.Written)
 - **`ExclusiveFileLock` is a lock file for a folder.** One process holds it, a contender on Windows reads who holds it, and the file goes away with the handle, so a killed process leaves no lock. `AcquireAsync` waits for it with an asynchronous delay and reports a timeout as a result.
 - **The folder must exist.** The writer stages a `.{guid}.tmp` file beside the destination and does not create
   the folder.
-- **`AtomicFolderReplacer` swaps a folder.** The caller stages the new folder beside the destination; the replacer moves the old one aside, moves the staged one in and deletes the old one, and a failed swap puts the old folder back.
+- **`AtomicFolderReplacer` swaps a folder.** The caller stages the new folder beside the destination; the replacer moves the old one aside, moves the staged one in and deletes the old one, and a failed swap puts the old folder back. `AtomicFolderReplaceResult.ThrowIfNotReplaced` turns a result into an exception for a caller that does not branch on outcomes.
 - **`FileHolderLocator.Find` names who refused.** When Windows refuses to move or delete a file or a folder, it lists the
   processes that hold it open; the answer is empty on every other platform.
 
