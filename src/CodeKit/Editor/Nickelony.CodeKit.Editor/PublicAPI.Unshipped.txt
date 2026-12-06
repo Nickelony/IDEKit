@@ -3,6 +3,8 @@ Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.AutoClosingDelet
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingDeletionRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out int CaretOffset, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! Options) -> void
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.AutoClosingRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, int CaretOffset, string! InputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! Options) -> void
 Nickelony.CodeKit.Editor.AutoClosing.AutoClosingRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out int CaretOffset, out string! InputText, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! Options) -> void
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.BookmarkSidecarStore(string! sidecarExtension, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.BookmarkWorkspaceStore(Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore! workspaceState, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.Editor.Comments.LineCommentService.ApplyEdit(Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Scanning.CommentSyntax syntax, Nickelony.CodeKit.Editor.Comments.LineCommentActionKind action, Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle spacing = Nickelony.CodeKit.Editor.Comments.LineCommentSpacingStyle.SpaceAfterDelimiter, Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode placement = Nickelony.CodeKit.Editor.Comments.LineCommentPlacementMode.AtLineIndentation, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 Nickelony.CodeKit.Editor.Editing.EditorSelection
 Nickelony.CodeKit.Editor.Editing.EditorSelection.CaretOffset.get -> int
@@ -215,12 +217,10 @@ Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.LineNumbers.init -> void
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.Succeeded.get -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkLoadResult.Succeeded.init -> void
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore
-Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.BookmarkSidecarStore(string! sidecarExtension) -> void
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TryLoad(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TryRename(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkSidecarStore.TrySave(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore
-Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.BookmarkWorkspaceStore(Nickelony.Toolkit.WorkspaceState.WorkspaceStateStore! workspaceState) -> void
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TryLoad(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, out System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TryRename(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> bool
 Nickelony.CodeKit.Editor.Bookmarks.BookmarkWorkspaceStore.TrySave(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Collections.Generic.IReadOnlyList<int>! bookmarkLineNumbers) -> bool

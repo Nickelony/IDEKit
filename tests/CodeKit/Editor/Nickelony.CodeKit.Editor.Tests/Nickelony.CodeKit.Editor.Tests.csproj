@@ -18,6 +18,7 @@
 	<ItemGroup>
 		<Compile Include="..\..\TestSupport\FakeCodeEditor.cs" Link="TestSupport\FakeCodeEditor.cs" />
 		<Compile Include="..\..\..\TestSupport\FakeUiDispatcher.cs" Link="TestSupport\FakeUiDispatcher.cs" />
+		<Compile Include="..\..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
 		<Compile Include="..\..\..\TestSupport\TestLineAnchors.cs" Link="TestSupport\TestLineAnchors.cs" />
 		<Compile Include="..\..\..\TestSupport\TemporaryFolder.cs" Link="TestSupport\TemporaryFolder.cs" />
 		<Compile Include="..\..\..\TestSupport\TestDocumentUris.cs" Link="TestSupport\TestDocumentUris.cs" />

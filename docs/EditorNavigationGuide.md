@@ -236,6 +236,10 @@ Both follow one contract:
 - **`TryLoad` separates failure from empty.** It returns `true` with an empty list when nothing was stored,
   and `false` when the load could not be performed. `TrySave` returns `false` for any save that did not
   persist the numbers, and the reason is not part of the contract.
+- **The bundled stores log the reason.** Each constructor takes an optional `ILogger` as its last parameter, and the
+  store logs a warning with the outcome and the exception where it turns a failure into `false`, so the host that can
+  only say "not saved" has the evidence in its log. A host that passes no logger logs nothing. The package depends on
+  `Microsoft.Extensions.Logging.Abstractions` for this.
 - **The store holds a set, not a sequence.** The numbers are written sorted and de-duplicated. An empty set
   removes what is stored, the sidecar file or the entry of the document. A non-empty set with no number at or
   above one fails, and it leaves what is stored untouched.
