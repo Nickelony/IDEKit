@@ -707,6 +707,31 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
+	public async Task BindingsChanged_AHandlerThatStartsAnotherMutation_FindsItQueuedBehindTheTurnOfTheFirst()
+	{
+		KeyBindingService service = CreateService(null, _ => true);
+
+		Task<KeyBindingOutcome>? second = null;
+		bool? secondFinishedInsideTheHandler = null;
+		int raised = 0;
+
+		service.BindingsChanged += (_, _) =>
+		{
+			if (Interlocked.Increment(ref raised) != 1)
+				return;
+
+			second = service.ResetAsync(TestCommand.Save);
+			secondFinishedInsideTheHandler = second.Wait(TimeSpan.FromMilliseconds(200));
+		};
+
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
+
+		Assert.IsFalse(secondFinishedInsideTheHandler, "The turn of the first mutation is held while its handlers run.");
+		Assert.IsNotNull(second);
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await second);
+	}
+
+	[TestMethod]
 	public async Task Apply_PrefixConflict_IsRejectedForBothPoliciesAndNeverPersisted()
 	{
 		KeyBindingOverrides? saved = null;

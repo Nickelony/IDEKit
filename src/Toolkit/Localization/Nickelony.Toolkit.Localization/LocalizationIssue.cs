@@ -13,7 +13,10 @@ public enum LocalizationIssueKind
 	/// <summary>The file of a key exists in no language of the fallback chain.</summary>
 	MissingFile = 2,
 
-	/// <summary>A file could not be read or is not valid JSON, so its strings are missing.</summary>
+	/// <summary>
+	/// A file could not be read or is not valid JSON, so its strings are missing, or the source could not tell whether a
+	/// language exists, so <see cref="Localizer.LoadLanguage"/> skipped that language.
+	/// </summary>
 	InvalidFile = 3,
 
 	/// <summary>
@@ -21,7 +24,7 @@ public enum LocalizationIssueKind
 	/// </summary>
 	InvalidPlaceholder = 4,
 
-	/// <summary>The language requested has no files in the source.</summary>
+	/// <summary>The source does not hold the language that was requested.</summary>
 	MissingLanguage = 5,
 
 	/// <summary>

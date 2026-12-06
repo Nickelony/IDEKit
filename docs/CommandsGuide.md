@@ -367,7 +367,7 @@ history cannot overlap serializes the calls it makes itself. The [agent
 bridge](CommandsAgentBridgeGuide.md#one-action-at-a-time) serializes its own, and a key press or a menu click
 during an agent's action still overlaps it.
 
-The [undo guide](UndoGuide.md#the-command-bridge) describes the package that supplies the function and registers the undo
+The [undo guide](UndoGuide.md#the-command-bridge) describes the package that supplies the function and creates the undo
 and redo commands.
 
 ### One run at a time

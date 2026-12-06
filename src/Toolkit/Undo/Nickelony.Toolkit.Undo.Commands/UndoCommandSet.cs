@@ -3,8 +3,8 @@ using Nickelony.Toolkit.Commands;
 namespace Nickelony.Toolkit.Undo.Commands;
 
 /// <summary>
-/// Registers the undo and redo commands over the active history of a tracker, and supplies the undo group
-/// of a command run.
+/// Creates the undo and redo commands over the active history of a tracker, for the host to add to its catalog,
+/// and supplies the undo group of a command run.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -14,7 +14,8 @@ namespace Nickelony.Toolkit.Undo.Commands;
 /// name the next entry, such as "Undo Rename symbol". A history raises <see cref="UndoHistory.Changed"/>
 /// for every keystroke, so the set tells the runner once for each turn of the dispatcher of the options,
 /// and the runner then reads the titles and the availability again. <see cref="BeginGroup"/> is the function to pass as
-/// <see cref="CommandRunnerOptions.BeginUndoGroup"/>.
+/// <see cref="CommandRunnerOptions.BeginUndoGroup"/>, and <see cref="Attach"/> connects the runner once it exists,
+/// because a set with no runner tells nobody, so the titles and the availability never refresh.
 /// </para>
 /// </remarks>
 public sealed class UndoCommandSet : IDisposable

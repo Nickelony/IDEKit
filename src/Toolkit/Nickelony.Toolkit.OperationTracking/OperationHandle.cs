@@ -90,7 +90,10 @@ public sealed class OperationHandle : IDisposable
 	/// <summary>Ends the operation as canceled, whoever asked for the cancellation.</summary>
 	public void Cancel() => End(OperationState.Canceled, message: null);
 
-	/// <summary>Ends a still running operation, then releases the cancellation source.</summary>
+	/// <summary>
+	/// Ends a still running operation as <see cref="OperationState.Failed"/>, or as <see cref="OperationState.Canceled"/>
+	/// when a cancel was requested, then releases the cancellation source.
+	/// </summary>
 	public void Dispose()
 	{
 		if (Token.IsCancellationRequested)

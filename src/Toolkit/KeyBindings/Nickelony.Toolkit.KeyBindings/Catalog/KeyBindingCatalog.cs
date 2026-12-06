@@ -34,6 +34,9 @@ public sealed class KeyBindingCatalog
 	/// </item>
 	/// </list>
 	/// </exception>
+	/// <remarks>
+	/// The message of a refused shared chord or prefix names both commands and the contexts of their claims.
+	/// </remarks>
 	public KeyBindingCatalog(IReadOnlyList<KeyBindingDescriptor> descriptors)
 	{
 		ArgumentNullException.ThrowIfNull(descriptors);
@@ -78,11 +81,22 @@ public sealed class KeyBindingCatalog
 						claims: defaultClaims,
 						candidate: claim,
 						out ContextChord conflictingClaim,
-						conflictingOwner: out _
+						out string? conflictingOwner
 					)
 				)
 				{
-					throw new ArgumentException(DescribeDuplicateDefaultBinding(context, conflictingClaim.Context, binding), nameof(descriptors));
+					throw new ArgumentException(
+						DescribeDuplicateDefaultBinding(
+							owner: conflictingOwner,
+							ownerContext: conflictingClaim.Context,
+							ownerChord: spellings[conflictingClaim],
+							command: descriptor.CommandId,
+							context,
+							chord: binding
+						),
+
+						nameof(descriptors)
+					);
 				}
 
 				defaultClaims.Add(claim, descriptor.CommandId);
@@ -117,8 +131,29 @@ public sealed class KeyBindingCatalog
 		{
 			foreach (KeyChord prefix in BindingClaimRules.GetStrictPrefixes(claim.Chord))
 			{
-				if (BindingClaimRules.IsPrefixConflict(claims: defaultClaims.Owners, contextScopedChords: defaultClaims.ScopedChords, claim, prefix))
-					throw new ArgumentException(DescribePrefixConflict(claim.Context, prefix, spellings[claim]), nameof(descriptors));
+				if (
+					BindingClaimRules.TryGetPrefixClaim(
+						claims: defaultClaims.Owners,
+						contextScopedChords: defaultClaims.ScopedChords,
+						claim,
+						prefix,
+						out ContextChord prefixClaim
+					)
+				)
+				{
+					throw new ArgumentException(
+						DescribePrefixConflict(
+							prefixOwner: defaultClaims.Owners[prefixClaim],
+							prefixContext: prefixClaim.Context,
+							prefix: spellings[prefixClaim],
+							owner: defaultClaims.Owners[claim],
+							context: claim.Context,
+							chord: spellings[claim]
+						),
+
+						nameof(descriptors)
+					);
+				}
 			}
 		}
 	}
@@ -182,26 +217,58 @@ public sealed class KeyBindingCatalog
 		return unknown;
 	}
 
-	private static string DescribeDuplicateDefaultBinding(string? context, string? coActiveContext, KeyChord chord)
+	// The two claims name one key under US QWERTY, but a descriptor may spell it two ways, so the message gives both spellings.
+	private static string DescribeDuplicateDefaultBinding(
+		string owner,
+		string? ownerContext,
+		KeyChord ownerChord,
+		string command,
+		string? context,
+		KeyChord chord
+	)
 	{
-		string describedChord = DescribeChord(chord);
+		string ownerText = DescribeChord(ownerChord);
+		string text = DescribeChord(chord);
 
-		if (coActiveContext is null)
-			return $"The default key binding {describedChord} is declared in context '{context}' and always.";
+		string subject = string.Equals(owner, command, StringComparison.Ordinal)
+			? $"Command '{command}' claims"
+			: $"Commands '{owner}' and '{command}' both claim";
 
-		if (context is null)
-			return $"The default key binding {describedChord} is declared in context '{coActiveContext}' and always.";
+		string binding = string.Equals(ownerText, text, StringComparison.Ordinal)
+			? $"the default key binding {text}"
+			: $"the default key bindings {ownerText} and {text}, which name one key on US QWERTY";
 
-		return $"Duplicate default key binding in context '{context}': {describedChord}.";
+		return $"{subject} {binding} ({DescribeContexts(ownerContext, context)}).";
 	}
 
-	private static string DescribePrefixConflict(string? context, KeyChord prefix, KeyChord chord)
+	private static string DescribePrefixConflict(
+		string prefixOwner,
+		string? prefixContext,
+		KeyChord prefix,
+		string owner,
+		string? context,
+		KeyChord chord
+	)
 	{
-		if (context is null)
-			return $"A default key binding is a prefix of another: {DescribeChord(prefix)} and {DescribeChord(chord)}.";
+		string prefixText = DescribeChord(prefix);
+		string text = DescribeChord(chord);
+		string contexts = DescribeContexts(prefixContext, context);
 
-		return $"A default key binding is a prefix of another in context '{context}': {DescribeChord(prefix)} and {DescribeChord(chord)}.";
+		if (string.Equals(prefixOwner, owner, StringComparison.Ordinal))
+			return $"Command '{owner}' claims the default key bindings {prefixText} and {text}, and the first is a prefix of the second ({contexts}).";
+
+		return $"The default key binding {prefixText} of command '{prefixOwner}' is a prefix of {text} of command '{owner}' ({contexts}).";
 	}
 
+	// The contexts of two claims that can be active together: the same token, or an always-active claim and any other.
+	private static string DescribeContexts(string? first, string? second)
+	{
+		if (string.Equals(first, second, StringComparison.Ordinal))
+			return first is null ? "both always active" : $"both in context '{first}'";
+
+		return $"contexts {DescribeContext(first)} and {DescribeContext(second)}";
+	}
+
+	private static string DescribeContext(string? context) => context is null ? "always" : $"'{context}'";
 	private static string DescribeChord(KeyChord chord) => KeyDisplayTextFormatter.Default.GetDisplayText(chord);
 }

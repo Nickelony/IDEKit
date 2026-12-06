@@ -84,7 +84,8 @@ The ambient value is the open group, which the tracker keeps in an `AsyncLocal` 
 given no group. It reaches the awaits and the pool threads of the flow, and it misses work that was queued
 before the group opened, code that suppressed the flow of the execution context, and input that a nested
 dispatcher frame handles. A recorder that can be in one of these cases takes the `UndoGroup` that `BeginGroup`
-returned from the code that started the work and passes it to `UndoHistory.Record(entry, group)`.
+returned from the code that started the work and passes it to `UndoHistory.Record(entry, group)`, or to
+`UndoTracker.RecordSpanning(entry, histories, group)` for an entry over several histories.
 
 ## Capture
 
@@ -141,7 +142,8 @@ A blocked spanning entry offers three ways out, and the host chooses:
 A record clears the redo list of its history, and an entry that leaves one list leaves all of them: an
 eviction, a barrier and the removal of a history each do it, because an entry that part of its histories
 dropped cannot undo as a whole. `UndoTracker.RecordSpanning` records one entry on several histories directly, and
-as one child of the group that is open in the flow, so a step can hold both single-history and spanning children.
+as one child of the group that is open in the flow or of the group that the caller passes, so a step can hold both
+single-history and spanning children.
 
 The tracker creates the histories under keys. `CreateHistory` throws for a key in use, `GetOrCreateHistory`
 finds or creates, `Rekey` moves a history to a new key as a document does when it is renamed, and
@@ -215,8 +217,8 @@ The histories of the other packages live in the same tracker, so one undo order 
 
 ## The command bridge
 
-`Nickelony.Toolkit.Undo.Commands` registers `edit.undo` and `edit.redo` over the active history of a tracker. The undo
-package references no command package, and the command runner references no undo package.
+`Nickelony.Toolkit.Undo.Commands` creates `edit.undo` and `edit.redo` over the active history of a tracker, for the host to
+add to its catalog. The undo package references no command package, and the command runner references no undo package.
 
 ```csharp
 using Nickelony.Toolkit.Commands;
@@ -242,9 +244,11 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 - **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, which names the
   blocking step of a refusal. A canceled run ends as canceled, and a failed run throws, so `CommandRunCompleted` reports it.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the runner once for
-  each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles again.
+  each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles again. A set that no
+  `Attach` connected to a runner tells nobody, so the titles and the availability never refresh.
 - **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the history, such as one
-  that first has the views of a document publish what they hold back.
+  that first has the views of a document publish what they hold back. They are called on the thread that runs the
+  handlers of the runner, before the first await of the command.
 - **A command can return its inverse.** `UndoableCommandFactory.Create` takes a handler that answers an `UndoableAnswer` with
   the result and the entry that takes the change back, records the entry in the group of the run, and answers the caller
   with the result alone.

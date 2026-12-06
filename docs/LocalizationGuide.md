@@ -1,9 +1,10 @@
 # Localization guide
 
 `Nickelony.Toolkit.Localization` resolves the strings of an application from per-language JSON files, falls back
-through the parents of a language tag, selects plural forms by the CLDR rules, and reports every defect it meets
-instead of hiding it behind a fallback string. This guide owns the file layout, the key rules, the fallback, the
-plurals, the placeholders, the reports and the key check. The WPF and Avalonia adapters add one markup extension.
+through the parents of a language tag, selects plural forms by the CLDR rules, and reports each distinct defect once
+through `IssueReported` instead of hiding it behind a fallback string. This guide owns the file layout, the key rules,
+the fallback, the plurals, the placeholders, the reports and the key check. The WPF and Avalonia adapters add one
+markup extension.
 
 The package references nothing, so a host adopts localization without a UI-framework dependency.
 
@@ -34,8 +35,10 @@ the file are the rest, so `TombEditor.MainWindow.Title` is the `Title` of `MainW
 - A value spells a line break as `\\n`, a tab as `\\t` and a carriage return as `\\r`.
 - A localizer flattens a file into one dictionary the first time a key names it, so a lookup takes no lock and reads
   no file. `PreloadedFiles` moves that read to `LoadLanguage`.
-- `FolderLocalizationFileSource` matches the language folder ignoring case, so a folder named `EN` serves `en`. A host
-  that keeps the files in resources or in memory implements `ILocalizationFileSource`.
+- `FolderLocalizationFileSource` matches the language folder ignoring case, so a folder named `EN` serves `en`, and a
+  language exists when its folder exists, even when the folder holds no file. A host that keeps the files in resources
+  or in memory implements `ILocalizationFileSource`, and the localizer calls it from any thread, possibly at the same
+  time, so the implementation is thread safe.
 
 A key that starts with `~` is absolute and drops the tilde. `LocalizerOptions` holds what a host decides: the
 preloaded files, the fallback language and the suffixes a type name drops.
@@ -59,6 +62,13 @@ default. A string that the first language lacks comes from the next, and the key
 A loaded language stays. When no language is loaded yet, the fallback language loads instead and `LanguageTag` names
 it, so the first lookup finds strings; the result still says that the requested tag is missing. Nothing loads when
 the source lacks the fallback too.
+
+A source that throws an `IOException` or an `UnauthorizedAccessException` while it tells whether it holds a language
+has that language skipped: `LoadLanguage` reports `InvalidFile` with the exception and the tag whose answer failed, and
+goes on as if the source did not hold that tag. A requested tag or parent that answered still loads, with the
+languages that answered, and the call returns `true`. When none of them answered that the source holds it and one
+failed to answer, the call returns `false`, loads nothing, the fallback language included, and reports no
+`MissingLanguage`, because the source could not tell. The loaded language stays.
 
 ## Plurals and placeholders
 
@@ -132,13 +142,15 @@ A defect raises `IssueReported` once, on the thread that met it, with an `IssueR
 | --- | --- |
 | `MissingKey` | No loaded language holds the key. |
 | `MissingFile` | The file of the key exists in no language of the chain. |
-| `InvalidFile` | A file cannot be read or is not valid JSON, so it holds no strings. |
+| `InvalidFile` | A file cannot be read or is not valid JSON, so it holds no strings, or the source cannot tell whether a language exists. |
 | `InvalidPlaceholder` | A placeholder stayed unfilled. |
-| `MissingLanguage` | The source has no files for the language that was requested. |
+| `MissingLanguage` | The source does not hold the language that was requested. |
 | `MissingPluralRule` | The language whose file holds the forms has no plural rule, so `GetPlural` selects by the English rule. |
 | `UnsupportedMarker` | A file holds a `$` member that this version does not read, so the member or its object is skipped. |
 
-A string that cannot be resolved shows the last segment of its key. A handler that throws is contained.
+A string that cannot be resolved shows the last segment of its key. A handler that throws is contained. A localizer
+remembers the defects it reported for as long as it lives, so a host that wants a fresh report after it fixed a file
+creates a new `Localizer`.
 
 ## The key check
 
@@ -254,9 +266,9 @@ whose lookup returns the string of a CLDR form name or `null`, and `GetPluralTex
 
 `PseudoLocalizer.Convert` accents the letters of a string, grows it by about a third and brackets it, and
 keeps every placeholder. A host that generates a pseudo-language folder from its English files, or a test that
-builds one in memory, reveals a clipped label or a hard-coded string by switching to it. The `Localizer`
-raises `PropertyChanged` for the indexer when the language changes, so a bound string follows the switch at
-once.
+builds one in memory, reveals a clipped label or a hard-coded string by switching to it. `LoadLanguage` raises
+`PropertyChanged` for `LanguageTag`, `IsLanguageLoaded`, `Item[]` and `Item` on the calling thread, after the new
+language is in place, so a bound string follows the switch at once and a host calls `LoadLanguage` on the UI thread.
 
 ## Adapters
 

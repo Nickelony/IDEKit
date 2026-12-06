@@ -12,6 +12,7 @@ internal sealed class FakeLocalizationFileSource : ILocalizationFileSource
 	private readonly Dictionary<(string LanguageTag, string File), string> _files = [];
 	private readonly HashSet<string> _languages = new(StringComparer.OrdinalIgnoreCase);
 	private readonly HashSet<(string LanguageTag, string File)> _unreadable = [];
+	private readonly Dictionary<string, Exception> _failingProbes = new(StringComparer.OrdinalIgnoreCase);
 
 	public int ReadCount { get; private set; }
 
@@ -40,7 +41,32 @@ internal sealed class FakeLocalizationFileSource : ILocalizationFileSource
 		return this;
 	}
 
-	public bool HasLanguage(string languageTag) => _languages.Contains(languageTag);
+	/// <summary>Makes <see cref="HasLanguage"/> throw for a language, as a source that cannot be read does.</summary>
+	public FakeLocalizationFileSource WithFailingProbe(string languageTag, Exception exception)
+	{
+		_failingProbes[languageTag] = exception;
+		return this;
+	}
+
+	/// <summary>Lets <see cref="HasLanguage"/> answer for a language again.</summary>
+	public FakeLocalizationFileSource WithRecoveredProbe(string languageTag)
+	{
+		_failingProbes.Remove(languageTag);
+		return this;
+	}
+
+	/// <summary>The number of times <see cref="HasLanguage"/> was asked.</summary>
+	public int ProbeCount { get; private set; }
+
+	public bool HasLanguage(string languageTag)
+	{
+		ProbeCount++;
+
+		if (_failingProbes.TryGetValue(languageTag, out Exception? failure))
+			throw failure;
+
+		return _languages.Contains(languageTag);
+	}
 
 	public string? ReadFile(string languageTag, string fileName)
 	{

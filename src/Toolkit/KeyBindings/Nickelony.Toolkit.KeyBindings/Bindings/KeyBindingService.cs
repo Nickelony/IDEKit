@@ -36,7 +36,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		EventId = 4008,
 		EventName = "LayoutChangeNotApplied",
 		Level = LogLevel.Warning,
-		Message = "The key bindings could not be refreshed for the changed keyboard layout. The previous shortcut text stays."
+		Message = "The key bindings could not finish a change of the keyboard layout: either the shortcut text could not be rebuilt, and the previous text stays, or a handler of BindingsChanged threw after the text was rebuilt."
 	)]
 	private static partial void LogLayoutChangeNotApplied(ILogger logger, Exception exception);
 

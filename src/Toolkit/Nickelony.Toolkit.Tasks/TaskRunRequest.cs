@@ -4,10 +4,14 @@ namespace Nickelony.Toolkit.Tasks;
 /// Describes one run of a task: the definition, the values of its variables, and the callbacks that follow the run.
 /// </summary>
 /// <remarks>
-/// A callback runs on a thread-pool thread that drains the output, one call at a time and in order:
+/// A callback runs on a thread-pool thread, one call at a time and in order. <see cref="OutputLineReceived"/> runs on the
+/// thread that drains the output, <see cref="ProblemsPublished"/> runs there for each cycle of a background task, and a
+/// task that is not a background task publishes on the thread that ends the run:
 /// <list type="bullet">
 /// <item>
-/// <description>A callback returns promptly, because the thread that calls it also drains the pipe.</description>
+/// <description>
+/// A callback returns promptly, because the run waits for it: the thread that calls it drains the pipe or ends the run.
+/// </description>
 /// </item>
 /// <item>
 /// <description>

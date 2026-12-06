@@ -4,7 +4,8 @@ namespace Nickelony.Toolkit.Localization;
 /// <remarks>
 /// The subfolder is named for the language tag, and a file
 /// is <c>{file name}{extension}</c> inside it. The match of the subfolder ignores casing, so a folder named <c>EN</c>
-/// serves the tag <c>en</c> on a case-sensitive file system too.
+/// serves the tag <c>en</c> on a case-sensitive file system too. A language exists when its folder exists, even when the
+/// folder holds no file.
 /// </remarks>
 public sealed class FolderLocalizationFileSource : ILocalizationFileSource
 {

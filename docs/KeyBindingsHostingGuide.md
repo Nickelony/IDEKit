@@ -116,7 +116,11 @@ conversion code, and a host that dispatches its own events calls `ToKeyPress` it
 - **A host can create the service before its window.** The service takes its source at creation, so a host
   that creates it before the window, as
   [`SampleKeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Keys/SampleKeyBindings.cs)
-  does, passes a source of its own that forwards to the `KeyLayoutSource` once the window exists.
+  does, passes a `DeferredKeyLayoutSource` and attaches the `KeyLayoutSource` once the window exists. `Current` is
+  US QWERTY until then, `Attach` returns a handle that detaches the source and does not dispose it, and `Changed`
+  is raised when a source is attached or detached and whenever the attached source raises it, so the service builds
+  its shortcut text again. A subscriber of `Changed` that throws is contained and goes to the `reportFault` of the
+  constructor, so `Attach` still returns its handle and the disposal of the handle does not throw.
 
 ## End-to-end wiring
 

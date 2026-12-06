@@ -164,4 +164,102 @@ public sealed class UndoGroupSpanningTests
 		Assert.AreEqual(1, spanning.DisposeCount);
 		Assert.IsFalse(a.CanUndo || b.CanUndo);
 	}
+
+	[TestMethod]
+	public async Task RecordSpanning_WithTheGroupInAFlowTheAmbientGroupDoesNotReach_JoinsTheGroup()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+		UndoHistory c = tracker.CreateHistory("c.lua");
+
+		using (UndoGroup group = tracker.BeginGroup("Rename symbol"))
+		{
+			a.Record(new RecordingUndoEntry("change a"));
+
+			await RecordSpanningWithoutTheContextAsync(
+				tracker,
+				entry: new RecordingUndoEntry("alone"),
+				histories: [b, c],
+				group: null
+			);
+
+			await RecordSpanningWithoutTheContextAsync(
+				tracker,
+				entry: new RecordingUndoEntry("change b and c"),
+				histories: [b, c],
+				group
+			);
+		}
+
+		Assert.AreSequenceEqual(["Rename symbol"], [.. a.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol", "alone"], [.. b.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol", "alone"], [.. c.UndoDescriptions]);
+
+		UndoResult undone = await a.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.IsFalse(a.CanUndo);
+
+		Assert.AreSequenceEqual(["alone"], [.. b.UndoDescriptions]);
+		Assert.AreSequenceEqual(["alone"], [.. c.UndoDescriptions]);
+	}
+
+	[TestMethod]
+	public void RecordSpanning_IntoAClosedGroup_RecordsTheEntryOnItsOwn()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		UndoGroup group = tracker.BeginGroup("Step");
+
+		a.Record(new RecordingUndoEntry("inside"));
+		group.Dispose();
+
+		tracker.RecordSpanning(new RecordingUndoEntry("late"), [a, b], group);
+
+		Assert.AreSequenceEqual(["late", "Step"], [.. a.UndoDescriptions]);
+		Assert.AreSequenceEqual(["late"], [.. b.UndoDescriptions]);
+	}
+
+	[TestMethod]
+	public void RecordSpanning_WithAGroupOfAnotherTrackerOrNone_Throws()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+
+		using UndoGroup foreign = new UndoTracker().BeginGroup("Step");
+
+		Assert.ThrowsExactly<ArgumentException>(() => tracker.RecordSpanning(new RecordingUndoEntry("a"), [a], foreign));
+		Assert.ThrowsExactly<ArgumentNullException>(() => tracker.RecordSpanning(new RecordingUndoEntry("a"), [a], null!));
+
+		Assert.IsFalse(a.CanUndo);
+	}
+
+	private static Task RecordSpanningWithoutTheContextAsync(
+		UndoTracker tracker,
+		IUndoEntry entry,
+		IReadOnlyList<UndoHistory> histories,
+		UndoGroup? group
+	)
+	{
+		Task recording;
+
+		using (ExecutionContext.SuppressFlow())
+		{
+			recording = Task.Run(() =>
+			{
+				if (group is null)
+					tracker.RecordSpanning(entry, histories);
+				else
+					tracker.RecordSpanning(entry, histories, group);
+			});
+		}
+
+		return recording;
+	}
 }

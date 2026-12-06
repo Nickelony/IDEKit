@@ -193,4 +193,77 @@ public sealed class OperationTrackerTests
 		Assert.IsTrue(handle.Token.IsCancellationRequested);
 		Assert.HasCount(1, faults);
 	}
+
+	[TestMethod]
+	public void OperationChanged_WithoutADispatcher_RaisesAChangeMadeInASubscriberAfterTheEventInProgressReachedEverySubscriber()
+	{
+		var tracker = new OperationTracker();
+
+		List<string> log = [];
+
+		OperationHandle? nested = null;
+
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) =>
+		{
+			log.Add($"first {e.Operation.Title}");
+
+			if (e.Operation.Title == "Outer")
+				nested = tracker.Begin("Nested");
+
+			log.Add($"first returned {e.Operation.Title}");
+		};
+
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) => log.Add($"second {e.Operation.Title}");
+
+		using OperationHandle outer = tracker.Begin("Outer");
+
+		Assert.AreSequenceEqual(
+			["first Outer", "first returned Outer", "second Outer", "first Nested", "first returned Nested", "second Nested"],
+			log
+		);
+
+		nested?.Dispose();
+	}
+
+	[TestMethod]
+	public async Task OperationChanged_WithoutADispatcher_LeavesAChangeToTheThreadThatIsAlreadyRaising()
+	{
+		var tracker = new OperationTracker();
+
+		int reportingThread = Environment.CurrentManagedThreadId;
+
+		using ManualResetEventSlim inSubscriber = new();
+		using ManualResetEventSlim release = new();
+
+		List<(string Title, int Thread)> seen = [];
+
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) =>
+		{
+			lock (seen)
+				seen.Add((e.Operation.Title, Environment.CurrentManagedThreadId));
+
+			if (e.Operation.Title == "Held")
+			{
+				inSubscriber.Set();
+				release.Wait();
+			}
+		};
+
+		Task<OperationHandle> holder = Task.Run(() => tracker.Begin("Held"));
+
+		Assert.IsTrue(inSubscriber.Wait(TimeSpan.FromSeconds(15)));
+
+		using OperationHandle other = tracker.Begin("Other");
+
+		lock (seen)
+			Assert.HasCount(1, seen, "The reporting thread returns at once and leaves the event to the thread that is raising.");
+
+		release.Set();
+
+		using OperationHandle held = await holder;
+
+		Assert.AreSequenceEqual(["Held", "Other"], seen.Select(entry => entry.Title));
+		Assert.AreEqual(seen[0].Thread, seen[1].Thread);
+		Assert.AreNotEqual(reportingThread, seen[1].Thread);
+	}
 }

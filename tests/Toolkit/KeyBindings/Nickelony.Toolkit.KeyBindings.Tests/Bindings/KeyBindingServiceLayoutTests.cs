@@ -339,6 +339,35 @@ public sealed class KeyBindingServiceLayoutTests
 		Assert.HasCount(1, logger.Entries.Where(entry => entry.EventId.Id == 4008).ToList());
 	}
 
+	[TestMethod]
+	public async Task LayoutChange_AHandlerThatThrows_IsLoggedAndContainedAfterTheTextWasBuiltAgain()
+	{
+		var catalog = new KeyBindingCatalog([Describe("Undo", Position(KeyCode.W))]);
+		var keyboard = new FakeKeyboard(TestKeyLayouts.Qwerty);
+		var logger = new RecordingLogger();
+
+		KeyBindingService service = await KeyBindingService.CreateAsync(
+			catalog,
+			overridesStore: new RecordingOverrideStore(),
+			options: new KeyBindingServiceOptions { LayoutSource = keyboard },
+			logger,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		service.BindingsChanged += (_, _) => throw new InvalidOperationException("The handler failed.");
+
+		keyboard.Switch(TestKeyLayouts.Azerty);
+
+		for (int attempt = 0; attempt < 400 && !logger.Entries.Any(entry => entry.EventId.Id == 4008); attempt++)
+			await Task.Delay(25, TestContext.CancellationToken);
+
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(logger.Entries.Where(candidate => candidate.EventId.Id == 4008));
+
+		Assert.Contains("a handler of BindingsChanged threw after the text was rebuilt", entry.Message);
+		Assert.Contains("The handler failed.", entry.ExceptionMessage ?? string.Empty);
+		Assert.AreEqual("Control+Z", service.GetShortcutText("Undo"));
+	}
+
 	/// <summary>
 	/// The service is not disposable, so a source that outlives it must not keep it alive through its event.
 	/// </summary>

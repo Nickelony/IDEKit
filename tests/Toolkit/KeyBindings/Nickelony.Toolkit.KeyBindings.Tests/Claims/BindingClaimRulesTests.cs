@@ -164,6 +164,81 @@ public sealed class BindingClaimRulesTests
 	}
 
 	[TestMethod]
+	public void TryGetPrefixClaim_APrefixClaimedInTheSameContext_ReturnsThatClaim()
+	{
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Geometry, s_k)] = TestCommand.Build };
+
+		Assert.IsTrue(
+			BindingClaimRules.TryGetPrefixClaim(
+				claims,
+				contextScopedChords: new HashSet<KeyChord> { s_k },
+				claim: new ContextChord(Geometry, s_kThenS),
+				prefix: s_k,
+				out ContextChord prefixClaim
+			)
+		);
+
+		Assert.AreEqual(new ContextChord(Geometry, s_k), prefixClaim);
+	}
+
+	[TestMethod]
+	public void TryGetPrefixClaim_APrefixClaimedInTheAlwaysActiveContext_ReturnsTheAlwaysActiveClaim()
+	{
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(null, s_k)] = TestCommand.Save };
+
+		Assert.IsTrue(
+			BindingClaimRules.TryGetPrefixClaim(
+				claims,
+				contextScopedChords: new HashSet<KeyChord>(),
+				claim: new ContextChord(Geometry, s_kThenS),
+				prefix: s_k,
+				out ContextChord prefixClaim
+			)
+		);
+
+		Assert.AreEqual(new ContextChord(null, s_k), prefixClaim);
+	}
+
+	[TestMethod]
+	public void TryGetPrefixClaim_AnAlwaysActiveClaimAgainstAScopedClaimOfThePrefix_ReturnsTheScopedClaim()
+	{
+		var claims = new Dictionary<ContextChord, string>
+		{
+			[new ContextChord(Texture, s_e)] = TestCommand.Find,
+			[new ContextChord(Geometry, s_k)] = TestCommand.Build,
+		};
+
+		Assert.IsTrue(
+			BindingClaimRules.TryGetPrefixClaim(
+				claims,
+				contextScopedChords: new HashSet<KeyChord> { s_k, s_e },
+				claim: new ContextChord(null, s_kThenS),
+				prefix: s_k,
+				out ContextChord prefixClaim
+			)
+		);
+
+		Assert.AreEqual(new ContextChord(Geometry, s_k), prefixClaim);
+		Assert.AreEqual(TestCommand.Build, claims[prefixClaim]);
+	}
+
+	[TestMethod]
+	public void TryGetPrefixClaim_APrefixClaimedInAnotherContext_ReturnsFalse()
+	{
+		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Texture, s_k)] = TestCommand.Find };
+
+		Assert.IsFalse(
+			BindingClaimRules.TryGetPrefixClaim(
+				claims,
+				contextScopedChords: new HashSet<KeyChord> { s_k },
+				claim: new ContextChord(Geometry, s_kThenS),
+				prefix: s_k,
+				prefixClaim: out _
+			)
+		);
+	}
+
+	[TestMethod]
 	public void IsPrefixConflict_APrefixClaimedInAnotherContext_ReturnsFalse()
 	{
 		var claims = new Dictionary<ContextChord, string> { [new ContextChord(Texture, s_k)] = TestCommand.Find };
