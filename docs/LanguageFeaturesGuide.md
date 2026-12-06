@@ -242,7 +242,8 @@ as a compiler that reads every script and reports problems in any of them. The h
   analysis, and the source raises nothing afterwards.
 - **`DisposeAsync` waits for the hook.** `Dispose` does not wait for a hook that ignores its token. A host
   that releases what the hook reads, such as a compiler or a file handle, awaits `DisposeAsync` instead, and
-  its task completes once the last call of the hook returned.
+  its task completes once the last call of the hook returned. It may be called from any thread: off the
+  dispatcher thread it disposes the source through the dispatcher.
 
 The source has no analysis until the first `HandleProjectChanged`, so a host calls it once when it opens the
 project.

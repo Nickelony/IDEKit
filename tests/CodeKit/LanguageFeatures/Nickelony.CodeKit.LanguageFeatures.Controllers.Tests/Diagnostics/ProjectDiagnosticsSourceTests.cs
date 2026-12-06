@@ -301,6 +301,64 @@ public sealed class ProjectDiagnosticsSourceTests
 	}
 
 	[TestMethod]
+	public void DisposeAsync_FromAnotherThread_DisposesThroughTheDispatcher_AndWaitsForTheRunningAnalysis()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create();
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
+
+		PendingAnalysis analysis = host.StartHeldAnalysis(source, expectedRuns: 2);
+
+		Task? disposal = null;
+		var thread = new Thread(() => disposal = source.DisposeAsync().AsTask());
+
+		thread.Start();
+		thread.Join();
+
+		// The source is disposed on the dispatcher thread, so nothing has happened until the dispatcher runs the call.
+		Assert.IsNotNull(disposal);
+		Assert.IsFalse(disposal.IsCompleted);
+		Assert.IsFalse(analysis.Token.IsCancellationRequested);
+
+		host.Dispatcher.PumpUntil(() => analysis.Token.IsCancellationRequested);
+
+		// The hook ignores its canceled token and holds on, so the host cannot release what it reads yet.
+		Assert.IsFalse(disposal.Wait(TimeSpan.FromMilliseconds(100.0)));
+		Assert.IsEmpty(source.GetDiagnostics(s_firstId).Diagnostics);
+
+		analysis.Complete(Result((s_firstId, [s_firstChanged])));
+
+		Assert.IsTrue(disposal.Wait(TimeSpan.FromSeconds(5.0)));
+	}
+
+	[TestMethod]
+	public void DisposeAsync_FromAnotherThread_AfterTheSourceWasDisposed_WaitsForTheRunningAnalysisWithoutTheDispatcher()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create();
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
+
+		PendingAnalysis analysis = host.StartHeldAnalysis(source, expectedRuns: 2);
+
+		source.Dispose();
+
+		Task? disposal = null;
+		var thread = new Thread(() => disposal = source.DisposeAsync().AsTask());
+
+		thread.Start();
+		thread.Join();
+
+		Assert.IsNotNull(disposal);
+		Assert.IsFalse(disposal.Wait(TimeSpan.FromMilliseconds(100.0)));
+
+		analysis.Complete(Result((s_firstId, [s_firstChanged])));
+
+		Assert.IsTrue(disposal.Wait(TimeSpan.FromSeconds(5.0)));
+	}
+
+	[TestMethod]
 	public void SubscriberThatDisposesTheSource_IsTheLastOneCalled()
 	{
 		using var host = new Host();

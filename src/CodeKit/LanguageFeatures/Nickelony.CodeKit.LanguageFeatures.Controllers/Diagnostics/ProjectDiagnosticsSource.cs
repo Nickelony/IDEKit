@@ -67,8 +67,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// <item>
 /// <description>
 /// Create the source on the dispatcher thread, and call <see cref="HandleProjectChanged"/>
-/// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/>, <see cref="GetWorkspaceDiagnostics"/> and the event
-/// subscriptions are safe from any thread.
+/// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/>, <see cref="GetWorkspaceDiagnostics"/>,
+/// <see cref="DisposeAsync"/> and the event subscriptions are safe from any thread.
 /// </description>
 /// </item>
 /// </list>
@@ -243,19 +243,35 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 	/// A task that completes once no call of a hook is left, which a host awaits before it releases
 	/// what the hooks read.
 	/// </returns>
-	/// <exception cref="InvalidOperationException">
-	/// The caller is not on the source's dispatcher thread, and the source is not disposed yet.
-	/// </exception>
 	/// <remarks>
-	/// A hook sees its token canceled at once, and a hook that ignores it keeps the task pending until it returns.
-	/// A source that was disposed earlier waits for the call that was still running at that time.
+	/// The method may be called from any thread. Off the dispatcher thread, it disposes the source through the
+	/// dispatcher, which therefore has to run, and then waits for the analysis. A hook sees its token canceled at once,
+	/// and a hook that ignores it keeps the task pending until it returns. A source that was disposed earlier waits for
+	/// the call that was still running at that time, without the dispatcher.
 	/// </remarks>
 	public async ValueTask DisposeAsync()
 	{
+		Task? running;
+
+		if (_dispatcher.CheckAccess() || _lifetime.IsDisposed)
+		{
+			running = DisposeAndGetRunning();
+		}
+		else
+		{
+			// The run in flight belongs to the dispatcher thread, so the disposal and the read of the run go through it too.
+			running = await _dispatcher.InvokeAsync(DisposeAndGetRunning).ConfigureAwait(false);
+		}
+
+		if (running is not null)
+			await running.ConfigureAwait(false);
+	}
+
+	private Task? DisposeAndGetRunning()
+	{
 		Dispose();
 
-		if (_running is { } running)
-			await running.ConfigureAwait(false);
+		return _running;
 	}
 
 	private void StartAnalysis()
