@@ -353,9 +353,10 @@ request timeout and the restart policy. The answer is the fallback value when th
 rejects the request, the connection fails, or the result is JSON `null`. The request is sent as a repeatable read:
 each attempt has the request timeout, and a connection boundary earns one resend, so `DocumentRequest<TResult>` is
 not for a request that changes server state, because a second send could repeat the change. A delegate that throws
-propagates its exception, because the language package wrote it. A request about a position sets `Offset`.
-`buildParameters` then receives that position, counted the way the server counts lines, together with the
-`RequestedDocument`. The `LineMap` of that document converts the positions of the result to offsets.
+propagates its exception, because the language package wrote it. A request about a position sets `Offset`, which
+clamps to the document text instead of throwing. `buildParameters` then receives that position, counted the way the
+server counts lines, together with the `RequestedDocument`. The `LineMap` of that document converts the positions of
+the result to offsets.
 
 A standard feature that the framework lacks is added to the framework as a slice of the same shape:
 
