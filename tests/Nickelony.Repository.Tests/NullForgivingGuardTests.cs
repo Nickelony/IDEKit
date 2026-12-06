@@ -45,11 +45,6 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Replacement/DocumentReplacementApplier.cs: DocumentReplacementApplier.ApplicationState.ApplyAsync: attempt.Failure!",
-			"An attempt that holds no store result holds the failure that explains it."
-		),
-
-		(
 			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Store/Operations/FolderOperationRunner.cs: FolderOperationRunner.CreateDeleteAbortResult: exception!",
 			"The catch-all arm handles AbortReason.Faulted, which the faulting path raises together with its exception."
 		),

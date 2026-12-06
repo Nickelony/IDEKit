@@ -188,6 +188,15 @@ public sealed class ChatTranscript
 	/// <param name="result">The result or the error, or <see langword="null"/> to keep the result it has.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="toolCall"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The call belongs to no message of this transcript.</exception>
+	/// <remarks>
+	/// The host moves an approved call to <see cref="ChatToolCallState.Running"/>, and a running call to
+	/// <see cref="ChatToolCallState.Completed"/> or <see cref="ChatToolCallState.Failed"/>. The states
+	/// <see cref="ChatToolCallState.AwaitingApproval"/>, <see cref="ChatToolCallState.Approved"/> and
+	/// <see cref="ChatToolCallState.Denied"/> belong to <see cref="AddToolCall"/>, <see cref="Approve"/> and
+	/// <see cref="Deny"/>: setting one here raises <see cref="ChatTranscriptChangeKind.ToolCallChanged"/> and no
+	/// <see cref="ToolCallDecided"/>. A <see langword="null"/> <paramref name="result"/> keeps the result the call has.
+	/// The transcript does not check the move, so a host keeps to the sequence above.
+	/// </remarks>
 	public void SetToolCallState(ChatToolCall toolCall, ChatToolCallState state, string? result = null)
 	{
 		ArgumentNullException.ThrowIfNull(toolCall);

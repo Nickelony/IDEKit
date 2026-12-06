@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.TextFiles;
@@ -22,6 +23,10 @@ namespace Nickelony.CodeKit.Documents;
 public sealed record DocumentReloadRequest(DocumentRequestIdentity Identity, TextEncoding? Encoding = null);
 
 /// <summary>Describes the outcome of reloading a document.</summary>
+/// <remarks>
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
+/// </remarks>
 public enum DocumentReloadOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
@@ -99,4 +104,13 @@ public sealed record DocumentReloadResult(
 	DocumentSnapshot? Snapshot,
 	FileStamp? ObservedOnDiskStamp = null,
 	DocumentOperationFailure? Failure = null
-);
+)
+{
+	/// <summary>
+	/// Whether the document follows the file: it was reloaded (<see cref="DocumentReloadOutcome.Reloaded"/>) or already
+	/// matched it (<see cref="DocumentReloadOutcome.Unchanged"/>), and the snapshot is set.
+	/// <see cref="DocumentReloadOutcome.FileMissing"/> is no success, though a reload pass does not report it as a failure.
+	/// </summary>
+	[MemberNotNullWhen(true, nameof(Snapshot))]
+	public bool Succeeded => Outcome is DocumentReloadOutcome.Reloaded or DocumentReloadOutcome.Unchanged;
+}

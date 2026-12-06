@@ -38,7 +38,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	/// </param>
 	/// <param name="hooks">Reload a document, resolve a conflict and report a failed reload.</param>
 	/// <param name="reportAsync">
-	/// Reports a pass that failed outside the hooks, and a watcher that could not be restarted.
+	/// Reports a watcher that could not be restarted.
 	/// </param>
 	/// <param name="watcherFactory">
 	/// Creates the watcher of a folder, or <see langword="null"/> for a <see cref="FileWatcher"/> over every file.
@@ -167,8 +167,8 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 			FilesChanged?.Invoke(this, EventArgs.Empty);
 
 			// The helper skips a deleted file, which has no content to reload, and the coordinator drops a path the store does not track.
-			_reloads.QueueFileChanges(new FileChangeBatch(relevant));
-			_lastPass = RunPassAsync();
+			// The coordinator observes the pass, so a fault reaches the hook that the hooks set, and the task completes without faulting.
+			_lastPass = _reloads.ProcessFileChangesAsync(new FileChangeBatch(relevant), _lifetime.Token);
 		}
 
 		// The supervisor reconciles a restart against the changes applied to its snapshot, which keeps the ignored folder too, so the snapshot
@@ -182,21 +182,5 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	{
 		return _ignoredFolderPath is not null
 			&& LocalPath.IsFolderOrDescendant(filePath, _ignoredFolderPath, _documents.Options.IdentityPolicy.DefaultPathComparison);
-	}
-
-	private async Task RunPassAsync()
-	{
-		try
-		{
-			await _reloads.ProcessQueuedFilesAsync(_lifetime.Token).ConfigureAwait(false);
-		}
-		catch (OperationCanceledException)
-		{
-			// Disposal stops the pass with its queue intact.
-		}
-		catch (Exception exception) when (exception is not OutOfMemoryException)
-		{
-			await _reportAsync($"Reload failed: {exception.Message}");
-		}
 	}
 }

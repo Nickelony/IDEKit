@@ -246,7 +246,7 @@ list and `false` after a stop.
 The store keeps a document tracked until the host stops it. A document that `OpenAsync` or a language-server
 edit opens (see [language-server edits and mirroring](DocumentViewsEditsGuide.md#language-server-edits)) stays
 in memory with its text. `CloseAsync` stops tracking a document that no view shows and that has no unsaved
-changes:
+changes, or whose request sets `DiscardUnsavedChanges`, which drops them in the same step:
 
 ```csharp
 DocumentViewCoordinatorDocumentResult<DocumentCloseResult> closed =
@@ -258,7 +258,9 @@ if (closed.StoreResult is null)
 
 - A view attached to the document instance blocks the close, whatever its state, and the issues name the views.
   The host detaches or closes them first.
-- A document with unsaved changes reports `UnsavedChanges` in `StoreResult`, so the host saves or discards first.
+- A document with unsaved changes reports `UnsavedChanges` in `StoreResult`, so the host saves or discards first,
+  unless the request sets `DiscardUnsavedChanges`, which drops them in the same step. The [store
+  guide](DocumentStoreGuide.md#close) gives the identity and `OperationInProgress` rules that still apply.
 - The check of the views and the store close run in one dispatched action, so a registration cannot land between
   them. A registration before the check blocks the close, and one after it is
   [refused](#concurrent-operations) because the document is gone.

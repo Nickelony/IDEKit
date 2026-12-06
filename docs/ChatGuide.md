@@ -55,6 +55,9 @@ transcript.Complete(answer);
   `SetToolCallState`.
 - **The end stays in view.** While the transcript grows, the view scrolls to its end until the user scrolls
   up, and follows the end again when the user scrolls back down, sends a message or calls `ScrollToEnd`.
+- **The view listens while it is in the tree.** It subscribes to the transcript when it enters the tree and drops the
+  subscription when it leaves, so a transcript that outlives its view keeps no reference to it. A view that comes back
+  appends the messages that arrived meanwhile and keeps its scroll position and follow state.
 - **A long transcript renders the messages in view.** A message that scrolls out of view drops its elements
   and builds them again from the model when it scrolls back.
 - **The words are replaceable.** `ChatTranscriptLabels` holds the English defaults of the names and buttons.

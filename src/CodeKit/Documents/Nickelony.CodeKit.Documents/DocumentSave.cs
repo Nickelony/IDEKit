@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 
@@ -13,6 +14,10 @@ namespace Nickelony.CodeKit.Documents;
 public sealed record DocumentSaveRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp);
 
 /// <summary>Describes the outcome of persisting a document.</summary>
+/// <remarks>
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
+/// </remarks>
 public enum DocumentSaveOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
@@ -83,4 +88,12 @@ public sealed record DocumentSaveResult(
 	DocumentSnapshot? Snapshot,
 	FileStamp? ObservedOnDiskStamp = null,
 	DocumentOperationFailure? Failure = null
-);
+)
+{
+	/// <summary>
+	/// Whether the operation succeeded: the outcome is <see cref="DocumentSaveOutcome.Saved"/>, which carries the
+	/// snapshot.
+	/// </summary>
+	[MemberNotNullWhen(true, nameof(Snapshot))]
+	public bool Succeeded => Outcome == DocumentSaveOutcome.Saved;
+}

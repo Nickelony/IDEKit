@@ -323,6 +323,11 @@ var restorer = new DocumentDraftRestorer(coordinator);
 
 DocumentDraftReadResult found = await drafts.ReadAllAsync();
 
+if (found.Failure is not null)
+{
+    // The folder could not be listed: found.Drafts holds the drafts read before it failed.
+}
+
 foreach (DocumentDraft draft in found.Drafts)
 {
     if (draft.IsUntitled)

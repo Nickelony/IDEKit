@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 
@@ -15,6 +16,10 @@ namespace Nickelony.CodeKit.Documents;
 public sealed record DocumentDeleteRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp);
 
 /// <summary>Describes the outcome of deleting a document.</summary>
+/// <remarks>
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
+/// </remarks>
 public enum DocumentDeleteOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
@@ -63,7 +68,7 @@ public enum DocumentDeleteOutcome
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 /// <remarks>
-/// The default file system reports no stamp after a successful delete.
+/// The local file system (<see cref="LocalDocumentFileSystem"/>) reports no stamp after a successful delete.
 /// </remarks>
 public sealed record DocumentDeleteResult(
 	DocumentDeleteOutcome Outcome,
@@ -71,4 +76,12 @@ public sealed record DocumentDeleteResult(
 	DocumentSnapshot? Snapshot,
 	FileStamp? ObservedOnDiskStamp = null,
 	DocumentOperationFailure? Failure = null
-);
+)
+{
+	/// <summary>
+	/// Whether the operation succeeded: the outcome is <see cref="DocumentDeleteOutcome.Deleted"/>, and the snapshot
+	/// holds the state immediately before the removal.
+	/// </summary>
+	[MemberNotNullWhen(true, nameof(Snapshot))]
+	public bool Succeeded => Outcome == DocumentDeleteOutcome.Deleted;
+}

@@ -327,11 +327,7 @@ internal sealed class DocumentOpener
 					DocumentOpenOutcome.LoadFailed,
 					null,
 
-					new DocumentOperationFailure(
-						DocumentOperationFailureCodes.ClassifyReadFailure(exception, DocumentOperationFailureCodes.LoadFailed),
-						exception.Message,
-						exception
-					)
+					DocumentOperationFailure.FromException(exception, DocumentOperationFailureCodes.LoadFailed)
 				);
 
 				CompleteOpenReservation(documentUri, reservation, result);

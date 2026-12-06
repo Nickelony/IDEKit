@@ -122,7 +122,7 @@ internal sealed class DocumentRelocator
 						request,
 						outcome: DocumentRenameOutcome.MoveFailed,
 						snapshot: CreateSnapshotUnderLock(_syncRoot, document),
-						failure: new DocumentOperationFailure(DocumentOperationFailureCodes.MoveFailed, exception.Message, exception)
+						failure: DocumentOperationFailure.FromException(exception, DocumentOperationFailureCodes.MoveFailed)
 					),
 
 				Release = _ =>
@@ -221,11 +221,7 @@ internal sealed class DocumentRelocator
 						outcome: DocumentSaveAsOutcome.WriteFailed,
 						snapshot: CreateSnapshotUnderLock(_syncRoot, document),
 
-						failure: new DocumentOperationFailure(
-							DocumentOperationFailureCodes.ClassifyWriteFailure(exception),
-							exception.Message,
-							exception
-						)
+						failure: DocumentOperationFailure.FromException(exception, DocumentOperationFailureCodes.WriteFailed)
 					),
 
 				Release = _ =>

@@ -91,7 +91,8 @@ public sealed class DocumentDraftStore
 	/// <returns>
 	/// <see cref="DocumentDraftOutcome.Written"/>, <see cref="DocumentDraftOutcome.Canceled"/>,
 	/// or <see cref="DocumentDraftOutcome.Failed"/>
-	/// with the <see cref="DocumentOperationFailureCodes.WriteFailed"/> code.
+	/// with the <see cref="DocumentOperationFailureCodes.WriteFailed"/> code, or
+	/// <see cref="DocumentOperationFailureCodes.AccessDenied"/> when the process may not write the folder or the file.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	public async Task<DocumentDraftResult> WriteAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
@@ -146,7 +147,8 @@ public sealed class DocumentDraftStore
 	/// <see cref="DocumentDraftOutcome.Deleted"/> whether
 	/// or not a draft existed, <see cref="DocumentDraftOutcome.Canceled"/>,
 	/// or <see cref="DocumentDraftOutcome.Failed"/>
-	/// with the <see cref="DocumentOperationFailureCodes.DeleteFailed"/> code.
+	/// with the <see cref="DocumentOperationFailureCodes.DeleteFailed"/> code, or
+	/// <see cref="DocumentOperationFailureCodes.AccessDenied"/> when the process may not delete the file.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -182,7 +184,9 @@ public sealed class DocumentDraftStore
 	/// <summary>Reads every draft in the folder.</summary>
 	/// <param name="cancellationToken">A token that can cancel the read.</param>
 	/// <returns>
-	/// The drafts oldest first, and the draft files that could not be read; an absent folder holds no draft.
+	/// The drafts oldest first, and the draft files that could not be read; an absent folder holds no draft, and a
+	/// folder that vanishes during the read holds none either. A folder that cannot be listed reports its
+	/// <see cref="DocumentDraftReadResult.Failure"/>, with the drafts that were read before the listing failed.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">The read was canceled.</exception>
 	public async Task<DocumentDraftReadResult> ReadAllAsync(CancellationToken cancellationToken = default)
@@ -192,7 +196,43 @@ public sealed class DocumentDraftStore
 
 		List<(DocumentDraft Draft, bool IsCurrentName)> read = [];
 		List<string> unreadable = [];
+		DocumentOperationFailure? failure = null;
 
+		try
+		{
+			await ReadFolderAsync(read, unreadable, cancellationToken).ConfigureAwait(false);
+		}
+		catch (DirectoryNotFoundException)
+		{
+			// The folder vanished after the existence probe, so it holds no draft.
+			read.Clear();
+			unreadable.Clear();
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			failure = DocumentOperationFailure.FromException(exception, DocumentOperationFailureCodes.ReadFailed);
+		}
+
+		unreadable.Sort(StringComparer.Ordinal);
+
+		// A draft that an earlier version wrote stays until a write or a delete replaces it, so a document that was edited
+		// after the upgrade has two files, and only the one under the current name holds its newer text.
+		HashSet<string> current = [.. read.Where(static entry => entry.IsCurrentName).Select(entry => GetIdentityKey(entry.Draft))];
+
+		IEnumerable<DocumentDraft> drafts = read
+			.Where(entry => entry.IsCurrentName || !current.Contains(GetIdentityKey(entry.Draft)))
+			.Select(static entry => entry.Draft)
+			.OrderBy(static draft => draft.WrittenAt);
+
+		return new DocumentDraftReadResult([.. drafts], unreadable) { Failure = failure };
+	}
+
+	private async Task ReadFolderAsync(
+		List<(DocumentDraft Draft, bool IsCurrentName)> read,
+		List<string> unreadable,
+		CancellationToken cancellationToken
+	)
+	{
 		foreach (string path in Directory.EnumerateFiles(_folderPath, "*" + DraftFileSuffix))
 		{
 			cancellationToken.ThrowIfCancellationRequested();
@@ -209,19 +249,6 @@ public sealed class DocumentDraftStore
 
 			read.Add((draft, isCurrentName));
 		}
-
-		unreadable.Sort(StringComparer.Ordinal);
-
-		// A draft that an earlier version wrote stays until a write or a delete replaces it, so a document that was edited
-		// after the upgrade has two files, and only the one under the current name holds its newer text.
-		HashSet<string> current = [.. read.Where(static entry => entry.IsCurrentName).Select(entry => GetIdentityKey(entry.Draft))];
-
-		IEnumerable<DocumentDraft> drafts = read
-			.Where(entry => entry.IsCurrentName || !current.Contains(GetIdentityKey(entry.Draft)))
-			.Select(static entry => entry.Draft)
-			.OrderBy(static draft => draft.WrittenAt);
-
-		return new DocumentDraftReadResult([.. drafts], unreadable);
 	}
 
 	private static async Task<DocumentDraft?> ReadFileAsync(string path, CancellationToken cancellationToken)
@@ -301,6 +328,12 @@ public sealed class DocumentDraftStore
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
 	}
 
-	private static DocumentDraftResult Failed(string code, Exception? exception) =>
-		new(DocumentDraftOutcome.Failed, new DocumentOperationFailure(code, exception?.Message ?? "The draft file could not be written.", exception));
+	// A permission failure reads as AccessDenied, like every other path of the store; anything else keeps the operation's code.
+	private static DocumentDraftResult Failed(string fallbackCode, Exception? exception) =>
+		new(
+			DocumentDraftOutcome.Failed,
+			exception is null
+				? new DocumentOperationFailure(fallbackCode, "The draft file could not be written.")
+				: DocumentOperationFailure.FromException(exception, fallbackCode)
+		);
 }

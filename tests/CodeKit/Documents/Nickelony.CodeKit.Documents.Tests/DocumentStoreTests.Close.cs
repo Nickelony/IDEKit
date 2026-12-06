@@ -73,6 +73,79 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
+	public async Task Close_OfADirtyDocumentThatDiscardsItsChanges_ClosesInOneStepAndKeepsTheSnapshotBeforeTheRemoval()
+	{
+		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot opened = await OpenSnapshotAsync(store, TestPath("script.lua"));
+		DocumentSnapshot edited = store.Replace(new DocumentReplaceRequest(opened.Identity, "logical", opened.FileFormat)).Snapshot!;
+
+		DocumentCloseResult closed = store.Close(new DocumentCloseRequest(edited.Identity) { DiscardUnsavedChanges = true });
+
+		Assert.AreEqual(DocumentCloseOutcome.Closed, closed.Outcome);
+		Assert.AreEqual("logical", closed.Snapshot!.Content);
+		Assert.IsTrue(closed.Snapshot.IsDirty);
+		Assert.IsFalse(store.TryGetSnapshot(edited.DocumentUri, out _));
+		Assert.AreEqual(0, fileSystem.ReplaceCount, "The close writes nothing to disk.");
+	}
+
+	[TestMethod]
+	public async Task Close_OfADirtyDocumentThatDiscardsItsChanges_StillChecksTheVersionTheCallerSaw()
+	{
+		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot opened = await OpenSnapshotAsync(store, TestPath("script.lua"));
+		DocumentSnapshot edited = store.Replace(new DocumentReplaceRequest(opened.Identity, "first", opened.FileFormat)).Snapshot!;
+
+		store.Replace(new DocumentReplaceRequest(edited.Identity, "second", opened.FileFormat));
+
+		DocumentCloseResult stale = store.Close(new DocumentCloseRequest(edited.Identity) { DiscardUnsavedChanges = true });
+
+		Assert.AreEqual(DocumentCloseOutcome.StaleVersion, stale.Outcome);
+		Assert.AreEqual("second", stale.Snapshot!.Content);
+		Assert.IsTrue(store.TryGetSnapshot(edited.DocumentUri, out _));
+	}
+
+	[TestMethod]
+	public async Task Close_OfADocumentThatAFileOperationHolds_ReportsOperationInProgressEvenWhenItDiscardsItsChanges()
+	{
+		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		fileSystem.PendingReplacement = pendingReplacement.Task;
+
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot opened = await OpenSnapshotAsync(store, TestPath("script.lua"));
+		DocumentSnapshot edited = store.Replace(new DocumentReplaceRequest(opened.Identity, "logical", opened.FileFormat)).Snapshot!;
+
+		Task<DocumentSaveResult> save = store.SaveAsync(CreateSaveRequest(edited), TestContext.CancellationToken);
+
+		await fileSystem.Replacements.WhenReachedAsync(1);
+
+		DocumentCloseResult refused = store.Close(new DocumentCloseRequest(edited.Identity) { DiscardUnsavedChanges = true });
+
+		Assert.AreEqual(DocumentCloseOutcome.OperationInProgress, refused.Outcome);
+
+		pendingReplacement.SetResult(new FileWriteResult(FileWriteOutcome.Replaced, edited.OnDiskStamp));
+		await save;
+	}
+
+	[TestMethod]
+	public async Task Close_OfADirtyDocumentWithoutTheFlag_KeepsRefusingWithUnsavedChanges()
+	{
+		await using var store = new DocumentStore(new FakeFileSystem("disk", s_defaultFormat));
+
+		DocumentSnapshot opened = await OpenSnapshotAsync(store, TestPath("script.lua"));
+		DocumentSnapshot edited = store.Replace(new DocumentReplaceRequest(opened.Identity, "logical", opened.FileFormat)).Snapshot!;
+
+		Assert.IsFalse(new DocumentCloseRequest(edited.Identity).DiscardUnsavedChanges);
+		Assert.AreEqual(DocumentCloseOutcome.UnsavedChanges, store.Close(new DocumentCloseRequest(edited.Identity)).Outcome);
+	}
+
+	[TestMethod]
 	public async Task Close_OfADocumentWithUnsavedChanges_ReportsUnsavedChangesUntilTheSave()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);

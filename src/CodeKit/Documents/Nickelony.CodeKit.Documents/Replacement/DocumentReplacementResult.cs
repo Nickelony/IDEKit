@@ -10,6 +10,8 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 /// <see cref="ValidationFailed"/> comes from the host's edit-preparation layer before any mutation,
 /// together with the preparation issues; the library's <see cref="DocumentReplacementApplier"/> produces
 /// only the remaining outcomes.
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
 /// </remarks>
 public enum DocumentReplacementOutcome
 {

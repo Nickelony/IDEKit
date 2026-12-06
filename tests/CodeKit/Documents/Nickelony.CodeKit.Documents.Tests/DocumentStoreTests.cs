@@ -689,6 +689,11 @@ public sealed partial class DocumentStoreTests
 		/// </summary>
 		public bool ThrowOnMove { get; set; }
 
+		/// <summary>
+		/// The exception that the throwing operations throw; an <see cref="IOException"/> when not set.
+		/// </summary>
+		public Exception? ThrownException { get; set; }
+
 		public bool ThrowOnMoveDirectory { get; set; }
 
 		public bool ThrowOnDelete { get; set; }
@@ -736,7 +741,7 @@ public sealed partial class DocumentStoreTests
 			cancellationToken.ThrowIfCancellationRequested();
 
 			if (ThrowOnMove)
-				throw new IOException("The move failed.");
+				throw ThrownException ?? new IOException("The move failed.");
 
 			return PendingMove?.WaitAsync(cancellationToken) ?? Task.FromResult(MoveResult);
 		}
@@ -770,7 +775,7 @@ public sealed partial class DocumentStoreTests
 			cancellationToken.ThrowIfCancellationRequested();
 
 			if (ThrowOnDelete)
-				throw new IOException("The delete failed.");
+				throw ThrownException ?? new IOException("The delete failed.");
 
 			return PendingDelete?.WaitAsync(cancellationToken) ?? Task.FromResult(new FileDeleteResult(DeleteOutcome));
 		}

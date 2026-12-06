@@ -142,7 +142,8 @@ the request's (`ExternalFileConflict`), a destination that already exists (`Dest
 that the target encoding cannot hold (`WriteFailed` with the `InvalidEncoding` failure code).
 
 Renaming a document whose expected source stamp is missing retargets the document identity
-without a file-system move, so a not-yet-saved document can be renamed and later saved at the new path.
+without a file-system move, so a document whose file does not exist yet can be renamed and later saved at the new
+path. An untitled document has no file at all, and its rename reports `NotOnDisk`.
 A folder rename does the same when the source folder does not exist on disk and every tracked document below it
 has no file: it retargets them without a move and reports `DestinationExists` when anything exists at the
 destination.
@@ -197,10 +198,18 @@ kept as `DisplayName`.
 `CreateUntitled` tracks a document that has no file yet, as the "new file" command of an editor does:
 
 ```csharp
-DocumentSnapshot created = store.CreateUntitled("print('hello')").Snapshot!;   // untitled:Untitled-1
+DocumentOpenResult untitled = store.CreateUntitled("print('hello')");   // Opened today, so Succeeded is true
 
-var saved = await store.SaveAsAsync(new(created.Identity, created.OnDiskStamp, path), cancellationToken);
+if (untitled.Succeeded)
+{
+    DocumentSnapshot created = untitled.Snapshot;   // untitled:Untitled-1
+
+    var saved = await store.SaveAsAsync(new(created.Identity, created.OnDiskStamp, path), cancellationToken);
+}
 ```
+
+`CreateUntitled` returns a `DocumentOpenResult` like `OpenAsync`, and answers `Opened` today. A host that wants no
+check of its own reads `Snapshot` after `Succeeded`.
 
 The document starts clean, with its text as the saved baseline and the new-file format of the open options.
 It takes the lowest name among `untitled:Untitled-1`, `untitled:Untitled-2` and so on that no tracked document
@@ -260,6 +269,9 @@ signature.
 Folder results differ by design: they report a `Snapshots` list and the folder path instead of one
 identity, and logical mutations report neither a stamp nor a failure because they never touch disk.
 
+A minor release can add a member to an outcome enum. A host that switches over one keeps a default branch and
+treats a member it does not know as not done and reads the result's `Failure`, when it carries one, for the reason.
+
 ### Open, replace, save, and discard
 
 A host opens a document, replaces its logical content, and saves the change in three calls. Each later call
@@ -270,15 +282,21 @@ see [optimistic concurrency](#optimistic-concurrency).
 await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 var open = await store.OpenAsync(path, DocumentOpenOptions.Default, cancellationToken);
-DocumentSnapshot opened = open.Snapshot!;
+DocumentSnapshot opened = open.Snapshot!;   // check open.Succeeded first in real code
 
 DocumentSnapshot edited = store.Replace(new(opened.Identity, newText, opened.FileFormat)).Snapshot!;
 
 var saved = await store.SaveAsync(new(edited.Identity, edited.OnDiskStamp), cancellationToken);
 ```
 
-The example reads `Snapshot` with `!` for brevity. Check `Outcome` before you use a snapshot, because a
+The example reads `Snapshot` with `!` for brevity. Check `Succeeded` before you use a snapshot, because a
 failed open has none.
+
+The results of an open, a save, a save-as, a rename, a folder rename, a delete and a reload name their success set in
+one predicate, `Succeeded`, so a host does not spell the set itself: `Opened` or `AlreadyOpen` for an open, `Saved` for a save, `SavedAs` for a save-as,
+`Renamed` or `Unchanged` for a rename and a folder rename, `Deleted` for a delete, and `Reloaded` or `Unchanged` for
+a reload (`FileMissing` is no success). Where a success carries the snapshot (all of them but the folder rename), the
+predicate tells the compiler that `Snapshot` is set.
 
 1. `OpenAsync` returns the tracked snapshot. A missing path opens as a new empty document, and nothing
    reaches disk until the save.
@@ -353,6 +371,17 @@ state lock and takes no disk gate, and it reports `OperationInProgress` while an
 so it never removes a document from under an operation. A replacement that ran first has made the document dirty or
 advanced its version, and the close reports `UnsavedChanges` or `StaleVersion` accordingly.
 
+A close that gives up the unsaved text sets `DiscardUnsavedChanges` on the request, so the close-without-saving
+flow takes one call and no edit can land between a `Discard` and the `Close`:
+
+```csharp
+DocumentCloseResult closed = store.Close(new DocumentCloseRequest(snapshot.Identity) { DiscardUnsavedChanges = true });
+```
+
+The close still checks the identity, so an edit that landed after the host read the snapshot reports `StaleVersion`
+instead of dropping text the host never saw, and a document that an operation holds still reports
+`OperationInProgress`. The coordinator of the views package takes the same request.
+
 After a close, a request that carries the closed identity reports `DocumentNotFound`, and `OpenAsync` of the
 path reads the file again as a new document with a new `DocumentKey`. The reload coordinator drops a file change
 for the path, because the store tracks nothing at that path.
@@ -399,7 +428,8 @@ A host that needs recoverable deletion (a trash folder or the Windows Shell recy
 
 ## Optional architecture
 
-No editor binding package references the document store, so an editor-only host does not take this package.
+No editor binding of `Nickelony.CodeKit.Editor` references the document store, so an editor-only host does not take
+this package.
 
 A host that also wants an editor view kept in sync with the store adds `Nickelony.CodeKit.Documents.Views`.
 For AvalonEdit or AvaloniaEdit, it adds the `EditorDocumentView` of `Nickelony.CodeKit.Documents.Views.Wpf` or

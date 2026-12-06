@@ -40,7 +40,7 @@ internal sealed class RecoverOperationRunner
 		return RunRecoveryAsync(
 			documentUri: request.Identity.DocumentUri,
 			executeStoreAsync: () => _store.SaveAsync(request, cancellationToken),
-			getRefreshSnapshot: result => result.Outcome == DocumentSaveOutcome.Saved ? result.Snapshot : null,
+			getRefreshSnapshot: result => result.Succeeded ? result.Snapshot : null,
 			getFileWrite: _ => FileWriteKind.Possible
 		);
 	}

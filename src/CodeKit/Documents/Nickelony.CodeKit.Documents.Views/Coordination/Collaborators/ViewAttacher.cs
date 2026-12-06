@@ -245,7 +245,7 @@ internal sealed class ViewAttacher
 		CancellationToken cancellationToken = default
 	)
 	{
-		if (openResult.Outcome is not DocumentOpenOutcome.Opened and not DocumentOpenOutcome.AlreadyOpen)
+		if (!openResult.Succeeded)
 		{
 			return new DocumentViewCoordinatorOpenResult(
 				Outcome: DocumentViewOutcomeConversion.ToOpenOutcome(openResult.Outcome),

@@ -228,7 +228,7 @@ keepButton.Click += (_, _) => view.KeepViewText();
 takeButton.Click += (_, _) => view.TakeStoreText();
 ```
 
-A merged change is a step of the editor's own undo history, as an adopted refresh is. Each editor keeps one
+A merged change is a step of the editor's own undo history, as an adopted refresh is. Each document keeps one
 history, so undoing the other writer's change in one view publishes that undo to the store and to every other view.
 
 ## Result shape

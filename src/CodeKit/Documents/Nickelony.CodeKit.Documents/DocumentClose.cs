@@ -4,13 +4,31 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <remarks>
 /// The close drops the document and its text from memory and writes nothing to disk. The store closes
-/// only a document without unsaved changes, so the caller saves or discards them first.
+/// only a document without unsaved changes, so the caller saves or discards them first, unless the request sets
+/// <see cref="DiscardUnsavedChanges"/>.
 /// A later member arrives as an optional init-only property beside the positional ones, so positional
 /// construction and deconstruction keep compiling.
 /// </remarks>
-public sealed record DocumentCloseRequest(DocumentRequestIdentity Identity);
+public sealed record DocumentCloseRequest(DocumentRequestIdentity Identity)
+{
+	/// <summary>
+	/// Whether the close drops the unsaved changes of a dirty document, so a close without saving takes one call and
+	/// no edit can land between a discard and the close; defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// The close still checks the identity of the request: an edit that landed after the caller read the snapshot
+	/// advanced the version, and the close reports <see cref="DocumentCloseOutcome.StaleVersion"/> instead of dropping
+	/// text that the caller never saw. A document that a file operation holds is not closed either. The default keeps
+	/// the refusal with <see cref="DocumentCloseOutcome.UnsavedChanges"/>.
+	/// </remarks>
+	public bool DiscardUnsavedChanges { get; init; }
+}
 
 /// <summary>Describes how closing a document ended.</summary>
+/// <remarks>
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
+/// </remarks>
 public enum DocumentCloseOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
@@ -19,7 +37,10 @@ public enum DocumentCloseOutcome
 	/// <summary>The store stopped tracking the document.</summary>
 	Closed = 1,
 
-	/// <summary>The document has unsaved changes, so the store still tracks it.</summary>
+	/// <summary>
+	/// The document has unsaved changes and the request did not set
+	/// <see cref="DocumentCloseRequest.DiscardUnsavedChanges"/>, so the store still tracks it.
+	/// </summary>
 	UnsavedChanges = 2,
 
 	/// <summary>The tracked document's version differs from the request's version.</summary>

@@ -1393,9 +1393,25 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that applies a computed change to several tracked documents uses the change-set applier (DocumentStoreConcurrencyGuide)."
 		),
 
-		("CodeKit.Documents: FileReadResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from ReadAsync."),
-		("CodeKit.Documents: FileWriteOutcome", "adopter: tomb-gate4 WorkspaceDocumentManagerTests build write results with it."),
-		("CodeKit.Documents: FileWriteResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from WriteAsync."),
+		(
+			"CodeKit.Documents: DocumentOperationRetry",
+			"scenario: A host whose save races a watcher's reload waits a bounded time for the document instead of writing its own retry loop (DocumentStoreConcurrencyGuide)."
+		),
+
+		(
+			"CodeKit.Documents: FileReadResult",
+			"scenario: A host that implements IDocumentFileSystem returns it from ReadAsync (DocumentStoreFileSystemGuide)."
+		),
+
+		(
+			"CodeKit.Documents: FileWriteOutcome",
+			"scenario: A host that implements IDocumentFileSystem names how WriteAsync ended with it (DocumentStoreFileSystemGuide)."
+		),
+
+		(
+			"CodeKit.Documents: FileWriteResult",
+			"scenario: A host that implements IDocumentFileSystem returns it from WriteAsync (DocumentStoreFileSystemGuide)."
+		),
 
 		(
 			"Toolkit.KeyBindings.Avalonia: KeyCodeConversion",

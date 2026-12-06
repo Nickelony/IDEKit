@@ -112,6 +112,7 @@ public sealed partial class ChatTranscriptView
 
 	private bool _isFlushScheduled;
 	private bool _isScrollScheduled;
+	private bool _isInTree;
 
 	/// <summary>
 	/// Creates a transcript view that shows no messages until a transcript is assigned to <see cref="Transcript"/>.
@@ -161,9 +162,23 @@ public sealed partial class ChatTranscriptView
 				extentChange: e.ExtentHeightChange
 			);
 #endif // AVALONIA
+
+		// The transcript outlives the view, so the view listens to it only while it is in the tree, as its message elements do.
+#if AVALONIA
+		AttachedToVisualTree += (_, _) => EnterTree();
+		DetachedFromVisualTree += (_, _) => LeaveTree();
+#else
+		Loaded += (_, _) => EnterTree();
+		Unloaded += (_, _) => LeaveTree();
+#endif
 	}
 
 	/// <summary>The transcript the view shows, or <see langword="null"/> to show none.</summary>
+	/// <remarks>
+	/// The view holds no subscription to the transcript while it is out of the tree: it subscribes when it enters the
+	/// tree and reads the messages of the transcript again then, and it drops the subscription when it leaves the tree,
+	/// so a transcript that outlives its view keeps no reference to it.
+	/// </remarks>
 	public ChatTranscript? Transcript
 	{
 		get => _transcript;
@@ -172,8 +187,7 @@ public sealed partial class ChatTranscriptView
 			if (ReferenceEquals(_transcript, value))
 				return;
 
-			if (_transcript is not null)
-				_transcript.MessagesChanged -= HandleChanged;
+			StopObserving();
 
 			_transcript = value;
 
@@ -182,15 +196,8 @@ public sealed partial class ChatTranscriptView
 
 			_follower.Follow();
 
-			if (value is null)
-				return;
-
-			value.MessagesChanged += HandleChanged;
-
-			foreach (ChatMessage message in value.Messages)
-				_messages.Add(message);
-
-			ScheduleScrollToEnd();
+			if (_isInTree)
+				StartObserving();
 		}
 	}
 
@@ -270,6 +277,17 @@ public sealed partial class ChatTranscriptView
 
 	/// <summary>The messages whose elements exist now.</summary>
 	internal IReadOnlyDictionary<ChatMessage, ChatMessageElement> RealizedElements => _realized;
+
+	/// <summary>
+	/// The number of messages in the list of the view, which are the messages of its transcript while it is in the
+	/// tree.
+	/// </summary>
+	internal int ShownMessageCount => _messages.Count;
+
+	/// <summary>
+	/// Whether the view holds a subscription to the messages of its transcript, which it does only in the tree.
+	/// </summary>
+	internal bool IsObservingTranscript { get; private set; }
 
 	/// <summary>Whether the end of the transcript is in view now.</summary>
 	internal bool IsAtEnd =>
@@ -385,6 +403,68 @@ public sealed partial class ChatTranscriptView
 
 		if (messagesHost is not null)
 			messagesHost.Content = MessagesContent;
+	}
+
+	private void EnterTree()
+	{
+		if (_isInTree)
+			return;
+
+		_isInTree = true;
+
+		// The reader keeps the place: the items stay and the follow state is not reset, so a tab switch that leaves and enters
+		// the tree again does not throw a reader who scrolled up back to the end.
+		StopObserving();
+		StartObserving();
+	}
+
+	private void LeaveTree()
+	{
+		_isInTree = false;
+
+		StopObserving();
+	}
+
+	// Subscribes to the transcript and reads its messages, so a view that enters the tree shows what the transcript holds now.
+	private void StartObserving()
+	{
+		if (_transcript is not { } transcript)
+			return;
+
+		transcript.MessagesChanged += HandleChanged;
+		IsObservingTranscript = true;
+
+		SyncMessages(transcript.Messages);
+		ScheduleScrollToEnd();
+	}
+
+	// Appends the messages that arrived while the view was out of the tree. The items are replaced only when the shown ones are
+	// no prefix of the transcript, which a clear or a new transcript causes.
+	private void SyncMessages(IReadOnlyList<ChatMessage> source)
+	{
+		int common = 0;
+
+		while (common < _messages.Count && common < source.Count && ReferenceEquals(_messages[common], source[common]))
+			common++;
+
+		if (common < _messages.Count)
+		{
+			_messages.Clear();
+			_dirty.Clear();
+
+			common = 0;
+		}
+
+		for (int index = common; index < source.Count; index++)
+			_messages.Add(source[index]);
+	}
+
+	private void StopObserving()
+	{
+		if (_transcript is { } transcript)
+			transcript.MessagesChanged -= HandleChanged;
+
+		IsObservingTranscript = false;
 	}
 
 	private void HandleChanged(object? sender, MessagesChangedEventArgs e)

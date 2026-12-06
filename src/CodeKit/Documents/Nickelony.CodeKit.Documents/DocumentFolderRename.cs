@@ -60,6 +60,10 @@ public sealed record DocumentFolderRenameRequest(string SourceFolderPath, string
 }
 
 /// <summary>Describes the outcome of renaming a folder and its tracked documents.</summary>
+/// <remarks>
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
+/// </remarks>
 public enum DocumentFolderRenameOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
@@ -129,4 +133,11 @@ public sealed record DocumentFolderRenameResult(
 	IReadOnlyList<DocumentSnapshot> Snapshots,
 	DocumentOperationFailure? Failure = null,
 	string? LeftoverPath = null
-);
+)
+{
+	/// <summary>
+	/// Whether the operation succeeded: the folder was renamed (<see cref="DocumentFolderRenameOutcome.Renamed"/>) or
+	/// already stood at the destination (<see cref="DocumentFolderRenameOutcome.Unchanged"/>).
+	/// </summary>
+	public bool Succeeded => Outcome is DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.Unchanged;
+}

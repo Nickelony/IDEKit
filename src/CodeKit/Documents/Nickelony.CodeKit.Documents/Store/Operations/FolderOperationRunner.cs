@@ -261,11 +261,7 @@ internal sealed class FolderOperationRunner
 				outcome: DocumentFolderRenameOutcome.MoveFailed,
 				snapshots: CreateSnapshotsUnderLock(documents),
 
-				failure: new DocumentOperationFailure(
-					DocumentOperationFailureCodes.ClassifyFolderOperationFailure(exception!, DocumentOperationFailureCodes.MoveFailed),
-					exception!.Message,
-					exception
-				)
+				failure: DocumentOperationFailure.FromException(exception!, DocumentOperationFailureCodes.MoveFailed)
 			),
 		};
 	}
@@ -402,11 +398,7 @@ internal sealed class FolderOperationRunner
 				outcome: DocumentFolderDeleteOutcome.DeleteFailed,
 				snapshots: CreateSnapshotsUnderLock(documents),
 
-				failure: new DocumentOperationFailure(
-					DocumentOperationFailureCodes.ClassifyFolderOperationFailure(exception!, DocumentOperationFailureCodes.DeleteFailed),
-					exception!.Message,
-					exception
-				)
+				failure: DocumentOperationFailure.FromException(exception!, DocumentOperationFailureCodes.DeleteFailed)
 			),
 		};
 	}

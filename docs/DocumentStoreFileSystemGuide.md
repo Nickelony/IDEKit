@@ -20,6 +20,20 @@ not assume off-thread completion. An implementation should await with `Configure
 block its thread on a store call, such as a synchronous open. A continuation that captured that thread's
 context would then deadlock.
 
+The store calls the members from several threads and for different paths at once, so an implementation, and an
+override in a decorator, is thread-safe. A write, a move, a delete and a folder creation report an expected
+failure through their result. A read has no failure result: `ReadAsync` and `CaptureStampAsync` throw an
+`IOException` or an `UnauthorizedAccessException`, and the store classifies it by the rule of
+`DocumentOperationFailure.FromException`: `AccessDenied` for a permission failure, `InvalidEncoding` for a
+decode failure, and `LoadFailed` for an open or `ReadFailed` for a reload or a conflict resolution for anything
+else. A member that `IDocumentFileSystem` gains after 1.0 comes with a default implementation, which
+`DocumentFileSystemDecorator` forwards, so an implementation keeps compiling.
+
+`ReadAsync` answers with a `FileReadResult`: `FromContent` for text the file system decoded, `FromBytes` for bytes
+the store decodes, `Missing` for an absent file and `Directory` for a folder. `WriteAsync` answers with a
+`FileWriteResult` whose `FileWriteOutcome` says how the write ended. The types are public because they are the
+signature types of the seam, which a host that implements or decorates `IDocumentFileSystem` returns.
+
 ### The atomic write
 
 `WriteAsync` owns the atomic write: it stages the bytes in a temporary file beside the destination,
@@ -316,7 +330,7 @@ store.Replace(new(snapshot.Identity, converted, format));
 ```csharp
 sealed class TrashFileSystem(IDocumentFileSystem inner) : DocumentFileSystemDecorator(inner)
 {
-    public List<string> TrashedPaths { get; } = [];
+    public ConcurrentQueue<string> TrashedPaths { get; } = new();
 
     public override async Task<FileDeleteResult> DeleteAsync(
         string path,
@@ -329,7 +343,7 @@ sealed class TrashFileSystem(IDocumentFileSystem inner) : DocumentFileSystemDeco
         if (actual != expectedStamp)
             return new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, actual);
 
-        TrashedPaths.Add(path); // a host moves the file to its trash or recycle bin here
+        TrashedPaths.Enqueue(path); // a host moves the file to its trash or recycle bin here
 
         return new FileDeleteResult(FileDeleteOutcome.Deleted);
     }

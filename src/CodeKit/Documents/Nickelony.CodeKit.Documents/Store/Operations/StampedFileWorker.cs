@@ -16,10 +16,8 @@ namespace Nickelony.CodeKit.Documents;
 /// the caller expected, because the retarget must still complete.
 /// </para>
 /// <para>
-/// An open and a reload classify
-/// a failed read by one rule, <see cref="DocumentOperationFailureCodes.ClassifyReadFailure"/>. A save and a save-as
-/// classify a failed write by <see cref="DocumentOperationFailureCodes.ClassifyWriteFailure"/>, and a folder operation
-/// classifies its failure by <see cref="DocumentOperationFailureCodes.ClassifyFolderOperationFailure"/>.
+/// Every operation classifies a failed read, write, move or delete by one rule,
+/// <see cref="DocumentOperationFailure.FromException"/>, which a host can call too.
 /// </para>
 /// </remarks>
 internal sealed class StampedFileWorker
@@ -66,11 +64,7 @@ internal sealed class StampedFileWorker
 		catch (Exception exception)
 		{
 			return DocumentReadResult.Failed(
-				new DocumentOperationFailure(
-					DocumentOperationFailureCodes.ClassifyReadFailure(exception, DocumentOperationFailureCodes.ReadFailed),
-					exception.Message,
-					exception
-				)
+				DocumentOperationFailure.FromException(exception, DocumentOperationFailureCodes.ReadFailed)
 			);
 		}
 	}

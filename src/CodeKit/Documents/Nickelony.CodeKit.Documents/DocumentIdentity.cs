@@ -15,6 +15,7 @@ public readonly record struct DocumentKey(Guid Value);
 /// A request carries the identity the caller expects; a result echoes the requested identity so a caller can correlate
 /// the result with its request even when validation rejected it. <see cref="DocumentUri"/> names the document,
 /// and <see cref="Version"/> is the optimistic-concurrency token, so requests that do not mutate the document
-/// (for example a reload) still use the same identity shape.
+/// (for example a reload) still use the same identity shape. The <see langword="default"/> value carries no
+/// <see cref="DocumentUri"/>, and a store member rejects it with an <see cref="ArgumentNullException"/>.
 /// </remarks>
 public readonly record struct DocumentRequestIdentity(DocumentKey DocumentKey, DocumentUri DocumentUri, long Version);

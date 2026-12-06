@@ -83,6 +83,100 @@ public sealed class ChatTranscriptViewTests
 	}
 
 	[TestMethod]
+	public void Transcript_TheViewLeavesTheTree_HoldsNoSubscriptionUntilItReturnsAndThenReadsTheMessagesAgain()
+	{
+		var transcript = new ChatTranscript();
+
+		transcript.AddMessage(ChatRole.User, "Hello");
+
+		(ChatTranscriptView view, HostWindow window) = Show(transcript);
+		using HostWindow _ = window;
+
+		Assert.IsTrue(view.IsObservingTranscript);
+
+		// The view leaves the tree, and a transcript that outlives it must not keep it alive through its event.
+		window.Content = null;
+		Settle(window);
+
+		Assert.IsFalse(view.IsObservingTranscript);
+		Assert.AreSame(transcript, view.Transcript);
+
+		transcript.AddMessage(ChatRole.System, "While away");
+
+		HostWindow second = TestHost.ShowInHostWindow(view);
+		using HostWindow __ = second;
+
+		Settle(second);
+
+		Assert.IsTrue(view.IsObservingTranscript);
+		Assert.IsTrue(view.RealizedElements.Keys.Select(message => message.Text).Order(StringComparer.Ordinal).SequenceEqual(["Hello", "While away"]));
+
+		transcript.AddMessage(ChatRole.System, "Back");
+		Settle(second);
+
+		Assert.AreEqual(3, view.RealizedElements.Count);
+	}
+
+	[TestMethod]
+	public void Transcript_TheViewLeavesAndReturnsAfterTheReaderScrolledUp_KeepsTheItemsAndDoesNotFollowTheEndAgain()
+	{
+		var transcript = new ChatTranscript();
+		ChatMessage answer = transcript.BeginAnswer();
+
+		(ChatTranscriptView view, HostWindow window) = Show(transcript);
+		using HostWindow _ = window;
+
+		for (int chunk = 0; chunk < 40; chunk++)
+		{
+			transcript.Append(answer, $"Paragraph number {chunk} of the answer, which is long enough to wrap in a narrow view.\n\n");
+			Settle(window);
+		}
+
+		view.ScrollUp();
+		Settle(window);
+
+		Assert.IsFalse(view.IsFollowingTail, "The reader scrolled up, so the view does not follow the end.");
+
+		window.Content = null;
+		Settle(window);
+
+		transcript.AddMessage(ChatRole.System, "Arrived while away");
+
+		HostWindow second = TestHost.ShowInHostWindow(view);
+		using HostWindow __ = second;
+
+		Settle(second);
+
+		Assert.IsFalse(view.IsFollowingTail, "Coming back keeps the follow state of the reader.");
+		Assert.IsFalse(view.IsAtEnd);
+		Assert.AreEqual(2, view.ShownMessageCount, "The message that arrived meanwhile is appended and the answer stays.");
+	}
+
+	[TestMethod]
+	public void Transcript_AssignedWhileTheViewIsOutOfTheTree_IsNotObservedUntilTheViewEntersIt()
+	{
+		var transcript = new ChatTranscript();
+
+		transcript.AddMessage(ChatRole.User, "Hello");
+
+		var view = new ChatTranscriptView { Width = 640.0, Height = 320.0, Transcript = transcript };
+
+		Assert.IsFalse(view.IsObservingTranscript);
+
+		HostWindow window = TestHost.ShowInHostWindow(view);
+		using HostWindow _ = window;
+
+		Settle(window);
+
+		Assert.IsTrue(view.IsObservingTranscript);
+		Assert.AreEqual(1, view.RealizedElements.Count);
+
+		view.Transcript = null;
+
+		Assert.IsFalse(view.IsObservingTranscript);
+	}
+
+	[TestMethod]
 	public void AMessageElement_IsNamedByItsRoleAndState_NotByTheTypeOfItsMessage()
 	{
 		var transcript = new ChatTranscript();

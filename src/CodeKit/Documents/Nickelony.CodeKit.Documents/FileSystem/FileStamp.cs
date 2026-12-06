@@ -7,11 +7,11 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// The last write time in UTC, or <see langword="null"/> when the file does not exist.
 /// </param>
 /// <param name="ContentHash">
-/// The content hash of the file (SHA-256, uppercase hexadecimal with the default implementation),
+/// The content hash of the file (SHA-256, uppercase hexadecimal with the local file system),
 /// or <see langword="null"/> when the file does not exist.
 /// </param>
 /// <remarks>
-/// Capturing a stamp with the default file system reads and hashes the whole file, so capture once and pass the value
+/// Capturing a stamp with the local file system reads and hashes the whole file, so capture once and pass the value
 /// around instead of re-capturing it per check. The comparison is deliberately conservative: a rewritten file usually
 /// receives a new last-write time, and a coarse timestamp (FAT/exFAT) or network share that keeps the previous time
 /// still differs through the content hash.

@@ -59,6 +59,9 @@ internal sealed class SampleDrafts : IDisposable
 	{
 		DocumentDraftReadResult found = await _store.ReadAllAsync();
 
+		if (found.Failure is not null)
+			_statusBar.Report($"The drafts could not be listed: {found.Failure.Message}");
+
 		List<string> restored = [];
 		List<string> kept = [];
 

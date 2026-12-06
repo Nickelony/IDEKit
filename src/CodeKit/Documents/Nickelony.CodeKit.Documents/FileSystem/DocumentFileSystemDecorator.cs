@@ -10,7 +10,9 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// Derive and override the members that implement host behavior, such as routing a delete through a trash store,
 /// while the rest keep forwarding to <see cref="Inner"/>. An override preserves the member's contract:
 /// expected environmental failures are reported through the result, only an unexpected exception is thrown,
-/// and an expected stamp is validated before a mutation.
+/// and an expected stamp is validated before a mutation. The store calls members from several threads and for different
+/// paths at once, so an override is thread-safe. A member that <see cref="IDocumentFileSystem"/> gains after 1.0 comes
+/// with a default implementation, and this class forwards it to <see cref="Inner"/>, so a subclass keeps compiling.
 /// </remarks>
 public abstract class DocumentFileSystemDecorator : IDocumentFileSystem
 {

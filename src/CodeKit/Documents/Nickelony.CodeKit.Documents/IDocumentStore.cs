@@ -9,6 +9,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <c>Version</c> for optimistic concurrency, so an operation reports an expected-state failure instead of applying
 /// to a different document state. A started operation reports its <c>Canceled</c> outcome when the store is disposed;
 /// only a member invoked after disposal throws <see cref="ObjectDisposedException"/>.
+/// A host consumes this interface and does not implement it: <see cref="DocumentStore"/> is the one implementation, so
+/// a member that a minor release adds comes without a default implementation, and a test fake follows the interface.
 /// </remarks>
 public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 {
@@ -50,7 +52,11 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// candidates of the document, or <see langword="null"/> for <see cref="DocumentStoreOptions.OpenDefaults"/>.
 	/// <see cref="DocumentOpenOptions.CreateIfMissing"/> has no effect.
 	/// </param>
-	/// <returns>The <see cref="DocumentOpenOutcome.Opened"/> outcome with the snapshot of the new document.</returns>
+	/// <returns>
+	/// The <see cref="DocumentOpenOutcome.Opened"/> outcome with the snapshot of the new document: it returns
+	/// <see cref="DocumentOpenOutcome.Opened"/> today, so <see cref="DocumentOpenResult.Succeeded"/> is
+	/// <see langword="true"/> and the snapshot is set.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="initialText"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
@@ -196,7 +202,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// </remarks>
 	DocumentMutationResult Discard(DocumentDiscardRequest request);
 
-	/// <summary>Stops tracking a document that has no unsaved changes, and drops its text from memory.</summary>
+	/// <summary>
+	/// Stops tracking a document that has no unsaved changes, or whose request sets
+	/// <see cref="DocumentCloseRequest.DiscardUnsavedChanges"/>, and drops its text from memory.
+	/// </summary>
 	/// <returns>
 	/// The close outcome; a closed document's result carries the snapshot captured before the removal.
 	/// </returns>
@@ -206,9 +215,11 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// A document with unsaved changes stays tracked and reports <see cref="DocumentCloseOutcome.UnsavedChanges"/>,
-	/// so the caller saves or discards first. A document that a file operation
-	/// holds reports <see cref="DocumentCloseOutcome.OperationInProgress"/>. The store does not know the views
-	/// of a document, so a host that attaches views through a view coordinator closes through the coordinator. The
+	/// so the caller saves or discards first, unless the request sets
+	/// <see cref="DocumentCloseRequest.DiscardUnsavedChanges"/>, which drops them in the same step. A document that a
+	/// file operation holds reports <see cref="DocumentCloseOutcome.OperationInProgress"/>. The store does not know the
+	/// views of a document, so a host that attaches views through a view coordinator closes through the coordinator.
+	/// The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#close">document store guide</see>
 	/// describes the close and what follows it.
 	/// </remarks>

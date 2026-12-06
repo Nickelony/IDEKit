@@ -10,8 +10,8 @@ background tasks, and `Nickelony.Toolkit.AtomicFiles` for the test of a sharing 
 logging abstractions, so a host adopts file watching without an editor or UI-framework dependency.
 `Nickelony.Lsp.Provider` and `Nickelony.Toolkit.QuickPick.Files` build their workspace watching and their
 quick-open file list on it. The reload coordinator of `Nickelony.CodeKit.Documents` takes paths, and its
-`QueueFileChanges` extension takes a `FileChangeBatch`, so a host connects a batch to it as
-[Reloading changed files](#reloading-changed-files) shows.
+`QueueFileChanges` and `ProcessFileChangesAsync` extensions take a `FileChangeBatch`, so a host connects a batch to
+it as [Reloading changed files](#reloading-changed-files) shows.
 
 ## Example
 
@@ -358,9 +358,10 @@ A host that reloads documents passes a `FileChangeBatch` to `QueueFileChanges` o
 `Nickelony.CodeKit.Documents`. It queues the created and the changed files on a
 `FileReloadCoordinator<TDecision>` and skips the entries of kind `Deleted`.
 
-The dispatch queues the paths and starts a pass without awaiting it. A conflict prompt would stall the
-watcher, and an exception from the pass would count as a failed dispatch, which the watcher retries and then
-drops with its batch.
+The dispatch queues the paths and starts a pass without awaiting it, which `ProcessFileChangesAsync` does while it
+observes the pass. A conflict prompt would stall the watcher, and an exception from the pass would count as a failed
+dispatch, which the watcher retries and then drops with its batch; the coordinator reports it to its
+`ReportPassFaultAsync` hook instead.
 
 A host that keeps reloading for the life of a window watches through a `FileWatchSupervisor`, so the reloads
 survive an engine error that would stop a [bare watcher](#the-watcher) for good. The supervisor
@@ -381,8 +382,7 @@ var supervisor = new FileWatchSupervisor(
         ReportFailure = failure => ShowStatus($"{failure.Code}: changes on disk are not reloaded."),
         DispatchAsync = (owner, batch, _) =>
         {
-            reloads.QueueFileChanges(batch);
-            _ = reloads.ProcessQueuedFilesAsync(lifetime);
+            _ = reloads.ProcessFileChangesAsync(batch, lifetime);
             owner.ApplyTrackedChanges(batch.Changes);
 
             return Task.CompletedTask;

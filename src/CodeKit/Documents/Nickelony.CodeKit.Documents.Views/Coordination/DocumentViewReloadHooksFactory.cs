@@ -23,8 +23,8 @@ public static class DocumentViewReloadHooksFactory
 	/// and <paramref name="reportFailureAsync"/> on it, so each may show a dialog.
 	/// </param>
 	/// <param name="decideConflictAsync">
-	/// Answers how to resolve a file that changed on disk while its document had unsaved changes,
-	/// or <see langword="null"/> to keep the conflict, which <paramref name="reportFailureAsync"/> then receives.
+	/// Answers how to resolve a file that changed on disk while its document had unsaved changes; an answer of
+	/// <see langword="null"/> keeps the conflict, which <paramref name="reportFailureAsync"/> then receives.
 	/// It starts on the dispatcher thread.
 	/// </param>
 	/// <param name="reportFailureAsync">
@@ -38,9 +38,22 @@ public static class DocumentViewReloadHooksFactory
 	/// does not fail the pass, because the hooks post it to the dispatcher, where the toolkit's unhandled-exception
 	/// handler sees it.
 	/// </param>
+	/// <param name="reportResolutionAsync">
+	/// Receives the result of each conflict resolution that the coordinator answered, whatever its outcome, or
+	/// <see langword="null"/> to observe none. It starts on the dispatcher thread after every view follows the
+	/// resolution, and the reload pass waits for it. A fault of the callback does not fail the pass, because the hooks
+	/// post it to the dispatcher, as they do for <paramref name="reportReloadedAsync"/>.
+	/// </param>
+	/// <param name="reportPassFaultAsync">
+	/// Receives the exception that faulted a pass started by
+	/// <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFilesAsync"/>, or <see langword="null"/> to
+	/// report nothing. It starts on the dispatcher thread, so it may show a message; it is not serialized, so it may
+	/// run while the report of another pass is still open. An exception that it throws is dropped.
+	/// </param>
 	/// <returns>
-	/// The hooks, which a host decorates to observe a reload or a resolution, for example to move
-	/// a change-marker baseline.
+	/// The hooks; a host observes a reload through <paramref name="reportReloadedAsync"/> and a resolution through
+	/// <paramref name="reportResolutionAsync"/>, for example to move a change-marker baseline, instead of wrapping
+	/// them.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="coordinator"/>, <paramref name="dispatcher"/> or <paramref name="decideConflictAsync"/>
@@ -60,7 +73,9 @@ public static class DocumentViewReloadHooksFactory
 		IUiDispatcher dispatcher,
 		Func<DocumentReloadResult, CancellationToken, Task<DocumentConflictResolutionMode?>> decideConflictAsync,
 		Func<DocumentReloadResult, CancellationToken, Task>? reportFailureAsync = null,
-		Func<DocumentSnapshot, DocumentSnapshot, CancellationToken, Task>? reportReloadedAsync = null
+		Func<DocumentSnapshot, DocumentSnapshot, CancellationToken, Task>? reportReloadedAsync = null,
+		Func<DocumentConflictResolutionResult, CancellationToken, Task>? reportResolutionAsync = null,
+		Func<Exception, CancellationToken, Task>? reportPassFaultAsync = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
@@ -72,6 +87,24 @@ public static class DocumentViewReloadHooksFactory
 			ReloadDocumentAsync = (filePath, cancellationToken) => ReloadAsync(coordinator, dispatcher, reportReloadedAsync, filePath, cancellationToken),
 			DecideConflictAsync = (conflict, cancellationToken) => StartOnDispatcherAsync(dispatcher, () => decideConflictAsync(conflict, cancellationToken)),
 			ResolveConflictAsync = (conflict, mode, cancellationToken) => ResolveAsync(coordinator, conflict, mode, cancellationToken),
+
+			ReportResolutionAsync = reportResolutionAsync is null
+				? null
+				: (resolution, cancellationToken) =>
+					ReportOnDispatcherAsync(dispatcher, () => reportResolutionAsync(resolution, cancellationToken), cancellationToken),
+
+			ReportPassFaultAsync = reportPassFaultAsync is null
+				? null
+				: (exception, cancellationToken) =>
+					StartOnDispatcherAsync(
+						dispatcher,
+
+						async () =>
+						{
+							await reportPassFaultAsync(exception, cancellationToken).ConfigureAwait(false);
+							return true;
+						}
+					),
 
 			ReportReloadFailureAsync = reportFailureAsync is null
 				? null
@@ -124,29 +157,35 @@ public static class DocumentViewReloadHooksFactory
 			&& !string.Equals(snapshot.Content, reloaded.Content, StringComparison.Ordinal)
 		)
 		{
-			await StartOnDispatcherAsync(
-					dispatcher,
-
-					async () =>
-					{
-						try
-						{
-							await reportReloadedAsync(snapshot, reloaded, cancellationToken).ConfigureAwait(false);
-						}
-						catch (Exception exception) when (exception is not OutOfMemoryException && !cancellationToken.IsCancellationRequested)
-						{
-							// The reload succeeded and the views follow the file, so a fault of the host's report neither fails the pass nor keeps the
-							// files that wait behind this one from reloading.
-							Surface(dispatcher, ExceptionDispatchInfo.Capture(exception));
-						}
-
-						return true;
-					}
-				)
+			await ReportOnDispatcherAsync(dispatcher, () => reportReloadedAsync(snapshot, reloaded, cancellationToken), cancellationToken)
 				.ConfigureAwait(false);
 		}
 
 		return result;
+	}
+
+	// Starts a host's report on the dispatcher and waits for it. The reload or the resolution succeeded and the views follow the file, so a
+	// fault of the host's report neither fails the pass nor keeps the files that wait behind this one from reloading.
+	private static async Task ReportOnDispatcherAsync(IUiDispatcher dispatcher, Func<Task> reportAsync, CancellationToken cancellationToken)
+	{
+		await StartOnDispatcherAsync(
+				dispatcher,
+
+				async () =>
+				{
+					try
+					{
+						await reportAsync().ConfigureAwait(false);
+					}
+					catch (Exception exception) when (exception is not OutOfMemoryException && !cancellationToken.IsCancellationRequested)
+					{
+						Surface(dispatcher, ExceptionDispatchInfo.Capture(exception));
+					}
+
+					return true;
+				}
+			)
+			.ConfigureAwait(false);
 	}
 
 	// Rethrows the fault on the dispatcher, where the toolkit's unhandled-exception handler sees it, as the coordinator does for a handler of

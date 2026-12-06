@@ -54,10 +54,11 @@ save-as, the stamp captures that follow a write or a move, and the descendant sc
 It holds no document state, so the store calls it outside the lock, and it captures the stamp of a write only
 after the write returned.
 
-An open and a reload classify a failed read by one rule, `DocumentOperationFailureCodes.ClassifyReadFailure`:
-`AccessDenied` for a permission problem, `InvalidEncoding` for content that does not decode,
-`EncodingUnavailable` for an encoding the process has not resolved, and the operation's own code otherwise,
-which is `LoadFailed` for an open and `ReadFailed` for a reload. The decode of the bytes is one step too,
+Every operation classifies a failed read, write, move or delete by one rule, `DocumentOperationFailure.FromException`,
+which a host can call too: `AccessDenied` for a permission problem, `InvalidEncoding` for content that does not
+decode or encode, `EncodingUnavailable` for an encoding the process has not resolved, and the operation's own code
+otherwise, which is `LoadFailed` for an open, `ReadFailed` for a reload, `WriteFailed` for a save, a save-as and a
+draft, `MoveFailed` for a rename and `DeleteFailed` for a delete. The failure keeps the exception. The decode of the bytes is one step too,
 `StampedFileWorker.DecodeContent`, which refuses a binary file with `BinaryFile` before any candidate sees the
 bytes.
 
@@ -89,7 +90,20 @@ Reservations are claims under the same lock. A delete is keyed by document, and 
   waits.
 
 Only an open and a folder operation wait for a claim. A gated file operation returns `OperationInProgress` at
-once. A rename or save-as into a path that a claim covers returns `DestinationBusy` at once, or
+once, and that stays the default. A host that meets the refusal in the ordinary course, such as a save that races a
+file watcher's reload, waits a bounded time with `DocumentOperationRetry.WhileInProgressAsync`, which repeats the call
+while the host's predicate names the refusal and returns the last result when the attempts run out:
+
+```csharp
+DocumentSaveResult saved = await DocumentOperationRetry.WhileInProgressAsync(
+    token => store.SaveAsync(request, token),
+    result => result.Outcome == DocumentSaveOutcome.OperationInProgress,
+    attempts: 20,
+    delay: TimeSpan.FromMilliseconds(50),
+    cancellationToken);
+```
+
+A rename or save-as into a path that a claim covers returns `DestinationBusy` at once, or
 `DestinationTracked` when another tracked document holds the path, and neither touches the disk. The [document
 store guide](DocumentStoreGuide.md#folder-operations) gives the subtree rules.
 
@@ -107,11 +121,14 @@ pass drains every path queued before it ends, including a path queued again whil
 host needs no loop of its own. A path the store does not track when its turn comes is dropped.
 
 The coordinator asks `DecideConflictAsync` only when `ResolveConflictAsync` is also supplied, so a conflict that nothing resolves is not
-prompted. A hook must not await the pass it runs in, because that pass waits for the hook.
+prompted. The coordinator passes the decision to the resolver unread, which is why `TDecision` is a type parameter
+and why what a default or `null` decision means is the resolver's convention. A hook must not await the pass it
+runs in, because that pass waits for the hook.
 
 A reload result other than `Reloaded`, `Unchanged`, `FileMissing`, or `Canceled` is reported through
 `ReportReloadFailureAsync` with the original result, unless a conflict resolution returns `ResolvedWithDisk` or
-`ResolvedWithLogical`. A `Canceled` result stops the pass and leaves the canceled and following entries pending; a
+`ResolvedWithLogical`. A resolver that is not supplied, one that returns `null` and one that returns any other outcome
+therefore leave the conflict to the report. A `Canceled` result stops the pass and leaves the canceled and following entries pending; a
 callback exception leaves the failing entry and its followers pending.
 
 A conflict is a reload that reports `ExternalFileConflict`: the document has unsaved changes and its file changed.
@@ -171,18 +188,30 @@ with:
 var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
     store,
     DocumentViewReloadHooksFactory.Create(
-        coordinator, dispatcher, (conflict, token) => AskUserAsync(conflict, token)));
+        coordinator,
+        dispatcher,
+        (conflict, token) => AskUserAsync(conflict, token),
+        reportPassFaultAsync: (exception, token) => ShowStatusAsync($"Reload failed: {exception.Message}", token)));
 
 reloads.QueueFiles(changedPaths);
-_ = reloads.ProcessQueuedFilesAsync(lifetime);
+_ = reloads.StartProcessingQueuedFilesAsync(lifetime);
 ```
 
-> [!WARNING]
-> A hook that throws faults the task of its pass, so the discarded task in the example loses the exception. A
-> host that wants to report it awaits the task inside a method that catches, as `SampleFileReloader` does.
+`StartProcessingQueuedFilesAsync` starts the pass without waiting for it, and observes it: a hook that throws faults the
+pass, and the exception reaches `FileReloadHooks.ReportPassFaultAsync` (the factory takes it as `reportPassFaultAsync`)
+instead of an unobserved task. A canceled pass is no fault. The files that the pass had not reloaded stay queued, and
+the task it returns never faults, so a host that shuts down awaits it. A coordinator whose hooks set no
+`ReportPassFaultAsync` drops the fault, so a host that wants to see it sets the hook, as the example does. The hook is
+not serialized: a report can run while a later pass reports its own. A host that awaits `ProcessQueuedFilesAsync`
+itself receives the exception from that call. `ProcessFileChangesAsync` queues the created and changed files of a
+`FileChangeBatch` and starts the pass in one call, as `SampleFileReloader` does.
+
+A host that needs to see how a conflict ended sets `ReportResolutionAsync` (the factory takes it as
+`reportResolutionAsync`), which receives each answer of the resolver that is not `null`, whatever its outcome, so it
+does not wrap the resolver.
 
 [`SampleFileReloader`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleFileReloader.cs) runs the passes for a file watcher, with the
-hooks [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) decorates to move the saved text of the change markers.
+hooks that [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) builds with the factory's `reportReloadedAsync` and `reportResolutionAsync` to move the saved text of the change markers.
 
 ## The document change-set applier
 
@@ -276,6 +305,10 @@ draft.
   when both names hold a draft of one document, the read returns only the one under the new name.
 - **A file that does not parse stays.** `ReadAllAsync` lists the drafts oldest first and the paths it could not read,
   and deletes none of them.
+- **A folder that cannot be listed reports a failure.** An absent folder, and one that vanishes during the read,
+  holds no draft. A permission failure or another I/O error of the listing sets `DocumentDraftReadResult.Failure`
+  (`AccessDenied` or `ReadFailed`) and leaves the drafts read before it in `Drafts`, as a write and a delete report
+  theirs.
 
 `DocumentDraftSynchronizer`, `DocumentDraftRestorer` and `DocumentAutosaver` of
 `Nickelony.CodeKit.Documents.Views` keep the drafts current, offer them back and save the files. The [document

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.Toolkit.TextFiles;
 
@@ -7,6 +8,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Describes the outcome of opening or loading a document.</summary>
 /// <remarks>
 /// <see cref="AlreadyOpen"/> means the existing tracked snapshot was returned without another load.
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
 /// </remarks>
 public enum DocumentOpenOutcome
 {
@@ -169,4 +172,12 @@ public sealed record DocumentOpenOptions
 /// <remarks>
 /// Only <see cref="DocumentOpenOutcome.Opened"/> and <see cref="DocumentOpenOutcome.AlreadyOpen"/> carry a snapshot.
 /// </remarks>
-public sealed record DocumentOpenResult(DocumentOpenOutcome Outcome, DocumentSnapshot? Snapshot, DocumentOperationFailure? Failure = null);
+public sealed record DocumentOpenResult(DocumentOpenOutcome Outcome, DocumentSnapshot? Snapshot, DocumentOperationFailure? Failure = null)
+{
+	/// <summary>
+	/// Whether the document is tracked after the call: it was opened (<see cref="DocumentOpenOutcome.Opened"/>) or was
+	/// already open (<see cref="DocumentOpenOutcome.AlreadyOpen"/>), and the snapshot is set.
+	/// </summary>
+	[MemberNotNullWhen(true, nameof(Snapshot))]
+	public bool Succeeded => Outcome is DocumentOpenOutcome.Opened or DocumentOpenOutcome.AlreadyOpen;
+}

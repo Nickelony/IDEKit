@@ -73,7 +73,7 @@ internal sealed class DocumentDeleter
 						request,
 						outcome: DocumentDeleteOutcome.DeleteFailed,
 						snapshot: CreateSnapshotUnderLock(_syncRoot, document),
-						failure: new DocumentOperationFailure(DocumentOperationFailureCodes.DeleteFailed, exception.Message, exception)
+						failure: DocumentOperationFailure.FromException(exception, DocumentOperationFailureCodes.DeleteFailed)
 					),
 
 				Release = document => _operationGate.CompleteDelete(document),

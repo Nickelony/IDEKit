@@ -31,6 +31,10 @@ public sealed class DocumentReplacementApplier
 	/// <param name="replaceAsync">
 	/// Replaces the logical content of one tracked document and returns the store's result, such as the result
 	/// of <see cref="IDocumentStore.Replace"/> in a completed task, or refuses before it reaches the document.
+	/// Called once for each target that changes a document (a target that writes nothing is applied without a call), in
+	/// target order, and never while an earlier call runs. The first call runs on the thread that called
+	/// <see cref="ApplyAsync"/>, and later calls on the thread that completed the previous one, usually a pool thread,
+	/// so a delegate that reaches a UI member does so through a dispatcher.
 	/// </param>
 	/// <param name="options">
 	/// The behavior choices of the applier; the default stops at the first target that is not applied.
@@ -433,11 +437,13 @@ public sealed class DocumentReplacementApplier
 					)
 					.ConfigureAwait(false);
 
-				if (attempt.StoreResult is not { } result)
+				if (attempt.IsRefused)
 				{
 					// The delegate refused before it reached the document, so the target is known not to have changed it.
-					return Reject(target, DocumentReplacementTargetOutcome.NotApplied, attempt.Failure!);
+					return Reject(target, DocumentReplacementTargetOutcome.NotApplied, attempt.Failure);
 				}
+
+				DocumentMutationResult result = attempt.StoreResult;
 
 				if (result.Outcome == DocumentMutationOutcome.Canceled)
 				{

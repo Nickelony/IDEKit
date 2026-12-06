@@ -5,9 +5,21 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>Provides asynchronous file-system operations required by the document store.</summary>
 /// <remarks>
-/// Implementations return operation results for expected environmental failures and may throw for ones
-/// they cannot translate; the paths the store supplies are normalized local paths. A cancellation token is observed
+/// <para>
+/// A write, a move, a delete and a folder creation return operation results for expected environmental failures and
+/// may throw for ones they cannot translate. A read has no failure result: <see cref="ReadAsync"/> and
+/// <see cref="CaptureStampAsync"/> report an I/O failure by throwing, and the store classifies the exception.
+/// The paths the store supplies are normalized local paths. A cancellation token is observed
 /// before any work and again before a mutation. The deletion policy is documented on <see cref="DeleteAsync"/>.
+/// </para>
+/// <para>
+/// The store calls members from several threads and for different paths at once, so an implementation is thread-safe.
+/// </para>
+/// <para>
+/// A host implements this interface or derives from <see cref="DocumentFileSystemDecorator"/>; the store and the other
+/// consumers only call it. A member added after 1.0 comes with a default implementation, so an implementation
+/// keeps compiling, and the decorator forwards it to its inner file system.
+/// </para>
 /// </remarks>
 public interface IDocumentFileSystem
 {
@@ -17,7 +29,14 @@ public interface IDocumentFileSystem
 	/// <returns>The read content or raw bytes together with the captured stamp.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException">The read was canceled.</exception>
+	/// <exception cref="IOException">The file could not be read.</exception>
+	/// <exception cref="UnauthorizedAccessException">The process may not read the file.</exception>
 	/// <remarks>
+	/// The store classifies the two exceptions: an <see cref="UnauthorizedAccessException"/> reports
+	/// <see cref="DocumentOperationFailureCodes.AccessDenied"/>, a decode failure reports
+	/// <see cref="DocumentOperationFailureCodes.InvalidEncoding"/>, and anything else reports
+	/// <see cref="DocumentOperationFailureCodes.LoadFailed"/> for an open and
+	/// <see cref="DocumentOperationFailureCodes.ReadFailed"/> for a reload or a conflict resolution.
 	/// An implementation returns
 	/// <see cref="FileReadResult.FromContent"/> for content it decoded or <see cref="FileReadResult.FromBytes"/>
 	/// for bytes the store decodes; missing files return <see cref="FileReadResult.Missing"/>, and a folder path
@@ -34,6 +53,8 @@ public interface IDocumentFileSystem
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException">The capture was canceled.</exception>
+	/// <exception cref="IOException">The file could not be read.</exception>
+	/// <exception cref="UnauthorizedAccessException">The process may not read the file.</exception>
 	/// <remarks>
 	/// Capturing a stamp for an existing file reads and hashes its content, so the cost is proportional
 	/// to the file size. A file that disappears or becomes inaccessible after the existence probe surfaces
@@ -55,10 +76,10 @@ public interface IDocumentFileSystem
 	/// <remarks>
 	/// The implementation owns the atomic write: it stages the bytes in a temporary file beside the destination
 	/// and removes that file unless the result keeps it, so the caller supplies content, never a temporary path.
-	/// The default <see cref="LocalDocumentFileSystem"/> keeps the file only when it holds the only copy
+	/// The local file system (<see cref="LocalDocumentFileSystem"/>) keeps the file only when it holds the only copy
 	/// of the new content, which the failure names, or when another process holds it open past the cleanup's retries.
-	/// The staging file is visible to a watcher on the destination folder; the default names it <c>.{guid}.tmp</c>,
-	/// so a host watcher can filter it out by that name.
+	/// The staging file is visible to a watcher on the destination folder; the local file system names it
+	/// <c>.{guid}.tmp</c>, so a host watcher can filter it out by that name.
 	/// </remarks>
 	Task<FileWriteResult> WriteAsync(
 		string path,
@@ -149,10 +170,10 @@ public interface IDocumentFileSystem
 	/// <remarks>
 	/// Deletion is permanent unless the implementation
 	/// chooses a recoverable policy, such as a trash folder or the shell recycle bin, and documents it on its own type.
-	/// The default <see cref="LocalDocumentFileSystem"/> removes the file with <see cref="File.Delete(string)"/>,
-	/// which does not use the recycle bin. <see cref="DeleteDirectoryAsync"/> follows the same policy, and a host
-	/// that needs recoverable deletion overrides <see cref="DeleteAsync"/> and <see cref="DeleteDirectoryAsync"/>
-	/// in a <see cref="DocumentFileSystemDecorator"/> subclass.
+	/// The local file system (<see cref="LocalDocumentFileSystem"/>) removes the file with
+	/// <see cref="File.Delete(string)"/>, which does not use the recycle bin. <see cref="DeleteDirectoryAsync"/> follows the
+	/// same policy, and a host that needs recoverable deletion overrides <see cref="DeleteAsync"/> and
+	/// <see cref="DeleteDirectoryAsync"/> in a <see cref="DocumentFileSystemDecorator"/> subclass.
 	/// </remarks>
 	Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken = default);
 

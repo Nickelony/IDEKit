@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 
@@ -36,6 +37,10 @@ public sealed record DocumentRenameRequest(DocumentRequestIdentity Identity, Fil
 }
 
 /// <summary>Describes the outcome of renaming a document.</summary>
+/// <remarks>
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
+/// </remarks>
 public enum DocumentRenameOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
@@ -132,4 +137,12 @@ public sealed record DocumentRenameResult(
 	FileStamp? ObservedOnDiskStamp = null,
 	DocumentOperationFailure? Failure = null,
 	string? LeftoverPath = null
-);
+)
+{
+	/// <summary>
+	/// Whether the operation succeeded: the document was renamed (<see cref="DocumentRenameOutcome.Renamed"/>) or
+	/// already stood at the destination (<see cref="DocumentRenameOutcome.Unchanged"/>), and the snapshot is set.
+	/// </summary>
+	[MemberNotNullWhen(true, nameof(Snapshot))]
+	public bool Succeeded => Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.Unchanged;
+}

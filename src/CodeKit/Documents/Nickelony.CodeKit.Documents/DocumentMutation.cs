@@ -28,6 +28,8 @@ public sealed record DocumentDiscardRequest(DocumentRequestIdentity Identity);
 /// <summary>Describes how a logical document mutation ended.</summary>
 /// <remarks>
 /// These outcomes describe logical mutations; none of them writes to disk.
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
 /// </remarks>
 public enum DocumentMutationOutcome
 {

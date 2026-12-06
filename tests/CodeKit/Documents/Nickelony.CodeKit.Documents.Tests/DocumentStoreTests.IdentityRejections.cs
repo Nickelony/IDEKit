@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.FileSystem;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
@@ -124,5 +125,31 @@ public sealed partial class DocumentStoreTests
 
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.Deletes.Count);
+	}
+
+	[TestMethod]
+	public async Task DefaultIdentity_NamesNoDocumentUri_IsAnArgumentErrorOnEveryStoreMember()
+	{
+		await using var store = new DocumentStore(new FakeFileSystem("content", s_defaultFormat));
+
+		DocumentRequestIdentity identity = default;
+		FileStamp stamp = FileStamp.Missing;
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.SaveAsync(new DocumentSaveRequest(identity, stamp), TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.SaveAsAsync(new DocumentSaveAsRequest(identity, stamp, TestPath("other.lua")), TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.RenameAsync(new DocumentRenameRequest(identity, stamp, TestPath("other.lua")), TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.DeleteAsync(new DocumentDeleteRequest(identity, stamp), TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.ReloadAsync(new DocumentReloadRequest(identity), TestContext.CancellationToken));
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(
+			() => store.ResolveExternalConflictAsync(
+				new DocumentConflictResolutionRequest(identity, stamp, DocumentConflictResolutionMode.ResolveWithDisk),
+				TestContext.CancellationToken
+			)
+		);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.Replace(new DocumentReplaceRequest(identity, "text", s_defaultFormat)));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.Discard(new DocumentDiscardRequest(identity)));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.Close(new DocumentCloseRequest(identity)));
 	}
 }
