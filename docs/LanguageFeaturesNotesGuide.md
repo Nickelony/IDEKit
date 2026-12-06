@@ -149,7 +149,8 @@ from diagnostics to semantic tokens.
   has no lens, and `null` says that the provider has no answer, so a host keeps the lenses it shows.
 - A `CodeLens` names a `TextRange` of the request text, which may be empty, because a lens belongs to the line
   that holds the start of its range. Its `Title` is the text it shows, and its `Command` is what a click runs.
-- A provider that computes the text on demand lists a lens without a `Title`, and implements
+- A lens that carries a `Command` and no text of its own takes the title of the command. A provider that
+  computes the text on demand lists a lens with neither a `Title` nor a command, and implements
   `ICodeLensResolver`. The controller resolves the lenses that the editor shows, with up to
   `CodeLensControllerOptions.MaxConcurrentResolves` running at a time. The language-server provider sends
   `codeLens/resolve` only for a lens that it listed on the connection that is active.

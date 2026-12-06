@@ -41,8 +41,7 @@ internal sealed class FunctionReferenceLensProvider : ICodeLensProvider
 			lenses.Add(
 				new CodeLens(
 					new TextRange(function.NameRange.Offset, 0),
-					title,
-					new CodeActionCommand(title, FindReferencesCommand, [function.NameRange.Offset])
+					command: new CodeActionCommand(title, FindReferencesCommand, [function.NameRange.Offset])
 				)
 			);
 		}

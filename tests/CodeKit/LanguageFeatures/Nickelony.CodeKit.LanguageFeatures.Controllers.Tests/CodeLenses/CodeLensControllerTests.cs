@@ -108,6 +108,24 @@ public sealed class CodeLensControllerTests
 	}
 
 	[TestMethod]
+	public void ALensListedWithACommandAndNoTitle_ShowsTheTitleOfItsCommand_AndIsNeverResolved()
+	{
+		using var host = new Host();
+		var lens = new CodeLens(new TextRange(15, 0), command: new CodeActionCommand("2 references", "show.references", [15]));
+
+		host.Provider.Answer = [lens];
+
+		using CodeLensController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Shown.Count >= 1);
+		host.Dispatcher.Advance(s_debounceDelay);
+
+		Assert.AreSame(lens, Assert.ContainsSingle(host.Shown[^1]));
+		Assert.AreEqual("2 references", lens.Title);
+		Assert.IsEmpty(host.Provider.Resolved);
+	}
+
+	[TestMethod]
 	public void TheShownRange_IsReadBeforeTheShow_BecauseTheShowInvalidatesTheLayoutOfTheEditor()
 	{
 		using var host = new Host();
