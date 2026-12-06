@@ -92,7 +92,7 @@ public sealed class KeyBindingMapBuilderTests
 	{
 		var entry = new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Save) };
 
-		entry.Bindings.Add(new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = 0 }] });
+		entry.Bindings.Add(new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = "" }] });
 
 		PublishedSnapshot maps = Succeed(KeyBindingTestHelpers.CreateCatalog(), Overrides(entry));
 

@@ -123,6 +123,56 @@ public sealed class ErrorTrackerTests
 	}
 
 	[TestMethod]
+	public void Report_AHandlerThatThrows_DoesNotReachTheReporterAndTheLaterHandlersStillRun()
+	{
+		var tracker = new ErrorTracker();
+		int later = 0;
+
+		tracker.ErrorReported += (_, _) => throw new InvalidOperationException("The handler failed.");
+		tracker.ErrorReported += (_, _) => later++;
+
+		tracker.Report(ThrowFromTheSameLine());
+
+		Assert.AreEqual(1, later);
+		Assert.AreEqual(1, tracker.Entries.Single().Count, "The failed handler adds no entry of its own, because its fault has no receiver.");
+		Assert.AreEqual(0, tracker.UnlistedCount);
+	}
+
+	[TestMethod]
+	public void Report_WithADispatcherAndAHandlerThatThrows_ContainsItOnTheDispatcher()
+	{
+		var dispatcher = new RecordingUiDispatcher();
+		var tracker = new ErrorTracker(dispatcher: dispatcher);
+		int later = 0;
+
+		tracker.ErrorReported += (_, _) => throw new InvalidOperationException("The handler failed.");
+		tracker.ErrorReported += (_, _) => later++;
+
+		tracker.Report(ThrowFromTheSameLine());
+
+		Assert.AreEqual(1, dispatcher.PostCount);
+		Assert.AreEqual(1, later);
+	}
+
+	[TestMethod]
+	public void Report_RepeatsOfAnErrorPastTheBound_KeepTheCountOfTheEventAtOne()
+	{
+		var tracker = new ErrorTracker(maxEntries: 1);
+		List<ErrorReportedEventArgs> raised = [];
+
+		tracker.ErrorReported += (_, e) => raised.Add(e);
+
+		tracker.Report(ThrowFromTheSameLine());
+		tracker.Report(ThrowFromAnotherLine());
+		tracker.Report(ThrowFromAnotherLine());
+
+		Assert.IsFalse(raised[1].IsListed);
+		Assert.IsFalse(raised[2].IsListed);
+		Assert.AreEqual(1, raised[2].Entry.Count, "The repeats of an unlisted error count in UnlistedCount only.");
+		Assert.AreEqual(2, tracker.UnlistedCount);
+	}
+
+	[TestMethod]
 	public void Report_WithADispatcher_PostsTheEvent()
 	{
 		var dispatcher = new RecordingUiDispatcher();
@@ -180,6 +230,24 @@ public sealed class ErrorTrackerTests
 		tracker.Report(ThrowFromTheSameLine());
 
 		Assert.AreEqual(1, tracker.Entries.Single().Count, "A cleared error starts counting again.");
+	}
+
+	[TestMethod]
+	public void Clear_ForgetsTheReportedExceptions_SoTheSameInstanceIsListedAgain()
+	{
+		var tracker = new ErrorTracker();
+		InvalidOperationException exception = ThrowFromTheSameLine();
+
+		tracker.Report(exception);
+		tracker.Report(exception);
+
+		Assert.AreEqual(1, tracker.Entries.Single().Count, "The same instance counts once.");
+
+		tracker.Clear();
+		tracker.Report(exception);
+
+		Assert.AreEqual(1, tracker.Entries.Single().Count);
+		Assert.AreEqual(exception.Message, tracker.Entries.Single().Message);
 	}
 
 	[TestMethod]

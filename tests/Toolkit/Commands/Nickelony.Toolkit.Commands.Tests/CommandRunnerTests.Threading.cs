@@ -80,6 +80,51 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
+	public async Task InvokeOnHandlerThreadAsync_WithATokenCanceledBeforeTheCall_CancelsTheTaskAndSkipsTheCallbackOnEitherPath()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+		using var canceled = new CancellationTokenSource();
+
+		await canceled.CancelAsync();
+
+		CommandRunner with = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
+		CommandRunner without = CreateRunner(CommandRunnerOptions.Default);
+		int calls = 0;
+
+		await Assert.ThrowsAsync<TaskCanceledException>(() => with.InvokeOnHandlerThreadAsync(() => calls++, canceled.Token));
+		await Assert.ThrowsAsync<TaskCanceledException>(() => without.InvokeOnHandlerThreadAsync(() => calls++, canceled.Token));
+
+		Assert.AreEqual(0, calls);
+		Assert.AreEqual(0, dispatcher.MarshaledCalls, "The dispatcher got the token and queued nothing.");
+	}
+
+	[TestMethod]
+	public async Task InvokeOnHandlerThreadAsync_WithATokenCanceledWhileTheDispatcherIsBusy_CancelsTheTaskAndSkipsTheCallback()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+		using var held = new ManualResetEventSlim();
+		using var cancellation = new CancellationTokenSource();
+
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
+
+		_ = dispatcher.InvokeAsync(() => held.Wait(TimeSpan.FromSeconds(10)));
+
+		int calls = 0;
+
+		Task queued = Task.Run(() => runner.InvokeOnHandlerThreadAsync(() => calls++, cancellation.Token));
+
+		await TestPolling.UntilAsync(() => dispatcher.MarshaledCalls == 2, TimeSpan.FromSeconds(10));
+
+		await cancellation.CancelAsync();
+		await Assert.ThrowsAsync<TaskCanceledException>(() => queued.WaitAsync(TimeSpan.FromSeconds(10)));
+
+		held.Set();
+		await dispatcher.InvokeAsync(() => { });
+
+		Assert.AreEqual(0, calls, "The dispatcher thread skipped the callback of the canceled call.");
+	}
+
+	[TestMethod]
 	public async Task InvokeOnHandlerThreadAsync_ADispatcherThatRefusesWork_FaultsTheTaskAndNeverRunsTheCallback()
 	{
 		using var dispatcher = new FakeThreadDispatcher { RefusesWork = true };

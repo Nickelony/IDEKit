@@ -443,7 +443,7 @@ Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideStroke.Clone() -
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideStroke.KeyBindingOverrideStroke() -> void
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideStroke.KeyName.get -> string!
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideStroke.KeyName.set -> void
-Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideStroke.Modifiers.get -> int
+Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideStroke.Modifiers.get -> string!
 Nickelony.Toolkit.KeyBindings.OverrideEntries.KeyBindingOverrideStroke.Modifiers.set -> void
 Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile
 Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile.<Clone>$() -> Nickelony.Toolkit.KeyBindings.PrimaryModifierProfile!

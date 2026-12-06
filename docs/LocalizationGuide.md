@@ -55,7 +55,10 @@ without dropping a suffix unless the name has one.
 
 `LoadLanguage("pt-BR")` loads `pt-BR`, then `pt`, then the fallback language of the options, which is `en` by
 default. A string that the first language lacks comes from the next, and the key is missing only when none has it.
-`LoadLanguage` returns `false` and keeps the loaded language when the source has neither the tag nor a parent of it.
+`LoadLanguage` returns `false` and reports `MissingLanguage` when the source has neither the tag nor a parent of it.
+A loaded language stays. When no language is loaded yet, the fallback language loads instead and `LanguageTag` names
+it, so the first lookup finds strings; the result still says that the requested tag is missing. Nothing loads when
+the source lacks the fallback too.
 
 ## Plurals and placeholders
 
@@ -144,7 +147,7 @@ A fallback string hides a lookup that does not resolve, and a view-model test th
 
 ```csharp
 IEnumerable<string> keys = Directory.EnumerateFiles(viewsFolder, "*.xaml", SearchOption.AllDirectories)
-    .SelectMany(file => LocalizationKeyCheck.FindKeysInXaml(File.ReadAllText(file)));
+    .SelectMany(file => LocalizationKeyCheck.FindKeysInXaml(File.ReadAllText(file), options));
 
 localizer.LoadLanguage("en");
 
@@ -153,9 +156,10 @@ KeyCheckReport report = LocalizationKeyCheck.Check(localizer, keys);
 Assert.IsEmpty(report.Unresolved);
 ```
 
-`FindKeysInXaml` scopes the keys of a file by its `x:Class` as the markup extension does, and it keeps the absolute
-keys of a file with no class. `report.Unused` lists the keys of the files that nothing uses. A plural key resolves
-through its `other` form.
+`FindKeysInXaml` scopes the keys of a file by its `x:Class` as the markup extension does, with the
+`TypeNameSuffixes` of the `LocalizerOptions` it gets: pass the value the localizer was built with, or nothing for
+`LocalizerOptions.Default`. It keeps the absolute keys of a file with no class. `report.Unused` lists the keys of the
+files that nothing uses. A plural key resolves through its `other` form.
 
 ## Texts of a control
 

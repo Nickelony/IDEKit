@@ -74,6 +74,25 @@ public sealed class LocalizationKeyCheckTests
 	}
 
 	[TestMethod]
+	public void FindKeysInXaml_TheOptionsOfTheLocalizer_ScopeTheKeysWithItsSuffixes()
+	{
+		const string xaml = "<Window x:Class=\"TombEditor.Views.MainWindow\"><TextBlock Text=\"{loc:Localize Title}\" /></Window>";
+		var options = new LocalizerOptions { TypeNameSuffixes = ["Window", "ViewModel"] };
+
+		Assert.AreSequenceEqual(["TombEditor.Main.Title"], LocalizationKeyCheck.FindKeysInXaml(xaml, options));
+		Assert.AreSequenceEqual(["TombEditor.MainWindow.Title"], LocalizationKeyCheck.FindKeysInXaml(xaml));
+	}
+
+	[TestMethod]
+	public void FindKeysInXaml_NullOptions_ScopeTheKeysAsTheDefaultOptionsDo()
+	{
+		const string xaml = "<Window x:Class=\"TombEditor.MainWindowViewModel\"><TextBlock Text=\"{loc:Localize Title}\" /></Window>";
+
+		Assert.AreSequenceEqual(["TombEditor.MainWindow.Title"], LocalizationKeyCheck.FindKeysInXaml(xaml, options: null));
+		Assert.AreSequenceEqual(LocalizationKeyCheck.FindKeysInXaml(xaml, LocalizerOptions.Default), LocalizationKeyCheck.FindKeysInXaml(xaml));
+	}
+
+	[TestMethod]
 	public void FindKeysInXaml_AFileWithoutAClass_ContributesOnlyAbsoluteKeys()
 	{
 		const string xaml =

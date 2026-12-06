@@ -519,7 +519,8 @@ public sealed class SampleAgentCommandTests
 				await using var other = Nickelony.Toolkit.Commands.Mcp.CommandMcpServer.Start(
 					name,
 					workbench.Commands.Runner,
-					SampleAgentBridge.IsExposedToAgents
+					SampleAgentBridge.IsExposedToAgents,
+					new Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions { ApproveEveryRun = true }
 				);
 
 				var messages = new List<string>();

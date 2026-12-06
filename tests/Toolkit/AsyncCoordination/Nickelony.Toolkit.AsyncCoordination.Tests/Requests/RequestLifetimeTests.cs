@@ -245,6 +245,55 @@ public sealed class RequestLifetimeTests
 	}
 
 	[TestMethod]
+	public void Dispose_WhenACallbackOnTheLifetimeTokenThrows_ReportsTheFaultToTheReportFault()
+	{
+		List<Exception> faults = [];
+		var lifetime = new RequestLifetime(faults.Add);
+		InvalidOperationException failure = new("host failure");
+
+		using CancellationTokenRegistration registration = lifetime.LifetimeToken.Register(() => throw failure);
+
+		lifetime.Dispose();
+
+		AggregateException aggregate = Assert.IsInstanceOfType<AggregateException>(Assert.ContainsSingle(faults));
+
+		Assert.AreSame(failure, Assert.ContainsSingle(aggregate.InnerExceptions));
+		Assert.IsTrue(lifetime.IsDisposed);
+	}
+
+	[TestMethod]
+	public async Task CancelInFlightRequest_WhenACallbackOnTheRequestTokenThrows_ReportsTheFaultToTheReportFault()
+	{
+		List<Exception> faults = [];
+		var lifetime = new RequestLifetime(faults.Add);
+		var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var finish = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		Task<RequestOutcome> run = lifetime.RunAsync(
+			state: 0,
+
+			computeAsync: (_, token) =>
+			{
+				token.Register(static () => throw new InvalidOperationException("callback fault"));
+				started.SetResult();
+
+				return finish.Task;
+			},
+
+			apply: static _ => { }
+		);
+
+		await started.Task;
+
+		lifetime.CancelInFlightRequest();
+		finish.SetResult(1);
+
+		await run;
+
+		Assert.IsInstanceOfType<AggregateException>(Assert.ContainsSingle(faults));
+	}
+
+	[TestMethod]
 	public void RunAsync_AfterDispose_ReportsCanceledAndRunsNoDelegate()
 	{
 		var lifetime = new RequestLifetime();

@@ -107,11 +107,15 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 	/// <inheritdoc/>
 	/// <remarks>
 	/// A failure of the callback faults the returned task. The task is canceled when the context rejects the post,
-	/// because the dispatcher thread is shutting down and the callback never runs.
+	/// because the dispatcher thread is shutting down and the callback never runs, and when the token is canceled before
+	/// the callback runs: a queued call ends at once and its callback is skipped when the thread reaches it.
 	/// </remarks>
-	public Task InvokeAsync(Action callback)
+	public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
+
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled(cancellationToken);
 
 		if (CheckAccess())
 		{
@@ -126,11 +130,15 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 			}
 		}
 
-		return MarshalAsync(() =>
-		{
-			callback();
-			return true;
-		});
+		return MarshalAsync(
+			() =>
+			{
+				callback();
+				return true;
+			},
+
+			cancellationToken
+		);
 	}
 
 	/// <inheritdoc/>
@@ -154,9 +162,25 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 		return new ScheduledCallback(timeProvider: _timeProvider, context: _context, delay, callback);
 	}
 
-	private Task<TResult> MarshalAsync<TResult>(Func<TResult> callback)
+	// A canceled token ends the task at once, and the callback is skipped when the thread reaches it, so a caller that abandons a call
+	// does not wait for a busy dispatcher thread. The call is claimed once, by the token or by the thread, so a token that is canceled while
+	// the callback runs ends nothing and the task takes the result or the fault of the callback.
+	private Task<TResult> MarshalAsync<TResult>(Func<TResult> callback, CancellationToken cancellationToken = default)
 	{
+		const int Pending = 0;
+		const int Started = 1;
+		const int Canceled = 2;
+
 		var completion = new TaskCompletionSource<TResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		int state = Pending;
+
+		CancellationTokenRegistration registration = cancellationToken.Register(
+			() =>
+			{
+				if (Interlocked.CompareExchange(ref state, Canceled, Pending) == Pending)
+					completion.TrySetCanceled(cancellationToken);
+			}
+		);
 
 		bool posted = TryPost(
 			_context,
@@ -165,17 +189,32 @@ public sealed class SynchronizationContextDispatcher : IUiDispatcher
 			{
 				try
 				{
-					completion.SetResult(callback());
+					if (cancellationToken.IsCancellationRequested)
+					{
+						if (Interlocked.CompareExchange(ref state, Canceled, Pending) == Pending)
+							completion.TrySetCanceled(cancellationToken);
+					}
+					else if (Interlocked.CompareExchange(ref state, Started, Pending) == Pending)
+					{
+						completion.TrySetResult(callback());
+					}
 				}
 				catch (Exception exception)
 				{
-					completion.SetException(exception);
+					completion.TrySetException(exception);
+				}
+				finally
+				{
+					registration.Dispose();
 				}
 			}
 		);
 
 		if (!posted)
-			completion.SetCanceled();
+		{
+			registration.Dispose();
+			completion.TrySetCanceled(CancellationToken.None);
+		}
 
 		return completion.Task;
 	}

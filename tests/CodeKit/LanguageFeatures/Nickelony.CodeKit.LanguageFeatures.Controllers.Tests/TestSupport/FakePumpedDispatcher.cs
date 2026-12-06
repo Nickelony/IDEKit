@@ -65,10 +65,11 @@ internal sealed class FakePumpedDispatcher : IUiDispatcher, IDisposable
 	}
 
 	/// <inheritdoc/>
-	public Task InvokeAsync(Action callback)
+	public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
-		return _thread.SendAsync(callback);
+
+		return cancellationToken.IsCancellationRequested ? Task.FromCanceled(cancellationToken) : _thread.SendAsync(callback);
 	}
 
 	/// <inheritdoc/>

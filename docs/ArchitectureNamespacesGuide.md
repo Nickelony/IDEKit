@@ -183,9 +183,10 @@ nothing:
   `Nickelony.Toolkit.OperationTracking` (`OperationTracker`). `Nickelony.Toolkit.Commands` feeds it one operation per
   run, and a host that shows progress for its own work takes it alone.
 - The menus and toolbars of a command catalog are in `Nickelony.Toolkit.Commands.Surface`, which references
-  `Nickelony.Toolkit.Commands` only and takes the shortcut text as a hook. So neither `Commands` nor
-  `KeyBindings` reaches the other. The `CommandSurfaceEmitter` of `Nickelony.Toolkit.Commands.Surface.Wpf` and
-  `Nickelony.Toolkit.Commands.Surface.Avalonia` is one source that both compile.
+  `Nickelony.Toolkit.Commands` and the async coordination, for the containment of the faults of its events, and takes
+  the shortcut text as a hook. So neither `Commands` nor `KeyBindings` reaches the other. The
+  `CommandSurfaceEmitter` of `Nickelony.Toolkit.Commands.Surface.Wpf` and `Nickelony.Toolkit.Commands.Surface.Avalonia`
+  is one source that both compile.
 - The undo and redo of an application, with one history per context, groups that one user action fills,
   entries that span several histories, a saved point and barriers, is in `Nickelony.Toolkit.Undo`. It
   references only the async coordination, for the dispatcher contract. A host with no code editor and no

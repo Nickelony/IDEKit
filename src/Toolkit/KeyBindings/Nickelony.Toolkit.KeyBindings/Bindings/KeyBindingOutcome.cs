@@ -55,7 +55,7 @@ public enum KeyBindingOutcome
 	/// </summary>
 	/// <remarks>
 	/// Examples are a schema version other than <see cref="KeyBindingOverrides.CurrentVersion"/> and two commands
-	/// on one chord.
+	/// on one chord. The service logs the reason once as a warning.
 	/// </remarks>
 	InvalidOverrides = 10,
 }

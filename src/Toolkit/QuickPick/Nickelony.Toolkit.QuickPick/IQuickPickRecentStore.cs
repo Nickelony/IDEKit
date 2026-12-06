@@ -17,7 +17,9 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <item>
 /// <description>
 /// A store that cannot read its document throws <see cref="InvalidDataException"/> from <see cref="LoadAsync"/>,
-/// as <c>IKeyBindingOverrideStore</c> does, and one that fails to write returns <see langword="false"/>.
+/// as <c>IKeyBindingOverrideStore</c> does, and one that cannot open it now throws the <see cref="IOException"/> or the
+/// <see cref="UnauthorizedAccessException"/> of the open. A store that fails to write returns <see langword="false"/>,
+/// and the controller reports that to its fault callback.
 /// </description>
 /// </item>
 /// <item>
@@ -55,12 +57,24 @@ public interface IQuickPickRecentStore
 	/// <exception cref="InvalidDataException">
 	/// The persisted document cannot be read at all, such as a file that is not valid JSON.
 	/// </exception>
+	/// <exception cref="IOException">
+	/// The persisted document cannot be opened or read now, such as a file that another program holds.
+	/// </exception>
+	/// <exception cref="UnauthorizedAccessException">The process lacks the access to the persisted document.</exception>
 	Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken);
 
 	/// <summary>Keeps the keys of every mode.</summary>
 	/// <param name="keysByPrefix">
 	/// The keys of each mode by its prefix, the latest first, which replace the kept document.
 	/// </param>
-	/// <returns><see langword="true"/> when the keys were kept; otherwise, <see langword="false"/>.</returns>
-	Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix);
+	/// <param name="cancellationToken">
+	/// A token that can cancel the save. The controller passes <see cref="CancellationToken.None"/>, because a requested
+	/// save runs to its end.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the keys were kept; otherwise, <see langword="false"/>, which the controller reports to its
+	/// fault callback.
+	/// </returns>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken);
 }

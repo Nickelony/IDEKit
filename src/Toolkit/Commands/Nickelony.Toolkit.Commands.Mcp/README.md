@@ -37,7 +37,9 @@ await using CommandMcpServer bridge = CommandMcpServer.Start(
     "my-app",
     runner,
     descriptor => descriptor.Id.StartsWith("rooms.", StringComparison.Ordinal),
-    new CommandMcpServerOptions { Instructions = "Room ids start at 1." }
+
+    // This console host has no user to ask, so it runs every exposed command unasked. A host with a window sets ApproveAsync.
+    new CommandMcpServerOptions { Instructions = "Room ids start at 1.", ApproveEveryRun = true }
 );
 
 Console.WriteLine("The agent bridge is listening. Press Enter to stop it.");
@@ -68,7 +70,8 @@ foreach (CommandMcpAgentSnippet snippet in CommandMcpAgentSnippetFactory.Create(
   the bridge makes it a setting that is off until the user turns it on.
 - **The rule is the whole reach.** `Start` takes a required rule, so reaching every command is a visible `_ => true`, and a command that the rule rejects answers `NotFound`.
 - **The user approves each command.** `CommandMcpServerOptions.ApproveAsync` asks the user before the first run of a command in a
-  session, and the guide covers the answers.
+  session, and the guide covers the answers. `Start` throws an `ArgumentException` for options that set neither `ApproveAsync` nor
+  `ApproveEveryRun`, so a host that has no user to ask says so with `ApproveEveryRun = true`.
 - **An agent runs through the runner.** The dispatcher, the undo step and `CommandRunCompleted` apply to its runs.
 - **A command that changes state runs alone.** The bridge runs one action at a time across all sessions, and a query runs beside it.
 - **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`. A run whose

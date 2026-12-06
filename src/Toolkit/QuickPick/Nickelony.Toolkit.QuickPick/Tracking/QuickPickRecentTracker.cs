@@ -8,6 +8,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// It starts loading the store when created and saves the whole document after each record, one save at a time.
 /// A store that throws is contained: a failed save keeps the keys in memory for the session, and a failed load starts
 /// with no keys and saves nothing, because the whole-document save would replace a document the tracker never read.
+/// A save that returns <see langword="false"/> is reported to the fault callback like one that throws.
 /// Disposal cancels the load only; a requested save runs to its end, so the key of the last accept is kept
 /// when its command closes the quick pick. Its members run on the controller's dispatcher thread, where the store's
 /// awaits resume.
@@ -126,14 +127,21 @@ internal sealed class QuickPickRecentTracker : IDisposable
 
 				var snapshot = _keysByPrefix.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<string>)[.. pair.Value], StringComparer.Ordinal);
 
+				bool kept;
+
 				try
 				{
-					await store.SaveAsync(snapshot).ConfigureAwait(true);
+					// A requested save runs to its end, so the token that cancels the load does not reach it.
+					kept = await store.SaveAsync(snapshot, CancellationToken.None).ConfigureAwait(true);
 				}
 				catch (Exception exception)
 				{
 					_reportFault(exception);
+					continue;
 				}
+
+				if (!kept)
+					_reportFault(new IOException("The recent-items store did not keep the keys, so the next accept saves the whole document again."));
 			}
 		}
 		finally

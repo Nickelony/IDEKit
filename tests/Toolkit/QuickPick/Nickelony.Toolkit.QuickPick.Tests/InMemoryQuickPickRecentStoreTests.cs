@@ -22,7 +22,8 @@ public sealed class InMemoryQuickPickRecentStoreTests
 		var store = new InMemoryQuickPickRecentStore();
 
 		bool saved = await store.SaveAsync(
-			new Dictionary<string, IReadOnlyList<string>> { [">"] = ["b", "a"], ["@"] = ["x"] }
+			new Dictionary<string, IReadOnlyList<string>> { [">"] = ["b", "a"], ["@"] = ["x"] },
+			Token
 		);
 
 		IReadOnlyDictionary<string, IReadOnlyList<string>> loaded = await store.LoadAsync(Token);
@@ -39,7 +40,7 @@ public sealed class InMemoryQuickPickRecentStoreTests
 		var keys = new List<string> { "a" };
 		var document = new Dictionary<string, IReadOnlyList<string>> { [">"] = keys };
 
-		await store.SaveAsync(document);
+		await store.SaveAsync(document, Token);
 		keys.Add("b");
 		document[">"] = ["z"];
 
@@ -51,8 +52,8 @@ public sealed class InMemoryQuickPickRecentStoreTests
 	{
 		var store = new InMemoryQuickPickRecentStore();
 
-		await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["a"] });
-		await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { ["@"] = ["b"] });
+		await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["a"] }, Token);
+		await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { ["@"] = ["b"] }, Token);
 
 		IReadOnlyDictionary<string, IReadOnlyList<string>> loaded = await store.LoadAsync(Token);
 
@@ -62,5 +63,23 @@ public sealed class InMemoryQuickPickRecentStoreTests
 
 	[TestMethod]
 	public async Task SaveAsync_OfNoDocument_Throws() =>
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new InMemoryQuickPickRecentStore().SaveAsync(null!));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new InMemoryQuickPickRecentStore().SaveAsync(null!, Token));
+
+	[TestMethod]
+	public async Task SaveAsync_WithACanceledToken_ReturnsACanceledTaskAndKeepsTheOldDocument()
+	{
+		var store = new InMemoryQuickPickRecentStore();
+
+		await store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["a"] }, Token);
+
+		using var canceled = new CancellationTokenSource();
+
+		await canceled.CancelAsync();
+
+		await Assert.ThrowsAsync<TaskCanceledException>(() =>
+			store.SaveAsync(new Dictionary<string, IReadOnlyList<string>> { [">"] = ["z"] }, canceled.Token)
+		);
+
+		CollectionAssert.AreEqual(new[] { "a" }, (await store.LoadAsync(Token))[">"].ToArray());
+	}
 }

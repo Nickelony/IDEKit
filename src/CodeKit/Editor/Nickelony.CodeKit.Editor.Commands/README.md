@@ -39,7 +39,8 @@ var options = new EditorCommandOptions { WorkspaceRootFolderPaths = [projectFold
 var catalog = new CommandCatalog(EditorCommandFactory.CreateCommands(context, hooks, options));
 var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
 
-// An agent bridge serves the runner: CommandMcpServer.Start("my-app", runner, command => true).
+// An agent bridge serves the runner: CommandMcpServer.Start("my-app", runner, command => true, options), where the options set
+// ApproveAsync to ask the user or ApproveEveryRun to run every exposed command unasked.
 ```
 
 ## Remarks

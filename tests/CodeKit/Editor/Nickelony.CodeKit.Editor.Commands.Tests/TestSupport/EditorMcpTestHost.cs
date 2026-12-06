@@ -34,7 +34,7 @@ internal sealed class EditorMcpTestHost : IAsyncDisposable
 		string name = $"t{Guid.NewGuid():N}"[..20];
 
 		return new EditorMcpTestHost(
-			CommandMcpServer.Start(name, runner: host.Runner, isExposed: _ => true, options: new CommandMcpServerOptions(), logger: null),
+			CommandMcpServer.Start(name, runner: host.Runner, isExposed: _ => true, options: new CommandMcpServerOptions { ApproveEveryRun = true }, logger: null),
 			name
 		);
 	}

@@ -689,11 +689,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Settings: JsonSettingsStoreOptions",
-			"scenario: A host that reloads from a file watcher passes the dispatcher of its UI so the Changed handler runs on the UI thread (SettingsGuide)."
-		),
-
-		(
 			"Toolkit.SingleInstance: SingleInstanceCloser",
 			"scenario: An updater asks every running executable of an install to save or ask its user and exit before it replaces the files they run from (SingleInstanceGuide)."
 		),

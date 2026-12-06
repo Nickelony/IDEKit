@@ -182,11 +182,13 @@ created, so a controller created later with the same instance starts with what t
 that live at the same time each keep their own list, and the later save replaces the earlier one. A controller created
 without a store keeps its own.
 
-A store that cannot read its document throws `InvalidDataException`, as the key-binding override store does.
-The controller reports it to its fault callback, lists without recent items and saves nothing, so the document
-it could not read stays as it is. A store that prefers a fresh start returns an empty document instead. A save
-that throws is reported the same way. The keys stay in memory for the session, so the next accept saves the
-whole document again.
+A store that cannot read its document throws `InvalidDataException`, as the key-binding override store does, and one
+that cannot open it now throws the `IOException` or the `UnauthorizedAccessException` of the open. The controller
+reports it to its fault callback, lists without recent items and saves nothing, so the document it could not read
+stays as it is. A store that prefers a fresh start returns an empty document instead. A save that throws, and a save
+that returns `false`, are reported the same way. The keys stay in memory for the session, so the next accept saves the
+whole document again. `SaveAsync` takes a token, as `LoadAsync` does: the controller passes `CancellationToken.None`,
+because a requested save runs to its end.
 
 The first query of a mode with recent items waits until the load ends. An accept never waits for a save, and a save
 that is still running when another accept arrives is followed by one save of the newest document, so a slow store

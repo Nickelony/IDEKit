@@ -4,8 +4,9 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 public sealed class KeyModifiersTests
 {
 	/// <summary>
-	/// Pins the persisted flag numbering: a stroke stores its modifiers as the <see cref="KeyModifiers"/> flag number,
-	/// so a renumbering must fail loudly instead of silently changing what a stored document means.
+	/// Pins the flag numbering that a document of the version before the names stores: a stroke stores its modifiers as
+	/// the <see cref="KeyModifiers"/> flag number, so a renumbering must fail loudly instead of silently changing what
+	/// a stored document means.
 	/// </summary>
 	[TestMethod]
 	[DataRow(KeyModifiers.None, 0)]

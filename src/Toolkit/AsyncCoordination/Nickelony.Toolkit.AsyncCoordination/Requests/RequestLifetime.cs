@@ -15,14 +15,25 @@ namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 /// </remarks>
 public sealed class RequestLifetime : IDisposable
 {
-	private readonly LatestRequestGate _gate = new();
+	private readonly LatestRequestGate _gate;
 	private readonly CancellationTokenSource _lifetimeCancellation = new();
+	private readonly Action<Exception> _reportFault;
 
 	private int _isDisposed;
 	private int _generation;
 
 	/// <summary>Creates a lifetime with no outstanding request.</summary>
-	public RequestLifetime() => LifetimeToken = _lifetimeCancellation.Token;
+	/// <param name="reportFault">
+	/// Receives the exception of a cancellation callback that threw when the lifetime canceled a request or its own token, on the
+	/// thread that canceled it, or <see langword="null"/> to drop it; an exception that the action throws propagates.
+	/// </param>
+	public RequestLifetime(Action<Exception>? reportFault = null)
+	{
+		_reportFault = reportFault ?? DropFault;
+		_gate = new LatestRequestGate(_reportFault);
+
+		LifetimeToken = _lifetimeCancellation.Token;
+	}
 
 	/// <summary>Whether <see cref="Dispose"/> ran, after which the lifetime admits no request.</summary>
 	public bool IsDisposed => Volatile.Read(ref _isDisposed) != 0;
@@ -146,11 +157,17 @@ public sealed class RequestLifetime : IDisposable
 
 		// A callback a host registered on the lifetime token that throws must not keep the owner's disposal from finishing.
 		_gate.CancelInFlightRequest();
-		CallbackContainment.TryCancel(_lifetimeCancellation, static _ => { });
+		CallbackContainment.TryCancel(_lifetimeCancellation, _reportFault);
 		_lifetimeCancellation.Dispose();
 	}
 
 	// The predicate that admission and invalidation evaluate inside the gate's critical section; it reads the
 	// flag only, so it cannot deadlock against the gate.
 	private bool IsActive() => !IsDisposed;
+
+	private static void DropFault(Exception exception)
+	{
+		// The lifetime was given no receiver for the fault of a cancellation callback, which belongs to the host code that registered it on a
+		// token, and the disposal must finish whatever that code does.
+	}
 }

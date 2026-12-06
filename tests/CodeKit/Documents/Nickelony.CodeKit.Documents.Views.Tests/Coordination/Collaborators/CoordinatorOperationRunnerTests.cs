@@ -14,10 +14,9 @@ public sealed class CoordinatorOperationRunnerTests
 	{
 		internal TestHost()
 		{
-			Gate = new StopGate<Task>(SyncRoot);
+			Gate = new StopGate<Task>(SyncRoot, owner: this);
 
 			Tracker = new ViewTracker(
-				owner: this,
 				SyncRoot,
 				stopGate: Gate,
 
@@ -38,7 +37,7 @@ public sealed class CoordinatorOperationRunnerTests
 				post: static action => action()
 			);
 
-			Operations = new CoordinatorOperationRunner(owner: this, SyncRoot, stopGate: Gate, attachedChanges: changes);
+			Operations = new CoordinatorOperationRunner(SyncRoot, stopGate: Gate, attachedChanges: changes);
 
 			Teardown = new CoordinatorTeardown(
 				SyncRoot,

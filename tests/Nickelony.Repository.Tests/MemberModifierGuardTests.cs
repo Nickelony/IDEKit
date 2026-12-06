@@ -88,6 +88,11 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
+			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Threading/IUiDispatcher.cs: IUiDispatcher.InvokeAsync",
+			"A member of a public interface is public without the keyword, and a host calls the default member through the interface, so the check backs its null promise."
+		),
+
+		(
 			"src/Toolkit/Nickelony.Toolkit.LocalPaths/LocalPath.cs: LocalPath.Normalize",
 			"Public members forward their argument to this member, which reports it under the parameter name they pass."
 		),

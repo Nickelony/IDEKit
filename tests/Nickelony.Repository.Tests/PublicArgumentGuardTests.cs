@@ -74,8 +74,6 @@ public sealed class PublicArgumentGuardTests
 	private static readonly AllowList s_unguardedArguments = new(
 		"unguarded public arguments",
 
-		("src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Requests/KeyedTurnGate.cs: KeyedTurnGate.EnterAsync(key)", "The key is a TKey that the notnull constraint excludes null from, as for the other keyed gates, and the dictionary rejects a null reference key as well."),
-
 		(
 			"src/CodeKit/Text/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextRange(span)",
 			"A Roslyn span is a value type, so it has no null to reject."
@@ -119,16 +117,6 @@ public sealed class PublicArgumentGuardTests
 		(
 			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Callbacks/CallbackContainment.cs: CallbackContainment.RunOrDefault(fallbackValue)",
 			"The method returns the fallback as given, so a null fallback is a valid result."
-		),
-
-		(
-			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Requests/KeyedLatestRequestGate.cs: KeyedLatestRequestGate.Begin(key)",
-			"The dictionary lookup of the key rejects a null with an ArgumentNullException unless the gate has closed."
-		),
-
-		(
-			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Requests/KeyedLatestRequestGate.cs: KeyedLatestRequestGate.Cancel(key)",
-			"The dictionary removal of the key rejects a null with an ArgumentNullException."
 		),
 
 		(

@@ -22,7 +22,6 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </remarks>
 internal sealed class ViewTracker
 {
-	private readonly object _owner;
 	private readonly object _syncRoot;
 
 	private readonly StopGate<Task> _stopGate;
@@ -36,11 +35,11 @@ internal sealed class ViewTracker
 	private readonly Dictionary<string, IDocumentView> _viewsByViewId = new(StringComparer.Ordinal);
 	private readonly AttachedDocumentTracker _attachedDocuments;
 
-	/// <param name="owner">
-	/// The coordinator, named by the exception that rejects a registration after a stop began.
-	/// </param>
 	/// <param name="syncRoot">The coordinator's lock, which also orders the stop gate.</param>
-	/// <param name="stopGate">The coordinator's stop gate, read under <paramref name="syncRoot"/>.</param>
+	/// <param name="stopGate">
+	/// The coordinator's stop gate, read under <paramref name="syncRoot"/>, which names the coordinator in the exception
+	/// that rejects a registration after a stop began.
+	/// </param>
 	/// <param name="options">
 	/// The document store options whose identity policy decides whether two document URIs name one document.
 	/// </param>
@@ -50,7 +49,6 @@ internal sealed class ViewTracker
 	/// or <see langword="null"/> for none.
 	/// </param>
 	internal ViewTracker(
-		object owner,
 		object syncRoot,
 		StopGate<Task> stopGate,
 		DocumentStoreOptions options,
@@ -58,7 +56,6 @@ internal sealed class ViewTracker
 		EventHandler? onViewEdited = null
 	)
 	{
-		_owner = owner;
 		_syncRoot = syncRoot;
 		_stopGate = stopGate;
 		_onApplyRequested = onApplyRequested;
@@ -166,7 +163,7 @@ internal sealed class ViewTracker
 	{
 		lock (_syncRoot)
 		{
-			_stopGate.ThrowIfStopping(_owner);
+			_stopGate.ThrowIfStopping();
 
 			attachInFlight = null;
 
@@ -206,7 +203,7 @@ internal sealed class ViewTracker
 	{
 		lock (_syncRoot)
 		{
-			_stopGate.ThrowIfStopping(_owner);
+			_stopGate.ThrowIfStopping();
 
 			bool sameInstance = _registrations.ContainsKey(view);
 			bool alreadyRegistered = sameInstance || _viewsByViewId.ContainsKey(viewId);

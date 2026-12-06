@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.Commands.Surface;
 
@@ -9,18 +10,21 @@ namespace Nickelony.Toolkit.Commands.Surface;
 /// The surface updates the state
 /// members when the host calls <see cref="CommandRunner.RaiseCommandStateChanged"/> or
 /// <see cref="CommandSurface.Refresh"/>, and raises <see cref="Changed"/> once when any of them changed, on the thread
-/// that refreshed.
+/// that refreshed. A handler of <see cref="Changed"/> that throws is contained and reported to <c>reportFault</c> of the
+/// surface, so it reaches neither the code that refreshed nor the handlers after it.
 /// </remarks>
 public sealed class SurfaceCommand : SurfaceEntry
 {
 	private readonly CommandRunner _runner;
 	private readonly CommandDescriptor _descriptor;
+	private readonly Action<Exception> _reportFault;
 	private readonly RunCommand _command;
 
-	internal SurfaceCommand(CommandRunner runner, CommandDescriptor descriptor, CommandPlacement? placement = null)
+	internal SurfaceCommand(CommandRunner runner, CommandDescriptor descriptor, Action<Exception> reportFault, CommandPlacement? placement = null)
 	{
 		_runner = runner;
 		_descriptor = descriptor;
+		_reportFault = reportFault;
 		_command = new RunCommand(this);
 
 		CommandId = descriptor.Id;
@@ -35,6 +39,12 @@ public sealed class SurfaceCommand : SurfaceEntry
 	}
 
 	/// <summary>Raised after the title, the shortcut, the availability or the checked state changed.</summary>
+	/// <remarks>
+	/// It is raised once for each refresh that changed one of them, on the thread that refreshed, which for a state
+	/// notice is the thread of the dispatcher of the runner, or the thread that raised the notice when the runner has
+	/// none. A handler that throws is contained and reported to <c>reportFault</c> of the surface, so it reaches neither
+	/// the code that refreshed nor the handlers after it.
+	/// </remarks>
 	public event EventHandler? Changed;
 
 	/// <summary>The id of the command that the item runs.</summary>
@@ -124,7 +134,21 @@ public sealed class SurfaceCommand : SurfaceEntry
 		if (enabledChanged)
 			_command.RaiseCanExecuteChanged();
 
-		Changed?.Invoke(this, EventArgs.Empty);
+		RaiseChanged();
+	}
+
+	// Each subscriber is contained on its own, so one that throws neither reaches the code that refreshed, after the state changed, nor hides
+	// the change from the next subscriber.
+	private void RaiseChanged()
+	{
+		if (Changed is not { } subscribers)
+			return;
+
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler)subscriber;
+			_ = CallbackContainment.TryRun(() => handler(this, EventArgs.Empty), _reportFault);
+		}
 	}
 
 	private static string? Normalize(string? text) => string.IsNullOrEmpty(text) ? null : text;

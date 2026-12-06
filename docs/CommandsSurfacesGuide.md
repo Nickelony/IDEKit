@@ -17,7 +17,7 @@ gives one of them a target with its arguments filled in:
   arguments, are refused when the descriptor is created.
 - The preset keeps the arguments out of key bindings, so a saved binding names an id and nothing else.
 
-`RunsWithoutArguments` tells whether a request without arguments binds. It is `true` for a preset, a command
+`BindsWithoutArguments` tells whether a request without arguments binds. It is `true` for a preset, a command
 with no arguments, and a command whose record gives every member a default. The [command
 palette](QuickPickPaletteGuide.md#the-command-palette) lists those commands, except queries unless it includes
 them. `CommandRunner.CanRun` adds the availability check, so it is `true` for exactly the commands a key can
@@ -203,8 +203,11 @@ Console.WriteLine(item.IsChecked); // True
   registrations in `using (surface.BeginUpdate())`. A scope holds back the changes made inside it, and a rebuild queued
   before it opened waits too: one rebuild comes when the outermost scope ends, and a scope that saw no change and
   held back no queued rebuild rebuilds nothing.
-- **A rebuild never throws into the registration.** The surface contains the fault of a hook or of a `Rebuilt` subscriber
-  and passes it to its `reportFault` callback, whether the rebuild runs at once or queued.
+- **A rebuild never throws into the registration.** The surface contains the fault of a hook and passes it to its
+  `reportFault` callback, whether the rebuild runs at once or queued.
+- **A handler that throws is contained.** `Rebuilt` and `SurfaceCommand.Changed` raise each handler on its own, on the
+  thread that rebuilt or refreshed, and pass the fault to the `reportFault` callback of the surface, so it reaches neither
+  the caller of `Rebuild` or `Refresh` nor the handlers after it.
 
 [`MutableCommandCatalog`](#commands-that-come-and-go) is the implementation for a host that registers commands
 at run time.

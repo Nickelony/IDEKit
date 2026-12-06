@@ -292,7 +292,7 @@ An override may shadow only a remappable command's default, and the [context rul
 contexts it shadows the default in. A loaded document obeys the same rules, including when a preserved entry's
 command becomes cataloged, so a document can never win a chord the catalog refuses to give it.
 
-`KeyBindingService.CreateAsync` throws `InvalidOperationException` when a loaded document cannot be applied:
+`KeyBindingService.CreateAsync` throws `InvalidDataException` when a loaded document cannot be applied:
 
 - The document has two entries for one command.
 - The document binds a chord that an unremappable command owns.
@@ -300,11 +300,11 @@ command becomes cataloged, so a document can never win a chord the catalog refus
 - The document binds the same chord to two commands in co-active contexts.
 - Two chords in a co-active context make one a strict prefix of the other.
 
-`KeyBindingService.Create` checks a document the same way and never calls the store, so it also serves a host
-that composes the service synchronously, such as a dependency-injection factory, with a document it read
-through a path of its own. A host that lets users hand-edit the document recovers from a rejection with it:
-the service starts from an empty document with the catalog defaults, and every later rebinding still saves
-through the store it was given:
+`KeyBindingService.Create` checks a document the same way, with the same `InvalidDataException`, and never calls
+the store, so it also serves a host that composes the service synchronously, such as a dependency-injection factory,
+with a document it read through a path of its own. A host that lets users hand-edit the document recovers from a
+rejection with it: the service starts from an empty document with the catalog defaults, and every later rebinding
+still saves through the store it was given:
 
 ```csharp
 KeyBindingService service;
@@ -313,7 +313,7 @@ try
 {
 	service = await KeyBindingService.CreateAsync(catalog, store);
 }
-catch (Exception exception) when (exception is InvalidDataException or ArgumentException or NotSupportedException or InvalidOperationException)
+catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException)
 {
 	log.Warning(exception.Message);
 	service = KeyBindingService.Create(catalog, store, new KeyBindingOverrides());

@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Win32.SafeHandles;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -19,7 +20,8 @@ namespace Nickelony.Toolkit.Settings;
 /// <description>
 /// A file that exists but cannot be read as the document is rejected: the store reports why, holds the defaults,
 /// and refuses every save until a load reads the file or finds it missing, so a hand edit survives until the user fixes
-/// or removes it.
+/// or removes it. A file that cannot be opened or read now ends the load as <see cref="JsonSettingsLoadOutcome.Failed"/>,
+/// and the store refuses saves the same way until a load reads the file.
 /// </description>
 /// </item>
 /// <item>
@@ -59,7 +61,9 @@ namespace Nickelony.Toolkit.Settings;
 /// <description>
 /// A load, a save and an update never run at the same time. The store is safe from several threads, and its members
 /// that wait for a file operation do not capture the calling context, so the synchronous members are safe from a UI
-/// thread.
+/// thread. They still block it: <see cref="Reload"/>, <see cref="Save"/> and <see cref="Update"/> return after the file
+/// operation and, without a dispatcher in the options, after the handlers of <see cref="Changed"/>. A UI host passes
+/// <see cref="JsonSettingsStoreOptions.Dispatcher"/>, and a handler never waits for the thread that called one of them.
 /// </description>
 /// </item>
 /// </list>
@@ -87,6 +91,7 @@ public sealed class JsonSettingsStore<T>
 	private readonly JsonSettingsStoreOptions _options;
 	private readonly SemaphoreSlim _operationGate = new(1, 1);
 	private readonly object _stateLock = new();
+	private readonly Action<Exception>? _reportFault;
 
 	private T _current;
 	private string? _rejectionReason;
@@ -116,6 +121,10 @@ public sealed class JsonSettingsStore<T>
 	/// <param name="options">
 	/// The optional behavior, or <see langword="null"/> for <see cref="JsonSettingsStoreOptions.Default"/>.
 	/// </param>
+	/// <param name="reportFault">
+	/// Receives the exception of a handler of <see cref="Changed"/> that threw, on the thread that raised the event, or
+	/// <see langword="null"/> to drop it.
+	/// </param>
 	/// <exception cref="ArgumentException"><paramref name="filePath"/> is blank or names no local file.</exception>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="typeInfo"/> or <paramref name="createDefaults"/> is <see langword="null"/>.
@@ -136,7 +145,8 @@ public sealed class JsonSettingsStore<T>
 		JsonTypeInfo<T> typeInfo,
 		Func<T> createDefaults,
 		Func<T, T>? normalize = null,
-		JsonSettingsStoreOptions? options = null
+		JsonSettingsStoreOptions? options = null,
+		Action<Exception>? reportFault = null
 	)
 		: this(
 			filePath,
@@ -144,7 +154,8 @@ public sealed class JsonSettingsStore<T>
 			createDefaults: createDefaults ?? throw new ArgumentNullException(nameof(createDefaults)),
 			normalize,
 			options,
-			writer: new AtomicFileWriter()
+			writer: new AtomicFileWriter(),
+			reportFault: reportFault
 		) { }
 
 	internal JsonSettingsStore(
@@ -154,7 +165,8 @@ public sealed class JsonSettingsStore<T>
 		Func<T, T>? normalize,
 		JsonSettingsStoreOptions? options,
 		AtomicFileWriter writer,
-		JsonSettingsStoreTestHooks? testHooks = null
+		JsonSettingsStoreTestHooks? testHooks = null,
+		Action<Exception>? reportFault = null
 	)
 	{
 		FilePath = LocalPath.Normalize(filePath);
@@ -166,6 +178,7 @@ public sealed class JsonSettingsStore<T>
 		_setValuedProperties = new HashSet<string>(_options.SetValuedProperties, StringComparer.Ordinal);
 		_writer = writer;
 		_testHooks = testHooks ?? JsonSettingsStoreTestHooks.None;
+		_reportFault = reportFault;
 		_current = CreateNormalizedDefaults();
 	}
 
@@ -175,9 +188,21 @@ public sealed class JsonSettingsStore<T>
 	/// or <see cref="JsonSettingsSaveOutcome.Merged"/> replaced it.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// A save or an update that ends as <see cref="JsonSettingsSaveOutcome.Saved"/> raises no
 	/// <see cref="Changed"/>, because the caller already holds that document. The store has released its operation
 	/// gate when the event is raised, so a handler may load, save or update.
+	/// </para>
+	/// <para>
+	/// Without <see cref="JsonSettingsStoreOptions.Dispatcher"/> the event runs on the thread that completed the load
+	/// or the save that replaced the document, usually a thread-pool thread, and a synchronous <see cref="Reload"/>,
+	/// <see cref="Save"/> or <see cref="Update"/> blocks its caller until the handlers return. A handler must not wait for
+	/// the thread that called one of them, and a UI host passes the dispatcher of its UI, which raises the event there.
+	/// </para>
+	/// <para>
+	/// A handler that throws is contained and reported to <c>reportFault</c> of the constructor, so it reaches neither
+	/// the caller of the load or the save nor the handlers after it.
+	/// </para>
 	/// </remarks>
 	public event EventHandler<ChangedEventArgs<T>>? Changed;
 
@@ -233,6 +258,10 @@ public sealed class JsonSettingsStore<T>
 
 	/// <summary>Reads the file, replaces the current document and raises <see cref="Changed"/>.</summary>
 	/// <returns>The load, whose value is the document that the store now holds.</returns>
+	/// <remarks>
+	/// The call blocks until the file operation and, without a dispatcher in the options, the handlers of
+	/// <see cref="Changed"/> finished, so a handler must not wait for the calling thread.
+	/// </remarks>
 	public JsonSettingsLoadResult<T> Reload() => ReloadAsync(CancellationToken.None).GetAwaiter().GetResult();
 
 	/// <summary>
@@ -255,6 +284,11 @@ public sealed class JsonSettingsStore<T>
 	/// <param name="document">The document to save; the store keeps its normalized form.</param>
 	/// <returns>How the save ended; the file is not written while it is rejected.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The call blocks until the file operation and, for a save that ends as <see cref="JsonSettingsSaveOutcome.Conflict"/>
+	/// or <see cref="JsonSettingsSaveOutcome.Merged"/> without a dispatcher in the options, the handlers of
+	/// <see cref="Changed"/> finished, so a handler must not wait for the calling thread.
+	/// </remarks>
 	public JsonSettingsSaveResult Save(T document) => SaveAsync(document, CancellationToken.None).GetAwaiter().GetResult();
 
 	/// <summary>Replaces the file with a document and makes it the current one.</summary>
@@ -329,8 +363,11 @@ public sealed class JsonSettingsStore<T>
 	/// The serializer failed while it copied the current document or serialized the result.
 	/// </exception>
 	/// <remarks>
-	/// It waits for the gate of the store, so calling it from the update function of the same store waits forever.
-	/// See <see cref="UpdateAsync"/> for the rules of the update function.
+	/// It waits for the gate of the store, so calling it from the update function of the same store waits forever. It
+	/// also blocks until the handlers of <see cref="Changed"/> finished for an update that ends as
+	/// <see cref="JsonSettingsSaveOutcome.Conflict"/> or <see cref="JsonSettingsSaveOutcome.Merged"/> without a dispatcher
+	/// in the options, so a handler must not wait for the calling thread. See <see cref="UpdateAsync"/> for the rules of
+	/// the update function.
 	/// </remarks>
 	public JsonSettingsSaveResult Update(Func<T, T> update) => UpdateAsync(update, CancellationToken.None).GetAwaiter().GetResult();
 
@@ -555,6 +592,9 @@ public sealed class JsonSettingsStore<T>
 			case AtomicWriteOutcome.Rejected:
 				return await ReloadAfterConflictAsync(cancellationToken).ConfigureAwait(false);
 
+			case AtomicWriteOutcome.PublishStateUnknown:
+				return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.PublishStateUnknown, Exception: written.Exception));
+
 			default:
 				return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Failed, Exception: written.Exception));
 		}
@@ -632,6 +672,11 @@ public sealed class JsonSettingsStore<T>
 
 				case AtomicWriteOutcome.Rejected:
 					return await ReloadAfterConflictAsync(cancellationToken).ConfigureAwait(false);
+
+				case AtomicWriteOutcome.PublishStateUnknown:
+					return new SaveCoreResult(
+						new JsonSettingsSaveResult(JsonSettingsSaveOutcome.PublishStateUnknown, Exception: written.Exception)
+					);
 
 				default:
 					return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Failed, Exception: written.Exception));
@@ -754,9 +799,13 @@ public sealed class JsonSettingsStore<T>
 		{
 			return (new JsonSettingsLoadResult<T>(JsonSettingsLoadOutcome.Missing, CreateNormalizedDefaults()), null);
 		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		catch (InvalidDataException exception)
 		{
 			return (RejectedLoad(exception.Message, exception), null);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			return (new JsonSettingsLoadResult<T>(JsonSettingsLoadOutcome.Failed, CreateNormalizedDefaults(), exception.Message, exception), null);
 		}
 
 		string fileHash = HashOf(bytes);
@@ -806,7 +855,7 @@ public sealed class JsonSettingsStore<T>
 		long length = RandomAccess.GetLength(handle);
 
 		if (length > MaxDocumentBytes)
-			throw new IOException($"The file holds {length} bytes, which is past the {MaxDocumentBytes} bytes that a settings file may hold.");
+			throw new InvalidDataException($"The file holds {length} bytes, which is past the {MaxDocumentBytes} bytes that a settings file may hold.");
 
 		byte[] buffer = new byte[length];
 		int total = 0;
@@ -860,8 +909,37 @@ public sealed class JsonSettingsStore<T>
 		var args = new ChangedEventArgs<T>(load);
 
 		if (_options.Dispatcher is { } dispatcher)
-			dispatcher.Post(() => Changed?.Invoke(this, args));
+			dispatcher.Post(() => RaiseChangedNow(args));
 		else
-			Changed?.Invoke(this, args);
+			RaiseChangedNow(args);
+	}
+
+	// Each handler is contained on its own, so one that throws neither reaches the caller of the load or the save, whose file operation
+	// finished, nor the dispatcher, nor hides the change from the next handler.
+	private void RaiseChangedNow(ChangedEventArgs<T> args)
+	{
+		if (Changed is not { } subscribers)
+			return;
+
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler<ChangedEventArgs<T>>)subscriber;
+			_ = CallbackContainment.TryRun(() => handler(this, args), ReportFault);
+		}
+	}
+
+	private void ReportFault(Exception exception)
+	{
+		if (_reportFault is not { } reportFault)
+			return;
+
+		try
+		{
+			reportFault(exception);
+		}
+		catch (Exception)
+		{
+			// A reporter that throws has nowhere left to report to, and a fault of a handler must not reach the thread that raised the event.
+		}
 	}
 }

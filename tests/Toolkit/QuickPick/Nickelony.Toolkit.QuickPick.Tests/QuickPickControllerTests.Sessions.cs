@@ -373,6 +373,49 @@ public sealed partial class QuickPickControllerTests
 		Assert.AreSequenceEqual(["--recently used--", "b", "a"], host.RowTexts);
 	}
 
+	[TestMethod]
+	public void Accept_TheStoreDeclinesTheSave_ReportsAFaultAndKeepsTheKeysForTheSession()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf(">", "a", "b");
+		provider.RecentGroup = new QuickPickGroup("recent", "recently used");
+		using var host = new QuickPickTestHost(provider);
+		QuickPickController controller = host.CreateController(recentStore: new SaveDecliningRecentStore());
+
+		controller.Open(">");
+		controller.SetActiveRow(ActiveRowOf(controller, "b"));
+
+		Assert.IsTrue(host.Accept());
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.IsInstanceOfType<IOException>(Assert.ContainsSingle(host.Faults));
+
+		controller.Open(">");
+
+		Assert.AreSequenceEqual(["--recently used--", "b", "a"], host.RowTexts);
+	}
+
+	[TestMethod]
+	public void Accept_TheSaveOfTheRecentKeys_GetsATokenThatIsNeverCanceled()
+	{
+		ScriptedQuickPickProvider provider = ProviderOf(">", "a", "b");
+		provider.RecentGroup = new QuickPickGroup("recent", "recently used");
+
+		var store = new RecordingQuickPickRecentStore();
+		using var host = new QuickPickTestHost(provider);
+		QuickPickController controller = host.CreateController(recentStore: store);
+
+		controller.Open(">");
+		controller.SetActiveRow(ActiveRowOf(controller, "b"));
+
+		Assert.IsTrue(host.Accept());
+		host.Dispatcher.PumpUntilIdle();
+		controller.Dispose();
+
+		CancellationToken token = Assert.ContainsSingle(store.SaveTokens);
+
+		Assert.IsFalse(token.CanBeCanceled, "A requested save runs to its end, so the controller passes no token that can cancel it.");
+	}
+
 	private static int ActiveRowOf(QuickPickController controller, string key)
 	{
 		for (int index = 0; index < controller.State.Rows.Count; index++)

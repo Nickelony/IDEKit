@@ -145,4 +145,29 @@ public sealed class KeyedTurnGateTests
 	[TestMethod]
 	public async Task EnterAsync_OfANullKey_Throws() =>
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new KeyedTurnGate<string>().EnterAsync(null!, Token));
+
+	[TestMethod]
+	public async Task EnterAsync_AfterANullKeyWasRefused_StillAdmitsAnotherKeyAndLeavesNoEntry()
+	{
+		var gate = new KeyedTurnGate<string>();
+
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => gate.EnterAsync(null!, Token));
+
+		using (await gate.EnterAsync("a", Token))
+			Assert.AreEqual(1, gate.ActiveKeyCount);
+
+		Assert.AreEqual(0, gate.ActiveKeyCount);
+	}
+
+	[TestMethod]
+	public async Task Constructor_WithoutAComparerAndGivenANullComparer_BothUseTheDefaultComparerOfTheKey()
+	{
+		foreach (KeyedTurnGate<string> gate in new[] { new KeyedTurnGate<string>(), new KeyedTurnGate<string>(comparer: null) })
+		{
+			using IDisposable turn = await gate.EnterAsync("a", Token);
+			using IDisposable other = await gate.EnterAsync("A", Token).WaitAsync(TimeSpan.FromSeconds(10), Token);
+
+			Assert.AreEqual(2, gate.ActiveKeyCount, "The default comparer of a string is case sensitive, so the two keys do not share a turn.");
+		}
+	}
 }

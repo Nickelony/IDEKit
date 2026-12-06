@@ -25,6 +25,7 @@ public sealed class StopGate<TOperation>
 	where TOperation : class
 {
 	private readonly object _syncRoot;
+	private readonly object _owner;
 	private readonly HashSet<TOperation> _operations = new(ReferenceEqualityComparer.Instance);
 	private readonly AsyncLocal<OperationScope?> _scope = new();
 
@@ -36,10 +37,15 @@ public sealed class StopGate<TOperation>
 	/// The owner's lock, a <see cref="Monitor"/> lock taken with <c>lock</c>, held by the caller of every member
 	/// except <see cref="Carry"/>.
 	/// </param>
-	public StopGate(object syncRoot)
+	/// <param name="owner">The owner that the <see cref="ObjectDisposedException"/> of a stopped gate names.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="syncRoot"/> or <paramref name="owner"/> is <see langword="null"/>.</exception>
+	public StopGate(object syncRoot, object owner)
 	{
 		ArgumentNullException.ThrowIfNull(syncRoot);
+		ArgumentNullException.ThrowIfNull(owner);
+
 		_syncRoot = syncRoot;
+		_owner = owner;
 	}
 
 	/// <summary>Whether the owner began stopping.</summary>
@@ -54,24 +60,20 @@ public sealed class StopGate<TOperation>
 	}
 
 	/// <summary>Throws when the owner began stopping.</summary>
-	/// <param name="owner">The owner named by the exception.</param>
-	/// <exception cref="ObjectDisposedException">The owner began stopping.</exception>
+	/// <exception cref="ObjectDisposedException">The owner began stopping, and the exception names it.</exception>
 	/// <exception cref="InvalidOperationException">The caller does not hold the owner's lock.</exception>
-	public void ThrowIfStopping(object owner)
+	public void ThrowIfStopping()
 	{
-		ArgumentNullException.ThrowIfNull(owner);
-
 		RequireLockHeld();
 
-		ObjectDisposedException.ThrowIf(_stopping, owner);
+		ObjectDisposedException.ThrowIf(_stopping, _owner);
 	}
 
 	/// <summary>
 	/// Registers an operation that the stop waits for and marks the calling flow as running inside it.
 	/// </summary>
 	/// <param name="operation">The operation to track until <see cref="Complete"/>.</param>
-	/// <param name="owner">The owner named by the exception.</param>
-	/// <exception cref="ObjectDisposedException">The owner began stopping.</exception>
+	/// <exception cref="ObjectDisposedException">The owner began stopping, and the exception names it.</exception>
 	/// <exception cref="InvalidOperationException">The caller does not hold the owner's lock.</exception>
 	/// <remarks>
 	/// <para>
@@ -93,11 +95,11 @@ public sealed class StopGate<TOperation>
 	/// it with <see cref="Carry"/>.
 	/// </para>
 	/// </remarks>
-	public void Admit(TOperation operation, object owner)
+	public void Admit(TOperation operation)
 	{
 		ArgumentNullException.ThrowIfNull(operation);
 
-		ThrowIfStopping(owner);
+		ThrowIfStopping();
 
 		_operations.Add(operation);
 		_scope.Value = new OperationScope(operation, _scope.Value);

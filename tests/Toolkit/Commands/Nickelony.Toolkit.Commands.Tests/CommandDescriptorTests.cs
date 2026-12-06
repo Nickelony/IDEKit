@@ -378,7 +378,7 @@ public sealed class CommandDescriptorTests
 		Assert.ThrowsExactly<ArgumentException>(() => CommandDescriptor.Preset("rooms x", s_rotate, new TestCommands.RotateRoomsArguments(1)));
 
 	[TestMethod]
-	public void RunsWithoutArguments_IsFalseWhenAMemberIsRequiredWhateverItsType()
+	public void BindsWithoutArguments_IsFalseWhenAMemberIsRequiredWhateverItsType()
 	{
 		var required = CommandDescriptor.Create<TestCommands.NullableWithoutDefaultArguments, int>(
 			"rooms.count",
@@ -398,7 +398,7 @@ public sealed class CommandDescriptorTests
 	}
 
 	[TestMethod]
-	public void RunsWithoutArguments_IsTrueForNoArgumentsForDefaultedArgumentsAndForAPreset()
+	public void BindsWithoutArguments_IsTrueForNoArgumentsForDefaultedArgumentsAndForAPreset()
 	{
 		CommandDescriptor none = TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1));
 		var withoutResult = CommandDescriptor.CreateWithoutResult("view.close", CommandKind.Action, (_, _) => Task.CompletedTask);
@@ -418,7 +418,7 @@ public sealed class CommandDescriptorTests
 	}
 
 	[TestMethod]
-	public void RunsWithoutArguments_SurvivesACopyWithATitleAndACategory()
+	public void BindsWithoutArguments_SurvivesACopyWithATitleAndACategory()
 	{
 		Assert.IsFalse(s_rotate.WithTitle("Rotate").WithCategory("Rooms").BindsWithoutArguments);
 		Assert.IsTrue(TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1)).WithTitle("Reset").BindsWithoutArguments);
@@ -434,7 +434,7 @@ public sealed class CommandDescriptorTests
 	}
 
 	[TestMethod]
-	public async Task RunsWithoutArguments_AgreesWithWhetherARequestWithoutArgumentsBinds()
+	public async Task BindsWithoutArguments_AgreesWithWhetherARequestWithoutArgumentsBinds()
 	{
 		CommandDescriptor[] commands =
 		[

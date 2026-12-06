@@ -19,6 +19,10 @@ public sealed class ErrorReportedEventArgs : EventArgs
 	}
 
 	/// <summary>The error with its count so far, which is above 1 for a repeat.</summary>
+	/// <remarks>
+	/// For an error past the bound of the list (<see cref="IsListed"/> is <see langword="false"/>), <see cref="ErrorEntry.Count"/>
+	/// stays 1 and the repeats count in <see cref="ErrorTracker.UnlistedCount"/> only.
+	/// </remarks>
 	public ErrorEntry Entry { get; }
 
 	/// <summary>

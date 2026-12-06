@@ -100,7 +100,8 @@ internal sealed class CommandMcpToolSet(
 	/// <summary>
 	/// Runs an action on the thread of the handlers of the runner, where the approval callback is called.
 	/// </summary>
-	internal Task InvokeOnHandlerThreadAsync(Action callback) => runner.InvokeOnHandlerThreadAsync(callback);
+	internal Task InvokeOnHandlerThreadAsync(Action callback, CancellationToken cancellationToken) =>
+		runner.InvokeOnHandlerThreadAsync(callback, cancellationToken);
 
 	/// <summary>
 	/// The turn that the sessions share so the user is asked one question at a time; a callback that is abandoned

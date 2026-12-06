@@ -35,7 +35,9 @@ public sealed class UndoHistory
 
 	/// <summary>Raised after the lists or the saved point changed.</summary>
 	/// <remarks>
-	/// <see cref="Changed"/> is raised on the thread that changed the lists, outside the lock.
+	/// <see cref="Changed"/> is raised on the thread that changed the lists, outside the lock; when a run on the history
+	/// delays a change, that is the thread that finishes the run. A handler that throws is contained and reported to
+	/// <c>reportFault</c> of the tracker that created the history, and the handlers after it still run.
 	/// </remarks>
 	public event EventHandler? Changed;
 
@@ -463,7 +465,19 @@ public sealed class UndoHistory
 		BarrierDescription = null;
 	}
 
-	internal void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
+	// Each handler is contained on its own, so one that throws neither reaches the caller whose change raised the event nor hides it from the next
+	// handler. A history has no reporter of its own, so the fault goes to the one of its tracker.
+	internal void RaiseChanged()
+	{
+		if (Changed is not { } subscribers)
+			return;
+
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler)subscriber;
+			_ = CallbackContainment.TryRun(() => handler(this, EventArgs.Empty), Tracker.ReportFault);
+		}
+	}
 
 	private void ClearOwnLocked(UndoChangeSet changes)
 	{

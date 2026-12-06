@@ -220,8 +220,10 @@ An agent that needs forty commands makes forty calls, each of which costs a roun
 `Nickelony.Toolkit.Commands.Mcp.Lua` adds a `run_script` tool that takes a Lua script instead:
 
 ```csharp
-new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create()] }
+new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create()], ApproveAsync = AskTheUserAsync }
 ```
+
+The options also set `ApproveAsync` or `ApproveEveryRun`, which `CommandMcpServer.Start` requires of every host.
 
 The script sees the table `commands`, which holds a function for each command the agent can reach, keyed by its id:
 `commands["rooms.list"]({ level = 1 })` returns the answer as a Lua value, and a failure raises an error that starts with

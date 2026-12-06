@@ -13,10 +13,9 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		internal TestHost(ViewActionDispatcher? dispatch = null)
 		{
-			Gate = new StopGate<Task>(SyncRoot);
+			Gate = new StopGate<Task>(SyncRoot, owner: this);
 
 			Tracker = new ViewTracker(
-				owner: this,
 				SyncRoot,
 				stopGate: Gate,
 

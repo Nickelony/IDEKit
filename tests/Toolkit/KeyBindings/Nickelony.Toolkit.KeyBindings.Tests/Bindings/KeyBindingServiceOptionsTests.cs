@@ -45,7 +45,7 @@ public sealed class KeyBindingServiceOptionsTests
 			new KeyBindingOverrideEntry
 			{
 				CommandId = "NotACommand",
-				Bindings = [new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "Q", Modifiers = 0 }] }],
+				Bindings = [new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "Q", Modifiers = "" }] }],
 			}
 		);
 

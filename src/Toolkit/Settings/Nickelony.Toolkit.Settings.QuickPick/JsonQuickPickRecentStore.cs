@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Nickelony.Toolkit.QuickPick;
@@ -9,10 +10,19 @@ namespace Nickelony.Toolkit.Settings.QuickPick;
 /// while the file is rejected.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The file holds an object whose members are the mode
 /// prefixes and whose values are the item keys, the latest first. A file that cannot be read as that object is refused:
 /// <see cref="LoadAsync"/> throws <see cref="InvalidDataException"/> and every save returns <see langword="false"/>,
 /// so the user's edit stays until the user fixes or removes it.
+/// </para>
+/// <para>
+/// A file that cannot be opened or read now, such as one that another program holds, makes <see cref="LoadAsync"/> throw the
+/// <see cref="IOException"/> or the <see cref="UnauthorizedAccessException"/> of the read, and every save returns
+/// <see langword="false"/> until a later load reads the file. A save returns <see langword="false"/> as well when the file
+/// changed meanwhile or when its final replace has an unknown effect, and it throws <see cref="OperationCanceledException"/>
+/// for a canceled token.
+/// </para>
 /// </remarks>
 public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 {
@@ -49,6 +59,8 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 
 	/// <inheritdoc/>
 	/// <exception cref="InvalidDataException">The file cannot be read as a recent-items document.</exception>
+	/// <exception cref="IOException">The file cannot be opened or read now.</exception>
+	/// <exception cref="UnauthorizedAccessException">The process lacks the access to the file.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken)
 	{
@@ -56,20 +68,33 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		if (load.Outcome is JsonSettingsLoadOutcome.Rejected)
-			throw new InvalidDataException(load.RejectionReason, load.Exception);
+		switch (load.Outcome)
+		{
+			case JsonSettingsLoadOutcome.Rejected:
+				throw new InvalidDataException(load.RejectionReason, load.Exception);
+
+			case JsonSettingsLoadOutcome.Failed when load.Exception is { } failure:
+				ExceptionDispatchInfo.Throw(failure);
+				break;
+		}
 
 		return load.Value.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<string>)pair.Value);
 	}
 
 	/// <inheritdoc/>
-	public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix)
+	/// <exception cref="ArgumentNullException"><paramref name="keysByPrefix"/> is <see langword="null"/>.</exception>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(keysByPrefix);
 
 		var document = keysByPrefix.ToDictionary(pair => pair.Key, pair => pair.Value.ToList());
 
-		JsonSettingsSaveResult save = await _store.SaveAsync(document).ConfigureAwait(false);
+		JsonSettingsSaveResult save = await _store.SaveAsync(document, cancellationToken).ConfigureAwait(false);
+
+		// A token canceled after the file was written leaves a save that took effect, so only the outcome of a canceled save throws.
+		if (save.Outcome is JsonSettingsSaveOutcome.Canceled)
+			throw new OperationCanceledException(cancellationToken);
 
 		return save.Outcome is JsonSettingsSaveOutcome.Saved or JsonSettingsSaveOutcome.Merged;
 	}

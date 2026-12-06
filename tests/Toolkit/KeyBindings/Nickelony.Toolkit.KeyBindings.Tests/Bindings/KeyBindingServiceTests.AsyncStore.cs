@@ -44,7 +44,7 @@ public partial class KeyBindingServiceTests
 	public async Task CreateAsync_TheStoreReturnsNull_Throws()
 	{
 		var store = new GatedOverrideStore(null!);
-		await Assert.ThrowsExactlyAsync<ArgumentException>(() => KeyBindingService.CreateAsync(CreateCatalog(), store));
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => KeyBindingService.CreateAsync(CreateCatalog(), store));
 	}
 
 	[TestMethod]

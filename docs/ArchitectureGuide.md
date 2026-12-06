@@ -264,7 +264,7 @@ disjoint, so an id identifies one event across these packages:
 | The LanguageFeatures controllers package and its binding packages | 1000-1169 |
 | The Markdown package and its binding packages | 2000-2003 |
 | The TextMate package | 3000-3004 |
-| `Nickelony.Toolkit.KeyBindings` | 4000-4008 |
+| `Nickelony.Toolkit.KeyBindings` | 4000-4009 |
 | The ColorThemes package | 5000-5001 |
 
 A package that adds host-facing events takes an unused block and adds it to this table. Inside the Controllers

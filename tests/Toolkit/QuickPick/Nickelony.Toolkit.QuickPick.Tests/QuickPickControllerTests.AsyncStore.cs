@@ -261,7 +261,7 @@ public sealed partial class QuickPickControllerTests
 			return document;
 		}
 
-		public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix)
+		public async Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken)
 		{
 			SaveCalls++;
 

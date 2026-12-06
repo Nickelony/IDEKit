@@ -52,8 +52,12 @@ public sealed class LocalizationScopeTests
 		Assert.AreEqual("Nickelony.StubList", LocalizationScope.PrefixOf(typeof(StubListViewModel<int>), ViewModelSuffix));
 
 	[TestMethod]
-	public void PrefixOf_ANullSuffix_KeepsTheName() =>
-		Assert.AreEqual("Nickelony.StubSettingsViewModel", LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), typeNameSuffixes: null));
+	public void PrefixOf_ANullSuffixList_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalizationScope.PrefixOf(typeof(StubSettingsViewModel), null!));
+
+	[TestMethod]
+	public void PrefixOfTypeName_ANullSuffixList_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalizationScope.PrefixOfTypeName("Nickelony.Views.StubPage", null!));
 
 	[TestMethod]
 	public void PrefixOfTypeName_ASpelledOutName_MatchesTheType()

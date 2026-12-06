@@ -45,13 +45,13 @@ internal enum CommandMcpApprovalOutcome
 /// </remarks>
 internal sealed class CommandMcpApprovalGate
 {
-	private readonly Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>> _approveAsync;
+	private readonly Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>>? _approveAsync;
 	private readonly TimeSpan _noticeInterval;
 
 	private readonly CancellationToken _cancellationToken;
 	private readonly SemaphoreSlim _turn;
 	private readonly CommandMcpRefusalTracker _refusals;
-	private readonly Func<Action, Task> _invokeOnHandlerThreadAsync;
+	private readonly Func<Action, CancellationToken, Task> _invokeOnHandlerThreadAsync;
 	private readonly ILogger _logger;
 	private readonly object _sync = new();
 	private readonly Dictionary<string, QuestionState> _asks = new(StringComparer.Ordinal);
@@ -63,8 +63,8 @@ internal sealed class CommandMcpApprovalGate
 	/// </param>
 	/// <param name="cancellationToken">A token that cancels every question when the session ends.</param>
 	/// <param name="invokeOnHandlerThreadAsync">
-	/// Runs an action on the thread of the handlers of the runner and completes after it ran,
-	/// or <see langword="null"/> to call the callback on a bridge thread.
+	/// Runs an action on the thread of the handlers of the runner and completes after it ran, and is canceled when its token
+	/// is canceled before the action ran, or <see langword="null"/> to call the callback on a bridge thread.
 	/// </param>
 	/// <param name="noticeInterval">
 	/// How often a call that waits repeats its notice,
@@ -83,7 +83,7 @@ internal sealed class CommandMcpApprovalGate
 		ILogger logger,
 		SemaphoreSlim turn,
 		CancellationToken cancellationToken,
-		Func<Action, Task>? invokeOnHandlerThreadAsync = null,
+		Func<Action, CancellationToken, Task>? invokeOnHandlerThreadAsync = null,
 		TimeSpan? noticeInterval = null,
 		TimeProvider? timeProvider = null,
 		CommandMcpRefusalTracker? refusalHold = null
@@ -91,12 +91,12 @@ internal sealed class CommandMcpApprovalGate
 	{
 		IsEnabled = options.ApproveAsync is not null;
 
-		_approveAsync = options.ApproveAsync ?? ((_, _) => Task.FromResult(CommandMcpApprovalDecision.AllowForSession));
+		_approveAsync = options.ApproveAsync;
 		Timeout = options.ApprovalTimeout;
 
 		_cancellationToken = cancellationToken;
 		_turn = turn;
-		_invokeOnHandlerThreadAsync = invokeOnHandlerThreadAsync ?? (static action => Task.Run(action));
+		_invokeOnHandlerThreadAsync = invokeOnHandlerThreadAsync ?? (static (action, token) => Task.Run(action, token));
 		_logger = logger;
 		_noticeInterval = noticeInterval ?? DefaultNoticeInterval;
 
@@ -110,7 +110,7 @@ internal sealed class CommandMcpApprovalGate
 	/// </summary>
 	internal static TimeSpan DefaultNoticeInterval { get; } = TimeSpan.FromSeconds(10);
 
-	/// <summary>Whether the host asks to approve runs.</summary>
+	/// <summary>Whether the host asks to approve runs; a host that approves every run asks nothing.</summary>
 	internal bool IsEnabled { get; }
 
 	/// <summary>The bound on the wait for the host.</summary>
@@ -330,7 +330,10 @@ internal sealed class CommandMcpApprovalGate
 	{
 		var started = new TaskCompletionSource<Task<CommandMcpApprovalDecision>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		await _invokeOnHandlerThreadAsync(() => started.SetResult(_approveAsync(request, cancellationToken))).ConfigureAwait(false);
+		Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>> approveAsync =
+			_approveAsync ?? throw new InvalidOperationException("The gate asks no question when the host set no ApproveAsync.");
+
+		await _invokeOnHandlerThreadAsync(() => started.SetResult(approveAsync(request, cancellationToken)), cancellationToken).ConfigureAwait(false);
 
 		return await (await started.Task.ConfigureAwait(false)).ConfigureAwait(false);
 	}

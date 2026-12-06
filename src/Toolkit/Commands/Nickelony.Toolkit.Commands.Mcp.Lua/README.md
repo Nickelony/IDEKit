@@ -22,7 +22,7 @@ await using CommandMcpServer bridge = CommandMcpServer.Start(
     "my-app",
     runner,
     descriptor => descriptor.Id.StartsWith("rooms.", StringComparison.Ordinal),
-    new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create()] });
+    new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create()], ApproveEveryRun = true });
 ```
 
 An agent then calls `run_script` with a script such as this one, which counts the rooms with one call for each level:

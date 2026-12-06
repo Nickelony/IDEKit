@@ -77,15 +77,63 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void Constructor_UnknownModifierBits_FallsBackToDefaults()
+	public void Constructor_UnknownModifierBitsOfAVersion4Number_FallsBackToDefaults()
 	{
 		var logger = new RecordingLogger();
-		int modifiers = (int)KeyModifiers.Control | 1024;
+		string modifiers = ((int)KeyModifiers.Control | 1024).ToString(CultureInfo.InvariantCulture);
 
-		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save), ("S", modifiers)), logger: logger);
+		KeyBindingOverrides overrides = CreateOverridesWithModifierText(nameof(TestCommand.Save), "S", modifiers);
+		overrides.Version = KeyBindingOverrides.CurrentVersion - 1;
+
+		KeyBindingService service = CreateService(overrides, logger: logger);
 
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
-		AssertSingleWarning(logger, 4004, nameof(TestCommand.Save), modifiers.ToString(CultureInfo.InvariantCulture));
+		AssertSingleWarning(logger, 4004, nameof(TestCommand.Save), modifiers);
+	}
+
+	/// <summary>Pins that the flag number of the version before the names reads as the flags it names.</summary>
+	[TestMethod]
+	[DataRow("0", KeyModifiers.None)]
+	[DataRow("2", KeyModifiers.Control)]
+	[DataRow("6", KeyModifiers.Control | KeyModifiers.Shift)]
+	[DataRow("15", KeyModifiers.Alt | KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta)]
+	public void Constructor_AFlagNumberOfTheVersionBefore_ReadsAsItsFlags(string modifiers, KeyModifiers expected)
+	{
+		KeyBindingOverrides overrides = CreateOverridesWithModifierText(nameof(TestCommand.Save), "F9", modifiers);
+		overrides.Version = KeyBindingOverrides.CurrentVersion - 1;
+
+		KeyBindingService service = CreateService(overrides);
+
+		Assert.AreEqual(new KeyStroke(KeyCode.F9, expected), service.GetBindings(TestCommand.Save)[0]);
+		Assert.AreEqual(modifiers, overrides.Entries[0].Bindings[0].Strokes[0].Modifiers, "The document the host holds is not changed.");
+	}
+
+	/// <summary>
+	/// Pins that a flag number is an unknown word in a document of the current version, so the numbering of the flags is
+	/// no part of the format.
+	/// </summary>
+	[TestMethod]
+	[DataRow("2")]
+	[DataRow("6")]
+	public void Constructor_AFlagNumberOfTheCurrentVersion_IsAnUnknownWord_FallsBackToDefaults(string modifiers)
+	{
+		var logger = new RecordingLogger();
+
+		KeyBindingService service = CreateService(CreateOverridesWithModifierText(nameof(TestCommand.Save), "F9", modifiers), logger: logger);
+
+		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
+		AssertSingleWarning(logger, 4004, nameof(TestCommand.Save), modifiers);
+	}
+
+	[TestMethod]
+	public void Constructor_AnUnknownModifierName_FallsBackToDefaults()
+	{
+		var logger = new RecordingLogger();
+
+		KeyBindingService service = CreateService(CreateOverridesWithModifierText(nameof(TestCommand.Save), "S", "Control, Hyper"), logger: logger);
+
+		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
+		AssertSingleWarning(logger, 4004, nameof(TestCommand.Save), "Control, Hyper");
 	}
 
 	[TestMethod]
@@ -162,7 +210,7 @@ public partial class KeyBindingServiceTests
 			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Save), Bindings = [SingleStroke("Q", KeyModifiers.Control)] }
 		);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(overrides));
 	}
 
 	[TestMethod]
@@ -174,7 +222,7 @@ public partial class KeyBindingServiceTests
 			new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Undo), Bindings = [SingleStroke("X", KeyModifiers.Control)] }
 		);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(overrides));
 	}
 
 	[TestMethod]
@@ -209,14 +257,14 @@ public partial class KeyBindingServiceTests
 	[TestMethod]
 	public void Constructor_UnsupportedSchemaVersion_Throws()
 	{
-		Assert.ThrowsExactly<NotSupportedException>(() => CreateService(new KeyBindingOverrides { Version = 0 }));
-		Assert.ThrowsExactly<NotSupportedException>(() => CreateService(new KeyBindingOverrides { Version = 1 }));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(new KeyBindingOverrides { Version = 0 }));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(new KeyBindingOverrides { Version = 1 }));
 
-		Assert.ThrowsExactly<NotSupportedException>(() =>
+		Assert.ThrowsExactly<InvalidDataException>(() =>
 			CreateService(new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion + 1 })
 		);
 
-		Assert.ThrowsExactly<NotSupportedException>(() =>
+		Assert.ThrowsExactly<InvalidDataException>(() =>
 			CreateService(new KeyBindingOverrides { Version = KeyBindingOverrides.CurrentVersion - 2 })
 		);
 	}
@@ -268,11 +316,11 @@ public partial class KeyBindingServiceTests
 		var nullCommandId = new KeyBindingOverrides();
 		nullCommandId.Entries.Add(new KeyBindingOverrideEntry { CommandId = null!, Bindings = [] });
 
-		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullList));
-		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullEntry));
-		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullBindings));
-		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullBindingEntry));
-		Assert.ThrowsExactly<ArgumentException>(() => CreateService(nullCommandId));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(nullList));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(nullEntry));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(nullBindings));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(nullBindingEntry));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(nullCommandId));
 	}
 
 	[TestMethod]
@@ -284,7 +332,7 @@ public partial class KeyBindingServiceTests
 			[("K", (int)KeyModifiers.Control), ("S", (int)KeyModifiers.Control)]
 		);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateChordService(overrides));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateChordService(overrides));
 	}
 
 	[TestMethod]
@@ -346,6 +394,6 @@ public partial class KeyBindingServiceTests
 
 		overrides.Entries.AddRange(CreateOverrides(nameof(TestCommand.Undo), ("K", control)).Entries);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(overrides));
 	}
 }

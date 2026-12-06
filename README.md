@@ -386,7 +386,7 @@ Toolkit packages:
   Toolkit.NativeIcons                   -> Toolkit.AtomicFiles, Toolkit.Imaging, Toolkit.Imaging.Bmp, Toolkit.Imaging.Png, Toolkit.Subprocess
 
 Toolkit command surface packages:
-  Toolkit.Commands.Surface              -> Toolkit.Commands (UI-framework-neutral)
+  Toolkit.Commands.Surface              -> Toolkit.AsyncCoordination, Toolkit.Commands (UI-framework-neutral)
   Toolkit.Commands.Surface.Wpf          -> Toolkit.Commands.Surface (WPF)
   Toolkit.Commands.Surface.Avalonia     -> Toolkit.Commands.Surface, Avalonia
 

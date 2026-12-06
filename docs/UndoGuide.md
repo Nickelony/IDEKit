@@ -194,7 +194,11 @@ alone is larger.
   made in the async flow of the run belongs to the running entry and adds no step, and
   `UndoTracker.RunningEntry` names that entry. Once the run ended, no flow sees it, not even one that the run forked.
 - **`Changed` is raised on the thread that changed the lists**, outside the lock, so a handler that touches
-  the UI marshals.
+  the UI marshals. `ActiveHistoryChanged` is raised on the thread that set `ActiveHistory` or removed the history,
+  and `RunCompleted` on the thread that finished the run.
+- **A handler that throws is contained.** The three events raise each handler on its own, so a handler that throws
+  reaches the `reportFault` of the tracker and neither the caller of the undo, the redo or the record nor the
+  handlers after it.
 
 ## Other contexts of the toolkit
 

@@ -37,21 +37,27 @@ public sealed class CommandRunner
 	/// and completes after it ran.
 	/// </summary>
 	/// <param name="callback">The callback to run.</param>
+	/// <param name="cancellationToken">A token that can cancel the call before the callback runs.</param>
 	/// <returns>
 	/// A task that completes after the callback ran, or faults with its exception. A dispatcher that has shut
-	/// down faults the task and never runs the callback.
+	/// down faults the task and never runs the callback, and a token that is canceled before the callback runs skips it
+	/// and cancels the task.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="callback"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A component that asks the user something for a run, such as the approval of the agent bridge, calls its host
-	/// through this method, because the host shows a dialog on the thread of its handlers.
+	/// through this method, because the host shows a dialog on the thread of its handlers. Without a dispatcher, a token
+	/// that is canceled at the call returns a canceled task before the callback.
 	/// </remarks>
-	public Task InvokeOnHandlerThreadAsync(Action callback)
+	public Task InvokeOnHandlerThreadAsync(Action callback, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
 
 		if (_options.Dispatcher is { } dispatcher)
-			return dispatcher.InvokeAsync(callback);
+			return dispatcher.InvokeAsync(callback, cancellationToken);
+
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled(cancellationToken);
 
 		try
 		{
@@ -399,12 +405,18 @@ public sealed class CommandRunner
 			{
 				if (_options.Dispatcher is { } dispatcher)
 				{
+					// The visit ignores the token of the run on purpose: a run that was canceled before it started still raises its events
+					// and ends as Canceled through its handler, and a canceled visit would read as a dispatcher that refused the work.
 					await dispatcher
-						.InvokeAsync(() =>
-						{
-							RaiseCommandRunStarted(request, startedOperation);
-							started.Start();
-						})
+						.InvokeAsync(
+							() =>
+							{
+								RaiseCommandRunStarted(request, startedOperation);
+								started.Start();
+							},
+
+							CancellationToken.None
+						)
 						.ConfigureAwait(false);
 				}
 				else

@@ -23,9 +23,12 @@ await using CommandMcpServer bridge = CommandMcpServer.Start(
     "my-app",
     agentRunner,
     command => command.Id.StartsWith("rooms.", StringComparison.Ordinal),
-    new CommandMcpServerOptions { Instructions = "Room ids start at 1." }
+    new CommandMcpServerOptions { Instructions = "Room ids start at 1.", ApproveEveryRun = true }
 );
 ```
+
+`Start` needs a way to approve a run, so the options of this host that has no user to ask set `ApproveEveryRun`, and a host
+that asks the user sets `ApproveAsync` instead ([Ask the user first](#ask-the-user-first)).
 
 An agent reaches the catalog of the runner, narrowed by the rule. The kind cannot make that decision, because a kind says
 whether a command needs the user and not whether an agent may run it. The rule has these properties:
@@ -78,10 +81,13 @@ disposal waits for the handler.
 
 ### Ask the user first
 
-Without an approval, any client that connects runs every command the rule exposes. A host that wants the user to decide
-sets `CommandMcpServerOptions.ApproveAsync`, a callback that receives a `CommandMcpApprovalRequest` (the command, the
-arguments of the call and the name the client gave itself) and returns a `CommandMcpApprovalDecision`: `Deny`,
-`AllowOnce` or `AllowForSession`:
+`Start` throws an `ArgumentException` for options that set neither `ApproveAsync` nor `ApproveEveryRun`, so running
+commands unasked is a choice the host makes in plain sight. A host that has no user to ask sets
+`CommandMcpServerOptions.ApproveEveryRun`, and any client that connects then runs every command the rule exposes.
+A host that wants the user to decide sets `CommandMcpServerOptions.ApproveAsync` (when both are set, the callback
+wins and the user is asked). The callback receives a `CommandMcpApprovalRequest` (the command, the arguments of the call
+and the name the client gave itself) and returns a `CommandMcpApprovalDecision`: `Deny`, `AllowOnce` or
+`AllowForSession`:
 
 ```csharp
 var options = new CommandMcpServerOptions
@@ -132,7 +138,8 @@ The policy is fixed, so an agent can expect it:
 
 The callback starts on the thread that runs the handlers of the runner
 (`CommandRunner.InvokeOnHandlerThreadAsync`), where a host shows its dialog. A runner without a dispatcher has
-it called on a bridge thread. It never runs twice at once, because the sessions share one turn.
+it called on a bridge thread. A question that its callers gave up while the handler thread was busy never starts the
+callback. It never runs twice at once, because the sessions share one turn.
 
 A question that arrives while a dialog is open waits for it for at most `ApprovalTimeout`, and then has the
 whole bound for its own answer. A dialog that ignores its token and closes late keeps the turn until it

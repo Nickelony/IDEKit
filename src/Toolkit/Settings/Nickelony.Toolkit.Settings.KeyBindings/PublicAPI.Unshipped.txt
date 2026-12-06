@@ -6,3 +6,4 @@ Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore.Reject(string
 Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore.RejectionReason.get -> string?
 Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore.SaveAsync(Nickelony.Toolkit.KeyBindings.KeyBindingOverrides! snapshot, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 static Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore.Create(string! filePath) -> Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore!
+static Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore.Create(string! filePath, System.Text.Json.Serialization.Metadata.JsonTypeInfo<Nickelony.Toolkit.KeyBindings.KeyBindingOverrides!>! typeInfo) -> Nickelony.Toolkit.Settings.KeyBindings.JsonKeyBindingOverrideStore!

@@ -22,14 +22,16 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </item>
 /// <item>
 /// <description>
-/// Only <see cref="CurrentVersion"/> is written. The service reads it and the version before it, which holds no binding
-/// by position and so reads unchanged. Any other version is rejected.
+/// Only <see cref="CurrentVersion"/> is written. The service reads it and the version before it, which stores the
+/// modifiers of a stroke as a flag number. A document of the version before is held and written as the current one,
+/// so its numbers become names, and a number in a document of the current version is an unknown word. Any other
+/// version is rejected.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A reader of an earlier build finds no key named <c>[W]</c> in a binding by position, skips the binding,
-/// and could then delete or rewrite its entry, so the version rises with the first document that can hold one.
+/// A reader of an earlier build cannot read a name into its number and refuses the whole document, so the version rises
+/// with the format: a reader that knows the version refuses the document by it and says why.
 /// </description>
 /// </item>
 /// <item>
@@ -45,7 +47,7 @@ public sealed class KeyBindingOverrides
 	/// <remarks>
 	/// A property and not a constant, so a host that reads it does not compile a version into its own assembly.
 	/// </remarks>
-	public static int CurrentVersion => 4;
+	public static int CurrentVersion => 5;
 
 	/// <summary>
 	/// Determines whether the service reads a document of a schema version: the current version and the one before it.
@@ -79,6 +81,22 @@ public sealed class KeyBindingOverrides
 	/// <summary>Creates a deep copy of this collection, including every entry and binding.</summary>
 	/// <returns>The copied collection with the same <see cref="Version"/> as this instance.</returns>
 	public KeyBindingOverrides Clone() => CloneWhere(static _ => true);
+
+	/// <summary>Rewrites the flag number that a stroke of the version before the names holds as the names.</summary>
+	/// <remarks>
+	/// A stroke whose text is no valid flag number stays as stored, so an entry that did not read is not changed.
+	/// </remarks>
+	internal void NormalizeModifiers()
+	{
+		foreach (KeyBindingOverrideEntry entry in Entries)
+		{
+			foreach (KeyBindingOverrideChord binding in entry.Bindings)
+			{
+				foreach (KeyBindingOverrideStroke stroke in binding.Strokes)
+					stroke.Modifiers = KeyModifiersText.Normalize(stroke.Modifiers);
+			}
+		}
+	}
 
 	/// <summary>Copies the entries that satisfy a predicate into a new collection of the same version.</summary>
 	internal KeyBindingOverrides CloneWhere(Func<KeyBindingOverrideEntry, bool> keep)

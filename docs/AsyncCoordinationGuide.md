@@ -22,6 +22,13 @@ with `new SynchronizationContextDispatcher()`: the creating thread is the dispat
 `Invoke` from another thread posts to the context and waits, so it runs on the dispatcher thread whether or not the
 context overrides `Send`. `InvokeAsync` posts to the context and returns a task that completes after the callback ran.
 
+`InvokeAsync` takes a `CancellationToken` as its last parameter, and a callback can return a value:
+`InvokeAsync<TResult>` is a default interface member over the void overload, which the WPF and Avalonia adapters override
+with the call of their framework. A token that is canceled before the callback runs skips it and cancels the task, so an
+`await` ends with `OperationCanceledException`, whether the call ran inline on the dispatcher thread or waited in the
+queue. A queued call ends at once, without waiting for a busy thread, and a callback that already started runs to its
+end. A host that implements `IUiDispatcher` implements the void overload with the token.
+
 A console host or a test with no thread that pumps takes `DedicatedThreadDispatcher` instead: `new DedicatedThreadDispatcher()`
 starts a background thread that runs the queued work one item at a time in order, and an `await` that resumes there
 returns to that thread. `Dispose` runs the work queued before the call, ends the thread and waits for it for up to five
@@ -95,11 +102,16 @@ A request that the owner or a newer request canceled reports `Canceled` or `Supe
 delegate canceled by itself while it is still the newest reports `Canceled` too, so a controller tells a cancellation
 that it asked for from one that it did not by the state it holds, not by the outcome alone.
 
-`KeyedLatestRequestGate<TKey>` applies the same rule per key. A comparer given to the constructor decides which
-keys share a request, and `Begin` returns a lease whose token a newer request for the key, `Cancel` or the caller's
-token cancels, so a host awaits its work inside `using` and releases the lease when the request settles.
-`Close` closes the gate: a request that begins afterwards gets an already canceled lease. Closing never
-waits for a request in flight.
+`KeyedLatestRequestGate<TKey>` applies the same rule per key. The three keyed gates take one optional comparer in their
+constructor, and `null` means the default comparer of the key. The comparer decides which keys share a request, and
+`Begin` returns a lease whose token a newer request for the key, `Cancel` or the caller's token cancels, so a host awaits
+its work inside `using` and releases the lease when the request settles. `Begin` and `Cancel` throw
+`ArgumentNullException` for a `null` key, also after the gate closed. `Close` closes the gate: a request that begins
+afterwards gets an already canceled lease. Closing never waits for a request in flight.
+
+`LatestRequestGate`, `RequestLifetime` and `KeyedLatestRequestGate<TKey>` take an optional `reportFault` as their last
+constructor parameter. It receives the exception of a cancellation callback that threw while the gate canceled a
+request; without it the exception is dropped, because it belongs to the request whose token the callback watches.
 
 ### Sharing one run of the work
 
@@ -136,7 +148,7 @@ operations completed.
 private readonly object _sync = new();
 private readonly StopGate<Operation> _gate;
 
-// In the constructor: _gate = new StopGate<Operation>(_sync);
+// In the constructor: _gate = new StopGate<Operation>(_sync, owner: this);
 
 Task StopAsync()
 {
@@ -154,8 +166,8 @@ Task StopAsync()
 - **The gate has no lock of its own.** The owner passes the lock that orders its other state, and every member
   except `Carry` throws `InvalidOperationException` unless the caller holds it, so admitting an operation,
   changing other state and checking for a stop are one atomic step.
-- **`Admit` refuses an operation once the stop began.** It throws `ObjectDisposedException`, as `ThrowIfStopping`
-  does, so a caller that already acquired a resource for the operation checks earlier in the same critical
+- **`Admit` refuses an operation once the stop began.** It throws `ObjectDisposedException` that names the owner of
+  the gate, as `ThrowIfStopping` does, so a caller that already acquired a resource for the operation checks earlier in the same critical
   section. `Complete` stops tracking an operation that finished.
 - **`TryStop` begins the stop once and memoizes its task.** It returns `true` for the call that began the stop and
   `false` with the memoized task for every later call. The builder receives the operations in flight and runs at
@@ -238,15 +250,20 @@ CallbackContainment.TryRun(() => hostCallback(), errors.Report);
 - **Two reports are one error when the whole text of their exceptions is.** The text includes the stack trace, so the
   same failure from the same line is one `ErrorEntry`, which keeps the first and the last time it came and its count.
 - **The same exception instance reported twice counts once.** An exception that a dispatcher caught and that then
-  faults its task reaches the tracker from two places.
+  faults its task reaches the tracker from two places. `Clear` forgets the instances too, so a cleared tracker lists
+  an instance again.
 - **The list holds a bounded number of different errors.** `ErrorTracker.DefaultMaxEntries` is the default, and an error
-  past the bound counts in `UnlistedCount` and reports with `IsListed` set to `false`; a host that logs every report keeps
-  the rest in its log.
+  past the bound counts in `UnlistedCount` and reports with `IsListed` set to `false`, and its `Entry.Count` stays 1;
+  a host that logs every report keeps the rest in its log.
 - **`Report` is an `Action<Exception>`.** It fits the `reportFault` parameter of `CallbackContainment` and
   `TaskFaultObserver`, and `ObserveAsync` reports the fault of a task and never a cancellation.
-- **`ErrorReported` is raised outside the lock of the tracker.** It runs on the reporting thread, or on the dispatcher
-  the tracker was given, for a first report and for each repeat. Its `ErrorReportedEventArgs` carry the entry and whether
-  the list holds it.
+- **`ErrorReported` is raised outside the lock of the tracker.** It runs inline on the reporting thread, or on the
+  dispatcher the tracker was given, for a first report and for each repeat. Its `ErrorReportedEventArgs` carry the entry
+  and whether the list holds it.
+- **A handler of `ErrorReported` that throws is contained.** Each handler runs on its own, so the fault reaches neither
+  the code that reported nor the dispatcher, and the handlers after it still run. The fault is dropped and not
+  reported, because `Report` is the receiver that the host wires to every place an exception ends, and the fault of a
+  handler would raise the event again.
 
 ### Subscriptions
 

@@ -93,7 +93,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// <c>_ =&gt; true</c> in host code. A delegate that throws ends that call as <c>Failed</c> and exposes nothing.
 	/// </param>
 	/// <param name="options">
-	/// The choices of the server, or <see langword="null"/> for <see cref="CommandMcpServerOptions.Default"/>.
+	/// The choices of the server, which set <see cref="CommandMcpServerOptions.ApproveAsync"/> or
+	/// <see cref="CommandMcpServerOptions.ApproveEveryRun"/>. <see langword="null"/> stands for
+	/// <see cref="CommandMcpServerOptions.Default"/>, which sets neither, so a call without options throws.
 	/// </param>
 	/// <param name="logger">
 	/// The logger that records connections and refusals, or <see langword="null"/> for none.
@@ -103,7 +105,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// <paramref name="runner"/> or <paramref name="isExposed"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.
+	/// <paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character, or
+	/// <paramref name="options"/> sets neither <see cref="CommandMcpServerOptions.ApproveAsync"/> nor
+	/// <see cref="CommandMcpServerOptions.ApproveEveryRun"/>.
 	/// </exception>
 	/// <exception cref="IOException">Another process of the same user serves the name.</exception>
 	/// <remarks>
@@ -137,7 +141,17 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		Func<string, bool, NamedPipeServerStream> createPipe
 	)
 	{
-		var server = new CommandMcpServer(name, runner, isExposed, options: options ?? CommandMcpServerOptions.Default, logger, createPipe);
+		options ??= CommandMcpServerOptions.Default;
+
+		if (options.ApproveAsync is null && !options.ApproveEveryRun)
+		{
+			throw new ArgumentException(
+				"The options set no way to approve a run. Set ApproveAsync to ask the user, or ApproveEveryRun to run every exposed command without a question.",
+				nameof(options)
+			);
+		}
+
+		var server = new CommandMcpServer(name, runner, isExposed, options, logger, createPipe);
 
 		try
 		{

@@ -1,4 +1,6 @@
+using System.Runtime.ExceptionServices;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using Nickelony.Toolkit.KeyBindings;
 
@@ -15,6 +17,18 @@ namespace Nickelony.Toolkit.Settings.KeyBindings;
 /// so <see cref="KeyBindingService.CreateAsync"/> propagates it, and <see cref="IKeyBindingService.ReloadAsync"/> answers
 /// <see cref="KeyBindingOutcome.InvalidOverrides"/> and keeps its bindings. The store refuses every save until a load
 /// reads the file, so the edit stays until the user fixes or removes it.
+/// </para>
+/// <para>
+/// A file that cannot be opened or read now, such as one that another program holds, makes <see cref="LoadAsync"/> throw the
+/// <see cref="IOException"/> or the <see cref="UnauthorizedAccessException"/> of the read, so <c>CreateAsync</c> and
+/// <c>ReloadAsync</c> propagate it, and every save returns <see langword="false"/> until a later load reads the file.
+/// </para>
+/// <para>
+/// A document of the version before the names stores the modifiers of a stroke as a JSON number, which the document
+/// type does not read as text. The store made by <see cref="Create(string)"/> or <see cref="Create(string, JsonTypeInfo{KeyBindingOverrides})"/>
+/// writes such a number as text before the document type reads it, and the service reads that text as the flags
+/// it names. A store a host builds over its own <see cref="JsonSettingsStore{T}"/> does not, so it refuses such a
+/// document whole.
 /// </para>
 /// <para>
 /// A host calls <see cref="Reject"/> after the service refused a document, or to start over a file
@@ -45,18 +59,39 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 	/// <param name="filePath">The path of the overrides file. A missing file means no overrides.</param>
 	/// <exception cref="ArgumentException"><paramref name="filePath"/> is blank or names no local file.</exception>
 	/// <remarks>
-	/// A host that trims or compiles ahead of time builds the <see cref="JsonSettingsStore{T}"/>
-	/// over its own metadata instead.
+	/// A host that trims or compiles ahead of time passes its own metadata to
+	/// <see cref="Create(string, JsonTypeInfo{KeyBindingOverrides})"/> instead.
 	/// </remarks>
 	public static JsonKeyBindingOverrideStore Create(string filePath)
 	{
 		ArgumentNullException.ThrowIfNull(filePath);
 
 		var options = new JsonSerializerOptions { WriteIndented = true, TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
-		var typeInfo = (JsonTypeInfo<KeyBindingOverrides>)options.GetTypeInfo(typeof(KeyBindingOverrides));
+
+		return Create(filePath, (JsonTypeInfo<KeyBindingOverrides>)options.GetTypeInfo(typeof(KeyBindingOverrides)));
+	}
+
+	/// <summary>Creates an adapter over a JSON file that is serialized by the metadata of a host.</summary>
+	/// <param name="filePath">The path of the overrides file. A missing file means no overrides.</param>
+	/// <param name="typeInfo">
+	/// The metadata of <see cref="KeyBindingOverrides"/>, such as the one a source-generated context of the host holds.
+	/// </param>
+	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> or <paramref name="typeInfo"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="filePath"/> is blank or names no local file.</exception>
+	/// <remarks>
+	/// The metadata needs no converter for the modifiers of a stroke, so a context generated in the host's assembly
+	/// reads and writes the document, and the store reads a document of the version before the names as
+	/// <see cref="Create(string)"/> does.
+	/// </remarks>
+	public static JsonKeyBindingOverrideStore Create(string filePath, JsonTypeInfo<KeyBindingOverrides> typeInfo)
+	{
+		ArgumentNullException.ThrowIfNull(filePath);
+		ArgumentNullException.ThrowIfNull(typeInfo);
+
+		var options = new JsonSettingsStoreOptions { ReadSteps = [WriteFlagNumbersAsText] };
 
 		return new JsonKeyBindingOverrideStore(
-			new JsonSettingsStore<KeyBindingOverrides>(filePath, typeInfo, static () => new KeyBindingOverrides())
+			new JsonSettingsStore<KeyBindingOverrides>(filePath, typeInfo, static () => new KeyBindingOverrides(), options: options)
 		);
 	}
 
@@ -75,6 +110,10 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 	/// <exception cref="InvalidDataException">
 	/// The file cannot be read as an override document, and <see cref="Reject"/> has not been called.
 	/// </exception>
+	/// <exception cref="IOException">The file cannot be opened or read now, and <see cref="Reject"/> has not been called.</exception>
+	/// <exception cref="UnauthorizedAccessException">
+	/// The process lacks the access to the file, and <see cref="Reject"/> has not been called.
+	/// </exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public async Task<KeyBindingOverrides> LoadAsync(CancellationToken cancellationToken)
 	{
@@ -85,8 +124,15 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		if (load.Outcome is JsonSettingsLoadOutcome.Rejected)
-			throw new InvalidDataException(load.RejectionReason, load.Exception);
+		switch (load.Outcome)
+		{
+			case JsonSettingsLoadOutcome.Rejected:
+				throw new InvalidDataException(load.RejectionReason, load.Exception);
+
+			case JsonSettingsLoadOutcome.Failed when load.Exception is { } failure:
+				ExceptionDispatchInfo.Throw(failure);
+				break;
+		}
 
 		return load.Value;
 	}
@@ -97,8 +143,48 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 	{
 		JsonSettingsSaveResult save = await _store.SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
 
-		cancellationToken.ThrowIfCancellationRequested();
+		// A token canceled after the file was written leaves a save that took effect, so only the outcome of a canceled save throws.
+		if (save.Outcome is JsonSettingsSaveOutcome.Canceled)
+			throw new OperationCanceledException(cancellationToken);
 
 		return save.Outcome is JsonSettingsSaveOutcome.Saved or JsonSettingsSaveOutcome.Merged;
+	}
+
+	// The text member of a stroke cannot take a JSON number, so a document of the version before the names is reshaped before it is read: each
+	// number becomes the text of its digits, which the service reads as the flags of that version.
+	private static void WriteFlagNumbersAsText(JsonObject document)
+	{
+		// "version" is the JSON name of KeyBindingOverrides.Version.
+		if (!document.TryGetPropertyValue("version", out JsonNode? version) || version is not JsonValue value || !value.TryGetValue(out int number))
+			return;
+
+		if (number == KeyBindingOverrides.CurrentVersion - 1)
+			WriteNumbersAsText(document);
+	}
+
+	private static void WriteNumbersAsText(JsonNode node)
+	{
+		switch (node)
+		{
+			case JsonObject jsonObject:
+				foreach ((string name, JsonNode? child) in jsonObject.ToArray())
+				{
+					if (child is JsonValue number && number.GetValueKind() is JsonValueKind.Number && name.Equals("modifiers", StringComparison.OrdinalIgnoreCase))
+						jsonObject[name] = JsonValue.Create(number.ToJsonString());
+					else if (child is not null)
+						WriteNumbersAsText(child);
+				}
+
+				break;
+
+			case JsonArray jsonArray:
+				foreach (JsonNode? child in jsonArray)
+				{
+					if (child is not null)
+						WriteNumbersAsText(child);
+				}
+
+				break;
+		}
 	}
 }

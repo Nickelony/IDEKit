@@ -77,11 +77,17 @@ internal sealed class McpTestHost : IAsyncDisposable
 
 		var runner = new CommandRunner(catalog ?? new CommandCatalog(commands), options);
 
+		CommandMcpServerOptions serverOptionsToUse = serverOptions ?? new CommandMcpServerOptions { Instructions = instructions };
+
+		// The server refuses options that set no way to approve a run, so a test that asks no question approves every run.
+		if (serverOptionsToUse.ApproveAsync is null && !serverOptionsToUse.ApproveEveryRun)
+			serverOptionsToUse = serverOptionsToUse with { ApproveEveryRun = true };
+
 		var server = CommandMcpServer.Start(
 			name,
 			runner,
 			isExposed: isExposed ?? (_ => true),
-			options: serverOptions ?? new CommandMcpServerOptions { Instructions = instructions },
+			options: serverOptionsToUse,
 			logger
 		);
 

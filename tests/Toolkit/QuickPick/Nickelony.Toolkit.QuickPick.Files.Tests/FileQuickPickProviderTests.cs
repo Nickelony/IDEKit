@@ -984,6 +984,6 @@ public sealed class FileQuickPickProviderTests
 			);
 		}
 
-		public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix) => Task.FromResult(true);
+		public Task<bool> SaveAsync(IReadOnlyDictionary<string, IReadOnlyList<string>> keysByPrefix, CancellationToken cancellationToken) => Task.FromResult(true);
 	}
 }

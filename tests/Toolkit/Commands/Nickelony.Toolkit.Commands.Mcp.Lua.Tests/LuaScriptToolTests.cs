@@ -219,7 +219,7 @@ public sealed class LuaScriptToolTests
 			name,
 			runner,
 			isExposed: _ => true,
-			options: new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create()] }
+			options: new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create()], ApproveEveryRun = true }
 		);
 
 		NamedPipeClientStream pipe = UserPipeOperations.CreateClient(UserPipeOperations.PipeName("nmcp", name));

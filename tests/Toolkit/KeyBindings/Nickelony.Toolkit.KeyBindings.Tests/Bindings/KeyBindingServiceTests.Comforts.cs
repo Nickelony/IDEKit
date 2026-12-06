@@ -1,3 +1,6 @@
+using Microsoft.Extensions.Logging;
+using Nickelony.Testing;
+using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 using Nickelony.Toolkit.KeyBindings.Testing;
 using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 
@@ -95,6 +98,104 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
+	public async Task ReloadAsync_OfADocumentThatCannotBeApplied_LogsTheReasonOnceAsAWarning()
+	{
+		var logger = new RecordingLogger();
+		var store = new ScriptedOverrideStore(new KeyBindingOverrides());
+
+		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), store, logger: logger);
+
+		store.Next = new KeyBindingOverrides { Version = 99 };
+
+		Assert.AreEqual(KeyBindingOutcome.InvalidOverrides, await service.ReloadAsync());
+
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(logger.Entries.Where(candidate => candidate.EventId.Id == 4009));
+
+		Assert.AreEqual(LogLevel.Warning, entry.Level);
+		Assert.Contains("99", entry.Message);
+	}
+
+	[TestMethod]
+	public async Task ReloadAsync_OfAStoreThatCannotReadItsDocument_LogsItsMessageOnceAsAWarning()
+	{
+		var logger = new RecordingLogger();
+		var store = new ScriptedOverrideStore(new KeyBindingOverrides());
+
+		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), store, logger: logger);
+
+		store.LoadFailure = new InvalidDataException("The file is not an override document.");
+
+		Assert.AreEqual(KeyBindingOutcome.InvalidOverrides, await service.ReloadAsync());
+
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(logger.Entries.Where(candidate => candidate.EventId.Id == 4009));
+
+		Assert.Contains("The file is not an override document.", entry.Message);
+	}
+
+	[TestMethod]
+	public async Task ReloadAsync_OfADocumentThatIsApplied_LogsNoRefusal()
+	{
+		var logger = new RecordingLogger();
+		var store = new ScriptedOverrideStore(new KeyBindingOverrides());
+
+		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), store, logger: logger);
+
+		store.Next = CreateOverrides(TestCommand.Save, ("F6", (int)KeyModifiers.None));
+
+		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ReloadAsync());
+		Assert.IsEmpty(logger.Entries.Where(candidate => candidate.EventId.Id == 4009));
+	}
+
+	[TestMethod]
+	public async Task CreateAsync_OfAStoreThatThrowsItsOwnInvalidDataOrIOException_PassesTheExceptionThrough()
+	{
+		InvalidDataException unreadable = new("The file is not an override document.");
+		IOException locked = new("The file is locked.");
+
+		var unreadableStore = new ScriptedOverrideStore(new KeyBindingOverrides()) { LoadFailure = unreadable };
+		var lockedStore = new ScriptedOverrideStore(new KeyBindingOverrides()) { LoadFailure = locked };
+
+		InvalidDataException first = await Assert.ThrowsExactlyAsync<InvalidDataException>(() =>
+			KeyBindingService.CreateAsync(CreateCatalog(), unreadableStore)
+		);
+
+		IOException second = await Assert.ThrowsExactlyAsync<IOException>(() => KeyBindingService.CreateAsync(CreateCatalog(), lockedStore));
+
+		Assert.AreSame(unreadable, first);
+		Assert.AreSame(locked, second);
+	}
+
+	[TestMethod]
+	public void Create_OverADocumentWithAHole_ThrowsInvalidDataForEachPlaceOfTheGraph()
+	{
+		var nullStroke = new KeyBindingOverrides();
+		var nullBinding = new KeyBindingOverrides();
+		var nullCommandId = new KeyBindingOverrides();
+
+		nullStroke.Entries.Add(
+			new KeyBindingOverrideEntry
+			{
+				CommandId = nameof(TestCommand.Save),
+				Bindings = [new KeyBindingOverrideChord { Strokes = [null!] }],
+			}
+		);
+
+		nullBinding.Entries.Add(new KeyBindingOverrideEntry { CommandId = nameof(TestCommand.Save), Bindings = [null!] });
+		nullCommandId.Entries.Add(new KeyBindingOverrideEntry { CommandId = null!, Bindings = [] });
+
+		foreach (KeyBindingOverrides document in new[] { nullStroke, nullBinding, nullCommandId })
+			Assert.ThrowsExactly<InvalidDataException>(() => KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), document));
+	}
+
+	[TestMethod]
+	public void Create_ANullCatalogStoreOrDocument_StillThrowsArgumentNull()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyBindingService.Create(null!, new RecordingOverrideStore(), new KeyBindingOverrides()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyBindingService.Create(CreateCatalog(), null!, new KeyBindingOverrides()));
+		Assert.ThrowsExactly<ArgumentNullException>(() => KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), null!));
+	}
+
+	[TestMethod]
 	public async Task ReloadAsync_OfAStoreThatFailsInAnotherWay_PropagatesTheException()
 	{
 		var store = new ScriptedOverrideStore(new KeyBindingOverrides());
@@ -143,17 +244,21 @@ public partial class KeyBindingServiceTests
 		KeyBindingOverrides duplicate = CreateOverrides(TestCommand.Save, ("F6", (int)KeyModifiers.None));
 		duplicate.Entries.Add(duplicate.Entries[0].Clone());
 
-		NotSupportedException unsupported = Assert.ThrowsExactly<NotSupportedException>(() =>
+		InvalidDataException unsupported = Assert.ThrowsExactly<InvalidDataException>(() =>
 			KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), version)
 		);
 
-		ArgumentException invalid = Assert.ThrowsExactly<ArgumentException>(() =>
+		InvalidDataException invalid = Assert.ThrowsExactly<InvalidDataException>(() =>
 			KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), malformed)
 		);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), duplicate));
+		InvalidDataException repeated = Assert.ThrowsExactly<InvalidDataException>(() =>
+			KeyBindingService.Create(CreateCatalog(), new RecordingOverrideStore(), duplicate)
+		);
+
 		Assert.Contains("99", unsupported.Message);
-		Assert.AreEqual("initialOverrides", invalid.ParamName);
+		Assert.Contains("entry list", invalid.Message);
+		Assert.IsFalse(string.IsNullOrWhiteSpace(repeated.Message));
 	}
 
 	[TestMethod]
@@ -161,7 +266,7 @@ public partial class KeyBindingServiceTests
 	{
 		var store = new ScriptedOverrideStore(new KeyBindingOverrides());
 
-		Assert.ThrowsExactly<NotSupportedException>(() => KeyBindingService.Create(CreateCatalog(), store, new KeyBindingOverrides { Version = 99 }));
+		Assert.ThrowsExactly<InvalidDataException>(() => KeyBindingService.Create(CreateCatalog(), store, new KeyBindingOverrides { Version = 99 }));
 
 		var service = KeyBindingService.Create(CreateCatalog(), store, new KeyBindingOverrides());
 

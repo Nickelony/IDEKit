@@ -142,7 +142,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.Tasks", ["Toolkit.AsyncCoordination", "Toolkit.LocalPaths", "Toolkit.Subprocess"]),
 		("Toolkit.Commands.Mcp", ["Toolkit.Commands", "Toolkit.UserPipes"]),
 		("Toolkit.Commands.Mcp.Lua", ["Toolkit.Commands", "Toolkit.Commands.Mcp"]),
-		("Toolkit.Commands.Surface", ["Toolkit.Commands"]),
+		("Toolkit.Commands.Surface", ["Toolkit.AsyncCoordination", "Toolkit.Commands"]),
 		("Toolkit.Commands.Surface.{Engine}", ["Toolkit.Commands.Surface"]),
 		("Toolkit.UserPipes", []),
 		("Toolkit.SingleInstance", ["Toolkit.AsyncCoordination", "Toolkit.UserPipes"]),

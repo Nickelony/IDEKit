@@ -44,6 +44,46 @@ public sealed partial class LatestRequestGateTests
 
 	[TestMethod]
 	[Timeout(30_000, CooperativeCancellation = true)]
+	public async Task RunAsync_ThrowingCallbackOnSupersededRun_GoesToTheReportFaultOfTheGate()
+	{
+		List<Exception> faults = [];
+		var gate = new LatestRequestGate(faults.Add);
+		var firstCompute = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var callbackRegistered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		Task<RequestOutcome> first = gate.RunAsync(
+			state: 1,
+
+			computeAsync: (state, token) =>
+			{
+				token.Register(static () => throw new InvalidOperationException("Cancellation callback failure."));
+				callbackRegistered.SetResult();
+
+				return firstCompute.Task;
+			},
+
+			canApply: static (state, result) => true,
+			apply: static _ => { }
+		);
+
+		await callbackRegistered.Task;
+
+		RequestOutcome secondOutcome = await gate.RunAsync(
+			state: 2,
+			computeAsync: static (state, token) => Task.FromResult(state * 10),
+			canApply: static (state, result) => true,
+			apply: static _ => { }
+		);
+
+		firstCompute.SetResult(1);
+
+		Assert.AreEqual(RequestOutcome.Completed, secondOutcome);
+		Assert.AreEqual(RequestOutcome.Superseded, await first);
+		Assert.IsInstanceOfType<AggregateException>(Assert.ContainsSingle(faults));
+	}
+
+	[TestMethod]
+	[Timeout(30_000, CooperativeCancellation = true)]
 	public async Task CancelInFlightRequest_ThrowingCallbackOnTheRun_DoesNotEscapeTheCancelCall()
 	{
 		var gate = new LatestRequestGate();

@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Callbacks;
 /// </para>
 /// <para>
 /// The tracker is safe to use from any thread. <see cref="ErrorReported"/> is raised outside its lock, on the thread
-/// that reported or, with a dispatcher, on the thread of the dispatcher.
+/// that reported or, with a dispatcher, on the thread of the dispatcher, and a handler that throws is contained.
 /// </para>
 /// </remarks>
 public sealed class ErrorTracker
@@ -59,6 +59,12 @@ public sealed class ErrorTracker
 	}
 
 	/// <summary>Raised after each report that counted, for a first report and for a repeat.</summary>
+	/// <remarks>
+	/// Without a dispatcher it runs inline on the thread that reported, so <see cref="Report"/> returns after the handlers
+	/// did. A handler that throws is contained, and the handlers after it still run. Its fault is dropped and not reported,
+	/// because <see cref="Report"/> is the receiver that a host wires to every place an exception ends, so the fault of a
+	/// handler would raise the event again.
+	/// </remarks>
 	public event EventHandler<ErrorReportedEventArgs>? ErrorReported;
 
 	/// <summary>The default bound of the list, which is 100 different errors.</summary>
@@ -159,13 +165,17 @@ public sealed class ErrorTracker
 	/// <exception cref="ArgumentNullException"><paramref name="task"/> is <see langword="null"/>.</exception>
 	public Task ObserveAsync(Task task) => TaskFaultObserver.ObserveAsync(task, Report);
 
-	/// <summary>Forgets the listed errors and the count of the unlisted ones.</summary>
+	/// <summary>Forgets the listed errors, the count of the unlisted ones and the exceptions that were reported.</summary>
+	/// <remarks>
+	/// An exception instance that was reported before is listed again when it is reported after the call.
+	/// </remarks>
 	public void Clear()
 	{
 		lock (_sync)
 		{
 			_entries.Clear();
 			_places.Clear();
+			_seen.Clear();
 
 			_unlistedCount = 0;
 		}
@@ -173,12 +183,29 @@ public sealed class ErrorTracker
 
 	private void Raise(ErrorReportedEventArgs args)
 	{
-		if (ErrorReported is not { } handler)
+		if (ErrorReported is not { } subscribers)
 			return;
 
 		if (_dispatcher is { } dispatcher)
-			dispatcher.Post(() => handler(this, args));
+			dispatcher.Post(() => RaiseEach(subscribers, args));
 		else
-			handler(this, args);
+			RaiseEach(subscribers, args);
+	}
+
+	// Each handler is contained on its own, so one that throws neither reaches the code that reported, nor the dispatcher, nor hides the error
+	// from the next handler.
+	private void RaiseEach(EventHandler<ErrorReportedEventArgs> subscribers, ErrorReportedEventArgs args)
+	{
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler<ErrorReportedEventArgs>)subscriber;
+			_ = CallbackContainment.TryRun(() => handler(this, args), DropFault);
+		}
+	}
+
+	private static void DropFault(Exception exception)
+	{
+		// The fault of a handler has no receiver: Report is the receiver of every other fault, so passing it there would raise the event again
+		// for the handler that failed.
 	}
 }

@@ -35,8 +35,11 @@ public sealed class UndoTracker
 	/// The comparer of the history keys; <see cref="UndoTrackerOptions.Default"/> when <see langword="null"/>.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives the exception of an entry whose disposal or merge threw, on the thread
-	/// that ran it; the tracker contains the fault and goes on.
+	/// Receives the exception of an entry whose disposal or merge threw, and of a handler of
+	/// <see cref="RunCompleted"/>, <see cref="ActiveHistoryChanged"/> or <see cref="UndoHistory.Changed"/> that threw,
+	/// on the thread that ran it; the tracker contains the fault and goes on. A <see langword="null"/> action drops
+	/// the fault. An action that itself throws is not contained, so its exception reaches the caller of the operation
+	/// that raised the fault.
 	/// </param>
 	public UndoTracker(UndoTrackerOptions? options = null, Action<Exception>? reportFault = null)
 	{
@@ -47,6 +50,11 @@ public sealed class UndoTracker
 	/// <summary>
 	/// Raised after the history that has the focus changed, which includes the removal of that history.
 	/// </summary>
+	/// <remarks>
+	/// It is raised on the thread that set <see cref="ActiveHistory"/> or called <see cref="RemoveHistory"/>, and on the
+	/// thread that finishes the run when a run on the history delays the removal. A handler that throws is contained and
+	/// reported to <c>reportFault</c> of the constructor, and the handlers after it still run.
+	/// </remarks>
 	public event EventHandler? ActiveHistoryChanged;
 
 	/// <summary>
@@ -54,7 +62,9 @@ public sealed class UndoTracker
 	/// run reports.
 	/// </summary>
 	/// <remarks>
-	/// It is raised on the thread that finished the run, after the lists changed and the lock was released.
+	/// It is raised on the thread that finished the run, after the lists changed and the lock was released. A handler
+	/// that throws is contained and reported to <c>reportFault</c> of the constructor, so it neither reaches the caller of
+	/// the undo or the redo nor keeps the handlers after it from running.
 	/// </remarks>
 	public event EventHandler<RunCompletedEventArgs>? RunCompleted;
 
@@ -80,7 +90,7 @@ public sealed class UndoTracker
 				_active = value;
 			}
 
-			ActiveHistoryChanged?.Invoke(this, EventArgs.Empty);
+			RaiseActiveHistoryChanged();
 		}
 	}
 
@@ -215,7 +225,7 @@ public sealed class UndoTracker
 				if (ReferenceEquals(_active, history))
 				{
 					_active = null;
-					changes.After(() => ActiveHistoryChanged?.Invoke(this, EventArgs.Empty));
+					changes.After(RaiseActiveHistoryChanged);
 				}
 			}
 		);
@@ -511,7 +521,7 @@ public sealed class UndoTracker
 		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
 		changes.Complete(this);
-		RunCompleted?.Invoke(this, new RunCompletedEventArgs(history, redo, result));
+		RaiseRunCompleted(new RunCompletedEventArgs(history, redo, result));
 
 		return result;
 	}
@@ -625,5 +635,31 @@ public sealed class UndoTracker
 			history.EvictLocked(changes);
 	}
 
-	private void ReportFault(Exception exception) => _reportFault?.Invoke(exception);
+	internal void ReportFault(Exception exception) => _reportFault?.Invoke(exception);
+
+	// Each handler is contained on its own, so one that throws neither reaches the caller of the operation, which changed its state before the
+	// event, nor hides the event from the handlers after it.
+	private void RaiseActiveHistoryChanged()
+	{
+		if (ActiveHistoryChanged is not { } subscribers)
+			return;
+
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler)subscriber;
+			_ = CallbackContainment.TryRun(() => handler(this, EventArgs.Empty), ReportFault);
+		}
+	}
+
+	private void RaiseRunCompleted(RunCompletedEventArgs args)
+	{
+		if (RunCompleted is not { } subscribers)
+			return;
+
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler<RunCompletedEventArgs>)subscriber;
+			_ = CallbackContainment.TryRun(() => handler(this, args), ReportFault);
+		}
+	}
 }

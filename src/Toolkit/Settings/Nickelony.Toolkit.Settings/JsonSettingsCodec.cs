@@ -71,10 +71,11 @@ internal sealed class JsonSettingsCodec<T>
 		if (node is null)
 			return JsonSettingsParseResult.Rejected("The file holds the JSON value null, not a settings document.", exception: null);
 
-		if (!IsVersioned || node is not JsonObject body)
-			return new JsonSettingsParseResult(node, FileVersion: 0, RejectionReason: null, Exception: null);
+		JsonSettingsParseResult parsed = !IsVersioned || node is not JsonObject body
+			? new JsonSettingsParseResult(node, FileVersion: 0, RejectionReason: null, Exception: null)
+			: Upgrade(body);
 
-		return Upgrade(body);
+		return _options.ReadSteps.Count > 0 && parsed.Node is JsonObject upgraded ? Reshape(parsed, upgraded) : parsed;
 	}
 
 	internal JsonSettingsDecodeResult<T> Decode(JsonNode node)
@@ -167,15 +168,7 @@ internal sealed class JsonSettingsCodec<T>
 			{
 				_options.Upgrades[step](body);
 			}
-			catch (Exception exception)
-				when (exception
-						is JsonException
-							or InvalidOperationException
-							or ArgumentException
-							or FormatException
-							or InvalidCastException
-							or NotSupportedException
-				)
+			catch (Exception exception) when (IsStepFailure(exception))
 			{
 				return JsonSettingsParseResult.Rejected($"Upgrading the document from version {step} failed: {exception.Message}", exception);
 			}
@@ -183,6 +176,27 @@ internal sealed class JsonSettingsCodec<T>
 
 		return new JsonSettingsParseResult(Node: body, FileVersion: version, RejectionReason: null, Exception: null);
 	}
+
+	// The read steps see the object once the upgrades ran, so a step reshapes the current form of the file.
+	private JsonSettingsParseResult Reshape(JsonSettingsParseResult parsed, JsonObject body)
+	{
+		for (int step = 0; step < _options.ReadSteps.Count; step++)
+		{
+			try
+			{
+				_options.ReadSteps[step](body);
+			}
+			catch (Exception exception) when (IsStepFailure(exception))
+			{
+				return JsonSettingsParseResult.Rejected($"Reading the document failed in read step {step}: {exception.Message}", exception);
+			}
+		}
+
+		return parsed;
+	}
+
+	private static bool IsStepFailure(Exception exception) =>
+		exception is JsonException or InvalidOperationException or ArgumentException or FormatException or InvalidCastException or NotSupportedException;
 
 	// A property that reads alone is kept and one that does not takes its default; the document is rejected when nothing reads or what is
 	// left still does not.

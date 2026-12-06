@@ -61,9 +61,12 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 		return result;
 	}
 
-	public Task InvokeAsync(Action callback)
+	public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
+
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled(cancellationToken);
 
 		if (CheckAccess())
 		{
@@ -78,7 +81,7 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 			}
 		}
 
-		return Enqueue(callback);
+		return Enqueue(callback, cancellationToken);
 	}
 
 	public void Post(Action callback, UiDispatcherPriority priority = UiDispatcherPriority.Normal) => _ = Enqueue(callback);
@@ -116,27 +119,59 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 		_thread.Join(TimeSpan.FromSeconds(5.0));
 	}
 
-	private Task Enqueue(Action callback)
+	// A token that is canceled while the call waits in the queue ends the task at once, and the thread skips the callback when it reaches it.
+	private Task Enqueue(Action callback, CancellationToken cancellationToken = default)
 	{
 		if (RefusesWork)
 			throw new InvalidOperationException("The dispatcher is shutting down.");
 
 		Interlocked.Increment(ref _marshaledCalls);
 
-		var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		const int Pending = 0;
+		const int Started = 1;
+		const int Canceled = 2;
 
-		_queue.Add(() =>
-		{
-			try
+		var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		int state = Pending;
+
+		// The call is claimed once, by the token or by the thread, so a token canceled while the callback runs ends nothing.
+		CancellationTokenRegistration registration = cancellationToken.Register(
+			() =>
 			{
-				callback();
-				completion.SetResult();
+				if (Interlocked.CompareExchange(ref state, Canceled, Pending) == Pending)
+					completion.TrySetCanceled(cancellationToken);
 			}
-			catch (Exception exception)
+		);
+
+		// The token is that of the call, which must not stop the queue from taking the work that skips the callback.
+		_queue.Add(
+			() =>
 			{
-				completion.SetException(exception);
-			}
-		});
+				try
+				{
+					if (cancellationToken.IsCancellationRequested)
+					{
+						if (Interlocked.CompareExchange(ref state, Canceled, Pending) == Pending)
+							completion.TrySetCanceled(cancellationToken);
+					}
+					else if (Interlocked.CompareExchange(ref state, Started, Pending) == Pending)
+					{
+						callback();
+						completion.TrySetResult();
+					}
+				}
+				catch (Exception exception)
+				{
+					completion.TrySetException(exception);
+				}
+				finally
+				{
+					registration.Dispose();
+				}
+			},
+
+			CancellationToken.None
+		);
 
 		return completion.Task;
 	}

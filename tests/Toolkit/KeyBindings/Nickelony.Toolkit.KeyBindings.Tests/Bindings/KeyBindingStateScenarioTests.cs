@@ -137,7 +137,7 @@ public sealed class KeyBindingStateScenarioTests
 
 				Bindings =
 				[
-					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = (int)KeyModifiers.Control }] },
+					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = "Control" }] },
 				],
 			}
 		);
@@ -184,7 +184,7 @@ public sealed class KeyBindingStateScenarioTests
 
 				Bindings =
 				[
-					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = (int)KeyModifiers.Control }] },
+					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = "Control" }] },
 				],
 			}
 		);
@@ -232,7 +232,7 @@ public sealed class KeyBindingStateScenarioTests
 
 				Bindings =
 				[
-					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = (int)KeyModifiers.Control }] },
+					new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "K", Modifiers = "Control" }] },
 				],
 			}
 		);
@@ -257,7 +257,7 @@ public sealed class KeyBindingStateScenarioTests
 
 		// A host-reserved command keeps its chord against a loaded document, exactly as Apply refuses to hand
 		// the chord over.
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides, catalog: catalog));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(overrides, catalog: catalog));
 	}
 
 	[TestMethod]
@@ -270,7 +270,7 @@ public sealed class KeyBindingStateScenarioTests
 
 		KeyBindingOverrides overrides = CreateOverrides(nameof(TestCommand.Save), ("Y", (int)KeyModifiers.Control));
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides, catalog: catalog));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(overrides, catalog: catalog));
 	}
 
 	[TestMethod]
@@ -285,7 +285,7 @@ public sealed class KeyBindingStateScenarioTests
 
 		// The always-active override would leave Build unreachable in its own context, which is the proposal
 		// Apply rejects under both conflict policies.
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateService(overrides, catalog: catalog));
+		Assert.ThrowsExactly<InvalidDataException>(() => CreateService(overrides, catalog: catalog));
 	}
 
 	[TestMethod]

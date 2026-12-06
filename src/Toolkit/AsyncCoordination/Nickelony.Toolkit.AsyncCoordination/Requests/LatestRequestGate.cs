@@ -14,9 +14,17 @@ namespace Nickelony.Toolkit.AsyncCoordination.Requests;
 public sealed class LatestRequestGate
 {
 	private readonly object _sync = new();
+	private readonly Action<Exception> _reportFault;
 
 	private long _latestRequestId;
 	private CancellationTokenSource? _currentRequestCancellation;
+
+	/// <summary>Creates a gate with no request.</summary>
+	/// <param name="reportFault">
+	/// Receives the exception of a cancellation callback that threw when the gate canceled a request, on the thread that
+	/// canceled it, or <see langword="null"/> to drop it; an exception that the action throws propagates.
+	/// </param>
+	public LatestRequestGate(Action<Exception>? reportFault = null) => _reportFault = reportFault ?? DropFault;
 
 	/// <summary>Begins a host-driven request and returns its handle.</summary>
 	/// <returns>
@@ -189,10 +197,16 @@ public sealed class LatestRequestGate
 	/// it disposes it, so the cancel has nothing left to stop. A faulting cancellation callback belongs to the run
 	/// whose token it watches, not to this call.
 	/// </remarks>
-	private static void CancelSafely(CancellationTokenSource? cancellation)
+	private void CancelSafely(CancellationTokenSource? cancellation)
 	{
 		if (cancellation is not null)
-			CallbackContainment.TryCancel(cancellation, static _ => { });
+			CallbackContainment.TryCancel(cancellation, _reportFault);
+	}
+
+	private static void DropFault(Exception exception)
+	{
+		// The gate was given no receiver for the fault of a cancellation callback, which belongs to the run whose token it watches and not to
+		// the call that canceled the request.
 	}
 
 	/// <summary>

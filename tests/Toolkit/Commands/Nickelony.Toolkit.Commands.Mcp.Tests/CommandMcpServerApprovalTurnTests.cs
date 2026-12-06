@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
@@ -39,6 +40,47 @@ public sealed class CommandMcpServerApprovalTurnTests
 		);
 
 		Assert.IsFalse(probe.Single().IsThreadPoolThread);
+	}
+
+	[TestMethod]
+	public async Task Gate_AQuestionThatTheCallerGaveUpWhileTheDispatcherWasBusy_NeverStartsTheCallback()
+	{
+		using var dispatcher = new FakeThreadDispatcher();
+		using var held = new ManualResetEventSlim();
+
+		var commands = new RecordingMcpCommands();
+		var probe = new RecordingApprovalCallback();
+		var runner = new CommandRunner(new CommandCatalog(commands.All()), new CommandRunnerOptions { Dispatcher = dispatcher });
+
+		var gate = new CommandMcpApprovalGate(
+			probe.Options(),
+			NullLogger.Instance,
+			turn: new SemaphoreSlim(1, 1),
+			cancellationToken: CancellationToken.None,
+			invokeOnHandlerThreadAsync: runner.InvokeOnHandlerThreadAsync
+		);
+
+		_ = dispatcher.InvokeAsync(() => held.Wait(s_timeout));
+
+		using var giveUp = new CancellationTokenSource();
+
+		Task<CommandMcpApprovalOutcome> request = gate.RequestAsync(
+			commands.All().First(command => command.Id == "rooms.list"),
+			arguments: null,
+			clientName: "agent",
+			progress: null,
+			giveUp.Token
+		);
+
+		await TestPolling.UntilAsync(() => dispatcher.MarshaledCalls == 2, s_timeout);
+
+		await giveUp.CancelAsync();
+		await Assert.ThrowsAsync<OperationCanceledException>(() => request);
+
+		held.Set();
+		await dispatcher.InvokeAsync(() => { });
+
+		Assert.IsEmpty(probe.Asks, "The dispatcher skipped the callback of the question that nobody waited for.");
 	}
 
 	[TestMethod]

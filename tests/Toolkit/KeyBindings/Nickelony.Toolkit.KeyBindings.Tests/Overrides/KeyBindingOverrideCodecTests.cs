@@ -60,7 +60,7 @@ public sealed class KeyBindingOverrideCodecTests
 	public void NonCanonicalKeyName_IsRejected(string keyName)
 	{
 		var binding = new KeyBindingOverrideChord();
-		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = keyName, Modifiers = 0 });
+		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = keyName, Modifiers = "" });
 
 		Assert.IsNull(s_codec.ParseBinding(binding, "Save", logDiagnostics: false));
 	}
@@ -77,8 +77,8 @@ public sealed class KeyBindingOverrideCodecTests
 	{
 		var binding = new KeyBindingOverrideChord();
 
-		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = 2 });
-		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = 2 });
+		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = "Control" });
+		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = "Control" });
 
 		var stroke = new KeyStroke(KeyCode.S, KeyModifiers.Control);
 
@@ -118,7 +118,7 @@ public sealed class KeyBindingOverrideCodecTests
 		var binding = new KeyBindingOverrideChord();
 
 		for (int index = 0; index < 10_000; index++)
-			binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "A", Modifiers = 0 });
+			binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "A", Modifiers = "" });
 
 		var stopwatch = Stopwatch.StartNew();
 		KeyChord? parsed = codec.ParseBinding(binding, "Save", logDiagnostics: true);
@@ -138,7 +138,7 @@ public sealed class KeyBindingOverrideCodecTests
 		var binding = new KeyBindingOverrideChord();
 
 		for (int index = 0; index <= KeyChord.MaxStrokes; index++)
-			binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "A", Modifiers = 0 });
+			binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "A", Modifiers = "" });
 
 		Assert.IsNull(codec.ParseBinding(binding, "Save", logDiagnostics: false));
 		Assert.IsEmpty(logger.Entries);
@@ -153,9 +153,9 @@ public sealed class KeyBindingOverrideCodecTests
 	{
 		var binding = new KeyBindingOverrideChord();
 
-		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = 2 });
-		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = 2 });
-		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "62", Modifiers = 2 });
+		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = "Control" });
+		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = "Control" });
+		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "62", Modifiers = "Control" });
 
 		Assert.IsNull(s_codec.ParseBinding(binding, "Save", logDiagnostics: false));
 	}
@@ -169,15 +169,87 @@ public sealed class KeyBindingOverrideCodecTests
 	{
 		var binding = new KeyBindingOverrideChord();
 
-		binding.Strokes.Add(
-			new KeyBindingOverrideStroke
-			{
-				KeyName = "S",
-				Modifiers = (int)(KeyModifiers.Alt | KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta) + 1,
-			}
-		);
+		binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "S", Modifiers = "16" });
 
 		Assert.IsNull(s_codec.ParseBinding(binding, "Save", logDiagnostics: false));
+	}
+
+	/// <summary>Pins that the modifiers are written as the flag names in the order of the key text, empty for none.</summary>
+	[TestMethod]
+	[DataRow(KeyModifiers.None, "")]
+	[DataRow(KeyModifiers.Control, "Control")]
+	[DataRow(KeyModifiers.Control | KeyModifiers.Shift, "Control, Shift")]
+	[DataRow(KeyModifiers.Alt | KeyModifiers.Control, "Control, Alt")]
+	[DataRow(KeyModifiers.Alt | KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta, "Control, Shift, Alt, Meta")]
+	public void CreateBinding_WritesTheModifiersAsNames(KeyModifiers modifiers, string expected)
+	{
+		var chord = new KeyChord(new KeyStroke(KeyCode.S, modifiers));
+
+		KeyBindingOverrideChord binding = KeyBindingOverrideCodec.CreateBinding(chord);
+
+		Assert.AreEqual(expected, Assert.ContainsSingle(binding.Strokes).Modifiers);
+	}
+
+	/// <summary>Pins that the names read in any order, with spaces around them, and each to its own flag.</summary>
+	[TestMethod]
+	[DataRow("", KeyModifiers.None)]
+	[DataRow("  ", KeyModifiers.None)]
+	[DataRow("Alt", KeyModifiers.Alt)]
+	[DataRow("Control, Shift", KeyModifiers.Control | KeyModifiers.Shift)]
+	[DataRow("Shift,Control", KeyModifiers.Control | KeyModifiers.Shift)]
+	[DataRow(" Meta ,  Alt ", KeyModifiers.Alt | KeyModifiers.Meta)]
+	[DataRow("Control, Control", KeyModifiers.Control)]
+	public void ParseBinding_TheNamesOfTheModifiers_ReadInAnyOrder(string modifiers, KeyModifiers expected)
+	{
+		var binding = new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "F5", Modifiers = modifiers }] };
+
+		KeyChord? parsed = s_codec.ParseBinding(binding, "Save", logDiagnostics: false);
+
+		Assert.IsNotNull(parsed);
+		Assert.AreEqual(expected, parsed.Value.Strokes[0].Modifiers);
+	}
+
+	/// <summary>Pins that a nonblank text that is no flag name skips the stroke, a text of digits included.</summary>
+	[TestMethod]
+	[DataRow("0")]
+	[DataRow("2")]
+	[DataRow("6")]
+	[DataRow("15")]
+	[DataRow("Ctrl")]
+	[DataRow("control")]
+	[DataRow("CONTROL")]
+	[DataRow("None")]
+	[DataRow("Control,")]
+	[DataRow(",Control")]
+	[DataRow("Control Shift")]
+	[DataRow("Control+Shift")]
+	[DataRow("Control; Shift")]
+	[DataRow("Control, Hyper")]
+	[DataRow("-2")]
+	[DataRow("2.0")]
+	[DataRow("+2")]
+	[DataRow("16")]
+	[DataRow("99999999999")]
+	public void ParseBinding_AnUnknownModifierText_IsRejectedAndLogged(string modifiers)
+	{
+		var logger = new RecordingLogger();
+		var codec = new KeyBindingOverrideCodec(logger);
+		var binding = new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "S", Modifiers = modifiers }] };
+
+		Assert.IsNull(codec.ParseBinding(binding, "Save", logDiagnostics: true));
+		WarningLogTestHelpers.AssertSingleWarning(logger, 4004, "Save", modifiers);
+	}
+
+	/// <summary>Pins that a null text, which a serializer can leave on a stroke, means no modifier.</summary>
+	[TestMethod]
+	public void ParseBinding_ANullModifierText_ReadsAsNone()
+	{
+		var binding = new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "F5", Modifiers = null! }] };
+
+		KeyChord? parsed = s_codec.ParseBinding(binding, "Save", logDiagnostics: false);
+
+		Assert.IsNotNull(parsed);
+		Assert.AreEqual(KeyModifiers.None, parsed.Value.Strokes[0].Modifiers);
 	}
 
 	/// <summary>Pins that an entry drops a chord it already declared, keeping only the first occurrence.</summary>
@@ -202,7 +274,7 @@ public sealed class KeyBindingOverrideCodecTests
 		var valid = new KeyChord(new KeyStroke(KeyCode.S, KeyModifiers.Control));
 		var invalid = new KeyBindingOverrideChord();
 
-		invalid.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = 0 });
+		invalid.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "NotAKey", Modifiers = "" });
 
 		var entry = new KeyBindingOverrideEntry { CommandId = "Save" };
 

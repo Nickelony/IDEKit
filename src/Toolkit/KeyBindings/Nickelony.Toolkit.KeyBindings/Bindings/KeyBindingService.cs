@@ -40,6 +40,14 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	)]
 	private static partial void LogLayoutChangeNotApplied(ILogger logger, Exception exception);
 
+	[LoggerMessage(
+		EventId = 4009,
+		EventName = "OverridesRefused",
+		Level = LogLevel.Warning,
+		Message = "The reloaded key binding overrides were refused, so the bindings in use stay: {Reason}"
+	)]
+	private static partial void LogOverridesRefused(ILogger logger, string reason);
+
 	private readonly ILogger _logger;
 	private readonly IKeyDisplayTextFormatter _displayTextFormatter;
 	private readonly bool _suppressUnchangedApply;
@@ -80,23 +88,21 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="catalog"/> or <paramref name="overridesStore"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException">
-	/// The store returned <see langword="null"/>, or the overrides contain a <see langword="null"/>
-	/// in one of these places:
+	/// <exception cref="InvalidDataException">
+	/// The overrides cannot be used, because one of these holds:
 	/// <list type="bullet">
-	/// <item><description>The override list, or an entry of the list.</description></item>
-	/// <item><description>A command id, or the binding list of an entry.</description></item>
-	/// <item><description>A binding entry, or the stroke list of a binding.</description></item>
-	/// <item><description>A stroke element.</description></item>
-	/// </list>
-	/// </exception>
-	/// <exception cref="NotSupportedException">
-	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/>
-	/// nor the version before it.
-	/// </exception>
-	/// <exception cref="InvalidOperationException">
-	/// The overrides are not valid, because one of these holds:
-	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The overrides contain a <see langword="null"/> override list, entry, command id, binding list, binding entry, stroke
+	/// list or stroke element.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/> nor the version
+	/// before it.
+	/// </description>
+	/// </item>
 	/// <item><description>The overrides contain more than one entry for the same command id.</description></item>
 	/// <item>
 	/// <description>
@@ -110,14 +116,17 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// </description>
 	/// </item>
 	/// </list>
+	/// The store may also throw it, because it cannot read its document.
 	/// </exception>
+	/// <exception cref="InvalidOperationException">The store returned <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	/// <remarks>
 	/// The method loads the document and passes it to <see cref="Create"/>,
 	/// which checks it. Malformed overrides are reported before an unsupported schema version.
-	/// A store that throws propagates its exception, including the <see cref="InvalidDataException"/>
-	/// of a store that cannot read its document; a host that starts again from the catalog defaults then calls
-	/// <see cref="Create"/> with an empty document.
+	/// A store that throws propagates its exception: the <see cref="InvalidDataException"/> of a store that cannot read its
+	/// document, or the <see cref="IOException"/> of one that cannot open it now, as <c>JsonKeyBindingOverrideStore</c> does
+	/// for a locked file. A host that starts again from the catalog defaults then calls <see cref="Create"/> with an empty
+	/// document.
 	/// </remarks>
 	public static async Task<KeyBindingService> CreateAsync(
 		KeyBindingCatalog catalog,
@@ -134,7 +143,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		KeyBindingOverrides loadedOverrides =
 			await overridesStore.LoadAsync(cancellationToken).ConfigureAwait(false)
-			?? throw new ArgumentException("The overrides store must return a non-null instance.", nameof(overridesStore));
+			?? throw new InvalidOperationException("The overrides store must return a non-null instance.");
 
 		return Create(catalog, overridesStore, initialOverrides: loadedOverrides, options, logger);
 	}
@@ -160,23 +169,34 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// <paramref name="catalog"/>, <paramref name="overridesStore"/> or <paramref name="initialOverrides"/>
 	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException">
-	/// The overrides contain a <see langword="null"/> in one of these places:
+	/// <exception cref="InvalidDataException">
+	/// The overrides cannot be used, because one of these holds:
 	/// <list type="bullet">
-	/// <item><description>The override list, or an entry of the list.</description></item>
-	/// <item><description>A command id, or the binding list of an entry.</description></item>
-	/// <item><description>A binding entry, or the stroke list of a binding.</description></item>
-	/// <item><description>A stroke element.</description></item>
+	/// <item>
+	/// <description>
+	/// The overrides contain a <see langword="null"/> override list, entry, command id, binding list, binding entry, stroke
+	/// list or stroke element.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/> nor the version
+	/// before it.
+	/// </description>
+	/// </item>
+	/// <item><description>The overrides contain more than one entry for the same command id.</description></item>
+	/// <item>
+	/// <description>
+	/// The overrides bind a chord that an unremappable command owns, or that would displace a context-scoped default.
+	/// </description>
+	/// </item>
+	/// <item><description>The overrides bind the same chord to two commands in co-active contexts.</description></item>
+	/// <item>
+	/// <description>
+	/// The overrides bind two chords where one is a strict prefix of the other in a co-active context.
+	/// </description>
+	/// </item>
 	/// </list>
-	/// </exception>
-	/// <exception cref="NotSupportedException">
-	/// The overrides use a schema version that is neither <see cref="KeyBindingOverrides.CurrentVersion"/>
-	/// nor the version before it.
-	/// </exception>
-	/// <exception cref="InvalidOperationException">
-	/// The overrides contain more than one entry for the same command id, or bind a chord an unremappable
-	/// command owns or that would displace a context-scoped default. They also bind the same chord to two commands
-	/// in co-active contexts, or bind two chords where one is a strict prefix of the other in a co-active context.
 	/// </exception>
 	/// <remarks>
 	/// <para>
@@ -213,15 +233,6 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		ILogger? logger
 	)
 	{
-		KeyBindingOverrideValidation.Validate(initialOverrides, nameof(initialOverrides));
-
-		if (!KeyBindingOverrides.IsReadableVersion(initialOverrides.Version))
-		{
-			throw new NotSupportedException(
-				$"The overrides use schema version {initialOverrides.Version}, but this package reads only version {KeyBindingOverrides.CurrentVersion} and the version before it."
-			);
-		}
-
 		_logger = logger ?? NullLogger.Instance;
 		_displayTextFormatter = options.DisplayTextFormatter;
 		_suppressUnchangedApply = options.SuppressUnchangedApply;
@@ -236,14 +247,8 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		_contexts = catalog.Descriptors.Select(descriptor => descriptor.Context).OfType<string>().ToFrozenSet(StringComparer.Ordinal);
 
-		KeyBindingOverrides current = ToCurrentIds(initialOverrides);
-
-		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(current, logDiagnostics: true);
-
-		if (!buildResult.Succeeded)
-			throw new InvalidOperationException(buildResult.Reason);
-
-		PublishedSnapshot maps = buildResult.Maps;
+		if (!TryBuildMaps(initialOverrides, out KeyBindingOverrides? current, out PublishedSnapshot? maps, out string? refusal))
+			throw new InvalidDataException(refusal);
 
 		LogUnknownOverrideEntries(current);
 
@@ -611,13 +616,17 @@ public sealed partial class KeyBindingService : IKeyBindingService
 				{
 					return KeyBindingOutcome.Canceled;
 				}
-				catch (InvalidDataException)
+				catch (InvalidDataException exception)
 				{
+					LogOverridesRefused(_logger, exception.Message);
 					return KeyBindingOutcome.InvalidOverrides;
 				}
 
-				if (!TryBuildReloaded(loaded, out KeyBindingOverrides? current, out PublishedSnapshot? maps))
+				if (!TryBuildMaps(loaded, out KeyBindingOverrides? current, out PublishedSnapshot? maps, out string? refusal))
+				{
+					LogOverridesRefused(_logger, refusal);
 					return KeyBindingOutcome.InvalidOverrides;
+				}
 
 				LogUnknownOverrideEntries(current);
 
@@ -633,11 +642,15 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		);
 	}
 
-	/// <summary>Builds the maps of a reloaded document, or reports that the document cannot be applied.</summary>
-	private bool TryBuildReloaded(
-		KeyBindingOverrides loaded,
+	/// <summary>
+	/// Checks a document and builds its maps, or says why the document cannot be applied: a hole in the document graph, a
+	/// schema version that is not read, or a claim that the catalog refuses.
+	/// </summary>
+	private bool TryBuildMaps(
+		KeyBindingOverrides document,
 		[NotNullWhen(true)] out KeyBindingOverrides? current,
-		[NotNullWhen(true)] out PublishedSnapshot? maps
+		[NotNullWhen(true)] out PublishedSnapshot? maps,
+		[NotNullWhen(false)] out string? refusal
 	)
 	{
 		current = null;
@@ -645,27 +658,52 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		try
 		{
-			KeyBindingOverrideValidation.Validate(loaded, "overridesStore");
+			KeyBindingOverrideValidation.Validate(document);
 		}
-		catch (ArgumentException)
+		catch (InvalidDataException exception)
 		{
+			refusal = exception.Message;
 			return false;
 		}
 
-		if (!KeyBindingOverrides.IsReadableVersion(loaded.Version))
-			return false;
+		if (!KeyBindingOverrides.IsReadableVersion(document.Version))
+		{
+			refusal =
+				$"The overrides use schema version {document.Version}, but this package reads only version {KeyBindingOverrides.CurrentVersion} and the version before it.";
 
-		KeyBindingOverrides read = ToCurrentIds(loaded);
+			return false;
+		}
+
+		KeyBindingOverrides read = ToCurrentIds(ReadFlagNumbers(document));
 
 		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(read, logDiagnostics: true);
 
 		if (!buildResult.Succeeded)
+		{
+			refusal = buildResult.Reason;
 			return false;
+		}
 
 		current = read;
 		maps = buildResult.Maps;
+		refusal = null;
 
 		return true;
+	}
+
+	/// <summary>
+	/// Returns the document with the flag numbers of its strokes as names when it is of the version before the names,
+	/// and the document itself otherwise, so the codec reads names only.
+	/// </summary>
+	private static KeyBindingOverrides ReadFlagNumbers(KeyBindingOverrides document)
+	{
+		if (document.Version == KeyBindingOverrides.CurrentVersion)
+			return document;
+
+		KeyBindingOverrides named = document.Clone();
+		named.NormalizeModifiers();
+
+		return named;
 	}
 
 	/// <summary>
@@ -675,7 +713,6 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	private static KeyBindingOverrides CloneAtCurrentVersion(KeyBindingOverrides overrides)
 	{
 		KeyBindingOverrides clone = overrides.Clone();
-
 		clone.Version = KeyBindingOverrides.CurrentVersion;
 
 		return clone;
