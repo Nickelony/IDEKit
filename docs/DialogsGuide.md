@@ -114,8 +114,9 @@ foreach (string path in result.Paths)
   `ArgumentException` for a string whose segments do not pair up, such as one with a trailing separator, and for a pair with
   no name or no pattern, so a typo shows when the options are built and not as a missing entry in the picker. A `null` or
   blank string is no filter.
-- **Two options belong to WPF.** `CheckFileExists` and `OverwritePrompt` apply to the Windows dialogs only, because the
-  Avalonia pickers list existing files and leave the overwrite question to the system.
+- **One option belongs to WPF.** `CheckFileExists` applies to the Windows dialog only, because the Avalonia picker lists
+  existing files only. `OverwritePrompt` reaches the WPF dialog as `OverwritePrompt` and the Avalonia picker as
+  `ShowOverwritePrompt`, which the platform may ignore.
 
 ## Owner
 
