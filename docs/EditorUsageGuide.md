@@ -206,8 +206,8 @@ features. It requests the on-type formatting for a text editor until the returne
   without it triggers on nothing. `LanguageServerFeatureProvider` implements it from the negotiated
   `documentOnTypeFormattingProvider` capability: the first trigger character, then the further ones.
 - A later trigger cancels the request of the earlier one, and disposal cancels the one in flight.
-- A fault of the provider goes to the optional `reportFault` callback, because no caller awaits a request that a
-  keystroke started.
+- A fault of the provider goes to the optional `reportFault` callback, or is logged as a warning through the optional
+  `logger` when there is no callback, because no caller awaits a request that a keystroke started.
 
 A line number passed to `SelectLine` or `ReplaceLine` is one-based and must name a line of the document, or the call
 throws `ArgumentOutOfRangeException` before it changes anything.

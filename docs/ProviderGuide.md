@@ -159,7 +159,7 @@ code of a file next to one for its markup. `CompositeLanguageServerFeatureProvid
 ```csharp
 using var provider = new CompositeLanguageServerFeatureProvider([roslyn, linter]);
 
-formatting.AttachOnTypeFormatting(editor, provider, documentUri, optionsFactory);
+formatting.AttachOnTypeFormatting(editor, documentUri, provider, optionsFactory);
 ```
 
 **The controllers keep one provider each.** Every controller and service of an editor binding takes one

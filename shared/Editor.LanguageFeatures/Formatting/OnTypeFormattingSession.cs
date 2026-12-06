@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.CodeKit.LanguageFeatures.Formatting;
 using Nickelony.Toolkit.LocalPaths;
@@ -36,13 +37,22 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
 /// of the document asks nothing. Every member runs on the editor's thread.
 /// </para>
 /// </remarks>
-internal sealed class OnTypeFormattingSession : IDisposable
+internal sealed partial class OnTypeFormattingSession : IDisposable
 {
+	[LoggerMessage(
+		EventId = 1170,
+		EventName = "OnTypeFormattingFailed",
+		Level = LogLevel.Warning,
+		Message = "Formatting after the typed character '{TriggerCharacter}' failed."
+	)]
+	private static partial void LogFormatFailed(ILogger logger, Exception exception, string triggerCharacter);
+
 	private readonly FormattingService _service;
 	private readonly TextEditor _editor;
-	private readonly IOnTypeFormattingProvider _provider;
 	private readonly DocumentUri _documentUri;
+	private readonly IOnTypeFormattingProvider _provider;
 	private readonly Func<FormattingOptions> _optionsFactory;
+	private readonly ILogger? _logger;
 	private readonly Action<Exception>? _reportFault;
 	private readonly TextDocument? _document;
 	private readonly TypedTextSession _typedText;
@@ -53,26 +63,31 @@ internal sealed class OnTypeFormattingSession : IDisposable
 
 	/// <param name="service">The service that asks the provider and applies the answer.</param>
 	/// <param name="editor">The editor whose typed characters trigger the formatting.</param>
+	/// <param name="documentUri">The URI of the document that the provider's edits address.</param>
 	/// <param name="provider">
 	/// The provider that answers the requests and, when it implements the interface, names the trigger characters.
 	/// </param>
-	/// <param name="documentUri">The URI of the document that the provider's edits address.</param>
 	/// <param name="optionsFactory">Reads the formatting options each time a request is made.</param>
-	/// <param name="reportFault">Receives a fault the session contains, or <see langword="null"/> to drop it.</param>
+	/// <param name="logger">The logger a fault is written to when no callback receives it, or <see langword="null"/> to log nothing.</param>
+	/// <param name="reportFault">
+	/// Receives a fault the session contains, or <see langword="null"/> to log it as a warning through <paramref name="logger"/>.
+	/// </param>
 	internal OnTypeFormattingSession(
 		FormattingService service,
 		TextEditor editor,
-		IOnTypeFormattingProvider provider,
 		DocumentUri documentUri,
+		IOnTypeFormattingProvider provider,
 		Func<FormattingOptions> optionsFactory,
+		ILogger? logger,
 		Action<Exception>? reportFault
 	)
 	{
 		_service = service;
 		_editor = editor;
-		_provider = provider;
 		_documentUri = documentUri;
+		_provider = provider;
 		_optionsFactory = optionsFactory;
+		_logger = logger;
 		_reportFault = reportFault;
 		_document = editor.Document;
 		_typedText = new TypedTextSession(editor.TextArea, HandleCharacterTyped);
@@ -107,7 +122,8 @@ internal sealed class OnTypeFormattingSession : IDisposable
 		_ = FormatAsync(typed, source);
 	}
 
-	// No caller awaits a request that a keystroke started, so a fault of the provider or of the apply step goes to the host's fault callback.
+	// No caller awaits a request that a keystroke started, so a fault of the provider or of the apply step goes to the host's fault callback,
+	// and to the logger when the host supplies no callback.
 	private async Task FormatAsync(string triggerCharacter, CancellationTokenSource source)
 	{
 		try
@@ -129,7 +145,10 @@ internal sealed class OnTypeFormattingSession : IDisposable
 		}
 		catch (Exception exception)
 		{
-			_reportFault?.Invoke(exception);
+			if (_reportFault is not null)
+				_reportFault(exception);
+			else if (_logger is not null)
+				LogFormatFailed(_logger, exception, triggerCharacter);
 		}
 		finally
 		{

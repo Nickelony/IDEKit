@@ -57,7 +57,7 @@ internal sealed class SampleFormatting : IDisposable
 
 		_onTypeFormatting = onTypeProvider is null
 			? null
-			: _service.AttachOnTypeFormatting(editor, provider: onTypeProvider, documentUri, optionsFactory: CreateOptions);
+			: _service.AttachOnTypeFormatting(editor, documentUri, provider: onTypeProvider, optionsFactory: CreateOptions);
 	}
 
 	/// <summary>Whether a formatting provider is configured, so <see cref="FormatAsync"/> can ask it.</summary>

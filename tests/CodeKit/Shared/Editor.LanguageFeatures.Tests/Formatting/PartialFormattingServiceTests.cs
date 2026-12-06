@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
 using Nickelony.Testing;
 using Nickelony.Toolkit.LocalPaths;
@@ -198,8 +199,8 @@ public sealed class PartialFormattingServiceTests
 
 		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(
 			editor,
-			provider,
 			DocumentUri,
+			provider,
 			optionsFactory: () => s_options
 		);
 
@@ -236,8 +237,8 @@ public sealed class PartialFormattingServiceTests
 
 		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(
 			editor,
-			provider,
 			DocumentUri,
+			provider,
 			optionsFactory: () => s_options
 		);
 
@@ -267,7 +268,7 @@ public sealed class PartialFormattingServiceTests
 			}
 		);
 
-		IDisposable subscription = new FormattingService().AttachOnTypeFormatting(editor, provider, DocumentUri, optionsFactory: () => s_options);
+		IDisposable subscription = new FormattingService().AttachOnTypeFormatting(editor, DocumentUri, provider, optionsFactory: () => s_options);
 
 		editor.TextArea.PerformTextInput("}");
 		DispatcherTestHelpers.PumpUntil(() => tokens.Count == 1);
@@ -294,8 +295,8 @@ public sealed class PartialFormattingServiceTests
 
 		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(
 			editor,
-			provider,
 			DocumentUri,
+			provider,
 			optionsFactory: () => s_options
 		);
 
@@ -324,8 +325,8 @@ public sealed class PartialFormattingServiceTests
 
 		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(
 			editor,
-			provider,
 			DocumentUri,
+			provider,
 			optionsFactory: () => s_options,
 			reportFault: faults.Add
 		);
@@ -341,6 +342,65 @@ public sealed class PartialFormattingServiceTests
 	}
 
 	[TestMethod]
+	public void AttachOnTypeFormatting_AFaultOfTheProviderWithoutACallback_IsLoggedAsAWarning()
+	{
+		TextEditor editor = TestHost.CreateEditor(string.Empty);
+		var logger = new RecordingLogger();
+
+		var provider = new ScriptedProvider(
+			triggerCharacters: ["}"],
+			onTypeAnswer: _ => throw new InvalidOperationException("The provider failed.")
+		);
+
+		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(
+			editor,
+			DocumentUri,
+			provider,
+			optionsFactory: () => s_options,
+			logger
+		);
+
+		editor.TextArea.PerformTextInput("}");
+		DispatcherTestHelpers.PumpUntil(() => logger.Entries.Count == 1);
+
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(logger.Entries);
+
+		Assert.AreEqual(1170, entry.EventId.Id);
+		Assert.AreEqual("OnTypeFormattingFailed", entry.EventId.Name);
+		Assert.AreEqual(LogLevel.Warning, entry.Level);
+		Assert.AreEqual("The provider failed.", entry.ExceptionMessage);
+		Assert.Contains("}", entry.Message);
+	}
+
+	[TestMethod]
+	public void AttachOnTypeFormatting_AFaultOfTheProviderWithACallback_IsNotLogged()
+	{
+		TextEditor editor = TestHost.CreateEditor(string.Empty);
+		var logger = new RecordingLogger();
+		List<Exception> faults = [];
+
+		var provider = new ScriptedProvider(
+			triggerCharacters: ["}"],
+			onTypeAnswer: _ => throw new InvalidOperationException("The provider failed.")
+		);
+
+		using IDisposable subscription = new FormattingService().AttachOnTypeFormatting(
+			editor,
+			DocumentUri,
+			provider,
+			optionsFactory: () => s_options,
+			logger,
+			reportFault: faults.Add
+		);
+
+		editor.TextArea.PerformTextInput("}");
+		DispatcherTestHelpers.PumpUntil(() => faults.Count == 1);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsEmpty(logger.Entries);
+	}
+
+	[TestMethod]
 	public void AttachOnTypeFormatting_RejectsMissingArguments()
 	{
 		TextEditor editor = TestHost.CreateEditor(string.Empty);
@@ -349,18 +409,18 @@ public sealed class PartialFormattingServiceTests
 		var provider = new ScriptedProvider();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			service.AttachOnTypeFormatting(editor: null!, provider, DocumentUri, optionsFactory: () => s_options)
+			service.AttachOnTypeFormatting(editor: null!, DocumentUri, provider, optionsFactory: () => s_options)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			service.AttachOnTypeFormatting(editor, provider: null!, DocumentUri, optionsFactory: () => s_options)
+			service.AttachOnTypeFormatting(editor, DocumentUri, provider: null!, optionsFactory: () => s_options)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			service.AttachOnTypeFormatting(editor, provider, documentUri: null!, optionsFactory: () => s_options)
+			service.AttachOnTypeFormatting(editor, documentUri: null!, provider, optionsFactory: () => s_options)
 		);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => service.AttachOnTypeFormatting(editor, provider, DocumentUri, optionsFactory: null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => service.AttachOnTypeFormatting(editor, DocumentUri, provider, optionsFactory: null!));
 	}
 
 	private static WorkspaceEdit CreateEdit(params TextEdit[] edits) => new([new TextDocumentEdit(DocumentUri, edits)]);

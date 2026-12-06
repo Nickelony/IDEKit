@@ -254,7 +254,7 @@ server has no edit for the character.
 ```csharp
 var onType = new RoslynOnTypeFormattingProvider(provider);
 
-formatting.AttachOnTypeFormatting(editor, onType, documentUri, optionsFactory: () => options);
+formatting.AttachOnTypeFormatting(editor, documentUri, onType, optionsFactory: () => options);
 ```
 
 - **The trigger characters** are `RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters` and those that the wrapped provider names. A
