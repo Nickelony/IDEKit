@@ -104,6 +104,17 @@ public sealed class EditorCommandFactoryTests
 	}
 
 	[TestMethod]
+	public async Task GetContext_WithoutADiagnosticsSource_ReportsNoDiagnosticCountInsteadOfZero()
+	{
+		using var host = new EditorCommandTestHost(documents: [new FakeContextDocument(s_first, "alpha") { IsActive = true }]);
+
+		JsonElement open = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getContext")).GetProperty("openDocuments");
+
+		Assert.AreEqual(JsonValueKind.Null, open[0].GetProperty("diagnosticCount").ValueKind);
+		Assert.AreEqual(0, open[0].GetProperty("diagnostics").GetArrayLength());
+	}
+
+	[TestMethod]
 	public async Task GetContext_ADocumentOutsideTheWorkspaceFolders_IsLeftOutOfTheActiveDocumentAndTheOpenDocuments()
 	{
 		DocumentUri outside = TestDocumentUris.Of(Path.Combine(TestPaths.SecondaryRoot, "other.lua"));

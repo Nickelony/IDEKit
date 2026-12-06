@@ -11,7 +11,8 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <param name="IsActive">Whether the document is the one the user works in.</param>
 /// <param name="IsDirty">Whether the document has unsaved changes.</param>
 /// <param name="DiagnosticCount">
-/// The number of diagnostics of the document; <paramref name="Diagnostics"/> may hold fewer.
+/// The number of diagnostics of the document, <see langword="null"/> when the context did not collect them, and
+/// <c>0</c> only for a collected, clean document; <paramref name="Diagnostics"/> may hold fewer.
 /// </param>
 /// <param name="Diagnostics">
 /// The diagnostics in document order, whose ranges are zero-based and whose ends are exclusive.
@@ -22,6 +23,6 @@ internal sealed record OpenDocumentReading(
 	string? LanguageId,
 	bool IsActive,
 	bool IsDirty,
-	int DiagnosticCount,
+	int? DiagnosticCount,
 	IReadOnlyList<ContextDiagnostic> Diagnostics
 );

@@ -189,14 +189,14 @@ public sealed class EditorContextService : IDisposable
 	private OpenDocumentContext CaptureOpen(IEditorContextDocument document, bool isActive, TextLineMap? lines)
 	{
 		IReadOnlyList<ContextDiagnostic> diagnostics = [];
-		int count = 0;
+		int? count = null;
 
 		if (lines is not null && _diagnostics is not null)
 		{
 			IReadOnlyList<ContextDiagnostic> all = _diagnostics.GetDiagnostics(document.DocumentUri, lines);
 
 			count = all.Count;
-			diagnostics = count <= _options.MaxDiagnosticsPerDocument ? all : [.. all.Take(_options.MaxDiagnosticsPerDocument)];
+			diagnostics = all.Count <= _options.MaxDiagnosticsPerDocument ? all : [.. all.Take(_options.MaxDiagnosticsPerDocument)];
 		}
 
 		return new OpenDocumentContext(

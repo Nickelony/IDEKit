@@ -1207,8 +1207,8 @@ Nickelony.CodeKit.Editor.Context.IEditorContextDocument.IsDirty.get -> bool
 Nickelony.CodeKit.Editor.Context.IEditorContextDocument.LanguageId.get -> string?
 Nickelony.CodeKit.Editor.Context.OpenDocumentContext
 Nickelony.CodeKit.Editor.Context.OpenDocumentContext.<Clone>$() -> Nickelony.CodeKit.Editor.Context.OpenDocumentContext!
-Nickelony.CodeKit.Editor.Context.OpenDocumentContext.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out string? LanguageId, out bool IsActive, out bool IsDirty, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.ContextDiagnostic!>! Diagnostics, out int DiagnosticCount) -> void
-Nickelony.CodeKit.Editor.Context.OpenDocumentContext.DiagnosticCount.get -> int
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out string? LanguageId, out bool IsActive, out bool IsDirty, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.ContextDiagnostic!>! Diagnostics, out int? DiagnosticCount) -> void
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.DiagnosticCount.get -> int?
 Nickelony.CodeKit.Editor.Context.OpenDocumentContext.DiagnosticCount.init -> void
 Nickelony.CodeKit.Editor.Context.OpenDocumentContext.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.ContextDiagnostic!>!
 Nickelony.CodeKit.Editor.Context.OpenDocumentContext.Diagnostics.init -> void
@@ -1221,7 +1221,7 @@ Nickelony.CodeKit.Editor.Context.OpenDocumentContext.IsDirty.get -> bool
 Nickelony.CodeKit.Editor.Context.OpenDocumentContext.IsDirty.init -> void
 Nickelony.CodeKit.Editor.Context.OpenDocumentContext.LanguageId.get -> string?
 Nickelony.CodeKit.Editor.Context.OpenDocumentContext.LanguageId.init -> void
-Nickelony.CodeKit.Editor.Context.OpenDocumentContext.OpenDocumentContext(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, string? LanguageId, bool IsActive, bool IsDirty, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.ContextDiagnostic!>! Diagnostics, int DiagnosticCount) -> void
+Nickelony.CodeKit.Editor.Context.OpenDocumentContext.OpenDocumentContext(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, string? LanguageId, bool IsActive, bool IsDirty, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.ContextDiagnostic!>! Diagnostics, int? DiagnosticCount) -> void
 override Nickelony.CodeKit.Editor.Context.ActiveEditorContext.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Editor.Context.ActiveEditorContext.GetHashCode() -> int
 override Nickelony.CodeKit.Editor.Context.ActiveEditorContext.ToString() -> string!

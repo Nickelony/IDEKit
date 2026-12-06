@@ -212,8 +212,27 @@ public sealed class EditorContextServiceTests
 		diagnostics.Set(s_first, new TextRange(0, 1));
 		service.SetDocuments([new FakeContextDocument(s_first, "abc") { IsActive = true }]);
 
-		Assert.AreEqual(0, service.Capture().OpenDocuments[0].DiagnosticCount);
+		Assert.IsNull(service.Capture().OpenDocuments[0].DiagnosticCount);
 		Assert.AreEqual(0, diagnostics.ReadCount);
+	}
+
+	[TestMethod]
+	public void Capture_WithoutADiagnosticsSource_ReportsNoCountAndACollectedCleanDocumentReportsZero()
+	{
+		using var withoutSource = new EditorContextService(new FakeUiDispatcher());
+
+		withoutSource.SetDocuments([new FakeContextDocument(s_first, "abc") { IsActive = true }]);
+
+		OpenDocumentContext uncollected = withoutSource.Capture().OpenDocuments[0];
+
+		Assert.IsNull(uncollected.DiagnosticCount);
+		Assert.IsEmpty(uncollected.Diagnostics);
+
+		using var withSource = new EditorContextService(new FakeUiDispatcher(), new FakeContextDiagnostics());
+
+		withSource.SetDocuments([new FakeContextDocument(s_first, "abc") { IsActive = true }]);
+
+		Assert.AreEqual(0, withSource.Capture().OpenDocuments[0].DiagnosticCount);
 	}
 
 	[TestMethod]
