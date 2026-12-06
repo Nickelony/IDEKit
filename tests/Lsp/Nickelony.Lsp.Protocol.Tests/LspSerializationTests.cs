@@ -181,6 +181,18 @@ public sealed class LspSerializationTests
 	}
 
 	[TestMethod]
+	public void ForMessages_WritesAnUnsetJsonElementMemberAsNullWhereForPayloadsThrows()
+	{
+		// A member that carries the converter itself (such as CodeActionPayload.Data) writes null under both sets.
+		var value = new CapabilityRegistrationPayload("id", "workspace/didChangeWatchedFiles") { RegisterOptions = default(JsonElement) };
+
+		string written = JsonSerializer.Serialize(value, LspSerialization.ForMessages(new RecordingLogger()));
+
+		Assert.AreEqual("""{"id":"id","method":"workspace/didChangeWatchedFiles","registerOptions":null}""", written);
+		Assert.ThrowsExactly<InvalidOperationException>(() => JsonSerializer.Serialize(value, LspSerialization.ForPayloads()));
+	}
+
+	[TestMethod]
 	public void ForMessages_ReadsMemberNamesCaseInsensitively()
 	{
 		JsonSerializerOptions options = LspSerialization.ForMessages(new RecordingLogger());

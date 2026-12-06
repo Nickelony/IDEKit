@@ -24,9 +24,9 @@ public static class LspSerialization
 
 	/// <summary>
 	/// Returns the shared, read-only options that write an object a host builds, with lower-camel member names.
-	/// Read server messages with <see cref="ForMessages"/>: these options carry none of its tolerant converters.
 	/// </summary>
 	/// <remarks>
+	/// Read server messages with <see cref="ForMessages"/>: these options carry none of its tolerant converters.
 	/// The instance is shared, so a caller that needs other settings copies
 	/// it with <c>new JsonSerializerOptions(options)</c> first.
 	/// </remarks>
