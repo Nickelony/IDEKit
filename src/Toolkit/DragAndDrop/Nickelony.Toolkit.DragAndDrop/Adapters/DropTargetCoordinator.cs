@@ -357,7 +357,7 @@ public sealed class DropTargetCoordinator : IDisposable
 			catch (Exception exception)
 			{
 				FaultContainment.Report(_reportFault, exception);
-				result = TransferResult.Failed(exception.Message);
+				result = TransferResult.Failed(exception.Message, exception);
 			}
 		}
 

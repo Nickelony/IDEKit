@@ -662,6 +662,7 @@ public sealed class DropTargetCoordinatorTests
 
 		Assert.AreEqual(TransferOutcome.Failed, result.Outcome);
 		Assert.AreEqual("disk full", result.Message);
+		Assert.IsInstanceOfType<InvalidOperationException>(result.Exception);
 		Assert.HasCount(1, _faults);
 	}
 
