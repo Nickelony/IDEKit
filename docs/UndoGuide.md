@@ -84,7 +84,8 @@ The ambient value is the open group, which the tracker keeps in an `AsyncLocal` 
 given no group. It reaches the awaits and the pool threads of the flow, and it misses work that was queued
 before the group opened, code that suppressed the flow of the execution context, and input that a nested
 dispatcher frame handles. A recorder that can be in one of these cases takes the `UndoGroup` that `BeginGroup`
-returned from the code that started the work and passes it to `UndoHistory.Record(entry, group)`.
+returned from the code that started the work and passes it to `UndoHistory.Record(entry, group)`, or to
+`UndoTracker.RecordSpanning(entry, histories, group)` for an entry over several histories.
 
 ## Capture
 
@@ -141,7 +142,8 @@ A blocked spanning entry offers three ways out, and the host chooses:
 A record clears the redo list of its history, and an entry that leaves one list leaves all of them: an
 eviction, a barrier and the removal of a history each do it, because an entry that part of its histories
 dropped cannot undo as a whole. `UndoTracker.RecordSpanning` records one entry on several histories directly, and
-as one child of the group that is open in the flow, so a step can hold both single-history and spanning children.
+as one child of the group that is open in the flow or of the group that the caller passes, so a step can hold both
+single-history and spanning children.
 
 The tracker creates the histories under keys. `CreateHistory` throws for a key in use, `GetOrCreateHistory`
 finds or creates, `Rekey` moves a history to a new key as a document does when it is renamed, and

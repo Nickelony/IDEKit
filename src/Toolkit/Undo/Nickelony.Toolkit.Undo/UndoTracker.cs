@@ -266,7 +266,8 @@ public sealed class UndoTracker
 	/// work that a dispatcher runs after a post, and it misses work that was queued before the group opened,
 	/// code that suppressed the flow of the execution context, and input that a nested dispatcher frame handles.
 	/// A recorder that can be in one of these cases takes the group from the code that started the work and passes
-	/// it to <see cref="UndoHistory.Record"/>.
+	/// it to <see cref="UndoHistory.Record"/> or, for an entry over several histories, to
+	/// <see cref="RecordSpanning(IUndoEntry, IReadOnlyList{UndoHistory}, UndoGroup)"/>.
 	/// </para>
 	/// </remarks>
 	public UndoGroup BeginGroup(string description)
@@ -303,36 +304,39 @@ public sealed class UndoTracker
 	/// A group that touches several histories makes the same entry from its children, and an entry recorded
 	/// here while a group is open in the flow joins that group as one child over these histories, which the group keeps
 	/// together when it is cut. A history with a <see cref="UndoHistoryOptions.MaxDepth"/> of zero takes no part in it.
+	/// A recorder that the ambient group does not reach passes its group to
+	/// <see cref="RecordSpanning(IUndoEntry, IReadOnlyList{UndoHistory}, UndoGroup)"/>.
 	/// </remarks>
-	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories)
+	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories) =>
+		RecordSpanningCore(entry, histories, group: null);
+
+	/// <summary>
+	/// Records one entry on the lists of several histories, as the overload without a group does, into a group that
+	/// the caller names.
+	/// </summary>
+	/// <param name="entry">The change; it cannot be cut into one part for each history.</param>
+	/// <param name="histories">The histories that the change touches, which belong to this tracker.</param>
+	/// <param name="group">
+	/// The group to join, which the code that started the work took from <see cref="BeginGroup"/>.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="entry"/>, <paramref name="histories"/> or <paramref name="group"/> is
+	/// <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="histories"/> is empty or holds a history of another tracker, or <paramref name="group"/>
+	/// belongs to another tracker.
+	/// </exception>
+	/// <remarks>
+	/// A recorder that the ambient group does not reach, such as a timer that started before the group opened,
+	/// names the group here, as it does for <see cref="UndoHistory.Record"/>. A closed group collects nothing, so the
+	/// entry is then recorded on its own, and a call made while an undo or a redo runs in the same async flow records
+	/// nothing.
+	/// </remarks>
+	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup group)
 	{
-		ArgumentNullException.ThrowIfNull(entry);
-		ArgumentNullException.ThrowIfNull(histories);
-
-		if (histories.Count == 0)
-			throw new ArgumentException("A spanning entry needs a history.", nameof(histories));
-
-		UndoHistory[] distinct = [.. histories.Distinct().OrderBy(history => history.Sequence)];
-
-		if (distinct.Any(history => history.Tracker != this))
-			throw new ArgumentException("A history belongs to another tracker.", nameof(histories));
-
-		if (ActiveRun is not null)
-		{
-			DisposeEntry(entry, distinct[0].Options.Dispatcher);
-			return;
-		}
-
-		lock (Gate)
-		{
-			if (OpenAmbientLocked()?.Root is { IsClosed: false } target)
-			{
-				target.Children.Add((distinct, entry));
-				return;
-			}
-		}
-
-		Submit(distinct, changes => CommitLocked(entry, description: entry.Description, histories: distinct, isGroup: false, changes));
+		ArgumentNullException.ThrowIfNull(group);
+		RecordSpanningCore(entry, histories, group);
 	}
 
 	internal void Record(UndoHistory history, IUndoEntry entry, UndoGroup? group)
@@ -543,6 +547,42 @@ public sealed class UndoTracker
 
 	private bool IsHeldLocked(IReadOnlyList<UndoHistory> histories) =>
 		histories.Any(history => history.RunCount > 0) || _deferred.Any(operation => operation.Histories.Any(histories.Contains));
+
+	private void RecordSpanningCore(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup? group)
+	{
+		ArgumentNullException.ThrowIfNull(entry);
+		ArgumentNullException.ThrowIfNull(histories);
+
+		if (histories.Count == 0)
+			throw new ArgumentException("A spanning entry needs a history.", nameof(histories));
+
+		UndoHistory[] distinct = [.. histories.Distinct().OrderBy(history => history.Sequence)];
+
+		if (distinct.Any(history => history.Tracker != this))
+			throw new ArgumentException("A history belongs to another tracker.", nameof(histories));
+
+		if (group is not null && group.Tracker != this)
+			throw new ArgumentException("The group belongs to another tracker.", nameof(group));
+
+		if (ActiveRun is not null)
+		{
+			DisposeEntry(entry, distinct[0].Options.Dispatcher);
+			return;
+		}
+
+		lock (Gate)
+		{
+			UndoGroup? target = group?.Root ?? OpenAmbientLocked()?.Root;
+
+			if (target is { IsClosed: false })
+			{
+				target.Children.Add((distinct, entry));
+				return;
+			}
+		}
+
+		Submit(distinct, changes => CommitLocked(entry, description: entry.Description, histories: distinct, isGroup: false, changes));
+	}
 
 	private void RecordLocked(UndoHistory history, IUndoEntry entry, UndoChangeSet changes)
 	{

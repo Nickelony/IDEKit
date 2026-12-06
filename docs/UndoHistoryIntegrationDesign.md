@@ -159,6 +159,7 @@ public sealed class UndoTracker
 
     public UndoGroup BeginGroup(string description);
     public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories);
+    public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup group);
 }
 
 public sealed class UndoGroup : IDisposable
