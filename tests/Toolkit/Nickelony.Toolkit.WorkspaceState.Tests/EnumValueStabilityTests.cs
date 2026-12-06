@@ -13,7 +13,8 @@ public sealed class EnumValueStabilityTests
 			(WorkspaceStateReadOutcome.Read, 1),
 			(WorkspaceStateReadOutcome.Missing, 2),
 			(WorkspaceStateReadOutcome.Failed, 3),
-			(WorkspaceStateReadOutcome.Canceled, 4)
+			(WorkspaceStateReadOutcome.Canceled, 4),
+			(WorkspaceStateReadOutcome.Undecodable, 5)
 		);
 	}
 
@@ -26,7 +27,8 @@ public sealed class EnumValueStabilityTests
 			(WorkspaceStateWriteOutcome.Unchanged, 2),
 			(WorkspaceStateWriteOutcome.Failed, 3),
 			(WorkspaceStateWriteOutcome.Canceled, 4),
-			(WorkspaceStateWriteOutcome.PublishStateUnknown, 5)
+			(WorkspaceStateWriteOutcome.PublishStateUnknown, 5),
+			(WorkspaceStateWriteOutcome.Undecodable, 6)
 		);
 	}
 

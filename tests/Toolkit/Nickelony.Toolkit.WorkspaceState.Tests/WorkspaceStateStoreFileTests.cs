@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.LocalPaths;
@@ -222,7 +223,7 @@ public sealed class WorkspaceStateStoreFileTests
 	[DataRow("null")]
 	[DataRow("[1, 2, 3]")]
 	[DataRow("{\"Entries\": 5}")]
-	public async Task ReadAsync_OfAFileThatDoesNotDecode_IsFailedAndLeavesTheFileAsItWas(string content)
+	public async Task ReadAsync_OfAFileThatDoesNotDecode_IsUndecodableAndLeavesTheFileAsItWas(string content)
 	{
 		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
@@ -235,9 +236,9 @@ public sealed class WorkspaceStateStoreFileTests
 			Token
 		);
 
-		Assert.AreEqual(WorkspaceStateReadOutcome.Failed, read.Outcome);
+		Assert.AreEqual(WorkspaceStateReadOutcome.Undecodable, read.Outcome);
 		Assert.IsNull(read.Value);
-		Assert.IsNotNull(read.Exception);
+		Assert.IsInstanceOfType<JsonException>(read.Exception);
 		Assert.AreEqual(content, await File.ReadAllTextAsync(PathOf(store, "entries.json"), Token));
 	}
 
@@ -252,7 +253,7 @@ public sealed class WorkspaceStateStoreFileTests
 		Directory.CreateDirectory(store.StateFolderPath);
 		await File.WriteAllTextAsync(PathOf(store, "entries.json"), "{ this is not json", Token);
 
-		Assert.AreEqual(WorkspaceStateReadOutcome.Failed, (await store.ReadAsync("entries.json", typeInfo, Token)).Outcome);
+		Assert.AreEqual(WorkspaceStateReadOutcome.Undecodable, (await store.ReadAsync("entries.json", typeInfo, Token)).Outcome);
 
 		var document = FakeEntriesDocument.With(current: null, "a", 1);
 

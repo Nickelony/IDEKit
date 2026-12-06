@@ -15,14 +15,26 @@ public enum WorkspaceStateReadOutcome
 	/// <summary>The file does not exist, so the workspace holds no such state yet.</summary>
 	Missing = 2,
 
-	/// <summary>The file exists but could not be read or does not decode to the requested document.</summary>
+	/// <summary>The file exists but could not be read.</summary>
 	/// <remarks>
-	/// For example, it fails because another version of the host wrote it in a form this one does not know.
+	/// <see cref="WorkspaceStateReadResult{T}.Exception"/> is an I/O or access failure, or the error of a file past the size
+	/// bound of <see cref="WorkspaceStateStore.ReadAsync(string, CancellationToken)"/>. The file may be fine, so a host does
+	/// not reset it on this outcome.
 	/// </remarks>
 	Failed = 3,
 
 	/// <summary>The token was canceled before the read finished.</summary>
 	Canceled = 4,
+
+	/// <summary>
+	/// The file was read, but it is not valid JSON for the requested document or holds the JSON value <c>null</c>.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="WorkspaceStateReadResult{T}.Exception"/> is the <see cref="System.Text.Json.JsonException"/>. The file is
+	/// damaged or was written in a form this version does not know, such as by another version of the host, so a host that
+	/// resets state starts here. A read of the bytes never ends this way, because it decodes nothing.
+	/// </remarks>
+	Undecodable = 5,
 }
 
 /// <summary>Contains the outcome of a read of a state file and, when it succeeded, the content.</summary>
@@ -32,5 +44,7 @@ public enum WorkspaceStateReadOutcome
 /// The content of the file; <see langword="default"/> unless <paramref name="Outcome"/>
 /// is <see cref="WorkspaceStateReadOutcome.Read"/>.
 /// </param>
-/// <param name="Exception">The error that ended a <see cref="WorkspaceStateReadOutcome.Failed"/> read.</param>
+/// <param name="Exception">
+/// The error that ended a <see cref="WorkspaceStateReadOutcome.Failed"/> or <see cref="WorkspaceStateReadOutcome.Undecodable"/> read.
+/// </param>
 public sealed record WorkspaceStateReadResult<T>(WorkspaceStateReadOutcome Outcome, T? Value = default, Exception? Exception = null);

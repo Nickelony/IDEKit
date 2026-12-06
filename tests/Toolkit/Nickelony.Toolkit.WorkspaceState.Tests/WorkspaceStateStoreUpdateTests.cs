@@ -128,7 +128,7 @@ public sealed class WorkspaceStateStoreUpdateTests
 	}
 
 	[TestMethod]
-	public async Task UpdateAsync_OfAFileThatDoesNotDecode_FailsWithoutCallingTheCallbackAndLeavesTheFile()
+	public async Task UpdateAsync_OfAFileThatDoesNotDecode_IsUndecodableWithoutCallingTheCallbackAndLeavesTheFile()
 	{
 		using var temp = new TemporaryFolder();
 		WorkspaceStateStore store = Create(temp);
@@ -151,8 +151,8 @@ public sealed class WorkspaceStateStoreUpdateTests
 			cancellationToken: Token
 		);
 
-		Assert.AreEqual(WorkspaceStateWriteOutcome.Failed, result.Outcome);
-		Assert.IsNotNull(result.Exception);
+		Assert.AreEqual(WorkspaceStateWriteOutcome.Undecodable, result.Outcome);
+		Assert.IsInstanceOfType<JsonException>(result.Exception);
 		Assert.IsFalse(called);
 		Assert.AreEqual(written, await File.ReadAllTextAsync(path, Token));
 	}

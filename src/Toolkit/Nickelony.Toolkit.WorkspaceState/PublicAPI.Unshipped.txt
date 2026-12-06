@@ -4,6 +4,8 @@ Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome.Canceled = 4 -> Nicke
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome.Failed = 3 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome.Missing = 2 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome.Read = 1 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome.Undecodable = 5 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome.Undecodable = 6 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome.Unknown = 0 -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.<Clone>$() -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>!

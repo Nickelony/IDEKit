@@ -67,9 +67,9 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives, StateFold
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the update.</param>
 	/// <remarks>
-	/// A file that exists and does not decode ends the update as failed without a call of <paramref name="update"/>,
-	/// so the file stays as it is. A missing file whose recovery file exists passes the document of the recovery file,
-	/// and the publish removes the recovery file.
+	/// A file that exists and does not decode ends the update as undecodable without a call of <paramref name="update"/>,
+	/// and a file that could not be read ends it as failed, so the file stays as it is in both cases. A missing file
+	/// whose recovery file exists passes the document of the recovery file, and the publish removes the recovery file.
 	/// </remarks>
 	internal async Task<WorkspaceStateWriteResult> UpdateAsync<T>(
 		string stateFolderPath,
@@ -96,6 +96,9 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives, StateFold
 				{
 					case WorkspaceStateReadOutcome.Canceled:
 						return new WorkspaceStateWriteResult(WorkspaceStateWriteOutcome.Canceled);
+
+					case WorkspaceStateReadOutcome.Undecodable:
+						return new WorkspaceStateWriteResult(WorkspaceStateWriteOutcome.Undecodable, current.Exception);
 
 					case WorkspaceStateReadOutcome.Failed:
 						return new WorkspaceStateWriteResult(WorkspaceStateWriteOutcome.Failed, current.Exception);
@@ -225,6 +228,15 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives, StateFold
 		CancellationToken cancellationToken
 	)
 	{
+		// A file past the bound that a read accepts would fail every later read and update, so nothing is published.
+		if (content.Length > StateFileReader.MaxStateFileBytes)
+		{
+			return new AtomicWriteResult(
+				AtomicWriteOutcome.Failed,
+				new IOException($"The content holds {content.Length} bytes, which is past the {StateFileReader.MaxStateFileBytes} bytes that a state file may hold.")
+			);
+		}
+
 		try
 		{
 			if (FindLinkRefusal(stateFolderPath, filePath) is { } refusal)
