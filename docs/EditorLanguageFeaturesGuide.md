@@ -189,7 +189,8 @@ any quick fixes, so the hover never waits for the provider. When the answer is `
 row below the content that reads `HoverPresentationOptions.QuickFixLabel` (`Quick Fix...` by default).
 
 Activating the row closes the popup and calls `TryOpenQuickFixes` with the position that the popup had. A popup
-without a diagnostic, a diagnostic without quick fixes, and a hook that throws show no row. The [quick fixes
+without a diagnostic, a diagnostic without quick fixes, and a `HasQuickFixesAsync` that throws show no row. The presenter
+contains a fault of either hook and logs it as a warning through its optional `logger` argument. The [quick fixes
 of a diagnostic](EditorLanguageFeaturesActionsGuide.md#quick-fixes-of-a-diagnostic) section shows the
 controller and the menu that implement both hooks.
 

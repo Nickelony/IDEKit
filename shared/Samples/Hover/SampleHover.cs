@@ -59,7 +59,7 @@ internal sealed class SampleHover : IDisposable
 	/// such a place as not shown.
 	/// </param>
 	/// <param name="logger">
-	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
+	/// Receives the contained failures of the controller and of the presenter, or <see langword="null"/> to log nothing.
 	/// </param>
 	/// <param name="quickFixHooks">
 	/// The hooks that add a row to the popup of a diagnostic that opens its quick fixes,
@@ -87,7 +87,8 @@ internal sealed class SampleHover : IDisposable
 			textArea: editor.TextArea,
 			BuildContent,
 			presentation: new HoverPresentationOptions { KeepOpenOverPopup = true },
-			quickFixHooks
+			quickFixHooks,
+			logger
 		);
 
 		_controller = HoverControllerFactory.Create(

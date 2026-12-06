@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.Text;
@@ -83,6 +84,49 @@ public sealed class HoverPresenterQuickFixTests
 
 		Assert.IsTrue(host.Presenter.IsOpen);
 		Assert.AreEqual("content", HoverQuickFixTestHelpers.TextOf(host.Content));
+	}
+
+	[TestMethod]
+	public void Show_DiagnosticWhoseAnswerFails_LogsTheFaultAsAWarning()
+	{
+		using var host = new QuickFixHost();
+
+		host.Presenter.Show(null, s_diagnostic, 0);
+		host.Answers.Single().SetException(new InvalidOperationException("The server went away."));
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(host.Logger.Entries);
+
+		Assert.AreEqual(1013, entry.EventId.Id);
+		Assert.AreEqual("HoverQuickFixLookupFailed", entry.EventId.Name);
+		Assert.AreEqual(LogLevel.Warning, entry.Level);
+		Assert.AreEqual("The server went away.", entry.ExceptionMessage);
+	}
+
+	[TestMethod]
+	public void Show_DiagnosticWhoseHookThrows_LogsTheFaultAndShowsNoRow()
+	{
+		using var host = new QuickFixHost(lookupFailure: new InvalidOperationException("The hook threw."));
+
+		host.Presenter.Show(null, s_diagnostic, 0);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsTrue(host.Presenter.IsOpen);
+		Assert.AreEqual("content", HoverQuickFixTestHelpers.TextOf(host.Content));
+		Assert.AreEqual(1013, Assert.ContainsSingle(host.Logger.Entries).EventId.Id);
+	}
+
+	[TestMethod]
+	public void Show_DiagnosticWhoseAnswerIsCanceledByAnotherContent_LogsNothing()
+	{
+		using var host = new QuickFixHost();
+
+		host.Presenter.Show(null, s_diagnostic, 0);
+		host.Presenter.Show(null, s_other, 11);
+		host.Answers[0].SetCanceled(host.Tokens[0]);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsEmpty(host.Logger.Entries);
 	}
 
 	[TestMethod]
@@ -219,6 +263,43 @@ public sealed class HoverPresenterQuickFixTests
 	}
 
 	[TestMethod]
+	public void RowActivation_WhenTheOpeningHookThrows_ContainsTheFaultLogsItAndLeavesThePopupClosed()
+	{
+		using var host = new QuickFixHost(openFailure: new InvalidOperationException("The menu failed."));
+
+		host.Presenter.Show(null, s_diagnostic, 0);
+		host.Answers.Single().SetResult(true);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		HoverQuickFixTestHelpers.ActivateRow(host.Content);
+
+		Assert.IsFalse(host.Presenter.IsOpen);
+
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(host.Logger.Entries);
+
+		Assert.AreEqual(1014, entry.EventId.Id);
+		Assert.AreEqual("HoverQuickFixOpenFailed", entry.EventId.Name);
+		Assert.AreEqual(LogLevel.Warning, entry.Level);
+		Assert.AreEqual("The menu failed.", entry.ExceptionMessage);
+	}
+
+	[TestMethod]
+	public void RowActivation_WhenTheOpeningHookAnswersFalse_LogsNothing()
+	{
+		using var host = new QuickFixHost(openResult: false);
+
+		host.Presenter.Show(null, s_diagnostic, 0);
+		host.Answers.Single().SetResult(true);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		HoverQuickFixTestHelpers.ActivateRow(host.Content);
+
+		Assert.HasCount(1, host.Opened);
+		Assert.IsFalse(host.Presenter.IsOpen);
+		Assert.IsEmpty(host.Logger.Entries);
+	}
+
+	[TestMethod]
 	public void Show_LabelOption_TextsTheRow()
 	{
 		using var host = new QuickFixHost(presentation: new HoverPresentationOptions { QuickFixLabel = "Fix it" });
@@ -268,7 +349,13 @@ public sealed class HoverPresenterQuickFixTests
 	{
 		private readonly PopupTestHost _host;
 
-		internal QuickFixHost(bool withHooks = true, HoverPresentationOptions? presentation = null)
+		internal QuickFixHost(
+			bool withHooks = true,
+			HoverPresentationOptions? presentation = null,
+			Exception? lookupFailure = null,
+			Exception? openFailure = null,
+			bool openResult = true
+		)
 		{
 			_host = new PopupTestHost(Text);
 
@@ -276,6 +363,9 @@ public sealed class HoverPresenterQuickFixTests
 				? new HoverQuickFixHooks(
 					HasQuickFixesAsync: (diagnostic, token) =>
 					{
+						if (lookupFailure is not null)
+							throw lookupFailure;
+
 						var answer = new TaskCompletionSource<bool>();
 
 						Asked.Add(diagnostic);
@@ -290,7 +380,10 @@ public sealed class HoverPresenterQuickFixTests
 						OpenedWhilePopupWasOpen = Presenter!.IsOpen;
 						Opened.Add((diagnostic, origin));
 
-						return true;
+						if (openFailure is not null)
+							throw openFailure;
+
+						return openResult;
 					}
 				)
 				: null;
@@ -299,9 +392,12 @@ public sealed class HoverPresenterQuickFixTests
 				textArea: _host.Editor.TextArea,
 				buildContent: static (_, _) => new TextBlock { Text = "content" },
 				presentation,
-				quickFixHooks: hooks
+				quickFixHooks: hooks,
+				logger: Logger
 			);
 		}
+
+		internal RecordingLogger Logger { get; } = new();
 
 		internal HoverPresenter Presenter { get; }
 
@@ -327,6 +423,7 @@ public sealed class HoverPresenterQuickFixTests
 		{
 			Presenter.Dispose();
 			_host.Dispose();
+			Logger.Dispose();
 		}
 	}
 }

@@ -166,7 +166,7 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions.QuickFixLa
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.Hide() -> void
-Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.HoverPresenter(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Func<Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation?, Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic?, System.Windows.UIElement?>! buildContent, Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions? presentation = null, Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverQuickFixHooks? quickFixHooks = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.HoverPresenter(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, System.Func<Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation?, Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic?, System.Windows.UIElement?>! buildContent, Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresentationOptions? presentation = null, Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverQuickFixHooks? quickFixHooks = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.IsOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Hover.HoverPresenter.Show(Nickelony.CodeKit.LanguageFeatures.Hover.HoverInformation? information, Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic? diagnostic, int? offset) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation.TextAreaNavigationExtensions
