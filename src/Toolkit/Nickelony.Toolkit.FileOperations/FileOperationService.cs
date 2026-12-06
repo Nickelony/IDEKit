@@ -14,6 +14,13 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <see cref="FoldersChanged"/> on one, so a host that updates a window from the event marshals to its UI thread.
 /// </para>
 /// <para>
+/// A service runs one operation at a time, and the undo and the redo of its entries wait their turn too,
+/// so a participant sees one operation at a time and the history records the entries in the order the operations ran.
+/// An operation that waits ends as <see cref="FileOperationOutcome.Canceled"/> when its token is canceled.
+/// A participant that waits for another operation of the same service from inside one of its members deadlocks,
+/// because that operation waits for the run the participant is in.
+/// </para>
+/// <para>
 /// An operation that cannot be undone,
 /// such as a permanent delete or a move that replaces an item, records a barrier in the undo history,
 /// because an undo of an older entry would act on a state that is gone. A service with a <see cref="IFileTrash"/>
@@ -186,19 +193,22 @@ public sealed class FileOperationService
 
 	private async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
 	{
-		FileOperationResult result = await _runner.RunAsync(plan, cancellationToken).ConfigureAwait(false);
+		// The entry is recorded while the run is still held, so the copies it snapshots and the order of the history are not
+		// overtaken by the next operation. The event is raised after the hold, so no handler of the host runs inside it.
+		FileOperationResult result = await _runner
+			.RunAsync(plan, cancellationToken, whileHeld: ran => RecordHistory(plan, ran))
+			.ConfigureAwait(false);
 
-		if (result.CompletedSteps.Count > 0)
-		{
-			RecordHistory(plan, result);
-			RaiseFoldersChanged(result);
-		}
+		RaiseFoldersChanged(result);
 
 		return result;
 	}
 
 	private void RecordHistory(FileOperationPlan plan, FileOperationResult result)
 	{
+		if (result.CompletedSteps.Count == 0)
+			return;
+
 		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps, Messages) : null;
 		Dictionary<string, CopySnapshot>? copies = inverse is null ? null : CopySnapshot.CaptureCopies(_fileSystem, result.CompletedSteps);
 

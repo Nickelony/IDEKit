@@ -110,7 +110,10 @@ rows nest.
 
 An `IFileOperationParticipant` sees each step before and after it runs and can refuse it. An editor host keeps open
 documents in step with a rename and keeps unsaved ones from a delete, and the package knows no store. The members run
-on a pool thread, one step at a time, in the order of registration.
+on a pool thread, one step at a time, in the order of registration. A service runs one operation at a time, and the undo
+and the redo of its entries wait for it too, so a participant is called by one operation at a time and needs no lock for
+that. It does not start another operation of the same service and wait for it, because that operation waits for the run
+the participant is in.
 `Nickelony.CodeKit.Documents.Views.FileOperations` supplies the participant and the file system for a host with a
 `Nickelony.CodeKit.Documents` store: a move or a delete goes through the view coordinator, so the document is re-keyed
 and its views follow or close, and a delete that would lose unsaved text, edits that a view has not published

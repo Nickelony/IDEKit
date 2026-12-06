@@ -22,6 +22,12 @@ namespace Nickelony.Toolkit.FileOperations;
 /// unsaved content of a copy reads it through the host's own document store, which the package does not know.
 /// </para>
 /// <para>
+/// A service runs one operation at a time, and the undo and the redo of its entries wait for it too, so a participant
+/// is called by one operation at a time and needs no lock against the operations of that service. A participant
+/// that two services share is called by both at once. A member does not start another operation of the same service
+/// and wait for it, because that operation waits for the run the member is in.
+/// </para>
+/// <para>
 /// A participant that throws from <see cref="PrepareAsync"/> refuses the step with the message of the exception.
 /// One that throws from <see cref="CompleteAsync"/> ends the operation after that step, which stays in the result
 /// and the undo history because it ran.

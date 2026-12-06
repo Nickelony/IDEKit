@@ -6,12 +6,13 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The whole run, the steps and the calls to the participants, happens on a pool thread, one call at a time.
-/// The runner stops at the first step that fails, that a participant refuses or fails, or that the caller canceled,
-/// and reports the steps that ran; it never rolls back, because the undo history reverts what ran. A participant sees
-/// each step before and after it runs, in the order the participants were given. When a step does not run,
-/// the participants that accepted it are told it failed, with a token that is never canceled so their rollback
-/// can finish.
+/// The whole run, the steps and the calls to the participants, happens on a pool thread, one call at a time. A runner
+/// admits one run at a time, so the plans of an operation, an undo and a redo of one service never overlap, and a plan
+/// that arrives during a run waits for it. The runner stops at the first step that fails, that a participant refuses
+/// or fails, or that the caller canceled, and reports the steps that ran; it never rolls back, because the undo history
+/// reverts what ran. A participant sees each step before and after it runs, in the order the participants were given.
+/// When a step does not run, the participants that accepted it are told it failed, with a token that is never canceled
+/// so their rollback can finish.
 /// </para>
 /// </remarks>
 internal sealed class FileOperationRunner
@@ -20,6 +21,9 @@ internal sealed class FileOperationRunner
 	private readonly IReadOnlyList<IFileOperationParticipant> _participants;
 	private readonly IFileTrash? _trash;
 	private readonly FileOperationMessages _messages;
+
+	// A semaphore that no wait handle exposes needs no disposal, so the runner, which nothing disposes, holds it as a property.
+	private SemaphoreSlim Gate { get; } = new(1, 1);
 
 	/// <summary>Creates a runner.</summary>
 	/// <param name="fileSystem">The file system to change.</param>
@@ -43,15 +47,46 @@ internal sealed class FileOperationRunner
 		_messages = messages ?? FileOperationMessages.Default;
 	}
 
-	/// <summary>Runs a plan.</summary>
+	/// <summary>Runs a plan once the run in progress, if any, has ended.</summary>
 	/// <param name="plan">The plan.</param>
-	/// <param name="cancellationToken">A token that can cancel the plan between two steps.</param>
-	internal Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
+	/// <param name="cancellationToken">
+	/// A token that can cancel the wait for the run in progress, and the plan between two steps.
+	/// </param>
+	/// <param name="whileHeld">
+	/// Called with the result on a pool thread before the next run can start, so what it reads of the disk and what it
+	/// records is not overtaken by another plan; <see langword="null"/> for none. A plan that is refused, or canceled
+	/// while it waits, calls nothing.
+	/// </param>
+	internal async Task<FileOperationResult> RunAsync(
+		FileOperationPlan plan,
+		CancellationToken cancellationToken,
+		Action<FileOperationResult>? whileHeld = null
+	)
 	{
 		if (plan.IsRefused)
-			return Task.FromResult(new FileOperationResult(FileOperationOutcome.Refused, [], []) { Message = plan.Issue?.Message });
+			return new FileOperationResult(FileOperationOutcome.Refused, [], []) { Message = plan.Issue?.Message };
 
-		return Task.Run(() => RunStepsAsync(plan, cancellationToken), CancellationToken.None);
+		try
+		{
+			await Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			return new FileOperationResult(FileOperationOutcome.Canceled, [], []) { Message = _messages.OperationCanceled };
+		}
+
+		try
+		{
+			FileOperationResult result = await Task.Run(() => RunStepsAsync(plan, cancellationToken), CancellationToken.None).ConfigureAwait(false);
+
+			whileHeld?.Invoke(result);
+
+			return result;
+		}
+		finally
+		{
+			_ = Gate.Release();
+		}
 	}
 
 	private static FileOperationResult Finish(
