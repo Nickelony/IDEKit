@@ -125,7 +125,8 @@ public sealed record FileIconResult
 	public required FileIconOutcome Outcome { get; init; }
 
 	/// <summary>
-	/// The icon as a PNG image whose size is the actual size the system gave, which can differ from the one asked for.
+	/// The icon as a PNG image whose size is the actual size the system gave, which can differ from the one asked for;
+	/// <see langword="null"/> unless <see cref="Outcome"/> is <see cref="FileIconOutcome.Found"/>.
 	/// </summary>
 	public IconImage? Image { get; init; }
 
