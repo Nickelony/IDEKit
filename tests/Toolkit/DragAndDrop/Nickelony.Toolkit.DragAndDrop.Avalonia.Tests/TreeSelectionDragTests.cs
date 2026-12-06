@@ -19,8 +19,27 @@ public sealed class TreeSelectionDragTests
 		host.Tree.SelectedItems!.Add(host.NodeOf("a"));
 		host.Tree.SelectedItems.Add(host.NodeOf("a1"));
 
-		SystemDragRequest request = host.Start("a")!;
+		SystemDragRequest? request = host.Start("a");
 
+		Assert.IsNotNull(request);
+		Assert.AreSequenceEqual(["a"], request.Session.Items.Select(item => item.ToString()));
+	}
+
+	[TestMethod]
+	public void APressOnARootNodeSelectedWithANodeOfAnotherParent_DragsTheRootNodeOnly()
+	{
+		using DragAndDropTreeTestHost host = new();
+
+		host.Expand("b");
+
+		host.Tree.SelectionMode = SelectionMode.Multiple;
+
+		host.Tree.SelectedItems!.Add(host.NodeOf("a"));
+		host.Tree.SelectedItems.Add(host.NodeOf("b1"));
+
+		SystemDragRequest? request = host.Start("a");
+
+		Assert.IsNotNull(request);
 		Assert.AreSequenceEqual(["a"], request.Session.Items.Select(item => item.ToString()));
 	}
 
@@ -35,8 +54,9 @@ public sealed class TreeSelectionDragTests
 		host.Tree.SelectedItems.Add(host.NodeOf("a1"));
 		host.Tree.SelectedItems.Add(host.NodeOf("a2"));
 
-		SystemDragRequest request = host.Start("a1")!;
+		SystemDragRequest? request = host.Start("a1");
 
+		Assert.IsNotNull(request);
 		Assert.AreSequenceEqual(["a1", "a2"], request.Session.Items.Select(item => item.ToString()));
 	}
 
@@ -51,8 +71,9 @@ public sealed class TreeSelectionDragTests
 		host.Tree.SelectedItems.Add(host.NodeOf("a"));
 		host.Tree.SelectedItems.Add(host.NodeOf("a2"));
 
-		SystemDragRequest request = host.Start("a")!;
+		SystemDragRequest? request = host.Start("a");
 
+		Assert.IsNotNull(request);
 		Assert.AreSequenceEqual(["a", "c"], request.Session.Items.Select(item => item.ToString()));
 	}
 }
