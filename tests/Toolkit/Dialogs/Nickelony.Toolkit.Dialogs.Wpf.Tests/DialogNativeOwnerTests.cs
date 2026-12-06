@@ -1,18 +1,19 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Interop;
+using Nickelony.Toolkit.Windowing;
 
 namespace Nickelony.Toolkit.Dialogs.Wpf.Tests;
 
 /// <summary>
-/// Verifies how a WPF dialog takes a native owner: the handle of one call wins over the handle of the service, which applies
+/// Verifies how a WPF dialog takes a native owner: the native owner of one call wins over that of the service, which applies
 /// when the call names none, and a dialog with no WPF owner opens as a window that the native window owns.
 /// </summary>
 [STATestClass]
-public sealed class DialogOwnerHandleTests
+public sealed class DialogNativeOwnerTests
 {
 	[TestMethod]
-	public void TheHandleOfTheCall_OwnsTheWindowOfADialogWithNoWpfOwner()
+	public void TheNativeOwnerOfTheCall_OwnsTheWindowOfADialogWithNoWpfOwner()
 	{
 		Window native = DialogTestHelpers.ShowOwner();
 
@@ -20,7 +21,7 @@ public sealed class DialogOwnerHandleTests
 		{
 			nint handle = new WindowInteropHelper(native).Handle;
 
-			Window window = ShowToolWindow(DialogServiceOptions.Default, DialogOptions.Default with { OwnerHandle = handle }, out Action close);
+			Window window = ShowToolWindow(DialogServiceOptions.Default, DialogOptions.Default with { NativeOwner = Win32(handle) }, out Action close);
 
 			Assert.AreEqual(handle, new WindowInteropHelper(window).Owner);
 
@@ -33,7 +34,7 @@ public sealed class DialogOwnerHandleTests
 	}
 
 	[TestMethod]
-	public void TheHandleOfTheService_AppliesWhenTheCallNamesNone_AndTheHandleOfTheCallWins()
+	public void TheNativeOwnerOfTheService_AppliesWhenTheCallNamesNone_AndTheNativeOwnerOfTheCallWins()
 	{
 		Window serviceNative = DialogTestHelpers.ShowOwner();
 		Window callNative = DialogTestHelpers.ShowOwner();
@@ -45,7 +46,7 @@ public sealed class DialogOwnerHandleTests
 
 			DialogServiceOptions options = DialogServiceOptions.Default with
 			{
-				Modal = Nickelony.Toolkit.Modal.Wpf.ModalOptions.Default with { OwnerHandle = serviceHandle },
+				Modal = Nickelony.Toolkit.Modal.Wpf.ModalOptions.Default with { NativeOwner = Win32(serviceHandle) },
 			};
 
 			Window fromService = ShowToolWindow(options, DialogOptions.Default, out Action closeFirst);
@@ -54,7 +55,7 @@ public sealed class DialogOwnerHandleTests
 
 			closeFirst();
 
-			Window fromCall = ShowToolWindow(options, DialogOptions.Default with { OwnerHandle = callHandle }, out Action closeSecond);
+			Window fromCall = ShowToolWindow(options, DialogOptions.Default with { NativeOwner = Win32(callHandle) }, out Action closeSecond);
 
 			Assert.AreEqual(callHandle, new WindowInteropHelper(fromCall).Owner);
 
@@ -68,7 +69,7 @@ public sealed class DialogOwnerHandleTests
 	}
 
 	[TestMethod]
-	public void ADialogWithAWpfOwner_IgnoresTheHandle()
+	public void ADialogWithAWpfOwner_IgnoresTheNativeOwner()
 	{
 		Window owner = DialogTestHelpers.ShowOwner();
 		Window native = DialogTestHelpers.ShowOwner();
@@ -82,7 +83,7 @@ public sealed class DialogOwnerHandleTests
 			var dialog = new TestDialogViewModel();
 			nint handle = new WindowInteropHelper(native).Handle;
 
-			Task<string> result = service.ShowAsync(new TestDialogViewModel(), dialog, DialogOptions.Default with { OwnerHandle = handle });
+			Task<string> result = service.ShowAsync(new TestDialogViewModel(), dialog, DialogOptions.Default with { NativeOwner = Win32(handle) });
 
 			Window window = DialogTestHelpers.WindowOfView(view!);
 
@@ -99,7 +100,9 @@ public sealed class DialogOwnerHandleTests
 		}
 	}
 
-	// Shows a tool window of a service whose resolver finds no WPF owner, so the handle is the only owner there is.
+	private static NativeWindow Win32(nint handle) => new(handle, NativeWindowKind.Win32);
+
+	// Shows a tool window of a service whose resolver finds no WPF owner, so the native owner is the only owner there is.
 	private static Window ShowToolWindow(DialogServiceOptions serviceOptions, DialogOptions options, out Action close)
 	{
 		TestDialogView? view = null;

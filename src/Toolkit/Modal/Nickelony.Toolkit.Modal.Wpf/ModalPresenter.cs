@@ -100,7 +100,7 @@ public static partial class ModalPresenter
 	// A native owner is a window of another toolkit, so it names no WPF window to search for.
 	private static Window? FindOwner(ModalOptions options)
 	{
-		if (options.OwnerHandle != 0)
+		if (options.NativeOwner is not null)
 			return null;
 
 		Application? application = Application.Current;

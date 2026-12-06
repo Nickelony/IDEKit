@@ -58,8 +58,8 @@ MessageBoxOutcome answer = MessageBoxPresenter.Show(
   that blocked on its task would wait forever, and a caller awaits the task.
 - **A window that is not modal cannot be waited for.** `Show` also throws `InvalidOperationException` for options whose
   `Modal` clears `IsModal`, because such a window returns before the user answers. `ShowAsync` shows it.
-- **The owner is a WPF `Window`, or a native window handle.** A host whose owner is not a WPF window, such as a WinForms
-  form, sets `OwnerHandle` in `Modal` of the options and passes `null` as the owner (see "A native window as the owner").
+- **The owner is a WPF `Window`, or a native window.** A host whose owner is not a WPF window, such as a WinForms
+  form, sets `NativeOwner` in `Modal` of the options and passes `null` as the owner (see "A native window as the owner").
 
 ## What a close answers
 
@@ -94,7 +94,7 @@ specific to a box:
 - **`Overlay` is `ShowAsync` only.** A window can run a modal loop on the thread of its caller and an overlay cannot, so
   `Show` throws for `ModalPresentationMode.Overlay`.
 - **The settings that name a window apply to `Window` only.** They are the window members of `ModalOptions`:
-  `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `IsModal`, `OwnerHandle` and
+  `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `IsModal`, `NativeOwner` and
   `WindowStyleKey` (WPF) or `WindowStyleClasses` (Avalonia).
 - **The sound of a WPF box plays in both presentations.** The box plays it from the `Opened` hook of the modal options,
   after any hook of the host.
@@ -295,21 +295,24 @@ template names, and [the theming guide](ThemingGuide.md#include-a-theme) says wh
 
 ## A native window as the owner
 
-A WPF box inside a host built on WinForms or Win32 names its owner by handle:
+A WPF box inside a host built on WinForms or Win32 names its owner as a `NativeWindow`:
 
 ```csharp
 MessageBoxOutcome answer = MessageBoxPresenter.Show(
     owner: null,
     message: "Close without saving?",
     buttons: MessageBoxButtons.YesNo,
-    options: MessageBoxPresenter.DefaultOptions with { Modal = ModalOptions.Default with { OwnerHandle = form.Handle } });
+    options: MessageBoxPresenter.DefaultOptions with
+    {
+        Modal = ModalOptions.Default with { NativeOwner = new NativeWindow(form.Handle, NativeWindowKind.Win32) },
+    });
 ```
 
 - **The window owns the box.** The box stays above it, and the startup location `CenterOwner` centers the box on it.
-- **A WPF owner wins.** A call with an `owner` window ignores the handle.
-- **A handle skips the search for an owner.** Without a WPF owner the box does not fall back to the active WPF window.
-- **A handle that is no window is ignored.** The box opens unowned and centers on the screen.
-- **A native owner has no overlay.** The overlay lives in a WPF window, so a box with a handle shows in a window.
+- **A WPF owner wins.** A call with an `owner` window ignores the native owner.
+- **A native owner skips the search for an owner.** Without a WPF owner the box does not fall back to the active WPF window.
+- **A native owner that is no live Win32 window is ignored.** The box opens unowned and centers on the screen.
+- **A native owner has no overlay.** The overlay lives in a WPF window, so a box with a native owner shows in a window.
 
 ## Translating the buttons
 
@@ -388,11 +391,14 @@ MessageBoxOutcome result = MessageBoxPresenter.Show(
         new MessageBoxButton<MessageBoxOutcome>("No", MessageBoxOutcome.No),
         new MessageBoxButton<MessageBoxOutcome>("Select Code.exe file...", MessageBoxOutcome.Continue),
     ],
-    options: MessageBoxPresenter.DefaultOptions with { Modal = ModalOptions.Default with { OwnerHandle = dialogOwner.Handle } });
+    options: MessageBoxPresenter.DefaultOptions with
+    {
+        Modal = ModalOptions.Default with { NativeOwner = new NativeWindow(dialogOwner.Handle, NativeWindowKind.Win32) },
+    });
 ```
 
 - **The owner moves into the options.** `dialogOwner` is a WinForms window here. The original set its handle through
-  `WindowInteropHelper`, and `OwnerHandle` of `Modal` takes that handle; a host whose owner is a WPF `Window` passes it as `owner`.
+  `WindowInteropHelper`, and `NativeOwner` of `Modal` takes that handle as a `NativeWindow`; a host whose owner is a WPF `Window` passes it as `owner`.
 - **The outcome type is a choice.** `MessageBoxOutcome` has `Yes`, `No` and `Continue`, and a host that prefers its own
   enum passes it as the outcome type of the buttons.
 - **Roles are optional.** A set of buttons without a cancel role answers the default value of the outcome type when the

@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Nickelony.Toolkit.Windowing;
@@ -63,8 +62,8 @@ internal sealed class ModalWindow : Window
 
 		if (owner is not null)
 			Owner = owner;
-		else if (_options.OwnerHandle != 0 && ModalInterop.IsWindow(_options.OwnerHandle))
-			new WindowInteropHelper(this).Owner = _options.OwnerHandle;
+		else if (_options.NativeOwner is { Kind: NativeWindowKind.Win32 } nativeOwner && ModalInterop.IsWindow(nativeOwner.Handle))
+			this.SetOwner(nativeOwner);
 		else if (WindowStartupLocation == WindowStartupLocation.CenterOwner)
 			WindowStartupLocation = WindowStartupLocation.CenterScreen;
 

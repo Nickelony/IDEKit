@@ -14,10 +14,10 @@ Nickelony.Toolkit.Modal.Wpf.ModalOptions.MinHeight.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.MinWidth.get -> double
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.MinWidth.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.ModalOptions() -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.NativeOwner.get -> Nickelony.Toolkit.Windowing.NativeWindow?
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.NativeOwner.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.Opened.get -> System.Action?
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.Opened.init -> void
-Nickelony.Toolkit.Modal.Wpf.ModalOptions.OwnerHandle.get -> nint
-Nickelony.Toolkit.Modal.Wpf.ModalOptions.OwnerHandle.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.Presentation.get -> Nickelony.Toolkit.Modal.ModalPresentationMode
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.Presentation.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.ShowInTaskbar.get -> bool

@@ -104,7 +104,7 @@ window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a 
   closes, for code that is not asynchronous. It refuses the overlay and a window that is not modal, because neither could
   make the caller wait.
 - **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`, `ShowInTaskbar`,
-  `Topmost`, `ShowTitleBarIcon`, `IsModal`, `CanResize`, `MinWidth`, `MinHeight`, `CanClose`, `OwnerHandle` and
+  `Topmost`, `ShowTitleBarIcon`, `IsModal`, `CanResize`, `MinWidth`, `MinHeight`, `CanClose`, `NativeOwner` and
   `WindowStyleKey` (WPF) or `WindowStyleClasses` (Avalonia). The overlay centers itself in its owner.
 - **`Opened` runs once the modal is on screen.** A window runs it when it first becomes visible and an overlay right
   after it is laid out, so a host plays a sound or announces the modal there.
@@ -172,10 +172,10 @@ A window cannot be resized by default: it opens at the size of its content and k
 
 ## A native window as the owner
 
-A WPF modal inside a host built on WinForms or Win32 names its owner by handle with `ModalOptions.OwnerHandle`, and
+A WPF modal inside a host built on WinForms or Win32 names its owner as a `NativeWindow` with `ModalOptions.NativeOwner`, and
 passes `null` as the owner.
 
 - **The window owns the modal.** The modal stays above it, and the startup location `CenterOwner` centers the modal on it.
-- **A WPF owner wins.** A call with an `owner` window ignores the handle.
-- **A handle that is no window is ignored.** The modal opens unowned and centers on the screen.
-- **A native owner has no overlay.** The overlay lives in a WPF window, so a modal with a handle shows in a window.
+- **A WPF owner wins.** A call with an `owner` window ignores the native owner.
+- **A native owner that is no live Win32 window is ignored.** The modal opens unowned and centers on the screen.
+- **A native owner has no overlay.** The overlay lives in a WPF window, so a modal with a native owner shows in a window.

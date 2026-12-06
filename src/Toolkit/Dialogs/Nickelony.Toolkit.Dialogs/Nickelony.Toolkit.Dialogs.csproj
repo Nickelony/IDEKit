@@ -7,5 +7,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\Modal\Nickelony.Toolkit.Modal\Nickelony.Toolkit.Modal.csproj" />
+		<ProjectReference Include="..\..\Windowing\Nickelony.Toolkit.Windowing\Nickelony.Toolkit.Windowing.csproj" />
 	</ItemGroup>
 </Project>

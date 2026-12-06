@@ -5,6 +5,7 @@ namespace Nickelony.Toolkit.Modal.Avalonia;
 
 #else
 using System.Windows;
+using Nickelony.Toolkit.Windowing;
 
 namespace Nickelony.Toolkit.Modal.Wpf;
 
@@ -181,16 +182,16 @@ public sealed record ModalOptions
 
 #if !AVALONIA
 	/// <summary>
-	/// The handle of a native window, such as a WinForms form, that owns the window when the call names no WPF owner;
-	/// defaults to <c>0</c>, which names none.
+	/// The native window, such as a WinForms form, that owns the window when the call names no WPF owner; defaults to
+	/// <see langword="null"/>, which names none.
 	/// </summary>
 	/// <remarks>
-	/// The handle applies to the window presentation only. A WPF owner wins
-	/// over the handle, and a handle skips the search for the active window. The window opens centered on the handle's
-	/// window under <see cref="WindowStartupLocation.CenterOwner"/>. A handle that is no window is ignored, so the modal
-	/// opens unowned.
+	/// The owner applies to the window presentation only. A WPF owner wins over it, and a native owner skips the search for
+	/// the active window. The window opens centered on the native window under <see cref="WindowStartupLocation.CenterOwner"/>.
+	/// A native owner that is no live Win32 window, such as a handle that was destroyed, is ignored, so the modal opens
+	/// unowned.
 	/// </remarks>
-	public nint OwnerHandle { get; init; }
+	public NativeWindow? NativeOwner { get; init; }
 #endif // !AVALONIA
 
 	private static double ValidateSize(double value, string name)

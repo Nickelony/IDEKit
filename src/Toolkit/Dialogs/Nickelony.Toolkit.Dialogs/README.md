@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package has no UI dependency and references only [`Nickelony.Toolkit.Modal`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Modal/Nickelony.Toolkit.Modal/README.md), so a view model and its tests name these types with no engine reference. [`Nickelony.Toolkit.Dialogs.Wpf`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Wpf/README.md) and [`Nickelony.Toolkit.Dialogs.Avalonia`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Avalonia/README.md) implement the service.
+The package has no UI dependency and references only [`Nickelony.Toolkit.Modal`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Modal/Nickelony.Toolkit.Modal/README.md) and [`Nickelony.Toolkit.Windowing`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/README.md), which names the native owner of a dialog, so a view model and its tests name these types with no engine reference. [`Nickelony.Toolkit.Dialogs.Wpf`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Wpf/README.md) and [`Nickelony.Toolkit.Dialogs.Avalonia`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Dialogs/Nickelony.Toolkit.Dialogs.Avalonia/README.md) implement the service.
 
 ## Getting started
 
