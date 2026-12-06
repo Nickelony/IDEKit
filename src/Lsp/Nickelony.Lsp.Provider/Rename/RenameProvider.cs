@@ -230,8 +230,8 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 	{
 		return rejection.ErrorCode switch
 		{
-			RequestAttemptRunner.MethodNotFoundErrorCode => RenameResult.Unsupported(),
-			RequestAttemptRunner.ContentModifiedErrorCode or RequestAttemptRunner.RequestCancelledErrorCode => RenameResult.Failed(),
+			LspErrorCodes.MethodNotFound => RenameResult.Unsupported(),
+			LspErrorCodes.ContentModified or LspErrorCodes.RequestCancelled => RenameResult.Failed(),
 			_ => RenameResult.Rejected(rejection.Message),
 		};
 	}
@@ -240,8 +240,8 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 	{
 		return rejection.ErrorCode switch
 		{
-			RequestAttemptRunner.MethodNotFoundErrorCode => RenamePreparationResult.Unsupported(),
-			RequestAttemptRunner.ContentModifiedErrorCode or RequestAttemptRunner.RequestCancelledErrorCode => RenamePreparationResult.Failed(),
+			LspErrorCodes.MethodNotFound => RenamePreparationResult.Unsupported(),
+			LspErrorCodes.ContentModified or LspErrorCodes.RequestCancelled => RenamePreparationResult.Failed(),
 			_ => RenamePreparationResult.NotRenameable(rejection.Message),
 		};
 	}

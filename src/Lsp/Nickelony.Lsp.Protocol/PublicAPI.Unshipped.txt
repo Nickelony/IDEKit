@@ -623,6 +623,7 @@ Nickelony.Lsp.Protocol.LogTraceParams.Message.get -> string?
 Nickelony.Lsp.Protocol.LogTraceParams.Message.init -> void
 Nickelony.Lsp.Protocol.LogTraceParams.Verbose.get -> string?
 Nickelony.Lsp.Protocol.LogTraceParams.Verbose.init -> void
+Nickelony.Lsp.Protocol.LspErrorCodes
 Nickelony.Lsp.Protocol.LspMethodNames
 Nickelony.Lsp.Protocol.LspSerialization
 Nickelony.Lsp.Protocol.MarkupContentPayload
@@ -1168,6 +1169,17 @@ Nickelony.Lsp.Protocol.WorkspaceSymbolResponse.WorkspaceSymbolResponse(System.Co
 abstract Nickelony.Lsp.Protocol.CompletionTextEditPayload.<Clone>$() -> Nickelony.Lsp.Protocol.CompletionTextEditPayload!
 const Nickelony.Lsp.Protocol.DocumentDiagnosticReportPayload.FullKind = "full" -> string!
 const Nickelony.Lsp.Protocol.DocumentDiagnosticReportPayload.UnchangedKind = "unchanged" -> string!
+const Nickelony.Lsp.Protocol.LspErrorCodes.ContentModified = -32801 -> int
+const Nickelony.Lsp.Protocol.LspErrorCodes.InternalError = -32603 -> int
+const Nickelony.Lsp.Protocol.LspErrorCodes.InvalidParams = -32602 -> int
+const Nickelony.Lsp.Protocol.LspErrorCodes.InvalidRequest = -32600 -> int
+const Nickelony.Lsp.Protocol.LspErrorCodes.MethodNotFound = -32601 -> int
+const Nickelony.Lsp.Protocol.LspErrorCodes.ParseError = -32700 -> int
+const Nickelony.Lsp.Protocol.LspErrorCodes.RequestCancelled = -32800 -> int
+const Nickelony.Lsp.Protocol.LspErrorCodes.RequestFailed = -32803 -> int
+const Nickelony.Lsp.Protocol.LspErrorCodes.ServerCancelled = -32802 -> int
+const Nickelony.Lsp.Protocol.LspErrorCodes.ServerNotInitialized = -32002 -> int
+const Nickelony.Lsp.Protocol.LspErrorCodes.UnknownErrorCode = -32001 -> int
 const Nickelony.Lsp.Protocol.LspMethodNames.ApplyEdit = "workspace/applyEdit" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.CodeAction = "textDocument/codeAction" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.CodeActionResolve = "codeAction/resolve" -> string!

@@ -410,7 +410,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// or after the connection was marked unhealthy, or the request fails on an unusable connection.
 	/// </exception>
 	/// <exception cref="LanguageServerResponseErrorException">
-	/// The server answered with a JSON-RPC error response, such as <c>RequestCancelled</c> (<c>-32800</c>)
+	/// The server answered with a JSON-RPC error response, such as <see cref="LspErrorCodes.RequestCancelled"/> (<c>-32800</c>)
 	/// for a request the caller did not cancel. The connection stays ready, so the caller can map the rejection
 	/// to a fallback value.
 	/// </exception>

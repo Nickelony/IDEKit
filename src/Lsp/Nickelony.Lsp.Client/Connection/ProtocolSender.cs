@@ -24,12 +24,6 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 internal sealed class ProtocolSender
 {
-	// The LSP error code of a request that the server canceled.
-	private const int RequestCancelledErrorCode = -32800;
-
-	// The JSON-RPC error code of a request for a method that the server does not know.
-	private const int MethodNotFoundErrorCode = -32601;
-
 	private readonly ConnectionState _connectionState;
 	private readonly SettingsSnapshotCache _settingsCache;
 	private readonly BackgroundTaskObserver _backgroundTaskObserver;
@@ -311,7 +305,7 @@ internal sealed class ProtocolSender
 		return exception switch
 		{
 			RemoteInvocationException answer => new LanguageServerResponseErrorException(answer.ErrorCode, answer.Message, answer),
-			RemoteMethodNotFoundException answer => new LanguageServerResponseErrorException(MethodNotFoundErrorCode, answer.Message, answer),
+			RemoteMethodNotFoundException answer => new LanguageServerResponseErrorException(LspErrorCodes.MethodNotFound, answer.Message, answer),
 			_ => null,
 		};
 	}
@@ -320,7 +314,7 @@ internal sealed class ProtocolSender
 	/// <param name="exception">The cancellation a request ended with, which no token of the caller caused.</param>
 	/// <returns>A <see cref="LanguageServerResponseErrorException"/> with the <c>RequestCancelled</c> code.</returns>
 	internal static LanguageServerResponseErrorException TranslateCanceledAnswer(OperationCanceledException exception) =>
-		new(RequestCancelledErrorCode, "The language server canceled the request.", exception);
+		new(LspErrorCodes.RequestCancelled, "The language server canceled the request.", exception);
 
 	/// <summary>Builds the exception for a request that the server answered with an error.</summary>
 	/// <param name="session">The session the request ran on.</param>
