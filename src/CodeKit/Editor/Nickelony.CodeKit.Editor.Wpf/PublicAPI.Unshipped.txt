@@ -323,6 +323,7 @@ Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ReplaceText.get -> string!
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.ReplaceText.set -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.AddTrack(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! source, System.Windows.Media.Brush! brush) -> void
+Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.AddTrack(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! source, System.Windows.ComponentResourceKey! brushKey, System.Windows.Media.Brush? fallbackBrush = null) -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.SetDiagnostics(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan>! spans) -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.Background.set -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.CaretBrush.get -> System.Windows.Media.Brush!

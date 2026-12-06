@@ -319,6 +319,7 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceText.get -> string!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceText.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.AddTrack(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! source, Avalonia.Media.IBrush! brush) -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.AddTrack(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! source, string! brushKey, Avalonia.Media.IBrush? fallbackBrush = null) -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.SetDiagnostics(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan>! spans) -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.Background.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.CaretBrush.get -> Avalonia.Media.IBrush!

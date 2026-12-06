@@ -204,7 +204,9 @@ editor on a click or a drag. The facts that the signatures do not show:
 - **Marks that touch merge into one band.** The ruler draws at most one band for each minimum mark height, so
   ten thousand marks draw no more bands than the ruler fits.
 - **The strip has lanes.** Tracks added with `AddTrack` mark the left lane and take any `ILineStatusSource`,
-  such as the change and bookmark trackers. The `FindController` property marks the middle lane from a find controller, and
+  such as the change and bookmark trackers. A track takes a fixed brush, or the key of a brush resource that the
+  ruler resolves like its own brushes, so a switch of the theme variant repaints it and the host recolors nothing.
+  The `FindController` property marks the middle lane from a find controller, and
   `SetDiagnostics` marks the right lane by severity. The caret line spans the full width of the strip.
 - **A source that raises `Changed` is read again only when it raises the event or the text changes.** The
   ruler keeps the bands of each track, of the find matches and of each severity between renders, so a caret
