@@ -96,9 +96,8 @@ public sealed record MarkdownRenderOptions
 	/// selection and drag-and-drop only. When <see langword="false"/>,
 	/// code blocks are passive. When <see langword="true"/>, hosts presenting content outside a tooltip
 	/// can let users select code with the mouse, drag it out, or copy it programmatically through the editor.
-	/// A host that needs keyboard copy sets <see cref="CodeBlockFocus"/>, or presents its own editor
-	/// from <c>MarkdownRenderer.CreateCodeBlockEditor</c> and makes it focusable itself, because the returned editor
-	/// is host-owned.
+	/// A host that needs keyboard copy sets <see cref="CodeBlockFocus"/>, which a standalone editor from
+	/// <c>MarkdownRenderer.CreateCodeBlockEditor</c> follows too.
 	/// </remarks>
 	public bool AllowCodeBlockSelection { get; init; }
 
