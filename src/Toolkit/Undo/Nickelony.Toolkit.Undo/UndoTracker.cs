@@ -307,8 +307,13 @@ public sealed class UndoTracker
 	/// A recorder that the ambient group does not reach passes its group to
 	/// <see cref="RecordSpanning(IUndoEntry, IReadOnlyList{UndoHistory}, UndoGroup)"/>.
 	/// </remarks>
-	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories) =>
+	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories)
+	{
+		ArgumentNullException.ThrowIfNull(entry);
+		ArgumentNullException.ThrowIfNull(histories);
+
 		RecordSpanningCore(entry, histories, group: null);
+	}
 
 	/// <summary>
 	/// Records one entry on the lists of several histories, as the overload without a group does, into a group that
@@ -335,7 +340,10 @@ public sealed class UndoTracker
 	/// </remarks>
 	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup group)
 	{
+		ArgumentNullException.ThrowIfNull(entry);
+		ArgumentNullException.ThrowIfNull(histories);
 		ArgumentNullException.ThrowIfNull(group);
+
 		RecordSpanningCore(entry, histories, group);
 	}
 
@@ -550,9 +558,6 @@ public sealed class UndoTracker
 
 	private void RecordSpanningCore(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup? group)
 	{
-		ArgumentNullException.ThrowIfNull(entry);
-		ArgumentNullException.ThrowIfNull(histories);
-
 		if (histories.Count == 0)
 			throw new ArgumentException("A spanning entry needs a history.", nameof(histories));
 
