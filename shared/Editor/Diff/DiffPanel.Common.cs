@@ -205,6 +205,10 @@ public sealed partial class DiffPanel
 	/// Whether the modified editor refuses input; a revert icon then only raises <see cref="HunkActionRequested"/>
 	/// and leaves the text alone; defaults to <see langword="false"/>.
 	/// </summary>
+	/// <remarks>
+	/// The switch applies to the input of the user and to the icon. A direct call of <see cref="RevertHunk"/> still
+	/// reverts, because a call of the host is its own decision.
+	/// </remarks>
 	public bool IsModifiedReadOnly
 	{
 		get => ModifiedEditor.IsReadOnly;
@@ -317,8 +321,15 @@ public sealed partial class DiffPanel
 	/// whose lines may still lie inside the texts.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// A call during the pause after an edit computes the diff and does nothing else, because the hunk may describe
 	/// older text.
+	/// </para>
+	/// <para>
+	/// The call writes the modified text also while <see cref="IsModifiedReadOnly"/> is set, which applies to the input
+	/// of the user and to the revert icon. A programmatic call is the decision of the host, as <see cref="StageHunk"/>
+	/// writes the original text, which no user edits.
+	/// </para>
 	/// </remarks>
 	public bool RevertHunk(DiffHunk hunk)
 	{

@@ -73,6 +73,18 @@ public abstract class DiffPanelTestsBase
 	}
 
 	[TestMethod]
+	public void RevertHunk_WhileTheModifiedSideIsReadOnly_StillRevertsForTheCallOfTheHost()
+	{
+		DiffPanel panel = CreatePanel();
+
+		panel.IsModifiedReadOnly = true;
+
+		Assert.IsTrue(panel.RevertHunk(panel.Result.Hunks[0]));
+		Assert.HasCount(1, panel.Result.Hunks);
+		Assert.IsTrue(panel.IsModifiedReadOnly);
+	}
+
+	[TestMethod]
 	public void StageHunk_CopiesTheModifiedLinesIntoTheOriginalAndRaisesOriginalTextChanged()
 	{
 		DiffPanel panel = CreatePanel();

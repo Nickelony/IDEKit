@@ -183,7 +183,8 @@ panel.Layout = DiffLayoutMode.Inline;
   guide](DocumentViewsHistoryGuide.md#reviewing-a-change) shows a change review that applies a hunk to a
   document this way.
 - **`StageHunk` and `RevertHunk` raise no `HunkActionRequested`.** When `IsModifiedReadOnly` is set, a revert icon
-  only raises the event, so the panel never rewrites text that the user cannot edit.
+  only raises the event, so the icon never rewrites text that the user cannot edit. A direct call of `RevertHunk`
+  still reverts, because a call of the host is its own decision, as `StageHunk` writes the original text.
 - **The editors scroll together.** A scroll of one editor moves the other to the line that faces its first
   visible line, by the line mapping of the diff. Lines that one side added do not push the other side out of
   step.
