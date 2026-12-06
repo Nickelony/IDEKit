@@ -54,7 +54,8 @@ public sealed class ListDropPolicy : IDropPolicy
 		ArgumentNullException.ThrowIfNull(request.Payload);
 		ArgumentNullException.ThrowIfNull(decision);
 
-		cancellationToken.ThrowIfCancellationRequested();
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromResult(TransferResult.Canceled());
 
 		if (request.Payload.Session is not { } session || request.TargetList is not { } target)
 			return Task.FromResult(TransferResult.Canceled());
@@ -82,7 +83,8 @@ public sealed class ListDropPolicy : IDropPolicy
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
 	/// What the move did; <see cref="TransferOutcome.Canceled"/> when the items are at the end
-	/// that the delta points to, or the policy refuses the move.
+	/// that the delta points to, the policy refuses the move, or <paramref name="cancellationToken"/> was canceled
+	/// before the move started.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="list"/> or <paramref name="items"/> is <see langword="null"/>.
@@ -149,7 +151,8 @@ public sealed class ListDropPolicy<T> : IDropPolicy
 		ArgumentNullException.ThrowIfNull(request.Payload);
 		ArgumentNullException.ThrowIfNull(decision);
 
-		cancellationToken.ThrowIfCancellationRequested();
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromResult(TransferResult.Canceled());
 
 		if (request.Payload.Session is not { } session || request.TargetList is not { } target)
 			return Task.FromResult(TransferResult.Canceled());
@@ -177,7 +180,8 @@ public sealed class ListDropPolicy<T> : IDropPolicy
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
 	/// What the move did; <see cref="TransferOutcome.Canceled"/> when the items are at the end
-	/// that the delta points to, or the policy refuses the move.
+	/// that the delta points to, the policy refuses the move, or <paramref name="cancellationToken"/> was canceled
+	/// before the move started.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="list"/> or <paramref name="items"/> is <see langword="null"/>.

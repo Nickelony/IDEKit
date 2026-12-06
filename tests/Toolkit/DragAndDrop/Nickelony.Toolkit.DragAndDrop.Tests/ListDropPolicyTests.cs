@@ -418,7 +418,7 @@ public sealed class ListDropPolicyTests
 	}
 
 	[TestMethod]
-	public async Task DropAsync_WithACanceledToken_ThrowsBeforeChangingTheList()
+	public async Task DropAsync_WithACanceledToken_ReportsCanceledBeforeChangingTheList()
 	{
 		List<string> list = ["a", "b", "c"];
 		ListDropPolicy policy = new();
@@ -426,7 +426,39 @@ public sealed class ListDropPolicyTests
 
 		DropDecision decision = policy.Decide(request);
 
-		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => policy.DropAsync(request, decision, new CancellationToken(canceled: true)));
+		TransferResult result = await policy.DropAsync(request, decision, new CancellationToken(canceled: true));
+
+		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
+		Assert.AreSequenceEqual(["a", "b", "c"], list);
+	}
+
+	[TestMethod]
+	public async Task DropAsync_OfThePolicyForListsOfDifferentTypes_WithACanceledToken_ReportsCanceledBeforeChangingTheList()
+	{
+		List<string> origin = ["a", "b"];
+		System.Collections.ObjectModel.ObservableCollection<string> target = ["x"];
+		ListDropPolicy<string> policy = new();
+		DropRequest request = Drop(Dragging(origin, items: "a"), target, insertIndex: 1);
+
+		DropDecision decision = policy.Decide(request);
+
+		Assert.IsTrue(decision.IsAccepted);
+
+		TransferResult result = await policy.DropAsync(request, decision, new CancellationToken(canceled: true));
+
+		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
+		Assert.AreSequenceEqual(["x"], target);
+		Assert.AreSequenceEqual(["a", "b"], origin);
+	}
+
+	[TestMethod]
+	public async Task MoveAsync_WithACanceledToken_ReportsCanceledAndLeavesTheList()
+	{
+		List<string> list = ["a", "b", "c"];
+
+		TransferResult result = await new ListDropPolicy().MoveAsync(list, ["a"], delta: 1, new CancellationToken(canceled: true));
+
+		Assert.AreEqual(TransferOutcome.Canceled, result.Outcome);
 		Assert.AreSequenceEqual(["a", "b", "c"], list);
 	}
 
