@@ -201,7 +201,7 @@ public sealed class ProjectReferenceGuardTests
 
 		(
 			"CodeKit.TextMate.{Engine}",
-			["CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.TextMate", "Toolkit.AsyncCoordination.{Engine}", "Toolkit.ColorSpaces"]
+			["CodeKit.Editor", "CodeKit.Editor.{Engine}", "CodeKit.Text", "CodeKit.TextMate", "Toolkit.AsyncCoordination.{Engine}", "Toolkit.ColorSpaces"]
 		),
 
 		(

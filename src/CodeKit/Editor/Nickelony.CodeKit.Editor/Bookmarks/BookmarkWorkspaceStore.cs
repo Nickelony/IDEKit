@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.WorkspaceState;
 
@@ -28,7 +29,7 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 	private readonly WorkspaceStateStore _workspaceState;
 	private readonly StringComparer _keyComparer;
-	private readonly ILogger? _logger;
+	private readonly ILogger _logger;
 
 	/// <param name="workspaceState">The state of the workspace whose documents the store keeps bookmarks for.</param>
 	/// <param name="logger">
@@ -42,7 +43,7 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 		_workspaceState = workspaceState;
 		_keyComparer = workspaceState.PathComparison.Comparer;
-		_logger = logger;
+		_logger = logger ?? NullLogger.Instance;
 	}
 
 	/// <inheritdoc/>
@@ -105,11 +106,11 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 				return true;
 
 			case WorkspaceStateReadOutcome.Read:
-				_logger?.LogWarning("The bookmarks state file {FileName} has an unsupported version, so no bookmarks were loaded.", FileName);
+				_logger.LogWarning("The bookmarks state file {FileName} has an unsupported version, so no bookmarks were loaded.", FileName);
 				return false;
 
 			default:
-				_logger?.LogWarning(read.Exception, "The bookmarks state file {FileName} could not be read: {Outcome}.", FileName, read.Outcome);
+				_logger.LogWarning(read.Exception, "The bookmarks state file {FileName} could not be read: {Outcome}.", FileName, read.Outcome);
 				return false;
 		}
 	}
@@ -179,14 +180,14 @@ public sealed class BookmarkWorkspaceStore : IBookmarkStore
 
 		if (unsupported)
 		{
-			_logger?.LogWarning("The bookmarks state file {FileName} has an unsupported version, so it was left as it is.", FileName);
+			_logger.LogWarning("The bookmarks state file {FileName} has an unsupported version, so it was left as it is.", FileName);
 			return false;
 		}
 
 		if (result.Outcome is WorkspaceStateWriteOutcome.Written or WorkspaceStateWriteOutcome.Unchanged)
 			return true;
 
-		_logger?.LogWarning(result.Exception, "The bookmarks state file {FileName} was not written: {Outcome}.", FileName, result.Outcome);
+		_logger.LogWarning(result.Exception, "The bookmarks state file {FileName} was not written: {Outcome}.", FileName, result.Outcome);
 
 		return false;
 	}

@@ -353,7 +353,7 @@ CodeKit editor packages, per engine (<Engine> is Wpf or Avalonia):
   CodeKit.Markdown.Avalonia             -> CodeKit.Editor.Avalonia, CodeKit.Text, CodeKit.Markdown, Toolkit.ColorSpaces, Toolkit.Theming.Avalonia, engine, Logging
   CodeKit.Chat.Wpf                      -> CodeKit.Chat, CodeKit.Markdown, CodeKit.Markdown.Wpf, engine
   CodeKit.Chat.Avalonia                 -> CodeKit.Chat, CodeKit.Markdown, CodeKit.Markdown.Avalonia, Toolkit.Theming.Avalonia, engine
-  CodeKit.TextMate.<Engine>             -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.TextMate, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, TextMateSharp, engine, Logging
+  CodeKit.TextMate.<Engine>             -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.Text, CodeKit.TextMate, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, TextMateSharp, engine, Logging
   CodeKit.Documents.Views.<Engine>      -> CodeKit.Editor, CodeKit.Editor.<Engine>, CodeKit.Documents.Views, Toolkit.AsyncCoordination, Toolkit.AsyncCoordination.<Engine>, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextDiff, Toolkit.Theming.<Engine>, Toolkit.Undo, engine
   engine: AvalonEdit for WPF, or Avalonia and Avalonia.AvaloniaEdit for Avalonia
 

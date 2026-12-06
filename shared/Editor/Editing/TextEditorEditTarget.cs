@@ -50,7 +50,7 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 	/// Because this target observes the editor only when <see cref="CaptureVersion"/> or an apply runs, a direct edit
 	/// between two reads of this member is not reflected here; call <see cref="CaptureVersion"/> to observe it.
 	/// </remarks>
-	public long Version { get; private set; }
+	internal long Version { get; private set; }
 
 	/// <inheritdoc/>
 	/// <remarks>

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Editor.Bookmarks;
@@ -15,7 +16,7 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 public sealed class BookmarkSidecarStore : IBookmarkStore
 {
 	private readonly string _sidecarExtension;
-	private readonly ILogger? _logger;
+	private readonly ILogger _logger;
 
 	/// <param name="sidecarExtension">
 	/// The extension appended to document paths, for example <c>.bookmarks</c>;
@@ -40,7 +41,7 @@ public sealed class BookmarkSidecarStore : IBookmarkStore
 		SidecarLineFile.ValidateExtension(sidecarExtension);
 
 		_sidecarExtension = sidecarExtension;
-		_logger = logger;
+		_logger = logger ?? NullLogger.Instance;
 	}
 
 	/// <inheritdoc/>

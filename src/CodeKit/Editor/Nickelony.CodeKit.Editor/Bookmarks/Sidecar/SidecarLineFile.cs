@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.Toolkit.AtomicFiles;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -46,6 +47,8 @@ internal static class SidecarLineFile
 	{
 		ValidateExtension(sidecarExtension);
 
+		logger ??= NullLogger.Instance;
+
 		if (string.IsNullOrWhiteSpace(filePath) || Path.EndsInDirectorySeparator(filePath))
 			return false;
 
@@ -68,7 +71,7 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
-			logger?.LogWarning(exception, "The bookmarks sidecar {SidecarPath} could not be deleted, so the save failed.", sidecarPath);
+			logger.LogWarning(exception, "The bookmarks sidecar {SidecarPath} could not be deleted, so the save failed.", sidecarPath);
 			return false;
 		}
 	}
@@ -81,7 +84,7 @@ internal static class SidecarLineFile
 	/// A staged file that the writer kept holds the only copy of lines that stay in memory and that the next
 	/// save writes again, so it is deleted and does not stay in the folder of the document.
 	/// </remarks>
-	private static bool TryReplaceSidecar(string sidecarPath, IReadOnlyList<int> orderedLineNumbers, ISidecarFileSystem fileSystem, ILogger? logger)
+	private static bool TryReplaceSidecar(string sidecarPath, IReadOnlyList<int> orderedLineNumbers, ISidecarFileSystem fileSystem, ILogger logger)
 	{
 		try
 		{
@@ -90,7 +93,7 @@ internal static class SidecarLineFile
 			if (result.Outcome is AtomicWriteOutcome.Written)
 				return true;
 
-			logger?.LogWarning(result.Exception, "The bookmarks sidecar {SidecarPath} was not written: {Outcome}.", sidecarPath, result.Outcome);
+			logger.LogWarning(result.Exception, "The bookmarks sidecar {SidecarPath} was not written: {Outcome}.", sidecarPath, result.Outcome);
 
 			if (result.StagedFilePath is { } stagedPath)
 				fileSystem.Delete(stagedPath);
@@ -99,7 +102,7 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
-			logger?.LogWarning(exception, "The bookmarks sidecar {SidecarPath} could not be written.", sidecarPath);
+			logger.LogWarning(exception, "The bookmarks sidecar {SidecarPath} could not be written.", sidecarPath);
 			return false;
 		}
 	}
@@ -144,6 +147,8 @@ internal static class SidecarLineFile
 	{
 		ValidateExtension(sidecarExtension);
 
+		logger ??= NullLogger.Instance;
+
 		lineNumbers = [];
 
 		if (string.IsNullOrWhiteSpace(filePath) || Path.EndsInDirectorySeparator(filePath))
@@ -156,7 +161,7 @@ internal static class SidecarLineFile
 			if (!fileSystem.DirectoryExists(sidecarPath))
 				return true;
 
-			logger?.LogWarning("A folder occupies the bookmarks sidecar path {SidecarPath}, so no bookmarks were loaded.", sidecarPath);
+			logger.LogWarning("A folder occupies the bookmarks sidecar path {SidecarPath}, so no bookmarks were loaded.", sidecarPath);
 			return false;
 		}
 
@@ -169,7 +174,7 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
-			logger?.LogWarning(exception, "The bookmarks sidecar {SidecarPath} could not be read.", sidecarPath);
+			logger.LogWarning(exception, "The bookmarks sidecar {SidecarPath} could not be read.", sidecarPath);
 			return false;
 		}
 
@@ -223,6 +228,8 @@ internal static class SidecarLineFile
 	{
 		ValidateExtension(sidecarExtension);
 
+		logger ??= NullLogger.Instance;
+
 		if (
 			string.IsNullOrWhiteSpace(oldFilePath)
 			|| Path.EndsInDirectorySeparator(oldFilePath)
@@ -245,7 +252,7 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
-			logger?.LogWarning(exception, "The bookmarks sidecar of {OldFilePath} could not be moved to {NewFilePath}.", oldFilePath, newFilePath);
+			logger.LogWarning(exception, "The bookmarks sidecar of {OldFilePath} could not be moved to {NewFilePath}.", oldFilePath, newFilePath);
 			return false;
 		}
 
@@ -273,7 +280,7 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
-			logger?.LogWarning(exception, "The bookmarks sidecar of {OldFilePath} could not be moved to {NewFilePath}.", oldFilePath, newFilePath);
+			logger.LogWarning(exception, "The bookmarks sidecar of {OldFilePath} could not be moved to {NewFilePath}.", oldFilePath, newFilePath);
 			return false;
 		}
 
@@ -288,7 +295,7 @@ internal static class SidecarLineFile
 		IReadOnlyList<int> lineNumbers,
 		string sidecarExtension,
 		ISidecarFileSystem fileSystem,
-		ILogger? logger
+		ILogger logger
 	)
 	{
 		if (!SaveWithFileSystem(filePath: newFilePath, lineNumbers, sidecarExtension, fileSystem, logger))
@@ -301,7 +308,7 @@ internal static class SidecarLineFile
 		}
 		catch (Exception exception) when (IsRecoverableFileError(exception))
 		{
-			logger?.LogWarning(exception, "The old bookmarks sidecar {SidecarPath} could not be deleted after its numbers were copied.", oldSidecarPath);
+			logger.LogWarning(exception, "The old bookmarks sidecar {SidecarPath} could not be deleted after its numbers were copied.", oldSidecarPath);
 			return false;
 		}
 	}
