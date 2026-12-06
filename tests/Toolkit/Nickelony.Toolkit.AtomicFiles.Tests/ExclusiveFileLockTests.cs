@@ -42,6 +42,19 @@ public sealed class ExclusiveFileLockTests
 	}
 
 	[TestMethod]
+	public void Acquire_WhileHeldByAHolderThatWroteNoData_ReportsNoHolderDataAndNotAnEmptyValue()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("project.lock");
+
+		using ExclusiveFileLock held = ExclusiveFileLock.Acquire(path).Lock!;
+		ExclusiveFileLockResult second = ExclusiveFileLock.Acquire(path, "holder-two"u8);
+
+		Assert.AreEqual(ExclusiveFileLockOutcome.HeldByOther, second.Outcome);
+		Assert.IsNull(second.HolderData);
+	}
+
+	[TestMethod]
 	public void Acquire_WhileHeld_LeavesTheLockFileToItsHolder()
 	{
 		using var temp = new TemporaryFolder();

@@ -70,7 +70,7 @@ public sealed class AtomicFolderReplacer
 		string destination = Path.GetFullPath(request.DestinationFolderPath);
 		string backup = request.BackupFolderPath is { } named ? Path.GetFullPath(named) : SiblingPath(destination, "old");
 
-		if (string.Equals(staged, destination, StringComparison.OrdinalIgnoreCase))
+		if (string.Equals(staged, destination, _primitives.PathComparison))
 			throw new ArgumentException("The staged folder and the destination are the same folder.", nameof(request));
 
 		if (cancellationToken.IsCancellationRequested)
