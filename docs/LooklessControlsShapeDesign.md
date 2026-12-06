@@ -46,7 +46,8 @@ diverge.
   writes its own, and the same guard compares their key sets.
 - **An engine-only key stands in the branch of its engine.** The key holder declares a key that one engine alone
   reads in the branch of that engine, such as the keyed styles of WPF and the style classes of Avalonia. The guard
-  fails any other key or part that one engine lacks.
+  fails any other key or part that one engine lacks, unless a row of its host-defined list names the engine that leaves
+  a key to a host (section 5.3).
 - **Behavior touches a part only after `AttachParts`.** A presenter that opens a popup calls `ApplyTemplate` on its
   control once the popup shows it, because an Avalonia control gets its template on attach, and it skips the behavior of a
   part that the template lacks.
@@ -184,20 +185,25 @@ this section.
 - **A key that one engine defines and the other leaves to a host is a row of its own list, which names the engine that
   leaves it.** The hover of a completion row (`CompletionPresenterRowBackgroundHover`) and of a row of the change review
   panel (`ChangeReviewPanelListRowBackgroundHover`) are transparent in WPF, because the row templates draw no hover, and
-  have no value in Avalonia. A style setter of Avalonia that reads a key without a value writes a null brush over the
-  hover or pressed look that Fluent and Simple draw, so such a key is never defined as `Transparent` to be safe, and no
-  style reads it unconditionally. The control sets a pseudo-class on itself, `:row-hover` for a row and
-  `:pressed-background` and `:pressed-foreground` for a pressed button, only while the key resolves for its actual
-  theme variant, and the style that reads the key selects that pseudo-class, so the look of the platform theme stays
-  until a host defines the key and the key then wins over it. The control refreshes the pseudo-classes when it enters
-  the visual tree, when its theme variant changes and when its resources change, so a host that defines or removes the
-  key while the control shows is followed, also when it swaps resource dictionaries and changes no variant. WPF needs no
-  gate: a `DynamicResource` setter whose key does not resolve sets nothing, so a second trigger placed after the hover
-  trigger, such as the `IsPressed` trigger that reads the pressed pair, leaves the hover pair showing until a host defines
-  the pressed keys. The guard reads the rows as `{engine that leaves the key}: {package}: {key}`, so a key that the
-  other engine starts to define, a row that names the wrong engine and a row that matches nothing all fail. The pressed
-  pair is no such key, because neither engine defines it, and stays in the list of undefined keys. The [theming
-  guide](ThemingGuide.md#the-packages-that-hold-a-lookless-control) tells a host which keys it defines.
+  have no value in Avalonia. The [theming guide](ThemingGuide.md#the-packages-that-hold-a-lookless-control) tells a host
+  which keys it defines.
+- **An Avalonia style never reads a key without a value unconditionally.** A setter that reads such a key writes a null
+  brush over the hover or pressed look that Fluent and Simple draw, so the theme gives the key no value, and never
+  `Transparent` to be safe.
+- **The control sets a pseudo-class while the key resolves, and the style that reads the key selects it.** The change
+  review panel sets `:row-hover` for a row and `:pressed-background` and `:pressed-foreground` for a pressed button on
+  itself, and the completion popup sets `:row-hover` on its list. The key resolves for the actual theme variant. The
+  look of the platform theme stays until a host defines the key, and the key then wins over it.
+- **The pseudo-classes refresh when the control enters the visual tree, when its theme variant changes and when its
+  resources change.** A host that defines or removes the key while the control shows is followed, also when it swaps
+  resource dictionaries and changes no variant.
+- **WPF needs no gate.** A `DynamicResource` setter whose key does not resolve sets nothing, so a second trigger placed
+  after the hover trigger, such as the `IsPressed` trigger that reads the pressed pair, leaves the hover pair showing
+  until a host defines the pressed keys.
+- **The guard reads the rows as `{engine that leaves the key}: {package}: {key}`.** A key that the other engine starts
+  to define, a row that names the wrong engine and a row that matches nothing all fail.
+- **The pressed pair of the review panel buttons is no such key.** Neither engine defines it, so it stays in the list
+  of undefined keys.
 - **A pen is two keys.** `...Brush` and `...Thickness` build the pen on the drawn surface, which keeps a dash
   pattern that the look does not change in code. The current-line pen of the editor is
   `EditorSurfaceCurrentLineOutlineBrush` and `EditorSurfaceCurrentLineOutlineThickness`.
