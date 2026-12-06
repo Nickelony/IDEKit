@@ -16,7 +16,7 @@ namespace Nickelony.Toolkit.MessageBox.Wpf.Tests;
 
 /// <summary>
 /// Verifies what the content of a message box tells assistive technology, from one source for both toolkits: a pane that is
-/// named by its message, and that holds the peers of its buttons.
+/// named by its message, and that holds the peers of its buttons and of the input of a prompt.
 /// </summary>
 [STATestClass]
 public sealed class MessageBoxContentAutomationTests
@@ -53,6 +53,41 @@ public sealed class MessageBoxContentAutomationTests
 
 			Assert.IsTrue(names.Contains("Yes"), "The Yes button is reachable under the box.");
 			Assert.IsTrue(names.Contains("No"), "The No button is reachable under the box.");
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void ThePrompt_HoldsThePeerOfItsTextField_UnderTheBox()
+	{
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
+
+		try
+		{
+			_ = MessageBoxPresenterTestHelpers.PresentPromptAsync(
+				owner,
+				MessageBoxPresentationOptions.Default with
+				{
+					Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
+				},
+				MessageBoxPromptOptions.Default,
+				out MessageBoxContent content
+			);
+
+#if AVALONIA
+			AutomationPeer peer = ControlAutomationPeer.CreatePeerForElement(content);
+#else
+			AutomationPeer peer = UIElementAutomationPeer.CreatePeerForElement(content);
+#endif // AVALONIA
+
+			Assert.AreEqual(AutomationControlType.Pane, peer.GetAutomationControlType());
+			Assert.IsTrue(
+				Descendants(peer).Any(descendant => descendant.GetAutomationControlType() == AutomationControlType.Edit),
+				"The text field of the prompt is reachable under the box."
+			);
 		}
 		finally
 		{
