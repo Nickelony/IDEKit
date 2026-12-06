@@ -44,18 +44,18 @@ internal sealed class OperationGate
 	private readonly object _syncRoot;
 	private readonly DocumentTracker _tracker;
 	private readonly StopGate<OperationLease> _stopGate;
-	private readonly object _owner;
 
 	/// <param name="syncRoot">The store's lock, which also orders the stop gate and the tracker.</param>
 	/// <param name="tracker">The tracker of the documents and the reservations.</param>
-	/// <param name="stopGate">The store's stop gate, which tracks the admitted operations.</param>
-	/// <param name="owner">The store, named by the exception that rejects an operation after a stop began.</param>
-	internal OperationGate(object syncRoot, DocumentTracker tracker, StopGate<OperationLease> stopGate, object owner)
+	/// <param name="stopGate">
+	/// The store's stop gate, which tracks the admitted operations and names the store in the exception that rejects an
+	/// operation after a stop began.
+	/// </param>
+	internal OperationGate(object syncRoot, DocumentTracker tracker, StopGate<OperationLease> stopGate)
 	{
 		_syncRoot = syncRoot;
 		_tracker = tracker;
 		_stopGate = stopGate;
-		_owner = owner;
 	}
 
 	/// <summary>
@@ -99,7 +99,7 @@ internal sealed class OperationGate
 
 		lock (_syncRoot)
 		{
-			_stopGate.ThrowIfStopping(_owner);
+			_stopGate.ThrowIfStopping();
 
 			if (!_tracker.TryGetDocument(identity.DocumentUri, out LogicalDocument? document))
 				return OperationBeginResult.NotFound();
@@ -144,7 +144,7 @@ internal sealed class OperationGate
 			}
 
 			OperationLease operation = new(document.DiskOperationGate);
-			_stopGate.Admit(operation, _owner);
+			_stopGate.Admit(operation);
 
 			return OperationBeginResult.Gated(document, capturedSnapshot, operation);
 		}
@@ -155,7 +155,7 @@ internal sealed class OperationGate
 
 	/// <summary>Throws when the store began stopping; the caller holds the store's lock.</summary>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal void ThrowIfStopping() => _stopGate.ThrowIfStopping(_owner);
+	internal void ThrowIfStopping() => _stopGate.ThrowIfStopping();
 
 	/// <summary>Throws when the store began stopping; takes the store's lock for the check.</summary>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
@@ -179,7 +179,7 @@ internal sealed class OperationGate
 	{
 		OperationLease operation = new(gates);
 
-		_stopGate.Admit(operation, _owner);
+		_stopGate.Admit(operation);
 
 		return operation;
 	}

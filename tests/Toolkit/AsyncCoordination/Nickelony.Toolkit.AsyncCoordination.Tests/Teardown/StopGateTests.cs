@@ -14,7 +14,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void Admit_TracksTheOperationUntilItCompletes()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		Task operation = NewOperation();
 		IReadOnlyList<Task> inFlight;
@@ -31,14 +31,14 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void Complete_RemovesTheOperationFromTheStopSnapshot()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		Task operation = Task.CompletedTask;
 		IReadOnlyList<Task> inFlight;
 
 		lock (_syncRoot)
 		{
-			gate.Admit(operation, owner: this);
+			gate.Admit(operation);
 			gate.Complete(operation);
 			BeginStop(gate, out inFlight);
 		}
@@ -49,14 +49,14 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void Admit_AfterTheStopBegan_ThrowsNamingTheOwnerAndTracksNothing()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 		IReadOnlyList<Task> inFlight;
 
 		lock (_syncRoot)
 		{
 			BeginStop(gate, out _);
 
-			ObjectDisposedException exception = Assert.ThrowsExactly<ObjectDisposedException>(() => gate.Admit(Task.CompletedTask, owner: this));
+			ObjectDisposedException exception = Assert.ThrowsExactly<ObjectDisposedException>(() => gate.Admit(Task.CompletedTask));
 
 			Assert.Contains(nameof(StopGateTests), exception.ObjectName ?? string.Empty);
 
@@ -69,7 +69,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_WhenTheBuilderRequestsAStop_ThrowsInsteadOfStartingASecondStop()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		lock (_syncRoot)
 		{
@@ -93,7 +93,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_FirstCall_BeginsTheStopWithNoOperationsInFlight()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		lock (_syncRoot)
 		{
@@ -110,7 +110,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_FirstCall_BuildsTheStopTaskFromTheInFlightOperationsAndMemoizesIt()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		Task operation = NewOperation();
 		Task stopTask = Task.FromResult(1);
@@ -133,7 +133,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_SecondCall_ReturnsTheFirstStopTaskAndDoesNotRunTheBuilder()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 		Task stopTask = NewOperation();
 
 		lock (_syncRoot)
@@ -152,7 +152,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_WhenTheBuilderThrows_RethrowsKeepsRefusingOperationsAndMemoizesTheFailure()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 		var failure = new FormatException("builder failed");
 
 		lock (_syncRoot)
@@ -161,7 +161,7 @@ public sealed class StopGateTests
 
 			Assert.AreSame(failure, thrown);
 			Assert.IsTrue(gate.IsStopping);
-			Assert.ThrowsExactly<ObjectDisposedException>(() => gate.Admit(NewOperation(), owner: this));
+			Assert.ThrowsExactly<ObjectDisposedException>(() => gate.Admit(NewOperation()));
 
 			Assert.IsFalse(gate.TryStop(_ => Task.CompletedTask, out Task memoized));
 			Assert.IsTrue(memoized.IsFaulted);
@@ -172,7 +172,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_WhenTheBuilderReturnsNull_ThrowsAndMemoizesTheFailure()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		lock (_syncRoot)
 		{
@@ -186,14 +186,14 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_FromTheFlowOfAnOperationInFlight_ThrowsAndRunsNoBuilder()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 		Task operation = NewOperation();
 
 		Task.Run(() =>
 			{
 				lock (_syncRoot)
 				{
-					gate.Admit(operation, owner: this);
+					gate.Admit(operation);
 
 					Assert.ThrowsExactly<InvalidOperationException>(() =>
 						gate.TryStop(operations => CountBuild(operations, Task.CompletedTask), out _)
@@ -220,7 +220,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_WithoutTheOwnersLock_ThrowsAndRunsNoBuilder()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		Assert.ThrowsExactly<InvalidOperationException>(() => gate.TryStop(operations => CountBuild(operations, Task.CompletedTask), out _));
 
@@ -230,28 +230,28 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void ThrowIfStopping_BeforeTheStop_DoesNothing()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		lock (_syncRoot)
-			gate.ThrowIfStopping(this);
+			gate.ThrowIfStopping();
 	}
 
 	[TestMethod]
 	public void ThrowIfStopping_AfterTheStopBegan_Throws()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		lock (_syncRoot)
 		{
 			BeginStop(gate, out _);
-			Assert.ThrowsExactly<ObjectDisposedException>(() => gate.ThrowIfStopping(this));
+			Assert.ThrowsExactly<ObjectDisposedException>(() => gate.ThrowIfStopping());
 		}
 	}
 
 	[TestMethod]
 	public void TryStop_FromAFlowThatTheOperationStarted_Throws()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		Task operation = NewOperation();
 		InvalidOperationException? thrown = null;
@@ -259,7 +259,7 @@ public sealed class StopGateTests
 		Task.Run(async () =>
 			{
 				lock (_syncRoot)
-					gate.Admit(operation, owner: this);
+					gate.Admit(operation);
 
 				// The mark follows the continuation and the work the operation hands to the thread pool.
 				await Task.Yield();
@@ -274,14 +274,14 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_FromTheFlowOfAnOperationInFlightAfterTheStopBegan_StillThrows()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		Task operation = NewOperation();
 
 		Action insideOperation = Task.Run(() =>
 			{
 				lock (_syncRoot)
-					gate.Admit(operation, owner: this);
+					gate.Admit(operation);
 
 				return gate.Carry(() =>
 				{
@@ -305,7 +305,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_AfterTheOperationCompleted_BeginsTheStopFromItsFlow()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		Task operation = NewOperation();
 		bool began = false;
@@ -314,7 +314,7 @@ public sealed class StopGateTests
 			{
 				lock (_syncRoot)
 				{
-					gate.Admit(operation, owner: this);
+					gate.Admit(operation);
 					gate.Complete(operation);
 
 					began = BeginStop(gate, out _);
@@ -329,7 +329,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_WhenOnlyTheOuterOperationRemainsInFlight_Throws()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		Task outer = NewOperation();
 		Task inner = NewOperation();
@@ -338,8 +338,8 @@ public sealed class StopGateTests
 			{
 				lock (_syncRoot)
 				{
-					gate.Admit(outer, owner: this);
-					gate.Admit(inner, owner: this);
+					gate.Admit(outer);
+					gate.Admit(inner);
 
 					gate.Complete(inner);
 
@@ -353,7 +353,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public async Task TryStop_FromTheCallerOfTheAdmittingMethod_BeginsTheStopWhileTheOperationRuns()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		Task operation = NewOperation();
 		IReadOnlyList<Task> inFlight;
@@ -369,15 +369,15 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void TryStop_ForAnOperationOfAnotherGate_BeginsTheStop()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 		object otherSyncRoot = new();
-		var otherGate = new StopGate<Task>(otherSyncRoot);
+		var otherGate = new StopGate<Task>(otherSyncRoot, owner: this);
 		bool began = false;
 
 		Task.Run(() =>
 			{
 				lock (_syncRoot)
-					gate.Admit(NewOperation(), owner: this);
+					gate.Admit(NewOperation());
 
 				lock (otherSyncRoot)
 					began = BeginStop(otherGate, out _);
@@ -391,14 +391,14 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void Carry_WhenTheCallingFlowIsInsideNoOperation_ReturnsTheActionItself()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 		Assert.AreSame(DoNothing, gate.Carry(DoNothing));
 	}
 
 	[TestMethod]
 	public void Carry_OnAThreadThatDoesNotFlowTheContext_RestoresTheMarkOnlyForTheAction()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		Task operation = NewOperation();
 
@@ -408,7 +408,7 @@ public sealed class StopGateTests
 		Action carried = Task.Run(() =>
 			{
 				lock (_syncRoot)
-					gate.Admit(operation, owner: this);
+					gate.Admit(operation);
 
 				return gate.Carry(() => inside = TryStopFromThisFlow(gate));
 			})
@@ -434,7 +434,7 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void Carry_InsideAnotherOperationsFlow_RestoresThatOperationsMarkAfterTheAction()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
 		Task carriedOperation = NewOperation();
 		Task flowOperation = NewOperation();
@@ -445,7 +445,7 @@ public sealed class StopGateTests
 		Action carried = Task.Run(() =>
 			{
 				lock (_syncRoot)
-					gate.Admit(carriedOperation, owner: this);
+					gate.Admit(carriedOperation);
 
 				return gate.Carry(() => inside = TryStopFromThisFlow(gate));
 			})
@@ -455,7 +455,7 @@ public sealed class StopGateTests
 		Task.Run(() =>
 			{
 				lock (_syncRoot)
-					gate.Admit(flowOperation, owner: this);
+					gate.Admit(flowOperation);
 
 				carried();
 				after = TryStopFromThisFlow(gate);
@@ -471,12 +471,12 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void StateMembers_WithoutTheOwnersLock_Throw()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 		Task operation = NewOperation();
 
 		Assert.ThrowsExactly<InvalidOperationException>(() => _ = gate.IsStopping);
-		Assert.ThrowsExactly<InvalidOperationException>(() => gate.ThrowIfStopping(this));
-		Assert.ThrowsExactly<InvalidOperationException>(() => gate.Admit(operation, owner: this));
+		Assert.ThrowsExactly<InvalidOperationException>(() => gate.ThrowIfStopping());
+		Assert.ThrowsExactly<InvalidOperationException>(() => gate.Admit(operation));
 		Assert.ThrowsExactly<InvalidOperationException>(() => gate.Complete(operation));
 		Assert.ThrowsExactly<InvalidOperationException>(() => gate.TryStop(static _ => Task.CompletedTask, out _));
 	}
@@ -484,9 +484,9 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void Admit_WithoutTheOwnersLock_TracksNothing()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => gate.Admit(NewOperation(), owner: this));
+		Assert.ThrowsExactly<InvalidOperationException>(() => gate.Admit(NewOperation()));
 
 		IReadOnlyList<Task> inFlight;
 
@@ -499,17 +499,16 @@ public sealed class StopGateTests
 	[TestMethod]
 	public void PublicMembers_GivenNull_ThrowArgumentNullException()
 	{
-		var gate = new StopGate<Task>(_syncRoot);
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new StopGate<Task>(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new StopGate<Task>(null!, owner: this));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new StopGate<Task>(_syncRoot, owner: null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => gate.Carry(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => gate.TryStop(null!, out _));
 
 		lock (_syncRoot)
 		{
-			Assert.ThrowsExactly<ArgumentNullException>(() => gate.ThrowIfStopping(null!));
-			Assert.ThrowsExactly<ArgumentNullException>(() => gate.Admit(null!, owner: this));
-			Assert.ThrowsExactly<ArgumentNullException>(() => gate.Admit(NewOperation(), owner: null!));
+			Assert.ThrowsExactly<ArgumentNullException>(() => gate.Admit(null!));
 			Assert.ThrowsExactly<ArgumentNullException>(() => gate.Complete(null!));
 		}
 	}
@@ -520,7 +519,7 @@ public sealed class StopGateTests
 		Task.Run(() =>
 			{
 				lock (_syncRoot)
-					gate.Admit(operation, owner: this);
+					gate.Admit(operation);
 			})
 			.GetAwaiter()
 			.GetResult();
@@ -529,7 +528,7 @@ public sealed class StopGateTests
 	private async Task AdmitInAnAsyncMethod(StopGate<Task> gate, Task operation)
 	{
 		lock (_syncRoot)
-			gate.Admit(operation, owner: this);
+			gate.Admit(operation);
 
 		await Task.Yield();
 	}

@@ -143,7 +143,7 @@ operations completed.
 private readonly object _sync = new();
 private readonly StopGate<Operation> _gate;
 
-// In the constructor: _gate = new StopGate<Operation>(_sync);
+// In the constructor: _gate = new StopGate<Operation>(_sync, owner: this);
 
 Task StopAsync()
 {
@@ -161,8 +161,8 @@ Task StopAsync()
 - **The gate has no lock of its own.** The owner passes the lock that orders its other state, and every member
   except `Carry` throws `InvalidOperationException` unless the caller holds it, so admitting an operation,
   changing other state and checking for a stop are one atomic step.
-- **`Admit` refuses an operation once the stop began.** It throws `ObjectDisposedException`, as `ThrowIfStopping`
-  does, so a caller that already acquired a resource for the operation checks earlier in the same critical
+- **`Admit` refuses an operation once the stop began.** It throws `ObjectDisposedException` that names the owner of
+  the gate, as `ThrowIfStopping` does, so a caller that already acquired a resource for the operation checks earlier in the same critical
   section. `Complete` stops tracking an operation that finished.
 - **`TryStop` begins the stop once and memoizes its task.** It returns `true` for the call that began the stop and
   `false` with the memoized task for every later call. The builder receives the operations in flight and runs at

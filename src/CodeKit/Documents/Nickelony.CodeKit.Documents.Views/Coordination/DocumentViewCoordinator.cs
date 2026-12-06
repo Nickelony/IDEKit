@@ -78,7 +78,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 
 		// The one lock that orders the stop gate and the view tracker.
 		object stateLock = new();
-		StopGate<Task> stopGate = new(stateLock);
+		StopGate<Task> stopGate = new(stateLock, owner: this);
 
 		// A dispatcher that queues the action to a thread of its own may not flow the execution context, so
 		// the action carries the mark that tells a stop requested from inside it from one outside. A view that
@@ -96,7 +96,6 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		);
 
 		_views = new ViewTracker(
-			owner: this,
 			syncRoot: stateLock,
 			stopGate,
 			options: _store.Options,
@@ -118,7 +117,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			post: action => dispatcher.Post(action)
 		);
 
-		_operations = new CoordinatorOperationRunner(owner: this, syncRoot: stateLock, stopGate, attachedChanges: _attachedChanges);
+		_operations = new CoordinatorOperationRunner(syncRoot: stateLock, stopGate, attachedChanges: _attachedChanges);
 		_teardown = new CoordinatorTeardown(syncRoot: stateLock, lifetime, stopGate, views: _views, dispatch, attachedChanges: _attachedChanges);
 
 		_destroy = new DestroyOperationRunner(

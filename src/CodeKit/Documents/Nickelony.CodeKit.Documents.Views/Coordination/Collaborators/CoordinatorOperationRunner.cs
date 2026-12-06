@@ -13,15 +13,13 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </remarks>
 internal sealed class CoordinatorOperationRunner
 {
-	private readonly object _owner;
 	private readonly object _syncRoot;
 
 	private readonly StopGate<Task> _stopGate;
 	private readonly AttachedDocumentChangeForwarder _attachedChanges;
 
-	internal CoordinatorOperationRunner(object owner, object syncRoot, StopGate<Task> stopGate, AttachedDocumentChangeForwarder attachedChanges)
+	internal CoordinatorOperationRunner(object syncRoot, StopGate<Task> stopGate, AttachedDocumentChangeForwarder attachedChanges)
 	{
-		_owner = owner;
 		_syncRoot = syncRoot;
 		_stopGate = stopGate;
 		_attachedChanges = attachedChanges;
@@ -41,7 +39,7 @@ internal sealed class CoordinatorOperationRunner
 		TaskCompletionSource operation = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		lock (_syncRoot)
-			_stopGate.Admit(operation.Task, owner: _owner);
+			_stopGate.Admit(operation.Task);
 
 		try
 		{

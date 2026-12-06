@@ -22,8 +22,8 @@ internal class StoreTestHost
 	{
 		Options = new DocumentStoreOptions { IdentityPolicy = identityPolicy };
 		Tracker = new DocumentTracker(SyncRoot, Options);
-		Gate = new StopGate<OperationLease>(SyncRoot);
-		OperationGate = new OperationGate(SyncRoot, Tracker, stopGate: Gate, owner: this);
+		Gate = new StopGate<OperationLease>(SyncRoot, owner: this);
+		OperationGate = new OperationGate(SyncRoot, Tracker, stopGate: Gate);
 	}
 
 	internal object SyncRoot { get; } = new();

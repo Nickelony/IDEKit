@@ -82,12 +82,12 @@ Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.RejectedByCurrentSta
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Superseded = 3 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
 Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome.Unknown = 0 -> Nickelony.Toolkit.AsyncCoordination.Requests.RequestOutcome
 Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>
-Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.Admit(TOperation! operation, object! owner) -> void
+Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.Admit(TOperation! operation) -> void
 Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.Carry(System.Action! action) -> System.Action!
 Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.Complete(TOperation! operation) -> void
 Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.IsStopping.get -> bool
-Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.StopGate(object! syncRoot) -> void
-Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.ThrowIfStopping(object! owner) -> void
+Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.StopGate(object! syncRoot, object! owner) -> void
+Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.ThrowIfStopping() -> void
 Nickelony.Toolkit.AsyncCoordination.Teardown.StopGate<TOperation>.TryStop(System.Func<System.Collections.Generic.IReadOnlyList<TOperation!>!, System.Threading.Tasks.Task!>! createStopTask, out System.Threading.Tasks.Task! stopTask) -> bool
 Nickelony.Toolkit.AsyncCoordination.Threading.CrossProcessGate
 Nickelony.Toolkit.AsyncCoordination.Threading.CrossProcessGate.CrossProcessGate(string! name) -> void

@@ -57,9 +57,9 @@ public sealed class DocumentStore : IDocumentStore
 		StoreLifetime lifetime = new();
 		StampedFileWorker io = new(fileSystem, lifetime);
 		DocumentTracker tracker = new(_stateLock, Options);
-		StopGate<OperationLease> stopGate = new(_stateLock);
+		StopGate<OperationLease> stopGate = new(_stateLock, owner: this);
 
-		_operationGate = new OperationGate(syncRoot: _stateLock, tracker, stopGate, owner: this);
+		_operationGate = new OperationGate(syncRoot: _stateLock, tracker, stopGate);
 		AdmittedOperationRunner runner = new(_operationGate, lifetime);
 
 		_opener = new DocumentOpener(syncRoot: _stateLock, tracker, operationGate: _operationGate, fileSystem, lifetime, TestHooks);
