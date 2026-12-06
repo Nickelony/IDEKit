@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.Toolkit.ColorPicker;
@@ -18,7 +19,7 @@ namespace Nickelony.Toolkit.ColorPicker;
 /// </remarks>
 public sealed class ColorPalette
 {
-	private ArgbColor?[] _slots;
+	private ReadOnlyCollection<ArgbColor?> _slots;
 
 	/// <summary>
 	/// Creates a palette that copies the slots, so a later change to the source does not reach the palette.
@@ -39,7 +40,9 @@ public sealed class ColorPalette
 		Name = name;
 		IsEditable = isEditable;
 
-		_slots = [.. slots];
+		ArgbColor?[] copy = [.. slots];
+
+		_slots = Array.AsReadOnly(copy);
 	}
 
 	/// <summary>Raised after a slot or the whole list changed.</summary>
@@ -55,6 +58,9 @@ public sealed class ColorPalette
 	/// The slots in order, where <see langword="null"/> is an empty slot; a later change gives a new list and leaves
 	/// this one as it was.
 	/// </summary>
+	/// <remarks>
+	/// The list is read-only all the way down: a cast of it reaches no storage that the palette uses.
+	/// </remarks>
 	public IReadOnlyList<ArgbColor?> Slots => _slots;
 
 	/// <summary>Replaces the color of one slot.</summary>
@@ -66,14 +72,14 @@ public sealed class ColorPalette
 	public void SetSlot(int index, ArgbColor? color)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegative(index);
-		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _slots.Length);
+		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _slots.Count);
 
 		if (_slots[index] == color)
 			return;
 
 		ArgbColor?[] changed = [.. _slots];
 		changed[index] = color;
-		_slots = changed;
+		_slots = Array.AsReadOnly(changed);
 
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
@@ -90,7 +96,7 @@ public sealed class ColorPalette
 		if (replaced.SequenceEqual(_slots))
 			return;
 
-		_slots = replaced;
+		_slots = Array.AsReadOnly(replaced);
 
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
