@@ -79,8 +79,9 @@ public enum DocumentCloseOutcome
 public sealed record DocumentCloseResult(DocumentCloseOutcome Outcome, DocumentRequestIdentity RequestedIdentity, DocumentSnapshot? Snapshot)
 {
 	/// <summary>
-	/// Whether the operation succeeded: the store stopped tracking the document (<see cref="DocumentCloseOutcome.Closed"/>),
-	/// and the snapshot holds the state immediately before the removal.
+	/// Whether the operation succeeded: the store stopped
+	/// tracking the document (<see cref="DocumentCloseOutcome.Closed"/>), and the snapshot holds the state immediately
+	/// before the removal.
 	/// </summary>
 	[MemberNotNullWhen(true, nameof(Snapshot))]
 	public bool Succeeded => Outcome == DocumentCloseOutcome.Closed;

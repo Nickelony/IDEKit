@@ -62,6 +62,8 @@ public sealed record DocumentFolderDeleteResult(
 	DocumentOperationFailure? Failure = null
 )
 {
-	/// <summary>Whether the operation succeeded: the folder was deleted (<see cref="DocumentFolderDeleteOutcome.Deleted"/>).</summary>
+	/// <summary>
+	/// Whether the operation succeeded: the folder was deleted (<see cref="DocumentFolderDeleteOutcome.Deleted"/>).
+	/// </summary>
 	public bool Succeeded => Outcome == DocumentFolderDeleteOutcome.Deleted;
 }
