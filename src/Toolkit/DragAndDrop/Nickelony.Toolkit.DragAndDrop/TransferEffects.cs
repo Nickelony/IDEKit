@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.DragAndDrop;
 /// </summary>
 /// <remarks>
 /// The adapters hand exactly one flag back to the operating system, because the system applies its own modifier rules
-/// to a set of several.
+/// to a set of several. The set mirrors the three effects of the operating system and is closed.
 /// </remarks>
 [Flags]
 public enum TransferEffects

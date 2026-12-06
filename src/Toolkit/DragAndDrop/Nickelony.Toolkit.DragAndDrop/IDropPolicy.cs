@@ -6,7 +6,8 @@ namespace Nickelony.Toolkit.DragAndDrop;
 /// <remarks>
 /// A target accepts the items of a source of another item type by reading
 /// the payload with <see cref="DragPayload.TryGetItems{TSource}"/> and doing the work itself, which also covers a copy
-/// that remaps ids. The coordinator refuses a drop on a dragged item or inside one before it asks.
+/// that remaps ids. The coordinator refuses a drop on a dragged item or inside one before it asks. Members added
+/// after 1.0 arrive as default interface members, so a policy that the host wrote keeps compiling.
 /// </remarks>
 public interface IDropPolicy
 {

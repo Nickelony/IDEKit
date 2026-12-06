@@ -11,6 +11,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// it once when it is created, applies the move-to-front and capacity rules itself, and saves the whole
 /// document after each accept, so a store needs no ordering logic. The controller never runs two
 /// calls at once. It calls the store on its dispatcher thread and resumes there, so the store may await freely.
+/// Members added after 1.0 arrive as default interface members, so a store that the host wrote keeps compiling.
 /// </para>
 /// <list type="bullet">
 /// <item><description>The keys are kept by the prefix of the mode that listed the item.</description></item>

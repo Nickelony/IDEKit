@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
 /// <summary>Where a drop lands relative to the item it targets.</summary>
+/// <remarks>
+/// The enum can grow as a list or tree offers another place for a drop, so a host that switches over it keeps
+/// a default branch.
+/// </remarks>
 public enum DropPlacementKind
 {
 	/// <summary>Into the target, which becomes the parent of the dropped items.</summary>

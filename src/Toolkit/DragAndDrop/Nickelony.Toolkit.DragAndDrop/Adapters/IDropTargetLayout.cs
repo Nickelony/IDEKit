@@ -11,7 +11,8 @@ namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 /// by its controller. A flat list reports a subtree count of one and no descendants.
 /// </para>
 /// <para>
-/// The members belong to the UI thread.
+/// The members belong to the UI thread. Members added after 1.0 arrive as default interface members, so a layout
+/// that the host wrote keeps compiling.
 /// </para>
 /// </remarks>
 public interface IDropTargetLayout

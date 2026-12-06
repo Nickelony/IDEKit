@@ -188,7 +188,8 @@ reports it to its fault callback, lists without recent items and saves nothing, 
 stays as it is. A store that prefers a fresh start returns an empty document instead. A save that throws, and a save
 that returns `false`, are reported the same way. The keys stay in memory for the session, so the next accept saves the
 whole document again. `SaveAsync` takes a token, as `LoadAsync` does: the controller passes `CancellationToken.None`,
-because a requested save runs to its end.
+because a requested save runs to its end. Members added to `IQuickPickRecentStore` after 1.0 arrive as default
+interface members, so a store that the host wrote keeps compiling.
 
 The first query of a mode with recent items waits until the load ends. An accept never waits for a save, and a save
 that is still running when another accept arrives is followed by one save of the newest document, so a slow store
