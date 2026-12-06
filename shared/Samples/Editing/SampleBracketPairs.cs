@@ -41,10 +41,8 @@ internal sealed class SampleBracketPairs : IDisposable
 		_colorizer.Pairs = PairsOf(kind);
 	}
 
-	/// <summary>
-	/// Runs the colorizer after the other transformers of the text view, so its colors win over theirs.
-	/// </summary>
-	internal void MoveToEnd() => _colorizer.MoveToEnd();
+	/// <summary>The colorizer, which a session moves behind the transformers that its features add.</summary>
+	internal BracketPairColorizer Colorizer => _colorizer;
 
 	public void Dispose() => _colorizer.Dispose();
 

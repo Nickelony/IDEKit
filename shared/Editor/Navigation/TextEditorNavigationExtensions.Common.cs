@@ -27,7 +27,7 @@ public static partial class TextEditorNavigationExtensions
 	/// <param name="textEditor">The editor to inspect.</param>
 	/// <param name="point">
 	/// The point to map, relative to the editor, such as <c>e.GetPosition(textEditor)</c> of a pointer event.
-	/// A point relative to the text area belongs to the overload of <see cref="TextAreaExtensions.TryGetOffsetFromPoint"/>.
+	/// A point relative to the text area belongs to <see cref="TextAreaExtensions.TryGetOffsetFromPoint"/>.
 	/// </param>
 	/// <param name="offset">
 	/// The mapped document offset when the method returns <see langword="true"/>; otherwise, <c>0</c>.

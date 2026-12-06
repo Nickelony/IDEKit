@@ -33,7 +33,7 @@ public static class TextAreaExtensions
 	/// <param name="textArea">The text area to inspect.</param>
 	/// <param name="point">
 	/// The point to map, relative to the text area, such as <c>e.GetPosition(textArea)</c> of a pointer event.
-	/// A point relative to the editor that holds the text area belongs to the overload of
+	/// A point relative to the editor that holds the text area belongs to
 	/// <see cref="Navigation.TextEditorNavigationExtensions.TryGetOffsetFromPoint"/>.
 	/// </param>
 	/// <param name="offset">

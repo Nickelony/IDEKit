@@ -1,8 +1,8 @@
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.Toolkit.TextDiff;
 #if AVALONIA
-using Avalonia.Controls;
 using Avalonia.Automation;
+using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Media;
 using Avalonia.Threading;

@@ -63,6 +63,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// </description>
 /// </item>
 /// <item>
+/// <description>The renderer is single-threaded, so call its members from the thread that owns the view.</description>
+/// </item>
+/// <item>
 /// <description>
 /// The pens are the keys <see cref="EditorResourceKeys.IndentationGuideRendererBrush"/>
 /// and <see cref="EditorResourceKeys.IndentationGuideRendererThickness"/> for a guide, and the keys that end

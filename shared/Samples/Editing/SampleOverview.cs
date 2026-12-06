@@ -43,8 +43,8 @@ internal sealed class SampleOverview
 	internal OverviewRuler Ruler { get; }
 
 	/// <summary>
-	/// Gives the marks of the tracks the colors of the theme, because a track takes the brush of its source
-	/// from the host.
+	/// Gives the marks of the tracks the colors of the syntax theme, which has no resource keys, so the tracks take
+	/// fixed brushes and the sample adds them again when the theme changes.
 	/// </summary>
 	internal void ApplyTheme(SampleTheme theme)
 	{

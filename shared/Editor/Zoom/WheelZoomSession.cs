@@ -87,7 +87,8 @@ public sealed class WheelZoomSession : IDisposable
 	/// <see langword="true"/> when the font size changed; otherwise, <see langword="false"/>, for a notch
 	/// that is unfinished, a size at its bound, or a session that is disposed.
 	/// </returns>
-	public bool ZoomBy(double delta) => ApplySteps(_accumulator.Add(delta));
+	/// <remarks>After <see cref="Dispose"/> the call returns <see langword="false"/> and changes nothing.</remarks>
+	public bool ZoomBy(double delta) => !_isDisposed && ApplySteps(_accumulator.Add(delta));
 
 	/// <summary>Zooms in by one step of the options, as a command or a key of the host does.</summary>
 	/// <returns>
@@ -96,7 +97,7 @@ public sealed class WheelZoomSession : IDisposable
 	/// </returns>
 	/// <remarks>
 	/// The step does not pass through the accumulator, so the rest of an unfinished notch of a trackpad neither
-	/// adds to it nor is lost.
+	/// adds to it nor is lost. After <see cref="Dispose"/> the call returns <see langword="false"/> and changes nothing.
 	/// </remarks>
 	public bool ZoomIn() => ApplySteps(steps: 1);
 
@@ -105,7 +106,10 @@ public sealed class WheelZoomSession : IDisposable
 	/// <see langword="true"/> when the font size changed; <see langword="false"/> for a size at its bound
 	/// or a session that is disposed.
 	/// </returns>
-	/// <remarks>The step does not pass through the accumulator, as <see cref="ZoomIn"/> says.</remarks>
+	/// <remarks>
+	/// The step does not pass through the accumulator, as <see cref="ZoomIn"/> says. After <see cref="Dispose"/> the call
+	/// returns <see langword="false"/> and changes nothing.
+	/// </remarks>
 	public bool ZoomOut() => ApplySteps(steps: -1);
 
 	/// <summary>Stops listening to the wheel of the editor.</summary>
