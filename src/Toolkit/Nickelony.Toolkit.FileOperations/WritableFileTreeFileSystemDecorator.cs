@@ -12,6 +12,10 @@ namespace Nickelony.Toolkit.FileOperations;
 /// or an <see cref="UnauthorizedAccessException"/>.
 /// </para>
 /// <para>
+/// A member that a later version adds to <see cref="IWritableFileTreeFileSystem"/> or <see cref="IFileTreeFileSystem"/>
+/// arrives here, in the same release, as a virtual member that forwards to <see cref="Inner"/>.
+/// </para>
+/// <para>
 /// A service without an <see cref="IFileTrash"/> records each delete as a barrier in the undo history, whatever
 /// its file system does with the item, because it plans a delete for good. <see cref="Delete"/> also serves the undo
 /// of a creation, which passes <c>onlyIfEmpty</c>, and the undo of a copy, so an override sees those deletes too.

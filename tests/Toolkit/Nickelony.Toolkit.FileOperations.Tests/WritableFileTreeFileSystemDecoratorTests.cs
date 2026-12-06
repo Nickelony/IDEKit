@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace Nickelony.Toolkit.FileOperations.Tests;
 
 [TestClass]
@@ -59,6 +61,26 @@ public sealed class WritableFileTreeFileSystemDecoratorTests
 		var decorator = new PassThroughFileSystem(_tree);
 
 		_ = Assert.ThrowsExactly<DirectoryNotFoundException>(() => decorator.ReadDirectory(_tree.PathOf("missing")));
+	}
+
+	[TestMethod]
+	[DataRow(typeof(IFileTreeFileSystem))]
+	[DataRow(typeof(IWritableFileTreeFileSystem))]
+	public void EveryMemberOfTheInterfaces_IsAPublicVirtualMemberThatTheDecoratorDeclares(Type contract)
+	{
+		InterfaceMapping map = typeof(WritableFileTreeFileSystemDecorator).GetInterfaceMap(contract);
+
+		Assert.IsNotEmpty(map.TargetMethods);
+
+		for (int index = 0; index < map.TargetMethods.Length; index++)
+		{
+			MethodInfo? target = map.TargetMethods[index];
+			string member = map.InterfaceMethods[index].Name;
+
+			Assert.IsNotNull(target, $"{contract.Name}.{member} is not implemented by the decorator, so a default member would run instead.");
+			Assert.AreEqual(typeof(WritableFileTreeFileSystemDecorator), target.DeclaringType, member);
+			Assert.IsTrue(target is { IsPublic: true, IsVirtual: true, IsFinal: false }, $"{member} is public, virtual and not sealed.");
+		}
 	}
 
 	[TestMethod]
