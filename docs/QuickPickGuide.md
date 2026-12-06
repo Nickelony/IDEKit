@@ -71,8 +71,8 @@ mode from the text of the input:
 | Starts with no offered prefix | The mode with an empty prefix, or the list of modes when there is none. |
 
 A prefix may end in a space, such as `edt `, and is compared ordinally. The controller reads the prefix of
-each mode once, when it is created. A change of mode clears the rows at once, because they belong to the old
-mode, and cancels its preview. While the help mode is on, a text that starts with `?` is a mode of its own, so
+each mode once, when the mode set is given, which is the constructor or `SetModes`. A change of mode clears the rows
+at once, because they belong to the old mode, and cancels its preview. While the help mode is on, a text that starts with `?` is a mode of its own, so
 a host that shows the command mode by default clears the `>` before it types `?`.
 
 ### Choose the modes
@@ -258,6 +258,7 @@ which is the thread that created the controller, except `RequestRefresh`.
 | Member | Effect |
 | --- | --- |
 | `Open(text)` | Starts a session with the text, replacing an open one. The first query starts at once. |
+| `SetModes(modes)` | Replaces the set of modes, checked as the constructor checks it, from the next `Open`. An open session keeps the modes it started with, and the recent items stay, because they are kept by prefix. |
 | `SetText(text)` | Changes the text, as typing does. The query starts after the `QueryDebounceDelay` of the mode, or of the controller when the mode sets none. |
 | `MoveActiveRow(delta, wrap)` | Moves the active row over the enabled items, skipping separators. |
 | `SetActiveRow(index)` | Makes an enabled row active, as a click does. |

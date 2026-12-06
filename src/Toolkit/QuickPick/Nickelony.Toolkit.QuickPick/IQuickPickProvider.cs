@@ -6,8 +6,8 @@ namespace Nickelony.Toolkit.QuickPick;
 /// The user picks a mode by the text typed: the provider whose prefix
 /// is the longest prefix of the text answers the query that follows it, and the provider with an empty prefix answers
 /// a text that starts with no other prefix. A host offers the provider as a <see cref="QuickPickMode"/>, and its prefix
-/// is <see cref="Prefix"/> unless the host gives another. The controller reads the prefix once, when it is created,
-/// and calls every other member on its dispatcher thread, so a member that describes the mode can throw
+/// is <see cref="Prefix"/> unless the host gives another. The controller reads the prefix once, when the mode set
+/// is given, and calls every other member on its dispatcher thread, so a member that describes the mode can throw
 /// without escaping the controller.
 /// </para>
 /// <list type="bullet">

@@ -82,6 +82,7 @@ Nickelony.Toolkit.QuickPick.QuickPickController.QuickPickController(System.Colle
 Nickelony.Toolkit.QuickPick.QuickPickController.Refresh() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.RequestRefresh() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.SetActiveRow(int rowIndex) -> bool
+Nickelony.Toolkit.QuickPick.QuickPickController.SetModes(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.QuickPickMode!>! modes) -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.SetText(string! text) -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.State.get -> Nickelony.Toolkit.QuickPick.QuickPickPresentationState!
 Nickelony.Toolkit.QuickPick.QuickPickControllerOptions
