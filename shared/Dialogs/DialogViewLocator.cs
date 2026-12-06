@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 #if AVALONIA
 namespace Nickelony.Toolkit.Dialogs.Avalonia;
 
@@ -37,6 +38,9 @@ namespace Nickelony.Toolkit.Dialogs.Wpf;
 /// </remarks>
 public sealed class DialogViewLocator
 {
+	private const string OverloadJustification =
+		"The two overloads differ by generic arity, so a call binds by its type arguments and never to the wrong one.";
+
 	private readonly Dictionary<Type, ViewEntry> _registrations = [];
 
 	/// <summary>Registers the factory of the view of a view model type, and replaces an earlier one.</summary>
@@ -47,6 +51,7 @@ public sealed class DialogViewLocator
 	/// </param>
 	/// <returns>This locator, so registrations chain.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
+	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public DialogViewLocator Register<TViewModel>(Func<object> factory, bool framed = true)
 		where TViewModel : class
 	{
@@ -64,6 +69,7 @@ public sealed class DialogViewLocator
 	/// Whether the dialog frame wraps the view and supplies the accept and cancel buttons; <see langword="true"/> by default.
 	/// </param>
 	/// <returns>This locator, so registrations chain.</returns>
+	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public DialogViewLocator Register<TViewModel, TView>(bool framed = true)
 		where TViewModel : class
 		where TView : class, new() => Register<TViewModel>(() => new TView(), framed);
