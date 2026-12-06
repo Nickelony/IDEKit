@@ -103,8 +103,8 @@ foreach (OutputLink link in scanner.Scan("src/Game.cs(12,5): error CS0103: The n
 }
 ```
 
-- **A link is a range of the line and a target.** `OutputLink.Start` and `Length` count UTF-16 code units of
-  the line. The target is an `OutputFileTarget`, or an `OutputWebTarget` with an `http` or `https` address.
+- **A link is a range of the line and a target.** `OutputLink.Range` is a `TextRange` in UTF-16 code units of
+  the scanned line, not of the whole output. The target is an `OutputFileTarget`, or an `OutputWebTarget` with an `http` or `https` address.
 - **A file has a place when the output names one.** The scanner reads `File.cs(12,5)`, `File.cs(12)` and the
   range forms that MSBuild prints. It also reads a .NET stack frame such as `in /path/File.cs:line 12`, and
   `path:line` or `path:line:column` as a compiler, a linter or an interpreter prints it.

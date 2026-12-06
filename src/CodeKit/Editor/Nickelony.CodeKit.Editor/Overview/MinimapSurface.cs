@@ -285,10 +285,10 @@ public sealed class MinimapSurface
 
 				if (runs is not null)
 				{
-					while (runIndex < runs.Count && runs[runIndex].StartCharacter + runs[runIndex].Length <= index)
+					while (runIndex < runs.Count && runs[runIndex].Range.EndOffset <= index)
 						runIndex++;
 
-					if (runIndex < runs.Count && runs[runIndex].StartCharacter <= index)
+					if (runIndex < runs.Count && runs[runIndex].Range.Offset <= index)
 						pixel = ToPixel(runs[runIndex].Color);
 				}
 

@@ -6,6 +6,14 @@ Nickelony.CodeKit.Editor.Editing.EditorSelection.Deconstruct(out int CaretOffset
 Nickelony.CodeKit.Editor.Editing.EditorSelection.EditorSelection() -> void
 Nickelony.CodeKit.Editor.Editing.EditorSelection.EditorSelection(int CaretOffset, Nickelony.CodeKit.Text.TextRange Selection) -> void
 Nickelony.CodeKit.Editor.Editing.EditorSelection.Equals(Nickelony.CodeKit.Editor.Editing.EditorSelection other) -> bool
+Nickelony.CodeKit.Editor.Output.OutputLink.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
+Nickelony.CodeKit.Editor.Output.OutputLink.OutputLink(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
+Nickelony.CodeKit.Editor.Output.OutputLink.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Output.OutputLink.Range.init -> void
+Nickelony.CodeKit.Editor.Overview.LineColorRun.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.Toolkit.ColorSpaces.ArgbColor Color) -> void
+Nickelony.CodeKit.Editor.Overview.LineColorRun.LineColorRun(Nickelony.CodeKit.Text.TextRange Range, Nickelony.Toolkit.ColorSpaces.ArgbColor Color) -> void
+Nickelony.CodeKit.Editor.Overview.LineColorRun.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Overview.LineColorRun.Range.init -> void
 ~override Nickelony.CodeKit.Editor.Editing.EditorSelection.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Editing.EditorSelection.ToString() -> string
 Nickelony.CodeKit.Editor.Editing.EditorSelection.Selection.get -> Nickelony.CodeKit.Text.TextRange
@@ -973,14 +981,8 @@ Nickelony.CodeKit.Editor.Overview.ILineColorSource.LineColorsChanged -> System.E
 Nickelony.CodeKit.Editor.Overview.LineColorRun
 Nickelony.CodeKit.Editor.Overview.LineColorRun.Color.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
 Nickelony.CodeKit.Editor.Overview.LineColorRun.Color.init -> void
-Nickelony.CodeKit.Editor.Overview.LineColorRun.Deconstruct(out int StartCharacter, out int Length, out Nickelony.Toolkit.ColorSpaces.ArgbColor Color) -> void
 Nickelony.CodeKit.Editor.Overview.LineColorRun.Equals(Nickelony.CodeKit.Editor.Overview.LineColorRun other) -> bool
-Nickelony.CodeKit.Editor.Overview.LineColorRun.Length.get -> int
-Nickelony.CodeKit.Editor.Overview.LineColorRun.Length.init -> void
 Nickelony.CodeKit.Editor.Overview.LineColorRun.LineColorRun() -> void
-Nickelony.CodeKit.Editor.Overview.LineColorRun.LineColorRun(int StartCharacter, int Length, Nickelony.Toolkit.ColorSpaces.ArgbColor Color) -> void
-Nickelony.CodeKit.Editor.Overview.LineColorRun.StartCharacter.get -> int
-Nickelony.CodeKit.Editor.Overview.LineColorRun.StartCharacter.init -> void
 Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs
 Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs.FirstLineIndex.get -> int
 Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs.LastLineIndex.get -> int
@@ -1396,14 +1398,8 @@ Nickelony.CodeKit.Editor.Output.OutputFileTarget.OutputFileTarget(Nickelony.Tool
 Nickelony.CodeKit.Editor.Output.OutputFileTarget.Position.get -> Nickelony.CodeKit.Text.TextPosition?
 Nickelony.CodeKit.Editor.Output.OutputFileTarget.Position.init -> void
 Nickelony.CodeKit.Editor.Output.OutputLink
-Nickelony.CodeKit.Editor.Output.OutputLink.Deconstruct(out int Start, out int Length, out Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.Equals(Nickelony.CodeKit.Editor.Output.OutputLink other) -> bool
-Nickelony.CodeKit.Editor.Output.OutputLink.Length.get -> int
-Nickelony.CodeKit.Editor.Output.OutputLink.Length.init -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.OutputLink() -> void
-Nickelony.CodeKit.Editor.Output.OutputLink.OutputLink(int Start, int Length, Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
-Nickelony.CodeKit.Editor.Output.OutputLink.Start.get -> int
-Nickelony.CodeKit.Editor.Output.OutputLink.Start.init -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.Target.get -> Nickelony.CodeKit.Editor.Output.OutputLinkTarget!
 Nickelony.CodeKit.Editor.Output.OutputLink.Target.init -> void
 Nickelony.CodeKit.Editor.Output.OutputLinkScanner

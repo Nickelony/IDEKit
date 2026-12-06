@@ -88,7 +88,7 @@ public sealed partial class OutputLinkScanner
 				string text = match.Value.TrimEnd(s_trailingPunctuation);
 
 				if (Uri.TryCreate(text, UriKind.Absolute, out Uri? address) && text.Length > 0)
-					links.Add(new OutputLink(match.Index, text.Length, new OutputWebTarget(address)));
+					links.Add(new OutputLink(new TextRange(match.Index, text.Length), new OutputWebTarget(address)));
 			}
 
 			AddFiles(links, StackFrame().Matches(line), trimsPunctuation: false);
@@ -101,7 +101,7 @@ public sealed partial class OutputLinkScanner
 			// A line that defeats the patterns keeps the links found before it, and the rest of the line has none.
 		}
 
-		links.Sort(static (first, second) => first.Start.CompareTo(second.Start));
+		links.Sort(static (first, second) => first.Range.Offset.CompareTo(second.Range.Offset));
 		return links;
 	}
 
@@ -127,12 +127,12 @@ public sealed partial class OutputLinkScanner
 				position = new TextPosition(Math.Max(0, lineNumber - 1), character);
 			}
 
-			links.Add(new OutputLink(path.Index, end - path.Index, new OutputFileTarget(documentUri, position)));
+			links.Add(new OutputLink(new TextRange(path.Index, end - path.Index), new OutputFileTarget(documentUri, position)));
 		}
 	}
 
 	private static bool Overlaps(List<OutputLink> links, int start, int end) =>
-		links.Exists(link => start < link.Start + link.Length && link.Start < end);
+		links.Exists(link => start < link.Range.EndOffset && link.Range.Offset < end);
 
 	private DocumentUri? Resolve(string written)
 	{
