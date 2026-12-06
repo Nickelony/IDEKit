@@ -67,6 +67,7 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 	private string? _acceptText;
 	private string? _cancelText;
 	private CancellationTokenSource? _busy;
+	private CancellationToken _busyToken;
 
 	/// <summary>Creates a view model that has no errors and is not busy.</summary>
 	/// <param name="dismissedResult">
@@ -140,9 +141,9 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 
 	/// <summary>
 	/// The token that <see cref="CancelCommand"/> and a close of the window cancel while the view model is busy, or a token
-	/// that never cancels while it is not.
+	/// that never cancels while it is not. A worker may end the busy scope while another thread reads the token.
 	/// </summary>
-	protected CancellationToken BusyCancellationToken => _busy?.Token ?? CancellationToken.None;
+	protected CancellationToken BusyCancellationToken => _busyToken;
 
 	/// <inheritdoc/>
 	public IEnumerable GetErrors(string? propertyName)
@@ -250,6 +251,7 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 
 		var source = new CancellationTokenSource();
 
+		_busyToken = source.Token;
 		_busy = source;
 
 		RaisePropertyChanged(nameof(IsBusy));
@@ -327,6 +329,7 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 			return;
 
 		_busy = null;
+		_busyToken = CancellationToken.None;
 
 		source.Dispose();
 

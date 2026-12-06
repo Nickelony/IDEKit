@@ -225,6 +225,23 @@ public sealed class DialogViewModelBaseTests
 	}
 
 	[TestMethod]
+	public void TheBusyToken_ReadsAsNoneAfterTheScopeEnds_AndNeverTouchesTheDisposedSource()
+	{
+		var model = new TestDialogViewModel();
+
+		IDisposable busy = model.Work();
+
+		CancellationToken during = model.CurrentToken;
+
+		Assert.IsTrue(during.CanBeCanceled);
+
+		Task.Run(busy.Dispose).GetAwaiter().GetResult();
+
+		Assert.AreEqual(CancellationToken.None, model.CurrentToken);
+		Assert.IsFalse(during.IsCancellationRequested);
+	}
+
+	[TestMethod]
 	public void ASecondBeginBusy_Throws()
 	{
 		var model = new TestDialogViewModel();
