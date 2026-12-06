@@ -229,17 +229,27 @@ public sealed partial class LanguageServerClientTests
 
 		startLock.Wait(TestContext.CancellationToken);
 
-		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
+		Task disposeTask = Task.CompletedTask;
+		LanguageServerStartupResult result;
 
-		// The teardown is parked at its first step, so the client counts as disposed while its lifetime token is not canceled
-		// yet. The waiter that takes the gate in this window meets the disposal after the gate, where the entry checks are past.
-		Task disposeTask = client.DisposeAsync().AsTask();
+		try
+		{
+			Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
 
-		startLock.Release();
+			// The teardown is parked at its first step, so the client counts as disposed while its lifetime token is not canceled
+			// yet. The waiter that takes the gate in this window meets the disposal after the gate, where the entry checks are past.
+			disposeTask = client.DisposeAsync().AsTask();
 
-		LanguageServerStartupResult result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+			startLock.Release();
 
-		releaseTeardown.TrySetResult(true);
+			result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			// A failure above must not leave the teardown parked, because the disposal of the client waits for it.
+			releaseTeardown.TrySetResult(true);
+		}
+
 		await disposeTask.ConfigureAwait(false);
 
 		Assert.IsFalse(result.Succeeded);
@@ -261,13 +271,22 @@ public sealed partial class LanguageServerClientTests
 		// this test asserts on are still in place.
 		Task disposeTask = client.DisposeAsync().AsTask();
 
-		Assert.IsTrue(client.IsReady, "Readiness must still be visible immediately after disposal begins.");
+		try
+		{
+			Assert.IsTrue(client.IsReady, "Readiness must still be visible immediately after disposal begins.");
 
-		await Assert
-			.ThrowsExactlyAsync<ObjectDisposedException>(async () => await client.EnsureStartedAsync(CancellationToken.None).ConfigureAwait(false))
-			.ConfigureAwait(false);
+			await Assert
+				.ThrowsExactlyAsync<ObjectDisposedException>(
+					async () => await client.EnsureStartedAsync(CancellationToken.None).ConfigureAwait(false)
+				)
+				.ConfigureAwait(false);
+		}
+		finally
+		{
+			// A failed assertion must not leave the teardown parked, because the disposal of the client waits for it.
+			releaseTeardown.TrySetResult(true);
+		}
 
-		releaseTeardown.TrySetResult(true);
 		await disposeTask.ConfigureAwait(false);
 	}
 
