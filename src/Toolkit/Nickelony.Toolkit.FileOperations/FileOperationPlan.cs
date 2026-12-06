@@ -17,7 +17,10 @@ public sealed record FileOperationPlan(string Label, IReadOnlyList<FileOperation
 	/// <summary>The paths that the operation brings into existence, which a file tree selects and reveals.</summary>
 	public IReadOnlyList<string> CreatedPaths { get; init; } = [];
 
-	/// <summary>Whether the steps can be undone; a delete and a replacing move or copy cannot.</summary>
+	/// <summary>
+	/// Whether the steps can be undone; a delete for good and a move or a copy that replaces an item cannot, while a
+	/// delete into a trash can.
+	/// </summary>
 	public bool IsReversible { get; init; } = true;
 
 	/// <summary>Whether the plan has nothing to do.</summary>
