@@ -25,7 +25,10 @@ public static partial class TextEditorNavigationExtensions
 {
 	/// <summary>Tries to map a point in the editor to a zero-based document offset.</summary>
 	/// <param name="textEditor">The editor to inspect.</param>
-	/// <param name="point">The point in the editor's coordinate space to map.</param>
+	/// <param name="point">
+	/// The point to map, relative to the editor, such as <c>e.GetPosition(textEditor)</c> of a pointer event.
+	/// A point relative to the text area belongs to the overload of <see cref="TextAreaExtensions.TryGetOffsetFromPoint"/>.
+	/// </param>
 	/// <param name="offset">
 	/// The mapped document offset when the method returns <see langword="true"/>; otherwise, <c>0</c>.
 	/// </param>
@@ -43,7 +46,9 @@ public static partial class TextEditorNavigationExtensions
 
 	/// <summary>Moves the caret to the document position at <paramref name="point"/>.</summary>
 	/// <param name="textEditor">The editor to update.</param>
-	/// <param name="point">The point, in the editor's coordinate space, to map to a caret position.</param>
+	/// <param name="point">
+	/// The point to map to a caret position, relative to the editor, such as <c>e.GetPosition(textEditor)</c> of a pointer event.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when a document position is found and applied; otherwise, <see langword="false"/>.
 	/// An editor without a document cannot map the point and yields <see langword="false"/> as well.

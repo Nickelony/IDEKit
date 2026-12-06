@@ -31,7 +31,11 @@ public static class TextAreaExtensions
 {
 	/// <summary>Tries to map a point in the text area to a zero-based document offset.</summary>
 	/// <param name="textArea">The text area to inspect.</param>
-	/// <param name="point">The point in the text area's coordinate space to map.</param>
+	/// <param name="point">
+	/// The point to map, relative to the text area, such as <c>e.GetPosition(textArea)</c> of a pointer event.
+	/// A point relative to the editor that holds the text area belongs to the overload of
+	/// <see cref="Navigation.TextEditorNavigationExtensions.TryGetOffsetFromPoint"/>.
+	/// </param>
 	/// <param name="offset">
 	/// The mapped document offset when the method returns <see langword="true"/>; otherwise, <c>0</c>.
 	/// </param>
@@ -55,7 +59,9 @@ public static class TextAreaExtensions
 	/// Tries to map a point over the text of a line in the text area to the zero-based document offset under it.
 	/// </summary>
 	/// <param name="textArea">The text area to inspect.</param>
-	/// <param name="point">The point in the text area's coordinate space to map.</param>
+	/// <param name="point">
+	/// The point to map, relative to the text area, such as <c>e.GetPosition(textArea)</c> of a pointer event.
+	/// </param>
 	/// <param name="offset">
 	/// The mapped document offset when the method returns <see langword="true"/>; otherwise, <c>0</c>.
 	/// </param>
