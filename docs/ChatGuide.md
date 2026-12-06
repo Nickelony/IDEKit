@@ -31,7 +31,8 @@ transcript.Complete(answer);
   change the transcript, and `MessagesChanged` says what changed. The user acts through the view, which raises
   `CancelRequested` and `ToolCallDecided`, and the host answers them. A message that is not streaming takes no
   more chunks, so the host stops its stream before it cancels the message, and `Clear` throws while a message
-  streams. `Cancel` and `Fail` raise a `ToolCallChanged` for each call they end.
+  streams. `Cancel` and `Fail` end every call that is not completed, failed or denied, an approved call that the
+  host has not started included, and raise a `ToolCallChanged` for each call they end.
 - **A block renders once.** `StreamedMarkdown` splits the text into blocks as it arrives. A block closes when
   a later line proves it ended, such as a blank line followed by a line that starts a new block, and a closed
   block never changes. The view renders it once and renders the block that still grows again at most once for
