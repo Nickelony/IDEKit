@@ -98,6 +98,9 @@ public sealed class FileOperationService
 	/// <param name="rawInput">What the user typed, such as <c>a/b/c.txt</c>.</param>
 	/// <param name="isFolder">Whether the last segment is a folder even without a trailing slash.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="parentFolderPath"/> or <paramref name="rawInput"/> is <see langword="null"/>.
+	/// </exception>
 	public Task<FileOperationResult> CreateAsync(string parentFolderPath, string rawInput, bool isFolder, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanCreate(parentFolderPath, rawInput, isFolder), cancellationToken);
 
@@ -107,6 +110,9 @@ public sealed class FileOperationService
 	/// <param name="path">The item.</param>
 	/// <param name="newName">The new name.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="path"/> or <paramref name="newName"/> is <see langword="null"/>.
+	/// </exception>
 	public Task<FileOperationResult> RenameAsync(string path, string newName, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanRename(path, newName), cancellationToken);
 
@@ -117,6 +123,9 @@ public sealed class FileOperationService
 	/// <param name="destinationFolderPath">The path of the folder that receives them.</param>
 	/// <param name="mode">Whether the items move or are copied.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="sourcePaths"/> or <paramref name="destinationFolderPath"/> is <see langword="null"/>.
+	/// </exception>
 	public async Task<FileOperationResult> TransferAsync(
 		IReadOnlyList<string> sourcePaths,
 		string destinationFolderPath,
@@ -160,6 +169,7 @@ public sealed class FileOperationService
 	/// </summary>
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
 	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
 
@@ -168,6 +178,7 @@ public sealed class FileOperationService
 	/// </summary>
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
 	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanDelete(paths), cancellationToken);
 
