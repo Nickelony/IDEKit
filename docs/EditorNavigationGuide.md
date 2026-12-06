@@ -309,6 +309,9 @@ using NavigationStep? step = history.BeginBack(currentLocation);
 
 if (step is { Target: { } target } && await ShowAsync(target))
     step.Complete();
+
+// Or let the history run that loop, which also forgets the document of a place that cannot be shown and tries the next one.
+bool went = await history.NavigateAsync(history.BeginBack, CaptureCurrentLocation, (place, token) => TryShowAsync(place, token));
 ```
 
 ### Recording places
@@ -324,6 +327,11 @@ if (step is { Target: { } target } && await ShowAsync(target))
 - **A pending step takes the next caret as the starting point.** While a step is pending, `Observe` takes the
   place as the new starting point and records nothing, so the caret of a document that opens leaves no place
   behind.
+- **`NavigateAsync` runs the whole loop.** It begins a step from the place that `captureHere` returns, shows the
+  target through `tryShowAsync`, and completes the step when that returns `true`. When it returns `false`, it
+  calls `HandleDocumentDeleted` for the document of the target and begins again, and it returns `false` when no place is
+  left. A canceled token throws `OperationCanceledException` and leaves the history as it was. It runs on the thread
+  of the caller and resumes there after each await, because the history is not thread-safe; call it on the UI thread.
 - **A step that does not complete changes nothing.** A host that cannot open the target disposes the step, and
   both lists are as they were. The host then calls `HandleDocumentDeleted` for a document that is gone or
   cannot be opened, so the next `BeginBack` reaches the next place instead of the same one.

@@ -160,21 +160,21 @@ internal sealed class SampleNavigation
 
 	/// <summary>Moves the caret to the place before the one it is at, in this document or another.</summary>
 	/// <exception cref="CommandUnavailableException">The navigation history holds no place to go back to.</exception>
-	internal Task GoBackAsync() => GoToPlaceAsync(_tabs.History.BeginBack, "There is no place to go back to.", "Went back");
+	internal Task GoBackAsync() => GoToPlaceAsync(_tabs.History.GoBackAsync, "There is no place to go back to.", "Went back");
 
 	/// <summary>Moves the caret to the place that Back came from.</summary>
 	/// <exception cref="CommandUnavailableException">
 	/// The navigation history holds no place to go forward to.
 	/// </exception>
-	internal Task GoForwardAsync() => GoToPlaceAsync(_tabs.History.BeginForward, "There is no place to go forward to.", "Went forward");
+	internal Task GoForwardAsync() => GoToPlaceAsync(_tabs.History.GoForwardAsync, "There is no place to go forward to.", "Went forward");
 
 	/// <summary>Moves the caret to the last place that was edited, and to older ones when it is called again.</summary>
 	/// <exception cref="CommandUnavailableException">The navigation history holds no older edit place.</exception>
-	internal Task GoToPreviousEditAsync() => GoToPlaceAsync(_tabs.History.BeginPreviousEdit, "There is no earlier edit place.", "Went to the last edit");
+	internal Task GoToPreviousEditAsync() => GoToPlaceAsync(_tabs.History.GoToPreviousEditAsync, "There is no earlier edit place.", "Went to the last edit");
 
 	/// <summary>Moves the caret to the edit place after the one that the last edit step reached.</summary>
 	/// <exception cref="CommandUnavailableException">The navigation history holds no newer edit place.</exception>
-	internal Task GoToNextEditAsync() => GoToPlaceAsync(_tabs.History.BeginNextEdit, "There is no later edit place.", "Went to the next edit");
+	internal Task GoToNextEditAsync() => GoToPlaceAsync(_tabs.History.GoToNextEditAsync, "There is no later edit place.", "Went to the next edit");
 
 	/// <summary>Selects the first problem of the active pane after the caret, wrapping to the first one.</summary>
 	internal bool GoToNextProblem() => _tabs.ActivePane is { } pane && SelectNextProblem(pane);
@@ -432,27 +432,18 @@ internal sealed class SampleNavigation
 
 	// A place that cannot be shown belongs to a document that is gone or unreadable, so the places of that document go and the step tries the
 	// next place. The step changes the history only when it completes.
-	private async Task GoToPlaceAsync(Func<SamplePane, NavigationStep?> begin, string noPlaceReason, string shownMessage)
+	// The history runs the loop: it begins a step, shows the place, and forgets the document of a place that is gone.
+	private async Task GoToPlaceAsync(
+		Func<SamplePane, Func<NavigationLocation, Task<bool>>, Task<bool>> navigateAsync,
+		string noPlaceReason,
+		string shownMessage
+	)
 	{
 		SamplePane pane = _tabs.RequirePane();
 
-		while (true)
-		{
-			using NavigationStep? step = begin(pane);
+		if (!await navigateAsync(pane, _tabs.ShowPlaceAsync))
+			throw new CommandUnavailableException(noPlaceReason);
 
-			if (step?.Target is not { } place)
-				throw new CommandUnavailableException(noPlaceReason);
-
-			if (await _tabs.ShowPlaceAsync(place))
-			{
-				step.Complete();
-				_statusBar.Report(shownMessage);
-
-				return;
-			}
-
-			if (place.DocumentUri is { } gone)
-				_tabs.History.Forget(gone);
-		}
+		_statusBar.Report(shownMessage);
 	}
 }

@@ -116,15 +116,35 @@ internal sealed class SampleNavigationHistory
 	internal NavigationStep? BeginJump(SamplePane? origin) =>
 		origin is not null && Find(origin) is { } observer ? _history.BeginJump(observer.CaptureLocation()) : null;
 
-	internal NavigationStep? BeginBack(SamplePane pane) => Find(pane) is { } observer ? _history.BeginBack(observer.CaptureLocation()) : null;
+	/// <summary>
+	/// Goes to the place before the one the caret of a pane is at, and to the next one when a place cannot be shown.
+	/// </summary>
+	/// <returns><see langword="false"/> when no place is left.</returns>
+	internal Task<bool> GoBackAsync(SamplePane pane, Func<NavigationLocation, Task<bool>> tryShowAsync) =>
+		NavigateAsync(pane, _history.BeginBack, tryShowAsync);
 
-	internal NavigationStep? BeginForward(SamplePane pane) => Find(pane) is { } observer ? _history.BeginForward(observer.CaptureLocation()) : null;
+	/// <summary>Goes to the place that Back came from, and to the next one when a place cannot be shown.</summary>
+	/// <returns><see langword="false"/> when no place is left.</returns>
+	internal Task<bool> GoForwardAsync(SamplePane pane, Func<NavigationLocation, Task<bool>> tryShowAsync) =>
+		NavigateAsync(pane, _history.BeginForward, tryShowAsync);
 
-	internal NavigationStep? BeginPreviousEdit(SamplePane pane) =>
-		Find(pane) is { } observer ? _history.BeginPreviousEdit(observer.CaptureLocation(), new TextDocumentSnapshot(pane.Editor.Document)) : null;
+	/// <summary>Goes to an older edit place, and to the next one when a place cannot be shown.</summary>
+	/// <returns><see langword="false"/> when no place is left.</returns>
+	internal Task<bool> GoToPreviousEditAsync(SamplePane pane, Func<NavigationLocation, Task<bool>> tryShowAsync) =>
+		NavigateAsync(pane, here => _history.BeginPreviousEdit(here, new TextDocumentSnapshot(pane.Editor.Document)), tryShowAsync);
 
-	internal NavigationStep? BeginNextEdit(SamplePane pane) =>
-		Find(pane) is { } observer ? _history.BeginNextEdit(observer.CaptureLocation(), new TextDocumentSnapshot(pane.Editor.Document)) : null;
+	/// <summary>Goes to a newer edit place, and to the next one when a place cannot be shown.</summary>
+	/// <returns><see langword="false"/> when no place is left.</returns>
+	internal Task<bool> GoToNextEditAsync(SamplePane pane, Func<NavigationLocation, Task<bool>> tryShowAsync) =>
+		NavigateAsync(pane, here => _history.BeginNextEdit(here, new TextDocumentSnapshot(pane.Editor.Document)), tryShowAsync);
+
+	private async Task<bool> NavigateAsync(
+		SamplePane pane,
+		Func<NavigationLocation, NavigationStep?> begin,
+		Func<NavigationLocation, Task<bool>> tryShowAsync
+	) =>
+		Find(pane) is { } observer
+		&& await _history.NavigateAsync(begin, observer.CaptureLocation, (place, _) => tryShowAsync(place));
 
 	private NavigationHistoryObserver? Find(SamplePane pane) => _observers.GetValueOrDefault(pane);
 
