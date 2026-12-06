@@ -420,7 +420,7 @@ public sealed partial class InlineValueController : IDisposable
 						CallbackContainment.TryRun(() => evaluation = evaluateAsync(value, cancellationToken), ReportEvaluationFault);
 				},
 
-				CancellationToken.None
+				cancellationToken
 			)
 			.ConfigureAwait(false);
 
