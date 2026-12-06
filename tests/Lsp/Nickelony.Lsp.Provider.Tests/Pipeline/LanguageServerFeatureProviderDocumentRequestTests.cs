@@ -209,6 +209,50 @@ public sealed class LanguageServerFeatureProviderDocumentRequestTests
 	}
 
 	[TestMethod]
+	public async Task SendDocumentRequestAsync_WhenTheServerAnswersNothingInTime_TimesOutAsARepeatableReadAndCountsTowardTheRestart()
+	{
+		using var client = new FakeStatefulLanguageServerClient();
+
+		// The server holds the answer until the request timeout ends the wait, which only a repeatable read has.
+		client.CustomRequestHandlers[Method] = async (_, cancellationToken) =>
+		{
+			await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+			return default;
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(
+			[TestPaths.Root],
+			client,
+			options: new LanguageServerFeatureProviderOptions { RequestTimeout = TimeSpan.FromMilliseconds(100), RequestTimeoutRestartThreshold = 1 }
+		);
+
+		(int Lines, string Line)? answer = await provider.SendDocumentRequestAsync(
+			DescribeRequest(TestDocumentUris.Of(TestPaths.Script("test.test")), "text"),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsNull(answer);
+		Assert.AreEqual(1, client.MarkConnectionUnhealthyCallCount);
+	}
+
+	[TestMethod]
+	public async Task SendDocumentRequestAsync_AtAConnectionBoundary_SendsTheRequestOnceMore()
+	{
+		using var client = new FakeStatefulLanguageServerClient { ConnectionChangedRequestFailuresRemaining = 1 };
+		client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(JsonSerializer.SerializeToElement(new { lines = 1, line = 0 }));
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		(int Lines, string Line)? answer = await provider.SendDocumentRequestAsync(
+			DescribeRequest(TestDocumentUris.Of(TestPaths.Script("test.test")), "text"),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual((1, "text"), answer);
+		Assert.AreEqual(2, client.GetSentMethodCount(Method));
+	}
+
+	[TestMethod]
 	public async Task SendDocumentRequestAsync_ForADocumentThatIsNoFile_ReturnsTheFallbackWithoutSending()
 	{
 		using var client = new FakeStatefulLanguageServerClient();
