@@ -79,16 +79,65 @@ public sealed partial class ColorThemeReader
 			}
 			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 			{
-				throw new ColorThemeFormatException(
-					new ColorThemeIssue(Message: $"The file cannot be read: {exception.Message}", FilePath: fullPath, LineNumber: 1, ColumnNumber: 1)
-					{
-						Exception = exception,
-					}
-				);
+				throw new ColorThemeFormatException(CreateUnreadableIssue(fullPath, exception));
 			}
 
 			HashSet<string> chain = new(s_pathComparer) { fullPath };
 			ThemeDocument document = ReadDocument(file: new ThemeFile(utf8, fullPath), baseDirectory: Path.GetDirectoryName(fullPath), chain, depth: 0);
+
+			return Complete(document, hostKind: kind, fallbackName: Path.GetFileNameWithoutExtension(fullPath), description: fullPath);
+		}
+		catch (ColorThemeFormatException exception)
+		{
+			return new ColorThemeReadResult(theme: null, exception.Issue);
+		}
+	}
+
+	/// <summary>Reads a theme file and the files its <c>include</c> chain names, without blocking the caller on the file reads.</summary>
+	/// <param name="path">The path of the theme file.</param>
+	/// <param name="kind">
+	/// The kind that the host knows, such as the one the <c>uiTheme</c> of the contributing extension names;
+	/// <see langword="null"/> takes the <c>type</c> of the file, or the kind of its background when it has none.
+	/// </param>
+	/// <param name="cancellationToken">A token that stops the read between and during the file reads.</param>
+	/// <returns>
+	/// The theme, or the issue that stopped the read, as <see cref="ReadFile"/> returns it.
+	/// </returns>
+	/// <remarks>
+	/// The file reads are asynchronous and the parsing is not, so the task does not move the parsing off the calling thread.
+	/// </remarks>
+	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="path"/> is empty, or is no valid path.</exception>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task<ColorThemeReadResult> ReadFileAsync(string path, ColorThemeKind? kind = null, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(path);
+
+		string fullPath = Path.GetFullPath(path);
+
+		try
+		{
+			byte[] utf8;
+
+			try
+			{
+				utf8 = await ReadUtf8Async(fullPath, cancellationToken).ConfigureAwait(false);
+			}
+			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+			{
+				throw new ColorThemeFormatException(CreateUnreadableIssue(fullPath, exception));
+			}
+
+			HashSet<string> chain = new(s_pathComparer) { fullPath };
+
+			ThemeDocument document = await ReadDocumentAsync(
+					file: new ThemeFile(utf8, fullPath),
+					baseDirectory: Path.GetDirectoryName(fullPath),
+					chain,
+					depth: 0,
+					cancellationToken
+				)
+				.ConfigureAwait(false);
 
 			return Complete(document, hostKind: kind, fallbackName: Path.GetFileNameWithoutExtension(fullPath), description: fullPath);
 		}
@@ -135,15 +184,89 @@ public sealed partial class ColorThemeReader
 		}
 	}
 
-	private static byte[] ReadUtf8(string path)
-	{
-		byte[] bytes = File.ReadAllBytes(path);
+	private static ColorThemeIssue CreateUnreadableIssue(string fullPath, Exception exception)
+		=> new(Message: $"The file cannot be read: {exception.Message}", FilePath: fullPath, LineNumber: 1, ColumnNumber: 1) { Exception = exception };
 
-		// The reader of JSON rejects a byte order mark, which editors on Windows write.
-		return bytes is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes;
-	}
+	private static byte[] ReadUtf8(string path) => StripByteOrderMark(File.ReadAllBytes(path));
+
+	private static async Task<byte[]> ReadUtf8Async(string path, CancellationToken cancellationToken)
+		=> StripByteOrderMark(await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false));
+
+	// The reader of JSON rejects a byte order mark, which editors on Windows write.
+	private static byte[] StripByteOrderMark(byte[] bytes) => bytes is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes;
 
 	private ThemeDocument ReadDocument(ThemeFile file, string? baseDirectory, HashSet<string> chain, int depth)
+	{
+		(ThemeDocument own, ThemeJsonNode? include) = ReadOwn(file);
+
+		if (include is null)
+			return own;
+
+		string includedPath = ResolveInclude(file, include, baseDirectory, chain, depth);
+		byte[] utf8;
+
+		try
+		{
+			utf8 = ReadUtf8(includedPath);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			throw CreateUnreadableIncludeFault(file, include, exception);
+		}
+
+		ThemeDocument included = ReadDocument(
+			file: new ThemeFile(utf8, includedPath),
+			baseDirectory: Path.GetDirectoryName(includedPath),
+			chain,
+			depth: depth + 1
+		);
+
+		chain.Remove(includedPath);
+
+		return ThemeDocument.Merge(included, own);
+	}
+
+	private async Task<ThemeDocument> ReadDocumentAsync(
+		ThemeFile file,
+		string? baseDirectory,
+		HashSet<string> chain,
+		int depth,
+		CancellationToken cancellationToken
+	)
+	{
+		(ThemeDocument own, ThemeJsonNode? include) = ReadOwn(file);
+
+		if (include is null)
+			return own;
+
+		string includedPath = ResolveInclude(file, include, baseDirectory, chain, depth);
+		byte[] utf8;
+
+		try
+		{
+			utf8 = await ReadUtf8Async(includedPath, cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			throw CreateUnreadableIncludeFault(file, include, exception);
+		}
+
+		ThemeDocument included = await ReadDocumentAsync(
+				file: new ThemeFile(utf8, includedPath),
+				baseDirectory: Path.GetDirectoryName(includedPath),
+				chain,
+				depth: depth + 1,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+
+		chain.Remove(includedPath);
+
+		return ThemeDocument.Merge(included, own);
+	}
+
+	// Reads what the file itself holds and finds its include, which the caller reads next.
+	private (ThemeDocument Own, ThemeJsonNode? Include) ReadOwn(ThemeFile file)
 	{
 		ThemeJsonNode root = ThemeJsonParser.Parse(file.Utf8, file.FilePath);
 
@@ -152,9 +275,12 @@ public sealed partial class ColorThemeReader
 
 		ThemeDocument own = _documentReader.Read(root, file);
 
-		if (root.FindEntry("include") is not { Value: var include })
-			return own;
+		return (own, root.FindEntry("include")?.Value);
+	}
 
+	// Checks the include and returns the full path of the file it names, which it adds to the chain.
+	private static string ResolveInclude(ThemeFile file, ThemeJsonNode include, string? baseDirectory, HashSet<string> chain, int depth)
+	{
 		if (include.Kind != ThemeJsonKind.String || string.IsNullOrWhiteSpace(include.Text))
 			throw file.Fail(include.Offset, "The member 'include' must be the path of a theme file.");
 
@@ -181,28 +307,11 @@ public sealed partial class ColorThemeReader
 		if (!chain.Add(includedPath))
 			throw file.Fail(include.Offset, $"The include '{include.Text}' leads back to a file that is being read.");
 
-		byte[] utf8;
-
-		try
-		{
-			utf8 = ReadUtf8(includedPath);
-		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-		{
-			throw file.Fail(include.Offset, $"The included file '{include.Text}' cannot be read: {exception.Message}", exception);
-		}
-
-		ThemeDocument included = ReadDocument(
-			file: new ThemeFile(utf8, includedPath),
-			baseDirectory: Path.GetDirectoryName(includedPath),
-			chain,
-			depth: depth + 1
-		);
-
-		chain.Remove(includedPath);
-
-		return ThemeDocument.Merge(included, own);
+		return includedPath;
 	}
+
+	private static ColorThemeFormatException CreateUnreadableIncludeFault(ThemeFile file, ThemeJsonNode include, Exception exception)
+		=> file.Fail(include.Offset, $"The included file '{include.Text}' cannot be read: {exception.Message}", exception);
 
 	private ColorThemeReadResult Complete(ThemeDocument document, ColorThemeKind? hostKind, string fallbackName, string description)
 	{

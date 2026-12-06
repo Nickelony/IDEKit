@@ -681,6 +681,68 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
+	public async Task ReadFileAsync_AnInclude_ReadsTheSameThemeAsReadFile()
+	{
+		using var directory = new TemporaryFolder("themes-");
+
+		File.WriteAllText(
+			directory.GetFilePath("base.json"),
+			"""{ "name": "Base", "type": "light", "colors": { "editor.background": "#FAFAFA", "editor.foreground": "#222222" } }"""
+		);
+
+		File.WriteAllText(directory.GetFilePath("child.json"), """{ "include": "./base.json", "colors": { "editor.foreground": "#333333" } }""");
+
+		var reader = new ColorThemeReader();
+		ColorThemeReadResult synchronous = reader.ReadFile(directory.GetFilePath("child.json"));
+		ColorThemeReadResult asynchronous = await reader.ReadFileAsync(directory.GetFilePath("child.json"));
+
+		Assert.IsTrue(synchronous.Succeeded, synchronous.Issue?.Message);
+		Assert.IsTrue(asynchronous.Succeeded, asynchronous.Issue?.Message);
+		Assert.AreEqual(synchronous.Theme.Name, asynchronous.Theme.Name);
+		Assert.AreEqual(synchronous.Theme.Kind, asynchronous.Theme.Kind);
+		Assert.AreEqual(ArgbColor.FromRgb(0x33, 0x33, 0x33), asynchronous.Theme.Colors["EditorSurfaceForeground"]);
+		CollectionAssert.AreEquivalent(synchronous.Theme.Colors.ToList(), asynchronous.Theme.Colors.ToList());
+	}
+
+	[TestMethod]
+	public async Task ReadFileAsync_AMissingFileAndAMissingInclude_ReportTheIssueWithTheException()
+	{
+		using var directory = new TemporaryFolder("themes-");
+		string childPath = directory.GetFilePath("child.json");
+		File.WriteAllText(childPath, "{\n\t\"include\": \"./gone.json\"\n}");
+
+		ColorThemeReadResult missing = await new ColorThemeReader().ReadFileAsync(directory.GetFilePath("missing.json"));
+		ColorThemeReadResult include = await new ColorThemeReader().ReadFileAsync(childPath);
+
+		Assert.IsFalse(missing.Succeeded);
+		Assert.AreEqual(1, missing.Issue.LineNumber);
+		Assert.IsInstanceOfType<IOException>(missing.Issue.Exception);
+
+		Assert.IsFalse(include.Succeeded);
+		Assert.AreEqual(childPath, include.Issue.FilePath);
+		Assert.AreEqual(2, include.Issue.LineNumber);
+		Assert.IsInstanceOfType<IOException>(include.Issue.Exception);
+	}
+
+	[TestMethod]
+	public async Task ReadFileAsync_ACanceledToken_ThrowsOperationCanceled()
+	{
+		using var directory = new TemporaryFolder("themes-");
+		File.WriteAllText(directory.GetFilePath("theme.json"), "{}");
+
+		using var source = new CancellationTokenSource();
+		await source.CancelAsync();
+
+		await Assert.ThrowsAsync<OperationCanceledException>(
+			() => new ColorThemeReader().ReadFileAsync(directory.GetFilePath("theme.json"), cancellationToken: source.Token)
+		);
+	}
+
+	[TestMethod]
+	public async Task ReadFileAsync_ANullPath_Throws()
+		=> await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new ColorThemeReader().ReadFileAsync(null!));
+
+	[TestMethod]
 	public void ReadFile_ATheme_TakesItsNameFromTheFileWhenItHasNone()
 	{
 		using var directory = new TemporaryFolder("themes-");

@@ -149,6 +149,9 @@ guide describes.
 - **An `include` names another theme file.** Its path is relative to the folder of the file that names it. The
   including file wins a color, and its rules come after the included rules. A chain that leads back to a file,
   or nests too deeply, is an issue.
+- **`ReadFileAsync` reads the files without blocking the caller.** It takes the arguments of `ReadFile` and a
+  `CancellationToken`, reads the file and its includes with asynchronous file reads, and returns the same result.
+  A canceled token throws `OperationCanceledException`. The parsing itself is synchronous.
 - **The kind comes from the host, then the file, then the background.** The `kind` argument of `ReadFile`
   wins. Without it, the reader takes the `type` of the file, which is `dark`, `light`, `hc` or `hcLight`.
 - **Without a `type`, the background decides.** The kind is Light when the luma of `editor.background` is

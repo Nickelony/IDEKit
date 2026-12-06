@@ -56,6 +56,9 @@ else
 ```
 
 - **A grammar is read once.** It is immutable, so a host shares one between the editors of its language.
+- **There is no async form.** The loader of TextMateSharp reads a grammar only synchronously, so a host that reads
+  a large grammar file off the UI thread wraps the call itself; `ColorThemeReader.ReadFileAsync` is the one reader
+  with an asynchronous form.
 - **A grammar that includes another file colors only its own scopes.** The reader resolves no included scope.
 - **A file that fails is a result, not an exception.** A grammar a user dropped in may be missing, unreadable or no
   grammar, so `ReadFile` returns a `TextMateGrammarReadResult` whose `Succeeded` tells whether `Grammar` is set, and

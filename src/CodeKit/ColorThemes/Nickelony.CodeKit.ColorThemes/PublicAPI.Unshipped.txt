@@ -42,6 +42,7 @@ Nickelony.CodeKit.ColorThemes.ColorThemeReader
 Nickelony.CodeKit.ColorThemes.ColorThemeReader.ColorThemeReader(Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.ColorThemes.ColorThemeReader.Read(string! json, string? baseDirectory = null, Nickelony.CodeKit.ColorThemes.ColorThemeKind? kind = null) -> Nickelony.CodeKit.ColorThemes.ColorThemeReadResult!
 Nickelony.CodeKit.ColorThemes.ColorThemeReader.ReadFile(string! path, Nickelony.CodeKit.ColorThemes.ColorThemeKind? kind = null) -> Nickelony.CodeKit.ColorThemes.ColorThemeReadResult!
+Nickelony.CodeKit.ColorThemes.ColorThemeReader.ReadFileAsync(string! path, Nickelony.CodeKit.ColorThemes.ColorThemeKind? kind = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.ColorThemes.ColorThemeReadResult!>!
 Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet
 Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet.Resolve(string! tokenType, System.Collections.Generic.IReadOnlyList<string!>? modifiers = null, string? languageId = null) -> Nickelony.CodeKit.TextMate.TokenStyle
 override Nickelony.CodeKit.ColorThemes.ColorTheme.Equals(object? obj) -> bool
