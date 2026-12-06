@@ -212,7 +212,8 @@ zoom.FontSizeChanged += (_, _) => settings.FontSize = editor.FontSize;
 - `IsEnabled` turns the wheel zoom off and on without losing the session. While it is `false`, a turn of the
   wheel stays unhandled, so the editor scrolls, and `ZoomBy`, `ZoomIn` and `ZoomOut` still zoom. After `Dispose`
   they zoom no more.
-- The samples also bind Ctrl+=, Ctrl+- and Ctrl+0 to zoom in, zoom out and reset.
+- The samples also bind Ctrl+=, Ctrl+- and Ctrl+0 to zoom in, zoom out and reset, and they take the sizes from
+  `WheelZoomOptions.Zoom` and not from the session, because they zoom every editor from the size of the active one.
 
 ## Save pass
 
