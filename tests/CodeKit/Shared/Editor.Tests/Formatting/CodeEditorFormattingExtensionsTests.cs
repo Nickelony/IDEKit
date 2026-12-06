@@ -50,7 +50,8 @@ public sealed class CodeEditorFormattingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a  \nb  \nc  \nd  ", caret: 0);
 
-		SavePassOptions options = s_everything with { LiteralLineNumbers = new HashSet<int> { 2 }, ExtraCaretLineNumbers = new HashSet<int> { 3 } };
+		// The caret of the editor is on line 1, line 3 begins inside a literal so line 2 ends inside it, and another view has its caret on line 3.
+		SavePassOptions options = s_everything with { LiteralLineNumbers = new HashSet<int> { 3 }, ExtraCaretOffsets = [10] };
 
 		bool changed = editor.GetCodeEditor().ApplySavePass(options);
 

@@ -16,6 +16,9 @@ Nickelony.CodeKit.Editor.Editing.EditorSelection.Equals(Nickelony.CodeKit.Editor
 Nickelony.CodeKit.Editor.FindReplace.IFindHost.FindAllAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, Nickelony.CodeKit.Text.TextRange? range, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Editor.FindReplace.IFindHost.ReplaceAllAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
 Nickelony.CodeKit.Editor.FindReplace.IFindHost.TryContinueInOtherDocumentAsync(Nickelony.CodeKit.Editor.FindReplace.FindScopeKind kind, Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, bool forward, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ExtraCaretOffsets.get -> System.Collections.Generic.IReadOnlyList<int>?
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ExtraCaretOffsets.init -> void
+Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LiteralLineNumbers.get -> System.Collections.Generic.IReadOnlySet<int>!
 Nickelony.CodeKit.Editor.Output.OutputLink.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.OutputLink(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Editor.Output.OutputLinkTarget! Target) -> void
 Nickelony.CodeKit.Editor.Output.OutputLink.Range.get -> Nickelony.CodeKit.Text.TextRange
@@ -1680,13 +1683,10 @@ Nickelony.CodeKit.Editor.Formatting.CodeEditorFormattingExtensions
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Formatting.SavePassOptions!
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.Equals(Nickelony.CodeKit.Editor.Formatting.SavePassOptions? other) -> bool
-Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ExtraCaretLineNumbers.get -> System.Collections.Generic.IReadOnlySet<int>?
-Nickelony.CodeKit.Editor.Formatting.SavePassOptions.ExtraCaretLineNumbers.init -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.InsertFinalNewline.get -> bool
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.InsertFinalNewline.init -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LineTerminator.init -> void
-Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LiteralLineNumbers.get -> System.Collections.Generic.IReadOnlySet<int>?
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.LiteralLineNumbers.init -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.SavePassOptions() -> void
 Nickelony.CodeKit.Editor.Formatting.SavePassOptions.TrimTrailingWhitespace.get -> bool

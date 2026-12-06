@@ -88,8 +88,8 @@ Lines render with the base style until the model's background tokenizer complete
 notifications then coalesce into a single queued redraw scoped to the changed lines.
 
 `GetLineNumbersInsideStrings` names the lines that begin inside a string of the grammar, as the one-based numbers that
-`IndentationConversionOptions.LiteralLineNumbers` takes, so a conversion of the indentation leaves the text of a
-multi-line string as it is:
+`IndentationConversionOptions.LiteralLineNumbers` and `SavePassOptions.LiteralLineNumbers` take, so a conversion of the
+indentation and the trim before a save leave the text of a multi-line string as it is:
 
 - A line begins inside a string when its first token carries a scope that starts with `string.`, `markup.fenced_code`,
   `markup.raw` or `meta.fstring`. A grammar scopes its verbatim, raw and heredoc strings, template literals, docstrings
