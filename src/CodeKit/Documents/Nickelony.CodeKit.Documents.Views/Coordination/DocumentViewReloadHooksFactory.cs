@@ -18,23 +18,24 @@ public static class DocumentViewReloadHooksFactory
 	/// </summary>
 	/// <param name="coordinator">The coordinator whose documents and views the reloads keep in step.</param>
 	/// <param name="dispatcher">
-	/// The dispatcher of the thread that owns the views,
-	/// which is the one the coordinator was constructed with. The hooks start <paramref name="decideConflictAsync"/>
-	/// and each callback of <paramref name="reportHooks"/> on it, so each may show a dialog.
+	/// The dispatcher of the thread that owns the views, which is the one the coordinator
+	/// was constructed with. The hooks start <paramref name="decideConflictAsync"/> and each callback
+	/// of <paramref name="reportHooks"/> on it, so each may show a dialog.
 	/// </param>
 	/// <param name="decideConflictAsync">
-	/// Answers how to resolve a file that changed on disk while its document had unsaved changes; an answer of
-	/// <see langword="null"/> keeps the conflict, which <see cref="DocumentViewReloadReportHooks.ReportFailureAsync"/>
-	/// then receives. It starts on the dispatcher thread.
+	/// Answers how to resolve
+	/// a file that changed on disk while its document had unsaved changes; an answer of <see langword="null"/>
+	/// keeps the conflict, which <see cref="DocumentViewReloadReportHooks.ReportFailureAsync"/> then receives.
+	/// It starts on the dispatcher thread.
 	/// </param>
 	/// <param name="reportHooks">
-	/// The callbacks that report a reload that failed, a reload that replaced the text of a document, a conflict
-	/// resolution and a pass that faulted, or <see langword="null"/> to report nothing.
+	/// The callbacks that report a reload that failed, a reload that replaced the text of a document,
+	/// a conflict resolution and a pass that faulted, or <see langword="null"/> to report nothing.
 	/// </param>
 	/// <returns>
-	/// The hooks; a host observes a reload through <see cref="DocumentViewReloadReportHooks.ReportReloadedAsync"/> and a
-	/// resolution through <see cref="DocumentViewReloadReportHooks.ReportResolutionAsync"/>, for example to move a
-	/// change-marker baseline, instead of wrapping them.
+	/// The hooks; a host observes a reload through <see cref="DocumentViewReloadReportHooks.ReportReloadedAsync"/>
+	/// and a resolution through <see cref="DocumentViewReloadReportHooks.ReportResolutionAsync"/>, for example to move
+	/// a change-marker baseline, instead of wrapping them.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="coordinator"/>, <paramref name="dispatcher"/> or <paramref name="decideConflictAsync"/>
