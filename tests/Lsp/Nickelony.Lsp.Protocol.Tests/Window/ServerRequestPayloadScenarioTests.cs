@@ -23,6 +23,17 @@ public sealed class ServerRequestPayloadScenarioTests
 		Assert.IsNull(WireJsonTestHelpers.Deserialize<ShowMessageRequestParams>("""{ "type": 2, "message": "x" }""").Actions);
 
 	[TestMethod]
+	public void Deserialize_ShowMessageRequestParamsWithABadAction_SkipsItAndKeepsTheOthers()
+	{
+		ShowMessageRequestParams parameters = WireJsonTestHelpers.Deserialize<ShowMessageRequestParams>(
+			"""{ "type": 3, "message": "Reload?", "actions": [ null, 7, "Maybe", { "title": "Yes" }, { "title": 5 }, { "title": "No" } ] }"""
+		);
+
+		Assert.AreEqual("Reload?", parameters.Message);
+		Assert.AreSequenceEqual(["Yes", "No"], parameters.Actions!.Select(static action => action.Title));
+	}
+
+	[TestMethod]
 	public void Serialize_MessageActionItem_WritesItsTitle() =>
 		Assert.AreEqual("""{"title":"Yes"}""", WireJsonTestHelpers.Serialize(new MessageActionItemPayload("Yes")));
 

@@ -92,6 +92,9 @@ public static class LspSerialization
 		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<ColorInformationPayload>(logger));
 		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<ColorPresentationPayload>(logger));
 
+		// The actions of a showMessageRequest follow the same rule, so one malformed action does not fail the request and lose its message.
+		serializerOptions.Converters.Add(new TolerantCollectionJsonConverter<MessageActionItemPayload>(logger));
+
 		// The answer to a selection range request is positional, one chain for each requested position, so a malformed chain keeps its slot.
 		serializerOptions.Converters.Add(new SelectionRangeChainsJsonConverter(logger));
 

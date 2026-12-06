@@ -137,6 +137,49 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task ServerMessageHook_ShowMessageRequestAsyncWithABadAction_SkipsItInsteadOfFailingTheRequest()
+	{
+		IReadOnlyList<MessageActionItemPayload>? offered = null;
+
+		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) =
+			await StartHookedClientAsync(
+				new LanguageServerClientHooks
+				{
+					ShowMessageRequestAsync = (parameters, _) =>
+					{
+						offered = parameters.Actions;
+						return Task.FromResult<MessageActionItemPayload?>(parameters.Actions![1]);
+					},
+				}
+			);
+
+		using (server)
+		{
+			using (output)
+			{
+				using (logger)
+				{
+					await using (client)
+					{
+						server.Push(
+							JsonRpcFrameTestHelpers.BuildRequest(
+								23,
+								"window/showMessageRequest",
+								"""{ "type": 3, "message": "Reload the project?", "actions": [ null, { "title": "Yes" }, 7, { "title": "No" } ] }"""
+							)
+						);
+
+						JsonElement response = await AwaitResponseAsync(output, 23).ConfigureAwait(false);
+
+						Assert.AreSequenceEqual(["Yes", "No"], offered!.Select(static action => action.Title));
+						Assert.AreEqual("No", response.GetProperty("result").GetProperty("title").GetString());
+					}
+				}
+			}
+		}
+	}
+
+	[TestMethod]
 	public async Task ServerMessageHook_ShowMessageRequestAsyncWithoutAHook_AnswersNullInsteadOfAnError()
 	{
 		(LanguageServerClient client, ScriptedServerFrameStream server, RecordingStream output, RecordingLogger logger) =

@@ -17,6 +17,10 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="Edits">
 /// The edits to the previous token stream when the server answered with a delta, otherwise <see langword="null"/>.
 /// </param>
+/// <remarks>
+/// <see cref="Data"/> and <see cref="Edits"/> are read as the server sent them, so a malformed entry fails
+/// the whole answer.
+/// </remarks>
 public readonly record struct SemanticTokensDeltaResponse(
 	[property: JsonPropertyName("resultId")] string? ResultId,
 	[property: JsonPropertyName("data")] IReadOnlyList<int>? Data,
