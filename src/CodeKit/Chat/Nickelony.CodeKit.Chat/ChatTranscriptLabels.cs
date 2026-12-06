@@ -6,6 +6,17 @@ namespace Nickelony.CodeKit.Chat;
 /// </remarks>
 public sealed record ChatTranscriptLabels
 {
+	private static readonly Dictionary<ChatToolCallState, string> s_defaultToolCallStates = new()
+	{
+		[ChatToolCallState.AwaitingApproval] = "waiting for your approval",
+		[ChatToolCallState.Approved] = "approved",
+		[ChatToolCallState.Denied] = "denied",
+		[ChatToolCallState.Running] = "running",
+		[ChatToolCallState.Completed] = "done",
+		[ChatToolCallState.Failed] = "failed",
+		[ChatToolCallState.Canceled] = "stopped",
+	};
+
 	private string _user = "You";
 	private string _assistant = "Assistant";
 	private string _system = "System";
@@ -19,16 +30,7 @@ public sealed record ChatTranscriptLabels
 	private string _insert = "Insert at caret";
 	private string _propose = "Propose as change";
 
-	private Dictionary<ChatToolCallState, string> _toolCallStates = new()
-	{
-		[ChatToolCallState.AwaitingApproval] = "waiting for your approval",
-		[ChatToolCallState.Approved] = "approved",
-		[ChatToolCallState.Denied] = "denied",
-		[ChatToolCallState.Running] = "running",
-		[ChatToolCallState.Completed] = "done",
-		[ChatToolCallState.Failed] = "failed",
-		[ChatToolCallState.Canceled] = "stopped",
-	};
+	private Dictionary<ChatToolCallState, string> _toolCallStates = new(s_defaultToolCallStates);
 
 	/// <summary>The labels a view uses when a host sets none.</summary>
 	public static ChatTranscriptLabels Default { get; } = new();
@@ -130,18 +132,34 @@ public sealed record ChatTranscriptLabels
 	}
 
 	/// <summary>
-	/// The note beside the name of a tool call, by its state; a state without an entry shows its name.
+	/// The note beside the name of a tool call, by its state; a state without an entry keeps its English default.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned dictionary is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The assigned entries replace the defaults of their states, so the getter returns the host's entries together with
+	/// the defaults of the other states.
+	/// </remarks>
 	public IReadOnlyDictionary<ChatToolCallState, string> ToolCallStates
 	{
 		get => _toolCallStates;
-		init => _toolCallStates = new Dictionary<ChatToolCallState, string>(value ?? throw new ArgumentNullException(nameof(ToolCallStates)));
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value, nameof(ToolCallStates));
+
+			var merged = new Dictionary<ChatToolCallState, string>(s_defaultToolCallStates);
+
+			foreach ((ChatToolCallState state, string text) in value)
+				merged[state] = text;
+
+			_toolCallStates = merged;
+		}
 	}
 
 	/// <summary>Returns the note for a state of a tool call.</summary>
 	/// <param name="state">The state.</param>
-	/// <returns>The entry of <see cref="ToolCallStates"/>, or the name of the state when it has none.</returns>
+	/// <returns>
+	/// The entry of <see cref="ToolCallStates"/>, or the name of the state when the host and the defaults have none.
+	/// </returns>
 	public string DescribeToolCallState(ChatToolCallState state) => _toolCallStates.TryGetValue(state, out string? text) ? text : state.ToString();
 
 	private static string Require(string value, string name)

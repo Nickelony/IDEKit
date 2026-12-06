@@ -20,7 +20,7 @@ public sealed class ChatTranscriptLabelsTests
 	}
 
 	[TestMethod]
-	public void DescribeToolCallState_AStateWithoutAnEntry_ShowsItsName()
+	public void DescribeToolCallState_AStateWithoutAnEntry_KeepsItsEnglishDefault()
 	{
 		var labels = new ChatTranscriptLabels
 		{
@@ -28,7 +28,33 @@ public sealed class ChatTranscriptLabelsTests
 		};
 
 		Assert.AreEqual("laeuft", labels.DescribeToolCallState(ChatToolCallState.Running));
-		Assert.AreEqual("Denied", labels.DescribeToolCallState(ChatToolCallState.Denied));
+		Assert.AreEqual("denied", labels.DescribeToolCallState(ChatToolCallState.Denied));
+		Assert.AreEqual("waiting for your approval", labels.DescribeToolCallState(ChatToolCallState.AwaitingApproval));
+	}
+
+	[TestMethod]
+	public void ToolCallStates_AHostEntry_ReplacesOnlyItsStateAndTheGetterAgreesWithDescribe()
+	{
+		var labels = new ChatTranscriptLabels
+		{
+			ToolCallStates = new Dictionary<ChatToolCallState, string> { [ChatToolCallState.Running] = "laeuft" },
+		};
+
+		Assert.HasCount(Enum.GetValues<ChatToolCallState>().Length, labels.ToolCallStates);
+
+		foreach (ChatToolCallState state in Enum.GetValues<ChatToolCallState>())
+			Assert.AreEqual(labels.ToolCallStates[state], labels.DescribeToolCallState(state), state.ToString());
+
+		Assert.AreEqual("laeuft", labels.ToolCallStates[ChatToolCallState.Running]);
+		Assert.AreEqual("done", labels.ToolCallStates[ChatToolCallState.Completed]);
+	}
+
+	[TestMethod]
+	public void DescribeToolCallState_AStateTheDefaultsLack_ShowsItsName()
+	{
+		const ChatToolCallState unknown = (ChatToolCallState)99;
+
+		Assert.AreEqual("99", ChatTranscriptLabels.Default.DescribeToolCallState(unknown));
 	}
 
 	[TestMethod]
