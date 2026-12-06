@@ -84,9 +84,14 @@ gives each preset button the keys it answers, and the box answers by those roles
   because the user could not answer. The generic overloads take their arguments in the order of the preset overload: the
   caption, the buttons, then the icon.
 
+- **The outcome type is the host's.** A save question that answers `Save`, `Discard` or `Keep` is clearer than `Yes`, `No` or
+  `Cancel`, and the same box answers both.
+- **The window and the overlay answer by one path.** `MessageBoxContent` turns a button, Enter or Escape into one
+  outcome and raises it once, so the table holds for both presentations.
+
 ## Canceling a box
 
-Every call takes a `CancellationToken` as its last argument. Canceling it closes the box, and the task, or the blocking
+The preset calls, the prompt and the generic call that takes an input take a `CancellationToken` as their last argument. Canceling it closes the box, and the task, or the blocking
 `Show`, then throws `OperationCanceledException`, as the framework members that take a token do. A token that is canceled
 before the call shows nothing. A user who answered first keeps the answer, so the token never replaces a choice.
 
@@ -94,11 +99,6 @@ before the call shows nothing. A user who answered first keeps the answer, so th
   a box that ended another way, and a host enum of its own could not hold one either. `ModalPresenter` of the
   [modal guide](ModalGuide.md) answers with the dismissed result of its session, which the host chose, so it cancels through
   `ModalSession.TryDismiss` and does not throw.
-- **The outcome type is the host's.** A save question that answers `Save`, `Discard` or `Keep` is clearer than `Yes`, `No` or
-  `Cancel`, and the same box answers both.
-- **The window and the overlay answer by one path.** `MessageBoxContent` turns a button, Enter or Escape into one
-  outcome and raises it once, so the table holds for both presentations.
-
 ## Two presentations
 
 `MessageBoxPresentationOptions.Modal` holds the `ModalOptions` of the box, and its `Presentation` selects where the box shows:
@@ -332,7 +332,8 @@ MessageBoxOutcome answer = MessageBoxPresenter.Show(
 
 ## Translating the buttons
 
-`MessageBoxLabels` holds the text of each preset button and the name of the clear button of a prompt field (`Clear`). A host replaces the texts it needs and assigns them in
+`MessageBoxLabels` holds the text of each preset button and the name of the clear button of a prompt field (`Clear`).
+A host replaces the texts it needs and assigns them in
 `MessageBoxPresentationOptions.Labels`. To translate from `Nickelony.Toolkit.Localization`, read the texts from the localizer
 when the application starts or when its language changes:
 

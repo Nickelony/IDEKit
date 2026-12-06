@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.MessageBox;
 /// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
-/// <see langword="null"/> when it is assigned. A text may mark an access key with an underscore.
+/// <see langword="null"/> when it is assigned. The text of a button may mark an access key with an underscore.
 /// </remarks>
 public sealed record MessageBoxLabels
 {
