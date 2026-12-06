@@ -3,8 +3,8 @@ namespace Nickelony.Toolkit.Dialogs;
 /// <summary>What a picker that opens files starts with: its title, the folder and file name, the file types, and whether it takes several files.</summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression. The picker returns
-/// the paths of the files that exist, so a host that needs a file that does not exist yet uses
-/// <see cref="SaveFilePickerOptions"/>.
+/// the paths of the files that exist, unless <see cref="CheckFileExists"/> is <see langword="false"/> on WPF, so a host that
+/// needs a file that does not exist yet uses <see cref="SaveFilePickerOptions"/>.
 /// </remarks>
 public sealed record OpenFilePickerOptions
 {
