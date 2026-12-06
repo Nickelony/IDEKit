@@ -79,7 +79,9 @@ gives each preset button the keys it answers, and the box answers by those roles
 - **A host's own buttons name their roles.** `MessageBoxButton<TOutcome>` takes the content, an outcome of any
   struct, usually an enum, the `ModalButtonRoles` of `Nickelony.Toolkit.Modal` and an optional style key.
 - **A box that closes without a choice answers the cancel button's outcome.** That is the outcome of the
-  button with the cancel role, or `default` when no button has that role.
+  button with the cancel role, or `default` when no button has that role (`MessageBoxOutcome.None` for the Yes and No set and
+  the Abort, Retry and Ignore set). A host enum whose zero member is a real answer, such as `Save`, gives one button the
+  cancel role.
 - **A host's own buttons need at least one button.** `ShowAsync` and `Show` throw `ArgumentException` for an empty list,
   because the user could not answer. The generic overloads take their arguments in the order of the preset overload: the
   caption, the buttons, then the icon.
