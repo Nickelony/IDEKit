@@ -48,10 +48,12 @@ its entry. A guarded save looks like this:
 ```csharp
 void SaveBookmarks()
 {
+    // A restore raises Changed too, and saving then would write the set that the document
+    // truncated back over the stored one, so the save skips it with IsRestoring.
     // While the bookmarks are not bound to the current document (for example after a document
     // swap and before a restore), SaveTo throws instead of deleting the stored bookmarks; guard
     // the save with IsBoundToCurrentDocument (or skip/defer it) in that window.
-    if (bookmarks.IsBoundToCurrentDocument)
+    if (!bookmarks.IsRestoring && bookmarks.IsBoundToCurrentDocument)
         bookmarks.SaveTo(store, documentUri);
 }
 
