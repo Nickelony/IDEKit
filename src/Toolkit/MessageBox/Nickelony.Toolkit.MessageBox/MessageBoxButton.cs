@@ -3,6 +3,10 @@ using Nickelony.Toolkit.Modal;
 namespace Nickelony.Toolkit.MessageBox;
 
 /// <summary>One button of a message box and the outcome a click on it answers with.</summary>
+/// <remarks>
+/// A later member arrives as an optional init-only property beside the positional ones, so positional construction and
+/// deconstruction keep compiling.
+/// </remarks>
 /// <typeparam name="TOutcome">
 /// The outcome type of the box: <see cref="MessageBoxOutcome"/> for the preset buttons, or the host's own enum.
 /// </typeparam>

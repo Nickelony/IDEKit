@@ -66,6 +66,10 @@ where the type differs from the route below.
   `IDocumentPublishingView` that way, on a view that implements it along with `IDocumentView`.
 - **Hooks and profiles.** A hooks type and `LanguageServerProfile` grow by an optional init-only property,
   never by a positional parameter and never by a `required` member.
+- **Positional records.** A positional record or record struct that hosts construct, such as `MessageBoxButton<TOutcome>`
+  and `ScreenDescriptor`, keeps its positional list. A later member arrives as an optional init-only property beside
+  the positional ones, so positional construction and deconstruction keep compiling, and a reshape into a nominal
+  record is not planned.
 - **Wire records.** A record of `Nickelony.Lsp.Protocol` grows the same way, because most of its public types
   are positional records.
 - **Markdown nodes.** The `MarkdownBlock` and `MarkdownInline` records of the content model and the
