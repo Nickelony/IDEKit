@@ -52,6 +52,9 @@ public static class FileReloadCoordinatorExtensions
 		CancellationToken cancellationToken = default
 	)
 	{
+		ArgumentNullException.ThrowIfNull(coordinator);
+		ArgumentNullException.ThrowIfNull(batch);
+
 		coordinator.QueueFileChanges(batch);
 
 		return coordinator.StartProcessingQueuedFiles(cancellationToken);

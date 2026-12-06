@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>
 /// Provides the local-disk <see cref="IDocumentFileSystem"/> that ships with the library; pass it to the
-/// <see cref="DocumentStore"/> constructor, or wrap it in a <see cref="DocumentFileSystemDecorator"/>.
+/// <c>DocumentStore</c> constructor, or wrap it in a <see cref="DocumentFileSystemDecorator"/>.
 /// </summary>
 /// <remarks>
 /// The store applies no default file system: its constructor requires one. The deletion policy is documented on <see cref="IDocumentFileSystem.DeleteAsync"/>.
