@@ -265,7 +265,8 @@ public sealed partial class CodeLensController : IDisposable
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the host ran the command; <see langword="false"/> when the lens has no command,
-	/// the host did not run it, or the controller is disposed, also while the resolve or the host call ran.
+	/// the host did not run it, the controller was disposed before the host call, or the disposal stopped
+	/// the host call.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="lens"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
@@ -275,7 +276,8 @@ public sealed partial class CodeLensController : IDisposable
 	/// <remarks>
 	/// A lens without text is resolved first, when the provider implements <see cref="ICodeLensResolver"/>.
 	/// The run works after <see cref="HandleDocumentReplaced"/>, because the command does not depend on the text.
-	/// A failure of the provider or the host reaches the caller.
+	/// A failure of the provider or the host reaches the caller. A host call that the disposal does not stop returns
+	/// its own answer, so the result never denies a run that happened.
 	/// </remarks>
 	public async Task<bool> RunAsync(CodeLens lens, CancellationToken cancellationToken = default)
 	{

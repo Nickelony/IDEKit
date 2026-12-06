@@ -166,7 +166,8 @@ public sealed partial class DocumentLinkController : IDisposable
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the host opened the target; <see langword="false"/> when the link has no target,
-	/// the host did not open it, or the controller is disposed, also while the resolve or the host call ran.
+	/// the host did not open it, the controller was disposed before the host call, or the disposal stopped
+	/// the host call.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="link"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
@@ -176,7 +177,8 @@ public sealed partial class DocumentLinkController : IDisposable
 	/// <remarks>
 	/// A link without a target is resolved first, when the provider implements <see cref="IDocumentLinkResolver"/>.
 	/// The opening works after <see cref="HandleDocumentReplaced"/>, because the target does not depend on the text.
-	/// A failure of the provider or the host reaches the caller.
+	/// A failure of the provider or the host reaches the caller. A host call that the disposal does not stop returns
+	/// its own answer, so the result never denies an opening that happened.
 	/// </remarks>
 	public async Task<bool> OpenAsync(DocumentLink link, CancellationToken cancellationToken = default)
 	{
