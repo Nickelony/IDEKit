@@ -40,6 +40,8 @@ public sealed record ModalOptions
 	/// <remarks>
 	/// The settings that name a window apply to the <see cref="ModalPresentationMode.Window"/> mode only. An overlay
 	/// centers itself in the owner, which is the given owner, the active window, then the main window or the single view.
+	/// An <see cref="ModalPresentationMode.Overlay"/> with no owner, or with an owner that has no adorner or overlay layer,
+	/// shows a window instead.
 	/// </remarks>
 	public ModalPresentationMode Presentation
 	{
@@ -150,12 +152,22 @@ public sealed record ModalOptions
 	/// Whether the title bar shows the icon of the owner,
 	/// which applies to the window presentation only; defaults to <see langword="true"/>.
 	/// </summary>
+	/// <remarks>
+	/// The default is <see langword="true"/> because <see langword="false"/> only sets the icon of the window to
+	/// <see langword="null"/>, which shows the default icon of the platform and not none; WPF defaults to
+	/// <see langword="false"/> because it hides the icon by the Windows convention of a dialog.
+	/// </remarks>
 	public bool ShowTitleBarIcon { get; init; } = true;
 #else
 	/// <summary>
 	/// Whether the title bar shows the icon of the owner,
 	/// which applies to the window presentation only; defaults to <see langword="false"/>.
 	/// </summary>
+	/// <remarks>
+	/// The default is <see langword="false"/> because the window hides its title bar icon, which is the Windows convention of a
+	/// dialog; Avalonia defaults to <see langword="true"/>, because there <see langword="false"/> only sets the icon of the
+	/// window to <see langword="null"/>, which shows the default icon of the platform and not none.
+	/// </remarks>
 	public bool ShowTitleBarIcon { get; init; }
 #endif // AVALONIA
 
