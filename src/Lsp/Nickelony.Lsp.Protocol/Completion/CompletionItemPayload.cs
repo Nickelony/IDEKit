@@ -39,6 +39,9 @@ public sealed record CompletionItemPayload
 	public MarkupContentPayload? Documentation { get; init; }
 
 	/// <summary>The insert text the server sent, or <see langword="null"/> when it sent none.</summary>
+	/// <remarks>
+	/// A commit inserts <see cref="TextEdit"/> when it is set, else <see cref="InsertText"/>, else <see cref="Label"/>.
+	/// </remarks>
 	[JsonPropertyName("insertText")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? InsertText { get; init; }
@@ -104,6 +107,12 @@ public sealed record CompletionItemPayload
 	public IReadOnlyList<string>? CommitCharacters { get; init; }
 
 	/// <summary>The text edit applied when the completion item is committed.</summary>
+	/// <remarks>
+	/// A commit inserts <see cref="TextEdit"/> when it is set, else <see cref="InsertText"/>, else <see cref="Label"/>.
+	/// Reading a completion list can fill this member from the <c>editRange</c> of the list defaults, with the
+	/// <c>textEditText</c> of the item or its label as the new text, as <see cref="CompletionResponse"/> describes,
+	/// so the member can hold an edit that the server never sent as <c>textEdit</c>.
+	/// </remarks>
 	[JsonPropertyName("textEdit")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public CompletionTextEditPayload? TextEdit { get; init; }
