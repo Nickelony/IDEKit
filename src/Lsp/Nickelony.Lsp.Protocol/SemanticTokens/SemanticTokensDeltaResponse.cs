@@ -7,7 +7,8 @@ namespace Nickelony.Lsp.Protocol;
 /// or a new token set.
 /// </summary>
 /// <param name="ResultId">
-/// The id of the resulting token set, which the next delta request names as its previous result.
+/// The id of the resulting token set, which the next delta request names as its previous result,
+/// or <see langword="null"/> when the server sent none, which leaves no token set to ask a delta against.
 /// </param>
 /// <param name="Data">
 /// The complete token stream when the server answered with a new token set instead of edits,

@@ -43,6 +43,16 @@ public sealed class SemanticTokensDeltaPayloadTests
 	}
 
 	[TestMethod]
+	public void Deserialize_AnAnswerWithoutAStreamOrAnId_LeavesThemNull()
+	{
+		SemanticTokensResponse full = WireJsonTestHelpers.Deserialize<SemanticTokensResponse>("""{ "resultId": "r1" }""");
+		SemanticTokensDeltaResponse delta = WireJsonTestHelpers.Deserialize<SemanticTokensDeltaResponse>("""{ "edits": [] }""");
+
+		Assert.IsNull(full.Data);
+		Assert.IsNull(delta.ResultId);
+	}
+
+	[TestMethod]
 	public void RequestParams_WriteTheDocumentAndTheirOwnMembers()
 	{
 		var document = new TextDocumentIdentifier("file:///a.lua");

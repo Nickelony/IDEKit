@@ -250,6 +250,22 @@ public sealed class SemanticTokensDeltaAndRangeTests
 	}
 
 	[TestMethod]
+	public async Task Refresh_WhenADeltaAnswerCarriesNoId_AsksForTheFullSetNext()
+	{
+		using var host = new SemanticTokensTestHost();
+		MirroredDocumentSnapshot document = await host.OpenAsync("a.lua");
+
+		host.OnDelta = static _ => new SemanticTokensDeltaResponse(ResultId: null, Data: null, Edits: []);
+
+		await host.RefreshAsync(document);
+		await host.RefreshAsync(document);
+		await host.RefreshAsync(document);
+
+		Assert.AreEqual(2, host.Count(LspMethodNames.SemanticTokensFull));
+		Assert.AreEqual(1, host.Count(LspMethodNames.SemanticTokensFullDelta));
+	}
+
+	[TestMethod]
 	public async Task Refresh_AfterTheConnectionGenerationChanged_AsksForTheFullSetAgain()
 	{
 		using var host = new SemanticTokensTestHost();
