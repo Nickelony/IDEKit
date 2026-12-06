@@ -9,7 +9,7 @@ public sealed record WindowCloseGateHooks
 	/// </summary>
 	/// <remarks>
 	/// Runs on the UI thread, and the gate never runs two questions at once: a close that comes while a question is open is
-	/// intercepted and waits for it. A question that throws counts as a refusal, so nothing is lost to an error, and the
+	/// canceled, and the open question decides. A question that throws counts as a refusal, so nothing is lost to an error, and the
 	/// fault goes to <see cref="ReportFault"/>.
 	/// </remarks>
 	public required Func<Task<bool>> ConfirmAsync { get; init; }
