@@ -15,7 +15,7 @@ internal static class WorkspaceFolderPathValidation
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
 	/// </exception>
-	internal static void Require(string folderPath)
+	internal static void Validate(string folderPath)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
 

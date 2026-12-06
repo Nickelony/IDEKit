@@ -631,7 +631,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// </remarks>
 	public async Task<WorkspaceFolderChangeOutcome> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
-		WorkspaceFolderPathValidation.Require(folderPath);
+		WorkspaceFolderPathValidation.Validate(folderPath);
 
 		if (cancellationToken.IsCancellationRequested)
 			return WorkspaceFolderChangeOutcome.Canceled;
@@ -659,7 +659,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// </remarks>
 	public async Task<WorkspaceFolderChangeOutcome> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
-		WorkspaceFolderPathValidation.Require(folderPath);
+		WorkspaceFolderPathValidation.Validate(folderPath);
 
 		if (cancellationToken.IsCancellationRequested)
 			return WorkspaceFolderChangeOutcome.Canceled;
