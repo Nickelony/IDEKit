@@ -46,8 +46,9 @@ var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = 
 
 - **Positions are zero-based.** A line and a character count from 0 in UTF-16 code units, and the end of a
   range is exclusive. A position outside the document is an `InvalidArguments` error that names the bounds.
-- **A path outside the workspace folders is refused** before the host sees it. A relative path starts at the
-  first folder, and a URI of a scheme other than `file` and the ones `AdditionalDocumentSchemes` lists (`untitled` by
+- **A path outside the workspace folders is refused** before the host sees it, and `WorkspaceRootFolderPaths` is
+  empty by default, so no file is served until the host lists its folders (`null` accepts any path the process can
+  read). A relative path starts at the first folder, and a URI of a scheme other than `file` and the ones `AdditionalDocumentSchemes` lists (`untitled` by
   default) is refused.
 - **A drive-relative path is checked like any other.** `C:..` is one, and `editor.getContext` leaves out a
   document outside the folders. The check follows links: a path counts by the place it finally leads to.

@@ -93,7 +93,9 @@ public sealed class EditorCommandFactory
 	/// are one document.
 	/// </param>
 	/// <param name="options">
-	/// The bounds of the commands, or <see langword="null"/> to use <see cref="EditorCommandOptions.Default"/>.
+	/// The bounds of the commands, or <see langword="null"/> to use <see cref="EditorCommandOptions.Default"/>, which
+	/// lists no workspace folder, so the commands serve no file until the host sets
+	/// <see cref="EditorCommandOptions.WorkspaceRootFolderPaths"/>.
 	/// </param>
 	/// <returns>The descriptors to add to the catalog of the command runner.</returns>
 	/// <exception cref="ArgumentNullException">

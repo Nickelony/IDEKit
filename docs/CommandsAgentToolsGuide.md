@@ -134,7 +134,8 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
   position outside the document is an `InvalidArguments` error that names the bounds, because a miscounted
   line would otherwise act on the wrong text.
 - **A path outside the workspace folders is refused.** The check runs before the host sees the path, and a
-  relative path starts at the first folder.
+  relative path starts at the first folder. `WorkspaceRootFolderPaths` is empty by default, so no file is served
+  until the host lists its folders; set it to `null` to accept any path the process can read.
 - **A path must be local or listed.** A path is a local path, a `file` URI, or a URI of a scheme that
   `AdditionalDocumentSchemes` lists (`untitled` by default). Any other scheme is refused, so no text reaches a hook as a
   document that the folders did not test.
