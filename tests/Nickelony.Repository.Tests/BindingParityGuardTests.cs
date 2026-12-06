@@ -39,6 +39,7 @@ public sealed class BindingParityGuardTests
 	[
 		("Editor", "Nickelony.CodeKit.Editor.Wpf", "Nickelony.CodeKit.Editor.Avalonia"),
 		("LanguageFeatures", "Nickelony.CodeKit.LanguageFeatures.Wpf", "Nickelony.CodeKit.LanguageFeatures.Avalonia"),
+		("DocumentViews", "Nickelony.CodeKit.Documents.Views.Wpf", "Nickelony.CodeKit.Documents.Views.Avalonia"),
 		("Markdown", "Nickelony.CodeKit.Markdown.Wpf", "Nickelony.CodeKit.Markdown.Avalonia"),
 		("Chat", "Nickelony.CodeKit.Chat.Wpf", "Nickelony.CodeKit.Chat.Avalonia"),
 		("TextMate", "Nickelony.CodeKit.TextMate.Wpf", "Nickelony.CodeKit.TextMate.Avalonia"),
@@ -169,6 +170,26 @@ public sealed class BindingParityGuardTests
 		(
 			"QuickPick: Avalonia only: QuickPickResourceKeys.ThemeUri.get",
 			"An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."
+		),
+
+		(
+			"DocumentViews: Wpf only: DocumentViewsResourceKeys.DarkThemeUri.get",
+			"A WPF host merges the Dark dictionary into its resources, and an Avalonia host selects the variant."
+		),
+
+		(
+			"DocumentViews: Wpf only: DocumentViewsResourceKeys.LightThemeUri.get",
+			"A WPF host merges the Light dictionary only to go back from Dark, and an Avalonia host selects the variant."
+		),
+
+		(
+			"DocumentViews: Avalonia only: DocumentViewsResourceKeys.ThemeUri.get",
+			"An Avalonia host includes the one theme file of the package, and a WPF assembly gets its theme from ThemeInfo."
+		),
+
+		(
+			"DocumentViews: Wpf only: ChangeReviewPanel.OnApplyTemplate",
+			"WPF overrides a public OnApplyTemplate, and Avalonia overrides a protected one that takes the arguments of the applied template."
 		),
 
 		(

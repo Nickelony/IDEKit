@@ -43,7 +43,7 @@ static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.Chan
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundHover.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundSelected.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListRowForegroundSelected.get -> string!
-static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListStyleClass.get -> string!
+static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ChangeReviewPanelListRowStyleClass.get -> string!
 static Nickelony.CodeKit.Documents.Views.Avalonia.DocumentViewsResourceKeys.ThemeUri.get -> System.Uri!
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions
 override Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.ToString() -> string!

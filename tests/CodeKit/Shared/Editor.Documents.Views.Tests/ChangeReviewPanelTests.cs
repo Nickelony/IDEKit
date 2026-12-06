@@ -12,8 +12,12 @@ using Nickelony.Toolkit.TextFiles;
 using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
 using Brush = Avalonia.Media.IBrush;
 using ResourceKey = string;
 using AvaloniaEdit.Rendering;
@@ -383,6 +387,14 @@ public sealed class ChangeReviewPanelTests
 #endif
 	}
 
+	// Whether a key resolves for the panel; the theme defines no value for the pressed keys, and none for the row hover of Avalonia.
+	private static bool HasResource(ChangeReviewPanel panel, ResourceKey key) =>
+#if AVALONIA
+		panel.TryFindResource(key, panel.ActualThemeVariant, out _);
+#else
+		panel.TryFindResource(key) is not null;
+#endif
+
 	private static CornerRadius ButtonRadiusOf(ChangeReviewPanel panel) =>
 #if AVALONIA
 		panel.AcceptAllPart!.CornerRadius;
@@ -425,10 +437,7 @@ public sealed class ChangeReviewPanelTests
 		var panel = new ChangeReviewPanel();
 #if AVALONIA
 		using (TestHost.Realize(panel))
-		{
 			Assert.IsTrue(panel.AcceptAllPart!.Classes.Contains(DocumentViewsResourceKeys.ChangeReviewPanelButtonStyleClass));
-			Assert.IsTrue(panel.DocumentListPart!.Classes.Contains(DocumentViewsResourceKeys.ChangeReviewPanelListStyleClass));
-		}
 #else
 		var buttonStyle = new Style(typeof(Button));
 		var rowStyle = new Style(typeof(ListBoxItem));
@@ -460,24 +469,367 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	[TestMethod]
-	public void Realize_ThePressedAndRowHoverKeysResolveToTheValuesThatTodaysLookHas()
+	public void Realize_ThePressedKeysHaveNoValueInTheTheme_SoAPressedButtonFollowsTheHoverPairOfAHost()
 	{
 		var panel = new ChangeReviewPanel();
 
 		using (TestHost.Realize(panel))
 		{
-			// Pressed shows what hover shows, and a row shows no hover, so the default look of the panel is the look before the keys.
-			object? pressed = ResourceOf(panel, DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundPressed);
-			object? hover = ResourceOf(panel, DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover);
-			object? pressedText = ResourceOf(panel, DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundPressed);
-			object? hoverText = ResourceOf(panel, DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover);
-			object? rowHover = ResourceOf(panel, DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundHover);
-
-			Assert.AreEqual(ColorOf((Brush?)hover), ColorOf((Brush?)pressed));
-			Assert.AreEqual(ColorOf((Brush?)hoverText), ColorOf((Brush?)pressedText));
-			Assert.AreEqual(Colors.Transparent, ColorOf((Brush?)rowHover));
+			Assert.IsFalse(HasResource(panel, DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundPressed));
+			Assert.IsFalse(HasResource(panel, DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundPressed));
 		}
 	}
+
+	[TestMethod]
+	public void Realize_TheRowHoverKeyIsTransparentForWpfAndHasNoValueForAvalonia()
+	{
+		var panel = new ChangeReviewPanel();
+
+		using (TestHost.Realize(panel))
+		{
+#if AVALONIA
+			// A reference to a key without a value would set a null brush over the hover of the platform theme, so the theme defines none.
+			Assert.IsFalse(HasResource(panel, DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundHover));
+#else
+			object? hover = ResourceOf(panel, DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundHover);
+
+			Assert.AreEqual(Colors.Transparent, ColorOf((Brush?)hover));
+#endif
+		}
+	}
+
+#if AVALONIA
+	[TestMethod]
+	public void Realize_AHostStyleOnTheButtonClass_RestylesTheButtonsOfThePanel()
+	{
+		var panel = new ChangeReviewPanel();
+		var hostBackground = new SolidColorBrush(Color.FromRgb(0xAA, 0x00, 0x00));
+
+		using (HostWindow window = TestHost.Realize(panel))
+		{
+			// A style of the window, which is closer to the buttons than the theme of the package, restyles them by the class that the holder names.
+			window.Styles.Add(
+				new Style(selector => selector.OfType<Button>().Class(DocumentViewsResourceKeys.ChangeReviewPanelButtonStyleClass))
+				{
+					Setters = { new Setter(Button.BackgroundProperty, hostBackground) },
+				}
+			);
+
+			// A style added to a window applies to the controls that it matches on the next pass of the dispatcher.
+			Dispatcher.UIThread.RunJobs();
+
+			Assert.AreSame(hostBackground, panel.AcceptAllPart!.Background);
+			Assert.AreSame(hostBackground, panel.NextPart!.Background);
+		}
+	}
+
+	[TestMethod]
+	public void Session_TheRowsCarryTheClassThatAHostSelects_AndAHostStyleOnItRestylesTheSelectedRow()
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+		var hostForeground = new SolidColorBrush(Color.FromRgb(0xAA, 0x00, 0x00));
+
+		using (HostWindow window = TestHost.Realize(panel))
+		{
+			window.Styles.Add(
+				new Style(selector => selector.OfType<ListBoxItem>().Class(DocumentViewsResourceKeys.ChangeReviewPanelListRowStyleClass))
+				{
+					Setters = { new Setter(TemplatedControl.ForegroundProperty, hostForeground) },
+				}
+			);
+
+			Dispatcher.UIThread.RunJobs();
+			panel.UpdateLayout();
+
+			List<ListBoxItem> rows = [.. TestHost.FindVisualDescendants<ListBoxItem>(panel)];
+
+			Assert.HasCount(2, rows);
+			Assert.IsTrue(rows.All(row => row.Classes.Contains(DocumentViewsResourceKeys.ChangeReviewPanelListRowStyleClass)));
+			Assert.IsTrue(rows[0].IsSelected);
+
+			// The selected row of the package sets its own text color, and the style of the host wins over it.
+			Assert.AreSame(hostForeground, rows[0].Foreground);
+		}
+	}
+
+	[TestMethod]
+	public void ButtonUnderThePointer_ShowsTheHoverKeysOverTheHoverOfTheTheme()
+	{
+		WithButtonPresenter(
+			configure: null,
+
+			assert: (button, presenter) =>
+			{
+				Assert.AreNotEqual(Color.FromRgb(0xE0, 0xE0, 0xE0), ColorOf(presenter.Background));
+
+				((IPseudoClasses)button.Classes).Set(":pointerover", true);
+
+				Assert.AreEqual(Color.FromRgb(0xE0, 0xE0, 0xE0), ColorOf(presenter.Background));
+				Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(presenter.Foreground));
+			}
+		);
+	}
+
+	[TestMethod]
+	public void ButtonPressed_WhileNoHostDefinesThePressedKeys_ShowsTheHoverKeys()
+	{
+		WithButtonPresenter(
+			configure: null,
+
+			assert: (button, presenter) =>
+			{
+				((IPseudoClasses)button.Classes).Set(":pressed", true);
+
+				Assert.AreEqual(Color.FromRgb(0xE0, 0xE0, 0xE0), ColorOf(presenter.Background));
+				Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(presenter.Foreground));
+			}
+		);
+	}
+
+	[TestMethod]
+	public void ButtonPressed_WhenAHostRemapsOnlyTheHoverPair_FollowsTheRemappedHover()
+	{
+		var hover = new SolidColorBrush(Color.FromRgb(0x2A, 0x2D, 0x2E));
+
+		WithButtonPresenter(
+			configure: window => window.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover] = hover,
+
+			assert: (button, presenter) =>
+			{
+				((IPseudoClasses)button.Classes).Set(":pressed", true);
+
+				Assert.AreEqual(hover.Color, ColorOf(presenter.Background));
+			}
+		);
+	}
+
+	[TestMethod]
+	public void ButtonPressed_WhenAHostDefinesThePressedKeys_ShowsThemAndLeavesTheHoverAlone()
+	{
+		var pressedBackground = new SolidColorBrush(Color.FromRgb(0x09, 0x47, 0x71));
+		var pressedForeground = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
+
+		WithButtonPresenter(
+			configure: window =>
+			{
+				window.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundPressed] = pressedBackground;
+				window.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundPressed] = pressedForeground;
+			},
+
+			assert: (button, presenter) =>
+			{
+				var classes = (IPseudoClasses)button.Classes;
+
+				classes.Set(":pointerover", true);
+
+				Assert.AreEqual(Color.FromRgb(0xE0, 0xE0, 0xE0), ColorOf(presenter.Background));
+
+				classes.Set(":pressed", true);
+
+				Assert.AreEqual(pressedBackground.Color, ColorOf(presenter.Background));
+				Assert.AreEqual(pressedForeground.Color, ColorOf(presenter.Foreground));
+			}
+		);
+	}
+
+	[TestMethod]
+	public void ButtonPressed_WhenAHostDefinesOnlyThePressedBackground_TheTextStaysOnTheHoverColor()
+	{
+		var pressedBackground = new SolidColorBrush(Color.FromRgb(0x09, 0x47, 0x71));
+
+		WithButtonPresenter(
+			configure: window => window.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundPressed] = pressedBackground,
+
+			assert: (button, presenter) =>
+			{
+				((IPseudoClasses)button.Classes).Set(":pressed", true);
+
+				Assert.AreEqual(pressedBackground.Color, ColorOf(presenter.Background));
+				Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(presenter.Foreground));
+			}
+		);
+	}
+
+	[TestMethod]
+	public void Row_UnderThePointer_KeepsTheHoverOfTheTheme_WhileNoHostDefinesTheRowHoverKey()
+	{
+		WithRow(
+			configure: null,
+
+			assert: (row, presenter) =>
+			{
+				Color? atRest = SolidColorOf(presenter.Background);
+
+				((IPseudoClasses)row.Classes).Set(":pointerover", true);
+
+				// The key has no value, so the style of the key is off and the hover of the platform theme stays.
+				Assert.IsNotNull(SolidColorOf(presenter.Background));
+				Assert.AreNotEqual(atRest, SolidColorOf(presenter.Background));
+			}
+		);
+	}
+
+	[TestMethod]
+	public void Row_UnderThePointer_TakesTheRowHoverKeyOverTheHoverOfTheTheme_UnlessItIsSelected()
+	{
+		var hover = new SolidColorBrush(Color.FromRgb(0x2A, 0x2D, 0x2E));
+
+		WithRow(
+			configure: window => window.Resources[DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundHover] = hover,
+
+			assert: (row, presenter) =>
+			{
+				var classes = (IPseudoClasses)row.Classes;
+
+				classes.Set(":selected", false);
+				classes.Set(":pointerover", true);
+
+				Assert.AreEqual(hover.Color, SolidColorOf(presenter.Background));
+
+				classes.Set(":selected", true);
+
+				Assert.AreNotEqual(hover.Color, SolidColorOf(presenter.Background));
+			}
+		);
+	}
+
+	// Realizes a panel after the host window got its keys, and gives the second button of the toolbar with its template presenter, where the
+	// platform theme draws the hover and the pressed look.
+	private static void WithButtonPresenter(Action<HostWindow>? configure, Action<Button, ContentPresenter> assert)
+	{
+		var panel = new ChangeReviewPanel();
+
+		using (HostWindow window = TestHost.Realize(panel))
+		{
+			// The host defines its keys while the panel shows, so the pseudo-classes of the panel follow the change of the resources.
+			configure?.Invoke(window);
+
+			Dispatcher.UIThread.RunJobs();
+			panel.UpdateLayout();
+
+			Button button = panel.NextPart!;
+
+			assert(button, PresenterOf(button));
+		}
+	}
+
+	// Realizes a panel that reviews two documents, and gives the second row, which is not selected, with its template presenter.
+	private void WithRow(Action<HostWindow>? configure, Action<ListBoxItem, ContentPresenter> assert)
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+
+		using (HostWindow window = TestHost.Realize(panel))
+		{
+			configure?.Invoke(window);
+
+			Dispatcher.UIThread.RunJobs();
+			panel.UpdateLayout();
+
+			ListBoxItem row = TestHost.FindVisualDescendants<ListBoxItem>(panel).ElementAt(1);
+
+			assert(row, PresenterOf(row));
+		}
+	}
+
+	private static ContentPresenter PresenterOf(TemplatedControl control) =>
+		TestHost.FindVisualDescendants<ContentPresenter>(control).First(presenter => presenter.Name == "PART_ContentPresenter");
+
+	private static Color? SolidColorOf(IBrush? brush) => (brush as ISolidColorBrush)?.Color;
+#else
+	[TestMethod]
+	public void ButtonPressed_WhileNoHostDefinesThePressedKeys_ShowsTheHoverKeys()
+	{
+		var hover = new SolidColorBrush(Color.FromRgb(0x2A, 0x2D, 0x2E));
+		var panel = new ChangeReviewPanel();
+
+		panel.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover] = hover;
+
+		using (TestHost.Realize(panel))
+		{
+			Border chrome = ChromeOf(panel.NextPart!);
+
+			Assert.AreNotEqual(hover.Color, ColorOf(chrome.Background));
+
+			SetPressed(panel.NextPart!, true);
+
+			// The theme defines no pressed key, so a host that remaps only the hover pair restyles the pressed button too.
+			Assert.AreEqual(hover.Color, ColorOf(chrome.Background));
+		}
+	}
+
+	[TestMethod]
+	public void ButtonPressed_WhenAHostDefinesThePressedKeys_ShowsThemOverTheHoverKeys()
+	{
+		var hover = new SolidColorBrush(Color.FromRgb(0x2A, 0x2D, 0x2E));
+		var pressed = new SolidColorBrush(Color.FromRgb(0x09, 0x47, 0x71));
+		var panel = new ChangeReviewPanel();
+
+		panel.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover] = hover;
+		panel.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundPressed] = pressed;
+
+		using (TestHost.Realize(panel))
+		{
+			Border chrome = ChromeOf(panel.NextPart!);
+
+			SetPressed(panel.NextPart!, true);
+
+			Assert.AreEqual(pressed.Color, ColorOf(chrome.Background));
+
+			SetPressed(panel.NextPart!, false);
+
+			Assert.AreNotEqual(pressed.Color, ColorOf(chrome.Background));
+		}
+	}
+
+	[TestMethod]
+	public void ButtonPressed_WhenAHostDefinesOnlyThePressedBackground_TheTextStaysOnTheHoverColor()
+	{
+		var hoverText = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xF0));
+		var pressed = new SolidColorBrush(Color.FromRgb(0x09, 0x47, 0x71));
+		var panel = new ChangeReviewPanel();
+
+		panel.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover] = hoverText;
+		panel.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundPressed] = pressed;
+
+		using (TestHost.Realize(panel))
+		{
+			SetPressed(panel.NextPart!, true);
+
+			Assert.AreEqual(pressed.Color, ColorOf(ChromeOf(panel.NextPart!).Background));
+			Assert.AreEqual(hoverText.Color, ColorOf(panel.NextPart!.Foreground));
+		}
+	}
+
+	[TestMethod]
+	public void Realize_AHostStyleBasedOnThePackageStyle_ExtendsItAndKeepsThePackageLook()
+	{
+		var panel = new ChangeReviewPanel();
+
+		// The package style resolves through the component key to the theme dictionary of the assembly, so a host extends it with BasedOn.
+		var packageStyle = (Style)panel.FindResource(DocumentViewsResourceKeys.ChangeReviewPanelButtonStyle);
+		var hostStyle = new Style(typeof(Button), packageStyle) { Setters = { new Setter(Control.PaddingProperty, new Thickness(30, 4, 30, 4)) } };
+
+		panel.Resources[DocumentViewsResourceKeys.ChangeReviewPanelButtonStyle] = hostStyle;
+
+		using (TestHost.Realize(panel))
+		{
+			Button button = panel.AcceptAllPart!;
+
+			Assert.AreSame(hostStyle, button.Style);
+			Assert.AreEqual(new Thickness(30, 4, 30, 4), button.Padding);
+			Assert.AreEqual(new Thickness(0, 0, 6, 0), button.Margin);
+			Assert.AreEqual(Color.FromRgb(0xF3, 0xF3, 0xF3), ColorOf(ChromeOf(button).Background));
+		}
+	}
+
+	// Presses the button the way the mouse does: the pressed state is read-only for a caller, and the trigger of the template reads it.
+	private static void SetPressed(Button button, bool value) =>
+		typeof(System.Windows.Controls.Primitives.ButtonBase).GetProperty(nameof(Button.IsPressed))!.SetValue(button, value);
+#endif
 
 	[TestMethod]
 	public void Session_OfTwoDocuments_ShowsTheListAndTheStatusInTheParts()

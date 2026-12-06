@@ -1,7 +1,7 @@
 <!--
 	The Light, Dark and HighContrast values of the keys of ChangeReviewPanel, and the control theme of the panel: a toolbar of buttons with the status
 	line, and under it the list of the reviewed documents beside the diff panel. The list shows while the review holds more than one document. The flat
-	look of the buttons and the look of the list are styles of the template, which read the colors of the panel by key.
+	look of the buttons and the look of the list are styles of Generic.axaml, which read the colors of the panel by key.
 -->
 <ResourceDictionary
 	xmlns="https://github.com/avaloniaui"
@@ -18,8 +18,6 @@
 			<SolidColorBrush x:Key="ChangeReviewPanelButtonBorderBrush" Color="#C8C8C8" />
 			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackgroundHover" Color="#E0E0E0" />
 			<SolidColorBrush x:Key="ChangeReviewPanelButtonForegroundHover" Color="#1E1E1E" />
-			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackgroundPressed" Color="#E0E0E0" />
-			<SolidColorBrush x:Key="ChangeReviewPanelButtonForegroundPressed" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListForeground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListBorderBrush" Color="#C8C8C8" />
@@ -35,8 +33,6 @@
 			<SolidColorBrush x:Key="ChangeReviewPanelButtonBorderBrush" Color="#555555" />
 			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackgroundHover" Color="#4A4D51" />
 			<SolidColorBrush x:Key="ChangeReviewPanelButtonForegroundHover" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackgroundPressed" Color="#4A4D51" />
-			<SolidColorBrush x:Key="ChangeReviewPanelButtonForegroundPressed" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListBackground" Color="#252526" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListForeground" Color="#D4D4D4" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListBorderBrush" Color="#454545" />
@@ -52,8 +48,6 @@
 			<SolidColorBrush x:Key="ChangeReviewPanelButtonBorderBrush" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackgroundHover" Color="#1AEBFF" />
 			<SolidColorBrush x:Key="ChangeReviewPanelButtonForegroundHover" Color="#000000" />
-			<SolidColorBrush x:Key="ChangeReviewPanelButtonBackgroundPressed" Color="#1AEBFF" />
-			<SolidColorBrush x:Key="ChangeReviewPanelButtonForegroundPressed" Color="#000000" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListBackground" Color="#000000" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="ChangeReviewPanelListBorderBrush" Color="#FFFFFF" />
@@ -62,9 +56,13 @@
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
 
-	<!-- The metric and the hover of a row are the same in every variant, so they live here and not in the variants. A row shows no hover by default. -->
+	<!--
+		The metric is the same in every variant, so it lives here and not in the variants. The pressed pair and the hover of a row have no value here:
+		the panel sets the pseudo-classes pressed-background, pressed-foreground and row-hover on itself only while a host gave the key a value,
+		because a reference to a key without a value would set a null brush over what the theme of the platform draws. Pressed shows the hover
+		pair, and a row shows the hover of the platform theme, until a host defines the keys.
+	-->
 	<CornerRadius x:Key="ChangeReviewPanelButtonCornerRadius">3</CornerRadius>
-	<SolidColorBrush x:Key="ChangeReviewPanelListRowBackgroundHover" Color="Transparent" />
 
 	<ControlTheme x:Key="{x:Type local:ChangeReviewPanel}" TargetType="local:ChangeReviewPanel">
 		<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelBackground}" />
@@ -73,48 +71,6 @@
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Grid Background="{TemplateBinding Background}" RowDefinitions="Auto,*" ColumnDefinitions="Auto,*">
-					<Grid.Styles>
-						<Style Selector="Button.nickelony-change-review-button">
-							<Setter Property="Margin" Value="0,0,6,0" />
-							<Setter Property="Padding" Value="10,2,10,2" />
-							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelButtonBackground}" />
-							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelButtonForeground}" />
-							<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelButtonBorderBrush}" />
-							<Setter Property="BorderThickness" Value="1" />
-							<Setter Property="CornerRadius" Value="{DynamicResource ChangeReviewPanelButtonCornerRadius}" />
-						</Style>
-						<Style Selector="Button.nickelony-change-review-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelButtonBackgroundHover}" />
-							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelButtonForegroundHover}" />
-							<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelButtonBorderBrush}" />
-						</Style>
-						<Style Selector="Button.nickelony-change-review-button:pressed /template/ ContentPresenter#PART_ContentPresenter">
-							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelButtonBackgroundPressed}" />
-							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelButtonForegroundPressed}" />
-							<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelButtonBorderBrush}" />
-						</Style>
-						<Style Selector="Button.nickelony-change-review-button:disabled">
-							<Setter Property="Opacity" Value="0.5" />
-						</Style>
-						<Style Selector="ListBox.nickelony-change-review-list">
-							<Setter Property="MinWidth" Value="160" />
-							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelListBackground}" />
-							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListForeground}" />
-							<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelListBorderBrush}" />
-							<Setter Property="BorderThickness" Value="1" />
-						</Style>
-						<Style Selector="ListBox.nickelony-change-review-list ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelListRowBackgroundHover}" />
-						</Style>
-						<Style Selector="ListBox.nickelony-change-review-list ListBoxItem:selected">
-							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListRowForegroundSelected}" />
-						</Style>
-						<Style Selector="ListBox.nickelony-change-review-list ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-							<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelListRowBackgroundSelected}" />
-							<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListRowForegroundSelected}" />
-						</Style>
-					</Grid.Styles>
-
 					<StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="6" Orientation="Horizontal">
 						<Button
 							Name="PART_AcceptAll"
@@ -144,7 +100,7 @@
 						<TextBlock VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding StatusText}" />
 					</StackPanel>
 
-					<ListBox Name="PART_DocumentList" Grid.Row="1" Grid.Column="0" Classes="nickelony-change-review-list" IsVisible="False">
+					<ListBox Name="PART_DocumentList" Grid.Row="1" Grid.Column="0" IsVisible="False">
 						<ListBox.ItemTemplate>
 							<!-- The text block binds the foreground of the row, because a TextBlock style of the host beats an inherited foreground. -->
 							<DataTemplate x:DataType="x:String">

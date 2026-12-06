@@ -1,5 +1,13 @@
-<!-- The theme of the package: a host adds this file once to the styles of its application. It merges the file of each control. -->
-<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<!--
+	The theme of the package: a host adds this file once to the styles of its application. It merges the file of each control, and it holds the styles
+	of the change review panel, which read the colors of the panel by key and sit at the level of the application, so a style of a host on the same
+	style class wins when it is closer to the control (a window or a view) or comes later in the styles of the application.
+-->
+<Styles
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="using:Nickelony.CodeKit.Documents.Views.Avalonia"
+>
 	<Styles.Resources>
 		<ResourceDictionary>
 			<ResourceDictionary.MergedDictionaries>
@@ -7,4 +15,62 @@
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Styles.Resources>
+
+	<Style Selector="Button.nickelony-change-review-button">
+		<Setter Property="Margin" Value="0,0,6,0" />
+		<Setter Property="Padding" Value="10,2,10,2" />
+		<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelButtonBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelButtonForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelButtonBorderBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="{DynamicResource ChangeReviewPanelButtonCornerRadius}" />
+	</Style>
+	<Style Selector="Button.nickelony-change-review-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelButtonBackgroundHover}" />
+		<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelButtonForegroundHover}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelButtonBorderBrush}" />
+	</Style>
+
+	<!--
+		Pressed shows what hover shows. The pressed keys have no value in the theme, and the panel sets the pressed-background and pressed-foreground
+		pseudo-classes on itself only while a host gave the key a value, because a reference to a key without a value would set a null brush over the
+		look of the platform theme. The two styles after the first win over it, in this order.
+	-->
+	<Style Selector="Button.nickelony-change-review-button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelButtonBackgroundHover}" />
+		<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelButtonForegroundHover}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelButtonBorderBrush}" />
+	</Style>
+	<Style Selector="local|ChangeReviewPanel:pressed-background Button.nickelony-change-review-button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelButtonBackgroundPressed}" />
+	</Style>
+	<Style Selector="local|ChangeReviewPanel:pressed-foreground Button.nickelony-change-review-button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelButtonForegroundPressed}" />
+	</Style>
+	<Style Selector="Button.nickelony-change-review-button:disabled">
+		<Setter Property="Opacity" Value="0.5" />
+	</Style>
+
+	<Style Selector="local|ChangeReviewPanel /template/ ListBox#PART_DocumentList">
+		<Setter Property="MinWidth" Value="160" />
+		<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelListBackground}" />
+		<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListForeground}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource ChangeReviewPanelListBorderBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+	</Style>
+
+	<!--
+		The hover of a row is the one that the platform theme draws on the presenter of the item. The row-hover key has no value in the theme, and the
+		panel sets the row-hover pseudo-class on itself only while a host gave the key a value, so the hover of the platform theme stays until then.
+	-->
+	<Style Selector="local|ChangeReviewPanel:row-hover ListBoxItem.nickelony-change-review-list-row:pointerover:not(:selected) /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelListRowBackgroundHover}" />
+	</Style>
+	<Style Selector="ListBoxItem.nickelony-change-review-list-row:selected">
+		<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListRowForegroundSelected}" />
+	</Style>
+	<Style Selector="ListBoxItem.nickelony-change-review-list-row:selected /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource ChangeReviewPanelListRowBackgroundSelected}" />
+		<Setter Property="Foreground" Value="{DynamicResource ChangeReviewPanelListRowForegroundSelected}" />
+	</Style>
 </Styles>

@@ -46,12 +46,16 @@ The look of the panel is a set of keys of `DocumentViewsResourceKeys`, and a hos
 
 - **The buttons of the toolbar** read `ChangeReviewPanelButtonBackground`, `ChangeReviewPanelButtonForeground` and `ChangeReviewPanelButtonBorderBrush`, the hover
   pair `ChangeReviewPanelButtonBackgroundHover` and `ChangeReviewPanelButtonForegroundHover`, the pressed pair `ChangeReviewPanelButtonBackgroundPressed` and
-  `ChangeReviewPanelButtonForegroundPressed` (the hover values until a host defines them), and the radius `ChangeReviewPanelButtonCornerRadius` (3).
+  `ChangeReviewPanelButtonForegroundPressed`, and the radius `ChangeReviewPanelButtonCornerRadius` (3). The theme defines no value for the pressed pair, so a
+  pressed button shows the hover pair, a host that remaps only the hover pair restyles the pressed button too, and each pressed key that a host defines wins over
+  its hover key.
 - **The list** reads `ChangeReviewPanelListBackground`, `ChangeReviewPanelListForeground` and `ChangeReviewPanelListBorderBrush`, the selected row
-  `ChangeReviewPanelListRowBackgroundSelected` and `ChangeReviewPanelListRowForegroundSelected`, and the hover of a row `ChangeReviewPanelListRowBackgroundHover`
-  (transparent, so a row shows no hover until a host defines one).
-- **The style classes** `ChangeReviewPanelButtonStyleClass` and `ChangeReviewPanelListStyleClass` are carried by the buttons and by the list, so a host selects
-  `Button.nickelony-change-review-button` or `ListBox.nickelony-change-review-list ListBoxItem` to style them apart from its other buttons and lists.
+  `ChangeReviewPanelListRowBackgroundSelected` and `ChangeReviewPanelListRowForegroundSelected`, and the hover of a row `ChangeReviewPanelListRowBackgroundHover`.
+  The theme defines no value for the hover of a row, so a row keeps the hover of the platform theme until a host defines the key.
+- **The style classes** `ChangeReviewPanelButtonStyleClass` and `ChangeReviewPanelListRowStyleClass` are carried by the buttons and by the rows of the list, so a
+  host selects `Button.nickelony-change-review-button` or `ListBoxItem.nickelony-change-review-list-row` to style them apart from its other buttons and list items.
+  The package styles sit in the styles of the application, so a style of a host on the same class wins when it is closer to the control, such as the styles of a
+  window, or comes later in the styles of the application.
 
 ## Remarks
 

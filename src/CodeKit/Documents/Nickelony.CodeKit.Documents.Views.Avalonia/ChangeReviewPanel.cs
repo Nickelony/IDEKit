@@ -29,6 +29,10 @@ public sealed partial class ChangeReviewPanel : TemplatedControl
 		validate: static value => value is not null
 	);
 
+	private const string PressedBackgroundPseudoClass = ":pressed-background";
+	private const string PressedForegroundPseudoClass = ":pressed-foreground";
+	private const string RowHoverPseudoClass = ":row-hover";
+
 	private string _statusText = string.Empty;
 	private bool _hasSeveralDocuments;
 
@@ -70,15 +74,23 @@ public sealed partial class ChangeReviewPanel : TemplatedControl
 
 		CountTemplate();
 
+		ListBox? documents = e.NameScope.Find<ListBox>(DocumentListPartName);
+
+		// A row carries the style class that a host selects, and the list of a replaced template goes away with its handler.
+		if (documents is not null)
+			documents.ContainerPrepared += HandleRowPrepared;
+
 		AttachParts(
 			acceptAll: e.NameScope.Find<Button>(AcceptAllPartName),
 			rejectAll: e.NameScope.Find<Button>(RejectAllPartName),
 			restore: e.NameScope.Find<Button>(RestorePartName),
 			previous: e.NameScope.Find<Button>(PreviousPartName),
 			next: e.NameScope.Find<Button>(NextPartName),
-			documents: e.NameScope.Find<ListBox>(DocumentListPartName),
+			documents,
 			diffHost: e.NameScope.Find<ContentPresenter>(DiffHostPartName)
 		);
+
+		UpdateKeyedLookPseudoClasses();
 	}
 
 	/// <inheritdoc/>
@@ -86,10 +98,43 @@ public sealed partial class ChangeReviewPanel : TemplatedControl
 	{
 		base.OnAttachedToVisualTree(e);
 		MissingTemplateReporter.ReportIfMissing(this, DocumentViewsResourceKeys.ThemeUri);
+
+		// A host that defines a key or switches the theme variant while the panel shows is followed too.
+		ResourcesChanged += HandleResourcesChanged;
+		ActualThemeVariantChanged += HandleThemeVariantChanged;
+
+		UpdateKeyedLookPseudoClasses();
+	}
+
+	/// <inheritdoc/>
+	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		ResourcesChanged -= HandleResourcesChanged;
+		ActualThemeVariantChanged -= HandleThemeVariantChanged;
+
+		base.OnDetachedFromVisualTree(e);
 	}
 
 	/// <inheritdoc/>
 	protected override AutomationPeer OnCreateAutomationPeer() => new ChangeReviewPanelAutomationPeer(this);
+
+	private static void HandleRowPrepared(object? sender, ContainerPreparedEventArgs e) =>
+		e.Container.Classes.Add(DocumentViewsResourceKeys.ChangeReviewPanelListRowStyleClass);
+
+	private void HandleResourcesChanged(object? sender, ResourcesChangedEventArgs e) => UpdateKeyedLookPseudoClasses();
+
+	private void HandleThemeVariantChanged(object? sender, EventArgs e) => UpdateKeyedLookPseudoClasses();
+
+	// A key without a value, referenced by a style, would set a null brush over what the platform theme draws. So the theme defines none for the
+	// pressed pair and the row hover, and the style of each applies only under the pseudo-class that the panel sets while a host gave the key one.
+	private void UpdateKeyedLookPseudoClasses()
+	{
+		PseudoClasses.Set(PressedBackgroundPseudoClass, HasValue(DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundPressed));
+		PseudoClasses.Set(PressedForegroundPseudoClass, HasValue(DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundPressed));
+		PseudoClasses.Set(RowHoverPseudoClass, HasValue(DocumentViewsResourceKeys.ChangeReviewPanelListRowBackgroundHover));
+	}
+
+	private bool HasValue(string key) => this.TryFindResource(key, ActualThemeVariant, out _);
 
 	private void SetStatusText(string text) => SetAndRaise(StatusTextProperty, ref _statusText, text);
 

@@ -45,12 +45,16 @@ The look of the panel is a set of keys of `DocumentViewsResourceKeys`, and a hos
 
 - **The buttons of the toolbar** read `ChangeReviewPanelButtonBackground`, `ChangeReviewPanelButtonForeground` and `ChangeReviewPanelButtonBorderBrush`, the hover
   pair `ChangeReviewPanelButtonBackgroundHover` and `ChangeReviewPanelButtonForegroundHover`, the pressed pair `ChangeReviewPanelButtonBackgroundPressed` and
-  `ChangeReviewPanelButtonForegroundPressed` (the hover values until a host defines them), and the radius `ChangeReviewPanelButtonCornerRadius` (3).
+  `ChangeReviewPanelButtonForegroundPressed`, and the radius `ChangeReviewPanelButtonCornerRadius` (3). The theme defines no value for the pressed pair, so a
+  pressed button shows the hover pair, a host that remaps only the hover pair restyles the pressed button too, and each pressed key that a host defines wins over
+  its hover key.
 - **The list** reads `ChangeReviewPanelListBackground`, `ChangeReviewPanelListForeground` and `ChangeReviewPanelListBorderBrush`, the selected row
   `ChangeReviewPanelListRowBackgroundSelected` and `ChangeReviewPanelListRowForegroundSelected`, and the hover of a row `ChangeReviewPanelListRowBackgroundHover`
   (transparent, so a row shows no hover until a host defines one).
 - **The styles** `ChangeReviewPanelButtonStyle` and `ChangeReviewPanelListRowStyle` hold the flat look of the buttons and the rows. The theme defines them, so
-  the panel looks the same without a host, and a style that a host defines under the same key replaces the look of the buttons or the rows.
+  the panel looks the same without a host, and a style that a host defines under the same key replaces the look of the buttons or the rows. A host style that
+  is `BasedOn` the package style, `{StaticResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonStyle}}`, extends it instead and keeps its
+  template.
 
 ## Remarks
 

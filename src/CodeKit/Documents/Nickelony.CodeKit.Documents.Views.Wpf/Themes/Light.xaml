@@ -12,8 +12,6 @@
 	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonBorderBrush}" Color="#C8C8C8" />
 	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover}" Color="#E0E0E0" />
 	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover}" Color="#1E1E1E" />
-	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundPressed}" Color="#E0E0E0" />
-	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundPressed}" Color="#1E1E1E" />
 	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListBackground}" Color="#FFFFFF" />
 	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListForeground}" Color="#1E1E1E" />
 	<SolidColorBrush x:Key="{x:Static local:DocumentViewsResourceKeys.ChangeReviewPanelListBorderBrush}" Color="#C8C8C8" />

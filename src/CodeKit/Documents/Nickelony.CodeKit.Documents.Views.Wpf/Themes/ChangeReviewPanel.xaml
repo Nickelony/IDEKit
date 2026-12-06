@@ -62,6 +62,18 @@
 								Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover}}"
 							/>
 						</Trigger>
+						<!-- Pressed shows what hover shows, and a host that defines the pressed keys shows those: a key without a value sets nothing, so the first trigger stays. -->
+						<Trigger Property="IsPressed" Value="True">
+							<Setter
+								TargetName="Chrome"
+								Property="Background"
+								Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonBackgroundHover}}"
+							/>
+							<Setter
+								Property="Foreground"
+								Value="{DynamicResource {x:Static keys:DocumentViewsResourceKeys.ChangeReviewPanelButtonForegroundHover}}"
+							/>
+						</Trigger>
 						<Trigger Property="IsPressed" Value="True">
 							<Setter
 								TargetName="Chrome"
