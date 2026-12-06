@@ -71,7 +71,7 @@ public sealed class VocabularyGuardTests
 
 			.. Nouns("The span from the first to the last matched character of a match, which no suffix of the table names.", "Extent"),
 
-			.. Nouns("The window that owns the dialogs of a call, named as the toolkits name the owner of a window, which no table word names.", "Owner"),
+			.. Nouns("The window that owns a dialog, a modal or a message box, named as the toolkits name Window.Owner, which no table word names.", "Owner"),
 
 			.. Nouns(
 				"Mapping a UTF-16 unit to the form that an ordinal ignore-case comparison treats as equal, named as Unicode names it, which no table word names.",

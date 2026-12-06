@@ -19,7 +19,7 @@ namespace Nickelony.Toolkit.Dialogs.Wpf;
 /// <remarks>
 /// <para>
 /// A call takes the view model that opens the dialog as its owner and finds the window that shows it. A host that has the
-/// window and no such view model, such as a window that a Windows Forms form hosts, passes a carrier in its place, and the
+/// window and no such view model, such as a WPF window that a Windows Forms application opens, whose content has no view model, passes a carrier in its place, and the
 /// <see cref="DialogOwnerResolver"/> answers the window of the carrier without a search. A resolver that a host writes
 /// recognizes the carrier itself.
 /// </para>

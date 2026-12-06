@@ -1558,7 +1558,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.Dialogs.Wpf: DialogWindowOwner",
-			"scenario: A host whose owner is a window with no view model behind it, such as a window that a WinForms form hosts, passes this carrier where a view model goes (DialogsGuide)."
+			"scenario: A host whose owner is a WPF window with no view model behind it, such as a window that a WinForms application opens, passes this carrier where a view model goes (DialogsGuide)."
 		)
 	);
 }
