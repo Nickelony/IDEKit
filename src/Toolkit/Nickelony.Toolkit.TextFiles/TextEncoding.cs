@@ -170,7 +170,8 @@ public readonly struct TextEncoding : IEquatable<TextEncoding>
 	/// <inheritdoc/>
 	public override int GetHashCode() => CodePage;
 
-	/// <inheritdoc/>
+	/// <summary>Returns <see cref="DisplayName"/>, such as UTF-8 or Windows-1250.</summary>
+	/// <returns>The display name of the encoding.</returns>
 	public override string ToString() => DisplayName;
 
 	/// <summary>Compares two encodings by code page.</summary>
