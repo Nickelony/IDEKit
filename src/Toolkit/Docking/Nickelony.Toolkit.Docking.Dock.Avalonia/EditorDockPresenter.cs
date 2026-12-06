@@ -210,21 +210,24 @@ public sealed class EditorDockPresenter : IDisposable
 
 	/// <summary>Reads where each panel stands, how much room it takes and whether it is shown.</summary>
 	/// <returns>
-	/// One record for each panel, in the order of the tabs of its dock, which a host saves and hands
+	/// A text that holds one record for each panel, in the order of the tabs of its dock, which a host saves and hands
 	/// to <see cref="RestorePanels"/> at its next start.
 	/// </returns>
-	public IReadOnlyList<DockedPanelState> CapturePanels() => _panels.Capture();
+	public string CapturePanels() => DockedPanelStateText.Write(_panels.Capture());
 
 	/// <summary>Moves the panels to the places a saved state names.</summary>
-	/// <param name="states">
-	/// The records that <see cref="CapturePanels"/> returned; a record that names no panel is ignored, and the panels
-	/// the records name take the order of the records among themselves.
-	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="states"/> is <see langword="null"/>.</exception>
-	public void RestorePanels(IReadOnlyList<DockedPanelState> states)
+	/// <param name="state">The text that <see cref="CapturePanels"/> returned.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="state"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="state"/> is not a text that <see cref="CapturePanels"/> writes.</exception>
+	/// <remarks>
+	/// A record that names no panel is ignored, and the panels the records name take the order of the records among
+	/// themselves. A text that cannot be read throws, and the panels stay as they were.
+	/// </remarks>
+	public void RestorePanels(string state)
 	{
-		ArgumentNullException.ThrowIfNull(states);
-		_panels.Restore(states);
+		ArgumentNullException.ThrowIfNull(state);
+
+		_panels.Restore(DockedPanelStateText.Read(state));
 	}
 
 	/// <summary>Stops following the layout and the library.</summary>

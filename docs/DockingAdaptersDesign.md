@@ -162,10 +162,11 @@ library owns.
 - **AvalonDock saves its panels with the library serializer.** The file holds the document panes of the
   library too. Every document is canceled when the file loads, so no tab comes from it. AvalonDock's callback
   closes a canceled element and its empty panes, which the measurements confirmed.
-- **Dock saves its panels as records of the adapter.** Its serializers failed to read the Avalonia model
-  ([docking design note, section 2](DockingDesign.md#2-what-the-libraries-do)). So `CapturePanels` returns an
-  id, a side, a share and a visible flag for each panel, and `RestorePanels` puts them back. The host writes
-  them beside the `EditorLayoutState` in the same state file.
+- **Dock saves its panels as text of the adapter.** Its serializers failed to read the Avalonia model
+  ([docking design note, section 2](DockingDesign.md#2-what-the-libraries-do)). So `CapturePanels` returns a text
+  that holds an id, a side, a share and a visible flag for each panel, and `RestorePanels` puts them back. Both
+  adapters take and return text, so a host stores the panels of either engine as a string. The host writes the
+  text beside the `EditorLayoutState` in the same state file.
 - **A restore runs in order:**
   1. The host reads the state, finds which documents still exist, and makes a view for each tab that remains.
   2. For AvalonDock, the host loads the panel file first, because the deserializer assigns a new `LayoutRoot`

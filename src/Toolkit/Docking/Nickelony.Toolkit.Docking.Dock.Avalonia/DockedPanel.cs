@@ -12,8 +12,7 @@ namespace Nickelony.Toolkit.Docking.Dock.Avalonia;
 public sealed record DockedPanel
 {
 	/// <summary>
-	/// The id that <see cref="EditorDockPresenter.ShowPanel"/> and a saved <see cref="DockedPanelState"/> name
-	/// the panel by.
+	/// The id that <see cref="EditorDockPresenter.ShowPanel"/> and a saved panel record name the panel by.
 	/// </summary>
 	public required string Id { get; init; }
 

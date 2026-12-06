@@ -263,7 +263,10 @@ public sealed class AvalonDockPanelLayoutTests
 	}
 
 	[TestMethod]
-	public async Task AStateThatAvalonDockCannotRead_Throws_AndLeavesTheLayoutAsItWas()
+	[DataRow("not xml")]
+	[DataRow("")]
+	[DataRow("<NotALayout />")]
+	public async Task AStateThatAvalonDockCannotRead_ThrowsArgumentException_AndLeavesTheLayoutAsItWas(string text)
 	{
 		await using var scene = new AvalonDockTestHost();
 
@@ -271,11 +274,36 @@ public sealed class AvalonDockPanelLayoutTests
 
 		scene.Presenter.AddPanel(Panel("explorer"));
 
-		_ = Assert.ThrowsExactly<InvalidOperationException>(() => scene.Presenter.RestorePanels("not xml"));
+		string before = scene.Presenter.CapturePanels();
+		LayoutAnchorable explorer = AnchorableOf(scene, "explorer");
+
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => scene.Presenter.RestorePanels(text));
 
 		AvalonDockTestHost.Settle();
 
+		Assert.IsNotNull(exception.InnerException, "The failure of the serializer is kept.");
 		Assert.AreEqual("[a]", scene.ShowGroups());
 		Assert.IsTrue(scene.Presenter.IsPanelVisible("explorer"));
+		Assert.AreSame(explorer, AnchorableOf(scene, "explorer"), "The layout of the manager is the one it had.");
+		Assert.AreEqual(before, scene.Presenter.CapturePanels());
+	}
+
+	[TestMethod]
+	public async Task ARestoredPanel_KeepsTheTitleOfTheApplication_WhateverTheTextHolds()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		_ = scene.Open("a");
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+
+		string state = scene.Presenter.CapturePanels();
+
+		Assert.Contains("Title=\"explorer\"", state, "The text holds the title of the panel, which the test replaces.");
+
+		scene.Presenter.RestorePanels(state.Replace("Title=\"explorer\"", "Title=\"Title of another language\"", StringComparison.Ordinal));
+		AvalonDockTestHost.Settle();
+
+		Assert.AreEqual("explorer", AnchorableOf(scene, "explorer").Title);
 	}
 }

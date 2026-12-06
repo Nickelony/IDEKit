@@ -11,6 +11,10 @@ public sealed class DockedPanelTests
 {
 	private static readonly JsonSerializerOptions s_camelCase = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
+	private static string TextOf(IReadOnlyList<DockedPanelState> states) => DockedPanelStateText.Write(states);
+
+	private static IReadOnlyList<DockedPanelState> SavedBy(EditorDockPresenter presenter) => DockedPanelStateText.Read(presenter.CapturePanels());
+
 	[TestMethod]
 	public async Task APanel_StandsInAToolDockOnItsSide_AndKeepsItsContent()
 	{
@@ -101,33 +105,35 @@ public sealed class DockedPanelTests
 				}
 			);
 
-			scene.Presenter.RestorePanels([
-				new DockedPanelState
-				{
-					Id = "explorer",
-					Side = DockedPanelSide.Right,
-					Share = 0.3,
-					IsVisible = true,
-				},
+			scene.Presenter.RestorePanels(
+				TextOf([
+					new DockedPanelState
+					{
+						Id = "explorer",
+						Side = DockedPanelSide.Right,
+						Share = 0.3,
+						IsVisible = true,
+					},
 
-				new DockedPanelState
-				{
-					Id = "lists",
-					Side = DockedPanelSide.Bottom,
-					Share = 0.4,
-					IsVisible = false,
-				},
+					new DockedPanelState
+					{
+						Id = "lists",
+						Side = DockedPanelSide.Bottom,
+						Share = 0.4,
+						IsVisible = false,
+					},
 
-				new DockedPanelState
-				{
-					Id = "missing",
-					Side = DockedPanelSide.Left,
-					Share = 0.1,
-					IsVisible = true,
-				},
-			]);
+					new DockedPanelState
+					{
+						Id = "missing",
+						Side = DockedPanelSide.Left,
+						Share = 0.1,
+						IsVisible = true,
+					},
+				])
+			);
 
-			IReadOnlyList<DockedPanelState> saved = scene.Presenter.CapturePanels();
+			IReadOnlyList<DockedPanelState> saved = SavedBy(scene.Presenter);
 
 			Assert.HasCount(2, saved);
 			Assert.AreEqual(DockedPanelSide.Right, saved.Single(static state => state.Id == "explorer").Side);
@@ -152,7 +158,7 @@ public sealed class DockedPanelTests
 				new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left, Share = 0.2 }
 			);
 
-			// The Avalonia sample stores its state with camelCase keys.
+			// The text of an earlier version holds the keys in the case of its serializer, and a key is read in either case.
 			JsonSerializerOptions options = camelCase ? s_camelCase : JsonSerializerOptions.Default;
 			var state = new DockedPanelState
 			{
@@ -170,16 +176,19 @@ public sealed class DockedPanelTests
 			Assert.IsNotNull(file[camelCase ? "size" : "Size"]);
 
 			// A file that holds both keys is read by the former one, as the file of a version before the rename holds only that.
-			scene.Presenter.RestorePanels([JsonSerializer.Deserialize<DockedPanelState>(file.ToJsonString(), options)!]);
+			scene.Presenter.RestorePanels(new JsonArray(file).ToJsonString());
 
-			Assert.AreEqual(0.4, scene.Presenter.CapturePanels().Single(static state => state.Id == "explorer").Share, 0.001);
+			Assert.AreEqual(0.4, SavedBy(scene.Presenter).Single(static state => state.Id == "explorer").Share, 0.001);
 		});
 	}
 
 	[TestMethod]
-	[DataRow(false)]
-	[DataRow(true)]
-	public async Task CapturePanels_NeverWritesTheFormerSizeKey_EvenAfterARestoreOfAFileThatHeldIt(bool camelCase)
+	[DataRow("not json")]
+	[DataRow("")]
+	[DataRow("{}")]
+	[DataRow("[1]")]
+	[DataRow("null")]
+	public async Task RestorePanels_ATextThatIsNotAListOfPanels_ThrowsArgumentException_AndLeavesThePanelsAsTheyWere(string text)
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>
 		{
@@ -189,12 +198,76 @@ public sealed class DockedPanelTests
 				new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left, Share = 0.2 }
 			);
 
-			scene.Presenter.RestorePanels([new DockedPanelState { Id = "explorer", Side = DockedPanelSide.Left, Size = 0.4 }]);
+			string before = scene.Presenter.CapturePanels();
 
-			string saved = JsonSerializer.Serialize(scene.Presenter.CapturePanels(), camelCase ? s_camelCase : JsonSerializerOptions.Default);
+			_ = Assert.ThrowsExactly<ArgumentException>(() => scene.Presenter.RestorePanels(text));
 
-			Assert.Contains(camelCase ? "\"share\":" : "\"Share\":", saved);
-			Assert.DoesNotContain(camelCase ? "\"size\":" : "\"Size\":", saved);
+			Assert.AreEqual(before, scene.Presenter.CapturePanels());
+			Assert.IsTrue(scene.Presenter.IsPanelVisible("explorer"));
+		});
+	}
+
+	[TestMethod]
+	public async Task RestorePanels_ATextThatIsNotJson_KeepsTheReaderFailureAsTheInnerException()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => scene.Presenter.RestorePanels("not json"));
+
+			Assert.IsInstanceOfType<JsonException>(exception.InnerException);
+		});
+	}
+
+	[TestMethod]
+	public async Task RestorePanels_ANullText_ThrowsArgumentNullException()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			_ = Assert.ThrowsExactly<ArgumentNullException>(() => scene.Presenter.RestorePanels(null!));
+		});
+	}
+
+	[TestMethod]
+	public async Task CapturePanels_WritesAJsonArrayOfRecordsWithCamelCaseKeys()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			scene.Presenter.AddPanel(
+				new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Right, Share = 0.3 }
+			);
+
+			JsonArray records = Assert.IsInstanceOfType<JsonArray>(JsonNode.Parse(scene.Presenter.CapturePanels()));
+			JsonObject record = Assert.IsInstanceOfType<JsonObject>(Assert.ContainsSingle(records));
+
+			Assert.AreEqual("explorer", (string?)record["id"]);
+			Assert.AreEqual(0.3, (double?)record["share"] ?? 0.0, 0.001);
+			Assert.IsTrue((bool?)record["isVisible"]);
+		});
+	}
+
+	[TestMethod]
+	public async Task CapturePanels_NeverWritesTheFormerSizeKey_EvenAfterARestoreOfATextThatHeldIt()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			scene.Presenter.AddPanel(
+				new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left, Share = 0.2 }
+			);
+
+			scene.Presenter.RestorePanels(TextOf([new DockedPanelState { Id = "explorer", Side = DockedPanelSide.Left, Size = 0.4 }]));
+
+			string saved = scene.Presenter.CapturePanels();
+
+			Assert.Contains("\"share\":", saved);
+			Assert.DoesNotContain("\"size\":", saved, StringComparison.OrdinalIgnoreCase);
 		});
 	}
 
@@ -243,7 +316,7 @@ public sealed class DockedPanelTests
 			DockTestHost.Settle();
 
 			Assert.AreSequenceEqual(["second", "first", "third"], scene.Tools.Select(static tool => tool.Id));
-			Assert.AreSequenceEqual(["second", "first", "third"], scene.Presenter.CapturePanels().Select(static state => state.Id));
+			Assert.AreSequenceEqual(["second", "first", "third"], SavedBy(scene.Presenter).Select(static state => state.Id));
 		});
 	}
 
@@ -282,15 +355,17 @@ public sealed class DockedPanelTests
 				}
 			);
 
-			scene.Presenter.RestorePanels([
-				new DockedPanelState { Id = "second", Side = DockedPanelSide.Left },
-				new DockedPanelState { Id = "first", Side = DockedPanelSide.Left },
-			]);
+			scene.Presenter.RestorePanels(
+				TextOf([
+					new DockedPanelState { Id = "second", Side = DockedPanelSide.Left },
+					new DockedPanelState { Id = "first", Side = DockedPanelSide.Left },
+				])
+			);
 
 			DockTestHost.Settle();
 
 			Assert.AreSequenceEqual(["second", "first"], scene.Tools.Where(static tool => tool.Id != "bottom").Select(static tool => tool.Id));
-			Assert.AreSequenceEqual(["second", "first", "bottom"], scene.Presenter.CapturePanels().Select(static state => state.Id));
+			Assert.AreSequenceEqual(["second", "first", "bottom"], SavedBy(scene.Presenter).Select(static state => state.Id));
 		});
 	}
 
@@ -382,7 +457,7 @@ public sealed class DockedPanelTests
 			scene.Presenter.HidePanel("missing");
 
 			Assert.IsFalse(scene.Presenter.IsPanelVisible("missing"));
-			Assert.IsEmpty(scene.Presenter.CapturePanels());
+			Assert.IsEmpty(SavedBy(scene.Presenter));
 		});
 	}
 }

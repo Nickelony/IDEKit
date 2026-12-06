@@ -1,17 +1,16 @@
-using System.ComponentModel;
 using System.Text.Json.Serialization;
 
 namespace Nickelony.Toolkit.Docking.Dock.Avalonia;
 
 /// <summary>
-/// Where a panel stands, how much room it takes and whether it is shown, as a plain record that a host saves
-/// with its own serializer.
+/// Where a panel stands, how much room it takes and whether it is shown, as the record that
+/// <see cref="EditorDockPresenter.CapturePanels"/> writes into its text.
 /// </summary>
 /// <remarks>
-/// The serializers of Dock fail to read back a layout of its Avalonia models, so the panels are saved as these records
-/// and the editor area is saved as an <c>EditorLayoutState</c>.
+/// The serializers of Dock fail to read back a layout of its Avalonia models, so the presenter saves the panels as
+/// these records in a text of its own.
 /// </remarks>
-public sealed record DockedPanelState
+internal sealed record DockedPanelState
 {
 	internal const double DefaultShare = 0.2;
 
@@ -25,11 +24,10 @@ public sealed record DockedPanelState
 	public double Share { get; init; } = DefaultShare;
 
 	/// <summary>
-	/// The former name of <see cref="Share"/>, which a layout file saved before the rename still holds;
+	/// The former name of <see cref="Share"/>, which a text saved before the rename still holds;
 	/// <see cref="EditorDockPresenter.RestorePanels"/> reads it whenever it is present.
 	/// A save never writes it.
 	/// </summary>
-	[EditorBrowsable(EditorBrowsableState.Never)]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public double? Size { get; init; }
 

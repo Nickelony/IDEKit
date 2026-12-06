@@ -39,7 +39,7 @@ window.Content = dock.Root;
 - **The layout owns the editor area.** A drag, a float, a dock back and a splitter are proposals that become operations of the layout, so the rules of pinned tabs, the preview tab and the order of use keep holding.
 - **A close goes through the closer.** A tab closes through the `EditorTabCloser`, which asks before unsaved text goes, and a floating window closes as one operation.
 - **A document stays in the editor area.** The drop overlays refuse a document dropped outside a document dock, and a panel only reorders inside its own tool dock.
-- **Panels are the host's.** A panel is no tab of the layout: the host sets its side, its share and whether it is shown, and saves them as `DockedPanelState` records beside the `EditorLayoutState` of the editor area, because the serializers of Dock fail to read back its Avalonia models.
+- **Panels are the host's.** A panel is no tab of the layout: the host sets its side, its share and whether it is shown, and saves the text that `CapturePanels` returns beside the `EditorLayoutState` of the editor area, because the serializers of Dock fail to read back its Avalonia models. `RestorePanels` throws `ArgumentException` for a text it cannot read.
 - **The presenter turns the document selector off.** Ctrl+Tab stays with the key bindings of the host.
 
 The [docking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md) owns the flow of an edit and the surface of this package, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingDesign.md) owns the reasons.

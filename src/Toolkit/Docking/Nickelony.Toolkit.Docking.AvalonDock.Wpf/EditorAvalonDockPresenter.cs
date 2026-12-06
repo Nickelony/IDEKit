@@ -246,13 +246,17 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	/// <summary>Puts the panels where a saved layout names them.</summary>
 	/// <param name="state">The text that <see cref="CapturePanels"/> returned.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="state"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="state"/> is a text that AvalonDock cannot read; the failure of the serializer is the inner exception.
+	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// A panel that the application added is matched
 	/// to the saved one by its id and keeps its content. A saved panel that the application does not offer is dropped,
 	/// a panel that the saved layout lacks stands beside its <see cref="DockedPanel.AnchorId"/>
-	/// when that anchor is in the layout and on its <see cref="DockedPanel.Side"/> otherwise. The panels get
-	/// their minimum sizes again. The tabs of the editor area never come from the text: they stay as the layout
+	/// when that anchor is in the layout and on its <see cref="DockedPanel.Side"/> otherwise. The application owns
+	/// the titles and the minimum sizes: each panel takes its <see cref="DockedPanel.Title"/> and its minimum sizes
+	/// again, whatever the text holds. The tabs of the editor area never come from the text: they stay as the layout
 	/// has them.
 	/// </para>
 	/// <para>

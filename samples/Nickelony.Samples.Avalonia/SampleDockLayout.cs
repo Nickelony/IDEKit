@@ -1,5 +1,4 @@
 using Nickelony.Toolkit.Docking;
-using Nickelony.Toolkit.Docking.Dock.Avalonia;
 using Nickelony.Toolkit.EditorGroups;
 
 namespace Nickelony.Samples.Avalonia;
@@ -12,7 +11,7 @@ namespace Nickelony.Samples.Avalonia;
 /// The version of the form; a file of another version is read as no state, and the next save replaces it.
 /// </param>
 /// <param name="Editors">The groups, tabs and windows of the editor area.</param>
-/// <param name="Panels">The side, the size and the visibility of each panel.</param>
+/// <param name="Panels">The text that the dock wrote for the side, the size and the visibility of each panel.</param>
 /// <param name="Layouts">
 /// The layouts that the user saved by name, or <see langword="null"/> in a file that was written before the sample
 /// kept any.
@@ -20,10 +19,10 @@ namespace Nickelony.Samples.Avalonia;
 internal sealed record SampleDockLayout(
 	int Version,
 	EditorLayoutState Editors,
-	IReadOnlyList<DockedPanelState> Panels,
+	string Panels,
 	DockingLayoutStoreState? Layouts = null
 )
 {
 	/// <summary>The version that this sample writes and reads.</summary>
-	internal const int CurrentVersion = 1;
+	internal const int CurrentVersion = 2;
 }

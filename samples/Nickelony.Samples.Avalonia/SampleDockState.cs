@@ -12,7 +12,7 @@ namespace Nickelony.Samples.Avalonia;
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
-/// <item><description>The editor layout is saved as the <see cref="EditorLayoutState"/> that <see cref="EditorLayout.Capture"/> writes, and the panels as dock records, because the serializers of Dock read back neither.</description></item>
+/// <item><description>The editor layout is saved as the <see cref="EditorLayoutState"/> that <see cref="EditorLayout.Capture"/> writes, and the panels as the text that the dock writes, because the serializers of Dock read back neither.</description></item>
 /// <item><description>The tabs come from the state of the tabs, which opens each remembered file in one group, and a restore moves them into the saved groups and windows.</description></item>
 /// <item><description>A group that names a file with no open tab stays empty, and a document in several groups keeps its tab in the first.</description></item>
 /// <item><description>The user saves the arrangement under a name and switches between the saved layouts, which <see cref="Layouts"/> keeps in the same file.</description></item>
@@ -92,7 +92,7 @@ internal sealed class SampleDockState
 
 		// The default layout is the arrangement that the sample starts with, so a switch back to it has a state to apply.
 		if (Layouts.DefaultLayout is null && Layouts.ActiveName is null)
-			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), CapturePanelsText());
+			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), _dock.CapturePanels());
 
 		_isRestored = true;
 
@@ -125,13 +125,6 @@ internal sealed class SampleDockState
 
 		return _pending;
 	}
-
-	// A saved layout holds its panels as text, so the records of the dock are written as JSON text and read back from it.
-	private string CapturePanelsText() =>
-		JsonSerializer.Serialize(_dock.CapturePanels(), SampleDockSerialization.Default.IReadOnlyListDockedPanelState);
-
-	private void RestorePanels(string panels) =>
-		_dock.RestorePanels(JsonSerializer.Deserialize(panels, SampleDockSerialization.Default.IReadOnlyListDockedPanelState) ?? []);
 
 	private void Save()
 	{
@@ -166,7 +159,7 @@ internal sealed class SampleDockState
 	/// <param name="name">The name; a name that a saved layout has replaces that layout.</param>
 	internal void SaveLayout(string name)
 	{
-		_ = Layouts.Save(name, _workbench.Tabs.Layout.Capture(), CapturePanelsText());
+		_ = Layouts.Save(name, _workbench.Tabs.Layout.Capture(), _dock.CapturePanels());
 		Save();
 	}
 
@@ -213,7 +206,7 @@ internal sealed class SampleDockState
 	private void KeepSavedLayout()
 	{
 		if (Layouts.ActiveName is not null)
-			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), CapturePanelsText());
+			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), _dock.CapturePanels());
 	}
 
 	// A layout that the user never saved for the default leaves the arrangement as it stands.
@@ -225,7 +218,7 @@ internal sealed class SampleDockState
 		try
 		{
 			_workbench.Tabs.Layout.Arrange(layout.Editors);
-			RestorePanels(layout.Panels);
+			_dock.RestorePanels(layout.Panels);
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
