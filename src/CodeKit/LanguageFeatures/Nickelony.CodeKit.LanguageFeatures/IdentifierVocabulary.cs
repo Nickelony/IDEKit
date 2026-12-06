@@ -2,7 +2,7 @@ namespace Nickelony.CodeKit.LanguageFeatures;
 
 /// <summary>
 /// The single home for the custom-identifier rule shared by the open-vocabulary types: an identifier is trimmed
-/// and must not be blank, and a well-known identifier is reserved.
+/// and must not be blank, and a well-known identifier names the well-known member.
 /// </summary>
 /// <remarks>
 /// <see cref="Completion.CompletionItemKind"/>, <see cref="Completion.CompletionContext"/>

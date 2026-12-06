@@ -145,7 +145,7 @@ public sealed class DocumentColorTests
 	{
 		var edit = new TextIncrementalEdit(new TextRange(0, 0), "x");
 
-		var presentation = new ColorPresentation("x", edit) { AdditionalTextEdits = null };
+		var presentation = new ColorPresentation("x", edit) { AdditionalTextEdits = null! };
 
 		Assert.IsEmpty(presentation.AdditionalTextEdits);
 	}

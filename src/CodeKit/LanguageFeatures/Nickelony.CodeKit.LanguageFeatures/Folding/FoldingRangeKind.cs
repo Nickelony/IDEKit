@@ -40,25 +40,23 @@ public sealed class FoldingRangeKind : IEquatable<FoldingRangeKind>
 	/// <summary>The stable serialized identifier for this kind.</summary>
 	public string Identifier { get; }
 
-	/// <summary>Creates a custom kind.</summary>
+	/// <summary>Creates a custom kind, or returns the well-known one that the identifier names.</summary>
 	/// <param name="identifier">
-	/// The custom identifier. After trimming, it must not be blank and must not match a well-known
-	/// kind case-insensitively.
+	/// The custom identifier. After trimming, it must not be blank. An identifier that matches a well-known
+	/// kind case-insensitively names that kind.
 	/// </param>
 	/// <returns>
-	/// An immutable custom kind; repeated calls with the same identifier produce equal (but distinct) instances.
+	/// The well-known kind that the identifier matches case-insensitively; otherwise, an immutable custom kind;
+	/// repeated calls with the same identifier produce equal (but distinct) instances.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The identifier is blank or reserved for a well-known kind.</exception>
-	public static FoldingRangeKind CreateCustom(string identifier)
-	{
-		string normalizedIdentifier = IdentifierVocabulary.Normalize(identifier);
-
-		if (s_wellKnownKinds.ContainsKey(normalizedIdentifier))
-			throw new ArgumentException($"The folding-range kind identifier '{normalizedIdentifier}' is reserved.", nameof(identifier));
-
-		return new FoldingRangeKind(normalizedIdentifier);
-	}
+	/// <exception cref="ArgumentException">The identifier is blank.</exception>
+	/// <remarks>
+	/// The method states a host's intent to add a kind, and <see cref="FromIdentifier(string)"/> parses a stored one.
+	/// Both give the well-known member for a well-known name, so a host that declares a kind in a static initializer
+	/// keeps working when a later release of the library adds a well-known member of that name.
+	/// </remarks>
+	public static FoldingRangeKind CreateCustom(string identifier) => FromIdentifier(identifier);
 
 	/// <summary>Creates a kind from a serialized identifier, retaining unknown identifiers as custom kinds.</summary>
 	/// <param name="identifier">The well-known or custom identifier.</param>

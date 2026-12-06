@@ -42,32 +42,41 @@ public sealed class CompletionContext : IEquatable<CompletionContext>
 	/// </returns>
 	public static CompletionContext ForCharacter(char triggerCharacter) => new(TriggerCharacterIdentifier, triggerCharacter);
 
-	/// <summary>Creates a custom completion trigger.</summary>
+	/// <summary>Creates a custom completion trigger, or returns <see cref="Invoked"/> for its identifier.</summary>
 	/// <param name="identifier">
-	/// The custom identifier. After trimming, it must not be blank and must not match a well-known trigger
-	/// identifier case-insensitively.
+	/// The custom identifier. After trimming, it must not be blank and must not be the identifier of the
+	/// trigger-character trigger, ignoring case. The identifier of <see cref="Invoked"/> names it.
 	/// </param>
 	/// <returns>
-	/// An immutable custom trigger; repeated calls with the same identifier produce equal (but distinct) instances.
+	/// <see cref="Invoked"/> when the identifier matches its identifier case-insensitively; otherwise, an immutable
+	/// custom trigger; repeated calls with the same identifier produce equal (but distinct) instances.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The identifier is blank or reserved for a well-known trigger.</exception>
+	/// <exception cref="ArgumentException">
+	/// The identifier is blank or the reserved name of the trigger-character trigger, which <see cref="ForCharacter"/>
+	/// alone creates because the character is part of its equality.
+	/// </exception>
+	/// <remarks>
+	/// The method states a host's intent to add a trigger, so a host that declares one in a static initializer keeps
+	/// working when a later release of the library adds a well-known trigger of that name.
+	/// </remarks>
 	public static CompletionContext CreateCustom(string identifier)
 	{
 		string normalizedIdentifier = IdentifierVocabulary.Normalize(identifier);
 
-		if (
-			IdentifierVocabulary.IsReserved(normalizedIdentifier, Invoked.Identifier)
-			|| IdentifierVocabulary.IsReserved(normalizedIdentifier, TriggerCharacterIdentifier)
-		)
-		{
+		if (IdentifierVocabulary.IsReserved(normalizedIdentifier, Invoked.Identifier))
+			return Invoked;
+
+		if (IdentifierVocabulary.IsReserved(normalizedIdentifier, TriggerCharacterIdentifier))
 			throw new ArgumentException($"The completion-trigger identifier '{normalizedIdentifier}' is reserved.", nameof(identifier));
-		}
 
 		return new CompletionContext(normalizedIdentifier, triggerCharacter: null);
 	}
 
-	/// <summary>Parses the identifier of a trigger, the counterpart of <see cref="Identifier"/>.</summary>
+	/// <summary>
+	/// Parses the identifier of a trigger, the counterpart of <see cref="Identifier"/> except for the trigger-character
+	/// trigger, whose identifier does not name it.
+	/// </summary>
 	/// <param name="identifier">The identifier; surrounding whitespace is trimmed.</param>
 	/// <returns>
 	/// <see cref="Invoked"/> for its identifier, ignoring case; otherwise, the custom trigger of the identifier.
@@ -77,11 +86,7 @@ public sealed class CompletionContext : IEquatable<CompletionContext>
 	/// of the trigger-character trigger, which <see cref="ForCharacter"/> alone creates because the character is part
 	/// of its equality.
 	/// </exception>
-	public static CompletionContext FromIdentifier(string identifier)
-	{
-		string normalizedIdentifier = IdentifierVocabulary.Normalize(identifier);
-		return IdentifierVocabulary.IsReserved(normalizedIdentifier, Invoked.Identifier) ? Invoked : CreateCustom(normalizedIdentifier);
-	}
+	public static CompletionContext FromIdentifier(string identifier) => CreateCustom(identifier);
 
 	/// <inheritdoc/>
 	public bool Equals(CompletionContext? other) =>

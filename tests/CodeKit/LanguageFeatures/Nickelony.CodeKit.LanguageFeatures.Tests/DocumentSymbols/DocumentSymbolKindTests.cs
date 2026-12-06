@@ -64,8 +64,15 @@ public sealed class DocumentSymbolKindTests
 	[DataRow("section")]
 	[DataRow("FUNCTION")]
 	[DataRow(" Class ")]
-	public void CreateCustom_ReservedIdentifiersRegardlessOfCasingOrPadding_Throw(string identifier) =>
-		Assert.ThrowsExactly<ArgumentException>(() => DocumentSymbolKind.CreateCustom(identifier));
+	public void CreateCustom_WellKnownIdentifiersRegardlessOfCasingOrPadding_ReturnTheWellKnownKind(string identifier) =>
+		Assert.AreSame(DocumentSymbolKind.FromIdentifier(identifier), DocumentSymbolKind.CreateCustom(identifier));
+
+	[TestMethod]
+	public void CreateCustom_WellKnownName_IsTheWellKnownMemberItself()
+	{
+		Assert.AreSame(DocumentSymbolKind.Class, DocumentSymbolKind.CreateCustom(" Class "));
+		Assert.AreSame(DocumentSymbolKind.Section, DocumentSymbolKind.CreateCustom("section"));
+	}
 
 	[TestMethod]
 	public void CreateCustomAndFromIdentifier_BlankIdentifier_Throws()

@@ -69,8 +69,15 @@ public sealed class CompletionItemKindTests
 	[DataRow("generic")]
 	[DataRow("METHOD")]
 	[DataRow(" Method ")]
-	public void CreateCustom_ReservedIdentifiersRegardlessOfCasingOrPadding_Throw(string identifier) =>
-		Assert.ThrowsExactly<ArgumentException>(() => CompletionItemKind.CreateCustom(identifier));
+	public void CreateCustom_WellKnownIdentifiersRegardlessOfCasingOrPadding_ReturnTheWellKnownKind(string identifier) =>
+		Assert.AreSame(CompletionItemKind.FromIdentifier(identifier), CompletionItemKind.CreateCustom(identifier));
+
+	[TestMethod]
+	public void CreateCustom_WellKnownName_IsTheWellKnownMemberItself()
+	{
+		Assert.AreSame(CompletionItemKind.Method, CompletionItemKind.CreateCustom(" METHOD "));
+		Assert.AreSame(CompletionItemKind.Generic, CompletionItemKind.CreateCustom("generic"));
+	}
 
 	[TestMethod]
 	public void ToStringAndOperators_UseTheNormalizedIdentifier()

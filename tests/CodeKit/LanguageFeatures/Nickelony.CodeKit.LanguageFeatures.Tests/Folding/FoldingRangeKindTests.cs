@@ -23,8 +23,15 @@ public sealed class FoldingRangeKindTests
 	[DataRow("comment")]
 	[DataRow("REGION")]
 	[DataRow(" Imports ")]
-	public void CreateCustom_ReservedIdentifiersRegardlessOfCasingOrPadding_Throw(string identifier) =>
-		Assert.ThrowsExactly<ArgumentException>(() => FoldingRangeKind.CreateCustom(identifier));
+	public void CreateCustom_WellKnownIdentifiersRegardlessOfCasingOrPadding_ReturnTheWellKnownKind(string identifier) =>
+		Assert.AreSame(FoldingRangeKind.FromIdentifier(identifier), FoldingRangeKind.CreateCustom(identifier));
+
+	[TestMethod]
+	public void CreateCustom_WellKnownName_IsTheWellKnownMemberItself()
+	{
+		Assert.AreSame(FoldingRangeKind.Imports, FoldingRangeKind.CreateCustom(" Imports "));
+		Assert.AreSame(FoldingRangeKind.Region, FoldingRangeKind.CreateCustom("REGION"));
+	}
 
 	[TestMethod]
 	public void CreateCustomAndFromIdentifier_BlankIdentifier_Throws()
