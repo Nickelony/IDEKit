@@ -1,4 +1,10 @@
 #nullable enable
+Nickelony.Toolkit.MessageBox.IMessageBoxOwnerResolver<TOwner>
+Nickelony.Toolkit.MessageBox.IMessageBoxOwnerResolver<TOwner>.Resolve() -> TOwner?
+Nickelony.Toolkit.MessageBox.IMessageBoxService
+Nickelony.Toolkit.MessageBox.IMessageBoxService.PromptAsync(object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? prompt = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxPromptResult>!
+Nickelony.Toolkit.MessageBox.IMessageBoxService.ShowAsync(object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.Button1, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>!
+Nickelony.Toolkit.MessageBox.IMessageBoxService.ShowAsync<TOutcome>(object! message, string? caption, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TOutcome>!
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Content.get -> object!
 Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>.Content.init -> void

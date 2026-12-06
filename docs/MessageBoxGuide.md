@@ -38,6 +38,25 @@ An Avalonia owner may be any `TopLevel`: a `Window` owns a dialog, and a top lev
 of a single-view application, shows the box as an overlay in its overlay layer. An Avalonia host adds the theme of the
 package to its styles once, as the [theming guide](ThemingGuide.md) shows.
 
+## Asking from a view model
+
+A view model that has no window at hand asks through `IMessageBoxService` of `Nickelony.Toolkit.MessageBox`, which names no
+owner. `MessageBoxService` of each engine implements it over `MessageBoxPresenter`, and asks an optional
+`IMessageBoxOwnerResolver<TOwner>` for the window of each box; with no resolver the box belongs to the active window, and
+without one the main window.
+
+```csharp
+IMessageBoxService messageBoxes = new MessageBoxService(ownerResolver: new ShellOwnerResolver());
+
+MessageBoxOutcome answer = await messageBoxes.ShowAsync("Delete the file?", "Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+```
+
+- **The service shows one look.** Its constructor takes the `MessageBoxPresentationOptions` of every box, or reads
+  `MessageBoxPresenter.DefaultOptions` for each box when it takes none.
+- **The calls are the asynchronous ones.** The preset `ShowAsync`, the generic `ShowAsync` with the buttons of the host, and
+  `PromptAsync` each take a `CancellationToken`, and answer as the presenter does. The blocking `Show`, the `MessageBoxInput`
+  and the options of one call stay with the static presenter, for a host that has the window at hand.
+
 ## Blocking and asynchronous calls
 
 A WPF message box in a window is modal, as `System.Windows.MessageBox` is, so the WPF `MessageBoxPresenter` also has `Show`
