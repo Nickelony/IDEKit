@@ -155,8 +155,8 @@ writer produces every size from the 1024 pixel image and the tables below tell w
   of a target to fill it. A smaller source gives the sizes it can, ends the target as `WrittenWithMissingSizes` and
   lists the rest in `MissingSizes`. `AllowUpscaling = true` enlarges the largest image instead and lists the sizes in
   `UpscaledSizes`. The flag of the request turns upscaling on for every target. A target also enlarges when its own
-  `BundleOptions` or `ThemeOptions` set `AllowUpscaling`, so the options turn it on for one target, and the Windows
-  targets take the request flag alone.
+  `BundleOptions` or `ThemeOptions` set `AllowUpscaling`, so the options turn it on for the targets they configure, and
+  the Windows targets take the request flag alone.
 - **One failure stops one target.** A binary property list, an executable with no resource section or with a signature
   or layout that the writer cannot rewrite, an unwritable folder or a source image with damaged data is the outcome of its target, and the other targets are still written.
 - **A bad request writes nothing.** The writer checks the paths and the icon name of every target before it writes the
@@ -270,8 +270,9 @@ byte[] icns = IcnsCodec.Encode(sized.Icon!);
   square image down, so the detail of a small image that was drawn by hand survives. A size that `ResizeTo` produces is
   stored as PNG.
 - **A writer that takes an `IconImageSet` stores the images as given.** `ExecutableIconWriter.Replace` and
-  `IcoCodec.Encode` keep each image in the form it has, so a set from `ResizeTo` writes PNG at every size. A file with
-  PNG at the small sizes is read by every Windows version that .NET 8 runs on. `ApplicationIconWriter` stores the sizes
+  `IcoCodec.Encode` keep each image in the form it has, so a set from `ResizeTo` writes PNG at every size it scaled,
+  and an image of exactly a requested size keeps its stored form. A file with PNG at the small sizes is read by every
+  Windows version that .NET 8 runs on. `ApplicationIconWriter` stores the sizes
   below 256 as bitmaps, the form that readers before Vista need, and PNG at 256, as the table above says; the choice
   is internal to it.
 - **A size the icon cannot give is reported, not invented.** `IconResizeResult.MissingSizes` lists it. Passing
@@ -333,12 +334,12 @@ argument only. `Kind` is an `IconTargetKind` that names the target, `WrittenPath
 replaced, and `MissingSizes` and `UpscaledSizes` list the sizes the source could not give and the sizes it gave by
 enlargement.
 
-`ExecutableIconWriter` is the exception: `Replace` is a transform of bytes, as `IcoCodec.Encode` is, and it throws for
-the refusals that `ApplicationIconWriter` reports as `UnsupportedExecutable`, `NoResourceSection` and `NotAnExecutable`:
-a `NotSupportedException` for a signed file, a file with no resource section or a layout with no placement, and an
-`InvalidDataException` for bytes that are no PE image. A host that needs the signature before it writes anything, such as
-to show that it would be lost, calls `ExecutableIconReader.IsSigned(bytes)`, which throws `InvalidDataException` for bytes
-that are no PE image.
+`ExecutableIconWriter` is the exception: `Replace` and `ReplaceAsync` are transforms, as `IcoCodec.Encode` is, and they
+throw for the refusals that `ApplicationIconWriter` reports as `UnsupportedExecutable`, `NoResourceSection` and
+`NotAnExecutable`: a `NotSupportedException` for a signed file, a file with no resource section or a layout with no
+placement, and an `InvalidDataException` for bytes that are no PE image. A host that needs the signature before it
+writes anything, such as to show that it would be lost, calls `ExecutableIconReader.IsSigned(bytes)`, which throws
+`InvalidDataException` for bytes that are no PE image.
 
 | `IconTargetOutcome` | Meaning |
 | --- | --- |
@@ -358,8 +359,8 @@ that are no PE image.
 A host that switches over the outcome keeps a default branch, because the set can grow.
 
 When a writer turned a caught exception into the result (`Failed`, `NotAnExecutable`, `NoResourceSection`,
-`UnsupportedExecutable` and `UnsupportedPropertyList` come from one), `IconTargetResult.Exception` holds it and `Message`
-carries its message. A refusal that the writer detects itself, such as `TargetNotFound`, has no exception.
+`UnsupportedExecutable` and `UnsupportedPropertyList` come from one), `IconTargetResult.Exception` holds it and
+`Message` carries its message. A refusal that the writer detects itself, such as `TargetNotFound`, has no exception.
 
 ## The icon of any file
 
@@ -385,7 +386,8 @@ so a host turns them into the image type it already uses. The lookup is host wor
 | `ExtraLarge` | 48 pixels |
 | `Jumbo` | 256 pixels |
 
-`FileIconSizeKind` names the four Windows shell sizes and does not grow. `FileIconRequest.PixelSize` asks for any other edge.
+`FileIconSizeKind` names the four Windows shell sizes and does not grow. `FileIconRequest.PixelSize` asks for any other
+edge.
 
 - **The image has the size the system gave.** `FileIconResult.Image` holds a PNG whose width and height state it, and the
   size can differ from the nominal edge: an executable with no large icon gets a smaller one. A host compares the sizes

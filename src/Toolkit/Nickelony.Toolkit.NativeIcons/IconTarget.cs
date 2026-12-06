@@ -104,7 +104,7 @@ public sealed record IconTargetResult
 
 	/// <summary>
 	/// A note for the user: the reason of a failure, or a fact about the target that the icon does not fix, such as
-	/// an <c>Info.plist</c> that names <c>CFBundleIconName</c> for an outcome of <see cref="IconTargetOutcome.Written"/>.
+	/// an <c>Info.plist</c> that names <c>CFBundleIconName</c> for a written target.
 	/// </summary>
 	public string? Message { get; init; }
 

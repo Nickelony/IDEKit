@@ -55,8 +55,8 @@ public static class ExecutableIconWriter
 	/// the constraint.
 	/// </exception>
 	/// <remarks>
-	/// Each image is stored as given, in the form it has. <see cref="ApplicationIconWriter"/> stores the sizes below 256
-	/// as bitmaps and reports a refusal as an outcome, where this method throws.
+	/// Each image is stored as given, in the form it has. <see cref="ApplicationIconWriter"/> stores the sizes below
+	/// 256 as bitmaps and reports a refusal as an outcome, where this method throws.
 	/// </remarks>
 	public static byte[] Replace(ReadOnlySpan<byte> image, IconImageSet icon, ExecutableIconOptions? options = null)
 	{

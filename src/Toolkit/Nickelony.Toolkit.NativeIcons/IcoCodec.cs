@@ -68,7 +68,8 @@ public static class IcoCodec
 	/// </exception>
 	/// <remarks>
 	/// Each image is stored as given, in the form it has, so a set from <see cref="IconImageSet.ResizeTo"/> writes PNG
-	/// at every size. <see cref="ApplicationIconWriter"/> stores the sizes below 256 as bitmaps.
+	/// at every size it scaled, and an image of exactly a requested size keeps its stored form.
+	/// <see cref="ApplicationIconWriter"/> stores the sizes below 256 as bitmaps.
 	/// </remarks>
 	public static byte[] Encode(IconImageSet images)
 	{

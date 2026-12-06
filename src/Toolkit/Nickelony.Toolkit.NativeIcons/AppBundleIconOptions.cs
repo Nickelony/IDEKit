@@ -69,8 +69,8 @@ public sealed record AppBundleIconOptions
 	/// the default is <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// <see cref="ApplicationIconWriter"/> enlarges when this flag or <see cref="ApplicationIconRequest.AllowUpscaling"/>
-	/// is set.
+	/// <see cref="ApplicationIconWriter"/> enlarges when this flag or
+	/// <see cref="ApplicationIconRequest.AllowUpscaling"/> is set.
 	/// </remarks>
 	public bool AllowUpscaling { get; init; }
 }

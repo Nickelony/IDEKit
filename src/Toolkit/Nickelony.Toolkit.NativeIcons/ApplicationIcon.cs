@@ -30,8 +30,8 @@ public sealed record ApplicationIconRequest
 	/// </summary>
 	/// <remarks>
 	/// A target also enlarges when its own <see cref="BundleOptions"/> or <see cref="ThemeOptions"/> allow it, so this
-	/// flag turns upscaling on for all targets and the options turn it on for one. The Windows targets take this flag
-	/// alone, because they have no options of their own.
+	/// flag turns upscaling on for all targets and the options turn it on for the targets they configure. The Windows
+	/// targets take this flag alone, because they have no options of their own.
 	/// </remarks>
 	public bool AllowUpscaling { get; init; }
 
