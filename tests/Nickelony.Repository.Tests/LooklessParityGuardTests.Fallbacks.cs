@@ -19,7 +19,8 @@ namespace Nickelony.Repository.Tests;
 /// <c>ThemedTextRunStyle</c> or the constructor of <c>LineStatusIconMarginBase</c>. The fallback is a static
 /// field named <c>s_fallback...</c> of the same file, written as an <c>ArgbColor</c> or an engine <c>Color</c>,
 /// which the guard reads as text and compares with the Light entry of the key in every engine.
-/// A key that no theme defines is skipped. The guard reads the files below <c>shared</c> and the theme folder
+/// A key that no theme defines is skipped, and a key that a theme leaves to a host is skipped for that engine
+/// and compared in the other. The guard reads the files below <c>shared</c> and the theme folder
 /// of the Avalonia editor package, where the scroll bar follower lives.
 /// </remarks>
 public sealed partial class LooklessParityGuardTests
@@ -72,14 +73,17 @@ public sealed partial class LooklessParityGuardTests
 
 				string key = keyMatch.Groups["key"].Value;
 
-				// A key that a theme of an engine leaves to a host has no Light value to repeat there, and a key of a number is no color.
-				if (
-					s_undefinedKeys.Entries.Concat(s_hostDefinedKeys.Entries).Any(entry => entry.EndsWith(": " + key, StringComparison.Ordinal))
-					|| s_numberKey.IsMatch(key)
-				)
-				{
+				// A key that no theme defines has no Light value to repeat, and a key of a number is no color.
+				if (s_undefinedKeys.Entries.Any(entry => entry.EndsWith(": " + key, StringComparison.Ordinal)) || s_numberKey.IsMatch(key))
 					continue;
-				}
+
+				// A key that a theme of one engine leaves to a host has no Light value to repeat there; the row names that engine.
+				string[] enginesThatLeaveIt =
+				[
+					.. s_hostDefinedKeys
+						.Entries.Where(entry => entry.EndsWith(": " + key, StringComparison.Ordinal))
+						.Select(entry => entry[..entry.IndexOf(':', StringComparison.Ordinal)]),
+				];
 
 				sites++;
 
@@ -100,6 +104,9 @@ public sealed partial class LooklessParityGuardTests
 
 				foreach ((string engine, Dictionary<string, uint> light) in new[] { ("WPF", wpfLight), ("Avalonia", avaloniaLight) })
 				{
+					if (enginesThatLeaveIt.Contains(engine))
+						continue;
+
 					if (!light.TryGetValue(key, out uint expected))
 						violations.Add($"{where}: the {engine} Light theme defines no color for the key.");
 					else if (expected != color)
