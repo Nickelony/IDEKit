@@ -74,9 +74,11 @@ public sealed class Localizer : INotifyPropertyChanged
 	public static Localizer? Current { get; set; }
 
 	/// <summary>
-	/// The language tag that is loaded, or <see langword="null"/> before the first
-	/// successful <see cref="LoadLanguage"/>.
+	/// The language tag that is loaded, or <see langword="null"/> before a <see cref="LoadLanguage"/> loads one.
 	/// </summary>
+	/// <remarks>
+	/// It is the fallback tag when the first <see cref="LoadLanguage"/> found neither its tag nor a parent.
+	/// </remarks>
 	public string? LanguageTag => _state?.Tag;
 
 	/// <summary>Whether a language is loaded.</summary>
@@ -102,9 +104,24 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// The language tag, such as <c>en</c> or <c>pt-BR</c>; the comparison ignores casing.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the source holds the tag
-	/// or one of its parents; otherwise, <see langword="false"/> and the loaded language stays as it was.
+	/// <see langword="true"/> when the source holds the tag or one of its parents; otherwise, <see langword="false"/>.
 	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// When the source holds the tag or a parent, that language loads with its fallback chain and replaces the loaded
+	/// one.
+	/// </para>
+	/// <para>
+	/// When it holds neither and a language is loaded, that language stays. When it holds neither and no language is
+	/// loaded yet, the fallback language of <see cref="LocalizerOptions.FallbackLanguageTag"/> loads with its parents,
+	/// <see cref="LanguageTag"/> names the fallback tag, and the call still returns <see langword="false"/>. Nothing
+	/// loads when the source lacks the fallback too.
+	/// </para>
+	/// <para>
+	/// The reason of a <see langword="false"/> arrives through <see cref="IssueReported"/> as
+	/// <see cref="LocalizationIssueKind.MissingLanguage"/>, with the requested tag.
+	/// </para>
+	/// </remarks>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="languageTag"/> is <see langword="null"/>, empty or whitespace.
 	/// </exception>
@@ -125,28 +142,14 @@ public sealed class Localizer : INotifyPropertyChanged
 				)
 			);
 
+			LoadFallbackIfNoneLoaded();
+
 			return false;
 		}
 
 		List<string> present = [.. LanguageFallbackChain.Build(languageTag, _options.FallbackLanguageTag).Where(_source.HasLanguage)];
 
-		lock (_loadSyncRoot)
-		{
-			var state = new LanguageState(languageTag, present);
-
-			foreach (string presentTag in present)
-			{
-				foreach (string file in _options.PreloadedFiles)
-					state.GetOrAddTable(presentTag, file, ReadTable);
-			}
-
-			_state = state;
-		}
-
-		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LanguageTag)));
-		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsLanguageLoaded)));
-		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(IndexerName));
-		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(IndexerPropertyName));
+		Publish(languageTag, present, onlyIfNoneLoaded: false);
 
 		return true;
 	}
@@ -303,6 +306,44 @@ public sealed class Localizer : INotifyPropertyChanged
 		return state is null ? [] : state.GetOwnKeys();
 	}
 
+	// A host that ignores a false result of the first load still gets the documented fallback language.
+	private void LoadFallbackIfNoneLoaded()
+	{
+		string? fallbackTag = _options.FallbackLanguageTag;
+
+		if (string.IsNullOrWhiteSpace(fallbackTag) || _state is not null)
+			return;
+
+		List<string> present = [.. LanguageFallbackChain.Build(fallbackTag, fallbackLanguageTag: null).Where(_source.HasLanguage)];
+
+		if (present.Count > 0)
+			Publish(fallbackTag, present, onlyIfNoneLoaded: true);
+	}
+
+	// A load that finds a language loaded while it waits for the lock leaves it, so two first loads do not replace each other.
+	private void Publish(string languageTag, List<string> present, bool onlyIfNoneLoaded)
+	{
+		lock (_loadSyncRoot)
+		{
+			if (onlyIfNoneLoaded && _state is not null)
+				return;
+
+			var state = new LanguageState(languageTag, present);
+
+			foreach (string presentTag in present)
+			{
+				foreach (string file in _options.PreloadedFiles)
+					state.GetOrAddTable(presentTag, file, ReadTable);
+			}
+
+			_state = state;
+		}
+
+		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LanguageTag)));
+		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsLanguageLoaded)));
+		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(IndexerName));
+		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(IndexerPropertyName));
+	}
 
 	private bool TryGetValue(string key, [NotNullWhen(true)] out string? value, bool reportMissing)
 	{

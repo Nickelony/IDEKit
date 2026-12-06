@@ -55,7 +55,10 @@ without dropping a suffix unless the name has one.
 
 `LoadLanguage("pt-BR")` loads `pt-BR`, then `pt`, then the fallback language of the options, which is `en` by
 default. A string that the first language lacks comes from the next, and the key is missing only when none has it.
-`LoadLanguage` returns `false` and keeps the loaded language when the source has neither the tag nor a parent of it.
+`LoadLanguage` returns `false` and reports `MissingLanguage` when the source has neither the tag nor a parent of it.
+A loaded language stays. When no language is loaded yet, the fallback language loads instead and `LanguageTag` names
+it, so the first lookup finds strings; the result still says that the requested tag is missing. Nothing loads when
+the source lacks the fallback too.
 
 ## Plurals and placeholders
 

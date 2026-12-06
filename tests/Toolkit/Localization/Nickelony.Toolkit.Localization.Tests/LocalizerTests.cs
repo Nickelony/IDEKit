@@ -131,6 +131,87 @@ public sealed class LocalizerTests
 	}
 
 	[TestMethod]
+	public void LoadLanguage_AMissingTagOnTheFirstLoad_LoadsTheFallbackReportsTheTagAndReturnsFalse()
+	{
+		var localizer = new Localizer(Source());
+		List<LocalizationIssue> issues = Collect(localizer);
+
+		Assert.IsFalse(localizer.LoadLanguage("de"));
+
+		Assert.AreEqual("en", localizer.LanguageTag);
+		Assert.IsTrue(localizer.IsLanguageLoaded);
+		Assert.AreEqual("Editor", localizer["Editor.MainWindow.Title"]);
+
+		LocalizationIssue issue = Assert.ContainsSingle(issues);
+
+		Assert.AreEqual(LocalizationIssueKind.MissingLanguage, issue.Kind);
+		Assert.AreEqual("de", issue.LanguageTag);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_AMissingTagOnTheFirstLoad_RaisesTheSameNotificationsAsAnyLoad()
+	{
+		var localizer = new Localizer(Source());
+		var names = new List<string?>();
+
+		((INotifyPropertyChanged)localizer).PropertyChanged += (_, e) => names.Add(e.PropertyName);
+
+		localizer.LoadLanguage("de");
+
+		Assert.Contains(nameof(Localizer.LanguageTag), names);
+		Assert.Contains(nameof(Localizer.IsLanguageLoaded), names);
+		Assert.Contains("Item[]", names);
+		Assert.Contains("Item", names);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_AMissingTagOnTheFirstLoad_LoadsTheParentsOfARegionalFallback()
+	{
+		FakeLocalizationFileSource source = Source().With("en-GB", "Editor", """{ "MainWindow": { "Title": "Editor GB" } }""");
+		var localizer = new Localizer(source, new LocalizerOptions { FallbackLanguageTag = "en-GB" });
+
+		Assert.IsFalse(localizer.LoadLanguage("de"));
+
+		Assert.AreEqual("en-GB", localizer.LanguageTag);
+		Assert.AreEqual("Editor GB", localizer["Editor.MainWindow.Title"]);
+		Assert.AreEqual("English only", localizer["Editor.Only"], "The parent of the fallback tag supplies the rest.");
+	}
+
+	[TestMethod]
+	public void LoadLanguage_TheFallbackOfAMissingTag_IsReplacedByALaterLoadAndKeptByALaterMissingTag()
+	{
+		FakeLocalizationFileSource source = Source().With("pt", "Editor", """{ "MainWindow": { "Title": "Editor PT" } }""");
+		var localizer = new Localizer(source);
+
+		Assert.IsFalse(localizer.LoadLanguage("de"));
+		Assert.IsTrue(localizer.LoadLanguage("pt"));
+		Assert.IsFalse(localizer.LoadLanguage("fr"));
+
+		Assert.AreEqual("pt", localizer.LanguageTag, "A later missing tag leaves the language that the later load put there.");
+	}
+
+	[TestMethod]
+	public void LoadLanguage_AMissingTagWhenTheSourceLacksTheFallbackToo_LoadsNothing()
+	{
+		var localizer = new Localizer(new FakeLocalizationFileSource().With("pt", "Editor", English));
+
+		Assert.IsFalse(localizer.LoadLanguage("de"));
+
+		Assert.IsNull(localizer.LanguageTag);
+		Assert.IsFalse(localizer.IsLanguageLoaded);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_AMissingTagWithoutAFallbackLanguage_LoadsNothing()
+	{
+		var localizer = new Localizer(Source(), new LocalizerOptions { FallbackLanguageTag = null });
+
+		Assert.IsFalse(localizer.LoadLanguage("de"));
+
+		Assert.IsNull(localizer.LanguageTag);
+	}
+
+	[TestMethod]
 	public void LoadLanguage_ABlankTag_Throws()
 	{
 		var localizer = new Localizer(Source());
