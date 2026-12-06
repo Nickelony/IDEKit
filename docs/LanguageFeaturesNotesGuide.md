@@ -292,8 +292,8 @@ from diagnostics to semantic tokens.
 - `SelectionRange` identifies the definition's name. It is expected to be contained in `TargetRange`, and the
   host navigates to its start, or to `TargetRange.Start` when it is `null`.
 - The `GoTo...Async` calls of `CodeEditorDefinitionExtensions` resolve through asynchronous callbacks. An
-  offset outside the text of the editor resolves to no navigation: `false`, or an empty list for
-  `GoToImplementationAsync`.
+  offset outside the text of the editor resolves to no navigation: `false`, or an empty result that did not navigate
+  for `GoToImplementationAsync`.
 - `GoToDefinitionByHoverAsync` composes a hover provider and a definition provider to resolve the symbol under
   the pointer.
 - `DefinitionRequest` names the symbol and carries its `SymbolOffset` when the caller has one, so a language
@@ -302,7 +302,8 @@ from diagnostics to semantic tokens.
   The first two answer a single `DefinitionLocation`, and the implementation provider answers a list. A
   provider that answers by name only does not implement them.
 - `GoToImplementationAsync` resolves a list of locations the way `GoToDefinitionAsync` resolves one, and it
-  leaves out a location in the requested document that the text of the editor cannot hold.
+  leaves out a location in the requested document that the text of the editor cannot hold. Its
+  `ImplementationNavigationResult` says with `Navigated` whether the single location was navigated to.
 
 ### Semantic tokens
 

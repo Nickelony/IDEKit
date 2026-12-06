@@ -307,9 +307,10 @@ using IDisposable goToDefinitionOnClick = editor.TextArea.AttachGoToDefinitionOn
 - `GoToTypeDefinitionAsync` and `GoToDeclarationAsync` take an `ITypeDefinitionProvider` and an
   `IDeclarationProvider`, and they navigate the way `GoToDefinitionAsync` does, because the three requests
   carry one parameter set and answer with locations of one shape.
-- `GoToImplementationAsync` takes an `IImplementationProvider` and answers the list of locations. It navigates
-  only when the list holds exactly one location, so a host shows a longer list itself, as the sample does in
-  its references panel.
+- `GoToImplementationAsync` takes an `IImplementationProvider` and answers an `ImplementationNavigationResult`: the list of
+  locations and `Navigated`. It navigates only when the list holds exactly one location, and `Navigated` says whether that
+  navigation worked. A host shows the list itself when `Navigated` is `false` and the list is not empty, because the provider
+  answered several locations or the one location could not be reached, as the sample does in its references panel.
 
 Every entry point shares these rules:
 

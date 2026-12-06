@@ -102,14 +102,14 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 	}
 
 	[TestMethod]
-	public async Task GoToImplementationAsync_ExactlyOneLocation_MovesTheCaretAndReturnsIt()
+	public async Task GoToImplementationAsync_ExactlyOneLocation_MovesTheCaretAndReturnsItAsNavigated()
 	{
 		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
 		DefinitionLocation location = LocationAt(3, 8, DocumentUri);
 
 		using (hostWindow)
 		{
-			IReadOnlyList<DefinitionLocation> locations = await editor
+			ImplementationNavigationResult result = await editor
 				.GetCodeEditor()
 				.GoToImplementationAsync(
 					DocumentUri,
@@ -118,7 +118,8 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					cancellationToken: TestContext.CancellationToken
 				);
 
-			Assert.AreSequenceEqual([location], [.. locations]);
+			Assert.AreSequenceEqual([location], [.. result.Locations]);
+			Assert.IsTrue(result.Navigated);
 			Assert.AreEqual(DocumentText.IndexOf("charlie", StringComparison.Ordinal), editor.CaretOffset);
 		}
 	}
@@ -134,7 +135,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 
 		using (hostWindow)
 		{
-			IReadOnlyList<DefinitionLocation> locations = await editor
+			ImplementationNavigationResult result = await editor
 				.GetCodeEditor()
 				.GoToImplementationAsync(
 					DocumentUri,
@@ -150,41 +151,89 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					cancellationToken: TestContext.CancellationToken
 				);
 
-			Assert.AreSequenceEqual(found, [.. locations]);
+			Assert.AreSequenceEqual(found, [.. result.Locations]);
+			Assert.IsFalse(result.Navigated);
 			Assert.AreEqual(3, editor.CaretOffset);
 			Assert.IsFalse(callbackCalled);
 		}
 	}
 
 	[TestMethod]
-	public async Task GoToImplementationAsync_WithoutLocationsOrADocument_ReturnsAnEmptyList()
+	public async Task GoToImplementationAsync_ExactlyOneLocationInAnotherDocument_ReportsWhetherTheCallbackNavigated()
+	{
+		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
+		DefinitionLocation other = LocationAt(3, documentUri: TestDocumentUris.Of("other.txt"));
+
+		using (hostWindow)
+		{
+			CodeEditor codeEditor = editor.GetCodeEditor();
+			var provider = new RelatedProvider(many: [other]);
+
+			ImplementationNavigationResult opened = await codeEditor.GoToImplementationAsync(
+				DocumentUri,
+				provider,
+				offset: 0,
+				tryNavigateToOtherDocumentAsync: (_, _) => Task.FromResult(true),
+				cancellationToken: TestContext.CancellationToken
+			);
+
+			Assert.IsTrue(opened.Navigated);
+			Assert.AreSequenceEqual([other], [.. opened.Locations]);
+
+			// A callback that refuses and a missing callback leave the location in the list for the host to show.
+			ImplementationNavigationResult refused = await codeEditor.GoToImplementationAsync(
+				DocumentUri,
+				provider,
+				offset: 0,
+				tryNavigateToOtherDocumentAsync: (_, _) => Task.FromResult(false),
+				cancellationToken: TestContext.CancellationToken
+			);
+
+			ImplementationNavigationResult withoutCallback = await codeEditor.GoToImplementationAsync(
+				DocumentUri,
+				provider,
+				offset: 0,
+				cancellationToken: TestContext.CancellationToken
+			);
+
+			Assert.IsFalse(refused.Navigated);
+			Assert.AreSequenceEqual([other], [.. refused.Locations]);
+			Assert.IsFalse(withoutCallback.Navigated);
+			Assert.AreSequenceEqual([other], [.. withoutCallback.Locations]);
+		}
+	}
+
+	[TestMethod]
+	public async Task GoToImplementationAsync_WithoutLocationsOrADocument_ReturnsAnEmptyListThatNavigatedNowhere()
 	{
 		(TextEditor editor, HostWindow hostWindow) = CreateHostedEditor();
 
 		using (hostWindow)
 		{
-			Assert.IsEmpty(
-				await editor
-					.GetCodeEditor()
-					.GoToImplementationAsync(
-						DocumentUri,
-						provider: new RelatedProvider(many: []),
-						offset: 0,
-						cancellationToken: TestContext.CancellationToken
-					)
-			);
-		}
-
-		Assert.IsEmpty(
-			await new TextEditor { Document = null }
+			ImplementationNavigationResult none = await editor
 				.GetCodeEditor()
 				.GoToImplementationAsync(
 					DocumentUri,
-					provider: new RelatedProvider(many: [LocationAt(1)]),
+					provider: new RelatedProvider(many: []),
 					offset: 0,
 					cancellationToken: TestContext.CancellationToken
-				)
-		);
+				);
+
+			Assert.IsEmpty(none.Locations);
+			Assert.IsFalse(none.Navigated);
+		}
+
+		ImplementationNavigationResult withoutDocument = await new TextEditor { Document = null }
+			.GetCodeEditor()
+			.GoToImplementationAsync(
+				DocumentUri,
+				provider: new RelatedProvider(many: [LocationAt(1)]),
+				offset: 0,
+				cancellationToken: TestContext.CancellationToken
+			);
+
+		Assert.IsEmpty(withoutDocument.Locations);
+		Assert.IsFalse(withoutDocument.Navigated);
 	}
 
 	[TestMethod]

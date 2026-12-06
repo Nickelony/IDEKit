@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
+using Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.LanguageFeatures.Rename;
 using Nickelony.CodeKit.Text;
@@ -228,10 +229,12 @@ internal sealed class SampleNavigation
 
 		_tabs.NavigatedPane = null;
 
-		IReadOnlyList<DefinitionLocation> implementations = await pane.Session.Language.Definitions.GoToImplementationAsync();
+		ImplementationNavigationResult? found = await pane.Session.Language.Definitions.GoToImplementationAsync();
 
-		if (implementations.Count == 0)
+		if (found is not { Locations.Count: > 0 })
 			throw new CommandUnavailableException($"No implementation was found at the caret of {pane.Title}.");
+
+		IReadOnlyList<DefinitionLocation> implementations = found.Locations;
 
 		DocumentUri paneUri = SampleDocuments.UriOf(pane.FilePath);
 
@@ -245,7 +248,7 @@ internal sealed class SampleNavigation
 		];
 
 		_panels.ShowReferences(locations, _tabs.Panes.ReadText);
-		_statusBar.Report(implementations.Count == 1 ? "Moved to the implementation" : $"{implementations.Count} implementation(s)");
+		_statusBar.Report(found.Navigated ? "Moved to the implementation" : $"{implementations.Count} implementation(s)");
 
 		return SampleQueries.ReadLocations(_panels.References, _panels.ReferenceLines, arguments.MaxCount);
 	}

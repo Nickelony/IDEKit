@@ -284,8 +284,10 @@ public static class CodeEditorDefinitionExtensions
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
 	/// <returns>
-	/// The applicable implementation locations, which is empty when the provider answered none. The editor navigates
-	/// only when there is exactly one, so the host shows the list when it holds more.
+	/// The applicable implementation locations, which are empty when the provider answered none, and whether the editor
+	/// navigated. The editor navigates only when there is exactly one location, so the host shows the list when
+	/// <see cref="ImplementationNavigationResult.Navigated"/> is <see langword="false"/> and the list is not empty: the
+	/// provider answered several, or the one location could not be navigated to.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="editor"/>, <paramref name="documentUri"/>,
@@ -300,7 +302,7 @@ public static class CodeEditorDefinitionExtensions
 	/// The request, the thread marshaling and the staleness check are those of <see cref="GoToDefinitionAsync"/>.
 	/// A location whose in-document position the snapshot cannot hold is left out of the list.
 	/// </remarks>
-	public static async Task<IReadOnlyList<DefinitionLocation>> GoToImplementationAsync(
+	public static async Task<ImplementationNavigationResult> GoToImplementationAsync(
 		this CodeEditor editor,
 		DocumentUri documentUri,
 		IImplementationProvider provider,
@@ -318,7 +320,7 @@ public static class CodeEditorDefinitionExtensions
 		cancellationToken.ThrowIfCancellationRequested();
 
 		if (!editor.HasDocument)
-			return [];
+			return new ImplementationNavigationResult([], navigated: false);
 
 		long version = editor.EditTarget.CaptureVersion();
 		ITextSnapshot snapshot = editor.CaptureSnapshot();
@@ -333,13 +335,12 @@ public static class CodeEditorDefinitionExtensions
 			)
 			.ConfigureAwait(true);
 
-		if (targets.Count == 1)
-		{
-			await ApplyTargetAsync(editor, documentUri, version, target: targets[0], tryNavigateToOtherDocumentAsync, cancellationToken)
+		bool navigated =
+			targets.Count == 1
+			&& await ApplyTargetAsync(editor, documentUri, version, target: targets[0], tryNavigateToOtherDocumentAsync, cancellationToken)
 				.ConfigureAwait(true);
-		}
 
-		return [.. targets.Select(target => target.Location)];
+		return new ImplementationNavigationResult([.. targets.Select(target => target.Location)], navigated);
 	}
 
 	private static async Task<bool> GoToLocationAsync(
