@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.EditorGroups;
 public sealed record EditorLayoutState
 {
 	/// <summary>
-	/// The version of the format that <see cref="EditorLayout.Capture"/> writes, and the only one that
+	/// The newest version of the format: the one that <see cref="EditorLayout.Capture"/> writes, and the newest one that
 	/// <see cref="EditorLayout.Restore"/> and <see cref="EditorLayout.Arrange(EditorLayoutState)"/> read.
 	/// </summary>
 	/// <remarks>
