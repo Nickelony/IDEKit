@@ -266,6 +266,10 @@ current one, and never let an event for generation N affect generation N+1.
   factories with payload tests and parsers with raw-JSON tests per feature.
 - The Lua tests have an opt-in `Integration/` suite that drives the real server executable. It reports
   inconclusive when none is configured. Reserve it for emission questions that the fake cannot answer.
+- A host or a package fakes or decorates the whole `ILanguageServerFeatureProvider` contract by deriving from
+  `LanguageServerFeatureProviderBase`, which answers the documented fallback of every member (not available, no
+  capabilities, an empty list or `null` for a request, no event). The subclass overrides the features it serves and
+  raises an event through the protected `Raise` member of that event.
 
 ## Server compatibility constraints
 

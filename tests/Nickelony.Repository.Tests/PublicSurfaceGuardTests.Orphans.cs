@@ -1443,6 +1443,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Lsp.Provider.Abstractions: LanguageServerFeatureProviderBase",
+			"scenario: A host derives a fake or a decorator of the provider contract from the base and overrides the features it serves (ProviderAuthoring)."
+		),
+
+		(
 			"Lsp.Provider.Abstractions: ILanguageServerCapabilitiesSource",
 			"scenario: A host reads the capabilities of a provider through it after CapabilitiesChanged (ProviderAuthoring)."
 		),

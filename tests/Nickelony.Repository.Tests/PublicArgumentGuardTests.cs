@@ -75,6 +75,11 @@ public sealed class PublicArgumentGuardTests
 		"unguarded public arguments",
 
 		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.*",
+			"A member of the base answers a fallback and reads no argument, so a subclass that serves the feature validates its own arguments."
+		),
+
+		(
 			"src/CodeKit/Text/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextRange(span)",
 			"A Roslyn span is a value type, so it has no null to reject."
 		),
