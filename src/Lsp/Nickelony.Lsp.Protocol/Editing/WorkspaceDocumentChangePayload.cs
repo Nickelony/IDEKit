@@ -8,10 +8,10 @@ public sealed record WorkspaceDocumentChangePayload
 	/// <summary>The resource-operation kind of a change that creates a file.</summary>
 	public const string CreateKind = "create";
 
-	/// <summary>The resource-operation kind of a change that renames a file.</summary>
+	/// <summary>The resource-operation kind of a change that renames a file or folder.</summary>
 	public const string RenameKind = "rename";
 
-	/// <summary>The resource-operation kind of a change that deletes a file.</summary>
+	/// <summary>The resource-operation kind of a change that deletes a file or folder.</summary>
 	public const string DeleteKind = "delete";
 
 	/// <param name="textDocument">The target text document descriptor, including its optional version.</param>
@@ -113,8 +113,8 @@ public sealed record WorkspaceDocumentChangePayload
 	public string? AnnotationId { get; }
 
 	/// <summary>
-	/// Whether the payload describes a resource operation (<c>create</c>, <c>rename</c>, or <c>delete</c>)
-	/// rather than text edits.
+	/// Whether the payload describes a resource operation, which has the kind <see cref="CreateKind"/>,
+	/// <see cref="RenameKind"/> or <see cref="DeleteKind"/>, rather than text edits.
 	/// </summary>
 	/// <remarks>
 	/// An unrecognized <see cref="Kind"/> is reported as <see langword="false"/> so unknown operations

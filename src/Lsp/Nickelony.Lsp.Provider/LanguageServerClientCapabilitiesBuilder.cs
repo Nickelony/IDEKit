@@ -258,7 +258,13 @@ public static class LanguageServerClientCapabilitiesBuilder
 			workspace["workspaceEdit"] = new JsonObject
 			{
 				["documentChanges"] = true,
-				["resourceOperations"] = new JsonArray("create", "rename", "delete"),
+
+				["resourceOperations"] = new JsonArray(
+					WorkspaceDocumentChangePayload.CreateKind,
+					WorkspaceDocumentChangePayload.RenameKind,
+					WorkspaceDocumentChangePayload.DeleteKind
+				),
+
 				["failureHandling"] = "abort",
 			};
 		}
