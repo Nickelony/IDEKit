@@ -273,6 +273,64 @@ public sealed class FileClipboardServiceTests
 	}
 
 	[TestMethod]
+	public async Task PasteAsync_OfACut_EmptiesTheClipboardWithoutTheTokenOfThePaste()
+	{
+		using FileTreeTestHost host = new();
+		using CancellationTokenSource cancel = new();
+
+		string file = host.Tree.AddFile("a.txt");
+		string folder = host.Tree.AddFolder("target");
+
+		FileClipboardService service = CreateService(host);
+
+		await service.CutAsync([file], CancellationToken.None);
+		_ = await service.PasteAsync(folder, cancel.Token);
+
+		CancellationToken clear = Assert.ContainsSingle(_clipboard.ClearTokens);
+
+		Assert.IsFalse(clear.CanBeCanceled, "A cancel after the move must not stop the clipboard from emptying.");
+	}
+
+	[TestMethod]
+	public async Task PasteAsync_OfACut_WhenTheClipboardCannotBeEmptied_StillReturnsTheResultOfTheMove()
+	{
+		using FileTreeTestHost host = new();
+
+		string file = host.Tree.AddFile("a.txt");
+		string folder = host.Tree.AddFolder("target");
+
+		FileClipboardService service = CreateService(host);
+
+		await service.CutAsync([file], CancellationToken.None);
+
+		_clipboard.ClearFailure = new IOException("The clipboard is held by another application.");
+
+		FileOperationResult? result = await service.PasteAsync(folder, CancellationToken.None);
+
+		Assert.IsTrue(result?.Succeeded);
+		Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
+	}
+
+	[TestMethod]
+	public async Task PasteAsync_WhenTheClipboardCannotBeRead_Throws_AndMovesNothing()
+	{
+		using FileTreeTestHost host = new();
+
+		string file = host.Tree.AddFile("a.txt");
+		string folder = host.Tree.AddFolder("target");
+
+		FileClipboardService service = CreateService(host);
+
+		await service.CutAsync([file], CancellationToken.None);
+
+		_clipboard.GetFailure = new IOException("The clipboard is held by another application.");
+
+		await Assert.ThrowsExactlyAsync<IOException>(() => service.PasteAsync(folder, CancellationToken.None));
+
+		Assert.AreSequenceEqual(["a.txt", "target"], [.. host.Tree.Paths()]);
+	}
+
+	[TestMethod]
 	public async Task PasteAsync_WithNoFilesOnTheClipboard_DoesNothing()
 	{
 		using FileTreeTestHost host = new();

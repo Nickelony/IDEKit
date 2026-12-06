@@ -61,13 +61,24 @@ public sealed class TreeListFileClipboard : IFileClipboard
 	public Task SetAsync(FileClipboardSnapshot snapshot, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
+		cancellationToken.ThrowIfCancellationRequested();
+
 		return TreeListSeam.InvokeAsync(_owner, () => TreeListSeam.SetClipboardFilesAsync(_owner, snapshot.FilePaths, snapshot.IsCut));
 	}
 
 	/// <inheritdoc/>
-	public Task<FileClipboardSnapshot?> GetAsync(CancellationToken cancellationToken) =>
-		TreeListSeam.InvokeAsync(_owner, () => TreeListSeam.GetClipboardFilesAsync(_owner));
+	public Task<FileClipboardSnapshot?> GetAsync(CancellationToken cancellationToken)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+
+		return TreeListSeam.InvokeAsync(_owner, () => TreeListSeam.GetClipboardFilesAsync(_owner));
+	}
 
 	/// <inheritdoc/>
-	public Task ClearAsync(CancellationToken cancellationToken) => TreeListSeam.InvokeAsync(_owner, () => TreeListSeam.ClearClipboardAsync(_owner));
+	public Task ClearAsync(CancellationToken cancellationToken)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+
+		return TreeListSeam.InvokeAsync(_owner, () => TreeListSeam.ClearClipboardAsync(_owner));
+	}
 }
