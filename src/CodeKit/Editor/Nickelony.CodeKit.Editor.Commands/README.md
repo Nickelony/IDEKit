@@ -23,6 +23,7 @@ dotnet add package Nickelony.CodeKit.Editor.Commands --prerelease
 using Nickelony.CodeKit.Editor.Commands;
 using Nickelony.CodeKit.Editor.Context;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.LocalPaths;
 
 var context = new EditorContextService(dispatcher);
 
@@ -34,9 +35,10 @@ var hooks = new EditorCommandHooks
     ReviewChangeAsync = async (request, cancellationToken) => await reviews.ShowAsync(request, cancellationToken),
 };
 
+var identityPolicy = new DocumentIdentityPolicy();
 var options = new EditorCommandOptions { WorkspaceRootFolderPaths = [projectFolder] };
 
-var catalog = new CommandCatalog(EditorCommandFactory.CreateCommands(context, hooks, options));
+var catalog = new CommandCatalog(EditorCommandFactory.CreateCommands(context, hooks, identityPolicy, options));
 var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
 
 // An agent bridge serves the runner: CommandMcpServer.Start("my-app", runner, command => true, options), where the options set
