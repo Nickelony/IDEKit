@@ -63,7 +63,10 @@ public sealed class GoToLineQuickPickProvider : IQuickPickProvider
 	/// <inheritdoc/>
 	public string Placeholder => _options.Placeholder;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Returns <see cref="QuickPickFilterMode.None"/>, because the provider answers one item for the typed line and the
+	/// controller has nothing to filter.
+	/// </summary>
 	public QuickPickFilterMode FilterMode => QuickPickFilterMode.None;
 
 	/// <inheritdoc/>
@@ -108,7 +111,7 @@ public sealed class GoToLineQuickPickProvider : IQuickPickProvider
 		_previewed.MoveCaret(plan.LineNumber, plan.ColumnNumber);
 	}
 
-	/// <inheritdoc/>
+	/// <summary>Restores the view that the previews of the session changed, and forgets the previewed editor.</summary>
 	public void CancelPreview()
 	{
 		_previewed?.RestoreView();

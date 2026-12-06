@@ -72,13 +72,21 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 	/// <inheritdoc/>
 	public string Placeholder => _options.Placeholder;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Returns <see cref="QuickPickFilterMode.RankOnly"/>, so the controller ranks the symbols that the servers
+	/// answered and drops none.
+	/// </summary>
 	public QuickPickFilterMode FilterMode => QuickPickFilterMode.RankOnly;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Returns <see cref="WorkspaceSymbolQuickPickOptions.EmptyText"/>, "No matching workspace symbols" by default.
+	/// </summary>
 	public string EmptyText => _options.EmptyText;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Returns <see cref="WorkspaceSymbolQuickPickOptions.QueryDebounceDelay"/>, 200 ms by default, so the delay of the
+	/// controller is not used.
+	/// </summary>
 	public TimeSpan? QueryDebounceDelay => _options.QueryDebounceDelay;
 
 	/// <inheritdoc/>
