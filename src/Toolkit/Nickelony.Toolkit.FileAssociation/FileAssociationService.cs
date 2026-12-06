@@ -24,12 +24,20 @@ namespace Nickelony.Toolkit.FileAssociation;
 public sealed class FileAssociationService
 {
 	private readonly IFileAssociationPlatform _platform;
+	private readonly Func<string, string?> _findOnPath;
 
 	/// <summary>Creates a service for the operating system the host runs on.</summary>
 	public FileAssociationService()
 		: this(CreatePlatform()) { }
 
-	internal FileAssociationService(IFileAssociationPlatform platform) => _platform = platform;
+	internal FileAssociationService(IFileAssociationPlatform platform)
+		: this(platform, AssociatedProgram.FindOnPath) { }
+
+	internal FileAssociationService(IFileAssociationPlatform platform, Func<string, string?> findOnPath)
+	{
+		_platform = platform;
+		_findOnPath = findOnPath;
+	}
 
 	/// <summary>
 	/// Whether <see cref="Set"/> and <see cref="Clear"/> change the operating system while the application runs,
@@ -115,13 +123,18 @@ public sealed class FileAssociationService
 		return _platform.Clear(extension, executablePath, FileAssociationRequest.ResolveIdentifier(executablePath, extension, identifier));
 	}
 
-	/// <summary>Finds the executable that opens files of an extension.</summary>
+	/// <summary>Finds the program that opens files of an extension.</summary>
 	/// <param name="extension">The extension with its leading dot.</param>
 	/// <returns>
-	/// The full path of the executable, or <see langword="null"/> when none is associated or the platform cannot tell,
-	/// as macOS cannot.
+	/// The program of the registered open command as written, with environment variables expanded, or
+	/// <see langword="null"/> when none is associated, the registration cannot be read, or the platform cannot tell, as
+	/// macOS cannot.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="extension"/> is not a valid extension.</exception>
+	/// <remarks>
+	/// The value is a full path when the command writes one, and it can be a bare file name, as the <c>Exec</c> key of a
+	/// Linux desktop entry often holds. <see cref="IsAssociatedWith"/> compares it with an executable.
+	/// </remarks>
 	public string? GetAssociatedExecutablePath(string extension)
 	{
 		ArgumentNullException.ThrowIfNull(extension);
@@ -137,6 +150,11 @@ public sealed class FileAssociationService
 	/// <exception cref="ArgumentException">
 	/// <paramref name="extension"/> is not a valid extension, or <paramref name="executablePath"/> is blank.
 	/// </exception>
+	/// <remarks>
+	/// An associated program that the open command writes as a bare file name, such as <c>code</c>, is looked up in the
+	/// folders of <c>PATH</c> first and compared by full path. When <c>PATH</c> does not hold it, the file names are
+	/// compared. The answer never depends on the working directory of the host.
+	/// </remarks>
 	public bool IsAssociatedWith(string extension, string executablePath)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(executablePath);
@@ -147,7 +165,7 @@ public sealed class FileAssociationService
 		StringComparison comparison =
 			OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
-		return string.Equals(Path.GetFullPath(associated), Path.GetFullPath(executablePath), comparison);
+		return AssociatedProgram.Matches(associated, executablePath, _findOnPath, comparison);
 	}
 
 	private static IFileAssociationPlatform CreatePlatform()

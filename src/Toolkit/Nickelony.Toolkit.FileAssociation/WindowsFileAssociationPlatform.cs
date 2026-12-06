@@ -34,7 +34,7 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 				return new FileAssociationResult(FileAssociationOutcome.Unchanged);
 
 			if (registered && !request.ReplaceUserChoice)
-				return new FileAssociationResult(FileAssociationOutcome.OverriddenByUserChoice, choice);
+				return UserChoiceWins(choice);
 
 			if (!registered)
 			{
@@ -52,9 +52,7 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 
 			registry.NotifyAssociationChanged();
 
-			return choiceNamesOther && !replaceChoice
-				? new FileAssociationResult(FileAssociationOutcome.OverriddenByUserChoice, choice)
-				: new FileAssociationResult(FileAssociationOutcome.Applied);
+			return choiceNamesOther && !replaceChoice ? UserChoiceWins(choice) : new FileAssociationResult(FileAssociationOutcome.Applied);
 		}
 		catch (Exception exception) when (IsRegistryFailure(exception))
 		{
@@ -97,17 +95,37 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 
 	public string? GetAssociatedExecutablePath(string extension)
 	{
-		string? identifier = registry.GetUserChoice(extension);
+		try
+		{
+			string? identifier = registry.GetUserChoice(extension);
 
-		if (string.IsNullOrEmpty(identifier))
-			identifier = registry.GetValue(extension, string.Empty);
+			if (string.IsNullOrEmpty(identifier))
+				identifier = registry.GetValue(extension, string.Empty);
 
-		if (string.IsNullOrEmpty(identifier))
+			if (string.IsNullOrEmpty(identifier))
+				return null;
+
+			return registry.GetValue($@"{identifier}\{OpenCommandPath}", string.Empty) is { Length: > 0 } command
+				? ExecutableCommandLine.ExtractExecutable(command)
+				: null;
+		}
+		catch (Exception exception) when (IsRegistryFailure(exception))
+		{
+			// A registry that cannot be read holds no association for this caller, as a key that is not there does.
 			return null;
+		}
+	}
 
-		return registry.GetValue($@"{identifier}\{OpenCommandPath}", string.Empty) is { Length: > 0 } command
-			? ExecutableCommandLine.ExtractExecutable(command)
-			: null;
+	// The association is registered, and the choice of the user names the program that wins, which the message says.
+	private static FileAssociationResult UserChoiceWins(string? choice)
+	{
+		return new FileAssociationResult(
+			FileAssociationOutcome.OverriddenByUserChoice,
+			$"The user chose another program ('{choice}') in the Windows settings, and that choice wins."
+		)
+		{
+			UserChoiceIdentifier = choice,
+		};
 	}
 
 	// Whether the registration of an identifier opens files with the executable, which is how this application tells its own from another's.

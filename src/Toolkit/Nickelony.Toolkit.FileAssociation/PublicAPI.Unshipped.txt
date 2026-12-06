@@ -35,6 +35,8 @@ Nickelony.Toolkit.FileAssociation.FileAssociationResult.FileAssociationResult(Ni
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.IsInEffect.get -> bool
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.Outcome.get -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.Outcome.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.UserChoiceIdentifier.get -> string?
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.UserChoiceIdentifier.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationService
 Nickelony.Toolkit.FileAssociation.FileAssociationService.CanApplyAtRunTime.get -> bool
 Nickelony.Toolkit.FileAssociation.FileAssociationService.Clear(string! extension, string! executablePath, string? identifier = null) -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
