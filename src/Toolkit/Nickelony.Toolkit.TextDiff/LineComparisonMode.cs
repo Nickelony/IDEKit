@@ -33,8 +33,8 @@ public enum LineComparisonMode
 	IgnoreSurroundingWhitespace = 3,
 
 	/// <summary>
-	/// Lines that differ only in their whitespace are equal, wherever the whitespace sits; only whether a line ends with
-	/// a terminator is compared.
+	/// Lines that differ only in their whitespace are equal, wherever the whitespace sits; only whether a line ends
+	/// with a terminator is compared.
 	/// </summary>
 	IgnoreAllWhitespace = 4,
 }

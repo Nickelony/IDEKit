@@ -279,9 +279,9 @@ public static class FileSearchOperations
 	/// <param name="text">The text to search, which a host holds in memory: an open document, or the text of a file that it read.</param>
 	/// <param name="query">What to look for; its globs do not apply, and <see cref="FileSearchQuery.MaxMatches"/> bounds the result.</param>
 	/// <returns>
-	/// The matches in text order; empty when nothing matches. The list holds at most <see cref="FileSearchQuery.MaxMatches"/>
-	/// matches and stops there, so a list whose count equals that limit may be cut, and a host that sums the matches of
-	/// several scopes treats it as truncated.
+	/// The matches in text order; empty when nothing matches. The list holds at most
+	/// <see cref="FileSearchQuery.MaxMatches"/> matches and stops there, so a list whose count equals that limit may be
+	/// cut, and a host that sums the matches of several scopes treats it as truncated.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="query"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">

@@ -32,7 +32,9 @@ public static class InfoPlistDocumentTypeBuilder
 	/// <paramref name="typeIdentifierPrefix"/> holds a character other than a letter, a digit, <c>.</c> or <c>-</c>.
 	/// </description>
 	/// </item>
-	/// <item><description><paramref name="requests"/> is empty or holds a <see langword="null"/> request.</description></item>
+	/// <item>
+	/// <description><paramref name="requests"/> is empty or holds a <see langword="null"/> request.</description>
+	/// </item>
 	/// </list>
 	/// </exception>
 	public static string Build(string typeIdentifierPrefix, IEnumerable<FileAssociationRequest> requests)

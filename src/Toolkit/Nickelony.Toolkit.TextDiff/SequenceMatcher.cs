@@ -34,8 +34,9 @@ internal static class SequenceMatcher
 
 	/// <summary>Converts a time budget to the timestamp at which a search must stop.</summary>
 	/// <remarks>
-	/// <see cref="Timeout.InfiniteTimeSpan"/> and a budget past the range of the clock give no deadline. The comparison is
-	/// made in <see cref="double"/>, because the product of such a budget and the clock frequency overflows a <see cref="long"/>.
+	/// <see cref="Timeout.InfiniteTimeSpan"/> and a budget past the range of the clock give no deadline. The
+	/// comparison is made in <see cref="double"/>, because the product of such a budget and the clock frequency
+	/// overflows a <see cref="long"/>.
 	/// </remarks>
 	internal static long GetDeadline(TimeSpan budget)
 	{

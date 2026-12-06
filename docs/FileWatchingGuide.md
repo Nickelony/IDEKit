@@ -37,7 +37,8 @@ if (!result.Succeeded)
     Console.WriteLine($"The watcher did not start: {result.Outcome}.");
 ```
 
-`Succeeded` is `true` for `Started` and `AlreadyRunning` only, so a missing root (`RootUnavailable`) is a start that did not succeed.
+`Succeeded` is `true` for `Started` and `AlreadyRunning` only, so a missing root (`RootUnavailable`) is a start that
+did not succeed.
 
 A bare `FileWatcher` stops for good after an engine error unless the host passes `onWatcherFailed` and replaces it.
 A host that watches for the life of a window uses a [supervisor](#the-supervisor) instead.

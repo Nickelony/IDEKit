@@ -16,10 +16,11 @@ namespace Nickelony.Toolkit.TextFiles;
 /// which can differ from the bytes that were read.
 /// </para>
 /// <para>
-/// The three expected failures are a <see cref="DecoderFallbackException"/>, an <see cref="EncoderFallbackException"/> and
-/// an <see cref="EncodingUnavailableException"/>, which these members throw as <see cref="Encoding"/> does with an
-/// exception fallback, so a caller that reads or writes user files catches all three, or takes the result-returning path
-/// of <c>Nickelony.CodeKit.Documents</c>, where <c>FileReadResult</c> and <c>DocumentOperationFailure</c> report them.
+/// The three expected failures are a <see cref="DecoderFallbackException"/>, an <see cref="EncoderFallbackException"/>
+/// and an <see cref="EncodingUnavailableException"/>, which these members throw as <see cref="Encoding"/> does with an
+/// exception fallback, so a caller that reads or writes user files catches all three, or takes the result-returning
+/// path of <c>Nickelony.CodeKit.Documents</c>, where <c>FileReadResult</c> and <c>DocumentOperationFailure</c> report
+/// them.
 /// </para>
 /// </remarks>
 public static class TextFileCodec
@@ -168,7 +169,8 @@ public static class TextFileCodec
 	/// a character outside a code page, or a character that a Windows single-byte code page leaves undefined
 	/// (see <see cref="TextEncoding"/>). <see cref="EncoderFallbackException.Index"/> is set only for the refusals
 	/// of the runtime; the refusal for an undefined character names its index in the message and leaves the property
-	/// at zero. <see cref="IndexOfUnencodable"/> finds the position of either.
+	/// at zero. <see cref="IndexOfUnencodable"/> finds the first refused character, which can precede the one that
+	/// the message names.
 	/// </exception>
 	/// <exception cref="EncodingUnavailableException">
 	/// The encoding cannot be resolved by the process, typically because no code-page provider is registered;
@@ -214,18 +216,18 @@ public static class TextFileCodec
 	/// <param name="content">The text to check.</param>
 	/// <param name="encoding">The encoding of the output.</param>
 	/// <returns>
-	/// The index of the first character that <see cref="Encode"/> refuses, or <c>-1</c> when it accepts the whole text. A
-	/// surrogate pair that the encoding cannot store reports the index of its high surrogate, and an unpaired surrogate
-	/// reports its own index.
+	/// The index of the first character that <see cref="Encode"/> refuses, or <c>-1</c> when it accepts the whole
+	/// text. A surrogate pair that the encoding cannot store reports the index of its high surrogate, and an unpaired
+	/// surrogate reports its own index.
 	/// </returns>
 	/// <exception cref="EncodingUnavailableException">
 	/// The encoding cannot be resolved by the process, typically because no code-page provider is registered;
 	/// the message names the provider.
 	/// </exception>
 	/// <remarks>
-	/// The rules are those of <see cref="Encode"/>: the characters that a Windows single-byte code page leaves undefined
-	/// (see <see cref="TextEncoding"/>), then the strict encoder of the encoding. A host turns the index into a line and a
-	/// column with its own line map, to tell the user which character blocks a save.
+	/// The rules are those of <see cref="Encode"/>: the characters that a Windows single-byte code page leaves
+	/// undefined (see <see cref="TextEncoding"/>), then the strict encoder of the encoding. A host turns the index
+	/// into a line and a column with its own line map, to tell the user which character blocks a save.
 	/// </remarks>
 	public static int IndexOfUnencodable(ReadOnlySpan<char> content, TextEncoding encoding)
 	{

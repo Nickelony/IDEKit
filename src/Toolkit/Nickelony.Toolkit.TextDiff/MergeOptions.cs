@@ -20,9 +20,9 @@ public sealed record MergeOptions
 	/// The value is zero, or negative and not <see cref="Timeout.InfiniteTimeSpan"/>.
 	/// </exception>
 	/// <remarks>
-	/// <see cref="Timeout.InfiniteTimeSpan"/> sets no limit. The budget applies to the diff of the current side and again to the diff of the incoming side, so a merge can
-	/// run for twice the value. A diff that runs out can turn a change into a larger conflict, and
-	/// <see cref="MergeResult.HitTimeout"/> says so.
+	/// <see cref="Timeout.InfiniteTimeSpan"/> sets no limit. The budget applies to the diff of the current side and
+	/// again to the diff of the incoming side, so a merge can run for twice the value. A diff that runs out can turn a
+	/// change into a larger conflict, and <see cref="MergeResult.HitTimeout"/> says so.
 	/// </remarks>
 	public TimeSpan MaxComputationTime
 	{
