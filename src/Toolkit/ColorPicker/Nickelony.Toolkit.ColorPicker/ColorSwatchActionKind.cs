@@ -10,17 +10,20 @@ public enum ColorSwatchActionKind
 	Choose = 0,
 
 	/// <summary>
-	/// The user asked to store the live color in the slot, with Ctrl and a click or Ctrl and Enter, and the palette
-	/// is editable.
+	/// The user asked to store the live color in the slot, with Ctrl and a click or Ctrl and Enter; the grid raises it
+	/// for any palette, and a picker applies it only when the palette is editable.
 	/// </summary>
 	Assign = 1,
 
-	/// <summary>The user asked to empty the slot with the delete key, and the palette is editable.</summary>
+	/// <summary>
+	/// The user asked to empty the slot with the delete key; the grid raises it for any palette, and a picker applies it
+	/// only when the palette is editable.
+	/// </summary>
 	Clear = 2,
 
 	/// <summary>
 	/// The user chose the swatch for good with a double click or the enter key, so the picker takes its color
-	/// and commits it.
+	/// and commits it; on an empty slot an editable palette stores the live color, and nothing is committed.
 	/// </summary>
 	Commit = 3,
 }
