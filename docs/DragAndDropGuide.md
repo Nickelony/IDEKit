@@ -59,7 +59,8 @@ whose policy supplies the items, and a target whose request carries the pointer 
 
 - **A press on a selected item of a selection waits.** The engines change the selection on the press, so the
   handler holds the press until the release. The release then selects that item alone, or toggles it with the Control
-  key. A drag started in between carries the whole selection, in the order the control shows it.
+  key. A drag started in between carries the whole selection, in the order the control shows it, and a tree carries
+  the selected siblings of the pressed node.
 - **A press on a scroll bar, a text box, a slider, a combo box, a button, or a menu starts nothing,** and a source
   inside another source leaves the press to the nearer one. Only the primary button drags.
 - **A drop lands beside an item.** The upper half of an item is `Before` and the lower half is `After`, along the

@@ -14,7 +14,7 @@
 				<list type="bullet">
 					<item><description>A press on a scroll bar, a text box, a slider, a combo box, a button, or a menu starts nothing.</description></item>
 					<item><description>A source inside another source leaves the press to the nearer one.</description></item>
-					<item><description>An items control drags its selected items in the order the control shows them.</description></item>
+					<item><description>An items control drags its selected items in the order the control shows them, and a tree the selected siblings of the pressed node.</description></item>
 					<item><description>An element that is no items control drags what its source policy supplies.</description></item>
 				</list>
 			</remarks>
