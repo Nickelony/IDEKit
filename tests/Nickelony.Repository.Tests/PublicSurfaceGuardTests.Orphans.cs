@@ -165,12 +165,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: SemanticTokensColorizer",
-			"scenario: A WPF host rebuilds the styles of its semantic tokens after a theme change through the Colorizer of its controller (EditorLanguageFeaturesGuide)."
+			"scenario: A WPF host that pushes tokens of its own adds the colorizer to the text view and calls SetTokens (EditorLanguageFeaturesDecorationsGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: SemanticTokensColorizer",
-			"scenario: An Avalonia host rebuilds the styles of its semantic tokens after a theme change through the Colorizer of its controller (EditorLanguageFeaturesGuide)."
+			"scenario: An Avalonia host that pushes tokens of its own adds the colorizer to the text view and calls SetTokens (EditorLanguageFeaturesDecorationsGuide)."
 		),
 
 		(
