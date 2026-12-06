@@ -280,9 +280,13 @@ internal static class ColorPickerSeam
 	/// <param name="anchor">The rectangle in the coordinates of the target, or <see langword="null"/>.</param>
 	internal static void Place(Popup popup, Rect? anchor) => popup.PlacementRectangle = anchor ?? Rect.Empty;
 
-	/// <summary>Lets go of the placement target, which holds a popup that has no parent.</summary>
+	/// <summary>Lets go of the placement target, which holds a popup that has no parent, and of the picker.</summary>
 	/// <param name="popup">The popup.</param>
-	internal static void ReleasePopup(Popup popup) => popup.PlacementTarget = null;
+	internal static void ReleasePopup(Popup popup)
+	{
+		popup.PlacementTarget = null;
+		popup.Child = null;
+	}
 
 	/// <summary>Reads the element that holds the keyboard focus.</summary>
 	/// <param name="placementTarget">The placement target, which WPF does not need to find the focus.</param>
