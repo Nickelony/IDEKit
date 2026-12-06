@@ -42,6 +42,7 @@ FileOperationResult result = await service.RenameAsync(path, "renamed.txt", Canc
 - **A delete of unsaved text is refused with the name of the document.** The participant asks the coordinator to publish the pending edits of each view first, so text a view has not handed to the store counts. A host that wants to delete anyway discards the document first.
 - **The texts are replaceable.** `DocumentFileOperationMessages` holds the failures of the file system and the refusals of the participant, and both take it as an optional argument.
 - **The hooks are optional follow-ups of the host.** `Created` opens a new file, `Moved` carries what the host keeps by path, `Deleting` runs before a delete takes something away, `Deleted` runs after it, and `DeleteFailed` runs when a delete that `Deleting` saw did not happen. The `tabs` and `bookmarks` in the example stand for the host's own objects.
+- **A hook runs inside the run of the service.** `FileOperationService` runs one operation, undo or redo at a time, so a hook must not start and await another operation, undo or redo of the same service; the call throws (`InvalidOperationException`, and `UndoRefusedException` from an undo entry) instead of waiting for the run it is part of.
 
 The [file operations guide](https://github.com/Nickelony/Toolkit/blob/main/docs/FileOperationsGuide.md#participants) owns the participant contract, and the [document store guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md) owns the store.
 

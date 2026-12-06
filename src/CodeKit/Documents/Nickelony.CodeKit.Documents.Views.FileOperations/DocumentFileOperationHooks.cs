@@ -8,6 +8,9 @@ namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 /// </summary>
 /// <remarks>
 /// A hook runs on a pool thread, one at a time, so a hook that touches a window or an editor marshals to the UI thread.
+/// It runs inside the run of the file-operations service that called the participant, and that service runs one
+/// operation, undo or redo at a time, so a hook must not start and await another operation, undo or redo of the same
+/// service: the call throws instead of waiting for the run it is part of.
 /// A hook that throws ends the operation: one that throws from <see cref="Deleting"/> refuses the step with the message
 /// of the exception, and one that throws after a step ran leaves the step in the result and in the undo history,
 /// as the contract of <see cref="IFileOperationParticipant"/> says.
