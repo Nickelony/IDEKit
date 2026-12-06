@@ -200,6 +200,83 @@ public sealed class FindBarTests
 	}
 
 	[TestMethod]
+	public void Open_WithTheReplaceRow_OverAReadOnlyEditor_ShowsTheFindRowOnly()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("a x a");
+		using HostWindow _ = hostWindow;
+
+		editor.IsReadOnly = true;
+
+		var bar = new FindBar(editor);
+
+		bar.Open(showReplace: true);
+
+		Assert.IsTrue(bar.IsOpen);
+		Assert.IsFalse(bar.IsReplaceVisible, "A read-only editor takes no replace row, whichever way the bar was opened.");
+
+		bar.Open(showReplace: true);
+
+		Assert.IsFalse(bar.IsReplaceVisible);
+	}
+
+	[TestMethod]
+	public void TheReplaceRowOfAnOpenBar_IsHiddenByTheNextOpenOnceTheEditorIsReadOnly()
+	{
+		(TextEditor editor, FindBar bar, HostWindow hostWindow) = Show("a x a x", "a");
+		using HostWindow _ = hostWindow;
+
+		Assert.IsTrue(bar.IsReplaceVisible);
+
+		editor.IsReadOnly = true;
+		editor.Select(0, 1);
+
+		// The open that shows the row again hides it instead, while the editor is read-only.
+		bar.Open(showReplace: true);
+
+		Assert.IsFalse(bar.IsReplaceVisible);
+	}
+
+	[TestMethod]
+	public void ThePublicReplaceMembers_KeepWritingOverAReadOnlyEditor()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("a x a x\nend");
+		using HostWindow _ = hostWindow;
+
+		editor.IsReadOnly = true;
+
+		var bar = new FindBar(editor);
+
+		bar.Open(showReplace: true);
+		bar.Query = new FindQuery("a");
+		bar.ReplaceText = "bb";
+
+		// The read-only state blocks the user's path, and a call of the host is the host's own decision, as the engine's document API is.
+		Assert.IsTrue(bar.ReplaceCurrent());
+		Assert.AreEqual("bb x a x\nend", editor.Text);
+		Assert.AreEqual(1, bar.ReplaceAll());
+		Assert.AreEqual("bb x bb x\nend", editor.Text);
+	}
+
+	[TestMethod]
+	public async Task ThePublicAsyncReplaceMembers_KeepWritingOverAReadOnlyEditor()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("a x a");
+		using HostWindow _ = hostWindow;
+
+		editor.IsReadOnly = true;
+
+		var bar = new FindBar(editor);
+
+		bar.Open(showReplace: false);
+		bar.Query = new FindQuery("a");
+		bar.ReplaceText = "c";
+
+		Assert.IsTrue(await bar.ReplaceCurrentAsync());
+		Assert.AreEqual(1, await bar.ReplaceAllAsync());
+		Assert.AreEqual("c x c", editor.Text);
+	}
+
+	[TestMethod]
 	public void ReplaceAll_ReplacesEveryMatchInOneUndoStepAndKeepsAnAnchor()
 	{
 		(TextEditor editor, FindBar bar, HostWindow hostWindow) = Show("a x a x\nend", "a");

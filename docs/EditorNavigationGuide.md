@@ -90,6 +90,10 @@ The facts that the layout does not show:
   documents, and keeps the state of the last count while a search runs in the background, so a button that holds the
   focus does not lose it to a keystroke. The replace buttons need a query and the replace row. The clear button needs
   text in the query box, and the Find All item of the menu needs a query and a host.
+- **A read-only editor takes no replace row.** The bar hides the row whichever way it was opened, Ctrl+H opens the find
+  row only, and the replace keys and buttons do nothing. The public `ReplaceCurrent`, `ReplaceAll`,
+  `ReplaceCurrentAsync` and `ReplaceAllAsync` still write when a host calls them, because the read-only state blocks
+  the user's path and a call is the host's own decision, as the document API of the engine behaves.
 - **The two replace controls have two names.** The box is `Replace`, and the buttons are `Replace (Enter)` and
   `Replace All (Ctrl+Alt+Enter)`. The counter is a live region that announces the results of the query, and not an empty
   query or the `?` of a running search.

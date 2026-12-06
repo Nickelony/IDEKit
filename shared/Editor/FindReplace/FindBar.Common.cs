@@ -131,6 +131,15 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// </item>
 /// <item>
 /// <description>
+/// While the editor is read-only the bar hides its replace row whichever way it was opened, Ctrl+H opens the find row only,
+/// and the replace keys and buttons of the bar do nothing. The public <see cref="ReplaceCurrent"/>, <see cref="ReplaceAll"/>,
+/// <see cref="ReplaceCurrentAsync"/> and <see cref="ReplaceAllAsync"/> keep writing when a host calls them, because the read-only state
+/// of the editor blocks the path of the user and a programmatic call is the host's own decision, as the document API of the
+/// engine behaves.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The names, tooltips, placeholders and counter texts come from <see cref="Labels"/>, and a change of it applies
 /// while the bar is shown.
 /// </description>
@@ -650,8 +659,14 @@ public partial class FindBar
 		RefreshScopeItems(force: true);
 	}
 
+	// A read-only editor shows no replace row whichever way the bar was opened, because the bar offers the user a path to edit the text and the editor says
+	// that the user may not. The public members that replace keep writing, as the document API of the engine does, because a call is the host's own decision.
+	private bool IsEditorReadOnly => _editor.IsReadOnly;
+
 	private void ShowReplaceRow(bool isShown)
 	{
+		isShown &= !IsEditorReadOnly;
+
 		SetReplaceVisible(isShown);
 		UpdateStates();
 
@@ -715,8 +730,8 @@ public partial class FindBar
 		SetEnabled(_parts?.FindHistoryButton, IsOpen && FindHistory.Items.Count > 0);
 		SetEnabled(_parts?.ReplaceHistoryButton, IsOpen && ReplaceHistory.Items.Count > 0);
 		SetEnabled(_scopeBox, IsOpen);
-		SetEnabled(_parts?.Replace, IsOpen && IsReplaceVisible && hasQuery);
-		SetEnabled(_parts?.ReplaceAll, IsOpen && IsReplaceVisible && hasQuery);
+		SetEnabled(_parts?.Replace, IsOpen && IsReplaceVisible && hasQuery && !IsEditorReadOnly);
+		SetEnabled(_parts?.ReplaceAll, IsOpen && IsReplaceVisible && hasQuery && !IsEditorReadOnly);
 
 	}
 
@@ -833,11 +848,13 @@ public partial class FindBar
 	public event EventHandler? InputChanged;
 
 	/// <summary>Shows the bar and moves the focus to its query box.</summary>
-	/// <param name="showReplace">Whether the replace box is shown too.</param>
+	/// <param name="showReplace">
+	/// Whether the replace box is shown too; a read-only editor shows none, so the bar opens on the find row only.
+	/// </param>
 	/// <remarks>
 	/// A selection of one line becomes the query, and a selection over several lines becomes the scope
 	/// that <see cref="LimitsToSelection"/> sets. Opening an open bar selects its query text, and shows the replace box
-	/// when <paramref name="showReplace"/> is set.
+	/// when <paramref name="showReplace"/> is set and the editor is not read-only.
 	/// </remarks>
 	public void Open(bool showReplace)
 	{
@@ -1144,6 +1161,10 @@ public partial class FindBar
 	/// Replaces the current match, then selects the next one; with no current match, it selects the next match.
 	/// </summary>
 	/// <returns><see langword="true"/> when a match was replaced; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The call writes also while the editor is read-only, which hides the replace row of the bar and disables its keys
+	/// but leaves a call of the host to the host.
+	/// </remarks>
 	public bool ReplaceCurrent() => ReplaceCurrentCore(advance: true);
 
 	/// <summary>
@@ -1210,6 +1231,10 @@ public partial class FindBar
 
 	/// <summary>Replaces every match inside the scope as one undo step.</summary>
 	/// <returns>The number of matches that were replaced.</returns>
+	/// <remarks>
+	/// The call writes also while the editor is read-only, which hides the replace row of the bar and disables its keys
+	/// but leaves a call of the host to the host.
+	/// </remarks>
 	public int ReplaceAll()
 	{
 		if (!IsOpen)
@@ -1551,6 +1576,10 @@ public partial class FindBar
 
 	private void HandleReplaceClicked(bool all)
 	{
+		// The buttons are disabled over a read-only editor, so a click that still arrives, through automation, does nothing.
+		if (IsEditorReadOnly)
+			return;
+
 		if (all)
 			RunFromInput(ReplaceAllAsync());
 		else
@@ -1783,7 +1812,9 @@ public partial class FindBar
 
 		if (key == Key.Enter && control && alt)
 		{
-			RunFromInput(ReplaceAllAsync());
+			if (!IsEditorReadOnly)
+				RunFromInput(ReplaceAllAsync());
+
 			return true;
 		}
 
@@ -1794,9 +1825,14 @@ public partial class FindBar
 				return false;
 
 			if (source == KeySourceKind.ReplaceBox)
-				RunFromInput(ReplaceCurrentAsync());
+			{
+				if (!IsEditorReadOnly)
+					RunFromInput(ReplaceCurrentAsync());
+			}
 			else
+			{
 				RunFromInput(StepAsync(forward: !shift));
+			}
 
 			return true;
 		}
