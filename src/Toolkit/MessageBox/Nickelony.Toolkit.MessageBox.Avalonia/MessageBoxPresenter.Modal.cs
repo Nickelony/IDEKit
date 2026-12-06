@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Nickelony.Toolkit.Modal;
 using Nickelony.Toolkit.Modal.Avalonia;
 
@@ -19,6 +20,16 @@ public static partial class MessageBoxPresenter
 		ModalOptions options,
 		bool blocks
 	) => ModalPresenter.ShowAsync(owner, box, session, caption, options);
+
+	// Runs an action on the UI thread: at once when the caller is that thread, and posted to it otherwise.
+	private static Action<Action> CaptureUiThread() =>
+		action =>
+		{
+			if (Dispatcher.UIThread.CheckAccess())
+				action();
+			else
+				Dispatcher.UIThread.Post(action);
+		};
 
 	// Avalonia has no system icons, so only an override replaces the glyph.
 	private static IImage? ResolveKindImage(MessageBoxContent content, MessageBoxIcon icon, MessageBoxPresentationOptions options) =>

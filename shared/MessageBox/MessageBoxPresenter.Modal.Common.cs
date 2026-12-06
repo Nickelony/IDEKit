@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 #if AVALONIA
 using Nickelony.Toolkit.Modal;
 using Nickelony.Toolkit.Modal.Avalonia;
@@ -85,13 +86,28 @@ public static partial class MessageBoxPresenter
 
 		// The token dismisses the session, which closes the box, and the box answers by throwing: the outcome type of the host has no member for
 		// a box that ended another way. The registration is made before the box shows, because a blocking box returns only when it is closed.
-		CancellationTokenRegistration registration = cancellationToken.Register(() => session.TryDismiss());
+		// The token may be canceled on any thread, and the session raises Ended on the thread that ends it, where the box releases its input, so
+		// the dismiss is posted to the UI thread of the call. The flag tells a box that the token closed from one that the user closed first.
+		Action<Action> runOnUiThread = CaptureUiThread();
+		var canceled = new StrongBox<bool>();
+
+		CancellationTokenRegistration registration = cancellationToken.Register(() =>
+			runOnUiThread(() =>
+			{
+				if (session.IsEnded)
+					return;
+
+				Volatile.Write(ref canceled.Value, true);
+
+				_ = session.TryDismiss();
+			})
+		);
 
 		try
 		{
 			Task<TResult> shown = ShowModalAsync(owner, box, session, caption, CreateModalOptions(icon, options), blocks);
 
-			return AwaitUnlessCanceledAsync(shown, session, registration, cancellationToken);
+			return AwaitUnlessCanceledAsync(shown, canceled, registration, cancellationToken);
 		}
 		catch
 		{
@@ -101,10 +117,10 @@ public static partial class MessageBoxPresenter
 		}
 	}
 
-	// A box that the user answered stays answered when the token is canceled at the same moment, and a box that closed because of the token throws.
+	// A box that the user answered or closed first keeps its answer when the token is canceled later, and a box that the token closed throws.
 	private static async Task<TResult> AwaitUnlessCanceledAsync<TResult>(
 		Task<TResult> shown,
-		ModalSession<TResult> session,
+		StrongBox<bool> canceled,
 		CancellationTokenRegistration registration,
 		CancellationToken cancellationToken
 	)
@@ -113,7 +129,7 @@ public static partial class MessageBoxPresenter
 		{
 			TResult result = await shown.ConfigureAwait(false);
 
-			if (session.Outcome == ModalOutcome.Dismissed && cancellationToken.IsCancellationRequested)
+			if (Volatile.Read(ref canceled.Value))
 				throw new OperationCanceledException(cancellationToken);
 
 			return result;

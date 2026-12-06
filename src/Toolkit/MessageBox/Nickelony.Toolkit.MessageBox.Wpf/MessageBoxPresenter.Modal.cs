@@ -1,6 +1,7 @@
 using System.Media;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Nickelony.Toolkit.Modal;
 using Nickelony.Toolkit.Modal.Wpf;
 
@@ -29,6 +30,20 @@ public static partial class MessageBoxPresenter
 		};
 
 		return options.SoundOverride ?? ofIcon;
+	}
+
+	// Runs an action on the UI thread of the call: at once when the caller is that thread, and posted to it otherwise.
+	private static Action<Action> CaptureUiThread()
+	{
+		Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
+
+		return action =>
+		{
+			if (dispatcher.CheckAccess())
+				action();
+			else
+				_ = dispatcher.BeginInvoke(DispatcherPriority.Normal, action);
+		};
 	}
 
 	// A box that blocks waits for its modal dialog, so the task it returns is complete; any other box returns the pending task at once.

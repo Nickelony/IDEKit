@@ -183,7 +183,8 @@ internal static class MessageBoxPresenterTestHelpers
 		Window? owner,
 		MessageBoxPresentationOptions options,
 		MessageBoxPromptOptions prompt,
-		out MessageBoxContent content
+		out MessageBoxContent content,
+		CancellationToken cancellationToken = default
 	)
 	{
 #if AVALONIA
@@ -195,7 +196,7 @@ internal static class MessageBoxPresenterTestHelpers
 			prompt,
 			options: NonBlocking(Quiet(options)),
 			blocks: false,
-			cancellationToken: default,
+			cancellationToken,
 			out content
 		);
 #else
@@ -209,7 +210,7 @@ internal static class MessageBoxPresenterTestHelpers
 				prompt,
 				options: NonBlocking(Quiet(options)),
 				blocks: false,
-				cancellationToken: default,
+				cancellationToken,
 				out content
 			);
 		}
@@ -411,6 +412,23 @@ internal static class MessageBoxPresenterTestHelpers
 		return task.Result;
 	}
 
+	/// <summary>
+	/// Runs what other threads posted to the UI thread of the test, which a token canceled off that thread does, and returns when
+	/// the task completed or the wait ran out.
+	/// </summary>
+	internal static void PumpUntilCompleted(Task task)
+	{
+		for (int attempt = 0; attempt < 500 && !task.IsCompleted; attempt++)
+		{
+#if AVALONIA
+			Dispatcher.UIThread.RunJobs();
+#else
+			System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { }));
+#endif // AVALONIA
+			Thread.Sleep(10);
+		}
+	}
+
 	/// <summary>Waits for a box that was canceled by its token and returns what its task threw.</summary>
 	internal static Exception AwaitCanceled<T>(Task<T> task)
 	{
@@ -419,7 +437,7 @@ internal static class MessageBoxPresenterTestHelpers
 #endif // AVALONIA
 		AggregateException aggregate = Assert.ThrowsExactly<AggregateException>(() => task.Wait(TimeSpan.FromSeconds(5.0)));
 
-		return aggregate.InnerException!;
+		return aggregate.InnerException ?? aggregate;
 	}
 
 	/// <summary>Returns the text of a preset button.</summary>
