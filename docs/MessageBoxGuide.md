@@ -91,7 +91,7 @@ gives each preset button the keys it answers, and the box answers by those roles
 | --- | --- | --- |
 | `OK` | The button chosen by `defaultButton`, which is the first button unless set. | `OK` |
 | `OKCancel`, `YesNoCancel`, `RetryCancel`, `CancelTryContinue` | The button chosen by `defaultButton`, which is the first button unless set. | `Cancel` |
-| `YesNo`, `AbortRetryIgnore` | The button chosen by `defaultButton`, which is the first button unless set. | Nothing: the window closes with `MessageBoxOutcome.None`. |
+| `YesNo`, `AbortRetryIgnore` | The button chosen by `defaultButton`, which is the first button unless set. | Escape does nothing, because no button has the cancel role. Only the close button of the window dismisses the box, with `MessageBoxOutcome.None`. |
 
 - **A default button the set lacks gives no button the default role.** `Button3` over an `OKCancel` set leaves Enter unanswered,
   and so does `MessageBoxDefaultButton.None`, which is an explicit opt-out.

@@ -20,8 +20,12 @@ public sealed class WindowAttentionHandle : IDisposable
 	private WindowAttentionHandle(Action? takeBack) => _takeBack = takeBack;
 
 	/// <summary>
-	/// Whether the desktop took the request, which is <see langword="false"/> where there is nothing to mark.
+	/// Whether the request was made, which is <see langword="false"/> where there is nothing to mark.
 	/// </summary>
+	/// <remarks>
+	/// On Windows the answer of the flash call says nothing about the call itself, so <see langword="true"/> means that the
+	/// request was made, not that the desktop took it.
+	/// </remarks>
 	public bool IsInForce => Volatile.Read(ref _takeBack) is not null;
 
 	/// <summary>Asks the desktop to mark a window as one that wants the attention of the user.</summary>

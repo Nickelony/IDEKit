@@ -119,9 +119,9 @@ WindowCloseGate gate = window.AttachCloseGate(
 - **A refusal ends that close.** The window stays open and the next close asks again; `IsClosing` is `false` again.
 - **The end of the system session skips the question when nothing is unsaved.** The system does not wait for an
   asynchronous question, so `isDirty` returning `false` lets the window close at once; with unsaved changes, or
-  without an `isDirty`, the gate still asks, and the window holds up the end of the session until the user
-  answers. A WPF application closes its windows at the end of the session whatever their closing handlers say, so the
-  WPF adapter cancels the end of the session itself while it asks, and the user ends the session again afterwards. The WPF
+  without an `isDirty`, the gate still asks, and the window stays open until the user answers. A WPF application closes
+  its windows at the end of the session whatever their closing handlers say, so the WPF adapter cancels the end of the
+  session itself while the question is open, and the user ends the session again afterwards. The WPF
   adapter watches the end of the session only when a WPF `Application` exists when the gate is attached; a window hosted
   without one, for example in a WinForms application, gets no session-end handling from the gate.
 - **A session end that skipped the question does not latch the gate.** Another handler can still cancel that session end.
@@ -151,6 +151,8 @@ until the request is disposed:
 
 - **Wayland and an unknown window system get no mark.** The desktop lets an application ask for none, so
   `IsInForce` is `false` and disposing the request does nothing.
+- **`IsInForce` means the request was made.** On Windows the answer of the flash call says nothing about the call itself, so
+  `true` does not tell that the desktop took the request.
 - **A library or entry point that is missing is not an error.** The request is not in force and the host goes on.
 - **The request runs on the UI thread.** AppKit calls only from the main thread, so the host requests and disposes on
   the thread of its user interface.
