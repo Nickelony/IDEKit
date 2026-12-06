@@ -57,6 +57,7 @@ Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Exception.get -> Syst
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Exception.init -> void
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Outcome.get -> Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Outcome.init -> void
+Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.Succeeded.get -> bool
 Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteResult.WorkspaceStateWriteResult(Nickelony.Toolkit.WorkspaceState.WorkspaceStateWriteOutcome Outcome, System.Exception? Exception = null) -> void
 override Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.Equals(object? obj) -> bool
 override Nickelony.Toolkit.WorkspaceState.WorkspaceStateReadResult<T>.GetHashCode() -> int
