@@ -13,10 +13,10 @@ namespace Nickelony.Repository.Tests;
 /// Every public interface and every public enum of the library states its growth route in its remarks.
 /// </summary>
 /// <remarks>
-/// An interface says how a member added after 1.0 reaches an implementation, and an enum says whether it can grow, which
-/// tells a host whether a <c>switch</c> over it keeps a default branch. The sentence uses one of the wordings that the tree
-/// already holds, which the phrase lists name, and the pin tests read inline sources so each phrase keeps its honest and its
-/// dishonest case.
+/// An interface says how a member added after 1.0 arrives, and an enum says whether it can grow, which tells a host
+/// whether a <c>switch</c> over it keeps a default branch. The guard looks for a route clause, such as "can grow" or
+/// "as default interface members", and not for a bare noun, so a remark that mentions a closed popup or a default
+/// interface member in passing is no route. The pin tests read inline sources.
 /// </remarks>
 [TestClass]
 [TestCategory(TestCategories.Repository)]
@@ -24,16 +24,15 @@ public sealed partial class GrowthRouteGuardTests
 {
 	private const string Guard = nameof(GrowthRouteGuardTests);
 
-	// The wordings of an interface route, matched ignoring case and the wrap of the lines. An interface that a host
-	// implements grows by a default member or by a sibling interface that the library reads with a type test, and an
-	// interface that only the library implements adds a member without a default.
+	// The wordings of an interface route, matched ignoring case and the wrap of the lines. An interface grows by a default
+	// interface member, or by a sibling interface that the library reads with a type test.
 	private static readonly string[] s_interfacePhrases =
 	[
-		"default interface member",
+		"as default interface members",
+		"by a default interface member",
+		"arrives as a sibling interface",
 		"comes with a default implementation",
-		"comes without a default implementation",
 		"arrives with a default",
-		"sibling interface",
 	];
 
 	// The wordings of an enum route: that it can grow, or that its set is closed, in the forms the tree already uses.
@@ -42,12 +41,16 @@ public sealed partial class GrowthRouteGuardTests
 		"can grow",
 		"may grow",
 		"does not grow",
-		"is closed",
-		"default branch",
-		"can add",
-		"may add",
-		"joins as a new member",
+		"set is closed",
+		"vocabulary is closed",
+		"and is closed",
+		"keeps a default branch",
+		"no default branch",
+		"no other default branch",
 		"needs no branch",
+		"release can add",
+		"release may add",
+		"joins as a new member",
 	];
 
 	// A public interface or enum whose remarks state no route, keyed "{path}: {type}".
@@ -100,7 +103,7 @@ public sealed partial class GrowthRouteGuardTests
 			public enum Direction { Left, Right }
 			""";
 
-		Assert.IsEmpty(TypesWithoutRoute(Parse(Source)));
+		Assert.IsEmpty(NamesWithoutRoute(Parse(Source)));
 	}
 
 	[TestMethod]
@@ -124,7 +127,23 @@ public sealed partial class GrowthRouteGuardTests
 			public enum Undocumented { A }
 			""";
 
-		Assert.AreEqual("IFirst, ISecond, Kind, Other, Undocumented", string.Join(", ", TypesWithoutRoute(Parse(Source))));
+		Assert.AreEqual("IFirst, ISecond, Kind, Other, Undocumented", string.Join(", ", NamesWithoutRoute(Parse(Source))));
+	}
+
+	[TestMethod]
+	public void AMentionInPassingIsNoRoute()
+	{
+		const string Source = """
+			/// <summary>Provides items.</summary>
+			/// <remarks>The coordinator reads the sibling interface IExtra. A default interface member answers the fallback.</remarks>
+			public interface IProvider { }
+
+			/// <summary>Names a state.</summary>
+			/// <remarks>The popup is closed when the request ends, and a host can add items.</remarks>
+			public enum State { A }
+			""";
+
+		Assert.AreEqual("IProvider, State", string.Join(", ", NamesWithoutRoute(Parse(Source))));
 	}
 
 	[TestMethod]
@@ -140,7 +159,37 @@ public sealed partial class GrowthRouteGuardTests
 			public enum Kind { A }
 			""";
 
-		Assert.AreEqual("IProvider, Kind", string.Join(", ", TypesWithoutRoute(Parse(Source))));
+		Assert.AreEqual("IProvider, Kind", string.Join(", ", NamesWithoutRoute(Parse(Source))));
+	}
+
+	[TestMethod]
+	public void AGenericTwinOfAnInterfaceIsReadToo()
+	{
+		const string Source = """
+			/// <summary>Provides items.</summary>
+			/// <remarks>Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.</remarks>
+			public interface IItems { }
+
+			/// <summary>Provides typed items.</summary>
+			public interface IItems<T> : IItems { }
+			""";
+
+		Assert.AreEqual("IItems<T>", string.Join(", ", NamesWithoutRoute(Parse(Source))));
+	}
+
+	[TestMethod]
+	public void ACopyOfASharedFileIsReadOnce()
+	{
+		const string Source = """
+			/// <summary>Names a kind.</summary>
+			public enum Kind { A }
+			""";
+
+		HashSet<string> seen = new(StringComparer.Ordinal);
+		SyntaxNode root = Parse(Source);
+
+		Assert.AreEqual(1, TypesWithoutRoute<EnumDeclarationSyntax>(path: "shared.cs", root, phrases: s_enumPhrases, seen).Count());
+		Assert.AreEqual(0, TypesWithoutRoute<EnumDeclarationSyntax>(path: "shared.cs", root, phrases: s_enumPhrases, seen).Count());
 	}
 
 	[TestMethod]
@@ -164,7 +213,7 @@ public sealed partial class GrowthRouteGuardTests
 			}
 			""";
 
-		Assert.AreEqual("Holder.Open", string.Join(", ", TypesWithoutRoute(Parse(Source))));
+		Assert.AreEqual("Holder.Open", string.Join(", ", NamesWithoutRoute(Parse(Source))));
 	}
 
 	private static List<string> ViolationsOf<TDeclaration>(string[] phrases, string noun, string remedy)
@@ -172,26 +221,17 @@ public sealed partial class GrowthRouteGuardTests
 	{
 		List<string> violations = [];
 		HashSet<string> seen = new(StringComparer.Ordinal);
-		int read = 0;
 
 		foreach (ProductFile file in ProductSyntax.Files())
 		{
-			foreach (TDeclaration type in file.Root.DescendantNodes().OfType<TDeclaration>().Where(type => ProductSyntax.IsReachable(type)))
+			foreach ((string key, _) in TypesWithoutRoute<TDeclaration>(path: file.Path, root: file.Root, phrases, seen))
 			{
-				string key = $"{file.Path}: {ProductSyntax.NameOf(type)}";
-
-				// A shared file appears once for each project that compiles it.
-				if (!seen.Add(key))
-					continue;
-
-				read++;
-
-				if (!StatesRoute(type, phrases) && !s_withoutRoute.Allows(key))
+				if (!s_withoutRoute.Allows(key))
 					violations.Add(s_withoutRoute.Rejection($"{key} is a public {noun} whose remarks state no growth route. {remedy}", Guard));
 			}
 		}
 
-		Assert.IsGreaterThan(0, read, $"The guard read no public {noun}, so it checks nothing.");
+		Assert.IsGreaterThan(0, seen.Count, $"The guard read no public {noun}, so it checks nothing.");
 
 		violations.AddRange(s_withoutRoute.UnmatchedMessages(Guard));
 		violations.Sort(StringComparer.Ordinal);
@@ -200,23 +240,41 @@ public sealed partial class GrowthRouteGuardTests
 	}
 
 	/// <summary>
-	/// Lists the public interfaces and enums of a source that state no route in their remarks, in source order,
-	/// as the names of the types joined with the types around them.
+	/// Lists the public types of one kind in a source whose remarks state no route, each with its key and its name.
 	/// </summary>
-	private static IEnumerable<string> TypesWithoutRoute(SyntaxNode root)
+	/// <remarks>
+	/// A type whose key is already in <paramref name="seen"/> was read from an earlier copy of a shared file, which
+	/// every project that compiles it yields once, and is skipped. The key and the name carry the type parameters, so a
+	/// generic twin of an interface in the same file is a type of its own.
+	/// </remarks>
+	private static IEnumerable<(string Key, string Name)> TypesWithoutRoute<TDeclaration>(
+		string path,
+		SyntaxNode root,
+		string[] phrases,
+		HashSet<string> seen
+	)
+		where TDeclaration : BaseTypeDeclarationSyntax
 	{
-		foreach (BaseTypeDeclarationSyntax type in root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
+		foreach (TDeclaration type in root.DescendantNodes().OfType<TDeclaration>().Where(type => ProductSyntax.IsReachable(type)))
 		{
-			string[] phrases = type switch
-			{
-				InterfaceDeclarationSyntax => s_interfacePhrases,
-				EnumDeclarationSyntax => s_enumPhrases,
-				_ => [],
-			};
+			string name = ProductSyntax.NameOf(type) + (type as TypeDeclarationSyntax)?.TypeParameterList;
+			string key = $"{path}: {name}";
 
-			if (phrases.Length > 0 && ProductSyntax.IsReachable(type) && !StatesRoute(type, phrases))
-				yield return ProductSyntax.NameOf(type);
+			if (seen.Add(key) && !StatesRoute(type, phrases))
+				yield return (key, name);
 		}
+	}
+
+	// The names of the interfaces and then the enums of a source that state no route.
+	private static string[] NamesWithoutRoute(SyntaxNode root)
+	{
+		HashSet<string> seen = new(StringComparer.Ordinal);
+
+		return
+		[
+			.. TypesWithoutRoute<InterfaceDeclarationSyntax>(path: "source.cs", root, phrases: s_interfacePhrases, seen).Select(type => type.Name),
+			.. TypesWithoutRoute<EnumDeclarationSyntax>(path: "source.cs", root, phrases: s_enumPhrases, seen).Select(type => type.Name),
+		];
 	}
 
 	private static bool StatesRoute(BaseTypeDeclarationSyntax type, string[] phrases)
