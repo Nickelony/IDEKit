@@ -15,6 +15,10 @@ namespace Nickelony.Lsp.Roslyn;
 /// </remarks>
 public static class RoslynLanguageServerProfileFactory
 {
+	// The Roslyn language server also ends a line at U+0085, U+2028 and U+2029, so its line numbers differ from those of an editor
+	// that does not. The profile and the reader of the commands that a lens carries count lines this way.
+	internal const LineTerminatorMode ServerLineTerminators = LineTerminatorMode.Unicode;
+
 	// The fallback message, and the shared identifier rule extended with '.', so a dotted member access resolves as one selectable run. The
 	// Roslyn language server reports precise ranges, so the extension only widens the degenerate-range fallback.
 	private static readonly DiagnosticMappingPolicy s_diagnosticMappingPolicy = new()
@@ -132,7 +136,7 @@ public static class RoslynLanguageServerProfileFactory
 			]),
 
 			DiagnosticMappingPolicy = s_diagnosticMappingPolicy,
-			ServerLineTerminators = LineTerminatorMode.Unicode,
+			ServerLineTerminators = ServerLineTerminators,
 			ClientCapabilities = ClientCapabilities,
 			Launch = LanguageServerLaunchOptions.Default with { ArgumentList = ServerArgumentsBuilder.Build(serverOptions) },
 

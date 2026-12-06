@@ -3,16 +3,13 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses;
-using Nickelony.CodeKit.Text;
 using Nickelony.Lsp.Roslyn;
 using Nickelony.Toolkit.LocalPaths;
 #if AVALONIA
 using AvaloniaEdit;
-using AvaloniaEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeLenses;
 #else
 using ICSharpCode.AvalonEdit;
-using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.LanguageFeatures.Wpf.CodeLenses;
 #endif
 
@@ -87,9 +84,9 @@ internal sealed class SampleCodeLenses : IDisposable
 			return true;
 		}
 
-		if (RoslynClientCommandReader.TryReadPeekReferences(command, out _, out TextPosition position))
+		if (RoslynClientCommandReader.TryReadPeekReferences(command, _editor.Document.Text, FileUriAuthorityPolicy.LocalOnly, out _, out int peeked))
 		{
-			FindReferencesAt(OffsetOf(position), runCommand);
+			FindReferencesAt(peeked, runCommand);
 			return true;
 		}
 
@@ -101,12 +98,6 @@ internal sealed class SampleCodeLenses : IDisposable
 	{
 		_editor.CaretOffset = declaration;
 		runCommand(SampleCommandIds.FindReferences);
-	}
-
-	private int OffsetOf(TextPosition position)
-	{
-		DocumentLine line = _editor.Document.GetLineByNumber(Math.Clamp(position.Line + 1, 1, _editor.Document.LineCount));
-		return line.Offset + Math.Clamp(position.Character, 0, line.Length);
 	}
 
 	private static int? ToOffset(object argument)

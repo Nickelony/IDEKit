@@ -238,8 +238,11 @@ server's `executeCommandProvider`, because the client shows the references itsel
 
 - **The lens keeps the command,** so a click reaches the host's run hook of the [lens controller](EditorLanguageFeaturesActionsGuide.md#code-lenses).
   `ICodeActionCommandRunner` answers `false` for it, because the server executes nothing for it.
-- **`RoslynClientCommandReader.TryReadPeekReferences` reads the position** of the declaration from the command. A host then finds the
-  references at that position through its own references feature, as the sample does.
+- **`RoslynClientCommandReader.TryReadPeekReferences` reads the document and the position** of the declaration from the
+  command: the document as a `DocumentUri`, read under the `FileUriAuthorityPolicy` that the host passes, and the position in
+  the line numbering of the server. The Roslyn server also ends a line at U+0085, U+2028 and U+2029, so a host that does not
+  reads the offset with the overload that takes the document text, which counts the lines as the server does. The host then
+  finds the references at that offset through its own references feature, as the sample does.
 
 ## Auto-insert
 
