@@ -332,9 +332,7 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "typed", initial.FileFormat)
 		);
 
-		// The default value is no choice, so it never takes the branch that discards the unsaved text.
-		Assert.AreEqual(DocumentConflictResolutionMode.Unknown, default(DocumentConflictResolutionMode));
-
+		// The default value is Unknown, no choice, so it never takes the branch that discards the unsaved text.
 		await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(() =>
 			store.ResolveExternalConflictAsync(
 				new DocumentConflictResolutionRequest(

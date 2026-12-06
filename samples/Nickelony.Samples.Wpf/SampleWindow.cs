@@ -1642,7 +1642,8 @@ internal sealed class SampleWindow : Window
 			caption: "Confirm the changes",
 			buttons: MessageBoxButtons.YesNo,
 			icon: MessageBoxIcon.Question,
-			defaultButton: MessageBoxDefaultButton.Button2
+			defaultButton: MessageBoxDefaultButton.Button2,
+			cancellationToken: cancellationToken
 		);
 
 		return answer == MessageBoxOutcome.Yes;
