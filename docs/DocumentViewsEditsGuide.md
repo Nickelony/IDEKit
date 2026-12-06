@@ -27,7 +27,17 @@ renamed before typing a name:
   time, or lost its connection.
 - `Canceled` means the caller canceled the request.
 
-`RenamePreviewBuilder.Build` then turns the edit that `GetRenameEditsAsync` returns, and the current text of
+`GetRenameEditsAsync` then answers a `RenameResult` the same way, so the host learns why there is no edit:
+
+- `Edited` carries the `WorkspaceEdit`.
+- `NothingToChange` means the server answered no edit, or one that the provider could not use.
+- `Rejected` carries the message of the language server when it gave one, and has none for a blank name.
+- `Unsupported` means the provider cannot rename in the document.
+- `Failed` means the provider got no answer, and `Canceled` means the caller canceled the request.
+- `FileOperationsWithheld` means the server's edit holds file operations that the host did not ask for, so the
+  provider held the whole edit back.
+
+`RenamePreviewBuilder.Build` then turns the edit of an `Edited` result, and the current text of
 each document, into the `RenamePreview`:
 
 ```csharp
@@ -35,7 +45,7 @@ RenamePreparationResult symbol = await renames.PrepareRenameAsync(new RenamePrep
 
 if (symbol.Outcome == RenamePreparationOutcome.NotRenameable)
     ShowStatus(symbol.Message ?? "There is nothing to rename here.");
-else if (await renames.GetRenameEditsAsync(new RenameRequest(uri, text, caretOffset, newName)) is { } edit)
+else if (await renames.GetRenameEditsAsync(new RenameRequest(uri, text, caretOffset, newName)) is { Edit: { } edit })
 {
     RenamePreview preview = RenamePreviewBuilder.Build(edit, documentUri => store.TryGetSnapshot(documentUri, out var snapshot) ? snapshot.Content : null);
 

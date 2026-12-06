@@ -152,7 +152,7 @@ public sealed class LanguageServerFeatureProviderRequestRecoveryTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		WorkspaceEdit? recoveredRename = await provider
+		RenameResult recoveredRename = await provider
 			.GetRenameEditsAsync(
 				new RenameRequest(
 					documentUri: TestDocumentUris.Of(filePath),
@@ -165,8 +165,8 @@ public sealed class LanguageServerFeatureProviderRequestRecoveryTests
 			)
 			.ConfigureAwait(false);
 
-		Assert.IsNotNull(recoveredRename);
-		Assert.IsTrue(recoveredRename.HasChanges);
+		Assert.AreEqual(RenameOutcome.Edited, recoveredRename.Outcome);
+		Assert.IsTrue(recoveredRename.Edit?.HasChanges);
 		Assert.AreEqual(2, client.StartCallCount);
 		Assert.AreEqual(2, client.GetSentMethodCount("textDocument/rename"));
 	}

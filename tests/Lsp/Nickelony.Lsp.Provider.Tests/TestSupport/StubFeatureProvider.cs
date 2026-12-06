@@ -212,8 +212,8 @@ internal sealed class StubFeatureProvider
 	public Task<RenamePreparationResult> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(PrepareRenameAsync), [request, cancellationToken], Task.FromResult(RenamePreparationResult.Unsupported()));
 
-	public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default) =>
-		Run(nameof(GetRenameEditsAsync), [request, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+	public Task<RenameResult> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default) =>
+		Run(nameof(GetRenameEditsAsync), [request, cancellationToken], Task.FromResult(RenameResult.Unsupported()));
 
 	public Task<WorkspaceEdit?> GetFormattingEditsAsync(FormattingRequest request, CancellationToken cancellationToken = default) =>
 		Run(nameof(GetFormattingEditsAsync), [request, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));

@@ -82,7 +82,7 @@ public sealed class RenamePreparationResultTests
 
 	private sealed class RenameOnlyProvider : IRenameProvider
 	{
-		public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default) =>
-			Task.FromResult<WorkspaceEdit?>(null);
+		public Task<RenameResult> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default) =>
+			Task.FromResult(RenameResult.NothingToChange());
 	}
 }

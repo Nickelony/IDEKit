@@ -605,6 +605,60 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetRenameEditsAsync_TakesTheEditOfTheFirstMemberThatHasOne_AndAsksNoMemberAfterIt()
+	{
+		var edit = new WorkspaceEdit([]);
+
+		StubFeatureProvider nothing = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.NothingToChange());
+		StubFeatureProvider renaming = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Edited(edit));
+		StubFeatureProvider later = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Edited(new WorkspaceEdit([])));
+
+		using var composite = new CompositeLanguageServerFeatureProvider([nothing, renaming, later]);
+
+		RenameResult answer = await composite.GetRenameEditsAsync(RenameRequestOf(), TestContext.CancellationToken);
+
+		Assert.AreEqual(RenameOutcome.Edited, answer.Outcome);
+		Assert.AreSame(edit, answer.Edit);
+		Assert.IsEmpty(later.Calls);
+	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_NoMemberHasAnEdit_ReportsTheFirstAnswerThatIsNotUnsupported()
+	{
+		StubFeatureProvider unsupported = RenamingMember();
+		StubFeatureProvider rejecting = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Rejected("A keyword."));
+		StubFeatureProvider nothing = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.NothingToChange());
+
+		using var composite = new CompositeLanguageServerFeatureProvider([unsupported, rejecting, nothing]);
+
+		RenameResult answer = await composite.GetRenameEditsAsync(RenameRequestOf(), TestContext.CancellationToken);
+
+		Assert.AreEqual(RenameResult.Rejected("A keyword."), answer);
+	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_ACanceledAnswer_EndsTheSearch()
+	{
+		StubFeatureProvider canceled = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Canceled());
+		StubFeatureProvider later = RenamingMember().Answer("GetRenameEditsAsync", RenameResult.Edited(new WorkspaceEdit([])));
+
+		using var composite = new CompositeLanguageServerFeatureProvider([canceled, later]);
+
+		RenameResult answer = await composite.GetRenameEditsAsync(RenameRequestOf(), TestContext.CancellationToken);
+
+		Assert.AreEqual(RenameResult.Canceled(), answer);
+		Assert.IsEmpty(later.Calls);
+	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_NoMemberRenames_IsUnsupported()
+	{
+		using var composite = new CompositeLanguageServerFeatureProvider([Member(isAvailable: true), RenamingMember()]);
+
+		Assert.AreEqual(RenameResult.Unsupported(), await composite.GetRenameEditsAsync(RenameRequestOf(), TestContext.CancellationToken));
+	}
+
+	[TestMethod]
 	public async Task WillSaveDocumentAsync_MergesTheEditsOfTheMembersIntoOneEdit()
 	{
 		var firstEdit = new WorkspaceEdit([
@@ -853,6 +907,11 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => composite.OpenDocument(null!, "x"));
 	}
+
+	private static StubFeatureProvider RenamingMember() =>
+		Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsRename = true });
+
+	private static RenameRequest RenameRequestOf() => new(s_document, "abc", symbolOffset: 1, newName: "renamed");
 
 	private static StubFeatureProvider Member(bool isAvailable = false, LanguageServerFeatureProviderCapabilities? capabilities = null) =>
 		new() { IsAvailable = isAvailable, Capabilities = capabilities ?? LanguageServerFeatureProviderCapabilities.None };

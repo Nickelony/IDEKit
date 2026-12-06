@@ -158,7 +158,7 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
+	public Task<RenameResult> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		return Composition.Rename.GetRenameEditsAsync(request, cancellationToken);

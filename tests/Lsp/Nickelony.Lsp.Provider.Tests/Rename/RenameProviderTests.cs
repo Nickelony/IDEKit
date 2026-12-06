@@ -12,16 +12,30 @@ public sealed class RenameProviderTests
 	[TestMethod]
 	[DataRow("")]
 	[DataRow("   ")]
-	public async Task GetRenameEditsAsync_WithABlankNewName_SendsNothingAndReturnsNull(string newName)
+	public async Task GetRenameEditsAsync_WithABlankNewName_SendsNothingAndIsRejectedWithoutAMessage(string newName)
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		WorkspaceEdit? edit = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
+		RenameResult result = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
 			new RenameRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolOffset: 18, newName),
 			CancellationToken.None
 		);
 
-		Assert.IsNull(edit);
+		Assert.AreEqual(RenameResult.Rejected(), result);
+		Assert.IsEmpty(pipeline.Requests);
+	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_ForADocumentOfAnUnservedScheme_IsUnsupportedAndSendsNothing()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline();
+
+		RenameResult result = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
+			new RenameRequest(documentUri: TestDocumentUris.NonFile, documentText: Document, symbolOffset: 18, newName: "renamed"),
+			CancellationToken.None
+		);
+
+		Assert.AreEqual(RenameResult.Unsupported(), result);
 		Assert.IsEmpty(pipeline.Requests);
 	}
 
@@ -46,6 +60,7 @@ public sealed class RenameProviderTests
 		Assert.AreEqual(LspMethodNames.Rename, request.Method);
 		Assert.AreEqual(new TextPosition(1, 6), request.Position);
 		Assert.AreEqual("renamed", request.Parameters.GetProperty("newName").GetString());
+		Assert.AreEqual(RenameResult.Failed(), request.FallbackValue);
 	}
 
 	[TestMethod]
@@ -64,15 +79,19 @@ public sealed class RenameProviderTests
 			CancellationToken.None
 		);
 
-		Func<ILanguageServerClient, bool>? gate = pipeline.SingleRequest.SupportsRequest;
+		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
+		Func<ILanguageServerClient, bool>? gate = request.SupportsRequest;
 
 		Assert.IsNotNull(gate);
+		Assert.IsNotNull(request.GetUnsupportedValue);
 
 		using var unsupported = new FakeLanguageServerClient { SupportsRename = false };
 		using var supported = new FakeLanguageServerClient { SupportsRename = true };
 
 		Assert.IsFalse(gate(unsupported));
 		Assert.IsTrue(gate(supported));
+
+		Assert.AreEqual(RenameResult.Unsupported(), request.GetUnsupportedValue(unsupported));
 	}
 
 	private static RenamePreparationRequest PreparationRequest(int symbolOffset = 18) =>
@@ -226,12 +245,15 @@ public sealed class RenameProviderTests
 			),
 		};
 
-		WorkspaceEdit? edit = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
+		RenameResult result = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
 			new RenameRequest(documentUri: TestDocumentUris.Of(unnormalizedPath), documentText: Document, symbolOffset: 6, newName: "renamed"),
 			CancellationToken.None
 		);
 
 		// The pipeline hands the normalized path of the request, so the edit of the requested document carries the identifier the host used.
+		WorkspaceEdit? edit = result.Edit;
+
+		Assert.AreEqual(RenameOutcome.Edited, result.Outcome);
 		Assert.IsNotNull(edit);
 		Assert.AreEqual(TestDocumentUris.Of(unnormalizedPath).ToString(), Assert.ContainsSingle(edit.DocumentEdits).DocumentUri.ToString());
 	}
@@ -270,33 +292,86 @@ public sealed class RenameProviderTests
 			),
 		};
 
-		WorkspaceEdit? edit = await new RenameProvider(pipeline, context).GetRenameEditsAsync(
+		RenameResult result = await new RenameProvider(pipeline, context).GetRenameEditsAsync(
 			new RenameRequest(documentUri: TestDocumentUris.Of(unnormalizedPath), documentText: Document, symbolOffset: 6, newName: "renamed"),
 			CancellationToken.None
 		);
 
-		TextDocumentEdit documentEdit = Assert.ContainsSingle(edit?.DocumentEdits ?? []);
+		TextDocumentEdit documentEdit = Assert.ContainsSingle(result.Edit?.DocumentEdits ?? []);
 
 		Assert.AreEqual(TestDocumentUris.Of(unnormalizedPath).ToString(), documentEdit.DocumentUri.ToString());
 		Assert.AreEqual(12L, documentEdit.Version);
 	}
 
 	[TestMethod]
-	public async Task GetRenameEditsAsync_WithoutAResponse_ReturnsNull()
+	public async Task GetRenameEditsAsync_WithoutAResponse_IsFailed()
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		WorkspaceEdit? edit = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
-			new RenameRequest(
-				documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")),
-				documentText: Document,
-				symbolOffset: 0,
-				newName: "renamed"
-			),
-
+		RenameResult result = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
+			RenameRequestAtTheStart(),
 			CancellationToken.None
 		);
 
-		Assert.IsNull(edit);
+		Assert.AreEqual(RenameResult.Failed(), result);
 	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_AnAnswerWithoutAnEdit_IsNothingToChange()
+	{
+		var pipeline = new RecordingDocumentRequestPipeline { Response = new WorkspaceEditPayload() };
+
+		RenameResult result = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
+			RenameRequestAtTheStart(),
+			CancellationToken.None
+		);
+
+		Assert.AreEqual(RenameResult.NothingToChange(), result);
+	}
+
+	[TestMethod]
+	public async Task GetRenameEditsAsync_AnEditWithAFileOperation_IsWithheldFromAHostThatDidNotAskForOne_AndEditedForOneThatDid()
+	{
+		string path = TestPaths.Script("a.lua");
+
+		WorkspaceEditPayload answer = TestPayloads.Deserialize<WorkspaceEditPayload>(
+			new
+			{
+				documentChanges = new object[]
+				{
+					new
+					{
+						textDocument = new { uri = new Uri(path).AbsoluteUri },
+
+						edits = new[]
+						{
+							new { range = new { start = new { line = 0, character = 6 }, end = new { line = 0, character = 7 } }, newText = "renamed" },
+						},
+					},
+
+					new { kind = "rename", oldUri = new Uri(path).AbsoluteUri, newUri = new Uri(TestPaths.Script("renamed.lua")).AbsoluteUri },
+				},
+			}
+		);
+
+		var pipeline = new RecordingDocumentRequestPipeline { Response = answer };
+
+		RenameResult withheld = await new RenameProvider(pipeline, TestProviderContext.Create(client: null)).GetRenameEditsAsync(
+			RenameRequestAtTheStart(),
+			CancellationToken.None
+		);
+
+		Assert.AreEqual(RenameResult.FileOperationsWithheld(), withheld);
+
+		RenameResult applied = await new RenameProvider(
+			pipeline,
+			TestProviderContext.Create(client: null, options: new LanguageServerFeatureProviderOptions { ApplyResourceOperations = true })
+		).GetRenameEditsAsync(RenameRequestAtTheStart(), CancellationToken.None);
+
+		Assert.AreEqual(RenameOutcome.Edited, applied.Outcome);
+		Assert.HasCount(2, applied.Edit!.Changes);
+	}
+
+	private static RenameRequest RenameRequestAtTheStart() =>
+		new(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, symbolOffset: 6, newName: "renamed");
 }

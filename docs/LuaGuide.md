@@ -149,7 +149,8 @@ like `.luarc.json~` does not trigger a reload.
   `workspace/didChangeWorkspaceFolders` to a server that asked for it.
 - **A rename edit that contains resource operations** (file create, rename, or delete) reaches only a host that sets
   `LanguageServerFeatureProviderOptions.ApplyResourceOperations`, as `CreateFile`, `RenameFile` and `DeleteFile`
-  steps beside the text edits. For any other host the edit is dropped whole instead of being applied partially.
+  steps beside the text edits. For any other host the edit is dropped whole instead of being applied partially, and
+  the result is `RenameOutcome.FileOperationsWithheld`.
 - **Documents must be on disk.** The Lua profile keeps `DocumentSchemes` at `file`, so a call about an untitled or
   purely virtual document is a no-op or answers its fallback: LuaLS operates on files on disk, and the package
   has not verified it against another scheme. The rule for member calls is in the

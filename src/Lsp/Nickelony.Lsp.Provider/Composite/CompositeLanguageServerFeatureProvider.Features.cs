@@ -368,20 +368,36 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The edit of the first member that has one, because the edits of two members that rename one name
-	/// would apply twice.
+	/// would apply twice. Without an edit, the first answer that is not <see cref="RenameOutcome.Unsupported"/>,
+	/// so the explanation of a member that rejected the rename reaches the host.
 	/// </remarks>
-	public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
+	public async Task<RenameResult> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		return _set.FirstAsync(
-			documentUri: request.DocumentUri,
-			offers: static capabilities => capabilities.SupportsRename,
-			askAsync: member => member.GetRenameEditsAsync(request, cancellationToken),
-			isAnswer: static answer => answer is not null,
-			fallback: null,
-			cancellationToken
-		);
+		RenameResult? declined = null;
+
+		RenameResult answer = await _set.FirstAsync(
+				documentUri: request.DocumentUri,
+				offers: static capabilities => capabilities.SupportsRename,
+
+				askAsync: async member =>
+				{
+					RenameResult memberAnswer = await member.GetRenameEditsAsync(request, cancellationToken).ConfigureAwait(false);
+
+					if (memberAnswer.Outcome != RenameOutcome.Unsupported)
+						declined ??= memberAnswer;
+
+					return memberAnswer;
+				},
+
+				isAnswer: static answer => answer.Outcome is RenameOutcome.Edited or RenameOutcome.Canceled,
+				fallback: RenameResult.Unsupported(),
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+
+		return answer.Outcome is RenameOutcome.Edited or RenameOutcome.Canceled ? answer : declined ?? answer;
 	}
 
 	/// <inheritdoc/>

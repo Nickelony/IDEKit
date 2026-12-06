@@ -47,10 +47,10 @@ internal sealed class IdentifierRenameProvider : IRenameProvider
 		return Task.FromResult(RenamePreparationResult.NotRenameable());
 	}
 
-	public Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
+	public Task<RenameResult> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default)
 	{
 		if (IdentifierScanner.FindSymbolPath(request.DocumentText, request.SymbolOffset) is not { } path)
-			return Task.FromResult<WorkspaceEdit?>(null);
+			return Task.FromResult(RenameResult.NothingToChange());
 
 		List<TextDocumentEdit> documents = [];
 
@@ -71,7 +71,7 @@ internal sealed class IdentifierRenameProvider : IRenameProvider
 			}
 		}
 
-		return Task.FromResult<WorkspaceEdit?>(new WorkspaceEdit(documents));
+		return Task.FromResult(RenameResult.Edited(new WorkspaceEdit(documents)));
 	}
 
 	private static TextDocumentEdit? CreateEdit(DocumentUri documentUri, string text, string path, string newName)

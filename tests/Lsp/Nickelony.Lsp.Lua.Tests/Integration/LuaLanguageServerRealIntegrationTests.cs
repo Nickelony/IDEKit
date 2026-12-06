@@ -650,17 +650,19 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		);
 
 		WorkspaceEdit? workspaceEdit = await TestPolling.WaitForAsync(
-			action: () =>
-				provider.GetRenameEditsAsync(
-					new RenameRequest(
-						documentUri: TestDocumentUris.Of(filePath),
-						documentText: content,
-						symbolOffset: content.OffsetAt(new TextPosition(0, 8)),
-						newName: "renamed_value"
-					),
+			action: async () =>
+				(
+					await provider.GetRenameEditsAsync(
+						new RenameRequest(
+							documentUri: TestDocumentUris.Of(filePath),
+							documentText: content,
+							symbolOffset: content.OffsetAt(new TextPosition(0, 8)),
+							newName: "renamed_value"
+						),
 
-					TestContext.CancellationToken
-				),
+						TestContext.CancellationToken
+					)
+				).Edit,
 
 			isSatisfied: edit => edit?.HasChanges == true,
 			timeout: s_integrationTimeout,

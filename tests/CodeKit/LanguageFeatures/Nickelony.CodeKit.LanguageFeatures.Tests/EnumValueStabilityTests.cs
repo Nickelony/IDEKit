@@ -103,6 +103,21 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
+	public void RenameOutcomeValues_AreStable()
+	{
+		AssertPinnedValues(
+			(RenameOutcome.Unknown, 0),
+			(RenameOutcome.Edited, 1),
+			(RenameOutcome.NothingToChange, 2),
+			(RenameOutcome.Rejected, 3),
+			(RenameOutcome.Unsupported, 4),
+			(RenameOutcome.Failed, 5),
+			(RenameOutcome.Canceled, 6),
+			(RenameOutcome.FileOperationsWithheld, 7)
+		);
+	}
+
+	[TestMethod]
 	public void SignatureHelpTriggerKindValues_AreStable()
 	{
 		AssertPinnedValues(

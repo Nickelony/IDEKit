@@ -435,7 +435,7 @@ Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceRequest.IncludeDeclaratio
 Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceRequest.ReferenceRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int symbolOffset, bool includeDeclaration = true) -> void
 Nickelony.CodeKit.LanguageFeatures.Navigation.ReferenceRequest.SymbolOffset.get -> int
 Nickelony.CodeKit.LanguageFeatures.Rename.IRenameProvider
-Nickelony.CodeKit.LanguageFeatures.Rename.IRenameProvider.GetRenameEditsAsync(Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
+Nickelony.CodeKit.LanguageFeatures.Rename.IRenameProvider.GetRenameEditsAsync(Nickelony.CodeKit.LanguageFeatures.Rename.RenameRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!>!
 Nickelony.CodeKit.LanguageFeatures.Rename.IRenameProvider.PrepareRenameAsync(Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult!>!
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparation
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparation.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparation!
@@ -463,6 +463,21 @@ Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Equals(Nickelo
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Message.get -> string?
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Outcome.get -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationOutcome
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Preparation.get -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparation?
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Canceled = 6 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Edited = 1 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Failed = 5 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.FileOperationsWithheld = 7 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.NothingToChange = 2 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Rejected = 3 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Unknown = 0 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome.Unsupported = 4 -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Edit.get -> Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Equals(Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult? other) -> bool
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Message.get -> string?
+Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Outcome.get -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameOutcome
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreview
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreview.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreview!
 Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreview.EditCount.get -> int
@@ -1360,6 +1375,9 @@ override sealed Nickelony.CodeKit.LanguageFeatures.Editing.TextDocumentEdit.Equa
 override Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.GetHashCode() -> int
 override Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.ToString() -> string!
+override Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Equals(object? obj) -> bool
+override Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.GetHashCode() -> int
+override Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.ToString() -> string!
 static Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile.operator !=(Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile? left, Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile.operator ==(Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile? left, Nickelony.CodeKit.LanguageFeatures.Editing.CreateFile? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile.operator !=(Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile? left, Nickelony.CodeKit.LanguageFeatures.Editing.DeleteFile? right) -> bool
@@ -1375,8 +1393,17 @@ static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Failed(
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.NotRenameable(string? message = null) -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult!
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Renameable(Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparation! preparation) -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult!
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.Unsupported() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Canceled() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Edited(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit! edit) -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Failed() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.FileOperationsWithheld() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.NothingToChange() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Rejected(string? message = null) -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.Unsupported() -> Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult!
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.operator !=(Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult? left, Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult? right) -> bool
 static Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult.operator ==(Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult? left, Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.operator !=(Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult? left, Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult? right) -> bool
+static Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult.operator ==(Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult? left, Nickelony.CodeKit.LanguageFeatures.Rename.RenameResult? right) -> bool
 virtual Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.ResourceOperation? other) -> bool
 virtual Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceChange.EqualityContract.get -> System.Type!
 virtual Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceChange.Equals(Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceChange? other) -> bool

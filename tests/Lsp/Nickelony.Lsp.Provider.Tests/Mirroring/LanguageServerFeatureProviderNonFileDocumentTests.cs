@@ -305,12 +305,12 @@ public sealed class LanguageServerFeatureProviderNonFileDocumentTests
 
 		client.RenameResponse = EditTo("untitled:Untitled-2");
 
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
+		RenameResult result = await provider.GetRenameEditsAsync(
 			new RenameRequest(documentUri: FileUri, documentText: Content, symbolOffset: 6, newName: "renamed"),
 			TestContext.CancellationToken
 		);
 
-		Assert.IsNull(edit);
+		Assert.AreEqual(RenameResult.NothingToChange(), result);
 		Assert.AreSequenceEqual([DidOpen, "textDocument/rename"], client.GetSentMethodNames());
 	}
 
@@ -325,10 +325,10 @@ public sealed class LanguageServerFeatureProviderNonFileDocumentTests
 
 		client.RenameResponse = EditTo("untitled:Untitled-2");
 
-		WorkspaceEdit? edit = await provider.GetRenameEditsAsync(
+		WorkspaceEdit? edit = (await provider.GetRenameEditsAsync(
 			new RenameRequest(documentUri: FileUri, documentText: Content, symbolOffset: 6, newName: "renamed"),
 			TestContext.CancellationToken
-		);
+		)).Edit;
 
 		TextDocumentEdit documentEdit = Assert.ContainsSingle(edit?.DocumentEdits ?? []);
 

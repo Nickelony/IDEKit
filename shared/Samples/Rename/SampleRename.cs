@@ -50,12 +50,12 @@ internal sealed class SampleRename
 	/// <summary>Asks for the edits that rename the symbol at the caret.</summary>
 	/// <param name="newName">The name the symbol takes.</param>
 	/// <returns>
-	/// The edits, or <see langword="null"/> when no provider is configured or the caret is not on a symbol.
+	/// The edits, or the reason there are none; a document without a provider cannot rename.
 	/// </returns>
-	internal Task<WorkspaceEdit?> RequestEditsAsync(string newName)
+	internal Task<RenameResult> RequestEditsAsync(string newName)
 	{
 		if (_provider is not { } provider)
-			return Task.FromResult<WorkspaceEdit?>(null);
+			return Task.FromResult(RenameResult.Unsupported());
 
 		return provider.GetRenameEditsAsync(
 			new RenameRequest(documentUri: _documentUri, documentText: _editor.Text, symbolOffset: _editor.CaretOffset, newName)
