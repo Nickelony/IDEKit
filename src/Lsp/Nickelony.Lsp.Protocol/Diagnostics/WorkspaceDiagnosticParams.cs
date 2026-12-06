@@ -25,6 +25,11 @@ public sealed record WorkspaceDiagnosticParams(
 	/// The token under which the server may stream partial reports in <c>$/progress</c> notifications,
 	/// or <see langword="null"/> to ask for the whole report in the response.
 	/// </summary>
+	/// <remarks>
+	/// A host subscribes with <c>ILanguageServerClient.SubscribePartialResults&lt;TResult&gt;</c> under this token
+	/// before it sends the request. Each batch reads as <see cref="WorkspaceDiagnosticReportPayload"/>,
+	/// and <c>ProgressParams</c> does not carry it.
+	/// </remarks>
 	[JsonPropertyName("partialResultToken")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? PartialResultToken { get; init; }
