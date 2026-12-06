@@ -18,5 +18,8 @@ public abstract record OutputLinkTarget
 public sealed record OutputFileTarget(DocumentUri DocumentUri, TextPosition? Position) : OutputLinkTarget;
 
 /// <summary>A web address.</summary>
-/// <param name="Address">The absolute address, which uses <c>http</c> or <c>https</c>.</param>
+/// <param name="Address">
+/// The absolute address. The scanner returns only <c>http</c> and <c>https</c> addresses; a host that builds one itself
+/// checks the scheme before it opens it.
+/// </param>
 public sealed record OutputWebTarget(Uri Address) : OutputLinkTarget;
