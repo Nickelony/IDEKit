@@ -1,6 +1,6 @@
 namespace Nickelony.CodeKit.Markdown;
 
-/// <summary>Whether an embedded code block takes keyboard focus, and whether Tab reaches it.</summary>
+/// <summary>Whether a code block takes keyboard focus, and whether Tab reaches it.</summary>
 /// <remarks>
 /// A code block is read-only, so focus gives the user keyboard selection and copy and never editing.
 /// The mode is independent of <see cref="MarkdownRenderOptions.AllowCodeBlockSelection"/>, which governs the mouse.
