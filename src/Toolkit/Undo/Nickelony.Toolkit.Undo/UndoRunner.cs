@@ -49,10 +49,11 @@ internal sealed class UndoRunner(
 
 	internal void Enter(IUndoEntry entry) => Volatile.Write(ref _currentEntry, entry);
 
-	/// <summary>
-	/// This run while it lasts, otherwise the first run that started it and has not ended, which is the run that a flow that an ended
-	/// run left behind still belongs to.
-	/// </summary>
+	/// <summary>Returns this run while it lasts, otherwise the first run that started it and has not ended.</summary>
+	/// <remarks>
+	/// A flow that an ended run left behind carries the marker of that run, and the run that this method finds
+	/// is the outer run of a call from it.
+	/// </remarks>
 	internal UndoRunner? FirstLiveRun()
 	{
 		for (UndoRunner? run = this; run is not null; run = run._outer)

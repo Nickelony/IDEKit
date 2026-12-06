@@ -343,7 +343,9 @@ public sealed class DocumentSymbolControllerTests
 	{
 		// A dispatcher without a synchronization context resumes the refresh on the thread that canceled it, which is not the dispatcher thread.
 		using var host = new Host(installSynchronizationContext: false);
+
 		var dispatcher = new RejectingPostDispatcher(host.Dispatcher);
+
 		using DocumentSymbolController controller = host.Create(dispatcher);
 
 		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
@@ -446,17 +448,12 @@ public sealed class DocumentSymbolControllerTests
 		private int _rejectedPostCount;
 
 		public bool RejectsPosts { get; set; }
-
 		public int RejectedPostCount => Volatile.Read(ref _rejectedPostCount);
 
 		public bool CheckAccess() => inner.CheckAccess();
-
 		public void VerifyAccess() => inner.VerifyAccess();
-
 		public void Invoke(Action callback) => inner.Invoke(callback);
-
 		public TResult Invoke<TResult>(Func<TResult> callback) => inner.Invoke(callback);
-
 		public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default) => inner.InvokeAsync(callback, cancellationToken);
 
 		public void Post(Action callback, UiDispatcherPriority priority = UiDispatcherPriority.Normal)

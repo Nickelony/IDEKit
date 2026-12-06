@@ -528,6 +528,7 @@ public sealed class UndoTracker
 	internal async ValueTask<UndoResult> RunAsync(UndoHistory history, bool redo, bool hereOnly, CancellationToken cancellationToken)
 	{
 		UndoChangeSet changes = new();
+
 		// A flow that an inner run left behind carries the marker of that run, so the run that started the inner one is the outer run while it lasts.
 		UndoRunner runner = new(tracker: this, history, redo, hereOnly, changes, outer: RawRun?.FirstLiveRun());
 

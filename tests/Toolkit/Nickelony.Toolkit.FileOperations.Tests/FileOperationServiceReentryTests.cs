@@ -180,7 +180,7 @@ public sealed class FileOperationServiceReentryTests
 	public async Task AnUndoThatAParticipantOfAnOperationStartsWithoutAwaiting_IsCheckedWhenItsEntryRunsAndRunsAfterTheRunEnded()
 	{
 		var fileSystem = new HoldingFileSystem(_tree);
-		FileOperationService service = new(fileSystem: fileSystem, namePolicy: FileNamePolicy.Windows, participants: [_participant]);
+		FileOperationService service = new(fileSystem, namePolicy: FileNamePolicy.Windows, participants: [_participant]);
 
 		_ = await CreateFileAsync(service, "a.txt");
 
