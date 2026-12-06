@@ -74,7 +74,8 @@
 
 		<member name="DragAndDropBehavior.Options">
 			<summary>
-			  Returns the keys that turn a move into a copy or a link and the pause before a hovered container expands.
+			  Returns the keys that turn a move into a copy or a link, the pause before a hovered container expands,
+			  and the texts of a refusal, which the policy of the element reads from <c>DropRequest.Options</c>.
 			</summary>
 			<param name="element">The element whose drags the options govern.</param>
 			<returns>The options, or <see langword="null" /> for <see cref="DragOptions.Default" />.</returns>

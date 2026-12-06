@@ -42,7 +42,7 @@ drop on the core and the engine packages.
 | The pointer over its rows, the state it draws, and the result of a drop | `DropHit` and `DropState` of the adapter namespace, and `DropResult` of the core |
 | The rules of a source and a target | `IDragSourcePolicy` and `IDropPolicy` over a `DropRequest` |
 | The coordinator of one tree | `TreeListDragCoordinator<TItem, TKey>` in `Nickelony.Toolkit.TreeList`, built from a `DragSourceCoordinator` and a `DropTargetCoordinator`, with the controller, the press, and the zones. It implements `IDropTargetLayout` over the controller (section 4.4). |
-| The options of the coordinator | `TreeListDragCoordinatorOptions`: the zone policy, and a `DragOptions` in its `Drag` property for the copy and link keys and the hover delay |
+| The options of the coordinator | `TreeListDragCoordinatorOptions`: the zone policy, and a `DragOptions` in its `Drag` property for the copy and link keys and the hover delay, which reach the drop policy as `DropRequest.Options` |
 | The insertion line, the highlight, the hint, and the preview | `DropLine`, `DropHighlight`, and `DropHint` of the engine package, which the view places on its own canvas, and its `DragPreviewPresenter`, which shows the preview in a window |
 | The drag of the system and the reading of a drop | `SystemDrag` of the engine package, which reads each event into a `DropInput` of the adapter namespace |
 

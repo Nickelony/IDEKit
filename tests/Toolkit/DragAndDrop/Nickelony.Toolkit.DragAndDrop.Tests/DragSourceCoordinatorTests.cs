@@ -9,10 +9,18 @@ public sealed class DragSourceCoordinatorTests
 	private readonly ScriptedSourcePolicy _policy = new();
 	private readonly List<Exception> _faults = [];
 
-	private DragSourceCoordinator CreateCoordinator(bool withPolicy = true) => new(_hub, withPolicy ? _policy : null, _faults.Add);
+	private DragSourceCoordinator CreateCoordinator(bool withPolicy = true) => new(_hub, withPolicy ? _policy : null, reportFault: _faults.Add);
 
 	private static SystemDragRequest? StartDrag(DragSourceCoordinator coordinator, params object[] items) =>
 		coordinator.StartDrag(source: "list", items, itemType: typeof(string), firstItemLabel: "first");
+
+	[TestMethod]
+	public void TheConstructor_TakesTheOptionsBeforeTheFaultHook_AsTheTargetCoordinatorDoes()
+	{
+		string?[] names = [.. typeof(DragSourceCoordinator).GetConstructors().Single().GetParameters().Select(static parameter => parameter.Name)];
+
+		Assert.AreSequenceEqual(["hub", "policy", "options", "reportFault"], names);
+	}
 
 	[TestMethod]
 	public void Begin_CreatesASessionOfTheItemsInTheirOrder_AndOffersItToTheHub()
@@ -207,7 +215,7 @@ public sealed class DragSourceCoordinatorTests
 	public void HandleDragFinished_WhenThePolicyThrows_ReportsTheFaultAndEndsTheDrag()
 	{
 		ThrowingSourcePolicy policy = new();
-		DragSourceCoordinator coordinator = new(_hub, policy, _faults.Add);
+		DragSourceCoordinator coordinator = new(_hub, policy, reportFault: _faults.Add);
 		SystemDragRequest request = coordinator.StartDrag(source: "list", items: ["x"], itemType: typeof(string), firstItemLabel: "first")!;
 
 		coordinator.HandleDragFinished(TransferEffects.None);

@@ -30,15 +30,15 @@ public sealed class DragSourceCoordinator
 	/// <param name="policy">
 	/// What the source lets the user drag out, or <see langword="null"/> for a source that cannot be dragged from.
 	/// </param>
+	/// <param name="options">
+	/// The label of a drag of several items, or <see langword="null"/> to use the defaults.
+	/// </param>
 	/// <param name="reportFault">
 	/// Receives each failure the coordinator contained, such as a policy that threw. It runs on the thread
 	/// of the failure and must not throw. A <see langword="null"/> value drops the failures.
 	/// </param>
-	/// <param name="options">
-	/// The label of a drag of several items, or <see langword="null"/> to use the defaults.
-	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="hub"/> is <see langword="null"/>.</exception>
-	public DragSourceCoordinator(DragHub hub, IDragSourcePolicy? policy = null, Action<Exception>? reportFault = null, DragOptions? options = null)
+	public DragSourceCoordinator(DragHub hub, IDragSourcePolicy? policy = null, DragOptions? options = null, Action<Exception>? reportFault = null)
 	{
 		ArgumentNullException.ThrowIfNull(hub);
 

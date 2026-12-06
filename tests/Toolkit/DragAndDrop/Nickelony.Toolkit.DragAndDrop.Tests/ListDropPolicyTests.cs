@@ -22,13 +22,15 @@ public sealed class ListDropPolicyTests
 		IList? target,
 		int insertIndex,
 		InputModifiers modifiers = InputModifiers.None,
-		TransferEffects allowed = Both
+		TransferEffects allowed = Both,
+		DragOptions? dragOptions = null
 	)
 	{
 		return new(payload, Position: new DropPosition(TargetKey: null, DropPlacementKind.Before, Level: 0), modifiers, AllowedEffects: allowed)
 		{
 			TargetList = target,
 			InsertIndex = insertIndex,
+			Options = dragOptions ?? DragOptions.Default,
 		};
 	}
 
@@ -130,6 +132,22 @@ public sealed class ListDropPolicyTests
 
 		Assert.AreEqual(TransferEffects.Copy, result.Effect);
 		Assert.AreSequenceEqual(["a'", "b'"], result.NewKeys.ToArray());
+	}
+
+	[TestMethod]
+	public void TheCopyKeys_AreThoseOfTheOptionsOnTheRequest()
+	{
+		List<string> origin = ["a"];
+		List<string> target = [];
+
+		ListDropOptions options = ListDropOptions.Default with { CloneItem = item => item + "'" };
+		DragOptions shiftCopies = DragOptions.Default with { CopyModifiers = InputModifiers.Shift };
+
+		DragPayload payload = Dragging(origin, options, items: "a");
+		var policy = new ListDropPolicy(options);
+
+		Assert.AreEqual(TransferEffects.Copy, policy.Decide(Drop(payload, target, insertIndex: 0, modifiers: InputModifiers.Shift, dragOptions: shiftCopies)).Effect);
+		Assert.AreEqual(TransferEffects.Move, policy.Decide(Drop(payload, target, insertIndex: 0, modifiers: InputModifiers.Shift)).Effect, "The default keys copy with the primary modifier.");
 	}
 
 	[TestMethod]
@@ -263,7 +281,6 @@ public sealed class ListDropPolicyTests
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ListDropOptions.Default with { Insert = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ListDropOptions.Default with { Remove = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = ListDropOptions.Default with { Drag = null! });
 	}
 
 	[TestMethod]

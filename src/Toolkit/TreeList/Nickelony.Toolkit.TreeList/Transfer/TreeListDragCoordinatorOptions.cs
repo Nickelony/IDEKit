@@ -16,8 +16,8 @@ public sealed record TreeListDragCoordinatorOptions
 	public DropZonePolicy ZonePolicy { get; init; } = DropZonePolicy.Sorted;
 
 	/// <summary>
-	/// The keys that turn a move into a copy or a link, and the pause before a hovered container expands;
-	/// defaults to <see cref="DragOptions.Default"/>.
+	/// The keys that turn a move into a copy or a link, the pause before a hovered container expands, the label of a
+	/// drag of several items and the texts of a refusal; defaults to <see cref="DragOptions.Default"/>.
 	/// </summary>
 	public DragOptions Drag { get; init; } = DragOptions.Default;
 }

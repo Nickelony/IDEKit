@@ -1,8 +1,8 @@
 #nullable enable
 Nickelony.Toolkit.DragAndDrop.Adapters.AutoScrollCalculator
 Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator
+Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.DragSourceCoordinator(Nickelony.Toolkit.DragAndDrop.DragHub! hub, Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy? policy = null, Nickelony.Toolkit.DragAndDrop.DragOptions? options = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.StartDrag(object! source, System.Collections.Generic.IReadOnlyList<object!>! items, System.Type! itemType, string! firstItemLabel, System.Collections.Generic.IReadOnlyList<object!>? keys = null, object? origin = null, System.Collections.Generic.IReadOnlyList<int>? originIndexes = null) -> Nickelony.Toolkit.DragAndDrop.Adapters.SystemDragRequest?
-Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.DragSourceCoordinator(Nickelony.Toolkit.DragAndDrop.DragHub! hub, Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy? policy = null, System.Action<System.Exception!>? reportFault = null, Nickelony.Toolkit.DragAndDrop.DragOptions? options = null) -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.HandleDragFinished(Nickelony.Toolkit.DragAndDrop.TransferEffects effect) -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.Hub.get -> Nickelony.Toolkit.DragAndDrop.DragHub!
 Nickelony.Toolkit.DragAndDrop.Adapters.DragSourceCoordinator.SourceId.get -> System.Guid
@@ -41,6 +41,8 @@ Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.X.get -> double
 Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.X.init -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Y.get -> double
 Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Y.init -> void
+Nickelony.Toolkit.DragAndDrop.DropRequest.Options.get -> Nickelony.Toolkit.DragAndDrop.DragOptions!
+Nickelony.Toolkit.DragAndDrop.DropRequest.Options.init -> void
 override Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.GetHashCode() -> int
 static Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.operator !=(Nickelony.Toolkit.DragAndDrop.Adapters.DropInput left, Nickelony.Toolkit.DragAndDrop.Adapters.DropInput right) -> bool
 static Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.operator ==(Nickelony.Toolkit.DragAndDrop.Adapters.DropInput left, Nickelony.Toolkit.DragAndDrop.Adapters.DropInput right) -> bool
@@ -316,8 +318,6 @@ Nickelony.Toolkit.DragAndDrop.ListDropOptions
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.<Clone>$() -> Nickelony.Toolkit.DragAndDrop.ListDropOptions!
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.CloneItem.get -> System.Func<object!, object!>?
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.CloneItem.init -> void
-Nickelony.Toolkit.DragAndDrop.ListDropOptions.Drag.get -> Nickelony.Toolkit.DragAndDrop.DragOptions!
-Nickelony.Toolkit.DragAndDrop.ListDropOptions.Drag.init -> void
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.Equals(Nickelony.Toolkit.DragAndDrop.ListDropOptions? other) -> bool
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.Insert.get -> System.Action<System.Collections.IList!, int, object!>!
 Nickelony.Toolkit.DragAndDrop.ListDropOptions.Insert.init -> void

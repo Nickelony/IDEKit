@@ -115,6 +115,34 @@ public sealed class DropTargetCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task ThePolicy_ReadsTheOptionsOfTheControlFromTheRequest_OnTheDecisionAndOnTheDrop()
+	{
+		DragOptions options = DragOptions.Default with { CopyModifiers = InputModifiers.Shift };
+		using DropTargetCoordinator coordinator = CreateCoordinator(options: options);
+
+		DropTargetRequest over = Over(ExternalFiles(), "a");
+
+		_ = coordinator.HandleDragOver(over);
+
+		DropResult drop = coordinator.HandleDrop(over);
+
+		_ = await drop.Completion;
+
+		Assert.AreSame(options, _policy.Decided[0].Options);
+		Assert.AreSame(options, _policy.Dropped[0].Options);
+	}
+
+	[TestMethod]
+	public void ARequestOfACoordinatorWithoutOptions_CarriesTheDefaultOptions()
+	{
+		using DropTargetCoordinator coordinator = CreateCoordinator();
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "a"));
+
+		Assert.AreSame(DragOptions.Default, _policy.Decided[0].Options);
+	}
+
+	[TestMethod]
 	public void HandleDragOver_ReturnsTheEffectOfAnAcceptingPolicy_AndPublishesTheHint()
 	{
 		using DropTargetCoordinator coordinator = CreateCoordinator();

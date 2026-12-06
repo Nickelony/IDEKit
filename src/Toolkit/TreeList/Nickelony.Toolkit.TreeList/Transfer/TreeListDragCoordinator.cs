@@ -64,7 +64,7 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		_controller = controller;
 		_options = options ?? TreeListDragCoordinatorOptions.Default;
 
-		_source = new DragSourceCoordinator(hub, sourcePolicy, reportFault);
+		_source = new DragSourceCoordinator(hub, sourcePolicy, _options.Drag, reportFault);
 		_target = new DropTargetCoordinator(layout: this, policy: dropPolicy, HandleTransferred, options: _options.Drag, timeProvider, reportFault);
 		_target.StateChanged += (_, _) => StateChanged?.Invoke(this, EventArgs.Empty);
 	}

@@ -506,6 +506,46 @@ public sealed class FileTreePolicyTests
 	}
 
 	[TestMethod]
+	public async Task TheCopyKey_IsTheOneOfTheDragOptionsOfTheTree()
+	{
+		using FileTreeTestHost host = new(dragOptions: DragOptions.Default with { CopyModifiers = InputModifiers.Shift });
+		_ = host.Tree.AddFolder("target");
+		_ = host.Tree.AddFile("a.txt");
+		host.Source.Refresh();
+		await host.WaitForRowsAsync("target", "a.txt");
+		host.Controller.SelectRow(1, InputModifiers.None);
+		host.Coordinator.HandlePress(1, InputModifiers.None);
+
+		SystemDragRequest request = host.Coordinator.StartDrag()!;
+		DragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
+
+		const TransferEffects Both = TransferEffects.Move | TransferEffects.Copy;
+
+		TransferEffects shift = host.Coordinator.HandleDragOver(
+			payload,
+			hit: Over(0),
+			modifiers: InputModifiers.Shift,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
+		TransferEffects primary = host.Coordinator.HandleDragOver(
+			payload,
+			hit: Over(0),
+			modifiers: InputModifiers.Primary,
+			allowedEffects: Both,
+			pointerY: 100.0,
+			viewportHeight: 400.0
+		);
+
+		Assert.AreEqual(TransferEffects.Copy, shift, "The tree names Shift as its copy key.");
+		Assert.AreEqual(TransferEffects.Move, primary, "The policy no longer copies with the default key.");
+
+		host.Coordinator.HandleDragFinished(TransferEffects.None);
+	}
+
+	[TestMethod]
 	public async Task DroppingFilesFromTheSystemOnEmptySpace_CopiesThemIntoTheRoot()
 	{
 		using FileTreeTestHost host = new();

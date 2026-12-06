@@ -39,6 +39,16 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 	public bool IsFromTarget { get; init; }
 
 	/// <summary>
+	/// The keys and texts of the control that is dropped on, which a policy reads for the copy and link keys;
+	/// defaults to <see cref="DragOptions.Default"/>.
+	/// </summary>
+	/// <remarks>
+	/// The target coordinator fills it from the options of the control, so the control and its policy answer to one
+	/// <see cref="DragOptions"/> value.
+	/// </remarks>
+	public DragOptions Options { get; init; } = DragOptions.Default;
+
+	/// <summary>
 	/// Builds the request of a move by a delta, as if the user dropped the items beside the neighbor
 	/// that the delta names.
 	/// </summary>

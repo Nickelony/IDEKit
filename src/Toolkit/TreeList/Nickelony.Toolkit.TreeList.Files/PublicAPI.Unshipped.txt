@@ -41,7 +41,7 @@ Nickelony.Toolkit.TreeList.Files.FileTreePolicy.ConfirmMoveAsync.get -> System.F
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.ConfirmMoveAsync.init -> void
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.Decide(Nickelony.Toolkit.DragAndDrop.DropRequest! request) -> Nickelony.Toolkit.DragAndDrop.DropDecision!
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.DropAsync(Nickelony.Toolkit.DragAndDrop.DropRequest! request, Nickelony.Toolkit.DragAndDrop.DropDecision! decision, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragAndDrop.TransferResult!>!
-Nickelony.Toolkit.TreeList.Files.FileTreePolicy.FileTreePolicy(Nickelony.Toolkit.FileOperations.FileOperationService! service, Nickelony.Toolkit.TreeList.Files.FileTreeSource! source, Nickelony.Toolkit.DragAndDrop.DragOptions? dragOptions = null) -> void
+Nickelony.Toolkit.TreeList.Files.FileTreePolicy.FileTreePolicy(Nickelony.Toolkit.FileOperations.FileOperationService! service, Nickelony.Toolkit.TreeList.Files.FileTreeSource! source) -> void
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.GetAllowedEffects(System.Collections.Generic.IReadOnlyList<object!>! items) -> Nickelony.Toolkit.DragAndDrop.TransferEffects
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.GetDragLabel(System.Collections.Generic.IReadOnlyList<object!>! items) -> string?
 Nickelony.Toolkit.TreeList.Files.FileTreePolicy.GetFilePaths(System.Collections.Generic.IReadOnlyList<object!>! items) -> System.Collections.Generic.IReadOnlyList<string!>!

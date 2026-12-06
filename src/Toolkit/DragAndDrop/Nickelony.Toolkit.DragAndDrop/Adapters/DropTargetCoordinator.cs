@@ -37,7 +37,8 @@ public sealed class DropTargetCoordinator : IDisposable
 	/// that brought items in, before the session completes, so the control can select them. It must not throw.
 	/// </param>
 	/// <param name="options">
-	/// The copy and link keys and the hover delay, or <see langword="null"/> to use the defaults.
+	/// The copy and link keys, the hover delay and the texts of a refusal, or <see langword="null"/> to use the
+	/// defaults. The policy reads the keys from <see cref="DropRequest.Options"/>.
 	/// </param>
 	/// <param name="timeProvider">The clock of the hover delay, or <see langword="null"/> for the system clock.</param>
 	/// <param name="reportFault">
@@ -136,7 +137,7 @@ public sealed class DropTargetCoordinator : IDisposable
 
 		return new DropResult(
 			decision.Effect,
-			RunDropAsync(policy: _policy, request: built ?? request.ToDropRequest(GetAllowedEffects(request)), decision, session)
+			RunDropAsync(policy: _policy, request: built ?? request.ToDropRequest(GetAllowedEffects(request), _options), decision, session)
 		);
 	}
 
@@ -183,7 +184,7 @@ public sealed class DropTargetCoordinator : IDisposable
 		if (_gate.TryGetCurrent(key, out DropDecision current))
 			return (current, null);
 
-		var built = request.ToDropRequest(GetAllowedEffects(request));
+		var built = request.ToDropRequest(GetAllowedEffects(request), _options);
 		return (_gate.Ask(key, built, _policy), built);
 	}
 
