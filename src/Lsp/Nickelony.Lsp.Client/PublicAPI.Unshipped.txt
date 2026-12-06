@@ -197,6 +197,10 @@ Nickelony.Lsp.Client.NegotiatedServerCapabilities.SemanticTokenModifiers.get -> 
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SemanticTokenModifiers.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SemanticTokenTypes.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SemanticTokenTypes.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.ServerName.get -> string?
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.ServerName.init -> void
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.ServerVersion.get -> string?
+Nickelony.Lsp.Client.NegotiatedServerCapabilities.ServerVersion.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SignatureHelpRetriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SignatureHelpRetriggerCharacters.init -> void
 Nickelony.Lsp.Client.NegotiatedServerCapabilities.SignatureHelpTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!

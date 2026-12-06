@@ -131,6 +131,9 @@ through `ILanguageServerClient.NegotiatedCapabilities`. It carries:
   `textDocument/didSave` with `true` or an options object, and for the saved text with `includeText`. A
   `textDocumentSync` that is the number `1` or `2` asks for `didSave` without the text, as vscode-languageclient reads
   it, and the number `0` asks for none of the notifications.
+- `ServerName` and `ServerVersion`, which read the optional `serverInfo` member of the `initialize` answer and are
+  `null` when the server omits them or states them as anything but text. A host shows them, for example in a log, and a
+  registration does not change them.
 - A `Supports*` flag per negotiated request, documented on the snapshot type with the request it covers.
 
 The snapshot reads `NegotiatedServerCapabilities.None` until initialization completes and after the active connection is
@@ -195,7 +198,8 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
   source at once.
 - **`NegotiatedCapabilitiesChanged` follows every change.** A registration or an unregistration that changed the
   snapshot raises it once the change is published, and a handler reads `NegotiatedCapabilities` for the set that
-  stands then. A new connection raises nothing for what its `initialize` response states.
+  stands then. The event fires only while `HonorDynamicRegistration` is `true`. A new connection raises nothing for
+  what its `initialize` response states.
 - **`PullDiagnosticIdentifiers` lists the pull sources.** It holds the identifier of `diagnosticProvider` and of each
   `textDocument/diagnostic` registration, and a `null` entry names a source that states none. The provider pulls each
   source with its `identifier` and threads a result id per source.

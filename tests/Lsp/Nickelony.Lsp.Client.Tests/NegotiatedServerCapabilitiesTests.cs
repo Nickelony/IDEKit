@@ -141,6 +141,25 @@ public sealed class NegotiatedServerCapabilitiesTests
 	}
 
 	[TestMethod]
+	public void None_StatesNoServerIdentity()
+	{
+		Assert.IsNull(NegotiatedServerCapabilities.None.ServerName);
+		Assert.IsNull(NegotiatedServerCapabilities.None.ServerVersion);
+	}
+
+	[TestMethod]
+	public void Equality_ComparesTheNameAndTheVersionOfTheServer()
+	{
+		NegotiatedServerCapabilities named = NegotiatedServerCapabilities.None with { ServerName = "demo-ls", ServerVersion = "1.0" };
+
+		Assert.AreEqual(named, NegotiatedServerCapabilities.None with { ServerName = "demo-ls", ServerVersion = "1.0" });
+		Assert.AreEqual(named.GetHashCode(), (NegotiatedServerCapabilities.None with { ServerName = "demo-ls", ServerVersion = "1.0" }).GetHashCode());
+		Assert.AreNotEqual(named, NegotiatedServerCapabilities.None);
+		Assert.AreNotEqual(named, named with { ServerName = "other-ls" });
+		Assert.AreNotEqual(named, named with { ServerVersion = "2.0" });
+	}
+
+	[TestMethod]
 	public void Equality_ComparesTheLegendInOrder()
 	{
 		NegotiatedServerCapabilities baseline = Everything();

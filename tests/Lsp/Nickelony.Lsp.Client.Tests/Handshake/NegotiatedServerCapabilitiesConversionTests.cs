@@ -15,6 +15,30 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 	}
 
 	[TestMethod]
+	[DataRow("""{ "capabilities": { }, "serverInfo": { "name": "demo-ls", "version": "1.2.3" } }""", "demo-ls", "1.2.3")]
+	[DataRow("""{ "capabilities": { }, "serverInfo": { "name": "demo-ls" } }""", "demo-ls", null)]
+	[DataRow("""{ "capabilities": { }, "serverInfo": { "version": "1.2.3" } }""", null, "1.2.3")]
+	[DataRow("""{ "capabilities": { }, "serverInfo": { "name": 7, "version": { } } }""", null, null)]
+	[DataRow("""{ "capabilities": { }, "serverInfo": null }""", null, null)]
+	[DataRow("""{ "capabilities": { }, "serverInfo": "demo-ls" }""", null, null)]
+	[DataRow("""{ "capabilities": { } }""", null, null)]
+	public void ReadServerInfo_ReadsTheNameAndTheVersionTheServerStated(string responseJson, string? expectedName, string? expectedVersion)
+	{
+		(string? name, string? version) = NegotiatedServerCapabilitiesConversion.ReadServerInfo(
+			WireJsonTestHelpers.Deserialize<InitializeResponse>(responseJson)
+		);
+
+		Assert.AreEqual(expectedName, name);
+		Assert.AreEqual(expectedVersion, version);
+	}
+
+	[TestMethod]
+	public void ReadServerInfo_WithoutAResponse_ReadsNothing()
+	{
+		Assert.AreEqual((null, null), NegotiatedServerCapabilitiesConversion.ReadServerInfo(null));
+	}
+
+	[TestMethod]
 	[DataRow("""{ "textDocumentSync": { "change": 2, "willSave": true, "willSaveWaitUntil": true } }""", true, true)]
 	[DataRow("""{ "textDocumentSync": { "change": 2, "willSave": true } }""", true, false)]
 	[DataRow("""{ "textDocumentSync": { "change": 2, "willSaveWaitUntil": true } }""", false, true)]

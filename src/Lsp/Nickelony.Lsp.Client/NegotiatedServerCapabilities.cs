@@ -3,8 +3,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Describes what the language server of one connection session advertised during initialization,
-/// as one immutable snapshot.
+/// Describes what the language server of one connection session advertised during initialization and, when
+/// <see cref="LanguageServerClientOptions.HonorDynamicRegistration"/> is set, registered since, as one immutable snapshot.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -27,9 +27,25 @@ public sealed record NegotiatedServerCapabilities
 {
 	/// <summary>
 	/// The snapshot of a client with no negotiated session: every flag is <see langword="false"/>,
-	/// <see cref="SupportsDidOpenClose"/> is <see langword="null"/>, and the legend is empty.
+	/// <see cref="SupportsDidOpenClose"/> is <see langword="null"/>, the legend is empty, and the name and the version
+	/// of the server are <see langword="null"/>.
 	/// </summary>
 	public static NegotiatedServerCapabilities None { get; } = new();
+
+	/// <summary>The name that the server stated about itself in the initialize answer, or <see langword="null"/>.</summary>
+	/// <remarks>
+	/// The name comes from the optional <c>serverInfo</c> member, so it is <see langword="null"/> when the server
+	/// omitted it, stated it as anything but text, or no session is negotiated (<see cref="None"/>). A registration
+	/// does not change it. A host shows it, for example in a log or a status line, and never decides on it.
+	/// </remarks>
+	public string? ServerName { get; init; }
+
+	/// <summary>The version that the server stated about itself in the initialize answer, or <see langword="null"/>.</summary>
+	/// <remarks>
+	/// The version comes from the optional <c>serverInfo</c> member, and it is <see langword="null"/> in the cases that
+	/// leave <see cref="ServerName"/> <see langword="null"/>, and for a server that states a name without a version.
+	/// </remarks>
+	public string? ServerVersion { get; init; }
 
 	/// <summary>The text-document synchronization mode the server negotiated.</summary>
 	/// <remarks>
@@ -317,7 +333,9 @@ public sealed record NegotiatedServerCapabilities
 		if (ReferenceEquals(this, other))
 			return true;
 
-		return TextDocumentSyncKind == other.TextDocumentSyncKind
+		return string.Equals(ServerName, other.ServerName, StringComparison.Ordinal)
+			&& string.Equals(ServerVersion, other.ServerVersion, StringComparison.Ordinal)
+			&& TextDocumentSyncKind == other.TextDocumentSyncKind
 			&& SupportsDidOpenClose == other.SupportsDidOpenClose
 			&& SupportsDidSave == other.SupportsDidSave
 			&& SupportsWillSave == other.SupportsWillSave
@@ -381,6 +399,8 @@ public sealed record NegotiatedServerCapabilities
 	{
 		var hash = new HashCode();
 
+		hash.Add(ServerName, StringComparer.Ordinal);
+		hash.Add(ServerVersion, StringComparer.Ordinal);
 		hash.Add(TextDocumentSyncKind);
 		hash.Add(SupportsDidOpenClose);
 		hash.Add(SupportsDidSave);

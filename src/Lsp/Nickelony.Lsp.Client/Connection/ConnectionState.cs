@@ -187,7 +187,13 @@ internal sealed class ConnectionState
 	internal void CaptureServerCapabilitiesForGeneration(long connectionGeneration, InitializeResponse? initializeResponse)
 	{
 		ServerCapabilities server = NegotiatedServerCapabilitiesConversion.RequireCapabilities(initializeResponse);
-		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.Negotiate(server, _requireTextDocumentSynchronization);
+		(string? serverName, string? serverVersion) = NegotiatedServerCapabilitiesConversion.ReadServerInfo(initializeResponse);
+
+		NegotiatedServerCapabilities negotiated = NegotiatedServerCapabilitiesConversion.Negotiate(server, _requireTextDocumentSynchronization) with
+		{
+			ServerName = serverName,
+			ServerVersion = serverVersion,
+		};
 
 		PublishServerCapabilitiesForGeneration(connectionGeneration, negotiated, server);
 	}
@@ -355,7 +361,7 @@ internal sealed class ConnectionState
 
 			// The registrations wait for the initialize response when the server sent them before the client captured its capabilities.
 			NegotiatedServerCapabilities capabilities = currentSnapshot.Server is { } server
-				? _merger.Merge(server, registrations)
+				? MergeKeepingIdentity(server, registrations, currentSnapshot.Capabilities)
 				: currentSnapshot.Capabilities;
 
 			PublishCapabilitySnapshot(currentSnapshot with { Capabilities = capabilities, Registrations = registrations });
@@ -390,10 +396,21 @@ internal sealed class ConnectionState
 
 			// A registration that arrived before the capabilities applies to them now.
 			if (currentSnapshot.Registrations.Count > 0)
-				capabilities = _merger.Merge(server, currentSnapshot.Registrations);
+				capabilities = MergeKeepingIdentity(server, currentSnapshot.Registrations, identity: capabilities);
 
 			PublishCapabilitySnapshot(currentSnapshot with { Capabilities = capabilities, Server = server });
 		}
+	}
+
+	// A registration changes what the server can do and nothing about who it is, so the merged snapshot keeps the name and the version that
+	// the initialize response stated.
+	private NegotiatedServerCapabilities MergeKeepingIdentity(
+		ServerCapabilities server,
+		IReadOnlyList<DynamicCapabilityDescriptor> registrations,
+		NegotiatedServerCapabilities identity
+	)
+	{
+		return _merger.Merge(server, registrations) with { ServerName = identity.ServerName, ServerVersion = identity.ServerVersion };
 	}
 
 	/// <summary>Stores the immutable connection and capability state exposed through the client surface.</summary>

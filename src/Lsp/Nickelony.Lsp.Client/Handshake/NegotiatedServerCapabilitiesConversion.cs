@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Client;
@@ -18,6 +19,24 @@ internal static class NegotiatedServerCapabilitiesConversion
 	{
 		return initializeResponse?.Capabilities
 			?? throw new NotSupportedException("The initialize response did not contain a server capabilities payload.");
+	}
+
+	/// <summary>Reads the name and the version that a server stated about itself in one initialize response.</summary>
+	/// <param name="initializeResponse">The initialize response received from the server.</param>
+	/// <returns>
+	/// The name and the version, each <see langword="null"/> when the server omitted it or stated it as anything but text.
+	/// </returns>
+	internal static (string? Name, string? Version) ReadServerInfo(InitializeResponse? initializeResponse)
+	{
+		if (initializeResponse?.ServerInfo is not { ValueKind: JsonValueKind.Object } serverInfo)
+			return (null, null);
+
+		return (ReadText(serverInfo, "name"), ReadText(serverInfo, "version"));
+	}
+
+	private static string? ReadText(JsonElement serverInfo, string propertyName)
+	{
+		return serverInfo.TryGetProperty(propertyName, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 	}
 
 	/// <summary>Converts the capabilities a server stated into the negotiated server capabilities.</summary>
