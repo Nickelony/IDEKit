@@ -33,7 +33,7 @@ time the palette lists. The controller starts a listing on its dispatcher thread
 hooks and the checks before it returns, so they run on that thread. A host that wants a narrower palette than
 its keys gives the provider a second `CommandRunner` over a narrower catalog.
 
-- **A command appears when a request without arguments binds.** `CommandDescriptor.RunsWithoutArguments`
+- **A command appears when a request without arguments binds.** `CommandDescriptor.BindsWithoutArguments`
   answers that, because a palette cannot ask for an argument. A [preset](CommandsSurfacesGuide.md#presets) of
   a command that needs arguments appears, and its target does not.
 - **A query stays out by default.** A command of kind `Query` answers with data that the palette does not

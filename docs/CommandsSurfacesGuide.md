@@ -17,7 +17,7 @@ gives one of them a target with its arguments filled in:
   arguments, are refused when the descriptor is created.
 - The preset keeps the arguments out of key bindings, so a saved binding names an id and nothing else.
 
-`RunsWithoutArguments` tells whether a request without arguments binds. It is `true` for a preset, a command
+`BindsWithoutArguments` tells whether a request without arguments binds. It is `true` for a preset, a command
 with no arguments, and a command whose record gives every member a default. The [command
 palette](QuickPickPaletteGuide.md#the-command-palette) lists those commands, except queries unless it includes
 them. `CommandRunner.CanRun` adds the availability check, so it is `true` for exactly the commands a key can
