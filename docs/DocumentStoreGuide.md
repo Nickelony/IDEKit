@@ -144,9 +144,9 @@ that the target encoding cannot hold (`WriteFailed` with the `InvalidEncoding` f
 Renaming a document whose expected source stamp is missing retargets the document identity
 without a file-system move, so a document whose file does not exist yet can be renamed and later saved at the new
 path. An untitled document has no file at all, and its rename reports `NotOnDisk`.
-A folder rename does the same when the source folder does not exist on disk and every tracked document below it
-has no file: it retargets them without a move and reports `DestinationExists` when anything exists at the
-destination.
+A folder rename does the same when the source folder does not exist on disk and at least one tracked document
+is below it, and none of them has a file: it retargets them without a move and reports `DestinationExists`
+when anything exists at the destination.
 
 A rename with `Overwrite` takes these steps once the source file proved current. `Overwrite` is an init member of
 the request and not a positional argument, so the destructive choice reads `{ Overwrite = true }` at the call site:
@@ -173,10 +173,10 @@ A destination that another tracked document shows reports `DestinationTracked`, 
 
 A folder rename accepts `Overwrite` too, with the same set-aside order, put-back and `LeftoverPath` for the
 destination folder and everything below it. It requires the source to be an existing folder before it touches
-the destination, and reports `MoveFailed` otherwise, unless the source folder is missing and every tracked
-document below it has no file: that rename retargets them without a move, as described above, and replaces
-nothing. A destination that is an ancestor of the source or a folder inside it reports `DestinationExists`,
-and a rename that only changes the case of the folder replaces nothing.
+the destination, and reports `MoveFailed` otherwise, unless the source folder is missing and at least one
+tracked document is below it, and none of them has a file: that rename retargets them without a move, as
+described above, and replaces nothing. A destination that is an ancestor of the source or a folder inside it
+reports `DestinationExists`, and a rename that only changes the case of the folder replaces nothing.
 
 A change of a document's identity is a rename in this package and in the language-server provider, whose
 `RenameDocument` receives it.
