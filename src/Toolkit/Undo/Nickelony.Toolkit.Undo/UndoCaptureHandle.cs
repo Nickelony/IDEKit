@@ -25,6 +25,10 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 	/// <see langword="true"/> when an entry was recorded; <see langword="false"/> when the state is unchanged.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The capture was committed or disposed already.</exception>
+	/// <exception cref="ArgumentException">
+	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker. The capture is finished then, and
+	/// nothing is recorded.
+	/// </exception>
 	public bool Commit()
 	{
 		if (Interlocked.Exchange(ref _isFinished, 1) != 0)

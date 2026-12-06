@@ -205,6 +205,23 @@ public sealed class UndoCaptureTests
 	}
 
 	[TestMethod]
+	public void Commit_WithAGroupOfAnotherTracker_ThrowsAndFinishesTheCapture()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		using UndoGroup foreign = new UndoTracker().BeginGroup("Step");
+		Slider slider = new() { Value = 1 };
+
+		using UndoCaptureHandle<int> capture = history.BeginCapture(slider.Request("Move") with { Group = foreign });
+
+		slider.Value = 2;
+
+		Assert.ThrowsExactly<ArgumentException>(() => capture.Commit());
+		Assert.ThrowsExactly<InvalidOperationException>(() => capture.Commit());
+
+		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
 	public async Task EstimateBytes_CountsTheHeldStateAgainstTheBudget()
 	{
 		UndoTracker tracker = new();

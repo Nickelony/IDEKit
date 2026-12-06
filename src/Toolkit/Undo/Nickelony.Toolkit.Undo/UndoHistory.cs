@@ -162,6 +162,7 @@ public sealed class UndoHistory
 	/// The group to join, or <see langword="null"/> for the ambient group of the calling flow.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="group"/> belongs to another tracker.</exception>
 	/// <remarks>
 	/// A recorder that the ambient group does not reach, such as a timer that started before the group opened,
 	/// passes the group it took from the code that started the work. A closed group collects nothing, so the entry
