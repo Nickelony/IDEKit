@@ -122,12 +122,15 @@ public static class WindowExtensions
 	/// The bounds of the window to center this one over, such as the owner of a dialog,
 	/// or <see langword="null"/> to keep the position of <paramref name="wanted"/>.
 	/// </param>
-	/// <returns>The plan the window now follows.</returns>
+	/// <returns>
+	/// The plan the window now follows. Its <see cref="WindowFitPlan.ScreenIndex"/> is the position of the screen in
+	/// <c>window.Screens.All</c>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The platform lists no screen.</exception>
 	/// <remarks>
-	/// The minimum size of the window is its <c>MinWidth</c> and <c>MinHeight</c> in pixels. The window state
-	/// is not changed: a host that saved a maximized window sets <see cref="Window.WindowState"/> after this call.
+	/// The minimum size is the <c>MinWidth</c> and <c>MinHeight</c> of the window, converted from device-independent units
+	/// to pixels. The window state is not changed: a host that saved a maximized window sets <see cref="Window.WindowState"/> after this call.
 	/// </remarks>
 	public static WindowFitPlan FitToScreens(this Window window, WindowBounds wanted, WindowBounds? centerOver = null)
 	{

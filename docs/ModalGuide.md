@@ -96,9 +96,9 @@ window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a 
 | --- | --- | --- |
 | `Automatic` | In a window where the application has windows, and as an overlay where it has none. | The default. WPF always has windows. An Avalonia desktop lifetime has them, and a single-view lifetime, as on mobile or in a browser, has none. |
 | `Window` | In a window of the operating system. | Where no window can open, the modal shows as an overlay instead, so a modal can always ask its question. |
-| `Overlay` | In the overlay layer of the owner window: the adorner layer in WPF, the `OverlayLayer` in Avalonia. | The owner is the given owner, the active window, then the main window or the single view. An Avalonia owner that is no window gets an overlay in every mode, unless it has no overlay layer. |
+| `Overlay` | In the overlay layer of the owner window: the adorner layer in WPF, the `OverlayLayer` in Avalonia. | The owner is the given owner, the active window, then the main window or the single view. An Avalonia owner that is no window gets an overlay in every mode, unless it has no overlay layer. An overlay with no owner, or with an owner that has no adorner or overlay layer, shows a window instead. |
 
-- **`ShowAsync` never blocks.** It returns at once with the task of the session in every presentation, and the task
+- **`ShowAsync` never blocks.** (`IDialogService.ShowAsync` of the [dialogs guide](DialogsGuide.md) is another call: it shows a tool window beside its owner.) It returns at once with the task of the session in every presentation, and the task
   completes when the session ends. A WPF window opens as a modal dialog from the dispatcher after the call returns, so the
   caller continues first. An Avalonia dialog opens in the call, because Avalonia runs no loop of its own for it.
 - **`IsModal` set to `false` shows a window beside its owner.** The owner stays usable, and the window is not a dialog.
@@ -136,7 +136,9 @@ The overlay is a lookless layer over the owner, and it does four things to keep 
 The focus starts in the content. A content that implements `IModalContent` starts it where it asks, such as the first field
 of a form, and one that does not gets the focus on its default button. A modal with no default button starts with the focus
 on the modal itself, the window or the overlay, because a focused button answers Enter. `OnAccepting` tells the content
-that Enter is about to click the default button, so it brings the enabled state of that button up to date.
+that Enter is about to click the default button, so it brings the enabled state of that button up to date. Every member of
+`IModalContent` has a default (`TryFocusInitial` answers `false` and `OnAccepting` does nothing), so a content implements only
+the members it needs, and a member added after 1.0 arrives with a default too.
 
 ## Change the look
 

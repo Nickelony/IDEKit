@@ -70,6 +70,7 @@ public static class WindowExtensions
 	/// to when it is maximized or minimized.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">Windows did not report the bounds of the window.</exception>
 	/// <remarks>
 	/// A window in the normal state that has no native handle yet gets one, created without showing the window, as
 	/// <see cref="EnsureNativeWindow"/> does.
@@ -99,11 +100,18 @@ public static class WindowExtensions
 	/// The bounds of the window to center this one over, such as the owner of a dialog,
 	/// or <see langword="null"/> to keep the position of <paramref name="wanted"/>.
 	/// </param>
-	/// <returns>The plan the window now follows.</returns>
+	/// <returns>
+	/// The plan the window now follows. Its <see cref="WindowFitPlan.ScreenIndex"/> is the position of the monitor in the
+	/// order in which Windows lists the monitors, which this package does not expose, so a host reads
+	/// <see cref="WindowFitPlan.Bounds"/> and <see cref="WindowFitPlan.WasAdjusted"/> instead.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// Windows did not report the bounds of the window, did not list the monitors, or did not move the window.
+	/// </exception>
 	/// <remarks>
-	/// The minimum size of the window is its <see cref="FrameworkElement.MinWidth"/>
-	/// and <see cref="FrameworkElement.MinHeight"/> in pixels. The window state is not changed: a host that saved
+	/// The minimum size is the <see cref="FrameworkElement.MinWidth"/> and <see cref="FrameworkElement.MinHeight"/> of the
+	/// window, converted from device-independent units to pixels. The window state is not changed: a host that saved
 	/// a maximized window sets <see cref="Window.WindowState"/> after this call. A window that has no native handle yet
 	/// gets one, created without showing the window, as <see cref="EnsureNativeWindow"/> does.
 	/// </remarks>
@@ -194,6 +202,9 @@ public static class WindowExtensions
 	/// stays where it is.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// Windows did not report the bounds of the window, did not list the monitors, or did not move the window.
+	/// </exception>
 	/// <remarks>
 	/// <see cref="WindowStartupLocation.CenterOwner"/> centers with the size the window has before it is shown and misses a
 	/// native owner. A window that learns its size once it is on screen calls this again then.
@@ -214,6 +225,9 @@ public static class WindowExtensions
 	/// <param name="window">The window, whose size is final.</param>
 	/// <returns><see langword="true"/> when the window was centered; <see langword="false"/> when Windows reports no screen.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// Windows did not report the bounds of the window, did not list the monitors, or did not move the window.
+	/// </exception>
 	public static bool TryCenterOnCursorScreen(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);

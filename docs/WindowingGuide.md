@@ -55,7 +55,11 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 | Center over an owner | With `CenterOver` the window centers over those bounds first, and the screen is the one the owner overlaps most. |
 
 - **The plan says whether it changed anything.** `WasAdjusted` is `true` when the bounds differ from the
-  wanted ones, so a host can skip the move when nothing changed.
+  wanted ones, so a host that applies the plan itself, as one with another toolkit does, can skip the move when nothing
+  changed. `FitToScreens` of an adapter has already moved the window when it returns, and its plan tells what it did.
+  `ScreenIndex` counts the screens of the request, so for the Avalonia extension it is the position in
+  `window.Screens.All`, and for the WPF extension it is the order in which Windows lists the monitors, which the package
+  does not expose, so a WPF host reads `Bounds` and `WasAdjusted`.
 - **The fit does not touch the window state.** A host that saved a maximized window stores the bounds it returns to,
   fits them, and then maximizes the window.
 - **A request lists at least one screen.** `Plan` throws `ArgumentException` otherwise, because there is no
@@ -71,7 +75,7 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 | `GetOwnerBounds` | The real bounds of a visible, unminimized owner that is a WPF or a native window | The frame of an owner that is a visible, unminimized `Window` |
 | `TryCenterOverOwner` | Fits the window centered over those bounds, and returns `false` when there is no usable owner | The same |
 | `TryCenterOnCursorScreen`, `SetOwner`, `GetVisibleOwner` | The work area under the mouse cursor, a native `HWND` as the owner, and the visible owner as a native window | None: Avalonia has no cursor position and no foreign owner |
-| Minimum size | The `MinWidth` and `MinHeight` of the window | The same |
+| Minimum size | The `MinWidth` and `MinHeight` of the window, converted from device-independent units to pixels | The same |
 
 - **A WPF host declares per-monitor DPI awareness** in its application manifest, and then the pixels match the
   monitors. A process that is not per-monitor DPI aware gets the scaled coordinates of Windows, which stay
@@ -110,13 +114,16 @@ WindowCloseGate gate = window.AttachCloseGate(
 - **`WindowCloseGateHooks` holds the delegates of one window.** The adapters fill it from the arguments of `AttachCloseGate`; a
   host with another UI framework builds it with its own `Post` and `Close` and calls `WindowCloseGate.Intercept` from its
   closing handler, and cancels the close when `Intercept` returns `true`: the gate intercepted it. `false` means the window
-  closes now. The adapters leave a close that an earlier handler already canceled alone.
+  closes now. The adapters leave a close that an earlier handler already canceled alone. Every hook runs on the UI thread, and
+  the gate never runs two questions at once.
 - **A refusal ends that close.** The window stays open and the next close asks again; `IsClosing` is `false` again.
 - **The end of the system session skips the question when nothing is unsaved.** The system does not wait for an
   asynchronous question, so `isDirty` returning `false` lets the window close at once; with unsaved changes, or
-  without an `isDirty`, the gate still asks, and the window holds up the end of the session until the user
-  answers. A WPF application closes its windows at the end of the session whatever their closing handlers say, so the
-  WPF adapter cancels the end of the session itself while it asks, and the user ends the session again afterwards.
+  without an `isDirty`, the gate still asks, and the window stays open until the user answers. A WPF application closes
+  its windows at the end of the session whatever their closing handlers say, so the WPF adapter cancels the end of the
+  session itself while the question is open, and the user ends the session again afterwards. The WPF
+  adapter watches the end of the session only when a WPF `Application` exists when the gate is attached; a window hosted
+  without one, for example in a WinForms application, gets no session-end handling from the gate.
 - **A session end that skipped the question does not latch the gate.** Another handler can still cancel that session end.
   The closes that the real end of the session raises pass while `isDirty` answers `false`, and a later close of a
   window that turned dirty asks the question. `IsStopped` and `IsClosing` stay `false` until a question or a stop
@@ -144,6 +151,8 @@ until the request is disposed:
 
 - **Wayland and an unknown window system get no mark.** The desktop lets an application ask for none, so
   `IsInForce` is `false` and disposing the request does nothing.
+- **`IsInForce` means the request was made.** On Windows the answer of the flash call says nothing about the call itself, so
+  `true` does not tell that the desktop took the request.
 - **A library or entry point that is missing is not an error.** The request is not in force and the host goes on.
 - **The request runs on the UI thread.** AppKit calls only from the main thread, so the host requests and disposes on
   the thread of its user interface.
@@ -191,6 +200,8 @@ using var synchronizer = new TaskbarProgressSynchronizer(tracker, progress, disp
   and the refresh reads the operations that run then, so a high rate of reports costs one call per turn of the
   dispatcher.
 - **The synchronizer lives on the UI thread.** Disposing it stops the mirroring and clears the progress it showed.
+- **The caller owns the handle.** `TaskbarProgressSynchronizer` never disposes the `TaskbarProgressHandle` that it drives, so the
+  host disposes the handle after the synchronizer.
 
 ## Which processes hold a file
 

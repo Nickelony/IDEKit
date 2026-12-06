@@ -114,8 +114,9 @@ foreach (string path in result.Paths)
   `ArgumentException` for a string whose segments do not pair up, such as one with a trailing separator, and for a pair with
   no name or no pattern, so a typo shows when the options are built and not as a missing entry in the picker. A `null` or
   blank string is no filter.
-- **Two options belong to WPF.** `CheckFileExists` and `OverwritePrompt` apply to the Windows dialogs only, because the
-  Avalonia pickers list existing files and leave the overwrite question to the system.
+- **One option belongs to WPF.** `CheckFileExists` applies to the Windows dialog only, because the Avalonia picker lists
+  existing files only. `OverwritePrompt` reaches the WPF dialog as `OverwritePrompt` and the Avalonia picker as
+  `ShowOverwritePrompt`, which the platform may ignore.
 
 ## Owner
 
@@ -195,7 +196,8 @@ settings that belong to the application, such as the startup location, are the `
 
 - **`ShowDialogAsync` is modal.** The owner stays disabled until the dialog ends, and the call returns a pending task.
 - **`ShowAsync` is a tool window.** It shows a window beside its owner and ignores the presentation, because an overlay would
-  block its owner. `Activate` brings the window forward and `Close` ends it.
+  block its owner. `Activate` brings the window forward and `Close` ends it. It is not the `ShowAsync` of `ModalPresenter`,
+  which shows a modal and returns at once with the task of its session (see the [modal guide](ModalGuide.md)).
 - **A WPF call site that cannot await has `ShowDialog`.** It is a method of the WPF `DialogService` and not of
   `IDialogService`. It shows the dialog in a window, runs a nested message loop on the thread of the caller until the dialog
   ends, and returns the result after `OnClosed()`. An overlay returns at once and cannot block, so the call throws
@@ -226,6 +228,13 @@ A call names the view model that opens the dialog, and the owner of the dialog i
 view model, so a docked panel finds its window and a dialog that another dialog opens finds the window of the first.
 A view model that no tree holds, or `null`, gets the active window. A host passes its own `IDialogOwnerResolver<TOwner>` to the
 service, such as one that keeps the window of each project of a studio.
+
+A host whose owner is a window with no view model behind it, such as a WPF window that a Windows Forms application opens
+and whose content has no view model, passes a `DialogWindowOwner` that wraps the window (in Avalonia, the window or top
+level) where a view model goes, and `DialogOwnerResolver` answers that window with no search. A host keeps one carrier for a
+window, because the service tells owners by reference, and a resolver of its own recognizes the carrier itself. A view that a
+Windows Forms form hosts through `ElementHost` has no WPF window to wrap, because a `Window` cannot be hosted; the next
+paragraph names the native owner for that case.
 
 A WPF dialog inside a host built on WinForms or Win32 can be owned by a native window instead. `DialogOptions.NativeOwner`
 names that window, as a `NativeWindow`, for one dialog, and the `NativeOwner` of the `Modal` options of the service names it for

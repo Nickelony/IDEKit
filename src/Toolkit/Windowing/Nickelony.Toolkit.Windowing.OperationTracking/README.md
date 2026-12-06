@@ -32,6 +32,7 @@ import.Complete();      // and then no progress
 
 - **The button shows the mean of the known fractions.** Operations that report no fraction do not count, and the button shows the indeterminate bar while operations run and none reports one.
 - **A failed or canceled operation leaves no mark.** The button clears when the last running operation ends, whatever the outcome.
+- **The caller owns the taskbar handle.** Dispose it after the synchronizer; disposing the synchronizer clears the progress and never disposes the handle.
 - **Changes that arrive together share one update.** Create and dispose the synchronizer on the UI thread, with the dispatcher of that thread.
 
 The [windowing guide](https://github.com/Nickelony/Toolkit/blob/main/docs/WindowingGuide.md#showing-progress-on-the-taskbar) owns the states and the rule for several operations.

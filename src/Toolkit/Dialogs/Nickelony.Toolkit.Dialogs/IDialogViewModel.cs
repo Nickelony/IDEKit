@@ -64,6 +64,12 @@ public interface IDialogViewModel : INotifyPropertyChanged
 	/// <remarks>
 	/// The call runs on the UI thread, and the dialog is never asked once it ended. A close that the view model requests with
 	/// a result, a call of <see cref="IDialogService.Close"/> and an owner that closes do not ask.
+	/// <para>
+	/// The call is the close attempt, so an implementation may act on it, and a caller that is not the service must not
+	/// make it only to learn the answer: while it is busy, <see cref="DialogViewModelBase{TResult}"/> cancels its busy work
+	/// and answers <see langword="false"/> through this member. A caller that only wants the answer reads the public
+	/// <see cref="DialogViewModelBase{TResult}.CanClose"/> of the base, which changes nothing.
+	/// </para>
 	/// </remarks>
 	bool CanClose() => true;
 
@@ -87,6 +93,10 @@ public interface IDialogViewModel<TResult> : IDialogViewModel
 	/// Raised when the view model asks the service to close its dialog with a result; the service ends the dialog and
 	/// returns the result from the call that showed it.
 	/// </summary>
+	/// <remarks>
+	/// The view model raises the event on the thread that calls it, and the dialog service accepts the request from any
+	/// thread, because the session of the dialog is thread-safe and the presenter marshals the close to the UI thread.
+	/// </remarks>
 	event EventHandler<CloseRequestedEventArgs<TResult>>? CloseRequested;
 
 	/// <summary>

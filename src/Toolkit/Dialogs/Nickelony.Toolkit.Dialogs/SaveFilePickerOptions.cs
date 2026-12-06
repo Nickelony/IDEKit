@@ -38,8 +38,9 @@ public sealed record SaveFilePickerOptions
 	public string? DefaultExtension { get; init; }
 
 	/// <summary>
-	/// Whether the picker asks before it accepts the name of a file that exists, which applies to WPF only because the
-	/// Avalonia picker leaves the question to the system; defaults to <see langword="true"/>.
+	/// Whether the picker asks before it accepts the name of a file that exists; defaults to <see langword="true"/>. The
+	/// option reaches the WPF dialog as its <c>OverwritePrompt</c> and the Avalonia picker as its
+	/// <c>ShowOverwritePrompt</c>, which the platform may ignore.
 	/// </summary>
 	public bool OverwritePrompt { get; init; } = true;
 }

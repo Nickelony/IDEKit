@@ -30,7 +30,8 @@ public enum ModalPresentationMode
 	/// </summary>
 	/// <remarks>
 	/// The modal answers through the asynchronous call only, because a blocking call cannot run a modal loop
-	/// over an overlay.
+	/// over an overlay. An overlay with no owner, or with an owner that has no adorner or overlay layer, shows a window
+	/// instead.
 	/// </remarks>
 	Overlay = 2,
 }

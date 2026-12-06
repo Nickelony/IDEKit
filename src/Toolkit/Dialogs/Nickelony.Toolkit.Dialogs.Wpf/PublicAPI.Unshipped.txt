@@ -48,6 +48,9 @@ Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator.IsFramed(System.Type! viewModelT
 Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator.Locate(object! viewModel) -> object!
 Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator.Register<TViewModel, TView>(bool framed = true) -> Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator!
 Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator.Register<TViewModel>(System.Func<object!>! factory, bool framed = true) -> Nickelony.Toolkit.Dialogs.Wpf.DialogViewLocator!
+Nickelony.Toolkit.Dialogs.Wpf.DialogWindowOwner
+Nickelony.Toolkit.Dialogs.Wpf.DialogWindowOwner.DialogWindowOwner(System.Windows.Window! window) -> void
+Nickelony.Toolkit.Dialogs.Wpf.DialogWindowOwner.Window.get -> System.Windows.Window!
 Nickelony.Toolkit.Dialogs.Wpf.DialogsResourceKeys
 override Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.OnApplyTemplate() -> void
 override Nickelony.Toolkit.Dialogs.Wpf.DialogServiceOptions.Equals(object? obj) -> bool

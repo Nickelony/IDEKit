@@ -240,7 +240,7 @@ public sealed partial class PublicSurfaceGuardTests
 	}
 
 	/// <summary>
-	/// The public types a project declares at the top level of a file
+	/// The public types and delegates a project declares at the top level of a file
 	/// under its own symbols, once each, with the extension methods of all their parts. A block of another engine's
 	/// symbol declares no type of this project.
 	/// </summary>
@@ -252,12 +252,12 @@ public sealed partial class PublicSurfaceGuardTests
 		{
 			SyntaxTree tree = RepositoryModel.Source(path).Tree([.. project.DefineConstants]);
 
-			foreach (BaseTypeDeclarationSyntax type in tree.GetRoot().DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
+			foreach (MemberDeclarationSyntax type in TypeDeclarations(tree.GetRoot()))
 			{
 				if (type.Parent is not BaseNamespaceDeclarationSyntax @namespace || !type.Modifiers.Any(SyntaxKind.PublicKeyword))
 					continue;
 
-				string name = type.Identifier.ValueText;
+				string name = DeclaredName(type);
 				string key = $"{@namespace.Name}.{name}";
 
 				if (types.TryGetValue(key, out PublicType? existing))
@@ -270,8 +270,21 @@ public sealed partial class PublicSurfaceGuardTests
 		return [.. types.Values];
 	}
 
+	/// <summary>The types and the delegates that a tree declares, at any depth.</summary>
+	private static IEnumerable<MemberDeclarationSyntax> TypeDeclarations(SyntaxNode root) =>
+		root.DescendantNodes().OfType<MemberDeclarationSyntax>().Where(node => node is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax);
+
+	/// <summary>The name of a type or a delegate that a file declares.</summary>
+	private static string DeclaredName(MemberDeclarationSyntax declaration) =>
+		declaration switch
+		{
+			BaseTypeDeclarationSyntax type => type.Identifier.ValueText,
+			DelegateDeclarationSyntax @delegate => @delegate.Identifier.ValueText,
+			_ => throw new ArgumentException("The declaration is neither a type nor a delegate.", nameof(declaration)),
+		};
+
 	/// <summary>The names of the extension methods that a static class declares, or none for any other type.</summary>
-	private static HashSet<string> ExtensionMethodNames(BaseTypeDeclarationSyntax type)
+	private static HashSet<string> ExtensionMethodNames(MemberDeclarationSyntax type)
 	{
 		if (type is not ClassDeclarationSyntax declaration || !declaration.Modifiers.Any(SyntaxKind.StaticKeyword))
 			return [];
@@ -307,7 +320,7 @@ public sealed partial class PublicSurfaceGuardTests
 				);
 
 				HashSet<string> declared = new(
-					root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>().Select(type => type.Identifier.ValueText),
+					TypeDeclarations(root).Select(DeclaredName),
 					StringComparer.Ordinal
 				);
 

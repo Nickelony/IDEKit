@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.Modal;
 
 /// <summary>How a modal ended.</summary>
+/// <remarks>
+/// The enum can grow as the package learns another way for a modal to end, so a host that switches over it keeps a
+/// default branch.
+/// </remarks>
 public enum ModalOutcome
 {
 	/// <summary>The modal has not ended, so it has no outcome yet.</summary>

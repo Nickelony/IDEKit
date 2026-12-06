@@ -12,16 +12,22 @@ public static class WindowCloseGateExtensions
 	/// and closing it again once they ran.
 	/// </summary>
 	/// <param name="window">The window.</param>
-	/// <param name="confirmAsync">Asks whether the window may close; <see langword="false"/> keeps it open.</param>
-	/// <param name="stopAsync">Stops what the window hosts once the question was agreed, or <see langword="null"/> for nothing.</param>
+	/// <param name="confirmAsync">
+	/// Asks whether the window may close; <see langword="false"/> keeps it open. Runs on the UI thread, and the gate never
+	/// runs two questions at once.
+	/// </param>
+	/// <param name="stopAsync">
+	/// Stops what the window hosts once the question was agreed, or <see langword="null"/> for nothing. Runs on the UI
+	/// thread.
+	/// </param>
 	/// <param name="isDirty">
 	/// Answers whether the window has unsaved changes, so that the end of the operating system session skips the question
-	/// when it has none; <see langword="null"/> counts as <see langword="true"/>. A hook that throws counts as dirty, and the
-	/// fault goes to <paramref name="reportFault"/>.
+	/// when it has none; <see langword="null"/> counts as <see langword="true"/>. Runs on the UI thread. A hook that throws
+	/// counts as dirty, and the fault goes to <paramref name="reportFault"/>.
 	/// </param>
 	/// <param name="reportFault">
 	/// Receives a failure of the question, the stop, the dirty check, or the post or the run of the final close, or
-	/// <see langword="null"/> to ignore it.
+	/// <see langword="null"/> to ignore it. Runs on the UI thread.
 	/// </param>
 	/// <returns>The gate, for a host that closes the window itself through <see cref="WindowCloseGate.Finish"/>.</returns>
 	/// <exception cref="ArgumentNullException">

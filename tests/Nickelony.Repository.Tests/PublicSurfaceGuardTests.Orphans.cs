@@ -1524,6 +1524,41 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.Docking.AvalonDock.Wpf: DockedPanelRelationKind",
 			"scenario: A host stacks one panel below another in the same column, or makes it a tab of the pane of another panel, without writing the layout text of AvalonDock (DockingGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Controllers: CompletionItemFilter",
+			"scenario: A host that ranks the items of its own provider hands the completion session kernel a filter in place of the default one (EditorLanguageFeaturesCompletionPopupGuide)."
+		),
+
+		(
+			"CodeKit.LanguageFeatures.Controllers: CompletionWordLocator",
+			"scenario: A host whose language has another word rule hands the completion session kernel its own locator (EditorLanguageFeaturesCompletionPopupGuide)."
+		),
+
+		(
+			"CodeKit.Markdown.Avalonia: CodeBlockHighlightingInstaller",
+			"scenario: A host installs its own highlighting in the editor of a fenced code block through the callback it passes to the renderer (MarkdownGuide)."
+		),
+
+		(
+			"CodeKit.Markdown.Wpf: CodeBlockHighlightingInstaller",
+			"scenario: A host installs its own highlighting in the editor of a fenced code block through the callback it passes to the renderer (MarkdownGuide)."
+		),
+
+		(
+			"Toolkit.EditorGroups: EditorTabRestorer",
+			"scenario: A host that restores a saved layout answers, for each saved tab, whether to keep it and with which object (DockingLayoutDesign)."
+		),
+
+		(
+			"Toolkit.Dialogs.Avalonia: DialogWindowOwner",
+			"scenario: A host whose owner is a top level with no view model behind it passes this carrier where a view model goes (DialogsGuide)."
+		),
+
+		(
+			"Toolkit.Dialogs.Wpf: DialogWindowOwner",
+			"scenario: A host whose owner is a WPF window with no view model behind it, such as a window that a WinForms application opens, passes this carrier where a view model goes (DialogsGuide)."
 		)
 	);
 }

@@ -109,7 +109,9 @@ public static partial class MessageBoxPresenter
 	/// A token that closes the box when it is canceled, and then the task throws <see cref="OperationCanceledException"/>.
 	/// </param>
 	/// <returns>
-	/// The outcome of the button the user chose, or of the cancel button when the box closed without a choice.
+	/// The outcome of the button the user chose. When the box closes without a choice, the outcome of the button with the
+	/// cancel role, or <see cref="MessageBoxOutcome.None"/> when the set has none, as for the Yes and No set and the Abort,
+	/// Retry and Ignore set.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
@@ -205,7 +207,11 @@ public static partial class MessageBoxPresenter
 	}
 
 	/// <summary>Shows a message box with the host's own buttons and a control of the host below its message.</summary>
-	/// <typeparam name="TOutcome">The outcome type of the host's buttons.</typeparam>
+	/// <typeparam name="TOutcome">
+	/// The outcome type of the host's buttons. A box that closes without a choice answers <see langword="default"/> when no
+	/// button has the cancel role, so a host enum whose zero member is a real answer, such as <c>Save</c>, gives one button
+	/// the cancel role.
+	/// </typeparam>
 	/// <param name="owner">
 	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.
 	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in it.
@@ -224,7 +230,8 @@ public static partial class MessageBoxPresenter
 	/// A token that closes the box when it is canceled, and then the task throws <see cref="OperationCanceledException"/>.
 	/// </param>
 	/// <returns>
-	/// The outcome of the button the user chose, or of the cancel button when the box closed without a choice.
+	/// The outcome of the button the user chose. When the box closes without a choice, the outcome of the button with the
+	/// cancel role, or <see langword="default"/> of <typeparamref name="TOutcome"/> when none has it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.

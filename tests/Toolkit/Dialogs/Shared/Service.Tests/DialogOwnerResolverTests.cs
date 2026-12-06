@@ -141,5 +141,50 @@ public sealed class DialogOwnerResolverTests
 	}
 
 	[TestMethod]
+	public void AWindowOwnerCarrier_ResolvesItsWindow_WithNoSearch()
+	{
+		Window window = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			var resolver = new DialogOwnerResolver(() => []);
+
+			Assert.AreSame(window, resolver.Resolve(new DialogWindowOwner(window)));
+			Assert.IsNull(resolver.Resolve(new TestDialogViewModel()), "A view model that is no carrier still needs a window that holds it.");
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	[TestMethod]
+	public void TheDialog_OfAWindowOwnerCarrier_ShowsInTheWindowOfTheCarrier_AndCloseAllEndsItByTheSameCarrier()
+	{
+		Window owner = DialogTestHelpers.ShowOwner();
+
+		try
+		{
+			var carrier = new DialogWindowOwner(owner);
+			var locator = new DialogViewLocator().Register<StubDialogViewModel>(() => new TestDialogView());
+			var service = new DialogService(locator, new DialogOwnerResolver(() => []));
+			var dialog = new StubDialogViewModel();
+
+			Task<int> result = service.ShowDialogAsync(carrier, dialog, DialogOptions.Default with { Presentation = ModalPresentationMode.Overlay });
+
+			Assert.HasCount(1, DialogTestHelpers.FramesIn(owner), "The dialog shows in the window that the carrier wraps.");
+			Assert.AreEqual(1, service.CloseAll(carrier));
+			Assert.AreEqual(dialog.DismissedResult, DialogTestHelpers.Await(result));
+		}
+		finally
+		{
+			owner.Close();
+		}
+	}
+
+	[TestMethod]
+	public void AWindowOwnerCarrier_RejectsNull() => Assert.ThrowsExactly<ArgumentNullException>(() => new DialogWindowOwner(null!));
+
+	[TestMethod]
 	public void TheResolver_RejectsNull() => Assert.ThrowsExactly<ArgumentNullException>(() => new DialogOwnerResolver().Resolve(null!));
 }

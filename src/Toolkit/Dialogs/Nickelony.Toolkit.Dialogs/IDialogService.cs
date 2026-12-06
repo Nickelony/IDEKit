@@ -101,17 +101,32 @@ public interface IDialogService
 	/// <param name="owner">The view model that opens the picker, or <see langword="null"/> for the active window.</param>
 	/// <param name="options">What the picker starts with, or <see langword="null"/> for <see cref="OpenFilePickerOptions.Default"/>.</param>
 	/// <returns>The selected paths, or <see cref="PickerResult.Canceled"/> when the user canceled.</returns>
+	/// <exception cref="InvalidOperationException">The application has no window or top level to show the picker over (Avalonia).</exception>
+	/// <remarks>
+	/// A selected item that has no local path is dropped, so an accepted pick with none local reads as
+	/// <see cref="PickerResult.Canceled"/> on Avalonia.
+	/// </remarks>
 	Task<PickerResult> PickOpenFilesAsync(INotifyPropertyChanged? owner, OpenFilePickerOptions? options = null);
 
 	/// <summary>Shows the picker of the system that names a file to write.</summary>
 	/// <param name="owner">The view model that opens the picker, or <see langword="null"/> for the active window.</param>
 	/// <param name="options">What the picker starts with, or <see langword="null"/> for <see cref="SaveFilePickerOptions.Default"/>.</param>
 	/// <returns>The path of the file, or <see cref="PickerResult.Canceled"/> when the user canceled.</returns>
+	/// <exception cref="InvalidOperationException">The application has no window or top level to show the picker over (Avalonia).</exception>
+	/// <remarks>
+	/// A selected file that has no local path is dropped, so an accepted pick with none local reads as
+	/// <see cref="PickerResult.Canceled"/> on Avalonia.
+	/// </remarks>
 	Task<PickerResult> PickSaveFileAsync(INotifyPropertyChanged? owner, SaveFilePickerOptions? options = null);
 
 	/// <summary>Shows the picker of the system that selects a folder.</summary>
 	/// <param name="owner">The view model that opens the picker, or <see langword="null"/> for the active window.</param>
 	/// <param name="options">What the picker starts with, or <see langword="null"/> for <see cref="FolderPickerOptions.Default"/>.</param>
 	/// <returns>The path of the folder, or <see cref="PickerResult.Canceled"/> when the user canceled.</returns>
+	/// <exception cref="InvalidOperationException">The application has no window or top level to show the picker over (Avalonia).</exception>
+	/// <remarks>
+	/// A selected folder that has no local path is dropped, so an accepted pick with none local reads as
+	/// <see cref="PickerResult.Canceled"/> on Avalonia.
+	/// </remarks>
 	Task<PickerResult> PickFolderAsync(INotifyPropertyChanged? owner, FolderPickerOptions? options = null);
 }

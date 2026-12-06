@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -579,6 +580,9 @@ public sealed partial class MessageBoxContent : TemplatedControl
 		PseudoClasses.Set(":information", Icon == MessageBoxIcon.Information);
 	}
 
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new MessageBoxContentAutomationPeer(this);
+
 	// The key of the content is a style class of every button, and the key of one button adds its own space-separated classes.
 	private static void ApplyButtonStyle(Button button, string? styleKey)
 	{
@@ -590,4 +594,20 @@ public sealed partial class MessageBoxContent : TemplatedControl
 
 	/// <summary>Raises the click of a button the way a press would.</summary>
 	internal static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+	// The box is a pane that holds a message, an input of the host and buttons, which the visual tree exposes as its children, and it is
+	// named by its message when that is text, unless the host named it.
+	private sealed class MessageBoxContentAutomationPeer(MessageBoxContent owner) : ControlAutomationPeer(owner)
+	{
+		protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
+
+		protected override string GetClassNameCore() => nameof(MessageBoxContent);
+
+		protected override string? GetNameCore()
+		{
+			string? name = base.GetNameCore();
+
+			return !string.IsNullOrEmpty(name) ? name : ((MessageBoxContent)Owner).Message as string;
+		}
+	}
 }
