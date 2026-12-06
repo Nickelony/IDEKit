@@ -2,7 +2,7 @@ namespace Nickelony.Toolkit.FileAssociation.Tests;
 
 /// <summary>Covers how the program of an open command is found on <c>PATH</c> and compared with an executable.</summary>
 [TestClass]
-public sealed class AssociatedProgramTests
+public sealed class AssociatedProgramMatcherTests
 {
 	private static readonly string s_firstFolder = Path.Combine(Path.GetTempPath(), "first");
 	private static readonly string s_secondFolder = Path.Combine(Path.GetTempPath(), "second");
@@ -15,7 +15,7 @@ public sealed class AssociatedProgramTests
 		string expected = Path.Combine(s_firstFolder, "code");
 		string other = Path.Combine(s_secondFolder, "code");
 
-		string? found = AssociatedProgram.FindOnPath(
+		string? found = AssociatedProgramMatcher.FindOnPath(
 			"code",
 			PathOf(s_firstFolder, s_secondFolder),
 			pathExtensions: null,
@@ -27,11 +27,27 @@ public sealed class AssociatedProgramTests
 	}
 
 	[TestMethod]
+	public void FindOnPath_APathWithRelativeFolders_SkipsThemWhateverTheWorkingDirectoryHolds()
+	{
+		string expected = Path.Combine(s_secondFolder, "code");
+
+		string? found = AssociatedProgramMatcher.FindOnPath(
+			"code",
+			PathOf(".", "bin", s_secondFolder),
+			pathExtensions: null,
+			isWindows: false,
+			fileExists: candidate => candidate == expected || candidate == Path.Combine(".", "code") || candidate == Path.Combine("bin", "code")
+		);
+
+		Assert.AreEqual(expected, found);
+	}
+
+	[TestMethod]
 	public void FindOnPath_APathWithEmptyEntries_SkipsThem()
 	{
 		string expected = Path.Combine(s_secondFolder, "code");
 
-		string? found = AssociatedProgram.FindOnPath(
+		string? found = AssociatedProgramMatcher.FindOnPath(
 			"code",
 			$"{Path.PathSeparator}{Path.PathSeparator}{s_secondFolder}",
 			pathExtensions: null,
@@ -45,9 +61,9 @@ public sealed class AssociatedProgramTests
 	[TestMethod]
 	public void FindOnPath_NoFolderHoldsTheProgram_ReturnsNull()
 	{
-		Assert.IsNull(AssociatedProgram.FindOnPath("code", PathOf(s_firstFolder), null, isWindows: false, static _ => false));
-		Assert.IsNull(AssociatedProgram.FindOnPath("code", path: null, null, isWindows: false, static _ => true));
-		Assert.IsNull(AssociatedProgram.FindOnPath("code", path: string.Empty, null, isWindows: false, static _ => true));
+		Assert.IsNull(AssociatedProgramMatcher.FindOnPath("code", PathOf(s_firstFolder), null, isWindows: false, static _ => false));
+		Assert.IsNull(AssociatedProgramMatcher.FindOnPath("code", path: null, null, isWindows: false, static _ => true));
+		Assert.IsNull(AssociatedProgramMatcher.FindOnPath("code", path: string.Empty, null, isWindows: false, static _ => true));
 	}
 
 	[TestMethod]
@@ -56,8 +72,8 @@ public sealed class AssociatedProgramTests
 		string bare = Path.Combine(s_firstFolder, "code");
 		string withExtension = bare + ".cmd";
 
-		Assert.AreEqual(bare, AssociatedProgram.FindOnPath("code", PathOf(s_firstFolder), ".cmd", true, candidate => candidate == bare || candidate == withExtension));
-		Assert.AreEqual(withExtension, AssociatedProgram.FindOnPath("code", PathOf(s_firstFolder), ".exe;.cmd", true, candidate => candidate == withExtension));
+		Assert.AreEqual(bare, AssociatedProgramMatcher.FindOnPath("code", PathOf(s_firstFolder), ".cmd", true, candidate => candidate == bare || candidate == withExtension));
+		Assert.AreEqual(withExtension, AssociatedProgramMatcher.FindOnPath("code", PathOf(s_firstFolder), ".exe;.cmd", true, candidate => candidate == withExtension));
 	}
 
 	[TestMethod]
@@ -65,7 +81,7 @@ public sealed class AssociatedProgramTests
 	{
 		string expected = Path.Combine(s_secondFolder, "code") + ".EXE";
 
-		string? found = AssociatedProgram.FindOnPath("code", PathOf(s_firstFolder, s_secondFolder), null, isWindows: true, candidate => candidate == expected);
+		string? found = AssociatedProgramMatcher.FindOnPath("code", PathOf(s_firstFolder, s_secondFolder), null, isWindows: true, candidate => candidate == expected);
 
 		Assert.AreEqual(expected, found);
 	}
@@ -75,7 +91,7 @@ public sealed class AssociatedProgramTests
 	{
 		string withExtension = Path.Combine(s_firstFolder, "code") + ".cmd";
 
-		Assert.IsNull(AssociatedProgram.FindOnPath("code", PathOf(s_firstFolder), ".cmd", isWindows: false, candidate => candidate == withExtension));
+		Assert.IsNull(AssociatedProgramMatcher.FindOnPath("code", PathOf(s_firstFolder), ".cmd", isWindows: false, candidate => candidate == withExtension));
 	}
 
 	[TestMethod]
@@ -90,8 +106,8 @@ public sealed class AssociatedProgramTests
 			return null;
 		}
 
-		Assert.IsTrue(AssociatedProgram.Matches(program, Path.Combine(s_firstFolder, "app", "..", "app", "tool.exe"), Lookup, StringComparison.Ordinal));
-		Assert.IsFalse(AssociatedProgram.Matches(program, Path.Combine(s_secondFolder, "app", "tool.exe"), Lookup, StringComparison.Ordinal));
+		Assert.IsTrue(AssociatedProgramMatcher.Matches(program, Path.Combine(s_firstFolder, "app", "..", "app", "tool.exe"), Lookup, StringComparison.Ordinal));
+		Assert.IsFalse(AssociatedProgramMatcher.Matches(program, Path.Combine(s_secondFolder, "app", "tool.exe"), Lookup, StringComparison.Ordinal));
 		Assert.AreEqual(0, lookups);
 	}
 
@@ -102,15 +118,15 @@ public sealed class AssociatedProgramTests
 
 		string? Lookup(string name) => name == "code" ? resolved : null;
 
-		Assert.IsTrue(AssociatedProgram.Matches("code", resolved, Lookup, StringComparison.Ordinal));
-		Assert.IsFalse(AssociatedProgram.Matches("code", Path.Combine(s_secondFolder, "code"), Lookup, StringComparison.Ordinal), "The same file name in another folder is another program.");
+		Assert.IsTrue(AssociatedProgramMatcher.Matches("code", resolved, Lookup, StringComparison.Ordinal));
+		Assert.IsFalse(AssociatedProgramMatcher.Matches("code", Path.Combine(s_secondFolder, "code"), Lookup, StringComparison.Ordinal), "The same file name in another folder is another program.");
 	}
 
 	[TestMethod]
 	public void Matches_ABareNameThatPathDoesNotHold_ComparesTheFileNames()
 	{
-		Assert.IsTrue(AssociatedProgram.Matches("code", Path.Combine(s_secondFolder, "code"), static _ => null, StringComparison.Ordinal));
-		Assert.IsFalse(AssociatedProgram.Matches("code", Path.Combine(s_secondFolder, "other"), static _ => null, StringComparison.Ordinal));
+		Assert.IsTrue(AssociatedProgramMatcher.Matches("code", Path.Combine(s_secondFolder, "code"), static _ => null, StringComparison.Ordinal));
+		Assert.IsFalse(AssociatedProgramMatcher.Matches("code", Path.Combine(s_secondFolder, "other"), static _ => null, StringComparison.Ordinal));
 	}
 
 	[TestMethod]
@@ -126,7 +142,7 @@ public sealed class AssociatedProgramTests
 
 		string relative = Path.Combine("bin", "code");
 
-		Assert.IsTrue(AssociatedProgram.Matches(relative, Path.Combine(s_secondFolder, "code"), Lookup, StringComparison.Ordinal));
+		Assert.IsTrue(AssociatedProgramMatcher.Matches(relative, Path.Combine(s_secondFolder, "code"), Lookup, StringComparison.Ordinal));
 		Assert.AreEqual(0, lookups);
 	}
 
@@ -135,7 +151,7 @@ public sealed class AssociatedProgramTests
 	{
 		string executable = Path.Combine(s_secondFolder, "CODE");
 
-		Assert.IsTrue(AssociatedProgram.Matches("code", executable, static _ => null, StringComparison.OrdinalIgnoreCase));
-		Assert.IsFalse(AssociatedProgram.Matches("code", executable, static _ => null, StringComparison.Ordinal));
+		Assert.IsTrue(AssociatedProgramMatcher.Matches("code", executable, static _ => null, StringComparison.OrdinalIgnoreCase));
+		Assert.IsFalse(AssociatedProgramMatcher.Matches("code", executable, static _ => null, StringComparison.Ordinal));
 	}
 }

@@ -26,8 +26,6 @@ public sealed class VocabularyGuardTests
 
 			.. Nouns("The recycle bin of Windows, named as the system names it, which no table word names.", "Bin"),
 
-			.. Nouns("The program that the shell associates with a file type, named as the shell names it, which no table word names.", "Program"),
-
 			.. Nouns("The characters that end a line of text, named as text files name them, which no table word names.", "Terminator"),
 
 			.. Nouns(

@@ -22,7 +22,7 @@ internal static class ShellRecycleBinInterop
 
 	/// <summary>Moves an existing file or folder to the recycle bin, on the calling thread, which has to be a single-threaded apartment.</summary>
 	/// <param name="path">The full path of the item.</param>
-	/// <returns>How the move ended, which <see cref="RecycleClassifier"/> derives from what the shell reported.</returns>
+	/// <returns>How the move ended, which <see cref="RecycleResult.FromShellReport"/> derives from what the shell reported.</returns>
 	/// <exception cref="COMException">The shell raised an error before it could start the operation.</exception>
 	internal static RecycleResult MoveToRecycleBin(string path)
 	{
@@ -65,7 +65,7 @@ internal static class ShellRecycleBinInterop
 			_ = Marshal.ReleaseComObject(operation);
 		}
 
-		return RecycleClassifier.Classify(
+		return RecycleResult.FromShellReport(
 			path,
 			wouldDeletePermanently,
 			error,

@@ -2,15 +2,15 @@ namespace Nickelony.Toolkit.RecycleBin.Tests;
 
 /// <summary>
 /// Covers how what the shell reports about a delete becomes the outcome of the send, on every system, because the
-/// classification reads no shell.
+/// conversion reads no shell.
 /// </summary>
 [TestClass]
-public sealed class RecycleClassifierTests
+public sealed class RecycleResultTests
 {
 	private const string ItemPath = @"C:\data\item.txt";
 	private const string BinPath = @"C:\$Recycle.Bin\S-1-5-21-1\$R1A2B3C.txt";
 
-	private static RecycleResult Classify(
+	private static RecycleResult Report(
 		bool wouldDeletePermanently = false,
 		int error = 0,
 		bool aborted = false,
@@ -20,7 +20,7 @@ public sealed class RecycleClassifierTests
 		Exception? locationFailure = null
 	)
 	{
-		return RecycleClassifier.Classify(
+		return RecycleResult.FromShellReport(
 			ItemPath,
 			wouldDeletePermanently,
 			error,
@@ -33,9 +33,9 @@ public sealed class RecycleClassifierTests
 	}
 
 	[TestMethod]
-	public void Classify_AnItemThatLeftItsPlaceForTheBin_IsRecycledWithItsPlaceAndNoFailure()
+	public void FromShellReport_AnItemThatLeftItsPlaceForTheBin_IsRecycledWithItsPlaceAndNoFailure()
 	{
-		RecycleResult result = Classify();
+		RecycleResult result = Report();
 
 		Assert.AreEqual(RecycleOutcome.Recycled, result.Outcome);
 		Assert.AreEqual(BinPath, result.RecycledPath);
@@ -43,9 +43,9 @@ public sealed class RecycleClassifierTests
 	}
 
 	[TestMethod]
-	public void Classify_AShellThatWouldDeleteForGood_IsRefusedWithAFailureThatNamesTheItem()
+	public void FromShellReport_AShellThatWouldDeleteForGood_IsRefusedWithAFailureThatNamesTheItem()
 	{
-		RecycleResult result = Classify(wouldDeletePermanently: true, recycledPath: null);
+		RecycleResult result = Report(wouldDeletePermanently: true, recycledPath: null);
 
 		Assert.AreEqual(RecycleOutcome.Refused, result.Outcome);
 		Assert.IsNull(result.RecycledPath);
@@ -54,17 +54,17 @@ public sealed class RecycleClassifierTests
 	}
 
 	[TestMethod]
-	public void Classify_ARefusalWinsOverAnErrorCodeThatItCaused()
+	public void FromShellReport_ARefusalWinsOverAnErrorCodeThatItCaused()
 	{
-		RecycleResult result = Classify(wouldDeletePermanently: true, error: unchecked((int)0x80004004), aborted: true, recycledPath: null);
+		RecycleResult result = Report(wouldDeletePermanently: true, error: unchecked((int)0x80004004), aborted: true, recycledPath: null);
 
 		Assert.AreEqual(RecycleOutcome.Refused, result.Outcome);
 	}
 
 	[TestMethod]
-	public void Classify_ANegativeErrorCode_IsFailedAndKeepsTheErrorOfTheShell()
+	public void FromShellReport_ANegativeErrorCode_IsFailedAndKeepsTheErrorOfTheShell()
 	{
-		RecycleResult result = Classify(error: unchecked((int)0x80070005), recycledPath: null);
+		RecycleResult result = Report(error: unchecked((int)0x80070005), recycledPath: null);
 
 		Assert.AreEqual(RecycleOutcome.Failed, result.Outcome);
 		Assert.IsNull(result.RecycledPath);
@@ -74,18 +74,18 @@ public sealed class RecycleClassifierTests
 	}
 
 	[TestMethod]
-	public void Classify_AnAbortedOperation_IsFailedWithNoInnerError()
+	public void FromShellReport_AnAbortedOperation_IsFailedWithNoInnerError()
 	{
-		RecycleResult result = Classify(aborted: true, recycledPath: null);
+		RecycleResult result = Report(aborted: true, recycledPath: null);
 
 		Assert.AreEqual(RecycleOutcome.Failed, result.Outcome);
 		Assert.IsNull(result.Failure?.InnerException);
 	}
 
 	[TestMethod]
-	public void Classify_AnItemThatIsStillInItsPlace_IsFailedWhateverThePlaceInTheBinSays()
+	public void FromShellReport_AnItemThatIsStillInItsPlace_IsFailedWhateverThePlaceInTheBinSays()
 	{
-		RecycleResult result = Classify(isStillThere: true);
+		RecycleResult result = Report(isStillThere: true);
 
 		Assert.AreEqual(RecycleOutcome.Failed, result.Outcome);
 		Assert.IsNull(result.RecycledPath);
@@ -93,9 +93,9 @@ public sealed class RecycleClassifierTests
 	}
 
 	[TestMethod]
-	public void Classify_AnItemThatLeftWithoutAPlaceThatTheShellReportedAsDeleted_IsLocationUnknownAndSaysItMayBeDeleted()
+	public void FromShellReport_AnItemThatLeftWithoutAPlaceThatTheShellReportedAsDeleted_IsLocationUnknownAndSaysItMayBeDeleted()
 	{
-		RecycleResult result = Classify(recycledPath: null, reportedDeletedWithoutLocation: true);
+		RecycleResult result = Report(recycledPath: null, reportedDeletedWithoutLocation: true);
 
 		Assert.AreEqual(RecycleOutcome.LocationUnknown, result.Outcome);
 		Assert.IsNull(result.RecycledPath);
@@ -103,11 +103,11 @@ public sealed class RecycleClassifierTests
 	}
 
 	[TestMethod]
-	public void Classify_AnItemThatLeftWithAPlaceThatCannotBeRead_IsLocationUnknownAndKeepsWhyTheReadFailed()
+	public void FromShellReport_AnItemThatLeftWithAPlaceThatCannotBeRead_IsLocationUnknownAndKeepsWhyTheReadFailed()
 	{
 		var readFailure = new IOException("The shell could not name the recycled item.");
 
-		RecycleResult result = Classify(recycledPath: null, locationFailure: readFailure);
+		RecycleResult result = Report(recycledPath: null, locationFailure: readFailure);
 
 		Assert.AreEqual(RecycleOutcome.LocationUnknown, result.Outcome);
 		Assert.IsNull(result.RecycledPath);
@@ -116,9 +116,9 @@ public sealed class RecycleClassifierTests
 	}
 
 	[TestMethod]
-	public void Classify_APlaceThatIsEmpty_IsNoPlace()
+	public void FromShellReport_APlaceThatIsEmpty_IsNoPlace()
 	{
-		RecycleResult result = Classify(recycledPath: string.Empty);
+		RecycleResult result = Report(recycledPath: string.Empty);
 
 		Assert.AreEqual(RecycleOutcome.LocationUnknown, result.Outcome);
 	}

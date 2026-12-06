@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.FileAssociation;
 
 /// <summary>Compares the program that an open command names with an executable, as the shell finds the program.</summary>
-internal static class AssociatedProgram
+internal static class AssociatedProgramMatcher
 {
 	private const string DefaultWindowsExtensions = ".COM;.EXE;.BAT;.CMD";
 
@@ -47,7 +47,8 @@ internal static class AssociatedProgram
 
 	/// <summary>
 	/// Finds a bare file name in the folders of a <c>PATH</c> value, and on Windows tries the program with each of the
-	/// extensions of a <c>PATHEXT</c> value after the name as given.
+	/// extensions of a <c>PATHEXT</c> value after the name as given. A folder that is not rooted is skipped, because
+	/// it would name a place that depends on the working directory.
 	/// </summary>
 	internal static string? FindOnPath(string program, string? path, string? pathExtensions, bool isWindows, Func<string, bool> fileExists)
 	{
@@ -58,6 +59,10 @@ internal static class AssociatedProgram
 
 		foreach (string folder in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
 		{
+			// A relative folder names a place that depends on the working directory.
+			if (!Path.IsPathRooted(folder))
+				continue;
+
 			string candidate = Path.Combine(folder, program);
 
 			if (fileExists(candidate))

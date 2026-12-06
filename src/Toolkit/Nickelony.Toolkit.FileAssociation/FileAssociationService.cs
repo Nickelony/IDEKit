@@ -31,7 +31,7 @@ public sealed class FileAssociationService
 		: this(CreatePlatform()) { }
 
 	internal FileAssociationService(IFileAssociationPlatform platform)
-		: this(platform, AssociatedProgram.FindOnPath) { }
+		: this(platform, AssociatedProgramMatcher.FindOnPath) { }
 
 	internal FileAssociationService(IFileAssociationPlatform platform, Func<string, string?> findOnPath)
 	{
@@ -165,7 +165,7 @@ public sealed class FileAssociationService
 		StringComparison comparison =
 			OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
-		return AssociatedProgram.Matches(associated, executablePath, _findOnPath, comparison);
+		return AssociatedProgramMatcher.Matches(associated, executablePath, _findOnPath, comparison);
 	}
 
 	private static IFileAssociationPlatform CreatePlatform()
