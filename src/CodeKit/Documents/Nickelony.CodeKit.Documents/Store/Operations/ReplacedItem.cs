@@ -180,8 +180,9 @@ internal sealed class ReplacedItem
 		);
 	}
 
-	// The aside name is short and hidden, whatever the name of the item is, so an item whose name takes the whole limit of a
-	// path component can still be set aside beside itself.
+	// The aside name is short, whatever the name of the item is, so an item whose name takes the whole limit of a path
+	// component can still be set aside beside itself. The leading dot hides it on Unix-like systems only, and no hidden
+	// attribute is set.
 	private static string CreateAsidePath(string path)
 	{
 		string trimmed = Path.TrimEndingDirectorySeparator(path);

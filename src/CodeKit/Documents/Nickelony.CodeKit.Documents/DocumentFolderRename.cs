@@ -30,7 +30,8 @@ namespace Nickelony.CodeKit.Documents;
 /// </item>
 /// <item>
 /// <description>
-/// A copy that cannot be deleted stays beside the destination under a hidden name, the rename still succeeds,
+/// A copy that cannot be deleted stays beside the destination under a name
+/// that starts with a dot, which hides it on Unix-like systems and not on Windows, the rename still succeeds,
 /// and <see cref="DocumentFolderRenameResult.LeftoverPath"/> names the copy.
 /// </description>
 /// </item>
