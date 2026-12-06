@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using AvalonDock;
 using AvalonDock.Controls;
 using AvalonDock.Layout;
 using Nickelony.Testing;
@@ -346,6 +347,99 @@ public sealed class AvalonDockBehaviorTests
 	}
 
 	[TestMethod]
+	public async Task ANullAnswerAfterAMenu_GivesTheManagerTheMenuOfAvalonDockAgain()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		scene.NoMenuTabs.Add(b);
+
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		ContextMenu? ownMenu = scene.Manager.DocumentContextMenu;
+
+		Assert.IsNotNull(ownMenu, "The theme of the library gives the manager a menu of its own.");
+
+		scene.Presenter.PrepareTabMenu(HeaderOf(scene, a));
+
+		Assert.AreNotSame(ownMenu, scene.Manager.DocumentContextMenu);
+
+		scene.Presenter.PrepareTabMenu(HeaderOf(scene, b));
+
+		Assert.AreSame(ownMenu, scene.Manager.DocumentContextMenu, "A null answer shows the menu of AvalonDock, not the menu built for tab a.");
+		Assert.AreEqual(System.Windows.DependencyProperty.UnsetValue, scene.Manager.ReadLocalValue(DockingManager.DocumentContextMenuProperty));
+	}
+
+	[TestMethod]
+	public async Task ANullAnswerAfterAMenu_GivesTheManagerTheMenuTheHostSetBeforeTheFirstAnswer()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		scene.NoMenuTabs.Add(b);
+
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		var hostMenu = new ContextMenu();
+
+		scene.Manager.DocumentContextMenu = hostMenu;
+		scene.Presenter.PrepareTabMenu(HeaderOf(scene, a));
+
+		Assert.AreNotSame(hostMenu, scene.Manager.DocumentContextMenu);
+
+		scene.Presenter.PrepareTabMenu(HeaderOf(scene, b));
+
+		Assert.AreSame(hostMenu, scene.Manager.DocumentContextMenu);
+	}
+
+	[TestMethod]
+	public async Task Dispose_GivesTheManagerTheMenuItHeldBeforeTheFirstAnswer()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab a = scene.Open("a");
+
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		ContextMenu? ownMenu = scene.Manager.DocumentContextMenu;
+
+		scene.Presenter.PrepareTabMenu(HeaderOf(scene, a));
+
+		Assert.AreNotSame(ownMenu, scene.Manager.DocumentContextMenu);
+
+		scene.Presenter.Dispose();
+
+		Assert.AreSame(ownMenu, scene.Manager.DocumentContextMenu);
+		Assert.AreEqual(System.Windows.DependencyProperty.UnsetValue, scene.Manager.ReadLocalValue(DockingManager.DocumentContextMenuProperty));
+	}
+
+	[TestMethod]
+	public async Task Dispose_GivesTheManagerTheMenuTheHostSetBeforeTheFirstAnswer()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab a = scene.Open("a");
+
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		var hostMenu = new ContextMenu();
+
+		scene.Manager.DocumentContextMenu = hostMenu;
+		scene.Presenter.PrepareTabMenu(HeaderOf(scene, a));
+		scene.Presenter.Dispose();
+
+		Assert.AreSame(hostMenu, scene.Manager.DocumentContextMenu);
+	}
+
+	[TestMethod]
 	public async Task AfterDispose_ThePresenterStopsFollowingTheLayout()
 	{
 		await using var scene = new AvalonDockTestHost();
@@ -438,6 +532,9 @@ public sealed class AvalonDockBehaviorTests
 
 		return [.. handlers.Where(handler => handler.Method.DeclaringType?.Assembly == typeof(EditorAvalonDockPresenter).Assembly)];
 	}
+
+	private static LayoutDocumentTabItem HeaderOf(AvalonDockTestHost scene, EditorTab tab) =>
+		FindVisual<LayoutDocumentTabItem>(scene.Manager).First(candidate => candidate.Model == scene.DocumentOf((string)tab.Tag!));
 
 	private static IEnumerable<T> FindVisual<T>(System.Windows.DependencyObject root)
 		where T : System.Windows.DependencyObject
