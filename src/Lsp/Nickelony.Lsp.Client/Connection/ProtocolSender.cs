@@ -125,7 +125,7 @@ internal sealed class ProtocolSender
 				new LanguageServerResponseErrorException(RequestCancelledErrorCode, "The language server canceled the request.", exception)
 			);
 		}
-		catch (Exception exception) when (TryTranslateErrorAnswer(exception) is { } answer)
+		catch (Exception exception) when (TranslateErrorAnswer(exception) is { } answer)
 		{
 			throw CreateRejection(session, method, answer);
 		}
@@ -310,7 +310,7 @@ internal sealed class ProtocolSender
 	/// <see cref="RemoteInvocationException"/>. The initialize request translates its answer the same way, so a failed
 	/// start reports the rejection of the server as every other request does.
 	/// </remarks>
-	internal static LanguageServerResponseErrorException? TryTranslateErrorAnswer(Exception exception)
+	internal static LanguageServerResponseErrorException? TranslateErrorAnswer(Exception exception)
 	{
 		return exception switch
 		{

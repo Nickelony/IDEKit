@@ -184,7 +184,7 @@ internal sealed class HandshakeRunner
 				)
 				.ConfigureAwait(false);
 		}
-		catch (Exception exception) when (ProtocolSender.TryTranslateErrorAnswer(exception) is { } rejection)
+		catch (Exception exception) when (ProtocolSender.TranslateErrorAnswer(exception) is { } rejection)
 		{
 			// The session is not ready yet, so the rejection is the answer of the server to this start and is never a superseded result.
 			throw rejection;
