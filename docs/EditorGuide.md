@@ -321,9 +321,10 @@ caret, its selection and the lines on screen, and the open documents with their 
 The result is an `EditorContextSnapshot` of plain records, so it carries no transport and no agent type.
 
 ```csharp
-var context = new EditorContextService(dispatcher, diagnostics);
+using var context = new EditorContextService(dispatcher, diagnostics);
+using var document = new EditorContextDocument(editor.GetCodeEditor(), uri, isActive: () => true, languageId: "lua");
 
-context.SetDocuments([new EditorContextDocument(editor.GetCodeEditor(), uri, isActive: () => true, languageId: "lua")]);
+context.SetDocuments([document]);
 
 EditorContextSnapshot snapshot = context.Capture();
 ```
@@ -331,6 +332,9 @@ EditorContextSnapshot snapshot = context.Capture();
 - **The host hands over the documents.** `SetDocuments` replaces the set whenever a tab opens, closes or takes
   the focus. `EditorContextDocument` reads one `CodeEditor`. A host with a document that has no editor
   implements `IEditorContextDocument` itself, and it returns an `EditorViewSnapshot` from `CaptureView`.
+  The host owns the documents: the service only stops watching a document it drops or when it is disposed, and it
+  never disposes one, so the caller disposes each `EditorContextDocument` it created. A document built without
+  `isDirty` reports unsaved changes as `false`, which a snapshot reads as saved.
 - **A renamed document keeps its context document.** The constructor that takes a `DocumentUri` fixes it. The one that
   takes a `Func<DocumentUri>` reads it on each get of `DocumentUri`, as the service polls `isActive` and `isDirty`, so a
   host that renames or saves a document under another name needs no dispose and rebuild.
@@ -345,6 +349,10 @@ EditorContextSnapshot snapshot = context.Capture();
 - **The change notice fires once the context is quiet.** `Changed` runs on the dispatcher thread after a
   caret, selection, scroll, text, diagnostics or document-set change has been quiet for
   `EditorContextOptions.DebounceDelay`.
+- **A capture is for one request.** `Capture` copies the text of the active document and, when diagnostics are
+  collected, the text of every exposed open document, and builds a line map for each, so call it per request and not
+  on each `Changed`. `IncludeDiagnostics = false`, or a service with no diagnostics source, is the cheap mode. After
+  `Dispose` the service ignores later calls and `Capture` returns an empty snapshot.
 
 The commands that serve a snapshot to an agent are in `Nickelony.CodeKit.Editor.Commands`, which the [agent
 tools guide](CommandsAgentToolsGuide.md#the-editor-commands) describes.

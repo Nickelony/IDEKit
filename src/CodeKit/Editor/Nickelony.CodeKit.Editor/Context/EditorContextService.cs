@@ -58,7 +58,9 @@ public sealed class EditorContextService : IDisposable
 	/// <exception cref="ArgumentNullException"><paramref name="documents"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the dispatcher thread.</exception>
 	/// <remarks>
-	/// The service stops watching the documents it replaced and schedules a change notice.
+	/// The service stops watching the documents it replaced and schedules a change notice. It never disposes a
+	/// document: the caller owns each document it hands over, such as an <see cref="EditorContextDocument"/> it created,
+	/// and disposes it. After <see cref="Dispose"/> the call does nothing.
 	/// </remarks>
 	public void SetDocuments(IReadOnlyList<IEditorContextDocument> documents)
 	{
@@ -97,8 +99,18 @@ public sealed class EditorContextService : IDisposable
 	/// <returns>The snapshot, shaped by the options.</returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the dispatcher thread.</exception>
 	/// <remarks>
+	/// <para>
 	/// A document the options leave out appears nowhere, and the first exposed document that reports itself active
 	/// is the active one. The snapshot of a service with no documents has no active document and no open documents.
+	/// A service that was disposed returns that empty snapshot.
+	/// </para>
+	/// <para>
+	/// The call copies the text of the active document and, when the options collect diagnostics and the service has a
+	/// diagnostics source, the text of every exposed open document, and builds a line map for each. It is meant for one
+	/// request, not for each firing of <see cref="Changed"/>: a consumer that only needs the active document sets
+	/// <see cref="EditorContextOptions.IncludeDiagnostics"/> to <see langword="false"/>, or creates the service with no
+	/// diagnostics source, which is the cheap mode.
+	/// </para>
 	/// </remarks>
 	public EditorContextSnapshot Capture()
 	{
@@ -130,6 +142,11 @@ public sealed class EditorContextService : IDisposable
 	}
 
 	/// <summary>Stops watching the documents and the diagnostics, and drops a pending change notice.</summary>
+	/// <remarks>
+	/// The service does not dispose the documents it was given; their owner does. Later calls do nothing:
+	/// <see cref="SetDocuments"/> and <see cref="RaiseChanged"/> return without effect, and <see cref="Capture"/> returns
+	/// an empty snapshot, because a tab event of the host can reach the service while the host shuts down.
+	/// </remarks>
 	public void Dispose()
 	{
 		if (_isDisposed)
