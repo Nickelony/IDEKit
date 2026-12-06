@@ -73,7 +73,7 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task StartOrJoinObservedPass_AFaultingPass_ReachesReportPassFaultAndKeepsTheFileQueued()
+	public async Task StartOrJoinObservedPassAsync_AFaultingPass_ReachesReportPassFaultAndKeepsTheFileQueued()
 	{
 		Exception? reported = null;
 		var fault = new InvalidOperationException("Host callback failure.");
@@ -102,7 +102,7 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task StartOrJoinObservedPass_AThrowingFaultReport_IsContainedAndTheNextPassRuns()
+	public async Task StartOrJoinObservedPassAsync_AThrowingFaultReport_IsContainedAndTheNextPassRuns()
 	{
 		var reloaded = new List<string>();
 
@@ -142,7 +142,7 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task StartOrJoinObservedPass_AFaultingPassWithoutAReportHook_IsDroppedAndTheFileStaysQueued()
+	public async Task StartOrJoinObservedPassAsync_AFaultingPassWithoutAReportHook_IsDroppedAndTheFileStaysQueued()
 	{
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string> { ReloadDocumentAsync = (_, _) => throw new InvalidOperationException("Host callback failure.") }
@@ -158,7 +158,7 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task StartOrJoinObservedPass_ACanceledPass_IsNoFaultAndKeepsTheFileQueued()
+	public async Task StartOrJoinObservedPassAsync_ACanceledPass_IsNoFaultAndKeepsTheFileQueued()
 	{
 		int reported = 0;
 
@@ -197,7 +197,7 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task StartOrJoinObservedPass_APassThatRuns_IsJoinedAndItsFaultGoesToTheCallerThatAwaitsItOnly()
+	public async Task StartOrJoinObservedPassAsync_APassThatRuns_IsJoinedAndItsFaultGoesToTheCallerThatAwaitsItOnly()
 	{
 		int reported = 0;
 

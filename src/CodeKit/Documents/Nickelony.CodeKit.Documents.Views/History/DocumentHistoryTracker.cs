@@ -245,7 +245,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 	/// <summary>Publishes what every view of the document holds back, then reads its text.</summary>
 	/// <param name="documentUri">The URI of the document.</param>
-	/// <param name="cancellationToken">A token that can cancel the read.</param>
+	/// <param name="cancellationToken">A token that can cancel the publication before the views' final check.</param>
 	/// <returns>
 	/// The text the store holds, or <see langword="null"/> when the store does not track the document or a view holds
 	/// an edit it cannot publish.

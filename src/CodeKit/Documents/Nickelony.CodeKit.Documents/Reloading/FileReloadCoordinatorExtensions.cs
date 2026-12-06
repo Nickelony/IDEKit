@@ -19,7 +19,7 @@ public static class FileReloadCoordinatorExtensions
 	/// A deleted file has no content to reload. The coordinator ignores a blank or already queued path, and a pass
 	/// skips a path the store does not track; <see cref="FileReloadCoordinator{TDecision}.PendingFileCount"/> counts what
 	/// the queue holds. The call starts no pass; <see cref="StartOrJoinObservedPassAsync{TDecision}"/> queues the batch
-	/// and starts one that a dispatch need not wait for.
+	/// and starts or joins a pass that a dispatch need not wait for.
 	/// </remarks>
 	public static void QueueFileChanges<TDecision>(this FileReloadCoordinator<TDecision> coordinator, FileChangeBatch batch)
 	{
@@ -47,8 +47,8 @@ public static class FileReloadCoordinatorExtensions
 	/// <paramref name="coordinator"/> or <paramref name="batch"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// It is the whole dispatch of a watcher that reloads documents: the pass is observed, so a fault reaches
-	/// <see cref="FileReloadHooks{TDecision}.ReportPassFaultAsync"/> and the dispatch counts as done at once.
+	/// It is the whole dispatch of a watcher that reloads documents: the pass that it starts is observed, so its fault
+	/// reaches <see cref="FileReloadHooks{TDecision}.ReportPassFaultAsync"/>, and the dispatch counts as done at once.
 	/// <see cref="FileReloadCoordinator{TDecision}.StartOrJoinObservedPassAsync"/> describes the pass. A dispatch
 	/// must not return the task, because it completes when the pass ends, conflict prompt included.
 	/// </remarks>
