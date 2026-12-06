@@ -121,13 +121,15 @@ public sealed class CommandRunner
 	public event EventHandler<CommandRunCompletedEventArgs>? CommandRunCompleted;
 
 	/// <summary>
-	/// Raised after the host called <see cref="RaiseCommandStateChanged"/>, so a surface reads the availability
-	/// and the checked state again.
+	/// Raised after the host called <see cref="RaiseCommandStateChanged"/>, and by the runner when a single-run
+	/// command starts or ends.
 	/// </summary>
 	/// <remarks>
-	/// With a dispatcher the event is raised on its thread, and without one on the thread
-	/// of the caller of <see cref="RaiseCommandStateChanged"/>. A subscriber that throws changes nothing, and its
-	/// exception goes to <see cref="CommandRunnerOptions.ReportFault"/>.
+	/// A surface reads the availability and the checked state again. With a dispatcher the event is raised on its
+	/// thread, and without one on the thread of the caller of <see cref="RaiseCommandStateChanged"/> or, for a
+	/// single-run command (<see cref="CommandDescriptor.IsSingleRun"/>), on the thread of the run when it starts or
+	/// ends. A subscriber that throws changes nothing, and its exception goes to
+	/// <see cref="CommandRunnerOptions.ReportFault"/>.
 	/// </remarks>
 	public event EventHandler<CommandStateChangedEventArgs>? CommandStateChanged;
 
