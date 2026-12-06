@@ -343,7 +343,6 @@ Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ViewportBrush.get -> Av
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ViewportBrush.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.WarningBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.WarningBrush.set -> void
-override Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.MeasureOverride(Avalonia.Size availableSize) -> Avalonia.Size
 override Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.Render(Avalonia.Media.DrawingContext! context) -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ClearTracks() -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.ConfigureEditors(System.Action<AvaloniaEdit.TextEditor!>! configure) -> void
@@ -428,8 +427,6 @@ override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.GetLineOffset(int l
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.GetText(int offset, int length) -> string!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HasProblem.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceVisible.get -> bool
-override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnApplyTemplate(Avalonia.Controls.Primitives.TemplateAppliedEventArgs! e) -> void
-override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs! e) -> void
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelActionIconBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelAddedLineBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelAddedInlineBrush.get -> string!
@@ -491,7 +488,6 @@ static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceV
 static readonly Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.LineHeightRatioProperty -> Avalonia.AttachedProperty<double>!
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorThemeColorApplier
-override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnCreateAutomationPeer() -> Avalonia.Automation.Peers.AutomationPeer!
 Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession
 Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.Dispose() -> void
 Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.WheelZoomSession(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? options = null) -> void

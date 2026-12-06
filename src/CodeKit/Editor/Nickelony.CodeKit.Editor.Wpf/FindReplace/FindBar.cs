@@ -11,7 +11,7 @@ using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 
-public partial class FindBar : Control
+public sealed partial class FindBar : Control
 {
 	/// <summary>
 	/// Identifies the <see cref="CornerRadius"/> dependency property, which is the one of <see cref="Border"/>.

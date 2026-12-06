@@ -347,8 +347,6 @@ Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ViewportBrush.get -> System.
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ViewportBrush.set -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.WarningBrush.get -> System.Windows.Media.Brush!
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.WarningBrush.set -> void
-override Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.MeasureOverride(System.Windows.Size availableSize) -> System.Windows.Size
-override Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
 Nickelony.CodeKit.Editor.Wpf.Overview.OverviewRuler.ClearTracks() -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.ConfigureEditors(System.Action<ICSharpCode.AvalonEdit.TextEditor!>! configure) -> void
 Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel.SyntaxHighlighting.get -> ICSharpCode.AvalonEdit.Highlighting.IHighlightingDefinition?
@@ -494,7 +492,6 @@ static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.IsReplaceVisibl
 static readonly Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.LineHeightRatioProperty -> System.Windows.DependencyProperty!
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorThemeColorApplier
-override Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
 Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSession
 Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSession.Dispose() -> void
 Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSession.WheelZoomSession(ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? options = null) -> void
