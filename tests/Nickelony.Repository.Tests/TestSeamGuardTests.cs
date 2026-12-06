@@ -38,6 +38,16 @@ public sealed class TestSeamGuardTests
 		),
 
 		(
+			"src/Toolkit/Docking/Nickelony.Toolkit.Docking.Dock.Avalonia/EditorDockPresenter.cs: EditorDockPresenter.s_livePresenters",
+			"The number of live presenters, because the selector switch of Dock is one static setting of the process, which the first presenter turns off and the last one to dispose restores. Only the constructor and Dispose change it, under a lock."
+		),
+
+		(
+			"src/Toolkit/Docking/Nickelony.Toolkit.Docking.Dock.Avalonia/EditorDockPresenter.cs: EditorDockPresenter.s_selectorBeforeFirstPresenter",
+			"The value of the selector switch that the first live presenter found, which the last one to dispose puts back; it is written and read under the same lock as the count."
+		),
+
+		(
 			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Highlighting/RuleSetCache.cs: RuleSetCache.s_buildsInProgress",
 			"A thread-static re-entrancy guard of one cache, which no test sets."
 		),
