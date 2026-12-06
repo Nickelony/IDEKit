@@ -7,6 +7,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 /// The complete input of one completion insertion plan: the resolved insertion, where it lands, and how its whitespace
 /// is treated.
 /// </summary>
+/// <remarks>
+/// A later member arrives as an optional init-only property beside the positional ones, so positional construction
+/// and deconstruction keep compiling.
+/// </remarks>
 /// <param name="Snapshot">The snapshot of the document that receives the commit.</param>
 /// <param name="ReplacementOffset">
 /// The start offset of the range the insertion replaces; the line it lies on gives the indentation.
