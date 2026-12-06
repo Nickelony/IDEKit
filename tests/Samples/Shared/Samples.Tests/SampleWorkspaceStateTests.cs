@@ -87,6 +87,33 @@ public sealed class SampleWorkspaceStateTests
 	}
 
 	[TestMethod]
+	public async Task SavingTheDocument_StoresTheBookmarkOfALineThatAnEditMoved()
+	{
+		using var directory = new TemporaryFolder("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Session.LineStatus.ToggleBookmark(pane.Editor.Document.GetLineByNumber(3).Offset);
+
+				// The edit moves the bookmark down a line and raises no Changed, so only the save brings the stored number along.
+				pane.Editor.Document.Insert(0, "-- header\n");
+
+				Assert.AreSequenceEqual([4], [.. pane.Session.LineStatus.BookmarkedLineNumbers]);
+				Assert.AreSequenceEqual([3], [.. StoredBookmarks(workbench, workbench.Files.LuaPath)]);
+
+				Assert.IsTrue(await workbench.Persister.SaveAsync(pane));
+
+				Assert.AreSequenceEqual([4], [.. StoredBookmarks(workbench, workbench.Files.LuaPath)]);
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task RenameEntry_OfAnOpenFile_MovesItsBookmarksAndTheTabSavesUnderTheNewName()
 	{
 		using var directory = new TemporaryFolder("sample-");

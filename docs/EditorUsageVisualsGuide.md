@@ -38,17 +38,24 @@ toggler; a host that splits the two roles uses the constructor with an `IBookmar
 
 A row without a bookmark previews the flag at `HoverPreviewOpacity` while the pointer rests on it, so the
 margin reads as clickable before it is used. An icon margin that previews nothing leaves that value at its
-default of zero, as `CodeActionMargin` does. A guarded save looks like this:
+default of zero, as `CodeActionMargin` does.
+
+Edits raise no `Changed`, so a host that saves only on `Changed` keeps the old numbers of a bookmarked line that an
+edit moved until the next toggle. It saves again when the document is saved, for example on the `SavedTextChanged` of
+an `ISavedTextSource`. A guarded save looks like this:
 
 ```csharp
-bookmarks.Changed += (_, _) =>
+void SaveBookmarks()
 {
     // While the bookmarks are not bound to the current document (for example after a document
     // swap and before a restore), SaveTo throws instead of deleting the stored bookmarks; guard
     // the save with IsBoundToCurrentDocument (or skip/defer it) in that window.
     if (bookmarks.IsBoundToCurrentDocument)
         bookmarks.SaveTo(store, documentUri);
-};
+}
+
+bookmarks.Changed += (_, _) => SaveBookmarks();
+savedTextSource.SavedTextChanged += (_, _) => SaveBookmarks();
 editor.TextArea.LeftMargins.Add(new BookmarkMargin(bookmarks));
 ```
 

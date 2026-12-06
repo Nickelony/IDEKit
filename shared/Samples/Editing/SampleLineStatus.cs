@@ -15,7 +15,7 @@ namespace Nickelony.Samples;
 
 /// <summary>
 /// Shows the bookmarks and the unsaved-change markers of one editor in its left margins, and persists the bookmarks
-/// through a store.
+/// through a store when they change and when the document is saved.
 /// </summary>
 internal sealed class SampleLineStatus : IDisposable
 {
@@ -23,6 +23,7 @@ internal sealed class SampleLineStatus : IDisposable
 	private readonly UnsavedChangesTracker _unsavedChanges;
 	private readonly IBookmarkStore _store;
 
+	private ISavedTextSource? _savedTextSource;
 	private string? _filePath;
 
 	/// <param name="editor">The editor control whose margins show the markers.</param>
@@ -59,9 +60,19 @@ internal sealed class SampleLineStatus : IDisposable
 	}
 
 	/// <summary>
-	/// Makes the change markers compare the editor text with the saved text of a view, which follows the store.
+	/// Makes the change markers compare the editor text with the saved text of a view, which follows the store, and
+	/// saves the bookmarks again when the view reports a saved text.
 	/// </summary>
-	internal void Follow(ISavedTextSource view) => _unsavedChanges.Follow(view);
+	internal void Follow(ISavedTextSource view)
+	{
+		_unsavedChanges.Follow(view);
+
+		if (_savedTextSource is { } previous)
+			previous.SavedTextChanged -= HandleSavedTextChanged;
+
+		_savedTextSource = view;
+		view.SavedTextChanged += HandleSavedTextChanged;
+	}
 
 	/// <summary>
 	/// Follows the document to the path a rename gave it, so the next save stores the bookmarks under that path.
@@ -77,8 +88,19 @@ internal sealed class SampleLineStatus : IDisposable
 
 	public void Dispose()
 	{
+		if (_savedTextSource is { } view)
+			view.SavedTextChanged -= HandleSavedTextChanged;
+
 		_bookmarks.Dispose();
 		_unsavedChanges.Dispose();
+	}
+
+	// An edit that moves a bookmarked line raises no Changed, so the stored numbers catch up when the document is saved. A view that closes
+	// reports no saved text, and its bookmarks are not saved then.
+	private void HandleSavedTextChanged(object? sender, EventArgs e)
+	{
+		if (sender is ISavedTextSource { SavedText: not null })
+			SaveBookmarks();
 	}
 
 	private void SaveBookmarks()
