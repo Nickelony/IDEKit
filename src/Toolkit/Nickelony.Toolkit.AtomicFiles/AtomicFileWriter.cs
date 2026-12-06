@@ -80,6 +80,7 @@ public sealed class AtomicFileWriter
 
 	/// <summary>Creates a writer that publishes and cleans up through the given operations.</summary>
 	/// <param name="primitives">The operations to publish and clean up with.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="primitives"/> is <see langword="null"/>.</exception>
 	public AtomicFileWriter(AtomicFilePrimitives primitives)
 	{
 		ArgumentNullException.ThrowIfNull(primitives);
