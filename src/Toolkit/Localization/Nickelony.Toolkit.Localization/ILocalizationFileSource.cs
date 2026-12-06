@@ -16,6 +16,11 @@ public interface ILocalizationFileSource
 	/// The language tag, such as <c>en</c> or <c>pt-BR</c>; the comparison ignores casing.
 	/// </param>
 	/// <returns><see langword="true"/> when the language exists; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="IOException">The source cannot tell whether the language exists.</exception>
+	/// <remarks>
+	/// The localizer contains an <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/> from this
+	/// member as it does from <see cref="ReadFile"/>: it reports an invalid file and loads nothing.
+	/// </remarks>
 	bool HasLanguage(string languageTag);
 
 	/// <summary>Reads the JSON text of one file of a language.</summary>

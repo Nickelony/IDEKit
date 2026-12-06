@@ -63,6 +63,10 @@ A loaded language stays. When no language is loaded yet, the fallback language l
 it, so the first lookup finds strings; the result still says that the requested tag is missing. Nothing loads when
 the source lacks the fallback too.
 
+A source that throws an `IOException` or an `UnauthorizedAccessException` while it tells which languages it holds makes
+`LoadLanguage` return `false`, load nothing, the fallback language included, and report `InvalidFile` with the
+exception. The loaded language stays.
+
 ## Plurals and placeholders
 
 A plural string is an object of forms in the file, named as the CLDR names them (`zero`, `one`, `two`, `few`, `many`,
@@ -135,7 +139,7 @@ A defect raises `IssueReported` once, on the thread that met it, with an `IssueR
 | --- | --- |
 | `MissingKey` | No loaded language holds the key. |
 | `MissingFile` | The file of the key exists in no language of the chain. |
-| `InvalidFile` | A file cannot be read or is not valid JSON, so it holds no strings. |
+| `InvalidFile` | A file cannot be read or is not valid JSON, so it holds no strings, or the source cannot tell whether a language exists. |
 | `InvalidPlaceholder` | A placeholder stayed unfilled. |
 | `MissingLanguage` | The source has no files for the language that was requested. |
 | `MissingPluralRule` | The language whose file holds the forms has no plural rule, so `GetPlural` selects by the English rule. |

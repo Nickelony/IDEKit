@@ -125,7 +125,13 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// </para>
 	/// <para>
 	/// The reason of a <see langword="false"/> arrives through <see cref="IssueReported"/> as
-	/// <see cref="LocalizationIssueKind.MissingLanguage"/>, with the requested tag.
+	/// <see cref="LocalizationIssueKind.MissingLanguage"/>, with the requested tag, or as
+	/// <see cref="LocalizationIssueKind.InvalidFile"/>, with the exception, when the source could not tell.
+	/// </para>
+	/// <para>
+	/// An <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/> from
+	/// <see cref="ILocalizationFileSource.HasLanguage"/> is contained as one from <see cref="ILocalizationFileSource.ReadFile"/>
+	/// is: the call reports the issue, loads nothing and returns <see langword="false"/>, so the language that is loaded stays.
 	/// </para>
 	/// <para>
 	/// A call that loads a language raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for
@@ -141,7 +147,16 @@ public sealed class Localizer : INotifyPropertyChanged
 		if (string.IsNullOrWhiteSpace(languageTag))
 			throw new ArgumentException("The language tag must not be blank.", nameof(languageTag));
 
-		bool requestedOrParentPresent = LanguageFallbackChain.Build(languageTag, fallbackLanguageTag: null).Any(_source.HasLanguage);
+		if (
+			!TryAskSource(
+				languageTag,
+				() => LanguageFallbackChain.Build(languageTag, fallbackLanguageTag: null).Any(_source.HasLanguage),
+				out bool requestedOrParentPresent
+			)
+		)
+		{
+			return false;
+		}
 
 		if (!requestedOrParentPresent)
 		{
@@ -158,7 +173,8 @@ public sealed class Localizer : INotifyPropertyChanged
 			return false;
 		}
 
-		List<string> present = [.. LanguageFallbackChain.Build(languageTag, _options.FallbackLanguageTag).Where(_source.HasLanguage)];
+		if (!TryListPresent(languageTag, _options.FallbackLanguageTag, out List<string>? present))
+			return false;
 
 		Publish(languageTag, present, onlyIfNoneLoaded: false);
 
@@ -334,10 +350,43 @@ public sealed class Localizer : INotifyPropertyChanged
 		if (string.IsNullOrWhiteSpace(fallbackTag) || _state is not null)
 			return;
 
-		List<string> present = [.. LanguageFallbackChain.Build(fallbackTag, fallbackLanguageTag: null).Where(_source.HasLanguage)];
-
-		if (present.Count > 0)
+		if (TryListPresent(fallbackTag, fallbackLanguageTag: null, out List<string>? present) && present.Count > 0)
 			Publish(fallbackTag, present, onlyIfNoneLoaded: true);
+	}
+
+	// The languages of the chain of a tag that the source holds, from the most specific to the fallback.
+	private bool TryListPresent(string languageTag, string? fallbackLanguageTag, [NotNullWhen(true)] out List<string>? present)
+	{
+		return TryAskSource(
+			languageTag,
+			() => [.. LanguageFallbackChain.Build(languageTag, fallbackLanguageTag).Where(_source.HasLanguage)],
+			out present
+		);
+	}
+
+	// A source that cannot tell is reported as an invalid file, as one that cannot be read is, and the call that asked gives up.
+	private bool TryAskSource<TAnswer>(string languageTag, Func<TAnswer> ask, [MaybeNullWhen(false)] out TAnswer answer)
+	{
+		try
+		{
+			answer = ask();
+			return true;
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			Report(
+				new LocalizationIssue(
+					Kind: LocalizationIssueKind.InvalidFile,
+					Message: $"The source could not tell which files the language '{languageTag}' has: {exception.Message}",
+					LanguageTag: languageTag,
+					Exception: exception
+				)
+			);
+
+			answer = default;
+
+			return false;
+		}
 	}
 
 	// A load that finds a language loaded while it waits for the lock leaves it, so two first loads do not replace each other.

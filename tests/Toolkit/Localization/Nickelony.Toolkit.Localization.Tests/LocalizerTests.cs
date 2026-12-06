@@ -212,6 +212,102 @@ public sealed class LocalizerTests
 	}
 
 	[TestMethod]
+	public void LoadLanguage_ASourceWhoseProbeThrows_ReportsAnInvalidFileReturnsFalseAndKeepsTheLoadedLanguage()
+	{
+		foreach (Exception failure in new Exception[] { new IOException("The share is gone."), new UnauthorizedAccessException("Access denied.") })
+		{
+			FakeLocalizationFileSource source = Source().WithFailingProbe("de", failure);
+			Localizer localizer = LoadedLocalizer(source);
+			List<LocalizationIssue> issues = Collect(localizer);
+
+			Assert.IsFalse(localizer.LoadLanguage("de"));
+
+			LocalizationIssue issue = Assert.ContainsSingle(issues);
+
+			Assert.AreEqual(LocalizationIssueKind.InvalidFile, issue.Kind);
+			Assert.AreEqual("de", issue.LanguageTag);
+			Assert.AreSame(failure, issue.Exception);
+			Assert.Contains(failure.Message, issue.Message);
+
+			Assert.AreEqual("en", localizer.LanguageTag);
+			Assert.AreEqual("Editor", localizer["Editor.MainWindow.Title"]);
+		}
+	}
+
+	[TestMethod]
+	public void LoadLanguage_ASourceWhoseProbeThrowsOnTheFirstLoad_LoadsNothingNotEvenTheFallback()
+	{
+		FakeLocalizationFileSource source = Source().WithFailingProbe("de", new IOException("The share is gone."));
+		var localizer = new Localizer(source);
+		List<LocalizationIssue> issues = Collect(localizer);
+
+		Assert.IsFalse(localizer.LoadLanguage("de"));
+
+		Assert.IsNull(localizer.LanguageTag);
+		Assert.IsFalse(localizer.IsLanguageLoaded);
+		Assert.AreEqual(LocalizationIssueKind.InvalidFile, Assert.ContainsSingle(issues).Kind);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_ASourceWhoseProbeThrowsForTheFallbackOfALanguageItHolds_ReplacesNothing()
+	{
+		FakeLocalizationFileSource source = Source().With("pt", "Editor", """{ "MainWindow": { "Title": "Editor PT" } }""");
+		Localizer localizer = LoadedLocalizer(source, "pt");
+		List<LocalizationIssue> issues = Collect(localizer);
+
+		source.WithFailingProbe("en", new IOException("The share is gone."));
+
+		Assert.IsFalse(localizer.LoadLanguage("pt-BR"));
+
+		Assert.AreEqual("pt", localizer.LanguageTag);
+		Assert.AreEqual("Editor PT", localizer["Editor.MainWindow.Title"]);
+		Assert.AreEqual(LocalizationIssueKind.InvalidFile, Assert.ContainsSingle(issues).Kind);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_AMissingTagWhoseFallbackProbeThrows_ReportsBothAndLoadsNothing()
+	{
+		FakeLocalizationFileSource source = Source().WithFailingProbe("en", new IOException("The share is gone."));
+		var localizer = new Localizer(source);
+		List<LocalizationIssue> issues = Collect(localizer);
+
+		Assert.IsFalse(localizer.LoadLanguage("de"));
+
+		Assert.IsFalse(localizer.IsLanguageLoaded);
+
+		Assert.AreSequenceEqual(
+			[LocalizationIssueKind.MissingLanguage, LocalizationIssueKind.InvalidFile],
+			issues.Select(issue => issue.Kind)
+		);
+
+		Assert.AreEqual("en", issues[1].LanguageTag);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_AfterAProbeThatThrew_LoadsWhenTheSourceRecovers()
+	{
+		FakeLocalizationFileSource source = Source().With("de", "Editor", """{ "MainWindow": { "Title": "Editor DE" } }""");
+		var localizer = new Localizer(source);
+
+		source.WithFailingProbe("de", new IOException("The share is gone."));
+
+		Assert.IsFalse(localizer.LoadLanguage("de"));
+		Assert.IsFalse(localizer.IsLanguageLoaded);
+
+		source.WithRecoveredProbe("de");
+
+		Assert.IsTrue(localizer.LoadLanguage("de"));
+		Assert.AreEqual("Editor DE", localizer["Editor.MainWindow.Title"]);
+	}
+
+	[TestMethod]
+	public void LoadLanguage_ASourceThatThrowsAnotherException_LetsItEscape()
+	{
+		FakeLocalizationFileSource source = Source().WithFailingProbe("de", new InvalidOperationException("A bug of the source."));
+		Assert.ThrowsExactly<InvalidOperationException>(() => new Localizer(source).LoadLanguage("de"));
+	}
+
+	[TestMethod]
 	public void LoadLanguage_ABlankTag_Throws()
 	{
 		var localizer = new Localizer(Source());
