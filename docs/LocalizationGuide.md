@@ -82,9 +82,10 @@ A plural string is an object of forms in the file, named as the CLDR names them 
 `{0}` is the count. `GetPlural` fills `{count}` too, but a record text takes `{0}` only, so `{0}` lets one file serve both calls.
 
 `GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the first language of the chain whose file holds the `other`
-form or a plain string, which is the loaded language unless a fallback language of another family supplies the string.
-The package carries the CLDR cardinal rules for whole counts, one rule per family of languages, such as the Slavic,
-Celtic, Semitic and Romance families. A region tag takes the rule of its language.
+form or a plain string. The loaded tag keeps its own rule when that file is the loaded language or one of its parents,
+such as `pt` for a loaded `pt-BR`, and a fallback language that is no parent, such as `pt-PT` or `en` for a loaded
+`pt-BR`, brings its own rule. The package carries the CLDR cardinal rules for whole counts, one rule per family of
+languages, such as the Slavic, Celtic, Semitic and Romance families. A region tag takes the rule of its language.
 
 European Portuguese (`pt-PT` and the regions whose data follows it) has its own rule: `0` is `other` there and
 `one` in `pt` and `pt-BR`. A language with no rule takes the English rule and raises `MissingPluralRule` once,

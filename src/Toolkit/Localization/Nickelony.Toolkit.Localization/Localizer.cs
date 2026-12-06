@@ -229,7 +229,7 @@ public sealed class Localizer : INotifyPropertyChanged
 		return Fill(key, pattern: this[key], positional: [], named: arguments);
 	}
 
-	/// <summary>Selects the plural form of a string by the CLDR rules of the language whose file holds the forms and fills it.</summary>
+	/// <summary>Selects the plural form of a string for a count by the CLDR rules, and fills it.</summary>
 	/// <param name="key">
 	/// The absolute key of a JSON object whose members are plural
 	/// forms (<c>zero</c>, <c>one</c>, <c>two</c>, <c>few</c>, <c>many</c>, <c>other</c>); a plain string is used
@@ -273,8 +273,9 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// string becomes the <see cref="PluralText.Other"/> form.
 	/// </param>
 	/// <returns>
-	/// A text whose forms are the strings of the key and whose <see cref="PluralText.LanguageTag"/> is the language of the file
-	/// that holds them.
+	/// A text whose forms are the strings of the key and whose <see cref="PluralText.LanguageTag"/> is the loaded tag
+	/// when the file that holds them is the loaded language or one of its parents, and the language of that file
+	/// otherwise.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -592,10 +593,13 @@ public sealed class Localizer : INotifyPropertyChanged
 	private string GetPluralLanguageTag(FormsSource? source)
 	{
 		string? loaded = LanguageTag;
-		bool isLoadedFamily =
-			source is not null && loaded is not null && PluralRules.PrimaryLanguage(source.LanguageTag) == PluralRules.PrimaryLanguage(loaded);
 
-		string pluralLanguageTag = (isLoadedFamily ? loaded : source?.LanguageTag) ?? loaded ?? _options.FallbackLanguageTag ?? "en";
+		bool isLoadedChain =
+			source is not null
+			&& loaded is not null
+			&& LanguageFallbackChain.Build(loaded, fallbackLanguageTag: null).Contains(source.LanguageTag, StringComparer.OrdinalIgnoreCase);
+
+		string pluralLanguageTag = (isLoadedChain ? loaded : source?.LanguageTag) ?? loaded ?? _options.FallbackLanguageTag ?? "en";
 
 		if (!PluralRules.HasRule(pluralLanguageTag))
 		{
