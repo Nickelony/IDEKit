@@ -221,7 +221,7 @@ public sealed partial class LooklessParityGuardTests
 				}
 
 				// A key that one engine defines and the other leaves to a host needs no value there, when a row of the host-defined list names the
-				// engine that leaves it; a key without such a row falls to the checks of both engines below and fails for the engine that lacks it.
+				// engine that leaves it; a key without such a row falls to the checks of each engine below and fails for the engine that lacks it.
 				string engineThatLeavesIt = definedByWpf ? "Avalonia" : "WPF";
 
 				if (definedByWpf != definedByAvalonia && !wpfOnly.Contains(key) && s_hostDefinedKeys.Allows($"{engineThatLeavesIt}: {entry}"))
