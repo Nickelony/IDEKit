@@ -151,8 +151,9 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 
 	/// <summary>
 	/// Raised once for each analyzed document whose diagnostics changed and for which
-	/// <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/> returned text; a host leaves out the documents an
-	/// editor shows by returning <see langword="null"/> from that hook.
+	/// <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/> returned text, and with an empty set for a document that
+	/// drops out of that list; a host leaves out the documents an editor shows by returning <see langword="null"/> from
+	/// that hook.
 	/// </summary>
 	/// <remarks>
 	/// The source raises the event on its dispatcher thread, after the <see cref="DiagnosticsChanged"/>
@@ -245,9 +246,10 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 	/// </returns>
 	/// <remarks>
 	/// The method may be called from any thread. Off the dispatcher thread, it disposes the source through the
-	/// dispatcher, which therefore has to run, and then waits for the analysis. A hook sees its token canceled at once,
-	/// and a hook that ignores it keeps the task pending until it returns. A source that was disposed earlier waits for
-	/// the call that was still running at that time, without the dispatcher.
+	/// dispatcher, which therefore has to run, and then waits for the analysis. A dispatcher that has shut down rejects the
+	/// call, and the source then ends only its own work: it cancels the token of the hook and waits for the hook. A hook sees its
+	/// token canceled at once, and a hook that ignores it keeps the task pending until it returns. A source that was disposed
+	/// earlier waits for the call that was still running at that time, without the dispatcher.
 	/// </remarks>
 	public async ValueTask DisposeAsync()
 	{
@@ -259,8 +261,18 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 		}
 		else
 		{
-			// The run in flight belongs to the dispatcher thread, so the disposal and the read of the run go through it too.
-			running = await _dispatcher.InvokeAsync(DisposeAndGetRunning).ConfigureAwait(false);
+			try
+			{
+				// The run in flight belongs to the dispatcher thread, so the disposal and the read of the run go through it too.
+				running = await _dispatcher.InvokeAsync(DisposeAndGetRunning).ConfigureAwait(false);
+			}
+			catch (Exception exception) when (exception is OperationCanceledException or InvalidOperationException)
+			{
+				// A dispatcher that has shut down rejects the call. The lifetime is safe to end from any thread, which cancels the hook, and the run
+				// is read as a source that was disposed earlier reads it.
+				_lifetime.Dispose();
+				running = _running;
+			}
 		}
 
 		if (running is not null)
@@ -312,7 +324,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 		try
 		{
 			// The continuation resumes on the thread pool, so the run ends when the hook returns even if the dispatcher thread is busy or gone, and
-			// DisposeAsync never waits for a turn of that thread. The result reaches the dispatcher by a post.
+			// awaiting the run needs no turn of that thread. The result reaches the dispatcher by a post.
 			await _lifetime
 				.RunAsync(
 					state: _analyzeAsync,

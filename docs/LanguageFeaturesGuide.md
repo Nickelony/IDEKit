@@ -244,7 +244,8 @@ as a compiler that reads every script and reports problems in any of them. The h
 - **`DisposeAsync` waits for the hook.** `Dispose` does not wait for a hook that ignores its token. A host
   that releases what the hook reads, such as a compiler or a file handle, awaits `DisposeAsync` instead, and
   its task completes once the last call of the hook returned. It may be called from any thread: off the
-  dispatcher thread it disposes the source through the dispatcher.
+  dispatcher thread it disposes the source through the dispatcher, and a dispatcher that has shut down ends only the
+  work of the source itself: the token of the hook is canceled, and the task waits for the hook.
 
 The source has no analysis until the first `HandleProjectChanged`, so a host calls it once when it opens the
 project.
