@@ -417,12 +417,7 @@ internal sealed class SampleNavigation
 		using NavigationStep? jump = _tabs.History.BeginJump(pane);
 
 		pane.CodeEditor.ApplyLocation(
-			new NavigationLocation(
-				DocumentUri: SampleDocuments.UriOf(pane.FilePath),
-				CaretOffset: target.Offset,
-				Selection: target,
-				PreferredLineNumber: null
-			)
+			new NavigationLocation(DocumentUri: SampleDocuments.UriOf(pane.FilePath), CaretOffset: target.Offset, Selection: target)
 		);
 
 		jump?.Complete();

@@ -244,7 +244,7 @@ public static class CodeEditorNavigationExtensions
 			return null;
 
 		return attachment.History.BeginJump(
-			new NavigationLocation(documentUri, CaretOffset: editor.CaretOffset, Selection: editor.Selection, PreferredLineNumber: null)
+			new NavigationLocation(documentUri, CaretOffset: editor.CaretOffset, Selection: editor.Selection)
 		);
 	}
 

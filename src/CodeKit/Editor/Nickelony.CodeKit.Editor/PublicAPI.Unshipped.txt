@@ -689,7 +689,7 @@ Nickelony.CodeKit.Editor.Navigation.NavigationLocation.DocumentUri.init -> void
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Equals(Nickelony.CodeKit.Editor.Navigation.NavigationLocation other) -> bool
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.IsEquivalentTo(Nickelony.CodeKit.Editor.Navigation.NavigationLocation other, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy! identityPolicy) -> bool
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.NavigationLocation() -> void
-Nickelony.CodeKit.Editor.Navigation.NavigationLocation.NavigationLocation(Nickelony.Toolkit.LocalPaths.DocumentUri? DocumentUri, int CaretOffset, Nickelony.CodeKit.Text.TextRange Selection, int? PreferredLineNumber) -> void
+Nickelony.CodeKit.Editor.Navigation.NavigationLocation.NavigationLocation(Nickelony.Toolkit.LocalPaths.DocumentUri? DocumentUri, int CaretOffset, Nickelony.CodeKit.Text.TextRange Selection, int? PreferredLineNumber = null) -> void
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.PreferredLineNumber.get -> int?
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.PreferredLineNumber.init -> void
 Nickelony.CodeKit.Editor.Navigation.NavigationLocation.Selection.get -> Nickelony.CodeKit.Text.TextRange

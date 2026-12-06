@@ -324,7 +324,7 @@ internal sealed class SampleTabs : IDisposable
 		var selection = new TextRange(start, Math.Clamp(location.Range.Length, 0, length - start));
 
 		pane.CodeEditor.ApplyLocation(
-			new NavigationLocation(DocumentUri: SampleDocuments.UriOf(pane.FilePath), CaretOffset: start, selection, PreferredLineNumber: null)
+			new NavigationLocation(DocumentUri: SampleDocuments.UriOf(pane.FilePath), CaretOffset: start, selection)
 		);
 
 		NavigatedPane = pane;

@@ -12,7 +12,8 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// <param name="CaretOffset">The zero-based caret offset within the document.</param>
 /// <param name="Selection">The selected range; an empty range is a caret without a selection.</param>
 /// <param name="PreferredLineNumber">
-/// The one-based document line the host should prefer when restoring the view, when known.
+/// The one-based document line the host should prefer when restoring the view, when known; <see langword="null"/>
+/// by default, which names no line.
 /// </param>
 /// <remarks>
 /// Equality compares
@@ -22,7 +23,7 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// URI match when their offsets and selections match. A host whose identity policy folds case compares
 /// with <see cref="IsEquivalentTo(NavigationLocation, DocumentIdentityPolicy)"/> instead.
 /// </remarks>
-public readonly record struct NavigationLocation(DocumentUri? DocumentUri, int CaretOffset, TextRange Selection, int? PreferredLineNumber)
+public readonly record struct NavigationLocation(DocumentUri? DocumentUri, int CaretOffset, TextRange Selection, int? PreferredLineNumber = null)
 {
 	/// <summary>
 	/// Determines whether this location describes the same logical position as <paramref name="other"/>.
