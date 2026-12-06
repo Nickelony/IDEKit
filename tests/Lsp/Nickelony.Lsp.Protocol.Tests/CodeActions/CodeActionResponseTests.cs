@@ -216,7 +216,7 @@ public sealed class CodeActionResponseTests
 		const string entry = """{ "kind": "quickfix", "edit": { "changes": {} } }""";
 
 		// The answer of codeAction/resolve binds straight into the payload, so the title the response requires can be missing.
-		CodeActionPayload? resolved = JsonSerializer.Deserialize<CodeActionPayload>(entry, LspSerialization.ForPayloads());
+		CodeActionPayload? resolved = JsonSerializer.Deserialize<CodeActionPayload>(entry, LspSerialization.ForMessages(NullLogger.Instance));
 
 		Assert.IsNotNull(resolved);
 		Assert.IsNull(resolved.Title);

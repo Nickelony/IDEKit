@@ -30,7 +30,7 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="Data">The optional server-specific data payload.</param>
 /// <remarks>
 /// <see cref="Range"/> and <see cref="Message"/> stay nullable although LSP marks them required, so a missing member
-/// does not fail deserialization of an entire response. A host treats a diagnostic without a range as unusable and
+/// does not fail deserialization of an entire message. A host treats a diagnostic without a range as unusable and
 /// words one without a message itself.
 /// </remarks>
 public sealed record DiagnosticPayload(
