@@ -70,7 +70,8 @@ where the type differs from the route below.
   `DocumentReviewDecision`, `TextRunStyle`, `MessageBoxButton<TOutcome>`, `ScreenDescriptor`, a request of the document
   store or a completion request, stays positional and grows by an optional init-only property beside the positional
   ones, so positional construction and deconstruction keep compiling, as `FileStamp.IsDirectory` did. Each such record
-  says so in its remarks. A value that is destructive or easy to confuse leaves the positional list in its own change.
+  says so in its remarks. A value that is destructive or easy to confuse leaves the positional list in its own change,
+  and a member whose omission is a mistake takes no default value.
 - **Wire records.** A record of `Nickelony.Lsp.Protocol` grows the same way, because most of its public types
   are positional records.
 - **Markdown nodes.** The `MarkdownBlock` and `MarkdownInline` records of the content model and the
