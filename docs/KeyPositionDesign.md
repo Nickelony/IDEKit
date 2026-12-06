@@ -302,8 +302,8 @@ stores as `D1`.
   `InvalidDataException`, a reload answers `InvalidOverrides`, and `JsonKeyBindingOverrideStore` keeps the
   file as it is.
 - **The package reads two versions.** It writes the current version and reads it and the version before it,
-  because the codec reads the form of that document too, including the number that it stores for the modifiers
-  of a stroke. The next write stamps the current version, and a version two or more below the current one is
+  because the service reads the form of that document too, including the number that it stores for the modifiers
+  of a stroke, which it rewrites as names before it reads the strokes. The next write stamps the current version, and a version two or more below the current one is
   refused like any other.
 - **The stores need no other change.** `JsonKeyBindingOverrideStore` persists the document as it is.
 

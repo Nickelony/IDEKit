@@ -36,13 +36,14 @@ sealed class SettingsOverridesStore : IKeyBindingOverrideStore
 
 The model is serialization-ready for both formats with one vocabulary. `KeyBindingOverrides.CurrentVersion` is
 the schema version this package writes, and the service reads that version and the one before it, which stores
-the modifiers of a stroke as a number. A document with any other version is rejected rather than tolerated:
+the modifiers of a stroke as a number. A document with any other version, such as the one before that, is rejected
+rather than tolerated:
 `KeyBindingService.CreateAsync` and `Create` throw `InvalidDataException`, which they throw for every other overrides
 document that cannot be used as well.
 
-The version rose when the modifiers became names, because a reader of an earlier build finds a name where it
-expects a number, skips the stroke, and could then delete or rewrite its entry. The samples below show the
-version as an example value, so read it from `CurrentVersion` instead of copying it.
+The version rose when the modifiers became names, because a reader of an earlier build cannot read a name into its
+number and refuses the whole document, so a reader that knows the version refuses the document by it and says why.
+The samples below show the version as an example value, so read it from `CurrentVersion` instead of copying it.
 
 XML uses the `Version` attribute, `<Command>` elements, `<Binding>` elements that hold one or more `<Stroke>`
 elements, and the `Id`/`Key`/`Modifiers` attributes:
@@ -79,8 +80,11 @@ Either format, or both, can be used. A binding nests its strokes because a bindi
 `Modifiers` holds the names of the `KeyModifiers` flags joined by `, `, such as `Control, Shift`, and nothing for no
 modifier, so a user who edits the file needs no bit arithmetic. The service writes `Control`, `Shift`, `Alt`, `Meta`
 in that order. Loading reads the names `Alt`, `Control`, `Shift` and `Meta` exactly as spelled, in any order, and no
-other word: a stroke with one is skipped with a diagnostic, like an invalid key name. A document of the version
-before stores the flag number (`2` for `Control`) in both formats and still reads, and the next write stores names.
+other word, a number included: a stroke with one is skipped with a diagnostic, like an invalid key name, so the
+numbering of `KeyModifiers` is no part of the format. Only a document of the version before stores the flag number
+(`2` for `Control`) in both formats. The service reads that number as the flags it names and the next write stores
+names. A JSON number is no string, so `JsonKeyBindingOverrideStore` rewrites it as text before the document type reads
+the file, and a plain `JsonSerializer` call refuses such a file whole.
 
 Loading accepts only exact canonical `KeyCode` member names: numeric strings and foreign alias names such as
 `Oem1`, `Next`, or `Snapshot` are ignored. A stroke that cannot be parsed is skipped with a diagnostic, and a

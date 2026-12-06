@@ -674,7 +674,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 			return false;
 		}
 
-		KeyBindingOverrides read = ToCurrentIds(document);
+		KeyBindingOverrides read = ToCurrentIds(ReadFlagNumbers(document));
 
 		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(read, logDiagnostics: true);
 
@@ -692,16 +692,27 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	}
 
 	/// <summary>
+	/// Returns the document with the flag numbers of its strokes as names when it is of the version before the names,
+	/// and the document itself otherwise, so the codec reads names only.
+	/// </summary>
+	private static KeyBindingOverrides ReadFlagNumbers(KeyBindingOverrides document)
+	{
+		if (document.Version == KeyBindingOverrides.CurrentVersion)
+			return document;
+
+		KeyBindingOverrides named = document.Clone();
+		named.NormalizeModifiers();
+
+		return named;
+	}
+
+	/// <summary>
 	/// Copies the overrides at the current schema version, so a document of the version before it is held and written
-	/// as the current one, with the flag numbers of its strokes as names.
+	/// as the current one.
 	/// </summary>
 	private static KeyBindingOverrides CloneAtCurrentVersion(KeyBindingOverrides overrides)
 	{
 		KeyBindingOverrides clone = overrides.Clone();
-
-		if (clone.Version != KeyBindingOverrides.CurrentVersion)
-			clone.NormalizeModifiers();
-
 		clone.Version = KeyBindingOverrides.CurrentVersion;
 
 		return clone;

@@ -82,6 +82,8 @@ Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.Equals(Nickelony.Toolkit.Set
 Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.JsonSettingsStoreOptions() -> void
 Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.MismatchPolicy.get -> Nickelony.Toolkit.Settings.JsonSettingsMismatchPolicy
 Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.MismatchPolicy.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.ReadSteps.get -> System.Collections.Generic.IReadOnlyList<System.Action<System.Text.Json.Nodes.JsonObject!>!>!
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.ReadSteps.init -> void
 Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.SetValuedProperties.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.SetValuedProperties.init -> void
 Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.Upgrades.get -> System.Collections.Generic.IReadOnlyList<System.Action<System.Text.Json.Nodes.JsonObject!>!>!

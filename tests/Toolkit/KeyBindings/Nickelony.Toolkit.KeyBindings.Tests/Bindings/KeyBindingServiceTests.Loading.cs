@@ -82,7 +82,44 @@ public partial class KeyBindingServiceTests
 		var logger = new RecordingLogger();
 		string modifiers = ((int)KeyModifiers.Control | 1024).ToString(CultureInfo.InvariantCulture);
 
-		KeyBindingService service = CreateService(CreateOverridesWithModifierText(nameof(TestCommand.Save), "S", modifiers), logger: logger);
+		KeyBindingOverrides overrides = CreateOverridesWithModifierText(nameof(TestCommand.Save), "S", modifiers);
+		overrides.Version = KeyBindingOverrides.CurrentVersion - 1;
+
+		KeyBindingService service = CreateService(overrides, logger: logger);
+
+		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
+		AssertSingleWarning(logger, 4004, nameof(TestCommand.Save), modifiers);
+	}
+
+	/// <summary>Pins that the flag number of the version before the names reads as the flags it names.</summary>
+	[TestMethod]
+	[DataRow("0", KeyModifiers.None)]
+	[DataRow("2", KeyModifiers.Control)]
+	[DataRow("6", KeyModifiers.Control | KeyModifiers.Shift)]
+	[DataRow("15", KeyModifiers.Alt | KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta)]
+	public void Constructor_AFlagNumberOfTheVersionBefore_ReadsAsItsFlags(string modifiers, KeyModifiers expected)
+	{
+		KeyBindingOverrides overrides = CreateOverridesWithModifierText(nameof(TestCommand.Save), "F9", modifiers);
+		overrides.Version = KeyBindingOverrides.CurrentVersion - 1;
+
+		KeyBindingService service = CreateService(overrides);
+
+		Assert.AreEqual(new KeyStroke(KeyCode.F9, expected), service.GetBindings(TestCommand.Save)[0]);
+		Assert.AreEqual(modifiers, overrides.Entries[0].Bindings[0].Strokes[0].Modifiers, "The document the host holds is not changed.");
+	}
+
+	/// <summary>
+	/// Pins that a flag number is an unknown word in a document of the current version, so the numbering of the flags is
+	/// no part of the format.
+	/// </summary>
+	[TestMethod]
+	[DataRow("2")]
+	[DataRow("6")]
+	public void Constructor_AFlagNumberOfTheCurrentVersion_IsAnUnknownWord_FallsBackToDefaults(string modifiers)
+	{
+		var logger = new RecordingLogger();
+
+		KeyBindingService service = CreateService(CreateOverridesWithModifierText(nameof(TestCommand.Save), "F9", modifiers), logger: logger);
 
 		Assert.AreEqual(new KeyStroke(KeyCode.S, KeyModifiers.Control), service.GetBindings(TestCommand.Save)[0]);
 		AssertSingleWarning(logger, 4004, nameof(TestCommand.Save), modifiers);

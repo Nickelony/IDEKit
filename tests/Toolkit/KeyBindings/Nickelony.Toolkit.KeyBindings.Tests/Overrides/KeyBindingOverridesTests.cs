@@ -180,14 +180,44 @@ public sealed class KeyBindingOverridesTests
 		AssertExampleAppliesToService(loaded);
 	}
 
+	/// <summary>
+	/// Pins that no converter reads a JSON number into the text of the modifiers: the version 4 file is reshaped by the
+	/// store of the settings adapter, which its tests pin, and a plain serializer refuses it.
+	/// </summary>
 	[TestMethod]
-	public void Deserialize_ExampleVersion4Json_ReadsTheNumberAsItsTextAndAppliesToService()
+	public void Deserialize_ExampleVersion4Json_ByAPlainSerializer_IsRefused()
 	{
-		KeyBindingOverrides loaded = JsonSerializer.Deserialize<KeyBindingOverrides>(ExampleVersion4Json)!;
+		Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize<KeyBindingOverrides>(ExampleVersion4Json));
+	}
+
+	/// <summary>
+	/// Pins that the same file once its numbers are text, as the store of the settings adapter writes them, applies.
+	/// </summary>
+	[TestMethod]
+	public void Deserialize_ExampleVersion4JsonWithTheNumbersAsText_AppliesToService()
+	{
+		KeyBindingOverrides loaded = JsonSerializer.Deserialize<KeyBindingOverrides>(ExampleVersion4Json.Replace("\"modifiers\": 2", "\"modifiers\": \"2\""))!;
 
 		Assert.AreEqual(4, loaded.Version);
 		Assert.AreEqual("2", loaded.Entries[0].Bindings[0].Strokes[0].Modifiers);
 		AssertExampleAppliesToService(loaded);
+	}
+
+	[TestMethod]
+	public void Deserialize_ExampleXmlOfTheCurrentVersionWithFlagNumbers_SkipsTheBindingAndKeepsTheDefault()
+	{
+		var serializer = new XmlSerializer(typeof(KeyBindingOverrides));
+		using var reader = new StringReader(ExampleVersion4Xml.Replace("Version=\"4\"", "Version=\"5\""));
+
+		var loaded = (KeyBindingOverrides)serializer.Deserialize(reader)!;
+
+		var catalog = new KeyBindingCatalog([
+			new KeyBindingDescriptor(TestCommand.Save, KeyBindingRemappingPolicy.Remappable, new KeyStroke(KeyCode.F5, KeyModifiers.None)),
+		]);
+
+		KeyBindingService service = KeyBindingTestHelpers.CreateService(loaded, catalog: catalog);
+
+		Assert.AreEqual(new KeyStroke(KeyCode.F5, KeyModifiers.None), service.GetBindings(TestCommand.Save)[0]);
 	}
 
 	[TestMethod]
@@ -211,11 +241,13 @@ public sealed class KeyBindingOverridesTests
 	}
 
 	[TestMethod]
-	public void Deserialize_JsonModifiersThatAreNoStringAndNoWholeNumber_AreRefused()
+	public void Deserialize_JsonModifiersThatAreNoString_AreRefused()
 	{
+		const string whole = """{ "version": 5, "commands": [ { "id": "Save", "bindings": [ { "strokes": [ { "key": "S", "modifiers": 2 } ] } ] } ] }""";
 		const string fraction = """{ "version": 5, "commands": [ { "id": "Save", "bindings": [ { "strokes": [ { "key": "S", "modifiers": 2.5 } ] } ] } ] }""";
 		const string flag = """{ "version": 5, "commands": [ { "id": "Save", "bindings": [ { "strokes": [ { "key": "S", "modifiers": true } ] } ] } ] }""";
 
+		Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize<KeyBindingOverrides>(whole));
 		Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize<KeyBindingOverrides>(fraction));
 		Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize<KeyBindingOverrides>(flag));
 	}

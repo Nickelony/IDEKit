@@ -68,8 +68,9 @@ reflection metadata above.
 - **Canceled** is a fifth outcome: the token stopped the load, and `Current` keeps the value it had.
 - **A file is rejected** when its text is not valid JSON, when it holds the JSON value `null` or a value of another
   shape, when a member has the wrong type, and when it is larger than the bound of the store. `RejectionReason` carries
-  the reason and `Exception` the exception, when there is one. A member with the wrong type can take its default
-  instead, as [the mismatch policy](#values-of-the-wrong-kind) says.
+  the reason and `Exception` the exception, when there is one: the exception of the parser, of a step or of the
+  serializer, or an `InvalidDataException` for the bound, and never an `IOException`, which only a failed load carries.
+  A member with the wrong type can take its default instead, as [the mismatch policy](#values-of-the-wrong-kind) says.
 - **A load fails** when the file cannot be opened or read now, because another program holds it or the user lacks the
   access. `Exception` is the `IOException` or the `UnauthorizedAccessException`, and `RejectionReason` its message.
   The user cannot fix the content, so the host reloads once the file is free: a host that tells a corrupt file from a
@@ -218,6 +219,26 @@ A file written by a build with more steps cannot be read in full by this one. Un
 store rejects it, so a save never drops what the newer build wrote. Under
 [`Merge`](#merging-two-writers) the store reads it and keeps its version and its unknown properties on every save.
 
+### Read steps
+
+A document type that carries its own version member cannot use `Upgrades`, because the store owns the version
+property. `JsonSettingsStoreOptions.ReadSteps` lists steps that reshape the JSON object of every file the store reads,
+whatever its version, before the document type reads it:
+
+```csharp
+var options = new JsonSettingsStoreOptions
+{
+    ReadSteps = [document => WriteNumbersAsText(document)],
+};
+```
+
+- **A step decides from the file itself whether it has work to do.** It may read the version member of the document
+  and leave a file of the current version alone.
+- **The steps run after the upgrades, in order,** on every load and on every read of the file for a merge.
+- **A step that cannot reshape a file throws** one of the exceptions of the upgrade steps, and the file is rejected
+  with the step in the reason. A save writes the document as its type serializes it, so a read step never changes
+  what the store writes.
+
 ## Values of the wrong kind
 
 By default a property whose value its member cannot take, such as text where a number goes, rejects the whole file.
@@ -290,6 +311,9 @@ succeeds, or an update that ends as `Saved`, does not raise it, because the call
 `JsonKeyBindingOverrideStore` of `Nickelony.Toolkit.Settings.KeyBindings` implements `IKeyBindingOverrideStore`, and
 `JsonQuickPickRecentStore` of `Nickelony.Toolkit.Settings.QuickPick` implements `IQuickPickRecentStore`. Each
 wraps a `JsonSettingsStore<T>` of its document and has a `Create(filePath)` factory that serializes by reflection.
+`JsonKeyBindingOverrideStore.Create(filePath, typeInfo)` takes the metadata of a source-generated context instead, and
+both read a document of the schema version before the names, whose JSON stores the modifiers of a stroke as numbers,
+through a [read step](#read-steps).
 
 ```csharp
 using Nickelony.Toolkit.KeyBindings;
@@ -303,10 +327,17 @@ try
 {
     service = await KeyBindingService.CreateAsync(catalog, overrides);
 }
-catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException)
+catch (InvalidDataException exception)
 {
     statusLine.Show($"keybindings.json is ignored until it is fixed: {exception.Message}");
     overrides.Reject(exception.Message);
+    service = KeyBindingService.Create(catalog, overrides, new KeyBindingOverrides());
+}
+catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+{
+    // The file is held now and is not wrong, so the host does not reject it: the service starts with the catalog
+    // defaults, every save is refused, and a later ReloadAsync reads the file once it is free.
+    statusLine.Show($"keybindings.json cannot be read now: {exception.Message}");
     service = KeyBindingService.Create(catalog, overrides, new KeyBindingOverrides());
 }
 ```

@@ -9,8 +9,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <remarks>
 /// The text is the names of the <see cref="KeyModifiers"/> flags in the canonical order, joined by <c>, </c>, such as
 /// <c>Control, Shift</c>, and empty for none. Reading accepts those names in any order, ignoring the spaces around a
-/// name, and no other word. A text of decimal digits is the flag number that a document of the version before the
-/// names stores, and it reads as that flag combination.
+/// name, and no other word, so a text of digits is an unknown word in every version. The flag number that a document of
+/// the version before the names stores is read only by <see cref="Normalize"/>, which the service applies to such a
+/// document before it reads the strokes.
 /// </remarks>
 internal static class KeyModifiersText
 {
@@ -36,9 +37,8 @@ internal static class KeyModifiersText
 	/// <param name="text">The persisted text; <see langword="null"/>, empty or blank is no modifier.</param>
 	/// <param name="modifiers">The combination, when the text is valid; otherwise, <see cref="KeyModifiers.None"/>.</param>
 	/// <returns>
-	/// <see langword="true"/> when every part of the text is the name of a flag or the text is a valid flag number;
-	/// otherwise, <see langword="false"/>, as for an unknown word, an empty part or a number with a bit that is no
-	/// flag.
+	/// <see langword="true"/> when every part of the text is the name of a flag; otherwise, <see langword="false"/>, as
+	/// for an unknown word, an empty part or a number.
 	/// </returns>
 	internal static bool TryParse(string? text, out KeyModifiers modifiers)
 	{
@@ -47,14 +47,9 @@ internal static class KeyModifiersText
 		if (string.IsNullOrWhiteSpace(text))
 			return true;
 
-		string trimmed = text.Trim();
-
-		if (IsDecimalNumber(trimmed))
-			return TryParseNumber(trimmed, out modifiers);
-
 		KeyModifiers parsed = KeyModifiers.None;
 
-		foreach (string part in trimmed.Split(','))
+		foreach (string part in text.Trim().Split(','))
 		{
 			if (!TryParseName(part.Trim(), out KeyModifiers flag))
 				return false;

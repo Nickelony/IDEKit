@@ -40,13 +40,15 @@ public sealed class KeyBindingOverrideStroke
 	/// skipped, and its binding with it, when overrides are loaded.
 	/// </para>
 	/// <para>
-	/// A document of the version before the names stores the flag number instead, in both formats, and a text of
-	/// decimal digits reads as that number; a number with a bit that is no flag is skipped like an unknown name.
+	/// A document of the version before the names stores the flag number instead. The service reads the number of such
+	/// a document as the flags it names, and a number with a bit that is no flag is skipped like an unknown name. In a
+	/// document of the current version a number is an unknown word, so the numbering of <see cref="KeyModifiers"/> is
+	/// no part of the format. A JSON number is no string, so a plain serializer refuses it; the JSON store of the
+	/// settings adapter reshapes the number of a document of the version before into text first.
 	/// </para>
 	/// </remarks>
 	[XmlAttribute("Modifiers")]
 	[JsonPropertyName("modifiers")]
-	[JsonConverter(typeof(KeyModifiersTextJsonConverter))]
 	public string Modifiers { get; set; }
 
 	/// <summary>Creates a copy of this stroke.</summary>

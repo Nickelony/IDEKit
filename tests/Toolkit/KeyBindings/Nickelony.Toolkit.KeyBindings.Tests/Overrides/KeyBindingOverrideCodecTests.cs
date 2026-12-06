@@ -209,8 +209,12 @@ public sealed class KeyBindingOverrideCodecTests
 		Assert.AreEqual(expected, parsed.Value.Strokes[0].Modifiers);
 	}
 
-	/// <summary>Pins that a nonblank text that is no flag name and no valid flag number skips the stroke.</summary>
+	/// <summary>Pins that a nonblank text that is no flag name skips the stroke, a text of digits included.</summary>
 	[TestMethod]
+	[DataRow("0")]
+	[DataRow("2")]
+	[DataRow("6")]
+	[DataRow("15")]
 	[DataRow("Ctrl")]
 	[DataRow("control")]
 	[DataRow("CONTROL")]
@@ -234,22 +238,6 @@ public sealed class KeyBindingOverrideCodecTests
 
 		Assert.IsNull(codec.ParseBinding(binding, "Save", logDiagnostics: true));
 		WarningLogTestHelpers.AssertSingleWarning(logger, 4004, "Save", modifiers);
-	}
-
-	/// <summary>Pins that the flag number of the version before the names still reads, as the flags it names.</summary>
-	[TestMethod]
-	[DataRow("0", KeyModifiers.None)]
-	[DataRow("2", KeyModifiers.Control)]
-	[DataRow("6", KeyModifiers.Control | KeyModifiers.Shift)]
-	[DataRow("15", KeyModifiers.Alt | KeyModifiers.Control | KeyModifiers.Shift | KeyModifiers.Meta)]
-	public void ParseBinding_AFlagNumberOfTheVersionBefore_ReadsAsItsFlags(string modifiers, KeyModifiers expected)
-	{
-		var binding = new KeyBindingOverrideChord { Strokes = [new KeyBindingOverrideStroke { KeyName = "F5", Modifiers = modifiers }] };
-
-		KeyChord? parsed = s_codec.ParseBinding(binding, "Save", logDiagnostics: false);
-
-		Assert.IsNotNull(parsed);
-		Assert.AreEqual(expected, parsed.Value.Strokes[0].Modifiers);
 	}
 
 	/// <summary>Pins that a null text, which a serializer can leave on a stroke, means no modifier.</summary>

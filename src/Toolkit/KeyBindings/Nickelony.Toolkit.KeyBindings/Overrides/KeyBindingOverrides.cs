@@ -23,15 +23,15 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <item>
 /// <description>
 /// Only <see cref="CurrentVersion"/> is written. The service reads it and the version before it, which stores the
-/// modifiers of a stroke as a flag number and so reads through <see cref="KeyBindingOverrideStroke.Modifiers"/>. A
-/// document of the version before is held and written as the current one, so its numbers become names. Any other
+/// modifiers of a stroke as a flag number. A document of the version before is held and written as the current one,
+/// so its numbers become names, and a number in a document of the current version is an unknown word. Any other
 /// version is rejected.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A reader of an earlier build finds a name where it expects a number, skips the stroke, and could then delete or
-/// rewrite its entry, so the version rises with the first document that can hold one.
+/// A reader of an earlier build cannot read a name into its number and refuses the whole document, so the version rises
+/// with the format: a reader that knows the version refuses the document by it and says why.
 /// </description>
 /// </item>
 /// <item>
