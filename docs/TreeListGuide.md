@@ -227,9 +227,9 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   and loses its expand state and selection.
 - **A failed watcher is replaced, within a budget.** A watcher that fails while it runs is replaced after a short pause,
   at most three times within a minute. The whole tree reloads, because the failed watcher dropped its changes, and
-  `FileWatchFailed` is raised with the `RestartOutcome` of the replacement, which is `null` when the budget ran out. A
-  host that gets anything but `Started` or `AlreadyRunning` finds the tree without live updates until it calls
-  `StartWatching` again.
+  `FileWatchFailed` is raised with a `FileWatchFailedEventArgs` that carries the `RestartOutcome` of the replacement,
+  which is `null` when the budget ran out. The event is raised only after `StartWatching`. A host that gets anything but
+  `Started` or `AlreadyRunning` finds the tree without live updates until it calls `StartWatching` again.
 - **The operations are the `FileOperationService` of [`Nickelony.Toolkit.FileOperations`](FileOperationsGuide.md).** A
   creation, a rename, a move, a copy and a delete are planned before they run, checked by the naming rules of a file
   system, settled once for the conflicts and recorded for undo.
