@@ -17,8 +17,8 @@ namespace Nickelony.Toolkit.Localization;
 /// a string in <c>pt-BR</c>, then <c>pt</c>, then <c>en</c>.
 /// </para>
 /// <para>
-/// A lookup never throws. A string that cannot be resolved shows the last segment of its key, and each defect
-/// is reported once through <see cref="IssueReported"/>. An instance is safe for concurrent lookups, and a language
+/// A lookup of a non-null key never throws. A string that cannot be resolved shows the last segment of its key, and each
+/// defect is reported once through <see cref="IssueReported"/>. An instance is safe for concurrent lookups, and a language
 /// switch is atomic.
 /// </para>
 /// <para>
@@ -87,6 +87,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <summary>The strings of the loaded language, by key.</summary>
 	/// <param name="key">The absolute key; a leading <c>~</c> is dropped.</param>
 	/// <returns>The string, or the last segment of the key when none resolves.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	public string this[string key]
 	{
 		get
@@ -160,6 +161,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <returns>
 	/// <see langword="true"/> when a loaded language holds the key; otherwise, <see langword="false"/>.
 	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	public bool TryGetValue(string key, [NotNullWhen(true)] out string? value)
 	{
 		ArgumentNullException.ThrowIfNull(key);
@@ -172,6 +174,9 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <returns>
 	/// The string with the placeholders it could fill filled; one it could not fill stays as written and is reported.
 	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="key"/> or <paramref name="arguments"/> is <see langword="null"/>.
+	/// </exception>
 	public string Format(string key, params object?[] arguments)
 	{
 		ArgumentNullException.ThrowIfNull(key);
@@ -186,6 +191,9 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <returns>
 	/// The string with the placeholders it could fill filled; one it could not fill stays as written and is reported.
 	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="key"/> or <paramref name="arguments"/> is <see langword="null"/>.
+	/// </exception>
 	public string Format(string key, IReadOnlyDictionary<string, object?> arguments)
 	{
 		ArgumentNullException.ThrowIfNull(key);
@@ -203,6 +211,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <param name="count">The whole count, which fills <c>{count}</c> and <c>{0}</c>.</param>
 	/// <param name="arguments">More named values, or <see langword="null"/> for none.</param>
 	/// <returns>The string of the form the count selects, with the placeholders it could fill filled.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The first language of the fallback chain whose file holds the <c>other</c> form or a plain string supplies the forms and
 	/// picks the rule, so a string that only a fallback language holds is never selected by the rule of the loaded one; the
@@ -240,6 +249,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// A text whose forms are the strings of the key and whose <see cref="PluralText.LanguageTag"/> is the language of the file
 	/// that holds them.
 	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
 	/// The first language of the fallback chain whose file holds the <c>other</c> form or a plain string supplies every form,
