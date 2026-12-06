@@ -78,8 +78,8 @@ public sealed partial class LooklessParityGuardTests
 		)
 	);
 
-	// A key the holder declares that the theme files of an engine do not define, keyed "{package}: {key}". When both engines leave it out, a host
-	// defines it in both; when one engine defines it, the other leaves the key to a host, and the reason says why.
+	// A key the holder declares that the theme files of an engine do not define, keyed "{package}: {key}". When no engine defines it, a host
+	// defines it for each; when one engine defines it, the other leaves the key to a host, and the reason says why.
 	private static readonly AllowList s_undefinedKeys = new(
 		"undefined keys",
 
