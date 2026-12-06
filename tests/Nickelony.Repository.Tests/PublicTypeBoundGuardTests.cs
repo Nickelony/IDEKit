@@ -23,7 +23,7 @@ public sealed class PublicTypeBoundGuardTests
 
 		(
 			"Nickelony.CodeKit.Documents",
-			"The store API: its interfaces and its operations, each with a request, a result and an outcome, which a split would put in a cycle with the store interface."
+			"The host-facing surface of the document store: its interfaces and its operations, each with a request, a result and an outcome, which a host imports with one import, as the root namespace rows say, while the failure, file-system, reload and replacement types sit in their own namespaces."
 		),
 
 		(

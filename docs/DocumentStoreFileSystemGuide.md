@@ -29,6 +29,11 @@ decode failure, and `LoadFailed` for an open or `ReadFailed` for a reload or a c
 else. A member that `IDocumentFileSystem` gains after 1.0 comes with a default implementation, which
 `DocumentFileSystemDecorator` forwards, so an implementation keeps compiling.
 
+`ReadAsync` answers with a `FileReadResult`: `FromContent` for text the file system decoded, `FromBytes` for bytes
+the store decodes, `Missing` for an absent file and `Directory` for a folder. `WriteAsync` answers with a
+`FileWriteResult` whose `FileWriteOutcome` says how the write ended. The types are public because they are the
+signature types of the seam, which a host that implements or decorates `IDocumentFileSystem` returns.
+
 ### The atomic write
 
 `WriteAsync` owns the atomic write: it stages the bytes in a temporary file beside the destination,
