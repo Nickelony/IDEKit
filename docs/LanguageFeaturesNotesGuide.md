@@ -290,6 +290,11 @@ from diagnostics to semantic tokens.
   parameter, and `None` reports none.
 - A signature without parameters always reports `null`.
 - `WithActiveSignature` re-resolves the active parameter for the newly selected signature by the same rule.
+- `SignatureInformation.ActiveParameterSelection` and `SignatureHelpInformation.ActiveParameterSelection` read back
+  the three-state selection as it was constructed, which a host that decorates the payload needs to build it
+  again. The language-server provider writes each signature's own selection into the retrigger context with them.
+- `SignatureInformation.GetParameterLabelRange(index)` answers the span to highlight: the `LabelRange` of the
+  parameter, or else a search for its label after the previous parameter's span, or `null`.
 
 ### Navigation
 

@@ -107,6 +107,18 @@ public sealed class SignatureHelpInformation
 	}
 
 	/// <summary>
+	/// The payload-level active parameter selection that the payload was created with, which applies to
+	/// <see cref="ActiveSignature"/> unless that signature carries its own.
+	/// </summary>
+	/// <remarks>
+	/// The value is not resolved: <see cref="SignatureActiveParameterSelection.NotSpecified"/> and an index past the
+	/// parameters come back as given. A host that draws the active parameter reads <see cref="ActiveParameterIndex"/>,
+	/// and a host that decorates the payload reads this value and <see cref="SignatureInformation.ActiveParameterSelection"/>
+	/// of each signature to build the payload again.
+	/// </remarks>
+	public SignatureActiveParameterSelection ActiveParameterSelection => _activeParameter;
+
+	/// <summary>
 	/// Returns a payload with the same signatures and payload-level selection but a different active signature,
 	/// which a host uses for overload navigation.
 	/// </summary>

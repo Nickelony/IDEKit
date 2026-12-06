@@ -70,17 +70,19 @@ state, for the reason the [language-features guide](EditorLanguageFeaturesGuide.
 
 Signature help delivers parameter entries (`ParameterInformation`), each with a pre-resolved label
 and, when the provider resolved it from the protocol's label-offset form, an exact
-`TextRange` (`LabelRange`). Highlight the active parameter by that range when it is present.
+`TextRange` (`LabelRange`). Highlight the active parameter by the range that
+`SignatureInformation.GetParameterLabelRange` returns for its index
+(`SignatureHelpInformation.ActiveParameterIndex`); it returns `LabelRange` when it is present.
 
 When the range is absent, the provider contract only guarantees that the label is a plain-text fragment of
-`SignatureInformation.Label`, so locate the label text inside the signature label by search. A plain
-label can repeat (`f(a, a)`) or appear earlier in the label, so the search is a fallback, not an exact
-position.
+`SignatureInformation.Label`, so `GetParameterLabelRange` locates the label text inside the signature label by
+search, starting after the span of the previous parameter. A plain label can repeat (`f(a, a)`) or appear
+earlier in the label, so the search is a fallback, not an exact position.
 
 When a label cannot be located (for example because the server omitted parameter text from the signature
-label, or because the provider left the label blank), present the signature without an active-parameter
-highlight instead of guessing a range. An empty label is never locatable, so treat it as unresolved rather
-than matching it at position zero.
+label, or because the provider left the label blank), `GetParameterLabelRange` returns `null`. Present the
+signature without an active-parameter highlight then, instead of guessing a range. An empty label is never
+locatable, so it is treated as unresolved rather than matched at position zero.
 
 ### 6.7 Log event ids
 

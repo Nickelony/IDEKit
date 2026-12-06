@@ -177,6 +177,23 @@ public sealed class SignatureHelpInformationTests
 		Assert.ThrowsExactly<ArgumentException>(() => new SignatureHelpInformation([new SignatureInformation("f(a)"), null!]));
 
 	[TestMethod]
+	public void ActiveParameterSelection_IsThePayloadLevelValueAsGiven_AndSurvivesANewActiveSignature()
+	{
+		var single = new SignatureInformation("f(a)", parameters: [new ParameterInformation("a")]);
+		var other = new SignatureInformation("g(b)", parameters: [new ParameterInformation("b")]);
+
+		Assert.AreEqual(SignatureActiveParameterSelection.NotSpecified, new SignatureHelpInformation([single]).ActiveParameterSelection);
+		Assert.AreEqual(SignatureActiveParameterSelection.None, new SignatureHelpInformation([single], activeParameter: SignatureActiveParameterSelection.None).ActiveParameterSelection);
+
+		// An index past the parameters is read back as given, while ActiveParameterIndex falls back to the first parameter.
+		var info = new SignatureHelpInformation([single, other], activeParameter: SignatureActiveParameterSelection.At(7));
+
+		Assert.AreEqual(SignatureActiveParameterSelection.At(7), info.ActiveParameterSelection);
+		Assert.AreEqual(0, info.ActiveParameterIndex);
+		Assert.AreEqual(SignatureActiveParameterSelection.At(7), info.WithActiveSignature(1).ActiveParameterSelection);
+	}
+
+	[TestMethod]
 	public void WithActiveSignature_ResolvesParameterForSelectedSignature()
 	{
 		var singleParameter = new SignatureInformation("f(a)", parameters: [new ParameterInformation("a")]);
