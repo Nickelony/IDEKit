@@ -60,7 +60,8 @@ The view-coordination quick start lives in the [views guide](https://github.com/
 - A cancellation of the applier's own token, reported by the replacement delegate too, ends the application with a
   canceled or partial result; an `OperationCanceledException` of another token propagates to the caller.
 - `DocumentDraftStore` keeps the unsaved text of documents in a folder the host names, written atomically, so a crash
-  loses at most the typing since the last write; the `Nickelony.CodeKit.Documents.Views` package records and restores the drafts.
+  loses at most the typing since the last write of its draft; the `Nickelony.CodeKit.Documents.Views` package records and
+  restores the drafts.
 - The file list of a quick open is the separate
   [`Nickelony.Toolkit.QuickPick.Files`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/QuickPick/Nickelony.Toolkit.QuickPick.Files/README.md)
   package, so a host that only needs the store takes no quick-pick package.

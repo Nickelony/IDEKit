@@ -3,7 +3,8 @@ using Nickelony.CodeKit.Documents.Failures;
 namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>
-/// Lists the stable failure codes that <see cref="DocumentReplacementApplier"/> reports for a target.
+/// Lists the stable failure codes that <see cref="DocumentReplacementApplier"/> reports for a target, and that a draft
+/// restore reports when the store refuses the replacement.
 /// </summary>
 /// <remarks>
 /// <see cref="DocumentOperationFailure.Code"/> carries one of these values for a target failure.

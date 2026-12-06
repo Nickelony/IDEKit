@@ -59,7 +59,9 @@ public enum DocumentDraftRestoreOutcome
 /// </param>
 /// <param name="Failure">
 /// Explains an open that failed or a replacement that did not reach the document, which is the answer of the store or
-/// the views that hold edits; otherwise, <see langword="null"/>.
+/// the views that hold edits; otherwise, <see langword="null"/>. The answer of the store is in the message only, as
+/// the code <see cref="Replacement.DocumentReplacementFailureCodes.TargetNotChanged"/>, because a mutation result of
+/// the store carries no failure of its own.
 /// </param>
 public sealed record DocumentDraftRestoreResult(
 	DocumentDraftRestoreOutcome Outcome,

@@ -60,8 +60,8 @@ public static class DocumentViewOperationFailureCodes
 	public const string ViewStateProbeFailed = "ViewStateProbeFailed";
 
 	/// <summary>
-	/// A view of the document held pending edits or a conflict when a language-server edit reached it, so the edit
-	/// was not applied over them.
+	/// A view of the document held pending edits or a conflict when a language-server edit or a draft restore
+	/// reached it, so the edit or the draft was not applied over them.
 	/// </summary>
 	public const string ViewHoldsPendingEdits = "ViewHoldsPendingEdits";
 

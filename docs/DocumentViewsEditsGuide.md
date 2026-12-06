@@ -186,8 +186,8 @@ server or to tell the user:
 | `Canceled` | The token was canceled before the apply changed any document or file; `Failure` says where. |
 
 The saves that `SaveUnattachedDocuments` runs are no part of the verdict: `FailedSaves` and `NotSavedDocuments` report
-them, and `NotClosedDocuments` reports the closes after them. A host that switches over `Outcome` keeps a default branch, because the set can grow, and counts a member it does
-not know as not applied.
+them, and `NotClosedDocuments` reports the closes after them. A host that switches over `Outcome` keeps a default
+branch, because the set can grow, and counts a member it does not know as not applied.
 
 ### File operations in an edit
 

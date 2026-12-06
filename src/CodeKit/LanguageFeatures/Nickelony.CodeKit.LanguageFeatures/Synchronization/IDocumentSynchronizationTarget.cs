@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 /// <para>
 /// The caller calls a target on its own thread, one call at a time for each document and in order, so a target returns
 /// quickly and does not block. <c>DocumentSynchronizer</c> calls it on the thread of the dispatcher of its coordinator,
-/// which is the UI thread of a window.
+/// which is usually the UI thread of a window.
 /// </para>
 /// <para>
 /// A caller that numbers its document texts passes the number as <c>documentVersion</c> on every call for a document,

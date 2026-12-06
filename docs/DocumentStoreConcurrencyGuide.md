@@ -288,9 +288,9 @@ reader of the documents instead, so it reads the policy from the store itself.
 ## Drafts
 
 `DocumentDraftStore` keeps the unsaved text of documents in a folder the host names, one file per document, so
-a crash loses at most the typing since the last write. The host places the folder in the user's data, with a folder for each workspace,
-because the store lists every draft in the folder. The store creates the folder when it writes the first
-draft.
+a crash loses at most the typing since the last write of its draft. The host places the folder in the user's data, with a
+folder for each workspace, because the store lists every draft in the folder. The store creates the folder when it writes
+the first draft.
 
 - **A write is atomic.** The draft is staged beside its name and published by a replace, through
   `Nickelony.Toolkit.AtomicFiles`, so a crash leaves the previous draft or the complete new one.

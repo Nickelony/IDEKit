@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.Documents.Drafts;
 
 /// <summary>
 /// Keeps the unsaved text of documents in a folder the host names, one file per document, so a crash loses at most the
-/// typing since the last write.
+/// typing since the last write of its draft.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">

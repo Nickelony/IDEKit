@@ -5,7 +5,8 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Documents.Drafts;
 
 /// <summary>
-/// Holds the unsaved text of a document, written so that a crash loses at most the typing since the last write.
+/// Holds the unsaved text of a document, written so that a crash loses at most the typing since the last write of its
+/// draft.
 /// </summary>
 /// <param name="DocumentUri">The document the text belongs to; an untitled document keeps its untitled URI.</param>
 /// <param name="DisplayName">The name the store showed for the document.</param>

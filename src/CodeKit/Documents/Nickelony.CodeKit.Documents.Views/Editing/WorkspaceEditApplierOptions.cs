@@ -101,9 +101,9 @@ public sealed record WorkspaceEditApplierOptions
 	/// <para>
 	/// The hook runs on the thread that called <c>ApplyAsync</c>, before the apply first awaits,
 	/// so it can show a window. Two applies at once can run the hook at once, because the applier does not serialize
-	/// it, so the hook must be reentrant. An exception of the hook ends the apply with that exception, and no document changed. A host that sets
-	/// this also sets <c>LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits</c>, which tells the server
-	/// that annotations are welcome.
+	/// it, so the hook must be reentrant. An exception of the hook ends the apply with that exception, and no document
+	/// changed. A host that sets this also sets <c>LanguageServerFeatureProviderOptions.ConfirmAnnotatedEdits</c>,
+	/// which tells the server that annotations are welcome.
 	/// </para>
 	/// </remarks>
 	public Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>>? ConfirmAnnotatedEditAsync { get; init; }
