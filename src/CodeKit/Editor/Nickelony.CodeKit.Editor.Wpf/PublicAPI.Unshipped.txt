@@ -37,6 +37,7 @@ Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.MatchBackground.get -
 Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.MatchBackground.set -> void
 Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.MaxTextCharacters.get -> int
 Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.MaxTextCharacters.set -> void
+Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.MoveToEnd() -> void
 Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.PairBrushes.get -> System.Collections.Generic.IReadOnlyList<System.Windows.Media.Brush!>!
 Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.PairBrushes.set -> void
 Nickelony.CodeKit.Editor.Wpf.Brackets.BracketPairColorizer.Pairs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Brackets.BracketPair>!

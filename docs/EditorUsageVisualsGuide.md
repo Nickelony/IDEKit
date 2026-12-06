@@ -232,8 +232,9 @@ var colorizer = new BracketPairColorizer(editor.TextArea)
 ```
 
 - The colorizer adds itself to the line transformers of the text view, so it runs after the transformers added
-  earlier and its foreground wins over theirs. A transformer added later wins over it; remove and add the
-  colorizer again to run it last. `Dispose` removes it and clears its colors.
+  earlier and its foreground wins over theirs. A transformer added later runs after it and wins over it, so a host
+  that adds transformers later, as the language features do, calls `MoveToEnd` afterward to put the colorizer
+  last again. `Dispose` removes it and clears its colors.
 - Set `Comments` to the comment syntax of the language, as the [editor
   guide](EditorGuide.md#comment-and-string-scanning) describes, or a bracket inside a string or a comment takes a
   color.

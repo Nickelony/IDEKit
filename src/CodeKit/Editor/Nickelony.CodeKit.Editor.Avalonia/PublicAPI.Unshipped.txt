@@ -37,6 +37,7 @@ Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MatchBackground.
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MatchBackground.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MaxTextCharacters.get -> int
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MaxTextCharacters.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MoveToEnd() -> void
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.PairBrushes.get -> System.Collections.Generic.IReadOnlyList<Avalonia.Media.IBrush!>!
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.PairBrushes.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.Pairs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Brackets.BracketPair>!
