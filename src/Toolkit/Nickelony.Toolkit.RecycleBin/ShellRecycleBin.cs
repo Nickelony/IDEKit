@@ -34,21 +34,18 @@ public static class ShellRecycleBin
 	/// <summary>Tells whether the volume of a path is one that has a recycle bin, so a recycle there can succeed.</summary>
 	/// <param name="path">A path on the volume, which need not exist.</param>
 	/// <returns>
-	/// <see langword="true"/> for a path on a fixed drive of Windows; <see langword="false"/> for a network share, a removable or
-	/// optical drive, a path that is not rooted, and a system that this version cannot recycle on (today every system other than
-	/// Windows).
+	/// <see langword="true"/> for a path on a fixed drive of Windows; <see langword="false"/> for a network share,
+	/// a removable or optical drive, a path that is not rooted, a <see langword="null"/> or blank path, and a system
+	/// that this version cannot recycle on (today every system other than Windows).
 	/// </returns>
-	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
 	/// <remarks>
 	/// The answer is a prediction from the type of the drive, so a recycle of a path that it accepts can still end in an
 	/// <see cref="IOException"/>, such as for an item larger than the bin, and nothing is deleted then.
 	/// </remarks>
 	[SupportedOSPlatformGuard("windows")]
-	public static bool CanRecycle(string path)
+	public static bool CanRecycle(string? path)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(path);
-
-		if (!OperatingSystem.IsWindows())
+		if (string.IsNullOrWhiteSpace(path) || !OperatingSystem.IsWindows())
 			return false;
 
 		try

@@ -39,12 +39,13 @@ that targets every system, while a call of `Recycle` or `RecycleAsync` outside a
   shell reports for the item it recycled (the `$R...` item under `$Recycle.Bin`). A host that backs `IFileTrash`
   returns it as the token of `MoveToTrash`.
 - **`CanRecycle` predicts the answer from the drive type.** A fixed drive of Windows can recycle, and a share, a
-  removable drive, a path that is not rooted and a system that this version cannot recycle on (today every system other than
-  Windows) cannot. The answer is a prediction, so a call that it accepts can still end as `Refused` or `Failed`.
-- **A caller error throws.** A blank path and a missing item throw, and so do `Recycle` and `RecycleAsync` off Windows, with
-  `PlatformNotSupportedException`. They check the system after the blank path and before the existence of the item, so the
-  exception does not depend on the path, nothing is touched, and `RecycleAsync` throws it from the call and not from the
-  task. `CanRecycle` is `false` there.
+  removable drive, a path that is not rooted, a `null` or blank path and a system that this version cannot recycle on
+  (today every system other than Windows) cannot. It never throws for a path, because `false` is its answer there. The
+  answer is a prediction, so a call that it accepts can still end as `Refused` or `Failed`.
+- **A caller error throws.** A blank path and a missing item make `Recycle` and `RecycleAsync` throw, and so does a
+  system that is not Windows, with `PlatformNotSupportedException`. They check the system after the blank path and
+  before the existence of the item, so the exception does not depend on the path, nothing is touched, and
+  `RecycleAsync` throws it from the call and not from the task. `CanRecycle` is `false` there.
 - **The call shows nothing.** It shows no dialog, confirmation or error, and the host tells the user.
 - **`RecycleAsync` runs the call off the calling thread.** The shell operation is apartment-threaded, so each call runs it on
   a thread of its own and blocks until it ends, and a host on a UI thread uses `RecycleAsync`.

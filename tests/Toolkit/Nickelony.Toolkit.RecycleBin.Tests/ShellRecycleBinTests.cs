@@ -251,5 +251,8 @@ public sealed class ShellRecycleBinTests
 	public void CanRecycle_OfANetworkShare_IsFalse() => Assert.IsFalse(ShellRecycleBin.CanRecycle(@"\\server\share\folder\file.txt"));
 
 	[TestMethod]
-	public void CanRecycle_OfABlankPath_Throws() => Assert.ThrowsExactly<ArgumentException>(() => ShellRecycleBin.CanRecycle(""));
+	[DataRow(null)]
+	[DataRow("")]
+	[DataRow("   ")]
+	public void CanRecycle_OfANullOrBlankPath_IsFalse(string? path) => Assert.IsFalse(ShellRecycleBin.CanRecycle(path));
 }
