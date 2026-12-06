@@ -39,7 +39,6 @@ buttons = MessageBoxButtonFactory.Create(MessageBoxButtons.YesNo, labels: labels
 - **A host's own buttons answer the host's own outcome type.** `MessageBoxButton<TOutcome>` takes any struct, usually an enum, and a closed window answers the outcome of the button with the cancel role, or `default` when no button has that role.
 - **The names are those of the Windows message box.** `MessageBoxButtons`, `MessageBoxIcon` and `MessageBoxDefaultButton` follow its names, and the answer is a `MessageBoxOutcome`.
 - **The core describes a text prompt.** `MessageBoxPromptOptions` holds the start value, the hint and the check of the text, and `MessageBoxPromptResult` carries the outcome of the button and the accepted text.
-- **A view model asks through `IMessageBoxService`.** The interface has the preset call, the call with the buttons of the host and the text prompt, each with a `CancellationToken` and none with an owner; `IMessageBoxOwnerResolver<TOwner>` names the window of the next box for the service of an engine.
 - **The look of a box is not here.** `MessageBoxContent` and `MessageBoxPresentationOptions` live in the WPF and Avalonia packages, because its brushes, sizes and alignments are types of those toolkits. The keys a button answers and where a box shows come from [`Nickelony.Toolkit.Modal`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Modal/Nickelony.Toolkit.Modal/README.md): `ModalButtonRoles` and `ModalPresentationMode`.
 
 The [message box guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MessageBoxGuide.md) owns the rest.

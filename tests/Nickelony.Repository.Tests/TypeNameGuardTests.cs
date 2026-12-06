@@ -136,7 +136,6 @@ public sealed class TypeNameGuardTests
 		("FileAssociationService", "The host-facing facade of the file associations of the current user, over the platform the host runs on."),
 		("FileIconService", "The host-facing facade of the lookup of file icons, over the platform the host runs on."),
 		("DialogService", "The host-facing facade of the dialogs of a host: it shows the dialog of a view model and the pickers of the system, over the UI framework the host runs on."),
-		("MessageBoxService", "The host-facing facade of the message boxes of a host: it asks the question of a view model over the window that its owner resolver names, over the UI framework the host runs on."),
 
 		(
 			"DeleteLeaseCoordinator",
