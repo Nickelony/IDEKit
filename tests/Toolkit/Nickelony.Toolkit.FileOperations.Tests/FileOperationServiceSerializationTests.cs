@@ -43,6 +43,78 @@ public sealed class FileOperationServiceSerializationTests
 	}
 
 	[TestMethod]
+	public async Task TheEntryOfAnOperation_IsRecordedBeforeTheNextOperationStarts()
+	{
+		FileOperationService service = CreateService();
+
+		_participant.Hold();
+
+		Task<FileOperationResult> first = CreateFileAsync(service, "a.txt", TestContext.CancellationToken);
+
+		await TestPolling.UntilAsync(() => _participant.Entered.Contains("CreateFile a.txt"), TestPolling.DefaultTimeout);
+
+		Task<FileOperationResult> second = CreateFileAsync(service, "b.txt", TestContext.CancellationToken);
+
+		bool secondEnteredWhileTheFirstWasBeingRecorded = false;
+		int armed = 1;
+
+		// The history raises Changed on the thread that records the entry. While this handler sleeps, the run is still held when the
+		// entry is recorded inside it, and the second operation, which waits for the run, has not reached the participants.
+		service.History.Changed += (_, _) =>
+		{
+			if (Interlocked.Exchange(ref armed, 0) == 0)
+				return;
+
+			Thread.Sleep(TestPolling.AbsenceWindow);
+
+			secondEnteredWhileTheFirstWasBeingRecorded = _participant.Entered.Contains("CreateFile b.txt");
+		};
+
+		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
+
+		_participant.Release();
+
+		_ = await Task.WhenAll(first, second);
+
+		Assert.IsFalse(secondEnteredWhileTheFirstWasBeingRecorded, "The entry is recorded while the run is held.");
+		Assert.AreSequenceEqual(["Create b.txt", "Create a.txt"], [.. service.History.UndoDescriptions]);
+	}
+
+	[TestMethod]
+	public async Task TheRedoOfACopy_RefreshesItsSnapshotBeforeAHandlerOfTheEventCanChangeTheCopy()
+	{
+		FileOperationService service = CreateService();
+
+		_ = _tree.AddFile("src/a.txt");
+
+		FileOperationResult copy = await service.TransferAsync(
+			sourcePaths: [_tree.PathOf("src")],
+			destinationFolderPath: _tree.AddFolder("dst"),
+			mode: FileTransferMode.Copy,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.IsTrue(copy.Succeeded);
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		int armed = 1;
+
+		// A handler of the host reacts to the redone copy by adding a file to it, as an editor that reformats it would.
+		service.FoldersChanged += (_, _) =>
+		{
+			if (Interlocked.Exchange(ref armed, 0) == 1)
+				_ = _tree.AddFile("dst/src/added.txt");
+		};
+
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.RedoAsync(TestContext.CancellationToken)).Outcome);
+
+		UndoResult undo = await service.History.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome, "The snapshot of the redone copy was taken before the handler added a file.");
+		Assert.Contains("dst/src/added.txt", _tree.Paths());
+	}
+
+	[TestMethod]
 	public async Task AnUndo_WaitsForTheOperationInProgress()
 	{
 		FileOperationService service = CreateService();
