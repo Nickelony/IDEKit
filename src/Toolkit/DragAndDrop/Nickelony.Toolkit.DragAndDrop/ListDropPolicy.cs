@@ -82,9 +82,9 @@ public sealed class ListDropPolicy : IDropPolicy
 	/// <param name="delta">How many places to move them: negative toward the start, positive toward the end.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
-	/// What the move did; <see cref="TransferOutcome.Canceled"/> when the items are at the end
-	/// that the delta points to, the policy refuses the move, or <paramref name="cancellationToken"/> was canceled
-	/// before the move started.
+	/// What the move did. <see cref="TransferOutcome.Canceled"/> says that nothing moved and nothing failed: the items are
+	/// at the end that the delta points to, the policy refuses the move, or <paramref name="cancellationToken"/>, the token
+	/// of the caller, was canceled before the move started.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="list"/> or <paramref name="items"/> is <see langword="null"/>.
@@ -179,9 +179,9 @@ public sealed class ListDropPolicy<T> : IDropPolicy
 	/// <param name="delta">How many places to move them: negative toward the start, positive toward the end.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
-	/// What the move did; <see cref="TransferOutcome.Canceled"/> when the items are at the end
-	/// that the delta points to, the policy refuses the move, or <paramref name="cancellationToken"/> was canceled
-	/// before the move started.
+	/// What the move did. <see cref="TransferOutcome.Canceled"/> says that nothing moved and nothing failed: the items are
+	/// at the end that the delta points to, the policy refuses the move, or <paramref name="cancellationToken"/>, the token
+	/// of the caller, was canceled before the move started.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="list"/> or <paramref name="items"/> is <see langword="null"/>.

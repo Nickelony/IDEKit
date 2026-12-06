@@ -97,6 +97,9 @@ public sealed record TransferResult
 		);
 	}
 
-	/// <summary>Creates the result of a transfer that was canceled.</summary>
+	/// <summary>
+	/// Creates the result of a transfer that did not happen and failed nowhere: it was canceled, or the target refused
+	/// it or had nothing to move.
+	/// </summary>
 	public static TransferResult Canceled() => new(outcome: TransferOutcome.Canceled, effect: TransferEffects.None, newKeys: [], message: null);
 }

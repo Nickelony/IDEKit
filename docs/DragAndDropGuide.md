@@ -143,6 +143,10 @@ A policy is the rule of a host, and it names no UI type, so a test runs it witho
 - **The source learns the result.** `OnDragCompleted` runs when the work behind a drop ends, possibly seconds after
   the operating system ended the drag. For a target in another application, the outcome is `TransferOutcome.Reported`.
   Only the effect that the system reported is known, and a source deletes nothing because the system reported a move.
+- **`Canceled` is every transfer that did not happen and failed nowhere.** The caller or the user canceled it, the target
+  refused it, or it had nothing to move, as a `MoveAsync` of items that stand at the end already. A host that tells
+  these apart reads what it knows itself, such as its own token, because no member names the difference; `Failed` is
+  the only outcome that says something went wrong.
 
 ## The hub
 

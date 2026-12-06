@@ -111,7 +111,8 @@ internal static class ListDropKernel
 	/// <param name="delta">How many places to move them: negative toward the start, positive toward the end.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
-	/// What the move did; a canceled result when the items cannot move that way or the policy refuses.
+	/// What the move did; a canceled result when nothing moved and nothing failed, because the items cannot move that way
+	/// or the policy refuses.
 	/// </returns>
 	internal static Task<TransferResult> MoveAsync(
 		IDropPolicy policy,
