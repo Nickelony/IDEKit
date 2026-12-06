@@ -106,8 +106,10 @@ server to load them with the notifications the C# extension of Visual Studio Cod
 - The project files of the language (`.csproj` for C#, `.vbproj` for Visual Basic) under the other roots go
   into one `project/open`. The walk skips the `bin`, `obj` and `node_modules` folders, hidden folders and
   folders whose name starts with a dot, and it visits shallower folders first.
-- `MaxAutoLoadProjects` caps the project files across the roots: `null` opens every one found, and `0`
-  sends nothing, as it omits the switch.
+- `MaxAutoLoadProjects` caps the project files across the roots, and `0` sends nothing, as it omits the switch.
+  `null` puts no cap on the projects the profile asks the server to open (the walk is still bounded by
+  `MaxAutoLoadFolders`) and passes the bare `--autoLoadProjects` switch, so the server's own discovery keeps its
+  default cap.
 - `MaxAutoLoadFolders` caps the folders the walk visits across the roots, shallower folders first, and `null`
   walks every folder.
   - The project cap counts project files only, so without the folder cap a tree that holds few of them is walked in

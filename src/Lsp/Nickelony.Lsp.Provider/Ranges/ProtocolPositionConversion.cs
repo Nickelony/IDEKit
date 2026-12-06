@@ -4,8 +4,14 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
-/// Converts between the editor's offsets and positions and the line and character position the protocol addresses.
+/// Converts between editor text positions (line and character) and the line and character position the protocol
+/// addresses.
 /// </summary>
+/// <remarks>
+/// The members take a position, not an offset. An offset converts through a <see cref="TextLineMap"/>, with
+/// <see cref="ProtocolRangeConversion.TryGetOffsetRange(RangePayload?, TextLineMap, out TextRange)"/> and
+/// <see cref="ProtocolRangeConversion.ToProtocolRange(TextRange, TextLineMap)"/>.
+/// </remarks>
 public static class ProtocolPositionConversion
 {
 	/// <summary>Converts an editor position to a protocol position, clamping negative coordinates to zero.</summary>

@@ -385,9 +385,18 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// The locale of the user interface as a language tag such as <c>en-US</c>, which the server may use
 	/// for its messages; defaults to none.
 	/// </summary>
+	/// <remarks>
+	/// It applies only to a client that the provider creates, as <see cref="IdentityPolicy"/>, <see cref="ServerOutput"/>,
+	/// <see cref="HangReport"/> and <see cref="HonorDynamicRegistration"/> do; a client that the host built itself takes
+	/// its own <see cref="LanguageServerClientOptions.Locale"/>.
+	/// </remarks>
 	public string? Locale { get; init; }
 
 	/// <summary>The name and version of the host application, which the server may log; defaults to none.</summary>
+	/// <remarks>
+	/// It applies only to a client that the provider creates; a client that the host built itself takes its own
+	/// <see cref="LanguageServerClientOptions.ClientInfo"/>.
+	/// </remarks>
 	public ClientInfo? ClientInfo { get; init; }
 
 	/// <summary>
@@ -399,7 +408,8 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// <remarks>
 	/// The server reports its trace messages to <see cref="LanguageServerFeatureProviderHooks.LogTrace"/>.
 	/// <c>LanguageServerFeatureProvider.SetTraceAsync</c> changes the level of a running server, and a restart starts
-	/// the new session with the level it set.
+	/// the new session with the level it set. The starting level applies only to a client that the provider creates; a client
+	/// that the host built itself takes its own <see cref="LanguageServerClientOptions.Trace"/>.
 	/// </remarks>
 	public ServerTraceMode Trace
 	{
@@ -576,7 +586,9 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// The delegate receives the normalized root folder path and returns the display
 	/// name a server shows for the folder, such as the name of a project. It runs when the client builds its roots
 	/// and when a root is added, and a name that is blank counts as the path's last segment. A server may use the name
-	/// in its own messages, and the roots keep their paths whatever the names are.
+	/// in its own messages, and the roots keep their paths whatever the names are. It applies only to a client that the
+	/// provider creates; a client that the host built itself takes its own
+	/// <see cref="LanguageServerClientOptions.GetWorkspaceFolderName"/>.
 	/// </remarks>
 	public Func<string, string>? GetWorkspaceFolderName { get; init; }
 

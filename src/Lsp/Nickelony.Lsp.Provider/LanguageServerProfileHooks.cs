@@ -62,9 +62,21 @@ public sealed class LanguageServerProfileHooks
 	/// or <see langword="null"/> to answer every request from <see cref="SettingsFactory"/>.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// It runs only for a client that the provider creates, and a throw is contained by the client.
 	/// A resource that has no settings of its own returns <see langword="null"/>, which the global settings
 	/// then answer.
+	/// </para>
+	/// <para>
+	/// It reaches a client that the provider creates as <see cref="LanguageServerClientOptions.ResourceSettingsFactory"/>,
+	/// which describes the argument (the <c>scopeUri</c> as the server sent it, a raw resource URI that is not
+	/// necessarily a document), the thread (a pool thread of the connection, so the factory must be cheap and must not
+	/// block) and the answer.
+	/// </para>
+	/// <para>
+	/// The returned document answers the whole item, so a section that it leaves out answers <see langword="null"/>,
+	/// not the global value.
+	/// </para>
 	/// </remarks>
 	public Func<string, JsonNode?>? ResourceSettingsFactory { get; init; }
 

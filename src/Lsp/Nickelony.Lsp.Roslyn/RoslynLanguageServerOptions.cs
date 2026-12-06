@@ -31,15 +31,22 @@ public sealed record RoslynLanguageServerOptions
 	public static RoslynLanguageServerOptions Default { get; } = new();
 
 	/// <summary>
-	/// The maximum number of projects loaded automatically; defaults to <c>200</c>, and <see langword="null"/> keeps
-	/// the server's default cap and opens every project file found.
+	/// The maximum number of projects loaded automatically; defaults to <c>200</c>. <see langword="null"/> puts no cap
+	/// on the projects the profile asks the server to open, and passes the bare <c>--autoLoadProjects</c> switch.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
 	/// <remarks>
+	/// <para>
 	/// <c>0</c> disables automatic project loading for the session, so the profile asks
 	/// the server to open no solution or project. A positive value caps the project files across the workspace roots;
 	/// a solution is opened whole. The cap covers the server's own discovery and the project files the profile asks
 	/// it to open. The value only applies to this session.
+	/// </para>
+	/// <para>
+	/// <see langword="null"/> puts no cap on the projects the profile asks the server to open (the walk is still bounded
+	/// by <see cref="MaxAutoLoadFolders"/>) and passes the bare <c>--autoLoadProjects</c> switch, so the server's own
+	/// discovery keeps its default cap.
+	/// </para>
 	/// </remarks>
 	public int? MaxAutoLoadProjects
 	{

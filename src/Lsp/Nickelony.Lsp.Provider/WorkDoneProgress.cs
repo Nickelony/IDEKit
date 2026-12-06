@@ -4,7 +4,10 @@ namespace Nickelony.Lsp.Provider;
 /// A report of the progress of one unit of work that the language server runs, such as loading the projects
 /// of a workspace.
 /// </summary>
-/// <param name="Token">The identity of the unit of work, which its reports share.</param>
+/// <param name="Token">
+/// The identity of the unit of work, which its reports share. An integer token of the protocol is carried as its
+/// invariant decimal text, so the integer <c>1</c> and the string <c>"1"</c> are one token; compare tokens ordinally.
+/// </param>
 /// <param name="Kind">Whether the report starts the work, updates it or ends it.</param>
 /// <param name="Title">
 /// The title of the work, which the report that starts it carries, or <see langword="null"/> when the report has none.
