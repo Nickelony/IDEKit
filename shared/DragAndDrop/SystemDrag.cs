@@ -30,7 +30,7 @@ public static class SystemDrag
 	/// <param name="source">The element that starts the drag.</param>
 	/// <param name="triggerEvent">
 	/// The event data of the press that began the drag, which the Avalonia drag needs and the WPF drag ignores;
-	/// <see langword="null"/> starts no drag in Avalonia.
+	/// <see langword="null"/> starts no drag in Avalonia, and an object that is no pointer-pressed event throws there.
 	/// </param>
 	/// <param name="request">What the coordinator of the source asked for.</param>
 	/// <returns>
@@ -38,6 +38,9 @@ public static class SystemDrag
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="source"/> or <paramref name="request"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// In Avalonia, <paramref name="triggerEvent"/> is neither <see langword="null"/> nor the event data of a pointer press.
 	/// </exception>
 	public static Task<TransferEffects> StartAsync(Element source, object? triggerEvent, SystemDragRequest request)
 	{

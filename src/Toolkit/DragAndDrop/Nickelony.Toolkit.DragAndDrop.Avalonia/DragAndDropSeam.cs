@@ -30,11 +30,20 @@ internal static class DragAndDropSeam
 
 	private static readonly DataFormat<string> s_descriptorFormat = DataFormat.CreateStringApplicationFormat(DragHub.DescriptorFormatName);
 
-	internal static async Task<TransferEffects> StartDragAsync(Element source, object? triggerEvent, SystemDragRequest request)
+	internal static Task<TransferEffects> StartDragAsync(Element source, object? triggerEvent, SystemDragRequest request)
 	{
-		if (triggerEvent is not PointerPressedEventArgs pressed)
-			return TransferEffects.None;
+		if (triggerEvent is null)
+			return Task.FromResult(TransferEffects.None);
 
+		// A wrong event would start no drag and say nothing, so the call refuses it.
+		if (triggerEvent is not PointerPressedEventArgs pressed)
+			throw new ArgumentException("The drag of Avalonia starts from the pressed event of the pointer.", nameof(triggerEvent));
+
+		return StartDragCoreAsync(source, pressed, request);
+	}
+
+	private static async Task<TransferEffects> StartDragCoreAsync(Element source, PointerPressedEventArgs pressed, SystemDragRequest request)
+	{
 		DataTransfer data = new();
 
 		data.Add(DataTransferItem.Create(s_descriptorFormat, request.DescriptorText));
