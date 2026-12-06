@@ -339,6 +339,7 @@ foreach (DocumentDraft draft in found.Drafts)
     DocumentDraftRestoreResult restored = await restorer.RestoreAsync(draft);
     // Restored: the document holds the draft as an unsaved change.
     // FileChanged: the file differs from the one the draft was typed over, so nothing changed.
+    // ReplaceFailed: restored.Failure says why: the answer of the store, or the views that hold edits.
 }
 ```
 
@@ -347,6 +348,14 @@ foreach (DocumentDraft draft in found.Drafts)
   it is, and reports `FileChanged` when they differ, because saving the restored text would overwrite the
   other change without a word. A refused save does not move the stamp the draft records, so a draft typed
   after a refused save is refused too. The draft stays on disk, so the host can show it next to the file.
+- **A host can restore over a changed file.** A host that asked the user and heard yes passes
+  `new DocumentDraftRestorerOptions { RestoreOverChangedFile = true }` to the restorer. The restore then replaces the text
+  of the document anyway and reports `RestoredOverChangedFile`, so the host tells the user that a later save overwrites the
+  other change. The library does the replace, checks its result and keeps the other checks: unsaved changes, a view that
+  holds edits and a document that already holds the draft are reported as without the option.
+- **A restore that did not replace says why.** `ReplaceFailed` carries a `Failure`: the answer of the store, or a
+  `ViewHoldsPendingEdits` failure that names the views whose edits the store does not have. A draft of an untitled
+  document is still an `ArgumentException`, because the host tests `IsUntitled` from the draft before the call.
 - **A restore never discards typing.** A document with unsaved changes reports `UnsavedChanges`, and a
   document that already holds the text of the draft reports `AlreadySaved`. The second case is what a crash
   between a save and the delete of the draft leaves.
