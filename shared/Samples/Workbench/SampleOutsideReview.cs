@@ -104,7 +104,7 @@ internal sealed class SampleOutsideReview : IDisposable
 			if (Session.Documents.FirstOrDefault(document => document.DocumentKey == _documentKey) is not { } reviewed)
 				continue;
 
-			var presenter = new InlineReviewPresenter(pane.Editor, Session, reviewed.DocumentUri);
+			var presenter = new InlineReviewPresenter(pane.Editor, reviewed.DocumentUri, Session);
 
 			presenter.Resolved += (_, _) => Ended?.Invoke(this, EventArgs.Empty);
 			presenter.ReviewActionCompleted += HandleReviewActionCompleted;

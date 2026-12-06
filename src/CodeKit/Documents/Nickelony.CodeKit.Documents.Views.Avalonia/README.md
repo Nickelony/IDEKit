@@ -22,7 +22,7 @@ using Nickelony.CodeKit.Documents.Views.Avalonia;
 // The host supplies the editor, the coordinator of its document store and the path of the file.
 var view = new EditorDocumentView("main.lua #1", editor, publishDebounceDelay: TimeSpan.FromMilliseconds(300));
 
-DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, DocumentOpenOptions.Default, view);
+DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, view, DocumentOpenOptions.Default);
 ```
 
 The `ChangeReviewPanel` is a lookless control whose look comes from a theme that the host includes once. Include the theme of the package, and select

@@ -96,6 +96,37 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	[TestMethod]
+	public void TheActions_ACanceledToken_ChangeNoDocumentRaiseNothingAndNeverFault()
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+		int resolved = 0;
+
+		panel.Resolved += (_, _) => resolved++;
+
+		using var cancellation = new CancellationTokenSource();
+
+		cancellation.Cancel();
+
+		Task[] actions =
+		[
+			panel.AcceptAllAsync(cancellation.Token),
+			panel.RejectAllAsync(cancellation.Token),
+			panel.RestoreAsync(cancellation.Token),
+			panel.RefreshAsync(cancellation.Token),
+		];
+
+		Task.WhenAll(actions).GetAwaiter().GetResult();
+
+		Assert.IsTrue(actions.All(action => action.Status == TaskStatus.RanToCompletion));
+		Assert.AreEqual(0, resolved);
+		Assert.AreEqual(FirstText, host.ContentOf(host.First));
+		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
+		Assert.Contains("3 changes to review in 2 files", panel.StatusText);
+	}
+
+	[TestMethod]
 	public void RejectAllAsync_ChangesNoDocumentAndRaisesResolved()
 	{
 		using var host = ReviewHost.Create(TestContext.CancellationToken);
@@ -684,39 +715,46 @@ public sealed class ChangeReviewPanelTests
 				host.Type(host.First, FirstProposal);
 				host.Type(host.Second, SecondProposal);
 
-				host.Session = ChangeReviewSession
-					.StartAppliedAsync(
+				host.Session = Started(
+					ChangeReviewSession
+						.StartAppliedAsync(
+							host._coordinator,
+
+							[
+								new AppliedChange(TestDocumentUris.Of(host.First), FirstText),
+								new AppliedChange(TestDocumentUris.Of(host.Second), SecondText),
+							],
+
+							cancellationToken
+						)
+						.GetAwaiter()
+						.GetResult()
+				);
+
+				return host;
+			}
+
+			host.Session = Started(
+				ChangeReviewSession
+					.StartAsync(
 						host._coordinator,
 
 						[
-							new AppliedChange(TestDocumentUris.Of(host.First), FirstText),
-							new AppliedChange(TestDocumentUris.Of(host.Second), SecondText),
+							new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal),
+							new ChangeProposal(TestDocumentUris.Of(host.Second), SecondProposal),
 						],
 
 						cancellationToken
 					)
 					.GetAwaiter()
-					.GetResult();
-
-				return host;
-			}
-
-			host.Session = ChangeReviewSession
-				.StartAsync(
-					host._coordinator,
-
-					[
-						new ChangeProposal(TestDocumentUris.Of(host.First), FirstProposal),
-						new ChangeProposal(TestDocumentUris.Of(host.Second), SecondProposal),
-					],
-
-					cancellationToken
-				)
-				.GetAwaiter()
-				.GetResult();
+					.GetResult()
+			);
 
 			return host;
 		}
+
+		private static ChangeReviewSession Started(ChangeReviewStartResult result) =>
+			result.Session ?? throw new AssertFailedException($"The review did not start: {result.Outcome}.");
 
 		internal string ContentOf(string path)
 		{
@@ -750,7 +788,7 @@ public sealed class ChangeReviewPanelTests
 			var view = new StringView(path, dispatcher);
 
 			_views[path] = view;
-			_coordinator!.OpenWithViewAsync(filePath: path, options: s_openOptions, view, cancellationToken).GetAwaiter().GetResult();
+			_coordinator!.OpenWithViewAsync(filePath: path, view, options: s_openOptions, cancellationToken).GetAwaiter().GetResult();
 		}
 
 		public void Dispose()

@@ -204,25 +204,45 @@ public sealed partial class ChangeReviewPanel
 	internal ContentPresenter? DiffHostPart { get; private set; }
 
 	/// <summary>Accepts every pending hunk of every document.</summary>
-	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
-	public Task AcceptAllAsync() => RunAsync(static (session, cancellationToken) => session.AcceptAllAsync(cancellationToken));
+	/// <param name="cancellationToken">A token that can cancel the action before it changes the next document.</param>
+	/// <returns>
+	/// A task that completes once the session settled the action and the panel shows the result. It never faults:
+	/// a failure shows in <see cref="StatusText"/>, and a canceled token leaves the review as it stands.
+	/// </returns>
+	public Task AcceptAllAsync(CancellationToken cancellationToken = default) =>
+		RunAsync(static (session, token) => session.AcceptAllAsync(token), cancellationToken);
 
 	/// <summary>Rejects every pending hunk of every document.</summary>
-	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
-	public Task RejectAllAsync() => RunAsync(static (session, cancellationToken) => session.RejectAllAsync(cancellationToken));
+	/// <param name="cancellationToken">A token that can cancel the action before it changes the next document.</param>
+	/// <returns>
+	/// A task that completes once the session settled the action and the panel shows the result. It never faults:
+	/// a failure shows in <see cref="StatusText"/>, and a canceled token leaves the review as it stands.
+	/// </returns>
+	public Task RejectAllAsync(CancellationToken cancellationToken = default) =>
+		RunAsync(static (session, token) => session.RejectAllAsync(token), cancellationToken);
 
 	/// <summary>
 	/// Gives every document the text it held when the review started or last diffed it again, so the decisions
 	/// that changed it are pending again.
 	/// </summary>
-	/// <returns>A task that completes once the session settled the action and the panel shows the result.</returns>
-	public Task RestoreAsync() => RunAsync(static (session, cancellationToken) => session.RestoreAsync(cancellationToken));
+	/// <param name="cancellationToken">A token that can cancel the action before it changes the next document.</param>
+	/// <returns>
+	/// A task that completes once the session settled the action and the panel shows the result. It never faults:
+	/// a failure shows in <see cref="StatusText"/>, and a canceled token leaves the review as it stands.
+	/// </returns>
+	public Task RestoreAsync(CancellationToken cancellationToken = default) =>
+		RunAsync(static (session, token) => session.RestoreAsync(token), cancellationToken);
 
 	/// <summary>
 	/// Compares the documents with the text the review addressed, and shows the review again when one changed.
 	/// </summary>
-	/// <returns>A task that completes once the panel shows the result.</returns>
-	public Task RefreshAsync() => RunAsync(static (session, cancellationToken) => session.RefreshAsync(cancellationToken));
+	/// <param name="cancellationToken">A token that can cancel the action.</param>
+	/// <returns>
+	/// A task that completes once the panel shows the result. It never faults: a failure shows in
+	/// <see cref="StatusText"/>, and a canceled token leaves the review as it stands.
+	/// </returns>
+	public Task RefreshAsync(CancellationToken cancellationToken = default) =>
+		RunAsync(static (session, token) => session.RefreshAsync(token), cancellationToken);
 
 	private static string NameOf(DocumentUri documentUri) =>
 		documentUri.LocalPath is { } path ? System.IO.Path.GetFileName(path) : documentUri.ToString();
@@ -411,14 +431,17 @@ public sealed partial class ChangeReviewPanel
 		ShowSelectedDocument();
 	}
 
-	private async Task RunAsync(Func<ChangeReviewSession, CancellationToken, Task<ChangeReviewResult>> actionAsync)
+	private async Task RunAsync(
+		Func<ChangeReviewSession, CancellationToken, Task<ChangeReviewResult>> actionAsync,
+		CancellationToken cancellationToken = default
+	)
 	{
 		if (_session is not { } session)
 			return;
 
 		try
 		{
-			ChangeReviewResult result = await actionAsync(session, CancellationToken.None).ConfigureAwait(true);
+			ChangeReviewResult result = await actionAsync(session, cancellationToken).ConfigureAwait(true);
 
 			ShowSession(selectFirstPending: false, result);
 

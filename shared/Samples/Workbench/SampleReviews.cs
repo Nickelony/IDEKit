@@ -157,16 +157,12 @@ internal sealed class SampleReviews : IDisposable
 		if (FindOutsideReview(SampleDocuments.PathOf(e.DocumentUri)) is not null || !_outsideReviews.TryAdd(e.DocumentUri, null))
 			return;
 
-		ChangeReviewSession session;
+		ChangeReviewStartResult started = await _documents.StartAppliedReviewAsync(e.DocumentUri, e.BeforeText);
 
-		try
-		{
-			session = await _documents.StartAppliedReviewAsync(e.DocumentUri, e.BeforeText);
-		}
-		catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+		if (started.Session is not { } session)
 		{
 			_outsideReviews.Remove(e.DocumentUri);
-			_statusBar.Report($"{name} changed on disk, and the change cannot be reviewed: {exception.Message}");
+			_statusBar.Report($"{name} changed on disk, and the change cannot be reviewed: {started.Outcome}");
 
 			return;
 		}
@@ -244,16 +240,19 @@ internal sealed class SampleReviews : IDisposable
 		if (ReviewRequested is null)
 			throw new CommandUnavailableException("No window is open to show the review.");
 
-		ChangeReviewSession session;
+		ChangeReviewStartResult started;
 
 		try
 		{
-			session = await _documents.StartReviewAsync(proposals.Select(proposal => (proposal.Path, proposal.Text)));
+			started = await _documents.StartReviewAsync(proposals.Select(proposal => (proposal.Path, proposal.Text)));
 		}
-		catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+		catch (ArgumentException exception)
 		{
 			throw new CommandUnavailableException($"The review cannot start: {exception.Message}", exception);
 		}
+
+		if (started.Session is not { } session)
+			throw new CommandUnavailableException($"The review cannot start: {started.Outcome} at {started.DocumentUri}.");
 
 		using (session)
 		{

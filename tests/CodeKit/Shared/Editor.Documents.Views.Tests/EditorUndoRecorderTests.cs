@@ -41,6 +41,27 @@ public sealed class EditorUndoRecorderTests
 	}
 
 	[TestMethod]
+	public async Task TheRecorder_RecordsTheEditorOfTheViewItIsGiven()
+	{
+		await using EditorUndoTestHost host = new("one two");
+		EditorUndoTestHost.Pane pane = await host.OpenAsync();
+
+		Assert.AreSame(pane.Editor, pane.View.Editor);
+
+		pane.View.Editor.Document.Replace(0, 3, "uno");
+
+		Assert.AreSequenceEqual(["Edit"], [.. pane.History.UndoDescriptions]);
+	}
+
+	[TestMethod]
+	public void Options_ANegativeTypingMergeWindow_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new EditorUndoRecorderOptions { TypingMergeWindow = TimeSpan.FromTicks(-1) });
+		Assert.AreEqual(TimeSpan.Zero, new EditorUndoRecorderOptions { TypingMergeWindow = TimeSpan.Zero }.TypingMergeWindow);
+		Assert.AreEqual(TimeSpan.FromSeconds(1), EditorUndoRecorderOptions.Default.TypingMergeWindow);
+	}
+
+	[TestMethod]
 	public async Task TwoUndosInARow_TakeBackTwoSteps()
 	{
 		await using EditorUndoTestHost host = new("abc");

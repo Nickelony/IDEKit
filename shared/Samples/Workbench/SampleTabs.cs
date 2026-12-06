@@ -1144,7 +1144,7 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	// Records the changes of the editor of an attached pane in the undo history of its document, and routes the undo gestures of the editor to it.
-	private void RecordUndo(SamplePane pane) => _recorders[pane] = _documents.RecordUndo(pane.Editor, pane.View);
+	private void RecordUndo(SamplePane pane) => _recorders[pane] = _documents.RecordUndo(pane.View);
 
 	private void DisposePane(SamplePane pane)
 	{

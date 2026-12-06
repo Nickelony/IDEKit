@@ -18,10 +18,8 @@ using Nickelony.Toolkit.FileWatching;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 #if AVALONIA
-using AvaloniaEdit;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
 #else
-using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Documents.Views.Wpf;
 #endif
 
@@ -246,13 +244,12 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// so every view follows.
 	/// </summary>
 	/// <param name="proposals">The document id and the whole proposed text of each document to review.</param>
-	/// <exception cref="ArgumentException">
-	/// The store does not track a document, or a document appears twice.
-	/// </exception>
-	/// <exception cref="InvalidOperationException">
-	/// A view of a document holds edits it cannot publish, or a conflict.
-	/// </exception>
-	internal Task<ChangeReviewSession> StartReviewAsync(IEnumerable<(string Path, string Text)> proposals) =>
+	/// <returns>
+	/// The review, or the state that stopped it: a document the store does not track, one that no view shows, or one
+	/// whose view holds edits it cannot publish.
+	/// </returns>
+	/// <exception cref="ArgumentException">The list is empty, or a document appears twice.</exception>
+	internal Task<ChangeReviewStartResult> StartReviewAsync(IEnumerable<(string Path, string Text)> proposals) =>
 		ChangeReviewSession.StartAsync(_coordinator, proposals.Select(proposal => new ChangeProposal(UriOf(proposal.Path), proposal.Text)));
 
 	/// <summary>
@@ -261,11 +258,11 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// </summary>
 	/// <param name="documentUri">The document that holds the change.</param>
 	/// <param name="beforeText">The text the document held before the change.</param>
-	/// <exception cref="ArgumentException">The store does not track the document.</exception>
-	/// <exception cref="InvalidOperationException">
-	/// A view of the document holds edits it cannot publish, or a conflict.
-	/// </exception>
-	internal Task<ChangeReviewSession> StartAppliedReviewAsync(DocumentUri documentUri, string beforeText) =>
+	/// <returns>
+	/// The review, or the state that stopped it: a document the store does not track, one that no view shows, or one
+	/// whose view holds edits it cannot publish.
+	/// </returns>
+	internal Task<ChangeReviewStartResult> StartAppliedReviewAsync(DocumentUri documentUri, string beforeText) =>
 		ChangeReviewSession.StartAppliedAsync(_coordinator, [new AppliedChange(documentUri, beforeText)]);
 
 	/// <summary>Creates an untitled document in the store and returns its identity, the text of its URI.</summary>
@@ -294,7 +291,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	{
 		DocumentViewCoordinatorOpenResult result = IsUntitled(documentId)
 			? await _coordinator.AttachViewAsync(UriOf(documentId), view)
-			: await _coordinator.OpenWithViewAsync(documentId, SampleEncodings.OpenOptions, view);
+			: await _coordinator.OpenWithViewAsync(documentId, view, SampleEncodings.OpenOptions);
 
 		if (result.Outcome is not (DocumentViewCoordinatorOpenOutcome.Opened or DocumentViewCoordinatorOpenOutcome.AlreadyOpen))
 			throw new IOException($"The view of {documentId} could not be attached: {result.Outcome}.");
@@ -304,10 +301,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// Records the changes of an attached editor in the undo history of its document, and routes the undo gestures
 	/// of the editor to it.
 	/// </summary>
-	/// <param name="editor">The editor of the view.</param>
 	/// <param name="view">The view, which is attached to its document already.</param>
 	/// <returns>The recorder, which the caller disposes before it detaches the view.</returns>
-	internal EditorUndoRecorder RecordUndo(TextEditor editor, EditorDocumentView view) => new(editor, view, Undo);
+	internal EditorUndoRecorder RecordUndo(EditorDocumentView view) => new(view, Undo);
 
 	/// <summary>
 	/// Detaches a view, which leaves the document in the store, so a tab opened again shows the same text.
