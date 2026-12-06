@@ -1,4 +1,3 @@
-using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
@@ -12,10 +11,12 @@ namespace Nickelony.Toolkit.RecycleBin;
 /// <para>
 /// The shell recycles an item when its volume has a recycle bin that can take it, and otherwise deletes it for good, as for a
 /// network share, a removable drive or an item larger than the bin. This type stops the operation before the shell deletes
-/// anything, so an item is either in the recycle bin afterwards or untouched and an <see cref="IOException"/> says why. The
-/// one other ending is a shell that gives no readable place for the item after it left its place: that is an
-/// <see cref="IOException"/> too, and the call cannot tell where the item is. The message says when the shell reported the item
-/// as deleted without a place in the recycle bin, which means it may be deleted for good.
+/// anything, so an item is either in the recycle bin afterwards (<see cref="RecycleOutcome.Recycled"/>) or untouched, and
+/// the result says why (<see cref="RecycleOutcome.Refused"/> or <see cref="RecycleOutcome.Failed"/>). The one other ending is
+/// a shell that gives no readable place for the item after it left its place (<see cref="RecycleOutcome.LocationUnknown"/>):
+/// the call cannot tell where the item is, and <see cref="RecycleResult.Failure"/> says when the shell reported the item as
+/// deleted without a place in the recycle bin, which means it may be deleted for good. An expected ending is a result and
+/// never an exception; only a blank path, a missing item and a system that is not Windows throw.
 /// What the user is told is the business of the host, because the operation shows no dialog, confirmation or error.
 /// </para>
 /// <para>
@@ -66,18 +67,14 @@ public static class ShellRecycleBin
 	/// <summary>Moves a file or a folder with its content to the recycle bin.</summary>
 	/// <param name="path">The file or folder.</param>
 	/// <returns>
-	/// The full path of the item inside the recycle bin, as the shell reports it, which a host keeps as the token that its
-	/// restore takes.
+	/// The result: <see cref="RecycleOutcome.Recycled"/> with the full path of the item inside the recycle bin, as the shell
+	/// reports it, which a host keeps as the token that its restore takes. The item stays in its place for
+	/// <see cref="RecycleOutcome.Refused"/> and <see cref="RecycleOutcome.Failed"/>. For <see cref="RecycleOutcome.LocationUnknown"/>
+	/// the item has left its place and the call cannot tell where it is: it is most likely in the recycle bin.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
 	/// <exception cref="PlatformNotSupportedException">The system is not Windows; nothing is touched.</exception>
 	/// <exception cref="FileNotFoundException"><paramref name="path"/> names no file and no folder.</exception>
-	/// <exception cref="IOException">
-	/// The shell cannot recycle the item, the item is still there afterwards, or the shell gives no readable place for it in the
-	/// recycle bin. The item stays in its place in the first two cases. In the last it has left its place and the call cannot
-	/// tell where it is: it is most likely in the recycle bin, and the message says when the shell reported it as deleted
-	/// without a place there.
-	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// The checks run in this order: the blank path, the system, then the existence of the item, so the system is refused whatever
@@ -86,7 +83,7 @@ public static class ShellRecycleBin
 	/// <para>The call blocks until the shell is done.</para>
 	/// </remarks>
 	[SupportedOSPlatform("windows")]
-	public static string Recycle(string path)
+	public static RecycleResult Recycle(string path)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(path);
 		ThrowIfNotWindows();
@@ -105,21 +102,16 @@ public static class ShellRecycleBin
 	/// A token that can cancel the call until the shell starts; an operation that started is not interrupted.
 	/// </param>
 	/// <returns>
-	/// A task that completes with the full path of the item inside the recycle bin, as <see cref="Recycle"/> returns it, when the
-	/// item is in the recycle bin.
+	/// A task that completes with the result that <see cref="Recycle"/> returns.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
 	/// <exception cref="PlatformNotSupportedException">The system is not Windows; nothing is touched.</exception>
 	/// <exception cref="FileNotFoundException"><paramref name="path"/> names no file and no folder.</exception>
-	/// <exception cref="IOException">
-	/// The shell cannot recycle the item, or gives no readable place for it in the recycle bin; <see cref="Recycle"/> says what is
-	/// left.
-	/// </exception>
 	/// <remarks>
 	/// The blank path and the system are refused by the call itself, before the task starts; the other exceptions end the task.
 	/// </remarks>
 	[SupportedOSPlatform("windows")]
-	public static Task<string> RecycleAsync(string path, CancellationToken cancellationToken = default)
+	public static Task<RecycleResult> RecycleAsync(string path, CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(path);
 		ThrowIfNotWindows();
@@ -134,16 +126,16 @@ public static class ShellRecycleBin
 	}
 
 	[SupportedOSPlatform("windows")]
-	private static string RunOnShellThread(string path)
+	private static RecycleResult RunOnShellThread(string path)
 	{
-		string? recycledPath = null;
+		RecycleResult? result = null;
 		Exception? failure = null;
 
 		var thread = new Thread(() =>
 		{
 			try
 			{
-				recycledPath = ShellRecycleBinInterop.MoveToRecycleBin(path);
+				result = ShellRecycleBinInterop.MoveToRecycleBin(path);
 			}
 			catch (Exception exception)
 			{
@@ -159,9 +151,10 @@ public static class ShellRecycleBin
 		thread.Start();
 		thread.Join();
 
+		// A shell that raised an error before it could start the operation left the item where it was, which is a failed send.
 		if (failure is not null)
-			ExceptionDispatchInfo.Throw(failure);
+			return new RecycleResult(RecycleOutcome.Failed, Failure: failure);
 
-		return recycledPath ?? throw new IOException($"The shell did not report where the item '{path}' went in the recycle bin.");
+		return result ?? new RecycleResult(RecycleOutcome.Failed, Failure: new IOException($"The shell did not report how the item '{path}' ended."));
 	}
 }

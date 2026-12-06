@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <para>
 /// <see cref="FolderFileTrash"/> keeps the items in a folder. A host that sends them to the recycle bin implements
 /// this contract over the shell of its system, and returns as the token whatever its restore needs: over the recycle bin of
-/// Windows, that is the path inside the bin that <c>ShellRecycleBin.Recycle</c> of <c>Nickelony.Toolkit.RecycleBin</c> returns.
+/// Windows, that is the <c>RecycledPath</c> inside the bin that <c>ShellRecycleBin.Recycle</c> of <c>Nickelony.Toolkit.RecycleBin</c> returns.
 /// </para>
 /// </remarks>
 public interface IFileTrash

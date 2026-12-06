@@ -42,6 +42,16 @@ public sealed partial class PublicSurfaceGuardTests
 		("Toolkit.RecycleBin: ShellRecycleBin", "scenario: A Windows host sends a deleted file or folder to the recycle bin and never deletes permanently (RecycleBinGuide)."),
 
 		(
+			"Toolkit.RecycleBin: RecycleResult",
+			"scenario: A Windows host reads from the result of the send whether the item is in the recycle bin, and keeps its place there as the token of a restore (RecycleBinGuide)."
+		),
+
+		(
+			"Toolkit.RecycleBin: RecycleOutcome",
+			"scenario: A Windows host tells an item that is in the recycle bin from one that stayed or whose place is unknown (RecycleBinGuide)."
+		),
+
+		(
 			"Toolkit.TreeList: ITreeListDecorationSource",
 			"scenario: A host with a version control status or the problems of a file decorates the rows of a file tree by path, with a color kind, a badge and a tooltip that repaint with no reload (TreeListGuide)."
 		),

@@ -22,16 +22,16 @@ internal static class ShellRecycleBinInterop
 
 	/// <summary>Moves an existing file or folder to the recycle bin, on the calling thread, which has to be a single-threaded apartment.</summary>
 	/// <param name="path">The full path of the item.</param>
-	/// <returns>The full path of the item inside the recycle bin, as the shell reports it.</returns>
-	/// <exception cref="IOException">
-	/// The shell would delete the item for good, the operation failed, the item is still in its place, or the item left its place
-	/// and the shell gave no readable place for it in the recycle bin, which the message tells apart from a shell that reported
-	/// the item as deleted without one.
-	/// </exception>
-	internal static string MoveToRecycleBin(string path)
+	/// <returns>How the move ended, which <see cref="RecycleClassifier"/> derives from what the shell reported.</returns>
+	/// <exception cref="COMException">The shell raised an error before it could start the operation.</exception>
+	internal static RecycleResult MoveToRecycleBin(string path)
 	{
 		var operation = (IFileOperation)new FileOperation();
 		var observer = new RecycleOnlyObserver();
+
+		int error;
+		bool aborted;
+		bool wouldDeletePermanently;
 
 		try
 		{
@@ -47,22 +47,13 @@ internal static class ShellRecycleBinInterop
 				operation.DeleteItem(item, observer: null);
 
 				int result = operation.PerformOperations();
-				bool aborted = operation.GetAnyOperationsAborted();
+
+				aborted = operation.GetAnyOperationsAborted();
 
 				operation.Unadvise(cookie);
 
-				if (observer.WouldDeletePermanently)
-					throw new IOException($"The item '{path}' cannot be moved into the recycle bin of its drive, so it was left as it is.");
-
-				int error = Math.Min(result, observer.DeleteResult);
-
-				if (error < 0 || aborted)
-				{
-					throw new IOException(
-						$"The item '{path}' could not be moved into the recycle bin (0x{error:X8}).",
-						error < 0 ? Marshal.GetExceptionForHR(error) : null
-					);
-				}
+				wouldDeletePermanently = observer.WouldDeletePermanently;
+				error = Math.Min(result, observer.DeleteResult);
 			}
 			finally
 			{
@@ -74,21 +65,14 @@ internal static class ShellRecycleBinInterop
 			_ = Marshal.ReleaseComObject(operation);
 		}
 
-		if (File.Exists(path) || Directory.Exists(path))
-			throw new IOException($"The item '{path}' is still there after it was moved into the recycle bin.");
-
-		if (!string.IsNullOrEmpty(observer.RecycledPath))
-			return observer.RecycledPath;
-
-		if (observer.ReportedDeletedWithoutLocation)
-		{
-			throw new IOException(
-				$"The item '{path}' left its place and the shell reported it as deleted without a place in the recycle bin, so it may have been deleted for good."
-			);
-		}
-
-		throw new IOException(
-			$"The item '{path}' left its place, but the shell gave no readable place for it in the recycle bin, so where it is cannot be told.",
+		return RecycleClassifier.Classify(
+			path,
+			wouldDeletePermanently,
+			error,
+			aborted,
+			isStillThere: File.Exists(path) || Directory.Exists(path),
+			observer.RecycledPath,
+			observer.ReportedDeletedWithoutLocation,
 			observer.LocationFailure
 		);
 	}

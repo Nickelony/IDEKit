@@ -1,5 +1,27 @@
 #nullable enable
+Nickelony.Toolkit.RecycleBin.RecycleOutcome
+Nickelony.Toolkit.RecycleBin.RecycleOutcome.Failed = 3 -> Nickelony.Toolkit.RecycleBin.RecycleOutcome
+Nickelony.Toolkit.RecycleBin.RecycleOutcome.LocationUnknown = 4 -> Nickelony.Toolkit.RecycleBin.RecycleOutcome
+Nickelony.Toolkit.RecycleBin.RecycleOutcome.Recycled = 1 -> Nickelony.Toolkit.RecycleBin.RecycleOutcome
+Nickelony.Toolkit.RecycleBin.RecycleOutcome.Refused = 2 -> Nickelony.Toolkit.RecycleBin.RecycleOutcome
+Nickelony.Toolkit.RecycleBin.RecycleOutcome.Unknown = 0 -> Nickelony.Toolkit.RecycleBin.RecycleOutcome
+Nickelony.Toolkit.RecycleBin.RecycleResult
+Nickelony.Toolkit.RecycleBin.RecycleResult.<Clone>$() -> Nickelony.Toolkit.RecycleBin.RecycleResult!
+Nickelony.Toolkit.RecycleBin.RecycleResult.Deconstruct(out Nickelony.Toolkit.RecycleBin.RecycleOutcome Outcome, out string? RecycledPath, out System.Exception? Failure) -> void
+Nickelony.Toolkit.RecycleBin.RecycleResult.Equals(Nickelony.Toolkit.RecycleBin.RecycleResult? other) -> bool
+Nickelony.Toolkit.RecycleBin.RecycleResult.Failure.get -> System.Exception?
+Nickelony.Toolkit.RecycleBin.RecycleResult.Failure.init -> void
+Nickelony.Toolkit.RecycleBin.RecycleResult.Outcome.get -> Nickelony.Toolkit.RecycleBin.RecycleOutcome
+Nickelony.Toolkit.RecycleBin.RecycleResult.Outcome.init -> void
+Nickelony.Toolkit.RecycleBin.RecycleResult.RecycleResult(Nickelony.Toolkit.RecycleBin.RecycleOutcome Outcome, string? RecycledPath = null, System.Exception? Failure = null) -> void
+Nickelony.Toolkit.RecycleBin.RecycleResult.RecycledPath.get -> string?
+Nickelony.Toolkit.RecycleBin.RecycleResult.RecycledPath.init -> void
 Nickelony.Toolkit.RecycleBin.ShellRecycleBin
+override Nickelony.Toolkit.RecycleBin.RecycleResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.RecycleBin.RecycleResult.GetHashCode() -> int
+override Nickelony.Toolkit.RecycleBin.RecycleResult.ToString() -> string!
+static Nickelony.Toolkit.RecycleBin.RecycleResult.operator !=(Nickelony.Toolkit.RecycleBin.RecycleResult? left, Nickelony.Toolkit.RecycleBin.RecycleResult? right) -> bool
+static Nickelony.Toolkit.RecycleBin.RecycleResult.operator ==(Nickelony.Toolkit.RecycleBin.RecycleResult? left, Nickelony.Toolkit.RecycleBin.RecycleResult? right) -> bool
 static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.CanRecycle(string! path) -> bool
-static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.Recycle(string! path) -> string!
-static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.RecycleAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.Recycle(string! path) -> Nickelony.Toolkit.RecycleBin.RecycleResult!
+static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.RecycleAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.RecycleBin.RecycleResult!>!
