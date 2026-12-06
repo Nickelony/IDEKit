@@ -113,6 +113,13 @@ public sealed class PrimaryModifierProfileTests
 	public void Stroke_UndefinedKey_Throws() => Assert.ThrowsExactly<ArgumentException>(() => PrimaryModifierProfile.Windows.Stroke(default));
 
 	[TestMethod]
+	public void Stroke_TheDoubleTapOfAModifier_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => PrimaryModifierProfile.Windows.Stroke(KeyCode.ControlDoubleTap));
+		Assert.ThrowsExactly<ArgumentException>(() => PrimaryModifierProfile.MacOS.Stroke(KeyCode.ShiftDoubleTap, KeyModifiers.Shift));
+	}
+
+	[TestMethod]
 	public void Stroke_AdditionalModifiersWithUndefinedBits_Throws()
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>

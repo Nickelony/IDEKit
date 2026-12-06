@@ -51,8 +51,21 @@ public sealed record PrimaryModifierProfile
 	/// <param name="additionalModifiers">Any further modifiers to hold with the primary modifier.</param>
 	/// <returns>The stroke, which converts implicitly to a one-stroke <see cref="KeyChord"/>.</returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="key"/> is not a defined <see cref="KeyCode"/> member,
-	/// or <paramref name="additionalModifiers"/> sets bits outside the defined <see cref="KeyModifiers"/> flags.
+	/// The stroke is invalid, because one of these holds:
+	/// <list type="bullet">
+	/// <item><description><paramref name="key"/> is not a defined <see cref="KeyCode"/> member.</description></item>
+	/// <item>
+	/// <description>
+	/// <paramref name="additionalModifiers"/> sets bits outside the defined <see cref="KeyModifiers"/> flags.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <paramref name="key"/> is the double tap of a modifier, which takes no modifiers, and the stroke always adds the
+	/// primary one, as the <see cref="KeyStroke"/> constructor documents.
+	/// </description>
+	/// </item>
+	/// </list>
 	/// </exception>
 	public KeyStroke Stroke(KeyCode key, KeyModifiers additionalModifiers = KeyModifiers.None)
 	{
