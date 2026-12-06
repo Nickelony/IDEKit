@@ -23,7 +23,7 @@ public sealed class IndentationConversionPlannerTests
 	{
 		string text = Mixed.Replace("\n", terminator, StringComparison.Ordinal);
 
-		IReadOnlyList<TextIncrementalEdit> edits = IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot(text), 4);
+		IReadOnlyList<TextIncrementalEdit> edits = IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot(text), 4, IndentationConversionOptions.Default).Edits;
 
 		Assert.AreEqual(WhitespaceOperations.ConvertIndentationToSpaces(text, 4), Apply(text, edits));
 	}
@@ -36,7 +36,7 @@ public sealed class IndentationConversionPlannerTests
 	{
 		string text = Mixed.Replace("\n", terminator, StringComparison.Ordinal);
 
-		IReadOnlyList<TextIncrementalEdit> edits = IndentationConversionPlanner.PlanToTabs(new StringTextSnapshot(text), 4);
+		IReadOnlyList<TextIncrementalEdit> edits = IndentationConversionPlanner.PlanToTabs(new StringTextSnapshot(text), 4, IndentationConversionOptions.Default).Edits;
 
 		Assert.AreEqual(WhitespaceOperations.ConvertIndentationToTabs(text, 4), Apply(text, edits));
 	}
@@ -49,7 +49,7 @@ public sealed class IndentationConversionPlannerTests
 	{
 		string text = Mixed.Replace("\n", terminator, StringComparison.Ordinal);
 
-		IReadOnlyList<TextIncrementalEdit> edits = IndentationConversionPlanner.PlanResize(new StringTextSnapshot(text), 2, 3);
+		IReadOnlyList<TextIncrementalEdit> edits = IndentationConversionPlanner.PlanResize(new StringTextSnapshot(text), 2, 3, IndentationConversionOptions.Default).Edits;
 
 		Assert.AreEqual(WhitespaceOperations.ResizeIndentation(text, 2, 3), Apply(text, edits));
 	}
@@ -62,9 +62,9 @@ public sealed class IndentationConversionPlannerTests
 		foreach (
 			IReadOnlyList<TextIncrementalEdit> edits in new[]
 			{
-				IndentationConversionPlanner.PlanToSpaces(snapshot, 4),
-				IndentationConversionPlanner.PlanToTabs(snapshot, 4),
-				IndentationConversionPlanner.PlanResize(snapshot, 2, 3),
+				IndentationConversionPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).Edits,
+				IndentationConversionPlanner.PlanToTabs(snapshot, 4, IndentationConversionOptions.Default).Edits,
+				IndentationConversionPlanner.PlanResize(snapshot, 2, 3, IndentationConversionOptions.Default).Edits,
 			}
 		)
 		{
@@ -84,7 +84,7 @@ public sealed class IndentationConversionPlannerTests
 	[TestMethod]
 	public void Plans_AreInLineOrderAndDisjoint()
 	{
-		IReadOnlyList<TextIncrementalEdit> edits = IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot(Mixed), 4);
+		IReadOnlyList<TextIncrementalEdit> edits = IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot(Mixed), 4, IndentationConversionOptions.Default).Edits;
 
 		Assert.IsNotEmpty(edits);
 
@@ -97,10 +97,10 @@ public sealed class IndentationConversionPlannerTests
 	{
 		var snapshot = new StringTextSnapshot("a\n  b\n\tc\n");
 
-		Assert.IsEmpty(IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot("a\n  b\n"), 4));
-		Assert.IsEmpty(IndentationConversionPlanner.PlanToTabs(new StringTextSnapshot("a\n\tb\n  c\n"), 4));
-		Assert.IsEmpty(IndentationConversionPlanner.PlanResize(snapshot, 2, 2));
-		Assert.IsEmpty(IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot(string.Empty), 4));
+		Assert.IsEmpty(IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot("a\n  b\n"), 4, IndentationConversionOptions.Default).Edits);
+		Assert.IsEmpty(IndentationConversionPlanner.PlanToTabs(new StringTextSnapshot("a\n\tb\n  c\n"), 4, IndentationConversionOptions.Default).Edits);
+		Assert.IsEmpty(IndentationConversionPlanner.PlanResize(snapshot, 2, 2, IndentationConversionOptions.Default).Edits);
+		Assert.IsEmpty(IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot(string.Empty), 4, IndentationConversionOptions.Default).Edits);
 	}
 
 	[TestMethod]
@@ -108,7 +108,7 @@ public sealed class IndentationConversionPlannerTests
 	{
 		Assert.AreEqual(
 			new TextIncrementalEdit(new TextRange(2, 1), "    "),
-			IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot("a\n\t\nb"), 4).Single()
+			IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot("a\n\t\nb"), 4, IndentationConversionOptions.Default).Edits.Single()
 		);
 	}
 
@@ -117,7 +117,7 @@ public sealed class IndentationConversionPlannerTests
 	{
 		var snapshot = new StringTextSnapshot("\tprint(\"a\tb\")\t-- note");
 
-		IReadOnlyList<TextIncrementalEdit> edits = IndentationConversionPlanner.PlanToSpaces(snapshot, 4);
+		IReadOnlyList<TextIncrementalEdit> edits = IndentationConversionPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).Edits;
 
 		Assert.AreEqual(new TextIncrementalEdit(new TextRange(0, 1), "    "), edits.Single());
 	}
@@ -127,12 +127,12 @@ public sealed class IndentationConversionPlannerTests
 	{
 		var snapshot = new StringTextSnapshot("a");
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationConversionPlanner.PlanToSpaces(null!, 4));
-		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationConversionPlanner.PlanToTabs(null!, 4));
-		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationConversionPlanner.PlanResize(null!, 2, 4));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationConversionPlanner.PlanToSpaces(snapshot, 0));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationConversionPlanner.PlanToTabs(snapshot, 1001));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationConversionPlanner.PlanResize(snapshot, 0, 4));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationConversionPlanner.PlanResize(snapshot, 2, 1001));
+		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationConversionPlanner.PlanToSpaces(null!, 4, IndentationConversionOptions.Default).Edits);
+		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationConversionPlanner.PlanToTabs(null!, 4, IndentationConversionOptions.Default).Edits);
+		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationConversionPlanner.PlanResize(null!, 2, 4, IndentationConversionOptions.Default).Edits);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationConversionPlanner.PlanToSpaces(snapshot, 0, IndentationConversionOptions.Default).Edits);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationConversionPlanner.PlanToTabs(snapshot, 1001, IndentationConversionOptions.Default).Edits);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationConversionPlanner.PlanResize(snapshot, 0, 4, IndentationConversionOptions.Default).Edits);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationConversionPlanner.PlanResize(snapshot, 2, 1001, IndentationConversionOptions.Default).Edits);
 	}
 }

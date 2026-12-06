@@ -87,17 +87,17 @@ public sealed class IndentationConversionPlannerLiteralTests
 		var snapshot = new StringTextSnapshot(text);
 
 		Assert.AreSequenceEqual(
-			IndentationConversionPlanner.PlanToSpaces(snapshot, 4),
+			IndentationConversionPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).Edits,
 			IndentationConversionPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).Edits
 		);
 
 		Assert.AreSequenceEqual(
-			IndentationConversionPlanner.PlanToTabs(snapshot, 4),
+			IndentationConversionPlanner.PlanToTabs(snapshot, 4, IndentationConversionOptions.Default).Edits,
 			IndentationConversionPlanner.PlanToTabs(snapshot, 4, IndentationConversionOptions.Default).Edits
 		);
 
 		Assert.AreSequenceEqual(
-			IndentationConversionPlanner.PlanResize(snapshot, 2, 3),
+			IndentationConversionPlanner.PlanResize(snapshot, 2, 3, IndentationConversionOptions.Default).Edits,
 			IndentationConversionPlanner.PlanResize(snapshot, currentSize: 2, newSize: 3, options: IndentationConversionOptions.Default).Edits
 		);
 
@@ -118,7 +118,7 @@ public sealed class IndentationConversionPlannerLiteralTests
 		);
 
 		Assert.AreEqual(0, plan.KeptLineCount);
-		Assert.AreEqual(IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot(TabIndented), 4).Count, plan.Edits.Count);
+		Assert.AreEqual(IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot(TabIndented), 4, IndentationConversionOptions.Default).Edits.Count, plan.Edits.Count);
 	}
 
 	[TestMethod]

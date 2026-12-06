@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 [STATestClass]
-public sealed class CodeEditorPasteExtensionsTests
+public sealed class CodeEditorIndentationPasteTests
 {
 	private static TextEditor CreateEditor(string text, int caret)
 	{
@@ -102,7 +102,7 @@ public sealed class CodeEditorPasteExtensionsTests
 
 	[TestMethod]
 	public void ReindentPastedText_NullEditor_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorPasteExtensions.ReindentPastedText(null!, default));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorIndentationExtensions.ReindentPastedText(null!, default));
 
 	private sealed class KeepingPolicy : IIndentationPolicy
 	{

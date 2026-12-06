@@ -11,30 +11,12 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// and nothing else, so the content and the line terminator of a line never change. The plans apply the rules
 /// of <see cref="WhitespaceOperations"/> to a snapshot without copying its text, so a binding applies them to an editor
 /// document as one batch. A size above <see cref="IndentationOperations.MaxSize"/> is rejected, and a plan
-/// for a snapshot that needs no change is empty. A plan with <see cref="IndentationConversionOptions"/> also leaves
-/// the lines inside a literal alone, and refuses a conversion that could change a block of a language whose blocks
-/// are its indentation.
+/// for a snapshot that needs no change is empty. The <see cref="IndentationConversionOptions"/> of a plan leave
+/// the lines inside a literal alone, and refuse a conversion that could change a block of a language whose blocks
+/// are its indentation; <see cref="IndentationConversionOptions.Default"/> converts every line.
 /// </remarks>
 public static class IndentationConversionPlanner
 {
-	/// <summary>Plans the conversion of the leading tabs of every line to spaces.</summary>
-	/// <param name="snapshot">The text to plan against.</param>
-	/// <param name="tabSize">The number of spaces per tab stop.</param>
-	/// <returns>One edit per line that has a tab in its leading whitespace, in line order.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="tabSize"/> is less than or equal to zero or greater
-	/// than <see cref="IndentationOperations.MaxSize"/>.
-	/// </exception>
-	public static IReadOnlyList<TextIncrementalEdit> PlanToSpaces(ITextSnapshot snapshot, int tabSize)
-	{
-		ArgumentNullException.ThrowIfNull(snapshot);
-
-		LeadingIndentation.ValidateSize(tabSize);
-
-		return Plan(snapshot, conversion: static (indentation, size, _) => LeadingIndentation.ToSpaces(indentation, size), size: tabSize, newSize: 0);
-	}
-
 	/// <summary>
 	/// Plans the conversion of the leading tabs of every line to spaces, leaving the lines of a literal alone.
 	/// </summary>
@@ -70,26 +52,6 @@ public static class IndentationConversionPlanner
 	}
 
 	/// <summary>
-	/// Plans the conversion of the leading groups of spaces that fill a tab stop of every line to tabs.
-	/// </summary>
-	/// <param name="snapshot">The text to plan against.</param>
-	/// <param name="tabSize">The number of spaces per tab stop.</param>
-	/// <returns>One edit per line whose leading spaces reach a tab stop, in line order.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="tabSize"/> is less than or equal to zero or greater
-	/// than <see cref="IndentationOperations.MaxSize"/>.
-	/// </exception>
-	public static IReadOnlyList<TextIncrementalEdit> PlanToTabs(ITextSnapshot snapshot, int tabSize)
-	{
-		ArgumentNullException.ThrowIfNull(snapshot);
-
-		LeadingIndentation.ValidateSize(tabSize);
-
-		return Plan(snapshot, conversion: static (indentation, size, _) => LeadingIndentation.ToTabs(indentation, size), size: tabSize, newSize: 0);
-	}
-
-	/// <summary>
 	/// Plans the conversion of the leading groups of spaces that fill a tab stop of every line to tabs,
 	/// leaving the lines of a literal alone.
 	/// </summary>
@@ -121,32 +83,6 @@ public static class IndentationConversionPlanner
 			newSize: 0,
 			options,
 			toTabs: true
-		);
-	}
-
-	/// <summary>Plans the change of the number of spaces of one indentation level.</summary>
-	/// <returns>One edit per line whose space indentation changes, in line order.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="currentSize"/> or <paramref name="newSize"/> is less than or equal to zero or greater
-	/// than <see cref="IndentationOperations.MaxSize"/>.
-	/// </exception>
-	/// <remarks>
-	/// A line whose leading whitespace holds a tab has no edit, and a remainder that is not a whole level is kept,
-	/// as <see cref="WhitespaceOperations.ResizeIndentation"/> describes.
-	/// </remarks>
-	public static IReadOnlyList<TextIncrementalEdit> PlanResize(ITextSnapshot snapshot, int currentSize, int newSize)
-	{
-		ArgumentNullException.ThrowIfNull(snapshot);
-
-		LeadingIndentation.ValidateSize(currentSize);
-		LeadingIndentation.ValidateSize(newSize);
-
-		return Plan(
-			snapshot,
-			conversion: static (indentation, size, resized) => LeadingIndentation.Resize(indentation, size, resized),
-			size: currentSize,
-			newSize
 		);
 	}
 
@@ -189,9 +125,6 @@ public static class IndentationConversionPlanner
 	}
 
 	private delegate string? IndentationConversion(ReadOnlySpan<char> indentation, int size, int newSize);
-
-	private static IReadOnlyList<TextIncrementalEdit> Plan(ITextSnapshot snapshot, IndentationConversion conversion, int size, int newSize) =>
-		Plan(snapshot, conversion, size, newSize, options: IndentationConversionOptions.Default, toTabs: null).Edits;
 
 	// A way of null is a resize, which scales the levels together and so changes no block.
 	private static IndentationConversionPlan Plan(

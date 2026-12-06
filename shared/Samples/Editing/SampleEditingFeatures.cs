@@ -354,7 +354,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 	/// <returns>Whether any line changed.</returns>
 	internal bool ConvertIndentationToSpaces()
 	{
-		IndentationConversionPlan plan = _codeEditor.ConvertIndentationToSpaces(ConversionOptions(), IndentationCaretMode.VisualColumn);
+		IndentationConversionPlan plan = _codeEditor.ConvertIndentationToSpaces(ConversionOptions());
 		_isIndentationChosen = true;
 
 		return plan.Edits.Count > 0;
@@ -367,7 +367,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 	/// <returns>Whether any line changed.</returns>
 	internal bool ConvertIndentationToTabs()
 	{
-		IndentationConversionPlan plan = _codeEditor.ConvertIndentationToTabs(ConversionOptions(), IndentationCaretMode.VisualColumn);
+		IndentationConversionPlan plan = _codeEditor.ConvertIndentationToTabs(ConversionOptions());
 		_isIndentationChosen = true;
 
 		return plan.Edits.Count > 0;
@@ -393,9 +393,9 @@ internal sealed class SampleEditingFeatures : IDisposable
 		if (!shown.SizeDetected || shown.Size == newSize)
 			return false;
 
-		bool changed = _codeEditor.ResizeIndentation(shown.Size, newSize);
+		IndentationConversionPlan plan = _codeEditor.ResizeIndentation(shown.Size, newSize, ConversionOptions());
 		_isIndentationChosen = true;
 
-		return changed;
+		return plan.Edits.Count > 0;
 	}
 }

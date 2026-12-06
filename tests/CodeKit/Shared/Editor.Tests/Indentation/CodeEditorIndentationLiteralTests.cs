@@ -67,7 +67,7 @@ public sealed class CodeEditorIndentationLiteralTests
 	{
 		TextEditor editor = CreateEditor(SpaceIndented);
 
-		IndentationConversionPlan plan = editor.GetCodeEditor().ResizeIndentation(s_stringLines, currentSize: 4, newSize: 2);
+		IndentationConversionPlan plan = editor.GetCodeEditor().ResizeIndentation(currentSize: 4, newSize: 2, s_stringLines);
 
 		Assert.AreEqual("function f()\n  local s = [[\n        inside\n    ]]\n  return s\nend\n", editor.Text);
 		Assert.AreEqual(2, plan.KeptLineCount);
@@ -133,13 +133,19 @@ public sealed class CodeEditorIndentationLiteralTests
 	}
 
 	[TestMethod]
-	public void ConvertIndentation_NullOptions_Throw()
+	public void ConvertIndentation_NullOptions_MeanTheDefaultAndConvertEveryLine()
 	{
-		TextEditor editor = CreateEditor("a\n");
+		TextEditor editor = CreateEditor("a\n\tb\n");
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => editor.GetCodeEditor().ConvertIndentationToSpaces(null!, IndentationCaretMode.Anchored));
-		Assert.ThrowsExactly<ArgumentNullException>(() => editor.GetCodeEditor().ConvertIndentationToTabs(null!, IndentationCaretMode.Anchored));
-		Assert.ThrowsExactly<ArgumentNullException>(() => editor.GetCodeEditor().ResizeIndentation(null!, 4, 2));
+		IndentationConversionPlan toSpaces = editor.GetCodeEditor().ConvertIndentationToSpaces(options: null);
+
+		Assert.AreEqual("a\n    b\n", editor.Text);
+		Assert.AreEqual(0, toSpaces.KeptLineCount);
+
+		IndentationConversionPlan resized = editor.GetCodeEditor().ResizeIndentation(currentSize: 4, newSize: 2, options: null);
+
+		Assert.AreEqual("a\n  b\n", editor.Text);
+		Assert.HasCount(1, resized.Edits);
 	}
 
 	[TestMethod]
