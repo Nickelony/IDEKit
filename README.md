@@ -481,7 +481,7 @@ Toolkit quick-pick packages:
   Toolkit.QuickPick.Wpf                 -> Toolkit.QuickPick, Toolkit.FuzzyMatching, Toolkit.AsyncCoordination, Toolkit.Theming.Wpf (WPF)
   Toolkit.QuickPick.Avalonia            -> Toolkit.QuickPick, Toolkit.FuzzyMatching, Toolkit.AsyncCoordination, Toolkit.Theming.Avalonia, Avalonia
   Toolkit.QuickPick.Files               -> Toolkit.FileEnumeration, Toolkit.FileWatching, Toolkit.QuickPick, Toolkit.AsyncCoordination, Toolkit.LocalPaths
-  Toolkit.QuickPick.Commands            -> Toolkit.Commands, Toolkit.QuickPick
+  Toolkit.QuickPick.Commands            -> Toolkit.Commands, Toolkit.QuickPick, Toolkit.AsyncCoordination
 
 Lsp packages:
   Lsp.Protocol                          -> Logging (no editor dependency)
