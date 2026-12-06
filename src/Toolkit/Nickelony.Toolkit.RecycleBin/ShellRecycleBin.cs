@@ -104,6 +104,9 @@ public static class ShellRecycleBin
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
 	/// <exception cref="PlatformNotSupportedException">The system is not Windows; nothing is touched.</exception>
 	/// <exception cref="FileNotFoundException"><paramref name="path"/> names no file and no folder.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the shell started, so the task ends canceled.
+	/// </exception>
 	/// <remarks>
 	/// The blank path and the system are refused by the call itself, before the task starts; the other exceptions end the task.
 	/// </remarks>
