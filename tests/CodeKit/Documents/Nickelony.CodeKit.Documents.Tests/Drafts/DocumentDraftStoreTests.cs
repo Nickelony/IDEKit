@@ -1,4 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Security.Cryptography;
+using System.Text;
 using Nickelony.CodeKit.Documents.Drafts;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
@@ -240,6 +242,103 @@ public sealed class DocumentDraftStoreTests
 
 		Assert.HasCount(2, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
 	}
+
+	[TestMethod]
+	public async Task DeleteAsync_ADraftUnderTheNameAnEarlierVersionGaveIt_IsRemovedToo()
+	{
+		using var temp = new TemporaryFolder();
+		string folder = temp.GetFilePath("drafts");
+		var drafts = new DocumentDraftStore(new OptionsReader(), folder);
+		DocumentUri uri = TestDocumentUris.Of(temp.GetFilePath("notes.txt"));
+
+		await WriteEarlierVersionDraftAsync(temp, folder, uri, "typed before the upgrade");
+
+		Assert.IsTrue(File.Exists(Path.Combine(folder, LegacyFileName(uri))));
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+
+		DocumentDraftResult deleted = await drafts.DeleteAsync(uri, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentDraftOutcome.Deleted, deleted.Outcome);
+		Assert.IsEmpty(Directory.EnumerateFiles(folder));
+		Assert.IsEmpty((await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_AfterTheUpgrade_ReplacesTheDraftAnEarlierVersionWrote()
+	{
+		using var temp = new TemporaryFolder();
+		string folder = temp.GetFilePath("drafts");
+		var drafts = new DocumentDraftStore(new OptionsReader(), folder);
+		DocumentUri uri = TestDocumentUris.Of(temp.GetFilePath("notes.txt"));
+
+		await WriteEarlierVersionDraftAsync(temp, folder, uri, "typed before the upgrade");
+		await drafts.WriteAsync(TestSnapshots.Create(uri, "typed after the upgrade"), TestContext.CancellationToken);
+
+		Assert.IsFalse(File.Exists(Path.Combine(folder, LegacyFileName(uri))));
+
+		DocumentDraft draft = (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single();
+
+		Assert.AreEqual("typed after the upgrade", draft.Content);
+		Assert.HasCount(1, Directory.EnumerateFiles(folder).ToList());
+	}
+
+	[TestMethod]
+	public async Task ReadAllAsync_BothNamesHoldADraftOfOneDocument_ReturnsOnlyTheOneUnderTheCurrentName()
+	{
+		using var temp = new TemporaryFolder();
+		string folder = temp.GetFilePath("drafts");
+		var drafts = new DocumentDraftStore(new OptionsReader(), folder);
+		DocumentUri uri = TestDocumentUris.Of(temp.GetFilePath("notes.txt"));
+
+		// The earlier file stays beside the new one, as it does when the cleanup after a write could not remove it.
+		await WriteDraftFileAsync(drafts, uri, "typed after the upgrade", TestContext.CancellationToken);
+		await WriteEarlierVersionDraftAsync(temp, folder, uri, "typed before the upgrade");
+
+		Assert.HasCount(2, Directory.EnumerateFiles(folder).ToList());
+
+		DocumentDraftReadResult read = await drafts.ReadAllAsync(TestContext.CancellationToken);
+
+		Assert.IsEmpty(read.UnreadableFilePaths);
+		Assert.AreEqual("typed after the upgrade", read.Drafts.Single().Content);
+	}
+
+	[TestMethod]
+	public async Task ReadAllAsync_OnlyADraftUnderTheEarlierName_IsStillReturned()
+	{
+		using var temp = new TemporaryFolder();
+		string folder = temp.GetFilePath("drafts");
+		var drafts = new DocumentDraftStore(new OptionsReader(), folder);
+		DocumentUri uri = TestDocumentUris.Of(temp.GetFilePath("notes.txt"));
+
+		await WriteEarlierVersionDraftAsync(temp, folder, uri, "typed before the upgrade");
+
+		DocumentDraft draft = (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single();
+
+		Assert.AreEqual("typed before the upgrade", draft.Content);
+		Assert.AreEqual(uri.ToString(), draft.DocumentUri.ToString());
+	}
+
+	// Writes the draft the way an earlier version named it: for a hash of the URI text as given.
+	private async Task WriteEarlierVersionDraftAsync(TemporaryFolder temp, string folder, DocumentUri uri, string text)
+	{
+		string staging = temp.GetFilePath("staging");
+
+		await WriteDraftFileAsync(new DocumentDraftStore(new OptionsReader(), staging), uri, text, TestContext.CancellationToken);
+
+		Directory.CreateDirectory(folder);
+		File.Move(Directory.EnumerateFiles(staging).Single(), Path.Combine(folder, LegacyFileName(uri)));
+		Directory.Delete(staging);
+	}
+
+	private static async Task WriteDraftFileAsync(DocumentDraftStore drafts, DocumentUri uri, string text, CancellationToken cancellationToken)
+	{
+		DocumentDraftResult written = await drafts.WriteAsync(TestSnapshots.Create(uri, text), cancellationToken);
+
+		Assert.AreEqual(DocumentDraftOutcome.Written, written.Outcome);
+	}
+
+	private static string LegacyFileName(DocumentUri uri) =>
+		Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(uri.ToString())))[..32] + ".draft.json";
 
 	// Answers only the options, which is all the draft store asks of the documents it serves.
 	private sealed class OptionsReader(DocumentStoreOptions? options = null) : IDocumentReader

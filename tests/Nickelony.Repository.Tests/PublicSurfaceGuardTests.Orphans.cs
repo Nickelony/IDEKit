@@ -1291,7 +1291,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents.Views: DocumentAutosaveSkipKind",
-			"scenario: A host that tells a refused save from a document with no change switches over the kind of a skipped document (DocumentViewsHistoryGuide)."
+			"scenario: A host that tells a save the store refused from an untitled document or one a view holds switches over the kind of a skipped document (DocumentViewsHistoryGuide)."
 		),
 
 		(

@@ -73,9 +73,10 @@ A stale expectation produces a result outcome such as `StaleVersion` or `Externa
 of mutating a different state; a `null` document URI is an argument error.
 
 The request's document URI is validated after the disposal check, so a disposed store reports
-`ObjectDisposedException` before an argument error. Path-taking members treat a null, blank, or unnormalizable
-path as invalid input, reported through the result rather than thrown. A lookup by a URI that no document of
-the store has reports that the document is not tracked.
+`ObjectDisposedException` before an argument error. `OpenAsync` reports a null, blank, relative, or unnormalizable
+path as `InvalidPath`. The path members of the rename, save-as, folder rename, and folder delete requests reject
+`null` with an `ArgumentNullException` at the call, and report a blank or unnormalizable one through the result. A
+lookup by a URI that no document of the store has reports that the document is not tracked.
 
 ### Document identity
 

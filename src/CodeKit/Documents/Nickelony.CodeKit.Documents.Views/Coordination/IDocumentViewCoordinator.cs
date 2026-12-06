@@ -217,6 +217,9 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <param name="cancellationToken">A token that can cancel the resolution.</param>
 	/// <returns>The resolution outcome with the view-synchronization result and the current snapshot.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The request's choice is <see cref="DocumentConflictResolutionMode.Unknown"/> or not a defined value.
+	/// </exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// A view with pending edits

@@ -487,7 +487,7 @@ public sealed class DocumentDraftSynchronizerTests
 		using var cancellation = new CancellationTokenSource();
 		await cancellation.CancelAsync();
 
-		// The flush finds no unsaved text and may delete the draft, but its token is canceled, so it stops, throws and leaves the draft.
+		// The token is canceled before the flush starts, so the sync stops before it looks at the document: the flush throws and the draft stays.
 		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => synchronizer.FlushAsync(cancellation.Token));
 
 		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
@@ -496,6 +496,87 @@ public sealed class DocumentDraftSynchronizerTests
 		clock.RunPending();
 
 		await TestPolling.UntilAsync(() => !Directory.EnumerateFiles(temp.Path, "*.draft.json").Any(), TestPolling.DefaultTimeout);
+	}
+
+	[TestMethod]
+	public async Task Flush_ATokenCanceledWhileTheViewsPublish_ThrowsKeepsTheDraftAndPutsTheDeleteBack()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryFolder();
+
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
+		var clock = new FakeUiDispatcher();
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
+
+		var view = new FakePublishingView("editor");
+
+		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, view, options: null, cancellationToken: TestContext.CancellationToken);
+
+		view.Type("typed");
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+
+		// The save leaves the document clean and arms the delete of its draft.
+		DocumentSnapshot typed = Current(host);
+
+		await host.Coordinator.SaveAsync(new DocumentSaveRequest(typed.Identity, typed.OnDiskStamp), TestContext.CancellationToken);
+
+		Assert.AreEqual(1, clock.PendingCount);
+
+		// The caller cancels while the flush asks the view to publish, so the sync ends with a clean document and a pending delete.
+		using var cancellation = new CancellationTokenSource();
+		view.OnPublish = () => cancellation.Cancel();
+
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => synchronizer.FlushAsync(cancellation.Token));
+
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+		Assert.AreEqual(1, clock.PendingCount);
+
+		view.OnPublish = null;
+		clock.RunPending();
+
+		await TestPolling.UntilAsync(() => !Directory.EnumerateFiles(temp.Path, "*.draft.json").Any(), TestPolling.DefaultTimeout);
+	}
+
+	[TestMethod]
+	public async Task Flush_AChangeWhileTheFlushRuns_KeepsTheNewerEntryWhenTheFlushIsStopped()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var temp = new TemporaryFolder();
+
+		var drafts = new DocumentDraftStore(host.Coordinator.Documents, temp.Path);
+		var clock = new FakeUiDispatcher();
+		using var synchronizer = new DocumentDraftSynchronizer(host.Coordinator, drafts, clock);
+
+		var view = new FakePublishingView("editor");
+
+		await host.Coordinator.OpenWithViewAsync(filePath: host.DocumentPath, view, options: null, cancellationToken: TestContext.CancellationToken);
+
+		view.Type("first");
+
+		Assert.AreEqual(1, clock.PendingCount);
+
+		// The view cancels the caller's token and then types again while the flush asks it to publish, so the document arms itself anew
+		// after the flush took its entry out and before the stopped flush puts that entry back.
+		using var cancellation = new CancellationTokenSource();
+
+		view.OnPublish = () =>
+		{
+			view.OnPublish = null;
+			cancellation.Cancel();
+			view.Type("second");
+		};
+
+		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() => synchronizer.FlushAsync(cancellation.Token));
+
+		// The newer entry stays, and the entry of the stopped flush does not take its place or leave a second timer.
+		Assert.AreEqual(1, clock.PendingCount);
+
+		await synchronizer.FlushAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("second", (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single().Content);
 	}
 
 	[TestMethod]

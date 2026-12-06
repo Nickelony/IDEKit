@@ -306,6 +306,11 @@ documents that compare equal hash alike and sort next to each other. The order i
 does not follow the order of the paths on disk. The same policy gives the same instance on every access, and
 two policies with the same default and the same volumes are equal.
 
+`GetIdentityKey(uri)` returns that key as text, for a host that names one file or one row per document and wants every
+spelling of the document to share it. The draft store of `Nickelony.CodeKit.Documents` hashes it into the name of each
+draft file. The key of a policy is stable across versions of the library for that reason, so a store that persists a
+hash of it finds its files again after an upgrade. It is no URI and no path, and a host reads nothing out of it.
+
 The comparer also decides which local paths lie under a folder, so a folder operation reads each folder name
 by the rule of the volume that holds it. `IsFolderOrDescendant(path, folder)` says whether the path is the
 folder or continues it, and `TryGetRelativePath(path, folder, out relativePath)` returns the part below the

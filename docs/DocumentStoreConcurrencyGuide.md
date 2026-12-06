@@ -143,6 +143,8 @@ async Task<DocumentConflictResolutionResult?> ReloadAndResolveAsync(
 - `ResolveWithDisk` ends in `ResolvedWithDisk`: the document adopts the text of the file and drops its
   unsaved changes.
 - `ResolveWithLogical` ends in `ResolvedWithLogical`: the text of the document is written over the file.
+- `Unknown`, the default of the enum, is no choice: the call throws `ArgumentOutOfRangeException` and the document keeps
+  its unsaved text, as it does for any undefined value.
 
 A hook runs on the thread that started the pass until the pass has to wait for a hook that has not completed,
 and the hooks after that run on the thread that completes it, usually a thread-pool thread, so a hook that
@@ -269,6 +271,9 @@ draft.
   documents the store serves gives the URI (`DocumentIdentityPolicy.GetIdentityKey`), so every spelling that the
   policy treats as one document shares one file. A case-only rename on a case-insensitive volume therefore replaces
   and deletes the one draft, and `ReadAllAsync` returns the URI as the document had it.
+  An earlier version named the file for a hash of the URI text as given. `ReadAllAsync` still returns such a draft,
+  and a write or a delete of that URI removes it too, so a draft survives the upgrade and then moves to its new name;
+  when both names hold a draft of one document, the read returns only the one under the new name.
 - **A file that does not parse stays.** `ReadAllAsync` lists the drafts oldest first and the paths it could not read,
   and deletes none of them.
 

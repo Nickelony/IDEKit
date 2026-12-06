@@ -319,6 +319,56 @@ public sealed class DocumentIdentityPolicyTests
 		Assert.IsFalse(comparer.IsFolderOrDescendant(@"C:\wsl\SRC\A.cs", @"C:\wsl\Src"));
 	}
 
+	[TestMethod]
+	public void GetIdentityKey_TwoSpellingsTheRuleTreatsAsOne_GiveOneKey()
+	{
+		DocumentUri lower = Doc("src", "a.cs");
+		DocumentUri upper = Doc("SRC", "A.CS");
+
+		Assert.AreEqual(Policy(s_insensitive).GetIdentityKey(lower), Policy(s_insensitive).GetIdentityKey(upper));
+		Assert.AreNotEqual(Policy(s_sensitive).GetIdentityKey(lower), Policy(s_sensitive).GetIdentityKey(upper));
+	}
+
+	[TestMethod]
+	public void GetIdentityKey_ACaseSensitiveVolumeInACaseInsensitiveDefault_KeepsItsSpellingsApart()
+	{
+		DocumentIdentityPolicy policy = Policy(s_insensitive, (Path.Combine(s_work, "wsl"), s_sensitive));
+
+		Assert.AreEqual(policy.GetIdentityKey(Doc("Work", "other", "Foo")), policy.GetIdentityKey(Doc("WORK", "OTHER", "foo")));
+		Assert.AreNotEqual(policy.GetIdentityKey(Doc("Work", "wsl", "Foo")), policy.GetIdentityKey(Doc("Work", "wsl", "foo")));
+	}
+
+	[TestMethod]
+	public void GetIdentityKey_AnotherScheme_KeysItsOrdinalText()
+	{
+		DocumentUri first = Parse("untitled:Untitled-1");
+		DocumentUri second = Parse("untitled:untitled-1");
+
+		DocumentIdentityPolicy policy = Policy(s_insensitive);
+
+		Assert.AreEqual(first.ToString(), policy.GetIdentityKey(first));
+		Assert.AreNotEqual(policy.GetIdentityKey(first), policy.GetIdentityKey(second));
+	}
+
+	[TestMethod]
+	public void GetIdentityKey_IsTheKeyOfTheComparer_AndAFileKeyNeverEqualsAnotherSchemeKey()
+	{
+		DocumentIdentityPolicy policy = Policy(s_insensitive, (Path.Combine(s_work, "wsl"), s_sensitive));
+
+		DocumentUri[] uris = [Doc("src", "a.cs"), Doc("SRC", "A.CS"), Doc("Work", "wsl", "a"), Doc("Work", "wsl", "A"), Parse("untitled:a")];
+
+		foreach (DocumentUri first in uris)
+		{
+			foreach (DocumentUri second in uris)
+				Assert.AreEqual(policy.Comparer.Equals(first, second), policy.GetIdentityKey(first) == policy.GetIdentityKey(second));
+		}
+
+		Assert.AreNotEqual(policy.GetIdentityKey(Doc("a.cs")), policy.GetIdentityKey(Parse("untitled:" + Uri.EscapeDataString(Doc("a.cs").LocalPath!))));
+	}
+
+	[TestMethod]
+	public void GetIdentityKey_NullUri_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => Policy(s_insensitive).GetIdentityKey(null!));
+
 	private static DocumentUri Doc(params string[] segments) => DocumentUri.FromLocalPath(Path.Combine(s_root, Path.Combine(segments)));
 
 	private static DocumentUri Parse(string text)

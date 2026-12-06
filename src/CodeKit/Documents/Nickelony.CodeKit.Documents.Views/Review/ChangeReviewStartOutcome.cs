@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.Documents.Views.Review;
 
 /// <summary>Describes how the start of a <see cref="ChangeReviewSession"/> ended.</summary>
+/// <remarks>
+/// The enum can grow as the start learns to tell another reason apart, so a host that switches over it keeps a default
+/// branch.
+/// </remarks>
 public enum ChangeReviewStartOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

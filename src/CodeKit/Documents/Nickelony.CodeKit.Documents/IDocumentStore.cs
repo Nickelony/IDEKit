@@ -142,7 +142,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <paramref name="request"/> is <see langword="null"/>, or it names no document URI.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The request's conflict resolution choice is not a defined value.
+	/// The request's conflict resolution choice is <see cref="DocumentConflictResolutionMode.Unknown"/> or not a defined value.
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>

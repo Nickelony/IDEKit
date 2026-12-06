@@ -212,12 +212,12 @@ public sealed record MarkdownRenderOptions
 	public Func<Uri, bool>? OpenLink { get; init; }
 
 	/// <summary>
-	/// The callback that opens a supported link which <see cref="OpenLink"/> declined, threw on, or is not set for;
-	/// it receives every such link, whatever its scheme.
+	/// The callback that opens a supported link which <see cref="OpenLink"/> declined, threw on, or is not set for,
+	/// whatever the scheme of the link; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
 	/// This callback is the last step of the activation chain; see <see cref="OpenLink"/> for the chain contract,
-	/// which governs the result and exceptions of both callbacks. Defaults to <see langword="null"/>.
+	/// which governs the result and exceptions of both callbacks.
 	/// </remarks>
 	public Func<Uri, bool>? OpenLinkFallback { get; init; }
 

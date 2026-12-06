@@ -284,7 +284,7 @@ public sealed partial class DocumentStoreTests
 			store.DeleteFolderAsync(new DocumentFolderDeleteRequest(null!), TestContext.CancellationToken)
 		);
 
-		// A blank or unnormalizable path is still an outcome of the call, which the store reports without reading or writing.
+		// The calls that threw touched no file: the one read is the open above, and nothing was written or moved.
 		Assert.AreEqual(1, fileSystem.ReadCount);
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);

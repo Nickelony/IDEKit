@@ -68,6 +68,8 @@ public sealed record DocumentIdentityPolicy
 	/// <remarks>
 	/// The key is the one that <see cref="Comparer"/> compares, so a host that hashes it, as a store that keeps one
 	/// file per document does, names two spellings of a document alike. The key is text for that use, not a URI or a path.
+	/// It is stable across versions of the library for one policy, because such a store persists a hash of it, as the draft
+	/// store of the documents package does in the names of its files.
 	/// </remarks>
 	public string GetIdentityKey(DocumentUri documentUri)
 	{

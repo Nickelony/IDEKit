@@ -92,16 +92,16 @@ internal sealed class DocumentPersister
 	/// <param name="cancellationToken">A token that can cancel the resolution.</param>
 	/// <returns>The outcome and the snapshot of the document after the resolution.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	/// <exception cref="ArgumentOutOfRangeException">The request names a choice that is not defined.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">The request's choice is <c>Unknown</c> or not a defined value.</exception>
 	internal async Task<DocumentConflictResolutionResult> ResolveExternalConflictAsync(
 		DocumentConflictResolutionRequest request,
 		CancellationToken cancellationToken
 	)
 	{
-		// An undefined choice must not silently take the ResolveWithDisk branch, which would discard the
-		// caller's unsaved logical content without an explicit decision.
+		// No choice (Unknown, the default) and an undefined choice must not silently take the ResolveWithDisk branch,
+		// which would discard the caller's unsaved logical content without an explicit decision.
 		if (request.Mode is not (DocumentConflictResolutionMode.ResolveWithLogical or DocumentConflictResolutionMode.ResolveWithDisk))
-			throw new ArgumentOutOfRangeException(nameof(request), request.Mode, "The conflict resolution mode is not a defined value.");
+			throw new ArgumentOutOfRangeException(nameof(request), request.Mode, "The conflict resolution mode must be ResolveWithDisk or ResolveWithLogical.");
 
 		if (request.Mode == DocumentConflictResolutionMode.ResolveWithLogical)
 			return await ResolveWithLogicalAsync(request, cancellationToken).ConfigureAwait(false);
