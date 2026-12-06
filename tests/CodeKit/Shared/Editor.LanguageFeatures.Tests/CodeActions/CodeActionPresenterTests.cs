@@ -77,7 +77,7 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void OpenMenuAsync_RequestsTheActionsFirst_AndOpensTheMenuAtTheIndicatorOrTheAnchor()
+	public void OpenMenuAsync_RequestsTheActionsFirst_AndOpensTheMenuAtTheIndicator()
 	{
 		using var host = new CodeActionPresenterTestHost
 		{
@@ -90,17 +90,39 @@ public sealed class CodeActionPresenterTests
 
 		Assert.IsFalse(controller.HasActions);
 
-		Assert.IsTrue(Run(presenter.OpenMenuAsync(CancellationToken.None)));
+		Assert.IsTrue(Run(presenter.OpenMenuAsync()));
 		Assert.IsNotEmpty(host.Requests);
 		Assert.IsTrue(presenter.IsMenuOpen);
 
 		presenter.CloseMenu();
+	}
 
-		Assert.IsTrue(Run(presenter.OpenMenuAsync(new Point(12.0, 34.0))));
-		Assert.AreEqual(12.0, host.Menus[^1].HorizontalOffset);
-		Assert.AreEqual(34.0, host.Menus[^1].VerticalOffset);
+	[TestMethod]
+	public void OpenMenuAsync_TokenCanceledWhileTheRequestRuns_OpensNothing()
+	{
+		using var cancellation = new CancellationTokenSource();
 
-		presenter.CloseMenu();
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = (_, _) =>
+			{
+				// The token is canceled after the controller read it and before the presenter opens the menu.
+				cancellation.Cancel();
+
+				return Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]);
+			},
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		Task<bool> opened = presenter.OpenMenuAsync(cancellation.Token);
+
+		DispatcherTestHelpers.PumpUntil(() => opened.IsCompleted);
+
+		Assert.IsTrue(opened.IsCanceled);
+		Assert.IsFalse(presenter.IsMenuOpen);
+		Assert.IsEmpty(host.Menus);
 	}
 
 	[TestMethod]
@@ -111,7 +133,7 @@ public sealed class CodeActionPresenterTests
 		using CodeActionController controller = host.CreateController();
 		using CodeActionPresenter presenter = host.CreatePresenter(controller);
 
-		Assert.IsFalse(Run(presenter.OpenMenuAsync(CancellationToken.None)));
+		Assert.IsFalse(Run(presenter.OpenMenuAsync()));
 		Assert.IsNotEmpty(host.Requests);
 		Assert.IsFalse(presenter.IsMenuOpen);
 	}
@@ -153,8 +175,7 @@ public sealed class CodeActionPresenterTests
 
 		presenter.Dispose();
 
-		Assert.IsFalse(Run(presenter.OpenMenuAsync(CancellationToken.None)));
-		Assert.IsFalse(Run(presenter.OpenMenuAsync(new Point(1.0, 2.0))));
+		Assert.IsFalse(Run(presenter.OpenMenuAsync()));
 		Assert.IsEmpty(host.Menus);
 	}
 

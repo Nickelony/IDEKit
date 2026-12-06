@@ -75,9 +75,6 @@ public sealed class DiagnosticQuickFixPresenter : IDisposable
 	/// </remarks>
 	public HoverQuickFixHooks Hooks { get; }
 
-	/// <summary>Whether the menu of this presenter is open.</summary>
-	public bool IsMenuOpen => _menu.IsMenuOpen;
-
 	/// <summary>Closes the menu and detaches from the controller; the controller and the text area stay as they are.</summary>
 	public void Dispose() => _menu.Dispose();
 }

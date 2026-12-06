@@ -85,7 +85,7 @@ public sealed class DiagnosticQuickFixController : IDisposable
 
 	/// <summary>The controller that publishes the quick fixes of the pinned diagnostic.</summary>
 	/// <remarks>
-	/// A <c>CodeActionPresenter</c> of a binding shows its actions.
+	/// A <c>DiagnosticQuickFixPresenter</c> of a binding shows its actions in a menu-only <c>CodeActionPresenter</c>.
 	/// Its marked line is the line the pinned diagnostic starts on, so a host opens the menu at its own position,
 	/// as <c>TryOpenMenu(Point)</c> does. The controller is owned and disposed by this one.
 	/// </remarks>

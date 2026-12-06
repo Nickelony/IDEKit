@@ -27,9 +27,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// <remarks>
 /// <para>
 /// The presenter owns the row and the host owns
-/// the quick fixes, so a host that finds them through a <c>DiagnosticQuickFixController</c> passes <c>RequestAsync</c>
-/// as the first hook and <c>TryOpenMenu(Point)</c> of the <c>CodeActionPresenter</c> over its controller as the second.
-/// A diagnostic without quick fixes shows no row.
+/// the quick fixes, so a host that finds them through a <c>DiagnosticQuickFixController</c> takes the pair from
+/// <c>DiagnosticQuickFixPresenter</c>, which builds it over a menu of its own. A host that wires the hooks itself passes
+/// <c>RequestAsync</c> as the first hook and <c>TryOpenMenu(Point)</c> of a <c>CodeActionPresenter</c> over the controller
+/// as the second. A diagnostic without quick fixes shows no row.
 /// </para>
 /// <para>
 /// The presenter contains and logs a fault of either hook through its logger as a warning. A <c>HasQuickFixesAsync</c>

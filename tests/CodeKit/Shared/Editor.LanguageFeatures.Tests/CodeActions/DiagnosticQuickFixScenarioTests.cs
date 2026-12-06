@@ -175,14 +175,15 @@ public sealed class DiagnosticQuickFixScenarioTests
 			menuHooks: new CodeActionMenuHooks { ConfigureMenu = menus.Add }
 		);
 
-		Assert.IsFalse(presenter.IsMenuOpen);
+		Assert.IsEmpty(menus);
 		Assert.IsTrue(Run(presenter.Hooks.HasQuickFixesAsync(s_diagnostic, CancellationToken.None)));
 		Assert.AreSequenceEqual([s_diagnostic], [.. host.Requests.Single().Diagnostics!]);
 
 		Assert.IsTrue(presenter.Hooks.TryOpenQuickFixes(s_diagnostic, new Point(12.0, 34.0)));
-		Assert.IsTrue(presenter.IsMenuOpen);
 
 		ContextMenu menu = menus.Single();
+
+		Assert.IsTrue(menu.IsOpen);
 
 		Assert.AreEqual(2, menu.Items.Count);
 		Assert.AreEqual(12.0, menu.HorizontalOffset);
@@ -206,15 +207,64 @@ public sealed class DiagnosticQuickFixScenarioTests
 			applyEditAsync: static (_, _) => Task.FromResult(true)
 		);
 
-		var presenter = new DiagnosticQuickFixPresenter(host.Editor.TextArea, quickFixes);
+		var menus = new List<ContextMenu>();
+
+		var presenter = new DiagnosticQuickFixPresenter(
+			host.Editor.TextArea,
+			quickFixes,
+			menuHooks: new CodeActionMenuHooks { ConfigureMenu = menus.Add }
+		);
 
 		Assert.IsTrue(Run(presenter.Hooks.HasQuickFixesAsync(s_diagnostic, CancellationToken.None)));
 		Assert.IsTrue(presenter.Hooks.TryOpenQuickFixes(s_diagnostic, new Point(1.0, 2.0)));
 
 		presenter.Dispose();
 
-		Assert.IsFalse(presenter.IsMenuOpen);
+		Assert.IsFalse(menus.Single().IsOpen);
 		Assert.IsFalse(presenter.Hooks.TryOpenQuickFixes(s_diagnostic, new Point(1.0, 2.0)));
+		Assert.HasCount(1, menus);
+	}
+
+	[TestMethod]
+	public void DiagnosticQuickFixPresenter_DefaultMenu_ReplacesItsItemsInPlaceWhenTheFixesChange()
+	{
+		int answers = 0;
+
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = (_, _) =>
+				Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem($"Fix {++answers}")]),
+		};
+
+		using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFactory.Create(
+			editor: host.Editor.GetCodeEditor(),
+			provider: host,
+			documentUri: CodeActionPresenterTestHost.DocumentUri,
+			applyEditAsync: static (_, _) => Task.FromResult(true)
+		);
+
+		var menus = new List<ContextMenu>();
+
+		using var presenter = new DiagnosticQuickFixPresenter(
+			host.Editor.TextArea,
+			quickFixes,
+			menuHooks: new CodeActionMenuHooks { ConfigureMenu = menus.Add }
+		);
+
+		Assert.IsTrue(Run(presenter.Hooks.HasQuickFixesAsync(s_diagnostic, CancellationToken.None)));
+		Assert.IsTrue(presenter.Hooks.TryOpenQuickFixes(s_diagnostic, new Point(1.0, 2.0)));
+
+		ContextMenu menu = menus.Single();
+
+		Assert.AreEqual("Fix 1", ((TextBlock)((MenuItem)menu.Items[0]!).Header!).Text);
+
+		// The provider answers the same diagnostic again with other fixes: they replace the items of the open menu, which stays
+		// open, because the default presentation refreshes it.
+		Assert.IsTrue(Run(presenter.Hooks.HasQuickFixesAsync(s_diagnostic, CancellationToken.None)));
+
+		Assert.IsTrue(menu.IsOpen);
+		Assert.HasCount(1, menu.Items);
+		Assert.AreEqual("Fix 2", ((TextBlock)((MenuItem)menu.Items[0]!).Header!).Text);
 	}
 
 	[TestMethod]

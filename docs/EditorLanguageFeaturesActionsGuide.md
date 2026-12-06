@@ -180,7 +180,7 @@ The published snapshot is readable through `Actions`. The menu opens from the pr
 
 - A host with its own indicator opens the same menu at its own click point with `TryOpenMenu(line, anchor)`.
 - A host that has no line to name, because its actions belong to a context other than the caret, uses
-  `TryOpenMenu(anchor)`, or `OpenMenuAsync(anchor)` to request the actions first.
+  `TryOpenMenu(anchor)`.
 - The default menu is a themed context menu. Its chrome is customizable through
   `CodeActionMenuHooks.ConfigureMenu`, and each created item through `CodeActionMenuHooks.ConfigureMenuItem`.
 - A host with another popup surface implements `ICodeActionMenu` and returns it from
