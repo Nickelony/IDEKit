@@ -31,6 +31,42 @@ public sealed class InlineCompletionPayloadTests
 	}
 
 	[TestMethod]
+	public void Deserialize_AnItemWithACommand_ReadsItAndWritesItBack()
+	{
+		InlineCompletionResponse? response = WireJsonTestHelpers.Deserialize<InlineCompletionResponse>(
+			"""[ { "insertText": "print(x)", "command": { "title": "Accepted", "command": "lua.accepted", "arguments": [ 1, "two" ] } }, { "insertText": "b" } ]"""
+		);
+
+		Assert.IsNotNull(response);
+		Assert.HasCount(2, response.Items);
+
+		CommandPayload command = response.Items[0].Command ?? throw new InvalidOperationException("The item has no command.");
+
+		Assert.AreEqual("lua.accepted", command.Command);
+		Assert.AreEqual("Accepted", command.Title);
+		Assert.AreEqual(2, command.Arguments!.Count);
+		Assert.AreEqual(1, command.Arguments[0].GetInt32());
+		Assert.AreEqual("two", command.Arguments[1].GetString());
+		Assert.IsNull(response.Items[1].Command);
+
+		using JsonDocument written = JsonDocument.Parse(JsonSerializer.Serialize(response.Items[0], LspSerialization.ForPayloads()));
+
+		Assert.AreEqual("lua.accepted", written.RootElement.GetProperty("command").GetProperty("command").GetString());
+		Assert.AreEqual(2, written.RootElement.GetProperty("command").GetProperty("arguments").GetArrayLength());
+	}
+
+	[TestMethod]
+	public void Serialize_AnItemWithoutACommand_WritesNoCommandMember()
+	{
+		string json = JsonSerializer.Serialize(
+			new InlineCompletionItemPayload { InsertText = new InlineCompletionInsertTextPayload("x", IsSnippet: false) },
+			LspSerialization.ForPayloads()
+		);
+
+		Assert.AreEqual("""{"insertText":"x"}""", json);
+	}
+
+	[TestMethod]
 	public void Deserialize_ReadsAnInlineCompletionList()
 	{
 		InlineCompletionResponse? response = WireJsonTestHelpers.Deserialize<InlineCompletionResponse>(
