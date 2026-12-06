@@ -136,9 +136,24 @@ public sealed class SavePassPlannerTests
 	{
 		var snapshot = new StringTextSnapshot("a");
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			SavePassPlanner.Plan(new SavePassRequest(snapshot, new SavePassOptions { LineTerminator = (LineTerminator)42 }))
 		);
+
+		Assert.AreEqual("request", exception.ParamName);
+	}
+
+	[TestMethod]
+	[DataRow("a", DisplayName = "TextWithoutATerminator")]
+	[DataRow("a\nb\n", DisplayName = "TextWithATerminator")]
+	public void Plan_AnUndefinedFallbackTerminator_IsRejectedWhateverTheText(string text)
+	{
+		var snapshot = new StringTextSnapshot(text);
+		var request = new SavePassRequest(snapshot, s_everything) { FallbackLineTerminator = (LineTerminator)42 };
+
+		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => SavePassPlanner.Plan(request));
+
+		Assert.AreEqual("request", exception.ParamName);
 	}
 
 	[TestMethod]

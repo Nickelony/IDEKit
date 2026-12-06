@@ -61,7 +61,8 @@ public static class LineEditPlanner
 	/// <see cref="LineEditRequest.Snapshot"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <see cref="LineEditRequest.Kind"/> is not a member of <see cref="LineEditKind"/>.
+	/// <see cref="LineEditRequest.Kind"/> is not a member of <see cref="LineEditKind"/>, or
+	/// <see cref="LineEditRequest.FallbackLineTerminator"/> is not a defined terminator.
 	/// </exception>
 	/// <remarks>
 	/// A move deletes the line it steps over and inserts it on the other side of the block,
@@ -76,6 +77,9 @@ public static class LineEditPlanner
 
 		if (!Enum.IsDefined(request.Kind))
 			throw new ArgumentOutOfRangeException(nameof(request), request.Kind, "The line command is not a member of LineEditKind.");
+
+		if (request.FallbackLineTerminator is { } fallbackTerminator && !Enum.IsDefined(fallbackTerminator))
+			throw new ArgumentOutOfRangeException(nameof(request), fallbackTerminator, "The fallback line terminator is not defined.");
 
 		var context = new PlanContext(
 			snapshot,

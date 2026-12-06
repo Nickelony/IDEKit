@@ -503,6 +503,10 @@ public sealed class SampleFormatTests
 		Assert.AreEqual(expected, SampleDocumentFormat.GetLabel(terminator));
 
 	[TestMethod]
+	public void GetLabel_OfAnUndefinedTerminator_Throws() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => SampleDocumentFormat.GetLabel((LineTerminator)42));
+
+	[TestMethod]
 	public async Task EncodingFormats_AreTheLabelsTheStatusBarOffers()
 	{
 		using var directory = new TemporaryFolder("sample-");

@@ -265,6 +265,21 @@ public sealed class LineEditPlannerTests
 	}
 
 	[TestMethod]
+	[DataRow("a", DisplayName = "TextWithoutATerminator")]
+	[DataRow("a\nb", DisplayName = "TextWithATerminator")]
+	public void TryPlan_WithAnUndefinedFallbackTerminator_ThrowsWhateverTheText(string text)
+	{
+		var request = new LineEditRequest(new StringTextSnapshot(text), default, LineEditKind.DuplicateLinesDown)
+		{
+			FallbackLineTerminator = (LineTerminator)42,
+		};
+
+		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => LineEditPlanner.TryPlan(request, out _));
+
+		Assert.AreEqual("request", exception.ParamName);
+	}
+
+	[TestMethod]
 	public void TryPlan_WithoutASnapshot_Throws()
 	{
 		LineEditRequest request = default;

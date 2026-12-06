@@ -31,8 +31,11 @@ public sealed class LineTerminatorStyleExtensionsTests
 	[TestMethod]
 	[DataRow(LineTerminatorStyle.Mixed)]
 	[DataRow(LineTerminatorStyle.None)]
-	[DataRow((LineTerminatorStyle)42)]
 	public void ToTerminator_OfAStyleThatNamesNone_IsNull(LineTerminatorStyle style) => Assert.IsNull(style.ToTerminator());
+
+	[TestMethod]
+	public void ToTerminator_OfAnUndefinedStyle_Throws() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => ((LineTerminatorStyle)42).ToTerminator());
 
 	[TestMethod]
 	public void ToTerminator_OfTheDetectedStyleOfATerminatorText_RoundTripsThroughGetText()

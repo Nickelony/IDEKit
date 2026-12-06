@@ -37,6 +37,7 @@ public static class LineTerminatorStyleExtensions
 	/// name; <see langword="null"/> for <see cref="LineTerminatorStyle.Mixed"/> and <see cref="LineTerminatorStyle.None"/>, which name no
 	/// single terminator.
 	/// </returns>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="style"/> is not a defined style.</exception>
 	/// <remarks>
 	/// A host that detects the style of a text and then writes a terminator converts it here, and decides for itself what
 	/// <see langword="null"/> means, such as the terminator that the file used before or the one of the platform.
@@ -48,7 +49,8 @@ public static class LineTerminatorStyleExtensions
 			LineTerminatorStyle.CrLf => LineTerminator.CrLf,
 			LineTerminatorStyle.Lf => LineTerminator.Lf,
 			LineTerminatorStyle.Cr => LineTerminator.Cr,
-			_ => null,
+			LineTerminatorStyle.Mixed or LineTerminatorStyle.None => null,
+			_ => throw new ArgumentOutOfRangeException(nameof(style), style, "The style is not defined."),
 		};
 	}
 }

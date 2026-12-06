@@ -36,8 +36,18 @@ internal sealed class SampleDocumentFormat
 
 	/// <summary>Returns the label of a terminator, as the status bar names the style of a text that uses it.</summary>
 	/// <param name="terminator">The terminator to name.</param>
-	internal static string GetLabel(LineTerminator terminator) =>
-		LineTerminatorDetector.Detect(LineTerminatorOperations.GetText(terminator)).GetDisplayName();
+	internal static string GetLabel(LineTerminator terminator)
+	{
+		LineTerminatorStyle style = terminator switch
+		{
+			LineTerminator.Lf => LineTerminatorStyle.Lf,
+			LineTerminator.CrLf => LineTerminatorStyle.CrLf,
+			LineTerminator.Cr => LineTerminatorStyle.Cr,
+			_ => throw new ArgumentOutOfRangeException(nameof(terminator), terminator, "The terminator is not defined."),
+		};
+
+		return style.GetDisplayName();
+	}
 
 	/// <summary>
 	/// The indentation of the active pane as the status bar shows it, such as "Spaces: 4" or "Tab Size: 4", or an empty

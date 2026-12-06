@@ -31,7 +31,7 @@ public static class SavePassPlanner
 	/// <see cref="SavePassRequest.Snapshot"/> or <see cref="SavePassRequest.Options"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <see cref="SavePassOptions.LineTerminator"/> is not a defined terminator.
+	/// <see cref="SavePassOptions.LineTerminator"/> or <see cref="SavePassRequest.FallbackLineTerminator"/> is not a defined terminator.
 	/// </exception>
 	/// <remarks>
 	/// The final newline takes <see cref="SavePassOptions.LineTerminator"/>,
@@ -45,6 +45,12 @@ public static class SavePassPlanner
 
 		ArgumentNullException.ThrowIfNull(snapshot);
 		ArgumentNullException.ThrowIfNull(options);
+
+		if (options.LineTerminator is { } optionTerminator && !Enum.IsDefined(optionTerminator))
+			throw new ArgumentOutOfRangeException(nameof(request), optionTerminator, "The line terminator of the options is not defined.");
+
+		if (request.FallbackLineTerminator is { } fallbackTerminator && !Enum.IsDefined(fallbackTerminator))
+			throw new ArgumentOutOfRangeException(nameof(request), fallbackTerminator, "The fallback line terminator is not defined.");
 
 		string? target = GetTerminator(options.LineTerminator);
 

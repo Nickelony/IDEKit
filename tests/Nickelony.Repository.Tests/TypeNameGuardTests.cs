@@ -421,7 +421,10 @@ public sealed class TypeNameGuardTests
 		("ColorChannel", "Names the property the value sets: the component of a color that a slider edits."),
 		("KeyBindingTier", "Names the group of claims that a resolver answers about, the claims of the active context or the always-active ones."),
 		("KeyCode", "The key code enumeration, named as the toolkits name theirs."),
-		("LineTerminator", "Names the property the value sets: the terminator that a save pass, a line edit, a conversion or an end_of_line setting writes."),
+		(
+			"LineTerminator",
+			"Names the property the value sets (SavePassOptions.LineTerminator): the terminator that a save pass, a line edit, a conversion or an end_of_line setting writes."
+		),
 		("LanguageServerFeatureProviderState", "A State word of the table: the condition of one owner."),
 
 		(
