@@ -2,7 +2,10 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Describes the kind of a document-symbol entry, using the LSP <c>SymbolKind</c> mapping.</summary>
+/// <summary>
+/// Describes the kind of a symbol in a document-symbol, workspace-symbol, or call or type hierarchy entry,
+/// using the LSP <c>SymbolKind</c> mapping.
+/// </summary>
 /// <remarks>
 /// The numeric values match the protocol values and are serialized as numbers. A value outside the defined range stays
 /// representable as an unnamed enum value so a newer server does not invalidate a response. Hosts that map the kind
