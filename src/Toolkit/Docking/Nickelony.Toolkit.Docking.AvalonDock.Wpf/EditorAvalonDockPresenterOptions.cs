@@ -11,8 +11,8 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 /// </para>
 /// <para>
 /// A layout that <see cref="EditorAvalonDockPresenter.RestorePanels(string)"/> loads keeps the frame it was saved with,
-/// and a panel that the saved text lacks stands in that frame when it is the full-width one. Otherwise an option decides
-/// where a panel stands.
+/// and a panel that the saved text lacks stands in that frame, whichever frame it is. An option decides where a panel
+/// stands only while the layout has no bottom frame yet.
 /// </para>
 /// </remarks>
 public sealed record EditorAvalonDockPresenterOptions

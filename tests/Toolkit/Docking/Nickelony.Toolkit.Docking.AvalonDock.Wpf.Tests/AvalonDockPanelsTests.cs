@@ -176,6 +176,37 @@ public sealed class AvalonDockPanelLayoutTests
 	}
 
 	[TestMethod]
+	public async Task ARestoredEditorColumnFrame_TakesABottomPanelThatTheTextLacks_InTheColumn_EvenWithTheFullWidthOption()
+	{
+		await using var scene = new AvalonDockTestHost(show: false);
+
+		scene.Presenter.AddPanel(Panel("explorer"));
+		scene.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
+
+		string state = scene.Presenter.CapturePanels();
+
+		await using var other = new AvalonDockTestHost(
+			show: false,
+			options: new EditorAvalonDockPresenterOptions { SpanBottomFullWidth = true }
+		);
+
+		other.Presenter.AddPanel(Panel("explorer"));
+		other.Presenter.AddPanel(Panel("output", DockedPanelSide.Bottom));
+		other.Presenter.RestorePanels(state);
+		other.Presenter.HidePanel("output");
+
+		// The hidden panel leaves no pane to join, so the next bottom panel needs a place of its own.
+		other.Presenter.AddPanel(Panel("log", DockedPanelSide.Bottom));
+
+		LayoutPanel root = other.Root.RootPanel;
+		LayoutPanel host = Assert.IsInstanceOfType<LayoutPanel>(AnchorableOf(other, "log").Parent!.Parent);
+
+		Assert.AreEqual(Orientation.Horizontal, root.Orientation, "The restored frame is the row, not the full-width column.");
+		Assert.AreEqual(Orientation.Vertical, host.Orientation);
+		Assert.AreNotSame(root, host, "The panel stands in the column of the editor area.");
+	}
+
+	[TestMethod]
 	public async Task AHiddenBottomPanel_ComesBackInTheFullWidthFrame()
 	{
 		await using var scene = new AvalonDockTestHost(show: false, options: new EditorAvalonDockPresenterOptions { SpanBottomFullWidth = true });

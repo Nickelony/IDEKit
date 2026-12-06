@@ -286,8 +286,19 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 		return root;
 	}
 
-	// A layout that holds a full-width bottom already keeps it, whatever the option says, so a restore of such a layout never breaks its frame.
-	private LayoutPanel BottomHost() => spanBottomFullWidth || FrameRow() is not null ? Frame() : Center();
+	// A layout keeps the frame it holds, whatever the option says, so a restore never mixes two frames: a layout whose bottom pane spans the whole
+	// width takes the next bottom panel there, a layout that has the column of the editor area takes it in that column, and the option decides
+	// only for a layout that has neither.
+	private LayoutPanel BottomHost()
+	{
+		if (FrameRow() is not null)
+			return Frame();
+
+		if (getArea().Parent is LayoutPanel { Orientation: Orientation.Vertical })
+			return Center();
+
+		return spanBottomFullWidth ? Frame() : Center();
+	}
 
 	// The row above the bottom pane of a frame whose bottom pane spans the whole width, or null while the layout has no such frame.
 	private LayoutPanel? FrameRow()
