@@ -333,9 +333,10 @@ public sealed class QuickPickController : IDisposable
 	/// <summary>Asks for <see cref="Refresh"/> from any thread, which runs on the dispatcher thread.</summary>
 	/// <remarks>
 	/// A provider event that arrives on a pool thread calls this member directly, as the controller does for
-	/// <see cref="IQuickPickProvider.ItemsChanged"/> of the mode of the open session. The refresh runs when the dispatcher thread pumps its context, and a controller
-	/// that is disposed or whose thread is gone ignores it. Requests that arrive before the dispatcher runs the posted
-	/// refresh share it, so a burst of events costs one query.
+	/// <see cref="IQuickPickProvider.ItemsChanged"/> of the mode of the open session. The refresh runs when the
+	/// dispatcher thread pumps its context, and a controller that is disposed or whose thread is gone ignores it.
+	/// Requests that arrive before the dispatcher runs the posted refresh share it, so a burst of events usually
+	/// costs one query.
 	/// </remarks>
 	public void RequestRefresh()
 	{

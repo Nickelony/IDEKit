@@ -116,10 +116,11 @@ Escape and the Cancel button end it with `ColorCanceled`. It moves the focus int
 back when it closes. It resolves the theme through its element, so a theme and the keys of the host reach the picker
 while it is open.
 
-The click that dismisses the popup can reach the element that opens it, such as a swatch beside the text, and ask for the
-popup again at once. `Open` ignores a call within 250 milliseconds of such a dismissal, so the opener needs no clock of its
-own; a call after `Close()`, an answer of the picker or a later moment opens the popup as usual. `Picker.Commit()` and
-`Picker.Cancel()` end the edit and close the popup, also for the popup of a `ColorPickerButton`.
+The click that dismisses the popup can reach the element that opens it, such as a swatch beside the text, and ask for
+the popup again at once. `Open` ignores a call within 250 milliseconds of such a dismissal, so the opener needs no
+clock of its own; a call after `Close()`, an answer of the picker or a later moment opens the popup as usual.
+`Picker.Commit()` and `Picker.Cancel()` end the edit and close the popup, also for the popup of a
+`ColorPickerButton`.
 
 ## Palettes and recent colors
 
@@ -136,8 +137,9 @@ fills them again at start-up.
 | Delete | An editable palette empties the slot. |
 | Arrow keys, Home, End | The keyboard moves between the swatches. |
 
-The grid changes nothing itself: it raises `SwatchActionRequested` for each gesture, and the `SwatchActionRequestedEventArgs` carry the
-palette, the index, the color of the slot as it was at the gesture and a `ColorSwatchActionKind`, which is `Choose`, `Assign`, `Clear` or `Commit`. The template of a
+The grid changes nothing itself: it raises `SwatchActionRequested` for each gesture, and the
+`SwatchActionRequestedEventArgs` carry the palette, the index, the color of the slot as it was at the gesture and a
+`ColorSwatchActionKind`, which is `Choose`, `Assign`, `Clear` or `Commit`. The template of a
 swatch reads a `ColorSwatchModel`, whose `Color` and `Brush` paint the swatch and whose `IsSelected` and `IsCurrent`
 mark it.
 

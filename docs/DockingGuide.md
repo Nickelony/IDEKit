@@ -175,8 +175,9 @@ window.Content = dock.Root;
 - **The host stops the presenter before its window closes.** `Dispose` stops following the layout and releases
   the attachments of the windows that are still open. The windows that close with the application then leave
   their tabs open, and the layout saves as it was.
-- **Panels belong to the host.** A panel is no tab of the layout. The host gives each panel its side, its
-  share of the dock, and whether it is shown, and the drop overlays let a panel reorder only inside its own tool dock.
+- **Panels belong to the host.** A panel is no tab of the layout. The host gives each panel its side, the
+  share of the dock of its side (the first panel of a side sets it until the user drags the splitter), and whether it is
+  shown, and the drop overlays let a panel reorder only inside its own tool dock.
   `CapturePanels` returns a text that holds a record for each panel in the order of the tabs of each dock, and
   `RestorePanels` puts them back, because the serializers of Dock fail to read back a layout of its Avalonia
   models. A host saves the text beside the `EditorLayoutState` of `EditorLayout.Capture`, as it saves the text of

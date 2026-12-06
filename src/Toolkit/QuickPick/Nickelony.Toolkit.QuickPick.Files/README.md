@@ -33,7 +33,7 @@ using var files = new FileQuickPickProvider(
     },
     options: new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] });
 
-var controller = new QuickPickController([new QuickPickMode(files)]);   // create it on the UI thread
+using var controller = new QuickPickController([new QuickPickMode(files)]);   // create it on the UI thread; it is disposed before `files`
 
 controller.Open();
 ```

@@ -19,7 +19,10 @@ public sealed partial class PublicSurfaceGuardTests
 
 		("Toolkit.Windowing.Wpf: WindowCloseGateExtensions", "scenario: A WPF host holds its main window open for a review of unsaved work through AttachCloseGate (WindowingGuide)."),
 
-		("Toolkit.QuickPick: InMemoryQuickPickRecentStore", "adopter: tomb-gate4 TombLib.Workbench PaletteHost and the TombIDE CommandCenterViewModel keep the recent items of their quick pick controllers for the life of the process through it, so a controller created later starts with what the earlier ones saved."),
+		(
+			"Toolkit.QuickPick: InMemoryQuickPickRecentStore",
+			"adopter: tomb-gate4 TombLib.Workbench PaletteHost and the TombIDE CommandCenterViewModel keep the recent items of their quick pick controllers for the life of the process through it, so a controller created later starts with what the earlier ones saved."
+		),
 
 		("Toolkit.Windowing.Avalonia: WindowCloseGateExtensions", "scenario: An Avalonia host holds its main window open for a review of unsaved work through AttachCloseGate (WindowingGuide)."),
 

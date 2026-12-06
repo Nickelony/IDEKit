@@ -212,7 +212,7 @@ the casing of a glob.
     `FileQuickPickOptions.ExcludeGlobs` give the details.
   - A folder that matches is skipped with everything below it.
 
-Dispose the provider with the quick pick, which stops its watchers. A query that is still running then ends as
+Dispose the provider with the quick pick, after the controller, which stops its watchers. A query that is still running then ends as
 canceled. `reportFault` receives each failure the provider contained, such as a watcher that cannot start.
 
 ### Open editors

@@ -36,16 +36,12 @@ public sealed class EditorDockPresenterHooks
 
 	/// <summary>
 	/// Answers whether the document of a tab has unsaved changes, which the dock marks in the tab;
-	/// <see langword="null"/> marks none.
+	/// <see langword="null"/> marks none. It should answer as the <c>isDirty</c> of the <see cref="EditorTabCloser"/>
+	/// does for the document of the tab, so a marked tab is the one whose close asks.
 	/// </summary>
 	/// <remarks>
-	/// <para>
-	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on Refresh.
-	/// </para>
-	/// <para>
-	/// It should answer as the <c>isDirty</c> of the <see cref="EditorTabCloser"/> does for the document of the tab, so a
-	/// marked tab is the one whose close asks. A host that wants no marker leaves it <see langword="null"/>.
-	/// </para>
+	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on
+	/// <see cref="EditorDockPresenter.Refresh"/>.
 	/// </remarks>
 	public Func<EditorTab, bool>? IsDirty { get; init; }
 

@@ -72,8 +72,8 @@ mode from the text of the input:
 
 A prefix may end in a space, such as `edt `, and is compared ordinally. The controller reads the prefix of
 each mode once, when the mode set is given, which is the constructor or `SetModes`. A change of mode clears the rows
-at once, because they belong to the old mode, and cancels its preview. While the help mode is on, a text that starts with `?` is a mode of its own, so
-a host that shows the command mode by default clears the `>` before it types `?`.
+at once, because they belong to the old mode, and cancels its preview. While the help mode is on, a text that starts
+with `?` is a mode of its own, so a host that shows the command mode by default clears the `>` before it types `?`.
 
 ### Choose the modes
 

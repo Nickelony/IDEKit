@@ -69,7 +69,8 @@ public sealed class EditorTabCloser : IDisposable
 	/// Asks the host what to do with the unsaved changes of a tab's document that is about to close:
 	/// save them or drop them. The closer calls it on the dispatcher thread before the first await,
 	/// and never twice at once, so the code before that await may show a window. The token is canceled when the close
-	/// is canceled or the closer is disposed.
+	/// is canceled or the closer is disposed. A close that is canceled after the answer leaves the tab open, whatever the
+	/// answer was.
 	/// </param>
 	/// <param name="dispatcher">
 	/// The dispatcher of the thread that owns the layout, on which every layout change and every call of the hook runs.
