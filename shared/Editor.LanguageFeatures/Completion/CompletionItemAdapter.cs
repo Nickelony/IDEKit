@@ -110,15 +110,15 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 	private CompletionItem? _resolved;
 
 	/// <param name="item">The completion item to present.</param>
-	/// <param name="hooks">
-	/// The host hooks of the icon, the commit gate and the insertion, or <see langword="null"/> when the host
-	/// needs none.
-	/// </param>
 	/// <param name="presentation">
 	/// The presentation that the adapter reads <see cref="CompletionPresentationOptions.CommitResolveTimeout"/>,
 	/// <see cref="CompletionPresentationOptions.ShowKind"/> and <see cref="CompletionPresentationOptions.DescribeKind"/>
 	/// from, or <see langword="null"/> for <see cref="CompletionPresentationOptions.Default"/>. A host that builds the adapters of its items itself passes the
 	/// presentation it gives the <see cref="CompletionPresenter"/>, so both agree.
+	/// </param>
+	/// <param name="hooks">
+	/// The host hooks of the icon, the commit gate and the insertion, or <see langword="null"/> when the host
+	/// needs none.
 	/// </param>
 	/// <param name="logger">
 	/// An optional logger for a command that the host did not run or failed to run, which the adapter observes.
@@ -132,16 +132,16 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 	/// </remarks>
 	public CompletionItemAdapter(
 		CompletionItem item,
-		CompletionItemAdapterHooks? hooks = null,
 		CompletionPresentationOptions? presentation = null,
+		CompletionItemAdapterHooks? hooks = null,
 		ILogger? logger = null
 	)
-		: this(item, hooks, presentation, timeProvider: TimeProvider.System, logger: logger) { }
+		: this(item, presentation, hooks, timeProvider: TimeProvider.System, logger: logger) { }
 
 	internal CompletionItemAdapter(
 		CompletionItem item,
-		CompletionItemAdapterHooks? hooks,
 		CompletionPresentationOptions? presentation,
+		CompletionItemAdapterHooks? hooks,
 		TimeProvider timeProvider,
 		Func<bool>? isPresenterDisposed = null,
 		ILogger? logger = null,
@@ -548,10 +548,10 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 	/// <param name="itemFactory">
 	/// The host factory, or <see langword="null"/> to wrap each item in a <see cref="CompletionItemAdapter"/>.
 	/// </param>
-	/// <param name="hooks">The hooks of each adapter this method creates; a host factory receives none.</param>
 	/// <param name="presentation">
 	/// The presentation that each adapter this method creates reads its commit timeout and its kind label from.
 	/// </param>
+	/// <param name="hooks">The hooks of each adapter this method creates; a host factory receives none.</param>
 	/// <param name="isPresenterDisposed">
 	/// Reports whether the presenter that asks for the data is disposed, or <see langword="null"/> when the data
 	/// has no owner to end with; each adapter this method creates skips a commit that waited for its resolve
@@ -569,8 +569,8 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 	internal static ICompletionData[] CreateAll(
 		IReadOnlyList<CompletionItem> items,
 		Func<CompletionItem, ICompletionData>? itemFactory,
-		CompletionItemAdapterHooks? hooks,
 		CompletionPresentationOptions presentation,
+		CompletionItemAdapterHooks? hooks,
 		Func<bool>? isPresenterDisposed = null,
 		ILogger? logger = null,
 		CancellationToken cancellationToken = default
@@ -585,8 +585,8 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 			data[i] = itemFactory is null
 				? new CompletionItemAdapter(
 					item: items[i],
-					hooks,
 					presentation,
+					hooks,
 					timeProvider: TimeProvider.System,
 					isPresenterDisposed,
 					logger,

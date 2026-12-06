@@ -59,7 +59,7 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionControllerFacto
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapter
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapter.CommitCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapter.Complete(AvaloniaEdit.Editing.TextArea! textArea, AvaloniaEdit.Document.ISegment! completionSegment, System.EventArgs! insertionRequestEventArgs) -> void
-Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapter.CompletionItemAdapter(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem! item, Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHooks? hooks = null, Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions? presentation = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapter.CompletionItemAdapter(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem! item, Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions? presentation = null, Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapterHooks? hooks = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapter.Content.get -> object!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapter.Description.get -> object?
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionItemAdapter.Image.get -> Avalonia.Media.IImage?

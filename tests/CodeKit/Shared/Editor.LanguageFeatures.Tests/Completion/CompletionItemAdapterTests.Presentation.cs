@@ -202,8 +202,8 @@ public sealed partial class CompletionItemAdapterTests
 			DescribeKind = static kind => kind == CompletionItemKind.EnumMember ? "Enumerationswert" : kind.Identifier.ToUpperInvariant(),
 		};
 
-		var enumMember = new CompletionItemAdapter(new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember }, hooks: null, presentation);
-		var function = new CompletionItemAdapter(new CompletionItem("greet") { Kind = CompletionItemKind.Function }, hooks: null, presentation);
+		var enumMember = new CompletionItemAdapter(new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember }, presentation);
+		var function = new CompletionItemAdapter(new CompletionItem("greet") { Kind = CompletionItemKind.Function }, presentation);
 
 		Assert.AreEqual("Enumerationswert", ((TextBlock)((Grid)enumMember.Content).Children[1]).Text);
 		Assert.AreEqual("slot, Enumerationswert", enumMember.AccessibleName);
@@ -218,8 +218,8 @@ public sealed partial class CompletionItemAdapterTests
 		var none = new CompletionPresentationOptions { ShowKind = true, DescribeKind = static _ => null! };
 		var item = new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember };
 
-		Assert.AreEqual("slot, enum member", new CompletionItemAdapter(item, hooks: null, blank).AccessibleName);
-		Assert.AreEqual("enum member", ((TextBlock)((Grid)new CompletionItemAdapter(item, hooks: null, none).Content).Children[1]).Text);
+		Assert.AreEqual("slot, enum member", new CompletionItemAdapter(item, blank).AccessibleName);
+		Assert.AreEqual("enum member", ((TextBlock)((Grid)new CompletionItemAdapter(item, none).Content).Children[1]).Text);
 	}
 
 	[TestMethod]
@@ -237,7 +237,7 @@ public sealed partial class CompletionItemAdapterTests
 			},
 		};
 
-		var data = new CompletionItemAdapter(new CompletionItem("plain"), hooks: null, presentation);
+		var data = new CompletionItemAdapter(new CompletionItem("plain"), presentation);
 
 		Assert.AreEqual("plain", data.Content);
 		Assert.AreEqual("plain", data.AccessibleName);
@@ -245,7 +245,7 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	private static CompletionItemAdapter CreateShowingKind(CompletionItem item) =>
-		new(item, hooks: null, new CompletionPresentationOptions { ShowKind = true });
+		new(item, new CompletionPresentationOptions { ShowKind = true });
 
 	[TestMethod]
 	public void Complete_DeprecatedItem_CommitsLikeAnyOtherItem()

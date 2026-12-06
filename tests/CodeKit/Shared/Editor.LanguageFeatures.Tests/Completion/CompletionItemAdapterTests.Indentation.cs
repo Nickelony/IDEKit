@@ -208,7 +208,7 @@ public sealed partial class CompletionItemAdapterTests
 		var data = new CompletionItemAdapter(
 			new CompletionItem("while") { InsertText = "while ${1:cond} do\n$0\nend", InsertTextFormat = CompletionInsertTextFormat.Snippet },
 
-			new CompletionItemAdapterHooks
+			hooks: new CompletionItemAdapterHooks
 			{
 				// The host indents the body one step further and remaps the tabstops to the text it returns.
 				AdjustInsertion = static (_, _, insertion) => Indent(insertion, "    "),
