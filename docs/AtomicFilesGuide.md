@@ -83,6 +83,8 @@ AtomicWriteResult result = await writer.WriteStreamAsync(
 - **An `IOException` or an `UnauthorizedAccessException` from the callback ends the write as `Failed`**, with the
   destination untouched and the staged file removed. Any other exception propagates after the staged file is removed.
 - **`LastWriteTimeUtc` stamps the staged file**, so the destination never shows the time of the staging.
+- **The callback starts on the calling thread and may continue on a pool thread.** The writer calls it before its own
+  first await, so it touches no object that a thread owns without marshaling to that thread.
 
 ## Throwing instead of branching
 
@@ -200,6 +202,9 @@ AtomicWriteResult result = await writer.WriteAsync(path, content, options);
 
 - **The writer runs it once the content is staged**, before each retry of a publish that met a sharing violation,
   and before the second pick of `ReplaceOrCreate` after a change at the destination.
+- **It runs without the context of the caller.** It runs on a pool thread, or on the calling thread when nothing
+  before it yielded, and on a pool thread when it follows the delay of a retry. A check that reads an object that a
+  thread owns, such as a view, marshals to that thread.
 - **A `false` ends the write as `Rejected`** with the destination untouched by this writer, so the caller never
   overwrites a change it has not seen.
 - **An `IOException` or an `UnauthorizedAccessException` from it ends the write as `Failed`**, also when it runs

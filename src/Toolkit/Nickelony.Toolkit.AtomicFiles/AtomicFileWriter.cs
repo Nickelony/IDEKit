@@ -127,7 +127,9 @@ public sealed class AtomicFileWriter
 	/// </summary>
 	/// <param name="destinationPath">The path of the file to write.</param>
 	/// <param name="writeContentAsync">
-	/// Writes the complete new content to the staged stream, which is positioned at the start and writable.
+	/// Writes the complete new content to the staged stream, which is positioned at the start and writable. It starts
+	/// on the thread that calls this method and may continue on a pool thread, so it touches no object that a thread
+	/// owns without marshaling to that thread.
 	/// </param>
 	/// <param name="options">
 	/// What to expect at the destination, or <see langword="null"/> for <see cref="AtomicWriteOptions.Default"/>.
