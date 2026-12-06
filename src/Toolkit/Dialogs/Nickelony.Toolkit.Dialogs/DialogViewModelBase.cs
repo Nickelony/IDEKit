@@ -46,7 +46,8 @@ namespace Nickelony.Toolkit.Dialogs;
 /// <see cref="INotifyPropertyChanged.PropertyChanged"/>, <see cref="INotifyDataErrorInfo.ErrorsChanged"/> and the
 /// <see cref="ICommand.CanExecuteChanged"/> of the commands on the thread that created the view model, through the
 /// <see cref="SynchronizationContext"/> that was current there. A view model that no context served raises them on the
-/// calling thread.
+/// calling thread. <see cref="CloseRequested"/> is the one event that is not marshaled: <see cref="RequestClose"/> raises
+/// it on the calling thread, and the dialog service accepts it from any thread.
 /// </description>
 /// </item>
 /// </list>
@@ -121,10 +122,23 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 		set => SetProperty(ref _cancelText, value);
 	}
 
-	/// <inheritdoc/>
+	/// <summary>The command of the accept button of the dialog frame; it is never <see langword="null"/>.</summary>
+	/// <remarks>
+	/// A derived view model that shows no accept button lists <see cref="IDialogViewModel"/> and re-implements the
+	/// <see cref="IDialogViewModel.AcceptCommand"/> member to return <see langword="null"/>, because this member is not
+	/// virtual and a nullable command here would weaken the annotation that every caller reads.
+	/// </remarks>
 	public ICommand AcceptCommand => _acceptCommand;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// The command of the cancel button of the dialog frame, which stays enabled while <see cref="IsBusy"/> holds; it is
+	/// never <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// A derived view model that shows no cancel button lists <see cref="IDialogViewModel"/> and re-implements the
+	/// <see cref="IDialogViewModel.CancelCommand"/> member to return <see langword="null"/>, because this member is not
+	/// virtual and a nullable command here would weaken the annotation that every caller reads.
+	/// </remarks>
 	public ICommand CancelCommand => _cancelCommand;
 
 	/// <inheritdoc/>
@@ -145,7 +159,15 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 	/// </summary>
 	protected CancellationToken BusyCancellationToken => _busyToken;
 
-	/// <inheritdoc/>
+	/// <summary>Gets the validation errors of a property, or every error of the view model.</summary>
+	/// <param name="propertyName">
+	/// The name of the property, or <see langword="null"/> or an empty string for every error of the view model.
+	/// </param>
+	/// <returns>
+	/// The messages of the property, or for a <see langword="null"/> or empty name the messages of the whole view model
+	/// (those that <see cref="SetErrors"/> stored with an empty name) and of each property together, as the
+	/// <c>ObservableValidator</c> of CommunityToolkit does; an empty sequence when there are none.
+	/// </returns>
 	public IEnumerable GetErrors(string? propertyName)
 	{
 		if (string.IsNullOrEmpty(propertyName))
@@ -197,6 +219,10 @@ public abstract class DialogViewModelBase<TResult> : IDialogViewModel<TResult>, 
 
 	/// <summary>Asks the service to end the dialog with a result, which does not ask <see cref="CanClose"/>.</summary>
 	/// <param name="result">The result of the dialog.</param>
+	/// <remarks>
+	/// The call raises <see cref="CloseRequested"/> on the calling thread, which is not marshaled to the thread that created
+	/// the view model, and the dialog service accepts the request from any thread.
+	/// </remarks>
 	protected void RequestClose(TResult result) => CloseRequested?.Invoke(this, new CloseRequestedEventArgs<TResult>(result));
 
 	/// <summary>Returns the result of an accepted dialog, which the view model reads from its fields.</summary>
