@@ -179,6 +179,34 @@ public sealed class LanguageManifestParserTests
 	}
 
 	[TestMethod]
+	[DataRow("""{ "languages": [ { "id": "x", "configuration": "./a\u0000.json" } ] }""", "languages[0].configuration", DisplayName = "AConfigurationWithANullCharacter")]
+	[DataRow(
+		"""{ "languages": [ { "id": "x" } ], "grammars": [ { "language": "x", "scopeName": "s", "path": "./a\u0000.json" } ] }""",
+		"grammars[0].path",
+		DisplayName = "AGrammarPathWithANullCharacter"
+	)]
+	public void Read_APathWithANullCharacter_ReturnsTheIssueThatNamesTheMember(string json, string member)
+	{
+		LanguageManifestReadResult result = LanguageManifestParser.Read(json, s_folder);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.AreEqual(member, result.Issue.Member);
+		Assert.Contains(member, result.Issue.Message);
+		Assert.IsInstanceOfType<ArgumentException>(result.Issue.Exception);
+	}
+
+	[TestMethod]
+	public void Parse_APathWithANullCharacter_ThrowsFormatExceptionWithTheCaughtException()
+	{
+		const string Json = """{ "languages": [ { "id": "x", "configuration": "./a\u0000.json" } ] }""";
+
+		FormatException exception = Assert.ThrowsExactly<FormatException>(() => LanguageManifestParser.Parse(Json, s_folder));
+
+		Assert.Contains("languages[0].configuration", exception.Message);
+		Assert.IsInstanceOfType<ArgumentException>(exception.InnerException);
+	}
+
+	[TestMethod]
 	public void Read_ANullArgument_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => LanguageManifestParser.Read(null!, s_folder));

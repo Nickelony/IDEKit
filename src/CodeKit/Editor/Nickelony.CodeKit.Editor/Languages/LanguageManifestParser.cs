@@ -115,7 +115,7 @@ public static class LanguageManifestParser
 					continue;
 				}
 
-				grammars[language] = (scopeName, Resolve(baseDirectory, grammarPath));
+				grammars[language] = (scopeName, Resolve(baseDirectory, grammarPath, $"{path}.path"));
 			}
 		}
 
@@ -145,7 +145,7 @@ public static class LanguageManifestParser
 							: null,
 
 						ConfigurationPath = ReadText(language, "configuration", path) is { } configuration
-							? Resolve(baseDirectory, configuration)
+							? Resolve(baseDirectory, configuration, $"{path}.configuration")
 							: null,
 
 						GrammarScopeName = grammar.ScopeName,
@@ -232,7 +232,17 @@ public static class LanguageManifestParser
 		}
 	}
 
-	private static string Resolve(string baseDirectory, string relativePath) => Path.GetFullPath(Path.Combine(baseDirectory, relativePath));
+	private static string Resolve(string baseDirectory, string relativePath, string member)
+	{
+		try
+		{
+			return Path.GetFullPath(Path.Combine(baseDirectory, relativePath));
+		}
+		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+		{
+			throw new LanguageFormatException(member, $"The manifest member '{member}' is not a valid path: {exception.Message}", exception);
+		}
+	}
 
 	private static void ValidateObject(JsonElement element, string path)
 	{
