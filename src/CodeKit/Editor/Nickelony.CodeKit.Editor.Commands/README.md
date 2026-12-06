@@ -52,7 +52,7 @@ var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = 
 - **A drive-relative path is checked like any other.** `C:..` is one, and `editor.getContext` leaves out a
   document outside the folders. The check follows links: a path counts by the place it finally leads to.
 - **A hook adds a command.** Only `OpenDocumentAsync` is required; the factory omits each command whose
-  hook is unset. `editor.runCommand` needs `RunCommandAsync`, which decides an id's meaning. The
+  hook is unset. `editor.runCommand` needs `TryRunCommandAsync`, which decides an id's meaning. The
   bridge's approval covers `editor.runCommand`, not the id it names, so the callback answers `false` for an id
   that closes, reverts or deletes.
 - **A diagnostics answer names the document version** it was computed for, so an agent

@@ -350,7 +350,7 @@ public sealed class EditorCommandFactory
 			throw new CommandInvalidArgumentsException("The id of the editor command must not be empty.");
 
 		if (!await runAsync(arguments.Id, cancellationToken).ConfigureAwait(true))
-			throw new CommandInvalidArgumentsException($"No editor command has the id '{arguments.Id}'.");
+			throw new CommandInvalidArgumentsException($"The editor command '{arguments.Id}' does not exist or may not be run.");
 
 		return new RanEditorCommandReading(arguments.Id);
 	}

@@ -577,7 +577,7 @@ public sealed class EditorCommandFactoryTests
 		CommandRunResult unknown = await host.RunAsync("editor.runCommand {\"id\":\"unknown\"}");
 
 		Assert.AreEqual(CommandRunOutcome.InvalidArguments, unknown.Outcome);
-		Assert.Contains("No editor command has the id 'unknown'", unknown.Message!);
+		Assert.Contains("The editor command 'unknown' does not exist or may not be run", unknown.Message!);
 
 		CommandRunResult blank = await host.RunAsync("editor.runCommand {\"id\":\" \"}");
 

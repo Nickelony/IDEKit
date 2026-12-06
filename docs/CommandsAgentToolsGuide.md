@@ -123,7 +123,7 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 | `editor.goTo` | `Action` | Moves the caret to a line and a character and scrolls it into view. |
 | `editor.select` | `Action` | Selects a range, with the caret at its end, and scrolls it into view. |
 | `editor.revealLine` | `Action` | Scrolls a line into view and leaves the caret and the selection. |
-| `editor.runCommand` | `Action` | Runs an editor command by its id; it exists only when the host gives `RunCommandAsync`, which decides the ids. |
+| `editor.runCommand` | `Action` | Runs an editor command by its id; it exists only when the host gives `TryRunCommandAsync`, which decides the ids. |
 | `editor.getDiagnostics` | `Query` | Reads the diagnostics of a document, open or not, with the document version they were computed for; it needs `GetDiagnosticsAsync`. |
 | `editor.getWorkspaceDiagnostics` | `Query` | Reads the diagnostics of every document that has some, grouped by document; it needs `GetWorkspaceDiagnosticsAsync`. |
 | `editor.getDocumentSymbols` | `Query` | Lists the symbols of a document as a tree with the range of each and the identifier of its kind, such as `Function`; it needs `GetDocumentSymbolProvider` and `ReadTextAsync`. |
@@ -167,7 +167,7 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 - **`editor.runCommand` runs outside the approval.** The bridge asks the user about `editor.runCommand` and
   not about the id it names. The nested run is not a call of the bridge, so it neither asks nor waits for the
   turn of the actions.
-- **`RunCommandAsync` decides the ids.** It answers `false` for each id that the approval of
+- **`TryRunCommandAsync` decides the ids.** It answers `false` for each id that the approval of
   `editor.runCommand` should not cover. The sample keeps a list of the editing commands that the user can
   undo, and it refuses the ones that close, revert, save or delete.
 - **A command exists only when the host gives its hook.** So a host offers what its editor can answer. A hook
