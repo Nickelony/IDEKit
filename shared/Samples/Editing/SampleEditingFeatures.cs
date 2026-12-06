@@ -283,7 +283,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 	/// for what it does not show.
 	/// </summary>
 	/// <param name="defaultSize">The number of spaces of one level in a text that shows no size.</param>
-	internal void DetectIndentation(int defaultSize)
+	internal void ApplyDetectedIndentation(int defaultSize)
 	{
 		_detection = _codeEditor.ApplyDetectedIndentation(defaultInsertSpaces: true, defaultSize);
 		_isIndentationChosen = false;

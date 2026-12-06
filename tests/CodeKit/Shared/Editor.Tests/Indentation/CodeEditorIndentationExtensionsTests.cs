@@ -631,7 +631,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 	}
 
 	[TestMethod]
-	public void DetectIndentation_SpaceText_SetsTheOptionsAndReturnsWhatTheTextShowed()
+	public void ApplyDetectedIndentation_SpaceText_SetsTheOptionsAndReturnsWhatTheTextShowed()
 	{
 		TextEditor editor = CreateEditor("a\n  b\n    c\n  d\ne\n");
 		editor.Options.ConvertTabsToSpaces = false;
@@ -644,7 +644,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 	}
 
 	[TestMethod]
-	public void DetectIndentation_TabText_SetsTabsAndTheDefaultSize()
+	public void ApplyDetectedIndentation_TabText_SetsTabsAndTheDefaultSize()
 	{
 		TextEditor editor = CreateEditor("a\n\tb\n\t\tc\n\td\ne\n");
 
@@ -656,7 +656,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 	}
 
 	[TestMethod]
-	public void DetectIndentation_TextThatShowsNothing_AppliesTheDefaults()
+	public void ApplyDetectedIndentation_TextThatShowsNothing_AppliesTheDefaults()
 	{
 		TextEditor editor = CreateEditor("print(1)\n");
 		editor.Options.ConvertTabsToSpaces = false;
@@ -670,7 +670,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 	}
 
 	[TestMethod]
-	public void DetectIndentation_ReadsOnlyTheLinesTheDetectorCaps_AndLeavesTheText()
+	public void ApplyDetectedIndentation_ReadsOnlyTheLinesTheDetectorCaps_AndLeavesTheText()
 	{
 		string unindented = string.Concat(Enumerable.Repeat("x\n", IndentationDetector.MaxScannedLines));
 		string indented = "a\n    b\n    c\n        d\n    e\n";
@@ -689,7 +689,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 	}
 
 	[TestMethod]
-	public void DetectIndentation_OfAHugeDocument_CopiesOnlyTheLinesTheDetectorReads()
+	public void ApplyDetectedIndentation_OfAHugeDocument_CopiesOnlyTheLinesTheDetectorReads()
 	{
 		TextEditor editor = CreateEditor(BigSpaceIndented(100_000));
 
@@ -706,14 +706,14 @@ public sealed class CodeEditorIndentationExtensionsTests
 	[TestMethod]
 	[DataRow(0)]
 	[DataRow(1001)]
-	public void DetectIndentation_DefaultSizeOutsideTheLimits_Throws(int defaultSize)
+	public void ApplyDetectedIndentation_DefaultSizeOutsideTheLimits_Throws(int defaultSize)
 	{
 		TextEditor editor = CreateEditor("a");
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => editor.GetCodeEditor().ApplyDetectedIndentation(true, defaultSize));
 	}
 
 	[TestMethod]
-	public void DetectIndentation_ThenConvert_RoundTripsThroughTheOptions()
+	public void ApplyDetectedIndentation_ThenConvert_RoundTripsThroughTheOptions()
 	{
 		TextEditor editor = CreateEditor("a\n  b\n    c\n  d\ne\n");
 
