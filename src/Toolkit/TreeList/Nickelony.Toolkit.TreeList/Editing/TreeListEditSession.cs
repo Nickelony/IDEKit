@@ -80,7 +80,7 @@ internal sealed class TreeListEditSession<TItem, TKey>
 		return true;
 	}
 
-	internal async Task<bool> BeginCreateAsync(RowNode<TItem, TKey> parent, bool isContainer)
+	internal async Task<bool> BeginCreateAsync(RowNode<TItem, TKey> parent, bool isContainer, CancellationToken cancellationToken)
 	{
 		Cancel();
 
@@ -88,7 +88,7 @@ internal sealed class TreeListEditSession<TItem, TKey>
 		{
 			// A container that is empty now still takes the new item, so it gains an expander until the source reports the item.
 			parent.IsExpandable = true;
-			await _nodes.ExpandAsync(parent).ConfigureAwait(true);
+			await _nodes.ExpandAsync(parent, cancellationToken).ConfigureAwait(true);
 		}
 
 		if (parent.IsDetached || (!parent.AreChildrenLoaded && !parent.IsRoot))

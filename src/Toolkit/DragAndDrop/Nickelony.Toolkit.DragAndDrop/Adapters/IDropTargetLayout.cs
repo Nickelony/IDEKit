@@ -44,5 +44,8 @@ public interface IDropTargetLayout
 
 	/// <summary>Expands an item and completes when its children exist.</summary>
 	/// <param name="key">The key of the item.</param>
-	Task ExpandAsync(object key);
+	/// <param name="cancellationToken">
+	/// A token that can cancel the expansion; it ends with the coordinator, so a layout that cannot observe it may ignore it.
+	/// </param>
+	Task ExpandAsync(object key, CancellationToken cancellationToken);
 }

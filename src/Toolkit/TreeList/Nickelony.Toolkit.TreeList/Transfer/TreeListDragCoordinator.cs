@@ -187,7 +187,8 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		_controller.GetRowSnapshot(index) is { } row ? Describe(row, index, includeEndingAncestors: false) : null;
 
 	/// <inheritdoc/>
-	Task IDropTargetLayout.ExpandAsync(object key) => key is TKey typed ? _controller.ExpandAsync(typed) : Task.CompletedTask;
+	Task IDropTargetLayout.ExpandAsync(object key, CancellationToken cancellationToken) =>
+		key is TKey typed ? _controller.ExpandAsync(typed, cancellationToken) : Task.CompletedTask;
 
 	private DropTargetRequest CreateRequest(
 		DragPayload payload,

@@ -47,6 +47,10 @@ the data and the controller never changes it.
   what is not at hand while the row shows a loading row. A load runs on a thread that the source chooses, and its
   continuation resumes on the context of the thread that called `ExpandAsync`. A load that fails shows an error row and
   reports the exception to the `reportFault` callback of the controller, and collapsing and expanding the item tries again.
+- **The members that load take a token.** `ExpandAsync`, `ExpandSubtreeAsync` (which reads every folder below the item),
+  `RevealAsync`, `BeginCreateAsync` and `BeginCreateInRootAsync` end with an `OperationCanceledException` when the token
+  is canceled, and the token reaches the source of each load that the call started. The nodes that loaded stay, and an
+  item whose load the call canceled collapses, so the next expand loads it again. Disposing the controller ends every load.
 - **A change names a key.** Its `TreeListChangeKind` says what happened: `Invalidated` reloads the children of one item,
   `Reset` reloads the roots, and `Replaced` gives an item a new key, as a rename does, so its expand state, selection and
   current row follow.

@@ -61,25 +61,60 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	/// <summary>Reads the roots from the source and keeps the state of the keys that survive.</summary>
 	internal void Reset() => ApplyChildren(Tree.Root, _source.GetRoots());
 
-	internal Task ExpandAsync(RowNode<TItem, TKey> node)
+	/// <summary>Expands a node and loads its children when needed.</summary>
+	/// <param name="node">The node to expand.</param>
+	/// <param name="cancellationToken">
+	/// A token that ends the wait for the children, and cancels the load when this call started it.
+	/// </param>
+	/// <returns>A task that completes when the children are shown, and is canceled when the token is.</returns>
+	/// <remarks>
+	/// The load that a call started also ends with the tracker. A node whose load the caller canceled goes back to the
+	/// collapsed state, so another expand loads it again, and a load that another call started goes on.
+	/// </remarks>
+	internal Task ExpandAsync(RowNode<TItem, TKey> node, CancellationToken cancellationToken = default)
 	{
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled(cancellationToken);
+
 		if (node.IsDetached || !node.IsExpandable || node.Kind != TreeListRowKind.Item)
 			return Task.CompletedTask;
 
 		_ = _expanded.Add(node.Key);
 
+		bool startedLoad = false;
+
 		if (!node.AreChildrenLoaded && !node.IsLoading)
 		{
 			if (_source.TryGetChildren(node.Item, out IReadOnlyList<TItem> items))
+			{
 				ApplyChildren(node, items);
+			}
 			else
-				StartLoad(node, showLoading: true);
+			{
+				StartLoad(node, showLoading: true, cancellationToken);
+				startedLoad = true;
+			}
 		}
 
 		RowTree<TItem, TKey>.SetExpanded(node, true);
 		_changed();
 
-		return node.LoadTask;
+		if (!cancellationToken.CanBeCanceled)
+			return node.LoadTask;
+
+		return WaitAsync(node.LoadTask, cancellationToken, ownsLoad: startedLoad);
+	}
+
+	// A load that the caller canceled ends without a fault, so the wait is where the cancellation of the caller shows. The caller waits for the
+	// load that it started to settle, which a source that observes the token does at once, and stops waiting for the load of another call.
+	private static async Task WaitAsync(Task load, CancellationToken cancellationToken, bool ownsLoad)
+	{
+		if (ownsLoad)
+			await load.ConfigureAwait(true);
+		else
+			await load.WaitAsync(cancellationToken).ConfigureAwait(true);
+
+		cancellationToken.ThrowIfCancellationRequested();
 	}
 
 	/// <summary>
@@ -136,17 +171,19 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 	/// Expands a node and every expandable node below it, loading what is not loaded; the walk ends where a node leaves
 	/// the tree.
 	/// </summary>
-	internal async Task ExpandSubtreeAsync(RowNode<TItem, TKey> node)
+	internal async Task ExpandSubtreeAsync(RowNode<TItem, TKey> node, CancellationToken cancellationToken = default)
 	{
-		await ExpandAsync(node).ConfigureAwait(true);
+		await ExpandAsync(node, cancellationToken).ConfigureAwait(true);
 
 		foreach (RowNode<TItem, TKey> child in node.Children.ToList())
 		{
+			cancellationToken.ThrowIfCancellationRequested();
+
 			if (node.IsDetached || _cancellationToken.IsCancellationRequested)
 				return;
 
 			if (child.Kind == TreeListRowKind.Item && child.IsExpandable)
-				await ExpandSubtreeAsync(child).ConfigureAwait(true);
+				await ExpandSubtreeAsync(child, cancellationToken).ConfigureAwait(true);
 		}
 	}
 
@@ -315,7 +352,7 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		_changed();
 	}
 
-	private void StartLoad(RowNode<TItem, TKey> node, bool showLoading)
+	private void StartLoad(RowNode<TItem, TKey> node, bool showLoading, CancellationToken callerToken = default)
 	{
 		int version = ++node.LoadVersion;
 
@@ -327,23 +364,29 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		if (showLoading)
 			ReplaceWithSynthetic(node, TreeListRowKind.Loading);
 
-		node.LoadTask = LoadAsync(node, version);
+		// A caller that cannot cancel leaves the load to the lifetime of the tracker alone.
+		CancellationTokenSource? linked = callerToken.CanBeCanceled ? CancellationTokenSource.CreateLinkedTokenSource(_cancellationToken, callerToken) : null;
+
+		node.LoadTask = LoadAsync(node, version, linked, callerToken);
 	}
 
 	// The loads that answer one after another are counted, so a controller can report the changes of the rows that they make together instead
 	// of one by one.
-	private async Task LoadAsync(RowNode<TItem, TKey> node, int version)
+	private async Task LoadAsync(RowNode<TItem, TKey> node, int version, CancellationTokenSource? linked, CancellationToken callerToken)
 	{
 		try
 		{
-			IReadOnlyList<TItem> items = await _source.GetChildrenAsync(node.Item, _cancellationToken).ConfigureAwait(true);
+			IReadOnlyList<TItem> items = await _source.GetChildrenAsync(node.Item, linked?.Token ?? _cancellationToken).ConfigureAwait(true);
 
 			if (node.LoadVersion == version)
 				Apply(() => ApplyChildren(node, items));
 		}
 		catch (OperationCanceledException)
 		{
-			// The controller was disposed while the children loaded, so nothing waits for them.
+			// A load that the controller or the source ended changes no row, because nothing waits for the children. A load that the caller
+			// canceled sends the node back to the collapsed state, so the next expand loads it again.
+			if (!_cancellationToken.IsCancellationRequested && callerToken.IsCancellationRequested && node.LoadVersion == version)
+				Apply(() => Abandon(node));
 		}
 		catch (Exception exception)
 		{
@@ -364,6 +407,8 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 		}
 		finally
 		{
+			linked?.Dispose();
+
 			// An older load that a newer one superseded leaves the count to the newer one.
 			if (node.LoadVersion == version)
 				UncountLoad(node);
@@ -371,6 +416,17 @@ internal sealed class TreeListNodeTracker<TItem, TKey>
 			if (PendingLoads == 0)
 				_loadsSettled();
 		}
+	}
+
+	// Collapses a node whose load was canceled, and drops the loading row it showed.
+	private void Abandon(RowNode<TItem, TKey> node)
+	{
+		Forget(node);
+
+		_ = _expanded.Remove(node.Key);
+
+		RowTree<TItem, TKey>.SetExpanded(node, false);
+		_changed();
 	}
 
 	private void CountLoad(RowNode<TItem, TKey> node)

@@ -65,7 +65,7 @@ internal sealed class ItemsLayout(Element element) : IItemsLayout
 		index >= 0 && index < ItemCount ? new DropItemDescriptor(Key: index, Depth: 0, IsContainer: false, IsExpanded: false) : null;
 
 	/// <inheritdoc/>
-	public Task ExpandAsync(object key) => Task.CompletedTask;
+	public Task ExpandAsync(object key, CancellationToken cancellationToken) => Task.CompletedTask;
 
 	/// <inheritdoc/>
 	public void Invalidate()

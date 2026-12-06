@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 /// <see cref="Dispose"/> cancels the drops in flight: a drop whose work has not started ends as
 /// <see cref="TransferOutcome.Canceled"/> without asking the policy, and the token of a running one is canceled.
 /// <see cref="HandleDragOver"/> and <see cref="HandleDrop"/> throw <see cref="ObjectDisposedException"/> after
-/// the disposal.
+/// the disposal, and <see cref="Tick"/> does nothing.
 /// </para>
 /// </remarks>
 public sealed class DropTargetCoordinator : IDisposable
@@ -165,8 +165,11 @@ public sealed class DropTargetCoordinator : IDisposable
 	/// </summary>
 	public void Tick()
 	{
+		if (_isDisposed)
+			return;
+
 		if (_hover.TryTakeElapsed(out object? key))
-			_ = ExpandAsync(key);
+			_ = ExpandAsync(key, _lifetime.Token);
 	}
 
 	/// <summary>Cancels the drops in flight.</summary>
@@ -298,11 +301,11 @@ public sealed class DropTargetCoordinator : IDisposable
 		_hover.Clear();
 	}
 
-	private async Task ExpandAsync(object key)
+	private async Task ExpandAsync(object key, CancellationToken lifetime)
 	{
 		try
 		{
-			await _layout.ExpandAsync(key).ConfigureAwait(true);
+			await _layout.ExpandAsync(key, lifetime).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException)
 		{

@@ -41,6 +41,7 @@ Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.X.get -> double
 Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.X.init -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Y.get -> double
 Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Y.init -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.ExpandAsync(object! key, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.GetDescriptor(int index) -> Nickelony.Toolkit.DragAndDrop.Adapters.DropItemDescriptor?
 Nickelony.Toolkit.DragAndDrop.DropRequest.Options.get -> Nickelony.Toolkit.DragAndDrop.DragOptions!
 Nickelony.Toolkit.DragAndDrop.DropRequest.Options.init -> void
@@ -132,7 +133,6 @@ Nickelony.Toolkit.DragAndDrop.Adapters.DropTargetRequest.TargetList.get -> Syste
 Nickelony.Toolkit.DragAndDrop.Adapters.DropTargetRequest.TargetList.init -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DropZoneResolver
 Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout
-Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.ExpandAsync(object! key) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.GetSubtreeCount(int index) -> int
 Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.IndexOf(object! key) -> int
 Nickelony.Toolkit.DragAndDrop.Adapters.IDropTargetLayout.IsInsideDragged(object! key, System.Collections.Generic.IReadOnlyList<object!>! draggedKeys) -> bool

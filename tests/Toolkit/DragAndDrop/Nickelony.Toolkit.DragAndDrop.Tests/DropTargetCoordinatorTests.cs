@@ -471,6 +471,27 @@ public sealed class DropTargetCoordinatorTests
 	}
 
 	[TestMethod]
+	public void Tick_ExpandsWithTheLifetimeToken_SoDisposeCancelsTheExpansion()
+	{
+		DropTargetCoordinator coordinator = CreateCoordinator();
+		_layout.Expandable.Add("b");
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandTarget = true };
+
+		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "b"));
+		_clock.Advance(TimeSpan.FromSeconds(2.0));
+		coordinator.Tick();
+
+		CancellationToken token = Assert.ContainsSingle(_layout.ExpandTokens);
+
+		Assert.IsTrue(token.CanBeCanceled);
+		Assert.IsFalse(token.IsCancellationRequested);
+
+		coordinator.Dispose();
+
+		Assert.IsTrue(token.IsCancellationRequested);
+	}
+
+	[TestMethod]
 	public void Tick_AfterTheDragLeft_ExpandsNothing()
 	{
 		using DropTargetCoordinator coordinator = CreateCoordinator();

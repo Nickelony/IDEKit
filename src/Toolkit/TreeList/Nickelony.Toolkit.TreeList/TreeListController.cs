@@ -344,19 +344,37 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	/// <summary>Expands an item, loading its children when needed.</summary>
 	/// <param name="key">The key of the item.</param>
+	/// <param name="cancellationToken">A token that can cancel the expansion and the load that it started.</param>
 	/// <returns>A task that completes when the children are shown.</returns>
-	public Task ExpandAsync(TKey key)
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled. The nodes that loaded stay, and an item whose load the call
+	/// canceled is collapsed.
+	/// </exception>
+	public Task ExpandAsync(TKey key, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(key);
-		return _nodes.FindNode(key) is { } node ? _nodes.ExpandAsync(node) : Task.CompletedTask;
+
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled(cancellationToken);
+
+		return _nodes.FindNode(key) is { } node ? _nodes.ExpandAsync(node, cancellationToken) : Task.CompletedTask;
 	}
 
-	/// <summary>Expands an item and everything below it.</summary>
+	/// <summary>Expands an item and everything below it, reading every folder below the item.</summary>
 	/// <param name="key">The key of the item.</param>
-	public Task ExpandSubtreeAsync(TKey key)
+	/// <param name="cancellationToken">A token that can cancel the expansion and the loads that it started.</param>
+	/// <returns>A task that completes when the whole subtree is expanded.</returns>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled. The nodes that loaded stay expanded.
+	/// </exception>
+	public Task ExpandSubtreeAsync(TKey key, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(key);
-		return _nodes.FindNode(key) is { } node ? _nodes.ExpandSubtreeAsync(node) : Task.CompletedTask;
+
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled(cancellationToken);
+
+		return _nodes.FindNode(key) is { } node ? _nodes.ExpandSubtreeAsync(node, cancellationToken) : Task.CompletedTask;
 	}
 
 	/// <summary>Collapses an item.</summary>
@@ -372,8 +390,12 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <summary>Expands the ancestors of an item, selects it and makes it the current row.</summary>
 	/// <param name="ancestorKeys">The keys of the ancestors of the item from the top level down.</param>
 	/// <param name="key">The key of the item.</param>
+	/// <param name="cancellationToken">A token that can cancel the expansion of the ancestors.</param>
 	/// <returns>The index of the item's row, or -1 when the item did not appear.</returns>
-	public async Task<int> RevealAsync(IReadOnlyList<TKey> ancestorKeys, TKey key)
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled. The ancestors that were expanded stay expanded, and nothing is selected.
+	/// </exception>
+	public async Task<int> RevealAsync(IReadOnlyList<TKey> ancestorKeys, TKey key, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(ancestorKeys);
 
@@ -381,7 +403,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			throw new ArgumentNullException(nameof(key));
 
 		foreach (TKey ancestor in ancestorKeys)
-			await ExpandAsync(ancestor).ConfigureAwait(true);
+			await ExpandAsync(ancestor, cancellationToken).ConfigureAwait(true);
 
 		SelectKeys([key]);
 		return FindRowIndex(key);
@@ -440,10 +462,13 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <summary>Starts the naming of a new item as the first child of an item.</summary>
 	/// <param name="parentKey">The key of the item that receives the new one.</param>
 	/// <param name="isContainer">Whether the new item is a container such as a folder.</param>
+	/// <param name="cancellationToken">A token that can cancel the load of the children of the item.</param>
 	/// <returns><see langword="true"/> when the box opened.</returns>
-	public async Task<bool> BeginCreateAsync(TKey parentKey, bool isContainer)
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task<bool> BeginCreateAsync(TKey parentKey, bool isContainer, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(parentKey);
+		cancellationToken.ThrowIfCancellationRequested();
 
 		if (_edit is null || _nodes.FindNode(parentKey) is not { } parent)
 			return false;
@@ -451,7 +476,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		// The new row sits in the tree as it is, and the filter would hide it.
 		_filter.Close();
 
-		bool opened = await _edit.BeginCreateAsync(parent, isContainer).ConfigureAwait(true);
+		bool opened = await _edit.BeginCreateAsync(parent, isContainer, cancellationToken).ConfigureAwait(true);
 		Publish();
 
 		return opened;
@@ -459,15 +484,19 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	/// <summary>Starts the naming of a new item at the top level.</summary>
 	/// <param name="isContainer">Whether the new item is a container such as a folder.</param>
+	/// <param name="cancellationToken">A token that can cancel the call before the box opens.</param>
 	/// <returns><see langword="true"/> when the box opened.</returns>
-	public async Task<bool> BeginCreateInRootAsync(bool isContainer)
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	public async Task<bool> BeginCreateInRootAsync(bool isContainer, CancellationToken cancellationToken = default)
 	{
+		cancellationToken.ThrowIfCancellationRequested();
+
 		if (_edit is null)
 			return false;
 
 		_filter.Close();
 
-		bool opened = await _edit.BeginCreateAsync(_nodes.Tree.Root, isContainer).ConfigureAwait(true);
+		bool opened = await _edit.BeginCreateAsync(_nodes.Tree.Root, isContainer, cancellationToken).ConfigureAwait(true);
 		Publish();
 
 		return opened;

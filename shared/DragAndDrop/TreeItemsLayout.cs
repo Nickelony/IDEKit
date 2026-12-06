@@ -128,7 +128,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	}
 
 	/// <inheritdoc/>
-	public Task ExpandAsync(object key)
+	public Task ExpandAsync(object key, CancellationToken cancellationToken)
 	{
 		if (IndexOf(key) is >= 0 and var index)
 			ItemsControlSeam.ExpandRow(element, _rows[index].Container);
