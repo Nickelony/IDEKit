@@ -102,14 +102,16 @@ for writing and is deleted when its handle closes. A process that crashes or is 
 ExclusiveFileLockResult result = ExclusiveFileLock.Acquire(
     Path.Combine(projectFolder, ".state", "project.lock"), holderJson);
 
-switch (result.Outcome)
+if (result is { Outcome: ExclusiveFileLockOutcome.Acquired, Lock: { } held })
 {
-    case ExclusiveFileLockOutcome.Acquired:
-        using (result.Lock!) { /* work on the folder */ }
-        break;
-    case ExclusiveFileLockOutcome.HeldByOther:
-        ShowHolder(result.HolderData);   // the bytes the holder wrote, or null if it has not written yet
-        break;
+    using (held)
+    {
+        /* work on the folder */
+    }
+}
+else if (result.Outcome == ExclusiveFileLockOutcome.HeldByOther)
+{
+    ShowHolder(result.HolderData);   // the bytes the holder wrote, or null if it has not written yet
 }
 ```
 
