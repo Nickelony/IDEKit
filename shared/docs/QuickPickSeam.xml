@@ -25,7 +25,7 @@
 		</member>
 
 		<member name="SetRuns">
-			<summary>Replaces the content of a text block with runs, each drawn bold or not.</summary>
+			<summary>Replaces the content of a text block with runs, each drawn bold when it is highlighted.</summary>
 			<param name="textBlock">The text block to fill.</param>
 			<param name="runs">The runs, in order.</param>
 		</member>

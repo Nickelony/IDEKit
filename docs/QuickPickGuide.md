@@ -48,11 +48,15 @@ and the members that [Drive the controller](#drive-the-controller) describes thr
 `RequestRefresh` and `Dispose`.
 
 The controller takes the `SynchronizationContext.Current`
-of that thread as its one route back to it, for its timers, the answers of its providers and every `await` of its
-own, so a host passes no dispatcher: the controller wraps the context in a `SynchronizationContextDispatcher` of
-`Nickelony.Toolkit.AsyncCoordination`. The UI thread of a WPF, Avalonia or Windows Forms host has such a context.
-A thread without one, or with only the base `SynchronizationContext` type, which posts to the thread pool, makes the
-constructor throw, so a console host installs a pump of its own first.
+of that thread as its route back to it, for the answers of its providers and every `await` of its own. A window
+passes no dispatcher: the controller wraps the context in a `SynchronizationContextDispatcher` of
+`Nickelony.Toolkit.AsyncCoordination`, which runs its timers. The UI thread of a WPF, Avalonia or Windows Forms host
+has such a context. A thread without one, or with only the base `SynchronizationContext` type, which posts to the
+thread pool, makes the constructor throw, so a console host passes a dispatcher or installs a pump of its own first.
+A host that owns an `IUiDispatcher` passes it as `dispatcher`, as it does to the tree list controller, and the thread
+of that dispatcher owns the controller. The debounce and the busy delay then run through its `Schedule`, so the
+`timeProvider` argument, which only feeds the dispatcher that the controller creates itself, is ignored. The awaits
+of the controller still resume through the `SynchronizationContext.Current` of the thread that starts them.
 
 ## Modes
 
