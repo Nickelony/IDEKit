@@ -292,11 +292,13 @@ var saved = await store.SaveAsync(new(edited.Identity, edited.OnDiskStamp), canc
 The example reads `Snapshot` with `!` for brevity. Check `Succeeded` before you use a snapshot, because a
 failed open has none.
 
-The results of an open, a save, a save-as, a rename, a folder rename, a delete and a reload name their success set in
-one predicate, `Succeeded`, so a host does not spell the set itself: `Opened` or `AlreadyOpen` for an open, `Saved` for a save, `SavedAs` for a save-as,
-`Renamed` or `Unchanged` for a rename and a folder rename, `Deleted` for a delete, and `Reloaded` or `Unchanged` for
-a reload (`FileMissing` is no success). Where a success carries the snapshot (all of them but the folder rename), the
-predicate tells the compiler that `Snapshot` is set.
+The results of an open, a save, a save-as, a rename, a folder rename, a delete, a folder delete, a close, a reload and a
+conflict resolution name their success set in one predicate, `Succeeded`, so a host does not spell the set itself:
+`Opened` or `AlreadyOpen` for an open, `Saved` for a save, `SavedAs` for a save-as, `Renamed` or `Unchanged` for a
+rename and a folder rename, `Deleted` for a delete and a folder delete, `Closed` for a close, `Reloaded` or
+`Unchanged` for a reload (`FileMissing` is no success), and `ResolvedWithDisk` or `ResolvedWithLogical` for a conflict
+resolution. Where a success carries the snapshot (all of them but the two folder operations), the predicate tells the
+compiler that `Snapshot` is set.
 
 1. `OpenAsync` returns the tracked snapshot. A missing path opens as a new empty document, and nothing
    reaches disk until the save.

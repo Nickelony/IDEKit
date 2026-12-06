@@ -95,6 +95,7 @@ Nickelony.CodeKit.Documents.DocumentConflictResolutionResult.RequestedIdentity.g
 Nickelony.CodeKit.Documents.DocumentConflictResolutionResult.RequestedIdentity.init -> void
 Nickelony.CodeKit.Documents.DocumentConflictResolutionResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.DocumentConflictResolutionResult.Snapshot.init -> void
+Nickelony.CodeKit.Documents.DocumentConflictResolutionResult.Succeeded.get -> bool
 Nickelony.CodeKit.Documents.DocumentDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentDeleteOutcome.Canceled = 8 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
 Nickelony.CodeKit.Documents.DocumentDeleteOutcome.DeleteFailed = 7 -> Nickelony.CodeKit.Documents.DocumentDeleteOutcome
@@ -167,6 +168,7 @@ Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Outcome.get -> Nickelony.
 Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Outcome.init -> void
 Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Snapshots.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Documents.DocumentSnapshot!>!
 Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Snapshots.init -> void
+Nickelony.CodeKit.Documents.DocumentFolderDeleteResult.Succeeded.get -> bool
 Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
 Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.Canceled = 11 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
 Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome.DestinationBusy = 8 -> Nickelony.CodeKit.Documents.DocumentFolderRenameOutcome
@@ -300,6 +302,7 @@ Nickelony.CodeKit.Documents.DocumentCloseResult.RequestedIdentity.get -> Nickelo
 Nickelony.CodeKit.Documents.DocumentCloseResult.RequestedIdentity.init -> void
 Nickelony.CodeKit.Documents.DocumentCloseResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.DocumentCloseResult.Snapshot.init -> void
+Nickelony.CodeKit.Documents.DocumentCloseResult.Succeeded.get -> bool
 Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.Canceled = 9 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.DocumentNotFound = 5 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome

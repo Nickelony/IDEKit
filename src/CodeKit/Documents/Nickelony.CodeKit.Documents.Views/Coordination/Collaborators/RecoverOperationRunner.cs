@@ -74,10 +74,7 @@ internal sealed class RecoverOperationRunner
 			documentUri: request.Identity.DocumentUri,
 			executeStoreAsync: () => _store.ResolveExternalConflictAsync(request, cancellationToken),
 
-			getRefreshSnapshot: result =>
-				result.Outcome is DocumentConflictResolutionOutcome.ResolvedWithDisk or DocumentConflictResolutionOutcome.ResolvedWithLogical
-					? result.Snapshot
-					: null,
+			getRefreshSnapshot: result => result.Succeeded ? result.Snapshot : null,
 
 			// Resolving in favor of the logical text writes it over the file even when the document had no unsaved changes.
 			getFileWrite: result =>

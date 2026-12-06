@@ -339,7 +339,7 @@ internal sealed class DestroyOperationRunner
 							),
 
 						RunStoreAsync = () => _store.DeleteFolderAsync(request, cancellationToken),
-						IsApplied = result => result.Outcome == DocumentFolderDeleteOutcome.Deleted,
+						IsApplied = result => result.Succeeded,
 
 						UpdateViews = (section, result, failedViewIssues) =>
 						{

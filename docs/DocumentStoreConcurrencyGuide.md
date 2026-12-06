@@ -126,10 +126,11 @@ and why what a default or `null` decision means is the resolver's convention. A 
 runs in, because that pass waits for the hook.
 
 A reload result other than `Reloaded`, `Unchanged`, `FileMissing`, or `Canceled` is reported through
-`ReportReloadFailureAsync` with the original result, unless a conflict resolution returns `ResolvedWithDisk` or
-`ResolvedWithLogical`. A resolver that is not supplied, one that returns `null` and one that returns any other outcome
-therefore leave the conflict to the report. A `Canceled` result stops the pass and leaves the canceled and following entries pending; a
-callback exception leaves the failing entry and its followers pending.
+`ReportReloadFailureAsync` with the original result, unless a conflict resolution succeeds, which
+`DocumentConflictResolutionResult.Succeeded` reports for `ResolvedWithDisk` and `ResolvedWithLogical`. A resolver that
+is not supplied, one that returns `null` and one that returns any other outcome therefore leave the conflict to the
+report. A `Canceled` result stops the pass and leaves the canceled and following entries pending; a callback exception
+leaves the failing entry and its followers pending.
 
 A conflict is a reload that reports `ExternalFileConflict`: the document has unsaved changes and its file changed.
 `ResolveExternalConflictAsync` settles it with the stamp that the reload observed, so a file that changed again

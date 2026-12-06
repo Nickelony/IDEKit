@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 
@@ -111,4 +112,14 @@ public sealed record DocumentConflictResolutionResult(
 	DocumentSnapshot? Snapshot,
 	FileStamp? ObservedOnDiskStamp = null,
 	DocumentOperationFailure? Failure = null
-);
+)
+{
+	/// <summary>
+	/// Whether the operation succeeded: the conflict was resolved with the disk text
+	/// (<see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/>) or with the logical text
+	/// (<see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/>), and the snapshot is set.
+	/// </summary>
+	[MemberNotNullWhen(true, nameof(Snapshot))]
+	public bool Succeeded =>
+		Outcome is DocumentConflictResolutionOutcome.ResolvedWithDisk or DocumentConflictResolutionOutcome.ResolvedWithLogical;
+}
