@@ -7,7 +7,10 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Drafts;
 
-/// <summary>Keeps the draft of every document with unsaved changes current, so a crash loses no typing.</summary>
+/// <summary>
+/// Keeps the draft of every document with unsaved changes current, so a crash loses at most the typing of the last
+/// quiet period.
+/// </summary>
 /// <remarks>
 /// <para>
 /// A change of an attached document
