@@ -93,8 +93,10 @@ the list keeps the kernel's order and selects its first item when the engine's m
 
 A language-server-backed provider attaches `CompletionItem.ResolveCallbackAsync`. A host resolves lazily with
 `ResolveAsync` and merges the richer response with `WithResolvedContent`. The lifecycle runs on the item and
-in the host: `CompletionController` neither resolves nor merges an item. The table below is the normative
-per-field rule set.
+in the host: `CompletionController` neither resolves nor merges an item. A host may call the callback on its UI
+thread and with a token that cannot be canceled, so a callback must not block before its first await. A host
+asks once for each item, and asks again only after a failure. The table below is the normative per-field rule
+set.
 
 The resolved item's value wins for the display and metadata fields (`Detail`, `LabelDetails`, `Documentation`
 with its kind, and `Kind`) whenever it supplies one. The format and the mode of the commit text
