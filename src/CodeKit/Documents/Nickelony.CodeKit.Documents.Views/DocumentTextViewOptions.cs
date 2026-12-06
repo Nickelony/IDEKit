@@ -24,7 +24,7 @@ public sealed record DocumentTextViewOptions
 		init
 		{
 			if (value is { } delay)
-				ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero);
+				ArgumentOutOfRangeException.ThrowIfLessThan(delay, TimeSpan.Zero, nameof(PublishDebounceDelay));
 
 			_publishDebounceDelay = value;
 		}
@@ -41,7 +41,7 @@ public sealed record DocumentTextViewOptions
 		init
 		{
 			if (!Enum.IsDefined(value))
-				throw new ArgumentOutOfRangeException(nameof(value), value, "The conflict policy is not defined.");
+				throw new ArgumentOutOfRangeException(nameof(ConflictPolicy), value, "The conflict policy is not defined.");
 
 			_conflictPolicy = value;
 		}

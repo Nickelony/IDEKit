@@ -173,25 +173,52 @@ public sealed class DocumentDraftRestorerTests
 		await using var host = new CoordinatorTestHost();
 
 		DocumentDraft draft = await DraftAsync(host, "typed");
-		DocumentSnapshot opened = await host.OpenViewAsync();
 
+		// The file changes after the draft was typed and before the view opens it, so the store holds a stamp that differs from the draft's.
 		File.WriteAllText(host.DocumentPath, "changed by another program");
 
-		var restorer = new DocumentDraftRestorer(host.Coordinator, new DocumentDraftRestorerOptions { RestoreOverChangedFile = true });
+		DocumentSnapshot opened = await host.OpenViewAsync();
+
+		Assert.AreNotEqual(draft.BaseStamp, opened.OnDiskStamp);
 
 		// A view that holds edits the store does not have blocks the replacement, so the draft is not put over them.
 		host.View.HasPendingEdits = true;
 
-		DocumentDraft overTheChange = draft with
-		{
-			BaseStamp = opened.OnDiskStamp,
-		};
+		var restorer = new DocumentDraftRestorer(host.Coordinator, new DocumentDraftRestorerOptions { RestoreOverChangedFile = true });
 
-		DocumentDraftRestoreResult blocked = await restorer.RestoreAsync(overTheChange, TestContext.CancellationToken);
+		DocumentDraftRestoreResult blocked = await restorer.RestoreAsync(draft, TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentDraftRestoreOutcome.ReplaceFailed, blocked.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, blocked.Failure?.Code);
 		Assert.Contains(host.View.ViewId, blocked.Failure!.Message);
+		Assert.AreEqual("changed by another program", blocked.Snapshot!.Content);
+	}
+
+	[TestMethod]
+	public async Task AChangedFileWithUnsavedChanges_WithRestoreOverChangedFile_StillKeepsTheUnsavedChanges()
+	{
+		await using var host = new CoordinatorTestHost();
+
+		DocumentDraft draft = await DraftAsync(host, "draft text");
+
+		File.WriteAllText(host.DocumentPath, "changed by another program");
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+
+		Assert.AreNotEqual(draft.BaseStamp, opened.OnDiskStamp);
+
+		await host.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(opened.Identity, "typed since", opened.FileFormat),
+			TestContext.CancellationToken
+		);
+
+		var restorer = new DocumentDraftRestorer(host.Coordinator, new DocumentDraftRestorerOptions { RestoreOverChangedFile = true });
+
+		DocumentDraftRestoreResult result = await restorer.RestoreAsync(draft, TestContext.CancellationToken);
+
+		// The option goes over a file that changed, not over typing that the document holds.
+		Assert.AreEqual(DocumentDraftRestoreOutcome.UnsavedChanges, result.Outcome);
+		Assert.AreEqual("typed since", result.Snapshot!.Content);
 	}
 
 	[TestMethod]

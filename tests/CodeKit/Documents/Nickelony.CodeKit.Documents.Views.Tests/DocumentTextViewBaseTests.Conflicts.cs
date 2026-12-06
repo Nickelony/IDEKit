@@ -366,16 +366,31 @@ public sealed partial class DocumentTextViewBaseTests
 	[TestMethod]
 	public void Options_AreSelfValidating()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new DocumentTextViewOptions { PublishDebounceDelay = TimeSpan.FromMilliseconds(-1) });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new DocumentTextViewOptions { ConflictPolicy = (DocumentTextViewConflictPolicy)99 });
+		var negative = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			new DocumentTextViewOptions { PublishDebounceDelay = TimeSpan.FromMilliseconds(-1) }
+		);
+
+		var undefined = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			new DocumentTextViewOptions { ConflictPolicy = (DocumentTextViewConflictPolicy)99 }
+		);
+
+		// Each validator names the property that the caller assigned.
+		Assert.AreEqual(nameof(DocumentTextViewOptions.PublishDebounceDelay), negative.ParamName);
+		Assert.AreEqual(nameof(DocumentTextViewOptions.ConflictPolicy), undefined.ParamName);
+
 		Assert.AreEqual(TimeSpan.Zero, new DocumentTextViewOptions { PublishDebounceDelay = TimeSpan.Zero }.PublishDebounceDelay);
 	}
 
 	[TestMethod]
 	public void Constructor_NullOptions_IsAnArgumentError()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new OptionsTextView(options: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new OptionsTextView(viewId: null!, options: DocumentTextViewOptions.Default));
+		var noOptions = Assert.ThrowsExactly<ArgumentNullException>(() => new OptionsTextView(options: null!));
+		var noViewId = Assert.ThrowsExactly<ArgumentNullException>(() =>
+			new OptionsTextView(viewId: null!, options: DocumentTextViewOptions.Default)
+		);
+
+		Assert.AreEqual("options", noOptions.ParamName);
+		Assert.AreEqual("viewId", noViewId.ParamName);
 	}
 
 	[TestMethod]
