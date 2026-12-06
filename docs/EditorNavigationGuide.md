@@ -147,7 +147,9 @@ implements:
   matches where it lists results, and asks the user first.
 
 `FindNextAsync`, `FindPreviousAsync`, `FindAllAsync`, `ReplaceCurrentAsync` and `ReplaceAllAsync` are the members that
-reach the host. `FindNext` and `ReplaceAll` stay inside the document. The bar runs one call of the host at a time: a
+reach the host. `FindNext`, `FindPrevious`, `ReplaceCurrent` and `ReplaceAll` stay inside the document of the bar, whatever
+the scope. `FindNext` and `FindPrevious` show a closed bar, and the four replace members do nothing while the bar is
+closed and return `false` or zero, so a host calls `Open` first. The bar runs one call of the host at a time: a
 key, a click or a call that would reach the host while one runs does nothing, and a member that returns a result returns
 `false` or zero then. A fault of a call that a key or a click started reaches the unhandled-exception path of the
 dispatcher; a cancellation does not, so an Esc that cancels a call ends nothing but the call.
