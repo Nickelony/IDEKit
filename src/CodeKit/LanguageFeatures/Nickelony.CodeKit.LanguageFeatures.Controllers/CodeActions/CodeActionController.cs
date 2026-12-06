@@ -542,11 +542,11 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		}
 	}
 
-	private async Task<CodeActionRunOutcome> RunCoreAsync(CodeAction action, CancellationToken callerToken)
+	private async Task<CodeActionRunOutcome> RunCoreAsync(CodeAction action, CancellationToken cancellationToken)
 	{
 		// The disposal of the controller cancels the resolver, the hook and the runner, and so does the caller's own token.
-		using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(callerToken, _lifetime.LifetimeToken);
-		CancellationToken cancellationToken = linkedCancellation.Token;
+		using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetime.LifetimeToken);
+		CancellationToken linkedToken = linkedCancellation.Token;
 
 		// A submenu has nothing of its own to run; its children do.
 		if (action.Children.Count > 0)
@@ -569,9 +569,9 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		{
 			try
 			{
-				resolved = await resolver.ResolveAsync(action, cancellationToken).ConfigureAwait(true);
+				resolved = await resolver.ResolveAsync(action, linkedToken).ConfigureAwait(true);
 			}
-			catch (OperationCanceledException) when (IsStopped(callerToken))
+			catch (OperationCanceledException) when (IsStopped(linkedToken))
 			{
 				return CodeActionRunOutcome.Canceled;
 			}
@@ -581,7 +581,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 				return CodeActionRunOutcome.NotResolved;
 			}
 
-			if (IsStopped(callerToken))
+			if (IsStopped(linkedToken))
 				return CodeActionRunOutcome.Canceled;
 
 			// The user can type while the provider computes the edit, and the edit addresses the text the action was offered for.
@@ -599,7 +599,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			return CodeActionRunOutcome.NotResolved;
 		}
 
-		if (resolved.Edit is { } edit && await TryApplyEditAsync(edit, action, callerToken, cancellationToken).ConfigureAwait(true) is { } failure)
+		if (resolved.Edit is { } edit && await ApplyEditAsync(edit, action, linkedToken).ConfigureAwait(true) is { } failure)
 			return failure;
 
 		if (resolved.Command is not { } command)
@@ -615,18 +615,18 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			return CodeActionRunOutcome.NotResolved;
 		}
 
-		if (IsStopped(callerToken))
+		if (IsStopped(linkedToken))
 			return CodeActionRunOutcome.Canceled;
 
 		try
 		{
-			if (await runner.TryRunAsync(command, cancellationToken).ConfigureAwait(true))
+			if (await runner.TryRunAsync(command, linkedToken).ConfigureAwait(true))
 				return CodeActionRunOutcome.Completed;
 
 			LogCommandNotRun(_logger, CutForLog(command.Name), CutForLog(action.Title));
 			return CodeActionRunOutcome.CommandFailed;
 		}
-		catch (OperationCanceledException) when (IsStopped(callerToken))
+		catch (OperationCanceledException) when (IsStopped(linkedToken))
 		{
 			return CodeActionRunOutcome.Canceled;
 		}
@@ -637,13 +637,8 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		}
 	}
 
-	// Hands the edit of the action to the host and reports why the run must end, or null when the host applied the edit.
-	private async Task<CodeActionRunOutcome?> TryApplyEditAsync(
-		WorkspaceEdit edit,
-		CodeAction action,
-		CancellationToken callerToken,
-		CancellationToken cancellationToken
-	)
+	// Hands the edit of the action to the host with the linked token of the run, and reports why the run must end, or null when the host applied the edit.
+	private async Task<CodeActionRunOutcome?> ApplyEditAsync(WorkspaceEdit edit, CodeAction action, CancellationToken cancellationToken)
 	{
 		bool applied;
 
@@ -651,7 +646,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		{
 			applied = await _applyEditAsync(edit, cancellationToken).ConfigureAwait(true);
 		}
-		catch (OperationCanceledException) when (IsStopped(callerToken))
+		catch (OperationCanceledException) when (IsStopped(cancellationToken))
 		{
 			return CodeActionRunOutcome.Canceled;
 		}
@@ -665,15 +660,15 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			return null;
 
 		// A hook that stopped because of the cancellation did not refuse the edit.
-		if (IsStopped(callerToken))
+		if (IsStopped(cancellationToken))
 			return CodeActionRunOutcome.Canceled;
 
 		LogEditRefused(_logger, CutForLog(action.Title));
 		return CodeActionRunOutcome.EditRefused;
 	}
 
-	// A run ends as Canceled when the caller canceled it or the controller was disposed, and the outcome reports it instead of throwing (C21).
-	private bool IsStopped(CancellationToken callerToken) => _lifetime.IsDisposed || callerToken.IsCancellationRequested;
+	// A run ends as Canceled, not with an exception (C21), when its linked token says that the caller canceled it or the controller was disposed.
+	private bool IsStopped(CancellationToken cancellationToken) => _lifetime.IsDisposed || cancellationToken.IsCancellationRequested;
 
 	private void ReportHostCallbackFault(Exception exception) => LogHostCallbackFailed(_logger, exception);
 

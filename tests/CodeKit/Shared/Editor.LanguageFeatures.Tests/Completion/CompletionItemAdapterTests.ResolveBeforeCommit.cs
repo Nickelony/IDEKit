@@ -491,7 +491,7 @@ public sealed partial class CompletionItemAdapterTests
 			timeProvider: TimeProvider.System,
 			isPresenterDisposed: null,
 			logger,
-			commandCancellation: disposal.Token
+			cancellationToken: disposal.Token
 		).Complete(second.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 
 		Assert.AreEqual(disposal.Token, received);

@@ -556,7 +556,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 			presentation: _presentation,
 			isPresenterDisposed: () => _isDisposed,
 			logger: _logger,
-			commandCancellation: _disposal.Token
+			cancellationToken: _disposal.Token
 		);
 
 		return OpenOrRefreshOwned(items, replacementRange);

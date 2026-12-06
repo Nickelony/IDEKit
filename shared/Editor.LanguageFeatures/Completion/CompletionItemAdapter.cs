@@ -144,7 +144,7 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 		TimeProvider timeProvider,
 		Func<bool>? isPresenterDisposed = null,
 		ILogger? logger = null,
-		CancellationToken commandCancellation = default
+		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(item);
@@ -159,7 +159,7 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 		_logger = logger;
 		_timeProvider = timeProvider;
 		_isPresenterDisposed = isPresenterDisposed;
-		_commandCancellation = commandCancellation;
+		_commandCancellation = cancellationToken;
 
 		_isDeprecated = ContainsDeprecatedTag(item.Tags);
 	}
@@ -535,7 +535,7 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 	/// once the presenter is disposed.
 	/// </param>
 	/// <param name="logger">The logger of each adapter this method creates, or <see langword="null"/>.</param>
-	/// <param name="commandCancellation">
+	/// <param name="cancellationToken">
 	/// The token that the presenter cancels when it is disposed, which each adapter this method creates hands to the
 	/// hook that runs the command of an item.
 	/// </param>
@@ -550,7 +550,7 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 		CompletionPresentationOptions presentation,
 		Func<bool>? isPresenterDisposed = null,
 		ILogger? logger = null,
-		CancellationToken commandCancellation = default
+		CancellationToken cancellationToken = default
 	)
 	{
 		var data = new ICompletionData[items.Count];
@@ -567,7 +567,7 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 					timeProvider: TimeProvider.System,
 					isPresenterDisposed,
 					logger,
-					commandCancellation
+					cancellationToken
 				)
 				: itemFactory(items[i])
 					?? throw new InvalidOperationException($"The completion item factory returned null for the item '{items[i].Label}'.");
