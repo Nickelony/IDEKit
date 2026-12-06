@@ -96,6 +96,9 @@ profile end to end.
   zero delay requests at every change.
 - **A server's own messages reach the host through `LanguageServerFeatureProviderHooks`.** An unset hook keeps
   the client's default.
+- **A file-operation filter ignores case when its server asks.** A filter that does not ask follows
+  `IdentityPolicy.DefaultPathComparison` of the provider's options, and a declared volume does not change it. That
+  comparison defaults to the platform rule, so by default it is case-insensitive on Windows and macOS.
 - **Consecutive request timeouts restart the connection, which discards the server's warm-up work.** Raise
   `RequestTimeout`, or set `RequestTimeoutRestartThreshold` to zero to disable timeout-driven restarts. A
   server that indexes a workspace while it starts can exceed the timeout on a slow-but-healthy run.

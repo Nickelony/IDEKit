@@ -11,6 +11,9 @@ namespace Nickelony.Lsp.Protocol.Tests;
 public sealed class WorkspaceSymbolResponseTests
 {
 	[TestMethod]
+	public void Constructor_ANullList_ReadsAsAnEmptyList() => Assert.IsEmpty(new WorkspaceSymbolResponse(null).Symbols);
+
+	[TestMethod]
 	public void Deserialize_ReadsTheTagsAndTheDeprecatedFlagOfASymbol()
 	{
 		WorkspaceSymbolResponse response = WireJsonTestHelpers.Deserialize<WorkspaceSymbolResponse>(
@@ -114,6 +117,16 @@ public sealed class WorkspaceSymbolResponseTests
 		);
 
 		Assert.AreEqual("good", response.Symbols.Single().Name);
+	}
+
+	[TestMethod]
+	public void Deserialize_APayloadAloneWithoutANameOrAKind_KeepsTheNameNullAndTheKindZero()
+	{
+		WorkspaceSymbolPayload symbol = WireJsonTestHelpers.Deserialize<WorkspaceSymbolPayload>("""{ "location": { } }""");
+
+		Assert.IsNull(symbol.Name);
+		Assert.AreEqual((SymbolKind)0, symbol.Kind);
+		Assert.IsNull(symbol.Location!.Value.Uri);
 	}
 
 	[TestMethod]

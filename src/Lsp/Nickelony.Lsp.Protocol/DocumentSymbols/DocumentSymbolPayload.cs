@@ -11,7 +11,10 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public sealed record DocumentSymbolPayload
 {
-	/// <summary>The display name of the symbol.</summary>
+	/// <summary>
+	/// The display name of the symbol, or <see langword="null"/> only in a payload built
+	/// or read without one; a response drops every entry without a usable name.
+	/// </summary>
 	[JsonPropertyName("name")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? Name { get; init; }

@@ -74,6 +74,22 @@ public sealed class WorkspaceEditParserAnnotationTests
 	}
 
 	[TestMethod]
+	public void Parse_ReadsAnAnnotationWhoseNeedsConfirmationTheServerOmitted_AsNeedingNone()
+	{
+		var annotations = new Dictionary<string, WorkspaceEditChangeAnnotationPayload>
+		{
+			["omitted"] = new("Changes in tests", NeedsConfirmation: null, Description: null),
+		};
+
+		var response = new WorkspaceEditPayload(null, [TextChange(UriOf("a.cs"), Edit("x", "omitted"))], annotations);
+
+		WorkspaceEdit edit = Parse(response)!;
+
+		Assert.IsFalse(Assert.ContainsSingle(Assert.ContainsSingle(edit.DocumentEdits).TextEdits).Annotation!.NeedsConfirmation);
+		Assert.IsFalse(edit.NeedsConfirmation);
+	}
+
+	[TestMethod]
 	public void Parse_AppliesAnEditWhoseAnnotationIdTheServerNeverDeclared_AsAnUnannotatedOne()
 	{
 		var response = new WorkspaceEditPayload(null, [TextChange(UriOf("a.cs"), Edit("x", "missing"))], s_annotations);

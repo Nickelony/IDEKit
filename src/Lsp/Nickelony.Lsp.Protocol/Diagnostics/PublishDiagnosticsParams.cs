@@ -4,9 +4,19 @@ using System.Text.Json.Serialization;
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents a typed diagnostics notification raised by the language server for a document URI.</summary>
-/// <param name="Uri">The document URI receiving diagnostics.</param>
-/// <param name="Version">The document version associated with the diagnostics.</param>
-/// <param name="Diagnostics">The diagnostic entries for the document.</param>
+/// <param name="Uri">
+/// The document URI receiving diagnostics, or <see langword="null"/> when the notification carried no uri
+/// that could be read (<see cref="IsMalformed"/> is then <see langword="true"/>).
+/// </param>
+/// <param name="Version">
+/// The document version associated with the diagnostics, or <see langword="null"/> when the server sent
+/// none or one that is not an integer.
+/// </param>
+/// <param name="Diagnostics">
+/// The diagnostic entries for the document, or <see langword="null"/> when the notification carried no diagnostics
+/// array that could be read (<see cref="IsMalformed"/> is then <see langword="true"/>); an empty list clears
+/// the document.
+/// </param>
 /// <remarks>
 /// <para>
 /// The payload is immutable, so one instance is shared with every subscriber: <see cref="Diagnostics"/> is a read-only
@@ -28,7 +38,11 @@ public sealed record PublishDiagnosticsParams(
 {
 	private readonly IReadOnlyList<DiagnosticPayload>? _diagnostics = Copy(Diagnostics);
 
-	/// <summary>The diagnostic entries for the document, or <see langword="null"/> when the notification carried none.</summary>
+	/// <summary>
+	/// The diagnostic entries for the document, or <see langword="null"/> when the notification carried no diagnostics
+	/// array that could be read (<see cref="IsMalformed"/> is then <see langword="true"/>); an empty list clears
+	/// the document.
+	/// </summary>
 	/// <remarks>
 	/// The list is a read-only copy of the sequence that was assigned, so a <c>with</c> expression cannot bypass it. The entries
 	/// and their nested values are shared with the sequence that was assigned and are read-only.

@@ -21,9 +21,17 @@ namespace Nickelony.Lsp.Protocol;
 /// </param>
 /// <param name="Capabilities">The client capabilities after the client enforced the ones it cannot honor.</param>
 /// <remarks>
+/// <para>
 /// A positional member that is <see langword="null"/> is written as a JSON <c>null</c>, which the protocol
 /// allows for each of them. An optional member (<see cref="Locale"/>, <see cref="ClientInfo"/> and <see cref="Trace"/>)
 /// is omitted from the wire when it is unset.
+/// </para>
+/// <para>
+/// <see cref="RootUri"/> and <see cref="WorkspaceFolders"/> state the same roots: the client sends
+/// the first folder as <see cref="RootUri"/>, which the specification keeps for servers that predate workspace folders.
+/// A host that replaces one in <c>LanguageServerClientOptions.InitializeParametersFactory</c> keeps
+/// the other consistent, and that member's documentation says what the client normalizes afterward.
+/// </para>
 /// </remarks>
 public readonly record struct InitializeParams(
 	[property: JsonPropertyName("processId")] int? ProcessId,

@@ -306,14 +306,14 @@ internal static class WorkspaceEditParser
 
 		return change.Kind switch
 		{
-			"create" when TryReadFile(change.Uri, authority, out DocumentUri? target) => new CreateFile(target)
+			WorkspaceDocumentChangePayload.CreateKind when TryReadFile(change.Uri, authority, out DocumentUri? target) => new CreateFile(target)
 			{
 				Overwrite = options?.Overwrite == true,
 				IgnoreIfExists = options?.IgnoreIfExists == true,
 				Annotation = annotation,
 			},
 
-			"rename"
+			WorkspaceDocumentChangePayload.RenameKind
 				when TryReadFile(change.OldUri, authority, out DocumentUri? source)
 					&& TryReadFile(change.NewUri, authority, out DocumentUri? destination) => new RenameFile(source, destination)
 			{
@@ -322,7 +322,7 @@ internal static class WorkspaceEditParser
 				Annotation = annotation,
 			},
 
-			"delete" when TryReadFile(change.Uri, authority, out DocumentUri? doomed) => new DeleteFile(doomed)
+			WorkspaceDocumentChangePayload.DeleteKind when TryReadFile(change.Uri, authority, out DocumentUri? doomed) => new DeleteFile(doomed)
 			{
 				Recursive = options?.Recursive == true,
 				IgnoreIfNotExists = options?.IgnoreIfNotExists == true,

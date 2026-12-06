@@ -6,7 +6,10 @@ namespace Nickelony.Lsp.Protocol;
 /// Represents the location of a workspace symbol: a document URI and, when the server
 /// has computed it, the range inside the document.
 /// </summary>
-/// <param name="Uri">The document URI.</param>
+/// <param name="Uri">
+/// The document URI, which is never <see langword="null"/> on an entry read
+/// through <see cref="WorkspaceSymbolResponse"/> and <see langword="null"/> only when the type is read or built alone.
+/// </param>
 /// <param name="Range">
 /// The range of the symbol in the document, or <see langword="null"/> when the server answers
 /// it only through <c>workspaceSymbol/resolve</c>.

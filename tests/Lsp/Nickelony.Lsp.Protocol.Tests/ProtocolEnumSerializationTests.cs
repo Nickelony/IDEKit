@@ -151,4 +151,12 @@ public sealed class ProtocolEnumSerializationTests
 
 		Assert.IsTrue(json.Contains("\"tags\":[1]", StringComparison.Ordinal), json);
 	}
+
+	[TestMethod]
+	public void TextDocumentSyncKind_PlainDeserializationKeepsANumberOutsideTheDefinedRangeAsAnUnnamedValue()
+	{
+		Assert.AreEqual(TextDocumentSyncKind.Incremental, JsonSerializer.Deserialize<TextDocumentSyncKind>("2"));
+		Assert.AreEqual((TextDocumentSyncKind)7, JsonSerializer.Deserialize<TextDocumentSyncKind>("7"));
+		Assert.AreEqual((TextDocumentSyncKind)7, WireJsonTestHelpers.Deserialize<TextDocumentSyncKind>("7"));
+	}
 }

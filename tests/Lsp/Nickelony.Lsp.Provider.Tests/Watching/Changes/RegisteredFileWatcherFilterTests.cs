@@ -6,11 +6,9 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class RegisteredFileWatcherFilterTests
 {
-	private const WatchKinds AllKinds = WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete;
-
 	private static readonly string[] s_roots = [TestPaths.Root];
 
-	private static FileSystemWatcherPayload Watcher(string pattern, WatchKinds kind = AllKinds, string? baseUri = null) =>
+	private static FileSystemWatcherPayload Watcher(string pattern, WatchKinds kind = WatchKinds.All, string? baseUri = null) =>
 		new(pattern, baseUri, kind);
 
 	private static bool Accepts(FileSystemWatcherPayload watcher, string path, FileChangeKind kind = FileChangeKind.Changed) =>

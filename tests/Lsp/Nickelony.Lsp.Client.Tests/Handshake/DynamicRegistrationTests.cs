@@ -552,7 +552,7 @@ public sealed class DynamicRegistrationTests
 		Assert.AreSequenceEqual(
 			[
 				new FileSystemWatcherPayload("**/*.lua", BaseUri: null, WatchKinds.Create | WatchKinds.Change),
-				new FileSystemWatcherPayload("*.json", "file:///repo", WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete),
+				new FileSystemWatcherPayload("*.json", "file:///repo", WatchKinds.All),
 				new FileSystemWatcherPayload("*.md", "file:///other", WatchKinds.Delete),
 			],
 

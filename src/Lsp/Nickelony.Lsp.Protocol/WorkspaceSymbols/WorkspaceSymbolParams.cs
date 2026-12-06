@@ -14,6 +14,11 @@ public readonly record struct WorkspaceSymbolParams([property: JsonPropertyName(
 	/// The token under which a server may send the symbols in <c>$/progress</c> notifications before its response,
 	/// or <see langword="null"/> to ask for the whole answer in the response.
 	/// </summary>
+	/// <remarks>
+	/// A host subscribes with <c>ILanguageServerClient.SubscribePartialResults&lt;TResult&gt;</c>
+	/// under this token before it sends the request. Each batch reads as <see cref="WorkspaceSymbolResponse"/>,
+	/// and <c>ProgressParams</c> does not carry it.
+	/// </remarks>
 	[JsonPropertyName("partialResultToken")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? PartialResultToken { get; init; }

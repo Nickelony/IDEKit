@@ -35,7 +35,7 @@ public sealed class DynamicRegistrationPayloadTests
 
 		Assert.AreSequenceEqual(
 			[
-				new FileSystemWatcherPayload("**/*.cs", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete),
+				new FileSystemWatcherPayload("**/*.cs", BaseUri: null, WatchKinds.All),
 				new FileSystemWatcherPayload("src/**", "file:///repo", WatchKinds.Create),
 				new FileSystemWatcherPayload("*.md", "file:///folder", WatchKinds.Change | WatchKinds.Delete),
 			],
@@ -69,7 +69,7 @@ public sealed class DynamicRegistrationPayloadTests
 		IReadOnlyList<FileSystemWatcherPayload> watchers = options.Watchers!;
 
 		Assert.HasCount(2, watchers);
-		Assert.AreEqual(WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete, watchers[0].Kind);
+		Assert.AreEqual(WatchKinds.All, watchers[0].Kind);
 	}
 
 	[TestMethod]

@@ -62,7 +62,7 @@ public type. The conventions:
   supplies this subset without an unwanted dependency.
 - No type here references a shared editor model; a new bridge between an LSP payload and an editor payload
   belongs to `Nickelony.Lsp.Provider`.
-- The semantic-token wire shapes are wire-only: the raw `int[]` stream and the tolerant response payload live in
+- The semantic-token wire shapes are wire-only: the raw `int[]` stream and the response payloads live in
   the `SemanticTokens` folder of `Nickelony.Lsp.Protocol`, and the decoded offset-based `SemanticToken` model lives in
   `Nickelony.CodeKit.LanguageFeatures`.
 - `MarkupContentPayload` types every markup member, and a markup payload always writes back as `MarkupContent`.
@@ -171,7 +171,7 @@ A malformed protocol payload follows a per-feature tolerance policy:
 
 | Payload | Tolerance |
 |---|---|
-| Malformed list entries | skipped with a warning, except `workspace/configuration` request items, which keep their position as a placeholder answered with `null`, and selection range chains, which keep their position as an empty chain |
+| Malformed list entries | skipped with a warning, except `workspace/configuration` request items, which keep their position as a placeholder answered with `null`, selection range chains, which keep their position as an empty chain, and the `data` stream of a semantic-token answer (full, range or delta) and the `edits` of a delta, which are read as sent: a malformed entry fails the answer, and after a failed delta `Nickelony.Lsp.Provider` drops its stored stream and asks for the full set |
 | Pull-diagnostics full-report `items` | one malformed diagnostic is skipped with a warning, matching push diagnostics; a non-array `items` root is rejected instead of degrading to an empty report |
 | Edit-bearing collections (`documentChanges`, `changes`, `additionalTextEdits`) | a non-array root is rejected instead of degrading to an empty edit list |
 | `publishDiagnostics` that cannot be read as well-formed | dropped at the RPC target so it can never clear stored diagnostics (`PublishDiagnosticsParams.IsMalformed` marks a payload a host deserializes directly) |

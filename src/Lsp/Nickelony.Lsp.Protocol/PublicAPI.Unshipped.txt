@@ -1018,6 +1018,7 @@ Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier.Version.init -> void
 Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier.VersionedTextDocumentIdentifier() -> void
 Nickelony.Lsp.Protocol.VersionedTextDocumentIdentifier.VersionedTextDocumentIdentifier(string! Uri, int Version) -> void
 Nickelony.Lsp.Protocol.WatchKinds
+Nickelony.Lsp.Protocol.WatchKinds.All = Nickelony.Lsp.Protocol.WatchKinds.Create | Nickelony.Lsp.Protocol.WatchKinds.Change | Nickelony.Lsp.Protocol.WatchKinds.Delete -> Nickelony.Lsp.Protocol.WatchKinds
 Nickelony.Lsp.Protocol.WatchKinds.Change = 2 -> Nickelony.Lsp.Protocol.WatchKinds
 Nickelony.Lsp.Protocol.WatchKinds.Create = 1 -> Nickelony.Lsp.Protocol.WatchKinds
 Nickelony.Lsp.Protocol.WatchKinds.Delete = 4 -> Nickelony.Lsp.Protocol.WatchKinds
@@ -1238,6 +1239,9 @@ const Nickelony.Lsp.Protocol.LspMethodNames.WorkDoneProgressCreate = "window/wor
 const Nickelony.Lsp.Protocol.LspMethodNames.WorkspaceFolders = "workspace/workspaceFolders" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.WorkspaceSymbol = "workspace/symbol" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.WorkspaceSymbolResolve = "workspaceSymbol/resolve" -> string!
+const Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.CreateKind = "create" -> string!
+const Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.DeleteKind = "delete" -> string!
+const Nickelony.Lsp.Protocol.WorkspaceDocumentChangePayload.RenameKind = "rename" -> string!
 override Nickelony.Lsp.Protocol.ApplyWorkspaceEditParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.ApplyWorkspaceEditResponse.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CapabilityRegistrationParams.GetHashCode() -> int

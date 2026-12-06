@@ -30,8 +30,8 @@ public sealed record FoldingRangePayload
 	public int? EndCharacter { get; init; }
 
 	/// <summary>
-	/// The kind of the range, such as <c>comment</c>, <c>imports</c> or <c>region</c>; a server may send
-	/// any other string.
+	/// The kind of the range, such as <c>comment</c>, <c>imports</c> or <c>region</c>,
+	/// or <see langword="null"/> when the server named none; a server may send any other string.
 	/// </summary>
 	[JsonPropertyName("kind")]
 	public string? Kind { get; init; }

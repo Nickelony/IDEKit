@@ -6,8 +6,14 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="Start">The start position.</param>
 /// <param name="End">The end position.</param>
 /// <remarks>
+/// <para>
 /// The endpoints and their coordinates are required: a range that lacks any of them is a malformed payload and fails
-/// deserialization instead of degrading into a partially valid range.
+/// deserialization when it is bound directly through its converter, instead of degrading into a partially valid range.
+/// </para>
+/// <para>
+/// The hover, document-symbol, definition and prepare-rename readers read a missing or malformed end of a range member
+/// as an empty range at its start, so an otherwise usable entry stays usable.
+/// </para>
 /// </remarks>
 [JsonConverter(typeof(RangePayloadJsonConverter))]
 public readonly record struct RangePayload(

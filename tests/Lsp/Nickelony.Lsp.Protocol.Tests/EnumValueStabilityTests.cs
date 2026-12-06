@@ -162,7 +162,7 @@ public sealed class EnumValueStabilityTests
 
 	[TestMethod]
 	public void WatchKindsValues_AreStable() =>
-		AssertPinnedValues((WatchKinds.None, 0), (WatchKinds.Create, 1), (WatchKinds.Change, 2), (WatchKinds.Delete, 4));
+		AssertPinnedValues((WatchKinds.None, 0), (WatchKinds.Create, 1), (WatchKinds.Change, 2), (WatchKinds.Delete, 4), (WatchKinds.All, 7));
 
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,

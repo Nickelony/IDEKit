@@ -43,6 +43,30 @@ public sealed class SemanticTokensDeltaPayloadTests
 	}
 
 	[TestMethod]
+	[DataRow("""{ "resultId": "r1", "data": [0, "x"] }""", DisplayName = "A stream entry that is no integer")]
+	[DataRow("""{ "resultId": "r1", "data": [0, null] }""", DisplayName = "A stream entry that is null")]
+	[DataRow("""{ "resultId": "r1", "edits": [ null ] }""", DisplayName = "An edit that is null")]
+	[DataRow("""{ "resultId": "r1", "edits": [ { "start": "x", "deleteCount": 1 } ] }""", DisplayName = "An edit with a start that is no integer")]
+	public void SemanticTokensDeltaResponse_AMalformedEntry_FailsTheWholeAnswer(string json) =>
+		Assert.ThrowsExactly<JsonException>(() => WireJsonTestHelpers.Deserialize<SemanticTokensDeltaResponse>(json));
+
+	[TestMethod]
+	[DataRow("""{ "resultId": "r1", "data": [0, "x"] }""", DisplayName = "A stream entry that is no integer")]
+	[DataRow("""{ "resultId": "r1", "data": [0, null] }""", DisplayName = "A stream entry that is null")]
+	public void SemanticTokensResponse_AMalformedEntry_FailsTheWholeAnswer(string json) =>
+		Assert.ThrowsExactly<JsonException>(() => WireJsonTestHelpers.Deserialize<SemanticTokensResponse>(json));
+
+	[TestMethod]
+	public void Deserialize_AnAnswerWithoutAStreamOrAnId_LeavesThemNull()
+	{
+		SemanticTokensResponse full = WireJsonTestHelpers.Deserialize<SemanticTokensResponse>("""{ "resultId": "r1" }""");
+		SemanticTokensDeltaResponse delta = WireJsonTestHelpers.Deserialize<SemanticTokensDeltaResponse>("""{ "edits": [] }""");
+
+		Assert.IsNull(full.Data);
+		Assert.IsNull(delta.ResultId);
+	}
+
+	[TestMethod]
 	public void RequestParams_WriteTheDocumentAndTheirOwnMembers()
 	{
 		var document = new TextDocumentIdentifier("file:///a.lua");

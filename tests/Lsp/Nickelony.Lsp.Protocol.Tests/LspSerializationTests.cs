@@ -78,6 +78,7 @@ public sealed class LspSerializationTests
 		"region",
 		DisplayName = nameof(FoldingRangePayload) + "[]"
 	)]
+	[DataRow(typeof(MessageActionItemPayload[]), """[ { "title": "Retry" } ]""", "Retry", DisplayName = nameof(MessageActionItemPayload) + "[]")]
 	[DataRow(typeof(CodeActionResponse), """[ { "title": "Fix it" } ]""", "Fix it", DisplayName = nameof(CodeActionResponse))]
 	[DataRow(
 		typeof(DocumentSymbolResponse),
@@ -131,6 +132,7 @@ public sealed class LspSerializationTests
 	[DataRow(typeof(CapabilityRegistrationPayload[]), "5", DisplayName = nameof(CapabilityRegistrationPayload) + "[]")]
 	[DataRow(typeof(CapabilityUnregistrationPayload[]), "5", DisplayName = nameof(CapabilityUnregistrationPayload) + "[]")]
 	[DataRow(typeof(FoldingRangePayload[]), "5", DisplayName = nameof(FoldingRangePayload) + "[]")]
+	[DataRow(typeof(MessageActionItemPayload[]), "[ null ]", DisplayName = nameof(MessageActionItemPayload) + "[]")]
 	[DataRow(typeof(CodeActionResponse), "[ 42 ]", DisplayName = nameof(CodeActionResponse))]
 	[DataRow(typeof(DocumentSymbolResponse), "[ 42 ]", DisplayName = nameof(DocumentSymbolResponse))]
 	[DataRow(typeof(SignatureHelpPayload), """{ "signatures": [ 42 ] }""", DisplayName = nameof(SignatureHelpPayload))]

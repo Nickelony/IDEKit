@@ -87,6 +87,29 @@ public sealed class WorkspaceEditPayloadTests
 	}
 
 	[TestMethod]
+	public void KindConstants_AreTheWireValuesOfTheThreeResourceOperations()
+	{
+		Assert.AreEqual("create", WorkspaceDocumentChangePayload.CreateKind);
+		Assert.AreEqual("rename", WorkspaceDocumentChangePayload.RenameKind);
+		Assert.AreEqual("delete", WorkspaceDocumentChangePayload.DeleteKind);
+	}
+
+	[TestMethod]
+	[DataRow(WorkspaceDocumentChangePayload.CreateKind, true)]
+	[DataRow(WorkspaceDocumentChangePayload.RenameKind, true)]
+	[DataRow(WorkspaceDocumentChangePayload.DeleteKind, true)]
+	[DataRow("copy", false)]
+	[DataRow("Create", false)]
+	[DataRow(null, false)]
+	public void IsResourceOperation_IsTrueOnlyForAKindOfTheThree(string? kind, bool expected)
+	{
+		var change = new WorkspaceDocumentChangePayload(textDocument: null, edits: null, kind, uri: null, oldUri: null, newUri: null);
+
+		Assert.AreEqual(expected, change.IsResourceOperation);
+		Assert.AreEqual(kind, change.Kind);
+	}
+
+	[TestMethod]
 	public void Deserialize_PreservesTheOptionalDocumentVersionInDocumentChanges()
 	{
 		string filePath = TestPaths.Script("first.ext");

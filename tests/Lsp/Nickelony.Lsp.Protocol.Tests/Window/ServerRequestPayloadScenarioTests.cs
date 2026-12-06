@@ -23,6 +23,30 @@ public sealed class ServerRequestPayloadScenarioTests
 		Assert.IsNull(WireJsonTestHelpers.Deserialize<ShowMessageRequestParams>("""{ "type": 2, "message": "x" }""").Actions);
 
 	[TestMethod]
+	public void Deserialize_ShowMessageRequestParamsWithABadAction_SkipsItAndKeepsTheOthers()
+	{
+		ShowMessageRequestParams parameters = WireJsonTestHelpers.Deserialize<ShowMessageRequestParams>(
+			"""{ "type": 3, "message": "Reload?", "actions": [ null, 7, "Maybe", { "title": "Yes" }, { "title": 5 }, { "title": "No" } ] }"""
+		);
+
+		Assert.AreEqual("Reload?", parameters.Message);
+		Assert.AreSequenceEqual(["Yes", "No"], parameters.Actions!.Select(static action => action.Title));
+	}
+
+	[TestMethod]
+	[DataRow("5", DisplayName = "A number")]
+	[DataRow("""{ "title": "Yes" }""", DisplayName = "An object")]
+	public void Deserialize_ShowMessageRequestParamsWithAnActionsMemberThatIsNoArray_KeepsTheMessageAndReadsNoActions(string actions)
+	{
+		ShowMessageRequestParams parameters = WireJsonTestHelpers.Deserialize<ShowMessageRequestParams>(
+			"{ \"message\": \"Reload?\", \"actions\": " + actions + " }"
+		);
+
+		Assert.AreEqual("Reload?", parameters.Message);
+		Assert.IsEmpty(parameters.Actions!);
+	}
+
+	[TestMethod]
 	public void Serialize_MessageActionItem_WritesItsTitle() =>
 		Assert.AreEqual("""{"title":"Yes"}""", WireJsonTestHelpers.Serialize(new MessageActionItemPayload("Yes")));
 

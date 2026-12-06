@@ -17,8 +17,8 @@ public sealed record LinkedEditingRangesResponse
 	public IReadOnlyList<RangePayload>? Ranges { get; init; }
 
 	/// <summary>
-	/// The pattern that the content of a range has to match to stay linked, or <see langword="null"/> when the server
-	/// sent none.
+	/// A regular expression that the content of a range has to match to stay linked,
+	/// or <see langword="null"/> when the server sent none.
 	/// </summary>
 	[JsonPropertyName("wordPattern")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

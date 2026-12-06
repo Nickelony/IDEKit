@@ -13,12 +13,15 @@ public readonly record struct FileOperationFilterPayload(
 );
 
 /// <summary>Represents the pattern of a file operation filter.</summary>
-/// <param name="Glob">The glob pattern, in the grammar of the specification.</param>
+/// <param name="Glob">
+/// The glob pattern in the specification's glob syntax, which has the wildcards <c>*</c>, <c>?</c> and <c>**</c>,
+/// groups in <c>{a,b}</c> and ranges in <c>[]</c>.
+/// </param>
 /// <param name="Matches">
 /// Whether the pattern selects files, folders, or both when it is <see langword="null"/>; a string that the protocol
 /// does not define reads as <see langword="null"/>.
 /// </param>
-/// <param name="Options">The matching options, or <see langword="null"/> for the defaults.</param>
+/// <param name="Options">The matching options, or <see langword="null"/> when the server stated none.</param>
 public readonly record struct FileOperationPatternPayload(
 	[property: JsonPropertyName("glob")] string Glob,
 	[property: JsonPropertyName("matches")] [property: JsonConverter(typeof(FileOperationPatternKindJsonConverter))] FileOperationPatternKind? Matches,
@@ -26,5 +29,8 @@ public readonly record struct FileOperationPatternPayload(
 );
 
 /// <summary>Represents the matching options of a file operation pattern.</summary>
-/// <param name="IgnoreCase">Whether the pattern ignores the case of the path.</param>
+/// <param name="IgnoreCase">
+/// Whether the server asks to match the pattern ignoring case; <see langword="false"/> or an absent
+/// <see cref="FileOperationPatternPayload.Options"/> asks nothing, and the consumer applies its own file case rule.
+/// </param>
 public readonly record struct FileOperationPatternOptionsPayload([property: JsonPropertyName("ignoreCase")] bool IgnoreCase);
