@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
@@ -475,6 +476,9 @@ public sealed partial class MessageBoxContent : Control
 		);
 	}
 
+	/// <inheritdoc/>
+	protected override AutomationPeer OnCreateAutomationPeer() => new MessageBoxContentAutomationPeer(this);
+
 	private static DependencyProperty Register<T>(
 		string name,
 		T defaultValue,
@@ -591,4 +595,20 @@ public sealed partial class MessageBoxContent : Control
 
 	/// <summary>Raises the click of a button the way a press would.</summary>
 	internal static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+
+	// The box is a pane that holds a message, an input of the host and buttons, which the visual tree exposes as its children, and it is
+	// named by its message when that is text, unless the host named it.
+	private sealed class MessageBoxContentAutomationPeer(MessageBoxContent owner) : FrameworkElementAutomationPeer(owner)
+	{
+		protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
+
+		protected override string GetClassNameCore() => nameof(MessageBoxContent);
+
+		protected override string GetNameCore()
+		{
+			string name = base.GetNameCore();
+
+			return !string.IsNullOrEmpty(name) ? name : ((MessageBoxContent)Owner).Message as string ?? string.Empty;
+		}
+	}
 }
