@@ -54,12 +54,8 @@ internal sealed class SequentialDiagnosticsSubscriberSet<THandler> : SequentialS
 	{
 		SequentialDiagnosticsSubscription<THandler>[] subscriptions = SnapshotSubscriptions();
 
+		// The payload is immutable, so each subscriber, a still-busy one included, gets the same instance.
 		for (int i = 0; i < subscriptions.Length; i++)
-		{
-			// Per-subscriber snapshot: each subscriber owns its payload instance so concurrent subscribers (or a still-busy
-			// subscriber) cannot observe another subscriber's array mutations, even though the queued payload was already
-			// detached once in DiagnosticsCoalescer.Queue.
-			subscriptions[i].Enqueue(documentKey, parameters.CreateSnapshot());
-		}
+			subscriptions[i].Enqueue(documentKey, parameters);
 	}
 }

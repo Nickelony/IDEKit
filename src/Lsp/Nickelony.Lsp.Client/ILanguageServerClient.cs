@@ -53,7 +53,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <summary>Raised when the server publishes diagnostics for a document URI.</summary>
 	/// <remarks>
 	/// Each subscribed handler runs independently on the thread pool. The active client is the sender,
-	/// and each handler receives its own detached diagnostics snapshot, whose entries stay shared and read-only.
+	/// and each handler receives the same immutable payload, whose entries are read-only.
 	/// Diagnostics coalesce per document URI, and the LSP version field is not used for routing; see
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md#server-events">the client guide</see>.
 	/// The

@@ -268,7 +268,7 @@ public sealed class PublishDiagnosticsParamsJsonConverterTests
 	}
 
 	[TestMethod]
-	public void CreateSnapshot_DetachesDiagnosticsAndPreservesTheMalformedFlag()
+	public void Constructor_CopiesTheDiagnosticsIntoAReadOnlyList()
 	{
 		var diagnostics = new List<DiagnosticPayload>
 		{
@@ -276,14 +276,43 @@ public sealed class PublishDiagnosticsParamsJsonConverterTests
 		};
 
 		var parameters = new PublishDiagnosticsParams("file:///workspace/test.ext", 7, diagnostics) { IsMalformed = true };
-		PublishDiagnosticsParams snapshot = parameters.CreateSnapshot();
 
 		diagnostics.Clear();
 
-		Assert.AreEqual(7, snapshot.Version);
-		Assert.IsNotNull(snapshot.Diagnostics);
-		Assert.HasCount(1, snapshot.Diagnostics);
-		Assert.IsTrue(snapshot.IsMalformed);
+		Assert.AreEqual(7, parameters.Version);
+		Assert.IsNotNull(parameters.Diagnostics);
+		Assert.HasCount(1, parameters.Diagnostics);
+		Assert.AreEqual("kept", parameters.Diagnostics[0].Message);
+		Assert.IsTrue(parameters.IsMalformed);
+		Assert.IsTrue(((IList<DiagnosticPayload>)parameters.Diagnostics).IsReadOnly);
+	}
+
+	[TestMethod]
+	public void With_CopiesTheAssignedDiagnosticsAndKeepsTheOtherMembers()
+	{
+		var diagnostics = new List<DiagnosticPayload>
+		{
+			new(Range: null, Severity: DiagnosticSeverity.Error, Message: "assigned", Source: null, Code: null),
+		};
+
+		var original = new PublishDiagnosticsParams("file:///workspace/test.ext", 7, []) { IsMalformed = true };
+		PublishDiagnosticsParams changed = original with { Diagnostics = diagnostics };
+
+		diagnostics.Clear();
+
+		Assert.IsNotNull(changed.Diagnostics);
+		Assert.HasCount(1, changed.Diagnostics);
+		Assert.AreEqual("assigned", changed.Diagnostics[0].Message);
+		Assert.AreEqual(7, changed.Version);
+		Assert.IsTrue(changed.IsMalformed);
+		Assert.IsEmpty(original.Diagnostics!);
+	}
+
+	[TestMethod]
+	public void Constructor_WithNullDiagnostics_KeepsNull()
+	{
+		Assert.IsNull(new PublishDiagnosticsParams("file:///workspace/test.ext", null, null).Diagnostics);
+		Assert.IsNull((new PublishDiagnosticsParams("file:///workspace/test.ext", null, []) with { Diagnostics = null }).Diagnostics);
 	}
 
 	[TestMethod]

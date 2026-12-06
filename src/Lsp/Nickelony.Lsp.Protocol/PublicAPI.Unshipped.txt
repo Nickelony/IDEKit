@@ -692,7 +692,6 @@ Nickelony.Lsp.Protocol.ProgressParams.Value.get -> Nickelony.Lsp.Protocol.WorkDo
 Nickelony.Lsp.Protocol.ProgressParams.Value.init -> void
 Nickelony.Lsp.Protocol.PublishDiagnosticsParams
 Nickelony.Lsp.Protocol.PublishDiagnosticsParams.<Clone>$() -> Nickelony.Lsp.Protocol.PublishDiagnosticsParams!
-Nickelony.Lsp.Protocol.PublishDiagnosticsParams.CreateSnapshot() -> Nickelony.Lsp.Protocol.PublishDiagnosticsParams!
 Nickelony.Lsp.Protocol.PublishDiagnosticsParams.Deconstruct(out string? Uri, out int? Version, out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DiagnosticPayload!>? Diagnostics) -> void
 Nickelony.Lsp.Protocol.PublishDiagnosticsParams.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DiagnosticPayload!>?
 Nickelony.Lsp.Protocol.PublishDiagnosticsParams.Diagnostics.init -> void

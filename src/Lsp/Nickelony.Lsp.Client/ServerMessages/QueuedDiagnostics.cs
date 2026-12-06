@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Client;
 /// <param name="ConnectionGeneration">
 /// The generation that must still accept server messages when the payload is delivered.
 /// </param>
-/// <param name="Parameters">The payload, detached from the caller's arrays.</param>
+/// <param name="Parameters">The immutable payload.</param>
 internal readonly record struct QueuedDiagnostics(long ConnectionGeneration, PublishDiagnosticsParams Parameters)
 {
 	/// <summary>
