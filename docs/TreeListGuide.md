@@ -245,6 +245,10 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   asked once before a paste that moves, for a cut of this tree and of another application alike, on the thread that called
   `PasteAsync`. An answer of `false` ends the paste with a canceled `FileOperationResult`, changes nothing and leaves the cut
   on the clipboard. A copy never asks. A host that asks for both sets the same delegate on the policy and on the service.
+- **A rename can ask first.** `FileTreePolicy.ConfirmRenameAsync` receives the path and the typed name of a rename, once
+  for each commit, after the name passed the check and before the rename runs, and an answer of `false` rejects the commit
+  with the `OperationCanceled` message of the service, so the edit box stays open and nothing changes. A creation never
+  asks.
 - **Cut, copy and paste go through the clipboard of the system.** `FileClipboardService` puts the paths on the
   `IFileClipboard` of the window package, marked to move for a cut. A paste moves or copies them into the folder of the
   current item through the same `FileOperationService` call as a drop, so the conflict question, the participants and
