@@ -60,7 +60,8 @@ public sealed partial class DocumentSymbolController : IDisposable
 	// Set once the editor replaced its document: a request must never carry another document's text under the fixed id.
 	private bool _isDocumentReplaced;
 
-	// True from the creation until the first published snapshot, then again from each edit until the next one, so it is true while no answer to the text the editor holds is on show.
+	// True from the creation until the first published snapshot and from each edit until the next one; HandleDocumentReplaced publishes the
+	// empty snapshot and so clears it.
 	private bool _isSnapshotStale = true;
 
 	/// <param name="documentUri">
@@ -121,13 +122,15 @@ public sealed partial class DocumentSymbolController : IDisposable
 	public DocumentSymbolSnapshot Snapshot { get; private set; }
 
 	/// <summary>
-	/// Whether <see cref="Snapshot"/> answers the text the editor holds now: <see langword="false"/> until the first
-	/// answer arrives, and from an edit until the answer to it.
+	/// Whether <see cref="Snapshot"/> answers the text
+	/// the editor holds now: <see langword="false"/> until the first answer arrives, and from an edit until the answer
+	/// to it.
 	/// </summary>
 	/// <remarks>
-	/// A feature that moves the caret to an offset of the snapshot checks it first, because the offsets of an older
-	/// answer address text that is gone. A first answer of <see langword="null"/> and a failed request leave the
-	/// value <see langword="false"/> until a later request answers.
+	/// A feature that moves the caret to an offset of the snapshot checks it first,
+	/// because the offsets of an older answer address text that is gone. An answer of <see langword="null"/>
+	/// and a failed request leave a <see langword="false"/> value as it is until a later request answers with symbols.
+	/// <see cref="HandleDocumentReplaced"/> clears <see cref="Snapshot"/> and sets the value to <see langword="true"/>.
 	/// </remarks>
 	public bool IsSnapshotCurrent => !_isSnapshotStale;
 

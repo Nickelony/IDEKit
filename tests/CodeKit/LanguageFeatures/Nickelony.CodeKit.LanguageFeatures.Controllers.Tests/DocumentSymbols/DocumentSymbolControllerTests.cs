@@ -129,6 +129,21 @@ public sealed class DocumentSymbolControllerTests
 	}
 
 	[TestMethod]
+	public void IsSnapshotCurrent_StaysFalseWhenTheFirstRequestFails()
+	{
+		using var host = new Host();
+		host.Provider.Failure = () => new InvalidOperationException("boom");
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 1);
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.IsFalse(controller.IsSnapshotCurrent);
+		Assert.AreSame(DocumentSymbolSnapshot.Empty, controller.Snapshot);
+		Assert.AreEqual(0, host.ChangedCount);
+	}
+
+	[TestMethod]
 	public void AnswerArrivingAfterAnEdit_IsDropped()
 	{
 		using var host = new Host();
@@ -209,6 +224,7 @@ public sealed class DocumentSymbolControllerTests
 		controller.HandleDocumentReplaced();
 
 		Assert.IsEmpty(controller.Snapshot.Symbols);
+		Assert.IsTrue(controller.IsSnapshotCurrent);
 		Assert.AreEqual(2, host.ChangedCount);
 
 		controller.HandleTextChanged();
