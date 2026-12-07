@@ -869,7 +869,9 @@ public sealed partial class TreeListView : IDisposable
 			_isDragging = false;
 			_preview.Close();
 			_coordinator?.HandleDragFinished(effect);
-			Refresh();
+
+			// A release that the tree refuses delivers no leave and no drop, so the hover of this tree ends with the drag.
+			EndHover();
 		}
 	}
 
@@ -937,8 +939,13 @@ public sealed partial class TreeListView : IDisposable
 		return effect;
 	}
 
-	internal void HandleDragLeave()
+	internal void HandleDragLeave() => EndHover();
+
+	private void EndHover()
 	{
+		if (_isDisposed)
+			return;
+
 		StopTick();
 		_coordinator?.HandleDragLeave();
 		Refresh();

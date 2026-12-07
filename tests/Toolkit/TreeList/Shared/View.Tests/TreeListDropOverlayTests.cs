@@ -141,6 +141,36 @@ public sealed class TreeListDropOverlayTests
 	}
 
 	[TestMethod]
+	public void ADragWhoseReleaseTheTreeRefuses_EndsTheHover_AndHidesTheHint()
+	{
+		ViewTestHost? host = null;
+
+		host = new ViewTestHost(
+			Tree(),
+
+			startDragAsync: request =>
+			{
+				// The system plays a release that the tree refuses: it delivers no leave and no drop.
+				_ = host!.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
+
+				Assert.IsTrue(IsShown(Find<DropHint>(host)), "The drag over shows the hint before the release.");
+				return Task.FromResult(TransferEffects.None);
+			}
+		);
+
+		using (host)
+		{
+			host.Press(2);
+			host.View.HandleMoved(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(2) + 40.0));
+
+			Assert.IsEmpty(host.Faults);
+			Assert.AreEqual(DropState.Idle, host.Coordinator.State, "The drag is over, so the tree is no drop target any more.");
+			Assert.IsFalse(IsShown(Find<DropHint>(host)));
+			Assert.IsFalse(IsShown(Find<DropHighlight>(host)));
+		}
+	}
+
+	[TestMethod]
 	public void ADragOrADropOnADisposedView_IsRefused_AndTheCoordinatorOfTheHostIsLeftAlone()
 	{
 		using ViewTestHost host = new(Flat(10), height: 10 * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);
