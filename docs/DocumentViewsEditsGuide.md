@@ -86,8 +86,10 @@ names a missing file does not open it as a new empty document. An apply runs in 
    document the edit changes.
 4. When the plan succeeded, it replaces the documents one at a time.
 
-The `WorkspaceEditPlan` that the result carries as `Plan` is all or nothing, and a plan with an issue changes
-no document. Each `WorkspaceEditPlanIssue` names a document and a `WorkspaceEditPlanIssueKind`:
+For an edit of text alone, the `WorkspaceEditPlan` that the result carries as `Plan` is all or nothing, and a plan
+with an issue changes no document. An edit with file operations plans each run of text edits on its own and keeps
+the steps before a refused run, as [File operations in an edit](#file-operations-in-an-edit) describes. Each
+`WorkspaceEditPlanIssue` names a document and a `WorkspaceEditPlanIssueKind`:
 
 | Kind | The document |
 | --- | --- |

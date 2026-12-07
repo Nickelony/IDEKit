@@ -64,8 +64,8 @@ public sealed class WorkspaceEditApplier
 	/// <param name="edit">The edit a language-server provider returned.</param>
 	/// <param name="cancellationToken">A token that can cancel the apply.</param>
 	/// <returns>
-	/// The plan, and the replacement result when the plan succeeded;
-	/// a canceled token ends the apply with a <see cref="DocumentReplacementOutcome.Canceled"/>
+	/// The plan, and the replacement result of the runs of text edits
+	/// that were replaced; a canceled token ends the apply with a <see cref="DocumentReplacementOutcome.Canceled"/>
 	/// or <see cref="DocumentReplacementOutcome.PartiallyApplied"/> replacement result.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="edit"/> is <see langword="null"/>.</exception>
