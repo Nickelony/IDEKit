@@ -173,13 +173,13 @@ public sealed record MinimapOptions
 	/// The width in pixels of the cell of one character: one pixel for a block and two for a character, times
 	/// <see cref="Scale"/>.
 	/// </summary>
-	public int CellWidth => (RenderCharacters ? MinimapGlyphAtlas.CellColumns : 1) * Scale;
+	public int CellWidth => (RenderCharacters ? MinimapGlyphCache.CellColumns : 1) * Scale;
 
 	/// <summary>
 	/// The pixel rows that one line takes: <see cref="LineHeight"/> for blocks and four for characters, times
 	/// <see cref="Scale"/>.
 	/// </summary>
-	public int LinePitch => (RenderCharacters ? MinimapGlyphAtlas.CellRows : LineHeight) * Scale;
+	public int LinePitch => (RenderCharacters ? MinimapGlyphCache.CellRows : LineHeight) * Scale;
 
 	/// <summary>
 	/// Whether the minimap hides in a narrow editor; <see cref="MinimapVisibilityMode.Automatic"/> (the default) hides it,

@@ -827,10 +827,10 @@ public partial class OverviewRuler
 	/// How a minimap maps the lines of the document to its rows: the lines one window line stands for, the stretch of its
 	/// lines, the window lines, the pixel rows of one document line and the pixel rows that the lines take together.
 	/// </summary>
-	private readonly record struct MinimapGeometry(int LineStep, int LineStretch, int WindowLineCount, double RowsPerLine, double ContentHeight);
+	private readonly record struct MinimapRowPlan(int LineStep, int LineStretch, int WindowLineCount, double RowsPerLine, double ContentHeight);
 
 	/// <summary>Returns the geometry of the minimap for a ruler height and a document, which the size mode of its options decides.</summary>
-	private MinimapGeometry GetMinimapGeometry(double height, int lineCount)
+	private MinimapRowPlan GetMinimapRowPlan(double height, int lineCount)
 	{
 		int pitch = _minimapOptions.LinePitch;
 		int fitting = Math.Max(0, (int)(height / pitch));
@@ -856,7 +856,7 @@ public partial class OverviewRuler
 
 		double rowsPerLine = (double)pitch * stretch / step;
 
-		return new MinimapGeometry(step, stretch, windowLineCount, rowsPerLine, ContentHeight: Math.Min(lineCount, (long)windowLineCount * step) * rowsPerLine);
+		return new MinimapRowPlan(step, stretch, windowLineCount, rowsPerLine, ContentHeight: Math.Min(lineCount, (long)windowLineCount * step) * rowsPerLine);
 	}
 
 	private void ShapeMinimap(
@@ -869,19 +869,19 @@ public partial class OverviewRuler
 		double documentHeight
 	)
 	{
-		MinimapGeometry geometry = GetMinimapGeometry(height, document.LineCount);
+		MinimapRowPlan plan = GetMinimapRowPlan(height, document.LineCount);
 
 		double scrollRange = documentHeight - viewportHeight;
 		double scrollFraction = scrollRange > 0.0 ? scrollOffset / scrollRange : 0.0;
 
-		_surface.SetLayout(geometry.LineStep, geometry.LineStretch);
-		_surface.Resize(geometry.WindowLineCount);
+		_surface.SetLayout(plan.LineStep, plan.LineStretch);
+		_surface.Resize(plan.WindowLineCount);
 
 		// A window that stands for several lines in each of its lines shows the whole document, so it never scrolls.
 		_surface.ScrollTo(
-			geometry.LineStep > 1
+			plan.LineStep > 1
 				? 0
-				: OverviewRulerOperations.GetMinimapFirstLineIndex(scrollFraction, document.LineCount, geometry.WindowLineCount)
+				: OverviewRulerOperations.GetMinimapFirstLineIndex(scrollFraction, document.LineCount, plan.WindowLineCount)
 		);
 
 		frame.MinimapWidth = _minimapWidth;
@@ -895,8 +895,8 @@ public partial class OverviewRuler
 		int firstIndex = firstVisible.LineNumber - 1;
 		int lastIndex = (lastVisible?.LineNumber ?? document.LineCount) - 1;
 
-		double top = Math.Clamp((firstIndex - _surface.FirstLineIndex) * geometry.RowsPerLine, 0.0, height);
-		double bottom = Math.Clamp((lastIndex - _surface.FirstLineIndex + 1) * geometry.RowsPerLine, top, height);
+		double top = Math.Clamp((firstIndex - _surface.FirstLineIndex) * plan.RowsPerLine, 0.0, height);
+		double bottom = Math.Clamp((lastIndex - _surface.FirstLineIndex + 1) * plan.RowsPerLine, top, height);
 
 		frame.MinimapSlider = new OverviewBand(top, Math.Max(bottom - top, MinMarkHeight));
 		_minimapSlider = frame.MinimapSlider;
@@ -1082,9 +1082,9 @@ public partial class OverviewRuler
 	/// </remarks>
 	private double GetMinimapScrollOffset(TextDocument document, double y, double height, bool isStart)
 	{
-		MinimapGeometry geometry = GetMinimapGeometry(height, document.LineCount);
+		MinimapRowPlan plan = GetMinimapRowPlan(height, document.LineCount);
 		double scrollRange = Math.Max(0.0, TextView.DocumentHeight - ViewportHeight);
-		double travel = geometry.ContentHeight - _minimapSlider.Height;
+		double travel = plan.ContentHeight - _minimapSlider.Height;
 		bool slides = travel > 0.0;
 
 		if (slides && !isStart && _dragGrabOffset is double grabOffset)
@@ -1097,7 +1097,7 @@ public partial class OverviewRuler
 			return TextView.ScrollOffset.Y;
 		}
 
-		int lineIndex = Math.Clamp(_surface.FirstLineIndex + (int)(y / geometry.RowsPerLine), 0, document.LineCount - 1);
+		int lineIndex = Math.Clamp(_surface.FirstLineIndex + (int)(y / plan.RowsPerLine), 0, document.LineCount - 1);
 		double offset = Math.Clamp(GetVisualTop(lineIndex + 1) - (ViewportHeight / 2.0), 0.0, scrollRange);
 
 		if (isStart)

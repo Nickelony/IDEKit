@@ -366,13 +366,13 @@ public sealed class MinimapSurface
 			return;
 		}
 
-		ReadOnlySpan<byte> cell = MinimapGlyphAtlas.GetCell(character);
+		ReadOnlySpan<byte> cell = MinimapGlyphCache.GetCell(character);
 
-		for (int row = 0; row < MinimapGlyphAtlas.CellRows; row++)
+		for (int row = 0; row < MinimapGlyphCache.CellRows; row++)
 		{
-			for (int column = 0; column < MinimapGlyphAtlas.CellColumns; column++)
+			for (int column = 0; column < MinimapGlyphCache.CellColumns; column++)
 			{
-				byte coverage = cell[(row * MinimapGlyphAtlas.CellColumns) + column];
+				byte coverage = cell[(row * MinimapGlyphCache.CellColumns) + column];
 
 				if (coverage == 0)
 					continue;

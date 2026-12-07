@@ -12,7 +12,7 @@ namespace Nickelony.CodeKit.Editor.Overview;
 /// </para>
 /// <para>The class is thread-safe, because the atlas never changes after its first use.</para>
 /// </remarks>
-internal static class MinimapGlyphAtlas
+internal static class MinimapGlyphCache
 {
 	/// <summary>The number of columns of the cell of a character.</summary>
 	internal const int CellColumns = 2;

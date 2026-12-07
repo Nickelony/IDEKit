@@ -88,7 +88,7 @@ public sealed class MinimapSurfaceTests
 
 		RenderText(surface, "H", colors);
 
-		ReadOnlySpan<byte> cell = MinimapGlyphAtlas.GetCell('H');
+		ReadOnlySpan<byte> cell = MinimapGlyphCache.GetCell('H');
 
 		for (int row = 0; row < 4; row++)
 		{
@@ -263,7 +263,7 @@ public sealed class MinimapSurfaceTests
 		Assert.AreEqual(24, surface.Width);
 		Assert.AreEqual(12, surface.Height);
 
-		ReadOnlySpan<byte> cell = MinimapGlyphAtlas.GetCell('H');
+		ReadOnlySpan<byte> cell = MinimapGlyphCache.GetCell('H');
 
 		for (int row = 0; row < 12; row++)
 		{
