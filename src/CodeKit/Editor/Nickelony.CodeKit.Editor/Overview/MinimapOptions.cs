@@ -17,6 +17,7 @@ public sealed record MinimapOptions
 	private int _maxColoredLines = 50_000;
 	private MinimapVisibilityMode _visibility = MinimapVisibilityMode.Automatic;
 	private MinimapSideMode _side = MinimapSideMode.Right;
+	private MinimapSizeMode _size = MinimapSizeMode.Proportional;
 
 	/// <summary>The options a minimap uses when a host sets none.</summary>
 	public static MinimapOptions Default { get; } = new();
@@ -95,6 +96,34 @@ public sealed record MinimapOptions
 				throw new ArgumentOutOfRangeException(nameof(Side), value, "The side is not defined.");
 
 			_side = value;
+		}
+	}
+
+	/// <summary>
+	/// How much of its height the minimap uses; <see cref="MinimapSizeMode.Proportional"/> (the default) keeps the size of
+	/// every line.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is no member of the enum.</exception>
+	/// <remarks>
+	/// <para>
+	/// <see cref="MinimapSizeMode.Fill"/> and <see cref="MinimapSizeMode.Fit"/> show a document taller than the minimap
+	/// whole, from its first line to its last, by painting every n-th line for the smallest n that fits, so the window
+	/// no longer scrolls and the slider travels the whole height.
+	/// </para>
+	/// <para>
+	/// <see cref="MinimapSizeMode.Fill"/> also stretches the lines of a document shorter than the minimap, by a whole
+	/// number of times that is at most four, so a short file does not shrink to a few lines at the top.
+	/// </para>
+	/// </remarks>
+	public MinimapSizeMode Size
+	{
+		get => _size;
+		init
+		{
+			if (!Enum.IsDefined(value))
+				throw new ArgumentOutOfRangeException(nameof(Size), value, "The size mode is not defined.");
+
+			_size = value;
 		}
 	}
 

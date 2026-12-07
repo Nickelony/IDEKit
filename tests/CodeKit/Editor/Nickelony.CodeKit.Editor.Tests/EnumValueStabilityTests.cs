@@ -58,6 +58,7 @@ public sealed class EnumValueStabilityTests
 	{
 		AssertPinnedValues((MinimapVisibilityMode.Automatic, 0), (MinimapVisibilityMode.Always, 1));
 		AssertPinnedValues((MinimapSideMode.Right, 0), (MinimapSideMode.Left, 1));
+		AssertPinnedValues((MinimapSizeMode.Proportional, 0), (MinimapSizeMode.Fill, 1), (MinimapSizeMode.Fit, 2));
 	}
 
 	[TestMethod]

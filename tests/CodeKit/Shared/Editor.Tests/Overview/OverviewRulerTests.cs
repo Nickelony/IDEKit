@@ -305,6 +305,88 @@ public sealed class OverviewRulerTests
 	public void ScrollToPoint_DraggingTheMinimapSliderThatRendersCharacters_ReachesTheEndOfALongDocument() =>
 		AssertSliderDragReachesTheEnd(new MinimapOptions { RenderCharacters = true });
 
+	[TestMethod]
+	public void ScrollToPoint_DraggingTheMinimapSliderUnderFill_ReachesTheEndOfALongDocument() =>
+		AssertSliderDragReachesTheEnd(new MinimapOptions { Size = MinimapSizeMode.Fill });
+
+	[TestMethod]
+	public void ScrollToPoint_DraggingTheMinimapSliderUnderFitOnTheLeft_ReachesTheEndOfALongDocument() =>
+		AssertSliderDragReachesTheEnd(new MinimapOptions { Size = MinimapSizeMode.Fit, Side = MinimapSideMode.Left });
+
+	[TestMethod]
+	public void ScrollToPoint_ClickingTheMinimapUnderFill_ScrollsToTheLineThatTheRowStandsFor()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(5000), static editor => editor.Width = 1600.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		TextView textView = editor.TextArea.TextView;
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true, MinimapOptions = new MinimapOptions { Size = MinimapSizeMode.Fill } };
+
+		ruler.BuildFrame(RulerHeight);
+
+		// The 5,000 lines fit 200 rows of two pixels, so a row stands for 25 lines and half of the ruler is the line 2,500.
+		double expected = Math.Clamp(
+			textView.GetVisualTopByDocumentLine(2501) - (ViewportHeightOf(editor) / 2.0),
+			0.0,
+			textView.DocumentHeight - ViewportHeightOf(editor)
+		);
+
+		ruler.ScrollToPoint(x: 10.0, y: RulerHeight / 2.0, height: RulerHeight, isStart: true);
+		ruler.EndDrag();
+		Settle(editor, hostWindow);
+
+		Assert.AreEqual(expected, textView.ScrollOffset.Y, textView.DefaultLineHeight * 26.0);
+	}
+
+	[TestMethod]
+	public void BuildFrame_UnderFillOrFit_FitsALongDocumentIntoTheHeightOfTheMinimap()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(5000), static editor => editor.Width = 1600.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+		OverviewBand proportional = ruler.BuildFrame(RulerHeight).MinimapSlider;
+
+		ScrollOffsetTo(editor, editor.TextArea.TextView.DocumentHeight);
+		Settle(editor, hostWindow);
+
+		foreach (MinimapSizeMode size in new[] { MinimapSizeMode.Fill, MinimapSizeMode.Fit })
+		{
+			ruler.MinimapOptions = new MinimapOptions { Size = size };
+
+			OverviewBand slider = ruler.BuildFrame(RulerHeight).MinimapSlider;
+
+			Assert.IsGreaterThan(slider.Height * 5.0, proportional.Height, $"{size}: a row stands for 25 lines, so the slider is far smaller.");
+			Assert.AreEqual(RulerHeight, slider.Bottom, 2.0, $"{size}: at the end of the document the slider is at the bottom of the whole minimap.");
+		}
+	}
+
+	[TestMethod]
+	public void BuildFrame_UnderFill_StretchesAShortDocumentAndFitKeepsItsSize()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 1600.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+		double Height(MinimapSizeMode size)
+		{
+			ruler.MinimapOptions = new MinimapOptions { Size = size };
+
+			return ruler.BuildFrame(RulerHeight).MinimapSlider.Height;
+		}
+
+		double proportional = Height(MinimapSizeMode.Proportional);
+
+		Assert.AreEqual(proportional, Height(MinimapSizeMode.Fit), 0.01, "Fit never makes a short document larger.");
+		Assert.AreEqual(proportional * 4.0, Height(MinimapSizeMode.Fill), 0.01, "Fill stretches by at most four.");
+	}
+
 	// A press on the slider, a move to the middle of its travel, a render, and a move to the bottom of the ruler.
 	private static void AssertSliderDragReachesTheEnd(MinimapOptions options)
 	{

@@ -102,6 +102,9 @@ public partial class OverviewRuler
 	// keeps its text.
 	private const double MaxMinimapShare = 0.25;
 
+	// The most that a minimap in Fill size stretches the lines of a short document, so a few lines do not become tall blocks.
+	private const int MaxLineStretch = 4;
+
 	// The fewest minimap pixels worth painting; a narrower share hides the minimap.
 	private const int MinMinimapWidth = 24;
 
@@ -814,6 +817,42 @@ public partial class OverviewRuler
 
 	private double GetVisualTop(int lineNumber) => TextView.GetVisualTopByDocumentLine(lineNumber);
 
+	/// <summary>
+	/// How a minimap maps the lines of the document to its rows: the lines one window line stands for, the stretch of its
+	/// lines, the window lines, the pixel rows of one document line and the pixel rows that the lines take together.
+	/// </summary>
+	private readonly record struct MinimapGeometry(int LineStep, int LineStretch, int WindowLineCount, double RowsPerLine, double ContentHeight);
+
+	/// <summary>Returns the geometry of the minimap for a ruler height and a document, which the size mode of its options decides.</summary>
+	private MinimapGeometry GetMinimapGeometry(double height, int lineCount)
+	{
+		int pitch = _minimapOptions.LinePitch;
+		int fitting = Math.Max(0, (int)(height / pitch));
+
+		int step = 1;
+		int stretch = 1;
+		int windowLineCount = fitting;
+
+		if (_minimapOptions.Size is not MinimapSizeMode.Proportional && fitting > 0 && lineCount > 0)
+		{
+			if (lineCount > fitting)
+			{
+				// Every n-th line, for the smallest n with which the whole document fits the height.
+				step = (lineCount + fitting - 1) / fitting;
+				windowLineCount = (lineCount + step - 1) / step;
+			}
+			else if (_minimapOptions.Size is MinimapSizeMode.Fill)
+			{
+				stretch = Math.Clamp(fitting / lineCount, 1, MaxLineStretch);
+				windowLineCount = fitting / stretch;
+			}
+		}
+
+		double rowsPerLine = (double)pitch * stretch / step;
+
+		return new MinimapGeometry(step, stretch, windowLineCount, rowsPerLine, ContentHeight: Math.Min(lineCount, (long)windowLineCount * step) * rowsPerLine);
+	}
+
 	private void ShapeMinimap(
 		RulerFrame frame,
 		TextDocument document,
@@ -824,14 +863,20 @@ public partial class OverviewRuler
 		double documentHeight
 	)
 	{
-		int lineHeight = _minimapOptions.LinePitch;
-		int windowLineCount = Math.Max(0, (int)(height / lineHeight));
+		MinimapGeometry geometry = GetMinimapGeometry(height, document.LineCount);
 
 		double scrollRange = documentHeight - viewportHeight;
 		double scrollFraction = scrollRange > 0.0 ? scrollOffset / scrollRange : 0.0;
 
-		_surface.Resize(windowLineCount);
-		_surface.ScrollTo(OverviewRulerOperations.GetMinimapFirstLineIndex(scrollFraction, document.LineCount, windowLineCount));
+		_surface.SetLayout(geometry.LineStep, geometry.LineStretch);
+		_surface.Resize(geometry.WindowLineCount);
+
+		// A window that stands for several lines in each of its lines shows the whole document, so it never scrolls.
+		_surface.ScrollTo(
+			geometry.LineStep > 1
+				? 0
+				: OverviewRulerOperations.GetMinimapFirstLineIndex(scrollFraction, document.LineCount, geometry.WindowLineCount)
+		);
 
 		frame.MinimapWidth = _minimapWidth;
 
@@ -844,8 +889,8 @@ public partial class OverviewRuler
 		int firstIndex = firstVisible.LineNumber - 1;
 		int lastIndex = (lastVisible?.LineNumber ?? document.LineCount) - 1;
 
-		double top = Math.Clamp((firstIndex - _surface.FirstLineIndex) * lineHeight, 0.0, height);
-		double bottom = Math.Clamp((lastIndex - _surface.FirstLineIndex + 1) * lineHeight, top, height);
+		double top = Math.Clamp((firstIndex - _surface.FirstLineIndex) * geometry.RowsPerLine, 0.0, height);
+		double bottom = Math.Clamp((lastIndex - _surface.FirstLineIndex + 1) * geometry.RowsPerLine, top, height);
 
 		frame.MinimapSlider = new OverviewBand(top, Math.Max(bottom - top, MinMarkHeight));
 		_minimapSlider = frame.MinimapSlider;
@@ -1025,19 +1070,16 @@ public partial class OverviewRuler
 	/// press elsewhere scrolls to the line under it.
 	/// </summary>
 	/// <remarks>
-	/// The slider travels the height of the minimap window less its own height while the scroll goes from the top to the
-	/// bottom, so the travel maps to the scroll fraction and a drag reaches the end of a document that is longer than the
-	/// window. The grab offset of the press keeps the slider under the pointer where the press found it.
+	/// The slider travels the height of the lines that the minimap paints, less its own height, while the scroll goes from
+	/// the top to the bottom, so the travel maps to the scroll fraction and a drag reaches the end of a document that is
+	/// longer than the window. The grab offset of the press keeps the slider under the pointer where the press found it.
 	/// </remarks>
 	private double GetMinimapScrollOffset(TextDocument document, double y, double height, bool isStart)
 	{
-		int lineHeight = _minimapOptions.LinePitch;
-		int windowLineCount = Math.Max(0, (int)(height / lineHeight));
+		MinimapGeometry geometry = GetMinimapGeometry(height, document.LineCount);
 		double scrollRange = Math.Max(0.0, TextView.DocumentHeight - ViewportHeight);
-		double travel = (windowLineCount * lineHeight) - _minimapSlider.Height;
-
-		// A document that fits the window shows every line, so the line under the pointer is enough.
-		bool slides = document.LineCount > windowLineCount && travel > 0.0;
+		double travel = geometry.ContentHeight - _minimapSlider.Height;
+		bool slides = travel > 0.0;
 
 		if (slides && !isStart && _dragGrabOffset is double grabOffset)
 			return Math.Clamp((y - grabOffset) / travel, 0.0, 1.0) * scrollRange;
@@ -1049,7 +1091,7 @@ public partial class OverviewRuler
 			return TextView.ScrollOffset.Y;
 		}
 
-		int lineIndex = Math.Clamp(_surface.FirstLineIndex + (int)(y / lineHeight), 0, document.LineCount - 1);
+		int lineIndex = Math.Clamp(_surface.FirstLineIndex + (int)(y / geometry.RowsPerLine), 0, document.LineCount - 1);
 		double offset = Math.Clamp(GetVisualTop(lineIndex + 1) - (ViewportHeight / 2.0), 0.0, scrollRange);
 
 		if (isStart)

@@ -133,6 +133,102 @@ public sealed class MinimapSurfaceTests
 	}
 
 	[TestMethod]
+	public void SetLayout_WithALineStep_PaintsTheFirstLineOfEachGroupAndFitsTheDocumentIntoTheWindow()
+	{
+		MinimapSurface surface = Create(4);
+
+		surface.SetLayout(lineStep: 3, lineStretch: 1);
+		RenderText(surface, "a\nbb\nccc\ndddd\neeeee\nffffff\nggggggg\nhhhhhhhh\niiiiiiiii\njjjjjjjjjj", colors: null);
+
+		Assert.AreEqual(3, surface.LineStep);
+		Assert.AreEqual(4, surface.PaintedLineCount);
+
+		// The window lines are the document lines 0, 3, 6 and 9, which are one, four, seven and ten characters long.
+		for (int window = 0; window < 4; window++)
+		{
+			int length = (window * 3) + 1;
+
+			Assert.AreNotEqual(0u, Pixel(surface, length - 1, window * 2), $"Line {window} paints its last character.");
+			Assert.AreEqual(0u, Pixel(surface, length, window * 2), $"Line {window} paints nothing after its text.");
+		}
+	}
+
+	[TestMethod]
+	public void SetLayout_WithALineStretch_TakesMoreRowsForEachLineAndTallerBlocks()
+	{
+		MinimapSurface surface = Create(2);
+
+		surface.SetLayout(lineStep: 1, lineStretch: 3);
+		RenderText(surface, "a\nb", colors: null);
+
+		Assert.AreEqual(6, surface.LinePitch);
+		Assert.AreEqual(12, surface.Height);
+
+		for (int row = 0; row < 5; row++)
+			Assert.AreNotEqual(0u, Pixel(surface, 0, row), $"Row {row} is part of the block.");
+
+		Assert.AreEqual(0u, Pixel(surface, 0, 5), "The last row of the line is its gap.");
+		Assert.AreNotEqual(0u, Pixel(surface, 0, 6), "The second line starts after six rows.");
+	}
+
+	[TestMethod]
+	public void SetLayout_WithRenderCharactersAndAStretch_RepeatsEachRowOfTheCell()
+	{
+		MinimapSurface surface = Create(1, new MinimapOptions { RenderCharacters = true });
+
+		surface.SetLayout(lineStep: 1, lineStretch: 2);
+		RenderText(surface, "H", colors: null);
+
+		Assert.AreEqual(8, surface.Height);
+
+		for (int row = 0; row < 8; row += 2)
+		{
+			Assert.AreEqual(Pixel(surface, 0, row), Pixel(surface, 0, row + 1));
+			Assert.AreEqual(Pixel(surface, 1, row), Pixel(surface, 1, row + 1));
+		}
+	}
+
+	[TestMethod]
+	public void SetLayout_Changed_MarksEveryRowAndAnEditRepaintsTheWindowLinesThatShowTheLine()
+	{
+		MinimapSurface surface = Create(3);
+
+		surface.SetLayout(lineStep: 2, lineStretch: 1);
+		RenderText(surface, "a\nb\nc\nd\ne", null);
+		surface.TakeDirtyRows();
+
+		Assert.AreEqual(3, surface.PaintedLineCount);
+
+		surface.InvalidateLines(1, 1);
+		RenderText(surface, "a\nb\nc\nd\ne", null);
+
+		Assert.AreEqual(3, surface.PaintedLineCount, "Line 1 is not the first line of a group, so no window line shows it.");
+
+		surface.InvalidateLines(2, 3);
+		RenderText(surface, "a\nb\nc\nd\ne", null);
+
+		Assert.AreEqual(4, surface.PaintedLineCount, "Line 2 is the first line of the second group.");
+		Assert.AreEqual((2, 2), surface.TakeDirtyRows());
+
+		surface.SetLayout(lineStep: 2, lineStretch: 1);
+
+		Assert.IsNull(surface.TakeDirtyRows(), "The same layout changes nothing.");
+
+		surface.SetLayout(lineStep: 1, lineStretch: 1);
+
+		Assert.AreEqual((0, surface.Height), surface.TakeDirtyRows());
+	}
+
+	[TestMethod]
+	public void SetLayout_BelowOne_Throws()
+	{
+		MinimapSurface surface = Create(1);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => surface.SetLayout(lineStep: 0, lineStretch: 1));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => surface.SetLayout(lineStep: 1, lineStretch: 0));
+	}
+
+	[TestMethod]
 	public void Render_PaintsEachRunInItsColorAndTheRestInThePlainColor()
 	{
 		MinimapSurface surface = Create(1);

@@ -227,6 +227,11 @@ editor on a click or a drag. The facts that the signatures do not show:
   one column, so it cannot put the minimap on one side of the text and the strip of marks on the other. With `Right`
   (the default) the minimap is at the left edge of the ruler and the strip at its right edge; with `Left` the strip is
   at the left edge and the minimap beside it, so the minimap is next to the text either way.
+- **`MinimapOptions.Size` decides how much of its height the minimap uses.** `Proportional` (the default) keeps the
+  size of every line, so a long document shows a window that scrolls. `Fill` and `Fit` show a long document whole, by
+  painting every n-th line for the smallest n that fits, so the window never scrolls and the slider travels the whole
+  height. A document shorter than the minimap keeps its size under `Fit`, and `Fill` stretches its lines by at most four.
+  A drag of the slider maps its travel to the scroll in every size mode.
 - **The minimap repaints only what changed.** `MinimapSurface` repaints only the lines that a scroll, an edit
   or a recolor touched. `MinimapOptions` bounds it: a document with more lines than `MaxColoredLines`
   paints in one color and never asks for colors.

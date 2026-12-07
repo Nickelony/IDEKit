@@ -29,6 +29,13 @@ public sealed class MinimapOptionsTests
 	}
 
 	[TestMethod]
+	public void Size_IsProportionalByDefault_AndAnUndefinedModeThrows()
+	{
+		Assert.AreEqual(MinimapSizeMode.Proportional, MinimapOptions.Default.Size);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new MinimapOptions { Size = (MinimapSizeMode)7 });
+	}
+
+	[TestMethod]
 	public void Visibility_AnUndefinedMode_Throws() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new MinimapOptions { Visibility = (MinimapVisibilityMode)7 });
 }

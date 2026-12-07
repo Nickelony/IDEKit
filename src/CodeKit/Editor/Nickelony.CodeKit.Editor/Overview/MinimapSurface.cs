@@ -15,7 +15,8 @@ namespace Nickelony.CodeKit.Editor.Overview;
 /// <para>
 /// A character paints as a block one pixel wide and one pixel shorter than <see cref="MinimapOptions.LineHeight"/>,
 /// or, with <see cref="MinimapOptions.RenderCharacters"/>, as its shape in a cell of two pixels by four, with the color
-/// of its token at the coverage of each pixel of the shape. White space paints nothing, a tab counts four columns,
+/// of its token at the coverage of each pixel of the shape. <see cref="SetLayout"/> lets a window line stand for several
+/// document lines, or stretches its rows. White space paints nothing, a tab counts four columns,
 /// and a character past <see cref="MinimapOptions.MaxColumns"/> is left out. A pixel is a <c>uint</c> of the layout
 /// <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel. The class is not thread-safe.
 /// </para>
@@ -31,6 +32,9 @@ public sealed class MinimapSurface
 
 	private int _dirtyFirstRow = int.MaxValue;
 	private int _dirtyLastRow = -1;
+
+	private int _lineStep = 1;
+	private int _lineStretch = 1;
 
 	/// <param name="options">The scale and the cost bounds of the minimap.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
@@ -49,8 +53,46 @@ public sealed class MinimapSurface
 	/// <summary>The height of the surface in pixels.</summary>
 	public int Height => WindowLineCount * LinePitch;
 
-	/// <summary>The pixel rows that one line of the window takes, which is <see cref="MinimapOptions.LinePitch"/>.</summary>
-	public int LinePitch => _options.LinePitch;
+	/// <summary>
+	/// The pixel rows that one line of the window takes, which is <see cref="MinimapOptions.LinePitch"/> times
+	/// <see cref="LineStretch"/>.
+	/// </summary>
+	public int LinePitch => _options.LinePitch * _lineStretch;
+
+	/// <summary>
+	/// The number of lines of the document that one line of the window stands for; the window paints the first line
+	/// of each group, so a value above one fits a long document into the window. Defaults to <c>1</c>.
+	/// </summary>
+	public int LineStep => _lineStep;
+
+	/// <summary>The number of times that the window stretches the lines it paints, vertically; defaults to <c>1</c>.</summary>
+	public int LineStretch => _lineStretch;
+
+	/// <summary>Sets how the lines of the document map to the lines of the window.</summary>
+	/// <param name="lineStep">How many lines of the document one line of the window stands for, at least one.</param>
+	/// <param name="lineStretch">How many times the lines are stretched vertically, at least one.</param>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="lineStep"/> or <paramref name="lineStretch"/> is less than one.</exception>
+	/// <remarks>
+	/// A change allocates the pixels of the surface again and marks every line, because the rows move. The window
+	/// line <c>k</c> shows the line <see cref="FirstLineIndex"/> plus <c>k</c> times <paramref name="lineStep"/>.
+	/// </remarks>
+	public void SetLayout(int lineStep, int lineStretch)
+	{
+		ArgumentOutOfRangeException.ThrowIfLessThan(lineStep, 1);
+		ArgumentOutOfRangeException.ThrowIfLessThan(lineStretch, 1);
+
+		if (lineStep == _lineStep && lineStretch == _lineStretch)
+			return;
+
+		_lineStep = lineStep;
+		_lineStretch = lineStretch;
+		_pixels = new uint[Width * Height];
+
+		InvalidateAll();
+
+		_dirtyFirstRow = 0;
+		_dirtyLastRow = Height - 1;
+	}
 
 	/// <summary>The number of lines the window holds.</summary>
 	public int WindowLineCount { get; private set; }
@@ -132,7 +174,8 @@ public sealed class MinimapSurface
 
 		FirstLineIndex = firstLineIndex;
 
-		if (Math.Abs(delta) >= WindowLineCount)
+		// A window that stands for several lines in each of its lines moves by whole groups, so its rows are painted again.
+		if (_lineStep != 1 || Math.Abs(delta) >= WindowLineCount)
 		{
 			InvalidateAll();
 			return;
@@ -188,11 +231,12 @@ public sealed class MinimapSurface
 	/// <param name="lastLineIndex">The zero-based index of the last line; lines outside the window are ignored.</param>
 	public void InvalidateLines(int firstLineIndex, int lastLineIndex)
 	{
-		int first = Math.Max(firstLineIndex, FirstLineIndex);
-		int last = Math.Min(lastLineIndex, FirstLineIndex + WindowLineCount - 1);
+		// The window line k shows the line FirstLineIndex + (k * LineStep), so only a line that is that one repaints it.
+		int first = firstLineIndex <= FirstLineIndex ? 0 : (firstLineIndex - FirstLineIndex + _lineStep - 1) / _lineStep;
+		int last = lastLineIndex < FirstLineIndex ? -1 : Math.Min(WindowLineCount - 1, (lastLineIndex - FirstLineIndex) / _lineStep);
 
-		for (int lineIndex = first; lineIndex <= last; lineIndex++)
-			MarkDirty(lineIndex - FirstLineIndex);
+		for (int windowLineIndex = first; windowLineIndex <= last; windowLineIndex++)
+			MarkDirty(windowLineIndex);
 	}
 
 	/// <summary>Marks every line of the window.</summary>
@@ -228,7 +272,7 @@ public sealed class MinimapSurface
 
 			_dirtyLines[windowLineIndex] = false;
 
-			PaintLine(documentLineCount, getLineText, colors: usableColors, lineIndex: FirstLineIndex + windowLineIndex, windowLineIndex);
+			PaintLine(documentLineCount, getLineText, colors: usableColors, lineIndex: FirstLineIndex + (windowLineIndex * _lineStep), windowLineIndex);
 		}
 	}
 
@@ -310,7 +354,7 @@ public sealed class MinimapSurface
 	{
 		if (!_options.RenderCharacters)
 		{
-			for (int row = 0; row < _options.LineHeight - 1; row++)
+			for (int row = 0; row < LinePitch - 1; row++)
 				_pixels[((firstRow + row) * Width) + x] = pixel;
 
 			return;
@@ -324,8 +368,13 @@ public sealed class MinimapSurface
 			{
 				byte coverage = cell[(row * MinimapGlyphAtlas.CellColumns) + column];
 
-				if (coverage > 0)
-					_pixels[((firstRow + row) * Width) + x + column] = WithCoverage(pixel, coverage);
+				if (coverage == 0)
+					continue;
+
+				uint tinted = WithCoverage(pixel, coverage);
+
+				for (int stretch = 0; stretch < _lineStretch; stretch++)
+					_pixels[((firstRow + (row * _lineStretch) + stretch) * Width) + x + column] = tinted;
 			}
 		}
 	}
