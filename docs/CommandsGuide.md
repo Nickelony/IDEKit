@@ -272,9 +272,9 @@ Console.WriteLine($"{keyResult.Outcome}: {keyResult.Message}");  // Unavailable:
 
 The check answers that question and no other:
 
-- A run that sends no arguments, or a JSON `null`, asks the check before the undo step opens, on the
-  dispatcher thread when the runner has one. A reason ends the run as `Unavailable` with no undo step and no
-  handler, and a check that throws ends it as `Failed`.
+- A run that sends no arguments, a JSON `null`, or `{}` for a command whose schema has no members, asks the check
+  before the undo step opens, on the dispatcher thread when the runner has one. A reason ends the run as
+  `Unavailable` with no undo step and no handler, and a check that throws ends it as `Failed`.
 - A run that sends arguments skips the check, and the handler decides, because only the handler can tell whether the
   arguments name something that exists.
 - `CommandRunner.CanRun(id)` is `true` when the catalog holds the command, a request without arguments binds and the
@@ -306,15 +306,22 @@ Console.WriteLine(runner.IsSupported("selection.expand")); // False for a langua
 Console.WriteLine(runner.CanRun("selection.expand"));      // False, so a key does not run it
 ```
 
-- A command with no support check is supported. `CommandRunner.IsSupported(id)` is `false` for an unsupported command and for
-  an id that the catalog lacks, and a check that throws counts as `true`, so the run starts and reports the fault.
-- `CanRun` is `false` for an unsupported command, and `GetUnavailableReason` names a sentence that says so, so a key that asks
-  `CanRun` does not consume the stroke. A run with no arguments ends as `Unavailable` with no undo step and no handler, as for
-  a reason, and a run that sends arguments skips the check, as it skips the availability check.
-- The check runs on the dispatcher thread and must stay cheap. The host calls `CommandRunner.RaiseCommandStateChanged` when
-  its answer changes, such as when another document comes to the front, and a surface hides or shows the item then, with no
-  rebuild. The [surfaces guide](CommandsSurfacesGuide.md#unsupported-commands-and-their-separators) says how a menu keeps its
-  separators.
+- A command with no support check is supported. `CommandRunner.IsSupported(id)` is `false` for an unsupported command
+  and for an id that the catalog lacks, and a check that throws counts as `true`, so the run starts and reports the
+  fault.
+- `CanRun` is `false` for an unsupported command, and `GetUnavailableReason` names a sentence that says so, so a key
+  that asks `CanRun` does not consume the stroke. A run with no arguments ends as `Unavailable` with no undo step and no
+  handler, as for a reason.
+- A request with no arguments, a JSON `null` and an empty object `{}` for a command whose schema has no members, such as
+  a command with no arguments or a preset, ask both checks. A request with real arguments skips them, and the handler
+  decides, so an empty object for a command with members is arguments.
+- `CommandRunner.GetAvailabilityState(id)` reads the support, `CanRun` and the reason in one pass, so a surface that
+  refreshes every command on each menu opening asks each host check once for each command and not once for each
+  question.
+- The check runs on the dispatcher thread and must stay cheap. The host calls `CommandRunner.RaiseCommandStateChanged`
+  when its answer changes, such as when another document comes to the front, and a surface hides or shows the item then,
+  with no rebuild. The [surfaces guide](CommandsSurfacesGuide.md#unsupported-commands-and-their-separators) says how a
+  menu keeps its separators.
 - A preset has the support check of its target.
 
 ### Reads are commands

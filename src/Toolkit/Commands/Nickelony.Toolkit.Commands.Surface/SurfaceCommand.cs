@@ -37,7 +37,9 @@ public sealed class SurfaceCommand : SurfaceEntry
 		ShortcutText = string.Empty;
 	}
 
-	/// <summary>Raised after the title, the shortcut, the support, the availability or the checked state changed.</summary>
+	/// <summary>
+	/// Raised after the title, the shortcut, the support, the availability or the checked state changed.
+	/// </summary>
 	/// <remarks>
 	/// It is raised once for each refresh that changed one of them, on the thread that refreshed, which for a state
 	/// notice is the thread of the dispatcher of the runner, or the thread that raised the notice when the runner has
@@ -82,13 +84,14 @@ public sealed class SurfaceCommand : SurfaceEntry
 	public string ShortcutText { get; private set; }
 
 	/// <summary>
-	/// Whether the current document or context can ever run the command, which is <see langword="true"/> unless the
-	/// descriptor declares a support check (<see cref="CommandDescriptor.WithSupport"/>) that says otherwise.
+	/// Whether the current document or context can ever run the command, which is <see langword="true"/>
+	/// unless the descriptor declares a support check (<see cref="CommandDescriptor.WithSupport"/>)
+	/// that says otherwise.
 	/// </summary>
 	/// <remarks>
-	/// A command that is not supported is hidden: <see cref="SurfaceEntry.IsVisible"/> is <see langword="false"/> for it, and
-	/// <see cref="IsEnabled"/> is too. A command that is supported but cannot start now stays visible and dimmed, with
-	/// <see cref="UnavailableReason"/>.
+	/// A command that is not supported is hidden: <see cref="SurfaceEntry.IsVisible"/> is <see langword="false"/>
+	/// for it, and <see cref="IsEnabled"/> is too. A command that is supported but cannot start now stays visible
+	/// and dimmed, with <see cref="UnavailableReason"/>.
 	/// </remarks>
 	public bool IsSupported { get; private set; } = true;
 
@@ -118,9 +121,12 @@ public sealed class SurfaceCommand : SurfaceEntry
 		string title = Normalize(hooks.GetTitle?.Invoke(_descriptor)) ?? ReadContextTitle(_descriptor) ?? _descriptor.Title ?? CommandId;
 		string shortcut = Normalize(hooks.GetShortcutText?.Invoke(_descriptor)) ?? string.Empty;
 
-		bool supported = _runner.IsSupported(CommandId);
-		bool enabled = _runner.CanRun(CommandId);
-		string? reason = _runner.GetUnavailableReason(CommandId);
+		// One reading, so a check of the host runs once for each refresh and not once for each question.
+		CommandAvailabilityState state = _runner.GetAvailabilityState(CommandId);
+
+		bool supported = state.IsSupported;
+		bool enabled = state.CanRun;
+		string? reason = state.UnavailableReason;
 		bool isChecked = IsCheckable && ReadChecked(_descriptor);
 
 		bool changed =

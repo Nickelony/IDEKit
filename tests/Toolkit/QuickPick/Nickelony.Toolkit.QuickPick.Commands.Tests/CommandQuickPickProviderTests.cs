@@ -316,6 +316,35 @@ public sealed partial class CommandQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetItemsAsync_AsksTheSupportCheckAndTheAvailabilityCheckOncePerCommand()
+	{
+		int supportChecks = 0;
+		int availabilityChecks = 0;
+
+		var catalog = new CommandCatalog([
+			TestCommands
+				.Simple("selection.expand", "Expand Selection")
+				.WithSupport(() =>
+				{
+					supportChecks++;
+					return true;
+				})
+				.WithAvailability(() =>
+				{
+					availabilityChecks++;
+					return "Nothing is selected.";
+				}),
+		]);
+
+		IReadOnlyList<QuickPickItem> items = await ListAsync(CreateProvider(catalog));
+
+		Assert.HasCount(1, items);
+		Assert.AreEqual("Nothing is selected.", items[0].Detail);
+		Assert.AreEqual(1, supportChecks);
+		Assert.AreEqual(1, availabilityChecks);
+	}
+
+	[TestMethod]
 	public async Task GetItemsAsync_APresetOfAnUnavailableTarget_IsDimmed()
 	{
 		CommandDescriptor target = TestCommands.NeedsArguments("rooms.rotate").WithAvailability(() => "No rooms are selected.");
@@ -392,7 +421,8 @@ public sealed partial class CommandQuickPickProviderTests
 
 		// A hook that ran after an await could run on a pool thread, where the controller does not expect it.
 		Assert.IsTrue(listing.IsCompletedSuccessfully);
-		Assert.AreSequenceEqual(["title", "shortcut", "availability", "category"], [.. calls]);
+		// The checks come first, so a command that is left out runs no hook.
+		Assert.AreSequenceEqual(["availability", "title", "shortcut", "category"], [.. calls]);
 
 		await listing;
 	}

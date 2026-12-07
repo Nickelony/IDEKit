@@ -10,13 +10,13 @@ namespace Nickelony.Toolkit.QuickPick.Commands;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The provider lists a command only when the user can run it from the palette:
-/// a request without arguments must bind (<see cref="CommandDescriptor.BindsWithoutArguments"/>), so a command
-/// that needs arguments stays out until a preset supplies them. Commands of kind <see cref="CommandKind.Query"/>
+/// The provider lists a command only when the user can run it from the palette: a request without arguments
+/// must bind (<see cref="CommandDescriptor.BindsWithoutArguments"/>), so a command that needs
+/// arguments stays out until a preset supplies them. Commands of kind <see cref="CommandKind.Query"/>
 /// stay out unless <see cref="CommandQuickPickOptions.IncludeQueries"/> is set. A command of kind
-/// <see cref="CommandKind.Interactive"/> is listed, because the user is present. A command whose availability check
-/// names a reason is listed dimmed, with the reason as the detail line, and cannot be accepted. A command that its context
-/// does not support at all (<see cref="CommandRunner.IsSupported"/>) stays out, as a menu hides it.
+/// <see cref="CommandKind.Interactive"/> is listed, because the user is present. A command whose availability
+/// check names a reason is listed dimmed, with the reason as the detail line, and cannot be accepted. A command
+/// that its context does not support at all (<see cref="CommandRunner.IsSupported"/>) stays out, as a menu hides it.
 /// </para>
 /// <para>
 /// The items are read again on every listing.
@@ -99,8 +99,15 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 
 		foreach (CommandDescriptor descriptor in descriptors)
 		{
-			if (descriptor.BindsWithoutArguments && (_options.IncludeQueries || descriptor.Kind != CommandKind.Query) && _runner.IsSupported(descriptor.Id))
-				items.Add(CreateItem(descriptor));
+			if (!descriptor.BindsWithoutArguments || (descriptor.Kind == CommandKind.Query && !_options.IncludeQueries))
+				continue;
+
+			// One reading for the support and the reason, so a check of the host runs once for each listing. A check that throws leaves the
+			// command supported and enabled, so accepting it runs it and the run reports the fault through CommandRunCompleted.
+			CommandAvailabilityState state = _runner.GetAvailabilityState(descriptor.Id);
+
+			if (state.IsSupported)
+				items.Add(CreateItem(descriptor, state.UnavailableReason));
 		}
 
 		var byLabel = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
@@ -141,7 +148,7 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 	private string? RunHook(Func<CommandDescriptor, string?>? hook, CommandDescriptor descriptor) =>
 		hook is null ? null : RunHook(() => hook(descriptor));
 
-	private QuickPickItem CreateItem(CommandDescriptor descriptor)
+	private QuickPickItem CreateItem(CommandDescriptor descriptor, string? unavailable)
 	{
 		string title = FirstText(
 			RunHook(_hooks.GetTitle, descriptor),
@@ -149,9 +156,6 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 		)!;
 
 		string? shortcut = RunHook(_hooks.GetShortcutText, descriptor);
-
-		// A check that throws leaves the command enabled, so accepting it runs it and the run reports the fault of the check through CommandRunCompleted.
-		string? unavailable = _runner.GetUnavailableReason(descriptor.Id);
 
 		return new QuickPickItem(descriptor.Id, title)
 		{

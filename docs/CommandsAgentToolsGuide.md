@@ -43,6 +43,11 @@ NotFound: No command has the id 'rooms.spin'. Use list_commands to find an id.
 Unavailable: No rooms are selected. Pass 'rooms' or select a room.
 ```
 
+A command that the current context [does not support](CommandsGuide.md#unsupported-commands-are-hidden) stays in
+`list_commands`, because the listing reads no host state. A run of it with no arguments, or with `{}` when the command
+takes no members, answers `Unavailable: 'Expand Selection' is not supported here.`, and a run with arguments skips the
+check, as it skips the availability check.
+
 An argument that the command lacks is named together with the arguments it takes, read from its `ParameterSchema`, and
 the .NET type of the host stays out of the answer. The names match without regard to case, as binding does. The bridge
 reads the top level only, so an unknown member of a nested record keeps the wording of the serializer, and so does the

@@ -154,13 +154,155 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
+	public async Task RunAsync_ARequestWithRealArguments_SkipsTheSupportCheckAndTheHandlerDecides()
+	{
+		int checks = 0;
+		int handlerRuns = 0;
+
+		CommandRunner runner = CreateRunner(
+			null,
+
+			Margin(() => null, () => handlerRuns++)
+				.WithSupport(() =>
+				{
+					checks++;
+					return false;
+				})
+		);
+
+		CommandRunResult result = await runner.RunAsync(TestCommands.Request("view.margin", """{"margin":9}"""));
+		CommandRunResult empty = await runner.RunAsync(TestCommands.Request("view.margin", "{}"));
+		CommandRunResult bare = await runner.RunAsync(TestCommands.Request("view.margin"));
+
+		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
+		Assert.AreEqual(CommandRunOutcome.Completed, empty.Outcome, "An empty object is arguments for a command whose schema has members.");
+		Assert.AreEqual(CommandRunOutcome.Unavailable, bare.Outcome);
+		Assert.AreEqual(2, handlerRuns);
+		Assert.AreEqual(1, checks, "Only the request with no arguments asks the check.");
+	}
+
+	[TestMethod]
+	public async Task RunAsync_AnEmptyObjectForACommandWithNoMembers_IsCheckedLikeARequestWithNoArguments()
+	{
+		int handlerRuns = 0;
+
+		CommandRunner runner = CreateRunner(
+			null,
+			Expand(() => false, () => handlerRuns++),
+			TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1)).WithAvailability(() => "Open a document first.")
+		);
+
+		CommandRunResult unsupported = await runner.RunAsync(TestCommands.Request("selection.expand", "{}"));
+		CommandRunResult unavailable = await runner.RunAsync(TestCommands.Request("view.reset", "{}"));
+
+		Assert.AreEqual(CommandRunOutcome.Unavailable, unsupported.Outcome);
+		Assert.AreEqual("'Expand Selection' is not supported here.", unsupported.Message);
+		Assert.AreEqual(CommandRunOutcome.Unavailable, unavailable.Outcome);
+		Assert.AreEqual("Open a document first.", unavailable.Message);
+		Assert.AreEqual(0, handlerRuns);
+	}
+
+	[TestMethod]
+	public async Task RunAsync_AnEmptyObjectForAPreset_IsCheckedAndAMemberStillFailsToBind()
+	{
+		CommandDescriptor target = TestCommands.Rotate(() => [1]).WithSupport(() => false);
+
+		CommandRunner runner = CreateRunner(
+			null,
+			CommandDescriptor.Preset("rooms.rotateClockwise", target, new TestCommands.RotateRoomsArguments(-1))
+		);
+
+		CommandRunResult empty = await runner.RunAsync(TestCommands.Request("rooms.rotateClockwise", "{}"));
+		CommandRunResult member = await runner.RunAsync(TestCommands.Request("rooms.rotateClockwise", """{"turns":1}"""));
+
+		Assert.AreEqual(CommandRunOutcome.Unavailable, empty.Outcome);
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, member.Outcome, "A preset takes no members, so a member is refused before any check.");
+	}
+
+	[TestMethod]
+	public void GetAvailabilityState_AgreesWithTheThreeQuestionsAndAsksEachCheckOnce()
+	{
+		int supportChecks = 0;
+		int availabilityChecks = 0;
+
+		CommandRunner runner = CreateRunner(
+			null,
+
+			Expand(() =>
+				{
+					supportChecks++;
+					return true;
+				})
+				.WithAvailability(() =>
+				{
+					availabilityChecks++;
+					return "Nothing is selected.";
+				})
+		);
+
+		CommandAvailabilityState state = runner.GetAvailabilityState("selection.expand");
+
+		Assert.IsTrue(state.IsSupported);
+		Assert.IsFalse(state.CanRun);
+		Assert.AreEqual("Nothing is selected.", state.UnavailableReason);
+		Assert.AreEqual(1, supportChecks);
+		Assert.AreEqual(1, availabilityChecks);
+		Assert.AreEqual(runner.IsSupported("selection.expand"), state.IsSupported);
+		Assert.AreEqual(runner.CanRun("selection.expand"), state.CanRun);
+		Assert.AreEqual(runner.GetUnavailableReason("selection.expand"), state.UnavailableReason);
+	}
+
+	[TestMethod]
+	public void GetAvailabilityState_AnUnsupportedCommandAsksNoAvailabilityCheck_AndAMissingOneIsNeitherSupportedNorRunnable()
+	{
+		int availabilityChecks = 0;
+
+		CommandRunner runner = CreateRunner(
+			null,
+
+			Expand(() => false)
+				.WithAvailability(() =>
+				{
+					availabilityChecks++;
+					return null;
+				})
+		);
+
+		CommandAvailabilityState unsupported = runner.GetAvailabilityState("selection.expand");
+		CommandAvailabilityState missing = runner.GetAvailabilityState("selection.missing");
+
+		Assert.IsFalse(unsupported.IsSupported);
+		Assert.IsFalse(unsupported.CanRun);
+		Assert.AreEqual("'Expand Selection' is not supported here.", unsupported.UnavailableReason);
+		Assert.AreEqual(0, availabilityChecks);
+		Assert.AreEqual(default, missing);
+		Assert.ThrowsExactly<ArgumentNullException>(() => runner.GetAvailabilityState(null!));
+	}
+
+	[TestMethod]
+	public void GetAvailabilityState_ACommandThatNeedsArguments_CannotRunWhateverItsChecksSay()
+	{
+		CommandRunner runner = CreateRunner(null, TestCommands.Rotate(() => [1]).WithSupport(() => true));
+
+		CommandAvailabilityState state = runner.GetAvailabilityState("rooms.rotate");
+
+		Assert.IsTrue(state.IsSupported);
+		Assert.IsFalse(state.CanRun);
+		Assert.IsNull(state.UnavailableReason);
+	}
+
+	[TestMethod]
 	public void WithSupport_NullCheck_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1)).WithSupport(null!));
 
 	[TestMethod]
 	public void WithSupport_ReturnsACopyThatKeepsEveryOtherMember_AndACopyWithoutItIsSupported()
 	{
-		CommandDescriptor original = TestCommands.Parameterless("view.reset", (_, _) => Task.FromResult(1)).WithTitle("Reset").WithMenuPlacement("View");
+		CommandDescriptor original = TestCommands
+			.Parameterless("view.reset", (_, _) => Task.FromResult(1))
+			.WithTitle("Reset")
+			.WithMenuPlacement("View");
+
 		CommandDescriptor withSupport = original.WithSupport(() => false);
 
 		Assert.IsTrue(original.IsSupported());
