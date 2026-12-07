@@ -36,6 +36,7 @@
 								Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}"
 								SelectionBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionBrush}}"
 								SelectionOpacity="1"
+								SelectionTextBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionForeground}}"
 								Visibility="Collapsed"
 							/>
 							<Canvas x:Name="PART_Canvas" Background="Transparent" ClipToBounds="True">
@@ -49,6 +50,7 @@
 									Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}"
 									SelectionBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionBrush}}"
 									SelectionOpacity="1"
+									SelectionTextBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionForeground}}"
 									Visibility="Collapsed"
 								/>
 								<Border

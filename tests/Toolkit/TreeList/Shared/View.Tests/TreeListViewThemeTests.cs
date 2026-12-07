@@ -167,6 +167,53 @@ public sealed class TreeListViewThemeTests
 		Assert.AreEqual(Color.FromRgb(0x00, 0x5A, 0x9E), ColorOf(host.View.FilterBox.FilterBox.BorderBrush));
 	}
 
+	[TestMethod]
+	public void TheSelectionForegroundKeyOfTheHost_ReachesTheRenameBoxAndTheFilterBox()
+	{
+		using ViewTestHost host = new(Tree());
+
+		TreeListView view = new(host.Controller);
+
+		view.Resources[TreeListResourceKeys.TreeListViewEditSelectionForeground] = new SolidColorBrush(Colors.Magenta);
+
+		using IDisposable scope = TestHost.Realize(view);
+
+		Assert.AreEqual(Colors.Magenta, ColorOf(SelectionForegroundOf(view.RenameBox.EditBox)));
+		Assert.AreEqual(Colors.Magenta, ColorOf(SelectionForegroundOf(view.FilterBox.FilterBox)));
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(view.RenameBox.EditBox.Foreground), "Only the selected text changes.");
+	}
+
+	[TestMethod]
+	public void WithoutAKeyOfTheHost_TheSelectedTextOfTheBoxesLooksAsItDidBeforeTheKeyExisted()
+	{
+		using ViewTestHost host = new(Tree());
+
+		TreeListView view = new(host.Controller);
+
+		using IDisposable scope = TestHost.Realize(view);
+
+		TextBox plain = new();
+
+		using IDisposable plainScope = TestHost.Realize(plain);
+
+		Assert.AreEqual(
+			SelectionForegroundOf(plain),
+			SelectionForegroundOf(view.RenameBox.EditBox),
+			"The rename box keeps the selection text of a plain text box."
+		);
+
+		Assert.AreEqual(SelectionForegroundOf(plain), SelectionForegroundOf(view.FilterBox.FilterBox));
+	}
+
+	private static Brush? SelectionForegroundOf(TextBox box)
+	{
+#if AVALONIA
+		return box.SelectionForegroundBrush;
+#else
+		return box.SelectionTextBrush;
+#endif // AVALONIA
+	}
+
 	private static Color ColorOf(Brush? brush)
 	{
 #if AVALONIA

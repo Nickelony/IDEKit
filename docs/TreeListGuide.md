@@ -301,6 +301,12 @@ shared source, so both answer the same way. The view is a lookless control that 
 - **A row shows no hover until a host sets its key.** `TreeListRowElementBackgroundHover` is a brush that the row paints
   over its background while the pointer is over it and it is not selected. It defaults to transparent, so the list looks as
   it did before the key existed, and a host that wants the hover sets a translucent brush in either engine.
+- **The selected text of the rename box and the filter box has a key.** `TreeListViewEditSelectionForeground` is the
+  color of the selected part of both boxes (`SelectionTextBrush` in WPF, `SelectionForegroundBrush` in Avalonia). No theme
+  defines it, so the selected text keeps the color of the box and the boxes look as they did before the key existed. A host
+  that maps an opaque selection color sets it to a color that reads on that selection, because the selected text would
+  otherwise vanish into it. WPF also has `TreeListViewEditSelectionBrush`, the translucent selection fill that the
+  default themes define.
 - **The drop indicator and the drag preview are the controls of the drag and drop package.** The view places a `DropLine`,
   a `DropHighlight` and a `DropHint` on its canvas, and `DragPreviewPresenter` shows a `DragPreview` that follows the
   pointer. Their keys are `DragAndDropResourceKeys`, so a host overrides them as the [theming guide](ThemingGuide.md) says,

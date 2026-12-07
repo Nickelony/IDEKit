@@ -139,6 +139,11 @@ public sealed partial class LooklessParityGuardTests
 		(
 			"Nickelony.Toolkit.TreeList: TreeListRowElementExpanderFontSize",
 			"The font size of the triangle that expands a row, which a host defines to size it apart from the row; without it the triangle follows the font size of the row, as it did before the key existed."
+		),
+
+		(
+			"Nickelony.Toolkit.TreeList: TreeListViewEditSelectionForeground",
+			"The color of the selected text of the rename box and the filter box, which a host defines when it maps an opaque selection color that the text would vanish into; without it the selected text keeps the color of the box, as it did before the key existed."
 		)
 	);
 

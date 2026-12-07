@@ -105,12 +105,14 @@
 			<Setter Property="Background" Value="{DynamicResource TreeListViewEditBackground}" />
 			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditForeground}" />
 			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrush}" />
+			<Setter Property="SelectionForegroundBrush" Value="{DynamicResource TreeListViewEditSelectionForeground}" />
 		</Style>
 
 		<Style Selector="^ /template/ :is(TextBox)#PART_FilterInput">
 			<Setter Property="Background" Value="{DynamicResource TreeListViewEditBackground}" />
 			<Setter Property="Foreground" Value="{DynamicResource TreeListViewEditForeground}" />
 			<Setter Property="BorderBrush" Value="{DynamicResource TreeListViewEditBorderBrush}" />
+			<Setter Property="SelectionForegroundBrush" Value="{DynamicResource TreeListViewEditSelectionForeground}" />
 		</Style>
 
 		<Style Selector="^ /template/ Border#PART_RenameMessageFrame">

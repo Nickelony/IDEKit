@@ -34,6 +34,17 @@ public static class TreeListResourceKeys
 	/// <summary>The text of the rename box and the filter box.</summary>
 	public static ResourceKey TreeListViewEditForeground { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditForeground));
 
+	/// <summary>
+	/// The text of the selected part of the rename box and the filter box; not defined by default, so the selected text
+	/// keeps its own color, as it did before the key existed.
+	/// </summary>
+	/// <remarks>
+	/// A host that maps an opaque color to the selection of its text boxes sets this key too, to a color that reads on it,
+	/// because the selected text would otherwise stay in the color of the box and vanish into the selection.
+	/// </remarks>
+	public static ResourceKey TreeListViewEditSelectionForeground { get; } =
+		Create(typeof(TreeListView), nameof(TreeListViewEditSelectionForeground));
+
 	/// <summary>The outline of the rename box and the filter box while they show no issue.</summary>
 	public static ResourceKey TreeListViewEditBorderBrush { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditBorderBrush));
 
