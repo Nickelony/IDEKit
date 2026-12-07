@@ -167,6 +167,7 @@ public sealed partial class FileNamePolicy
 		}
 	}
 
+	// ConfinedPathResolver and StateFileNameValidation keep a private copy of this pattern; StateFileNameValidationTests pins the three to equal text.
 	[GeneratedRegex(
 		@"^(CON|PRN|AUX|NUL|COM[0-9\u00B9\u00B2\u00B3]|LPT[0-9\u00B9\u00B2\u00B3]|CONIN\$|CONOUT\$)\s*(\..*)?$",
 		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant

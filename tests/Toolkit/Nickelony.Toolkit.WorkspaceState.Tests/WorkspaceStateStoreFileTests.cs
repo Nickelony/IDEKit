@@ -378,6 +378,10 @@ public sealed class WorkspaceStateStoreFileTests
 	[DataRow("COM1")]
 	[DataRow("lpt9.log")]
 	[DataRow("con .txt")]
+	[DataRow("CONIN$")]
+	[DataRow("conout$.log")]
+	[DataRow("COM\u00B9")]
+	[DataRow("lpt\u00B2.txt")]
 	public async Task AMember_WithAFileNameThatIsNoSingleName_Throws(string fileName)
 	{
 		using var temp = new TemporaryFolder();

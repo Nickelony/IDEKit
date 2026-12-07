@@ -125,6 +125,8 @@ public sealed class ArchiveExtractorTests
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	[DataRow("NUL")]
+	[DataRow("CON")]
+	[DataRow("Engine/aux.txt")]
 	public async Task ExtractAsync_OfADeviceNameOnWindows_ThrowsInvalidDataAndWritesNothing(string name)
 	{
 		using var temp = new TemporaryFolder();
@@ -133,6 +135,60 @@ public sealed class ArchiveExtractorTests
 		await Assert.ThrowsExactlyAsync<InvalidDataException>(() => ExtractAsync(Zip(("good.txt", "x"), (name, "evil")), target));
 
 		Assert.IsFalse(Directory.Exists(target));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("CON")]
+	[DataRow("aux.txt")]
+	[DataRow("COM1")]
+	[DataRow("LPT1.log")]
+	[DataRow("CON ")]
+	[DataRow("PRN.tar.gz")]
+	[DataRow("NUL")]
+	[DataRow("CONIN$")]
+	[DataRow("Engine/aux.txt")]
+	[DataRow("dir\\Com9")]
+	[DataRow("lpt1.log")]
+	[DataRow("NUL.tar.gz")]
+	[DataRow("aux.")]
+	[DataRow("a/CON/b.txt")]
+	public void ConfinedPathResolver_Resolve_OfADeviceNameInAnySegmentOnWindows_ThrowsInvalidData(string relativePath)
+	{
+		using var temp = new TemporaryFolder();
+
+		var exception = Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPathResolver.Resolve(temp.Path, relativePath));
+
+		StringAssert.Contains(exception.Message, relativePath);
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[DataRow("CONSOLE.txt")]
+	[DataRow("COM10")]
+	[DataRow("lpt.txt")]
+	[DataRow("nul_x")]
+	[DataRow("Engine/CONSOLE/a.txt")]
+	public void ConfinedPathResolver_Resolve_OfANameThatOnlyStartsLikeADevice_IsAccepted(string relativePath)
+	{
+		using var temp = new TemporaryFolder();
+
+		string resolved = ConfinedPathResolver.Resolve(temp.Path, relativePath);
+
+		Assert.IsTrue(resolved.StartsWith(temp.Path, StringComparison.OrdinalIgnoreCase));
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
+	[DataRow("CON")]
+	[DataRow("Engine/aux.txt")]
+	public void ConfinedPathResolver_Resolve_OfADeviceNameOffWindows_StaysInsideTheFolder(string relativePath)
+	{
+		using var temp = new TemporaryFolder();
+
+		string resolved = ConfinedPathResolver.Resolve(temp.Path, relativePath);
+
+		Assert.IsTrue(resolved.StartsWith(temp.Path, StringComparison.Ordinal));
 	}
 
 	[TestMethod]

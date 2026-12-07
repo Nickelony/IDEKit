@@ -24,10 +24,13 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
 
 - **Every path is resolved before anything is written.** `ConfinedPathResolver.Resolve` refuses an empty or blank name, a
   rooted path, on Windows a drive-relative path such as `C:rel` and a colon (an alternate data stream), a name that no path
-  can hold (a device name on Windows, a character that a path cannot contain), and on every system a path that climbs out
-  of the folder. It refuses each with an `InvalidDataException`, because an entry name is archive data and not an
-  argument; then an archive with one bad entry extracts nothing, and the folder is not even created. On Linux and macOS a
-  colon is an ordinary character of a name, and `a:b.txt` extracts as it is named.
+  can hold (a character that a path cannot contain, and on Windows a segment that is a device name, in any folder of the
+  path), and on every system a path that climbs out of the folder. It refuses each with an `InvalidDataException`, because
+  an entry name is archive data and not an argument; then an archive with one bad entry extracts nothing, and the folder is
+  not even created. On Linux and macOS a colon is an ordinary character of a name, and `a:b.txt` extracts as it is named.
+  A device name on Windows is `CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9`, `LPT0` to `LPT9`, their superscript forms,
+  `CONIN$` or `CONOUT$`, in any case, with spaces after it or with any extension (`aux.txt`, `PRN.tar.gz`, `CON `);
+  `CONSOLE.txt` and `COM10` are ordinary names.
   A host that unpacks another archive format resolves its entry paths with the same method.
 - **A file is published whole or not at all.** Each entry is staged beside its target and published by
   `AtomicFileWriter.WriteStreamAsync`, with the modification time of the entry, so a cancellation or a full disk leaves the

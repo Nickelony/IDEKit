@@ -12,6 +12,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.ArchiveExtraction\Nickelony.Toolkit.ArchiveExtraction.csproj" />
+		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.FileOperations\Nickelony.Toolkit.FileOperations.csproj" />
 		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.WorkspaceState\Nickelony.Toolkit.WorkspaceState.csproj" />
 	</ItemGroup>
 
