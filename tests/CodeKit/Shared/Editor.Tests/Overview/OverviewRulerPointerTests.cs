@@ -30,9 +30,6 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// </summary>
 [STATestClass]
 [DoNotParallelize]
-#if !AVALONIA
-[TestCategory(TestCategories.InteractiveWindow)]
-#endif
 public sealed class OverviewRulerPointerTests
 {
 	private const double RulerHeight = 400.0;
@@ -58,7 +55,11 @@ public sealed class OverviewRulerPointerTests
 
 	private static bool ShowsSlider(OverviewRuler ruler) => ruler.BuildFrame(RulerHeight).ShowsMinimapSlider;
 
+	// The WPF pointer reads the cursor of the desktop, so the test moves it and needs an interactive session.
 	[TestMethod]
+#if !AVALONIA
+	[TestCategory(TestCategories.InteractiveWindow)]
+#endif
 	public void PointerMoved_OverTheMinimap_ShowsTheSliderOfAMouseOverMinimap()
 	{
 		(OverviewRuler ruler, HostWindow window) = Show();
