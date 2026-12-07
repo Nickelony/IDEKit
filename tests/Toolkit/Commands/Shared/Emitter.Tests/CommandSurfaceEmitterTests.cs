@@ -126,6 +126,36 @@ public sealed class CommandSurfaceEmitterTests
 	}
 
 	[TestMethod]
+	public void CreateMenu_PutsTheItemsInThePlacementOrder_WithASeparatorBeforeASubmenuThatBeginsAGroup()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("edit.undo", "Undo").WithMenuPlacement("Edit"),
+			TestSurfaceCatalogs.Action("file.save", "Save").WithMenuPlacement("File", order: 1),
+			TestSurfaceCatalogs.Action("file.openRecent", "Reopen last").WithMenuPlacement("File/Recent", beginsGroup: true),
+			TestSurfaceCatalogs.Action("file.new", "New").WithMenuPlacement("File", order: -1),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Menu menu = CommandSurfaceEmitter.CreateMenu(surface);
+
+		// File holds the lowest order of the catalog, so it comes before Edit.
+		var file = (MenuItem)menu.Items[0]!;
+
+		object?[] fileChildren = [.. ChildrenOf(file)];
+
+		Assert.AreEqual("File", HeaderOf(file));
+		Assert.AreEqual("Edit", HeaderOf((MenuItem)menu.Items[1]!));
+
+		Assert.HasCount(4, fileChildren);
+		Assert.AreEqual("New", HeaderOf((MenuItem)fileChildren[0]!));
+		Assert.IsInstanceOfType<Separator>(fileChildren[1]);
+		Assert.AreEqual("Recent", HeaderOf((MenuItem)fileChildren[2]!));
+		Assert.AreEqual("Save", HeaderOf((MenuItem)fileChildren[3]!));
+		Assert.HasCount(1, ChildrenOf((MenuItem)fileChildren[2]!).ToArray(), "The separator stays out of the submenu.");
+	}
+
+	[TestMethod]
 	public void CreateMenu_AnItemBindsToTheCommandOfTheSurface()
 	{
 		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create([])));

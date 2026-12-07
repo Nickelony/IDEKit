@@ -9,8 +9,10 @@ namespace Nickelony.Toolkit.Commands.Surface;
 /// <remarks>
 /// <para>
 /// The surface is a model with no UI framework: the WPF and Avalonia emitters turn it into controls.
-/// It reads the runner's catalog, so a menu lists exactly what the runner runs. A command is listed in the order
-/// the catalog names it, and a menu or a toolbar takes its place in the order the catalog first names it.
+/// It reads the runner's catalog, so a menu lists exactly what the runner runs. A menu or a toolbar lists its commands
+/// by <see cref="CommandPlacement.Order"/>, lowest first, and the commands of the same order in the order the catalog names
+/// them. A submenu and a top-level menu stand where the lowest order of the commands they hold puts them, and a tie keeps the
+/// order in which the catalog first names them.
 /// </para>
 /// <para>
 /// The surface refreshes the state of its commands when the runner raises
@@ -92,7 +94,10 @@ public sealed class CommandSurface : IDisposable
 	/// </remarks>
 	public event EventHandler? Rebuilt;
 
-	/// <summary>The top-level menus, in the order the catalog first names them.</summary>
+	/// <summary>
+	/// The top-level menus, by the lowest <see cref="CommandPlacement.Order"/> of the commands they hold, and in the order the
+	/// catalog first names them for the same order.
+	/// </summary>
 	public IReadOnlyList<SurfaceMenu> Menus { get; private set; } = [];
 
 	/// <summary>The toolbars, in the order the catalog first names them.</summary>
@@ -446,8 +451,8 @@ public sealed class CommandSurface : IDisposable
 
 		List<MenuNode> toolbarOrder = [];
 
-		// The commands of a toolbar in the order of the catalog, which their placement order then arranges.
-		var toolbarCommands = new Dictionary<string, List<(int Order, bool BeginsGroup, SurfaceCommand Command)>>(StringComparer.Ordinal);
+		// The nodes arrange what they collect by placement order, and the sequence number keeps the order of the catalog for the same order.
+		var sequence = 0;
 
 		foreach (CommandDescriptor descriptor in _runner.Catalog.Descriptors)
 		{
@@ -464,7 +469,7 @@ public sealed class CommandSurface : IDisposable
 					node = node.GetOrAddSubmenu(path, name);
 				}
 
-				node.Add(menuPlacement.BeginsGroup, Create(descriptor, menuPlacement));
+				node.Add(menuPlacement, sequence++, Create(descriptor, menuPlacement));
 			}
 
 			CommandPlacement? toolbarPlacement = descriptor.ToolbarPlacement;
@@ -476,20 +481,13 @@ public sealed class CommandSurface : IDisposable
 					toolbar = new MenuNode(toolbarPlacement.Container, toolbarPlacement.Container);
 					toolbars[toolbarPlacement.Container] = toolbar;
 					toolbarOrder.Add(toolbar);
-					toolbarCommands[toolbarPlacement.Container] = [];
 				}
 
-				toolbarCommands[toolbarPlacement.Container].Add((toolbarPlacement.Order, toolbarPlacement.BeginsGroup, Create(descriptor, toolbarPlacement)));
+				toolbar.Add(toolbarPlacement, sequence++, Create(descriptor, toolbarPlacement));
 			}
 		}
 
-		// The sort is stable, so commands of the same order keep the catalog order, and the order of the menus is never touched.
-		foreach (MenuNode toolbar in toolbarOrder)
-		{
-			foreach ((_, bool beginsGroup, SurfaceCommand command) in toolbarCommands[toolbar.Name].OrderBy(item => item.Order))
-				toolbar.Add(beginsGroup, command);
-		}
-
+		// A separator that a top-level menu would begin has no place in the menu bar, so only the menus are kept.
 		Menus = [.. menus.ToEntries(_hooks).OfType<SurfaceMenu>()];
 		Toolbars = [.. toolbarOrder.Select(toolbar => new SurfaceToolbar(toolbar.Name, toolbar.ToEntries(_hooks)))];
 
@@ -513,14 +511,21 @@ public sealed class CommandSurface : IDisposable
 	}
 
 	// A menu is collected as a tree of nodes while the catalog is read, and turned into the immutable entries once the tree is complete.
-	private sealed class MenuNode(string path, string name)
+	private sealed class MenuNode(string path, string name) : MenuItem
 	{
 		private readonly Dictionary<string, MenuNode> _submenus = new(StringComparer.Ordinal);
 
-		// The items are entries, or nodes that become submenus.
-		private readonly List<object> _items = [];
+		private readonly List<MenuItem> _items = [];
 
 		internal string Name { get; } = name;
+
+		// A submenu stands where its lowest order puts it, and among the same order where its first command stands in the catalog.
+		internal override int Order => _items.Min(item => item.Order);
+		internal override int Sequence => _items.Min(item => item.Sequence);
+
+		// The separator comes before a submenu whose first command asks for one, and only that command: a nested submenu that begins a
+		// group has its separator in this one, and it does not travel further up.
+		internal override bool BeginsGroup => Arrange().FirstOrDefault() is PlacedEntry { BeginsGroup: true };
 
 		internal MenuNode GetOrAddSubmenu(string submenuPath, string submenuName)
 		{
@@ -535,21 +540,45 @@ public sealed class CommandSurface : IDisposable
 			return node;
 		}
 
-		internal void Add(bool beginsGroup, SurfaceEntry entry)
-		{
-			if (beginsGroup && _items.Count > 0)
-				_items.Add(new SurfaceSeparator());
+		internal void Add(CommandPlacement placement, int sequence, SurfaceEntry entry) => _items.Add(new PlacedEntry(placement, sequence, entry));
 
-			_items.Add(entry);
+		internal List<SurfaceEntry> ToEntries(CommandSurfaceHooks hooks)
+		{
+			var entries = new List<SurfaceEntry>();
+
+			foreach (MenuItem item in Arrange())
+			{
+				if (item.BeginsGroup && entries.Count > 0)
+					entries.Add(new SurfaceSeparator());
+
+				entries.Add(item is MenuNode node ? node.ToMenu(hooks) : ((PlacedEntry)item).Entry);
+			}
+
+			return entries;
 		}
 
-		internal List<SurfaceEntry> ToEntries(CommandSurfaceHooks hooks) =>
-			[.. _items.Select(item => item is MenuNode node ? node.ToMenu(hooks) : (SurfaceEntry)item)];
+		private IEnumerable<MenuItem> Arrange() => _items.OrderBy(item => item.Order).ThenBy(item => item.Sequence);
 
 		private SurfaceMenu ToMenu(CommandSurfaceHooks hooks)
 		{
 			string title = hooks.GetMenuTitle?.Invoke(path) is { Length: > 0 } translated ? translated : Name;
 			return new SurfaceMenu(path, title, accessKey: hooks.GetMenuAccessKey?.Invoke(path), entries: ToEntries(hooks));
 		}
+	}
+
+	// What a node holds: a command with its placement, or a submenu.
+	private abstract class MenuItem
+	{
+		internal abstract int Order { get; }
+		internal abstract int Sequence { get; }
+		internal abstract bool BeginsGroup { get; }
+	}
+
+	private sealed class PlacedEntry(CommandPlacement placement, int sequence, SurfaceEntry entry) : MenuItem
+	{
+		internal override int Order => placement.Order;
+		internal override int Sequence { get; } = sequence;
+		internal override bool BeginsGroup => placement.BeginsGroup;
+		internal SurfaceEntry Entry { get; } = entry;
 	}
 }

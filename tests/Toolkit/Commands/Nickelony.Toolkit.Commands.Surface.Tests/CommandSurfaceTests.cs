@@ -76,8 +76,167 @@ public sealed class CommandSurfaceTests
 		// The toolbar puts Back and Forward first and Zoom last, and the commands of the order 0 keep their catalog order between them.
 		Assert.AreSequenceEqual(["nav.back", "nav.forward", "file.save", "edit.undo", "view.zoom"], Describe(surface.Toolbars.Single().Entries));
 
-		// The menu is the catalog order, whatever the toolbar does.
+		// The menu sets no order of its own, so it is the catalog order, whatever the toolbar does.
 		Assert.AreSequenceEqual(["file.save", "edit.undo", "nav.back", "nav.forward", "view.zoom"], Describe(surface.Menus.Single().Entries));
+	}
+
+	[TestMethod]
+	public void Menus_FollowThePlacementOrder_AndKeepTheCatalogOrderForTheSameOrder()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("File", order: -1),
+			TestSurfaceCatalogs.Action("c", "C").WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("d", "D").WithMenuPlacement("File", order: 5),
+			TestSurfaceCatalogs.Action("e", "E").WithMenuPlacement("File", order: -1),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Assert.AreSequenceEqual(["b", "e", "a", "c", "d"], Describe(surface.Menus.Single().Entries));
+	}
+
+	[TestMethod]
+	public void Menus_ACatalogThatSetsNoOrder_KeepsTheOrderOfTheCatalogWithEachSubmenuWhereItsFirstCommandIs()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("x", "X").WithMenuPlacement("File/Recent"),
+			TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("File", beginsGroup: true),
+			TestSurfaceCatalogs.Action("e", "E").WithMenuPlacement("Edit"),
+			TestSurfaceCatalogs.Action("y", "Y").WithMenuPlacement("File/Recent/Deep"),
+			TestSurfaceCatalogs.Action("c", "C").WithMenuPlacement("File"),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Assert.AreSequenceEqual(["File", "Edit"], surface.Menus.Select(menu => menu.Title));
+		Assert.AreSequenceEqual(["a", "File/Recent>", "-", "b", "c"], Describe(surface.Menus[0].Entries));
+		Assert.AreSequenceEqual(["x", "File/Recent/Deep>"], Describe(((SurfaceMenu)surface.Menus[0].Entries[1]).Entries));
+	}
+
+	[TestMethod]
+	public void Menus_ASubmenuStandsWhereTheLowestOrderOfItsCommandsAtAnyDepthPutsIt()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("File", order: 2),
+			TestSurfaceCatalogs.Action("s", "S").WithMenuPlacement("File/Sub", order: 1),
+			TestSurfaceCatalogs.Action("d", "D").WithMenuPlacement("File/Sub/Deep", order: -3),
+			TestSurfaceCatalogs.Action("o", "O").WithMenuPlacement("File/Other", order: -3),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		// Sub holds a command of the order -3 two levels down, and ties with Other, which the catalog names later, so Sub comes first.
+		Assert.AreSequenceEqual(["File/Sub>", "File/Other>", "a", "b"], Describe(surface.Menus.Single().Entries));
+
+		// Deep holds the lowest order of Sub, so it comes before the command of the order 1.
+		Assert.AreSequenceEqual(["File/Sub/Deep>", "s"], Describe(((SurfaceMenu)surface.Menus.Single().Entries[0]).Entries));
+	}
+
+	[TestMethod]
+	public void Menus_ATopLevelMenuStandsWhereTheLowestOrderOfItsCommandsPutsIt_AndATieKeepsTheCatalogOrder()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("e", "E").WithMenuPlacement("Edit"),
+			TestSurfaceCatalogs.Action("f", "F").WithMenuPlacement("File", order: 4),
+			TestSurfaceCatalogs.Action("g", "G").WithMenuPlacement("File", order: -2),
+			TestSurfaceCatalogs.Action("h", "H").WithMenuPlacement("Help", order: -2),
+			TestSurfaceCatalogs.Action("v", "V").WithMenuPlacement("View"),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Assert.AreSequenceEqual(["File", "Help", "Edit", "View"], surface.Menus.Select(menu => menu.Title));
+		Assert.AreSequenceEqual(["g", "f"], Describe(surface.Menus[0].Entries));
+	}
+
+	[TestMethod]
+	public void Menus_ASubmenuWhoseFirstCommandBeginsAGroup_GetsASeparatorBeforeItInItsParent_AndNoneInside()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("s", "S").WithMenuPlacement("File/Sub", beginsGroup: true),
+			TestSurfaceCatalogs.Action("t", "T").WithMenuPlacement("File/Sub"),
+			TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("File"),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Assert.AreSequenceEqual(["a", "-", "File/Sub>", "b"], Describe(surface.Menus.Single().Entries));
+		Assert.AreSequenceEqual(["s", "t"], Describe(((SurfaceMenu)surface.Menus.Single().Entries[2]).Entries));
+	}
+
+	[TestMethod]
+	public void Menus_ASubmenuThatBeginsAGroupButIsTheFirstItem_GetsNoSeparator()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("File", order: 3),
+			TestSurfaceCatalogs.Action("s", "S").WithMenuPlacement("File/Sub", beginsGroup: true),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Assert.AreSequenceEqual(["File/Sub>", "a"], Describe(surface.Menus.Single().Entries));
+	}
+
+	[TestMethod]
+	public void Menus_TheFirstCommandOfASubmenuIsTheOneAfterItsOwnSort()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("File", order: -5),
+			TestSurfaceCatalogs.Action("t", "T").WithMenuPlacement("File/Quiet"),
+			TestSurfaceCatalogs.Action("s", "S").WithMenuPlacement("File/Quiet", beginsGroup: true, order: 1),
+			TestSurfaceCatalogs.Action("u", "U").WithMenuPlacement("File/Loud"),
+			TestSurfaceCatalogs.Action("v", "V").WithMenuPlacement("File/Loud", beginsGroup: true, order: -1),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		// Quiet opens with T, which begins no group, and Loud opens with V, which does, though the catalog names U first.
+		Assert.AreSequenceEqual(["a", "-", "File/Loud>", "File/Quiet>"], Describe(surface.Menus.Single().Entries));
+
+		var loud = (SurfaceMenu)surface.Menus.Single().Entries[2];
+		var quiet = (SurfaceMenu)surface.Menus.Single().Entries[3];
+
+		Assert.AreSequenceEqual(["v", "u"], Describe(loud.Entries));
+		Assert.AreSequenceEqual(["t", "-", "s"], Describe(quiet.Entries));
+	}
+
+	[TestMethod]
+	public void Menus_TheSeparatorOfANestedSubmenu_StopsInItsParentAndDoesNotReachTheGrandparent()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("p", "P").WithMenuPlacement("File/Sub"),
+			TestSurfaceCatalogs.Action("d", "D").WithMenuPlacement("File/Sub/Deep", beginsGroup: true),
+			TestSurfaceCatalogs.Action("o", "O").WithMenuPlacement("File/Other"),
+			TestSurfaceCatalogs.Action("q", "Q").WithMenuPlacement("File/Other/Deep", beginsGroup: true, order: -1),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+		IReadOnlyList<SurfaceEntry> file = surface.Menus.Single().Entries;
+
+		// Other opens with its nested submenu, so neither of them gets a separator in File, though the command inside begins a group.
+		Assert.AreSequenceEqual(["File/Other>", "a", "File/Sub>"], Describe(file));
+		Assert.AreSequenceEqual(["File/Other/Deep>", "o"], Describe(((SurfaceMenu)file[0]).Entries));
+		Assert.AreSequenceEqual(["p", "-", "File/Sub/Deep>"], Describe(((SurfaceMenu)file[2]).Entries));
+	}
+
+	[TestMethod]
+	public void Menus_ASeparatorOfACommandComesWhereTheCommandLands_UnlessItLandsFirst()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("b", "B").WithMenuPlacement("File", beginsGroup: true, order: 1),
+			TestSurfaceCatalogs.Action("c", "C").WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("d", "D").WithMenuPlacement("File", beginsGroup: true, order: -1),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+
+		Assert.AreSequenceEqual(["d", "a", "c", "-", "b"], Describe(surface.Menus.Single().Entries));
 	}
 
 	[TestMethod]

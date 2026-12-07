@@ -59,6 +59,7 @@ Console.WriteLine(item.IsEnabled); // True
 - **A command that its context never supports is hidden.** `SurfaceCommand.IsSupported` and `SurfaceEntry.IsVisible` say what shows, with the separators and the submenus that it leaves with nothing; `SurfaceEntry.VisibilityChanged` tells an emitter, so a change of support needs no rebuild. A command that is only unavailable for now stays visible and dimmed, and a toolbar whose commands are all hidden has `SurfaceToolbar.IsVisible` `false`.
 - **A catalog that changes** implements `INotifyingCommandCatalog`, as `MutableCommandCatalog` does; the surface then rebuilds and raises `Rebuilt`.
 - **A context menu is built from ids.** `CommandSurface.CreateContextMenu` takes the commands, separators and submenus a host names for the moment the menu opens, and keeps the state of each command current until the menu is disposed.
+- **A menu follows the order of its placements.** `WithMenuPlacement` and `WithToolbarPlacement` take an `order`, lowest first, and commands of the same order keep the catalog order, so a catalog that sets none is unchanged. A submenu stands by the lowest order of the commands it holds, and a submenu whose first command begins a group gets a separator before it in its parent.
 - **A command that needs arguments cannot be placed**, because a menu item sends none; a preset of it can.
 
 The [menus, presets and dynamic commands](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsSurfacesGuide.md#menus-and-toolbars) page owns the rules.

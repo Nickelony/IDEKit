@@ -575,15 +575,22 @@ public sealed class CommandDescriptor
 	/// such as <c>File</c> or <c>File/Recent</c>. The menus appear in the order the catalog first names them.
 	/// </param>
 	/// <param name="beginsGroup">
-	/// Whether a separator comes before the command, unless the command is the first one of its menu.
+	/// Whether a separator comes before the command, unless the command is the first one of its menu. When the command is the
+	/// first of a submenu, the separator comes before the submenu in its parent instead, unless the submenu is the first
+	/// item there.
+	/// </param>
+	/// <param name="order">
+	/// Where the menu puts the command among its items, lowest first, apart from the order of a toolbar; defaults to <c>0</c>.
+	/// Commands with the same order keep the order of the catalog, so a negative value puts a command before the others. A
+	/// submenu stands where the lowest order of the commands it holds puts it.
 	/// </param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="menu"/> is not a path, or the command needs arguments, because a menu item sends none.
 	/// </exception>
-	public CommandDescriptor WithMenuPlacement(string menu, bool beginsGroup = false)
+	public CommandDescriptor WithMenuPlacement(string menu, bool beginsGroup = false, int order = 0)
 	{
-		var placement = new CommandPlacement(menu, beginsGroup, isPath: true);
+		var placement = new CommandPlacement(menu, beginsGroup, isPath: true, order);
 		ValidateBindsWithoutArguments();
 
 		return Copy(GetSurface() with { MenuPlacement = placement });
@@ -598,7 +605,7 @@ public sealed class CommandDescriptor
 	/// Whether a separator comes before the command, unless the command is the first one of its toolbar.
 	/// </param>
 	/// <param name="order">
-	/// Where the toolbar puts the command among its buttons, lowest first, apart from the order of the menus; defaults to <c>0</c>.
+	/// Where the toolbar puts the command among its buttons, lowest first, apart from the order of a menu; defaults to <c>0</c>.
 	/// Commands with the same order keep the order of the catalog, so a negative value puts a command before the others.
 	/// </param>
 	/// <returns>The copy.</returns>
