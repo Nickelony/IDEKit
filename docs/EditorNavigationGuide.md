@@ -241,7 +241,10 @@ editor on a click or a drag. The facts that the signatures do not show:
   fraction, and the press keeps the grab offset, so the slider stays under the pointer as the minimap window moves in
   a document whose lines all have the height of one row. With wrapped or folded lines the slider can drift from the
   pointer during the drag, because the scroll counts pixels and the slider counts lines, but the drag still reaches
-  both ends. A press outside the slider scrolls to the line under the pointer, and the drag goes on from there.
+  both ends. A press outside the slider follows Visual Studio Code: a proportional minimap scrolls to the line under the
+  pointer and starts no drag, because its window moves with the scroll and the slider would land away from the pointer,
+  and a minimap that fills or fits shows the whole document, so the press starts a drag as if it had hit the center
+  of the slider.
 - **A narrow editor shrinks the minimap.** The minimap takes at most a quarter of the width that the editor
   and the ruler share, so it paints fewer columns of each line in a narrow editor group, and it hides when too
   few are left. `MinimapOptions.Visibility` set to `Always` keeps it at 24 pixels, or at what the editor can spare, whatever

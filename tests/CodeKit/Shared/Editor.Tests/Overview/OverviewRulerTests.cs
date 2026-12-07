@@ -302,7 +302,7 @@ public sealed class OverviewRulerTests
 		AssertSliderDragReachesTheEnd(new MinimapOptions { RenderCharacters = true });
 
 	[TestMethod]
-	public void ScrollToPoint_PressingOutsideTheSliderThenDragging_JumpsToTheLineAndKeepsTheSliderUnderThePointer()
+	public void ScrollToPoint_PressingOutsideTheSliderOfAProportionalMinimap_ScrollsToTheLineAndStartsNoDrag()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(5000), static editor => editor.Width = 1600.0);
 		using HostWindow _ = hostWindow;
@@ -312,38 +312,67 @@ public sealed class OverviewRulerTests
 		TextView textView = editor.TextArea.TextView;
 		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
 		OverviewBand slider = ruler.BuildFrame(RulerHeight).MinimapSlider;
+		double pressY = 200.0;
+
+		Assert.IsGreaterThan(slider.Bottom, pressY, "The press is below the slider.");
+
+		// The window is at the top, so the row at 200 shows the line 101.
+		double expected = Math.Clamp(
+			textView.GetVisualTopByDocumentLine(101) - (ViewportHeightOf(editor) / 2.0),
+			0.0,
+			textView.DocumentHeight - ViewportHeightOf(editor)
+		);
+
+		ruler.ScrollToPoint(x: 4.0, y: pressY, height: RulerHeight, isStart: true);
+		Settle(editor, hostWindow);
+
+		Assert.AreEqual(expected, textView.ScrollOffset.Y, 1.0, "A press outside the slider reveals the line under the pointer.");
+		Assert.IsFalse(ruler.IsDragging, "It starts no drag, because the window moved and the slider is not under the pointer.");
+
+		double revealed = textView.ScrollOffset.Y;
+
+		ruler.BuildFrame(RulerHeight);
+		ruler.ScrollToPoint(x: 4.0, y: 350.0, height: RulerHeight, isStart: false);
+		ruler.ScrollToPoint(x: 300.0, y: RulerHeight, height: RulerHeight, isStart: false);
+		ruler.EndDrag();
+		Settle(editor, hostWindow);
+
+		Assert.AreEqual(revealed, textView.ScrollOffset.Y, 1.0, "The moves that follow the press scroll nothing.");
+	}
+
+	[TestMethod]
+	public void ScrollToPoint_PressingOutsideTheSliderUnderFill_StartsADragFromTheCenterOfTheSlider()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(5000), static editor => editor.Width = 1600.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		TextView textView = editor.TextArea.TextView;
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true, MinimapOptions = new MinimapOptions { Size = MinimapSizeMode.Fill } };
+		OverviewBand slider = ruler.BuildFrame(RulerHeight).MinimapSlider;
 		double scrollRange = textView.DocumentHeight - ViewportHeightOf(editor);
 		double travel = RulerHeight - slider.Height;
-		double pressY = 200.0;
+		double pressY = 100.0;
 
 		Assert.IsGreaterThan(slider.Bottom, pressY, "The press is below the slider.");
 
 		ruler.ScrollToPoint(x: 4.0, y: pressY, height: RulerHeight, isStart: true);
 		Settle(editor, hostWindow);
 
-		double jumped = textView.ScrollOffset.Y;
-
-		Assert.IsGreaterThan(0.0, jumped, "A press outside the slider scrolls to the line under the pointer.");
-		Assert.IsLessThan(scrollRange / 2.0, jumped);
-
-		// The jump set the grab offset, so a move that stays where the press was keeps the scroll, and a move of 40 units goes 40 units of travel.
-		ruler.BuildFrame(RulerHeight);
-		ruler.ScrollToPoint(x: 4.0, y: pressY, height: RulerHeight, isStart: false);
-		Settle(editor, hostWindow);
-
-		Assert.AreEqual(jumped, textView.ScrollOffset.Y, scrollRange * 0.01, "The slider stays under the pointer after the jump.");
+		Assert.IsTrue(ruler.IsDragging, "A press outside the slider of a minimap that shows the whole document starts a drag.");
+		Assert.AreEqual((pressY - (slider.Height / 2.0)) / travel * scrollRange, textView.ScrollOffset.Y, scrollRange * 0.01, "The slider is centered on the pointer.");
 
 		ruler.ScrollToPoint(x: 4.0, y: pressY + 40.0, height: RulerHeight, isStart: false);
 		Settle(editor, hostWindow);
 
-		Assert.AreEqual(jumped + (40.0 / travel * scrollRange), textView.ScrollOffset.Y, scrollRange * 0.015);
+		Assert.AreEqual((pressY + 40.0 - (slider.Height / 2.0)) / travel * scrollRange, textView.ScrollOffset.Y, scrollRange * 0.01, "A move of 40 units is 40 units of travel.");
 
-		// The grab offset keeps the slider's place relative to the pointer, so the end of the document is a pointer that has moved the rest of the travel, past the bottom of the ruler.
-		ruler.ScrollToPoint(x: 4.0, y: 2000.0, height: RulerHeight, isStart: false);
+		ruler.ScrollToPoint(x: 4.0, y: RulerHeight, height: RulerHeight, isStart: false);
 		ruler.EndDrag();
 		Settle(editor, hostWindow);
 
-		Assert.AreEqual(scrollRange, textView.ScrollOffset.Y, 1.0);
+		Assert.AreEqual(scrollRange, textView.ScrollOffset.Y, 1.0, "The bottom of the ruler is the end of the document.");
 	}
 
 	[TestMethod]

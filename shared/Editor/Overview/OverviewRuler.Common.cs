@@ -168,6 +168,9 @@ public partial class OverviewRuler
 	// The distance from the top of the minimap slider to the pointer while a drag runs, kept from the press.
 	private double? _dragGrabOffset;
 
+	// Whether a press on the minimap only scrolled to a line and starts no drag, so the moves that follow scroll nothing until the release.
+	private bool _isRevealOnly;
+
 	// Whether the pointer is over the minimap, which a minimap that shows its slider only then reads.
 	private bool _isPointerOverMinimap;
 
@@ -1048,7 +1051,7 @@ public partial class OverviewRuler
 
 		double offset;
 
-		if (MinimapVisible && (x < _minimapWidth || _dragGrabOffset is not null))
+		if (MinimapVisible && (isStart ? x < _minimapWidth : _dragGrabOffset is not null || _isRevealOnly))
 		{
 			offset = GetMinimapScrollOffset(textView.Document, y, height, isStart);
 		}
@@ -1065,41 +1068,57 @@ public partial class OverviewRuler
 		ScrollOffsetRestorer.Restore(_editor, textView.ScrollOffset.X, offset);
 	}
 
-	/// <summary>
-	/// Returns the scroll offset that a press or a drag on the minimap asks for: the slider follows the pointer, and a
-	/// press elsewhere scrolls to the line under it.
-	/// </summary>
+	/// <summary>Returns the scroll offset that a press or a move of a drag that started on the minimap asks for.</summary>
 	/// <remarks>
-	/// The slider travels the height of the lines that the minimap paints, less its own height, while the scroll goes from
-	/// the top to the bottom, so the travel maps to the scroll fraction and a drag reaches the end of a document that is
-	/// longer than the window. The grab offset of the press keeps the slider under the pointer where the press found it,
-	/// while every line has the height of one row; with wrapped or folded lines the slider counts lines and the scroll
-	/// counts pixels, so the slider can drift from the pointer, and the drag still reaches both ends.
+	/// <para>
+	/// A press on the slider keeps the scroll and keeps the grab offset, and a move maps the pointer to the scroll through
+	/// the travel of the slider: the height of the lines that the minimap paints, less the slider, goes from the top to the
+	/// bottom of the document, so a drag reaches both ends of a document that is longer than the window.
+	/// </para>
+	/// <para>
+	/// A press elsewhere follows Visual Studio Code. A proportional minimap scrolls to the line under the pointer and
+	/// starts no drag, because its window moves with the scroll and the slider would land away from the pointer. A minimap
+	/// that fills or fits shows the whole document, so the press starts a drag as if it had hit the center of the slider.
+	/// </para>
+	/// <para>
+	/// The slider stays under the pointer while every line has the height of one row; with wrapped or folded lines the
+	/// slider counts lines and the scroll counts pixels, so it can drift from the pointer, and the drag still reaches both ends.
+	/// </para>
 	/// </remarks>
 	private double GetMinimapScrollOffset(TextDocument document, double y, double height, bool isStart)
 	{
 		MinimapRowPlan plan = GetMinimapRowPlan(height, document.LineCount);
 		double scrollRange = Math.Max(0.0, TextView.DocumentHeight - ViewportHeight);
 		double travel = plan.ContentHeight - _minimapSlider.Height;
-		bool slides = travel > 0.0;
 
-		if (slides && !isStart && _dragGrabOffset is double grabOffset)
-			return Math.Clamp((y - grabOffset) / travel, 0.0, 1.0) * scrollRange;
+		if (!isStart)
+		{
+			return _dragGrabOffset is double grab && travel > 0.0
+				? Math.Clamp((y - grab) / travel, 0.0, 1.0) * scrollRange
+				: TextView.ScrollOffset.Y;
+		}
 
-		if (slides && isStart && y >= _minimapSlider.Top && y <= _minimapSlider.Bottom)
+		if (y >= _minimapSlider.Top && y <= _minimapSlider.Bottom)
 		{
 			_dragGrabOffset = y - _minimapSlider.Top;
 
 			return TextView.ScrollOffset.Y;
 		}
 
+		if (_minimapOptions.Size is not MinimapSizeMode.Proportional && travel > 0.0)
+		{
+			_dragGrabOffset = _minimapSlider.Height / 2.0;
+
+			return Math.Clamp((y - _dragGrabOffset.Value) / travel, 0.0, 1.0) * scrollRange;
+		}
+
 		int lineIndex = Math.Clamp(_surface.FirstLineIndex + (int)(y / plan.RowsPerLine), 0, document.LineCount - 1);
-		double offset = Math.Clamp(GetVisualTop(lineIndex + 1) - (ViewportHeight / 2.0), 0.0, scrollRange);
 
-		if (isStart)
-			_dragGrabOffset = slides && scrollRange > 0.0 ? y - (offset / scrollRange * travel) : 0.0;
+		// A press that only reveals a line starts no drag; a document that fits the minimap has nothing to drag.
+		_isRevealOnly = _minimapOptions.Size is MinimapSizeMode.Proportional;
+		_dragGrabOffset = _isRevealOnly ? null : 0.0;
 
-		return offset;
+		return Math.Clamp(GetVisualTop(lineIndex + 1) - (ViewportHeight / 2.0), 0.0, scrollRange);
 	}
 
 	/// <summary>Tells the ruler where the pointer is, so a minimap that shows its slider on mouse over follows it.</summary>
@@ -1126,6 +1145,7 @@ public partial class OverviewRuler
 	internal void EndDrag()
 	{
 		_dragGrabOffset = null;
+		_isRevealOnly = false;
 
 		// A slider that shows on mouse over leaves with the end of the drag, unless the pointer is still over the minimap.
 		if (_minimapOptions.SliderVisibility is MinimapSliderVisibilityMode.MouseOver)
