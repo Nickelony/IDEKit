@@ -13,7 +13,7 @@ typing, a replacement from the store and a command sit in one order.
 
 ```csharp
 var histories = new DocumentHistoryTracker(coordinator);
-UndoHistory explorer = histories.Tracker.CreateHistory("explorer");
+UndoHistory explorer = histories.UndoTracker.CreateHistory("explorer");
 
 // Once the view is attached to its document:
 var recorder = new EditorUndoRecorder(view, histories);
