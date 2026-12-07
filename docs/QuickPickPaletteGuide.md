@@ -58,6 +58,8 @@ its keys gives the provider a second `CommandRunner` over a narrower catalog.
   recently run commands come first and the others follow by title.
 - **A command whose [availability check](CommandsGuide.md#availability) names a reason is listed dimmed.** The
   reason is the detail line, and the controller never accepts a dimmed item.
+- **A command that its context [does not support](CommandsGuide.md#unsupported-commands-are-hidden) is left out.** The
+  menus hide it too, and the next listing brings it back when the context supports it.
 - **Accepting starts the command and does not wait for it.** The controller has closed the palette when it
   calls `AcceptAsync`. The provider starts the command with `CommandRunner.Start` and returns a completed
   task, because a command of kind `Interactive` can wait for the user, and the controller accepts nothing

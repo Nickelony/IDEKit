@@ -282,6 +282,41 @@ The check answers that question and no other:
 - A preset has the check of its target.
 - A key press and a palette listing ask the check, so the check must read state and do no work.
 
+### Unsupported commands are hidden
+
+A command is in one of three states for a surface, as in Visual Studio Code, where a `when` clause hides a command that
+the current document can never run:
+
+| State | Meaning | Menu and toolbar | Palette | Key |
+| --- | --- | --- | --- | --- |
+| Available | A run with no arguments can start now. | Enabled. | Listed. | Runs. |
+| Unavailable for now | Nothing is selected, nothing is left to undo. `WithAvailability` names the reason. | Shown dimmed, with the reason. | Listed dimmed. | Not consumed. |
+| Unsupported | The document or context can never run it, such as Expand Selection for a language with no selection-range provider. `WithSupport` says so. | Hidden. | Left out. | Not consumed. |
+
+`WithSupport` takes a function that answers `true` while the context can run the command at all:
+
+```csharp
+CommandDescriptor expand = CommandDescriptor
+    .CreateWithoutResult("selection.expand", CommandKind.Action, (context, cancellationToken) => Task.CompletedTask)
+    .WithTitle("Expand Selection")
+    .WithMenuPlacement("Selection")
+    .WithSupport(() => activeLanguage.HasSelectionRanges);
+
+Console.WriteLine(runner.IsSupported("selection.expand")); // False for a language with none
+Console.WriteLine(runner.CanRun("selection.expand"));      // False, so a key does not run it
+```
+
+- A command with no support check is supported. `CommandRunner.IsSupported(id)` is `false` for an unsupported command and for
+  an id that the catalog lacks, and a check that throws counts as `true`, so the run starts and reports the fault.
+- `CanRun` is `false` for an unsupported command, and `GetUnavailableReason` names a sentence that says so, so a key that asks
+  `CanRun` does not consume the stroke. A run with no arguments ends as `Unavailable` with no undo step and no handler, as for
+  a reason, and a run that sends arguments skips the check, as it skips the availability check.
+- The check runs on the dispatcher thread and must stay cheap. The host calls `CommandRunner.RaiseCommandStateChanged` when
+  its answer changes, such as when another document comes to the front, and a surface hides or shows the item then, with no
+  rebuild. The [surfaces guide](CommandsSurfacesGuide.md#unsupported-commands-and-their-separators) says how a menu keeps its
+  separators.
+- A preset has the support check of its target.
+
 ### Reads are commands
 
 A command of kind `Query` reads state and changes nothing. The rooms, the sectors and the objects that an
@@ -302,8 +337,9 @@ the request named, which for a preset is the preset, and it disposes the group i
 of one run is:
 
 1. The runner binds the arguments. A run that cannot bind, or whose command is missing, ends here and opens no step.
-2. A request without arguments asks the [availability check](#availability). A reason ends the run as `Unavailable`, and
-   a check that throws ends it as `Failed`. Neither opens a step.
+2. A request without arguments asks the [support check](#unsupported-commands-are-hidden) and then the
+   [availability check](#availability). An unsupported command or a reason ends the run as `Unavailable`, and a check that
+   throws ends it as `Failed`. None opens a step.
 3. `BeginUndoGroup` opens the step, for an `Action` or `Interactive` command. A function that returns `null` opts the command
    out, and a function that throws ends the run as `Failed` before the handler starts.
 4. The handler runs.

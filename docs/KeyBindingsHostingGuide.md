@@ -267,6 +267,9 @@ this:
 - A stroke bound to a command whose [availability check](CommandsGuide.md#availability) names a reason is not
   consumed either. The command declares the check once on its descriptor, and the key, the menu and the
   palette read the same answer.
+- A stroke bound to a command that its context does not support ([`WithSupport`](CommandsGuide.md#unsupported-commands-are-hidden))
+  is not consumed either, because `runner.CanRun` is `false` for it, as for a dimmed one. The menus hide that command and the
+  key does not run it.
 - A key press appears in `CommandRunCompleted` with the same request as a run from a script or an agent.
 
 `KeyStrokeDispatchOutcome.Dispatched` says that the dispatcher handed the command to `RunCommand`, and not how
