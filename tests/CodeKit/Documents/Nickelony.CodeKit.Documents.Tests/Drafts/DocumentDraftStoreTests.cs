@@ -318,6 +318,74 @@ public sealed class DocumentDraftStoreTests
 		Assert.AreEqual(uri.ToString(), draft.DocumentUri.ToString());
 	}
 
+	[TestMethod]
+	public async Task WriteAsync_AfterReadAll_RemovesTheEarlierNamedDraftOfAnotherSpellingOfTheDocument()
+	{
+		using var temp = new TemporaryFolder();
+		string folder = temp.GetFilePath("drafts");
+		var caseInsensitive = new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive } };
+		var drafts = new DocumentDraftStore(new OptionsReader(caseInsensitive), folder);
+
+		DocumentUri earlier = TestDocumentUris.Of(temp.GetFilePath("NOTES.TXT"));
+		DocumentUri restored = TestDocumentUris.Of(temp.GetFilePath("notes.txt"));
+
+		await WriteEarlierVersionDraftAsync(temp, folder, earlier, "typed before the upgrade");
+
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+
+		await WriteDraftFileAsync(drafts, restored, "typed after the upgrade", TestContext.CancellationToken);
+
+		Assert.IsFalse(File.Exists(Path.Combine(folder, LegacyFileName(earlier))));
+
+		DocumentDraft draft = (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single();
+
+		Assert.AreEqual("typed after the upgrade", draft.Content);
+		Assert.AreEqual(restored.ToString(), draft.DocumentUri.ToString());
+		Assert.HasCount(1, Directory.EnumerateFiles(folder).ToList());
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_AfterReadAll_LeavesNoEarlierNamedDraftOfAnotherSpellingToReturn()
+	{
+		using var temp = new TemporaryFolder();
+		string folder = temp.GetFilePath("drafts");
+		var caseInsensitive = new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive } };
+		var drafts = new DocumentDraftStore(new OptionsReader(caseInsensitive), folder);
+
+		DocumentUri earlier = TestDocumentUris.Of(temp.GetFilePath("NOTES.TXT"));
+		DocumentUri restored = TestDocumentUris.Of(temp.GetFilePath("notes.txt"));
+
+		await WriteEarlierVersionDraftAsync(temp, folder, earlier, "typed before the upgrade");
+
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+
+		await WriteDraftFileAsync(drafts, restored, "typed after the upgrade", TestContext.CancellationToken);
+
+		DocumentDraftResult deleted = await drafts.DeleteAsync(restored, TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentDraftOutcome.Deleted, deleted.Outcome);
+		Assert.IsEmpty(Directory.EnumerateFiles(folder));
+		Assert.IsEmpty((await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+	}
+
+	[TestMethod]
+	public async Task DeleteAsync_AfterReadAllWithoutAWrite_RemovesTheEarlierNamedDraftOfAnotherSpelling()
+	{
+		using var temp = new TemporaryFolder();
+		string folder = temp.GetFilePath("drafts");
+		var caseInsensitive = new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive } };
+		var drafts = new DocumentDraftStore(new OptionsReader(caseInsensitive), folder);
+
+		await WriteEarlierVersionDraftAsync(temp, folder, TestDocumentUris.Of(temp.GetFilePath("NOTES.TXT")), "typed before the upgrade");
+
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+
+		DocumentDraftResult deleted = await drafts.DeleteAsync(TestDocumentUris.Of(temp.GetFilePath("notes.txt")), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentDraftOutcome.Deleted, deleted.Outcome);
+		Assert.IsEmpty(Directory.EnumerateFiles(folder));
+	}
+
 	// Writes the draft the way an earlier version named it: for a hash of the URI text as given.
 	private async Task WriteEarlierVersionDraftAsync(TemporaryFolder temp, string folder, DocumentUri uri, string text)
 	{

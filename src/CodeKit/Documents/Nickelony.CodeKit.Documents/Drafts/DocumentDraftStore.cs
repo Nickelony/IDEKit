@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -42,6 +43,13 @@ namespace Nickelony.CodeKit.Documents.Drafts;
 /// a draft of one document, <see cref="ReadAllAsync"/> returns only the one under the current name.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// A write or a delete also removes the earlier-named drafts of every other spelling of the document that the last
+/// <see cref="ReadAllAsync"/> found, so a host that restores such a draft under another spelling of its document and
+/// writes it leaves no stale draft to return after the document is saved and its draft deleted.
+/// </description>
+/// </item>
 /// </list>
 /// The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#drafts">document store concurrency guide</see>
@@ -57,6 +65,10 @@ public sealed class DocumentDraftStore
 	private readonly DocumentIdentityPolicy _identityPolicy;
 	private readonly string _folderPath;
 	private readonly AtomicFileWriter _writer;
+
+	// The earlier-named files that the last read found, by identity key: the spellings of one document that differ from the
+	// one a write or a delete names. Only an earlier version writes such a file, so the entries only shrink after a read.
+	private readonly ConcurrentDictionary<string, string[]> _earlierNamedPaths = new(StringComparer.Ordinal);
 
 	/// <summary>
 	/// Creates a store that keeps the drafts of the documents of a reader in the folder at <paramref name="folderPath"/>.
@@ -131,7 +143,10 @@ public sealed class DocumentDraftStore
 			.ConfigureAwait(false);
 
 		if (written.Outcome == AtomicWriteOutcome.Written)
+		{
 			RemoveLegacyDraft(snapshot.DocumentUri);
+			RemoveRememberedDrafts(snapshot.DocumentUri);
+		}
 
 		return written.Outcome switch
 		{
@@ -156,6 +171,8 @@ public sealed class DocumentDraftStore
 	/// The returned task may complete synchronously, so a caller assumes neither a completed task nor a run off the
 	/// calling thread. The draft that goes is the one of every spelling of the URI that the identity policy treats
 	/// as the same document, and the one that an earlier version wrote for the URI as given, under its earlier name.
+	/// So do the earlier-named drafts of every other spelling of the document that the last
+	/// <see cref="ReadAllAsync"/> found, so none comes back from a later read.
 	/// </remarks>
 	public Task<DocumentDraftResult> DeleteAsync(DocumentUri documentUri, CancellationToken cancellationToken = default)
 	{
@@ -168,6 +185,8 @@ public sealed class DocumentDraftStore
 		{
 			File.Delete(GetDraftPath(documentUri));
 			File.Delete(GetLegacyDraftPath(documentUri));
+
+			RemoveRememberedDrafts(documentUri);
 
 			return Task.FromResult(new DocumentDraftResult(DocumentDraftOutcome.Deleted));
 		}
@@ -195,7 +214,7 @@ public sealed class DocumentDraftStore
 		if (!Directory.Exists(_folderPath))
 			return new DocumentDraftReadResult([], []);
 
-		List<(DocumentDraft Draft, bool IsCurrentName)> read = [];
+		List<(DocumentDraft Draft, string Path, bool IsCurrentName)> read = [];
 		List<string> unreadable = [];
 		DocumentOperationFailure? failure = null;
 
@@ -215,6 +234,7 @@ public sealed class DocumentDraftStore
 		}
 
 		unreadable.Sort(StringComparer.Ordinal);
+		RememberEarlierNamedPaths(read);
 
 		// A draft that an earlier version wrote stays until a write or a delete replaces it, so a document that was edited
 		// after the upgrade has two files, and only the one under the current name holds its newer text.
@@ -229,7 +249,7 @@ public sealed class DocumentDraftStore
 	}
 
 	private async Task ReadFolderAsync(
-		List<(DocumentDraft Draft, bool IsCurrentName)> read,
+		List<(DocumentDraft Draft, string Path, bool IsCurrentName)> read,
 		List<string> unreadable,
 		CancellationToken cancellationToken
 	)
@@ -248,7 +268,7 @@ public sealed class DocumentDraftStore
 
 			bool isCurrentName = string.Equals(Path.GetFileName(path), GetDraftFileName(draft.DocumentUri), StringComparison.OrdinalIgnoreCase);
 
-			read.Add((draft, isCurrentName));
+			read.Add((draft, path, isCurrentName));
 		}
 	}
 
@@ -327,6 +347,46 @@ public sealed class DocumentDraftStore
 			File.Delete(legacyPath);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
+	}
+
+	// Replaces what the store remembers with the earlier-named files of the read, by the identity key of their document.
+	private void RememberEarlierNamedPaths(List<(DocumentDraft Draft, string Path, bool IsCurrentName)> read)
+	{
+		Dictionary<string, string[]> found = read
+			.Where(static entry => !entry.IsCurrentName)
+			.GroupBy(entry => GetIdentityKey(entry.Draft), StringComparer.Ordinal)
+			.ToDictionary(static group => group.Key, static group => group.Select(static entry => entry.Path).ToArray(), StringComparer.Ordinal);
+
+		foreach (string key in _earlierNamedPaths.Keys)
+		{
+			if (!found.ContainsKey(key))
+				_earlierNamedPaths.TryRemove(key, out _);
+		}
+
+		foreach ((string key, string[] paths) in found)
+			_earlierNamedPaths[key] = paths;
+	}
+
+	// TryRemove hands the files to one caller, so a write and a delete that run together do not both act. As after a write, a
+	// failure to remove one leaves a harmless duplicate: a listing returns the draft under the current name instead of it.
+	private void RemoveRememberedDrafts(DocumentUri documentUri)
+	{
+		if (!_earlierNamedPaths.TryRemove(_identityPolicy.GetIdentityKey(documentUri), out string[]? paths))
+			return;
+
+		string currentPath = GetDraftPath(documentUri);
+
+		foreach (string path in paths)
+		{
+			if (string.Equals(path, currentPath, StringComparison.OrdinalIgnoreCase))
+				continue;
+
+			try
+			{
+				File.Delete(path);
+			}
+			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
+		}
 	}
 
 	// A permission failure reads as AccessDenied, like every other path of the store; anything else keeps the operation's code.
