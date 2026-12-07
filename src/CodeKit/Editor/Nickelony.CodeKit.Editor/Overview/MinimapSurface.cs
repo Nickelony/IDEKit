@@ -15,9 +15,9 @@ namespace Nickelony.CodeKit.Editor.Overview;
 /// <para>
 /// A character paints as a block one pixel wide and one pixel shorter than <see cref="MinimapOptions.LineHeight"/>,
 /// or, with <see cref="MinimapOptions.RenderCharacters"/>, as its shape in a cell of two pixels by four, with the color
-/// of its token at the coverage of each pixel of the shape, and <see cref="MinimapOptions.Scale"/> magnifies both. <see cref="SetLayout"/> lets a window line stand for several
-/// document lines, or stretches its rows. White space paints nothing, a tab counts four columns,
-/// and a character past <see cref="MinimapOptions.MaxColumns"/> is left out. A pixel is a <c>uint</c> of the layout
+/// of its token at the coverage of each pixel of the shape, and <see cref="MinimapOptions.Scale"/> magnifies both.
+/// <see cref="SetLayout"/> lets a window line stand for several document lines, or spaces its lines out. White space
+/// paints nothing, a tab counts four columns, and a character past <see cref="MinimapOptions.MaxColumns"/> is left out. A pixel is a <c>uint</c> of the layout
 /// <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel. The class is not thread-safe.
 /// </para>
 /// </remarks>
@@ -65,16 +65,18 @@ public sealed class MinimapSurface
 	/// </summary>
 	public int LineStep => _lineStep;
 
-	/// <summary>The number of times that the window stretches the lines it paints, vertically; defaults to <c>1</c>.</summary>
+	/// <summary>
+	/// The number of times that the window spaces its lines out; defaults to <c>1</c>. A line keeps its size and paints at
+	/// the top of its slot.
+	/// </summary>
 	public int LineStretch => _lineStretch;
 
 	/// <summary>Sets how the lines of the document map to the lines of the window.</summary>
 	/// <param name="lineStep">How many lines of the document one line of the window stands for, at least one.</param>
-	/// <param name="lineStretch">How many times the lines are stretched vertically, at least one.</param>
+	/// <param name="lineStretch">How many times the slot of each line is taller than its line, at least one.</param>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="lineStep"/> or <paramref name="lineStretch"/> is less than one.</exception>
 	/// <remarks>
-	/// A change allocates the pixels of the surface again and marks every line, because the rows move. The window
-	/// line <c>k</c> shows the line <see cref="FirstLineIndex"/> plus <c>k</c> times <paramref name="lineStep"/>.
+	/// A change marks every line, because the rows move. The window line <c>k</c> shows the line <see cref="FirstLineIndex"/> plus <c>k</c> times <paramref name="lineStep"/>.
 	/// </remarks>
 	public void SetLayout(int lineStep, int lineStretch)
 	{
@@ -86,7 +88,6 @@ public sealed class MinimapSurface
 
 		_lineStep = lineStep;
 		_lineStretch = lineStretch;
-		_pixels = new uint[Width * Height];
 
 		InvalidateAll();
 
@@ -116,6 +117,8 @@ public sealed class MinimapSurface
 
 		ArgumentOutOfRangeException.ThrowIfGreaterThan(firstRow + rowCount, Height);
 
+		EnsurePixels();
+
 		_pixels.AsSpan(firstRow * Width, rowCount * Width).CopyTo(destination);
 	}
 
@@ -137,6 +140,8 @@ public sealed class MinimapSurface
 		ArgumentOutOfRangeException.ThrowIfNegative(row);
 		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Height);
 
+		EnsurePixels();
+
 		return _pixels[(row * Width) + column];
 	}
 
@@ -152,7 +157,6 @@ public sealed class MinimapSurface
 
 		WindowLineCount = windowLineCount;
 
-		_pixels = new uint[Width * Height];
 		_dirtyLines = new bool[windowLineCount];
 
 		InvalidateAll();
@@ -180,6 +184,8 @@ public sealed class MinimapSurface
 			InvalidateAll();
 			return;
 		}
+
+		EnsurePixels();
 
 		int width = Width;
 		int shiftedLines = WindowLineCount - Math.Abs(delta);
@@ -265,6 +271,8 @@ public sealed class MinimapSurface
 
 		ILineColorSource? usableColors = documentLineCount > _options.MaxColoredLines ? null : colors;
 
+		EnsurePixels();
+
 		for (int windowLineIndex = 0; windowLineIndex < WindowLineCount; windowLineIndex++)
 		{
 			if (!_dirtyLines[windowLineIndex])
@@ -301,9 +309,10 @@ public sealed class MinimapSurface
 
 	private void PaintLine(int documentLineCount, Func<int, string> getLineText, ILineColorSource? colors, int lineIndex, int windowLineIndex)
 	{
-		int firstRow = windowLineIndex * LinePitch;
+		int linePitch = LinePitch;
+		int firstRow = windowLineIndex * linePitch;
 
-		Array.Clear(_pixels, firstRow * Width, LinePitch * Width);
+		Array.Clear(_pixels, firstRow * Width, linePitch * Width);
 
 		if (lineIndex >= documentLineCount)
 			return;
@@ -349,18 +358,31 @@ public sealed class MinimapSurface
 		}
 	}
 
-	// A block is one column of the line less its gap row, and a character is the coverage of its cell, which tints the color of the token.
+	// The pixels follow the window and the layout, which a change of either marks every line for, so the buffer is allocated once
+	// before the first paint or read that needs it, and not once for each change.
+	private void EnsurePixels()
+	{
+		if (_pixels.Length != Width * Height)
+			_pixels = new uint[Width * Height];
+	}
+
+	// A block is one column of the line less its gap row, and a character is the coverage of its cell, which tints the color of
+	// the token. Both keep their size when the lines are stretched: the line paints at the top of its slot and the rest of the
+	// slot stays empty, so a stretch spaces the lines out and never smears a glyph.
 	private void PaintCharacter(char character, uint pixel, int x, int firstRow)
 	{
 		int scale = _options.Scale;
+		int width = Width;
 
 		if (!_options.RenderCharacters)
 		{
 			// The gap row of a block is as tall as a pixel of the scale.
-			for (int row = 0; row < LinePitch - scale; row++)
+			int blockRows = _options.LinePitch - scale;
+
+			for (int row = 0; row < blockRows; row++)
 			{
 				for (int dx = 0; dx < scale; dx++)
-					_pixels[((firstRow + row) * Width) + x + dx] = pixel;
+					_pixels[((firstRow + row) * width) + x + dx] = pixel;
 			}
 
 			return;
@@ -379,11 +401,11 @@ public sealed class MinimapSurface
 
 				uint tinted = WithCoverage(pixel, coverage);
 
-				// A pixel of the shape is a square of the scale, as many rows tall again as the lines are stretched.
-				for (int dy = 0; dy < scale * _lineStretch; dy++)
+				// A pixel of the shape is a square of the scale.
+				for (int dy = 0; dy < scale; dy++)
 				{
 					for (int dx = 0; dx < scale; dx++)
-						_pixels[((firstRow + (row * scale * _lineStretch) + dy) * Width) + x + (column * scale) + dx] = tinted;
+						_pixels[((firstRow + (row * scale) + dy) * width) + x + (column * scale) + dx] = tinted;
 				}
 			}
 		}

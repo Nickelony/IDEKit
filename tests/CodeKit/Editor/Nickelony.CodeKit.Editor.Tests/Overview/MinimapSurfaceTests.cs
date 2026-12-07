@@ -154,7 +154,7 @@ public sealed class MinimapSurfaceTests
 	}
 
 	[TestMethod]
-	public void SetLayout_WithALineStretch_TakesMoreRowsForEachLineAndTallerBlocks()
+	public void SetLayout_WithALineStretch_SpacesTheLinesOutAndKeepsTheSizeOfTheBlocks()
 	{
 		MinimapSurface surface = Create(2);
 
@@ -164,27 +164,37 @@ public sealed class MinimapSurfaceTests
 		Assert.AreEqual(6, surface.LinePitch);
 		Assert.AreEqual(12, surface.Height);
 
-		for (int row = 0; row < 5; row++)
-			Assert.AreNotEqual(0u, Pixel(surface, 0, row), $"Row {row} is part of the block.");
+		Assert.AreNotEqual(0u, Pixel(surface, 0, 0), "The block keeps its one row and paints at the top of its slot.");
 
-		Assert.AreEqual(0u, Pixel(surface, 0, 5), "The last row of the line is its gap.");
+		for (int row = 1; row < 6; row++)
+			Assert.AreEqual(0u, Pixel(surface, 0, row), $"Row {row} is empty space between two lines.");
+
 		Assert.AreNotEqual(0u, Pixel(surface, 0, 6), "The second line starts after six rows.");
+		Assert.AreEqual(0u, Pixel(surface, 0, 7));
 	}
 
 	[TestMethod]
-	public void SetLayout_WithRenderCharactersAndAStretch_RepeatsEachRowOfTheCell()
+	public void SetLayout_WithRenderCharactersAndAStretch_KeepsTheCellAtTheTopOfTheSlot()
 	{
-		MinimapSurface surface = Create(1, new MinimapOptions { RenderCharacters = true });
+		MinimapSurface unstretched = Create(1, new MinimapOptions { RenderCharacters = true });
+		MinimapSurface stretched = Create(1, new MinimapOptions { RenderCharacters = true });
 
-		surface.SetLayout(lineStep: 1, lineStretch: 2);
-		RenderText(surface, "H", colors: null);
+		stretched.SetLayout(lineStep: 1, lineStretch: 2);
+		RenderText(unstretched, "H", colors: null);
+		RenderText(stretched, "H", colors: null);
 
-		Assert.AreEqual(8, surface.Height);
+		Assert.AreEqual(8, stretched.Height);
 
-		for (int row = 0; row < 8; row += 2)
+		for (int row = 0; row < 4; row++)
 		{
-			Assert.AreEqual(Pixel(surface, 0, row), Pixel(surface, 0, row + 1));
-			Assert.AreEqual(Pixel(surface, 1, row), Pixel(surface, 1, row + 1));
+			Assert.AreEqual(Pixel(unstretched, 0, row), Pixel(stretched, 0, row), $"Row {row} of the cell is as without a stretch.");
+			Assert.AreEqual(Pixel(unstretched, 1, row), Pixel(stretched, 1, row));
+		}
+
+		for (int row = 4; row < 8; row++)
+		{
+			Assert.AreEqual(0u, Pixel(stretched, 0, row), $"Row {row} is the empty rest of the slot.");
+			Assert.AreEqual(0u, Pixel(stretched, 1, row));
 		}
 	}
 

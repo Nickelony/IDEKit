@@ -90,8 +90,9 @@ public sealed record MinimapOptions
 	/// no longer scrolls and the slider travels the whole height.
 	/// </para>
 	/// <para>
-	/// <see cref="MinimapSizeMode.Fill"/> also stretches the lines of a document shorter than the minimap, by a whole
-	/// number of times that is at most four, so a short file does not shrink to a few lines at the top.
+	/// <see cref="MinimapSizeMode.Fill"/> also spaces out the lines of a document shorter than the minimap, so that each
+	/// line takes a slot a whole number of times taller than a line, at most four times; the lines keep their size and
+	/// paint at the top of their slots, so a short file does not shrink to a few lines at the top and no glyph stretches.
 	/// </para>
 	/// </remarks>
 	public MinimapSizeMode Size

@@ -101,7 +101,7 @@ public partial class OverviewRuler
 	// keeps its text.
 	private const double MaxMinimapShare = 0.25;
 
-	// The most that a minimap in Fill size stretches the lines of a short document, so a few lines do not become tall blocks.
+	// The most that a minimap in Fill size spaces out the lines of a short document, so a few lines do not spread over the whole height.
 	private const int MaxLineStretch = 4;
 
 	// The fewest minimap pixels worth painting; a narrower share hides the minimap.

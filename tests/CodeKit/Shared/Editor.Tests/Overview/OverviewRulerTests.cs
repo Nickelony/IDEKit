@@ -403,7 +403,7 @@ public sealed class OverviewRulerTests
 	}
 
 	[TestMethod]
-	public void BuildFrame_UnderFill_StretchesAShortDocumentAndFitKeepsItsSize()
+	public void BuildFrame_UnderFill_SpacesOutAShortDocumentAndFitKeepsItsSize()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 1600.0);
 		using HostWindow _ = hostWindow;
@@ -421,7 +421,7 @@ public sealed class OverviewRulerTests
 		double proportional = Height(MinimapSizeMode.Proportional);
 
 		Assert.AreEqual(proportional, Height(MinimapSizeMode.Fit), 0.01, "Fit never makes a short document larger.");
-		Assert.AreEqual(proportional * 4.0, Height(MinimapSizeMode.Fill), 0.01, "Fill stretches by at most four.");
+		Assert.AreEqual(proportional * 4.0, Height(MinimapSizeMode.Fill), 0.01, "Fill spaces out by at most four.");
 	}
 
 	// A press on the slider, a move to the middle of its travel, a render, and a move to the bottom of the ruler.

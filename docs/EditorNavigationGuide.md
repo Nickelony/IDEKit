@@ -225,7 +225,8 @@ editor on a click or a drag. The facts that the signatures do not show:
 - **`MinimapOptions.Size` decides how much of its height the minimap uses.** `Proportional` (the default) keeps the
   size of every line, so a long document shows a window that scrolls. `Fill` and `Fit` show a long document whole, by
   painting every n-th line for the smallest n that fits, so the window never scrolls and the slider travels the whole
-  height. A document shorter than the minimap keeps its size under `Fit`, and `Fill` stretches its lines by at most four.
+  height. A document shorter than the minimap keeps its size under `Fit`, and `Fill` spaces its lines out, up to four
+  times the height of a line, and never stretches a block or a character.
   A drag of the slider maps its travel to the scroll in every size mode.
 - **`MinimapOptions.SliderVisibility` set to `MouseOver` hides the slider of the minimap until the pointer is over it.**
   A drag of the minimap keeps the slider while it runs. The viewport band of the strip is not the slider and always

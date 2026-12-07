@@ -14,7 +14,7 @@ public enum MinimapSizeMode
 
 	/// <summary>
 	/// The whole document fits the height of the minimap: a long document shows every n-th line, and a short one
-	/// stretches its lines.
+	/// spaces its lines out.
 	/// </summary>
 	Fill = 1,
 
