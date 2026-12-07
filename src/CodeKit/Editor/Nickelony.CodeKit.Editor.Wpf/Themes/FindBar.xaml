@@ -28,7 +28,7 @@
 		M6.4,6.8 A1.8,1.8 0 1 0 2.8,6.8 A1.8,1.8 0 1 0 6.4,6.8 M6.4,5 V8.6 M9.4,3 V8.6 M13,6.8 A1.8,1.8 0 1 0 9.4,6.8 A1.8,1.8 0 1 0 13,6.8 M1.5,11 V13.5 H14.5 V11
 	</StreamGeometry>
 	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarUseRegexIconGeometry}">
-		M3,12 V12.4 M10,3.5 V10.5 M6.97,5.25 L13.03,8.75 M13.03,5.25 L6.97,8.75
+		M2.6,11.6 H3.4 V12.4 H2.6 Z M10,3.5 V10.5 M6.97,5.25 L13.03,8.75 M13.03,5.25 L6.97,8.75
 	</StreamGeometry>
 	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarPreserveCaseIconGeometry}">
 		M1,12.5 L4,4 L7,12.5 M2,9.8 H6 M9.5,4 V12.5 M9.5,4 H11.7 A1.9,1.9 0 0 1 11.7,7.8 H9.5 M9.5,7.8 H12.2 A2.35,2.35 0 0 1 12.2,12.5 H9.5

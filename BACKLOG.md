@@ -390,6 +390,20 @@ Done when:
 - the WCAG 2 contrast ratio of two colors is one call;
 - the high-contrast tests of Theming check their pairs with it.
 
+### EDITOR-299 - A minimap part that the host places apart from the marks strip
+**Value 45 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
+
+`OverviewRuler` is one control in one column: the minimap sits in front of the strip of marks, so it is always next to the
+text on the side where the host places the ruler, and a minimap on the left of the text would carry the strip of marks, the
+viewport band and the only vertical scroll strip to the left with it. Visual Studio Code keeps the minimap on either side of
+the text and the overview ruler on the right. The shape is a second element that the host places in its own column, fed
+by the same ruler (the surface, the row plan, the slider and the drag stay in one place), so the strip of marks stays at the
+right edge whichever side the minimap takes. `MinimapOptions` then gets a side option, an enum with `Right` as its default,
+which is additive.
+
+Done when a host can place the minimap left of the text and the strip of marks right of it, a drag of the slider and a click
+in the minimap reach the whole document, and a test runs in WPF and in Avalonia.
+
 ### EDITOR-296 - Bundled grammars, a one-line install and TextMateSharp 3 for the TextMate bindings
 **Value 45 · M · feature · Nickelony.CodeKit.TextMate.Wpf/Avalonia**
 

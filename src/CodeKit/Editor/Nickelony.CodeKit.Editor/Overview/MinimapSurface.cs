@@ -13,10 +13,13 @@ namespace Nickelony.CodeKit.Editor.Overview;
 /// that <see cref="TakeDirtyRows"/> reports into its bitmap.
 /// </para>
 /// <para>
-/// A character paints as a block one pixel wide and one pixel shorter than <see cref="MinimapOptions.LineHeight"/>;
-/// white space paints nothing, a tab counts four columns, and a character past <see cref="MinimapOptions.MaxColumns"/>
-/// is left out. A pixel is a <c>uint</c> of the layout <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel.
-/// The class is not thread-safe.
+/// A character paints as a block one pixel wide and one pixel shorter than <see cref="MinimapOptions.LineHeight"/>,
+/// or, with <see cref="MinimapOptions.RenderCharacters"/>, as its shape in a cell of two pixels by four, with the color
+/// of its token at the coverage of each pixel of the shape, and <see cref="MinimapOptions.Scale"/> magnifies both.
+/// <see cref="SetLayout"/> lets a window line stand for several document lines, or spaces its lines out. White space
+/// paints nothing, a tab counts four columns, and a character past <see cref="MinimapOptions.MaxColumns"/> is left out.
+/// A pixel is a <c>uint</c> of the layout <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel. The class is not
+/// thread-safe.
 /// </para>
 /// </remarks>
 public sealed class MinimapSurface
@@ -31,6 +34,9 @@ public sealed class MinimapSurface
 	private int _dirtyFirstRow = int.MaxValue;
 	private int _dirtyLastRow = -1;
 
+	private int _lineStep = 1;
+	private int _lineStretch = 1;
+
 	/// <param name="options">The scale and the cost bounds of the minimap.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
 	public MinimapSurface(MinimapOptions options)
@@ -39,11 +45,59 @@ public sealed class MinimapSurface
 		_options = options;
 	}
 
-	/// <summary>The width of the surface in pixels, which is <see cref="MinimapOptions.MaxColumns"/>.</summary>
-	public int Width => _options.MaxColumns;
+	/// <summary>
+	/// The width of the surface in pixels, which is <see cref="MinimapOptions.MaxColumns"/> cells of
+	/// <see cref="MinimapOptions.CellWidth"/> pixels.
+	/// </summary>
+	public int Width => _options.MaxColumns * _options.CellWidth;
 
 	/// <summary>The height of the surface in pixels.</summary>
-	public int Height => WindowLineCount * _options.LineHeight;
+	public int Height => WindowLineCount * LinePitch;
+
+	/// <summary>
+	/// The pixel rows that one line of the window takes, which is <see cref="MinimapOptions.LinePitch"/> times
+	/// <see cref="LineStretch"/>.
+	/// </summary>
+	public int LinePitch => _options.LinePitch * _lineStretch;
+
+	/// <summary>
+	/// The number of lines of the document that one line of the window stands for; the window paints the first line
+	/// of each group, so a value above one fits a long document into the window. Defaults to <c>1</c>.
+	/// </summary>
+	public int LineStep => _lineStep;
+
+	/// <summary>
+	/// The number of times that the window spaces its lines out; defaults to <c>1</c>. A line keeps its size and paints at
+	/// the top of its slot.
+	/// </summary>
+	public int LineStretch => _lineStretch;
+
+	/// <summary>Sets how the lines of the document map to the lines of the window.</summary>
+	/// <param name="lineStep">How many lines of the document one line of the window stands for, at least one.</param>
+	/// <param name="lineStretch">How many times the slot of each line is taller than its line, at least one.</param>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="lineStep"/> or <paramref name="lineStretch"/> is less than one.
+	/// </exception>
+	/// <remarks>
+	/// A change marks every line, because the rows move. The window line <c>k</c> shows the line
+	/// <see cref="FirstLineIndex"/> plus <c>k</c> times <paramref name="lineStep"/>.
+	/// </remarks>
+	public void SetLayout(int lineStep, int lineStretch)
+	{
+		ArgumentOutOfRangeException.ThrowIfLessThan(lineStep, 1);
+		ArgumentOutOfRangeException.ThrowIfLessThan(lineStretch, 1);
+
+		if (lineStep == _lineStep && lineStretch == _lineStretch)
+			return;
+
+		_lineStep = lineStep;
+		_lineStretch = lineStretch;
+
+		InvalidateAll();
+
+		_dirtyFirstRow = 0;
+		_dirtyLastRow = Height - 1;
+	}
 
 	/// <summary>The number of lines the window holds.</summary>
 	public int WindowLineCount { get; private set; }
@@ -67,6 +121,8 @@ public sealed class MinimapSurface
 
 		ArgumentOutOfRangeException.ThrowIfGreaterThan(firstRow + rowCount, Height);
 
+		EnsurePixels();
+
 		_pixels.AsSpan(firstRow * Width, rowCount * Width).CopyTo(destination);
 	}
 
@@ -88,6 +144,8 @@ public sealed class MinimapSurface
 		ArgumentOutOfRangeException.ThrowIfNegative(row);
 		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, Height);
 
+		EnsurePixels();
+
 		return _pixels[(row * Width) + column];
 	}
 
@@ -103,7 +161,6 @@ public sealed class MinimapSurface
 
 		WindowLineCount = windowLineCount;
 
-		_pixels = new uint[Width * Height];
 		_dirtyLines = new bool[windowLineCount];
 
 		InvalidateAll();
@@ -125,16 +182,19 @@ public sealed class MinimapSurface
 
 		FirstLineIndex = firstLineIndex;
 
-		if (Math.Abs(delta) >= WindowLineCount)
+		// A window that stands for several lines in each of its lines moves by whole groups, so its rows are painted again.
+		if (_lineStep != 1 || Math.Abs(delta) >= WindowLineCount)
 		{
 			InvalidateAll();
 			return;
 		}
 
+		EnsurePixels();
+
 		int width = Width;
 		int shiftedLines = WindowLineCount - Math.Abs(delta);
-		int movedRows = Math.Abs(delta) * _options.LineHeight;
-		int keptRows = shiftedLines * _options.LineHeight;
+		int movedRows = Math.Abs(delta) * LinePitch;
+		int keptRows = shiftedLines * LinePitch;
 
 		// A scroll down moves the kept rows up and a scroll up moves them down, and the lines the move leaves behind are the new ones.
 		if (delta > 0)
@@ -181,11 +241,12 @@ public sealed class MinimapSurface
 	/// <param name="lastLineIndex">The zero-based index of the last line; lines outside the window are ignored.</param>
 	public void InvalidateLines(int firstLineIndex, int lastLineIndex)
 	{
-		int first = Math.Max(firstLineIndex, FirstLineIndex);
-		int last = Math.Min(lastLineIndex, FirstLineIndex + WindowLineCount - 1);
+		// The window line k shows the line FirstLineIndex + (k * LineStep), so only a line that is that one repaints it.
+		int first = firstLineIndex <= FirstLineIndex ? 0 : (firstLineIndex - FirstLineIndex + _lineStep - 1) / _lineStep;
+		int last = lastLineIndex < FirstLineIndex ? -1 : Math.Min(WindowLineCount - 1, (lastLineIndex - FirstLineIndex) / _lineStep);
 
-		for (int lineIndex = first; lineIndex <= last; lineIndex++)
-			MarkDirty(lineIndex - FirstLineIndex);
+		for (int windowLineIndex = first; windowLineIndex <= last; windowLineIndex++)
+			MarkDirty(windowLineIndex);
 	}
 
 	/// <summary>Marks every line of the window.</summary>
@@ -214,6 +275,8 @@ public sealed class MinimapSurface
 
 		ILineColorSource? usableColors = documentLineCount > _options.MaxColoredLines ? null : colors;
 
+		EnsurePixels();
+
 		for (int windowLineIndex = 0; windowLineIndex < WindowLineCount; windowLineIndex++)
 		{
 			if (!_dirtyLines[windowLineIndex])
@@ -221,7 +284,7 @@ public sealed class MinimapSurface
 
 			_dirtyLines[windowLineIndex] = false;
 
-			PaintLine(documentLineCount, getLineText, colors: usableColors, lineIndex: FirstLineIndex + windowLineIndex, windowLineIndex);
+			PaintLine(documentLineCount, getLineText, colors: usableColors, lineIndex: FirstLineIndex + (windowLineIndex * _lineStep), windowLineIndex);
 		}
 	}
 
@@ -244,16 +307,16 @@ public sealed class MinimapSurface
 	{
 		_dirtyLines[windowLineIndex] = true;
 
-		_dirtyFirstRow = Math.Min(_dirtyFirstRow, windowLineIndex * _options.LineHeight);
-		_dirtyLastRow = Math.Max(_dirtyLastRow, ((windowLineIndex + 1) * _options.LineHeight) - 1);
+		_dirtyFirstRow = Math.Min(_dirtyFirstRow, windowLineIndex * LinePitch);
+		_dirtyLastRow = Math.Max(_dirtyLastRow, ((windowLineIndex + 1) * LinePitch) - 1);
 	}
 
 	private void PaintLine(int documentLineCount, Func<int, string> getLineText, ILineColorSource? colors, int lineIndex, int windowLineIndex)
 	{
-		int width = Width;
-		int firstRow = windowLineIndex * _options.LineHeight;
+		int linePitch = LinePitch;
+		int firstRow = windowLineIndex * linePitch;
 
-		Array.Clear(_pixels, firstRow * width, _options.LineHeight * width);
+		Array.Clear(_pixels, firstRow * Width, linePitch * Width);
 
 		if (lineIndex >= documentLineCount)
 			return;
@@ -265,11 +328,11 @@ public sealed class MinimapSurface
 
 		uint plain = ToPixel(_options.PlainColor);
 
-		int glyphRows = _options.LineHeight - 1;
+		int maxColumns = _options.MaxColumns;
 		int runIndex = 0;
 		int column = 0;
 
-		for (int index = 0; index < text.Length && column < width; index++)
+		for (int index = 0; index < text.Length && column < maxColumns; index++)
 		{
 			char character = text[index];
 
@@ -292,12 +355,71 @@ public sealed class MinimapSurface
 						pixel = ToPixel(runs[runIndex].Color);
 				}
 
-				for (int row = 0; row < glyphRows; row++)
-					_pixels[((firstRow + row) * width) + column] = pixel;
+				PaintCharacter(character, pixel, x: column * _options.CellWidth, firstRow);
 			}
 
 			column++;
 		}
+	}
+
+	// The pixels follow the window and the layout, which a change of either marks every line for, so the buffer is allocated once
+	// before the first paint or read that needs it, and not once for each change.
+	private void EnsurePixels()
+	{
+		if (_pixels.Length != Width * Height)
+			_pixels = new uint[Width * Height];
+	}
+
+	// A block is one column of the line less its gap row, and a character is the coverage of its cell, which tints the color of
+	// the token. Both keep their size when the lines are stretched: the line paints at the top of its slot and the rest of the
+	// slot stays empty, so a stretch spaces the lines out and never smears a glyph.
+	private void PaintCharacter(char character, uint pixel, int x, int firstRow)
+	{
+		int scale = _options.Scale;
+		int width = Width;
+
+		if (!_options.RenderCharacters)
+		{
+			// The gap row of a block is as tall as a pixel of the scale.
+			int blockRows = _options.LinePitch - scale;
+
+			for (int row = 0; row < blockRows; row++)
+			{
+				for (int dx = 0; dx < scale; dx++)
+					_pixels[((firstRow + row) * width) + x + dx] = pixel;
+			}
+
+			return;
+		}
+
+		ReadOnlySpan<byte> cell = MinimapGlyphCache.GetCell(character);
+
+		for (int row = 0; row < MinimapGlyphCache.CellRows; row++)
+		{
+			for (int column = 0; column < MinimapGlyphCache.CellColumns; column++)
+			{
+				byte coverage = cell[(row * MinimapGlyphCache.CellColumns) + column];
+
+				if (coverage == 0)
+					continue;
+
+				uint tinted = WithCoverage(pixel, coverage);
+
+				// A pixel of the shape is a square of the scale.
+				for (int dy = 0; dy < scale; dy++)
+				{
+					for (int dx = 0; dx < scale; dx++)
+						_pixels[((firstRow + (row * scale) + dy) * width) + x + (column * scale) + dx] = tinted;
+				}
+			}
+		}
+	}
+
+	private static uint WithCoverage(uint pixel, byte coverage)
+	{
+		uint alpha = (((pixel >> 24) * coverage) + 127u) / 255u;
+
+		return (pixel & 0x00FFFFFFu) | (alpha << 24);
 	}
 
 	private static uint ToPixel(ArgbColor color) => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;

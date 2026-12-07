@@ -101,8 +101,11 @@ public partial class OverviewRuler
 	// keeps its text.
 	private const double MaxMinimapShare = 0.25;
 
-	// The fewest minimap columns worth painting; a narrower share hides the minimap.
-	private const int MinMinimapColumns = 24;
+	// The most that a minimap in Fill size spaces out the lines of a short document, so a few lines do not spread over the whole height.
+	private const int MaxLineStretch = 4;
+
+	// The fewest minimap pixels worth painting; a narrower share hides the minimap.
+	private const int MinMinimapWidth = 24;
 
 	private static readonly Brush s_fallbackBackground = new ArgbColor(A: 0x20, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 	private static readonly Brush s_fallbackViewportBrush = new ArgbColor(A: 0x38, R: 0x80, G: 0x80, B: 0x80).ToBrush();
@@ -144,7 +147,7 @@ public partial class OverviewRuler
 	private FindController? _findController;
 	private IReadOnlyList<DiagnosticSpan> _diagnostics = [];
 	private bool _isMinimapShown;
-	private int _minimapColumns = MinimapOptions.Default.MaxColumns;
+	private int _minimapWidth = MinimapOptions.Default.MaxColumns * MinimapOptions.Default.CellWidth;
 	private TextDocument? _document;
 	private int _lastLineCount;
 
@@ -162,8 +165,17 @@ public partial class OverviewRuler
 	// The pixels of the minimap rows that a render copies into the bitmap, kept between renders so a scroll step allocates nothing.
 	private uint[] _rowBuffer = [];
 
-	// The first line of the minimap window while a drag runs, so the window does not move under the pointer.
-	private int? _dragFirstLineIndex;
+	// The distance from the top of the minimap slider to the pointer while a drag runs, kept from the press.
+	private double? _dragGrabOffset;
+
+	// Whether a press on the minimap only scrolled to a line and starts no drag, so the moves that follow scroll nothing until the release.
+	private bool _isRevealOnly;
+
+	// Whether the pointer is over the minimap, which a minimap that shows its slider only then reads.
+	private bool _isPointerOverMinimap;
+
+	// The slider of the last minimap frame, which a press tests and a drag sizes its travel by.
+	private OverviewBand _minimapSlider;
 
 	/// <param name="editor">The editor the ruler shows and scrolls.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
@@ -207,12 +219,12 @@ public partial class OverviewRuler
 		editor.DocumentChanged += (_, _) => HandleDocumentSwapped();
 
 		// The minimap shrinks with the host, which the editor and the ruler share, so either one resizing may change it.
-		editor.SizeChanged += (_, _) => UpdateMinimapColumns();
-		SizeChanged += (_, _) => UpdateMinimapColumns();
+		editor.SizeChanged += (_, _) => UpdateMinimapWidth();
+		SizeChanged += (_, _) => UpdateMinimapWidth();
 
 		InitializeVisual();
 		HandleDocumentSwapped();
-		UpdateMinimapColumns();
+		UpdateMinimapWidth();
 	}
 
 	/// <summary>The brush behind the ruler and the minimap; a transparent brush paints none.</summary>
@@ -326,7 +338,8 @@ public partial class OverviewRuler
 	/// </summary>
 	/// <remarks>
 	/// The minimap takes at most a quarter of the width that the editor and the ruler share, so a narrow editor
-	/// keeps its text: the minimap shows fewer columns of each line, and it hides when too few are left.
+	/// keeps its text: the minimap shows fewer columns of each line, and it hides when too few are left, unless
+	/// <see cref="MinimapOptions.Visibility"/> is <see cref="MinimapVisibilityMode.Always"/>.
 	/// </remarks>
 	public bool IsMinimapShown
 	{
@@ -338,7 +351,7 @@ public partial class OverviewRuler
 
 			_isMinimapShown = value;
 
-			UpdateMinimapColumns();
+			UpdateMinimapWidth();
 			_surface.InvalidateAll();
 			RequestMeasure();
 		}
@@ -357,7 +370,7 @@ public partial class OverviewRuler
 			_surface = new MinimapSurface(value);
 			_rowBuffer = [];
 
-			UpdateMinimapColumns();
+			UpdateMinimapWidth();
 			ReleaseBitmap();
 			RequestMeasure();
 		}
@@ -544,6 +557,8 @@ public partial class OverviewRuler
 
 		internal OverviewBand MinimapSlider { get; set; }
 
+		internal bool ShowsMinimapSlider { get; set; }
+
 		internal bool ShowsMinimap { get; set; }
 	}
 
@@ -607,41 +622,45 @@ public partial class OverviewRuler
 	}
 
 	/// <summary>Whether the minimap paints: it is shown, and the editor leaves it room.</summary>
-	private bool MinimapVisible => _isMinimapShown && _minimapColumns > 0;
+	private bool MinimapVisible => _isMinimapShown && _minimapWidth > 0;
 
 	/// <summary>The width the ruler takes: the strip, and the minimap in front of it when it shows.</summary>
-	private double ContentWidth => StripWidth + (MinimapVisible ? _minimapColumns : 0);
+	private double ContentWidth => StripWidth + (MinimapVisible ? _minimapWidth : 0);
 
-	/// <summary>
-	/// Returns how many columns of the minimap fit in a host, which the editor and the ruler fill together.
-	/// </summary>
+	/// <summary>Returns how many pixels of width the minimap takes in a host, which the editor and the ruler fill together.</summary>
 	/// <param name="hostWidth">
 	/// The width the editor and the ruler take together; zero or less when not yet laid out.
 	/// </param>
-	/// <param name="maxColumns">The columns the minimap paints at most.</param>
+	/// <param name="maxWidth">The pixels the minimap paints at most.</param>
+	/// <param name="visibility">Whether a host that leaves too few pixels hides the minimap.</param>
 	/// <returns>
-	/// <paramref name="maxColumns"/> when the host has no width yet or is wide, a smaller count in a narrow host,
-	/// and zero when the host leaves too few columns to paint.
+	/// <paramref name="maxWidth"/> when the host has no width yet or is wide, a smaller width in a narrow host,
+	/// and zero when the host leaves too few pixels to paint and <paramref name="visibility"/> lets the minimap hide.
 	/// </returns>
-	internal static int GetMinimapColumns(double hostWidth, int maxColumns)
+	internal static int GetMinimapWidth(double hostWidth, int maxWidth, MinimapVisibilityMode visibility = MinimapVisibilityMode.Automatic)
 	{
 		if (!double.IsFinite(hostWidth) || hostWidth <= 0.0)
-			return maxColumns;
+			return maxWidth;
 
 		int room = (int)(hostWidth * MaxMinimapShare) - (int)StripWidth;
-		int columns = Math.Min(maxColumns, room);
+		int width = Math.Min(maxWidth, room);
+		int fewest = Math.Min(MinMinimapWidth, maxWidth);
 
-		return columns < Math.Min(MinMinimapColumns, maxColumns) ? 0 : columns;
+		if (width >= fewest)
+			return width;
+
+		// A minimap that stays takes the fewest pixels, and never more than the host leaves beside the strip.
+		return visibility is MinimapVisibilityMode.Always ? Math.Max(1, Math.Min(fewest, (int)hostWidth - (int)StripWidth)) : 0;
 	}
 
-	private void UpdateMinimapColumns()
+	private void UpdateMinimapWidth()
 	{
-		int columns = GetMinimapColumns(HostWidth, _minimapOptions.MaxColumns);
+		int width = GetMinimapWidth(HostWidth, _minimapOptions.MaxColumns * _minimapOptions.CellWidth, _minimapOptions.Visibility);
 
-		if (columns == _minimapColumns)
+		if (width == _minimapWidth)
 			return;
 
-		_minimapColumns = columns;
+		_minimapWidth = width;
 
 		if (_isMinimapShown)
 			RequestMeasure();
@@ -649,7 +668,12 @@ public partial class OverviewRuler
 
 	internal RulerFrame BuildFrame(double height)
 	{
-		var frame = new RulerFrame { StripLeft = MinimapVisible ? _minimapColumns : 0.0, ShowsMinimap = MinimapVisible };
+		var frame = new RulerFrame
+		{
+			StripLeft = MinimapVisible ? _minimapWidth : 0.0,
+			ShowsMinimap = MinimapVisible,
+			ShowsMinimapSlider = _minimapOptions.SliderVisibility is MinimapSliderVisibilityMode.Always || _isPointerOverMinimap || IsDragging,
+		};
 
 		TextView textView = TextView;
 		TextDocument? document = textView.Document;
@@ -796,6 +820,42 @@ public partial class OverviewRuler
 
 	private double GetVisualTop(int lineNumber) => TextView.GetVisualTopByDocumentLine(lineNumber);
 
+	/// <summary>
+	/// How a minimap maps the lines of the document to its rows: the lines one window line stands for, the stretch of its
+	/// lines, the window lines, the pixel rows of one document line and the pixel rows that the lines take together.
+	/// </summary>
+	private readonly record struct MinimapRowPlan(int LineStep, int LineStretch, int WindowLineCount, double RowsPerLine, double ContentHeight);
+
+	/// <summary>Returns the geometry of the minimap for a ruler height and a document, which the size mode of its options decides.</summary>
+	private MinimapRowPlan GetMinimapRowPlan(double height, int lineCount)
+	{
+		int pitch = _minimapOptions.LinePitch;
+		int fitting = Math.Max(0, (int)(height / pitch));
+
+		int step = 1;
+		int stretch = 1;
+		int windowLineCount = fitting;
+
+		if (_minimapOptions.Size is not MinimapSizeMode.Proportional && fitting > 0 && lineCount > 0)
+		{
+			if (lineCount > fitting)
+			{
+				// Every n-th line, for the smallest n with which the whole document fits the height.
+				step = (lineCount + fitting - 1) / fitting;
+				windowLineCount = (lineCount + step - 1) / step;
+			}
+			else if (_minimapOptions.Size is MinimapSizeMode.Fill)
+			{
+				stretch = Math.Clamp(fitting / lineCount, 1, MaxLineStretch);
+				windowLineCount = fitting / stretch;
+			}
+		}
+
+		double rowsPerLine = (double)pitch * stretch / step;
+
+		return new MinimapRowPlan(step, stretch, windowLineCount, rowsPerLine, ContentHeight: Math.Min(lineCount, (long)windowLineCount * step) * rowsPerLine);
+	}
+
 	private void ShapeMinimap(
 		RulerFrame frame,
 		TextDocument document,
@@ -806,16 +866,22 @@ public partial class OverviewRuler
 		double documentHeight
 	)
 	{
-		int lineHeight = _minimapOptions.LineHeight;
-		int windowLineCount = Math.Max(0, (int)(height / lineHeight));
+		MinimapRowPlan plan = GetMinimapRowPlan(height, document.LineCount);
 
 		double scrollRange = documentHeight - viewportHeight;
 		double scrollFraction = scrollRange > 0.0 ? scrollOffset / scrollRange : 0.0;
 
-		_surface.Resize(windowLineCount);
-		_surface.ScrollTo(_dragFirstLineIndex ?? OverviewRulerOperations.GetMinimapFirstLineIndex(scrollFraction, document.LineCount, windowLineCount));
+		_surface.SetLayout(plan.LineStep, plan.LineStretch);
+		_surface.Resize(plan.WindowLineCount);
 
-		frame.MinimapWidth = _minimapColumns;
+		// A window that stands for several lines in each of its lines shows the whole document, so it never scrolls.
+		_surface.ScrollTo(
+			plan.LineStep > 1
+				? 0
+				: OverviewRulerOperations.GetMinimapFirstLineIndex(scrollFraction, document.LineCount, plan.WindowLineCount)
+		);
+
+		frame.MinimapWidth = _minimapWidth;
 
 		DocumentLine? firstVisible = textView.GetDocumentLineByVisualTop(scrollOffset);
 		DocumentLine? lastVisible = textView.GetDocumentLineByVisualTop(scrollOffset + viewportHeight);
@@ -826,10 +892,11 @@ public partial class OverviewRuler
 		int firstIndex = firstVisible.LineNumber - 1;
 		int lastIndex = (lastVisible?.LineNumber ?? document.LineCount) - 1;
 
-		double top = Math.Clamp((firstIndex - _surface.FirstLineIndex) * lineHeight, 0.0, height);
-		double bottom = Math.Clamp((lastIndex - _surface.FirstLineIndex + 1) * lineHeight, top, height);
+		double top = Math.Clamp((firstIndex - _surface.FirstLineIndex) * plan.RowsPerLine, 0.0, height);
+		double bottom = Math.Clamp((lastIndex - _surface.FirstLineIndex + 1) * plan.RowsPerLine, top, height);
 
 		frame.MinimapSlider = new OverviewBand(top, Math.Max(bottom - top, MinMarkHeight));
+		_minimapSlider = frame.MinimapSlider;
 	}
 
 	/// <summary>
@@ -982,33 +1049,109 @@ public partial class OverviewRuler
 		if (textView.Document is null || height <= 0.0)
 			return;
 
-		double viewportHeight = ViewportHeight;
-		double documentHeight = textView.DocumentHeight;
 		double offset;
 
-		if (MinimapVisible && (x < _minimapColumns || _dragFirstLineIndex is not null))
+		if (MinimapVisible && (isStart ? x < _minimapWidth : _dragGrabOffset is not null || _isRevealOnly))
 		{
-			if (isStart)
-				_dragFirstLineIndex = _surface.FirstLineIndex;
-
-			int lineIndex = Math.Clamp(
-				(_dragFirstLineIndex ?? _surface.FirstLineIndex) + (int)(y / _minimapOptions.LineHeight),
-				0,
-				textView.Document.LineCount - 1
-			);
-
-			offset = Math.Clamp(GetVisualTop(lineIndex + 1) - (viewportHeight / 2.0), 0.0, Math.Max(0.0, documentHeight - viewportHeight));
+			offset = GetMinimapScrollOffset(textView.Document, y, height, isStart);
 		}
 		else
 		{
-			offset = OverviewRulerOperations.GetScrollOffset(rulerY: y, viewportHeight, documentHeight, rulerHeight: height);
+			offset = OverviewRulerOperations.GetScrollOffset(
+				rulerY: y,
+				ViewportHeight,
+				documentHeight: textView.DocumentHeight,
+				rulerHeight: height
+			);
 		}
 
 		ScrollOffsetRestorer.Restore(_editor, textView.ScrollOffset.X, offset);
 	}
 
-	internal void EndDrag() => _dragFirstLineIndex = null;
+	/// <summary>Returns the scroll offset that a press or a move of a drag that started on the minimap asks for.</summary>
+	/// <remarks>
+	/// <para>
+	/// A press on the slider keeps the scroll and keeps the grab offset, and a move maps the pointer to the scroll through
+	/// the travel of the slider: the height of the lines that the minimap paints, less the slider, goes from the top to the
+	/// bottom of the document, so a drag reaches both ends of a document that is longer than the window.
+	/// </para>
+	/// <para>
+	/// A press elsewhere follows Visual Studio Code. A proportional minimap scrolls to the line under the pointer and
+	/// starts no drag, because its window moves with the scroll and the slider would land away from the pointer. A minimap
+	/// that fills or fits shows the whole document, so the press starts a drag as if it had hit the center of the slider.
+	/// </para>
+	/// <para>
+	/// The slider stays under the pointer while every line has the height of one row; with wrapped or folded lines the
+	/// slider counts lines and the scroll counts pixels, so it can drift from the pointer, and the drag still reaches both ends.
+	/// </para>
+	/// </remarks>
+	private double GetMinimapScrollOffset(TextDocument document, double y, double height, bool isStart)
+	{
+		MinimapRowPlan plan = GetMinimapRowPlan(height, document.LineCount);
+		double scrollRange = Math.Max(0.0, TextView.DocumentHeight - ViewportHeight);
+		double travel = plan.ContentHeight - _minimapSlider.Height;
 
-	/// <summary>Whether a minimap drag is under way, so the minimap window stays where the press found it.</summary>
-	internal bool IsDragging => _dragFirstLineIndex is not null;
+		if (!isStart)
+		{
+			return _dragGrabOffset is double grab && travel > 0.0
+				? Math.Clamp((y - grab) / travel, 0.0, 1.0) * scrollRange
+				: TextView.ScrollOffset.Y;
+		}
+
+		if (y >= _minimapSlider.Top && y <= _minimapSlider.Bottom)
+		{
+			_dragGrabOffset = y - _minimapSlider.Top;
+
+			return TextView.ScrollOffset.Y;
+		}
+
+		if (_minimapOptions.Size is not MinimapSizeMode.Proportional && travel > 0.0)
+		{
+			_dragGrabOffset = _minimapSlider.Height / 2.0;
+
+			return Math.Clamp((y - _dragGrabOffset.Value) / travel, 0.0, 1.0) * scrollRange;
+		}
+
+		int lineIndex = Math.Clamp(_surface.FirstLineIndex + (int)(y / plan.RowsPerLine), 0, document.LineCount - 1);
+
+		// A press that only reveals a line starts no drag; a document that fits the minimap has nothing to drag.
+		_isRevealOnly = _minimapOptions.Size is MinimapSizeMode.Proportional;
+		_dragGrabOffset = _isRevealOnly ? null : 0.0;
+
+		return Math.Clamp(GetVisualTop(lineIndex + 1) - (ViewportHeight / 2.0), 0.0, scrollRange);
+	}
+
+	/// <summary>Tells the ruler where the pointer is, so a minimap that shows its slider on mouse over follows it.</summary>
+	/// <param name="x">The distance from the left edge of the ruler.</param>
+	/// <param name="y">The distance from the top of the ruler.</param>
+	/// <param name="height">The height of the ruler.</param>
+	internal void UpdateMinimapHover(double x, double y, double height) =>
+		SetPointerOverMinimap(MinimapVisible && x >= 0.0 && x < _minimapWidth && y >= 0.0 && y < height);
+
+	/// <summary>Tells the ruler that the pointer left it.</summary>
+	internal void ClearMinimapHover() => SetPointerOverMinimap(false);
+
+	private void SetPointerOverMinimap(bool value)
+	{
+		if (value == _isPointerOverMinimap)
+			return;
+
+		_isPointerOverMinimap = value;
+
+		if (_minimapOptions.SliderVisibility is MinimapSliderVisibilityMode.MouseOver)
+			RequestRender();
+	}
+
+	internal void EndDrag()
+	{
+		_dragGrabOffset = null;
+		_isRevealOnly = false;
+
+		// A slider that shows on mouse over leaves with the end of the drag, unless the pointer is still over the minimap.
+		if (_minimapOptions.SliderVisibility is MinimapSliderVisibilityMode.MouseOver)
+			RequestRender();
+	}
+
+	/// <summary>Whether a minimap drag is under way, so the slider keeps its place under the pointer and shows.</summary>
+	internal bool IsDragging => _dragGrabOffset is not null;
 }

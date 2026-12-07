@@ -1,6 +1,8 @@
 #nullable enable
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.BreadcrumbBar() -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.FileIcon.get -> object?
+Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.FileIcon.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.FileName.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.FileName.set -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs.BreadcrumbBar.IconFactory.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.DocumentSymbols.DocumentSymbol!, object?>?

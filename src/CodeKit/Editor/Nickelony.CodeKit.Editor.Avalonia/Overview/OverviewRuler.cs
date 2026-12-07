@@ -28,9 +28,13 @@ public sealed partial class OverviewRuler : Control
 	{
 		ClipToBounds = true;
 
+		// The minimap is a bitmap of pixels that the editor means, so a scaled draw keeps its cells sharp instead of blending them.
+		RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
+
 		PointerPressed += (_, e) => HandlePointerPressed(e);
 		PointerMoved += (_, e) => HandlePointerMoved(e);
 		PointerReleased += (_, e) => HandlePointerReleased(e);
+		PointerExited += (_, _) => ClearMinimapHover();
 
 		// A press the system takes the capture from, such as an Alt+Tab or a touch cancel, ends with no release event.
 		PointerCaptureLost += (_, _) => EndDrag();
@@ -115,6 +119,9 @@ public sealed partial class OverviewRuler : Control
 
 		context.DrawImage(_bitmap, rectangle, rectangle);
 
+		if (!frame.ShowsMinimapSlider)
+			return;
+
 		context.DrawRectangle(
 			ViewportBrush,
 			null,
@@ -154,10 +161,12 @@ public sealed partial class OverviewRuler : Control
 
 	private void HandlePointerMoved(PointerEventArgs e)
 	{
+		Point position = e.GetPosition(this);
+
+		UpdateMinimapHover(position.X, position.Y, Bounds.Height);
+
 		if (!ReferenceEquals(e.Pointer.Captured, this))
 			return;
-
-		Point position = e.GetPosition(this);
 
 		ScrollToPoint(x: position.X, y: position.Y, height: Bounds.Height, isStart: false);
 	}

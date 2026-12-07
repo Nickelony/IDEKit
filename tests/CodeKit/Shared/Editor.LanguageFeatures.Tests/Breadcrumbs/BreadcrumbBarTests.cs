@@ -576,6 +576,63 @@ public sealed class BreadcrumbBarTests
 	public void FileName_Null_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new BreadcrumbBar().FileName = null!);
 
 	[TestMethod]
+	public void FileIcon_ShowsBeforeTheLabelOfTheFile_AndNullShowsNone()
+	{
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+
+		bar.FileName = "main.lua";
+
+		Assert.IsInstanceOfType<TextBlock>(bar.SegmentsPanel.Children[0], "Without an icon the file segment is the label alone.");
+
+		var icon = new Border { Width = 16, Height = 16 };
+
+		bar.FileIcon = icon;
+
+		var file = (StackPanel)bar.SegmentsPanel.Children[0];
+
+		Assert.AreSame(icon, file.Children[0]);
+		Assert.AreEqual("main.lua", ((TextBlock)file.Children[1]).Text);
+		Assert.AreEqual(4.0, file.Margin.Left, "The icon starts where the icon of a symbol segment does, after the padding of its button.");
+		Assert.HasCount(2, bar.SegmentsPanel.Children.OfType<Button>());
+		Assert.HasCount(2, bar.SegmentsPanel.Children.OfType<ShapePath>(), "The two separators.");
+
+		bar.FileIcon = null;
+
+		Assert.IsInstanceOfType<TextBlock>(bar.SegmentsPanel.Children[0]);
+		Assert.IsNull(icon.Parent, "The bar lets go of an icon it no longer shows.");
+	}
+
+	[TestMethod]
+	public void FileIcon_AnImage_IsDrawnAtTheSizeOfAnIcon_AndANewSetOfSegmentsKeepsAnElementIcon()
+	{
+		BreadcrumbBar bar = CreateBarWithTwoSegments();
+
+		bar.FileName = "main.lua";
+		bar.FileIcon = new DrawingImage();
+
+		var image = (Image)((StackPanel)bar.SegmentsPanel.Children[0]).Children[0];
+
+		Assert.AreEqual(16.0, image.Width);
+		Assert.AreEqual(16.0, image.Height);
+
+		var icon = new Border();
+
+		bar.FileIcon = icon;
+		bar.SetSegments(bar.Segments);
+
+		Assert.AreSame(icon, ((StackPanel)bar.SegmentsPanel.Children[0]).Children[0], "A rebuild shows the same element again.");
+	}
+
+	[TestMethod]
+	public void FileIcon_WithoutAFileName_ShowsNothing()
+	{
+		var bar = new BreadcrumbBar { FileIcon = new Border() };
+
+		Assert.HasCount(1, bar.SegmentsPanel.Children);
+		Assert.IsInstanceOfType<TextBlock>(bar.SegmentsPanel.Children[0], "The invisible gap of an empty bar.");
+	}
+
+	[TestMethod]
 	public void Bar_WithAFileNameAndNoPath_HasTheHeightOfABarWithSegments()
 	{
 		var withPath = CreateBarWithTwoSegments();

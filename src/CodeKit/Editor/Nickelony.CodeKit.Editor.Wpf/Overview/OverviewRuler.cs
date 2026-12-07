@@ -19,9 +19,13 @@ public sealed partial class OverviewRuler : FrameworkElement
 		ClipToBounds = true;
 		SnapsToDevicePixels = true;
 
+		// The minimap is a bitmap of pixels that the editor means, so a scaled draw keeps its cells sharp instead of blending them.
+		RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.NearestNeighbor);
+
 		MouseLeftButtonDown += (_, e) => HandleMouseDown(e);
 		MouseMove += (_, e) => HandleMouseMove(e);
 		MouseLeftButtonUp += (_, _) => HandleMouseUp();
+		MouseLeave += (_, _) => ClearMinimapHover();
 
 		// A press the system takes the capture from, such as an Alt+Tab or a dialog, ends with no button-up event.
 		LostMouseCapture += (_, _) => EndDrag();
@@ -109,6 +113,9 @@ public sealed partial class OverviewRuler : FrameworkElement
 		drawingContext.DrawImage(_bitmap, new Rect(x: 0.0, y: 0.0, width: _surface.Width, height: _surface.Height));
 		drawingContext.Pop();
 
+		if (!frame.ShowsMinimapSlider)
+			return;
+
 		drawingContext.DrawRectangle(
 			ViewportBrush,
 			null,
@@ -128,10 +135,12 @@ public sealed partial class OverviewRuler : FrameworkElement
 
 	private void HandleMouseMove(MouseEventArgs e)
 	{
+		Point position = e.GetPosition(this);
+
+		UpdateMinimapHover(position.X, position.Y, ActualHeight);
+
 		if (!IsMouseCaptured)
 			return;
-
-		Point position = e.GetPosition(this);
 
 		ScrollToPoint(x: position.X, y: position.Y, height: ActualHeight, isStart: false);
 	}

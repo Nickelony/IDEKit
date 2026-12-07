@@ -1038,9 +1038,11 @@ Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs.LastLineIndex.get -
 Nickelony.CodeKit.Editor.Overview.LineColorsChangedEventArgs.LineColorsChangedEventArgs(int firstLineIndex, int lastLineIndex) -> void
 Nickelony.CodeKit.Editor.Overview.MinimapOptions
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Overview.MinimapOptions!
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.CellWidth.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.Equals(Nickelony.CodeKit.Editor.Overview.MinimapOptions? other) -> bool
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.LineHeight.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.LineHeight.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.LinePitch.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColoredLines.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColoredLines.init -> void
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColumns.get -> int
@@ -1048,17 +1050,41 @@ Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColumns.init -> void
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.MinimapOptions() -> void
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.PlainColor.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.PlainColor.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.RenderCharacters.get -> bool
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.RenderCharacters.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.Scale.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.Scale.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.Size.get -> Nickelony.CodeKit.Editor.Overview.MinimapSizeMode
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.Size.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.SliderVisibility.get -> Nickelony.CodeKit.Editor.Overview.MinimapSliderVisibilityMode
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.SliderVisibility.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.Visibility.get -> Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.Visibility.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapSizeMode
+Nickelony.CodeKit.Editor.Overview.MinimapSizeMode.Fill = 1 -> Nickelony.CodeKit.Editor.Overview.MinimapSizeMode
+Nickelony.CodeKit.Editor.Overview.MinimapSizeMode.Fit = 2 -> Nickelony.CodeKit.Editor.Overview.MinimapSizeMode
+Nickelony.CodeKit.Editor.Overview.MinimapSizeMode.Proportional = 0 -> Nickelony.CodeKit.Editor.Overview.MinimapSizeMode
+Nickelony.CodeKit.Editor.Overview.MinimapSliderVisibilityMode
+Nickelony.CodeKit.Editor.Overview.MinimapSliderVisibilityMode.Always = 0 -> Nickelony.CodeKit.Editor.Overview.MinimapSliderVisibilityMode
+Nickelony.CodeKit.Editor.Overview.MinimapSliderVisibilityMode.MouseOver = 1 -> Nickelony.CodeKit.Editor.Overview.MinimapSliderVisibilityMode
 Nickelony.CodeKit.Editor.Overview.MinimapSurface
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.FirstLineIndex.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.Height.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.InvalidateAll() -> void
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.InvalidateLines(int firstLineIndex, int lastLineIndex) -> void
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.LinePitch.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.LineStep.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.LineStretch.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.MinimapSurface(Nickelony.CodeKit.Editor.Overview.MinimapOptions! options) -> void
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.Resize(int windowLineCount) -> void
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.ScrollTo(int firstLineIndex) -> void
+Nickelony.CodeKit.Editor.Overview.MinimapSurface.SetLayout(int lineStep, int lineStretch) -> void
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.TakeDirtyRows() -> (int FirstRow, int RowCount)?
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.Width.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.WindowLineCount.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode
+Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode.Always = 1 -> Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode
+Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode.Automatic = 0 -> Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode
 Nickelony.CodeKit.Editor.Overview.OverviewBand
 Nickelony.CodeKit.Editor.Overview.OverviewBand.Bottom.get -> double
 Nickelony.CodeKit.Editor.Overview.OverviewBand.Deconstruct(out double Top, out double Height) -> void

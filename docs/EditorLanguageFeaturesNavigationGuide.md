@@ -226,6 +226,9 @@ using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(ed
 - The bar is a lookless control. A segment takes the foreground, the font and the font size of the bar, so a
   host sets them on the bar.
 - A separator shows the `Separator` text, and changing it builds the segments again.
+- A host that sets `BreadcrumbBar.FileIcon` shows an icon, an element or an image, before the name. The icon belongs
+  to the name, so the bar shows it only with a `FileName`, and `null` shows none. An element has one parent, so a host
+  assigns another element for another icon.
 - A host that sets `BreadcrumbBar.IconFactory` shows an icon before the name of each segment and of each entry of a
   list. The function returns an element or an image for a symbol, or `null` for a symbol without one. The bar calls
   it for each segment on every `SetSegments`, and for each sibling of a segment on every opening of its list, with no
