@@ -317,7 +317,7 @@ root:
   allowed when no client exists or the provider is disposed.
 - Buffered changes are replayed when the connection starts or is found healthy, never by a new dispatch. A
   replay canceled before it drains the buffer returns an empty list, because it took nothing from the buffer.
-- A buffer that passes `WorkspaceChangeForwarder.DefaultMaxBufferedPaths` distinct paths during a long outage
+- A buffer that passes `WorkspaceChangeForwarder.DefaultMaxBufferedPaths` buffered entries during a long outage
   empties into the dispatcher, which flags the root of each path.
 - The next replay starts a `RescanAsync` of each flagged root's supervisor. It forwards what the root's
   tracked snapshot lacks, so the collapse loses no change inside a root, and the buffer stays bounded.

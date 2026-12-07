@@ -45,7 +45,10 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 	/// <summary>Whether no change is buffered.</summary>
 	public bool IsEmpty => _pendingChanges.IsEmpty && _replayedChanges.IsEmpty;
 
-	/// <summary>The number of distinct paths buffered, counting a path held in both coalescers twice.</summary>
+	/// <summary>
+	/// The number of buffered entries, one per path in each coalescer, so a path held both pending and replayed
+	/// counts twice.
+	/// </summary>
 	/// <remarks>
 	/// A path whose delete and create are both kept counts once, although draining yields two changes for it.
 	/// </remarks>
