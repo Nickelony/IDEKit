@@ -184,4 +184,6 @@ passes `null` as the owner.
 - **The window owns the modal.** The modal stays above it, and the startup location `CenterOwner` centers the modal on it.
 - **A WPF owner wins.** A call with an `owner` window ignores the native owner.
 - **A native owner that is no live Win32 window is ignored.** The modal opens unowned and centers on the screen.
+- **A `NativeWindow` is an owner whatever its handle.** A handle of 0 or of a closed window skips the search of the
+  application's windows and opens the modal unowned, so a host with no native owner passes `null`.
 - **A native owner has no overlay.** The overlay lives in a WPF window, so a modal with a native owner shows in a window.

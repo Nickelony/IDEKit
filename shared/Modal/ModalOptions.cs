@@ -201,7 +201,8 @@ public sealed record ModalOptions
 	/// The owner applies to the window presentation only. A WPF owner wins over it, and a native owner skips the search for
 	/// the active window. The window opens centered on the native window under <see cref="WindowStartupLocation.CenterOwner"/>.
 	/// A native owner that is no live Win32 window, such as a handle that was destroyed, is ignored, so the modal opens
-	/// unowned.
+	/// unowned. A <see cref="NativeWindow"/> is an owner whatever its handle: a handle of 0 or of a closed window skips the
+	/// search of the application's windows and opens the modal unowned, so a host passes <see langword="null"/> for none.
 	/// </remarks>
 	public NativeWindow? NativeOwner { get; init; }
 #endif // !AVALONIA

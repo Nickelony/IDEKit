@@ -239,7 +239,9 @@ paragraph names the native owner for that case.
 A WPF dialog inside a host built on WinForms or Win32 can be owned by a native window instead. `DialogOptions.NativeOwner`
 names that window, as a `NativeWindow`, for one dialog, and the `NativeOwner` of the `Modal` options of the service names it for
 every dialog that names none. The native owner applies to a dialog with no WPF owner, which shows in a window because an overlay
-lives in a WPF window; a WPF owner wins over it. Avalonia has no such owner and ignores it.
+lives in a WPF window; a WPF owner wins over it. A `NativeWindow` is an owner whatever its handle: a handle of 0 or of a
+closed window skips the search of the application's windows and opens the dialog unowned, so a host passes `null` for none.
+Avalonia has no such owner and ignores it.
 
 ## Pickers in WPF and Avalonia
 
