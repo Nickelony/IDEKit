@@ -57,7 +57,6 @@ public sealed class EnumValueStabilityTests
 	public void MinimapModeValues_AreStable()
 	{
 		AssertPinnedValues((MinimapVisibilityMode.Automatic, 0), (MinimapVisibilityMode.Always, 1));
-		AssertPinnedValues((MinimapSideMode.Right, 0), (MinimapSideMode.Left, 1));
 		AssertPinnedValues((MinimapSizeMode.Proportional, 0), (MinimapSizeMode.Fill, 1), (MinimapSizeMode.Fit, 2));
 		AssertPinnedValues((MinimapSliderVisibilityMode.Always, 0), (MinimapSliderVisibilityMode.MouseOver, 1));
 	}

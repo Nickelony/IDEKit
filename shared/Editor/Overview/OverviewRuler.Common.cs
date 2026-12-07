@@ -41,8 +41,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 /// <description>
 /// The host places the ruler in a column beside the editor, because neither engine has a margin collection
 /// to the right of the text. The ruler is as wide as its content: a narrow strip of marks, and the minimap in front
-/// of it when <see cref="IsMinimapShown"/> is set, which it is not by default. <see cref="MinimapOptions.Side"/> names the
-/// side of the text where the host places the ruler, and the minimap is next to the text on either.
+/// of it when <see cref="IsMinimapShown"/> is set, which it is not by default.
 /// </description>
 /// </item>
 /// <item>
@@ -551,8 +550,6 @@ public partial class OverviewRuler
 
 		internal double StripLeft { get; set; }
 
-		internal double MinimapLeft { get; set; }
-
 		internal double MinimapWidth { get; set; }
 
 		internal OverviewBand MinimapSlider { get; set; }
@@ -668,12 +665,9 @@ public partial class OverviewRuler
 
 	internal RulerFrame BuildFrame(double height)
 	{
-		bool isLeft = _minimapOptions.Side is MinimapSideMode.Left;
-
 		var frame = new RulerFrame
 		{
-			StripLeft = MinimapVisible && !isLeft ? _minimapWidth : 0.0,
-			MinimapLeft = MinimapVisible && isLeft ? StripWidth : 0.0,
+			StripLeft = MinimapVisible ? _minimapWidth : 0.0,
 			ShowsMinimap = MinimapVisible,
 			ShowsMinimapSlider = _minimapOptions.SliderVisibility is MinimapSliderVisibilityMode.Always || _isPointerOverMinimap || IsDragging,
 		};
@@ -1054,7 +1048,7 @@ public partial class OverviewRuler
 
 		double offset;
 
-		if (MinimapVisible && (IsOverMinimap(x) || _dragGrabOffset is not null))
+		if (MinimapVisible && (x < _minimapWidth || _dragGrabOffset is not null))
 		{
 			offset = GetMinimapScrollOffset(textView.Document, y, height, isStart);
 		}
@@ -1106,17 +1100,9 @@ public partial class OverviewRuler
 		return offset;
 	}
 
-	// The minimap is at the left edge of a ruler on the right of the text, and after the strip of a ruler on its left.
-	private bool IsOverMinimap(double x)
-	{
-		double left = _minimapOptions.Side is MinimapSideMode.Left ? StripWidth : 0.0;
-
-		return x >= left && x < left + _minimapWidth;
-	}
-
 	/// <summary>Tells the ruler where the pointer is, so a minimap that shows its slider on mouse over follows it.</summary>
 	/// <param name="x">The distance from the left edge of the ruler.</param>
-	internal void UpdateMinimapHover(double x) => SetPointerOverMinimap(MinimapVisible && IsOverMinimap(x));
+	internal void UpdateMinimapHover(double x) => SetPointerOverMinimap(MinimapVisible && x < _minimapWidth);
 
 	/// <summary>Tells the ruler that the pointer left it.</summary>
 	internal void ClearMinimapHover() => SetPointerOverMinimap(false);

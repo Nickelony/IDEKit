@@ -298,10 +298,6 @@ public sealed class OverviewRulerTests
 	public void ScrollToPoint_DraggingTheMinimapSliderToTheBottom_ReachesTheEndOfALongDocument() => AssertSliderDragReachesTheEnd(new MinimapOptions());
 
 	[TestMethod]
-	public void ScrollToPoint_DraggingTheMinimapSliderOnTheLeft_ReachesTheEndOfALongDocument() =>
-		AssertSliderDragReachesTheEnd(new MinimapOptions { Side = MinimapSideMode.Left });
-
-	[TestMethod]
 	public void ScrollToPoint_DraggingTheMinimapSliderThatRendersCharacters_ReachesTheEndOfALongDocument() =>
 		AssertSliderDragReachesTheEnd(new MinimapOptions { RenderCharacters = true });
 
@@ -314,8 +310,8 @@ public sealed class OverviewRulerTests
 		AssertSliderDragReachesTheEnd(new MinimapOptions { Size = MinimapSizeMode.Fill });
 
 	[TestMethod]
-	public void ScrollToPoint_DraggingTheMinimapSliderUnderFitOnTheLeft_ReachesTheEndOfALongDocument() =>
-		AssertSliderDragReachesTheEnd(new MinimapOptions { Size = MinimapSizeMode.Fit, Side = MinimapSideMode.Left });
+	public void ScrollToPoint_DraggingTheMinimapSliderUnderFit_ReachesTheEndOfALongDocument() =>
+		AssertSliderDragReachesTheEnd(new MinimapOptions { Size = MinimapSizeMode.Fit });
 
 	[TestMethod]
 	public void ScrollToPoint_ClickingTheMinimapUnderFill_ScrollsToTheLineThatTheRowStandsFor()
@@ -407,29 +403,6 @@ public sealed class OverviewRulerTests
 	}
 
 	[TestMethod]
-	public void UpdateMinimapHover_WithTheMinimapOnTheLeft_FollowsTheMinimapAfterTheStrip()
-	{
-		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 1600.0);
-		using HostWindow _ = hostWindow;
-
-		Settle(editor, hostWindow);
-
-		var ruler = new OverviewRuler(editor)
-		{
-			IsMinimapShown = true,
-			MinimapOptions = new MinimapOptions { Side = MinimapSideMode.Left, SliderVisibility = MinimapSliderVisibilityMode.MouseOver },
-		};
-
-		ruler.UpdateMinimapHover(x: 5.0);
-
-		Assert.IsFalse(ruler.BuildFrame(RulerHeight).ShowsMinimapSlider, "The first 14 pixels are the strip.");
-
-		ruler.UpdateMinimapHover(x: 20.0);
-
-		Assert.IsTrue(ruler.BuildFrame(RulerHeight).ShowsMinimapSlider);
-	}
-
-	[TestMethod]
 	public void BuildFrame_UnderFill_StretchesAShortDocumentAndFitKeepsItsSize()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 1600.0);
@@ -464,7 +437,7 @@ public sealed class OverviewRulerTests
 		OverviewRuler.RulerFrame frame = ruler.BuildFrame(RulerHeight);
 		double scrollRange = textView.DocumentHeight - ViewportHeightOf(editor);
 		double travel = (RulerHeight - (RulerHeight % options.LinePitch)) - frame.MinimapSlider.Height;
-		double x = frame.MinimapLeft + 4.0;
+		double x = 4.0;
 
 		Assert.IsLessThan(RulerHeight * 0.75, frame.MinimapSlider.Height, "The slider is a part of the minimap window, so it has room to travel.");
 
@@ -484,74 +457,6 @@ public sealed class OverviewRulerTests
 		Settle(editor, hostWindow);
 
 		Assert.AreEqual(scrollRange, textView.ScrollOffset.Y, 1.0, "The bottom of the minimap is the end of the document.");
-	}
-
-	[TestMethod]
-	public void BuildFrame_WithTheMinimapOnTheLeft_PutsTheMinimapAfterTheStripAndTheStripAtTheLeftEdge()
-	{
-		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 1600.0);
-		using HostWindow _ = hostWindow;
-
-		Settle(editor, hostWindow);
-
-		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
-		OverviewRuler.RulerFrame right = ruler.BuildFrame(RulerHeight);
-
-		Assert.AreEqual(MinimapSideMode.Right, MinimapOptions.Default.Side);
-		Assert.AreEqual(0.0, right.MinimapLeft);
-		Assert.AreEqual(right.MinimapWidth, right.StripLeft, "The strip follows the minimap on the right.");
-
-		ruler.MinimapOptions = new MinimapOptions { Side = MinimapSideMode.Left };
-
-		OverviewRuler.RulerFrame left = ruler.BuildFrame(RulerHeight);
-
-		Assert.AreEqual(0.0, left.StripLeft);
-		Assert.AreEqual(14.0, left.MinimapLeft);
-		Assert.AreEqual(right.MinimapWidth, left.MinimapWidth);
-	}
-
-	[TestMethod]
-	public void ScrollToPoint_WithTheMinimapOnTheLeft_ScrollsByTheStripOverTheStripAndByTheLineOverTheMinimap()
-	{
-		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(500), static editor => editor.Width = 1600.0);
-		using HostWindow _ = hostWindow;
-
-		Settle(editor, hostWindow);
-
-		TextView textView = editor.TextArea.TextView;
-		var ruler = new OverviewRuler(editor) { IsMinimapShown = true, MinimapOptions = new MinimapOptions { Side = MinimapSideMode.Left } };
-		int lineHeight = MinimapOptions.Default.LineHeight;
-
-		ruler.BuildFrame(RulerHeight);
-
-		double stripOffset = OverviewRulerOperations.GetScrollOffset(
-			rulerY: RulerHeight / 2.0,
-			viewportHeight: ViewportHeightOf(editor),
-			documentHeight: textView.DocumentHeight,
-			RulerHeight
-		);
-
-		ruler.ScrollToPoint(x: 5.0, y: RulerHeight / 2.0, height: RulerHeight, isStart: true);
-		ruler.EndDrag();
-		Settle(editor, hostWindow);
-
-		Assert.AreEqual(stripOffset, textView.ScrollOffset.Y, 1.0, "The first 14 pixels are the strip.");
-
-		ScrollOffsetTo(editor, 0.0);
-		Settle(editor, hostWindow);
-		ruler.BuildFrame(RulerHeight);
-
-		double lineOffset = Math.Clamp(
-			textView.GetVisualTopByDocumentLine(51) - (ViewportHeightOf(editor) / 2.0),
-			0.0,
-			textView.DocumentHeight - ViewportHeightOf(editor)
-		);
-
-		ruler.ScrollToPoint(x: 20.0, y: 50 * lineHeight, height: RulerHeight, isStart: true);
-		ruler.EndDrag();
-		Settle(editor, hostWindow);
-
-		Assert.AreEqual(lineOffset, textView.ScrollOffset.Y, 1.0, "After the strip, the pointer is over the minimap.");
 	}
 
 	[TestMethod]

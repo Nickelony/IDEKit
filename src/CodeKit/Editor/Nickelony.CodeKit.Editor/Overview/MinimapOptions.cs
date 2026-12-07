@@ -17,7 +17,6 @@ public sealed record MinimapOptions
 	private int _maxColoredLines = 50_000;
 	private int _scale = 1;
 	private MinimapVisibilityMode _visibility = MinimapVisibilityMode.Automatic;
-	private MinimapSideMode _side = MinimapSideMode.Right;
 	private MinimapSizeMode _size = MinimapSizeMode.Proportional;
 	private MinimapSliderVisibilityMode _sliderVisibility = MinimapSliderVisibilityMode.Always;
 
@@ -78,28 +77,6 @@ public sealed record MinimapOptions
 	/// <see cref="MaxColumns"/> and takes four pixel rows for each line, at scale one.
 	/// </remarks>
 	public bool RenderCharacters { get; init; }
-
-	/// <summary>
-	/// The side of the text that the minimap faces; <see cref="MinimapSideMode.Right"/> (the default) puts the minimap
-	/// at the left edge of a ruler that sits at the right of the text.
-	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is no member of the enum.</exception>
-	/// <remarks>
-	/// The ruler is one control that the host places in a column beside the editor, so the host places it on the side
-	/// that it sets here, and the ruler orders its parts so the minimap is next to the text and the strip of marks at the
-	/// outer edge.
-	/// </remarks>
-	public MinimapSideMode Side
-	{
-		get => _side;
-		init
-		{
-			if (!Enum.IsDefined(value))
-				throw new ArgumentOutOfRangeException(nameof(Side), value, "The side is not defined.");
-
-			_side = value;
-		}
-	}
 
 	/// <summary>
 	/// How much of its height the minimap uses; <see cref="MinimapSizeMode.Proportional"/> (the default) keeps the size of

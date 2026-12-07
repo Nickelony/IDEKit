@@ -106,8 +106,8 @@ public sealed partial class OverviewRuler : FrameworkElement
 		}
 
 		// A narrow editor shows the first columns of each line, so the picture is clipped and never squeezed.
-		drawingContext.PushClip(new RectangleGeometry(new Rect(x: frame.MinimapLeft, y: 0.0, width: frame.MinimapWidth, height: _surface.Height)));
-		drawingContext.DrawImage(_bitmap, new Rect(x: frame.MinimapLeft, y: 0.0, width: _surface.Width, height: _surface.Height));
+		drawingContext.PushClip(new RectangleGeometry(new Rect(x: 0.0, y: 0.0, width: frame.MinimapWidth, height: _surface.Height)));
+		drawingContext.DrawImage(_bitmap, new Rect(x: 0.0, y: 0.0, width: _surface.Width, height: _surface.Height));
 		drawingContext.Pop();
 
 		if (!frame.ShowsMinimapSlider)
@@ -116,7 +116,7 @@ public sealed partial class OverviewRuler : FrameworkElement
 		drawingContext.DrawRectangle(
 			ViewportBrush,
 			null,
-			new Rect(x: frame.MinimapLeft, y: frame.MinimapSlider.Top, width: frame.MinimapWidth, height: frame.MinimapSlider.Height)
+			new Rect(x: 0.0, y: frame.MinimapSlider.Top, width: frame.MinimapWidth, height: frame.MinimapSlider.Height)
 		);
 	}
 
