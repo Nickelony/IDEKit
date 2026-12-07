@@ -288,6 +288,12 @@ of the pointer. `DragPreviewPresenter` owns it in each engine package:
   `TryFindResource(key, ActualThemeVariant, out value)` in Avalonia. A drag lasts seconds, and a variant
   switch does not happen inside it. So the one-shot read needs no live subscription, and the presenter has no
   reference to the theming package.
+- **The window takes the font of the source.** A separate window inherits nothing from the source, so it would draw the
+  label in the system font. The presenter sets the font family and the font size that the source has on the window (on
+  the preview control itself in the overlay layer of native Wayland), where a style of `DragPreview` that sets a font still
+  wins. No key carries the font, because the source already has the value that a host wants.
+- **The presenter reports the height of the preview.** `Height` is the height of the open preview in device-independent
+  pixels, and `0` while none is shown or it has no size yet. The tree list places its drop hint by it.
 - **The values are set on the preview control.** The presenter writes them to the `Resources` of the
   `DragPreview` control, which is the root of the window and, on native Wayland, of the overlay layer. The
   template still refers to the keys, so a host can retemplate, and no brush is assigned to an element.

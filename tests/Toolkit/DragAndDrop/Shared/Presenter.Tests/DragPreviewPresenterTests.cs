@@ -238,6 +238,42 @@ public sealed class DragPreviewPresenterTests
 	}
 
 	[TestMethod]
+	public void AShownPreview_TakesTheFontFamilyAndTheFontSizeOfTheSource_AsItsWindowInheritsNothingFromIt()
+	{
+		ContentControl source = new() { FontFamily = new FontFamily("Courier New"), FontSize = 19.0 };
+		DragPreviewPresenter preview = new(new ScriptedReader(answers: true).Read);
+
+		preview.Show(owner: source, model: s_model);
+
+		DragPreview control = preview.Preview!;
+
+#if AVALONIA
+		Assert.AreEqual("Courier New", control.FontFamily.Name);
+#else
+		Assert.AreEqual("Courier New", control.FontFamily.Source);
+#endif // AVALONIA
+		Assert.AreEqual(19.0, control.FontSize);
+
+		preview.Close();
+	}
+
+	[TestMethod]
+	public void AShownPreview_ReportsItsHeight_AndNoneOnceItIsClosed()
+	{
+		DragPreviewPresenter preview = new(new ScriptedReader(answers: true).Read);
+
+		Assert.AreEqual(0.0, preview.Height, "A presenter that shows nothing has no height.");
+
+		preview.Show(owner: new Border(), model: s_model);
+
+		Assert.IsGreaterThan(0.0, preview.Height, "A preview that is shown has the height of its content.");
+
+		preview.Close();
+
+		Assert.AreEqual(0.0, preview.Height);
+	}
+
+	[TestMethod]
 	public void AShownPreview_OfASourceOutsideAnyTree_ReadsTheKeysOfTheTheme()
 	{
 		DragPreviewPresenter preview = new(

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -118,11 +119,21 @@ internal static class DragAndDropSeam
 				preview.Resources[key] = value;
 		}
 
+		// A window takes no font from the source, and an overlay would take the one of its top-level, so the preview carries the font of the source.
+		FontFamily family = owner.GetValue(TextElement.FontFamilyProperty);
+		double size = owner.GetValue(TextElement.FontSizeProperty);
+
 		// Native Wayland lets an application place no window and tell no pointer outside its own surfaces, so the preview is a layer in the window.
 		string? platform = TopLevel.GetTopLevel(owner)?.PlatformImpl?.GetType().Namespace;
 
-		if (DragPreviewOverlay.IsNeededFor(platform) && DragPreviewOverlay.Open(owner, preview) is { } overlay)
-			return overlay;
+		if (DragPreviewOverlay.IsNeededFor(platform))
+		{
+			preview.FontFamily = family;
+			preview.FontSize = size;
+
+			if (DragPreviewOverlay.Open(owner, preview) is { } overlay)
+				return overlay;
+		}
 
 		Window window = new()
 		{
@@ -139,6 +150,8 @@ internal static class DragAndDropSeam
 			Focusable = false,
 			Content = preview,
 			WindowStartupLocation = WindowStartupLocation.Manual,
+			FontFamily = family,
+			FontSize = size,
 		};
 
 		return window;
@@ -152,6 +165,12 @@ internal static class DragAndDropSeam
 			Window window => window.Content as DragPreview,
 			_ => null,
 		};
+	}
+
+	// A control that no layout pass sized yet reports its measured size, so a preview that was shown a moment ago still answers.
+	internal static double GetPreviewHeight(object handle)
+	{
+		return FindPreview(handle) is { } preview ? Math.Max(preview.Bounds.Height, preview.DesiredSize.Height) : 0.0;
 	}
 
 	// The window of the preview can leave the window of the source, so the position of the pointer on the screen places it where the system

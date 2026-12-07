@@ -14,6 +14,7 @@ Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter
 Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter.Close() -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter.Dispose() -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter.DragPreviewPresenter() -> void
+Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter.Height.get -> double
 Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter.Show(System.Windows.FrameworkElement! owner, Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewModel! model, System.Windows.DataTemplate? contentTemplate = null) -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DropHighlight
 Nickelony.Toolkit.DragAndDrop.Wpf.DropHighlight.CornerRadius.get -> System.Windows.CornerRadius

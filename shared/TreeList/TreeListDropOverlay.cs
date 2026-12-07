@@ -35,13 +35,23 @@ internal sealed class TreeListDropOverlay
 		}
 	}
 
-	internal void Update(DropState state, TreeListViewLayout layout, double offset, double height, double pointerX, double pointerY)
+	// The hint sits beside the pointer, 16 to the right and 18 below it. The drag preview, when one is shown, stands at 16 and 16 and is previewHeight
+	// tall, so the hint moves down by that height and lies below the preview and not under it.
+	internal void Update(
+		DropState state,
+		TreeListViewLayout layout,
+		double offset,
+		double height,
+		double pointerX,
+		double pointerY,
+		double previewHeight
+	)
 	{
 		bool over = state.IsOver && state.IsAccepted;
 
 		ShowLine(visible: over && state.Indicator == DropIndicatorKind.Line, state, layout, offset);
 		ShowHighlight(over, state, layout, offset, height);
-		ShowHint(state, pointerX, pointerY, width: layout.Width);
+		ShowHint(state, pointerX, pointerY, previewHeight, width: layout.Width);
 	}
 
 	private void ShowLine(bool visible, DropState state, TreeListViewLayout layout, double offset)
@@ -78,7 +88,7 @@ internal sealed class TreeListDropOverlay
 		Canvas.SetTop(_highlight, isRoot ? 0.0 : (state.IndicatorIndex * layout.RowHeight) - offset);
 	}
 
-	private void ShowHint(DropState state, double pointerX, double pointerY, double width)
+	private void ShowHint(DropState state, double pointerX, double pointerY, double previewHeight, double width)
 	{
 		bool visible = state.IsOver && !string.IsNullOrEmpty(state.Hint);
 
@@ -91,6 +101,6 @@ internal sealed class TreeListDropOverlay
 		_hint.DropEffect = state.Effect;
 
 		Canvas.SetLeft(_hint, Math.Max(0.0, Math.Min(pointerX + 16.0, width - 120.0)));
-		Canvas.SetTop(_hint, pointerY + 18.0);
+		Canvas.SetTop(_hint, pointerY + 18.0 + previewHeight);
 	}
 }

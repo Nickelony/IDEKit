@@ -297,6 +297,9 @@ public sealed partial class TreeListView : IDisposable
 	/// <summary>The filter box, which a test types into.</summary>
 	internal TreeListFilterOverlay FilterBox => _filter ?? throw new InvalidOperationException("The template has no filter box.");
 
+	/// <summary>The presenter of the drag preview, which a test reads the shown preview from.</summary>
+	internal DragPreviewPresenter PreviewPresenter => _preview;
+
 	/// <summary>The controller whose rows the view shows, which the automation peers act through.</summary>
 	internal ITreeListController Controller { get; }
 
@@ -634,7 +637,7 @@ public sealed partial class TreeListView : IDisposable
 	private void UpdateDropOverlay(TreeListViewLayout layout, double height)
 	{
 		DropState state = _coordinator?.State ?? DropState.Idle;
-		_drop?.Update(state, layout, offset: ScrollOffset, height, pointerX: _pointerX, pointerY: _pointerY);
+		_drop?.Update(state, layout, offset: ScrollOffset, height, pointerX: _pointerX, pointerY: _pointerY, previewHeight: _preview.Height);
 	}
 
 	private void EnsureVisible(int rowIndex)

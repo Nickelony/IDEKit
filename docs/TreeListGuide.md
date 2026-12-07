@@ -305,7 +305,9 @@ shared source, so both answer the same way. The view is a lookless control that 
   a `DropHighlight` and a `DropHint` on its canvas, and `DragPreviewPresenter` shows a `DragPreview` that follows the
   pointer. Their keys are `DragAndDropResourceKeys`, so a host overrides them as the [theming guide](ThemingGuide.md) says,
   and the same look serves any other control that takes a drop. An Avalonia host includes the theme of
-  `Nickelony.Toolkit.DragAndDrop.Avalonia` beside the one of the list.
+  `Nickelony.Toolkit.DragAndDrop.Avalonia` beside the one of the list. The hint sits 16 to the right of the pointer and 18
+  below it, and while the drag shows a preview it sits that far below the lower edge of the preview, so the two do not
+  overlap (`DragPreviewPresenter.Height` gives the height).
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
   Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
 - **Assistive technology reads the list as a tree.** The rows on screen are tree items with their name, selection and

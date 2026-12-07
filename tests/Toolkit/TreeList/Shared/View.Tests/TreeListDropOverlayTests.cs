@@ -128,6 +128,54 @@ public sealed class TreeListDropOverlayTests
 	}
 
 	[TestMethod]
+	public void TheHint_OfADragWithNoPreview_SitsBesideThePointer()
+	{
+		using ViewTestHost host = new(Tree());
+
+		_ = host.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
+
+		DropHint hint = Find<DropHint>(host);
+
+		Assert.AreEqual(116.0, Canvas.GetLeft(hint), "The hint starts 16 to the right of the pointer.");
+		Assert.AreEqual(ViewTestHost.RowY(0) + 18.0, Canvas.GetTop(hint), "With no preview the hint starts 18 below the pointer, as it always did.");
+	}
+
+	[TestMethod]
+	public void TheHint_OfADragWithAPreview_SitsBelowThePreviewAndNotUnderIt()
+	{
+		ViewTestHost? host = null;
+		double previewHeight = 0.0;
+		double top = 0.0;
+
+		host = new ViewTestHost(
+			Tree(),
+
+			startDragAsync: request =>
+			{
+				_ = host!.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
+
+				previewHeight = host.View.PreviewPresenter.Height;
+				top = Canvas.GetTop(Find<DropHint>(host));
+
+				return Task.FromResult(TransferEffects.None);
+			}
+		);
+
+		using (host)
+		{
+			host.Press(2);
+			host.View.HandleMoved(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(2) + 40.0));
+
+			Assert.IsEmpty(host.Faults);
+			Assert.IsGreaterThan(0.0, previewHeight, "The drag shows a preview, which has a height.");
+
+			// The preview stands 16 below the pointer, so the hint begins under its lower edge.
+			Assert.AreEqual(ViewTestHost.RowY(0) + 18.0 + previewHeight, top);
+			Assert.IsGreaterThanOrEqualTo(ViewTestHost.RowY(0) + 16.0 + previewHeight, top);
+		}
+	}
+
+	[TestMethod]
 	public void WhenTheDragLeaves_EveryControlOfTheIndicatorIsHidden()
 	{
 		using ViewTestHost host = new(Tree());

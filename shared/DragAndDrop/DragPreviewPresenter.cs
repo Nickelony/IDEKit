@@ -62,9 +62,18 @@ public sealed class DragPreviewPresenter : IDisposable
 	/// </summary>
 	internal DragPreview? Preview => Handle is null ? null : DragAndDropSeam.FindPreview(Handle);
 
+	/// <summary>
+	/// The height of the open preview in device-independent pixels, or <c>0</c> while none is shown or it has no size yet.
+	/// </summary>
+	/// <remarks>
+	/// The preview sits a little below and to the right of the pointer, so a host that draws its own text beside the
+	/// pointer during the drag places it this far below the preview, and its text does not lie under the window.
+	/// </remarks>
+	public double Height => Handle is null ? 0.0 : DragAndDropSeam.GetPreviewHeight(Handle);
+
 	/// <summary>Opens the preview and starts to follow the pointer; a preview that is open closes first.</summary>
 	/// <param name="owner">
-	/// The element that starts the drag, which names the window the preview belongs to and whose resources give
+	/// The element that starts the drag, which names the window the preview belongs to and whose resources and font give
 	/// the look.
 	/// </param>
 	/// <param name="model">What the preview shows.</param>
@@ -77,6 +86,8 @@ public sealed class DragPreviewPresenter : IDisposable
 	/// The preview resolves each key of <see cref="DragAndDropResourceKeys"/> that names
 	/// a <see cref="DragPreview"/> once, on <paramref name="owner"/>, so a value that a host set on an ancestor
 	/// of the owner or in its theme reaches the window, which does not inherit from that ancestor.
+	/// The window takes the font family and the font size of <paramref name="owner"/> for the same reason, so the label
+	/// draws in the font of the list it was dragged from; a style of the preview that sets a font still wins.
 	/// </remarks>
 	public void Show(Element owner, DragPreviewModel model, PreviewTemplate? contentTemplate = null)
 	{
