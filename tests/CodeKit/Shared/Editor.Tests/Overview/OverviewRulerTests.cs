@@ -306,6 +306,10 @@ public sealed class OverviewRulerTests
 		AssertSliderDragReachesTheEnd(new MinimapOptions { RenderCharacters = true });
 
 	[TestMethod]
+	public void ScrollToPoint_DraggingTheMinimapSliderAtScaleThree_ReachesTheEndOfALongDocument() =>
+		AssertSliderDragReachesTheEnd(new MinimapOptions { Scale = 3 });
+
+	[TestMethod]
 	public void ScrollToPoint_DraggingTheMinimapSliderUnderFill_ReachesTheEndOfALongDocument() =>
 		AssertSliderDragReachesTheEnd(new MinimapOptions { Size = MinimapSizeMode.Fill });
 
@@ -462,7 +466,7 @@ public sealed class OverviewRulerTests
 		double travel = (RulerHeight - (RulerHeight % options.LinePitch)) - frame.MinimapSlider.Height;
 		double x = frame.MinimapLeft + 4.0;
 
-		Assert.IsLessThan(RulerHeight / 2.0, frame.MinimapSlider.Height, "The slider is a part of the minimap window, so it has room to travel.");
+		Assert.IsLessThan(RulerHeight * 0.75, frame.MinimapSlider.Height, "The slider is a part of the minimap window, so it has room to travel.");
 
 		// The press lands on the slider, one unit below its top.
 		double pressY = frame.MinimapSlider.Top + 1.0;
@@ -585,6 +589,25 @@ public sealed class OverviewRulerTests
 
 		Assert.AreEqual(MinimapOptions.Default.MaxColumns * 2, frame.StripLeft);
 		Assert.AreEqual(frame.StripLeft, frame.MinimapWidth);
+	}
+
+	[TestMethod]
+	public void MinimapOptions_WithAScale_MakesTheMinimapThatManyTimesWiderAndItsSliderTaller()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(500), static editor => editor.Width = 1600.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+		OverviewRuler.RulerFrame one = ruler.BuildFrame(RulerHeight);
+
+		ruler.MinimapOptions = new MinimapOptions { Scale = 2 };
+
+		OverviewRuler.RulerFrame two = ruler.BuildFrame(RulerHeight);
+
+		Assert.AreEqual(one.MinimapWidth * 2.0, two.MinimapWidth);
+		Assert.AreEqual(one.MinimapSlider.Height * 2.0, two.MinimapSlider.Height, 2.0, "A line is twice as tall, so the slider that covers the same lines is too.");
 	}
 
 	[TestMethod]

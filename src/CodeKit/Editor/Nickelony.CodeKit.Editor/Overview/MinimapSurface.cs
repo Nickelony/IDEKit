@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.Editor.Overview;
 /// <para>
 /// A character paints as a block one pixel wide and one pixel shorter than <see cref="MinimapOptions.LineHeight"/>,
 /// or, with <see cref="MinimapOptions.RenderCharacters"/>, as its shape in a cell of two pixels by four, with the color
-/// of its token at the coverage of each pixel of the shape. <see cref="SetLayout"/> lets a window line stand for several
+/// of its token at the coverage of each pixel of the shape, and <see cref="MinimapOptions.Scale"/> magnifies both. <see cref="SetLayout"/> lets a window line stand for several
 /// document lines, or stretches its rows. White space paints nothing, a tab counts four columns,
 /// and a character past <see cref="MinimapOptions.MaxColumns"/> is left out. A pixel is a <c>uint</c> of the layout
 /// <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel. The class is not thread-safe.
@@ -352,10 +352,16 @@ public sealed class MinimapSurface
 	// A block is one column of the line less its gap row, and a character is the coverage of its cell, which tints the color of the token.
 	private void PaintCharacter(char character, uint pixel, int x, int firstRow)
 	{
+		int scale = _options.Scale;
+
 		if (!_options.RenderCharacters)
 		{
-			for (int row = 0; row < LinePitch - 1; row++)
-				_pixels[((firstRow + row) * Width) + x] = pixel;
+			// The gap row of a block is as tall as a pixel of the scale.
+			for (int row = 0; row < LinePitch - scale; row++)
+			{
+				for (int dx = 0; dx < scale; dx++)
+					_pixels[((firstRow + row) * Width) + x + dx] = pixel;
+			}
 
 			return;
 		}
@@ -373,8 +379,12 @@ public sealed class MinimapSurface
 
 				uint tinted = WithCoverage(pixel, coverage);
 
-				for (int stretch = 0; stretch < _lineStretch; stretch++)
-					_pixels[((firstRow + (row * _lineStretch) + stretch) * Width) + x + column] = tinted;
+				// A pixel of the shape is a square of the scale, as many rows tall again as the lines are stretched.
+				for (int dy = 0; dy < scale * _lineStretch; dy++)
+				{
+					for (int dx = 0; dx < scale; dx++)
+						_pixels[((firstRow + (row * scale * _lineStretch) + dy) * Width) + x + (column * scale) + dx] = tinted;
+				}
 			}
 		}
 	}

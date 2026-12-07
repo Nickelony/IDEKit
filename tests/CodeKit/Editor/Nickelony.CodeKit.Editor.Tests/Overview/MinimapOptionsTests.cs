@@ -22,6 +22,23 @@ public sealed class MinimapOptionsTests
 	}
 
 	[TestMethod]
+	public void Scale_IsOneByDefault_MultipliesTheCellAndThePitch_AndAcceptsOneToThree()
+	{
+		Assert.AreEqual(1, MinimapOptions.Default.Scale);
+
+		var blocks = new MinimapOptions { Scale = 3 };
+		var characters = new MinimapOptions { Scale = 2, RenderCharacters = true };
+
+		Assert.AreEqual(3, blocks.CellWidth);
+		Assert.AreEqual(6, blocks.LinePitch);
+		Assert.AreEqual(4, characters.CellWidth);
+		Assert.AreEqual(8, characters.LinePitch);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new MinimapOptions { Scale = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new MinimapOptions { Scale = 4 });
+	}
+
+	[TestMethod]
 	public void Side_IsRightByDefault_AndAnUndefinedSideThrows()
 	{
 		Assert.AreEqual(MinimapSideMode.Right, MinimapOptions.Default.Side);

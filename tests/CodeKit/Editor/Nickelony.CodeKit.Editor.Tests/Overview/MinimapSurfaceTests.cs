@@ -229,6 +229,65 @@ public sealed class MinimapSurfaceTests
 	}
 
 	[TestMethod]
+	public void Render_WithAScale_PaintsEachBlockAsASquareOfThatScaleAndKeepsAGapRowOfThatScale()
+	{
+		MinimapSurface surface = Create(2, new MinimapOptions { Scale = 2, MaxColumns = 10 });
+
+		RenderText(surface, "a b\nc", colors: null);
+
+		Assert.AreEqual(20, surface.Width);
+		Assert.AreEqual(4, surface.LinePitch);
+		Assert.AreEqual(8, surface.Height);
+
+		foreach (int row in new[] { 0, 1 })
+		{
+			foreach (int column in new[] { 0, 1, 4, 5 })
+				Assert.AreNotEqual(0u, Pixel(surface, column, row), $"({column}, {row}) is part of a block.");
+
+			foreach (int column in new[] { 2, 3, 6 })
+				Assert.AreEqual(0u, Pixel(surface, column, row), $"({column}, {row}) is the space or past the text.");
+		}
+
+		Assert.AreEqual(0u, Pixel(surface, 0, 2), "The gap is two rows at scale two.");
+		Assert.AreEqual(0u, Pixel(surface, 0, 3));
+		Assert.AreNotEqual(0u, Pixel(surface, 0, 4), "The second line starts four rows down.");
+	}
+
+	[TestMethod]
+	public void Render_WithAScaleAndRenderCharacters_MakesEachPixelOfTheShapeASquareOfThatScale()
+	{
+		MinimapSurface surface = Create(1, new MinimapOptions { Scale = 3, RenderCharacters = true, MaxColumns = 4 });
+
+		RenderText(surface, "H", colors: null);
+
+		Assert.AreEqual(24, surface.Width);
+		Assert.AreEqual(12, surface.Height);
+
+		ReadOnlySpan<byte> cell = MinimapGlyphAtlas.GetCell('H');
+
+		for (int row = 0; row < 12; row++)
+		{
+			for (int column = 0; column < 6; column++)
+			{
+				byte coverage = cell[((row / 3) * 2) + (column / 3)];
+
+				Assert.AreEqual(coverage == 0, Pixel(surface, column, row) == 0u, $"({column}, {row}) follows the pixel ({column / 3}, {row / 3}) of the shape.");
+			}
+		}
+	}
+
+	[TestMethod]
+	public void SetLayout_WithAScaleAndAStretch_MultipliesThePitchOfTheLine()
+	{
+		MinimapSurface surface = Create(2, new MinimapOptions { Scale = 2 });
+
+		surface.SetLayout(lineStep: 1, lineStretch: 3);
+
+		Assert.AreEqual(12, surface.LinePitch);
+		Assert.AreEqual(24, surface.Height);
+	}
+
+	[TestMethod]
 	public void Render_PaintsEachRunInItsColorAndTheRestInThePlainColor()
 	{
 		MinimapSurface surface = Create(1);

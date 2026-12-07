@@ -15,6 +15,7 @@ public sealed record MinimapOptions
 	private int _lineHeight = 2;
 	private int _maxColumns = 120;
 	private int _maxColoredLines = 50_000;
+	private int _scale = 1;
 	private MinimapVisibilityMode _visibility = MinimapVisibilityMode.Automatic;
 	private MinimapSideMode _side = MinimapSideMode.Right;
 	private MinimapSizeMode _size = MinimapSizeMode.Proportional;
@@ -24,8 +25,8 @@ public sealed record MinimapOptions
 	public static MinimapOptions Default { get; } = new();
 
 	/// <summary>
-	/// The height of one line of blocks in pixels, which is two by default; one pixel of it separates the line from the
-	/// next. A minimap that renders characters ignores it.
+	/// The height of one line of blocks in pixels at scale one, which is two by default; one pixel of it separates the
+	/// line from the next. A minimap that renders characters ignores it.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned height is less than two.</exception>
 	public int LineHeight
@@ -39,8 +40,8 @@ public sealed record MinimapOptions
 	}
 
 	/// <summary>
-	/// The most characters of a line that the minimap paints, which is its width in pixels while it paints blocks and
-	/// twice that while it renders characters.
+	/// The most characters of a line that the minimap paints; its width in pixels is this count times
+	/// <see cref="CellWidth"/>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned count is less than one.</exception>
 	public int MaxColumns
@@ -74,7 +75,7 @@ public sealed record MinimapOptions
 	/// <remarks>
 	/// The shapes come from one atlas that is built once and tinted with the color of each token, so the setting costs
 	/// no more than the blocks do per painted character. A minimap that renders characters is twice as wide for the same
-	/// <see cref="MaxColumns"/> and takes four pixel rows for each line.
+	/// <see cref="MaxColumns"/> and takes four pixel rows for each line, at scale one.
 	/// </remarks>
 	public bool RenderCharacters { get; init; }
 
@@ -149,11 +150,36 @@ public sealed record MinimapOptions
 		}
 	}
 
-	/// <summary>The width in pixels of the cell of one character: one pixel for a block and two for a character.</summary>
-	public int CellWidth => RenderCharacters ? MinimapGlyphAtlas.CellColumns : 1;
+	/// <summary>
+	/// How many times the minimap magnifies its blocks and character cells, from one to three; defaults to <c>1</c>.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is less than one or more than three.</exception>
+	/// <remarks>
+	/// Each pixel of a block or of a character shape becomes a square of this many pixels, so the minimap is as many
+	/// times wider for the same <see cref="MaxColumns"/> and as many times taller for the same lines.
+	/// </remarks>
+	public int Scale
+	{
+		get => _scale;
+		init
+		{
+			ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
+			ArgumentOutOfRangeException.ThrowIfGreaterThan(value, 3);
+			_scale = value;
+		}
+	}
 
-	/// <summary>The pixel rows that one line takes: <see cref="LineHeight"/> for blocks and four for characters.</summary>
-	public int LinePitch => RenderCharacters ? MinimapGlyphAtlas.CellRows : LineHeight;
+	/// <summary>
+	/// The width in pixels of the cell of one character: one pixel for a block and two for a character, times
+	/// <see cref="Scale"/>.
+	/// </summary>
+	public int CellWidth => (RenderCharacters ? MinimapGlyphAtlas.CellColumns : 1) * Scale;
+
+	/// <summary>
+	/// The pixel rows that one line takes: <see cref="LineHeight"/> for blocks and four for characters, times
+	/// <see cref="Scale"/>.
+	/// </summary>
+	public int LinePitch => (RenderCharacters ? MinimapGlyphAtlas.CellRows : LineHeight) * Scale;
 
 	/// <summary>
 	/// Whether the minimap hides in a narrow editor; <see cref="MinimapVisibilityMode.Automatic"/> (the default) hides it,

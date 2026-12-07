@@ -235,6 +235,8 @@ editor on a click or a drag. The facts that the signatures do not show:
 - **`MinimapOptions.SliderVisibility` set to `MouseOver` hides the slider of the minimap until the pointer is over it.**
   A drag of the minimap keeps the slider while it runs. The viewport band of the strip is not the slider and always
   shows.
+- **`MinimapOptions.Scale` magnifies the minimap by one, two or three.** Each pixel of a block or of a character shape
+  becomes a square of that many pixels, so the width for a `MaxColumns` and the pixel rows of a line grow with it.
 - **The minimap repaints only what changed.** `MinimapSurface` repaints only the lines that a scroll, an edit
   or a recolor touched. `MinimapOptions` bounds it: a document with more lines than `MaxColoredLines`
   paints in one color and never asks for colors.
