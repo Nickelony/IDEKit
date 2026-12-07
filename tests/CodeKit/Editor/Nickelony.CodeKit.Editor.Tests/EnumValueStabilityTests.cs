@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.Editor.Diagnostics;
 using Nickelony.CodeKit.Editor.Diff;
 using Nickelony.CodeKit.Editor.Editing;
+using Nickelony.CodeKit.Editor.Overview;
 using static Nickelony.CodeKit.Editor.Tests.EnumValueTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Tests;
@@ -51,6 +52,10 @@ public sealed class EnumValueStabilityTests
 			(MergeConflictState.Edited, 5)
 		);
 	}
+
+	[TestMethod]
+	public void MinimapVisibilityModeValues_AreStable() =>
+		AssertPinnedValues((MinimapVisibilityMode.Automatic, 0), (MinimapVisibilityMode.Always, 1));
 
 	[TestMethod]
 	public void CharacterMarkKindValues_AreStable() =>

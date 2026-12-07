@@ -1048,6 +1048,8 @@ Nickelony.CodeKit.Editor.Overview.MinimapOptions.MaxColumns.init -> void
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.MinimapOptions() -> void
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.PlainColor.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.PlainColor.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.Visibility.get -> Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.Visibility.init -> void
 Nickelony.CodeKit.Editor.Overview.MinimapSurface
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.FirstLineIndex.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.Height.get -> int
@@ -1059,6 +1061,9 @@ Nickelony.CodeKit.Editor.Overview.MinimapSurface.ScrollTo(int firstLineIndex) ->
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.TakeDirtyRows() -> (int FirstRow, int RowCount)?
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.Width.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.WindowLineCount.get -> int
+Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode
+Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode.Always = 1 -> Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode
+Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode.Automatic = 0 -> Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode
 Nickelony.CodeKit.Editor.Overview.OverviewBand
 Nickelony.CodeKit.Editor.Overview.OverviewBand.Bottom.get -> double
 Nickelony.CodeKit.Editor.Overview.OverviewBand.Deconstruct(out double Top, out double Height) -> void

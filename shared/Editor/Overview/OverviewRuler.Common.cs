@@ -329,7 +329,8 @@ public partial class OverviewRuler
 	/// </summary>
 	/// <remarks>
 	/// The minimap takes at most a quarter of the width that the editor and the ruler share, so a narrow editor
-	/// keeps its text: the minimap shows fewer columns of each line, and it hides when too few are left.
+	/// keeps its text: the minimap shows fewer columns of each line, and it hides when too few are left, unless
+	/// <see cref="MinimapOptions.Visibility"/> is <see cref="MinimapVisibilityMode.Always"/>.
 	/// </remarks>
 	public bool IsMinimapShown
 	{
@@ -622,24 +623,34 @@ public partial class OverviewRuler
 	/// The width the editor and the ruler take together; zero or less when not yet laid out.
 	/// </param>
 	/// <param name="maxColumns">The columns the minimap paints at most.</param>
+	/// <param name="visibility">Whether a host that leaves too few columns hides the minimap.</param>
 	/// <returns>
 	/// <paramref name="maxColumns"/> when the host has no width yet or is wide, a smaller count in a narrow host,
-	/// and zero when the host leaves too few columns to paint.
+	/// and zero when the host leaves too few columns to paint and <paramref name="visibility"/> lets the minimap hide.
 	/// </returns>
-	internal static int GetMinimapColumns(double hostWidth, int maxColumns)
+	internal static int GetMinimapColumns(
+		double hostWidth,
+		int maxColumns,
+		MinimapVisibilityMode visibility = MinimapVisibilityMode.Automatic
+	)
 	{
 		if (!double.IsFinite(hostWidth) || hostWidth <= 0.0)
 			return maxColumns;
 
 		int room = (int)(hostWidth * MaxMinimapShare) - (int)StripWidth;
 		int columns = Math.Min(maxColumns, room);
+		int fewest = Math.Min(MinMinimapColumns, maxColumns);
 
-		return columns < Math.Min(MinMinimapColumns, maxColumns) ? 0 : columns;
+		if (columns >= fewest)
+			return columns;
+
+		// A minimap that stays takes the fewest columns, and never more than the host leaves beside the strip.
+		return visibility is MinimapVisibilityMode.Always ? Math.Max(1, Math.Min(fewest, (int)hostWidth - (int)StripWidth)) : 0;
 	}
 
 	private void UpdateMinimapColumns()
 	{
-		int columns = GetMinimapColumns(HostWidth, _minimapOptions.MaxColumns);
+		int columns = GetMinimapColumns(HostWidth, _minimapOptions.MaxColumns, _minimapOptions.Visibility);
 
 		if (columns == _minimapColumns)
 			return;

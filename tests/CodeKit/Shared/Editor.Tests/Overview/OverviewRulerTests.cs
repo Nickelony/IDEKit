@@ -366,6 +366,38 @@ public sealed class OverviewRulerTests
 	}
 
 	[TestMethod]
+	public void GetMinimapColumns_WithAlwaysVisibility_KeepsTheFewestColumnsInAHostThatHidesTheMinimapOtherwise()
+	{
+		Assert.AreEqual(0, OverviewRuler.GetMinimapColumns(hostWidth: 100.0, maxColumns: 120));
+		Assert.AreEqual(24, OverviewRuler.GetMinimapColumns(hostWidth: 100.0, maxColumns: 120, MinimapVisibilityMode.Always));
+		Assert.AreEqual(10, OverviewRuler.GetMinimapColumns(hostWidth: 100.0, maxColumns: 10, MinimapVisibilityMode.Always));
+		Assert.AreEqual(46, OverviewRuler.GetMinimapColumns(hostWidth: 240.0, maxColumns: 120, MinimapVisibilityMode.Always), "A host with room is not changed.");
+		Assert.AreEqual(6, OverviewRuler.GetMinimapColumns(hostWidth: 20.0, maxColumns: 120, MinimapVisibilityMode.Always), "The minimap never takes the whole host.");
+	}
+
+	[TestMethod]
+	public void BuildFrame_InAVeryNarrowEditor_WithAlwaysVisibility_ShowsTheMinimap()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 90.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+
+		Assert.AreEqual(MinimapVisibilityMode.Automatic, MinimapOptions.Default.Visibility);
+		Assert.IsFalse(ruler.BuildFrame(RulerHeight).ShowsMinimap, "The default hides the minimap in a narrow editor.");
+
+		ruler.MinimapOptions = new MinimapOptions { Visibility = MinimapVisibilityMode.Always };
+
+		OverviewRuler.RulerFrame frame = ruler.BuildFrame(RulerHeight);
+
+		Assert.IsTrue(frame.ShowsMinimap);
+		Assert.IsGreaterThan(0.0, frame.StripLeft);
+		Assert.IsLessThan(90.0, frame.StripLeft + 14.0);
+	}
+
+	[TestMethod]
 	public void BuildFrame_InANarrowEditor_ShrinksTheMinimapSoItNeverCoversMostOfTheText()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 240.0);

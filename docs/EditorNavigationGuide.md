@@ -226,7 +226,8 @@ editor on a click or a drag. The facts that the signatures do not show:
   moves. A press outside the slider scrolls to the line under the pointer, and the drag goes on from there.
 - **A narrow editor shrinks the minimap.** The minimap takes at most a quarter of the width that the editor
   and the ruler share, so it paints fewer columns of each line in a narrow editor group, and it hides when too
-  few are left. The ruler follows the resize of the editor and of itself, so a host places it in a column
+  few are left. `MinimapOptions.Visibility` set to `Always` keeps it at the fewest columns it paints, whatever the
+  width of the editor. The ruler follows the resize of the editor and of itself, so a host places it in a column
   beside the editor.
 - **A color source colors the minimap.** `ILineColorSource` answers the runs of a line.
   `TextMateHighlightingSession` implements it over the tokens of its model, so the minimap shows the colors of

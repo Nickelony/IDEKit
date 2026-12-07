@@ -14,6 +14,7 @@ public sealed record MinimapOptions
 	private int _lineHeight = 2;
 	private int _maxColumns = 120;
 	private int _maxColoredLines = 50_000;
+	private MinimapVisibilityMode _visibility = MinimapVisibilityMode.Automatic;
 
 	/// <summary>The options a minimap uses when a host sets none.</summary>
 	public static MinimapOptions Default { get; } = new();
@@ -53,6 +54,28 @@ public sealed record MinimapOptions
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(value);
 			_maxColoredLines = value;
+		}
+	}
+
+	/// <summary>
+	/// Whether the minimap hides in a narrow editor; <see cref="MinimapVisibilityMode.Automatic"/> (the default) hides it,
+	/// and <see cref="MinimapVisibilityMode.Always"/> keeps it.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is no member of the enum.</exception>
+	/// <remarks>
+	/// A minimap takes at most a quarter of the width that the editor and the ruler share. Automatic hides it
+	/// when that leaves fewer than 24 pixels of width, and Always keeps those 24 pixels, or what the editor can spare
+	/// when it is narrower still.
+	/// </remarks>
+	public MinimapVisibilityMode Visibility
+	{
+		get => _visibility;
+		init
+		{
+			if (!Enum.IsDefined(value))
+				throw new ArgumentOutOfRangeException(nameof(Visibility), value, "The visibility mode is not defined.");
+
+			_visibility = value;
 		}
 	}
 
