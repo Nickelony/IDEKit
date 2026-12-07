@@ -301,6 +301,10 @@ public sealed class EditorDockPresenter : IDisposable
 		_unsubscribe.Add(() => _factory.WindowClosed -= Request);
 		_unsubscribe.Add(() => _factory.WindowActivated -= Request);
 
+		_layout.Changed += HandleLayoutChanged;
+
+		_unsubscribe.Add(() => _layout.Changed -= HandleLayoutChanged);
+
 		_factory.WindowOpened += HandleWindowOpened;
 		_factory.DockableClosing += HandleDockableClosing;
 		_factory.WindowClosing += HandleWindowClosing;
@@ -313,6 +317,11 @@ public sealed class EditorDockPresenter : IDisposable
 		_unsubscribe.Add(() => _factory.WindowMoveDragBegin -= HandleWindowMoveDragBegin);
 		_unsubscribe.Add(() => _factory.WindowMoveDragEnd -= HandleWindowMoveDragEnd);
 	}
+
+	// A pin or an unpin moves no tab of the arrangement when the tab already stands where the pin puts it, so the reconcile has nothing to apply and the
+	// documents take the new close rule here.
+	private void HandleLayoutChanged(object? sender, EventArgs e) =>
+		DockEditorTarget.RefreshPins(_layout.Groups.SelectMany(static group => group.Tabs), _synchronizer.Map);
 
 	private void HandleDockableClosing(object? sender, global::Dock.Model.Core.Events.DockableClosingEventArgs e)
 	{
@@ -338,6 +347,17 @@ public sealed class EditorDockPresenter : IDisposable
 			{
 				_ = _factory.OwnerClosing.Add(window);
 				_dispatcher.Post(() => _factory.OwnerClosing.Remove(window));
+
+				return;
+			}
+
+			// The library closes the documents of a window one by one and skips the pinned ones, which cannot close by a gesture, so the window that the
+			// user closes closes its whole area here, as the user who closes a window means.
+			if (!_target.IsApplying && DockEditorTarget.HoldsPinnedDocuments(window) && _synchronizer.Map.AreaOf(window) is { } area)
+			{
+				closing.Cancel = true;
+
+				_ = ReportFaultAsync(_coalescer.CloseAsync(area));
 			}
 		}
 

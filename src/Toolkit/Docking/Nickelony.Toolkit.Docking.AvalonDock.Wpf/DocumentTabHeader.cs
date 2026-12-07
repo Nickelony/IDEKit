@@ -1,7 +1,10 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using AvalonDock.Layout;
 
@@ -13,11 +16,15 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 /// </summary>
 /// <remarks>
 /// AvalonDock has no pinned, preview or unsaved state of a document. The target sets these properties from the tab
-/// of the layout, and the header template shows a pin in front of the title of a pinned tab, the title of a preview
-/// tab in italics, and a marker behind the title of a tab with unsaved text.
+/// of the layout, and the header template shows the title of a preview tab in italics, a marker behind the title of a
+/// tab with unsaved text, and, behind both, the pin of a pinned tab, which stands in place of the close button
+/// and unpins the tab when it is clicked. The target gives a pinned document a <c>CanClose</c> of <see langword="false"/>,
+/// which hides the close button of the library and keeps its middle click from closing the tab.
 /// </remarks>
 internal static class DocumentTabHeader
 {
+	internal const string PinName = "Pin";
+
 	internal static readonly DependencyProperty IsPinnedProperty = DependencyProperty.RegisterAttached(
 		name: "IsPinned",
 		propertyType: typeof(bool),
@@ -39,21 +46,30 @@ internal static class DocumentTabHeader
 		defaultMetadata: new PropertyMetadata(false)
 	);
 
-	internal static void Set(LayoutDocument document, bool isPinned, bool isPreview, bool isDirty)
+	internal static void SetPinned(LayoutDocument document, bool isPinned) => document.SetValue(IsPinnedProperty, isPinned);
+
+	internal static void Set(LayoutDocument document, bool isPreview, bool isDirty)
 	{
-		document.SetValue(IsPinnedProperty, isPinned);
 		document.SetValue(IsPreviewProperty, isPreview);
 		document.SetValue(IsDirtyProperty, isDirty);
 	}
 
 	// A template made in code, because the properties are internal and a binding in markup resolves an attached property through a public type.
-	internal static DataTemplate CreateHeaderTemplate()
+	// The pin is a button without the chrome of one, so the click does not start the drag of the tab, and it takes no focus from the editor.
+	internal static DataTemplate CreateHeaderTemplate(Action<DependencyObject> unpin)
 	{
-		var pin = new FrameworkElementFactory(typeof(TextBlock), "Pin");
+		var pin = new FrameworkElementFactory(typeof(Button), PinName);
 
-		pin.SetValue(TextBlock.TextProperty, "\U0001F4CC ");
+		pin.SetValue(ContentControl.ContentProperty, "\U0001F4CC");
+		pin.SetValue(Control.TemplateProperty, CreatePinTemplate());
+		pin.SetValue(UIElement.FocusableProperty, false);
+		pin.SetValue(FrameworkElement.CursorProperty, Cursors.Hand);
+		pin.SetValue(FrameworkElement.MarginProperty, new Thickness(left: 4, top: 0, right: 0, bottom: 0));
+		pin.SetValue(AutomationProperties.AutomationIdProperty, PinName);
 		pin.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
 		pin.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+		pin.SetBinding(Control.ForegroundProperty, TabForeground());
+		pin.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((sender, _) => unpin((DependencyObject)sender)));
 
 		var title = new FrameworkElementFactory(typeof(TextBlock), "Title");
 
@@ -64,7 +80,7 @@ internal static class DocumentTabHeader
 
 		var marker = new FrameworkElementFactory(typeof(TextBlock), "Marker");
 
-		marker.SetValue(TextBlock.TextProperty, " ●");
+		marker.SetValue(TextBlock.TextProperty, " \u25CF");
 		marker.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
 		marker.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 
@@ -73,24 +89,16 @@ internal static class DocumentTabHeader
 		panel.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
 
 		// The title takes the color that the tab template gives its tab, whatever color the theme of the library gives the item of the header.
-		panel.SetBinding(
-			TextElement.ForegroundProperty,
+		panel.SetBinding(TextElement.ForegroundProperty, TabForeground());
 
-			new Binding
-			{
-				RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(TabItem), ancestorLevel: 1),
-				Path = new PropertyPath(Control.ForegroundProperty),
-			}
-		);
-
-		panel.AppendChild(pin);
 		panel.AppendChild(title);
 		panel.AppendChild(marker);
+		panel.AppendChild(pin);
 
 		var template = new DataTemplate { VisualTree = panel };
 
 		template.Triggers.Add(
-			CreateTrigger(source: IsPinnedProperty, targetName: "Pin", target: UIElement.VisibilityProperty, value: Visibility.Visible)
+			CreateTrigger(source: IsPinnedProperty, targetName: PinName, target: UIElement.VisibilityProperty, value: Visibility.Visible)
 		);
 
 		template.Triggers.Add(
@@ -104,6 +112,26 @@ internal static class DocumentTabHeader
 		template.Seal();
 
 		return template;
+	}
+
+	private static Binding TabForeground()
+	{
+		return new Binding
+		{
+			RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(TabItem), ancestorLevel: 1),
+			Path = new PropertyPath(Control.ForegroundProperty),
+		};
+	}
+
+	// The template of the pin draws only its glyph, so a theme that styles buttons adds no frame or highlight around it.
+	private static ControlTemplate CreatePinTemplate()
+	{
+		var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+
+		presenter.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+		presenter.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+
+		return new ControlTemplate(typeof(Button)) { VisualTree = presenter };
 	}
 
 	private static DataTrigger CreateTrigger(DependencyProperty source, string targetName, DependencyProperty target, object value)

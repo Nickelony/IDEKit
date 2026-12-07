@@ -194,7 +194,7 @@ library owns.
 
 | Gap | AvalonDock | Dock | The adapter |
 | --- | --- | --- | --- |
-| Pinned tabs | None in the model | None for documents | Shows a pin glyph from the tab and keeps the border through the repair of [layout page, section 3.2](DockingLayoutDesign.md#32-a-library-edit-is-a-proposal). The Dock adapter leaves the glyph to the title hook of the host. |
+| Pinned tabs | None in the model | None for documents | Shows a pin glyph from the tab, which unpins the tab when it is clicked, and keeps the border through the repair of [layout page, section 3.2](DockingLayoutDesign.md#32-a-library-edit-is-a-proposal). Both adapters give the document of a pinned tab `CanClose` of `false`, so the tab has no close button and no middle click, and the close of a window and the closer still close it. The Dock adapter leaves the glyph to the title hook of the host. |
 | Preview tab | None | None | Sets a property that the header template reads for the italic header. The Dock adapter leaves a note in the title to the title hook of the host, because the document header has no italic style. |
 | Ctrl+Tab | A manager-wide navigator, `ShowNavigator` | A selector of the control, `DockSettings.SelectorEnabled` | Turns both off. The host binds Ctrl+Tab to `EditorLayout.ActivateRecent`, the order of use of the active group, as the samples do. |
 | Dirty marker | None in the model | `IsModified` draws it | Sets `IsModified` and the header text from the state of the document store. |

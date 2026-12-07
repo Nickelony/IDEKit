@@ -121,7 +121,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			AllowMixedOrientation = true,
 			ShowNavigator = false,
 			Theme = new GenericTheme(),
-			DocumentHeaderTemplate = DocumentTabHeader.CreateHeaderTemplate(),
+			DocumentHeaderTemplate = DocumentTabHeader.CreateHeaderTemplate(HandlePinClick),
 			Layout = new LayoutRoot(),
 		};
 
@@ -317,7 +317,9 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		Root.LayoutFloatingWindowControlClosed += HandleWindowClosed;
 		Root.PreviewMouseLeftButtonUp += HandleMouseUp;
 		Root.PreviewMouseRightButtonDown += HandleTabRightPress;
+		_layout.Changed += HandleLayoutPinsChanged;
 
+		_unsubscribe.Add(() => _layout.Changed -= HandleLayoutPinsChanged);
 		_unsubscribe.Add(() => Root.DocumentClosing -= HandleDocumentClosing);
 		_unsubscribe.Add(() => Root.LayoutChanged -= HandleLayoutChanged);
 		_unsubscribe.Add(() => Root.ActiveContentChanged -= HandleChanged);
@@ -391,6 +393,18 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	private void HandlePaneChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e) => Request();
 
 	private void HandleChanged(object? sender, EventArgs e) => Request();
+
+	// A pin or an unpin moves no tab of the arrangement when the tab already stands where the pin puts it, so the reconcile has nothing to apply and the
+	// documents take the new pin here.
+	private void HandleLayoutPinsChanged(object? sender, EventArgs e) =>
+		AvalonDockEditorTarget.RefreshPins(_layout.Groups.SelectMany(static group => group.Tabs), _synchronizer.Map);
+
+	// The click on the pin of a header unpins the tab through the layout, whose change reaches the document and shows the close button again.
+	private void HandlePinClick(DependencyObject pin)
+	{
+		if (TabOfHeader(pin) is { IsPinned: true, IsOpen: true } tab)
+			_layout.Unpin(tab);
+	}
 
 	// The pane uses the style that the library's theme gives, with the templates of the adapter in place of its own, because the panel of the library's
 	// tab strip reorders the model, and the tab of the library draws no color of the host's theme. The manager has that style once its own style is applied.
@@ -579,8 +593,15 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		void HandleBoundsChanged(object? source, EventArgs changed) => Request();
 		void HandleSizeChanged(object source, SizeChangedEventArgs changed) => Request();
 		// The library cancels the first close of a window and closes it again once the tabs agreed, when the window may be inactive already, so one
-		// close that found the window active is enough.
-		void HandleClosing(object? source, CancelEventArgs closing) => wasActive |= host.IsActive;
+		// close that found the window active is enough. A window that the library took over asks the closer for its tabs one by one, and it skips the
+		// pinned ones, which cannot close by a gesture, so the area of the window closes here as the user who closes a window means.
+		void HandleClosing(object? source, CancelEventArgs closing)
+		{
+			wasActive |= host.IsActive;
+
+			if (closing.Cancel)
+				CloseAreaOfPinnedTabs(host);
+		}
 
 		void HandleClosed(object? source, EventArgs closed)
 		{
@@ -639,6 +660,18 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	}
 
 	private void HandleWindowClosed(object? sender, LayoutFloatingWindowControlClosedEventArgs e) => Request();
+
+	private void CloseAreaOfPinnedTabs(LayoutFloatingWindowControl host)
+	{
+		if (_target.IsApplying || host.Model is not LayoutDocumentFloatingWindow window)
+			return;
+
+		if (window.Descendents().OfType<LayoutDocument>().All(static document => document.CanClose))
+			return;
+
+		if (_synchronizer.Map.AreaOf(window) is { } area)
+			_ = ReportFaultAsync(_coalescer.CloseAsync(area));
+	}
 
 	// Gives the focus to the content of the tab that the layout names as the active one. It leaves the focus where it stands in the editor area already,
 	// and in a window of another source, where somebody put it on purpose.
