@@ -186,9 +186,10 @@ symbols of a document share one controller and so one request.
 
 A panel that wants fresh symbols awaits `RefreshAsync`, which cancels the scheduled request, asks now, and completes
 when the answer was published or dropped, and then reads `Snapshot` instead of asking the provider a second time.
-`IsSnapshotCurrent` says whether the snapshot answers the text the editor holds now. A feature that moves the caret
-to an offset of the snapshot checks it first, as the breadcrumbs do, because the offsets of an older answer address
-text that is gone.
+`IsSnapshotCurrent` says whether the snapshot answers the text the editor holds now. It is `false` until the first
+answer arrives (a provider that answers `null` first leaves it `false`), and from each edit until the answer to it.
+A feature that moves the caret to an offset of the snapshot checks it first, as the breadcrumbs do, because the
+offsets of an older answer address text that is gone.
 
 `BreadcrumbsControllerFactory.Create` shows the symbol path of the caret in a `BreadcrumbBar`. It takes the
 controller of the symbols, so the bar adds no request of its own.
