@@ -61,8 +61,13 @@ that targets every system, while a call of `Recycle` or `RecycleAsync` outside a
 `Nickelony.Toolkit.FileOperations` keeps the trash seam, `IFileTrash`, and references this package nowhere. A host that
 wants a delete into the recycle bin implements `IFileTrash` itself: its `MoveToTrash` sends the item through
 `ShellRecycleBin.Recycle` and returns the `RecycledPath` of the result as the token, which its `CanRestore` and `Restore` take,
-and its `Restore` needs native code of the system, which neither package supplies. Its `MoveToTrash` throws
-`result.Failure` for any outcome but `Recycled`, because `IFileTrash` reports a failure as an `IOException` and only
-`Recycled` carries the `RecycledPath` that the token needs. A host that has no restore overrides `Delete` of a
-`WritableFileTreeFileSystemDecorator` instead, and the delete is a barrier in the undo history. The [file
-operations guide](FileOperationsGuide.md#the-trash) describes the trash and what an undo of a trashed delete refuses.
+and its `Restore` needs native code of the system, which neither package supplies.
+
+Its `MoveToTrash` throws for any outcome but `Recycled`, because `IFileTrash` reports a failure as an `IOException` and
+only `Recycled` carries the `RecycledPath` that the token needs. It throws `result.Failure` when that is an
+`IOException` and otherwise an `IOException` that wraps it, as the sample of the [file operations
+guide](FileOperationsGuide.md#the-trash) does, because the failure can be an error of the shell, and a `Failure` that is
+`null` has nothing to throw.
+
+A host that has no restore overrides `Delete` of a `WritableFileTreeFileSystemDecorator` instead, and the delete is a
+barrier in the undo history. The file operations guide describes the trash and what an undo of a trashed delete refuses.
