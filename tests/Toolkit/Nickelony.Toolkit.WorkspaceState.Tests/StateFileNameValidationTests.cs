@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Text.RegularExpressions;
 using Nickelony.Toolkit.ArchiveExtraction;
 using Nickelony.Toolkit.FileOperations;
 
@@ -46,6 +48,28 @@ public sealed class StateFileNameValidationTests
 
 		Assert.AreEqual(policyRefuses, resolverRefuses, $"FileNamePolicy and ConfinedPathResolver disagree about '{name}'.");
 		Assert.AreEqual(policyRefuses, stateRefuses, $"FileNamePolicy and StateFileNameValidation disagree about '{name}'.");
+	}
+
+	[TestMethod]
+	public void TheThreeDeviceNameRules_HoldTheSamePatternTextAndOptions()
+	{
+		Regex policy = ReadRule(typeof(FileNamePolicy));
+		Regex resolver = ReadRule(typeof(ConfinedPathResolver));
+		Regex state = ReadRule(typeof(StateFileNameValidation));
+
+		Assert.AreEqual(policy.ToString(), resolver.ToString(), "ConfinedPathResolver holds another pattern than FileNamePolicy.");
+		Assert.AreEqual(policy.ToString(), state.ToString(), "StateFileNameValidation holds another pattern than FileNamePolicy.");
+		Assert.AreEqual(policy.Options, resolver.Options, "ConfinedPathResolver holds other options than FileNamePolicy.");
+		Assert.AreEqual(policy.Options, state.Options, "StateFileNameValidation holds other options than FileNamePolicy.");
+	}
+
+	private static Regex ReadRule(Type owner)
+	{
+		MethodInfo method =
+			owner.GetMethod("ReservedDeviceName", BindingFlags.NonPublic | BindingFlags.Static)
+			?? throw new InvalidOperationException($"{owner.Name} has no private ReservedDeviceName method.");
+
+		return (Regex)method.Invoke(obj: null, parameters: null)!;
 	}
 
 	private static bool Throws<TException>(Action action)
