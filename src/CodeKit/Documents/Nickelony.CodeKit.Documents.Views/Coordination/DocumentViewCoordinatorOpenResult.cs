@@ -149,8 +149,9 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// or another attach of the same view had not completed.
 	/// </summary>
 	/// <remarks>
-	/// A view whose own open had not completed receives <see cref="IDocumentView.CloseAsync"/> at once, so it closes
-	/// a document it adopts afterwards. A document the call loaded is closed again, because no view shows it.
+	/// A view that ends its open because the coordinator began to stop reports it too. A view whose own open
+	/// had not completed receives <see cref="IDocumentView.CloseAsync"/> at once, so it closes a document
+	/// it adopts afterwards. A document the call loaded is closed again, because no view shows it.
 	/// </remarks>
 	Canceled = 11,
 }
