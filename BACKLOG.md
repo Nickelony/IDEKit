@@ -1235,6 +1235,20 @@ of the host passes without the mapping.
 Done when a hover foreground key pairs the hover background under the Classic theme in each engine, the row list
 styles match, and the hover test fails without the mapping.
 
+### EDITOR-298 - Count a problem that a build and an analysis both report once
+**Value 35 · S · feature · Nickelony.CodeKit.Editor**
+
+`ProblemTracker` keeps the problems of a source set (a build) apart from those of a document set (an analysis), so
+one problem that both report is listed and counted twice, and a host that shows one count (TombIDE
+`ProblemsService`) dedupes `Entries` itself over (document, range, severity, message) and cannot use `TotalCounts` or
+`ShownCounts`. Merging before the set goes stale, because the analysis set changes with every edit while the build
+set does not. An option on `ProblemTrackerOptions` that treats a source entry equal to a document entry by that key
+as the same problem (the document entry wins, as it moves with edits) would make `Groups`, `Entries` and the counts
+agree with no host rule.
+
+Done when, with the option, a source set and a document set that hold one equal problem give one entry and counts of
+one, an edit that moves the document entry stops the match, and the default stays as today.
+
 ### EDITOR-295 - One scope route and one step check in the find widget
 **Value 30 · S · design · Nickelony.CodeKit.Editor.Wpf, Nickelony.CodeKit.Editor.Avalonia**
 
