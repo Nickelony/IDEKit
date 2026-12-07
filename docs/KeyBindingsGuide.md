@@ -330,11 +330,11 @@ stores the set as an override, persists it through the overrides store, and publ
 maps. Under the default `KeyBindingConflictPolicy.Reject`, any conflict is refused.
 
 `KeyBindingConflictPolicy.Replace` lets the proposal take precedence over remappable commands. A conflicting
-catalog default that the proposal spells as its owner does is shadowed, and a conflicting binding is removed from the
-other command's stored override entry, which is deleted when it empties. A default that collides only through the
-keyboard layout, such as `Ctrl+W` against `Ctrl+[Z]`, is no shadow: its owner gets an override entry without it, so
-resetting the proposing command does not give it back. A conflict with a `HostManaged` or `HostReserved` command is
-rejected under either policy.
+catalog default is shadowed when the proposal spells every conflicting chord of its owner as the owner does, and a
+conflicting binding is removed from the other command's stored override entry, which is deleted when it empties. A
+default that collides only through the keyboard layout, such as `Ctrl+W` against `Ctrl+[Z]`, is no shadow: its owner
+gets an override entry without its conflicting chords, so resetting the proposing command does not give them back.
+A conflict with a `HostManaged` or `HostReserved` command is rejected under either policy.
 
 `HostManaged` lets a host supply a per-installation binding through persisted settings while users may not
 rebind it, so a loaded override is honored even though a proposal is refused. `HostReserved` commands are

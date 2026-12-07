@@ -16,9 +16,9 @@ public enum KeyBindingConflictPolicy
 	Reject,
 
 	/// <summary>
-	/// Let the proposed set take precedence over remappable commands: a conflicting catalog default that the proposal
-	/// spells as its owner does stays stored but is shadowed, and a conflicting binding is removed from the other
-	/// command's override entry.
+	/// Let the proposed set take precedence over remappable commands: a conflicting catalog
+	/// default stays stored but is shadowed when the proposal spells every conflicting chord of that owner
+	/// as the owner does, and a conflicting binding is removed from the other command's override entry.
 	/// </summary>
 	/// <remarks>
 	/// A catalog default that collides with the proposal only through the keyboard layout, such as <c>Ctrl+W</c>
