@@ -5,10 +5,10 @@ namespace Nickelony.CodeKit.Editor.Overview;
 public enum MinimapVisibilityMode
 {
 	/// <summary>
-	/// The minimap shrinks with a narrow editor and hides when the editor leaves it too few columns to paint.
+	/// The minimap shrinks with a narrow editor and hides when the editor leaves it fewer than 24 pixels of width.
 	/// </summary>
 	Automatic = 0,
 
-	/// <summary>The minimap stays at the fewest columns it paints, whatever the width of the editor.</summary>
+	/// <summary>The minimap stays at 24 pixels, or at what the editor can spare, whatever its width.</summary>
 	Always = 1,
 }

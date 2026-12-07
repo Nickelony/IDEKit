@@ -215,13 +215,14 @@ editor on a click or a drag. The facts that the signatures do not show:
   move or a scroll step maps no mark again. A source that raises no event is read on every render.
 - **The ruler copies the diagnostics and reads their lines when it draws.** A host applies the spans again
   after the text changed enough to move them, as it does for a diagnostics renderer.
-- **The minimap is off until `IsMinimapShown` is set.** It paints one one-pixel-wide block for each character,
-  and its window follows the scroll proportionally, so its cost follows the lines of the window and not the
+- **The minimap is off until `IsMinimapShown` is set.** It paints one block for each character (one pixel wide by
+  default), and its window follows the scroll proportionally, so its cost follows the lines of the window and not the
   document.
 - **The minimap paints blocks, or the shape of each character with `MinimapOptions.RenderCharacters`.** A shape is a
   cell of two pixels by four, taken from one table of the printable ASCII characters that is designed for that cell,
-  so it depends on no editor font and no theme; the minimap tints it with the color of the token, and a character outside ASCII paints as a number sign. A minimap with shapes is twice as wide for the same
-  `MaxColumns` and takes four pixel rows for each line, whatever `LineHeight` says.
+  so it depends on no editor font and no theme; the minimap tints it with the color of the token, and a character
+  outside ASCII paints as a number sign. A minimap with shapes is twice as wide for the same `MaxColumns` and takes
+  four pixel rows for each line, whatever `LineHeight` says.
 - **`MinimapOptions.Size` decides how much of its height the minimap uses.** `Proportional` (the default) keeps the
   size of every line, so a long document shows a window that scrolls. `Fill` and `Fit` show a long document whole, by
   painting every n-th line for the smallest n that fits, so the window never scrolls and the slider travels the whole
@@ -237,12 +238,14 @@ editor on a click or a drag. The facts that the signatures do not show:
   or a recolor touched. `MinimapOptions` bounds it: a document with more lines than `MaxColoredLines`
   paints in one color and never asks for colors.
 - **A drag of the minimap slider reaches the whole document.** The slider's travel maps to the scroll
-  fraction, and the press keeps the grab offset, so the slider stays under the pointer as the minimap window
-  moves. A press outside the slider scrolls to the line under the pointer, and the drag goes on from there.
+  fraction, and the press keeps the grab offset, so the slider stays under the pointer as the minimap window moves in
+  a document whose lines all have the height of one row. With wrapped or folded lines the slider can drift from the
+  pointer during the drag, because the scroll counts pixels and the slider counts lines, but the drag still reaches
+  both ends. A press outside the slider scrolls to the line under the pointer, and the drag goes on from there.
 - **A narrow editor shrinks the minimap.** The minimap takes at most a quarter of the width that the editor
   and the ruler share, so it paints fewer columns of each line in a narrow editor group, and it hides when too
-  few are left. `MinimapOptions.Visibility` set to `Always` keeps it at the fewest columns it paints, whatever the
-  width of the editor. The ruler follows the resize of the editor and of itself, so a host places it in a column
+  few are left. `MinimapOptions.Visibility` set to `Always` keeps it at 24 pixels, or at what the editor can spare, whatever
+  the width of the editor. The ruler follows the resize of the editor and of itself, so a host places it in a column
   beside the editor.
 - **A color source colors the minimap.** `ILineColorSource` answers the runs of a line.
   `TextMateHighlightingSession` implements it over the tokens of its model, so the minimap shows the colors of

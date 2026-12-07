@@ -2,7 +2,7 @@ using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.CodeKit.Editor.Overview;
 
-/// <summary>Sets the scale and the cost bounds of a code minimap.</summary>
+/// <summary>Sets how a code minimap looks, how it uses its height, when it shows, and its cost bounds.</summary>
 /// <remarks>
 /// The minimap paints one block for each character of a line, or the shape of the character when
 /// <see cref="RenderCharacters"/> is set, and its cost follows the lines of its window and not the document: it paints
