@@ -16,10 +16,10 @@ public sealed record ChangeReviewResult(ChangeReviewOutcome Outcome, DocumentUri
 	/// <see cref="ChangeReviewOutcome.Failed"/> action; otherwise, <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
-	/// <see cref="DocumentMutationOutcome.OperationInProgress"/> says a file operation held the document, which is
-	/// transient, so the host asks again once the operation ends. Any other answer is a refusal. A
-	/// <see cref="ChangeReviewOutcome.Failed"/> result that never reached the store, such as one whose views could not
-	/// publish, has no store outcome.
+	/// <see cref="DocumentMutationOutcome.OperationInProgress"/> says a file operation held the document,
+	/// which is transient, so the host asks again once the operation ends. Any other answer is a refusal.
+	/// A <see cref="ChangeReviewOutcome.Failed"/> result that never reached the store, such as one for a document
+	/// that kept taking another URI while the review followed it, has no store outcome.
 	/// </remarks>
 	public DocumentMutationOutcome? StoreOutcome { get; init; }
 }

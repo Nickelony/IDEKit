@@ -32,9 +32,10 @@ public enum ChangeReviewOutcome
 
 	/// <summary>The store did not replace the document: it refused the text or was busy with the document.</summary>
 	/// <remarks>
-	/// <see cref="ChangeReviewResult.StoreOutcome"/> tells a busy store (a file operation holds the document, which is
-	/// transient) from a refusal. A failure that never reached the store, such as a document whose views could not
-	/// publish, has no store outcome.
+	/// <see cref="ChangeReviewResult.StoreOutcome"/> tells a busy store (a file operation holds the document,
+	/// which is transient) from a refusal. A failure that never reached the store, such as a document that kept taking
+	/// another URI while the review followed it, has no store outcome. A document whose views could not publish ends
+	/// the action as <see cref="Blocked"/> instead.
 	/// </remarks>
 	Failed = 6,
 
