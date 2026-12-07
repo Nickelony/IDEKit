@@ -98,6 +98,9 @@ internal sealed class DockTestHost : IAsyncDisposable
 	/// <summary>Opens a tab whose tag is its name.</summary>
 	public EditorTab Open(string name, EditorGroup? group = null) => Layout.Open(TestDocumentUris.Of(name), tag: name, group);
 
+	/// <summary>The window that hosts the dock.</summary>
+	public Window Window => _window;
+
 	/// <summary>Runs the queued work of the dispatcher, which holds the reconcile that a change requested.</summary>
 	public static void Settle() => Dispatcher.UIThread.RunJobs();
 

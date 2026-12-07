@@ -1,3 +1,8 @@
+using Avalonia;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using Dock.Avalonia.Controls;
 using Nickelony.Toolkit.EditorGroups;
 
 namespace Nickelony.Toolkit.Docking.Dock.Avalonia.Tests;
@@ -30,6 +35,43 @@ public sealed class EditorDockPinnedTabTests
 			DockTestHost.Settle();
 
 			Assert.IsTrue(scene.DocumentOf("a").CanClose);
+		});
+	}
+
+	[TestMethod]
+	public async Task AMiddleClickOnTheTabOfAPinnedDocument_DoesNotCloseIt()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			EditorTab a = scene.Open("a");
+			EditorTab b = scene.Open("b");
+
+			scene.Layout.Pin(a);
+			DockTestHost.Settle();
+			scene.Window.UpdateLayout();
+
+			MiddleClick(scene, "a");
+			DockTestHost.Settle();
+			await Task.Delay(200);
+			DockTestHost.Settle();
+
+			Assert.IsTrue(a.IsOpen, "The middle click does not close a pinned tab.");
+
+			MiddleClick(scene, "b");
+
+			await HeadlessTestHelpers.WaitUntilAsync(
+				() =>
+				{
+					DockTestHost.Settle();
+					return !b.IsOpen;
+				},
+
+				"The middle click did not close the tab that is not pinned."
+			);
+
+			Assert.IsTrue(a.IsOpen);
 		});
 	}
 
@@ -87,5 +129,17 @@ public sealed class EditorDockPinnedTabTests
 
 			Assert.AreEqual("[a]", scene.ShowGroups());
 		});
+	}
+	private static void MiddleClick(DockTestHost scene, string name)
+	{
+		DocumentTabStripItem item = scene
+			.Window.GetVisualDescendants()
+			.OfType<DocumentTabStripItem>()
+			.Single(candidate => candidate.DataContext == scene.DocumentOf(name));
+
+		Point point = item.TranslatePoint(new Point(item.Bounds.Width / 2, item.Bounds.Height / 2), scene.Window) ?? default;
+
+		scene.Window.MouseDown(point, MouseButton.Middle);
+		scene.Window.MouseUp(point, MouseButton.Middle);
 	}
 }

@@ -91,8 +91,8 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 	// Tells whether a document stands anywhere in a window, which a window that a drop emptied does not.
 	internal static bool HoldsDocuments(IDockWindow window) => window.Layout is { } layout && Holds(layout);
 
-	// Tells whether a document that cannot close, which is a pinned tab, stands anywhere in a window.
-	internal static bool HoldsPinnedDocuments(IDockWindow window) => window.Layout is { } layout && HoldsPinned(layout);
+	// Tells whether the document of a pinned tab stands anywhere in a window.
+	internal static bool HoldsPinnedDocuments(IDockWindow window, DockingMap map) => window.Layout is { } layout && HoldsPinned(layout, map);
 
 	// Gives each document the title and the marker of its tab again, which a change of a tab that the layout does not raise needs.
 	internal void Refresh(IEnumerable<EditorTab> tabs, DockingMap map)
@@ -123,8 +123,13 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		return children is [var only] || container is not IProportionalDock ? CaptureNode(children.FirstOrDefault()) : CaptureNode(container);
 	}
 
-	private static bool HoldsPinned(IDockable dockable) =>
-		dockable is Document { CanClose: false } || (dockable is IDock dock && (dock.VisibleDockables?.Any(HoldsPinned) ?? false));
+	private static bool HoldsPinned(IDockable dockable, DockingMap map)
+	{
+		if (dockable is Document)
+			return map.TabOf(dockable) is { IsPinned: true };
+
+		return dockable is IDock dock && (dock.VisibleDockables?.Any(child => HoldsPinned(child, map)) ?? false);
+	}
 
 	private static bool Holds(IDockable dockable) =>
 		dockable is IDocument and not ITool || (dockable is IDock dock && (dock.VisibleDockables?.Any(Holds) ?? false));
