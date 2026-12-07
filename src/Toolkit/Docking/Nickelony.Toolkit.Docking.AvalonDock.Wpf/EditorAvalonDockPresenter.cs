@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -121,7 +122,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			AllowMixedOrientation = true,
 			ShowNavigator = false,
 			Theme = new GenericTheme(),
-			DocumentHeaderTemplate = DocumentTabHeader.CreateHeaderTemplate(),
+			DocumentHeaderTemplate = DocumentTabHeader.CreateHeaderTemplate(HandlePinClick, (options ?? EditorAvalonDockPresenterOptions.Default).UnpinLabel),
 			Layout = new LayoutRoot(),
 		};
 
@@ -317,7 +318,9 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		Root.LayoutFloatingWindowControlClosed += HandleWindowClosed;
 		Root.PreviewMouseLeftButtonUp += HandleMouseUp;
 		Root.PreviewMouseRightButtonDown += HandleTabRightPress;
+		_layout.Changed += HandleLayoutPinsChanged;
 
+		_unsubscribe.Add(() => _layout.Changed -= HandleLayoutPinsChanged);
 		_unsubscribe.Add(() => Root.DocumentClosing -= HandleDocumentClosing);
 		_unsubscribe.Add(() => Root.LayoutChanged -= HandleLayoutChanged);
 		_unsubscribe.Add(() => Root.ActiveContentChanged -= HandleChanged);
@@ -391,6 +394,18 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	private void HandlePaneChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e) => Request();
 
 	private void HandleChanged(object? sender, EventArgs e) => Request();
+
+	// A pin or an unpin moves no tab of the arrangement when the tab already stands where the pin puts it, so the reconcile has nothing to apply and the
+	// documents take the new pin here.
+	private void HandleLayoutPinsChanged(object? sender, EventArgs e) =>
+		AvalonDockEditorTarget.RefreshPins(_layout.Groups.SelectMany(static group => group.Tabs), _synchronizer.Map);
+
+	// The click on the pin of a header unpins the tab through the layout, whose change reaches the document and shows the close button again.
+	private void HandlePinClick(DependencyObject pin)
+	{
+		if (TabOfHeader(pin) is { IsPinned: true, IsOpen: true } tab)
+			_layout.Unpin(tab);
+	}
 
 	// The pane uses the style that the library's theme gives, with the templates of the adapter in place of its own, because the panel of the library's
 	// tab strip reorders the model, and the tab of the library draws no color of the host's theme. The manager has that style once its own style is applied.
@@ -578,9 +593,39 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		void HandleBoundsChanged(object? source, EventArgs changed) => Request();
 		void HandleSizeChanged(object source, SizeChangedEventArgs changed) => Request();
+
 		// The library cancels the first close of a window and closes it again once the tabs agreed, when the window may be inactive already, so one
-		// close that found the window active is enough.
-		void HandleClosing(object? source, CancelEventArgs closing) => wasActive |= host.IsActive;
+		// close that found the window active is enough. A window that the library took over asks the closer for its tabs one by one, and it skips the
+		// pinned ones, which cannot close by a gesture, so the area of the window closes here as the user who closes a window means.
+		void HandleClosing(object? source, CancelEventArgs closing)
+		{
+			wasActive |= host.IsActive;
+
+			if (closing.Cancel)
+				CloseAreaOfPinnedTabs(host);
+		}
+
+		Action? undoFrameClose = null;
+
+		// The close button of the frame of a window is bound to a command that the library disables while a document of the window cannot close, which
+		// a pinned tab never can, so the button gets the command of the presenter, which closes the area of the window. The frame is built again when
+		// the template of the window changes, by a switch of the theme or by a style of the host, and the new button has the command of the library again.
+		void RouteFrameClose()
+		{
+			undoFrameClose?.Invoke();
+			undoFrameClose = RouteFrameCloseButton(host);
+		}
+
+		void HandleLoaded(object? source, RoutedEventArgs loaded)
+		{
+			host.Loaded -= HandleLoaded;
+			RouteFrameClose();
+		}
+
+		void HandleTemplateChanged(object? source, EventArgs changed) =>
+			_ = Root.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => RouteFrameCloseIfAttached(host, RouteFrameClose));
+
+		var template = DependencyPropertyDescriptor.FromProperty(Control.TemplateProperty, typeof(LayoutFloatingWindowControl));
 
 		void HandleClosed(object? source, EventArgs closed)
 		{
@@ -612,6 +657,12 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		host.StateChanged += HandleBoundsChanged;
 		host.Closing += HandleClosing;
 
+		if (host.IsLoaded)
+			RouteFrameClose();
+		else
+			host.Loaded += HandleLoaded;
+
+		template.AddValueChanged(host, HandleTemplateChanged);
 		dragging.AddValueChanged(host, HandleDragging);
 
 		IDisposable? attachment = _hooks.AttachWindow?.Invoke(host);
@@ -627,6 +678,10 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			host.StateChanged -= HandleBoundsChanged;
 			host.Closing -= HandleClosing;
 			host.Closed -= HandleClosed;
+			host.Loaded -= HandleLoaded;
+
+			template.RemoveValueChanged(host, HandleTemplateChanged);
+			undoFrameClose?.Invoke();
 
 			dragging.RemoveValueChanged(host, HandleDragging);
 
@@ -639,6 +694,67 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	}
 
 	private void HandleWindowClosed(object? sender, LayoutFloatingWindowControlClosedEventArgs e) => Request();
+
+	private void RouteFrameCloseIfAttached(LayoutFloatingWindowControl host, Action route)
+	{
+		if (!_isDisposed && _windowCleanups.ContainsKey(host))
+			route();
+	}
+
+	private void CloseAreaOfPinnedTabs(LayoutFloatingWindowControl host)
+	{
+		if (_target.IsApplying || host.Model is not LayoutDocumentFloatingWindow window)
+			return;
+
+		if (!window.Descendents().OfType<LayoutDocument>().Any(document => _synchronizer.Map.TabOf(document) is { IsPinned: true }))
+			return;
+
+		if (_synchronizer.Map.AreaOf(window) is { } area)
+			_ = ReportFaultAsync(_coalescer.CloseAsync(area));
+	}
+
+	// Gives the close button of the frame of a document window the command that closes the whole area, and answers how to give the button its own command back.
+	private Action? RouteFrameCloseButton(LayoutFloatingWindowControl host)
+	{
+		if (host is not LayoutDocumentFloatingWindowControl documentWindow || FindFrameCloseButton(host, documentWindow.CloseWindowCommand) is not { } button)
+			return null;
+
+		button.SetCurrentValue(ButtonBase.CommandProperty, new FrameCloseCommand(() => CloseAreaOf(documentWindow)));
+
+		return () => button.InvalidateProperty(ButtonBase.CommandProperty);
+	}
+
+	private void CloseAreaOf(LayoutDocumentFloatingWindowControl host)
+	{
+		if (host.Model is LayoutDocumentFloatingWindow window && _synchronizer.Map.AreaOf(window) is { } area)
+			_ = ReportFaultAsync(_coalescer.CloseAsync(area));
+		else
+			host.CloseWindowCommand.Execute(null);
+	}
+
+	private static ButtonBase? FindFrameCloseButton(DependencyObject root, ICommand command)
+	{
+		for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+		{
+			DependencyObject child = VisualTreeHelper.GetChild(root, i);
+
+			if (child is ButtonBase button && ReferenceEquals(button.Command, command))
+				return button;
+
+			if (FindFrameCloseButton(child, command) is { } found)
+				return found;
+		}
+
+		return null;
+	}
+
+	private sealed class FrameCloseCommand(Action close) : ICommand
+	{
+		event EventHandler? ICommand.CanExecuteChanged { add { } remove { } }
+
+		bool ICommand.CanExecute(object? parameter) => true;
+		void ICommand.Execute(object? parameter) => close();
+	}
 
 	// Gives the focus to the content of the tab that the layout names as the active one. It leaves the focus where it stands in the editor area already,
 	// and in a window of another source, where somebody put it on purpose.

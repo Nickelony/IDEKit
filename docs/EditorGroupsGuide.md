@@ -179,7 +179,8 @@ async Task<EditorTabCloseDecision> ConfirmCloseAsync(EditorTab tab, Cancellation
   and the result is `Declined` with the `DeclinedTab`. `Keep` is the default value of
   `EditorTabCloseDecision`, as its zero value, so an answer that nothing set loses no text.
 - **`CloseAsync` closes any tab, pinned or not.** The other rules spare the pinned tabs, and `CloseAllAsync` and
-  `CloseAreaAsync` close them only with `includePinned`.
+  `CloseAreaAsync` close them only with `includePinned`. A docking adapter shows a pinned tab with no close button
+  and ignores the middle click on it, so a host offers a Close command in its context menu that calls `CloseAsync`.
 - **A set of tabs and a window close as one operation.** `CloseAsync` with a list of tabs and `CloseAreaAsync`
   ask once for each unsaved document, one at a time. A `Keep` answer stops the rest, so a window never keeps
   closing after the user kept a document.

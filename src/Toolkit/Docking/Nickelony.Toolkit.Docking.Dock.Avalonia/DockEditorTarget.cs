@@ -91,6 +91,9 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 	// Tells whether a document stands anywhere in a window, which a window that a drop emptied does not.
 	internal static bool HoldsDocuments(IDockWindow window) => window.Layout is { } layout && Holds(layout);
 
+	// Tells whether the document of a pinned tab stands anywhere in a window.
+	internal static bool HoldsPinnedDocuments(IDockWindow window, DockingMap map) => window.Layout is { } layout && HoldsPinned(layout, map);
+
 	// Gives each document the title and the marker of its tab again, which a change of a tab that the layout does not raise needs.
 	internal void Refresh(IEnumerable<EditorTab> tabs, DockingMap map)
 	{
@@ -101,12 +104,31 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		}
 	}
 
+	// Gives each document the close rule of its tab, which a pin or an unpin of the layout needs because it moves no tab of the arrangement and
+	// reaches the library through no apply.
+	internal static void RefreshPins(IEnumerable<EditorTab> tabs, DockingMap map)
+	{
+		foreach (EditorTab tab in tabs)
+		{
+			if (map.KeyOf(tab) is Document document)
+				document.CanClose = !tab.IsPinned;
+		}
+	}
+
 	// The library adds a dock beside the only child of the container, as a sibling, when a split has the orientation of the container, so a container
 	// with several children is a split of its own.
 	private static DockingNodeSnapshot CaptureContainer(IDock container)
 	{
 		IDockable[] children = [.. container.VisibleDockables?.Where(static child => child is not IProportionalDockSplitter) ?? []];
 		return children is [var only] || container is not IProportionalDock ? CaptureNode(children.FirstOrDefault()) : CaptureNode(container);
+	}
+
+	private static bool HoldsPinned(IDockable dockable, DockingMap map)
+	{
+		if (dockable is Document)
+			return map.TabOf(dockable) is { IsPinned: true };
+
+		return dockable is IDock dock && (dock.VisibleDockables?.Any(child => HoldsPinned(child, map)) ?? false);
 	}
 
 	private static bool Holds(IDockable dockable) =>
@@ -305,15 +327,18 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 			{
 				Id = NewId(),
 				CanFloat = true,
-				CanClose = true,
+				CanClose = !key.IsPinned,
 				Content = hooks.GetContent(key),
 			}
 		);
 	}
 
+	// A pinned tab is one that the user chose to keep, so the library offers no close gesture for it. The closer of the host closes it, and so does
+	// the close of a window, which the presenter routes.
 	private void SetState(Document document, EditorTab tab)
 	{
 		document.Title = hooks.GetTitle(tab);
+		document.CanClose = !tab.IsPinned;
 		document.IsModified = hooks.IsDirty?.Invoke(tab) ?? false;
 	}
 

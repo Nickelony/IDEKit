@@ -122,6 +122,19 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	}
 
 	/// <summary>
+	/// Gives each document the pin of its tab, which a pin or an unpin of the layout needs because it moves no tab of the
+	/// arrangement and reaches the library through no apply.
+	/// </summary>
+	internal static void RefreshPins(IEnumerable<EditorTab> tabs, DockingMap map)
+	{
+		foreach (EditorTab tab in tabs)
+		{
+			if (map.KeyOf(tab) is LayoutDocument document)
+				SetPin(document, tab);
+		}
+	}
+
+	/// <summary>
 	/// Forgets the editor area, so the next read finds it again in the layout that the manager shows now.
 	/// </summary>
 	internal void Adopt() => _area = null;
@@ -437,17 +450,29 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 			key => new LayoutDocument
 			{
 				ContentId = "tab-" + Guid.NewGuid().ToString("N"),
-				CanClose = true,
+				CanClose = !key.IsPinned,
 				CanFloat = true,
 				Content = hooks.GetContent(key),
 			}
 		);
 	}
 
+	// A pinned tab is one that the user chose to keep, so the library offers no close gesture for it: its header shows the pin in place of the close
+	// button, and the middle click does nothing. The closer of the host closes it, and so does the close of a window, which the presenter routes.
 	private void SetState(LayoutDocument document, EditorTab tab)
 	{
 		document.Title = hooks.GetTitle(tab);
-		DocumentTabHeader.Set(document, isPinned: tab.IsPinned, isPreview: tab.IsPreview, isDirty: hooks.IsDirty?.Invoke(tab) ?? false);
+		document.IconSource = hooks.GetIcon?.Invoke(tab);
+
+		SetPin(document, tab);
+
+		DocumentTabHeader.Set(document, isPreview: tab.IsPreview, isDirty: hooks.IsDirty?.Invoke(tab) ?? false);
+	}
+
+	private static void SetPin(LayoutDocument document, EditorTab tab)
+	{
+		document.CanClose = !tab.IsPinned;
+		DocumentTabHeader.SetPinned(document, tab.IsPinned);
 	}
 
 	// Brings the windows of the library to the floating areas of the layout: a window that no area wants is emptied, which closes it, a window that an

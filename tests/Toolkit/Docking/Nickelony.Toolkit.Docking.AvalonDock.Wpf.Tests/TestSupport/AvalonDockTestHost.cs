@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Threading;
 using AvalonDock;
 using AvalonDock.Layout;
@@ -65,6 +66,7 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 				},
 
 				IsDirty = tab => Dirty.Contains(tab),
+				GetIcon = tab => Icons.GetValueOrDefault(tab),
 				GetFocusTarget = tab => FocusTargets.GetValueOrDefault(tab),
 
 				GetContextMenu = tab =>
@@ -145,6 +147,9 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 
 	/// <summary>The tabs that the library marks as unsaved.</summary>
 	public HashSet<EditorTab> Dirty { get; } = [];
+
+	/// <summary>The icons that the host answers for the tabs, which a tab without an entry leaves without an icon.</summary>
+	public Dictionary<EditorTab, ImageSource> Icons { get; } = [];
 
 	/// <summary>The element that the host answers as the focus target of a tab, which a tab without an entry leaves to the presenter.</summary>
 	public Dictionary<EditorTab, IInputElement> FocusTargets { get; } = [];
