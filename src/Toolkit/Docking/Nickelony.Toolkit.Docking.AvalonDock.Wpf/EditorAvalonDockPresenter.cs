@@ -730,10 +730,10 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 	private sealed class FrameCloseCommand(Action close) : ICommand
 	{
-		public event EventHandler? CanExecuteChanged { add { } remove { } }
+		event EventHandler? ICommand.CanExecuteChanged { add { } remove { } }
 
-		public bool CanExecute(object? parameter) => true;
-		public void Execute(object? parameter) => close();
+		bool ICommand.CanExecute(object? parameter) => true;
+		void ICommand.Execute(object? parameter) => close();
 	}
 
 	// Gives the focus to the content of the tab that the layout names as the active one. It leaves the focus where it stands in the editor area already,
