@@ -34,6 +34,12 @@ public sealed class MinimapSurfaceTests
 		return rows;
 	}
 
+	// The pixels of the cell of a character that renders as a shape, which is two pixels by four.
+	private static IEnumerable<uint> Cell(MinimapSurface surface, int column, int line) =>
+		from row in Enumerable.Range(line * 4, 4)
+		from x in Enumerable.Range(column * 2, 2)
+		select Pixel(surface, x, row);
+
 	private static uint ToPixel(ArgbColor color) => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
 
 	[TestMethod]
@@ -50,6 +56,80 @@ public sealed class MinimapSurfaceTests
 		Assert.AreEqual(plain, Pixel(surface, 2, 0));
 		Assert.AreEqual(0u, Pixel(surface, 0, 1), "The second row of a line is the gap to the next line.");
 		Assert.AreEqual(plain, Pixel(surface, 1, 2));
+	}
+
+	[TestMethod]
+	public void Render_WithRenderCharacters_PaintsTheShapeOfEachCharacterInACellOfTwoByFour()
+	{
+		var options = new MinimapOptions { RenderCharacters = true, MaxColumns = 10 };
+		MinimapSurface surface = Create(2, options);
+
+		RenderText(surface, "l m\nx", colors: null);
+
+		Assert.AreEqual(20, surface.Width, "A cell is two pixels wide.");
+		Assert.AreEqual(8, surface.Height, "A line takes four rows.");
+		Assert.AreEqual(4, surface.LinePitch);
+
+		// The stroke of an l is its middle font column, which the two cell columns share, and the space beside it stays empty.
+		uint[] first = Rows(surface, 0, 4);
+
+		Assert.IsTrue(first.Take(2).Concat(first.Skip(surface.Width).Take(2)).Any(pixel => pixel != 0u), "The l has pixels in its cell.");
+		Assert.IsTrue(Cell(surface, column: 1, line: 0).All(pixel => pixel == 0u), "A space paints nothing.");
+		Assert.IsTrue(Cell(surface, column: 2, line: 0).Any(pixel => pixel != 0u), "The m has pixels in its cell.");
+		Assert.IsTrue(Cell(surface, column: 0, line: 1).Any(pixel => pixel != 0u), "The second line starts four rows down.");
+		Assert.IsTrue(Cell(surface, column: 3, line: 0).All(pixel => pixel == 0u), "A column past the text stays empty.");
+	}
+
+	[TestMethod]
+	public void Render_WithRenderCharacters_TintsTheShapeWithTheColorOfTheTokenAtTheCoverageOfEachPixel()
+	{
+		MinimapSurface surface = Create(1, new MinimapOptions { RenderCharacters = true });
+		var colors = new FixedColors([[new LineColorRun(new TextRange(0, 1), s_red)]]);
+
+		RenderText(surface, "H", colors);
+
+		ReadOnlySpan<byte> cell = MinimapGlyphAtlas.GetCell('H');
+
+		for (int row = 0; row < 4; row++)
+		{
+			for (int column = 0; column < 2; column++)
+			{
+				byte coverage = cell[(row * 2) + column];
+				uint pixel = Pixel(surface, column, row);
+
+				Assert.AreEqual(coverage == 0 ? 0u : 0x00FF0000u, pixel & 0x00FFFFFFu, "The color is the color of the token wherever the shape covers.");
+				Assert.AreEqual((uint)((255 * coverage) + 127) / 255u, pixel >> 24, "The alpha is the coverage of the shape times the alpha of the color.");
+			}
+		}
+	}
+
+	[TestMethod]
+	public void Render_WithRenderCharacters_CountsATabAsFourColumnsAndLeavesCharactersPastTheWidthOut()
+	{
+		MinimapSurface surface = Create(1, new MinimapOptions { RenderCharacters = true, MaxColumns = 6 });
+
+		RenderText(surface, "\tab" + new string('x', 20), colors: null);
+
+		Assert.AreEqual(12, surface.Width);
+		Assert.IsTrue(Cell(surface, column: 3, line: 0).All(pixel => pixel == 0u));
+		Assert.IsTrue(Cell(surface, column: 4, line: 0).Any(pixel => pixel != 0u));
+		Assert.IsTrue(Cell(surface, column: 5, line: 0).Any(pixel => pixel != 0u));
+	}
+
+	[TestMethod]
+	public void ScrollTo_WithRenderCharacters_KeepsTheSharedRowsOfFourPixelsEach()
+	{
+		MinimapSurface surface = Create(3, new MinimapOptions { RenderCharacters = true });
+		const string snapshot = "a\nbb\nccc\ndddd";
+
+		RenderText(surface, snapshot, null);
+		surface.ScrollTo(1);
+		RenderText(surface, snapshot, null);
+
+		Assert.AreEqual(4, surface.PaintedLineCount);
+		Assert.IsTrue(Cell(surface, column: 1, line: 0).Any(pixel => pixel != 0u), "The first line is now bb.");
+		Assert.IsTrue(Cell(surface, column: 2, line: 0).All(pixel => pixel == 0u));
+		Assert.IsTrue(Cell(surface, column: 3, line: 2).Any(pixel => pixel != 0u), "The last line is the new dddd.");
 	}
 
 	[TestMethod]

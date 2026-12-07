@@ -101,8 +101,8 @@ public partial class OverviewRuler
 	// keeps its text.
 	private const double MaxMinimapShare = 0.25;
 
-	// The fewest minimap columns worth painting; a narrower share hides the minimap.
-	private const int MinMinimapColumns = 24;
+	// The fewest minimap pixels worth painting; a narrower share hides the minimap.
+	private const int MinMinimapWidth = 24;
 
 	private static readonly Brush s_fallbackBackground = new ArgbColor(A: 0x20, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 	private static readonly Brush s_fallbackViewportBrush = new ArgbColor(A: 0x38, R: 0x80, G: 0x80, B: 0x80).ToBrush();
@@ -144,7 +144,7 @@ public partial class OverviewRuler
 	private FindController? _findController;
 	private IReadOnlyList<DiagnosticSpan> _diagnostics = [];
 	private bool _isMinimapShown;
-	private int _minimapColumns = MinimapOptions.Default.MaxColumns;
+	private int _minimapWidth = MinimapOptions.Default.MaxColumns * MinimapOptions.Default.CellWidth;
 	private TextDocument? _document;
 	private int _lastLineCount;
 
@@ -210,12 +210,12 @@ public partial class OverviewRuler
 		editor.DocumentChanged += (_, _) => HandleDocumentSwapped();
 
 		// The minimap shrinks with the host, which the editor and the ruler share, so either one resizing may change it.
-		editor.SizeChanged += (_, _) => UpdateMinimapColumns();
-		SizeChanged += (_, _) => UpdateMinimapColumns();
+		editor.SizeChanged += (_, _) => UpdateMinimapWidth();
+		SizeChanged += (_, _) => UpdateMinimapWidth();
 
 		InitializeVisual();
 		HandleDocumentSwapped();
-		UpdateMinimapColumns();
+		UpdateMinimapWidth();
 	}
 
 	/// <summary>The brush behind the ruler and the minimap; a transparent brush paints none.</summary>
@@ -342,7 +342,7 @@ public partial class OverviewRuler
 
 			_isMinimapShown = value;
 
-			UpdateMinimapColumns();
+			UpdateMinimapWidth();
 			_surface.InvalidateAll();
 			RequestMeasure();
 		}
@@ -361,7 +361,7 @@ public partial class OverviewRuler
 			_surface = new MinimapSurface(value);
 			_rowBuffer = [];
 
-			UpdateMinimapColumns();
+			UpdateMinimapWidth();
 			ReleaseBitmap();
 			RequestMeasure();
 		}
@@ -611,51 +611,45 @@ public partial class OverviewRuler
 	}
 
 	/// <summary>Whether the minimap paints: it is shown, and the editor leaves it room.</summary>
-	private bool MinimapVisible => _isMinimapShown && _minimapColumns > 0;
+	private bool MinimapVisible => _isMinimapShown && _minimapWidth > 0;
 
 	/// <summary>The width the ruler takes: the strip, and the minimap in front of it when it shows.</summary>
-	private double ContentWidth => StripWidth + (MinimapVisible ? _minimapColumns : 0);
+	private double ContentWidth => StripWidth + (MinimapVisible ? _minimapWidth : 0);
 
-	/// <summary>
-	/// Returns how many columns of the minimap fit in a host, which the editor and the ruler fill together.
-	/// </summary>
+	/// <summary>Returns how many pixels of width the minimap takes in a host, which the editor and the ruler fill together.</summary>
 	/// <param name="hostWidth">
 	/// The width the editor and the ruler take together; zero or less when not yet laid out.
 	/// </param>
-	/// <param name="maxColumns">The columns the minimap paints at most.</param>
-	/// <param name="visibility">Whether a host that leaves too few columns hides the minimap.</param>
+	/// <param name="maxWidth">The pixels the minimap paints at most.</param>
+	/// <param name="visibility">Whether a host that leaves too few pixels hides the minimap.</param>
 	/// <returns>
-	/// <paramref name="maxColumns"/> when the host has no width yet or is wide, a smaller count in a narrow host,
-	/// and zero when the host leaves too few columns to paint and <paramref name="visibility"/> lets the minimap hide.
+	/// <paramref name="maxWidth"/> when the host has no width yet or is wide, a smaller width in a narrow host,
+	/// and zero when the host leaves too few pixels to paint and <paramref name="visibility"/> lets the minimap hide.
 	/// </returns>
-	internal static int GetMinimapColumns(
-		double hostWidth,
-		int maxColumns,
-		MinimapVisibilityMode visibility = MinimapVisibilityMode.Automatic
-	)
+	internal static int GetMinimapWidth(double hostWidth, int maxWidth, MinimapVisibilityMode visibility = MinimapVisibilityMode.Automatic)
 	{
 		if (!double.IsFinite(hostWidth) || hostWidth <= 0.0)
-			return maxColumns;
+			return maxWidth;
 
 		int room = (int)(hostWidth * MaxMinimapShare) - (int)StripWidth;
-		int columns = Math.Min(maxColumns, room);
-		int fewest = Math.Min(MinMinimapColumns, maxColumns);
+		int width = Math.Min(maxWidth, room);
+		int fewest = Math.Min(MinMinimapWidth, maxWidth);
 
-		if (columns >= fewest)
-			return columns;
+		if (width >= fewest)
+			return width;
 
-		// A minimap that stays takes the fewest columns, and never more than the host leaves beside the strip.
+		// A minimap that stays takes the fewest pixels, and never more than the host leaves beside the strip.
 		return visibility is MinimapVisibilityMode.Always ? Math.Max(1, Math.Min(fewest, (int)hostWidth - (int)StripWidth)) : 0;
 	}
 
-	private void UpdateMinimapColumns()
+	private void UpdateMinimapWidth()
 	{
-		int columns = GetMinimapColumns(HostWidth, _minimapOptions.MaxColumns, _minimapOptions.Visibility);
+		int width = GetMinimapWidth(HostWidth, _minimapOptions.MaxColumns * _minimapOptions.CellWidth, _minimapOptions.Visibility);
 
-		if (columns == _minimapColumns)
+		if (width == _minimapWidth)
 			return;
 
-		_minimapColumns = columns;
+		_minimapWidth = width;
 
 		if (_isMinimapShown)
 			RequestMeasure();
@@ -663,7 +657,7 @@ public partial class OverviewRuler
 
 	internal RulerFrame BuildFrame(double height)
 	{
-		var frame = new RulerFrame { StripLeft = MinimapVisible ? _minimapColumns : 0.0, ShowsMinimap = MinimapVisible };
+		var frame = new RulerFrame { StripLeft = MinimapVisible ? _minimapWidth : 0.0, ShowsMinimap = MinimapVisible };
 
 		TextView textView = TextView;
 		TextDocument? document = textView.Document;
@@ -820,7 +814,7 @@ public partial class OverviewRuler
 		double documentHeight
 	)
 	{
-		int lineHeight = _minimapOptions.LineHeight;
+		int lineHeight = _minimapOptions.LinePitch;
 		int windowLineCount = Math.Max(0, (int)(height / lineHeight));
 
 		double scrollRange = documentHeight - viewportHeight;
@@ -829,7 +823,7 @@ public partial class OverviewRuler
 		_surface.Resize(windowLineCount);
 		_surface.ScrollTo(OverviewRulerOperations.GetMinimapFirstLineIndex(scrollFraction, document.LineCount, windowLineCount));
 
-		frame.MinimapWidth = _minimapColumns;
+		frame.MinimapWidth = _minimapWidth;
 
 		DocumentLine? firstVisible = textView.GetDocumentLineByVisualTop(scrollOffset);
 		DocumentLine? lastVisible = textView.GetDocumentLineByVisualTop(scrollOffset + viewportHeight);
@@ -999,7 +993,7 @@ public partial class OverviewRuler
 
 		double offset;
 
-		if (MinimapVisible && (x < _minimapColumns || _dragGrabOffset is not null))
+		if (MinimapVisible && (x < _minimapWidth || _dragGrabOffset is not null))
 		{
 			offset = GetMinimapScrollOffset(textView.Document, y, height, isStart);
 		}
@@ -1027,7 +1021,7 @@ public partial class OverviewRuler
 	/// </remarks>
 	private double GetMinimapScrollOffset(TextDocument document, double y, double height, bool isStart)
 	{
-		int lineHeight = _minimapOptions.LineHeight;
+		int lineHeight = _minimapOptions.LinePitch;
 		int windowLineCount = Math.Max(0, (int)(height / lineHeight));
 		double scrollRange = Math.Max(0.0, TextView.DocumentHeight - ViewportHeight);
 		double travel = (windowLineCount * lineHeight) - _minimapSlider.Height;

@@ -13,10 +13,11 @@ namespace Nickelony.CodeKit.Editor.Overview;
 /// that <see cref="TakeDirtyRows"/> reports into its bitmap.
 /// </para>
 /// <para>
-/// A character paints as a block one pixel wide and one pixel shorter than <see cref="MinimapOptions.LineHeight"/>;
-/// white space paints nothing, a tab counts four columns, and a character past <see cref="MinimapOptions.MaxColumns"/>
-/// is left out. A pixel is a <c>uint</c> of the layout <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel.
-/// The class is not thread-safe.
+/// A character paints as a block one pixel wide and one pixel shorter than <see cref="MinimapOptions.LineHeight"/>,
+/// or, with <see cref="MinimapOptions.RenderCharacters"/>, as its shape in a cell of two pixels by four, with the color
+/// of its token at the coverage of each pixel of the shape. White space paints nothing, a tab counts four columns,
+/// and a character past <see cref="MinimapOptions.MaxColumns"/> is left out. A pixel is a <c>uint</c> of the layout
+/// <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel. The class is not thread-safe.
 /// </para>
 /// </remarks>
 public sealed class MinimapSurface
@@ -39,11 +40,17 @@ public sealed class MinimapSurface
 		_options = options;
 	}
 
-	/// <summary>The width of the surface in pixels, which is <see cref="MinimapOptions.MaxColumns"/>.</summary>
-	public int Width => _options.MaxColumns;
+	/// <summary>
+	/// The width of the surface in pixels, which is <see cref="MinimapOptions.MaxColumns"/> cells of
+	/// <see cref="MinimapOptions.CellWidth"/> pixels.
+	/// </summary>
+	public int Width => _options.MaxColumns * _options.CellWidth;
 
 	/// <summary>The height of the surface in pixels.</summary>
-	public int Height => WindowLineCount * _options.LineHeight;
+	public int Height => WindowLineCount * LinePitch;
+
+	/// <summary>The pixel rows that one line of the window takes, which is <see cref="MinimapOptions.LinePitch"/>.</summary>
+	public int LinePitch => _options.LinePitch;
 
 	/// <summary>The number of lines the window holds.</summary>
 	public int WindowLineCount { get; private set; }
@@ -133,8 +140,8 @@ public sealed class MinimapSurface
 
 		int width = Width;
 		int shiftedLines = WindowLineCount - Math.Abs(delta);
-		int movedRows = Math.Abs(delta) * _options.LineHeight;
-		int keptRows = shiftedLines * _options.LineHeight;
+		int movedRows = Math.Abs(delta) * LinePitch;
+		int keptRows = shiftedLines * LinePitch;
 
 		// A scroll down moves the kept rows up and a scroll up moves them down, and the lines the move leaves behind are the new ones.
 		if (delta > 0)
@@ -244,16 +251,15 @@ public sealed class MinimapSurface
 	{
 		_dirtyLines[windowLineIndex] = true;
 
-		_dirtyFirstRow = Math.Min(_dirtyFirstRow, windowLineIndex * _options.LineHeight);
-		_dirtyLastRow = Math.Max(_dirtyLastRow, ((windowLineIndex + 1) * _options.LineHeight) - 1);
+		_dirtyFirstRow = Math.Min(_dirtyFirstRow, windowLineIndex * LinePitch);
+		_dirtyLastRow = Math.Max(_dirtyLastRow, ((windowLineIndex + 1) * LinePitch) - 1);
 	}
 
 	private void PaintLine(int documentLineCount, Func<int, string> getLineText, ILineColorSource? colors, int lineIndex, int windowLineIndex)
 	{
-		int width = Width;
-		int firstRow = windowLineIndex * _options.LineHeight;
+		int firstRow = windowLineIndex * LinePitch;
 
-		Array.Clear(_pixels, firstRow * width, _options.LineHeight * width);
+		Array.Clear(_pixels, firstRow * Width, LinePitch * Width);
 
 		if (lineIndex >= documentLineCount)
 			return;
@@ -265,11 +271,11 @@ public sealed class MinimapSurface
 
 		uint plain = ToPixel(_options.PlainColor);
 
-		int glyphRows = _options.LineHeight - 1;
+		int maxColumns = _options.MaxColumns;
 		int runIndex = 0;
 		int column = 0;
 
-		for (int index = 0; index < text.Length && column < width; index++)
+		for (int index = 0; index < text.Length && column < maxColumns; index++)
 		{
 			char character = text[index];
 
@@ -292,12 +298,43 @@ public sealed class MinimapSurface
 						pixel = ToPixel(runs[runIndex].Color);
 				}
 
-				for (int row = 0; row < glyphRows; row++)
-					_pixels[((firstRow + row) * width) + column] = pixel;
+				PaintCharacter(character, pixel, x: column * _options.CellWidth, firstRow);
 			}
 
 			column++;
 		}
+	}
+
+	// A block is one column of the line less its gap row, and a character is the coverage of its cell, which tints the color of the token.
+	private void PaintCharacter(char character, uint pixel, int x, int firstRow)
+	{
+		if (!_options.RenderCharacters)
+		{
+			for (int row = 0; row < _options.LineHeight - 1; row++)
+				_pixels[((firstRow + row) * Width) + x] = pixel;
+
+			return;
+		}
+
+		ReadOnlySpan<byte> cell = MinimapGlyphAtlas.GetCell(character);
+
+		for (int row = 0; row < MinimapGlyphAtlas.CellRows; row++)
+		{
+			for (int column = 0; column < MinimapGlyphAtlas.CellColumns; column++)
+			{
+				byte coverage = cell[(row * MinimapGlyphAtlas.CellColumns) + column];
+
+				if (coverage > 0)
+					_pixels[((firstRow + row) * Width) + x + column] = WithCoverage(pixel, coverage);
+			}
+		}
+	}
+
+	private static uint WithCoverage(uint pixel, byte coverage)
+	{
+		uint alpha = (((pixel >> 24) * coverage) + 127u) / 255u;
+
+		return (pixel & 0x00FFFFFFu) | (alpha << 24);
 	}
 
 	private static uint ToPixel(ArgbColor color) => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;

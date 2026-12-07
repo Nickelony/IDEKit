@@ -4,8 +4,9 @@ namespace Nickelony.CodeKit.Editor.Overview;
 
 /// <summary>Sets the scale and the cost bounds of a code minimap.</summary>
 /// <remarks>
-/// The minimap paints one pixel column for each character of a line, and its cost follows
-/// the lines of its window and not the document: it paints only the rows that a scroll, an edit or a recolor touched.
+/// The minimap paints one block for each character of a line, or the shape of the character when
+/// <see cref="RenderCharacters"/> is set, and its cost follows the lines of its window and not the document: it paints
+/// only the rows that a scroll, an edit or a recolor touched.
 /// A document with more than <see cref="MaxColoredLines"/> lines paints every line in <see cref="PlainColor"/>,
 /// so a very large document never asks a color source for each line.
 /// </remarks>
@@ -19,7 +20,10 @@ public sealed record MinimapOptions
 	/// <summary>The options a minimap uses when a host sets none.</summary>
 	public static MinimapOptions Default { get; } = new();
 
-	/// <summary>The height of one line in pixels; one pixel of it separates the line from the next.</summary>
+	/// <summary>
+	/// The height of one line of blocks in pixels, which is two by default; one pixel of it separates the line from the
+	/// next. A minimap that renders characters ignores it.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned height is less than two.</exception>
 	public int LineHeight
 	{
@@ -31,7 +35,10 @@ public sealed record MinimapOptions
 		}
 	}
 
-	/// <summary>The most characters of a line that the minimap paints, which is also its width in pixels.</summary>
+	/// <summary>
+	/// The most characters of a line that the minimap paints, which is its width in pixels while it paints blocks and
+	/// twice that while it renders characters.
+	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned count is less than one.</exception>
 	public int MaxColumns
 	{
@@ -56,6 +63,23 @@ public sealed record MinimapOptions
 			_maxColoredLines = value;
 		}
 	}
+
+	/// <summary>
+	/// Whether the minimap paints the shape of each character, two pixels by four, instead of a block of one pixel;
+	/// defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// The shapes come from one atlas that is built once and tinted with the color of each token, so the setting costs
+	/// no more than the blocks do per painted character. A minimap that renders characters is twice as wide for the same
+	/// <see cref="MaxColumns"/> and takes four pixel rows for each line.
+	/// </remarks>
+	public bool RenderCharacters { get; init; }
+
+	/// <summary>The width in pixels of the cell of one character: one pixel for a block and two for a character.</summary>
+	public int CellWidth => RenderCharacters ? MinimapGlyphAtlas.CellColumns : 1;
+
+	/// <summary>The pixel rows that one line takes: <see cref="LineHeight"/> for blocks and four for characters.</summary>
+	public int LinePitch => RenderCharacters ? MinimapGlyphAtlas.CellRows : LineHeight;
 
 	/// <summary>
 	/// Whether the minimap hides in a narrow editor; <see cref="MinimapVisibilityMode.Automatic"/> (the default) hides it,

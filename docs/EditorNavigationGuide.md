@@ -218,6 +218,11 @@ editor on a click or a drag. The facts that the signatures do not show:
 - **The minimap is off until `IsMinimapShown` is set.** It paints one one-pixel-wide block for each character,
   and its window follows the scroll proportionally, so its cost follows the lines of the window and not the
   document.
+- **The minimap paints blocks, or the shape of each character with `MinimapOptions.RenderCharacters`.** A shape is a
+  cell of two pixels by four, taken from one atlas that is built once from a built-in 5 by 8 dot-matrix font of the
+  printable ASCII characters, so it depends on no editor font and no theme; the minimap tints it with the color of the
+  token, and a character outside ASCII paints as a number sign. A minimap with shapes is twice as wide for the same
+  `MaxColumns` and takes four pixel rows for each line, whatever `LineHeight` says.
 - **The minimap repaints only what changed.** `MinimapSurface` repaints only the lines that a scroll, an edit
   or a recolor touched. `MinimapOptions` bounds it: a document with more lines than `MaxColoredLines`
   paints in one color and never asks for colors.

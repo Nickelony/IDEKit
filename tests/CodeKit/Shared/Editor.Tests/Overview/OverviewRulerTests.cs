@@ -344,35 +344,55 @@ public sealed class OverviewRulerTests
 	}
 
 	[TestMethod]
-	public void GetMinimapColumns_KeepsTheFullWidthInAWideHostAndBeforeTheFirstLayout()
+	public void MinimapOptions_WithRenderCharacters_MakesTheMinimapTwiceAsWide()
 	{
-		Assert.AreEqual(120, OverviewRuler.GetMinimapColumns(hostWidth: 0.0, maxColumns: 120));
-		Assert.AreEqual(120, OverviewRuler.GetMinimapColumns(hostWidth: double.NaN, maxColumns: 120));
-		Assert.AreEqual(120, OverviewRuler.GetMinimapColumns(hostWidth: 800.0, maxColumns: 120));
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 1600.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+
+		Assert.AreEqual(MinimapOptions.Default.MaxColumns, ruler.BuildFrame(RulerHeight).StripLeft);
+
+		ruler.MinimapOptions = new MinimapOptions { RenderCharacters = true };
+
+		OverviewRuler.RulerFrame frame = ruler.BuildFrame(RulerHeight);
+
+		Assert.AreEqual(MinimapOptions.Default.MaxColumns * 2, frame.StripLeft);
+		Assert.AreEqual(frame.StripLeft, frame.MinimapWidth);
 	}
 
 	[TestMethod]
-	public void GetMinimapColumns_InANarrowHostTakesAQuarterOfItLessTheStrip()
+	public void GetMinimapWidth_KeepsTheFullWidthInAWideHostAndBeforeTheFirstLayout()
+	{
+		Assert.AreEqual(120, OverviewRuler.GetMinimapWidth(hostWidth: 0.0, maxWidth: 120));
+		Assert.AreEqual(120, OverviewRuler.GetMinimapWidth(hostWidth: double.NaN, maxWidth: 120));
+		Assert.AreEqual(120, OverviewRuler.GetMinimapWidth(hostWidth: 800.0, maxWidth: 120));
+	}
+
+	[TestMethod]
+	public void GetMinimapWidth_InANarrowHostTakesAQuarterOfItLessTheStrip()
 	{
 		// A quarter of 240 is 60, and the 14 pixel strip takes its part of it.
-		Assert.AreEqual(46, OverviewRuler.GetMinimapColumns(hostWidth: 240.0, maxColumns: 120));
+		Assert.AreEqual(46, OverviewRuler.GetMinimapWidth(hostWidth: 240.0, maxWidth: 120));
 	}
 
 	[TestMethod]
-	public void GetMinimapColumns_WhenTheHostLeavesTooFewColumns_HidesTheMinimap()
+	public void GetMinimapWidth_WhenTheHostLeavesTooFewPixels_HidesTheMinimap()
 	{
-		Assert.AreEqual(0, OverviewRuler.GetMinimapColumns(hostWidth: 100.0, maxColumns: 120));
-		Assert.AreEqual(10, OverviewRuler.GetMinimapColumns(hostWidth: 100.0, maxColumns: 10));
+		Assert.AreEqual(0, OverviewRuler.GetMinimapWidth(hostWidth: 100.0, maxWidth: 120));
+		Assert.AreEqual(10, OverviewRuler.GetMinimapWidth(hostWidth: 100.0, maxWidth: 10));
 	}
 
 	[TestMethod]
-	public void GetMinimapColumns_WithAlwaysVisibility_KeepsTheFewestColumnsInAHostThatHidesTheMinimapOtherwise()
+	public void GetMinimapWidth_WithAlwaysVisibility_KeepsTheFewestPixelsInAHostThatHidesTheMinimapOtherwise()
 	{
-		Assert.AreEqual(0, OverviewRuler.GetMinimapColumns(hostWidth: 100.0, maxColumns: 120));
-		Assert.AreEqual(24, OverviewRuler.GetMinimapColumns(hostWidth: 100.0, maxColumns: 120, MinimapVisibilityMode.Always));
-		Assert.AreEqual(10, OverviewRuler.GetMinimapColumns(hostWidth: 100.0, maxColumns: 10, MinimapVisibilityMode.Always));
-		Assert.AreEqual(46, OverviewRuler.GetMinimapColumns(hostWidth: 240.0, maxColumns: 120, MinimapVisibilityMode.Always), "A host with room is not changed.");
-		Assert.AreEqual(6, OverviewRuler.GetMinimapColumns(hostWidth: 20.0, maxColumns: 120, MinimapVisibilityMode.Always), "The minimap never takes the whole host.");
+		Assert.AreEqual(0, OverviewRuler.GetMinimapWidth(hostWidth: 100.0, maxWidth: 120));
+		Assert.AreEqual(24, OverviewRuler.GetMinimapWidth(hostWidth: 100.0, maxWidth: 120, MinimapVisibilityMode.Always));
+		Assert.AreEqual(10, OverviewRuler.GetMinimapWidth(hostWidth: 100.0, maxWidth: 10, MinimapVisibilityMode.Always));
+		Assert.AreEqual(46, OverviewRuler.GetMinimapWidth(hostWidth: 240.0, maxWidth: 120, MinimapVisibilityMode.Always), "A host with room is not changed.");
+		Assert.AreEqual(6, OverviewRuler.GetMinimapWidth(hostWidth: 20.0, maxWidth: 120, MinimapVisibilityMode.Always), "The minimap never takes the whole host.");
 	}
 
 	[TestMethod]
