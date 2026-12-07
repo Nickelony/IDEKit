@@ -215,7 +215,6 @@ public sealed class DocumentDraftStore
 		if (!Directory.Exists(_folderPath))
 		{
 			_earlierNamedPaths.Clear();
-
 			return new DocumentDraftReadResult([], []);
 		}
 

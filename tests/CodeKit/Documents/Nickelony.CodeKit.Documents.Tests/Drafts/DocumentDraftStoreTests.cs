@@ -423,6 +423,7 @@ public sealed class DocumentDraftStoreTests
 
 		// The upper spelling is all upper case, so its key under the case-sensitive policy is the folded key of the lower one.
 		string root = Path.GetPathRoot(temp.Path) ?? Path.DirectorySeparatorChar.ToString();
+
 		DocumentUri lower = TestDocumentUris.Of(Path.Combine(root, "S", "foo.lua"));
 		DocumentUri upper = TestDocumentUris.Of(Path.Combine(root, "S", "FOO.LUA"));
 
@@ -452,6 +453,7 @@ public sealed class DocumentDraftStoreTests
 
 		DocumentUri earlier = TestDocumentUris.Of(temp.GetFilePath("NOTES.TXT"));
 		DocumentUri other = TestDocumentUris.Of(temp.GetFilePath("notes.txt"));
+
 		string earlierPath = Path.Combine(folder, LegacyFileName(earlier));
 
 		await WriteEarlierVersionDraftAsync(temp, folder, earlier, "typed before the upgrade");
