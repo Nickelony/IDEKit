@@ -102,7 +102,7 @@ public sealed partial class TreeListRowElement : Control
 
 		AttachParts(
 			indent: GetTemplateChild(IndentPartName) as Border,
-			expander: GetTemplateChild(ExpanderPartName) as Border,
+			expander: GetTemplateChild(ExpanderPartName) as FrameworkElement,
 			expanderGlyph: GetTemplateChild(ExpanderGlyphPartName) as ChevronPath,
 			icon: GetTemplateChild(IconPartName) as ContentPresenter,
 			label: GetTemplateChild(LabelPartName) as StackPanel,

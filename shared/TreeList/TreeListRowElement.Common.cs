@@ -33,7 +33,7 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// The default template names <c>PART_Indent</c> (a border), <c>PART_Expander</c> (a border that is the place of the chevron),
+/// The default template names <c>PART_Indent</c> (a border), <c>PART_Expander</c> (an element that is the place of the chevron),
 /// <c>PART_ExpanderGlyph</c> (a path in that place, which draws the geometry of <c>TreeListRowElementExpanderGeometry</c>)
 /// and <c>PART_Icon</c> (a content presenter whose content is the glyph text, or what <c>IconFactory</c> returns).
 /// </description>
@@ -110,7 +110,7 @@ public sealed partial class TreeListRowElement
 	/// </summary>
 	internal Border? IndentPart { get; private set; }
 
-	internal Border? ExpanderPart { get; private set; }
+	internal Element? ExpanderPart { get; private set; }
 
 	internal ChevronPath? ExpanderGlyphPart { get; private set; }
 
@@ -221,7 +221,7 @@ public sealed partial class TreeListRowElement
 
 	private void AttachParts(
 		Border? indent,
-		Border? expander,
+		Element? expander,
 		ChevronPath? expanderGlyph,
 		ContentPresenter? icon,
 		StackPanel? label,

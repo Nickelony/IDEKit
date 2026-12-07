@@ -13,7 +13,7 @@
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBorderBrush}" Color="Transparent" />
 	<Thickness x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBorderThickness}">1</Thickness>
 	<FontStyle x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementReadOnlyFontStyle}">Italic</FontStyle>
-	<PathGeometry x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementExpanderGeometry}" Figures="M 0,0 L 4,3 L 0,6" />
+	<PathGeometry x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementExpanderGeometry}" Figures="M 2,1 L 6,4 L 2,7" />
 
 	<Style TargetType="{x:Type local:TreeListRowElement}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackground}}" />
@@ -46,6 +46,8 @@
 								<Border x:Name="PART_Expander" VerticalAlignment="Center">
 									<Path
 										x:Name="PART_ExpanderGlyph"
+										Width="8"
+										Height="8"
 										HorizontalAlignment="Center"
 										VerticalAlignment="Center"
 										Data="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementExpanderGeometry}}"

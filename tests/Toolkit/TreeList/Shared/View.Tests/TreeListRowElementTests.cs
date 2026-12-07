@@ -4,12 +4,14 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Controls.Templates;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
 using ChevronPath = Avalonia.Controls.Shapes.Path;
+using Element = Avalonia.Controls.Control;
 using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
@@ -23,6 +25,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Brush = System.Windows.Media.Brush;
 using ChevronPath = System.Windows.Shapes.Path;
+using Element = System.Windows.FrameworkElement;
 using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
@@ -711,6 +714,67 @@ public sealed class TreeListRowElementTests
 	}
 
 	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void TheChevronOfTheDefaultTheme_IsCenteredInThePlace_WhetherTheRowIsCollapsedOrExpanded(bool isExpanded)
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		AssertChevronCentered(row, isExpanded);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void TheChevronOfAHostGeometryInTheDesignBox_IsCenteredInThePlace_WhetherTheRowIsCollapsedOrExpanded(bool isExpanded)
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		// The chevron that the DarkUI themes draw, in the box of 8 by 8 that they design it in.
+		row.Resources[TreeListResourceKeys.TreeListRowElementExpanderGeometry] = Geometry.Parse("M 2,1 L 6,4 L 2,7");
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		AssertChevronCentered(row, isExpanded);
+	}
+
+	[TestMethod]
+	public void ATemplateThatStillNamesATextBlockAsThePlace_KeepsThePlaceAndShowsNoChevron()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+#if AVALONIA
+		row.Template = new FuncControlTemplate<TreeListRowElement>(
+			(owner, scope) =>
+			{
+				TextBlock place = new() { Name = TreeListRowElement.ExpanderPartName };
+
+				scope.Register(TreeListRowElement.ExpanderPartName, place);
+				return place;
+			}
+		);
+#else
+		row.Template = new ControlTemplate(typeof(TreeListRowElement))
+		{
+			VisualTree = new FrameworkElementFactory(typeof(TextBlock), TreeListRowElement.ExpanderPartName),
+		};
+#endif // AVALONIA
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(row: Item() with { IsExpandable = true }, layout: s_layout with { ExpanderWidth = 30.0 }, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.IsInstanceOfType<TextBlock>(row.ExpanderPart, "The part that a template names is the place, whatever its type.");
+		Assert.AreEqual(30.0, row.ExpanderPart.Width, "The place keeps its width, so the label does not shift away from the hit area.");
+		Assert.IsNull(row.ExpanderGlyphPart, "The template has no chevron.");
+	}
+
+	[TestMethod]
 	public void TheExpanderPlace_TakesTheWidthOfTheLayout_SoALargerTriangleIsNotClipped()
 	{
 		using ViewTestHost host = new([]);
@@ -948,6 +1012,38 @@ public sealed class TreeListRowElementTests
 
 		row.SetValue(key, isHovered);
 #endif // AVALONIA
+	}
+
+	// The center of the geometry, taken through the transform of the path to the place, is where the chevron is drawn: it has to be the center of
+	// the place, and the same one whether the row turned the chevron or not.
+	private static void AssertChevronCentered(TreeListRowElement row, bool isExpanded)
+	{
+		row.Bind(row: Item() with { IsExpandable = true, IsExpanded = isExpanded }, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+#if AVALONIA
+		row.Measure(new Size(300.0, 22.0));
+		row.Arrange(new Rect(x: 0.0, y: 0.0, width: 300.0, height: 22.0));
+#else
+		row.Measure(new Size(300.0, 22.0));
+		row.Arrange(new Rect(x: 0.0, y: 0.0, width: 300.0, height: 22.0));
+		row.UpdateLayout();
+#endif // AVALONIA
+
+		ChevronPath chevron = row.ExpanderGlyphPart!;
+		Element place = row.ExpanderPart!;
+		Rect bounds = chevron.Data!.Bounds;
+		Point center = new(bounds.X + (bounds.Width / 2.0), bounds.Y + (bounds.Height / 2.0));
+
+#if AVALONIA
+		Point drawn = chevron.TransformToVisual(place)!.Value.Transform(center);
+		Size size = place.Bounds.Size;
+#else
+		Point drawn = chevron.TransformToVisual(place).Transform(center);
+		Size size = new(place.ActualWidth, place.ActualHeight);
+#endif // AVALONIA
+
+		Assert.AreEqual(size.Width / 2.0, drawn.X, 0.1, $"The chevron is centered across the place (expanded: {isExpanded}).");
+		Assert.AreEqual(size.Height / 2.0, drawn.Y, 0.1, $"The chevron is centered along the place (expanded: {isExpanded}).");
 	}
 
 	private static bool IsShown(ChevronPath chevron)
