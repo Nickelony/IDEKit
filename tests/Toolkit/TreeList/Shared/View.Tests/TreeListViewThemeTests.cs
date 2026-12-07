@@ -229,8 +229,8 @@ public sealed class TreeListViewThemeTests
 		Assert.AreEqual(0.4, tuned.RenameBox.EditBox.SelectionOpacity);
 		Assert.AreEqual(0.4, tuned.FilterBox.FilterBox.SelectionOpacity);
 	}
-
 #endif // AVALONIA
+
 	private static Brush? SelectionForegroundOf(TextBox box)
 	{
 #if AVALONIA

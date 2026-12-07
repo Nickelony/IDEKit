@@ -102,12 +102,15 @@ public static class TreeListResourceKeys
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderThickness));
 
 	/// <summary>
-	/// The geometry of the chevron that expands a row, as a <c>Geometry</c>; defaults to a chevron that points right,
-	/// 4 wide and 6 tall, which an expanded row turns a quarter around its middle so that it points down.
+	/// The geometry of the chevron that expands a row, as a <c>Geometry</c> drawn in a box of 8 by 8; defaults to a chevron
+	/// that points right (<c>M 2,1 L 6,4 L 2,7</c>), which an expanded row turns a quarter around the center of the box so that
+	/// it points down.
 	/// </summary>
 	/// <remarks>
-	/// The row strokes the geometry with the foreground of the expander (1.4 wide, round caps and joins) and centers it in its place, so a host
-	/// that maps the key to its own chevron gets the same colors and the same turn. A geometry that is larger than the place needs
+	/// The row draws the geometry in a box of 8 by 8 that it centers in its place, strokes it 1.4 wide with round caps and joins
+	/// in the foreground of the expander, and turns the box around its center (4,4). A geometry that is centered at 4,4, as the
+	/// default is and as the <c>ChevronRight</c> of the DarkUI themes is, stays centered in both states. A geometry that does
+	/// not fit the box needs a retemplated row, and one that is wider than the place needs
 	/// <see cref="TreeListRowElementExpanderFontSize"/> to widen the place.
 	/// </remarks>
 	public static ResourceKey TreeListRowElementExpanderGeometry { get; } =
@@ -119,8 +122,8 @@ public static class TreeListResourceKeys
 	/// </summary>
 	/// <remarks>
 	/// The place of the chevron is 16 wide and grows to the size that this key sets, so a larger geometry
-	/// is not clipped, and the hit area, the drop line and the rename box move with it. The name is the one that the key had when the row
-	/// drew a text triangle. A host reads the key from the resources of the list or of the application.
+	/// is not clipped, and the hit area, the drop line and the rename box move with it. The name is the one that the key had when
+	/// the row drew a text triangle. A host reads the key from the resources of the list or of the application.
 	/// </remarks>
 	public static ResourceKey TreeListRowElementExpanderFontSize { get; } =
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementExpanderFontSize));

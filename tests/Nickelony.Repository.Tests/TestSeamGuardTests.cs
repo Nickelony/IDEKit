@@ -73,8 +73,8 @@ public sealed class TestSeamGuardTests
 		),
 
 		(
-			"shared/DragAndDrop/DragPreviewPresenter.cs: DragPreviewPresenter.s_shown",
-			"The presenter whose preview is open, which a control that did not start the drag reads for the height of the preview. Only Show and Close change it, on the UI thread, and a test reads the height."
+			"shared/DragAndDrop/DragPreviewPresenter.cs: DragPreviewPresenter.t_shown",
+			"A thread-static: the presenter whose preview is open on this thread, which a control of the thread that did not start the drag reads for the height of the preview. Only Show and Close change it, on that thread, and a test reads the height."
 		),
 
 		(

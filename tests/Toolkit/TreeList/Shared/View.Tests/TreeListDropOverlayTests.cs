@@ -353,6 +353,21 @@ public sealed class TreeListDropOverlayTests
 	}
 
 	[TestMethod]
+	public void AViewWhoseCoordinatorThrowsOnTheLeaveOfItsDisposal_IsDisposedAllTheSame_AndReportsTheFault()
+	{
+		CountingCoordinator? counting = null;
+
+		using ViewTestHost host = new(Tree(), wrapCoordinator: inner => counting = new CountingCoordinator(inner) { ThrowsOnLeave = true });
+
+		host.View.Dispose();
+		host.View.Dispose();
+
+		Assert.AreEqual(1, counting!.Leaves, "The second disposal does nothing.");
+		Assert.HasCount(1, host.Faults);
+		Assert.IsInstanceOfType<InvalidOperationException>(host.Faults[0]);
+	}
+
+	[TestMethod]
 	public void ALeaveThatIsStillPendingWhenTheDragEnds_ReachesTheCoordinatorOnce()
 	{
 		CountingCoordinator? counting = null;
@@ -446,6 +461,8 @@ public sealed class TreeListDropOverlayTests
 	{
 		public int Leaves { get; private set; }
 
+		public bool ThrowsOnLeave { get; set; }
+
 		public event EventHandler? StateChanged
 		{
 			add => inner.StateChanged += value;
@@ -476,6 +493,10 @@ public sealed class TreeListDropOverlayTests
 		public void HandleDragLeave()
 		{
 			Leaves++;
+
+			if (ThrowsOnLeave)
+				throw new InvalidOperationException("The coordinator of the host fails.");
+
 			inner.HandleDragLeave();
 		}
 

@@ -102,9 +102,7 @@ internal static class DragAndDropSeam
 		});
 	}
 
-	// A separate window sits outside the tree of the source, so an override on an ancestor of the source would not reach it,
-	// and neither would a theme variant that a scope above the source sets. The preview takes each key's value from the
-	// source once, in the variant of the source, and the template still refers to the keys.
+	// Native Wayland lets an application place no window and tell no pointer outside its own surfaces, so the preview is a layer in the window.
 	internal static object CreatePreview(Element owner, DragPreviewModel model, IDataTemplate? contentTemplate)
 	{
 		string? platform = TopLevel.GetTopLevel(owner)?.PlatformImpl?.GetType().Namespace;
@@ -112,7 +110,9 @@ internal static class DragAndDropSeam
 		return CreatePreview(owner, model, contentTemplate, isOverlayNeeded: DragPreviewOverlay.IsNeededFor(platform));
 	}
 
-	// Native Wayland lets an application place no window and tell no pointer outside its own surfaces, so the preview is a layer in the window.
+	// A separate window sits outside the tree of the source, so an override on an ancestor of the source would not reach it,
+	// and neither would a theme variant that a scope above the source sets. The preview takes each key's value from the
+	// source once, in the variant of the source, and the template still refers to the keys.
 	internal static object CreatePreview(Element owner, DragPreviewModel model, IDataTemplate? contentTemplate, bool isOverlayNeeded)
 	{
 		ThemeVariant variant = owner.ActualThemeVariant;

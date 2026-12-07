@@ -112,9 +112,8 @@ public sealed partial class TreeListView : IDisposable
 	private bool _isIconRefreshNeeded;
 	private double _maxOffset;
 
-	// The place and the font size of the triangle, resolved by each refresh, so no row and no pointer move looks the key up.
+	// The place of the chevron, resolved by each refresh, so no row and no pointer move looks the key up.
 	private double _expanderWidth = TreeListRowElement.ExpanderWidth;
-	private double? _expanderFontSize;
 
 	private bool _hasFocus;
 	private bool _isUpdatingScrollBar;
@@ -349,18 +348,27 @@ public sealed partial class TreeListView : IDisposable
 		if (_isDisposed)
 			return;
 
-		// A drag that is over this tree leaves it, so the coordinator that the host may hand to another view does not keep the hover. The posted
-		// leave of a view that was disposed ends nothing afterwards, so it cannot end the hover of the next view of that coordinator.
+		// The posted leave of a view that was disposed ends nothing afterwards, so it cannot end the hover of the next view of that coordinator.
 		_dragEpoch++;
-
-		StopTick();
-		_coordinator?.HandleDragLeave();
-
 		_isDisposed = true;
+
 		Controller.StateChanged -= HandleStateChanged;
 
 		if (_coordinator is not null)
 			_coordinator.StateChanged -= HandleDragStateChanged;
+
+		StopTick();
+
+		// A drag that is over this tree leaves it, so the coordinator that the host may hand to another view does not keep the hover. A
+		// coordinator of the host that throws costs the view nothing else.
+		try
+		{
+			_coordinator?.HandleDragLeave();
+		}
+		catch (Exception exception)
+		{
+			_reportFault?.Invoke(exception);
+		}
 
 		_preview.Dispose();
 		_icons = [];
@@ -470,8 +478,7 @@ public sealed partial class TreeListView : IDisposable
 			RowHeight: rowHeight,
 			IndentWidth: indentWidth,
 			Width: width,
-			ExpanderWidth: _expanderWidth,
-			ExpanderFontSize: _expanderFontSize
+			ExpanderWidth: _expanderWidth
 		);
 		IReadOnlyList<TreeListRow> rows = Controller.GetRows(FirstVisibleRow, (int)Math.Ceiling(height / rowHeight) + 1);
 
@@ -640,9 +647,7 @@ public sealed partial class TreeListView : IDisposable
 	private void UpdateDropOverlay(TreeListViewLayout layout, double height)
 	{
 		DropState state = _coordinator?.State ?? DropState.Idle;
-		double previewHeight = DragPreviewPresenter.ShownHeight;
-
-		_drop?.Update(state, layout, offset: ScrollOffset, height, pointerX: _pointerX, pointerY: _pointerY, previewHeight);
+		_drop?.Update(state, layout, offset: ScrollOffset, height, pointerX: _pointerX, pointerY: _pointerY);
 	}
 
 	private void EnsureVisible(int rowIndex)
@@ -734,17 +739,15 @@ public sealed partial class TreeListView : IDisposable
 			RowHeight: RowHeight,
 			IndentWidth: IndentWidth,
 			Width: CanvasPart is null ? 0.0 : TreeListSeam.GetWidth(CanvasPart),
-			ExpanderWidth: _expanderWidth,
-			ExpanderFontSize: _expanderFontSize
+			ExpanderWidth: _expanderWidth
 		);
 
-	// The triangle takes the size that a key of the host sets, or else the font size of the list, which its rows inherit. The place of the
-	// triangle is as wide as a triangle of that size, so a large size does not clip the glyph and the slot and the glyph never differ.
+	// The place of the chevron is as wide as the size that a key of the host sets, or else the font size of the list, and never less than 16, so a
+	// large size does not clip a large geometry and the hit area, the drop line and the rename box move with the place.
 	private void ResolveExpander()
 	{
 		double fontSize = TreeListSeam.TryGetExpanderFontSize(this, out double size) ? size : FontSize;
 
-		_expanderFontSize = fontSize;
 		_expanderWidth = Math.Max(TreeListRowElement.ExpanderWidth, Math.Ceiling(fontSize));
 	}
 

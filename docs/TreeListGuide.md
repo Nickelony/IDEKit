@@ -291,24 +291,29 @@ shared source, so both answer the same way. The view is a lookless control that 
   cache an element for each row key (`TreeListRow.Key`), never for each icon key, because two visible folders share an
   icon key and an element has one place. The view takes an element out of a place before another place shows it.
   Setting `IconFactory` or `GetIconGlyph` asks again for every visible row.
-- **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls, and the package ships their
-  Light, Dark and high-contrast themes. The [theming guide](ThemingGuide.md) says what a host includes, how it selects a
-  variant and how it overrides a key of `TreeListResourceKeys`. `RowHeight` and `IndentWidth` are properties of the view,
-  and a host restyles the rows with a style or a template of `TreeListRowElement`. `TreeListRowElementExpanderFontSize`
-  sizes the place of the chevron that expands a row, which always takes the font size of the list, as the rows do, until
-  a host sets the key, so a style that sets the font of `TreeListRowElement` alone does not change the place.
-  The list resolves the size when it refreshes, and it refreshes when the key or its `FontSize` changes, whether the key
-  comes from the list, an ancestor or the application, and whether the size is its own or inherited. The place
-  of 16 grows to that size so that a larger chevron is not clipped (the hit area, the drop line and the rename box
-  move with it), and a host that marks rows read-only without wanting them slanted sets
-  `TreeListRowElementReadOnlyFontStyle` to normal.
-- **The expander is one stroked chevron.** `TreeListRowElementExpanderGeometry` is the geometry of the chevron, a `Geometry`
-  (a `StreamGeometry` or a `PathGeometry` in the default theme): it points right, is 4 wide and 6 tall, and an expanded row
-  turns it a quarter around its middle so that it points down. The row draws it as a `Path` named `PART_ExpanderGlyph`
-  inside the place `PART_Expander`, stroked 1.4 wide with round caps and joins in the muted foreground of the row
-  (`TreeListRowElementMutedForeground`, or the selected foreground while the selection is active), and centered in the
-  place. A host that maps the key to its own chevron, as the DarkUI themes map it to their `ChevronRight`, gets the same
-  colors and the same turn. A row that cannot expand shows no chevron and keeps its place.
+- **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls, and the package
+  ships their Light, Dark and high-contrast themes. The [theming guide](ThemingGuide.md) says what a host
+  includes, how it selects a variant and how it overrides a key of `TreeListResourceKeys`. `RowHeight` and
+  `IndentWidth` are properties of the view, and a host restyles the rows with a style or a template of
+  `TreeListRowElement`. `TreeListRowElementExpanderFontSize` sizes the place of the chevron that expands a
+  row, which always takes the font size of the list, as the rows do, until a host sets the key, so a style
+  that sets the font of `TreeListRowElement` alone does not change the place. The list resolves the size when
+  it refreshes, and it refreshes when the key or its `FontSize` changes, whether the key comes from the list,
+  an ancestor or the application, and whether the size is its own or inherited. The place of 16 grows to that
+  size so that a larger chevron is not clipped (the hit area, the drop line and the rename box move with it),
+  and a host that marks rows read-only without wanting them slanted sets `TreeListRowElementReadOnlyFontStyle`
+  to normal.
+- **The expander is one stroked chevron.** `TreeListRowElementExpanderGeometry` is the geometry of the
+  chevron, a `Geometry` drawn in a box of 8 by 8: it points right (`M 2,1 L 6,4 L 2,7` in the default theme, a
+  `StreamGeometry` in Avalonia and a `PathGeometry` in WPF) and is stroked 1.4 wide with round caps and joins
+  in the muted foreground of the row (`TreeListRowElementMutedForeground`, or the selected foreground while
+  the selection is active). The row centers the box in its place `PART_Expander` and turns it a quarter around
+  its center (4,4) while the row is expanded, so a geometry that is centered at 4,4 stays centered in both
+  states. A host that maps the key to its own chevron in the same box, as the DarkUI themes map it to their
+  `ChevronRight`, gets the same colors and the same turn; a geometry that does not fit the box needs a
+  retemplated row, and one that is wider than the place needs `TreeListRowElementExpanderFontSize`. A row that
+  cannot expand shows no chevron and keeps its place, and an older template whose `PART_Expander` is a text
+  block keeps the place and shows no chevron.
 - **A row shows no hover until a host sets its key.** `TreeListRowElementBackgroundHover` is a brush that the row paints
   over its background while the pointer is over it and it is not selected. It defaults to transparent, so the list looks as
   it did before the key existed, and a host that wants the hover sets a translucent brush in either engine.
@@ -321,14 +326,15 @@ shared source, so both answer the same way. The view is a lookless control that 
   translucent: `TreeListViewEditSelectionBrush` is the fill, and `TreeListViewEditSelectionOpacity` (WPF only,
   1 by default because the default themes put the translucency in the brush) is its opacity. A WPF host that
   maps an opaque color sets the opacity to about 0.4.
-- **The drop indicator and the drag preview are the controls of the drag and drop package.** The view places a `DropLine`,
-  a `DropHighlight` and a `DropHint` on its canvas, and `DragPreviewPresenter` shows a `DragPreview` that follows the
-  pointer. Their keys are `DragAndDropResourceKeys`, so a host overrides them as the [theming guide](ThemingGuide.md) says,
-  and the same look serves any other control that takes a drop. An Avalonia host includes the theme of
-  `Nickelony.Toolkit.DragAndDrop.Avalonia` beside the one of the list. The hint sits 16 to the right of the pointer and 18
-  below it. While a drag shows a preview, whichever control started it, the hint sits 18 below the pointer plus the
-  height of the preview (`DragPreviewPresenter.ShownHeight`), directly under the preview, and a hint that does not fit
-  below the pointer there goes above the pointer, where no preview stands.
+- **The drop indicator and the drag preview are the controls of the drag and drop package.** The view places a
+  `DropLine`, a `DropHighlight` and a `DropHint` on its canvas, and `DragPreviewPresenter` shows a
+  `DragPreview` that follows the pointer. Their keys are `DragAndDropResourceKeys`, so a host overrides them
+  as the [theming guide](ThemingGuide.md) says, and the same look serves any other control that takes a drop.
+  An Avalonia host includes the theme of `Nickelony.Toolkit.DragAndDrop.Avalonia` beside the one of the list.
+  The hint sits 16 to the right of the pointer and 18 below it. While a drag shows a preview, whichever
+  control started it, the hint sits 18 below the pointer plus the height of the preview
+  (`DragPreviewPresenter.ShownHeight`), directly under the preview, and a hint that does not fit below the
+  pointer there goes above the pointer, where no preview stands.
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
   Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
 - **Assistive technology reads the list as a tree.** The rows on screen are tree items with their name, selection and

@@ -300,11 +300,11 @@ of the pointer. `DragPreviewPresenter` owns it in each engine package:
   yet. The tree list and the list indicator place their hint by it: 18 below the pointer plus that height, or
   above the pointer when the hint does not fit below.
 - **The values are set on the preview control.** The presenter writes them to the `Resources` of the
-  `DragPreview` control, which is the root of the window and, on native Wayland, of the overlay layer. The
-  template still refers to the keys, so a host can retemplate, and no brush is assigned to an element.
-  `Application.Resources` is not where they go, because `Application.Current` is `null` in an `ElementHost`. A
-  theme variant scope above the source is lost in a separate window. So in Avalonia the presenter also sets
-  the source's `ActualThemeVariant` as the requested variant of the preview window.
+  `DragPreview` control, which is the root of the window and, on native Wayland, the child of the frame in the
+  overlay layer. The template still refers to the keys, so a host can retemplate, and no brush is assigned to
+  an element. `Application.Resources` is not where they go, because `Application.Current` is `null` in an
+  `ElementHost`. A theme variant scope above the source is lost in a separate window. So in Avalonia the
+  presenter also sets the source's `ActualThemeVariant` as the requested variant of the preview window.
 - **A key of the host's own is not copied.** A `PreviewTemplate` that reads a key outside the `DragPreview`
   set finds it in the window through `Application.Resources` and the theme dictionaries. A host without an
   `Application` puts such a key into the `Resources` of the root element of its template.

@@ -15,13 +15,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// The width of the place of the chevron that expands a row, which grows with the size of the chevron
 /// and is never less than the width of a chevron at the default size.
 /// </param>
-/// <param name="ExpanderFontSize">
-/// The size that the place of the chevron is sized for, or <see langword="null"/> when the layout has none.
-/// </param>
 internal readonly record struct TreeListViewLayout(
 	double RowHeight,
 	double IndentWidth,
 	double Width,
-	double ExpanderWidth = TreeListRowElement.ExpanderWidth,
-	double? ExpanderFontSize = null
+	double ExpanderWidth = TreeListRowElement.ExpanderWidth
 );
