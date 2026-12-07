@@ -101,9 +101,10 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the flush.</param>
 	/// <returns>
 	/// A task that completes when each document with a pending write has had its draft written or deleted,
-	/// and each other attached document with unsaved changes has had its draft written with the edits
-	/// its views published. A view that cannot publish, because of a conflict or a failed publish, leaves the edits
-	/// it holds back out of the draft.
+	/// and each other attached document with unsaved changes has had its draft written from the text
+	/// the store holds after its views published. When a view blocks the publication, with a conflict, a failed publish
+	/// or a failed synchronization, the draft holds the store's text from before the publication, without the edits
+	/// any view of the document published or held back during it.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> was canceled before every draft was written or deleted.
