@@ -1240,11 +1240,11 @@ styles match, and the hover test fails without the mapping.
 
 `ProblemTracker` keeps the problems of a source set (a build) apart from those of a document set (an analysis), so
 one problem that both report is listed and counted twice, and a host that shows one count (TombIDE
-`ProblemsService`) dedupes `Entries` itself over (document, range, severity, message) and cannot use `TotalCounts` or
-`ShownCounts`. A merge before the host sets the problems goes stale, because the analysis set changes with every edit
-while the build set does not. An option on `ProblemTrackerOptions` that treats a source entry equal to a document entry by that key
-as the same problem (the document entry wins, as it moves with edits) would make `Groups`, `Entries` and the counts
-agree with no host rule.
+`ProblemsService`) dedupes `Entries` itself over (document, range, severity, message) and cannot use `TotalCounts`
+or `ShownCounts`. A merge before the host sets the problems goes stale, because the analysis set changes with every
+edit while the build set does not. An option on `ProblemTrackerOptions` that treats a source entry equal to a
+document entry by that key as the same problem (the document entry wins, as it moves with edits) would make
+`Groups`, `Entries` and the counts agree with no host rule.
 
 Done when, with the option, a source set and a document set that hold one equal problem give one entry and counts of
 one, an edit that moves the document entry stops the match, and the default stays as today.
