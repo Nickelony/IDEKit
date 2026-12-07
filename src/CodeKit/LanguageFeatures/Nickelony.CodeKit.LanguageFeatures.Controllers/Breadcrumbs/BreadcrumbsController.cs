@@ -100,8 +100,9 @@ public sealed partial class BreadcrumbsController : IDisposable
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="symbol"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A call between an edit and the answer to it returns <see langword="false"/>, because the offsets of the symbols
-	/// address text that is gone. A call after disposal returns <see langword="false"/>.
+	/// A call before the first answer, or between an edit and the answer to it, returns <see langword="false"/>,
+	/// because the offsets of the symbols address text that is gone. A call after disposal
+	/// returns <see langword="false"/>.
 	/// </remarks>
 	public bool Pick(DocumentSymbol symbol)
 	{
