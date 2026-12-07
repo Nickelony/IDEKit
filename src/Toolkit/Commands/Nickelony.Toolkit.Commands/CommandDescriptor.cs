@@ -76,7 +76,8 @@ public sealed class CommandDescriptor
 		IReadOnlyList<string> FormerIds,
 		IReadOnlyList<string> SearchAliases,
 		Func<string?>? GetContextTitle,
-		bool IsSingleRun
+		bool IsSingleRun,
+		Func<bool>? IsSupported
 	);
 
 	/// <summary>The id of the command, unique in a catalog; ids compare ordinally.</summary>
@@ -396,8 +397,8 @@ public sealed class CommandDescriptor
 	/// or takes no arguments, or <typeparamref name="TArguments"/> is not its arguments record.
 	/// </exception>
 	/// <remarks>
-	/// The preset has the kind and the availability check of its target and runs it whether or not the catalog
-	/// lists the target. It has no title, category or description until it is given one.
+	/// The preset has the kind, the availability check and the support check of its target and runs
+	/// it whether or not the catalog lists the target. It has no title, category or description until it is given one.
 	/// </remarks>
 	public static CommandDescriptor Preset<TArguments>(string id, CommandDescriptor target, TArguments arguments)
 	{
@@ -422,7 +423,10 @@ public sealed class CommandDescriptor
 
 		CommandDescriptor preset = Build(id, target.Kind, new PresetCommandInvoker(target.Id, target._invoker, arguments));
 
-		return target._getUnavailableReason is { } getUnavailableReason ? preset.WithAvailability(getUnavailableReason) : preset;
+		if (target._getUnavailableReason is { } getUnavailableReason)
+			preset = preset.WithAvailability(getUnavailableReason);
+
+		return target._state.IsSupported is { } isSupported ? preset.WithSupport(isSupported) : preset;
 	}
 
 	/// <summary>Returns a copy of the descriptor with a title.</summary>
@@ -530,6 +534,39 @@ public sealed class CommandDescriptor
 			surface: GetSurface(),
 			state: _state
 		);
+	}
+
+	/// <summary>
+	/// Returns a copy of the descriptor with the check that tells whether the current document or context supports
+	/// the command at all.
+	/// </summary>
+	/// <param name="isSupported">
+	/// Returns <see langword="true"/> when the context can run the command, now or later, and <see langword="false"/>
+	/// when it never can, such as Expand Selection for a language that has no selection-range provider.
+	/// </param>
+	/// <returns>The copy.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="isSupported"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// A command is in one of three states for a surface: available, unavailable
+	/// for now (<see cref="WithAvailability"/>, which a menu shows dimmed with the reason),
+	/// and unsupported, which a menu, a toolbar and the command palette hide. A command
+	/// with no support check is supported. An unsupported command does not run from a key or a menu
+	/// either: <see cref="CommandRunner.CanRun"/> is <see langword="false"/> for it, and a run that sends no arguments
+	/// ends as <see cref="CommandRunOutcome.Unavailable"/>.
+	/// </para>
+	/// <para>
+	/// The check runs on the dispatcher thread of the runner, stays cheap like the availability check,
+	/// and the host calls <see cref="CommandRunner.RaiseCommandStateChanged"/> when its answer changes,
+	/// such as when another document comes to the front. A check that throws counts as supported. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#unsupported-commands-are-hidden">commands guide</see>
+	/// owns the rest.
+	/// </para>
+	/// </remarks>
+	public CommandDescriptor WithSupport(Func<bool> isSupported)
+	{
+		ArgumentNullException.ThrowIfNull(isSupported);
+		return Copy(_state with { IsSupported = isSupported });
 	}
 
 	/// <summary>Returns a copy of the descriptor that a menu lists.</summary>
@@ -725,12 +762,27 @@ public sealed class CommandDescriptor
 	/// </remarks>
 	public string? GetContextTitle() => _state.GetContextTitle?.Invoke() is { } title && !string.IsNullOrWhiteSpace(title) ? title : null;
 
+	/// <summary>Asks the support check whether the current context can ever run the command.</summary>
+	/// <returns>
+	/// <see langword="false"/> when the command declares a support check and it says the context
+	/// never can; otherwise, <see langword="true"/>.
+	/// </returns>
+	/// <remarks>
+	/// The method calls the check of the host, so an exception of the check reaches the caller.
+	/// </remarks>
+	public bool IsSupported() => _state.IsSupported?.Invoke() ?? true;
+
 	/// <summary>Asks the availability check why a run without arguments cannot start now.</summary>
 	/// <returns>The reason, or <see langword="null"/> when the command can run or declares no check.</returns>
 	/// <remarks>
 	/// The method calls the check of the host, so an exception of the check reaches the caller.
 	/// </remarks>
 	public string? GetUnavailableReason() => _getUnavailableReason?.Invoke();
+
+	// A command whose schema has no members: one with no arguments, and a preset, whose arguments are filled in.
+	internal bool TakesNoMembers => _invoker.ArgumentsType == typeof(NoArguments);
+
+	internal string DescribeUnsupported() => $"'{Title ?? Id}' is not supported here.";
 
 	internal bool TryBindArguments(JsonElement? json, out object? arguments, out string? error) =>
 		_invoker.TryBindArguments(json, out arguments, out error);
@@ -781,7 +833,7 @@ public sealed class CommandDescriptor
 			description: null,
 			getUnavailableReason: null,
 			surface: default,
-			state: new DescriptorState(FormerIds: [], SearchAliases: [], GetContextTitle: null, IsSingleRun: false)
+			state: new DescriptorState(FormerIds: [], SearchAliases: [], GetContextTitle: null, IsSingleRun: false, IsSupported: null)
 		);
 	}
 }

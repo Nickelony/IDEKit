@@ -10,6 +10,17 @@ Nickelony.Toolkit.Commands.CommandAttachment.CommandAttachment(string! name, str
 Nickelony.Toolkit.Commands.CommandAttachment.Data.get -> System.ReadOnlyMemory<byte>
 Nickelony.Toolkit.Commands.CommandAttachment.MediaType.get -> string!
 Nickelony.Toolkit.Commands.CommandAttachment.Name.get -> string!
+Nickelony.Toolkit.Commands.CommandAvailabilityState
+Nickelony.Toolkit.Commands.CommandAvailabilityState.CanRun.get -> bool
+Nickelony.Toolkit.Commands.CommandAvailabilityState.CanRun.init -> void
+Nickelony.Toolkit.Commands.CommandAvailabilityState.CommandAvailabilityState() -> void
+Nickelony.Toolkit.Commands.CommandAvailabilityState.CommandAvailabilityState(bool IsSupported, bool CanRun, string? UnavailableReason) -> void
+Nickelony.Toolkit.Commands.CommandAvailabilityState.Deconstruct(out bool IsSupported, out bool CanRun, out string? UnavailableReason) -> void
+Nickelony.Toolkit.Commands.CommandAvailabilityState.Equals(Nickelony.Toolkit.Commands.CommandAvailabilityState other) -> bool
+Nickelony.Toolkit.Commands.CommandAvailabilityState.IsSupported.get -> bool
+Nickelony.Toolkit.Commands.CommandAvailabilityState.IsSupported.init -> void
+Nickelony.Toolkit.Commands.CommandAvailabilityState.UnavailableReason.get -> string?
+Nickelony.Toolkit.Commands.CommandAvailabilityState.UnavailableReason.init -> void
 Nickelony.Toolkit.Commands.CommandCatalog
 Nickelony.Toolkit.Commands.CommandCatalog.CommandCatalog(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>! descriptors) -> void
 Nickelony.Toolkit.Commands.CommandCatalog.Descriptors.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
@@ -32,6 +43,7 @@ Nickelony.Toolkit.Commands.CommandDescriptor.Id.get -> string!
 Nickelony.Toolkit.Commands.CommandDescriptor.IsCheckable.get -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.IsPreset.get -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.IsSingleRun.get -> bool
+Nickelony.Toolkit.Commands.CommandDescriptor.IsSupported() -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.Kind.get -> Nickelony.Toolkit.Commands.CommandKind
 Nickelony.Toolkit.Commands.CommandDescriptor.MenuPlacement.get -> Nickelony.Toolkit.Commands.CommandPlacement?
 Nickelony.Toolkit.Commands.CommandDescriptor.ParameterSchema.get -> System.Text.Json.JsonElement
@@ -51,6 +63,7 @@ Nickelony.Toolkit.Commands.CommandDescriptor.WithIcon(string! iconKey) -> Nickel
 Nickelony.Toolkit.Commands.CommandDescriptor.WithMenuPlacement(string! menu, bool beginsGroup = false) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithSearchAliases(params string![]! searchAliases) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithSingleRun() -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Commands.CommandDescriptor.WithSupport(System.Func<bool>! isSupported) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithTitle(string! title) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithToolbarPlacement(string! toolbar, bool beginsGroup = false, int order = 0) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandInvalidArgumentsException
@@ -100,8 +113,10 @@ Nickelony.Toolkit.Commands.CommandRunner
 Nickelony.Toolkit.Commands.CommandRunner.CanRun(string! commandId) -> bool
 Nickelony.Toolkit.Commands.CommandRunner.Catalog.get -> Nickelony.Toolkit.Commands.ICommandCatalog!
 Nickelony.Toolkit.Commands.CommandRunner.CommandRunner(Nickelony.Toolkit.Commands.ICommandCatalog! catalog, Nickelony.Toolkit.Commands.CommandRunnerOptions? options = null) -> void
+Nickelony.Toolkit.Commands.CommandRunner.GetAvailabilityState(string! commandId) -> Nickelony.Toolkit.Commands.CommandAvailabilityState
 Nickelony.Toolkit.Commands.CommandRunner.GetUnavailableReason(string! commandId) -> string?
 Nickelony.Toolkit.Commands.CommandRunner.InvokeOnHandlerThreadAsync(System.Action! callback, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.Commands.CommandRunner.IsSupported(string! commandId) -> bool
 Nickelony.Toolkit.Commands.CommandRunner.PostToHandlerThread(System.Action! callback) -> void
 Nickelony.Toolkit.Commands.CommandRunner.RaiseCommandStateChanged(string? commandId = null) -> void
 Nickelony.Toolkit.Commands.CommandRunner.CommandRunCompleted -> System.EventHandler<Nickelony.Toolkit.Commands.CommandRunCompletedEventArgs!>?
@@ -147,6 +162,7 @@ Nickelony.Toolkit.Commands.CommandRunStartedEventArgs.CommandRunStartedEventArgs
 Nickelony.Toolkit.Commands.CommandStateChangedEventArgs
 Nickelony.Toolkit.Commands.CommandStateChangedEventArgs.CommandId.get -> string?
 Nickelony.Toolkit.Commands.CommandStateChangedEventArgs.CommandStateChangedEventArgs(string? commandId = null) -> void
+override Nickelony.Toolkit.Commands.CommandAvailabilityState.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.CommandProgress.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Commands.CommandProgress.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.CommandProgress.ToString() -> string!
@@ -156,6 +172,8 @@ override Nickelony.Toolkit.Commands.CommandRunRequest.ToString() -> string!
 override Nickelony.Toolkit.Commands.CommandRunnerOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Commands.CommandRunnerOptions.GetHashCode() -> int
 override Nickelony.Toolkit.Commands.CommandRunnerOptions.ToString() -> string!
+static Nickelony.Toolkit.Commands.CommandAvailabilityState.operator !=(Nickelony.Toolkit.Commands.CommandAvailabilityState left, Nickelony.Toolkit.Commands.CommandAvailabilityState right) -> bool
+static Nickelony.Toolkit.Commands.CommandAvailabilityState.operator ==(Nickelony.Toolkit.Commands.CommandAvailabilityState left, Nickelony.Toolkit.Commands.CommandAvailabilityState right) -> bool
 static Nickelony.Toolkit.Commands.CommandDescriptor.Create<TArguments, TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Func<TArguments, Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! handlerAsync) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 static Nickelony.Toolkit.Commands.CommandDescriptor.Create<TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Func<Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! handlerAsync) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 static Nickelony.Toolkit.Commands.CommandDescriptor.CreateWithoutResult(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Func<Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! handlerAsync) -> Nickelony.Toolkit.Commands.CommandDescriptor!
@@ -174,3 +192,5 @@ static Nickelony.Toolkit.Commands.CommandRunnerOptions.operator ==(Nickelony.Too
 Nickelony.Toolkit.Commands.CommandDescriptor.ResultSchema.get -> System.Text.Json.JsonElement?
 static Nickelony.Toolkit.Commands.CommandDescriptor.Create<TArguments, TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Text.Json.Serialization.Metadata.JsonTypeInfo<TArguments>! argumentsInfo, System.Text.Json.Serialization.Metadata.JsonTypeInfo<TResult>! resultInfo, System.Func<TArguments, Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! handlerAsync) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 static Nickelony.Toolkit.Commands.CommandDescriptor.Create<TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Text.Json.Serialization.Metadata.JsonTypeInfo<TResult>! resultInfo, System.Func<Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! handlerAsync) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+~override Nickelony.Toolkit.Commands.CommandAvailabilityState.Equals(object obj) -> bool
+~override Nickelony.Toolkit.Commands.CommandAvailabilityState.ToString() -> string

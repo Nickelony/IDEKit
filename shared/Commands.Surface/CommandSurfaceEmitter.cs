@@ -36,6 +36,13 @@ namespace Nickelony.Toolkit.Commands.Surface.Wpf;
 /// </item>
 /// <item>
 /// <description>
+/// Every entry of the surface gets a control, and the emitter shows or hides it from <see cref="SurfaceEntry.IsVisible"/>, so
+/// a command that its context does not support is hidden with the separators and the submenus that would be left empty, and
+/// it shows again, with no rebuild, when the context supports it.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A menu item and a toolbar button carry the automation name (the title), the accelerator key (the shortcut text) and, while
 /// the command is unavailable, the help text (the reason), so an icon-only button has an accessible name. The emitter writes
 /// them again whenever the command changes.
@@ -159,9 +166,9 @@ public static class CommandSurfaceEmitter
 	/// <paramref name="surface"/> or <paramref name="getEntries"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The menu is written each time it opens, from the entries
-	/// of that moment and the state of the commands then, and it opens on a right click and on the menu
-	/// key of the control it belongs to, which is the toolkit's own behavior for a <c>ContextMenu</c>. An empty list
+	/// The menu is written each time it opens, from the entries of that moment and the state of the commands
+	/// then, and it opens on a right click and on the menu key of the control it belongs to, which is the toolkit's
+	/// own behavior for a <c>ContextMenu</c>. An empty list, or a list whose commands the context does not support,
 	/// does not open it. The surface follows the commands of an open menu until it closes, so the menu holds
 	/// nothing of the surface while it is closed. An implicit <c>ContextMenu</c> style of the host applies to it.
 	/// </remarks>
@@ -218,6 +225,43 @@ public static class CommandSurfaceEmitter
 		if (surfaceToolbar is null)
 			return;
 
+		// The band hides while no button of it shows, as a menu does, so a toolbar of unsupported commands leaves no empty strip. The emitter
+		// undoes only a hide it made itself, so a toolbar that the host hid stays hidden through a rebuild of the surface.
+		void SetBandVisibility()
+		{
+#if AVALONIA
+			bool isShown = toolbar.IsVisible;
+#else
+			bool isShown = toolbar.Visibility == Visibility.Visible;
+#endif
+
+			bool isWanted = surfaceToolbar.IsVisible;
+
+			if (isWanted == isShown)
+			{
+				// A band that shows is no longer one that the emitter hid.
+				if (isWanted)
+					subscription.HidesBand = false;
+
+				return;
+			}
+
+			// The band is hidden and the surface wants it shown: it stays hidden unless the emitter is the one that hid it.
+			if (isWanted && !subscription.HidesBand)
+				return;
+
+			subscription.HidesBand = !isWanted;
+
+#if AVALONIA
+			toolbar.IsVisible = isWanted;
+#else
+			toolbar.Visibility = isWanted ? Visibility.Visible : Visibility.Collapsed;
+#endif
+		}
+
+		SetBandVisibility();
+		subscription.WatchBand(surfaceToolbar, (_, _) => SetBandVisibility());
+
 		foreach (SurfaceEntry entry in surfaceToolbar.Entries)
 		{
 #if AVALONIA
@@ -235,7 +279,7 @@ public static class CommandSurfaceEmitter
 		foreach (SurfaceEntry entry in surfaceMenu.Entries)
 			item.Items.Add(CreateEntry(entry, subscription, createIcon));
 
-		return item;
+		return ShowOrHide(item, surfaceMenu, subscription);
 	}
 
 	private static object CreateEntry(SurfaceEntry entry, SurfaceSubscription subscription, Func<string, object?>? createIcon)
@@ -244,7 +288,7 @@ public static class CommandSurfaceEmitter
 		{
 			SurfaceMenu submenu => CreateMenuItem(submenu, subscription, createIcon),
 			SurfaceCommand command => CreateCommandItem(command, subscription, createIcon),
-			SurfaceSeparator => new Separator(),
+			SurfaceSeparator separator => ShowOrHide(new Separator(), separator, subscription),
 			_ => throw new InvalidOperationException("The surface holds an entry of an unknown kind."),
 		};
 	}
@@ -319,7 +363,7 @@ public static class CommandSurfaceEmitter
 		SetItemState();
 		subscription.Watch(command, (_, _) => SetItemState());
 
-		return item;
+		return ShowOrHide(item, command, subscription);
 	}
 
 	private static Control CreateToolbarControl(
@@ -332,15 +376,19 @@ public static class CommandSurfaceEmitter
 		if (entry is not SurfaceCommand command)
 		{
 #if AVALONIA
-			return new Border
-			{
-				Width = 1,
-				Margin = new Thickness(4, 2),
-				Background = Brushes.Gray,
-				Opacity = 0.5,
-			};
+			return ShowOrHide(
+				new Border
+				{
+					Width = 1,
+					Margin = new Thickness(4, 2),
+					Background = Brushes.Gray,
+					Opacity = 0.5,
+				},
+				entry,
+				subscription
+			);
 #else
-			return new Separator();
+			return ShowOrHide(new Separator(), entry, subscription);
 #endif
 		}
 
@@ -368,7 +416,7 @@ public static class CommandSurfaceEmitter
 			toggle.Click += (_, _) => toggle.Dispatcher.BeginInvoke(SetToggleState, DispatcherPriority.Background);
 #endif
 
-			return toggle;
+			return ShowOrHide(toggle, command, subscription);
 		}
 
 		var button = new Button { Command = command.Command, Content = content };
@@ -382,7 +430,27 @@ public static class CommandSurfaceEmitter
 		SetButtonState();
 		subscription.Watch(command, (_, _) => SetButtonState());
 
-		return button;
+		return ShowOrHide(button, command, subscription);
+	}
+
+	// A control is made for every entry and shown or hidden from the answer of the surface, so a command that its context stops supporting or starts
+	// supporting needs no rebuild, and the separator next to it follows with it.
+	private static TControl ShowOrHide<TControl>(TControl control, SurfaceEntry entry, SurfaceSubscription subscription)
+		where TControl : Control
+	{
+		void SetVisibility()
+		{
+#if AVALONIA
+			control.IsVisible = entry.IsVisible;
+#else
+			control.Visibility = entry.IsVisible ? Visibility.Visible : Visibility.Collapsed;
+#endif
+		}
+
+		SetVisibility();
+		subscription.WatchVisibility(entry, (_, _) => SetVisibility());
+
+		return control;
 	}
 
 	// A screen reader reads these from the control, and an icon-only button has no other name.
@@ -424,7 +492,8 @@ public static class CommandSurfaceEmitter
 
 			SurfaceContextMenu model = surface.CreateContextMenu(getEntries());
 
-			if (model.Entries.Count == 0)
+			// A list whose commands the context does not support has nothing to show, as an empty list has not.
+			if (!model.Entries.Any(entry => entry.IsVisible))
 			{
 				model.Dispose();
 				return false;
@@ -502,6 +571,9 @@ public static class CommandSurfaceEmitter
 
 		private bool _isAttached;
 
+		// Whether the emitter collapsed the band itself, as against the host, so that only its own hide is undone.
+		internal bool HidesBand { get; set; }
+
 		internal SurfaceSubscription(CommandSurface surface, Action<SurfaceSubscription> fill)
 		{
 			_surface = surface;
@@ -534,6 +606,18 @@ public static class CommandSurfaceEmitter
 		{
 			command.Changed += handler;
 			_releases.Add(() => command.Changed -= handler);
+		}
+
+		internal void WatchBand(SurfaceToolbar band, EventHandler handler)
+		{
+			band.VisibilityChanged += handler;
+			_releases.Add(() => band.VisibilityChanged -= handler);
+		}
+
+		internal void WatchVisibility(SurfaceEntry entry, EventHandler handler)
+		{
+			entry.VisibilityChanged += handler;
+			_releases.Add(() => entry.VisibilityChanged -= handler);
 		}
 
 		private void HandleRebuilt(object? sender, EventArgs e) => Fill();

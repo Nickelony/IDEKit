@@ -100,9 +100,20 @@ internal sealed class CommandRunState(
 		return Result!;
 	}
 
-	// The check belongs to the host, so a reason ends the run as Unavailable and an exception of the check as Failed. Neither opens an undo step.
+	// The checks belong to the host, so an unsupported command or a reason ends the run as Unavailable and an exception of a check as Failed.
+	// None of them opens an undo step.
 	private CommandRunResult? FindUnavailableResult()
 	{
+		try
+		{
+			if (!descriptor.IsSupported())
+				return new CommandRunResult(CommandRunOutcome.Unavailable, message: descriptor.DescribeUnsupported());
+		}
+		catch (Exception exception)
+		{
+			return Failed($"The support check of the command failed: {exception.Message}", exception);
+		}
+
 		try
 		{
 			return descriptor.GetUnavailableReason() is { } reason ? new CommandRunResult(CommandRunOutcome.Unavailable, message: reason) : null;

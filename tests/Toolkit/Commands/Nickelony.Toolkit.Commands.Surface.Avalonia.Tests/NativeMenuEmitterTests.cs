@@ -240,6 +240,47 @@ public sealed class NativeMenuEmitterTests
 	}
 
 	[TestMethod]
+	public void Attach_HidesAnUnsupportedCommandAndItsSeparators_AndAMenuWithNothingToShow_AndFollowsAChangeOfSupport()
+	{
+		bool supported = false;
+
+		var runner = new CommandRunner(
+			new CommandCatalog([
+				TestSurfaceCatalogs.Action("edit.cut", "Cut").WithMenuPlacement("Edit"),
+				TestSurfaceCatalogs.Action("edit.expand", "Expand").WithMenuPlacement("Edit", beginsGroup: true).WithSupport(() => supported),
+				TestSurfaceCatalogs.Action("sel.all", "All").WithMenuPlacement("Selection").WithSupport(() => supported),
+			])
+		);
+
+		using var surface = new CommandSurface(runner);
+		var menu = new NativeMenu();
+
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface);
+
+		NativeMenu edit = Item(menu, 0).Menu!;
+
+		Assert.IsTrue(Item(menu, 0).IsVisible);
+		Assert.IsFalse(Item(menu, 1).IsVisible, "A menu with nothing to show is hidden.");
+		Assert.IsFalse(Item(edit, 1).IsVisible);
+		Assert.HasCount(2, ItemsOf(edit), "A hidden separator is taken out of its menu, because a native separator has no visibility.");
+		Assert.IsInstanceOfType<NativeMenuItem>(ItemsOf(edit)[0]);
+
+		supported = true;
+		runner.RaiseCommandStateChanged();
+
+		Assert.IsTrue(Item(menu, 1).IsVisible);
+		Assert.IsTrue(Item(edit, 2).IsVisible);
+		Assert.HasCount(3, ItemsOf(edit));
+		Assert.IsInstanceOfType<NativeMenuItemSeparator>(ItemsOf(edit)[1]);
+
+		supported = false;
+		runner.RaiseCommandStateChanged();
+
+		Assert.HasCount(2, ItemsOf(edit));
+		Assert.IsFalse(Item(menu, 1).IsVisible);
+	}
+
+	[TestMethod]
 	public void Attach_RejectsNullArguments()
 	{
 		using CommandSurface surface = CreateSurface(out _);
