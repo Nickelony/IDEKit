@@ -86,6 +86,16 @@ public sealed class CommandDescriptorSurfaceTests
 	}
 
 	[TestMethod]
+	public void WithMenuPlacement_AnOrder_IsKeptOnThePlacementAndNeverOnTheToolbar()
+	{
+		CommandDescriptor placed = Plain().WithMenuPlacement("File", order: 7).WithToolbarPlacement("Main");
+
+		Assert.AreEqual(7, placed.MenuPlacement!.Order);
+		Assert.AreEqual(0, placed.ToolbarPlacement!.Order);
+		Assert.AreEqual(0, Plain().WithMenuPlacement("File").MenuPlacement!.Order, "A menu order that nobody gave is the catalog order.");
+	}
+
+	[TestMethod]
 	[DataRow("")]
 	[DataRow("Main/Tools")]
 	public void WithToolbarPlacement_ABlankNameOrAPath_Throws(string toolbar) =>

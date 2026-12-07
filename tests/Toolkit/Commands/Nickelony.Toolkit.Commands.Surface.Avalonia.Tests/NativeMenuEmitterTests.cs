@@ -60,6 +60,33 @@ public sealed class NativeMenuEmitterTests
 	}
 
 	[TestMethod]
+	public void Attach_PutsTheItemsInThePlacementOrder_WithASeparatorBeforeASubmenuThatBeginsAGroup()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("edit.undo", "Undo").WithMenuPlacement("Edit"),
+			TestSurfaceCatalogs.Action("file.save", "Save").WithMenuPlacement("File", order: 1),
+			TestSurfaceCatalogs.Action("file.openRecent", "Reopen last").WithMenuPlacement("File/Recent", beginsGroup: true),
+			TestSurfaceCatalogs.Action("file.new", "New").WithMenuPlacement("File", order: -1),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+		var menu = new NativeMenu();
+
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface);
+
+		Assert.AreSequenceEqual(["File", "Edit"], ItemsOf(menu).Cast<NativeMenuItem>().Select(item => item.Header));
+
+		IReadOnlyList<NativeMenuItemBase> fileItems = ItemsOf(Item(menu, 0).Menu!);
+
+		Assert.HasCount(4, fileItems);
+		Assert.AreEqual("New", ((NativeMenuItem)fileItems[0]).Header);
+		Assert.IsInstanceOfType<NativeMenuItemSeparator>(fileItems[1]);
+		Assert.AreEqual("Recent", ((NativeMenuItem)fileItems[2]).Header);
+		Assert.AreEqual("Save", ((NativeMenuItem)fileItems[3]).Header);
+		Assert.HasCount(1, ((NativeMenuItem)fileItems[2]).Menu!.Items, "The separator stays out of the submenu.");
+	}
+
+	[TestMethod]
 	public void Attach_AnItemRunsTheCommandOfTheSurface()
 	{
 		List<string> runs = [];

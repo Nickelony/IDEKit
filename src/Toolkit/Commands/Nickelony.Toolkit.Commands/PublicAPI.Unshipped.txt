@@ -60,7 +60,7 @@ Nickelony.Toolkit.Commands.CommandDescriptor.WithContextTitle(System.Func<string
 Nickelony.Toolkit.Commands.CommandDescriptor.WithDescription(string! description) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithFormerIds(params string![]! formerIds) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithIcon(string! iconKey) -> Nickelony.Toolkit.Commands.CommandDescriptor!
-Nickelony.Toolkit.Commands.CommandDescriptor.WithMenuPlacement(string! menu, bool beginsGroup = false) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Commands.CommandDescriptor.WithMenuPlacement(string! menu, bool beginsGroup = false, int order = 0) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithSearchAliases(params string![]! searchAliases) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithSingleRun() -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithSupport(System.Func<bool>! isSupported) -> Nickelony.Toolkit.Commands.CommandDescriptor!

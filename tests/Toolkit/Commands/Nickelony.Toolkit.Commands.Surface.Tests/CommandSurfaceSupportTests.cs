@@ -257,6 +257,29 @@ public sealed class CommandSurfaceSupportTests
 	}
 
 	[TestMethod]
+	public void IsVisible_ASubmenuThatBeginsAGroupAndIsHidden_LeavesNoSeparator()
+	{
+		bool supported = false;
+
+		using CommandSurface surface = CreateSurface(
+			out CommandRunner runner,
+			Item("a", "Edit"),
+			Item("sub.one", "Edit/Sub", () => supported, beginsGroup: true),
+			Item("sub.two", "Edit/Sub", () => supported)
+		);
+
+		IReadOnlyList<SurfaceEntry> entries = surface.Menus[0].Entries;
+
+		Assert.AreSequenceEqual(["a", "-", "Edit/Sub>"], Describe(entries));
+		Assert.AreSequenceEqual(["a"], DescribeVisible(entries));
+
+		supported = true;
+		runner.RaiseCommandStateChanged();
+
+		Assert.AreSequenceEqual(["a", "-", "Edit/Sub>"], DescribeVisible(entries));
+	}
+
+	[TestMethod]
 	public void IsVisible_ACommandWhoseSupportCheckThrows_IsSupportedAndShown()
 	{
 		using CommandSurface surface = CreateSurface(

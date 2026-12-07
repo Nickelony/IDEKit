@@ -31,6 +31,7 @@ public sealed class SurfaceMenu : SurfaceEntry
 	/// </summary>
 	public string HeaderText { get; }
 
-	/// <summary>The commands, separators and submenus of the menu, in the order the catalog names them.</summary>
+	/// <summary>The commands, separators and submenus of the menu, in the order their placements give them,
+	/// or the order the host listed them in a context menu.</summary>
 	public IReadOnlyList<SurfaceEntry> Entries { get; }
 }

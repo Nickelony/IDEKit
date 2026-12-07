@@ -12,7 +12,8 @@ public sealed class SurfaceToolbar
 	/// <summary>The name the placements of the commands give the toolbar.</summary>
 	public string Name { get; }
 
-	/// <summary>The commands and separators of the toolbar, in the order the catalog names them.</summary>
+	/// <summary>The commands and separators of the toolbar, in the order of their placements, and
+	/// the catalog order for the same order.</summary>
 	public IReadOnlyList<SurfaceEntry> Entries { get; }
 
 	/// <summary>
