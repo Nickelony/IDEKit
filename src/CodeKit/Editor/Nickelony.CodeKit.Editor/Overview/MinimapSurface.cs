@@ -17,8 +17,9 @@ namespace Nickelony.CodeKit.Editor.Overview;
 /// or, with <see cref="MinimapOptions.RenderCharacters"/>, as its shape in a cell of two pixels by four, with the color
 /// of its token at the coverage of each pixel of the shape, and <see cref="MinimapOptions.Scale"/> magnifies both.
 /// <see cref="SetLayout"/> lets a window line stand for several document lines, or spaces its lines out. White space
-/// paints nothing, a tab counts four columns, and a character past <see cref="MinimapOptions.MaxColumns"/> is left out. A pixel is a <c>uint</c> of the layout
-/// <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel. The class is not thread-safe.
+/// paints nothing, a tab counts four columns, and a character past <see cref="MinimapOptions.MaxColumns"/> is left out.
+/// A pixel is a <c>uint</c> of the layout <c>0xAARRGGBB</c>, which is a little-endian BGRA32 pixel. The class is not
+/// thread-safe.
 /// </para>
 /// </remarks>
 public sealed class MinimapSurface
@@ -74,9 +75,12 @@ public sealed class MinimapSurface
 	/// <summary>Sets how the lines of the document map to the lines of the window.</summary>
 	/// <param name="lineStep">How many lines of the document one line of the window stands for, at least one.</param>
 	/// <param name="lineStretch">How many times the slot of each line is taller than its line, at least one.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="lineStep"/> or <paramref name="lineStretch"/> is less than one.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="lineStep"/> or <paramref name="lineStretch"/> is less than one.
+	/// </exception>
 	/// <remarks>
-	/// A change marks every line, because the rows move. The window line <c>k</c> shows the line <see cref="FirstLineIndex"/> plus <c>k</c> times <paramref name="lineStep"/>.
+	/// A change marks every line, because the rows move. The window line <c>k</c> shows the line
+	/// <see cref="FirstLineIndex"/> plus <c>k</c> times <paramref name="lineStep"/>.
 	/// </remarks>
 	public void SetLayout(int lineStep, int lineStretch)
 	{
