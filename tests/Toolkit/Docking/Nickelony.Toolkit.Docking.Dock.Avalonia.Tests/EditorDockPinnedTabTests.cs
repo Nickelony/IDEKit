@@ -52,13 +52,8 @@ public sealed class EditorDockPinnedTabTests
 			DockTestHost.Settle();
 			scene.Window.UpdateLayout();
 
+			// The closes run in the order they were asked, so when the tab that is not pinned has closed, a close of the pinned tab would have run.
 			MiddleClick(scene, "a");
-			DockTestHost.Settle();
-			await Task.Delay(200);
-			DockTestHost.Settle();
-
-			Assert.IsTrue(a.IsOpen, "The middle click does not close a pinned tab.");
-
 			MiddleClick(scene, "b");
 
 			await HeadlessTestHelpers.WaitUntilAsync(
@@ -71,7 +66,7 @@ public sealed class EditorDockPinnedTabTests
 				"The middle click did not close the tab that is not pinned."
 			);
 
-			Assert.IsTrue(a.IsOpen);
+			Assert.IsTrue(a.IsOpen, "The middle click does not close a pinned tab.");
 		});
 	}
 
@@ -130,6 +125,7 @@ public sealed class EditorDockPinnedTabTests
 			Assert.AreEqual("[a]", scene.ShowGroups());
 		});
 	}
+
 	private static void MiddleClick(DockTestHost scene, string name)
 	{
 		DocumentTabStripItem item = scene

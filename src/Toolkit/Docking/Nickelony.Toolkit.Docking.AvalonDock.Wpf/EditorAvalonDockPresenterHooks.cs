@@ -59,7 +59,7 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// <para>
 	/// Answer the same instance for the same state: a bitmap that the host loads once and freezes is shared by every tab
 	/// at no cost. The header draws the icon at 16 by 16 device-independent pixels, so a host that supports high DPI
-	/// answers a drawing image or a bitmap frame that holds several sizes.
+	/// answers a <see cref="DrawingImage"/>, or a bitmap rendered for the current DPI.
 	/// </para>
 	/// </remarks>
 	public Func<EditorTab, ImageSource?>? GetIcon { get; init; }

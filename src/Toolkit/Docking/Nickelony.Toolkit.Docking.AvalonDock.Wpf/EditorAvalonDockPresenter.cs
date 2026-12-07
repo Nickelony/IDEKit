@@ -608,12 +608,24 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		Action? undoFrameClose = null;
 
 		// The close button of the frame of a window is bound to a command that the library disables while a document of the window cannot close, which
-		// a pinned tab never can, so the button gets the command of the presenter, which closes the area of the window.
-		void RouteFrameClose(object? source, RoutedEventArgs loaded)
+		// a pinned tab never can, so the button gets the command of the presenter, which closes the area of the window. The frame is built again when
+		// the template of the window changes, by a switch of the theme or by a style of the host, and the new button has the command of the library again.
+		void RouteFrameClose()
 		{
-			host.Loaded -= RouteFrameClose;
+			undoFrameClose?.Invoke();
 			undoFrameClose = RouteFrameCloseButton(host);
 		}
+
+		void HandleLoaded(object? source, RoutedEventArgs loaded)
+		{
+			host.Loaded -= HandleLoaded;
+			RouteFrameClose();
+		}
+
+		void HandleTemplateChanged(object? source, EventArgs changed) =>
+			_ = Root.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => RouteFrameCloseIfAttached(host, RouteFrameClose));
+
+		var template = DependencyPropertyDescriptor.FromProperty(Control.TemplateProperty, typeof(LayoutFloatingWindowControl));
 
 		void HandleClosed(object? source, EventArgs closed)
 		{
@@ -646,10 +658,11 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		host.Closing += HandleClosing;
 
 		if (host.IsLoaded)
-			RouteFrameClose(host, new RoutedEventArgs());
+			RouteFrameClose();
 		else
-			host.Loaded += RouteFrameClose;
+			host.Loaded += HandleLoaded;
 
+		template.AddValueChanged(host, HandleTemplateChanged);
 		dragging.AddValueChanged(host, HandleDragging);
 
 		IDisposable? attachment = _hooks.AttachWindow?.Invoke(host);
@@ -665,8 +678,9 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			host.StateChanged -= HandleBoundsChanged;
 			host.Closing -= HandleClosing;
 			host.Closed -= HandleClosed;
-			host.Loaded -= RouteFrameClose;
+			host.Loaded -= HandleLoaded;
 
+			template.RemoveValueChanged(host, HandleTemplateChanged);
 			undoFrameClose?.Invoke();
 
 			dragging.RemoveValueChanged(host, HandleDragging);
@@ -680,6 +694,12 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	}
 
 	private void HandleWindowClosed(object? sender, LayoutFloatingWindowControlClosedEventArgs e) => Request();
+
+	private void RouteFrameCloseIfAttached(LayoutFloatingWindowControl host, Action route)
+	{
+		if (!_isDisposed && _windowCleanups.ContainsKey(host))
+			route();
+	}
 
 	private void CloseAreaOfPinnedTabs(LayoutFloatingWindowControl host)
 	{

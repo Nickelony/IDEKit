@@ -4,10 +4,12 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using AvalonDock.Controls;
 using AvalonDock.Layout;
+using AvalonDock.Themes;
 using Nickelony.Testing;
 using Nickelony.Toolkit.EditorGroups;
 
@@ -105,9 +107,9 @@ public sealed class AvalonDockPinnedTabTests
 	}
 
 	[TestMethod]
-	[DataRow(null, null, null, DisplayName = "default label")]
-	[DataRow("Desepinglar", "Desepinglar", "Desepinglar", DisplayName = "host label")]
-	public async Task ThePin_TakesItsTooltipAndItsNameFromTheOptions(string? label, string? tooltip, string? name)
+	[DataRow(null, "Unpin", DisplayName = "default label")]
+	[DataRow("Desepinglar", "Desepinglar", DisplayName = "host label")]
+	public async Task ThePin_TakesItsTooltipAndItsNameFromTheOptions(string? label, string expected)
 	{
 		var options = label is null ? null : new EditorAvalonDockPresenterOptions { UnpinLabel = label };
 
@@ -123,8 +125,8 @@ public sealed class AvalonDockPinnedTabTests
 
 		FrameworkElement pin = PinOf(HeaderOf(scene, "a"));
 
-		Assert.AreEqual(tooltip ?? "Unpin", pin.ToolTip);
-		Assert.AreEqual(name ?? "Unpin", AutomationProperties.GetName(pin));
+		Assert.AreEqual(expected, pin.ToolTip);
+		Assert.AreEqual(expected, AutomationProperties.GetName(pin));
 	}
 
 	[TestMethod]
@@ -323,6 +325,46 @@ public sealed class AvalonDockPinnedTabTests
 	}
 
 	[TestMethod]
+	public async Task TheCloseButtonOfTheFrame_StillClosesTheAreaAfterTheThemeSwitchesWhileTheWindowIsOpen()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+		EditorTab c = scene.Open("c", b.Group);
+
+		scene.Layout.Pin(b);
+		AvalonDockTestHost.Settle();
+
+		_ = scene.Layout.Float(b.Group!);
+		AvalonDockTestHost.Settle();
+
+		LayoutDocumentFloatingWindowControl control = Assert.IsInstanceOfType<LayoutDocumentFloatingWindowControl>(
+			Assert.ContainsSingle(scene.Manager.FloatingWindows)
+		);
+
+		scene.Manager.Theme = new Vs2013DarkTheme();
+		AvalonDockTestHost.Settle();
+		AvalonDockTestHost.Settle();
+		control.UpdateLayout();
+
+		Assert.AreSame(control, Assert.ContainsSingle(scene.Manager.FloatingWindows), "The theme switch keeps the window and builds its frame again.");
+
+		ButtonBase close = FrameCloseButtonOf(control);
+
+		Assert.IsTrue(close.IsVisible, "The frame that the new theme builds keeps its close button.");
+		Assert.IsTrue(close.IsEnabled);
+
+		close.Command.Execute(close.CommandParameter);
+		AvalonDockTestHost.Settle();
+		AvalonDockTestHost.Settle();
+
+		Assert.IsFalse(b.IsOpen);
+		Assert.IsFalse(c.IsOpen);
+		Assert.IsEmpty(scene.Windows);
+	}
+
+	[TestMethod]
 	public async Task AnImplicitButtonStyleOfTheHost_DoesNotRestyleThePin()
 	{
 		await using var scene = new AvalonDockTestHost();
@@ -422,20 +464,10 @@ public sealed class AvalonDockPinnedTabTests
 	private static LayoutDocumentTabItem HeaderOf(AvalonDockTestHost scene, string name) =>
 		FindVisual<LayoutDocumentTabItem>(scene.Manager).First(candidate => candidate.Model == scene.DocumentOf(name));
 
-	// The close button of the frame is the last button of the window outside its content, in the order of the visual tree.
+	// The close button of the frame is the one that the theme binds to the CloseWindowCommand of the window, which a command set over the binding keeps.
 	private static ButtonBase FrameCloseButtonOf(DependencyObject window) =>
-		FindVisual<ButtonBase>(window).Where(static button => !InsideContentHost(button) && button.Command is not null).Last();
-
-	private static bool InsideContentHost(DependencyObject element)
-	{
-		for (DependencyObject? current = element; current is not null; current = VisualTreeHelper.GetParent(current))
-		{
-			if (current.GetType().Name == "FloatingWindowContentHost")
-				return true;
-		}
-
-		return false;
-	}
+		FindVisual<ButtonBase>(window)
+			.Single(static button => BindingOperations.GetBinding(button, ButtonBase.CommandProperty)?.Path.Path == "CloseWindowCommand");
 
 	private static FrameworkElement PinOf(DependencyObject header) =>
 		FindVisual<FrameworkElement>(header).First(static element => AutomationProperties.GetAutomationId(element) == "Pin");
