@@ -73,6 +73,11 @@ public sealed class TestSeamGuardTests
 		),
 
 		(
+			"shared/DragAndDrop/DragPreviewPresenter.cs: DragPreviewPresenter.s_shown",
+			"The presenter whose preview is open, which a control that did not start the drag reads for the height of the preview. Only Show and Close change it, on the UI thread, and a test reads the height."
+		),
+
+		(
 			"shared/MessageBox/MessageBoxPresenter.Common.cs: MessageBoxPresenter.DefaultOptions",
 			"The look a host sets once at startup for every message box, which a box reads once when it is created."
 		),

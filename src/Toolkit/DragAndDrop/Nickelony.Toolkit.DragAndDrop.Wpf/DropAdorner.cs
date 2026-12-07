@@ -48,6 +48,9 @@ internal sealed class DropAdorner : Adorner
 	/// <summary>The text beside the pointer.</summary>
 	internal DropHint Hint { get; } = new();
 
+	/// <summary>The distance from the top edge of the control to the hint where it was placed last, which a test reads.</summary>
+	internal double HintTop { get; private set; }
+
 	/// <inheritdoc/>
 	protected override int VisualChildrenCount => _children.Count;
 
@@ -83,22 +86,33 @@ internal sealed class DropAdorner : Adorner
 	/// <param name="effect">The effect a drop at the pointer would have.</param>
 	/// <param name="left">The distance from the left edge of the control.</param>
 	/// <param name="top">The distance from the top edge of the control.</param>
-	internal void PlaceHint(string text, TransferEffects effect, double left, double top)
+	/// <param name="aboveBottom">
+	/// The distance from the top edge of the control to the lower edge of the hint when it does not fit below, so it lies
+	/// above the pointer instead.
+	/// </param>
+	internal void PlaceHint(string text, TransferEffects effect, double left, double top, double aboveBottom)
 	{
 		Hint.Text = text;
 		Hint.DropEffect = effect;
 
+		// A collapsed element measures to nothing, so the hint shows before it is measured for its place.
+		Hint.Visibility = Visibility.Visible;
 		Hint.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 
 		// The hint stays inside the control, because the adorner clips to it.
 		Size room = AdornedElement.RenderSize;
+
+		if (top + Hint.DesiredSize.Height > room.Height)
+			top = aboveBottom - Hint.DesiredSize.Height;
+
+		HintTop = Math.Max(0.0, Math.Min(top, room.Height - Hint.DesiredSize.Height));
 
 		Place(
 			Hint,
 
 			new Rect(
 				x: Math.Max(0.0, Math.Min(left, room.Width - Hint.DesiredSize.Width)),
-				y: Math.Max(0.0, Math.Min(top, room.Height - Hint.DesiredSize.Height)),
+				y: HintTop,
 				width: Hint.DesiredSize.Width,
 				height: Hint.DesiredSize.Height
 			)

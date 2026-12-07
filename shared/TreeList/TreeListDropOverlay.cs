@@ -35,8 +35,9 @@ internal sealed class TreeListDropOverlay
 		}
 	}
 
-	// The hint sits beside the pointer, 16 to the right and 18 below it. The drag preview, when one is shown, stands at 16 and 16 and is previewHeight
-	// tall, so the hint moves down by that height and lies below the preview and not under it.
+	// The hint sits beside the pointer, 16 to the right and 18 below it. The drag preview, when one is shown, stands at 16 and 16 and is
+	// previewHeight tall, so the hint moves down by that height and lies below the preview and not under it. A hint that would leave the canvas
+	// there goes above the pointer instead, where no preview stands.
 	internal void Update(
 		DropState state,
 		TreeListViewLayout layout,
@@ -51,7 +52,7 @@ internal sealed class TreeListDropOverlay
 
 		ShowLine(visible: over && state.Indicator == DropIndicatorKind.Line, state, layout, offset);
 		ShowHighlight(over, state, layout, offset, height);
-		ShowHint(state, pointerX, pointerY, previewHeight, width: layout.Width);
+		ShowHint(state, pointerX, pointerY, previewHeight, width: layout.Width, height);
 	}
 
 	private void ShowLine(bool visible, DropState state, TreeListViewLayout layout, double offset)
@@ -88,7 +89,7 @@ internal sealed class TreeListDropOverlay
 		Canvas.SetTop(_highlight, isRoot ? 0.0 : (state.IndicatorIndex * layout.RowHeight) - offset);
 	}
 
-	private void ShowHint(DropState state, double pointerX, double pointerY, double previewHeight, double width)
+	private void ShowHint(DropState state, double pointerX, double pointerY, double previewHeight, double width, double height)
 	{
 		bool visible = state.IsOver && !string.IsNullOrEmpty(state.Hint);
 
@@ -101,6 +102,13 @@ internal sealed class TreeListDropOverlay
 		_hint.DropEffect = state.Effect;
 
 		Canvas.SetLeft(_hint, Math.Max(0.0, Math.Min(pointerX + 16.0, width - 120.0)));
-		Canvas.SetTop(_hint, pointerY + 18.0 + previewHeight);
+
+		double top = pointerY + 18.0 + previewHeight;
+		double hintHeight = TreeListSeam.MeasureHeight(_hint);
+
+		if (top + hintHeight > height)
+			top = Math.Max(0.0, pointerY - hintHeight - 4.0);
+
+		Canvas.SetTop(_hint, top);
 	}
 }

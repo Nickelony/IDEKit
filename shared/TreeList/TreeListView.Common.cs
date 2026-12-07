@@ -297,9 +297,6 @@ public sealed partial class TreeListView : IDisposable
 	/// <summary>The filter box, which a test types into.</summary>
 	internal TreeListFilterOverlay FilterBox => _filter ?? throw new InvalidOperationException("The template has no filter box.");
 
-	/// <summary>The presenter of the drag preview, which a test reads the shown preview from.</summary>
-	internal DragPreviewPresenter PreviewPresenter => _preview;
-
 	/// <summary>The controller whose rows the view shows, which the automation peers act through.</summary>
 	internal ITreeListController Controller { get; }
 
@@ -352,13 +349,19 @@ public sealed partial class TreeListView : IDisposable
 		if (_isDisposed)
 			return;
 
+		// A drag that is over this tree leaves it, so the coordinator that the host may hand to another view does not keep the hover. The posted
+		// leave of a view that was disposed ends nothing afterwards, so it cannot end the hover of the next view of that coordinator.
+		_dragEpoch++;
+
+		StopTick();
+		_coordinator?.HandleDragLeave();
+
 		_isDisposed = true;
 		Controller.StateChanged -= HandleStateChanged;
 
 		if (_coordinator is not null)
 			_coordinator.StateChanged -= HandleDragStateChanged;
 
-		_tick?.Dispose();
 		_preview.Dispose();
 		_icons = [];
 	}
@@ -637,7 +640,9 @@ public sealed partial class TreeListView : IDisposable
 	private void UpdateDropOverlay(TreeListViewLayout layout, double height)
 	{
 		DropState state = _coordinator?.State ?? DropState.Idle;
-		_drop?.Update(state, layout, offset: ScrollOffset, height, pointerX: _pointerX, pointerY: _pointerY, previewHeight: _preview.Height);
+		double previewHeight = DragPreviewPresenter.ShownHeight;
+
+		_drop?.Update(state, layout, offset: ScrollOffset, height, pointerX: _pointerX, pointerY: _pointerY, previewHeight);
 	}
 
 	private void EnsureVisible(int rowIndex)

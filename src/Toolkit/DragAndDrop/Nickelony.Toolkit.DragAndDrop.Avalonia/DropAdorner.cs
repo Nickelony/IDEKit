@@ -50,6 +50,9 @@ internal sealed class DropAdorner : Canvas
 	/// <summary>The text beside the pointer.</summary>
 	internal DropHint Hint { get; } = new();
 
+	/// <summary>The distance from the top edge of the control to the hint where it was placed last, which a test reads.</summary>
+	internal double HintTop { get; private set; }
+
 	/// <summary>Places the line along the edge of an item.</summary>
 	/// <param name="left">
 	/// The distance from the left edge of the control to the left edge of the line before it turns.
@@ -80,21 +83,32 @@ internal sealed class DropAdorner : Canvas
 	/// <param name="effect">The effect a drop at the pointer would have.</param>
 	/// <param name="left">The distance from the left edge of the control.</param>
 	/// <param name="top">The distance from the top edge of the control.</param>
-	internal void PlaceHint(string text, TransferEffects effect, double left, double top)
+	/// <param name="aboveBottom">
+	/// The distance from the top edge of the control to the lower edge of the hint when it does not fit below, so it lies
+	/// above the pointer instead.
+	/// </param>
+	internal void PlaceHint(string text, TransferEffects effect, double left, double top, double aboveBottom)
 	{
 		Hint.Text = text;
 		Hint.DropEffect = effect;
 
-		// The hint stays inside the control, because the adorner layer clips to it.
+		// A hidden element measures to nothing, so the hint shows before it is measured for its place. It stays inside the control, because the
+		// adorner layer clips to it.
+		Hint.IsVisible = true;
 		Hint.Measure(Size.Infinity);
 
 		Size room = _adorned.Bounds.Size;
 		Size wanted = Hint.DesiredSize;
 
+		if (top + wanted.Height > room.Height)
+			top = aboveBottom - wanted.Height;
+
+		HintTop = Math.Max(0.0, Math.Min(top, room.Height - wanted.Height));
+
 		Place(
 			child: Hint,
 			left: Math.Max(0.0, Math.Min(left, room.Width - wanted.Width)),
-			top: Math.Max(0.0, Math.Min(top, room.Height - wanted.Height)),
+			top: HintTop,
 			width: double.NaN,
 			height: double.NaN
 		);

@@ -258,19 +258,24 @@ public sealed class DragPreviewPresenterTests
 	}
 
 	[TestMethod]
-	public void AShownPreview_ReportsItsHeight_AndNoneOnceItIsClosed()
+	public void ThePreviewThatIsOpen_ReportsItsHeightToEveryControl_AndNoneOnceItIsClosed()
 	{
 		DragPreviewPresenter preview = new(new ScriptedReader(answers: true).Read);
+		DragPreviewPresenter other = new(new ScriptedReader(answers: true).Read);
 
-		Assert.AreEqual(0.0, preview.Height, "A presenter that shows nothing has no height.");
+		Assert.AreEqual(0.0, DragPreviewPresenter.ShownHeight, "No preview is open, so there is no height.");
 
 		preview.Show(owner: new Border(), model: s_model);
 
-		Assert.IsGreaterThan(0.0, preview.Height, "A preview that is shown has the height of its content.");
+		Assert.IsGreaterThan(0.0, DragPreviewPresenter.ShownHeight, "A preview that is open has the height of its content.");
+
+		other.Close();
+
+		Assert.IsGreaterThan(0.0, DragPreviewPresenter.ShownHeight, "A presenter that shows nothing closes nothing of another one.");
 
 		preview.Close();
 
-		Assert.AreEqual(0.0, preview.Height);
+		Assert.AreEqual(0.0, DragPreviewPresenter.ShownHeight);
 	}
 
 	[TestMethod]

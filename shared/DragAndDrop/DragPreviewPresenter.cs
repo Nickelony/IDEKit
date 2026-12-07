@@ -29,6 +29,9 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// </remarks>
 public sealed class DragPreviewPresenter : IDisposable
 {
+	// The presenter whose preview is open, which ShownHeight reads for a target that did not start the drag.
+	private static DragPreviewPresenter? s_shown;
+
 	private readonly PointerReader _readPointer;
 
 	private IDisposable? _timer;
@@ -63,13 +66,20 @@ public sealed class DragPreviewPresenter : IDisposable
 	internal DragPreview? Preview => Handle is null ? null : DragAndDropSeam.FindPreview(Handle);
 
 	/// <summary>
-	/// The height of the open preview in device-independent pixels, or <c>0</c> while none is shown or it has no size yet.
+	/// The height in device-independent pixels of the preview that is open in this process, or <c>0</c> while none is
+	/// shown or it has no size yet.
 	/// </summary>
 	/// <remarks>
-	/// The preview sits a little below and to the right of the pointer, so a host that draws its own text beside the
+	/// <para>
+	/// The preview sits a little below and to the right of the pointer, so a control that draws its own text beside the
 	/// pointer during the drag places it this far below the preview, and its text does not lie under the window.
+	/// </para>
+	/// <para>
+	/// The value is the one of the process because the target of a drag is often not the control that started it, and the
+	/// system runs one drag at a time. Read it on the UI thread.
+	/// </para>
 	/// </remarks>
-	public double Height => Handle is null ? 0.0 : DragAndDropSeam.GetPreviewHeight(Handle);
+	public static double ShownHeight => s_shown?.Handle is { } handle ? DragAndDropSeam.GetPreviewHeight(handle) : 0.0;
 
 	/// <summary>Opens the preview and starts to follow the pointer; a preview that is open closes first.</summary>
 	/// <param name="owner">
@@ -98,6 +108,7 @@ public sealed class DragPreviewPresenter : IDisposable
 		Close();
 
 		Handle = DragAndDropSeam.CreatePreview(owner, model, contentTemplate);
+		s_shown = this;
 
 		_tracking = DragAndDropSeam.TrackPointer(owner, HandleSeen);
 		_timer = DragAndDropSeam.StartTimer(TimeSpan.FromMilliseconds(16.0), Move);
@@ -123,6 +134,9 @@ public sealed class DragPreviewPresenter : IDisposable
 			DragAndDropSeam.ClosePreview(Handle);
 
 		Handle = null;
+
+		if (ReferenceEquals(s_shown, this))
+			s_shown = null;
 	}
 
 	/// <summary>

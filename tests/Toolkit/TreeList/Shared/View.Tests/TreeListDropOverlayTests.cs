@@ -154,7 +154,7 @@ public sealed class TreeListDropOverlayTests
 			{
 				_ = host!.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
 
-				previewHeight = host.View.PreviewPresenter.Height;
+				previewHeight = DragPreviewPresenter.ShownHeight;
 				top = Canvas.GetTop(Find<DropHint>(host));
 
 				return Task.FromResult(TransferEffects.None);
@@ -172,6 +172,84 @@ public sealed class TreeListDropOverlayTests
 			// The preview stands 16 below the pointer, so the hint begins under its lower edge.
 			Assert.AreEqual(ViewTestHost.RowY(0) + 18.0 + previewHeight, top);
 			Assert.IsGreaterThanOrEqualTo(ViewTestHost.RowY(0) + 16.0 + previewHeight, top);
+		}
+	}
+
+	[TestMethod]
+	public void TheHint_OfADragThatAnotherTreeStarted_SitsBelowThePreviewToo()
+	{
+		ViewTestHost? target = null;
+		double previewHeight = 0.0;
+		double top = 0.0;
+
+		target = new ViewTestHost(Tree());
+
+		using ViewTestHost source = new(
+			Flat(5),
+
+			startDragAsync: request =>
+			{
+				// The pointer is over the other tree, whose presenter shows no preview: the one of the source is the one on the screen.
+				_ = target.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
+
+				previewHeight = DragPreviewPresenter.ShownHeight;
+				top = Canvas.GetTop(Find<DropHint>(target));
+
+				return Task.FromResult(TransferEffects.None);
+			}
+		);
+
+		using (target)
+		{
+			source.Press(2);
+			source.View.HandleMoved(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(2) + 40.0));
+
+			Assert.IsEmpty(source.Faults.Concat(target.Faults));
+			Assert.IsGreaterThan(0.0, previewHeight);
+			Assert.AreEqual(ViewTestHost.RowY(0) + 18.0 + previewHeight, top);
+		}
+	}
+
+	[TestMethod]
+	public void AHint_ThatDoesNotFitBelowThePreview_LiesAboveThePointer_InsideTheCanvas()
+	{
+		ViewTestHost? host = null;
+		double previewHeight = 0.0;
+		double top = 0.0;
+		double hintHeight = 0.0;
+
+		// Three rows of 22 in a canvas of 70: below the last row there is no room for the preview and the hint.
+		host = new ViewTestHost(
+			Tree(),
+			height: 70.0,
+
+			startDragAsync: request =>
+			{
+				_ = host!.View.HandleDragOver(Over(y: ViewTestHost.RowY(2)));
+
+				DropHint hint = Find<DropHint>(host);
+
+				previewHeight = DragPreviewPresenter.ShownHeight;
+				top = Canvas.GetTop(hint);
+				hintHeight = hint.DesiredSize.Height;
+
+				Assert.IsTrue(IsShown(hint), "The drag shows a hint to place.");
+				return Task.FromResult(TransferEffects.None);
+			}
+		);
+
+		using (host)
+		{
+			host.Press(0);
+			host.View.HandleMoved(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(0) + 40.0));
+
+			Assert.IsEmpty(host.Faults);
+			Assert.IsGreaterThan(0.0, previewHeight);
+			Assert.IsGreaterThan(0.0, hintHeight);
+
+			Assert.IsGreaterThanOrEqualTo(0.0, top);
+			Assert.IsLessThanOrEqualTo(70.0, top + hintHeight, "The hint lies inside the canvas, which clips it.");
+			Assert.IsLessThanOrEqualTo(ViewTestHost.RowY(2), top + hintHeight, "The hint lies above the pointer, clear of the preview.");
 		}
 	}
 
@@ -256,6 +334,57 @@ public sealed class TreeListDropOverlayTests
 	}
 
 	[TestMethod]
+	public void AViewThatIsDisposedMidDrag_EndsTheHoverOfItsCoordinator_AndLeavesNoLeaveToCome()
+	{
+		using ViewTestHost host = new(Tree());
+
+		_ = host.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
+
+		// A leave is pending when the owner of the view takes it down, as a pane that is built again does.
+		host.View.HandleDragLeave();
+		host.View.Dispose();
+
+		Assert.AreEqual(DropState.Idle, host.Coordinator.State, "Disposing the view ends the hover that the coordinator of the host would otherwise keep.");
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsEmpty(host.Faults);
+		Assert.AreEqual(DropState.Idle, host.Coordinator.State);
+	}
+
+	[TestMethod]
+	public void ALeaveThatIsStillPendingWhenTheDragEnds_ReachesTheCoordinatorOnce()
+	{
+		CountingCoordinator? counting = null;
+		ViewTestHost? host = null;
+
+		host = new ViewTestHost(
+			Tree(),
+			wrapCoordinator: inner => counting = new CountingCoordinator(inner),
+
+			startDragAsync: request =>
+			{
+				_ = host!.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
+
+				// The leave of the system is posted and the drag ends before it runs.
+				host.View.HandleDragLeave();
+				return Task.FromResult(TransferEffects.None);
+			}
+		);
+
+		using (host)
+		{
+			host.Press(2);
+			host.View.HandleMoved(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(2) + 40.0));
+			DispatcherTestHelpers.PumpUntilIdle();
+
+			Assert.IsEmpty(host.Faults);
+			Assert.AreEqual(1, counting!.Leaves, "The end of the drag ends the hover, and the posted leave finds nothing left to end.");
+			Assert.AreEqual(DropState.Idle, host.Coordinator.State);
+		}
+	}
+
+	[TestMethod]
 	public void ADragOrADropOnADisposedView_IsRefused_AndTheCoordinatorOfTheHostIsLeftAlone()
 	{
 		using ViewTestHost host = new(Flat(10), height: 10 * ViewTestHost.RowHeight, zonePolicy: DropZonePolicy.Reorderable);
@@ -310,6 +439,50 @@ public sealed class TreeListDropOverlayTests
 		host.UpdateLayout();
 
 		Assert.AreEqual(Colors.Magenta, ColorOf(Find<DropLine>(host).Background));
+	}
+
+	// Passes every call to a real coordinator and counts the leaves, as a coordinator of a host that mirrors them would.
+	private sealed class CountingCoordinator(ITreeListDragCoordinator inner) : ITreeListDragCoordinator
+	{
+		public int Leaves { get; private set; }
+
+		public event EventHandler? StateChanged
+		{
+			add => inner.StateChanged += value;
+			remove => inner.StateChanged -= value;
+		}
+
+		public DragHub Hub => inner.Hub;
+
+		public DropState State => inner.State;
+
+		public void HandlePress(int rowIndex, InputModifiers modifiers) => inner.HandlePress(rowIndex, modifiers);
+
+		public void HandleRelease(int rowIndex, InputModifiers modifiers) => inner.HandleRelease(rowIndex, modifiers);
+
+		public SystemDragRequest? StartDrag() => inner.StartDrag();
+
+		public void HandleDragFinished(TransferEffects effect) => inner.HandleDragFinished(effect);
+
+		public TransferEffects HandleDragOver(
+			DragPayload payload,
+			DropHit hit,
+			InputModifiers modifiers,
+			TransferEffects allowedEffects,
+			double pointerY,
+			double viewportHeight
+		) => inner.HandleDragOver(payload, hit, modifiers, allowedEffects, pointerY, viewportHeight);
+
+		public void HandleDragLeave()
+		{
+			Leaves++;
+			inner.HandleDragLeave();
+		}
+
+		public DropResult HandleDrop(DragPayload payload, DropHit hit, InputModifiers modifiers, TransferEffects allowedEffects, double pointerY = 0.0) =>
+			inner.HandleDrop(payload, hit, modifiers, allowedEffects, pointerY);
+
+		public void Tick() => inner.Tick();
 	}
 
 	private static T Find<T>(ViewTestHost host)

@@ -14,7 +14,6 @@ Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter
 Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter.Close() -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter.Dispose() -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter.DragPreviewPresenter() -> void
-Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter.Height.get -> double
 Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter.Show(System.Windows.FrameworkElement! owner, Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewModel! model, System.Windows.DataTemplate? contentTemplate = null) -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DropHighlight
 Nickelony.Toolkit.DragAndDrop.Wpf.DropHighlight.CornerRadius.get -> System.Windows.CornerRadius
@@ -80,6 +79,7 @@ static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropResourceKeys.DropHintPadding
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropResourceKeys.DropLineBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropResourceKeys.DropLineThickness.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropResourceKeys.LightThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.DragAndDrop.Wpf.DragPreviewPresenter.ShownHeight.get -> double
 static Nickelony.Toolkit.DragAndDrop.Wpf.SystemDrag.AttachTarget(System.Windows.FrameworkElement! target, System.Func<Nickelony.Toolkit.DragAndDrop.Adapters.DropInput, Nickelony.Toolkit.DragAndDrop.TransferEffects>! dragOver, System.Action! dragLeave, System.Func<Nickelony.Toolkit.DragAndDrop.Adapters.DropInput, Nickelony.Toolkit.DragAndDrop.TransferEffects>! drop) -> System.IDisposable!
 static Nickelony.Toolkit.DragAndDrop.Wpf.SystemDrag.StartAsync(System.Windows.FrameworkElement! source, object? triggerEvent, Nickelony.Toolkit.DragAndDrop.Adapters.SystemDragRequest! request) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragAndDrop.TransferEffects>!
 static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.AutoScrollProperty -> System.Windows.DependencyProperty!

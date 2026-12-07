@@ -174,11 +174,15 @@ zones, and the window package of a toolkit feeds it with the pointer. The tree l
   out than the outermost container the row ends, and `DropPosition.Level` carries the result.
 - **The tree refuses a drop on a dragged row or below one** before it asks the policy, because it knows the ancestry of
   its rows through the controller.
-- **The hover ends with the drag, and not on a leave between rows.** The system tells the view a leave for each child
-  of the tree that the pointer passes, and the enter of the next child follows it, so the view ends the hover (the
-  indicator, the hint and the timers) only when no over or drop reached it by the time the pending input is in. A drag
-  that ends in a release that the tree refuses, such as a file dropped in the folder it is in, delivers no leave and no
-  drop, so the view ends the hover when the drag ends.
+- **The hover ends with the drag, and not on a leave between rows.** The system tells the view a leave for
+  each child of the tree that the pointer passes, and the enter of the next child follows it, so the view ends
+  the hover (the indicator, the hint and the timers) only when no over or drop reached it by the time the
+  pending input is in. A drag that ends in a release that the tree refuses, such as a file dropped in the
+  folder it is in, delivers no leave and no drop, so the view also ends the hover when a drag that it started
+  ends, and when it is disposed. A custom `ITreeListDragCoordinator` therefore gets `HandleDragLeave` later
+  than the system's leave, never between two children of the tree, at the end of every drag that the view
+  started even if the pointer never entered the tree, and once more after a drop on the tree, so it makes the
+  call idempotent.
 - **Hovering expands.** A decision with `ExpandTarget` expands the hovered container after
   `AutoExpandDelay`; the view calls `Tick` from the frame timer that also scrolls the list, with the step that
   `State.AutoScrollStep` carries.
@@ -301,19 +305,23 @@ shared source, so both answer the same way. The view is a lookless control that 
 - **A row shows no hover until a host sets its key.** `TreeListRowElementBackgroundHover` is a brush that the row paints
   over its background while the pointer is over it and it is not selected. It defaults to transparent, so the list looks as
   it did before the key existed, and a host that wants the hover sets a translucent brush in either engine.
-- **The selected text of the rename box and the filter box has a key.** `TreeListViewEditSelectionForeground` is the
-  color of the selected part of both boxes (`SelectionTextBrush` in WPF, `SelectionForegroundBrush` in Avalonia). No theme
-  defines it, so the selected text keeps the color of the box and the boxes look as they did before the key existed. A host
-  that maps an opaque selection color sets it to a color that reads on that selection, because the selected text would
-  otherwise vanish into it. WPF also has `TreeListViewEditSelectionBrush`, the translucent selection fill that the
-  default themes define.
+- **The selection of the rename box and the filter box has keys.** `TreeListViewEditSelectionForeground` is
+  the color of the selected text (`SelectionForegroundBrush` in Avalonia) and no theme defines it, so the
+  boxes look as they did before the key existed. Avalonia draws the selection under the text, so a host that
+  maps an opaque selection color sets this key to a color that reads on it. WPF draws the selection over the
+  text and ignores `SelectionTextBrush` unless the application turns off
+  `Switch.System.Windows.Controls.Text.UseAdornerForTextboxSelectionRendering`, so a WPF selection has to be
+  translucent: `TreeListViewEditSelectionBrush` is the fill, and `TreeListViewEditSelectionOpacity` (WPF only,
+  1 by default because the default themes put the translucency in the brush) is its opacity. A WPF host that
+  maps an opaque color sets the opacity to about 0.4.
 - **The drop indicator and the drag preview are the controls of the drag and drop package.** The view places a `DropLine`,
   a `DropHighlight` and a `DropHint` on its canvas, and `DragPreviewPresenter` shows a `DragPreview` that follows the
   pointer. Their keys are `DragAndDropResourceKeys`, so a host overrides them as the [theming guide](ThemingGuide.md) says,
   and the same look serves any other control that takes a drop. An Avalonia host includes the theme of
   `Nickelony.Toolkit.DragAndDrop.Avalonia` beside the one of the list. The hint sits 16 to the right of the pointer and 18
-  below it, and while the drag shows a preview it sits that far below the lower edge of the preview, so the two do not
-  overlap (`DragPreviewPresenter.Height` gives the height).
+  below it. While a drag shows a preview, whichever control started it, the hint sits 18 below the pointer plus the
+  height of the preview (`DragPreviewPresenter.ShownHeight`), directly under the preview, and a hint that does not fit
+  below the pointer there goes above the pointer, where no preview stands.
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
   Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
 - **Assistive technology reads the list as a tree.** The rows on screen are tree items with their name, selection and

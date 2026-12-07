@@ -80,6 +80,13 @@ internal static class TreeListSeam
 
 	internal static double GetHeight(Element element) => element.Bounds.Height;
 
+	// The height that an element wants for its content, which a place for it depends on before the layout pass that sizes it.
+	internal static double MeasureHeight(Element element)
+	{
+		element.Measure(Size.Infinity);
+		return element.DesiredSize.Height;
+	}
+
 	internal static void SetVisible(Element element, bool isVisible) => element.IsVisible = isVisible;
 
 	internal static void SetZIndex(Element element, int zIndex) => element.ZIndex = zIndex;
