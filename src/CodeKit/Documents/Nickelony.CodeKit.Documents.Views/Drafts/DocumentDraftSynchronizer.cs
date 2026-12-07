@@ -100,9 +100,10 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 	/// <summary>Brings every draft in line with its document now, without waiting for the quiet period.</summary>
 	/// <param name="cancellationToken">A token that can cancel the flush.</param>
 	/// <returns>
-	/// A task that completes when each document with a pending write
-	/// has had its draft written or deleted, and each other attached document with unsaved changes, including the edits
-	/// its views hold back, has had its draft written.
+	/// A task that completes when each document with a pending write has had its draft written or deleted,
+	/// and each other attached document with unsaved changes has had its draft written with the edits
+	/// its views published. A view that cannot publish, because of a conflict or a failed publish, leaves the edits
+	/// it holds back out of the draft.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> was canceled before every draft was written or deleted.
