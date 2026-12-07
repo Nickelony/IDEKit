@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.Commands.Surface;
 
-/// <summary>Decides which entries of a menu, a toolbar or a context menu show, once the state of the commands is read.</summary>
+/// <summary>
+/// Decides which entries of a menu, a toolbar or a context menu show, once the state of the commands is read.
+/// </summary>
 internal static class SurfaceVisibility
 {
 	// Decides each entry of a list, the entries of its submenus included, and adds each entry whose answer changed to the list of changes. A

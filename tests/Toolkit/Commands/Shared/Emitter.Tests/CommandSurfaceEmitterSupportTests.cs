@@ -56,7 +56,8 @@ public sealed class CommandSurfaceEmitterSupportTests
 	private static string TitleOf(MenuItem item)
 	{
 #if AVALONIA
-		return item.Header is Panel header ? header.Children.OfType<AccessText>().Single().Text!.Replace("_", string.Empty, StringComparison.Ordinal) : ((string)item.Header!).Replace("_", string.Empty, StringComparison.Ordinal);
+		string text = item.Header is Panel header ? header.Children.OfType<AccessText>().Single().Text! : (string)item.Header!;
+		return text.Replace("_", string.Empty, StringComparison.Ordinal);
 #else
 		return ((string)item.Header).Replace("_", string.Empty, StringComparison.Ordinal);
 #endif
@@ -210,6 +211,80 @@ public sealed class CommandSurfaceEmitterSupportTests
 		runner.RaiseCommandStateChanged("b");
 
 		Assert.AreSequenceEqual(["A", "-", "B"], Shown(controls()));
+	}
+
+	[TestMethod]
+	public void CreateToolbar_ABandWhoseButtonsAreAllUnsupported_IsHiddenAndShowsAgain()
+	{
+		bool supported = false;
+
+		var runner = new CommandRunner(
+			new CommandCatalog([
+				TestSurfaceCatalogs.Action("a", "A").WithToolbarPlacement("Main").WithSupport(() => supported),
+				TestSurfaceCatalogs.Action("b", "B").WithToolbarPlacement("Main", beginsGroup: true).WithSupport(() => supported),
+			])
+		);
+
+		using var surface = new CommandSurface(runner);
+
+		Toolbar toolbar = CommandSurfaceEmitter.CreateToolbar(surface, "Main");
+
+		Assert.IsFalse(IsShown(toolbar));
+
+		supported = true;
+		runner.RaiseCommandStateChanged();
+
+		Assert.IsTrue(IsShown(toolbar));
+
+		supported = false;
+		runner.RaiseCommandStateChanged();
+
+		Assert.IsFalse(IsShown(toolbar));
+	}
+
+	[TestMethod]
+	public void CreateContextMenu_AnOpenMenuFollowsAChangeOfSupport()
+	{
+		bool supported = false;
+
+		using CommandSurface surface = CreateSurface(
+			out CommandRunner runner,
+			Item("edit.cut", "Edit"),
+			Item("sel.expand", "Selection", () => supported)
+		);
+
+		ContextMenu menu = CommandSurfaceEmitter.CreateContextMenu(surface, () => ["edit.cut", ContextMenuEntry.Separator, "sel.expand"]);
+
+		var owner = new Button { Content = "Owner", ContextMenu = menu, Focusable = true };
+
+		using var window = Host.ShowInHostWindow(owner);
+
+#if AVALONIA
+		owner.RaiseEvent(new ContextRequestedEventArgs());
+#else
+		menu.PlacementTarget = owner;
+		menu.IsOpen = true;
+#endif // AVALONIA
+		Flush();
+
+		Assert.AreSequenceEqual(["edit.cut"], Shown(menu.Items.Cast<object?>()));
+
+		supported = true;
+		runner.RaiseCommandStateChanged("sel.expand");
+
+		Assert.AreSequenceEqual(["edit.cut", "-", "sel.expand"], Shown(menu.Items.Cast<object?>()));
+
+		supported = false;
+		runner.RaiseCommandStateChanged("sel.expand");
+
+		Assert.AreSequenceEqual(["edit.cut"], Shown(menu.Items.Cast<object?>()));
+
+#if AVALONIA
+		menu.Close();
+#else
+		menu.IsOpen = false;
+#endif // AVALONIA
+		Flush();
 	}
 
 	[TestMethod]

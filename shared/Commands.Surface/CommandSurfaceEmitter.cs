@@ -166,9 +166,9 @@ public static class CommandSurfaceEmitter
 	/// <paramref name="surface"/> or <paramref name="getEntries"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// The menu is written each time it opens, from the entries
-	/// of that moment and the state of the commands then, and it opens on a right click and on the menu
-	/// key of the control it belongs to, which is the toolkit's own behavior for a <c>ContextMenu</c>. An empty list
+	/// The menu is written each time it opens, from the entries of that moment and the state of the commands
+	/// then, and it opens on a right click and on the menu key of the control it belongs to, which is the toolkit's
+	/// own behavior for a <c>ContextMenu</c>. An empty list, or a list whose commands the context does not support,
 	/// does not open it. The surface follows the commands of an open menu until it closes, so the menu holds
 	/// nothing of the surface while it is closed. An implicit <c>ContextMenu</c> style of the host applies to it.
 	/// </remarks>
@@ -225,6 +225,19 @@ public static class CommandSurfaceEmitter
 		if (surfaceToolbar is null)
 			return;
 
+		// The band hides while no button of it shows, as a menu does, so a toolbar of unsupported commands leaves no empty strip.
+		void SetBandVisibility()
+		{
+#if AVALONIA
+			toolbar.IsVisible = surfaceToolbar.IsVisible;
+#else
+			toolbar.Visibility = surfaceToolbar.IsVisible ? Visibility.Visible : Visibility.Collapsed;
+#endif
+		}
+
+		SetBandVisibility();
+		subscription.WatchBand(surfaceToolbar, (_, _) => SetBandVisibility());
+
 		foreach (SurfaceEntry entry in surfaceToolbar.Entries)
 		{
 #if AVALONIA
@@ -242,9 +255,7 @@ public static class CommandSurfaceEmitter
 		foreach (SurfaceEntry entry in surfaceMenu.Entries)
 			item.Items.Add(CreateEntry(entry, subscription, createIcon));
 
-		ShowOrHide(item, surfaceMenu, subscription);
-
-		return item;
+		return ShowOrHide(item, surfaceMenu, subscription);
 	}
 
 	private static object CreateEntry(SurfaceEntry entry, SurfaceSubscription subscription, Func<string, object?>? createIcon)
@@ -373,7 +384,6 @@ public static class CommandSurfaceEmitter
 
 			SetToggleState();
 			subscription.Watch(command, (_, _) => SetToggleState());
-			ShowOrHide(toggle, command, subscription);
 
 			// A toggle button flips itself on a click, so the state of the command is written back once the click is done.
 #if AVALONIA
@@ -382,7 +392,7 @@ public static class CommandSurfaceEmitter
 			toggle.Click += (_, _) => toggle.Dispatcher.BeginInvoke(SetToggleState, DispatcherPriority.Background);
 #endif
 
-			return toggle;
+			return ShowOrHide(toggle, command, subscription);
 		}
 
 		var button = new Button { Command = command.Command, Content = content };
@@ -569,6 +579,12 @@ public static class CommandSurfaceEmitter
 		{
 			command.Changed += handler;
 			_releases.Add(() => command.Changed -= handler);
+		}
+
+		internal void WatchBand(SurfaceToolbar band, EventHandler handler)
+		{
+			band.VisibilityChanged += handler;
+			_releases.Add(() => band.VisibilityChanged -= handler);
 		}
 
 		internal void WatchVisibility(SurfaceEntry entry, EventHandler handler)

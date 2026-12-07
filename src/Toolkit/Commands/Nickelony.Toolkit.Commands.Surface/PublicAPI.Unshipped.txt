@@ -50,7 +50,9 @@ Nickelony.Toolkit.Commands.Surface.SurfaceMenu.Title.get -> string!
 Nickelony.Toolkit.Commands.Surface.SurfaceSeparator
 Nickelony.Toolkit.Commands.Surface.SurfaceToolbar
 Nickelony.Toolkit.Commands.Surface.SurfaceToolbar.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.SurfaceEntry!>!
+Nickelony.Toolkit.Commands.Surface.SurfaceToolbar.IsVisible.get -> bool
 Nickelony.Toolkit.Commands.Surface.SurfaceToolbar.Name.get -> string!
+Nickelony.Toolkit.Commands.Surface.SurfaceToolbar.VisibilityChanged -> System.EventHandler?
 static Nickelony.Toolkit.Commands.Surface.ContextMenuEntry.ForCommand(string! commandId) -> Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!
 static Nickelony.Toolkit.Commands.Surface.ContextMenuEntry.ForSubmenu(string! title, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!>! entries, char? accessKey = null) -> Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!
 static Nickelony.Toolkit.Commands.Surface.ContextMenuEntry.Separator.get -> Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!

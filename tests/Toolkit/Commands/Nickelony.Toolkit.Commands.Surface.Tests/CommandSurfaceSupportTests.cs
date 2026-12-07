@@ -7,22 +7,22 @@ namespace Nickelony.Toolkit.Commands.Surface.Tests;
 [TestClass]
 public sealed class CommandSurfaceSupportTests
 {
-	private static string[] DescribeVisible(IReadOnlyList<SurfaceEntry> entries)
+	private static string[] Describe(IEnumerable<SurfaceEntry> entries)
 	{
 		return
 		[
-			.. entries
-				.Where(entry => entry.IsVisible)
-				.Select(entry =>
-					entry switch
-					{
-						SurfaceCommand command => command.CommandId,
-						SurfaceMenu menu => $"{menu.Path}>",
-						_ => "-",
-					}
-				),
+			.. entries.Select(entry =>
+				entry switch
+				{
+					SurfaceCommand command => command.CommandId,
+					SurfaceMenu menu => $"{menu.Path}>",
+					_ => "-",
+				}
+			),
 		];
 	}
+
+	private static string[] DescribeVisible(IReadOnlyList<SurfaceEntry> entries) => Describe(entries.Where(entry => entry.IsVisible));
 
 	private static CommandDescriptor Item(string id, string menu, Func<bool>? isSupported = null, bool beginsGroup = false)
 	{
@@ -77,7 +77,7 @@ public sealed class CommandSurfaceSupportTests
 
 		IReadOnlyList<SurfaceEntry> entries = surface.Menus[0].Entries;
 
-		Assert.AreSequenceEqual(["a", "-", "b", "-", "c", "-", "d", "e", "-", "f", "-", "g"], entries.Select(entry => (entry as SurfaceCommand)?.CommandId ?? "-"));
+		Assert.AreSequenceEqual(["a", "-", "b", "-", "c", "-", "d", "e", "-", "f", "-", "g"], Describe(entries));
 		Assert.AreSequenceEqual(["b", "-", "c", "-", "f"], DescribeVisible(entries), "None before the first, after the last or twice in a row.");
 
 		supported = true;
@@ -222,7 +222,13 @@ public sealed class CommandSurfaceSupportTests
 			Item("edit.paste", "Edit")
 		);
 
-		using SurfaceContextMenu menu = surface.CreateContextMenu(["edit.cut", ContextMenuEntry.Separator, "sel.expand", ContextMenuEntry.Separator, "edit.paste"]);
+		using SurfaceContextMenu menu = surface.CreateContextMenu([
+			"edit.cut",
+			ContextMenuEntry.Separator,
+			"sel.expand",
+			ContextMenuEntry.Separator,
+			"edit.paste",
+		]);
 
 		Assert.AreSequenceEqual(["edit.cut", "-", "edit.paste"], DescribeVisible(menu.Entries));
 
@@ -230,6 +236,110 @@ public sealed class CommandSurfaceSupportTests
 		runner.RaiseCommandStateChanged("sel.expand");
 
 		Assert.AreSequenceEqual(["edit.cut", "-", "sel.expand", "-", "edit.paste"], DescribeVisible(menu.Entries));
+	}
+
+	[TestMethod]
+	public void IsVisible_ASubmenuHiddenBetweenTwoSeparators_CollapsesThemToOne()
+	{
+		using CommandSurface surface = CreateSurface(
+			out _,
+			Item("a", "Edit"),
+			Item("hidden", "Edit", () => false, beginsGroup: true),
+			Item("sub.one", "Edit/Sub", () => false),
+			Item("sub.two", "Edit/Sub", () => false),
+			Item("b", "Edit", beginsGroup: true)
+		);
+
+		IReadOnlyList<SurfaceEntry> entries = surface.Menus[0].Entries;
+
+		Assert.AreSequenceEqual(["a", "-", "hidden", "Edit/Sub>", "-", "b"], Describe(entries));
+		Assert.AreSequenceEqual(["a", "-", "b"], DescribeVisible(entries));
+	}
+
+	[TestMethod]
+	public void IsVisible_ACommandWhoseSupportCheckThrows_IsSupportedAndShown()
+	{
+		using CommandSurface surface = CreateSurface(
+			out _,
+			Item("sel.expand", "Selection", () => throw new InvalidOperationException("The language is gone."))
+		);
+
+		var expand = (SurfaceCommand)surface.Menus[0].Entries[0];
+
+		Assert.IsTrue(expand.IsSupported);
+		Assert.IsTrue(expand.IsVisible);
+		Assert.IsTrue(expand.IsEnabled, "The run starts and reports the fault, as for an availability check that throws.");
+	}
+
+	[TestMethod]
+	public void IsVisible_AToolbarWhoseCommandsAreAllUnsupported_IsHiddenAndShowsAgain()
+	{
+		bool supported = false;
+
+		var catalog = new CommandCatalog([
+			TestSurfaceCatalogs.Action("a", "A").WithToolbarPlacement("Main").WithSupport(() => supported),
+			TestSurfaceCatalogs.Action("b", "B").WithToolbarPlacement("Main", beginsGroup: true).WithSupport(() => supported),
+			TestSurfaceCatalogs.Action("c", "C").WithToolbarPlacement("Other"),
+		]);
+
+		var runner = new CommandRunner(catalog);
+		using var surface = new CommandSurface(runner);
+
+		SurfaceToolbar main = surface.Toolbars[0];
+		var raised = 0;
+
+		main.VisibilityChanged += (_, _) => raised++;
+
+		Assert.IsFalse(main.IsVisible);
+		Assert.IsTrue(surface.Toolbars[1].IsVisible);
+
+		supported = true;
+		runner.RaiseCommandStateChanged();
+
+		Assert.IsTrue(main.IsVisible);
+		Assert.AreEqual(1, raised);
+
+		supported = false;
+		runner.RaiseCommandStateChanged();
+
+		Assert.IsFalse(main.IsVisible);
+		Assert.AreEqual(2, raised);
+	}
+
+	[TestMethod]
+	public void Refresh_AsksTheSupportCheckAndTheAvailabilityCheckOncePerCommand()
+	{
+		int supportChecks = 0;
+		int availabilityChecks = 0;
+
+		CommandDescriptor command = TestSurfaceCatalogs
+			.Action("sel.expand", "Expand")
+			.WithMenuPlacement("Selection")
+			.WithSupport(() =>
+			{
+				supportChecks++;
+				return true;
+			})
+			.WithAvailability(() =>
+			{
+				availabilityChecks++;
+				return null;
+			});
+
+		using CommandSurface surface = CreateSurface(out CommandRunner runner, command);
+
+		supportChecks = 0;
+		availabilityChecks = 0;
+
+		surface.Refresh();
+
+		Assert.AreEqual(1, supportChecks);
+		Assert.AreEqual(1, availabilityChecks);
+
+		runner.RaiseCommandStateChanged("sel.expand");
+
+		Assert.AreEqual(2, supportChecks);
+		Assert.AreEqual(2, availabilityChecks);
 	}
 
 	[TestMethod]

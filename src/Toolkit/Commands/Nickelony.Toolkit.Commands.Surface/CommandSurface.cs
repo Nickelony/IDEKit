@@ -21,11 +21,12 @@ namespace Nickelony.Toolkit.Commands.Surface;
 /// that raised the event.
 /// </para>
 /// <para>
-/// A command that its context does not support (<see cref="SurfaceCommand.IsSupported"/>) stays in the lists, with
-/// <see cref="SurfaceEntry.IsVisible"/> <see langword="false"/> for it, for the separator before or after it that would be
-/// left at the start or the end of a group or twice in a row, and for a submenu with nothing left to show. The surface
-/// decides that after every refresh and raises <see cref="SurfaceEntry.VisibilityChanged"/> for each entry whose answer
-/// changed, so an emitter shows and hides its controls with no rebuild.
+/// A command that its context does not support (<see cref="SurfaceCommand.IsSupported"/>) stays
+/// in the lists, with <see cref="SurfaceEntry.IsVisible"/> <see langword="false"/> for it, for the separator
+/// before or after it that would be left at the start or the end of a group or twice in a row,
+/// and for a submenu with nothing left to show. The surface decides that after every refresh and raises
+/// <see cref="SurfaceEntry.VisibilityChanged"/> for each entry whose answer changed, so an emitter shows and hides
+/// its controls with no rebuild.
 /// </para>
 /// <para>
 /// The members that a host calls, <see cref="Refresh"/>, <see cref="Rebuild"/> and <see cref="CreateContextMenu"/>, take no lock,
@@ -110,13 +111,21 @@ public sealed class CommandSurface : IDisposable
 	/// because a menu item sends none.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// A separator that comes first, last or twice in a row is dropped, and so is a submenu with no entries left.
 	/// The same holds inside a submenu. A host composes the list when the menu is requested, so a command it leaves
-	/// out for the state it is in costs nothing. A command that the context does not support
-	/// (<see cref="SurfaceCommand.IsSupported"/>) is listed with <see cref="SurfaceEntry.IsVisible"/> <see langword="false"/>,
-	/// together with the separators and the submenus that it leaves with nothing to show. The host calls this method on the thread that runs handlers, the thread of the
-	/// dispatcher of the runner or one thread at a time when the runner has none, because it adds the menu to the list that
-	/// the state notices read.
+	/// out for the state it is in costs nothing.
+	/// </para>
+	/// <para>
+	/// A command that the context does not support (<see cref="SurfaceCommand.IsSupported"/>) is listed
+	/// with <see cref="SurfaceEntry.IsVisible"/> <see langword="false"/>, together with the separators and the submenus
+	/// that it leaves with nothing to show.
+	/// </para>
+	/// <para>
+	/// The host calls this method on the thread that runs handlers, the thread of the dispatcher
+	/// of the runner or one thread at a time when the runner has none, because it adds the menu to the list
+	/// that the state notices read.
+	/// </para>
 	/// </remarks>
 	public SurfaceContextMenu CreateContextMenu(IReadOnlyList<ContextMenuEntry> entries)
 	{
@@ -213,17 +222,24 @@ public sealed class CommandSurface : IDisposable
 	private void UpdateVisibility()
 	{
 		var changes = new List<SurfaceEntry>();
+		var toolbarChanges = new List<SurfaceToolbar>();
 
 		SurfaceVisibility.Update(Menus, changes);
 
 		foreach (SurfaceToolbar toolbar in Toolbars)
-			SurfaceVisibility.Update(toolbar.Entries, changes);
+		{
+			if (toolbar.SetVisible(SurfaceVisibility.Update(toolbar.Entries, changes)))
+				toolbarChanges.Add(toolbar);
+		}
 
 		foreach (SurfaceContextMenu menu in _contextMenus)
 			SurfaceVisibility.Update(menu.Entries, changes);
 
 		foreach (SurfaceEntry entry in changes)
 			entry.RaiseVisibilityChanged(ReportFault);
+
+		foreach (SurfaceToolbar toolbar in toolbarChanges)
+			toolbar.RaiseVisibilityChanged(ReportFault);
 	}
 
 	private void ReleaseContextMenu(SurfaceContextMenu menu) => _contextMenus.Remove(menu);

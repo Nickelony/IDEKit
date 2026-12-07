@@ -9,8 +9,8 @@ rules of a command.
 Keys, menus and the palette cannot ask for an argument, so they run commands that need none. `CommandDescriptor.Preset`
 gives one of them a target with its arguments filled in:
 
-- The preset has the kind, the availability check and the support check of its target, and it runs the handler of its target whether or
-  not the catalog lists the target. It has no title, category or description until it is given one.
+- The preset has the kind, the availability check and the support check of its target, and it runs the handler of its
+  target whether or not the catalog lists the target. It has no title, category or description until it is given one.
 - The preset takes no arguments, so its schema is an empty object. A request that sends a member, or a value that is no
   object, gets `InvalidArguments`, as it does for a command with no arguments.
 - The arguments record must be the one the target takes. A preset of a preset, and a preset of a command with no
@@ -20,9 +20,9 @@ gives one of them a target with its arguments filled in:
 `BindsWithoutArguments` tells whether a request without arguments binds. It is `true` for a preset, a command
 with no arguments, and a command whose record gives every member a default. The [command
 palette](QuickPickPaletteGuide.md#the-command-palette) lists those commands, except queries unless it includes
-them. `CommandRunner.CanRun` adds the support check and the availability check, so it is `true` for exactly the commands a key can
-start now. A key hook that asks it lets the stroke of any other command fall through. Otherwise, a key bound
-to a command that needs arguments gets `InvalidArguments` on every press. The key path is `runner.Start`,
+them. `CommandRunner.CanRun` adds the support check and the availability check, so it is `true` for exactly the
+commands a key can start now. A key hook that asks it lets the stroke of any other command fall through. Otherwise, a
+key bound to a command that needs arguments gets `InvalidArguments` on every press. The key path is `runner.Start`,
 which starts the command and returns:
 
 ```csharp
@@ -182,10 +182,10 @@ Console.WriteLine(item.IsChecked); // True
   that lacks the character carries no mark.
 - **The icon is a key.** `WithIcon` stores the host's key, and the icon factory that the host gives the emitter turns it
   into an image, so the library reads no resource.
-- **The checked state, availability and support are polled.** `WithChecked`, `WithAvailability` and `WithSupport` are host functions,
-  so nothing tells a menu that they changed. The host calls `CommandRunner.RaiseCommandStateChanged` with a command
-  id, or without one when any may have changed. `CommandStateChanged` is raised on the dispatcher thread when the
-  runner has one.
+- **The checked state, availability and support are polled.** `WithChecked`, `WithAvailability` and `WithSupport` are
+  host functions, so nothing tells a menu that they changed. The host calls `CommandRunner.RaiseCommandStateChanged`
+  with a command id, or without one when any may have changed. `CommandStateChanged` is raised on the dispatcher
+  thread when the runner has one.
 - **The emitters refresh when a menu opens.** The WPF and Avalonia emitters refresh the surface when a menu
   opens, so a state the host changed without a notice is read.
 - **The shortcut and the translated title are hooks.** `CommandSurfaceHooks.GetShortcutText` returns a
@@ -233,20 +233,29 @@ accessible name. The emitter writes the three again whenever the command changes
 
 ### Unsupported commands and their separators
 
-A command that its context never supports (`WithSupport`, see the [commands guide](CommandsGuide.md#unsupported-commands-are-hidden))
-is hidden from every menu, context menu and toolbar of the surface, where a command that is only unavailable for now stays
-listed and dimmed. The model keeps the command and says what shows:
+A command that its context never supports (`WithSupport`, see the [commands
+guide](CommandsGuide.md#unsupported-commands-are-hidden)) is hidden from every menu, context menu and toolbar of the
+surface, where a command that is only unavailable for now stays listed and dimmed. The model keeps the command and says
+what shows:
 
-- `SurfaceCommand.IsSupported` is the fact, and `SurfaceEntry.IsVisible` is the answer for any entry. A command is visible
-  while it is supported. A submenu, and a top-level menu, is visible while one of its entries is. A separator is visible only
-  between two visible entries that are not separators, so a hidden command never leaves a separator at the start or the end of a
-  group, or two in a row.
-- The surface decides it after every refresh, for the menus, the toolbars and the open context menus together, and raises
-  `SurfaceEntry.VisibilityChanged` once for each entry whose answer changed. A change of support needs no `Rebuild`: the emitters
-  write a control for every entry and show or hide it, so an open menu keeps its controls.
-- A host that writes its own emitter reads `IsVisible` for each entry and listens to `VisibilityChanged`. The Avalonia native menu has no
-  visibility on a separator, so `NativeMenuEmitter` takes a hidden separator out of its menu and puts it back.
+- `SurfaceCommand.IsSupported` is the fact, and `SurfaceEntry.IsVisible` is the answer for any entry. A command is
+  visible while it is supported. A submenu, and a top-level menu, is visible while one of its entries is. A separator is
+  visible only between two visible entries that are not separators, so a hidden command never leaves a separator at the
+  start or the end of a group, or two in a row.
+- The surface decides it after every refresh, for the menus, the toolbars and the open context menus together, and
+  raises `SurfaceEntry.VisibilityChanged` once for each entry whose answer changed. A change of support needs no
+  `Rebuild`: the emitters write a control for every entry and show or hide it, so an open menu keeps its controls.
+  `SurfaceCommand.Changed` of the same refresh is raised first, so read `IsVisible` in `VisibilityChanged`.
+- Each refresh reads a command once through `CommandRunner.GetAvailabilityState`, so the support check and the
+  availability check of the host run once for each command and not once for each question.
+- A host that writes its own emitter reads `IsVisible` for each entry and listens to `VisibilityChanged`. No platform
+  backend of the Avalonia native menu is known to hide a native separator, so `NativeMenuEmitter` takes a hidden
+  separator out of its menu and puts it back, which every backend honors.
 - A context menu whose entries are all hidden does not open, as an empty list does not.
+- A toolbar whose buttons are all hidden is hidden too: `SurfaceToolbar.IsVisible` is `false` and `VisibilityChanged`
+  tells an emitter. The emitted toolbar control hides itself, so a toolbar of the surface leaves no empty strip. A host
+  that puts the control in a tray of its own, which is the band, reads `SurfaceToolbar.IsVisible` to hide that band as
+  well.
 
 ### Context menus
 
