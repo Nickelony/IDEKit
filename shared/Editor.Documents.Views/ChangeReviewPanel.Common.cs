@@ -130,9 +130,9 @@ public sealed partial class ChangeReviewPanel
 
 	/// <summary>Raised once when the review turns resolved, whatever settled its last pending hunk.</summary>
 	/// <remarks>
-	/// An action of this panel, a decision made in an <c>InlineReviewPresenter</c> and a command
-	/// on the session all raise it, and one decision raises it once. A review that a restore, or an undo of an accepted
-	/// hunk in the editor, made pending again raises it again when it is resolved again, and a session that is resolved
+	/// An action of this panel, a decision made in an <c>InlineReviewPresenter</c> and a command on the session
+	/// all raise it, and one decision raises it once. A review that a restore, or an undo in the editor that reopens
+	/// a decided hunk, made pending again raises it again when it is resolved again, and a session that is resolved
 	/// when it is assigned raises nothing. It is raised on the thread of the panel.
 	/// </remarks>
 	public event EventHandler? Resolved;
