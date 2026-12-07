@@ -29,6 +29,7 @@ editor.ContextMenu = CommandSurfaceEmitter.CreateContextMenu(surface, () => ["ed
 ## Remarks
 
 - **An item binds to the `ICommand` of its command**, and the emitter copies the text, the shortcut, the check mark and the enabled state onto it each time the command raises a change.
+- **A command that its context does not support is hidden**, with the separators and the menus that it leaves with nothing, and shows again with no rebuild when the context supports it; a command that is only unavailable for now stays shown and dimmed.
 - **A checked item shows the state of the command**, not a toggle of its own, so the check mark follows the host.
 - **A menu that opens refreshes the surface**, and a rebuilt surface fills the controls again.
 - **A context menu fills as it opens**, from the entries the function returns at that moment, and opens on a right click and on the menu key. An empty list does not open it.

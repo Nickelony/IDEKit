@@ -21,6 +21,13 @@ namespace Nickelony.Toolkit.Commands.Surface;
 /// that raised the event.
 /// </para>
 /// <para>
+/// A command that its context does not support (<see cref="SurfaceCommand.IsSupported"/>) stays in the lists, with
+/// <see cref="SurfaceEntry.IsVisible"/> <see langword="false"/> for it, for the separator before or after it that would be
+/// left at the start or the end of a group or twice in a row, and for a submenu with nothing left to show. The surface
+/// decides that after every refresh and raises <see cref="SurfaceEntry.VisibilityChanged"/> for each entry whose answer
+/// changed, so an emitter shows and hides its controls with no rebuild.
+/// </para>
+/// <para>
 /// The members that a host calls, <see cref="Refresh"/>, <see cref="Rebuild"/> and <see cref="CreateContextMenu"/>, take no lock,
 /// because they write the lists that the emitters and the state notices read. A host calls them on the thread that runs the
 /// handlers of the runner: the thread of its dispatcher, or, when the runner has none, one thread at a time. The surface does
@@ -105,7 +112,9 @@ public sealed class CommandSurface : IDisposable
 	/// <remarks>
 	/// A separator that comes first, last or twice in a row is dropped, and so is a submenu with no entries left.
 	/// The same holds inside a submenu. A host composes the list when the menu is requested, so a command it leaves
-	/// out for the state it is in costs nothing. The host calls this method on the thread that runs handlers, the thread of the
+	/// out for the state it is in costs nothing. A command that the context does not support
+	/// (<see cref="SurfaceCommand.IsSupported"/>) is listed with <see cref="SurfaceEntry.IsVisible"/> <see langword="false"/>,
+	/// together with the separators and the submenus that it leaves with nothing to show. The host calls this method on the thread that runs handlers, the thread of the
 	/// dispatcher of the runner or one thread at a time when the runner has none, because it adds the menu to the list that
 	/// the state notices read.
 	/// </remarks>
@@ -118,11 +127,14 @@ public sealed class CommandSurface : IDisposable
 		var menu = new SurfaceContextMenu(built, commands, release: ReleaseContextMenu);
 
 		_contextMenus.Add(menu);
+		UpdateVisibility();
 
 		return menu;
 	}
 
-	/// <summary>Reads the title, the shortcut, the availability and the checked state of every command again.</summary>
+	/// <summary>
+	/// Reads the title, the shortcut, the support, the availability and the checked state of every command again.
+	/// </summary>
 	/// <remarks>
 	/// The host calls it when a rebound key or a language switch changes the text. A menu that is about to open
 	/// calls it too, because the availability checks are polled and a host can change state without a notice. The host calls
@@ -142,6 +154,8 @@ public sealed class CommandSurface : IDisposable
 			foreach (SurfaceCommand command in menu.Commands)
 				command.Refresh(_hooks);
 		}
+
+		UpdateVisibility();
 	}
 
 	/// <summary>
@@ -191,6 +205,25 @@ public sealed class CommandSurface : IDisposable
 			foreach (SurfaceCommand command in menu.Commands.Where(command => command.CommandId == e.CommandId))
 				command.Refresh(_hooks);
 		}
+
+		UpdateVisibility();
+	}
+
+	// Which entries show follows from the state of every command at once, so it is decided after the commands were read and not for one of them.
+	private void UpdateVisibility()
+	{
+		var changes = new List<SurfaceEntry>();
+
+		SurfaceVisibility.Update(Menus, changes);
+
+		foreach (SurfaceToolbar toolbar in Toolbars)
+			SurfaceVisibility.Update(toolbar.Entries, changes);
+
+		foreach (SurfaceContextMenu menu in _contextMenus)
+			SurfaceVisibility.Update(menu.Entries, changes);
+
+		foreach (SurfaceEntry entry in changes)
+			entry.RaiseVisibilityChanged(ReportFault);
 	}
 
 	private void ReleaseContextMenu(SurfaceContextMenu menu) => _contextMenus.Remove(menu);
@@ -443,6 +476,8 @@ public sealed class CommandSurface : IDisposable
 
 		Menus = [.. menus.ToEntries(_hooks).OfType<SurfaceMenu>()];
 		Toolbars = [.. toolbarOrder.Select(toolbar => new SurfaceToolbar(toolbar.Name, toolbar.ToEntries(_hooks)))];
+
+		UpdateVisibility();
 	}
 
 	private SurfaceCommand Create(CommandDescriptor descriptor, CommandPlacement placement)

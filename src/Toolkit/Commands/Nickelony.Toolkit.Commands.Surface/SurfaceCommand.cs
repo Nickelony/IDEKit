@@ -1,5 +1,4 @@
 using System.Windows.Input;
-using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 namespace Nickelony.Toolkit.Commands.Surface;
 
@@ -38,7 +37,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 		ShortcutText = string.Empty;
 	}
 
-	/// <summary>Raised after the title, the shortcut, the availability or the checked state changed.</summary>
+	/// <summary>Raised after the title, the shortcut, the support, the availability or the checked state changed.</summary>
 	/// <remarks>
 	/// It is raised once for each refresh that changed one of them, on the thread that refreshed, which for a state
 	/// notice is the thread of the dispatcher of the runner, or the thread that raised the notice when the runner has
@@ -82,6 +81,17 @@ public sealed class SurfaceCommand : SurfaceEntry
 	/// </summary>
 	public string ShortcutText { get; private set; }
 
+	/// <summary>
+	/// Whether the current document or context can ever run the command, which is <see langword="true"/> unless the
+	/// descriptor declares a support check (<see cref="CommandDescriptor.WithSupport"/>) that says otherwise.
+	/// </summary>
+	/// <remarks>
+	/// A command that is not supported is hidden: <see cref="SurfaceEntry.IsVisible"/> is <see langword="false"/> for it, and
+	/// <see cref="IsEnabled"/> is too. A command that is supported but cannot start now stays visible and dimmed, with
+	/// <see cref="UnavailableReason"/>.
+	/// </remarks>
+	public bool IsSupported { get; private set; } = true;
+
 	/// <summary>Whether a run without arguments can start now.</summary>
 	public bool IsEnabled { get; private set; }
 
@@ -108,6 +118,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 		string title = Normalize(hooks.GetTitle?.Invoke(_descriptor)) ?? ReadContextTitle(_descriptor) ?? _descriptor.Title ?? CommandId;
 		string shortcut = Normalize(hooks.GetShortcutText?.Invoke(_descriptor)) ?? string.Empty;
 
+		bool supported = _runner.IsSupported(CommandId);
 		bool enabled = _runner.CanRun(CommandId);
 		string? reason = _runner.GetUnavailableReason(CommandId);
 		bool isChecked = IsCheckable && ReadChecked(_descriptor);
@@ -115,6 +126,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 		bool changed =
 			!string.Equals(title, Title, StringComparison.Ordinal)
 			|| !string.Equals(shortcut, ShortcutText, StringComparison.Ordinal)
+			|| supported != IsSupported
 			|| enabled != IsEnabled
 			|| reason != UnavailableReason
 			|| isChecked != IsChecked;
@@ -127,6 +139,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 		Title = title;
 		HeaderText = AccessKeyText.Mark(title, AccessKey);
 		ShortcutText = shortcut;
+		IsSupported = supported;
 		IsEnabled = enabled;
 		UnavailableReason = reason;
 		IsChecked = isChecked;
@@ -137,19 +150,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 		RaiseChanged();
 	}
 
-	// Each subscriber is contained on its own, so one that throws neither reaches the code that refreshed, after the state changed, nor hides
-	// the change from the next subscriber.
-	private void RaiseChanged()
-	{
-		if (Changed is not { } subscribers)
-			return;
-
-		foreach (Delegate subscriber in subscribers.GetInvocationList())
-		{
-			var handler = (EventHandler)subscriber;
-			_ = CallbackContainment.TryRun(() => handler(this, EventArgs.Empty), _reportFault);
-		}
-	}
+	private void RaiseChanged() => Raise(this, Changed, _reportFault);
 
 	private static string? Normalize(string? text) => string.IsNullOrEmpty(text) ? null : text;
 

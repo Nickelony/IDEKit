@@ -31,6 +31,7 @@ Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IconKey.get -> string?
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsCheckable.get -> bool
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsChecked.get -> bool
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsEnabled.get -> bool
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsSupported.get -> bool
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.Placement.get -> Nickelony.Toolkit.Commands.CommandPlacement?
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.ShortcutText.get -> string!
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.Title.get -> string!
@@ -38,6 +39,8 @@ Nickelony.Toolkit.Commands.Surface.SurfaceContextMenu
 Nickelony.Toolkit.Commands.Surface.SurfaceContextMenu.Dispose() -> void
 Nickelony.Toolkit.Commands.Surface.SurfaceContextMenu.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.SurfaceEntry!>!
 Nickelony.Toolkit.Commands.Surface.SurfaceEntry
+Nickelony.Toolkit.Commands.Surface.SurfaceEntry.IsVisible.get -> bool
+Nickelony.Toolkit.Commands.Surface.SurfaceEntry.VisibilityChanged -> System.EventHandler?
 Nickelony.Toolkit.Commands.Surface.SurfaceMenu
 Nickelony.Toolkit.Commands.Surface.SurfaceMenu.AccessKey.get -> char?
 Nickelony.Toolkit.Commands.Surface.SurfaceMenu.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.SurfaceEntry!>!

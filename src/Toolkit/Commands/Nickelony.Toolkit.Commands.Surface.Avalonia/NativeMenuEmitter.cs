@@ -17,6 +17,11 @@ namespace Nickelony.Toolkit.Commands.Surface.Avalonia;
 /// A native item has no access key: the text is the plain title, with each underscore doubled because the platform
 /// reads a lone one as a mark. The menu refreshes the surface each time the platform is about to show it.
 /// </para>
+/// <para>
+/// An item shows or hides with <see cref="SurfaceEntry.IsVisible"/>, so a command that the context does not support, and the
+/// submenu that would be left with nothing, is hidden from the native menu and shown again with no rebuild. A native
+/// separator has no visibility of its own, so a separator that is not shown is taken out of its menu and put back.
+/// </para>
 /// </remarks>
 public static class NativeMenuEmitter
 {
@@ -107,11 +112,42 @@ public static class NativeMenuEmitter
 		private NativeMenuItem CreateMenuItem(SurfaceMenu surfaceMenu)
 		{
 			var submenu = new NativeMenu();
+			var slots = new List<(SurfaceEntry Entry, NativeMenuItemBase Item)>();
 
 			foreach (SurfaceEntry entry in surfaceMenu.Entries)
-				submenu.Items.Add(CreateEntry(entry));
+			{
+				NativeMenuItemBase item = CreateEntry(entry);
 
-			return new NativeMenuItem(GetNativeText(surfaceMenu.Title)) { Menu = submenu };
+				slots.Add((entry, item));
+
+				if (item is NativeMenuItemSeparator)
+					Watch(entry, () => Layout(submenu, slots));
+			}
+
+			Layout(submenu, slots);
+
+			return ShowOrHide(new NativeMenuItem(GetNativeText(surfaceMenu.Title)) { Menu = submenu }, surfaceMenu);
+		}
+
+		// A native separator cannot be hidden, so the menu holds the separators that show and none of the others.
+		private static void Layout(NativeMenu menu, List<(SurfaceEntry Entry, NativeMenuItemBase Item)> slots)
+		{
+			List<NativeMenuItemBase> wanted = [.. slots.Where(slot => slot.Item is not NativeMenuItemSeparator || slot.Entry.IsVisible).Select(slot => slot.Item)];
+
+			if (menu.Items.SequenceEqual(wanted))
+				return;
+
+			menu.Items.Clear();
+
+			foreach (NativeMenuItemBase item in wanted)
+				menu.Items.Add(item);
+		}
+
+		private void Watch(SurfaceEntry entry, Action apply)
+		{
+			EventHandler handler = (_, _) => apply();
+			entry.VisibilityChanged += handler;
+			_releases.Add(() => entry.VisibilityChanged -= handler);
 		}
 
 		private NativeMenuItem CreateEntry(SurfaceEntry entry)
@@ -149,6 +185,14 @@ public static class NativeMenuEmitter
 			EventHandler handler = (_, _) => SetItemState();
 			command.Changed += handler;
 			_releases.Add(() => command.Changed -= handler);
+
+			return ShowOrHide(item, command);
+		}
+
+		private NativeMenuItem ShowOrHide(NativeMenuItem item, SurfaceEntry entry)
+		{
+			item.IsVisible = entry.IsVisible;
+			Watch(entry, () => item.IsVisible = entry.IsVisible);
 
 			return item;
 		}
