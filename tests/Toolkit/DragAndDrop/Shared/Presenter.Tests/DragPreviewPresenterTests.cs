@@ -238,6 +238,106 @@ public sealed class DragPreviewPresenterTests
 	}
 
 	[TestMethod]
+	public void AShownPreview_TakesTheFontFamilyAndTheFontSizeOfTheSource_AsItsWindowInheritsNothingFromIt()
+	{
+		ContentControl source = new() { FontFamily = new FontFamily("Courier New"), FontSize = 19.0 };
+		DragPreviewPresenter preview = new(new ScriptedReader(answers: true).Read);
+
+		preview.Show(owner: source, model: s_model);
+
+		DragPreview control = preview.Preview!;
+
+#if AVALONIA
+		Assert.AreEqual("Courier New", control.FontFamily.Name);
+#else
+		Assert.AreEqual("Courier New", control.FontFamily.Source);
+#endif // AVALONIA
+		Assert.AreEqual(19.0, control.FontSize);
+
+		preview.Close();
+	}
+
+	[TestMethod]
+	public void ThePreviewThatIsOpen_ReportsItsHeightToEveryControl_AndNoneOnceItIsClosed()
+	{
+		DragPreviewPresenter preview = new(new ScriptedReader(answers: true).Read);
+		DragPreviewPresenter other = new(new ScriptedReader(answers: true).Read);
+
+		try
+		{
+			Assert.AreEqual(0.0, DragPreviewPresenter.ShownHeight, "No preview is open, so there is no height.");
+
+			preview.Show(owner: new Border(), model: s_model);
+
+			Assert.IsGreaterThan(0.0, DragPreviewPresenter.ShownHeight, "A preview that is open has the height of its content.");
+
+			other.Close();
+
+			Assert.IsGreaterThan(0.0, DragPreviewPresenter.ShownHeight, "A presenter that shows nothing closes nothing of another one.");
+
+			preview.Close();
+
+			Assert.AreEqual(0.0, DragPreviewPresenter.ShownHeight);
+		}
+		finally
+		{
+			// A failed assertion must not leave the preview open for the tests that read the height after this one.
+			preview.Dispose();
+			other.Dispose();
+		}
+	}
+
+#if !AVALONIA
+	[TestMethod]
+	public void ThePreviewOfAnotherUiThread_IsNoHeightOfThisOne_AndReadingItThrowsNothing()
+	{
+		using ManualResetEventSlim opened = new(initialState: false);
+		using ManualResetEventSlim finish = new(initialState: false);
+
+		double heightThere = 0.0;
+		Exception? failure = null;
+
+		// A second UI thread of the application opens a preview, as a window of its own thread would for a drag that starts there.
+		Thread other = new(() =>
+		{
+			try
+			{
+				DragPreviewPresenter presenter = new(new ScriptedReader(answers: true).Read);
+
+				presenter.Show(owner: new Border(), model: s_model);
+				heightThere = DragPreviewPresenter.ShownHeight;
+				opened.Set();
+
+				finish.Wait();
+				presenter.Dispose();
+			}
+			catch (Exception exception)
+			{
+				failure = exception;
+				opened.Set();
+			}
+		});
+
+		other.SetApartmentState(ApartmentState.STA);
+		other.Start();
+
+		try
+		{
+			opened.Wait();
+
+			Assert.IsNull(failure, failure?.ToString());
+			Assert.IsGreaterThan(0.0, heightThere, "The thread of the preview sees its height.");
+			Assert.AreEqual(0.0, DragPreviewPresenter.ShownHeight, "A target on this thread sees no preview, and touches no window of the other one.");
+		}
+		finally
+		{
+			finish.Set();
+			other.Join();
+		}
+	}
+
+#endif // AVALONIA
+	[TestMethod]
 	public void AShownPreview_OfASourceOutsideAnyTree_ReadsTheKeysOfTheTheme()
 	{
 		DragPreviewPresenter preview = new(

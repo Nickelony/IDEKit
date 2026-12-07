@@ -74,11 +74,26 @@ internal static class TreeListSeam
 		return false;
 	}
 
-	internal static void ClearFontSize(TextBlock block) => block.ClearValue(TextBlock.FontSizeProperty);
+	// The element turns around the middle of its own bounds, which is where Avalonia puts the origin of a transform unless it is set. Each element
+	// has a transform of its own, so a host that changes one of them changes no other row.
+	internal static void SetQuarterTurn(Element element, bool isTurned)
+	{
+		if (!isTurned)
+			element.RenderTransform = null;
+		else if (element.RenderTransform is not RotateTransform { Angle: 90.0 })
+			element.RenderTransform = new RotateTransform(90.0);
+	}
 
 	internal static double GetWidth(Element element) => element.Bounds.Width;
 
 	internal static double GetHeight(Element element) => element.Bounds.Height;
+
+	// The height that an element wants for its content, which a place for it depends on before the layout pass that sizes it.
+	internal static double MeasureHeight(Element element)
+	{
+		element.Measure(Size.Infinity);
+		return element.DesiredSize.Height;
+	}
 
 	internal static void SetVisible(Element element, bool isVisible) => element.IsVisible = isVisible;
 
@@ -299,6 +314,9 @@ internal static class TreeListSeam
 		if (TopLevel.GetTopLevel(owner)?.Clipboard is { } clipboard)
 			await clipboard.ClearAsync().ConfigureAwait(true);
 	}
+
+	// The work runs after the input that is already waiting, so the leave of one child of the tree and the enter of the next are both in by then.
+	internal static void Post(Element element, Action action) => Dispatcher.UIThread.Post(action, DispatcherPriority.Input);
 
 	internal static IDisposable StartTimer(TimeSpan interval, Action tick)
 	{

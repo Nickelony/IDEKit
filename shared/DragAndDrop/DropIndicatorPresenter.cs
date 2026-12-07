@@ -30,6 +30,7 @@ internal sealed class DropIndicatorPresenter(Element element, IItemsLayout layou
 {
 	private const double HintOffsetX = 16.0;
 	private const double HintOffsetY = 18.0;
+	private const double HintAboveGap = 4.0;
 
 	/// <summary>The adorner that holds the indicator, or <see langword="null"/> while none is shown.</summary>
 	internal DropAdorner? Adorner { get; private set; }
@@ -160,6 +161,13 @@ internal sealed class DropIndicatorPresenter(Element element, IItemsLayout layou
 			return;
 		}
 
-		adorner.PlaceHint(text, effect, left: pointerX + HintOffsetX, top: pointerY + HintOffsetY);
+		// The preview of the drag stands at the pointer plus 16 and 16, so the hint begins below it, or above the pointer when it does not fit.
+		adorner.PlaceHint(
+			text,
+			effect,
+			left: pointerX + HintOffsetX,
+			top: pointerY + HintOffsetY + DragPreviewPresenter.ShownHeight,
+			aboveBottom: pointerY - HintAboveGap
+		);
 	}
 }

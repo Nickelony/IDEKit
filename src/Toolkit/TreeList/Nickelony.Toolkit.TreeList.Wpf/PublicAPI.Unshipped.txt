@@ -38,6 +38,7 @@ static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBac
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBorderBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBorderBrushCurrent.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementExpanderGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementExpanderFontSize.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementReadOnlyFontStyle.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBorderThickness.get -> System.Windows.ComponentResourceKey!
@@ -53,6 +54,8 @@ static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditBorde
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditBorderBrushWarning.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditSelectionBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditSelectionForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditSelectionOpacity.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditMessageForegroundError.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListViewEditMessageForegroundWarning.get -> System.Windows.ComponentResourceKey!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.IsSelectionActiveProperty -> System.Windows.DependencyProperty!

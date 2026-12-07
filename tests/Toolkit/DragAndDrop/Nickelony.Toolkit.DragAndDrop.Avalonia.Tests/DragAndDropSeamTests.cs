@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Styling;
 
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia.Tests;
 
@@ -111,19 +113,98 @@ public sealed class DragAndDropSeamTests
 		Assert.IsNotNull(overlay);
 		Assert.IsFalse(frame.IsVisible, "A preview with no position yet stays hidden.");
 		Assert.IsFalse(frame.IsHitTestVisible, "The preview never takes a pointer event from the content under it.");
-		Assert.Contains(frame, layer.Children);
+		Assert.Contains(overlay.Frame, layer.Children);
 
 		PixelPoint screen = window.PointToScreen(new Point(30.0, 40.0));
 
 		overlay.Move(screen.X, screen.Y);
 
 		Assert.IsTrue(frame.IsVisible);
-		Assert.AreEqual(30.0 + DragPreviewOverlay.Offset, Canvas.GetLeft(frame));
-		Assert.AreEqual(40.0 + DragPreviewOverlay.Offset, Canvas.GetTop(frame));
+		Assert.AreEqual(30.0 + DragPreviewOverlay.Offset, Canvas.GetLeft(overlay.Frame));
+		Assert.AreEqual(40.0 + DragPreviewOverlay.Offset, Canvas.GetTop(overlay.Frame));
 
 		overlay.Close();
 
-		Assert.DoesNotContain(frame, layer.Children);
+		Assert.DoesNotContain(overlay.Frame, layer.Children);
+	}
+
+	[TestMethod]
+	public void TheOverlayPreview_TakesTheFontOfTheSource_AsAnInheritedValue()
+	{
+		using HostWindow window = new()
+		{
+			Width = 300.0,
+			Height = 200.0,
+			Content = new ContentControl { FontFamily = new FontFamily("Courier New"), FontSize = 19.0 },
+		};
+
+		window.Show();
+
+		var source = (ContentControl)window.Content;
+		var model = new DragPreviewModel([], "2 items");
+		var overlay = (DragPreviewOverlay)DragAndDropSeam.CreatePreview(source, model, contentTemplate: null, isOverlayNeeded: true);
+
+		Assert.AreEqual(19.0, overlay.Preview.FontSize);
+		Assert.AreEqual("Courier New", overlay.Preview.FontFamily.Name);
+
+		overlay.Close();
+	}
+
+	[TestMethod]
+	public void AStyleOfThePreview_ThatSetsAFont_BeatsTheFontOfTheSource_OnTheOverlay()
+	{
+		using HostWindow window = new()
+		{
+			Width = 300.0,
+			Height = 200.0,
+			Content = new ContentControl { FontFamily = new FontFamily("Courier New"), FontSize = 19.0 },
+		};
+
+		window.Show();
+
+		using StyleScope style = AddPreviewFontStyle(fontSize: 33.0);
+
+		var source = (ContentControl)window.Content;
+		var model = new DragPreviewModel([], "2 items");
+		var overlay = (DragPreviewOverlay)DragAndDropSeam.CreatePreview(source, model, contentTemplate: null, isOverlayNeeded: true);
+
+		window.UpdateLayout();
+
+		Assert.AreEqual(33.0, overlay.Preview.FontSize, "A style of the preview that sets a font wins over the font of the source.");
+		Assert.AreEqual("Courier New", overlay.Preview.FontFamily.Name, "A font that no style sets still comes from the source.");
+
+		overlay.Close();
+	}
+
+	[TestMethod]
+	public void AStyleOfThePreview_ThatSetsAFont_BeatsTheFontOfTheSource_OnTheWindow()
+	{
+		using StyleScope style = AddPreviewFontStyle(fontSize: 33.0);
+
+		ContentControl source = new() { FontFamily = new FontFamily("Courier New"), FontSize = 19.0 };
+		var window = (Window)DragAndDropSeam.CreatePreview(source, new DragPreviewModel([], "2 items"), contentTemplate: null, isOverlayNeeded: false);
+		var preview = (DragPreview)window.Content!;
+
+		window.Show();
+		window.UpdateLayout();
+
+		Assert.AreEqual(33.0, preview.FontSize, "A style of the preview that sets a font wins over the font of the source.");
+		Assert.AreEqual("Courier New", preview.FontFamily.Name, "A font that no style sets still comes from the source.");
+
+		window.Close();
+	}
+
+	[TestMethod]
+	public void TheOverlay_OfAnElementOutsideAnyWindow_FallsBackToAWindowThatCarriesTheFont()
+	{
+		ContentControl source = new() { FontFamily = new FontFamily("Courier New"), FontSize = 19.0 };
+		object handle = DragAndDropSeam.CreatePreview(source, new DragPreviewModel([], "2 items"), contentTemplate: null, isOverlayNeeded: true);
+
+		var window = (Window)handle;
+
+		Assert.AreEqual(19.0, ((DragPreview)window.Content!).FontSize);
+
+		window.Close();
 	}
 
 	[TestMethod]
@@ -163,5 +244,20 @@ public sealed class DragAndDropSeamTests
 	{
 		IDisposable tracking = DragAndDropSeam.TrackPointer(new Border(), (_, _) => { });
 		tracking.Dispose();
+	}
+
+	// A style of the application, which the window of a preview and the overlay layer of a window both reach.
+	private static StyleScope AddPreviewFontStyle(double fontSize)
+	{
+		Style style = new(selector => selector.OfType<DragPreview>()) { Setters = { new Setter(TemplatedControl.FontSizeProperty, fontSize) } };
+
+		Application.Current!.Styles.Add(style);
+
+		return new StyleScope(style);
+	}
+
+	private sealed class StyleScope(Style style) : IDisposable
+	{
+		public void Dispose() => _ = Application.Current!.Styles.Remove(style);
 	}
 }

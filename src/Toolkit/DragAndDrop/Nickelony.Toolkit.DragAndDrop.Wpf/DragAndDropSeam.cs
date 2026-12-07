@@ -1,5 +1,6 @@
 using System.Collections.Specialized;
 using System.Windows;
+using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -79,7 +80,8 @@ internal static class DragAndDropSeam
 	}
 
 	// The window sits outside the tree of the source, so an override on an ancestor of the source would not reach it. The preview takes the value of
-	// each of its keys from the source once, and the template still refers to the keys.
+	// each of its keys from the source once, and the template still refers to the keys. The window takes the font of the source for the same reason:
+	// without it the label draws in the system font, and a style of the preview that sets a font still wins over the inherited one.
 	internal static object CreatePreview(Element owner, DragPreviewModel model, DataTemplate? contentTemplate)
 	{
 		DragPreview preview = new() { Content = model };
@@ -107,6 +109,8 @@ internal static class DragAndDropSeam
 			Focusable = false,
 			Content = preview,
 			WindowStartupLocation = WindowStartupLocation.Manual,
+			FontFamily = TextElement.GetFontFamily(owner),
+			FontSize = TextElement.GetFontSize(owner),
 		};
 
 		PreviewWindowInterop.MakeClickThrough(new WindowInteropHelper(window).EnsureHandle());
@@ -114,6 +118,8 @@ internal static class DragAndDropSeam
 	}
 
 	internal static DragPreview? FindPreview(object handle) => (handle as Window)?.Content as DragPreview;
+
+	internal static double GetPreviewHeight(object handle) => FindPreview(handle)?.ActualHeight ?? 0.0;
 
 	// The window of the preview can leave the window of the source, so the cursor position of the system places it.
 	internal static bool TryReadPointer(object handle, out double screenX, out double screenY) =>

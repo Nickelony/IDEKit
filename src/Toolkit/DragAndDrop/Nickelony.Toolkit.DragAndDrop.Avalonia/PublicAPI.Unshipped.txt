@@ -72,6 +72,7 @@ static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropHintPa
 static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropLineBackground.get -> string!
 static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.DropLineThickness.get -> string!
 static Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropResourceKeys.ThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.DragAndDrop.Avalonia.DragPreviewPresenter.ShownHeight.get -> double
 static Nickelony.Toolkit.DragAndDrop.Avalonia.SystemDrag.AttachTarget(Avalonia.Controls.Control! target, System.Func<Nickelony.Toolkit.DragAndDrop.Adapters.DropInput, Nickelony.Toolkit.DragAndDrop.TransferEffects>! dragOver, System.Action! dragLeave, System.Func<Nickelony.Toolkit.DragAndDrop.Adapters.DropInput, Nickelony.Toolkit.DragAndDrop.TransferEffects>! drop) -> System.IDisposable!
 static Nickelony.Toolkit.DragAndDrop.Avalonia.SystemDrag.StartAsync(Avalonia.Controls.Control! source, object? triggerEvent, Nickelony.Toolkit.DragAndDrop.Adapters.SystemDragRequest! request) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragAndDrop.TransferEffects>!
 static readonly Nickelony.Toolkit.DragAndDrop.Avalonia.DragAndDropBehavior.AutoScrollProperty -> Avalonia.AttachedProperty<bool>!

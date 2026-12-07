@@ -30,7 +30,8 @@ internal sealed class ViewTestHost : IDisposable
 		Func<SystemDragRequest, Task<TransferEffects>>? startDragAsync = null,
 		DropZonePolicy zonePolicy = DropZonePolicy.Sorted,
 		TreeListControllerOptions? options = null,
-		GatedViewSource? gated = null
+		GatedViewSource? gated = null,
+		Func<ITreeListDragCoordinator, ITreeListDragCoordinator>? wrapCoordinator = null
 	)
 	{
 #if !AVALONIA
@@ -85,7 +86,7 @@ internal sealed class ViewTestHost : IDisposable
 
 		View = new TreeListView(
 			Controller,
-			dragCoordinator: Coordinator,
+			dragCoordinator: wrapCoordinator is null ? Coordinator : wrapCoordinator(Coordinator),
 			reportFault: Faults.Add,
 			startDragAsync: (_, _, request) => startDragAsync is null ? Task.FromResult(TransferEffects.None) : startDragAsync(request)
 		);

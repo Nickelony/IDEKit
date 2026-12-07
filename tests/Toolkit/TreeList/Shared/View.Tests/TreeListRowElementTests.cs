@@ -4,11 +4,14 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Controls.Templates;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Nickelony.Toolkit.Theming.Avalonia;
 using Brush = Avalonia.Media.IBrush;
+using ChevronPath = Avalonia.Controls.Shapes.Path;
+using Element = Avalonia.Controls.Control;
 using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
 
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
@@ -21,6 +24,8 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Brush = System.Windows.Media.Brush;
+using ChevronPath = System.Windows.Shapes.Path;
+using Element = System.Windows.FrameworkElement;
 using TestHost = Nickelony.Testing.WpfToolkitTestHost;
 
 namespace Nickelony.Toolkit.TreeList.Wpf.Tests;
@@ -56,6 +61,7 @@ public sealed class TreeListRowElementTests
 
 		Assert.IsNotNull(row.IndentPart);
 		Assert.IsNotNull(row.ExpanderPart);
+		Assert.IsNotNull(row.ExpanderGlyphPart);
 		Assert.IsNotNull(row.IconPart);
 		Assert.IsNotNull(row.LabelPart);
 	}
@@ -71,7 +77,8 @@ public sealed class TreeListRowElementTests
 		row.Bind(row: Item() with { IsExpandable = true, IsExpanded = true }, layout: s_layout, listHasFocus: false, iconContent: "#");
 
 		Assert.AreEqual(16.0, row.IndentPart!.Width);
-		Assert.AreEqual(char.ConvertFromUtf32(0x25BE), row.ExpanderPart!.Text);
+		Assert.IsTrue(IsShown(row.ExpanderGlyphPart!), "An expandable row shows its chevron.");
+		Assert.IsTrue(IsQuarterTurn(row.ExpanderGlyphPart!), "An expanded row turns the chevron so that it points down.");
 		Assert.AreEqual("#", row.IconPart!.Content);
 		Assert.AreEqual(1, row.LabelPart!.Children.Count);
 		Assert.AreEqual("file.cs", ((TextBlock)row.LabelPart.Children[0]).Text);
@@ -319,7 +326,7 @@ public sealed class TreeListRowElementTests
 		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(row.Foreground));
-		Assert.AreEqual(Color.FromRgb(0x76, 0x76, 0x76), ColorOf(row.ExpanderPart!.Foreground));
+		Assert.AreEqual(Color.FromRgb(0x76, 0x76, 0x76), ColorOf(row.ExpanderGlyphPart!.Stroke));
 		Assert.AreEqual(Colors.Transparent, ColorOf(row.Background));
 		Assert.AreEqual(Colors.Transparent, ColorOf(row.BorderBrush));
 	}
@@ -389,7 +396,7 @@ public sealed class TreeListRowElementTests
 		using IDisposable scope = TestHost.Realize(row);
 
 		Assert.AreEqual(Colors.Magenta, ColorOf(row.Foreground));
-		Assert.AreEqual(Color.FromRgb(0x76, 0x76, 0x76), ColorOf(row.ExpanderPart!.Foreground), "Only the overridden key changes.");
+		Assert.AreEqual(Color.FromRgb(0x76, 0x76, 0x76), ColorOf(row.ExpanderGlyphPart!.Stroke), "Only the overridden key changes.");
 	}
 
 	[TestMethod]
@@ -419,7 +426,7 @@ public sealed class TreeListRowElementTests
 		Assert.IsTrue(row.IsSelectionActive);
 		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), ColorOf(row.Background));
 		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(row.Foreground));
-		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(row.ExpanderPart!.Foreground));
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(row.ExpanderGlyphPart!.Stroke));
 
 		row.Bind(row: Item(isSelected: true), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
@@ -569,28 +576,7 @@ public sealed class TreeListRowElementTests
 	}
 
 	[TestMethod]
-	public void TheExpander_WithoutAFontSizeInTheLayout_FollowsTheFontOfTheRow_AndTheLayoutSizeSetsIt()
-	{
-		using ViewTestHost host = new([]);
-		TreeListRowElement row = new(host.View) { FontSize = 20.0 };
-
-		using IDisposable scope = TestHost.Realize(row);
-
-		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
-
-		Assert.AreEqual(20.0, row.ExpanderPart!.FontSize, "Without a size in the layout the triangle takes the font of the row.");
-
-		row.Bind(row: Item(), layout: s_layout with { ExpanderFontSize = 18.0 }, listHasFocus: false, iconContent: string.Empty);
-
-		Assert.AreEqual(18.0, row.ExpanderPart.FontSize);
-
-		row.Bind(row: Item(), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
-
-		Assert.AreEqual(20.0, row.ExpanderPart.FontSize, "A layout without a size lets the triangle follow the row again.");
-	}
-
-	[TestMethod]
-	public void TheExpander_OfAList_TakesTheKeyOfTheHost_OrElseTheFontOfTheList_AndFollowsTheirChanges()
+	public void TheExpanderPlace_OfAList_TakesTheKeyOfTheHost_OrElseTheFontOfTheList_AndFollowsTheirChanges()
 	{
 		using ViewTestHost host = new([.. Enumerable.Range(0, 3).Select(index => new FakeViewNode($"item{index}"))]);
 
@@ -599,22 +585,19 @@ public sealed class TreeListRowElementTests
 
 		TreeListRowElement row = host.View.RealizedRows.First();
 
-		Assert.AreEqual(14.0, row.ExpanderPart!.FontSize, "Without the key the glyph is on the font of the list, as the place is.");
+		Assert.AreEqual(TreeListRowElement.ExpanderWidth, row.ExpanderPart!.Width, "Without the key the place is as wide as the font of the list asks, and no less than 16.");
 
 		host.View.Resources[TreeListResourceKeys.TreeListRowElementExpanderFontSize] = 30.0;
 
-		Assert.AreEqual(30.0, row.ExpanderPart.FontSize, "A key that arrives refreshes the list.");
-		Assert.AreEqual(30.0, row.ExpanderPart.Width, "The place and the glyph follow the same size.");
+		Assert.AreEqual(30.0, row.ExpanderPart.Width, "A key that arrives refreshes the list and widens the place.");
 
 		host.View.Resources.Remove(TreeListResourceKeys.TreeListRowElementExpanderFontSize);
 
-		Assert.AreEqual(14.0, row.ExpanderPart.FontSize, "A key that goes puts the list font back.");
-		Assert.AreEqual(TreeListRowElement.ExpanderWidth, row.ExpanderPart.Width);
+		Assert.AreEqual(TreeListRowElement.ExpanderWidth, row.ExpanderPart.Width, "A key that goes puts the font of the list back.");
 
 		host.View.FontSize = 24.0;
 
-		Assert.AreEqual(24.0, row.ExpanderPart.FontSize, "A new font size of the list refreshes the list.");
-		Assert.AreEqual(24.0, row.ExpanderPart.Width);
+		Assert.AreEqual(24.0, row.ExpanderPart.Width, "A new font size of the list refreshes the list.");
 	}
 
 	[TestMethod]
@@ -632,8 +615,7 @@ public sealed class TreeListRowElementTests
 #endif // AVALONIA
 
 		Assert.AreEqual(26.0, host.View.FontSize, "The list inherits the size of its ancestor.");
-		Assert.AreEqual(26.0, row.ExpanderPart!.FontSize, "The inherited size reaches the glyph.");
-		Assert.AreEqual(26.0, row.ExpanderPart.Width, "The place follows the glyph.");
+		Assert.AreEqual(26.0, row.ExpanderPart!.Width, "The place follows the inherited size.");
 	}
 
 	[TestMethod]
@@ -656,8 +638,7 @@ public sealed class TreeListRowElementTests
 		{
 			resources[TreeListResourceKeys.TreeListRowElementExpanderFontSize] = 30.0;
 
-			Assert.AreEqual(30.0, row.ExpanderPart!.FontSize, "A key that a dictionary above the list holds refreshes the list.");
-			Assert.AreEqual(30.0, row.ExpanderPart.Width);
+			Assert.AreEqual(30.0, row.ExpanderPart!.Width, "A key that a dictionary above the list holds refreshes the list.");
 		}
 		finally
 		{
@@ -668,7 +649,129 @@ public sealed class TreeListRowElementTests
 #endif // AVALONIA
 		}
 
-		Assert.AreNotEqual(30.0, row.ExpanderPart.FontSize, "A key that goes puts the list font back.");
+		Assert.AreNotEqual(30.0, row.ExpanderPart.Width, "A key that goes puts the font of the list back.");
+	}
+
+	[TestMethod]
+	public void TheChevron_IsAPathOfTheGeometryKey_4By6_StrokedWithTheMutedForeground()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(row: Item() with { IsExpandable = true }, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+		ChevronPath chevron = row.ExpanderGlyphPart!;
+
+		Assert.IsNotNull(chevron.Data, "The default theme defines the geometry key.");
+		Assert.AreEqual(4.0, chevron.Data.Bounds.Width);
+		Assert.AreEqual(6.0, chevron.Data.Bounds.Height);
+		Assert.AreEqual(1.4, chevron.StrokeThickness);
+		Assert.AreEqual(Color.FromRgb(0x76, 0x76, 0x76), ColorOf(chevron.Stroke), "The stroke is the foreground that the expander had.");
+		Assert.IsTrue(IsShown(chevron));
+		Assert.IsFalse(IsQuarterTurn(chevron), "A collapsed row leaves the chevron pointing right.");
+	}
+
+	[TestMethod]
+	public void TheChevron_TurnsAQuarterWhileTheRowIsExpanded_AndTurnsBack()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(row: Item() with { IsExpandable = true, IsExpanded = true }, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.IsTrue(IsQuarterTurn(row.ExpanderGlyphPart!));
+
+		row.Bind(row: Item() with { IsExpandable = true, IsExpanded = false }, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.IsFalse(IsQuarterTurn(row.ExpanderGlyphPart!));
+
+		row.Bind(row: Item() with { IsExpandable = false }, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.IsFalse(IsShown(row.ExpanderGlyphPart!), "A row that cannot expand shows no chevron, and its place stays.");
+		Assert.AreEqual(TreeListRowElement.ExpanderWidth, row.ExpanderPart!.Width);
+	}
+
+	[TestMethod]
+	public void AGeometryOfTheHost_ReplacesTheChevron()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		var own = Geometry.Parse("M 0,0 L 8,4 L 0,8");
+
+		row.Resources[TreeListResourceKeys.TreeListRowElementExpanderGeometry] = own;
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(row: Item() with { IsExpandable = true }, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.AreSame(own, row.ExpanderGlyphPart!.Data, "The path draws the geometry that the host mapped to the key.");
+		Assert.AreEqual(Color.FromRgb(0x76, 0x76, 0x76), ColorOf(row.ExpanderGlyphPart.Stroke), "Only the geometry changes.");
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void TheChevronOfTheDefaultTheme_IsCenteredInThePlace_WhetherTheRowIsCollapsedOrExpanded(bool isExpanded)
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		AssertChevronCentered(row, isExpanded);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void TheChevronOfAHostGeometryInTheDesignBox_IsCenteredInThePlace_WhetherTheRowIsCollapsedOrExpanded(bool isExpanded)
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		// The chevron that the DarkUI themes draw, in the box of 8 by 8 that they design it in.
+		row.Resources[TreeListResourceKeys.TreeListRowElementExpanderGeometry] = Geometry.Parse("M 2,1 L 6,4 L 2,7");
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		AssertChevronCentered(row, isExpanded);
+	}
+
+	[TestMethod]
+	public void ATemplateThatStillNamesATextBlockAsThePlace_KeepsThePlaceAndShowsNoChevron()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+#if AVALONIA
+		row.Template = new FuncControlTemplate<TreeListRowElement>(
+			(owner, scope) =>
+			{
+				TextBlock place = new() { Name = TreeListRowElement.ExpanderPartName };
+
+				scope.Register(TreeListRowElement.ExpanderPartName, place);
+				return place;
+			}
+		);
+#else
+		row.Template = new ControlTemplate(typeof(TreeListRowElement))
+		{
+			VisualTree = new FrameworkElementFactory(typeof(TextBlock), TreeListRowElement.ExpanderPartName),
+		};
+#endif // AVALONIA
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(row: Item() with { IsExpandable = true }, layout: s_layout with { ExpanderWidth = 30.0 }, listHasFocus: false, iconContent: string.Empty);
+
+		Assert.IsInstanceOfType<TextBlock>(row.ExpanderPart, "The part that a template names is the place, whatever its type.");
+		Assert.AreEqual(30.0, row.ExpanderPart.Width, "The place keeps its width, so the label does not shift away from the hit area.");
+		Assert.IsNull(row.ExpanderGlyphPart, "The template has no chevron.");
 	}
 
 	[TestMethod]
@@ -910,6 +1013,49 @@ public sealed class TreeListRowElementTests
 		row.SetValue(key, isHovered);
 #endif // AVALONIA
 	}
+
+	// The center of the geometry, taken through the transform of the path to the place, is where the chevron is drawn: it has to be the center of
+	// the place, and the same one whether the row turned the chevron or not.
+	private static void AssertChevronCentered(TreeListRowElement row, bool isExpanded)
+	{
+		row.Bind(row: Item() with { IsExpandable = true, IsExpanded = isExpanded }, layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+
+#if AVALONIA
+		row.Measure(new Size(300.0, 22.0));
+		row.Arrange(new Rect(x: 0.0, y: 0.0, width: 300.0, height: 22.0));
+#else
+		row.Measure(new Size(300.0, 22.0));
+		row.Arrange(new Rect(x: 0.0, y: 0.0, width: 300.0, height: 22.0));
+		row.UpdateLayout();
+#endif // AVALONIA
+
+		ChevronPath chevron = row.ExpanderGlyphPart!;
+		Element place = row.ExpanderPart!;
+		Rect bounds = chevron.Data!.Bounds;
+		Point center = new(bounds.X + (bounds.Width / 2.0), bounds.Y + (bounds.Height / 2.0));
+
+#if AVALONIA
+		Point drawn = chevron.TransformToVisual(place)!.Value.Transform(center);
+		Size size = place.Bounds.Size;
+#else
+		Point drawn = chevron.TransformToVisual(place).Transform(center);
+		Size size = new(place.ActualWidth, place.ActualHeight);
+#endif // AVALONIA
+
+		Assert.AreEqual(size.Width / 2.0, drawn.X, 0.1, $"The chevron is centered across the place (expanded: {isExpanded}).");
+		Assert.AreEqual(size.Height / 2.0, drawn.Y, 0.1, $"The chevron is centered along the place (expanded: {isExpanded}).");
+	}
+
+	private static bool IsShown(ChevronPath chevron)
+	{
+#if AVALONIA
+		return chevron.IsVisible;
+#else
+		return chevron.Visibility == Visibility.Visible;
+#endif // AVALONIA
+	}
+
+	private static bool IsQuarterTurn(ChevronPath chevron) => chevron.RenderTransform is RotateTransform { Angle: 90.0 };
 
 	private static bool IsItalic(TreeListRowElement row)
 	{

@@ -288,12 +288,23 @@ of the pointer. `DragPreviewPresenter` owns it in each engine package:
   `TryFindResource(key, ActualThemeVariant, out value)` in Avalonia. A drag lasts seconds, and a variant
   switch does not happen inside it. So the one-shot read needs no live subscription, and the presenter has no
   reference to the theming package.
+- **The preview takes the font of the source.** A separate window inherits nothing from the source, so it
+  would draw the label in the system font. The presenter sets the font family and the font size that the
+  source has on the window, and the preview inherits them, so a style of `DragPreview` that sets a font still
+  wins. On the overlay layer of native Wayland a frame around the preview carries the font and the preview
+  inherits it the same way. No key carries the font, because the source already has the value that a host
+  wants.
+- **The presenter reports the height of the open preview.** `DragPreviewPresenter.ShownHeight` is a static
+  member, because the control that a drag ends over is rarely the one that started it and the system runs one
+  drag at a time. It is the height in device-independent pixels, and `0` while none is shown or it has no size
+  yet. The tree list and the list indicator place their hint by it: 18 below the pointer plus that height, or
+  above the pointer when the hint does not fit below.
 - **The values are set on the preview control.** The presenter writes them to the `Resources` of the
-  `DragPreview` control, which is the root of the window and, on native Wayland, of the overlay layer. The
-  template still refers to the keys, so a host can retemplate, and no brush is assigned to an element.
-  `Application.Resources` is not where they go, because `Application.Current` is `null` in an `ElementHost`. A
-  theme variant scope above the source is lost in a separate window. So in Avalonia the presenter also sets
-  the source's `ActualThemeVariant` as the requested variant of the preview window.
+  `DragPreview` control, which is the root of the window and, on native Wayland, the child of the frame in the
+  overlay layer. The template still refers to the keys, so a host can retemplate, and no brush is assigned to
+  an element. `Application.Resources` is not where they go, because `Application.Current` is `null` in an
+  `ElementHost`. A theme variant scope above the source is lost in a separate window. So in Avalonia the
+  presenter also sets the source's `ActualThemeVariant` as the requested variant of the preview window.
 - **A key of the host's own is not copied.** A `PreviewTemplate` that reads a key outside the `DragPreview`
   set finds it in the window through `Application.Resources` and the theme dictionaries. A host without an
   `Application` puts such a key into the `Resources` of the root element of its template.

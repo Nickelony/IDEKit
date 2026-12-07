@@ -112,9 +112,8 @@ public sealed partial class TreeListView : IDisposable
 	private bool _isIconRefreshNeeded;
 	private double _maxOffset;
 
-	// The place and the font size of the triangle, resolved by each refresh, so no row and no pointer move looks the key up.
+	// The place of the chevron, resolved by each refresh, so no row and no pointer move looks the key up.
 	private double _expanderWidth = TreeListRowElement.ExpanderWidth;
-	private double? _expanderFontSize;
 
 	private bool _hasFocus;
 	private bool _isUpdatingScrollBar;
@@ -138,6 +137,9 @@ public sealed partial class TreeListView : IDisposable
 
 	private object? _triggerEvent;
 	private bool _isDragging;
+
+	// Counts the drag input that reached the view, so a leave that was posted knows whether an over or a drop came after it.
+	private int _dragEpoch;
 
 	private double _pointerX;
 	private double _pointerY;
@@ -346,13 +348,28 @@ public sealed partial class TreeListView : IDisposable
 		if (_isDisposed)
 			return;
 
+		// The posted leave of a view that was disposed ends nothing afterwards, so it cannot end the hover of the next view of that coordinator.
+		_dragEpoch++;
 		_isDisposed = true;
+
 		Controller.StateChanged -= HandleStateChanged;
 
 		if (_coordinator is not null)
 			_coordinator.StateChanged -= HandleDragStateChanged;
 
-		_tick?.Dispose();
+		StopTick();
+
+		// A drag that is over this tree leaves it, so the coordinator that the host may hand to another view does not keep the hover. A
+		// coordinator of the host that throws costs the view nothing else.
+		try
+		{
+			_coordinator?.HandleDragLeave();
+		}
+		catch (Exception exception)
+		{
+			_reportFault?.Invoke(exception);
+		}
+
 		_preview.Dispose();
 		_icons = [];
 	}
@@ -461,8 +478,7 @@ public sealed partial class TreeListView : IDisposable
 			RowHeight: rowHeight,
 			IndentWidth: indentWidth,
 			Width: width,
-			ExpanderWidth: _expanderWidth,
-			ExpanderFontSize: _expanderFontSize
+			ExpanderWidth: _expanderWidth
 		);
 		IReadOnlyList<TreeListRow> rows = Controller.GetRows(FirstVisibleRow, (int)Math.Ceiling(height / rowHeight) + 1);
 
@@ -723,17 +739,15 @@ public sealed partial class TreeListView : IDisposable
 			RowHeight: RowHeight,
 			IndentWidth: IndentWidth,
 			Width: CanvasPart is null ? 0.0 : TreeListSeam.GetWidth(CanvasPart),
-			ExpanderWidth: _expanderWidth,
-			ExpanderFontSize: _expanderFontSize
+			ExpanderWidth: _expanderWidth
 		);
 
-	// The triangle takes the size that a key of the host sets, or else the font size of the list, which its rows inherit. The place of the
-	// triangle is as wide as a triangle of that size, so a large size does not clip the glyph and the slot and the glyph never differ.
+	// The place of the chevron is as wide as the size that a key of the host sets, or else the font size of the list, and never less than 16, so a
+	// large size does not clip a large geometry and the hit area, the drop line and the rename box move with the place.
 	private void ResolveExpander()
 	{
 		double fontSize = TreeListSeam.TryGetExpanderFontSize(this, out double size) ? size : FontSize;
 
-		_expanderFontSize = fontSize;
 		_expanderWidth = Math.Max(TreeListRowElement.ExpanderWidth, Math.Ceiling(fontSize));
 	}
 
@@ -869,7 +883,9 @@ public sealed partial class TreeListView : IDisposable
 			_isDragging = false;
 			_preview.Close();
 			_coordinator?.HandleDragFinished(effect);
-			Refresh();
+
+			// A release that the tree refuses delivers no leave and no drop, so the hover of this tree ends with the drag.
+			EndHover();
 		}
 	}
 
@@ -918,6 +934,9 @@ public sealed partial class TreeListView : IDisposable
 		if (_isDisposed || _coordinator is null)
 			return TransferEffects.None;
 
+		// A leave that was posted before this input is a hand-over from one child of the tree to the next, not the end of the hover.
+		_dragEpoch++;
+
 		_pointerX = input.X;
 		_pointerY = input.Y;
 		_tick ??= TreeListSeam.StartTimer(TimeSpan.FromMilliseconds(50.0), HandleTick);
@@ -937,8 +956,30 @@ public sealed partial class TreeListView : IDisposable
 		return effect;
 	}
 
+	// The system tells a leave for each child of the tree that the pointer leaves, and the enter of the next child follows it. A check after the
+	// pending input ends the hover only when no over or drop reached the view in between.
 	internal void HandleDragLeave()
 	{
+		int epoch = _dragEpoch;
+
+		TreeListSeam.Post(
+			this,
+
+			() =>
+			{
+				if (_dragEpoch == epoch)
+					EndHover();
+			}
+		);
+	}
+
+	private void EndHover()
+	{
+		if (_isDisposed)
+			return;
+
+		_dragEpoch++;
+
 		StopTick();
 		_coordinator?.HandleDragLeave();
 		Refresh();
@@ -948,6 +989,8 @@ public sealed partial class TreeListView : IDisposable
 	{
 		if (_isDisposed || _coordinator is null)
 			return TransferEffects.None;
+
+		_dragEpoch++;
 
 		StopTick();
 

@@ -202,8 +202,16 @@ list.
 - **Native Wayland tells a client the pointer only over its own windows.** It lets an application place no window, so
   the presenter draws the preview as a layer inside the window of the source, which follows the pointer there and
   nowhere else. The drop indicator and its text carry the feedback over another window.
-- **The preview takes its look from the source once.** The presenter reads each key of `DragPreview` on the element that
-  starts the drag, so an override on an ancestor of the source reaches the preview window, which does not inherit from it.
+- **The preview takes its look from the source once.** The presenter reads each key of `DragPreview` on the
+  element that starts the drag, so an override on an ancestor of the source reaches the preview window, which
+  does not inherit from it. The window also takes the font family and the font size of that element, so a
+  label draws in the font of the list it was dragged from and not in the system font; a style of `DragPreview`
+  that sets a font wins over the inherited one.
+- **A control that draws text beside the pointer asks how tall the preview is.**
+  `DragPreviewPresenter.ShownHeight` is the height of the preview that is open on the calling UI thread (`0`
+  while none is shown, and for a preview of another UI thread), whichever control of the thread started the
+  drag, and the preview stands 16 below the pointer. A list moves its hint down by that height, so the hint
+  lies below the preview and not under it, and a hint that does not fit below goes above the pointer.
 - **The owner disposes the presenter.** `DragPreviewPresenter` owns a timer, a subscription and a window while a preview
   is open, so it is `IDisposable`. `Dispose` closes an open preview, and `Show` after `Dispose` throws
   `ObjectDisposedException`. A host that shows one preview for each drag closes it in a `finally` or a `using`.

@@ -207,6 +207,52 @@ public sealed class DragAndDropBehaviorTests
 	}
 
 	[TestMethod]
+	public void TheHintOfAList_SitsBelowThePreviewOfTheDrag_WhateverListStartedIt()
+	{
+		using DragAndDropListTestHost host = new(listCount: 2);
+
+		DragAndDropBehavior.SetHub(host.Lists[0], new DragHub());
+		DragAndDropBehavior.SetHub(host.Lists[1], new DragHub());
+
+		_ = host.Start(list: 0, index: 0);
+
+		DropInput over = host.OverItem(1, index: 1, UpperHalf);
+
+		Assert.AreEqual(TransferEffects.None, host.AttacherOf(1).HandleDragOver(over));
+
+		double previewHeight = DragPreviewPresenter.ShownHeight;
+
+		Assert.IsGreaterThan(0.0, previewHeight, "The drag from the first list shows a preview.");
+		Assert.AreEqual(over.Y + 18.0 + previewHeight, host.AttacherOf(1).Adorner!.HintTop, "The hint of the second list lies below that preview.");
+
+		host.EndDrag(TransferEffects.None);
+	}
+
+	[TestMethod]
+	public void AHintOfAList_ThatDoesNotFitBelowThePreview_LiesAboveThePointer()
+	{
+		using DragAndDropListTestHost host = new(listCount: 2, listHeight: 70.0);
+
+		DragAndDropBehavior.SetHub(host.Lists[0], new DragHub());
+		DragAndDropBehavior.SetHub(host.Lists[1], new DragHub());
+
+		_ = host.Start(list: 0, index: 0);
+
+		DropInput over = host.OverItem(1, index: 1, UpperHalf);
+
+		Assert.AreEqual(TransferEffects.None, host.AttacherOf(1).HandleDragOver(over));
+
+		DropAdorner adorner = host.AttacherOf(1).Adorner!;
+		double hintHeight = adorner.Hint.DesiredSize.Height;
+
+		Assert.IsGreaterThan(0.0, hintHeight);
+		Assert.IsGreaterThanOrEqualTo(0.0, adorner.HintTop);
+		Assert.IsLessThanOrEqualTo(over.Y, adorner.HintTop + hintHeight, "The hint lies above the pointer, clear of the preview.");
+
+		host.EndDrag(TransferEffects.None);
+	}
+
+	[TestMethod]
 	public void ALeaveThatAnEnterFollowsAtOnce_EndsNoHover_AndALeaveAlone_EndsIt()
 	{
 		using DragAndDropListTestHost host = new();

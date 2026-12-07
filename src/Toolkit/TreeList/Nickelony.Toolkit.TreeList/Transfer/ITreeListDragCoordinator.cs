@@ -73,7 +73,18 @@ public interface ITreeListDragCoordinator
 		double viewportHeight
 	);
 
-	/// <summary>Reports that the pointer left the tree during a drag in.</summary>
+	/// <summary>Reports that the hover of a drag over the tree ended.</summary>
+	/// <remarks>
+	/// <para>
+	/// The view calls it when the pointer left the tree and no over of the tree followed at once, so a leave between two
+	/// children of the tree never reaches it, and a real leave reaches it a dispatcher turn later than the system's leave.
+	/// It is also called when a drag that the view started ends, when the view is disposed, and once more after a drop on the
+	/// tree.
+	/// </para>
+	/// <para>
+	/// An implementation is idempotent: a call with no hover to end changes nothing.
+	/// </para>
+	/// </remarks>
 	void HandleDragLeave();
 
 	/// <summary>Reports a drop on the tree.</summary>

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -101,10 +102,18 @@ internal static class DragAndDropSeam
 		});
 	}
 
+	// Native Wayland lets an application place no window and tell no pointer outside its own surfaces, so the preview is a layer in the window.
+	internal static object CreatePreview(Element owner, DragPreviewModel model, IDataTemplate? contentTemplate)
+	{
+		string? platform = TopLevel.GetTopLevel(owner)?.PlatformImpl?.GetType().Namespace;
+
+		return CreatePreview(owner, model, contentTemplate, isOverlayNeeded: DragPreviewOverlay.IsNeededFor(platform));
+	}
+
 	// A separate window sits outside the tree of the source, so an override on an ancestor of the source would not reach it,
 	// and neither would a theme variant that a scope above the source sets. The preview takes each key's value from the
 	// source once, in the variant of the source, and the template still refers to the keys.
-	internal static object CreatePreview(Element owner, DragPreviewModel model, IDataTemplate? contentTemplate)
+	internal static object CreatePreview(Element owner, DragPreviewModel model, IDataTemplate? contentTemplate, bool isOverlayNeeded)
 	{
 		ThemeVariant variant = owner.ActualThemeVariant;
 		DragPreview preview = new() { Content = model };
@@ -118,10 +127,7 @@ internal static class DragAndDropSeam
 				preview.Resources[key] = value;
 		}
 
-		// Native Wayland lets an application place no window and tell no pointer outside its own surfaces, so the preview is a layer in the window.
-		string? platform = TopLevel.GetTopLevel(owner)?.PlatformImpl?.GetType().Namespace;
-
-		if (DragPreviewOverlay.IsNeededFor(platform) && DragPreviewOverlay.Open(owner, preview) is { } overlay)
+		if (isOverlayNeeded && DragPreviewOverlay.Open(owner, preview) is { } overlay)
 			return overlay;
 
 		Window window = new()
@@ -139,6 +145,10 @@ internal static class DragAndDropSeam
 			Focusable = false,
 			Content = preview,
 			WindowStartupLocation = WindowStartupLocation.Manual,
+
+			// A window takes no font from the source, so it carries it, and the preview inherits it where a style of the preview can still win.
+			FontFamily = owner.GetValue(TextElement.FontFamilyProperty),
+			FontSize = owner.GetValue(TextElement.FontSizeProperty),
 		};
 
 		return window;
@@ -153,6 +163,10 @@ internal static class DragAndDropSeam
 			_ => null,
 		};
 	}
+
+	// The height that the content wants. The bounds of a preview that the window has not sized yet are the size of the window and not of the
+	// content, so the measured size answers.
+	internal static double GetPreviewHeight(object handle) => FindPreview(handle)?.DesiredSize.Height ?? 0.0;
 
 	// The window of the preview can leave the window of the source, so the position of the pointer on the screen places it where the system
 	// tells that position. The overlay stays inside the window of the source, so it follows only what that window saw.

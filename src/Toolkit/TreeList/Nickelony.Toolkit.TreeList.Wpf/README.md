@@ -44,6 +44,7 @@ var view = new TreeListView(controller, coordinator)
   through the keys of `TreeListResourceKeys`. The drop line, the drop highlight, the pointer hint and the drag preview are controls of
   `Nickelony.Toolkit.DragAndDrop.Wpf`, keyed by `DragAndDropResourceKeys`, so one look serves any control that takes a drop.
 - **A row shows no hover until a host sets its key.** `TreeListRowElementBackgroundHover` is the brush that a row that is not selected paints over its background while the pointer is over it, and it defaults to transparent.
+- **The selected text of the rename and filter boxes has a key.** `TreeListViewEditSelectionForeground` is the color of the selected text, and no theme defines it, so the boxes look as they did before the key existed. WPF draws the selection over the text and ignores `SelectionTextBrush` unless the application turns off `Switch.System.Windows.Controls.Text.UseAdornerForTextboxSelectionRendering`, so a WPF selection has to be translucent: `TreeListViewEditSelectionBrush` is the fill and `TreeListViewEditSelectionOpacity` (1 by default) its opacity.
 - **High contrast needs no code.** WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. A merged `Dark.xaml`
   outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
 - **Icons are text, or what the host creates.** `GetIconGlyph` returns the text for each icon key, such as an emoji or a glyph of an icon font.

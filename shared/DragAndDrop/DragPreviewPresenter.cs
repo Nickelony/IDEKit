@@ -29,6 +29,11 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// </remarks>
 public sealed class DragPreviewPresenter : IDisposable
 {
+	// The presenter whose preview is open on this thread, which ShownHeight reads for a target that did not start the drag. A preview is a
+	// window of the thread of its presenter and can be read only there, so a target on another UI thread sees none.
+	[ThreadStatic]
+	private static DragPreviewPresenter? t_shown;
+
 	private readonly PointerReader _readPointer;
 
 	private IDisposable? _timer;
@@ -62,9 +67,27 @@ public sealed class DragPreviewPresenter : IDisposable
 	/// </summary>
 	internal DragPreview? Preview => Handle is null ? null : DragAndDropSeam.FindPreview(Handle);
 
+	/// <summary>
+	/// The height in device-independent pixels of the preview that is open in this process, or <c>0</c> while none is
+	/// shown or it has no size yet.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The preview sits a little below and to the right of the pointer, so a control that draws its own text beside the
+	/// pointer during the drag places it this far below the preview, and its text does not lie under the window.
+	/// </para>
+	/// <para>
+	/// The value is not that of the presenter of the control because the target of a drag is often not the control that
+	/// started it, and the system runs one drag at a time. It is the preview that is open on the calling thread: a target
+	/// that runs on another UI thread than the source, as a second window thread of a WPF application does, sees <c>0</c>
+	/// and places its text as it does with no preview.
+	/// </para>
+	/// </remarks>
+	public static double ShownHeight => t_shown?.Handle is { } handle ? DragAndDropSeam.GetPreviewHeight(handle) : 0.0;
+
 	/// <summary>Opens the preview and starts to follow the pointer; a preview that is open closes first.</summary>
 	/// <param name="owner">
-	/// The element that starts the drag, which names the window the preview belongs to and whose resources give
+	/// The element that starts the drag, which names the window the preview belongs to and whose resources and font give
 	/// the look.
 	/// </param>
 	/// <param name="model">What the preview shows.</param>
@@ -77,6 +100,8 @@ public sealed class DragPreviewPresenter : IDisposable
 	/// The preview resolves each key of <see cref="DragAndDropResourceKeys"/> that names
 	/// a <see cref="DragPreview"/> once, on <paramref name="owner"/>, so a value that a host set on an ancestor
 	/// of the owner or in its theme reaches the window, which does not inherit from that ancestor.
+	/// The window takes the font family and the font size of <paramref name="owner"/> for the same reason, so the label
+	/// draws in the font of the list it was dragged from; a style of the preview that sets a font still wins.
 	/// </remarks>
 	public void Show(Element owner, DragPreviewModel model, PreviewTemplate? contentTemplate = null)
 	{
@@ -87,6 +112,7 @@ public sealed class DragPreviewPresenter : IDisposable
 		Close();
 
 		Handle = DragAndDropSeam.CreatePreview(owner, model, contentTemplate);
+		t_shown = this;
 
 		_tracking = DragAndDropSeam.TrackPointer(owner, HandleSeen);
 		_timer = DragAndDropSeam.StartTimer(TimeSpan.FromMilliseconds(16.0), Move);
@@ -108,10 +134,16 @@ public sealed class DragPreviewPresenter : IDisposable
 
 		_hasSeenPointer = false;
 
-		if (Handle is not null)
-			DragAndDropSeam.ClosePreview(Handle);
+		// The members let go of the preview first, so a window that fails to close is not reported as open afterwards.
+		object? handle = Handle;
 
 		Handle = null;
+
+		if (ReferenceEquals(t_shown, this))
+			t_shown = null;
+
+		if (handle is not null)
+			DragAndDropSeam.ClosePreview(handle);
 	}
 
 	/// <summary>

@@ -45,6 +45,7 @@
 	<SolidColorBrush x:Key="TreeListRowElementBorderBrush" Color="Transparent" />
 	<Thickness x:Key="TreeListRowElementBorderThickness">1</Thickness>
 	<FontStyle x:Key="TreeListRowElementReadOnlyFontStyle">Italic</FontStyle>
+	<StreamGeometry x:Key="TreeListRowElementExpanderGeometry">M 2,1 L 6,4 L 2,7</StreamGeometry>
 
 	<ControlTheme x:Key="{x:Type local:TreeListRowElement}" TargetType="local:TreeListRowElement">
 		<Setter Property="Background" Value="{DynamicResource TreeListRowElementBackground}" />
@@ -73,11 +74,19 @@
 
 						<StackPanel Orientation="Horizontal">
 							<Border Name="PART_Indent" />
-							<TextBlock
-								Name="PART_Expander"
-								VerticalAlignment="Center"
-								TextAlignment="Center"
-							/>
+							<Border Name="PART_Expander" VerticalAlignment="Center">
+								<Path
+									Name="PART_ExpanderGlyph"
+									Width="8"
+									Height="8"
+									HorizontalAlignment="Center"
+									VerticalAlignment="Center"
+									Data="{DynamicResource TreeListRowElementExpanderGeometry}"
+									StrokeLineCap="Round"
+									StrokeJoin="Round"
+									StrokeThickness="1.4"
+								/>
+							</Border>
 							<ContentPresenter Name="PART_Icon" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
 								<ContentPresenter.DataTemplates>
 									<DataTemplate x:DataType="x:String">
@@ -96,8 +105,8 @@
 			</ControlTemplate>
 		</Setter>
 
-		<Style Selector="^ /template/ TextBlock#PART_Expander">
-			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementMutedForeground}" />
+		<Style Selector="^ /template/ Path#PART_ExpanderGlyph">
+			<Setter Property="Stroke" Value="{DynamicResource TreeListRowElementMutedForeground}" />
 		</Style>
 
 		<Style Selector="^:muted">
@@ -126,8 +135,8 @@
 			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementForegroundSelected}" />
 		</Style>
 
-		<Style Selector="^:selected:selection-active /template/ TextBlock#PART_Expander">
-			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementForegroundSelected}" />
+		<Style Selector="^:selected:selection-active /template/ Path#PART_ExpanderGlyph">
+			<Setter Property="Stroke" Value="{DynamicResource TreeListRowElementForegroundSelected}" />
 		</Style>
 
 		<Style Selector="^:current:selection-active">

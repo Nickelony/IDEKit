@@ -8,6 +8,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Element = System.Windows.FrameworkElement;
 
@@ -24,6 +25,8 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 internal static class TreeListSeam
 {
 	private const string PreferredDropEffectFormat = "Preferred DropEffect";
+
+	private static readonly RotateTransform s_quarterTurn = CreateQuarterTurn();
 
 	internal static void SetToolTip(Element element, string? text) => element.ToolTip = text;
 
@@ -64,11 +67,19 @@ internal static class TreeListSeam
 		return false;
 	}
 
-	internal static void ClearFontSize(TextBlock block) => block.ClearValue(TextBlock.FontSizeProperty);
+	// The element turns around the middle of its own bounds, which the template sets as the origin of the transform.
+	internal static void SetQuarterTurn(Element element, bool isTurned) => element.RenderTransform = isTurned ? s_quarterTurn : Transform.Identity;
 
 	internal static double GetWidth(Element element) => element.ActualWidth;
 
 	internal static double GetHeight(Element element) => element.ActualHeight;
+
+	// The height that an element wants for its content, which a place for it depends on before the layout pass that sizes it.
+	internal static double MeasureHeight(Element element)
+	{
+		element.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+		return element.DesiredSize.Height;
+	}
 
 	internal static void SetVisible(Element element, bool isVisible) => element.Visibility = isVisible ? Visibility.Visible : Visibility.Collapsed;
 
@@ -242,6 +253,9 @@ internal static class TreeListSeam
 		return Task.CompletedTask;
 	}
 
+	// The work runs after the input that is already waiting, so the leave of one child of the tree and the enter of the next are both in by then.
+	internal static void Post(Element element, Action action) => _ = element.Dispatcher.BeginInvoke(DispatcherPriority.Input, action);
+
 	internal static IDisposable StartTimer(TimeSpan interval, Action tick)
 	{
 		DispatcherTimer timer = new(DispatcherPriority.Input) { Interval = interval };
@@ -344,6 +358,14 @@ internal static class TreeListSeam
 	// Control with the letter alone: Shift or Alt makes the stroke another shortcut of the application.
 	private static bool IsCommandChord(InputModifiers modifiers) =>
 		modifiers.HasFlag(InputModifiers.Primary) && !modifiers.HasFlag(InputModifiers.Shift) && !modifiers.HasFlag(InputModifiers.Alt);
+
+	private static RotateTransform CreateQuarterTurn()
+	{
+		RotateTransform turn = new(90.0);
+
+		turn.Freeze();
+		return turn;
+	}
 
 	private sealed class TimerHandle(DispatcherTimer timer) : IDisposable
 	{
