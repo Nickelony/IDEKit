@@ -205,6 +205,32 @@ public sealed class TreeListViewThemeTests
 		Assert.AreEqual(SelectionForegroundOf(plain), SelectionForegroundOf(view.FilterBox.FilterBox));
 	}
 
+#if !AVALONIA
+	// WPF draws the selection over the text and ignores the selection text brush by default, so the opacity of the fill is what keeps the text
+	// readable under a host that maps an opaque selection color.
+	[TestMethod]
+	public void TheSelectionOpacityKey_DefaultsToOne_AndReachesTheRenameBoxAndTheFilterBox()
+	{
+		using ViewTestHost host = new(Tree());
+
+		TreeListView plain = new(host.Controller);
+
+		using IDisposable plainScope = TestHost.Realize(plain);
+
+		Assert.AreEqual(1.0, plain.RenameBox.EditBox.SelectionOpacity, "The default themes keep the look they had, with the translucency in the brush.");
+		Assert.AreEqual(1.0, plain.FilterBox.FilterBox.SelectionOpacity);
+
+		TreeListView tuned = new(host.Controller);
+
+		tuned.Resources[TreeListResourceKeys.TreeListViewEditSelectionOpacity] = 0.4;
+
+		using IDisposable tunedScope = TestHost.Realize(tuned);
+
+		Assert.AreEqual(0.4, tuned.RenameBox.EditBox.SelectionOpacity);
+		Assert.AreEqual(0.4, tuned.FilterBox.FilterBox.SelectionOpacity);
+	}
+
+#endif // AVALONIA
 	private static Brush? SelectionForegroundOf(TextBox box)
 	{
 #if AVALONIA

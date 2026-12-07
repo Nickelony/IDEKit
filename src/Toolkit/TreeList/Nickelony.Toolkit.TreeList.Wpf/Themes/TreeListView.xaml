@@ -35,7 +35,7 @@
 								BorderThickness="1"
 								Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}"
 								SelectionBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionBrush}}"
-								SelectionOpacity="1"
+								SelectionOpacity="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionOpacity}}"
 								SelectionTextBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionForeground}}"
 								Visibility="Collapsed"
 							/>
@@ -49,7 +49,7 @@
 									BorderThickness="1"
 									Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditForeground}}"
 									SelectionBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionBrush}}"
-									SelectionOpacity="1"
+									SelectionOpacity="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionOpacity}}"
 									SelectionTextBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditSelectionForeground}}"
 									Visibility="Collapsed"
 								/>

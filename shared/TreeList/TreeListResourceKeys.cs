@@ -39,8 +39,11 @@ public static class TreeListResourceKeys
 	/// keeps its own color, as it did before the key existed.
 	/// </summary>
 	/// <remarks>
-	/// A host that maps an opaque color to the selection of its text boxes sets this key too, to a color that reads on it,
-	/// because the selected text would otherwise stay in the color of the box and vanish into the selection.
+	/// Avalonia draws the selected text in this color, so a host that maps an opaque selection color sets it to a color that
+	/// reads on that selection. WPF draws the selection over the text by default and then ignores this key, which it honors
+	/// only in an application that sets the switch <c>Switch.System.Windows.Controls.Text.UseAdornerForTextboxSelectionRendering</c>
+	/// to <see langword="false"/>. So in WPF the selection has to be translucent: <c>TreeListViewEditSelectionBrush</c> sets the
+	/// fill and <c>TreeListViewEditSelectionOpacity</c> its opacity.
 	/// </remarks>
 	public static ResourceKey TreeListViewEditSelectionForeground { get; } =
 		Create(typeof(TreeListView), nameof(TreeListViewEditSelectionForeground));
@@ -144,6 +147,17 @@ public static class TreeListResourceKeys
 	/// The Avalonia text box draws its own selection from the Fluent accent, so only WPF has this key.
 	/// </remarks>
 	public static ResourceKey TreeListViewEditSelectionBrush { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditSelectionBrush));
+
+	/// <summary>
+	/// The opacity of the selection fill of the rename box and the filter box, as a <c>double</c> between 0 and 1; defaults to 1,
+	/// because the default themes put the translucency in the brush.
+	/// </summary>
+	/// <remarks>
+	/// WPF draws the selection over the text, so a host that maps an opaque selection color sets about 0.4 here, or a
+	/// translucent brush to <see cref="TreeListViewEditSelectionBrush"/>, and the text shows through. The Avalonia text box
+	/// draws its own selection, so only WPF has this key.
+	/// </remarks>
+	public static ResourceKey TreeListViewEditSelectionOpacity { get; } = Create(typeof(TreeListView), nameof(TreeListViewEditSelectionOpacity));
 
 	/// <summary>
 	/// The address of the Light theme dictionary, which <c>Generic.xaml</c> merges, so a host merges it only to go

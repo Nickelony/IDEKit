@@ -3,6 +3,7 @@
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:local="clr-namespace:Nickelony.Toolkit.TreeList.Wpf"
+	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
 >
 	<!-- TreeListView -->
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewBackground}" Color="#FFFFFF" />
@@ -18,6 +19,7 @@
 		Color="{x:Static SystemColors.HighlightColor}"
 		Opacity="0.4"
 	/>
+	<sys:Double x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditSelectionOpacity}">1</sys:Double>
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundError}" Color="#C42B1C" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListViewEditMessageForegroundWarning}" Color="#9D5D00" />
 
