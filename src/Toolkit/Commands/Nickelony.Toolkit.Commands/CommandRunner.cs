@@ -141,12 +141,14 @@ public sealed class CommandRunner
 	/// <returns>
 	/// <see langword="true"/> when the catalog
 	/// holds the command, a request without arguments binds (<see cref="CommandDescriptor.BindsWithoutArguments"/>),
-	/// and <see cref="GetUnavailableReason"/> names no reason; otherwise, <see langword="false"/>.
+	/// and <see cref="GetUnavailableReason"/> names no reason, which an unsupported command always does
+	/// (<see cref="IsSupported"/>); otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The caller is on the dispatcher thread, because the check
-	/// reads host state. A check that throws counts as <see langword="true"/>, so the run starts and reports the fault
+	/// reads host state. A key that this method refuses is not consumed, whether the command is dimmed or unsupported.
+	/// A check that throws counts as <see langword="true"/>, so the run starts and reports the fault
 	/// as <see cref="CommandRunOutcome.Failed"/> through <see cref="CommandRunCompleted"/> instead of the stroke
 	/// falling through.
 	/// </remarks>
@@ -165,9 +167,10 @@ public sealed class CommandRunner
 	/// </summary>
 	/// <param name="commandId">The id of the command.</param>
 	/// <returns>
-	/// The reason, which is the availability check
-	/// of the descriptor or, for a single-run command (<see cref="CommandDescriptor.IsSingleRun"/>) that is under way,
-	/// a sentence that says so; <see langword="null"/> when the command can start or the catalog lacks it.
+	/// The reason, which is, in this order, a sentence that says the context does not support an unsupported command
+	/// (<see cref="IsSupported"/>), a sentence that says so for a single-run command
+	/// (<see cref="CommandDescriptor.IsSingleRun"/>) that is under way, or the availability check of the descriptor;
+	/// <see langword="null"/> when the command can start or the catalog lacks it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -180,7 +183,29 @@ public sealed class CommandRunner
 		return Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) ? FindUnavailableReason(descriptor) : null;
 	}
 
-	/// <summary>Tells the surfaces that the availability or the checked state of a command changed.</summary>
+	/// <summary>
+	/// Tells whether the current document or context can ever run a command, which a menu, a toolbar and the command
+	/// palette ask to hide the commands it cannot.
+	/// </summary>
+	/// <param name="commandId">The id of the command.</param>
+	/// <returns>
+	/// <see langword="true"/> when the catalog holds the command and it declares no support check
+	/// (<see cref="CommandDescriptor.WithSupport"/>) or the check says it is supported; <see langword="false"/> when the
+	/// check says the context never can run it or the catalog lacks the command.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="commandId"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// An unsupported command is hidden, where one that is only unavailable for now (<see cref="GetUnavailableReason"/>)
+	/// stays listed and dimmed. The caller is on the dispatcher thread, because the check reads host state. A check that
+	/// throws counts as <see langword="true"/>, as for <see cref="CanRun"/>.
+	/// </remarks>
+	public bool IsSupported(string commandId)
+	{
+		ArgumentNullException.ThrowIfNull(commandId);
+		return Catalog.TryGetDescriptor(commandId, out CommandDescriptor? descriptor) && IsSupportedOrFaulted(descriptor);
+	}
+
+	/// <summary>Tells the surfaces that the support, the availability or the checked state of a command changed.</summary>
 	/// <param name="commandId">
 	/// The id of the command that changed, or <see langword="null"/> when any command may have.
 	/// </param>
@@ -280,8 +305,24 @@ public sealed class CommandRunner
 		_ = RunCoreAsync(request, progress: null, CancellationToken.None);
 	}
 
+	private static bool IsSupportedOrFaulted(CommandDescriptor descriptor)
+	{
+		try
+		{
+			return descriptor.IsSupported();
+		}
+		catch (Exception)
+		{
+			// The run asks the check again and reports its fault through CommandRunCompleted, where the host reads every failure.
+			return true;
+		}
+	}
+
 	private string? FindUnavailableReason(CommandDescriptor descriptor)
 	{
+		if (!IsSupportedOrFaulted(descriptor))
+			return descriptor.DescribeUnsupported();
+
 		if (descriptor.IsSingleRun && IsUnderWay(descriptor.Id))
 			return DescribeBusy(descriptor);
 

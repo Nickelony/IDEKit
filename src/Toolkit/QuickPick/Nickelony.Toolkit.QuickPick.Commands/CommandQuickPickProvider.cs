@@ -15,7 +15,8 @@ namespace Nickelony.Toolkit.QuickPick.Commands;
 /// that needs arguments stays out until a preset supplies them. Commands of kind <see cref="CommandKind.Query"/>
 /// stay out unless <see cref="CommandQuickPickOptions.IncludeQueries"/> is set. A command of kind
 /// <see cref="CommandKind.Interactive"/> is listed, because the user is present. A command whose availability check
-/// names a reason is listed dimmed, with the reason as the detail line, and cannot be accepted.
+/// names a reason is listed dimmed, with the reason as the detail line, and cannot be accepted. A command that its context
+/// does not support at all (<see cref="CommandRunner.IsSupported"/>) stays out, as a menu hides it.
 /// </para>
 /// <para>
 /// The items are read again on every listing.
@@ -98,7 +99,7 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 
 		foreach (CommandDescriptor descriptor in descriptors)
 		{
-			if (descriptor.BindsWithoutArguments && (_options.IncludeQueries || descriptor.Kind != CommandKind.Query))
+			if (descriptor.BindsWithoutArguments && (_options.IncludeQueries || descriptor.Kind != CommandKind.Query) && _runner.IsSupported(descriptor.Id))
 				items.Add(CreateItem(descriptor));
 		}
 

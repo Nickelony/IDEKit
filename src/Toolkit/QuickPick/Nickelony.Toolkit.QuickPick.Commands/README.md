@@ -64,6 +64,7 @@ await palette.AcceptAsync(new QuickPickAcceptRequest(items[0], string.Empty)); /
 - **The palette lists the catalog of the runner.** It lists exactly what the runner runs, and a host that wants a narrower palette than its keys gives the provider a second runner over a narrower catalog.
 - **Titles, categories, shortcuts and availability are read on every listing.** A language switch or a rebound key shows the next time the palette lists, and the hooks run on the thread of the controller.
 - **A command that cannot start now is dimmed.** The `WithAvailability` check of its descriptor supplies the reason, which the row shows as its detail line.
+- **A command that its context does not support is left out.** The `WithSupport` check of its descriptor decides, as it does for the menus.
 - **Accepting starts the command and returns.** The palette has closed by then, and `CommandRunner.CommandRunCompleted` reports a command that failed or was unavailable.
 - **A hook that returns no text shows the text of the descriptor.** Without a title that is the command id.
 

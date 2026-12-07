@@ -293,6 +293,29 @@ public sealed partial class CommandQuickPickProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetItemsAsync_ACommandTheContextDoesNotSupport_IsLeftOut_WhileAGreyedOneStaysListed()
+	{
+		bool supported = false;
+
+		var catalog = new CommandCatalog([
+			TestCommands.Simple("file.save", "Save", availability: () => "Nothing to save."),
+			TestCommands.Simple("selection.expand", "Expand Selection").WithSupport(() => supported),
+		]);
+
+		CommandQuickPickProvider provider = CreateProvider(catalog);
+
+		IReadOnlyList<QuickPickItem> unsupported = await ListAsync(provider);
+
+		supported = true;
+
+		IReadOnlyList<QuickPickItem> supportedNow = await ListAsync(provider);
+
+		Assert.AreSequenceEqual(["file.save"], [.. unsupported.Select(item => item.Key)]);
+		Assert.IsFalse(unsupported[0].IsEnabled, "A command that is only unavailable for now is listed, dimmed.");
+		Assert.AreSequenceEqual(["selection.expand", "file.save"], [.. supportedNow.Select(item => item.Key)]);
+	}
+
+	[TestMethod]
 	public async Task GetItemsAsync_APresetOfAnUnavailableTarget_IsDimmed()
 	{
 		CommandDescriptor target = TestCommands.NeedsArguments("rooms.rotate").WithAvailability(() => "No rooms are selected.");

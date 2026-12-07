@@ -81,7 +81,7 @@ An agent, a script or a test sends the same run as JSON: `new CommandRunRequest(
   `Nickelony.Toolkit.AsyncCoordination.Avalonia` as `CommandRunnerOptions.Dispatcher`, so handlers start on the UI thread
   whichever thread calls.
 - **A command declares what a surface asks about it.** A key, a menu and the palette read its availability, and an agent reads its
-  description.
+  description. A command that its context never supports (`WithSupport`, `CommandRunner.IsSupported`) is hidden by menus and toolbars and left out of the palette, where one that is only unavailable for now stays listed and dimmed.
 - **A rename keeps stored data working.** `WithFormerIds` makes the catalog resolve the old id.
 - **`CommandRunCompleted` reports every run** with its request and result, and a request prints to one line of text that `TryParse` reads back.
 - **The package depends on a newer `System.Text.Json` than the .NET 8 runtime ships**, because the schema generator is not in the

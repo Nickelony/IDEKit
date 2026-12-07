@@ -32,6 +32,7 @@ Nickelony.Toolkit.Commands.CommandDescriptor.Id.get -> string!
 Nickelony.Toolkit.Commands.CommandDescriptor.IsCheckable.get -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.IsPreset.get -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.IsSingleRun.get -> bool
+Nickelony.Toolkit.Commands.CommandDescriptor.IsSupported() -> bool
 Nickelony.Toolkit.Commands.CommandDescriptor.Kind.get -> Nickelony.Toolkit.Commands.CommandKind
 Nickelony.Toolkit.Commands.CommandDescriptor.MenuPlacement.get -> Nickelony.Toolkit.Commands.CommandPlacement?
 Nickelony.Toolkit.Commands.CommandDescriptor.ParameterSchema.get -> System.Text.Json.JsonElement
@@ -51,6 +52,7 @@ Nickelony.Toolkit.Commands.CommandDescriptor.WithIcon(string! iconKey) -> Nickel
 Nickelony.Toolkit.Commands.CommandDescriptor.WithMenuPlacement(string! menu, bool beginsGroup = false) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithSearchAliases(params string![]! searchAliases) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithSingleRun() -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Commands.CommandDescriptor.WithSupport(System.Func<bool>! isSupported) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithTitle(string! title) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithToolbarPlacement(string! toolbar, bool beginsGroup = false, int order = 0) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandInvalidArgumentsException
@@ -101,6 +103,7 @@ Nickelony.Toolkit.Commands.CommandRunner.CanRun(string! commandId) -> bool
 Nickelony.Toolkit.Commands.CommandRunner.Catalog.get -> Nickelony.Toolkit.Commands.ICommandCatalog!
 Nickelony.Toolkit.Commands.CommandRunner.CommandRunner(Nickelony.Toolkit.Commands.ICommandCatalog! catalog, Nickelony.Toolkit.Commands.CommandRunnerOptions? options = null) -> void
 Nickelony.Toolkit.Commands.CommandRunner.GetUnavailableReason(string! commandId) -> string?
+Nickelony.Toolkit.Commands.CommandRunner.IsSupported(string! commandId) -> bool
 Nickelony.Toolkit.Commands.CommandRunner.InvokeOnHandlerThreadAsync(System.Action! callback, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.Commands.CommandRunner.PostToHandlerThread(System.Action! callback) -> void
 Nickelony.Toolkit.Commands.CommandRunner.RaiseCommandStateChanged(string? commandId = null) -> void
