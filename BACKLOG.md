@@ -402,7 +402,7 @@ right edge whichever side the minimap takes. `MinimapOptions` then gets a side o
 which is additive.
 
 Done when a host can place the minimap left of the text and the strip of marks right of it, a drag of the slider and a click
-on either reach the whole document, and a test covers both bindings.
+in the minimap reach the whole document, and a test runs in WPF and in Avalonia.
 
 ### EDITOR-296 - Bundled grammars, a one-line install and TextMateSharp 3 for the TextMate bindings
 **Value 45 · M · feature · Nickelony.CodeKit.TextMate.Wpf/Avalonia**
