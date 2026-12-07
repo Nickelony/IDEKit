@@ -613,6 +613,20 @@ those tests.
 Done when the samples show the repository's `Nickelony.slnx` as a solution tree in each sample head, and a structure
 that a host builds without a solution file, with two projects in named groups, in the same view.
 
+### TREELIST-19 - Error and Warning decoration kinds
+**Value 45 · S · feature · Nickelony.Toolkit.TreeList**
+
+`TreeListDecorationKind` has `None` and `Dimmed` only, so a problems source can show a count but cannot color the row of
+a file with errors or warnings, and `PropagateKindToAncestors` has nothing to carry to its folders. Visual Studio Code
+colors such rows (`list.errorForeground`, `list.warningForeground`) and propagates the color to the folders above. Two
+new kinds, `Warning` and `Error`, ordered above `Dimmed` so the strongest wins on an ancestor, with a
+`TreeListResourceKeys` text color each and a DarkUI bridge mapping, let a host such as TombIDE (`ExplorerProblemBadges`)
+set the kind and `PropagateKindToAncestors` and get folder colors without its own walk; the count on folders stays the
+host's. The enum already says it can grow, so this is additive.
+
+Done when a decoration of kind `Error` on a file colors the file row and every ancestor row, and a test of the
+tracker shows `Error` winning over `Warning` and `Dimmed` on a shared ancestor.
+
 ### INTEL-55 - Pin that a document shows its diagnostics when it opens
 **Value 72 · M · testing · Nickelony.CodeKit.LanguageFeatures.Controllers**
 

@@ -313,7 +313,12 @@ the first draft.
   and deletes the one draft, and `ReadAllAsync` returns the URI as the document had it.
   An earlier version named the file for a hash of the URI text as given. `ReadAllAsync` still returns such a draft,
   and a write or a delete of that URI removes it too, so a draft survives the upgrade and then moves to its new name;
-  when both names hold a draft of one document, the read returns only the one under the new name.
+  when both names hold a draft of one document, the read returns only the one under the new name. The store also
+  remembers the earlier-named drafts that its last `ReadAllAsync` found, by the identity key of their document, and a
+  write or a delete removes those of every other spelling of the document too, best-effort: a file that cannot be
+  removed stays until the next write or delete. So a host that restores such a draft under another spelling and writes
+  it, or deletes the draft after a save, leaves no stale draft to come back at the next start. The memory belongs to
+  one store instance, so a host reads the drafts through the store that its synchronizer writes to.
 - **A file that does not parse stays.** `ReadAllAsync` lists the drafts oldest first and the paths it could not read,
   and deletes none of them.
 - **A folder that cannot be listed reports a failure.** An absent folder, and one that vanishes during the read,
