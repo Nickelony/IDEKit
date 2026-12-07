@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -121,7 +122,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			AllowMixedOrientation = true,
 			ShowNavigator = false,
 			Theme = new GenericTheme(),
-			DocumentHeaderTemplate = DocumentTabHeader.CreateHeaderTemplate(HandlePinClick),
+			DocumentHeaderTemplate = DocumentTabHeader.CreateHeaderTemplate(HandlePinClick, (options ?? EditorAvalonDockPresenterOptions.Default).UnpinLabel),
 			Layout = new LayoutRoot(),
 		};
 
@@ -592,6 +593,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		void HandleBoundsChanged(object? source, EventArgs changed) => Request();
 		void HandleSizeChanged(object source, SizeChangedEventArgs changed) => Request();
+
 		// The library cancels the first close of a window and closes it again once the tabs agreed, when the window may be inactive already, so one
 		// close that found the window active is enough. A window that the library took over asks the closer for its tabs one by one, and it skips the
 		// pinned ones, which cannot close by a gesture, so the area of the window closes here as the user who closes a window means.
@@ -601,6 +603,16 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 			if (closing.Cancel)
 				CloseAreaOfPinnedTabs(host);
+		}
+
+		Action? undoFrameClose = null;
+
+		// The close button of the frame of a window is bound to a command that the library disables while a document of the window cannot close, which
+		// a pinned tab never can, so the button gets the command of the presenter, which closes the area of the window.
+		void RouteFrameClose(object? source, RoutedEventArgs loaded)
+		{
+			host.Loaded -= RouteFrameClose;
+			undoFrameClose = RouteFrameCloseButton(host);
 		}
 
 		void HandleClosed(object? source, EventArgs closed)
@@ -633,6 +645,11 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		host.StateChanged += HandleBoundsChanged;
 		host.Closing += HandleClosing;
 
+		if (host.IsLoaded)
+			RouteFrameClose(host, new RoutedEventArgs());
+		else
+			host.Loaded += RouteFrameClose;
+
 		dragging.AddValueChanged(host, HandleDragging);
 
 		IDisposable? attachment = _hooks.AttachWindow?.Invoke(host);
@@ -648,6 +665,9 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			host.StateChanged -= HandleBoundsChanged;
 			host.Closing -= HandleClosing;
 			host.Closed -= HandleClosed;
+			host.Loaded -= RouteFrameClose;
+
+			undoFrameClose?.Invoke();
 
 			dragging.RemoveValueChanged(host, HandleDragging);
 
@@ -666,11 +686,54 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		if (_target.IsApplying || host.Model is not LayoutDocumentFloatingWindow window)
 			return;
 
-		if (window.Descendents().OfType<LayoutDocument>().All(static document => document.CanClose))
+		if (!window.Descendents().OfType<LayoutDocument>().Any(document => _synchronizer.Map.TabOf(document) is { IsPinned: true }))
 			return;
 
 		if (_synchronizer.Map.AreaOf(window) is { } area)
 			_ = ReportFaultAsync(_coalescer.CloseAsync(area));
+	}
+
+	// Gives the close button of the frame of a document window the command that closes the whole area, and answers how to give the button its own command back.
+	private Action? RouteFrameCloseButton(LayoutFloatingWindowControl host)
+	{
+		if (host is not LayoutDocumentFloatingWindowControl documentWindow || FindFrameCloseButton(host, documentWindow.CloseWindowCommand) is not { } button)
+			return null;
+
+		button.SetCurrentValue(ButtonBase.CommandProperty, new FrameCloseCommand(() => CloseAreaOf(documentWindow)));
+
+		return () => button.InvalidateProperty(ButtonBase.CommandProperty);
+	}
+
+	private void CloseAreaOf(LayoutDocumentFloatingWindowControl host)
+	{
+		if (host.Model is LayoutDocumentFloatingWindow window && _synchronizer.Map.AreaOf(window) is { } area)
+			_ = ReportFaultAsync(_coalescer.CloseAsync(area));
+		else
+			host.CloseWindowCommand.Execute(null);
+	}
+
+	private static ButtonBase? FindFrameCloseButton(DependencyObject root, ICommand command)
+	{
+		for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+		{
+			DependencyObject child = VisualTreeHelper.GetChild(root, i);
+
+			if (child is ButtonBase button && ReferenceEquals(button.Command, command))
+				return button;
+
+			if (FindFrameCloseButton(child, command) is { } found)
+				return found;
+		}
+
+		return null;
+	}
+
+	private sealed class FrameCloseCommand(Action close) : ICommand
+	{
+		public event EventHandler? CanExecuteChanged { add { } remove { } }
+
+		public bool CanExecute(object? parameter) => true;
+		public void Execute(object? parameter) => close();
 	}
 
 	// Gives the focus to the content of the tab that the layout names as the active one. It leaves the focus where it stands in the editor area already,

@@ -36,6 +36,7 @@ public sealed class AvalonDockTabIconTests
 		Assert.IsTrue(image.IsVisible);
 		Assert.AreEqual(16.0, image.ActualWidth);
 		Assert.AreEqual(16.0, image.ActualHeight);
+		Assert.IsTrue(image.UseLayoutRounding, "The icon lands on whole device pixels.");
 
 		var title = FindVisual<TextBlock>(HeaderOf(scene, "a")).First(static block => block.Text == "a");
 

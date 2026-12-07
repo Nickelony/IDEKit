@@ -15,13 +15,12 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 /// and builds the header template that reads them.
 /// </summary>
 /// <remarks>
-/// AvalonDock has no pinned, preview or unsaved state of a document. The target sets these properties from the tab
-/// of the layout, and the header template shows the icon of the tab before the title, the title of a preview
-/// tab in italics, a marker behind the title of a tab with unsaved text, and, behind both, the pin of a pinned tab,
-/// which stands in place of the close button and unpins the tab when it is clicked. The target gives a pinned
-/// document a <c>CanClose</c> of <see langword="false"/>, which hides the close button of the library and keeps
-/// its middle click from closing the tab. The icon is the <c>IconSource</c> of the document, which the target sets
-/// from the icon hook.
+/// AvalonDock has no pinned, preview or unsaved state of a document. The target sets these properties from the tab of
+/// the layout, and the header template shows the icon of the tab before the title, the title of a preview tab in
+/// italics, a marker behind the title of a tab with unsaved text, and, behind both, the pin of a pinned tab, which
+/// stands in place of the close button and unpins the tab when it is clicked. The target gives a pinned document a
+/// <c>CanClose</c> of <see langword="false"/>, which hides the close button of the library and keeps its middle click
+/// from closing the tab. The icon is the <c>IconSource</c> of the document, which the target sets from the icon hook.
 /// </remarks>
 internal static class DocumentTabHeader
 {
@@ -60,22 +59,25 @@ internal static class DocumentTabHeader
 	}
 
 	// A template made in code, because the properties are internal and a binding in markup resolves an attached property through a public type.
-	// The pin is a button without the chrome of one, so the click does not start the drag of the tab, and it takes no focus from the editor.
-	internal static DataTemplate CreateHeaderTemplate(Action<DependencyObject> unpin)
+	// The pin is a button, so its press is handled there and never reaches the tab item, which would activate the tab and arm its drag. It takes no focus
+	// from the editor. Its style is explicit, so the implicit button style of the host and of the theme never reaches it.
+	internal static DataTemplate CreateHeaderTemplate(Action<DependencyObject> unpin, string? unpinLabel)
 	{
 		var pin = new FrameworkElementFactory(typeof(Button), PinName);
 
+		pin.SetValue(FrameworkElement.StyleProperty, CreatePinStyle());
 		pin.SetValue(ContentControl.ContentProperty, "\U0001F4CC");
-		pin.SetValue(Control.TemplateProperty, CreatePinTemplate());
-		pin.SetValue(UIElement.FocusableProperty, false);
-		pin.SetValue(FrameworkElement.CursorProperty, Cursors.Hand);
-		pin.SetValue(FrameworkElement.MarginProperty, new Thickness(left: 4, top: 0, right: 0, bottom: 0));
 		pin.SetValue(AutomationProperties.AutomationIdProperty, PinName);
 		pin.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
 		pin.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 
-		pin.SetBinding(Control.ForegroundProperty, TabForeground());
+		if (unpinLabel is not null)
+		{
+			pin.SetValue(FrameworkElement.ToolTipProperty, unpinLabel);
+			pin.SetValue(AutomationProperties.NameProperty, unpinLabel);
+		}
 
+		pin.SetBinding(Control.ForegroundProperty, TabForeground());
 		pin.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((sender, _) => unpin((DependencyObject)sender)));
 
 		var icon = new FrameworkElementFactory(typeof(Image), IconName);
@@ -89,6 +91,8 @@ internal static class DocumentTabHeader
 		icon.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 		icon.SetValue(Image.StretchProperty, Stretch.Uniform);
 		icon.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
+		icon.SetValue(FrameworkElement.UseLayoutRoundingProperty, true);
+		icon.SetValue(RenderOptions.BitmapScalingModeProperty, BitmapScalingMode.HighQuality);
 
 		var title = new FrameworkElementFactory(typeof(TextBlock), "Title");
 
@@ -149,7 +153,21 @@ internal static class DocumentTabHeader
 		};
 	}
 
-	// The template of the pin draws only its glyph, so a theme that styles buttons adds no frame or highlight around it.
+	// The style of the pin is its own: it overrides the default style, so a style that a host or a theme gives every button adds no size, frame or highlight.
+	private static Style CreatePinStyle()
+	{
+		var style = new Style(typeof(Button));
+
+		style.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
+		style.Setters.Add(new Setter(Control.TemplateProperty, CreatePinTemplate()));
+		style.Setters.Add(new Setter(UIElement.FocusableProperty, false));
+		style.Setters.Add(new Setter(FrameworkElement.CursorProperty, Cursors.Hand));
+		style.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(left: 4, top: 0, right: 0, bottom: 0)));
+
+		return style;
+	}
+
+	// The template of the pin draws only its glyph.
 	private static ControlTemplate CreatePinTemplate()
 	{
 		var presenter = new FrameworkElementFactory(typeof(ContentPresenter));

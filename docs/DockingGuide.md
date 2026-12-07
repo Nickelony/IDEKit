@@ -94,7 +94,8 @@ A library asks to close a window with one request for each document in it, or wi
 The question about unsaved text is asynchronous. The adapter cancels each request and hands it to a
 `DockingCloseCoalescer`. The coalescer closes everything that arrived in one dispatcher turn through the
 `EditorTabCloser`: a single window by area, and any other set by tab. The user is asked once for each unsaved
-document, and a `Keep` answer stops the rest.
+document, and a `Keep` answer stops the rest. A window that holds a pinned tab closes whole, the pinned tab
+included, because a pinned tab spares only the close of one tab.
 
 ## A host that docks panes and keeps no documents
 
@@ -164,6 +165,10 @@ window.Content = dock.Root;
   editor keeps its text and its caret.
 - **A document stays in the editor area.** The drop overlays refuse a document dropped on a tool dock or on an
   edge of the whole layout, because the layout owns the editor area.
+- **A pinned tab does not close by accident.** The document of a pinned tab cannot close by a gesture of the
+  library, so its tab has no close button and no middle click. The adapter draws no pin, so the host marks a pinned
+  tab through its title hook and offers Unpin and Close in its menu. `EditorTabCloser.CloseAsync` still closes the
+  tab, and so does the close of its window, which closes the whole area.
 - **A close goes through the closer.** The presenter cancels each close of a document or a window and runs it
   through the `EditorTabCloser`, so the question about unsaved text comes first. A window that a drop emptied
   closes without closing a tab. A window that closes together with its owner closes none of its tabs either. A
@@ -238,15 +243,18 @@ window.Content = dock.Root;
   shows nothing in its place, so a file icon that changes with the state of the tab needs a `Refresh` after the
   change. The Dock adapter has no header of its own and no icon hook.
 - **A pinned tab does not close by accident.** The pin stands in place of the close button, and a click on the
-  pin unpins the tab through `EditorLayout.Unpin`. The document of a pinned tab has `CanClose` set to `false`,
-  so the library shows no close button for it and its middle click does nothing. The `Pin` and `Unpin` of the
-  layout reach the document at once, with no call of `Refresh`. A close that the host asks for still closes the
-  tab: `EditorTabCloser.CloseAsync` closes any tab, pinned or not, so a Close command in the context menu of the
-  host works for a pinned tab. Close All, Close Others and Close to the Right spare it. The close of a window
-  closes its pinned tabs, because the presenter closes the area of a window that holds one. A theme with its own
-  frame for a floating window disables the close button of that frame while the window holds a pinned tab, because
-  AvalonDock ties it to `CanClose`, and the close button of the system still closes the window. The keys, such as
-  Ctrl+W, and the menu stay with the host.
+  pin unpins the tab through `EditorLayout.Unpin`. The pin has an explicit style, so the button style of the host
+  does not resize it, and its tooltip and accessible name are `EditorAvalonDockPresenterOptions.UnpinLabel`. The
+  document of a pinned tab has `CanClose` set to `false`, so the library shows no close button for it and its
+  middle click does nothing. The `Pin` and `Unpin` of the layout reach the document at once, with no call of
+  `Refresh`. A close that the host asks for still closes the tab: `EditorTabCloser.CloseAsync` closes any tab,
+  pinned or not, so a Close command in the context menu of the host works for a pinned tab. Close All, Close
+  Others and Close to the Right spare it. The menu of AvalonDock, which shows while `GetContextMenu` answers
+  `null`, follows the flag: its Close is disabled for a pinned tab, and its Close All and Close All But This spare
+  it. AvalonDock disables the close button of the frame of a floating window while a document of the window cannot
+  close, so the presenter gives that button its own command, which closes the whole area of the window, pinned
+  tabs included, and the close of the window by the system or by Alt+F4 does the same. The keys, such as Ctrl+W,
+  stay with the host.
 - **A close goes through the closer.** The presenter cancels each close of a document and runs it through the
   `EditorTabCloser`. The close command of a floating window closes its documents one at a time in one turn, so
   a `DockingCloseCoalescer` makes them one close, and the user is asked once for each unsaved document.

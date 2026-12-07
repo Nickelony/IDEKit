@@ -52,13 +52,14 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on
-	/// <see cref="EditorAvalonDockPresenter.Refresh"/>, so an icon that changes with the state of the tab, such as a
-	/// document that was saved under a new name, shows after the next <c>Refresh</c>.
+	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on <c>Refresh</c>, so an
+	/// icon that changes with the state of the tab, such as a document that was saved under a new name, shows after the
+	/// next <c>Refresh</c>.
 	/// </para>
 	/// <para>
-	/// The icon belongs to the host, which answers the same instance for the same state. A frozen source, which a
-	/// bitmap that the host loaded once is after <see cref="Freezable.Freeze()"/>, costs the presenter nothing to share.
+	/// Answer the same instance for the same state: a bitmap that the host loads once and freezes is shared by every tab
+	/// at no cost. The header draws the icon at 16 by 16 device-independent pixels, so a host that supports high DPI
+	/// answers a drawing image or a bitmap frame that holds several sizes.
 	/// </para>
 	/// </remarks>
 	public Func<EditorTab, ImageSource?>? GetIcon { get; init; }

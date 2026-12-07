@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -100,6 +102,48 @@ public sealed class AvalonDockPinnedTabTests
 		Assert.IsFalse(IsShown(PinOf(other)));
 		Assert.IsFalse(CloseButtonsShown(pinned), "A pinned tab shows no close button.");
 		Assert.IsTrue(CloseButtonsShown(other), "A tab that is not pinned keeps its close button.");
+	}
+
+	[TestMethod]
+	[DataRow(null, null, null, DisplayName = "default label")]
+	[DataRow("Desepinglar", "Desepinglar", "Desepinglar", DisplayName = "host label")]
+	public async Task ThePin_TakesItsTooltipAndItsNameFromTheOptions(string? label, string? tooltip, string? name)
+	{
+		var options = label is null ? null : new EditorAvalonDockPresenterOptions { UnpinLabel = label };
+
+		await using var scene = new AvalonDockTestHost(options: options);
+
+		EditorTab a = scene.Open("a");
+
+		_ = scene.Open("b");
+
+		scene.Layout.Pin(a);
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		FrameworkElement pin = PinOf(HeaderOf(scene, "a"));
+
+		Assert.AreEqual(tooltip ?? "Unpin", pin.ToolTip);
+		Assert.AreEqual(name ?? "Unpin", AutomationProperties.GetName(pin));
+	}
+
+	[TestMethod]
+	public async Task ANullUnpinLabel_GivesThePinNeitherATooltipNorAName()
+	{
+		await using var scene = new AvalonDockTestHost(options: new EditorAvalonDockPresenterOptions { UnpinLabel = null });
+
+		EditorTab a = scene.Open("a");
+
+		_ = scene.Open("b");
+
+		scene.Layout.Pin(a);
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		FrameworkElement pin = PinOf(HeaderOf(scene, "a"));
+
+		Assert.IsNull(pin.ToolTip);
+		Assert.AreEqual(string.Empty, AutomationProperties.GetName(pin));
 	}
 
 	[TestMethod]
@@ -240,8 +284,158 @@ public sealed class AvalonDockPinnedTabTests
 		Assert.IsEmpty(scene.Windows);
 	}
 
+	[TestMethod]
+	public async Task TheCloseButtonOfTheFrameOfAFloatingWindow_ClosesItsPinnedTabToo()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+		EditorTab c = scene.Open("c", b.Group);
+
+		scene.Layout.Pin(b);
+		AvalonDockTestHost.Settle();
+
+		_ = scene.Layout.Float(b.Group!);
+		AvalonDockTestHost.Settle();
+
+		LayoutDocumentFloatingWindowControl control = Assert.IsInstanceOfType<LayoutDocumentFloatingWindowControl>(
+			Assert.ContainsSingle(scene.Manager.FloatingWindows)
+		);
+
+		control.UpdateLayout();
+		AvalonDockTestHost.Settle();
+		control.UpdateLayout();
+
+		ButtonBase close = FrameCloseButtonOf(control);
+
+		Assert.IsTrue(close.IsVisible, "The frame of a window that holds a pinned tab keeps its close button.");
+		Assert.IsTrue(close.IsEnabled);
+
+		close.Command.Execute(close.CommandParameter);
+		AvalonDockTestHost.Settle();
+		AvalonDockTestHost.Settle();
+
+		Assert.IsFalse(b.IsOpen);
+		Assert.IsFalse(c.IsOpen);
+		Assert.AreEqual("[a]", scene.ShowGroups());
+		Assert.IsEmpty(scene.Windows);
+	}
+
+	[TestMethod]
+	public async Task AnImplicitButtonStyleOfTheHost_DoesNotRestyleThePin()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		var hostStyle = new Style(typeof(Button));
+
+		hostStyle.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, 75.0));
+		hostStyle.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 30.0));
+		hostStyle.Setters.Add(new Setter(FrameworkElement.HeightProperty, 30.0));
+
+		scene.Window.Resources[typeof(Button)] = hostStyle;
+
+		EditorTab a = scene.Open("a");
+
+		_ = scene.Open("b");
+
+		scene.Layout.Pin(a);
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		FrameworkElement pin = PinOf(HeaderOf(scene, "a"));
+
+		Assert.IsLessThan(24.0, pin.ActualHeight, "The pin keeps the height of its glyph.");
+		Assert.IsLessThan(40.0, pin.ActualWidth, "The pin keeps the width of its glyph.");
+	}
+
+	[TestMethod]
+	public async Task APressOnThePin_IsHandledByThePinAndDoesNotSelectTheTab()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		scene.Layout.Pin(a);
+		scene.Layout.Activate(b);
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		FrameworkElement pin = PinOf(HeaderOf(scene, "a"));
+
+		MouseButtonEventArgs press = Raise(pin, Mouse.MouseDownEvent, MouseButton.Left);
+
+		Assert.IsTrue(press.Handled, "The pin handles the press, so the tab item never arms its drag.");
+		Assert.IsFalse(scene.DocumentOf("a").IsSelected);
+		Assert.IsTrue(a.IsPinned, "The press alone does not unpin.");
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreSame(b, scene.Layout.ActiveTab, "The press on the pin does not activate the tab.");
+	}
+
+	[TestMethod]
+	public async Task TheInvokeOfThePin_UnpinsTheTabWithoutActivatingIt()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab a = scene.Open("a");
+		EditorTab b = scene.Open("b");
+
+		scene.Layout.Pin(a);
+		scene.Layout.Activate(b);
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		var pin = Assert.IsInstanceOfType<Button>(PinOf(HeaderOf(scene, "a")));
+
+		((IInvokeProvider)new ButtonAutomationPeer(pin).GetPattern(PatternInterface.Invoke)!).Invoke();
+		AvalonDockTestHost.Settle();
+
+		Assert.IsFalse(a.IsPinned);
+		Assert.AreSame(b, scene.Layout.ActiveTab);
+	}
+
+	[TestMethod]
+	public async Task APinAndAnUnpinOfTheLayout_ReachTheDocumentBeforeTheReconcileRuns()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab a = scene.Open("a");
+
+		_ = scene.Open("b");
+
+		AvalonDockTestHost.Settle();
+
+		scene.Layout.Pin(a);
+
+		Assert.IsFalse(scene.DocumentOf("a").CanClose);
+		Assert.IsTrue((bool)scene.DocumentOf("a").GetValue(DocumentTabHeader.IsPinnedProperty));
+
+		scene.Layout.Unpin(a);
+
+		Assert.IsTrue(scene.DocumentOf("a").CanClose);
+		Assert.IsFalse((bool)scene.DocumentOf("a").GetValue(DocumentTabHeader.IsPinnedProperty));
+	}
+
 	private static LayoutDocumentTabItem HeaderOf(AvalonDockTestHost scene, string name) =>
 		FindVisual<LayoutDocumentTabItem>(scene.Manager).First(candidate => candidate.Model == scene.DocumentOf(name));
+
+	// The close button of the frame is the last button of the window outside its content, in the order of the visual tree.
+	private static ButtonBase FrameCloseButtonOf(DependencyObject window) =>
+		FindVisual<ButtonBase>(window).Where(static button => !InsideContentHost(button) && button.Command is not null).Last();
+
+	private static bool InsideContentHost(DependencyObject element)
+	{
+		for (DependencyObject? current = element; current is not null; current = VisualTreeHelper.GetParent(current))
+		{
+			if (current.GetType().Name == "FloatingWindowContentHost")
+				return true;
+		}
+
+		return false;
+	}
 
 	private static FrameworkElement PinOf(DependencyObject header) =>
 		FindVisual<FrameworkElement>(header).First(static element => AutomationProperties.GetAutomationId(element) == "Pin");
@@ -259,11 +453,13 @@ public sealed class AvalonDockPinnedTabTests
 		Raise(target, Mouse.MouseUpEvent, MouseButton.Middle);
 	}
 
-	private static void Raise(UIElement target, RoutedEvent routedEvent, MouseButton button)
+	private static MouseButtonEventArgs Raise(UIElement target, RoutedEvent routedEvent, MouseButton button)
 	{
 		var args = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, button) { RoutedEvent = routedEvent, Source = target };
 
 		target.RaiseEvent(args);
+
+		return args;
 	}
 
 	private static void Click(FrameworkElement pin)

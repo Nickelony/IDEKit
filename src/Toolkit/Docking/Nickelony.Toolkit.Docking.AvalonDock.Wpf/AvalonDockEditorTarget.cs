@@ -122,8 +122,8 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	}
 
 	/// <summary>
-	/// Gives each document the pin of its tab, which a pin or an unpin of the layout needs because it moves no tab of the arrangement
-	/// and reaches the library through no apply.
+	/// Gives each document the pin of its tab, which a pin or an unpin of the layout needs because it moves no tab of the
+	/// arrangement and reaches the library through no apply.
 	/// </summary>
 	internal static void RefreshPins(IEnumerable<EditorTab> tabs, DockingMap map)
 	{
@@ -472,7 +472,6 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	private static void SetPin(LayoutDocument document, EditorTab tab)
 	{
 		document.CanClose = !tab.IsPinned;
-
 		DocumentTabHeader.SetPinned(document, tab.IsPinned);
 	}
 

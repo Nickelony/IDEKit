@@ -36,4 +36,13 @@ public sealed record EditorAvalonDockPresenterOptions
 	/// </para>
 	/// </remarks>
 	public bool SpanBottomFullWidth { get; init; }
+
+	/// <summary>
+	/// The text that the pin of a pinned tab shows as its tooltip and gives as its accessible name; the default is
+	/// "Unpin", and <see langword="null"/> gives the pin neither.
+	/// </summary>
+	/// <remarks>
+	/// A host that shows another language assigns its own text here.
+	/// </remarks>
+	public string? UnpinLabel { get; init; } = "Unpin";
 }
