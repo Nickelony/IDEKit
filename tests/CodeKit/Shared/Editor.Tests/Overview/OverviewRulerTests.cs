@@ -295,6 +295,38 @@ public sealed class OverviewRulerTests
 	}
 
 	[TestMethod]
+	public void ScrollToPoint_DraggingTheMinimapSliderToTheBottom_ReachesTheEndOfALongDocument()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(5000));
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		TextView textView = editor.TextArea.TextView;
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+		OverviewBand slider = ruler.BuildFrame(RulerHeight).MinimapSlider;
+		double scrollRange = textView.DocumentHeight - ViewportHeightOf(editor);
+		double travel = (RulerHeight - (RulerHeight % MinimapOptions.Default.LineHeight)) - slider.Height;
+
+		Assert.IsLessThan(RulerHeight / 4.0, slider.Height, "The slider is a small part of the minimap window.");
+
+		// The press lands on the slider, one unit below its top.
+		ruler.ScrollToPoint(x: 10.0, y: slider.Top + 1.0, height: RulerHeight, isStart: true);
+		ruler.ScrollToPoint(x: 10.0, y: slider.Top + 1.0 + (travel / 2.0), height: RulerHeight, isStart: false);
+		Settle(editor, hostWindow);
+
+		Assert.AreEqual(scrollRange / 2.0, textView.ScrollOffset.Y, scrollRange * 0.01, "Half the slider travel is half the document.");
+
+		// The render after the first move shifts the minimap window, and the drag goes on from the new frame.
+		ruler.BuildFrame(RulerHeight);
+		ruler.ScrollToPoint(x: 10.0, y: RulerHeight, height: RulerHeight, isStart: false);
+		ruler.EndDrag();
+		Settle(editor, hostWindow);
+
+		Assert.AreEqual(scrollRange, textView.ScrollOffset.Y, 1.0, "The bottom of the minimap is the end of the document.");
+	}
+
+	[TestMethod]
 	public void IsMinimapShown_IsOffByDefaultAndWidensTheRulerWhenSet()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10));

@@ -221,6 +221,9 @@ editor on a click or a drag. The facts that the signatures do not show:
 - **The minimap repaints only what changed.** `MinimapSurface` repaints only the lines that a scroll, an edit
   or a recolor touched. `MinimapOptions` bounds it: a document with more lines than `MaxColoredLines`
   paints in one color and never asks for colors.
+- **A drag of the minimap slider reaches the whole document.** The slider's travel maps to the scroll
+  fraction, and the press keeps the grab offset, so the slider stays under the pointer as the minimap window
+  moves. A press outside the slider scrolls to the line under the pointer, and the drag goes on from there.
 - **A narrow editor shrinks the minimap.** The minimap takes at most a quarter of the width that the editor
   and the ruler share, so it paints fewer columns of each line in a narrow editor group, and it hides when too
   few are left. The ruler follows the resize of the editor and of itself, so a host places it in a column
