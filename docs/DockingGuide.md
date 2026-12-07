@@ -232,6 +232,11 @@ window.Content = dock.Root;
   title of a tab with unsaved text, and a pin behind both for a pinned tab show state that AvalonDock does not
   hold. The layout supplies the pinned and preview state, and `IsDirty` supplies the unsaved marker. Each tab
   item uses the title as its automation name.
+- **A tab may show an icon.** The `GetIcon` hook gives an `ImageSource` for a tab, or `null` for none. The
+  presenter sets it as the `IconSource` of the document each time it applies the layout to the tab and on
+  `Refresh`, and the header shows it at 16 by 16 device-independent pixels before the title. A tab with no icon
+  shows nothing in its place, so a file icon that changes with the state of the tab needs a `Refresh` after the
+  change. The Dock adapter has no header of its own and no icon hook.
 - **A pinned tab does not close by accident.** The pin stands in place of the close button, and a click on the
   pin unpins the tab through `EditorLayout.Unpin`. The document of a pinned tab has `CanClose` set to `false`,
   so the library shows no close button for it and its middle click does nothing. The `Pin` and `Unpin` of the

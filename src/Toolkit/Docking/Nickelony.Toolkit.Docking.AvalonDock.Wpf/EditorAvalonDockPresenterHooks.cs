@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Media;
 using Nickelony.Toolkit.EditorGroups;
 
 namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
@@ -44,6 +45,23 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// <see cref="EditorAvalonDockPresenter.Refresh"/>.
 	/// </remarks>
 	public Func<EditorTab, bool>? IsDirty { get; init; }
+
+	/// <summary>
+	/// Gives the icon of a tab, which the header shows before the title at 16 by 16 device-independent pixels, or
+	/// <see langword="null"/> for a tab that shows none.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on
+	/// <see cref="EditorAvalonDockPresenter.Refresh"/>, so an icon that changes with the state of the tab, such as a
+	/// document that was saved under a new name, shows after the next <c>Refresh</c>.
+	/// </para>
+	/// <para>
+	/// The icon belongs to the host, which answers the same instance for the same state. A frozen source, which a
+	/// bitmap that the host loaded once is after <see cref="Freezable.Freeze()"/>, costs the presenter nothing to share.
+	/// </para>
+	/// </remarks>
+	public Func<EditorTab, ImageSource?>? GetIcon { get; init; }
 
 	/// <summary>
 	/// Gives the context menu of the header of a tab, or <see langword="null"/> for the menu of AvalonDock.

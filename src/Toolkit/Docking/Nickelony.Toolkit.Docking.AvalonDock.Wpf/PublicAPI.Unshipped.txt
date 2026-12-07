@@ -49,6 +49,8 @@ Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetConte
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.EditorAvalonDockPresenterHooks() -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetFocusTarget.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, System.Windows.IInputElement?>?
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetFocusTarget.init -> void
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetIcon.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, System.Windows.Media.ImageSource?>?
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetIcon.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsDirty.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, bool>?
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsDirty.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetTitle.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, string!>!

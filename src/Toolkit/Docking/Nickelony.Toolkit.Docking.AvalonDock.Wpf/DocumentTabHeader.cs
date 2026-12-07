@@ -16,14 +16,19 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 /// </summary>
 /// <remarks>
 /// AvalonDock has no pinned, preview or unsaved state of a document. The target sets these properties from the tab
-/// of the layout, and the header template shows the title of a preview tab in italics, a marker behind the title of a
-/// tab with unsaved text, and, behind both, the pin of a pinned tab, which stands in place of the close button
-/// and unpins the tab when it is clicked. The target gives a pinned document a <c>CanClose</c> of <see langword="false"/>,
-/// which hides the close button of the library and keeps its middle click from closing the tab.
+/// of the layout, and the header template shows the icon of the tab before the title, the title of a preview
+/// tab in italics, a marker behind the title of a tab with unsaved text, and, behind both, the pin of a pinned tab,
+/// which stands in place of the close button and unpins the tab when it is clicked. The target gives a pinned
+/// document a <c>CanClose</c> of <see langword="false"/>, which hides the close button of the library and keeps
+/// its middle click from closing the tab. The icon is the <c>IconSource</c> of the document, which the target sets
+/// from the icon hook.
 /// </remarks>
 internal static class DocumentTabHeader
 {
 	internal const string PinName = "Pin";
+	internal const string IconName = "Icon";
+
+	private const double IconSize = 16;
 
 	internal static readonly DependencyProperty IsPinnedProperty = DependencyProperty.RegisterAttached(
 		name: "IsPinned",
@@ -68,8 +73,22 @@ internal static class DocumentTabHeader
 		pin.SetValue(AutomationProperties.AutomationIdProperty, PinName);
 		pin.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
 		pin.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+
 		pin.SetBinding(Control.ForegroundProperty, TabForeground());
+
 		pin.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((sender, _) => unpin((DependencyObject)sender)));
+
+		var icon = new FrameworkElementFactory(typeof(Image), IconName);
+
+		icon.SetBinding(Image.SourceProperty, new Binding(nameof(LayoutDocument.IconSource)));
+
+		icon.SetValue(AutomationProperties.AutomationIdProperty, IconName);
+		icon.SetValue(FrameworkElement.WidthProperty, IconSize);
+		icon.SetValue(FrameworkElement.HeightProperty, IconSize);
+		icon.SetValue(FrameworkElement.MarginProperty, new Thickness(left: 0, top: 0, right: 4, bottom: 0));
+		icon.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+		icon.SetValue(Image.StretchProperty, Stretch.Uniform);
+		icon.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
 
 		var title = new FrameworkElementFactory(typeof(TextBlock), "Title");
 
@@ -91,11 +110,18 @@ internal static class DocumentTabHeader
 		// The title takes the color that the tab template gives its tab, whatever color the theme of the library gives the item of the header.
 		panel.SetBinding(TextElement.ForegroundProperty, TabForeground());
 
+		panel.AppendChild(icon);
 		panel.AppendChild(title);
 		panel.AppendChild(marker);
 		panel.AppendChild(pin);
 
 		var template = new DataTemplate { VisualTree = panel };
+
+		// A tab with no icon gives up the room of the icon, so a host that answers none loses nothing.
+		var noIcon = new DataTrigger { Binding = new Binding(nameof(LayoutDocument.IconSource)), Value = null };
+
+		noIcon.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Collapsed, IconName));
+		template.Triggers.Add(noIcon);
 
 		template.Triggers.Add(
 			CreateTrigger(source: IsPinnedProperty, targetName: PinName, target: UIElement.VisibilityProperty, value: Visibility.Visible)

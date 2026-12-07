@@ -37,6 +37,7 @@ window.Content = dock.Root;
 
 - **The layout owns the editor area.** A drag, a float, a dock back and a splitter are proposals that become operations of the layout, so the rules of pinned tabs, the preview tab and the order of use keep holding.
 - **A close goes through the closer.** A tab closes through the `EditorTabCloser`, which asks before unsaved text goes, and a floating window closes as one operation.
+- **A tab may show an icon.** The `GetIcon` hook answers an `ImageSource` for a tab, and the header shows it at 16 pixels before the title; `null` shows none, and `Refresh` reads it again.
 - **A pinned tab does not close by accident.** Its header shows the pin in place of the close button, a click on the pin unpins the tab, and the middle click does nothing. A Close command that the host wires, `EditorTabCloser.CloseAsync`, and the close of a window still close it.
 - **The tab strip never reorders the model.** The panel of AvalonDock moves the selected tab of an overflowing strip to the front, so the presenter replaces the template of the pane with one whose strip scrolls instead.
 - **A panel is no tab of the layout.** AvalonDock owns its side, its size, auto-hide and floating, and `CapturePanels` returns the text that AvalonDock writes for them.
