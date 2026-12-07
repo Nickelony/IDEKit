@@ -43,7 +43,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// <item>
 /// <description>
 /// A <see cref="FileName"/> shows the name of the document before the path, so an empty path still shows
-/// where the caret is.
+/// where the caret is, and a <see cref="FileIcon"/> shows an icon before that name.
 /// </description>
 /// </item>
 /// <item>
@@ -116,6 +116,11 @@ public sealed partial class BreadcrumbBar
 
 	private Func<DocumentSymbol, object?>? _iconFactory;
 
+	private object? _fileIcon;
+
+	// The panel that holds the icon and the label of the file segment while there is an icon, so a rebuild can release an icon element.
+	private StackPanel? _fileSegment;
+
 	private string _fileName = string.Empty;
 
 	/// <summary>Creates a bar that shows an empty row.</summary>
@@ -183,6 +188,35 @@ public sealed partial class BreadcrumbBar
 		}
 	}
 
+	/// <summary>
+	/// The icon that the bar shows before the <see cref="FileName"/> label; defaults to <see langword="null"/>, which
+	/// shows no icon.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The value is an element, or an image (an <c>ImageSource</c> in WPF and an <c>IImage</c> in Avalonia) that the bar
+	/// draws at 16 by 16. Any other value shows no icon. The bar shows an icon only with a file name, because the icon
+	/// belongs to the file segment.
+	/// </para>
+	/// <para>
+	/// An element has one parent, so a host that wants another icon assigns another element, and an image may be shared.
+	/// A change builds the segments on show again.
+	/// </para>
+	/// </remarks>
+	public object? FileIcon
+	{
+		get => _fileIcon;
+		set
+		{
+			if (ReferenceEquals(_fileIcon, value))
+				return;
+
+			_fileIcon = value;
+
+			BuildSegments();
+		}
+	}
+
 	/// <summary>The segments on show, from the outermost to the innermost.</summary>
 	public IReadOnlyList<DocumentSymbolPathSegment> Segments { get; private set; } = [];
 
@@ -229,13 +263,16 @@ public sealed partial class BreadcrumbBar
 	private void BuildSegments()
 	{
 		_segmentsPanel.Children.Clear();
+		_fileSegment?.Children.Clear();
+
+		_fileSegment = null;
 
 		bool hasFileName = _fileName.Length > 0;
 
 		// A caret outside every symbol has no path, and a bar that shrank to its padding would move the text view under it, so a bar with nothing
 		// to show keeps one invisible segment that gives the row the height of a row of segments.
 		if (hasFileName)
-			_segmentsPanel.Children.Add(CreateLabel(_fileName));
+			_segmentsPanel.Children.Add(CreateFileSegment());
 		else if (Segments.Count == 0)
 			_segmentsPanel.Children.Add(CreateGap());
 
@@ -258,6 +295,22 @@ public sealed partial class BreadcrumbBar
 		button.Click += (_, _) => OpenList(button, segment);
 
 		return button;
+	}
+
+	// The file segment is the label alone, or the icon and the label side by side, which the label's padding keeps apart.
+	private Element CreateFileSegment()
+	{
+		TextBlock label = CreateLabel(_fileName);
+
+		if (ToIconElement(_fileIcon) is not { } icon)
+			return label;
+
+		_fileSegment = new StackPanel { Orientation = Orientation.Horizontal };
+
+		_fileSegment.Children.Add(icon);
+		_fileSegment.Children.Add(label);
+
+		return _fileSegment;
 	}
 
 	// A label has the height of a segment with a one-line name, because it takes the padding of a segment, and it picks nothing.
@@ -313,10 +366,12 @@ public sealed partial class BreadcrumbBar
 		return panel;
 	}
 
-	// The element of the icon of a symbol, or null when the factory has none. An image is drawn at the size of an icon of a menu.
-	private Element? CreateIcon(DocumentSymbol symbol)
+	private Element? CreateIcon(DocumentSymbol symbol) => ToIconElement(_iconFactory?.Invoke(symbol));
+
+	// The element of an icon, or null when the value is none. An image is drawn at the size of an icon of a menu.
+	private static Element? ToIconElement(object? icon)
 	{
-		return _iconFactory?.Invoke(symbol) switch
+		return icon switch
 		{
 			Element element => element,
 #if AVALONIA
