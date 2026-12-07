@@ -320,7 +320,8 @@ dispatcher's thread, with the failure code of the store, so the host marshals it
 anything. A document that opens clean leaves the draft it already has for the host to restore or delete, and so
 does the close of that document's view.
 
-At the next start, the host lists the drafts and offers them back:
+At the next start, the host lists the drafts and offers them back. It reads them through the store that its
+synchronizer writes to, because that store removes the earlier-named drafts that the read finds:
 
 ```csharp
 var drafts = new DocumentDraftStore(coordinator.Documents, Path.Combine(userDataFolder, "drafts"));

@@ -386,6 +386,91 @@ public sealed class DocumentDraftStoreTests
 		Assert.IsEmpty(Directory.EnumerateFiles(folder));
 	}
 
+	[TestMethod]
+	public async Task WriteAsync_AfterReadAll_LeavesTheEarlierNamedDraftOfAnotherDocument()
+	{
+		using var temp = new TemporaryFolder();
+		string folder = temp.GetFilePath("drafts");
+		var drafts = new DocumentDraftStore(new OptionsReader(), folder);
+
+		DocumentUri first = TestDocumentUris.Of(temp.GetFilePath("first.txt"));
+		DocumentUri second = TestDocumentUris.Of(temp.GetFilePath("second.txt"));
+
+		await WriteEarlierVersionDraftAsync(temp, folder, first, "first typed before the upgrade");
+		await WriteEarlierVersionDraftAsync(temp, folder, second, "second typed before the upgrade");
+
+		Assert.HasCount(2, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+
+		await WriteDraftFileAsync(drafts, first, "first typed after the upgrade", TestContext.CancellationToken);
+
+		Assert.IsFalse(File.Exists(Path.Combine(folder, LegacyFileName(first))));
+		Assert.IsTrue(File.Exists(Path.Combine(folder, LegacyFileName(second))));
+
+		await drafts.DeleteAsync(first, TestContext.CancellationToken);
+
+		DocumentDraft remaining = (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts.Single();
+
+		Assert.AreEqual("second typed before the upgrade", remaining.Content);
+	}
+
+	[TestMethod]
+	public async Task WriteAsync_AfterReadAll_LeavesAFileUnderTheCurrentNameOfAnotherPolicy()
+	{
+		using var temp = new TemporaryFolder();
+		string folder = temp.GetFilePath("drafts");
+		var caseInsensitive = new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive } };
+		var caseSensitive = new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive } };
+
+		// The upper spelling is all upper case, so its key under the case-sensitive policy is the folded key of the lower one.
+		string root = Path.GetPathRoot(temp.Path) ?? Path.DirectorySeparatorChar.ToString();
+		DocumentUri lower = TestDocumentUris.Of(Path.Combine(root, "S", "foo.lua"));
+		DocumentUri upper = TestDocumentUris.Of(Path.Combine(root, "S", "FOO.LUA"));
+
+		// A run under the case-insensitive policy names the draft of the lower spelling for the folded key.
+		await WriteDraftFileAsync(new DocumentDraftStore(new OptionsReader(caseInsensitive), folder), lower, "typed under the other policy", TestContext.CancellationToken);
+
+		var drafts = new DocumentDraftStore(new OptionsReader(caseSensitive), folder);
+
+		await drafts.ReadAllAsync(TestContext.CancellationToken);
+
+		// The upper spelling, a document of its own now, writes under the name that the file already has.
+		await WriteDraftFileAsync(drafts, upper, "typed in this run", TestContext.CancellationToken);
+		await WriteDraftFileAsync(drafts, lower, "typed in this run too", TestContext.CancellationToken);
+
+		Assert.HasCount(2, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+		Assert.HasCount(2, Directory.EnumerateFiles(folder).ToList());
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public async Task DeleteAsync_AnEarlierNamedDraftThatCannotBeRemoved_IsRetriedByTheNextDelete()
+	{
+		using var temp = new TemporaryFolder();
+		string folder = temp.GetFilePath("drafts");
+		var caseInsensitive = new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive } };
+		var drafts = new DocumentDraftStore(new OptionsReader(caseInsensitive), folder);
+
+		DocumentUri earlier = TestDocumentUris.Of(temp.GetFilePath("NOTES.TXT"));
+		DocumentUri other = TestDocumentUris.Of(temp.GetFilePath("notes.txt"));
+		string earlierPath = Path.Combine(folder, LegacyFileName(earlier));
+
+		await WriteEarlierVersionDraftAsync(temp, folder, earlier, "typed before the upgrade");
+
+		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
+
+		using (new FileStream(earlierPath, FileMode.Open, FileAccess.Read, FileShare.None))
+		{
+			DocumentDraftResult blocked = await drafts.DeleteAsync(other, TestContext.CancellationToken);
+
+			Assert.AreEqual(DocumentDraftOutcome.Deleted, blocked.Outcome);
+			Assert.IsTrue(File.Exists(earlierPath));
+		}
+
+		await drafts.DeleteAsync(other, TestContext.CancellationToken);
+
+		Assert.IsFalse(File.Exists(earlierPath));
+	}
+
 	// Writes the draft the way an earlier version named it: for a hash of the URI text as given.
 	private async Task WriteEarlierVersionDraftAsync(TemporaryFolder temp, string folder, DocumentUri uri, string text)
 	{
