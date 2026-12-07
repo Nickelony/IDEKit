@@ -25,7 +25,10 @@ public sealed class CommandPlacement
 	/// <summary>The menu path, whose names a slash separates, or the name of the toolbar.</summary>
 	public string Container { get; }
 
-	/// <summary>Whether a separator comes before the command, unless it is the first one of its container.</summary>
+	/// <summary>
+	/// Whether a separator comes before the command, unless it is the first one of its container. When it is the first item of
+	/// a submenu, at any depth, the separator comes before the outermost submenu that it opens, unless that submenu is first.
+	/// </summary>
 	public bool BeginsGroup { get; }
 
 	/// <summary>

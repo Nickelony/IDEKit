@@ -572,12 +572,13 @@ public sealed class CommandDescriptor
 	/// <summary>Returns a copy of the descriptor that a menu lists.</summary>
 	/// <param name="menu">
 	/// The menu that lists the command, as a path of plain-text names separated by <c>/</c>,
-	/// such as <c>File</c> or <c>File/Recent</c>. The menus appear in the order the catalog first names them.
+	/// such as <c>File</c> or <c>File/Recent</c>. A menu stands by the lowest <paramref name="order"/> of the commands it holds, and in
+	/// the order the catalog first names it for the same order.
 	/// </param>
 	/// <param name="beginsGroup">
 	/// Whether a separator comes before the command, unless the command is the first one of its menu. When the command is the
-	/// first of a submenu, the separator comes before the submenu in its parent instead, unless the submenu is the first
-	/// item there.
+	/// first item of a submenu, at any depth, the separator comes before the outermost submenu that it opens, unless that
+	/// submenu is the first item of its parent.
 	/// </param>
 	/// <param name="order">
 	/// Where the menu puts the command among its items, lowest first, apart from the order of a toolbar; defaults to <c>0</c>.

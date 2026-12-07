@@ -225,6 +225,54 @@ public sealed class CommandSurfaceTests
 	}
 
 	[TestMethod]
+	public void Menus_AGroupBeginClimbsThroughTheFirstItemsOfNestedSubmenus_AndShowsAtTheFirstLevelWhereTheItemIsNotFirst()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("d", "D").WithMenuPlacement("File/Sub/Deep", beginsGroup: true),
+			TestSurfaceCatalogs.Action("p", "P").WithMenuPlacement("File/Sub"),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+		IReadOnlyList<SurfaceEntry> file = surface.Menus.Single().Entries;
+
+		// Deep is first in Sub, and Sub is not first in File, so the one separator comes before Sub and none doubles it inside.
+		Assert.AreSequenceEqual(["a", "-", "File/Sub>"], Describe(file));
+
+		var sub = (SurfaceMenu)file[2];
+
+		Assert.AreSequenceEqual(["File/Sub/Deep>", "p"], Describe(sub.Entries));
+		Assert.AreSequenceEqual(["d"], Describe(((SurfaceMenu)sub.Entries[0]).Entries));
+	}
+
+	[TestMethod]
+	public void Menus_AGroupBeginStopsWhereTheItemIsNotFirst_AndDoesNotReachTheParentOfThatSubmenu()
+	{
+		CommandCatalog catalog = new([
+			TestSurfaceCatalogs.Action("a", "A").WithMenuPlacement("File"),
+			TestSurfaceCatalogs.Action("x", "X").WithMenuPlacement("File/Sub"),
+			TestSurfaceCatalogs.Action("d", "D").WithMenuPlacement("File/Sub/Mid/Deep", beginsGroup: true),
+			TestSurfaceCatalogs.Action("m", "M").WithMenuPlacement("File/Sub/Mid"),
+		]);
+
+		using var surface = new CommandSurface(new CommandRunner(catalog));
+		IReadOnlyList<SurfaceEntry> file = surface.Menus.Single().Entries;
+
+		// D begins a group and is first in Deep, which is first in Mid, so Mid begins one. Mid is not first in Sub, so the separator
+		// stands before Mid inside Sub, and Sub, which opens with X, begins no group in File.
+		Assert.AreSequenceEqual(["a", "File/Sub>"], Describe(file));
+
+		var sub = (SurfaceMenu)file[1];
+
+		Assert.AreSequenceEqual(["x", "-", "File/Sub/Mid>"], Describe(sub.Entries));
+
+		var mid = (SurfaceMenu)sub.Entries[2];
+
+		Assert.AreSequenceEqual(["File/Sub/Mid/Deep>", "m"], Describe(mid.Entries));
+		Assert.AreSequenceEqual(["d"], Describe(((SurfaceMenu)mid.Entries[0]).Entries));
+	}
+
+	[TestMethod]
 	public void Menus_ASeparatorOfACommandComesWhereTheCommandLands_UnlessItLandsFirst()
 	{
 		CommandCatalog catalog = new([

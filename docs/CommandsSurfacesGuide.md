@@ -169,8 +169,8 @@ Console.WriteLine(item.IsChecked); // True
 - **Placement names a menu path or a toolbar.** `WithMenuPlacement("View/Text")` lists the command in the
   `Text` submenu of the `View` menu, and `beginsGroup` puts a separator before it unless it is the first
   entry.
-- **The order follows the catalog, unless a placement sets an order.** Menus, submenus and toolbars appear in the
-  order the catalog first names them, and a command with no placement is in none of them.
+- **The order follows the catalog, unless a placement sets an order.** Toolbars appear in the order the catalog first
+  names them, and so do menus and submenus whose commands set no order; a command with no placement is in none of them.
 - **A menu and a toolbar each have an order.** `WithMenuPlacement("File", order: -1)` puts the command before the items
   of its menu that set none, which have the order `0`, and a higher order puts it after them. `WithToolbarPlacement`
   takes the same `order` for a toolbar. The two are separate, so a command that both list is placed in the menu by its
@@ -179,11 +179,12 @@ Console.WriteLine(item.IsChecked); // True
   nothing. A separator that `beginsGroup` asks for comes before its command wherever the command lands, unless the
   command lands first.
 - **A submenu stands by the lowest order it holds.** It takes the lowest order of its commands at any depth, and a tie
-  keeps the place of the first command that the catalog names for it, so the top-level menus follow the same rule.
-- **A submenu can begin a group.** When the first command of a submenu, after its own sort, has `beginsGroup`, a
-  separator comes before the submenu in its parent, unless the submenu is the first item there. The command itself
-  gets no separator inside, because it is first, and the rule goes one level up only: a nested submenu that opens
-  the submenu leaves its separator to that submenu. A separator before a top-level menu has no place in the menu bar.
+  keeps the place of the first command that the catalog names for it. The top-level menus follow the same rule.
+- **A submenu can begin a group.** When the first item of a submenu, after its own sort, begins a group, a separator
+  comes before the submenu in its parent, unless the submenu is the first item there. The first item is a command with
+  `beginsGroup`, or a nested submenu that begins a group by the same rule, so the separator climbs through a chain of
+  first items and shows once, at the nearest level where the item is not first. An item that is first gets no separator
+  of its own, so it never doubles. A separator before a top-level menu has no place in the menu bar, so it is dropped.
 - **A command that needs arguments cannot be placed.** A menu item sends none, so `WithMenuPlacement` and
   `WithToolbarPlacement` refuse it; a preset of it is placed instead.
 - **The title stays plain text.** `WithAccessKey` names one letter or digit of it, and the surface marks its first

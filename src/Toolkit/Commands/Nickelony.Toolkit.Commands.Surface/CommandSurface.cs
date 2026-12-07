@@ -523,9 +523,9 @@ public sealed class CommandSurface : IDisposable
 		internal override int Order => _items.Min(item => item.Order);
 		internal override int Sequence => _items.Min(item => item.Sequence);
 
-		// The separator comes before a submenu whose first command asks for one, and only that command: a nested submenu that begins a
-		// group has its separator in this one, and it does not travel further up.
-		internal override bool BeginsGroup => Arrange().FirstOrDefault() is PlacedEntry { BeginsGroup: true };
+		// A submenu begins a group when its first item does, so the separator climbs through a chain of first items and lands once, where
+		// the item is not first.
+		internal override bool BeginsGroup => Arrange().First().BeginsGroup;
 
 		internal MenuNode GetOrAddSubmenu(string submenuPath, string submenuName)
 		{
