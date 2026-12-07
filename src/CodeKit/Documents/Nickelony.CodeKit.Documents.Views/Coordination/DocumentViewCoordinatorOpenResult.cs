@@ -136,11 +136,13 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// <see cref="DocumentViewCoordinatorOpenResult.Failure"/> carries the detail.
 	/// </summary>
 	/// <remarks>
-	/// Only <see cref="IDocumentViewCoordinator.OpenWithViewAsync"/> produces this outcome:
-	/// <see cref="IDocumentViewCoordinator.OpenAsync"/> lets an unexpected store exception fault its task,
-	/// and missing options are argument errors that throw instead. A document that this call loaded and that a close,
-	/// a delete or a move removed between the store open and the attach leaves the view unopened and unregistered,
-	/// and a new open of the path loads the document again.
+	/// <see cref="IDocumentViewCoordinator.OpenWithViewAsync"/>,
+	/// <see cref="IDocumentViewCoordinator.CreateUntitledWithViewAsync"/>, and
+	/// <see cref="IDocumentViewCoordinator.AttachViewAsync"/> produce this outcome,
+	/// and <see cref="IDocumentViewCoordinator.OpenAsync"/> never does: it lets an unexpected store
+	/// exception fault its task, and missing options are argument errors that throw instead. A document that this call
+	/// loaded and that a close, a delete or a move removed between the store open and the attach leaves the view
+	/// unopened and unregistered, and a new open of the path loads the document again.
 	/// </remarks>
 	OpenFailed = 10,
 
