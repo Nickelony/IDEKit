@@ -24,8 +24,9 @@ public enum JsonSettingsSaveOutcome
 
 	/// <summary>The write failed, so the file is as it was and the store keeps the old document.</summary>
 	/// <remarks>
-	/// A write whose final replace raised an error that does not say whether it took effect ends as
-	/// <see cref="PublishStateUnknown"/> instead.
+	/// A write whose final replace raised an error of unknown effect ends as <see cref="Failed"/> when the store reads the
+	/// file back and finds the old bytes; only a file that cannot be read back, or that holds neither document, ends as
+	/// <see cref="PublishStateUnknown"/>.
 	/// </remarks>
 	Failed = 4,
 
@@ -51,13 +52,14 @@ public enum JsonSettingsSaveOutcome
 	Merged = 6,
 
 	/// <summary>
-	/// The final replace of the file raised an error that does not say whether it took effect, so the file holds the new
-	/// document or the old one; the store keeps the old document.
+	/// The final replace of the file raised an error that does not say whether it took effect, and the store read the
+	/// file back and could not tell which document it holds; the store keeps the old document.
 	/// </summary>
 	/// <remarks>
-	/// The next save ends as <see cref="Conflict"/> when the file did change, and reloads it. A host that must know now
-	/// calls <see cref="JsonSettingsStore{T}.Reload"/>, which reads what the file holds, and a host that only retries
-	/// saves again after it. <see cref="JsonSettingsSaveResult.Exception"/> names the error, as
+	/// The read-back failed or another writer replaced the file, because a file that holds the new bytes ends the save as
+	/// <see cref="Saved"/> (or <see cref="Merged"/>), and a file that holds the old bytes ends it as <see cref="Failed"/>.
+	/// The next save ends as <see cref="Conflict"/> when the file did change, and reloads it.
+	/// <see cref="JsonSettingsSaveResult.Exception"/> names the error, as
 	/// <see cref="AtomicWriteOutcome.PublishStateUnknown"/> describes it.
 	/// </remarks>
 	PublishStateUnknown = 7,

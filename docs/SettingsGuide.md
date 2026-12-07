@@ -117,11 +117,15 @@ canceled token leaves the old file and the old `Current`. The outcome is `Saved`
   JSON value `null` or, for a document that carries a version or merges on a conflict, to no JSON object, and
   `JsonException` or `NotSupportedException` from the serializer, the exceptions `Update` lists.
 
-- **`Failed` says the file is as it was.** The write ended before the final replace took effect, so the host may save
+- **`Failed` says the file is as it was.** The write ended before the final replace took effect, or the final replace
+  raised an error of unknown effect and the store read the file back and found the old bytes, so the host may save
   again.
-- **`PublishStateUnknown` says the file may hold the new document.** The final replace raised an error that does not
-  say whether it took effect. The store keeps the old document, and the next save ends as `Conflict` and reloads the
-  file when it did change. A host that must know now calls `Reload`, which reads what the file holds.
+- **`PublishStateUnknown` says the store could not tell what the file holds.** The final replace raised an error that
+  does not say whether it took effect, and the store read the file back at once: a file that holds the new bytes ends
+  the save as `Saved` (or `Merged`), and a file that holds the old bytes ends it as `Failed`. Only a file that cannot be
+  read back, or that holds neither, ends as `PublishStateUnknown`. The store keeps the old document, and the next save
+  ends as `Conflict` and reloads the file when it did change. A host does not reload and compare to learn what the file
+  holds.
 - **The set of outcomes can grow**, so a host that switches over them keeps a default branch.
 
 A hand edit made after the store last read or wrote the file is never overwritten. The store remembers a hash of the

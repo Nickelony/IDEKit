@@ -667,7 +667,23 @@ public sealed class JsonSettingsStore<T>
 				return await ReloadAfterConflictAsync(cancellationToken).ConfigureAwait(false);
 
 			case AtomicWriteOutcome.PublishStateUnknown:
-				return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.PublishStateUnknown, Exception: written.Exception));
+				switch (await ReadBackAsync(content, replacedHash: expectedHash).ConfigureAwait(false))
+				{
+					case ReadBackOutcome.HoldsNewBytes:
+						lock (_stateLock)
+						{
+							_current = held;
+							_fileHash = HashOf(content);
+						}
+
+						return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Saved));
+
+					case ReadBackOutcome.HoldsReplacedBytes:
+						return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Failed, Exception: written.Exception));
+
+					default:
+						return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.PublishStateUnknown, Exception: written.Exception));
+				}
 
 			default:
 				return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Failed, Exception: written.Exception));
@@ -748,9 +764,26 @@ public sealed class JsonSettingsStore<T>
 					return await ReloadAfterConflictAsync(cancellationToken).ConfigureAwait(false);
 
 				case AtomicWriteOutcome.PublishStateUnknown:
-					return new SaveCoreResult(
-						new JsonSettingsSaveResult(JsonSettingsSaveOutcome.PublishStateUnknown, Exception: written.Exception)
-					);
+					switch (await ReadBackAsync(content, replacedHash: fileHash).ConfigureAwait(false))
+					{
+						case ReadBackOutcome.HoldsNewBytes:
+							return CommitMerge(
+								held,
+								saved,
+								mergedDocument,
+								issues: decoding.Issues,
+								content,
+								tookFromFile: !string.Equals(fileHash, knownHash, StringComparison.Ordinal)
+							);
+
+						case ReadBackOutcome.HoldsReplacedBytes:
+							return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Failed, Exception: written.Exception));
+
+						default:
+							return new SaveCoreResult(
+								new JsonSettingsSaveResult(JsonSettingsSaveOutcome.PublishStateUnknown, Exception: written.Exception)
+							);
+					}
 
 				default:
 					return new SaveCoreResult(new JsonSettingsSaveResult(JsonSettingsSaveOutcome.Failed, Exception: written.Exception));
@@ -833,6 +866,30 @@ public sealed class JsonSettingsStore<T>
 		catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
 		{
 			return expectedHash is null;
+		}
+	}
+
+	// Learns what a write whose final replace raised an error of unknown effect left in the file. The write is over, so the read ignores any token:
+	// the answer must not depend on a cancel that arrives late. A file that cannot be read, or that holds neither document, stays unknown.
+	private async Task<ReadBackOutcome> ReadBackAsync(byte[] content, string? replacedHash)
+	{
+		try
+		{
+			byte[] bytes = await ReadFileAsync(CancellationToken.None).ConfigureAwait(false);
+			string hash = HashOf(bytes);
+
+			if (string.Equals(hash, HashOf(content), StringComparison.Ordinal))
+				return ReadBackOutcome.HoldsNewBytes;
+
+			return string.Equals(hash, replacedHash, StringComparison.Ordinal) ? ReadBackOutcome.HoldsReplacedBytes : ReadBackOutcome.Unknown;
+		}
+		catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+		{
+			return replacedHash is null ? ReadBackOutcome.HoldsReplacedBytes : ReadBackOutcome.Unknown;
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
+		{
+			return ReadBackOutcome.Unknown;
 		}
 	}
 
@@ -997,6 +1054,14 @@ public sealed class JsonSettingsStore<T>
 
 	private T CreateNormalizedDefaults() =>
 		Normalize(_createDefaults() ?? throw new InvalidOperationException("The function that creates the defaults returned null."));
+
+	// What the file holds after a write whose final replace raised an error of unknown effect.
+	private enum ReadBackOutcome
+	{
+		Unknown,
+		HoldsNewBytes,
+		HoldsReplacedBytes,
+	}
 
 	private sealed record SaveCoreResult(JsonSettingsSaveResult Result, JsonSettingsLoadResult<T>? Reload = null);
 
