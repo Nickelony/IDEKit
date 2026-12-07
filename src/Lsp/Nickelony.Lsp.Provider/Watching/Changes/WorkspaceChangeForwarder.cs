@@ -31,7 +31,7 @@ namespace Nickelony.Lsp.Provider;
 /// </item>
 /// <item>
 /// <description>
-/// With an overflow hook, the buffer holds at most <see cref="DefaultMaxBufferedPaths"/> distinct paths. Past the limit
+/// With an overflow hook, the buffer holds at most <see cref="DefaultMaxBufferedPaths"/> entries. Past the limit
 /// it hands every buffered change to the hook and empties, so a prolonged outage costs one rescan of the roots
 /// that own the paths instead of a buffer that grows with every changed path.
 /// </description>
@@ -40,7 +40,7 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed class WorkspaceChangeForwarder : IDisposable
 {
-	/// <summary>The number of distinct buffered paths past which the buffer collapses into the overflow hook.</summary>
+	/// <summary>The number of buffered entries past which the buffer collapses into the overflow hook.</summary>
 	internal const int DefaultMaxBufferedPaths = 10_000;
 
 	// Forwarding prerequisites.

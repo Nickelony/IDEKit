@@ -127,8 +127,8 @@ public sealed class NavigationHistory
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// While a step is pending, the place becomes the starting point
-	/// and nothing is recorded. Otherwise, a place within <see cref="NavigationHistoryOptions.MergeLineDistance"/>
-	/// lines of the one the caret is at replaces it, and any other place puts the previous one on the back list
+	/// and nothing is recorded. Otherwise, a place less than <see cref="NavigationHistoryOptions.MergeLineDistance"/>
+	/// lines from the one the caret is at replaces it, and any other place puts the previous one on the back list
 	/// and empties the forward list. The first place the history sees is the starting point.
 	/// </remarks>
 	public void Observe(NavigationLocation location, ITextSnapshot snapshot)
@@ -162,7 +162,7 @@ public sealed class NavigationHistory
 	/// <param name="snapshot">The text of the document after the edit.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// An edit within <see cref="NavigationHistoryOptions.MergeLineDistance"/> lines of the last
+	/// An edit less than <see cref="NavigationHistoryOptions.MergeLineDistance"/> lines from the last
 	/// edit place replaces it, and any other edit is a new edit place. Recording an edit moves the edit cursor
 	/// past the newest place, so <see cref="BeginPreviousEdit"/> starts from the latest edit again.
 	/// </remarks>

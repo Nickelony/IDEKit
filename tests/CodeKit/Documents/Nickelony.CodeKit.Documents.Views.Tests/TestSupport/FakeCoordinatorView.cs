@@ -169,6 +169,12 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 
 	public bool ThrowOnOpen { get; set; }
 
+	/// <summary>
+	/// Builds the exception the view throws while opening, after <see cref="ThrowOnOpen"/> is checked,
+	/// so a test pins how each kind of exception, such as a cancellation the view chose on its own, maps to a result.
+	/// </summary>
+	public Func<Exception>? OpenFault { get; set; }
+
 	public bool ThrowOnClose { get; set; }
 
 	/// <summary>
@@ -220,6 +226,9 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	{
 		if (ThrowOnOpen)
 			throw new InvalidOperationException("The view cannot attach.");
+
+		if (OpenFault is not null)
+			throw OpenFault();
 
 		OpenCount++;
 		ReceivedSnapshotInDispatch = fixture.IsInsideDispatch;

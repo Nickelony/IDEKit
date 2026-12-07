@@ -30,7 +30,8 @@ public enum DocumentAutosaveSkipKind
 	Untitled = 1,
 
 	/// <summary>
-	/// A view of the document holds edits it did not publish, or a conflict, so the text to write is not the store's.
+	/// A view of the document holds edits it did not publish, a conflict, or a failed synchronization, so the store
+	/// may not hold the text the user sees.
 	/// </summary>
 	/// <remarks>
 	/// Also the kind of a save that a view blocked before it reached the store. The host reads the views of the document

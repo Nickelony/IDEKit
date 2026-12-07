@@ -63,5 +63,9 @@ public sealed class ChatTranscriptLabelsTests
 		Assert.ThrowsExactly<ArgumentException>(() => new ChatTranscriptLabels { Stop = " " });
 		Assert.ThrowsExactly<ArgumentNullException>(() => new ChatTranscriptLabels { Approve = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => new ChatTranscriptLabels { ToolCallStates = null! });
+
+		Assert.ThrowsExactly<ArgumentException>(
+			() => new ChatTranscriptLabels { ToolCallStates = new Dictionary<ChatToolCallState, string> { [ChatToolCallState.Running] = " " } }
+		);
 	}
 }

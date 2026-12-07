@@ -144,7 +144,8 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 			FilesChanged?.Invoke(this, EventArgs.Empty);
 
 			// The helper skips a deleted file, which has no content to reload, and the coordinator drops a path the store does not track.
-			// The coordinator observes the pass, so a fault reaches the hook that the hooks set, and the task completes without faulting.
+			// The coordinator observes a pass that this call starts, so its fault reaches the hook that the hooks set, and the task completes
+			// without faulting.
 			_lastPass = _reloads.StartOrJoinObservedPassAsync(new FileChangeBatch(relevant), _lifetime.Token);
 		}
 

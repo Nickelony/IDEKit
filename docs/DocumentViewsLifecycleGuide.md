@@ -317,8 +317,8 @@ that policy. The open and detach paths go to the `ViewAttacher`, and the publica
 - **`DestroyOperationRunner`** runs the operations that destroy the document behind a view. It checks the views
   before the store changes anything and reports `Blocked` when a view would lose state, or, for a close, when
   any view is attached.
-- **`RecoverOperationRunner`** runs the recovery operations. It blocks only on pending edits and conflicts, and
-  its refresh retries a failed synchronization.
+- **`RecoverOperationRunner`** runs the recovery operations. It blocks on pending edits, conflicts, and a state
+  probe that throws, not on a prior synchronization failure, and its refresh retries a failed synchronization.
 - **`FollowOperationRunner`** runs the operations that no view state blocks, so the views follow the store.
 - **`PublicationRunner`** applies the edit that a view publishes without blocking the view, and runs the
   publication that a host asks for. It tracks the applies in flight, so that a publication completes only

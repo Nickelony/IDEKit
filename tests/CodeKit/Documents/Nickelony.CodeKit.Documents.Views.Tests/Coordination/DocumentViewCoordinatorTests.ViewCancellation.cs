@@ -37,6 +37,57 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task OpenWithViewAsync_WhenTheViewEndsItsOpenWithACancellationOfItsOwn_ReportsOpenFailedAndLeavesNothingTracked()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		var cancellation = new OperationCanceledException();
+		var timingOut = new FakeCoordinatorView(fixture, "timing-out") { OpenFault = () => cancellation };
+
+		DocumentViewCoordinatorOpenResult result = await fixture.Coordinator.OpenWithViewAsync(
+			filePath: fixture.DocumentPath,
+			view: timingOut,
+			options: s_openOptions,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		// Neither the token of the caller nor the lifetime of the coordinator is canceled, so the view chose to end the call.
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.OpenFailed, result.Outcome);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.OpenFailed, result.Failure!.Code);
+		Assert.AreSame(cancellation, result.Failure.Exception);
+		Assert.AreEqual(1, timingOut.CloseCount);
+		Assert.IsEmpty(fixture.Store.GetSnapshots());
+	}
+
+	[TestMethod]
+	public async Task OpenWithViewAsync_WhenTheCallerCancelsWhileTheViewEndsItsOpenWithACancellation_ReportsCanceled()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		using var cancellation = new CancellationTokenSource();
+
+		var canceling = new FakeCoordinatorView(fixture, "canceling")
+		{
+			OpenFault = () =>
+			{
+				cancellation.Cancel();
+				return new OperationCanceledException(cancellation.Token);
+			},
+		};
+
+		DocumentViewCoordinatorOpenResult result = await fixture.Coordinator.OpenWithViewAsync(
+			filePath: fixture.DocumentPath,
+			view: canceling,
+			options: s_openOptions,
+			cancellationToken: cancellation.Token
+		);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Canceled, result.Outcome);
+		Assert.IsNull(result.Failure);
+		Assert.IsEmpty(fixture.Store.GetSnapshots());
+	}
+
+	[TestMethod]
 	public async Task StopAsync_WhileAViewOpens_CancelsTheTokenOfTheOpenSoTheStopCompletes()
 	{
 		await using var fixture = new CoordinatorTestHost();
@@ -57,7 +108,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.IsTrue(view.TokenOf(Open).IsCancellationRequested);
 		Assert.IsFalse(fixture.Coordinator.IsViewAttached(view));
 
-		await EndAsync(open);
+		// Only the lifetime of the coordinator is canceled, not the token of the caller, so the stop alone makes this a Canceled result.
+		DocumentViewCoordinatorOpenResult result = await open.WaitAsync(s_viewTimeout);
+
+		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Canceled, result.Outcome);
+		Assert.IsNull(result.Failure);
+		Assert.AreEqual(1, view.CloseCount);
 	}
 
 	[TestMethod]
@@ -104,18 +160,5 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(1, view.CloseCount);
 		Assert.IsTrue(view.TokenOf(Close).IsCancellationRequested);
-	}
-
-	// An attach that the stop interrupted ends with its result or with the cancellation, whichever the interleaving gives.
-	private static async Task EndAsync(Task<DocumentViewCoordinatorOpenResult> open)
-	{
-		try
-		{
-			await open.WaitAsync(s_viewTimeout);
-		}
-		catch (OperationCanceledException)
-		{
-			// The stop canceled the open of the view.
-		}
 	}
 }

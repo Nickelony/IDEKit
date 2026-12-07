@@ -282,8 +282,8 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	}
 
 	/// <summary>
-	/// Stops following the layout and the library, and gives the manager back the tab menu that it held
-	/// before the host's first answer.
+	/// Stops following the layout and the library, and drops the menu of the host's last answer, so the manager shows
+	/// the tab menu its own source gives: a local menu, a binding, a resource reference, a style or the theme.
 	/// </summary>
 	public void Dispose()
 	{

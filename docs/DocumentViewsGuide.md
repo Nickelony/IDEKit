@@ -398,9 +398,9 @@ Operations that destroy the document behind a view consult attached view state f
   so typing cannot land between the check and the leases. A blocked delete releases the leases again.
 - That action reads the views again, so a view that detached since the delete started is neither leased nor
   checked.
-- The recovery operations (save, reload, and conflict resolution) block only on pending edits and conflicts.
-  They deliberately ignore a prior synchronization failure, so they can be retried, and their post-operation
-  refresh retries the failed synchronization.
+- The recovery operations (save, reload, and conflict resolution) block on pending edits, conflicts, and a state
+  probe that throws. They deliberately ignore a prior synchronization failure, so they can be retried, and their
+  post-operation refresh retries the failed synchronization.
 - Operations that only change the document identity or path (rename, save-as, and folder rename) never block
   on view state. They cannot lose view edits, and the identity change is acknowledged afterwards. A view
   update failure is reported as `Unsynchronized`.

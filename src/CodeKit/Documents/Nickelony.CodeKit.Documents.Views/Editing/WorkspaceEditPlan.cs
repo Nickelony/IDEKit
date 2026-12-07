@@ -10,8 +10,9 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// </summary>
 /// <remarks>
 /// A plan with <see cref="Issues"/> names edits that cannot be applied as asked.
-/// <see cref="WorkspaceEditApplier"/> plans an edit as a whole, so it applies none of the <see cref="Targets"/>
-/// when <see cref="Succeeded"/> is <see langword="false"/>.
+/// <see cref="WorkspaceEditApplier"/> plans each run of text edits as a whole and applies none of the run's
+/// targets when the run has an issue. The plan of an edit with file operations covers every run that was planned,
+/// so its <see cref="Targets"/> can include the targets of the runs before a refused one, which stay applied.
 /// </remarks>
 public sealed class WorkspaceEditPlan
 {

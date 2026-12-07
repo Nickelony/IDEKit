@@ -34,7 +34,7 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
   file that was there, or none. Files extracted before the failure stay.
 - **`Overwrite = false` keeps a file that is there** and counts the entry as skipped, and `PathPrefixToTrim` and
   `ShouldExtract` pick and rename entries before the path check. An entry whose path is empty after the trim, such as
-  the folder of the prefix, is skipped.
+  the folder of the prefix, is skipped and counts as processed, not in `FilesSkipped`.
 - **The progress is one report per entry.** `ArchiveExtractionProgress` carries the number processed, the total and the path of
   the entry, skipped entries included. `ArchiveExtractionResult` counts the files written and skipped and the folders
   created, which are the folders that did not exist before, for folder entries and for the parents of files, so a run

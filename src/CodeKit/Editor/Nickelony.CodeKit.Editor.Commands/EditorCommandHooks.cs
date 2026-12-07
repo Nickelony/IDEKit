@@ -12,9 +12,12 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <remarks>
 /// Only <see cref="OpenDocumentAsync"/> is required. Each other hook adds the command that needs it, and the factory
 /// leaves the command out when the host gives none, so a host offers what its editor can answer. Every hook runs
-/// on the thread of the editors, and only for a file inside
+/// on the thread of the editors. A hook that takes a document runs only for a file inside
 /// <see cref="EditorCommandOptions.WorkspaceRootFolderPaths"/> or a document of a scheme that
-/// <see cref="EditorCommandOptions.AdditionalDocumentSchemes"/> lists.
+/// <see cref="EditorCommandOptions.AdditionalDocumentSchemes"/> lists, and the commands drop the answers of
+/// <see cref="GetWorkspaceDiagnosticsAsync"/> and <see cref="GetWorkspaceSymbolProviders"/> outside them.
+/// <see cref="TryRunCommandAsync"/> takes an id and no document, so the folders do not bound the editor that the
+/// host's command acts on.
 /// </remarks>
 public sealed class EditorCommandHooks
 {

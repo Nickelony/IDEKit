@@ -182,7 +182,7 @@ internal sealed class ViewAttacher
 		}
 		catch (Exception exception)
 		{
-			return MapOpenFailure(exception);
+			return MapOpenFailure(exception, cancellationToken);
 		}
 
 		try
@@ -205,7 +205,7 @@ internal sealed class ViewAttacher
 		}
 		catch (Exception exception)
 		{
-			return MapOpenFailure(exception);
+			return MapOpenFailure(exception, cancellationToken);
 		}
 	}
 
@@ -221,13 +221,15 @@ internal sealed class ViewAttacher
 		exception is ObjectDisposedException || (preserveArgumentError && exception is ArgumentException);
 
 	/// <summary>
-	/// Maps an open failure that does not propagate to a result:
-	/// cancellation is reported as <see cref="DocumentViewCoordinatorOpenOutcome.Canceled"/>, and any other failure
-	/// becomes an <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/> result.
+	/// Maps an open failure that does not propagate
+	/// to a result: a cancellation while the token of the call is canceled, that is, the token of the caller
+	/// or the lifetime of the coordinator, is reported as <see cref="DocumentViewCoordinatorOpenOutcome.Canceled"/>,
+	/// and any other failure, including a cancellation the view chose
+	/// on its own, becomes an <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/> result.
 	/// </summary>
-	private static DocumentViewCoordinatorOpenResult MapOpenFailure(Exception exception)
+	private DocumentViewCoordinatorOpenResult MapOpenFailure(Exception exception, CancellationToken cancellationToken)
 	{
-		return exception is OperationCanceledException
+		return exception is OperationCanceledException && (cancellationToken.IsCancellationRequested || _dispatch.Lifetime.IsCancellationRequested)
 			? new DocumentViewCoordinatorOpenResult(DocumentViewCoordinatorOpenOutcome.Canceled, null)
 			: new DocumentViewCoordinatorOpenResult(
 				DocumentViewCoordinatorOpenOutcome.OpenFailed,

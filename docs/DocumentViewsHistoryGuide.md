@@ -13,7 +13,7 @@ typing, a replacement from the store and a command sit in one order.
 
 ```csharp
 var histories = new DocumentHistoryTracker(coordinator);
-UndoHistory explorer = histories.Tracker.CreateHistory("explorer");
+UndoHistory explorer = histories.UndoTracker.CreateHistory("explorer");
 
 // Once the view is attached to its document:
 var recorder = new EditorUndoRecorder(view, histories);
@@ -193,11 +193,12 @@ FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooks
 `Nickelony.CodeKit.Documents.Views.Avalonia` shows a session in a [diff
 view](EditorProblemsAndDiffGuide.md#diff-view): the text before the change on the original side and the text
 after it on the modified side, with the stage icon of a hunk accepting it and the revert icon rejecting it. A
-host that closes its window when the user decided everything listens to `Resolved`.
+host that closes its window when the user decided everything listens to `Resolved`, which the panel raises once when
+the review turns resolved, whatever settled the last hunk.
 
 The panel follows every change of the session, so a decision made through an inline presenter or a command
-shows in the panel too. A click on a hunk of texts that the session has left behind decides nothing and shows
-the review again.
+shows in the panel too and counts for `Resolved` as a decision of the panel does. A click on a hunk of texts that
+the session has left behind decides nothing and shows the review again.
 
 The panel is a lookless control, so its default template names the parts `PART_AcceptAll`, `PART_RejectAll`,
 `PART_Restore`, `PART_Previous`, `PART_Next`, `PART_DocumentList` and `PART_DiffHost`, and `StatusText` and
@@ -314,10 +315,10 @@ Keep one synchronizer for the life of the coordinator. It knows the drafts it wr
 second one leaves a draft of the first behind when the text returns to the saved text, and the next start
 restores it.
 
-A draft that could not be written or deleted raises `DraftFailed` on a thread of the pool, with the failure
-code of the store, so the host marshals it to its UI thread before it shows anything. A document that opens
-clean leaves the draft it already has for the host to restore or delete, and so does the close of that
-document's view.
+A draft that could not be written or deleted raises `DraftFailed` on any thread, such as a thread of the pool or the
+dispatcher's thread, with the failure code of the store, so the host marshals it to its UI thread before it shows
+anything. A document that opens clean leaves the draft it already has for the host to restore or delete, and so
+does the close of that document's view.
 
 At the next start, the host lists the drafts and offers them back:
 

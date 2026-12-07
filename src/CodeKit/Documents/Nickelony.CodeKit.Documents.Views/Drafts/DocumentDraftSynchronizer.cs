@@ -91,15 +91,20 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 			Arm(snapshot.DocumentUri, _writeDelay, deletion: DraftDeletionPolicy.Always);
 	}
 
-	/// <summary>Raised on a thread of the pool after a draft could not be written or deleted.</summary>
+	/// <summary>
+	/// Raised after a draft could not be written or deleted, on any thread, such as a thread of the pool
+	/// or the dispatcher's thread.
+	/// </summary>
 	public event EventHandler<DraftFailedEventArgs>? DraftFailed;
 
 	/// <summary>Brings every draft in line with its document now, without waiting for the quiet period.</summary>
 	/// <param name="cancellationToken">A token that can cancel the flush.</param>
 	/// <returns>
-	/// A task that completes when each document with a pending write
-	/// has had its draft written or deleted, and each other attached document with unsaved changes, including the edits
-	/// its views hold back, has had its draft written.
+	/// A task that completes when each document with a pending write has had its draft written or deleted,
+	/// and each other attached document with unsaved changes has had its draft written from the text
+	/// the store holds after its views published. When a view blocks the publication, with a conflict, a failed publish
+	/// or a failed synchronization, the draft holds the store's text from before the publication, without the edits
+	/// any view of the document published or held back during it.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> was canceled before every draft was written or deleted.

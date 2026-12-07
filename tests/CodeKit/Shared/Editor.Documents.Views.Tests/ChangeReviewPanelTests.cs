@@ -252,6 +252,80 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	[TestMethod]
+	public void Resolved_ADecisionMadeOutsideThePanel_IsRaisedOnceWhenTheReviewTurnsResolved()
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+		int resolved = 0;
+
+		panel.Resolved += (_, _) => resolved++;
+
+		host.Session.AcceptHunkAsync(TestDocumentUris.Of(host.First), host.Session.Documents[0].Diff.Hunks[0]).GetAwaiter().GetResult();
+
+		Assert.AreEqual(0, resolved, "Hunks are still pending.");
+
+		host.Session.AcceptAllAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, resolved, "The decision of the session settled the last hunk.");
+		Assert.Contains("No change is left", panel.StatusText);
+
+		host.Session.AcceptAllAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, resolved, "A resolved review raises nothing again.");
+
+		host.Session.RestoreAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, resolved, "A restore makes hunks pending again.");
+
+		host.Session.RejectAllAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual(2, resolved, "The review turned resolved again.");
+	}
+
+	[TestMethod]
+	public void Resolved_ADecisionThroughThePanel_IsRaisedOncePerReview()
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		var panel = new ChangeReviewPanel { Session = host.Session };
+		int resolved = 0;
+
+		panel.Resolved += (_, _) => resolved++;
+
+		panel.AcceptAllAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, resolved);
+
+		panel.AcceptAllAsync().GetAwaiter().GetResult();
+		panel.RefreshAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual(1, resolved, "The review stayed resolved.");
+
+		panel.RestoreAsync().GetAwaiter().GetResult();
+		panel.RejectAllAsync().GetAwaiter().GetResult();
+
+		Assert.AreEqual(2, resolved, "The review turned resolved again after a restore.");
+	}
+
+	[TestMethod]
+	public void Resolved_ASessionThatIsResolvedWhenAssigned_RaisesNothing()
+	{
+		using var host = ReviewHost.Create(TestContext.CancellationToken);
+
+		host.Session.AcceptAllAsync().GetAwaiter().GetResult();
+
+		int resolved = 0;
+		var panel = new ChangeReviewPanel();
+
+		panel.Resolved += (_, _) => resolved++;
+
+		panel.Session = host.Session;
+
+		Assert.AreEqual(0, resolved);
+	}
+
+	[TestMethod]
 	public void UndoAccepted_IsEnabledWhereADocumentDiffersFromItsOriginalText_AndNotOnceARefreshTookTheTypedTextAsTheOriginal()
 	{
 		using var host = ReviewHost.Create(TestContext.CancellationToken);

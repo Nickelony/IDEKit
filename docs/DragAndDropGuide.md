@@ -96,9 +96,10 @@ whose policy supplies the items, and a target whose request carries the pointer 
   target.
 - **A refusal shows a fixed text, never the message of an exception.** A policy whose `Decide` or deferred answer
   throws refuses the drop with `DragOptions.CheckFailedText`, and the exception goes to `ReportFault`. A `DropAsync`
-  that throws ends the drop as `TransferOutcome.Failed`, with the exception and its message in the result, and goes to
-  `ReportFault` too. The other texts of a refusal and the label of a drag of several items are options of
-  `DragOptions` too, so a host translates them.
+  that throws an exception other than `OperationCanceledException` ends the drop as `TransferOutcome.Failed`, with the
+  exception and its message in the result, and goes to `ReportFault` too; an `OperationCanceledException` ends it as
+  `TransferOutcome.Canceled` and is not reported. The other texts of a refusal and the label of a drag of several items
+  are options of `DragOptions` too, so a host translates them.
 
 ## Policies
 

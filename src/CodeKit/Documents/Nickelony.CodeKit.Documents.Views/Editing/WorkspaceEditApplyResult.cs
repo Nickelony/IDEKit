@@ -14,13 +14,14 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// that a host reads to say what changed and why the apply ended.
 /// </remarks>
 /// <param name="Plan">
-/// The plan of the edit; when it did not succeed, no document changed. An apply canceled before it planned carries
-/// a plan with no target and no issue.
+/// The plan of the edit, with the targets and issues of every run of text edits that was planned.
+/// When it did not succeed, an edit of text alone changed no document, and an edit with file operations kept the steps
+/// before the refused run. An apply canceled before it planned carries a plan with no target and no issue.
 /// </param>
 /// <param name="Replacement">
-/// The per-document result of the replacements, or <see langword="null"/> when the plan did not succeed
-/// or the confirmation refused the edit. A canceled apply reports <see cref="DocumentReplacementOutcome.Canceled"/>
-/// when no document changed.
+/// The per-document result of the replacements, or <see langword="null"/> when the confirmation refused the edit,
+/// or when the plan did not succeed and no run of text edits was replaced before the refused one. A canceled apply
+/// reports <see cref="DocumentReplacementOutcome.Canceled"/> when no document changed.
 /// </param>
 /// <param name="ViewSynchronization">
 /// The view synchronization of each document the coordinator replaced or its views blocked, keyed by document URI:

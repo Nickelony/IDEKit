@@ -142,6 +142,38 @@ public sealed class SampleWorkspaceStateTests
 	}
 
 	[TestMethod]
+	public async Task AnAutosave_StoresTheMovedBookmarksUnderTheSameFile()
+	{
+		using var directory = new TemporaryFolder("sample-");
+
+		var files = new SampleFiles(directory.Path);
+
+		File.WriteAllText(files.SettingsPath, """{ "autosaveOnFocusLoss": true }""");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Session.LineStatus.ToggleBookmark(pane.Editor.Document.GetLineByNumber(3).Offset);
+				pane.Editor.Document.Insert(0, "-- header\n");
+
+				Assert.AreSequenceEqual([3], [.. StoredBookmarks(workbench, workbench.Files.LuaPath)]);
+
+				workbench.Autosave.HandleFocusLost();
+
+				await SampleTestHost.WaitUntilAsync(() => !pane.View.IsDirty, "The focus loss did not save the file.");
+				await SampleTestHost.WaitUntilAsync(
+					() => StoredBookmarks(workbench, workbench.Files.LuaPath).SequenceEqual([4]),
+					"The autosave did not store the moved bookmark."
+				);
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task OpeningATab_WritesNothingToTheBookmarkStore()
 	{
 		using var directory = new TemporaryFolder("sample-");

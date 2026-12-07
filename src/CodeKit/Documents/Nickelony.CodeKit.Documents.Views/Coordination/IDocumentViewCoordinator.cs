@@ -57,9 +57,12 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 
 	/// <summary>The newest snapshot of each document that has at least one attached view.</summary>
 	/// <remarks>
-	/// A host that mirrors the documents subscribes to <see cref="AttachedDocumentChanged"/> first
-	/// and then reads this list, so a document that opens in between is not missed. A snapshot can repeat a change
-	/// that the event raises later, which carries a newer version.
+	/// A host that mirrors
+	/// the documents subscribes to <see cref="AttachedDocumentChanged"/> first and then reads this list, so a document
+	/// that opens in between is not missed. A snapshot can already hold a change that the event raises later,
+	/// with the same version or an older one, so the host skips an <see cref="AttachedDocumentChangeKind.Opened"/>
+	/// change of a document it holds and a <see cref="AttachedDocumentChangeKind.ContentChanged"/>
+	/// or <see cref="AttachedDocumentChangeKind.Renamed"/> change that is not newer than the text it holds.
 	/// </remarks>
 	IReadOnlyList<DocumentSnapshot> AttachedDocuments { get; }
 

@@ -297,7 +297,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// Every tracked
 	/// descendant is validated against the tracked stamp before the move and rebased onto the destination afterwards.
 	/// When the source folder does not exist and at least one tracked descendant is below it, none of which has a file,
-	/// the documents are retargeted without a move, as a file rename of an unsaved document
+	/// the documents are retargeted without a move, as a file rename of a document that has no file
 	/// is, and anything at the destination reports <see cref="DocumentFolderRenameOutcome.DestinationExists"/>.
 	/// While the move runs, the source and destination subtrees are reserved,
 	/// as the

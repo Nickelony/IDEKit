@@ -36,8 +36,8 @@ Console.WriteLine(answer.Text);
 ## Remarks
 
 - The host drives the transcript. `AddMessage`, `BeginAnswer`, `Append`, `Complete`, `Fail` and `Cancel` change it,
-  and `MessagesChanged` says what changed. A view raises `CancelRequested` and `ToolCallDecided`, and the host
-  answers them.
+  and `MessagesChanged` says what changed. A view calls `RequestCancel`, `Approve` and `Deny`, and the host answers
+  the `CancelRequested` and `ToolCallDecided` events that the transcript raises for them.
 - A message that is not streaming takes no more chunks, so the host stops its stream before it cancels the message,
   and `Clear` throws while a message streams.
 - `StreamedMarkdown` splits the streamed text into blocks, so a view renders a closed block once and only the last

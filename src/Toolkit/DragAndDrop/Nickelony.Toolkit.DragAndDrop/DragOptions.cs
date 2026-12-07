@@ -105,8 +105,9 @@ public sealed record DragOptions
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// An <see cref="IDropPolicy.DropAsync"/> that throws ends the drop as <see cref="TransferOutcome.Failed"/>,
-	/// and the result carries the exception and its message.
+	/// An <see cref="IDropPolicy.DropAsync"/> that throws an exception other than <see cref="OperationCanceledException"/>
+	/// ends the drop as <see cref="TransferOutcome.Failed"/>, and the result carries the exception and its message; an
+	/// <see cref="OperationCanceledException"/> ends it as <see cref="TransferOutcome.Canceled"/>.
 	/// </remarks>
 	public string CheckFailedText
 	{
