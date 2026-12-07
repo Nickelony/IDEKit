@@ -73,7 +73,7 @@ public sealed record MinimapOptions
 	/// defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// The shapes come from one atlas that is built once and tinted with the color of each token, so the setting costs
+	/// The shapes come from one table that is built once and tinted with the color of each token, so the setting costs
 	/// no more than the blocks do per painted character. A minimap that renders characters is twice as wide for the same
 	/// <see cref="MaxColumns"/> and takes four pixel rows for each line, at scale one.
 	/// </remarks>
