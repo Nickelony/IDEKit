@@ -592,6 +592,7 @@ public sealed class BreadcrumbBarTests
 
 		Assert.AreSame(icon, file.Children[0]);
 		Assert.AreEqual("main.lua", ((TextBlock)file.Children[1]).Text);
+		Assert.AreEqual(4.0, file.Margin.Left, "The icon starts where the icon of a symbol segment does, after the padding of its button.");
 		Assert.HasCount(2, bar.SegmentsPanel.Children.OfType<Button>());
 		Assert.HasCount(2, bar.SegmentsPanel.Children.OfType<ShapePath>(), "The two separators.");
 

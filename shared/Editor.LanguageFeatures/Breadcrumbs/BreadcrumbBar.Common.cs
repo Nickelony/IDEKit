@@ -297,7 +297,8 @@ public sealed partial class BreadcrumbBar
 		return button;
 	}
 
-	// The file segment is the label alone, or the icon and the label side by side, which the label's padding keeps apart.
+	// The file segment is the label alone, or the icon and the label side by side. The label's padding keeps them apart, and the margin
+	// puts the icon where the icon of a symbol segment starts, after the padding of the button.
 	private Element CreateFileSegment()
 	{
 		TextBlock label = CreateLabel(_fileName);
@@ -305,7 +306,7 @@ public sealed partial class BreadcrumbBar
 		if (ToIconElement(_fileIcon) is not { } icon)
 			return label;
 
-		_fileSegment = new StackPanel { Orientation = Orientation.Horizontal };
+		_fileSegment = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(left: 4, top: 0, right: 0, bottom: 0) };
 
 		_fileSegment.Children.Add(icon);
 		_fileSegment.Children.Add(label);
