@@ -22,6 +22,13 @@ public sealed class MinimapOptionsTests
 	}
 
 	[TestMethod]
+	public void Side_IsRightByDefault_AndAnUndefinedSideThrows()
+	{
+		Assert.AreEqual(MinimapSideMode.Right, MinimapOptions.Default.Side);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new MinimapOptions { Side = (MinimapSideMode)7 });
+	}
+
+	[TestMethod]
 	public void Visibility_AnUndefinedMode_Throws() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new MinimapOptions { Visibility = (MinimapVisibilityMode)7 });
 }

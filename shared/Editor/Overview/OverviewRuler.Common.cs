@@ -41,7 +41,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 /// <description>
 /// The host places the ruler in a column beside the editor, because neither engine has a margin collection
 /// to the right of the text. The ruler is as wide as its content: a narrow strip of marks, and the minimap in front
-/// of it when <see cref="IsMinimapShown"/> is set, which it is not by default.
+/// of it when <see cref="IsMinimapShown"/> is set, which it is not by default. <see cref="MinimapOptions.Side"/> names the
+/// side of the text where the host places the ruler, and the minimap is next to the text on either.
 /// </description>
 /// </item>
 /// <item>
@@ -544,6 +545,8 @@ public partial class OverviewRuler
 
 		internal double StripLeft { get; set; }
 
+		internal double MinimapLeft { get; set; }
+
 		internal double MinimapWidth { get; set; }
 
 		internal OverviewBand MinimapSlider { get; set; }
@@ -657,7 +660,14 @@ public partial class OverviewRuler
 
 	internal RulerFrame BuildFrame(double height)
 	{
-		var frame = new RulerFrame { StripLeft = MinimapVisible ? _minimapWidth : 0.0, ShowsMinimap = MinimapVisible };
+		bool isLeft = _minimapOptions.Side is MinimapSideMode.Left;
+
+		var frame = new RulerFrame
+		{
+			StripLeft = MinimapVisible && !isLeft ? _minimapWidth : 0.0,
+			MinimapLeft = MinimapVisible && isLeft ? StripWidth : 0.0,
+			ShowsMinimap = MinimapVisible,
+		};
 
 		TextView textView = TextView;
 		TextDocument? document = textView.Document;
@@ -993,7 +1003,7 @@ public partial class OverviewRuler
 
 		double offset;
 
-		if (MinimapVisible && (x < _minimapWidth || _dragGrabOffset is not null))
+		if (MinimapVisible && (IsOverMinimap(x) || _dragGrabOffset is not null))
 		{
 			offset = GetMinimapScrollOffset(textView.Document, y, height, isStart);
 		}
@@ -1046,6 +1056,14 @@ public partial class OverviewRuler
 			_dragGrabOffset = slides && scrollRange > 0.0 ? y - (offset / scrollRange * travel) : 0.0;
 
 		return offset;
+	}
+
+	// The minimap is at the left edge of a ruler on the right of the text, and after the strip of a ruler on its left.
+	private bool IsOverMinimap(double x)
+	{
+		double left = _minimapOptions.Side is MinimapSideMode.Left ? StripWidth : 0.0;
+
+		return x >= left && x < left + _minimapWidth;
 	}
 
 	internal void EndDrag() => _dragGrabOffset = null;

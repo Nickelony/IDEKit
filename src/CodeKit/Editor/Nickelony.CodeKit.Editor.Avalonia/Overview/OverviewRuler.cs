@@ -111,14 +111,18 @@ public sealed partial class OverviewRuler : Control
 			CopyRows(_bitmap, rows.FirstRow, rows.RowCount);
 
 		// A narrow editor shows the first columns of each line, so the picture is cropped and never squeezed.
-		var rectangle = new Rect(x: 0.0, y: 0.0, width: Math.Min(frame.MinimapWidth, _surface.Width), height: _surface.Height);
+		double width = Math.Min(frame.MinimapWidth, _surface.Width);
 
-		context.DrawImage(_bitmap, rectangle, rectangle);
+		context.DrawImage(
+			_bitmap,
+			sourceRect: new Rect(x: 0.0, y: 0.0, width, height: _surface.Height),
+			destRect: new Rect(x: frame.MinimapLeft, y: 0.0, width, height: _surface.Height)
+		);
 
 		context.DrawRectangle(
 			ViewportBrush,
 			null,
-			new Rect(x: 0.0, y: frame.MinimapSlider.Top, width: frame.MinimapWidth, height: frame.MinimapSlider.Height)
+			new Rect(x: frame.MinimapLeft, y: frame.MinimapSlider.Top, width: frame.MinimapWidth, height: frame.MinimapSlider.Height)
 		);
 	}
 

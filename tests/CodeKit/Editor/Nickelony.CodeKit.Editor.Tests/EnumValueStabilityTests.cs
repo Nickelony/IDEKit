@@ -54,8 +54,11 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void MinimapVisibilityModeValues_AreStable() =>
+	public void MinimapModeValues_AreStable()
+	{
 		AssertPinnedValues((MinimapVisibilityMode.Automatic, 0), (MinimapVisibilityMode.Always, 1));
+		AssertPinnedValues((MinimapSideMode.Right, 0), (MinimapSideMode.Left, 1));
+	}
 
 	[TestMethod]
 	public void CharacterMarkKindValues_AreStable() =>

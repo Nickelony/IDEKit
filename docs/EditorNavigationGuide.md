@@ -223,6 +223,10 @@ editor on a click or a drag. The facts that the signatures do not show:
   printable ASCII characters, so it depends on no editor font and no theme; the minimap tints it with the color of the
   token, and a character outside ASCII paints as a number sign. A minimap with shapes is twice as wide for the same
   `MaxColumns` and takes four pixel rows for each line, whatever `LineHeight` says.
+- **`MinimapOptions.Side` names the side of the text where the host places the ruler.** The ruler is one control in
+  one column, so it cannot put the minimap on one side of the text and the strip of marks on the other. With `Right`
+  (the default) the minimap is at the left edge of the ruler and the strip at its right edge; with `Left` the strip is
+  at the left edge and the minimap beside it, so the minimap is next to the text either way.
 - **The minimap repaints only what changed.** `MinimapSurface` repaints only the lines that a scroll, an edit
   or a recolor touched. `MinimapOptions` bounds it: a document with more lines than `MaxColoredLines`
   paints in one color and never asks for colors.

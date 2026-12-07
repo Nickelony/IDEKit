@@ -1052,8 +1052,13 @@ Nickelony.CodeKit.Editor.Overview.MinimapOptions.PlainColor.get -> Nickelony.Too
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.PlainColor.init -> void
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.RenderCharacters.get -> bool
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.RenderCharacters.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.Side.get -> Nickelony.CodeKit.Editor.Overview.MinimapSideMode
+Nickelony.CodeKit.Editor.Overview.MinimapOptions.Side.init -> void
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.Visibility.get -> Nickelony.CodeKit.Editor.Overview.MinimapVisibilityMode
 Nickelony.CodeKit.Editor.Overview.MinimapOptions.Visibility.init -> void
+Nickelony.CodeKit.Editor.Overview.MinimapSideMode
+Nickelony.CodeKit.Editor.Overview.MinimapSideMode.Left = 1 -> Nickelony.CodeKit.Editor.Overview.MinimapSideMode
+Nickelony.CodeKit.Editor.Overview.MinimapSideMode.Right = 0 -> Nickelony.CodeKit.Editor.Overview.MinimapSideMode
 Nickelony.CodeKit.Editor.Overview.MinimapSurface
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.FirstLineIndex.get -> int
 Nickelony.CodeKit.Editor.Overview.MinimapSurface.Height.get -> int
