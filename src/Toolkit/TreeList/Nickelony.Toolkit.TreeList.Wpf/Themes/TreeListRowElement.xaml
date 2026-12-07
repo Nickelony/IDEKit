@@ -13,6 +13,7 @@
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBorderBrush}" Color="Transparent" />
 	<Thickness x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBorderThickness}">1</Thickness>
 	<FontStyle x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementReadOnlyFontStyle}">Italic</FontStyle>
+	<PathGeometry x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementExpanderGeometry}" Figures="M 0,0 L 4,3 L 0,6" />
 
 	<Style TargetType="{x:Type local:TreeListRowElement}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackground}}" />
@@ -42,13 +43,20 @@
 							/>
 							<StackPanel Orientation="Horizontal">
 								<Border x:Name="PART_Indent" />
-								<TextBlock
-									x:Name="PART_Expander"
-									VerticalAlignment="Center"
-									Style="{x:Null}"
-									Foreground="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementMutedForeground}}"
-									TextAlignment="Center"
-								/>
+								<Border x:Name="PART_Expander" VerticalAlignment="Center">
+									<Path
+										x:Name="PART_ExpanderGlyph"
+										HorizontalAlignment="Center"
+										VerticalAlignment="Center"
+										Data="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementExpanderGeometry}}"
+										RenderTransformOrigin="0.5,0.5"
+										Stroke="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementMutedForeground}}"
+										StrokeEndLineCap="Round"
+										StrokeLineJoin="Round"
+										StrokeStartLineCap="Round"
+										StrokeThickness="1.4"
+									/>
+								</Border>
 								<ContentPresenter x:Name="PART_Icon" VerticalAlignment="Center">
 									<ContentPresenter.Resources>
 										<DataTemplate DataType="{x:Type sys:String}">
@@ -119,8 +127,8 @@
 								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}}"
 							/>
 							<Setter
-								TargetName="PART_Expander"
-								Property="Foreground"
+								TargetName="PART_ExpanderGlyph"
+								Property="Stroke"
 								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundSelected}}"
 							/>
 						</MultiTrigger>

@@ -295,13 +295,20 @@ shared source, so both answer the same way. The view is a lookless control that 
   Light, Dark and high-contrast themes. The [theming guide](ThemingGuide.md) says what a host includes, how it selects a
   variant and how it overrides a key of `TreeListResourceKeys`. `RowHeight` and `IndentWidth` are properties of the view,
   and a host restyles the rows with a style or a template of `TreeListRowElement`. `TreeListRowElementExpanderFontSize`
-  sizes the triangle that expands a row, which always takes the font size of the list, as the rows do, until a host sets
-  the key, so a style that sets the font of `TreeListRowElement` alone does not change the triangle.
+  sizes the place of the chevron that expands a row, which always takes the font size of the list, as the rows do, until
+  a host sets the key, so a style that sets the font of `TreeListRowElement` alone does not change the place.
   The list resolves the size when it refreshes, and it refreshes when the key or its `FontSize` changes, whether the key
-  comes from the list, an ancestor or the application, and whether the size is its own or inherited. Its place
-  of 16 grows to that size so that a larger triangle is not clipped (the hit area, the drop line and the rename box
+  comes from the list, an ancestor or the application, and whether the size is its own or inherited. The place
+  of 16 grows to that size so that a larger chevron is not clipped (the hit area, the drop line and the rename box
   move with it), and a host that marks rows read-only without wanting them slanted sets
   `TreeListRowElementReadOnlyFontStyle` to normal.
+- **The expander is one stroked chevron.** `TreeListRowElementExpanderGeometry` is the geometry of the chevron, a `Geometry`
+  (a `StreamGeometry` or a `PathGeometry` in the default theme): it points right, is 4 wide and 6 tall, and an expanded row
+  turns it a quarter around its middle so that it points down. The row draws it as a `Path` named `PART_ExpanderGlyph`
+  inside the place `PART_Expander`, stroked 1.4 wide with round caps and joins in the muted foreground of the row
+  (`TreeListRowElementMutedForeground`, or the selected foreground while the selection is active), and centered in the
+  place. A host that maps the key to its own chevron, as the DarkUI themes map it to their `ChevronRight`, gets the same
+  colors and the same turn. A row that cannot expand shows no chevron and keeps its place.
 - **A row shows no hover until a host sets its key.** `TreeListRowElementBackgroundHover` is a brush that the row paints
   over its background while the pointer is over it and it is not selected. It defaults to transparent, so the list looks as
   it did before the key existed, and a host that wants the hover sets a translucent brush in either engine.

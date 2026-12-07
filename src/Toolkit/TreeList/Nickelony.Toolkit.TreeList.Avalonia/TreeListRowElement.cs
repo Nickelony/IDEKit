@@ -109,7 +109,8 @@ public sealed partial class TreeListRowElement : TemplatedControl
 
 		AttachParts(
 			indent: e.NameScope.Find<Border>(IndentPartName),
-			expander: e.NameScope.Find<TextBlock>(ExpanderPartName),
+			expander: e.NameScope.Find<Border>(ExpanderPartName),
+			expanderGlyph: e.NameScope.Find<ChevronPath>(ExpanderGlyphPartName),
 			icon: e.NameScope.Find<ContentPresenter>(IconPartName),
 			label: e.NameScope.Find<StackPanel>(LabelPartName),
 			badge: e.NameScope.Find<TextBlock>(BadgePartName)

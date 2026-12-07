@@ -12,12 +12,11 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// <param name="IndentWidth">The indent of each level.</param>
 /// <param name="Width">The width of a row, which is the width of the list less its scroll bar.</param>
 /// <param name="ExpanderWidth">
-/// The width of the place of the triangle that expands a row, which grows with the font size of the triangle
-/// and is never less than the width of a triangle at the default size.
+/// The width of the place of the chevron that expands a row, which grows with the size of the chevron
+/// and is never less than the width of a chevron at the default size.
 /// </param>
 /// <param name="ExpanderFontSize">
-/// The font size of the triangle, which the place is sized for, or <see langword="null"/> to leave the triangle
-/// on the font that its row gives it.
+/// The size that the place of the chevron is sized for, or <see langword="null"/> when the layout has none.
 /// </param>
 internal readonly record struct TreeListViewLayout(
 	double RowHeight,

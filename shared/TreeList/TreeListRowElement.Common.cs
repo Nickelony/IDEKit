@@ -33,7 +33,8 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// The default template names <c>PART_Indent</c> (a border), <c>PART_Expander</c> (a text block)
+/// The default template names <c>PART_Indent</c> (a border), <c>PART_Expander</c> (a border that is the place of the chevron),
+/// <c>PART_ExpanderGlyph</c> (a path in that place, which draws the geometry of <c>TreeListRowElementExpanderGeometry</c>)
 /// and <c>PART_Icon</c> (a content presenter whose content is the glyph text, or what <c>IconFactory</c> returns).
 /// </description>
 /// </item>
@@ -73,26 +74,20 @@ public sealed partial class TreeListRowElement
 {
 	internal const string IndentPartName = "PART_Indent";
 	internal const string ExpanderPartName = "PART_Expander";
+	internal const string ExpanderGlyphPartName = "PART_ExpanderGlyph";
 	internal const string IconPartName = "PART_Icon";
 	internal const string LabelPartName = "PART_Label";
 	internal const string BadgePartName = "PART_Badge";
 
-	// The width of the place of the triangle at the default size, and the least that the place has: a larger triangle widens it.
+	// The width of the place of the chevron at the default size, and the least that the place has: a larger size widens it.
 	internal const double ExpanderWidth = 16.0;
 	internal const double IconWidth = 20.0;
-
-	// The triangles of an expanded and a collapsed row, spelled as code points so the file stays plain ASCII.
-	private static readonly string s_expandedGlyph = char.ConvertFromUtf32(0x25BE);
-	private static readonly string s_collapsedGlyph = char.ConvertFromUtf32(0x25B8);
 
 	// The subscription that keeps each label text block on the foreground of the row, found by the block so that no index of the label panel has to match.
 	private readonly Dictionary<TextBlock, IDisposable> _labelForegrounds = [];
 
 	private TreeListViewLayout _layout;
 	private object _iconContent = string.Empty;
-
-	// Whether the triangle holds the size that the layout sets, which the element clears again when the layout has none.
-	private bool _isExpanderFontSizeSet;
 
 	/// <summary>The list that the row belongs to.</summary>
 	internal TreeListView View { get; }
@@ -115,7 +110,9 @@ public sealed partial class TreeListRowElement
 	/// </summary>
 	internal Border? IndentPart { get; private set; }
 
-	internal TextBlock? ExpanderPart { get; private set; }
+	internal Border? ExpanderPart { get; private set; }
+
+	internal ChevronPath? ExpanderGlyphPart { get; private set; }
 
 	internal ContentPresenter? IconPart { get; private set; }
 
@@ -222,14 +219,21 @@ public sealed partial class TreeListRowElement
 		return row.Descriptor.Segments.Count - 1;
 	}
 
-	private void AttachParts(Border? indent, TextBlock? expander, ContentPresenter? icon, StackPanel? label, TextBlock? badge)
+	private void AttachParts(
+		Border? indent,
+		Border? expander,
+		ChevronPath? expanderGlyph,
+		ContentPresenter? icon,
+		StackPanel? label,
+		TextBlock? badge
+	)
 	{
 		// The text blocks of the old label panel go with it, and so do their subscriptions.
 		ReleaseLabelForegrounds();
 
 		IndentPart = indent;
 		ExpanderPart = expander;
-		_isExpanderFontSizeSet = false;
+		ExpanderGlyphPart = expanderGlyph;
 		IconPart = icon;
 		LabelPart = label;
 		BadgePart = badge;
@@ -244,22 +248,6 @@ public sealed partial class TreeListRowElement
 		SetRowContent();
 	}
 
-	// The layout holds the size that the list resolved, so the triangle is on the font that its place is sized for. A layout without
-	// one leaves the triangle on the font that it inherits from the row, or the one that a template gives it.
-	private void ApplyExpanderFontSize(TextBlock expander)
-	{
-		if (_layout.ExpanderFontSize is { } size)
-		{
-			expander.FontSize = size;
-			_isExpanderFontSizeSet = true;
-		}
-		else if (_isExpanderFontSizeSet)
-		{
-			TreeListSeam.ClearFontSize(expander);
-			_isExpanderFontSizeSet = false;
-		}
-	}
-
 	// The parts hold what the bound row shows, so a template that arrives after the bind shows the row too.
 	private void SetRowContent()
 	{
@@ -270,11 +258,13 @@ public sealed partial class TreeListRowElement
 			IndentPart.Width = row.Depth * _layout.IndentWidth;
 
 		if (ExpanderPart is not null)
-		{
 			ExpanderPart.Width = _layout.ExpanderWidth;
-			ExpanderPart.Text = row.IsExpandable ? (row.IsExpanded ? s_expandedGlyph : s_collapsedGlyph) : string.Empty;
 
-			ApplyExpanderFontSize(ExpanderPart);
+		// The chevron points right, and an expanded row turns it a quarter around its middle so that it points down.
+		if (ExpanderGlyphPart is not null)
+		{
+			TreeListSeam.SetVisible(ExpanderGlyphPart, row.IsExpandable);
+			TreeListSeam.SetQuarterTurn(ExpanderGlyphPart, row.IsExpandable && row.IsExpanded);
 		}
 
 		if (IconPart is not null)

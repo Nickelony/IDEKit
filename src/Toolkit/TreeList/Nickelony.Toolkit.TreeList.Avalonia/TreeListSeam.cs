@@ -28,6 +28,8 @@ internal static class TreeListSeam
 {
 	private const double DragThreshold = 4.0;
 
+	private static readonly RotateTransform s_quarterTurn = new(90.0);
+
 	// Windows file managers tell a cut from a copy with the preferred drop effect, and Linux file managers with their own formats.
 	private static readonly DataFormat<byte[]> s_preferredDropEffect = DataFormat.CreateBytesPlatformFormat("Preferred DropEffect");
 
@@ -74,7 +76,8 @@ internal static class TreeListSeam
 		return false;
 	}
 
-	internal static void ClearFontSize(TextBlock block) => block.ClearValue(TextBlock.FontSizeProperty);
+	// The element turns around the middle of its own bounds, which is where Avalonia puts the origin of a transform unless it is set.
+	internal static void SetQuarterTurn(Element element, bool isTurned) => element.RenderTransform = isTurned ? s_quarterTurn : null;
 
 	internal static double GetWidth(Element element) => element.Bounds.Width;
 

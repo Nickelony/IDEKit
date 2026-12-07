@@ -102,12 +102,25 @@ public static class TreeListResourceKeys
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderThickness));
 
 	/// <summary>
-	/// The font size of the triangle that expands a row, as a <c>double</c> in device-independent pixels;
-	/// not set by default, so the triangle takes the font size of the list, which its rows inherit.
+	/// The geometry of the chevron that expands a row, as a <c>Geometry</c>; defaults to a chevron that points right,
+	/// 4 wide and 6 tall, which an expanded row turns a quarter around its middle so that it points down.
 	/// </summary>
 	/// <remarks>
-	/// The place of the triangle is 16 wide and grows to the size that this key sets, so a larger size
-	/// does not clip the glyph. A host reads the key from the resources of the list or of the application.
+	/// The row strokes the geometry with the foreground of the expander (1.4 wide, round caps and joins) and centers it in its place, so a host
+	/// that maps the key to its own chevron gets the same colors and the same turn. A geometry that is larger than the place needs
+	/// <see cref="TreeListRowElementExpanderFontSize"/> to widen the place.
+	/// </remarks>
+	public static ResourceKey TreeListRowElementExpanderGeometry { get; } =
+		Create(typeof(TreeListRowElement), nameof(TreeListRowElementExpanderGeometry));
+
+	/// <summary>
+	/// The size of the place of the chevron that expands a row, as a <c>double</c> in device-independent pixels;
+	/// not set by default, so the place takes the font size of the list, which its rows inherit.
+	/// </summary>
+	/// <remarks>
+	/// The place of the chevron is 16 wide and grows to the size that this key sets, so a larger geometry
+	/// is not clipped, and the hit area, the drop line and the rename box move with it. The name is the one that the key had when the row
+	/// drew a text triangle. A host reads the key from the resources of the list or of the application.
 	/// </remarks>
 	public static ResourceKey TreeListRowElementExpanderFontSize { get; } =
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementExpanderFontSize));
