@@ -91,7 +91,10 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 			Arm(snapshot.DocumentUri, _writeDelay, deletion: DraftDeletionPolicy.Always);
 	}
 
-	/// <summary>Raised on a thread of the pool after a draft could not be written or deleted.</summary>
+	/// <summary>
+	/// Raised after a draft could not be written or deleted, on any thread, such as a thread of the pool
+	/// or the dispatcher's thread.
+	/// </summary>
 	public event EventHandler<DraftFailedEventArgs>? DraftFailed;
 
 	/// <summary>Brings every draft in line with its document now, without waiting for the quiet period.</summary>

@@ -315,10 +315,10 @@ Keep one synchronizer for the life of the coordinator. It knows the drafts it wr
 second one leaves a draft of the first behind when the text returns to the saved text, and the next start
 restores it.
 
-A draft that could not be written or deleted raises `DraftFailed` on a thread of the pool, with the failure
-code of the store, so the host marshals it to its UI thread before it shows anything. A document that opens
-clean leaves the draft it already has for the host to restore or delete, and so does the close of that
-document's view.
+A draft that could not be written or deleted raises `DraftFailed` on any thread, such as a thread of the pool or the
+dispatcher's thread, with the failure code of the store, so the host marshals it to its UI thread before it shows
+anything. A document that opens clean leaves the draft it already has for the host to restore or delete, and so
+does the close of that document's view.
 
 At the next start, the host lists the drafts and offers them back:
 
