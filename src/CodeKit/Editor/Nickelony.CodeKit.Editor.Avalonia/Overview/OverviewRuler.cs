@@ -28,6 +28,9 @@ public sealed partial class OverviewRuler : Control
 	{
 		ClipToBounds = true;
 
+		// The minimap is a bitmap of pixels that the editor means, so a scaled draw keeps its cells sharp instead of blending them.
+		RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.None);
+
 		PointerPressed += (_, e) => HandlePointerPressed(e);
 		PointerMoved += (_, e) => HandlePointerMoved(e);
 		PointerReleased += (_, e) => HandlePointerReleased(e);
@@ -160,7 +163,7 @@ public sealed partial class OverviewRuler : Control
 	{
 		Point position = e.GetPosition(this);
 
-		UpdateMinimapHover(position.X);
+		UpdateMinimapHover(position.X, position.Y, Bounds.Height);
 
 		if (!ReferenceEquals(e.Pointer.Captured, this))
 			return;

@@ -1072,7 +1072,9 @@ public partial class OverviewRuler
 	/// <remarks>
 	/// The slider travels the height of the lines that the minimap paints, less its own height, while the scroll goes from
 	/// the top to the bottom, so the travel maps to the scroll fraction and a drag reaches the end of a document that is
-	/// longer than the window. The grab offset of the press keeps the slider under the pointer where the press found it.
+	/// longer than the window. The grab offset of the press keeps the slider under the pointer where the press found it,
+	/// while every line has the height of one row; with wrapped or folded lines the slider counts lines and the scroll
+	/// counts pixels, so the slider can drift from the pointer, and the drag still reaches both ends.
 	/// </remarks>
 	private double GetMinimapScrollOffset(TextDocument document, double y, double height, bool isStart)
 	{
@@ -1102,7 +1104,10 @@ public partial class OverviewRuler
 
 	/// <summary>Tells the ruler where the pointer is, so a minimap that shows its slider on mouse over follows it.</summary>
 	/// <param name="x">The distance from the left edge of the ruler.</param>
-	internal void UpdateMinimapHover(double x) => SetPointerOverMinimap(MinimapVisible && x < _minimapWidth);
+	/// <param name="y">The distance from the top of the ruler.</param>
+	/// <param name="height">The height of the ruler.</param>
+	internal void UpdateMinimapHover(double x, double y, double height) =>
+		SetPointerOverMinimap(MinimapVisible && x >= 0.0 && x < _minimapWidth && y >= 0.0 && y < height);
 
 	/// <summary>Tells the ruler that the pointer left it.</summary>
 	internal void ClearMinimapHover() => SetPointerOverMinimap(false);

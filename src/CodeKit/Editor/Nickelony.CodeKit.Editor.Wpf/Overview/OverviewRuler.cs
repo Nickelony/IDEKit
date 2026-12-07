@@ -19,6 +19,9 @@ public sealed partial class OverviewRuler : FrameworkElement
 		ClipToBounds = true;
 		SnapsToDevicePixels = true;
 
+		// The minimap is a bitmap of pixels that the editor means, so a scaled draw keeps its cells sharp instead of blending them.
+		RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.NearestNeighbor);
+
 		MouseLeftButtonDown += (_, e) => HandleMouseDown(e);
 		MouseMove += (_, e) => HandleMouseMove(e);
 		MouseLeftButtonUp += (_, _) => HandleMouseUp();
@@ -134,7 +137,7 @@ public sealed partial class OverviewRuler : FrameworkElement
 	{
 		Point position = e.GetPosition(this);
 
-		UpdateMinimapHover(position.X);
+		UpdateMinimapHover(position.X, position.Y, ActualHeight);
 
 		if (!IsMouseCaptured)
 			return;
