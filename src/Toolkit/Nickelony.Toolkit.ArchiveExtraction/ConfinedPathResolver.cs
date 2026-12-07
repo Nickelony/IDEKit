@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.ArchiveExtraction;
@@ -8,7 +9,7 @@ namespace Nickelony.Toolkit.ArchiveExtraction;
 /// entries climb out of the folder (a zip slip). Containment is decided by <see cref="LocalPath"/>, so a sibling that
 /// shares the name prefix of the folder is outside it.
 /// </remarks>
-public static class ConfinedPathResolver
+public static partial class ConfinedPathResolver
 {
 	/// <summary>Combines a root folder with the archive-relative path of an entry and checks that the result stays inside the folder.</summary>
 	/// <param name="rootFolderPath">The folder that everything must stay inside.</param>
@@ -28,7 +29,11 @@ public static class ConfinedPathResolver
 	/// </item>
 	/// <item><description>a stream of a file on Windows (<c>file.txt:stream</c>);</description></item>
 	/// <item>
-	/// <description>a name that no path can hold, such as a device name on Windows or a character that a path cannot contain;</description>
+	/// <description>
+	/// a name that no path can hold: on Windows a segment that is a device name (<c>CON</c>, <c>PRN</c>, <c>AUX</c>,
+	/// <c>NUL</c>, <c>COM0</c> to <c>COM9</c>, <c>LPT0</c> to <c>LPT9</c>, their superscript forms, <c>CONIN$</c> or
+	/// <c>CONOUT$</c>, alone or with an extension), or a character that a path cannot contain;
+	/// </description>
 	/// </item>
 	/// <item><description>outside the root folder, because it climbs out of it.</description></item>
 	/// </list>
@@ -58,6 +63,9 @@ public static class ConfinedPathResolver
 		if (OperatingSystem.IsWindows() && relativePath.Contains(':', StringComparison.Ordinal))
 			throw new InvalidDataException($"The archive entry '{relativePath}' has a colon in its path, which names an alternate data stream on Windows and is not a part of a file name.");
 
+		if (OperatingSystem.IsWindows() && FindDeviceSegment(relativePath) is { } deviceSegment)
+			throw new InvalidDataException($"The archive entry '{relativePath}' has the name '{deviceSegment}', which Windows reserves for a device.");
+
 		string fullPath;
 
 		try
@@ -74,4 +82,24 @@ public static class ConfinedPathResolver
 
 		return fullPath;
 	}
+
+	// Windows opens a device for such a segment whatever folder it is in and whatever extension follows it, and GetFullPath accepts every one
+	// of them, so the segments are checked by name. The pattern is the rule of FileNamePolicy in Nickelony.Toolkit.FileOperations, which this
+	// package does not reference; a test in the tests of that package pins both to the same answers.
+	private static string? FindDeviceSegment(string relativePath)
+	{
+		foreach (string segment in relativePath.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries))
+		{
+			if (ReservedDeviceName().IsMatch(segment))
+				return segment;
+		}
+
+		return null;
+	}
+
+	[GeneratedRegex(
+		@"^(CON|PRN|AUX|NUL|COM[0-9\u00B9\u00B2\u00B3]|LPT[0-9\u00B9\u00B2\u00B3]|CONIN\$|CONOUT\$)\s*(\..*)?$",
+		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
+	)]
+	private static partial Regex ReservedDeviceName();
 }
