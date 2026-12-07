@@ -12,7 +12,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.ArchiveExtraction\Nickelony.Toolkit.ArchiveExtraction.csproj" />
 		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.FileOperations\Nickelony.Toolkit.FileOperations.csproj" />
 	</ItemGroup>
 
@@ -30,7 +29,6 @@
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
-		<Using Include="Nickelony.Toolkit.ArchiveExtraction" />
 		<Using Include="Nickelony.Toolkit.FileEnumeration" />
 		<Using Include="Nickelony.Toolkit.FileOperations" />
 		<Using Include="Nickelony.Toolkit.LocalPaths" />

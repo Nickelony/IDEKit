@@ -71,9 +71,9 @@ public sealed record DialogOptions
 	/// </summary>
 	/// <remarks>
 	/// The owner applies to WPF and to the window presentation only: a WPF owner wins over it, and a dialog that a native
-	/// window owns shows in a window because an overlay lives in a WPF window. Avalonia has no native owner of this kind and
-	/// ignores it. A <see cref="NativeWindow"/> is an owner whatever its handle: a handle of 0 or of a closed window skips the
-	/// search of the application's windows and opens the dialog unowned, so a host passes <see langword="null"/> for none.
+	/// window owns shows in a window because an overlay lives in a WPF window. A <see cref="NativeWindow"/> is an owner whatever
+	/// its handle: a handle of 0 or of a closed window skips the search of the application's windows and opens the dialog
+	/// unowned, so a host passes <see langword="null"/> for none. Avalonia has no native owner of this kind and ignores it.
 	/// </remarks>
 	public NativeWindow? NativeOwner { get; init; }
 

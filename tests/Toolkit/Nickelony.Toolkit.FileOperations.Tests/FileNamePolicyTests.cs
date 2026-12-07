@@ -161,47 +161,6 @@ public sealed class FileNamePolicyTests
 		Assert.AreEqual("my.folder copy 2", FileNamePolicy.GetUniqueName("my.folder", taken.Contains, isFolder: true));
 	}
 
-	// ConfinedPathResolver keeps a private copy of the device-name pattern because Nickelony.Toolkit.ArchiveExtraction does not reference this
-	// package, so this test pins both rules to the same answers.
-	[TestMethod]
-	[OSCondition(OperatingSystems.Windows)]
-	[DataRow("CON")]
-	[DataRow("con")]
-	[DataRow("Aux.txt")]
-	[DataRow("COM0")]
-	[DataRow("COM1")]
-	[DataRow("COM9.log")]
-	[DataRow("LPT9")]
-	[DataRow("lpt1.tar.gz")]
-	[DataRow("COM\u00B9")]
-	[DataRow("LPT\u00B2.x")]
-	[DataRow("NUL .txt")]
-	[DataRow("CONIN$")]
-	[DataRow("CONOUT$.x")]
-	[DataRow("COM10")]
-	[DataRow("CONSOLE.txt")]
-	[DataRow("lpt.txt")]
-	[DataRow("nul_x")]
-	[DataRow("a.CON")]
-	public void ConfinedPathResolver_RefusesTheNamesThatTheWindowsPolicyRefusesAsADeviceName(string name)
-	{
-		using var temp = new TemporaryFolder();
-
-		bool policyRefuses = FileNamePolicy.Windows.Validate(name) is { Severity: FileOperationSeverity.Error };
-		bool resolverRefuses = false;
-
-		try
-		{
-			ConfinedPathResolver.Resolve(temp.Path, name);
-		}
-		catch (InvalidDataException)
-		{
-			resolverRefuses = true;
-		}
-
-		Assert.AreEqual(policyRefuses, resolverRefuses, $"The two rules disagree about '{name}'.");
-	}
-
 	[TestMethod]
 	public void Validate_OfNull_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => FileNamePolicy.Windows.Validate(null!));
 

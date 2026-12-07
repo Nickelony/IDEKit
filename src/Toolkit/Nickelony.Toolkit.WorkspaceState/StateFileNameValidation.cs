@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Text.RegularExpressions;
 
 namespace Nickelony.Toolkit.WorkspaceState;
 
@@ -6,11 +7,12 @@ namespace Nickelony.Toolkit.WorkspaceState;
 /// <remarks>
 /// The check is the same on every platform, so a state folder that is copied between systems keeps names
 /// that every system can hold. A name has no path separator, no control character and none of <c>:*?"&lt;&gt;|</c>,
-/// does not end in a dot or a space, and is not <c>.</c> or <c>..</c>. A Windows device name such as <c>CON</c>
-/// or <c>COM1</c> is refused in any case and with any extension, because Windows resolves it to the device
-/// and not to a file.
+/// does not end in a dot or a space, and is not <c>.</c> or <c>..</c>. A Windows device name (<c>CON</c>, <c>PRN</c>,
+/// <c>AUX</c>, <c>NUL</c>, <c>COM0</c> to <c>COM9</c>, <c>LPT0</c> to <c>LPT9</c>, their superscript forms,
+/// <c>CONIN$</c> or <c>CONOUT$</c>) is refused in any case, with spaces after it and with any extension, because Windows
+/// resolves it to the device and not to a file.
 /// </remarks>
-internal static class StateFileNameValidation
+internal static partial class StateFileNameValidation
 {
 	private static readonly SearchValues<char> s_reservedCharacters = SearchValues.Create(":*?\"<>|\\/");
 
@@ -57,23 +59,16 @@ internal static class StateFileNameValidation
 		}
 	}
 
-	// Windows resolves a device name to the device when it stands alone and when an extension follows it, and it ignores spaces before the
-	// extension.
-	private static bool IsDeviceName(string name)
-	{
-		int extensionStart = name.IndexOf('.');
-		ReadOnlySpan<char> stem = (extensionStart < 0 ? name.AsSpan() : name.AsSpan(0, extensionStart)).TrimEnd(' ');
+	// A device name is reserved when it stands alone, when spaces follow it and when an extension follows it. The pattern is the rule of
+	// FileNamePolicy in Nickelony.Toolkit.FileOperations, which this package does not reference; a test in this project's tests pins the
+	// three copies of it to the same answers.
+	private static bool IsDeviceName(string name) => ReservedDeviceName().IsMatch(name);
 
-		if (stem.Equals("CON", StringComparison.OrdinalIgnoreCase) || stem.Equals("PRN", StringComparison.OrdinalIgnoreCase))
-			return true;
-
-		if (stem.Equals("AUX", StringComparison.OrdinalIgnoreCase) || stem.Equals("NUL", StringComparison.OrdinalIgnoreCase))
-			return true;
-
-		return stem.Length == 4
-			&& char.IsAsciiDigit(stem[3])
-			&& (stem[..3].Equals("COM", StringComparison.OrdinalIgnoreCase) || stem[..3].Equals("LPT", StringComparison.OrdinalIgnoreCase));
-	}
+	[GeneratedRegex(
+		@"^(CON|PRN|AUX|NUL|COM[0-9\u00B9\u00B2\u00B3]|LPT[0-9\u00B9\u00B2\u00B3]|CONIN\$|CONOUT\$)\s*(\..*)?$",
+		RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
+	)]
+	private static partial Regex ReservedDeviceName();
 
 	private static bool HasControlCharacter(string name)
 	{

@@ -124,8 +124,8 @@ canceled token leaves the old file and the old `Current`. The outcome is `Saved`
   does not say whether it took effect, and the store read the file back at once: a file that holds the new bytes ends
   the save as `Saved` (or `Merged`), and a file that holds the old bytes ends it as `Failed`. Only a file that cannot be
   read back, or that holds neither, ends as `PublishStateUnknown`. The store keeps the old document, and the next save
-  ends as `Conflict` and reloads the file when it did change. A host does not reload and compare to learn what the file
-  holds.
+  ends as `Conflict` and reloads the file when it did change, or merges under the `Merge` policy. A host does not reload
+  and compare to learn what the file holds.
 - **The set of outcomes can grow**, so a host that switches over them keeps a default branch.
 
 A hand edit made after the store last read or wrote the file is never overwritten. The store remembers a hash of the

@@ -32,7 +32,8 @@ public static partial class ConfinedPathResolver
 	/// <description>
 	/// a name that no path can hold: on Windows a segment that is a device name (<c>CON</c>, <c>PRN</c>, <c>AUX</c>,
 	/// <c>NUL</c>, <c>COM0</c> to <c>COM9</c>, <c>LPT0</c> to <c>LPT9</c>, their superscript forms, <c>CONIN$</c> or
-	/// <c>CONOUT$</c>, alone or with an extension), or a character that a path cannot contain;
+	/// <c>CONOUT$</c>, in any case, alone, with spaces after it or with an extension), or a character that a path cannot
+	/// contain;
 	/// </description>
 	/// </item>
 	/// <item><description>outside the root folder, because it climbs out of it.</description></item>
@@ -83,9 +84,10 @@ public static partial class ConfinedPathResolver
 		return fullPath;
 	}
 
-	// Windows opens a device for such a segment whatever folder it is in and whatever extension follows it, and GetFullPath accepts every one
-	// of them, so the segments are checked by name. The pattern is the rule of FileNamePolicy in Nickelony.Toolkit.FileOperations, which this
-	// package does not reference; a test in the tests of that package pins both to the same answers.
+	// Windows before 11 opens a device for such a segment in any folder and with any extension, and Windows 11 writes a file that Explorer
+	// cannot open or delete; GetFullPath accepts both forms, so the segments are checked by name. The pattern is the rule of FileNamePolicy in
+	// Nickelony.Toolkit.FileOperations, which this package does not reference; a test in Nickelony.Toolkit.WorkspaceState.Tests pins the three
+	// copies of it to the same answers.
 	private static string? FindDeviceSegment(string relativePath)
 	{
 		foreach (string segment in relativePath.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries))

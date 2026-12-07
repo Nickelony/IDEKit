@@ -56,9 +56,10 @@ public enum JsonSettingsSaveOutcome
 	/// file back and could not tell which document it holds; the store keeps the old document.
 	/// </summary>
 	/// <remarks>
-	/// The read-back failed or another writer replaced the file, because a file that holds the new bytes ends the save as
-	/// <see cref="Saved"/> (or <see cref="Merged"/>), and a file that holds the old bytes ends it as <see cref="Failed"/>.
-	/// The next save ends as <see cref="Conflict"/> when the file did change, and reloads it.
+	/// A file that holds the new bytes ends the save as <see cref="Saved"/> (or <see cref="Merged"/>), and one that holds
+	/// the old bytes ends it as <see cref="Failed"/>, so this outcome means the read-back failed or another writer replaced
+	/// the file. The next save ends as <see cref="Conflict"/>, or merges under <see cref="JsonSettingsConflictPolicy.Merge"/>,
+	/// when the file did change.
 	/// <see cref="JsonSettingsSaveResult.Exception"/> names the error, as
 	/// <see cref="AtomicWriteOutcome.PublishStateUnknown"/> describes it.
 	/// </remarks>

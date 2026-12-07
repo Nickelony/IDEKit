@@ -382,6 +382,28 @@ public sealed class JsonSettingsStoreFailureTests
 	}
 
 	[TestMethod]
+	public async Task SaveAsync_WhenTheFirstWriteRaisesAnErrorOfUnknownEffectAndNoFileAppeared_ReportsFailed()
+	{
+		using var temp = new TemporaryFolder();
+
+		string path = temp.GetFilePath("settings.json");
+
+		var writer = new AtomicFileWriter(
+			new AtomicFilePrimitives { MoveFile = (_, _) => throw new IOException("The share lost the move.", GenericIOFailure) }
+		);
+
+		JsonSettingsStore<FakeSettings> store = CreateStore(path, writer);
+		await store.LoadAsync(Token);
+
+		JsonSettingsSaveResult saved = await store.SaveAsync(new FakeSettings { Name = "second" }, Token);
+
+		Assert.AreEqual(JsonSettingsSaveOutcome.Failed, saved.Outcome, "The file is missing before and after, so it is as it was.");
+		Assert.AreEqual("The share lost the move.", saved.Exception?.Message);
+		Assert.IsFalse(File.Exists(path));
+		Assert.AreEqual(new FakeSettings().Name, store.Current.Name, "The store keeps the defaults.");
+	}
+
+	[TestMethod]
 	public async Task SaveAsync_OfAMergeWhoseFinalReplaceRaisesAnErrorAndTheFileIsAsItWas_ReportsFailed()
 	{
 		using var temp = new TemporaryFolder();
