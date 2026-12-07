@@ -135,8 +135,45 @@ public sealed class TreeListDropOverlayTests
 		_ = host.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
 		host.View.HandleDragLeave();
 
+		// The leave waits for the pending input, so a leave between two children of the tree is no end of the hover.
+		DispatcherTestHelpers.PumpUntilIdle();
+
 		Assert.IsFalse(IsShown(Find<DropLine>(host)));
 		Assert.IsFalse(IsShown(Find<DropHighlight>(host)));
+		Assert.IsFalse(IsShown(Find<DropHint>(host)));
+		Assert.AreEqual(DropState.Idle, host.Coordinator.State);
+	}
+
+	[TestMethod]
+	public void ALeaveThatAnOverOfTheSameTreeFollows_KeepsTheHoverWhereItWas()
+	{
+		using ViewTestHost host = new(Tree());
+
+		_ = host.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
+
+		// The pointer passes from one child of the tree to the next: the leave of the first comes before the over of the second.
+		host.View.HandleDragLeave();
+
+		Assert.IsTrue(host.Coordinator.State.IsOver, "A leave alone does not end the hover before the pending input is in.");
+
+		_ = host.View.HandleDragOver(Over(y: ViewTestHost.RowY(1)));
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsTrue(host.Coordinator.State.IsOver, "An over that followed the leave keeps the hover.");
+		Assert.AreEqual(1, host.Coordinator.State.IndicatorIndex);
+		Assert.IsTrue(IsShown(Find<DropHint>(host)));
+	}
+
+	[TestMethod]
+	public void ALeaveThatNoOverFollows_EndsTheHoverOnceThePendingInputIsIn()
+	{
+		using ViewTestHost host = new(Tree());
+
+		_ = host.View.HandleDragOver(Over(y: ViewTestHost.RowY(0)));
+		host.View.HandleDragLeave();
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual(DropState.Idle, host.Coordinator.State);
 		Assert.IsFalse(IsShown(Find<DropHint>(host)));
 	}
 

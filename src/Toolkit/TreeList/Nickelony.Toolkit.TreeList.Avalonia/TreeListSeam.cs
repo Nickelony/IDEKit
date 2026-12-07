@@ -300,6 +300,9 @@ internal static class TreeListSeam
 			await clipboard.ClearAsync().ConfigureAwait(true);
 	}
 
+	// The work runs after the input that is already waiting, so the leave of one child of the tree and the enter of the next are both in by then.
+	internal static void Post(Element element, Action action) => Dispatcher.UIThread.Post(action, DispatcherPriority.Input);
+
 	internal static IDisposable StartTimer(TimeSpan interval, Action tick)
 	{
 		DispatcherTimer timer = new() { Interval = interval };

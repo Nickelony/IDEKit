@@ -242,6 +242,9 @@ internal static class TreeListSeam
 		return Task.CompletedTask;
 	}
 
+	// The work runs after the input that is already waiting, so the leave of one child of the tree and the enter of the next are both in by then.
+	internal static void Post(Element element, Action action) => _ = element.Dispatcher.BeginInvoke(DispatcherPriority.Input, action);
+
 	internal static IDisposable StartTimer(TimeSpan interval, Action tick)
 	{
 		DispatcherTimer timer = new(DispatcherPriority.Input) { Interval = interval };

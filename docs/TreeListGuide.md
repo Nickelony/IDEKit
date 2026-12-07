@@ -174,6 +174,11 @@ zones, and the window package of a toolkit feeds it with the pointer. The tree l
   out than the outermost container the row ends, and `DropPosition.Level` carries the result.
 - **The tree refuses a drop on a dragged row or below one** before it asks the policy, because it knows the ancestry of
   its rows through the controller.
+- **The hover ends with the drag, and not on a leave between rows.** The system tells the view a leave for each child
+  of the tree that the pointer passes, and the enter of the next child follows it, so the view ends the hover (the
+  indicator, the hint and the timers) only when no over or drop reached it by the time the pending input is in. A drag
+  that ends in a release that the tree refuses, such as a file dropped in the folder it is in, delivers no leave and no
+  drop, so the view ends the hover when the drag ends.
 - **Hovering expands.** A decision with `ExpandTarget` expands the hovered container after
   `AutoExpandDelay`; the view calls `Tick` from the frame timer that also scrolls the list, with the step that
   `State.AutoScrollStep` carries.

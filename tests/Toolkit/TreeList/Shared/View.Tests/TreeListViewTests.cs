@@ -620,6 +620,7 @@ public sealed class TreeListViewTests
 		Assert.AreEqual(0, host.Coordinator.State.IndicatorIndex);
 
 		host.View.HandleDragLeave();
+		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.AreEqual(DropState.Idle, host.Coordinator.State);
 	}

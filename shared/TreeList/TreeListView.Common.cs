@@ -139,6 +139,9 @@ public sealed partial class TreeListView : IDisposable
 	private object? _triggerEvent;
 	private bool _isDragging;
 
+	// Counts the drag input that reached the view, so a leave that was posted knows whether an over or a drop came after it.
+	private int _dragEpoch;
+
 	private double _pointerX;
 	private double _pointerY;
 
@@ -920,6 +923,9 @@ public sealed partial class TreeListView : IDisposable
 		if (_isDisposed || _coordinator is null)
 			return TransferEffects.None;
 
+		// A leave that was posted before this input is a hand-over from one child of the tree to the next, not the end of the hover.
+		_dragEpoch++;
+
 		_pointerX = input.X;
 		_pointerY = input.Y;
 		_tick ??= TreeListSeam.StartTimer(TimeSpan.FromMilliseconds(50.0), HandleTick);
@@ -939,12 +945,29 @@ public sealed partial class TreeListView : IDisposable
 		return effect;
 	}
 
-	internal void HandleDragLeave() => EndHover();
+	// The system tells a leave for each child of the tree that the pointer leaves, and the enter of the next child follows it. A check after the
+	// pending input ends the hover only when no over or drop reached the view in between.
+	internal void HandleDragLeave()
+	{
+		int epoch = _dragEpoch;
+
+		TreeListSeam.Post(
+			this,
+
+			() =>
+			{
+				if (_dragEpoch == epoch)
+					EndHover();
+			}
+		);
+	}
 
 	private void EndHover()
 	{
 		if (_isDisposed)
 			return;
+
+		_dragEpoch++;
 
 		StopTick();
 		_coordinator?.HandleDragLeave();
@@ -955,6 +978,8 @@ public sealed partial class TreeListView : IDisposable
 	{
 		if (_isDisposed || _coordinator is null)
 			return TransferEffects.None;
+
+		_dragEpoch++;
 
 		StopTick();
 
