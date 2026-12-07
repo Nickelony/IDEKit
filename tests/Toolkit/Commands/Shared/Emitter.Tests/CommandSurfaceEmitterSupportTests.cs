@@ -243,6 +243,50 @@ public sealed class CommandSurfaceEmitterSupportTests
 	}
 
 	[TestMethod]
+	public void CreateToolbar_ABandTheHostHid_StaysHiddenThroughARebuild_AndOneTheEmitterHidComesBack()
+	{
+		bool supported = true;
+
+		var runner = new CommandRunner(
+			new CommandCatalog([TestSurfaceCatalogs.Action("a", "A").WithToolbarPlacement("Main").WithSupport(() => supported)])
+		);
+
+		using var surface = new CommandSurface(runner);
+
+		Toolbar toolbar = CommandSurfaceEmitter.CreateToolbar(surface, "Main");
+
+		// The host collapses the toolbar itself, and the catalog then changes.
+#if AVALONIA
+		toolbar.IsVisible = false;
+#else
+		toolbar.Visibility = Visibility.Collapsed;
+#endif
+
+		surface.Rebuild();
+		Flush();
+
+		Assert.IsFalse(IsShown(toolbar), "The host hid it, and a rebuild does not show it again.");
+
+		// The band that the emitter hid itself shows again once a command is supported.
+#if AVALONIA
+		toolbar.IsVisible = true;
+#else
+		toolbar.Visibility = Visibility.Visible;
+#endif
+
+		supported = false;
+		runner.RaiseCommandStateChanged();
+		Assert.IsFalse(IsShown(toolbar));
+
+		surface.Rebuild();
+		Assert.IsFalse(IsShown(toolbar));
+
+		supported = true;
+		runner.RaiseCommandStateChanged();
+		Assert.IsTrue(IsShown(toolbar), "The emitter undoes the hide that it made.");
+	}
+
+	[TestMethod]
 	public void CreateContextMenu_AnOpenMenuFollowsAChangeOfSupport()
 	{
 		bool supported = false;

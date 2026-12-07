@@ -248,9 +248,9 @@ what shows:
   `SurfaceCommand.Changed` of the same refresh is raised first, so read `IsVisible` in `VisibilityChanged`.
 - Each refresh reads a command once through `CommandRunner.GetAvailabilityState`, so the support check and the
   availability check of the host run once for each command and not once for each question.
-- A host that writes its own emitter reads `IsVisible` for each entry and listens to `VisibilityChanged`. No platform
-  backend of the Avalonia native menu is known to hide a native separator, so `NativeMenuEmitter` takes a hidden
-  separator out of its menu and puts it back, which every backend honors.
+- A host that writes its own emitter reads `IsVisible` for each entry and listens to `VisibilityChanged`. Not every
+  platform backend of the Avalonia native menu has been checked to hide a native separator, so `NativeMenuEmitter`
+  takes a hidden separator out of its menu and puts it back.
 - A context menu whose entries are all hidden does not open, as an empty list does not.
 - A toolbar whose buttons are all hidden is hidden too: `SurfaceToolbar.IsVisible` is `false` and `VisibilityChanged`
   tells an emitter. The emitted toolbar control hides itself, so a toolbar of the surface leaves no empty strip. A host

@@ -35,7 +35,7 @@ NativeMenu.SetMenu(window, nativeMenu);
 ## Remarks
 
 - **An item binds to the `ICommand` of its command**, and the emitter copies the text, the shortcut, the check mark and the enabled state onto it each time the command raises a change.
-- **A command that its context does not support is hidden**, with the separators and the menus that it leaves with nothing, and shows again with no rebuild when the context supports it; a command that is only unavailable for now stays shown and dimmed. A native menu hides the item, and takes a hidden separator out of its menu because no platform backend is known to hide a native separator, which every backend honors. A toolbar whose buttons are all hidden is hidden too.
+- **A command that its context does not support is hidden**, with the separators and the menus that it leaves with nothing, and shows again with no rebuild when the context supports it; a command that is only unavailable for now stays shown and dimmed. A native menu hides the item, and takes a hidden separator out of its menu because not every platform backend has been checked to hide a native separator. A toolbar whose buttons are all hidden is hidden too.
 - **A checked item shows the state of the command**, not a toggle of its own, so the check mark follows the host.
 - **A menu that opens refreshes the surface**, and a rebuilt surface fills the controls again.
 - **The shortcut shows in the header of the item**, because the Avalonia menu item displays the text of a key gesture and not the shortcut text of the host's key bindings.

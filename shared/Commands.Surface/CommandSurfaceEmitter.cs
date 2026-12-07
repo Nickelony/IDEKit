@@ -225,13 +225,37 @@ public static class CommandSurfaceEmitter
 		if (surfaceToolbar is null)
 			return;
 
-		// The band hides while no button of it shows, as a menu does, so a toolbar of unsupported commands leaves no empty strip.
+		// The band hides while no button of it shows, as a menu does, so a toolbar of unsupported commands leaves no empty strip. The emitter
+		// undoes only a hide it made itself, so a toolbar that the host hid stays hidden through a rebuild of the surface.
 		void SetBandVisibility()
 		{
 #if AVALONIA
-			toolbar.IsVisible = surfaceToolbar.IsVisible;
+			bool isShown = toolbar.IsVisible;
 #else
-			toolbar.Visibility = surfaceToolbar.IsVisible ? Visibility.Visible : Visibility.Collapsed;
+			bool isShown = toolbar.Visibility == Visibility.Visible;
+#endif
+
+			bool isWanted = surfaceToolbar.IsVisible;
+
+			if (isWanted == isShown)
+			{
+				// A band that shows is no longer one that the emitter hid.
+				if (isWanted)
+					subscription.HidesBand = false;
+
+				return;
+			}
+
+			// The band is hidden and the surface wants it shown: it stays hidden unless the emitter is the one that hid it.
+			if (isWanted && !subscription.HidesBand)
+				return;
+
+			subscription.HidesBand = !isWanted;
+
+#if AVALONIA
+			toolbar.IsVisible = isWanted;
+#else
+			toolbar.Visibility = isWanted ? Visibility.Visible : Visibility.Collapsed;
 #endif
 		}
 
@@ -546,6 +570,9 @@ public static class CommandSurfaceEmitter
 		private readonly List<Action> _releases = [];
 
 		private bool _isAttached;
+
+		// Whether the emitter collapsed the band itself, as against the host, so that only its own hide is undone.
+		internal bool HidesBand { get; set; }
 
 		internal SurfaceSubscription(CommandSurface surface, Action<SurfaceSubscription> fill)
 		{

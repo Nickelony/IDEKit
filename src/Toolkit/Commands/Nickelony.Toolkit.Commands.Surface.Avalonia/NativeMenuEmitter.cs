@@ -20,8 +20,8 @@ namespace Nickelony.Toolkit.Commands.Surface.Avalonia;
 /// <para>
 /// An item shows or hides with <see cref="SurfaceEntry.IsVisible"/>, so a command that the context does not support,
 /// and the submenu that would be left with nothing, is hidden from the native menu and shown again with no rebuild.
-/// A separator takes the other route: no platform backend is known to hide a native separator, so one that is not shown
-/// is taken out of its menu and put back, which every backend honors.
+/// A separator takes the other route: not every platform backend has been checked to hide a native separator, so a hidden
+/// one is taken out of its menu and put back.
 /// </para>
 /// </remarks>
 public static class NativeMenuEmitter
@@ -130,8 +130,8 @@ public static class NativeMenuEmitter
 			return ShowOrHide(new NativeMenuItem(GetNativeText(surfaceMenu.Title)) { Menu = submenu }, surfaceMenu);
 		}
 
-		// Taking a hidden separator out is the portable choice: how each platform backend treats a separator that is merely invisible is not
-		// known, so the menu holds the separators that show and none of the others.
+		// Taking a hidden separator out is the portable choice: not every platform backend has been checked to hide a native separator, so the
+		// menu holds the separators that show and none of the others.
 		private static void Layout(NativeMenu menu, List<(SurfaceEntry Entry, NativeMenuItemBase Item)> slots)
 		{
 			List<NativeMenuItemBase> wanted =
