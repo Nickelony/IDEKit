@@ -232,6 +232,9 @@ editor on a click or a drag. The facts that the signatures do not show:
   painting every n-th line for the smallest n that fits, so the window never scrolls and the slider travels the whole
   height. A document shorter than the minimap keeps its size under `Fit`, and `Fill` stretches its lines by at most four.
   A drag of the slider maps its travel to the scroll in every size mode.
+- **`MinimapOptions.SliderVisibility` set to `MouseOver` hides the slider of the minimap until the pointer is over it.**
+  A drag of the minimap keeps the slider while it runs. The viewport band of the strip is not the slider and always
+  shows.
 - **The minimap repaints only what changed.** `MinimapSurface` repaints only the lines that a scroll, an edit
   or a recolor touched. `MinimapOptions` bounds it: a document with more lines than `MaxColoredLines`
   paints in one color and never asks for colors.

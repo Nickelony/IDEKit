@@ -366,6 +366,66 @@ public sealed class OverviewRulerTests
 	}
 
 	[TestMethod]
+	public void BuildFrame_WithTheSliderOnMouseOver_ShowsItOnlyWhileThePointerIsOverTheMinimapOrADragRuns()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(500), static editor => editor.Width = 1600.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+
+		Assert.IsTrue(ruler.BuildFrame(RulerHeight).ShowsMinimapSlider, "The default shows the slider.");
+
+		ruler.MinimapOptions = new MinimapOptions { SliderVisibility = MinimapSliderVisibilityMode.MouseOver };
+
+		Assert.IsFalse(ruler.BuildFrame(RulerHeight).ShowsMinimapSlider);
+
+		ruler.UpdateMinimapHover(x: 200.0);
+
+		Assert.IsFalse(ruler.BuildFrame(RulerHeight).ShowsMinimapSlider, "A pointer outside the minimap does not show the slider.");
+
+		ruler.UpdateMinimapHover(x: 10.0);
+
+		Assert.IsTrue(ruler.BuildFrame(RulerHeight).ShowsMinimapSlider);
+
+		ruler.ClearMinimapHover();
+
+		Assert.IsFalse(ruler.BuildFrame(RulerHeight).ShowsMinimapSlider);
+
+		ruler.ScrollToPoint(x: 10.0, y: 50.0, height: RulerHeight, isStart: true);
+
+		Assert.IsTrue(ruler.BuildFrame(RulerHeight).ShowsMinimapSlider, "A drag keeps the slider whatever the pointer does.");
+
+		ruler.EndDrag();
+
+		Assert.IsFalse(ruler.BuildFrame(RulerHeight).ShowsMinimapSlider);
+	}
+
+	[TestMethod]
+	public void UpdateMinimapHover_WithTheMinimapOnTheLeft_FollowsTheMinimapAfterTheStrip()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 1600.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor)
+		{
+			IsMinimapShown = true,
+			MinimapOptions = new MinimapOptions { Side = MinimapSideMode.Left, SliderVisibility = MinimapSliderVisibilityMode.MouseOver },
+		};
+
+		ruler.UpdateMinimapHover(x: 5.0);
+
+		Assert.IsFalse(ruler.BuildFrame(RulerHeight).ShowsMinimapSlider, "The first 14 pixels are the strip.");
+
+		ruler.UpdateMinimapHover(x: 20.0);
+
+		Assert.IsTrue(ruler.BuildFrame(RulerHeight).ShowsMinimapSlider);
+	}
+
+	[TestMethod]
 	public void BuildFrame_UnderFill_StretchesAShortDocumentAndFitKeepsItsSize()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 1600.0);

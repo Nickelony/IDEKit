@@ -169,6 +169,9 @@ public partial class OverviewRuler
 	// The distance from the top of the minimap slider to the pointer while a drag runs, kept from the press.
 	private double? _dragGrabOffset;
 
+	// Whether the pointer is over the minimap, which a minimap that shows its slider only then reads.
+	private bool _isPointerOverMinimap;
+
 	// The slider of the last minimap frame, which a press tests and a drag sizes its travel by.
 	private OverviewBand _minimapSlider;
 
@@ -554,6 +557,8 @@ public partial class OverviewRuler
 
 		internal OverviewBand MinimapSlider { get; set; }
 
+		internal bool ShowsMinimapSlider { get; set; }
+
 		internal bool ShowsMinimap { get; set; }
 	}
 
@@ -670,6 +675,7 @@ public partial class OverviewRuler
 			StripLeft = MinimapVisible && !isLeft ? _minimapWidth : 0.0,
 			MinimapLeft = MinimapVisible && isLeft ? StripWidth : 0.0,
 			ShowsMinimap = MinimapVisible,
+			ShowsMinimapSlider = _minimapOptions.SliderVisibility is MinimapSliderVisibilityMode.Always || _isPointerOverMinimap || IsDragging,
 		};
 
 		TextView textView = TextView;
@@ -1108,8 +1114,33 @@ public partial class OverviewRuler
 		return x >= left && x < left + _minimapWidth;
 	}
 
-	internal void EndDrag() => _dragGrabOffset = null;
+	/// <summary>Tells the ruler where the pointer is, so a minimap that shows its slider on mouse over follows it.</summary>
+	/// <param name="x">The distance from the left edge of the ruler.</param>
+	internal void UpdateMinimapHover(double x) => SetPointerOverMinimap(MinimapVisible && IsOverMinimap(x));
 
-	/// <summary>Whether a minimap drag is under way, so the slider keeps its place under the pointer.</summary>
+	/// <summary>Tells the ruler that the pointer left it.</summary>
+	internal void ClearMinimapHover() => SetPointerOverMinimap(false);
+
+	private void SetPointerOverMinimap(bool value)
+	{
+		if (value == _isPointerOverMinimap)
+			return;
+
+		_isPointerOverMinimap = value;
+
+		if (_minimapOptions.SliderVisibility is MinimapSliderVisibilityMode.MouseOver)
+			RequestRender();
+	}
+
+	internal void EndDrag()
+	{
+		_dragGrabOffset = null;
+
+		// A slider that shows on mouse over leaves with the end of the drag, unless the pointer is still over the minimap.
+		if (_minimapOptions.SliderVisibility is MinimapSliderVisibilityMode.MouseOver)
+			RequestRender();
+	}
+
+	/// <summary>Whether a minimap drag is under way, so the slider keeps its place under the pointer and shows.</summary>
 	internal bool IsDragging => _dragGrabOffset is not null;
 }

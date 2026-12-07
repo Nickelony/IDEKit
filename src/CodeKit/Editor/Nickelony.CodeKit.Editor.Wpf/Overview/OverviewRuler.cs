@@ -22,6 +22,7 @@ public sealed partial class OverviewRuler : FrameworkElement
 		MouseLeftButtonDown += (_, e) => HandleMouseDown(e);
 		MouseMove += (_, e) => HandleMouseMove(e);
 		MouseLeftButtonUp += (_, _) => HandleMouseUp();
+		MouseLeave += (_, _) => ClearMinimapHover();
 
 		// A press the system takes the capture from, such as an Alt+Tab or a dialog, ends with no button-up event.
 		LostMouseCapture += (_, _) => EndDrag();
@@ -109,6 +110,9 @@ public sealed partial class OverviewRuler : FrameworkElement
 		drawingContext.DrawImage(_bitmap, new Rect(x: frame.MinimapLeft, y: 0.0, width: _surface.Width, height: _surface.Height));
 		drawingContext.Pop();
 
+		if (!frame.ShowsMinimapSlider)
+			return;
+
 		drawingContext.DrawRectangle(
 			ViewportBrush,
 			null,
@@ -128,10 +132,12 @@ public sealed partial class OverviewRuler : FrameworkElement
 
 	private void HandleMouseMove(MouseEventArgs e)
 	{
+		Point position = e.GetPosition(this);
+
+		UpdateMinimapHover(position.X);
+
 		if (!IsMouseCaptured)
 			return;
-
-		Point position = e.GetPosition(this);
 
 		ScrollToPoint(x: position.X, y: position.Y, height: ActualHeight, isStart: false);
 	}

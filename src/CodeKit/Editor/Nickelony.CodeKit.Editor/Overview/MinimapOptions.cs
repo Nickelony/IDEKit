@@ -18,6 +18,7 @@ public sealed record MinimapOptions
 	private MinimapVisibilityMode _visibility = MinimapVisibilityMode.Automatic;
 	private MinimapSideMode _side = MinimapSideMode.Right;
 	private MinimapSizeMode _size = MinimapSizeMode.Proportional;
+	private MinimapSliderVisibilityMode _sliderVisibility = MinimapSliderVisibilityMode.Always;
 
 	/// <summary>The options a minimap uses when a host sets none.</summary>
 	public static MinimapOptions Default { get; } = new();
@@ -124,6 +125,27 @@ public sealed record MinimapOptions
 				throw new ArgumentOutOfRangeException(nameof(Size), value, "The size mode is not defined.");
 
 			_size = value;
+		}
+	}
+
+	/// <summary>
+	/// When the minimap shows its slider; <see cref="MinimapSliderVisibilityMode.Always"/> (the default) shows it whenever the
+	/// minimap shows.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is no member of the enum.</exception>
+	/// <remarks>
+	/// <see cref="MinimapSliderVisibilityMode.MouseOver"/> hides the slider until the pointer is over the minimap, and keeps it
+	/// while a drag of the minimap runs. The viewport band of the strip is not the slider, and always shows.
+	/// </remarks>
+	public MinimapSliderVisibilityMode SliderVisibility
+	{
+		get => _sliderVisibility;
+		init
+		{
+			if (!Enum.IsDefined(value))
+				throw new ArgumentOutOfRangeException(nameof(SliderVisibility), value, "The slider visibility mode is not defined.");
+
+			_sliderVisibility = value;
 		}
 	}
 

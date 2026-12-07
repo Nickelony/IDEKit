@@ -36,6 +36,13 @@ public sealed class MinimapOptionsTests
 	}
 
 	[TestMethod]
+	public void SliderVisibility_IsAlwaysByDefault_AndAnUndefinedModeThrows()
+	{
+		Assert.AreEqual(MinimapSliderVisibilityMode.Always, MinimapOptions.Default.SliderVisibility);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new MinimapOptions { SliderVisibility = (MinimapSliderVisibilityMode)7 });
+	}
+
+	[TestMethod]
 	public void Visibility_AnUndefinedMode_Throws() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new MinimapOptions { Visibility = (MinimapVisibilityMode)7 });
 }
