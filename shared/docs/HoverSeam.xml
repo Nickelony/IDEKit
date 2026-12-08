@@ -50,8 +50,13 @@
 			</param>
 			<param name="label">The text of the link.</param>
 			<param name="invoked">
-			  The callback that a pointer press, a key press or an invoke from assistive technology runs.
+			  The callback that a click of the link or an invoke from assistive technology runs.
 			</param>
+			<remarks>
+			  The link takes no keyboard focus, because the popup closes when the text area loses the focus, and a press
+			  that moved it into the popup would close the popup before the button is released. The popup refuses the
+			  focus as well, so a link that a host builds into its content works the same.
+			</remarks>
 		</member>
 	</members>
 </doc>

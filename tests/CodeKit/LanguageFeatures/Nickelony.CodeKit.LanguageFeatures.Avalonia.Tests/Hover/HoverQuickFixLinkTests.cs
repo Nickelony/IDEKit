@@ -75,4 +75,19 @@ public sealed class HoverQuickFixLinkTests
 
 		Assert.AreSame(linkBrush, HoverQuickFixTestHelpers.LinkOf(panel).Foreground);
 	}
+
+	[TestMethod]
+	public void AddQuickFixLink_Link_IsNotFocusable()
+	{
+		using var host = new PopupTestHost("first line");
+
+		Control panel = HoverSeam.CreateQuickFixPanel(new TextBlock { Text = "content" });
+
+		HoverSeam.AddQuickFixLink(panel, textArea: host.Editor.TextArea, label: "Quick Fix...", invoked: static () => { });
+
+		Assert.IsFalse(
+			HoverQuickFixTestHelpers.IsRowFocusable(panel),
+			"A focusable link takes the keyboard focus when it is pressed, which closes the popup that shows it before the click."
+		);
+	}
 }

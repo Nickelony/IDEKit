@@ -279,7 +279,8 @@ pointer of a hover. `DiagnosticQuickFixControllerFactory.Create` makes a `Diagno
 the diagnostic in the request, and completes with whether it published any. The actions are those of its
 `Controller`, a `CodeActionController` of its own. So the light bulb of the caret keeps its actions, and a
 `DiagnosticQuickFixPresenter` over this controller shows the fixes in a menu where the hover popup was, and hands the
-hover the hooks that ask for them:
+hover the hooks that ask for them. The `Quick Fix...` link of the hover then opens the same code action menu as the
+light bulb, with the fixes of the hovered diagnostic:
 
 ```csharp
 using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFactory.Create(

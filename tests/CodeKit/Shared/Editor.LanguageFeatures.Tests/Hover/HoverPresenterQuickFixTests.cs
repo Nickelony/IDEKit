@@ -254,12 +254,67 @@ public sealed class HoverPresenterQuickFixTests
 		object? content = host.Content;
 
 		HoverQuickFixTestHelpers.ActivateRow(content);
+		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.HasCount(1, host.Opened);
 		Assert.AreSame(s_diagnostic, host.Opened[0].Diagnostic);
 		Assert.AreEqual(anchor.BottomLeft, host.Opened[0].Origin);
 		Assert.IsFalse(host.OpenedWhilePopupWasOpen);
 		Assert.IsFalse(host.Presenter.IsOpen);
+	}
+
+	[TestMethod]
+	public void RowActivation_ClosesThePopupAtOnceAndCallsTheOpeningHookAfterTheActivationEnded()
+	{
+		using var host = new QuickFixHost();
+
+		host.Presenter.Show(null, s_diagnostic, 0);
+		host.Answers.Single().SetResult(true);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		HoverQuickFixTestHelpers.ActivateRow(host.Content);
+
+		Assert.IsFalse(host.Presenter.IsOpen);
+		Assert.IsEmpty(host.Opened);
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.HasCount(1, host.Opened);
+	}
+
+	[TestMethod]
+	public void RowActivation_ActivatedAgainBeforeTheHookRuns_OpensTheQuickFixesOnce()
+	{
+		using var host = new QuickFixHost();
+
+		host.Presenter.Show(null, s_diagnostic, 0);
+		host.Answers.Single().SetResult(true);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		object? content = host.Content;
+
+		HoverQuickFixTestHelpers.ActivateRow(content);
+		HoverQuickFixTestHelpers.ActivateRow(content);
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.HasCount(1, host.Opened);
+	}
+
+	[TestMethod]
+	public void Dispose_AfterTheRowActivationAndBeforeTheHookRuns_OpensNothing()
+	{
+		using var host = new QuickFixHost();
+
+		host.Presenter.Show(null, s_diagnostic, 0);
+		host.Answers.Single().SetResult(true);
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		HoverQuickFixTestHelpers.ActivateRow(host.Content);
+		host.Presenter.Dispose();
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsEmpty(host.Opened);
 	}
 
 	[TestMethod]
@@ -272,6 +327,7 @@ public sealed class HoverPresenterQuickFixTests
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		HoverQuickFixTestHelpers.ActivateRow(host.Content);
+		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.IsFalse(host.Presenter.IsOpen);
 
@@ -293,6 +349,7 @@ public sealed class HoverPresenterQuickFixTests
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		HoverQuickFixTestHelpers.ActivateRow(host.Content);
+		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.HasCount(1, host.Opened);
 		Assert.IsFalse(host.Presenter.IsOpen);

@@ -187,7 +187,9 @@ public sealed class CodeActionPresenter : IDisposable
 	/// <exception cref="InvalidOperationException">The caller is not on the text area's thread.</exception>
 	/// <remarks>
 	/// A host opens the actions of a controller whose context is not the caret, such as a diagnostic's, where the host
-	/// has no line to name and the position is the only place the menu can open at.
+	/// has no line to name and the position is the only place the menu can open at. The quick-fix link of a hover popup
+	/// reaches this member through <see cref="DiagnosticQuickFixPresenter"/>, so it opens the same menu as the indicator,
+	/// listing the quick fixes of the hovered diagnostic.
 	/// </remarks>
 	public bool TryOpenMenu(Point anchor) => TryOpenMenu(GetIndicatorLineNumber(), anchor);
 

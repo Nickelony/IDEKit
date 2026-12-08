@@ -57,6 +57,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// </item>
 /// <item>
 /// <description>
+/// The popup never takes the keyboard focus, because it closes when the text area loses it. A focusable element of the
+/// content, such as a link, therefore works by pointer, and a press on it keeps the popup open.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The presenter must be created and used on the text area's thread, and the host disposes it with the editor.
 /// </description>
 /// </item>
@@ -70,9 +76,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// <description>
 /// With <see cref="HoverQuickFixHooks"/>, the popup of a diagnostic asks the host
 /// after it showed the popup whether the diagnostic has quick fixes, and adds a row below the content that opens
-/// them when it has. A popup without a diagnostic shows no row. A hook that throws is contained and logged
-/// as a warning through the logger of the presenter: no row shows for a fault of the question, and a fault of the
-/// opening leaves the popup closed.
+/// them when it has. The row opens the same code action menu as the light bulb, listing the quick fixes of the
+/// diagnostic, where the popup was. A popup without a diagnostic shows no row. A hook that throws is contained and
+/// logged as a warning through the logger of the presenter: no row shows for a fault of the question, and a fault
+/// of the opening leaves the popup closed.
 /// </description>
 /// </item>
 /// </list>
@@ -112,6 +119,8 @@ public sealed partial class HoverPresenter : IDisposable
 
 	// The latest pointer position over the text area, which an anchor at the pointer reads.
 	private Point? _pointer;
+
+	private bool _isDisposed;
 
 	/// <param name="textArea">The text area whose hovers the popup shows.</param>
 	/// <param name="buildContent">
@@ -269,6 +278,8 @@ public sealed partial class HoverPresenter : IDisposable
 	/// <inheritdoc/>
 	public void Dispose()
 	{
+		_isDisposed = true;
+
 		_graceHide?.Dispose();
 		_pointerSubscription?.Dispose();
 
@@ -314,13 +325,22 @@ public sealed partial class HoverPresenter : IDisposable
 		}
 	}
 
-	// The quick fixes replace the popup: it closes first, so the menu opens in the place the popup had.
+	// The quick fixes replace the popup: the diagnostic and the place of the popup are read first, the popup closes, and the host opens its menu once
+	// the input that activated the row has ended, so the menu does not open while the closing popup still holds the pointer.
 	private void OpenQuickFixes(HoverQuickFixHooks hooks, Diagnostic diagnostic)
 	{
 		if (Popup.Origin is not { } origin)
 			return;
 
 		Hide();
+
+		UiDispatcher.From(_textArea.Dispatcher).Post(() => RunOpenQuickFixes(hooks, diagnostic, origin), UiDispatcherPriority.Background);
+	}
+
+	private void RunOpenQuickFixes(HoverQuickFixHooks hooks, Diagnostic diagnostic, Point origin)
+	{
+		if (_isDisposed)
+			return;
 
 		// The popup is closed before the call and the presenter does not act on the answer, so a fault is all that is left to report.
 		CallbackContainment.TryRun(() => hooks.TryOpenQuickFixes(diagnostic, origin), exception => LogQuickFixOpenFailed(_logger, exception), out _);

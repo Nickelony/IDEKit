@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Documents;
+using System.Windows.Input;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
@@ -22,6 +23,47 @@ internal static class HoverQuickFixTestHelpers
 		Hyperlink link = FindHyperlink(content) ?? throw new InvalidOperationException("The content holds no hyperlink.");
 		link.RaiseEvent(new RoutedEventArgs(Hyperlink.ClickEvent, link));
 	}
+
+	/// <summary>
+	/// Clicks the link of the quick-fix row the way a pointer does: the press, which moves the keyboard focus to a
+	/// focusable hyperlink, the release, and the click that the hyperlink raises after them.
+	/// </summary>
+	/// <param name="content">The content of the popup, which holds the link.</param>
+	/// <remarks>
+	/// A press that a test raises reports the button as released, so the hyperlink does not raise the click by itself,
+	/// and the helper raises it.
+	/// </remarks>
+	internal static void ClickRow(object? content)
+	{
+		Hyperlink link = PressRowLink(content);
+
+		link.RaiseEvent(
+			new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent, Source = link }
+		);
+
+		link.RaiseEvent(new RoutedEventArgs(Hyperlink.ClickEvent, link));
+	}
+
+	/// <summary>Raises the press of the left button on the link of the quick-fix row.</summary>
+	/// <param name="content">The content of the popup, which holds the link.</param>
+	internal static void PressRow(object? content) => PressRowLink(content);
+
+	private static Hyperlink PressRowLink(object? content)
+	{
+		Hyperlink link = FindHyperlink(content) ?? throw new InvalidOperationException("The content holds no hyperlink.");
+
+		link.RaiseEvent(
+			new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonDownEvent, Source = link }
+		);
+
+		return link;
+	}
+
+	/// <summary>Returns whether the link of the quick-fix row can take the keyboard focus.</summary>
+	/// <param name="content">The content of the popup, which holds the link.</param>
+	/// <returns><see langword="true"/> when the link is focusable; otherwise, <see langword="false"/>.</returns>
+	internal static bool IsRowFocusable(object? content) =>
+		(FindHyperlink(content) ?? throw new InvalidOperationException("The content holds no hyperlink.")).Focusable;
 
 	/// <summary>Returns the color of the text of the link of the quick-fix row.</summary>
 	/// <param name="content">The content of the popup, which holds the link.</param>

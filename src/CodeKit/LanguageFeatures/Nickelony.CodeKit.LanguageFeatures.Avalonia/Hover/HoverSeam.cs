@@ -90,6 +90,8 @@ internal static class HoverSeam
 		var link = new QuickFixLink(invoked)
 		{
 			Text = label,
+			// A text block is not focusable by default, and the setting pins that, because a press that focused the link would close the popup.
+			Focusable = false,
 			TextDecorations = TextDecorations.Underline,
 			Cursor = new Cursor(StandardCursorType.Hand),
 			Margin = new Thickness(left: 0, top: 6, right: 0, bottom: 0),
