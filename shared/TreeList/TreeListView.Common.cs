@@ -116,6 +116,7 @@ public sealed partial class TreeListView : IDisposable
 	private double _expanderWidth = TreeListRowElement.ExpanderWidth;
 
 	private bool _hasFocus;
+	private bool _isFilterFocusPending;
 	private bool _isUpdatingScrollBar;
 	private bool _isDisposed;
 
@@ -515,7 +516,13 @@ public sealed partial class TreeListView : IDisposable
 		bool isTopLevelChanged = UpdateNesting(rows);
 
 		_rename?.Update(state: Controller.Edit, layout, offset: ScrollOffset);
+		bool hadFilterFocus = _filter is { HasFocus: true };
+
 		_filter?.Update(text: Controller.FilterText, rowCount: Controller.RowCount, layout, isEnabled: IsFilterBoxEnabled);
+
+		// A box that hides while it holds the focus, as when the host turns it off, hands the focus to the list and not to nothing.
+		if (hadFilterFocus && _filter is { IsOpen: false })
+			FocusList();
 
 		// The scroll bar and the boxes are children of the list for assistive technology only while they show, so a change of which of them show
 		// changes the children even when the rows stay the same.
@@ -586,6 +593,14 @@ public sealed partial class TreeListView : IDisposable
 		}
 
 		Refresh();
+
+		if (_isFilterFocusPending && _filter is not null)
+		{
+			_isFilterFocusPending = false;
+
+			if (IsFilterBoxEnabled)
+				_filter.Focus();
+		}
 	}
 
 	private void SetEditIssue(TreeListEditSeverity? severity)
@@ -676,8 +691,14 @@ public sealed partial class TreeListView : IDisposable
 	// Only a request to type a filter moves the focus; a filter that a host sets through SetFilterText never does.
 	private void HandleFilterInputRequested(object? sender, EventArgs e)
 	{
-		if (IsFilterBoxEnabled)
-			_filter?.Focus();
+		if (!IsFilterBoxEnabled)
+			return;
+
+		// A request that arrives before the template is applied waits for the box, which opens with the template.
+		if (_filter is null)
+			_isFilterFocusPending = true;
+		else
+			_filter.Focus();
 	}
 
 	private void HandleFocusChanged(bool hasFocus)

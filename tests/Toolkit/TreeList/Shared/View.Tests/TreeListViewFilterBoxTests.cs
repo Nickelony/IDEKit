@@ -84,7 +84,7 @@ public sealed class TreeListViewFilterBoxTests
 	}
 
 	[TestMethod]
-	public void BeginFilter_FocusesTheBoxThatIsClosed_AndSelectsItsText()
+	public void BeginFilter_FocusesTheBoxThatIsClosed()
 	{
 		TextBox search = new();
 		using ViewTestHost host = new(Tree(), neighbor: search);
@@ -202,6 +202,26 @@ public sealed class TreeListViewFilterBoxTests
 		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Escape, Text: null, InputModifiers.None)));
 		Assert.IsNull(host.Controller.FilterText);
 		Assert.AreEqual(3, host.Controller.RowCount);
+	}
+
+	[TestMethod]
+	public void TurningTheBoxOff_WhileItHoldsTheFocus_HandsTheFocusToTheList()
+	{
+		TextBox search = new();
+		using ViewTestHost host = new(Tree(), neighbor: search);
+
+		FocusSearchBox(search);
+
+		host.Controller.BeginFilter();
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsTrue(host.View.FilterBox.FilterBox.IsKeyboardFocusWithin);
+
+		host.View.IsFilterBoxEnabled = false;
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsFalse(host.View.FilterBox.IsOpen);
+		Assert.IsTrue(host.View.IsKeyboardFocusWithin, "The keys go on to move through the rows, and not to nothing.");
 	}
 
 	[TestMethod]

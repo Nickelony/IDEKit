@@ -76,7 +76,7 @@ public sealed partial class TreeListView : TemplatedControl
 	/// <summary>Whether the view shows its own filter box; defaults to <see langword="true"/>.</summary>
 	/// <remarks>
 	/// A host that filters from a search box of its own sets it to <see langword="false"/>. The controller still filters the rows
-	/// and the view still draws the match highlight, but the view shows no box and the filter key (Ctrl+F) does nothing.
+	/// and the view still draws the match highlight, but the view shows no box and leaves Control+F to the host.
 	/// </remarks>
 	public bool IsFilterBoxEnabled
 	{
