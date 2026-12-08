@@ -192,12 +192,12 @@ row below the content that reads `HoverPresentationOptions.QuickFixLabel` (`Quic
 
 Activating the row closes the popup and then calls `TryOpenQuickFixes` with the position that the popup had, once
 the click has ended, so the menu does not open while the closing popup still holds the pointer. The row opens the
-same code action menu as the light bulb, with the quick fixes of the diagnostic, and it takes no keyboard focus, so
-pressing it does not close the popup. A popup without a diagnostic, a diagnostic without quick fixes, and a
-`HasQuickFixesAsync` that throws show no row. The presenter contains a fault of either hook and logs it as a
-warning through its optional `logger` argument. The [quick fixes of a
-diagnostic](EditorLanguageFeaturesActionsGuide.md#quick-fixes-of-a-diagnostic) section shows the controller and the
-menu that implement both hooks.
+same code action menu as the light bulb, with the quick fixes of the diagnostic. The popup takes no keyboard focus,
+so pressing the row, or a focusable link that the host builds into the content, does not close it. A popup without
+a diagnostic, a diagnostic without quick fixes, and a `HasQuickFixesAsync` that throws show no row. The presenter
+contains a fault of either hook and logs it as a warning through its optional `logger` argument. The [quick fixes
+of a diagnostic](EditorLanguageFeaturesActionsGuide.md#quick-fixes-of-a-diagnostic) section shows the controller
+and the menu that implement both hooks.
 
 The presenters own these details, which a host would otherwise get wrong:
 

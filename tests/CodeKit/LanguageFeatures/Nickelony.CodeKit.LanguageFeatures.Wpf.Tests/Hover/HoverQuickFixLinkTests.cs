@@ -78,6 +78,9 @@ public sealed class HoverQuickFixLinkTests
 
 		HoverQuickFixTestHelpers.PressRow(panel);
 
-		Assert.IsTrue(host.Editor.TextArea.IsKeyboardFocusWithin, "The press moved the keyboard focus to the link, which closes a popup that shows it.");
+		Assert.IsTrue(
+			host.Editor.TextArea.IsKeyboardFocusWithin,
+			"The press moved the keyboard focus to the link, which closes a popup that shows it."
+		);
 	}
 }

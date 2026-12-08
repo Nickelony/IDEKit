@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 #if AVALONIA
 using Avalonia.Controls;
 
@@ -117,5 +118,25 @@ public sealed class HoverQuickFixMenuScenarioTests
 
 		Assert.HasCount(1, host.Menus);
 		Assert.IsTrue(host.Menus[0].IsOpen);
+	}
+
+	[TestMethod]
+	public void ClickingTheRowWhenTheMenuHookThrows_ContainsTheFaultLogsItAndOpensNoMenu()
+	{
+		using var logger = new RecordingLogger();
+		using var host = new HoverQuickFixTestHost(configureMenu: static _ => throw new InvalidOperationException("The menu hook failed."), logger);
+
+		host.ShowRow();
+		host.ClickRow();
+
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(logger.Entries);
+
+		Assert.AreEqual(1014, entry.EventId.Id);
+		Assert.AreEqual(LogLevel.Warning, entry.Level);
+		Assert.AreEqual("The menu hook failed.", entry.ExceptionMessage);
+		Assert.IsFalse(host.Hover.IsOpen);
+		Assert.IsFalse(host.Menus.Any(static menu => menu.IsOpen));
 	}
 }

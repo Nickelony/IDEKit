@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
@@ -44,7 +45,9 @@ internal sealed class HoverQuickFixTestHost : IDisposable
 	private readonly DiagnosticQuickFixController _quickFixes;
 	private readonly DiagnosticQuickFixPresenter _quickFixPresenter;
 
-	internal HoverQuickFixTestHost()
+	/// <param name="configureMenu">An optional hook that runs when a menu is about to open, as a host's menu hook does.</param>
+	/// <param name="logger">The optional logger of the hover presenter.</param>
+	internal HoverQuickFixTestHost(Action<ContextMenu>? configureMenu = null, ILogger? logger = null)
 	{
 		_host = new CodeActionPresenterTestHost
 		{
@@ -52,7 +55,10 @@ internal sealed class HoverQuickFixTestHost : IDisposable
 				Task.FromResult<IReadOnlyList<CodeAction>>(
 					request.Only is null
 						? [CodeActionPresenterTestHost.CreateItem("Caret action")]
-						: [CodeActionPresenterTestHost.CreateItem("Trim it", isPreferred: true), CodeActionPresenterTestHost.CreateItem("Remove the line")]
+						: [
+							CodeActionPresenterTestHost.CreateItem("Trim it", isPreferred: true),
+							CodeActionPresenterTestHost.CreateItem("Remove the line"),
+						]
 				),
 		};
 
@@ -75,14 +81,22 @@ internal sealed class HoverQuickFixTestHost : IDisposable
 		_quickFixPresenter = new DiagnosticQuickFixPresenter(
 			_host.Editor.TextArea,
 			_quickFixes,
-			menuHooks: new CodeActionMenuHooks { ConfigureMenu = Menus.Add }
+			menuHooks: new CodeActionMenuHooks
+			{
+				ConfigureMenu = menu =>
+				{
+					Menus.Add(menu);
+					configureMenu?.Invoke(menu);
+				},
+			}
 		);
 
 		Hover = new HoverPresenter(
 			textArea: _host.Editor.TextArea,
 			buildContent: static (_, _) => new TextBlock { Text = "content" },
 			presentation: null,
-			quickFixHooks: _quickFixPresenter.Hooks
+			quickFixHooks: _quickFixPresenter.Hooks,
+			logger
 		);
 	}
 

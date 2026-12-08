@@ -57,6 +57,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// </item>
 /// <item>
 /// <description>
+/// The popup never takes the keyboard focus, because it closes when the text area loses it. A focusable element of the
+/// content, such as a link, therefore works by pointer, and a press on it keeps the popup open.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The presenter must be created and used on the text area's thread, and the host disposes it with the editor.
 /// </description>
 /// </item>

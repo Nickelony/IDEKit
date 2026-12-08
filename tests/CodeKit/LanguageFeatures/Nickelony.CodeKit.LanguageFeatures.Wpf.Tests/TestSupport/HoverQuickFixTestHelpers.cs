@@ -44,7 +44,7 @@ internal static class HoverQuickFixTestHelpers
 		link.RaiseEvent(new RoutedEventArgs(Hyperlink.ClickEvent, link));
 	}
 
-	/// <summary>Presses the left button on the link of the quick-fix row and leaves it down.</summary>
+	/// <summary>Raises the press of the left button on the link of the quick-fix row.</summary>
 	/// <param name="content">The content of the popup, which holds the link.</param>
 	internal static void PressRow(object? content) => PressRowLink(content);
 
@@ -58,6 +58,12 @@ internal static class HoverQuickFixTestHelpers
 
 		return link;
 	}
+
+	/// <summary>Returns whether the link of the quick-fix row can take the keyboard focus.</summary>
+	/// <param name="content">The content of the popup, which holds the link.</param>
+	/// <returns><see langword="true"/> when the link is focusable; otherwise, <see langword="false"/>.</returns>
+	internal static bool IsRowFocusable(object? content) =>
+		(FindHyperlink(content) ?? throw new InvalidOperationException("The content holds no hyperlink.")).Focusable;
 
 	/// <summary>Returns the color of the text of the link of the quick-fix row.</summary>
 	/// <param name="content">The content of the popup, which holds the link.</param>

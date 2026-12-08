@@ -2,6 +2,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
@@ -112,9 +113,17 @@ internal sealed class FeaturePopupPresenter : IDisposable
 #if AVALONIA
 		Chrome.PointerEntered += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 		Chrome.PointerExited += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+
+		// The popup closes when the text area loses the keyboard focus, so a press on focusable content of the popup, such as a link or a code
+		// block, would close it before the release. The popup refuses the focus instead, and its content works by pointer.
+		Chrome.AddHandler(InputElement.GettingFocusEvent, static (_, e) => e.TryCancel());
 #else
 		Chrome.MouseEnter += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
 		Chrome.MouseLeave += (_, _) => PointerOverChanged?.Invoke(this, EventArgs.Empty);
+
+		// The popup closes when the text area loses the keyboard focus, so a press on focusable content of the popup, such as a link or a code
+		// block, would close it before the release. The popup refuses the focus instead, and its content works by pointer.
+		Chrome.PreviewGotKeyboardFocus += (_, e) => e.Handled = true;
 #endif // AVALONIA
 	}
 

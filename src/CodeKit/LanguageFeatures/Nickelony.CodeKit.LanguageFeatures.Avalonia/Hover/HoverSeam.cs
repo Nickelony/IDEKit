@@ -90,6 +90,7 @@ internal static class HoverSeam
 		var link = new QuickFixLink(invoked)
 		{
 			Text = label,
+			Focusable = false,
 			TextDecorations = TextDecorations.Underline,
 			Cursor = new Cursor(StandardCursorType.Hand),
 			Margin = new Thickness(left: 0, top: 6, right: 0, bottom: 0),
