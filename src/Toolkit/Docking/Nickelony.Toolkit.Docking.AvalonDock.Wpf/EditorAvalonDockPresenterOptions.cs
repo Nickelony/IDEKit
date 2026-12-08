@@ -45,4 +45,14 @@ public sealed record EditorAvalonDockPresenterOptions
 	/// A host that shows another language assigns its own text here.
 	/// </remarks>
 	public string? UnpinLabel { get; init; } = "Unpin";
+
+	/// <summary>
+	/// The text that the close button of a tab shows as its tooltip and gives as its accessible name; defaults to the
+	/// "Close" that AvalonDock localizes, and <see langword="null"/> gives the button neither.
+	/// </summary>
+	/// <remarks>
+	/// The default follows the UI culture of the application, as the close button of AvalonDock does. A host that wants
+	/// another text assigns its own here.
+	/// </remarks>
+	public string? CloseLabel { get; init; } = global::AvalonDock.Properties.Resources.Document_Close;
 }

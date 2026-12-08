@@ -68,6 +68,8 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 	private static readonly ControlTemplate s_tabTemplate = (ControlTemplate)s_templates["EditorDocumentTabTemplate"];
 
+	private static readonly ControlTemplate s_tabItemTemplate = (ControlTemplate)s_templates["EditorDocumentTabItemTemplate"];
+
 	private readonly EditorLayout _layout;
 	private readonly EditorAvalonDockPresenterHooks _hooks;
 	private readonly AvalonDockEditorTarget _target;
@@ -117,12 +119,14 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		_hooks = hooks;
 		_logger = logger ?? NullLogger.Instance;
 
+		EditorAvalonDockPresenterOptions labels = options ?? EditorAvalonDockPresenterOptions.Default;
+
 		Root = new DockingManager
 		{
 			AllowMixedOrientation = true,
 			ShowNavigator = false,
 			Theme = new GenericTheme(),
-			DocumentHeaderTemplate = DocumentTabHeader.CreateHeaderTemplate(HandlePinClick, (options ?? EditorAvalonDockPresenterOptions.Default).UnpinLabel),
+			DocumentHeaderTemplate = DocumentTabHeader.CreateHeaderTemplate(HandlePinClick, labels.UnpinLabel, labels.CloseLabel),
 			Layout = new LayoutRoot(),
 		};
 
@@ -434,8 +438,14 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		style.Setters.Add(new Setter(Control.TemplateProperty, s_paneTemplate));
 
-		// The foreground is the key of the strip, because the theme of the library may color its own tab item. The padding and margin are the generic theme's,
-		// which the tab template expects. The header holds no text a screen reader reads as the tab's name, so the tab uses the
+		// The header item of a tab is the adapter's own, in place of the item that the theme gives, so no theme pads, moves or adds a close button to it.
+		var tabItemStyle = new Style(typeof(LayoutDocumentTabItem));
+
+		tabItemStyle.Setters.Add(new Setter(Control.TemplateProperty, s_tabItemTemplate));
+		style.Resources[typeof(LayoutDocumentTabItem)] = tabItemStyle;
+
+		// The foreground, the padding and the margin are keys, because the theme of the library may color and size its own tab, and a host
+		// changes the keys of the open tabs. The header holds no text a screen reader reads as the tab's name, so the tab uses the
 		// title of its document as its name.
 		if (FindSetterValue(baseStyle, ItemsControl.ItemContainerStyleProperty) is Style containerStyle)
 		{
@@ -450,8 +460,20 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 				)
 			);
 
-			tab.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(left: 2, top: 0, right: 2, bottom: 0)));
-			tab.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(left: 0, top: 2, right: 0, bottom: 0)));
+			tab.Setters.Add(
+				new Setter(
+					Control.PaddingProperty,
+					new DynamicResourceExtension(EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabPadding)
+				)
+			);
+
+			tab.Setters.Add(
+				new Setter(
+					FrameworkElement.MarginProperty,
+					new DynamicResourceExtension(EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabMargin)
+				)
+			);
+
 			tab.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LayoutDocument.Title))));
 			style.Setters.Add(new Setter(ItemsControl.ItemContainerStyleProperty, tab));
 		}

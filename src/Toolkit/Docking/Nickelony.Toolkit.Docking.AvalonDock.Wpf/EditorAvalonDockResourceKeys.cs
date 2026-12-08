@@ -69,6 +69,52 @@ public static class EditorAvalonDockResourceKeys
 		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabStripPadding));
 
 	/// <summary>
+	/// The padding inside a tab, between its edge and its icon, title and the slot at its end, as a <c>Thickness</c>;
+	/// defaults to <c>12,0,8,0</c>.
+	/// </summary>
+	/// <remarks>
+	/// The padding is the same in every state of the tab, so the title stays where it is when the tab is selected,
+	/// under the pointer, unsaved or pinned. A change of the key reaches the open tabs.
+	/// </remarks>
+	public static ResourceKey EditorAvalonDockPresenterTabPadding { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabPadding));
+
+	/// <summary>
+	/// The margin around a tab, as a <c>Thickness</c>; defaults to <c>0</c>, so the tabs touch each other and the edges
+	/// of the strip.
+	/// </summary>
+	/// <remarks>
+	/// The margin is the same in every state of the tab. A change of the key reaches the open tabs.
+	/// </remarks>
+	public static ResourceKey EditorAvalonDockPresenterTabMargin { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabMargin));
+
+	/// <summary>
+	/// The glyph of the close button of a tab, as a <c>Geometry</c> drawn in the 16 by 16 slot at the end of the tab
+	/// and stroked in the color of the title; defaults to an X.
+	/// </summary>
+	/// <remarks>
+	/// A host that restyles its icons defines the key as the geometry it wants, and a change reaches the open tabs. The
+	/// close button belongs to the adapter, so the theme of the library gives it no glyph.
+	/// </remarks>
+	public static ResourceKey EditorAvalonDockPresenterTabCloseGeometry { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabCloseGeometry));
+
+	/// <summary>
+	/// The background of the close button and of the pin of a tab while the pointer is over the button, drawn with a
+	/// small corner radius; defaults to a subtle translucent tint.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterTabCloseBackgroundHover { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabCloseBackgroundHover));
+
+	/// <summary>
+	/// The background of the close button and of the pin of a tab while the button is pressed; defaults to a stronger
+	/// translucent tint than the hover.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterTabCloseBackgroundPressed { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabCloseBackgroundPressed));
+
+	/// <summary>
 	/// The brush of the accent stripe along the top edge of the selected tab, while the group of the tab
 	/// holds the active document, which shows only while <see cref="EditorAvalonDockPresenterTabAccentThickness"/>
 	/// is above zero.

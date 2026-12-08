@@ -171,6 +171,17 @@ and so does every group while a tool window has the focus. To make the
 selected tab take the editor background, the host sets `EditorAvalonDockPresenterTabBackgroundSelected` to the brush
 of `EditorSurfaceBackground`.
 
+A tab has the same size and padding in every state, so its title stays at one pixel whether the tab is selected,
+under the pointer, unsaved or pinned. `EditorAvalonDockPresenterTabPadding` (default `12,0,8,0`) and
+`EditorAvalonDockPresenterTabMargin` (default `0`) size every tab, and a change of either reaches the open tabs. The
+header ends in a slot of 16 by 16 device-independent pixels, which is always reserved. While the pointer is over the
+tab or the tab is selected, the slot shows the close button, or the pin of a pinned tab. Otherwise it shows a dot
+for a tab with unsaved text, and otherwise the pin of a pinned tab. The dot takes the color of the title. The
+close button is the adapter's, drawn from `EditorAvalonDockPresenterTabCloseGeometry` and stroked in the color
+of the title, so the theme of AvalonDock gives the tabs of the editor area no close glyph. The close button and the
+pin take their hover and pressed backgrounds from the two `...TabCloseBackground` keys. The theme of the library
+also sets no padding or size of the header item there.
+
 | Surface | Key | Sets |
 | --- | --- | --- |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabStripBackground` | The background of the strip that holds the tabs of a document pane, which also shows behind the menu button |
@@ -184,6 +195,11 @@ of `EditorSurfaceBackground`.
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabBorderBrushHover` | The border brush of an unselected tab while the pointer is over it |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabBorderBrushSelected` | The border brush of the selected tab |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabStripPadding` | The inset of the tabs from the left edge of the strip; the default is no inset |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabPadding` | The padding inside a tab, around its icon, title and the slot at its end, a `Thickness`; the default is `12,0,8,0` |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabMargin` | The margin around a tab, a `Thickness`; the default is zero |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabCloseBackgroundHover` | The background of the close button and of the pin of a tab while the pointer is over the button, drawn with a corner radius of 3; the default is a subtle translucent tint |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabCloseBackgroundPressed` | The background of the close button and of the pin of a tab while the button is pressed; the default is a stronger tint |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabCloseGeometry` | The glyph of the close button of a tab, a `Geometry` drawn in the 16 by 16 slot at the end of the tab; the default is an X |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabAccentBrush` | The brush of the accent stripe along the top edge of the selected tab while its group holds the active document; the default draws none |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabAccentBrushInactive` | The brush of the accent stripe of the selected tab while its group does not hold the active document |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabAccentThickness` | The height of the accent stripe, in device-independent pixels; the default is zero |
