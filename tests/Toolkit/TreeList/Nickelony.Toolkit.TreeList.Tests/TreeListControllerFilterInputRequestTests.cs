@@ -7,7 +7,10 @@ namespace Nickelony.Toolkit.TreeList.Tests;
 [TestClass]
 public sealed class TreeListControllerFilterInputRequestTests
 {
-	private static TreeListTestHost CreateHost() => new([TreeListTestHost.Folder("docs", TreeListTestHost.File("readme")), TreeListTestHost.File("license")]);
+	private static TreeListTestHost CreateHost()
+	{
+		return new([TreeListTestHost.Folder("docs", TreeListTestHost.File("readme")), TreeListTestHost.File("license")]);
+	}
 
 	[TestMethod]
 	public void BeginFilter_RaisesTheEventOnce_AfterTheFilterIsOpen()
@@ -39,6 +42,7 @@ public sealed class TreeListControllerFilterInputRequestTests
 		host.Controller.FilterInputRequested += (_, _) => raised++;
 
 		host.Controller.SetFilterText("readme");
+
 		host.Controller.BeginFilter();
 		host.Controller.BeginFilter();
 
@@ -70,7 +74,9 @@ public sealed class TreeListControllerFilterInputRequestTests
 
 		host.Controller.SetFilterText("readme");
 		host.Controller.SetFilterText(string.Empty);
+
 		host.Controller.SetFilterMode(TreeListFilterMode.Fuzzy);
+
 		host.Controller.SetFilterText("rdm");
 		host.Controller.ClearFilter();
 

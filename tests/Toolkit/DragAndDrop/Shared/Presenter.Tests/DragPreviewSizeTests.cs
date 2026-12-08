@@ -17,6 +17,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 /// Covers the size of the window of the drag preview, which must be the size of its content and no larger.
 /// </summary>
 [STATestClass]
+[DoNotParallelize]
 #if !AVALONIA
 [TestCategory(TestCategories.InteractiveWindow)]
 #endif

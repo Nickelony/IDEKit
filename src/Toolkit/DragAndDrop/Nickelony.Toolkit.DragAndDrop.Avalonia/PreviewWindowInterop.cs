@@ -5,8 +5,8 @@ namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
 
 /// <summary>Lets the window of the drag preview be as small as its content on Windows.</summary>
 /// <remarks>
-/// Windows keeps a window that is not a pop-up window at least as large as the minimum tracking size of the system, which is 136 by 39
-/// pixels at 100 percent, however small its content is.
+/// Windows keeps a window that is not a pop-up window at least as large as the minimum tracking size of the system,
+/// which is 136 by 39 pixels at 100 percent, however small its content is.
 /// </remarks>
 internal static class PreviewWindowInterop
 {
@@ -19,11 +19,12 @@ internal static class PreviewWindowInterop
 	private const uint NoZOrder = 0x0004;
 	private const uint NoActivate = 0x0010;
 
-	/// <summary>Makes a window that was shown a pop-up window, which has no minimum size, and sizes it to its content again.</summary>
+	/// <summary>Makes a window that was shown a pop-up window, which has no minimum size, and sizes it again.</summary>
 	/// <param name="window">A window that was shown.</param>
 	/// <remarks>
-	/// Avalonia sets the style of the window when it shows it, so the style is set after the first show. The window then keeps it when it moves to a
-	/// monitor with another scale. Where the window has no Win32 handle, nothing changes.
+	/// Avalonia sets the style of the window when it shows it, so the style is set after the first show. The window
+	/// then keeps it when it moves to a monitor with another scale. Where the window has no Win32 handle, nothing
+	/// changes.
 	/// </remarks>
 	internal static void FitToContent(Window window)
 	{

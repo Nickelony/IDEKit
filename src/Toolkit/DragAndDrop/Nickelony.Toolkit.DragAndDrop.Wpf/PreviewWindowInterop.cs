@@ -37,9 +37,10 @@ internal static class PreviewWindowInterop
 	/// <summary>Resizes a window that is not shown yet, so that WPF reads its minimum tracking size again.</summary>
 	/// <param name="handle">The handle of the window, after its styles are final.</param>
 	/// <remarks>
-	/// WPF floors the size of a window that sizes to its content at the minimum tracking size that it reads while the handle is created, which
-	/// is the one of the system (136 by 39 pixels at 100 percent) for a window with no position and in a Per-Monitor-V2 thread. A resize after
-	/// the styles are final makes it read the real minimum, which is a few pixels.
+	/// WPF floors the size of a window that sizes to its content at the minimum tracking size that it reads while the
+	/// handle is created. That is the minimum of the system (136 by 39 pixels at 100 percent) for a window with no
+	/// position or in a Per-Monitor-V2 thread. A resize after the styles are final makes it read the real minimum, which
+	/// is a few pixels.
 	/// </remarks>
 	internal static void RereadMinimumSize(IntPtr handle) =>
 		_ = SetWindowPos(handle, insertAfter: IntPtr.Zero, x: 0, y: 0, cx: 1, cy: 1, flags: NoMove | NoZOrder | NoActivate);

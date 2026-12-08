@@ -118,7 +118,7 @@ internal static class DragAndDropSeam
 		PreviewWindowInterop.MakeClickThrough(native);
 
 		// WPF floors the size of a window that sizes to its content at the minimum tracking size that it read while the handle was created, which is
-		// the one of the system (136 by 39 pixels at 100 percent) for a window with no position and in a Per-Monitor-V2 thread, however small the
+		// the one of the system (136 by 39 pixels at 100 percent) for a window with no position or in a Per-Monitor-V2 thread, however small the
 		// content is. A resize after the styles are final makes it read the real minimum. The window is hidden, so nothing flashes.
 		PreviewWindowInterop.RereadMinimumSize(native);
 

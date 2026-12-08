@@ -225,6 +225,33 @@ public sealed class TreeListViewFilterBoxTests
 	}
 
 	[TestMethod]
+	public void ARequestForAFilterText_BeforeTheTemplate_WaitsForIt_UntilTheHostSetsOrClearsTheFilter()
+	{
+		TextBox search = new();
+		using ViewTestHost host = new(Tree(), neighbor: search);
+
+		// A second view of the controller that no one shows has no template and no box yet.
+		using TreeListView waiting = new(host.Controller);
+
+		host.Controller.BeginFilter();
+
+		Assert.IsTrue(waiting.IsFilterFocusPending, "The request waits for the box that opens with the template.");
+
+		host.Controller.SetFilterText("lic");
+
+		Assert.IsFalse(waiting.IsFilterFocusPending, "A filter that the host sets answers another command.");
+
+		host.Controller.ClearFilter();
+		host.Controller.BeginFilter();
+
+		Assert.IsTrue(waiting.IsFilterFocusPending);
+
+		host.Controller.ClearFilter();
+
+		Assert.IsFalse(waiting.IsFilterFocusPending, "A filter that the host clears answers another command.");
+	}
+
+	[TestMethod]
 	public void TheBox_FollowsTheOptionWhileAFilterIsSet()
 	{
 		TextBox search = new();
