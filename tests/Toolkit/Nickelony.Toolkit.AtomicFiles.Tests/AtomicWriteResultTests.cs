@@ -45,46 +45,110 @@ public sealed class AtomicWriteResultTests
 	}
 
 	[TestMethod]
-	public void ThrowIfNotWritten_ForARejectedWrite_ThrowsAnIOExceptionThatNamesThePath()
+	public void ThrowIfNotWritten_ForARejectedWrite_ThrowsATypedExceptionThatNamesThePath()
 	{
-		var exception = Assert.ThrowsExactly<IOException>(() =>
+		var exception = Assert.ThrowsExactly<AtomicWriteException>(() =>
 			new AtomicWriteResult(AtomicWriteOutcome.Rejected).ThrowIfNotWritten(@"C:\Maps\level.map")
 		);
 
+		Assert.AreEqual(AtomicWriteOutcome.Rejected, exception.Outcome);
+		Assert.AreEqual(@"C:\Maps\level.map", exception.DestinationPath);
+		Assert.IsNull(exception.StagedFilePath);
 		StringAssert.Contains(exception.Message, @"C:\Maps\level.map");
 		StringAssert.Contains(exception.Message, "precondition");
 	}
 
 	[TestMethod]
-	public void ThrowIfNotWritten_ForAnUnknownPublishWithAStagedFile_NamesTheOnlyCopy()
+	public void ThrowIfNotWritten_ForAnUnknownPublish_ThrowsATypedExceptionWithTheOutcomeAndBothPaths()
 	{
 		var cause = new AggregateException(new IOException("replace"), new IOException("move"));
 
-		var exception = Assert.ThrowsExactly<IOException>(() =>
-			new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, cause, @"C:\Maps\.abc.tmp").ThrowIfNotWritten()
+		var exception = Assert.ThrowsExactly<AtomicWriteException>(() =>
+			new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, cause, @"C:\Maps\.abc.tmp").ThrowIfNotWritten(@"C:\Maps\level.map")
 		);
 
-		StringAssert.Contains(exception.Message, @"C:\Maps\.abc.tmp");
+		Assert.AreEqual(AtomicWriteOutcome.PublishStateUnknown, exception.Outcome);
+		Assert.AreEqual(@"C:\Maps\level.map", exception.DestinationPath);
+		Assert.AreEqual(@"C:\Maps\.abc.tmp", exception.StagedFilePath);
 		Assert.AreSame(cause, exception.InnerException);
 	}
 
 	[TestMethod]
-	public void ThrowIfNotWritten_ForAnUnknownPublishWithoutAStagedFile_AsksTheCallerToReadTheFile()
+	public void ThrowIfNotWritten_ForAnUnknownPublish_ThrowsAnExceptionThatAnIOExceptionHandlerCatches()
 	{
-		var exception = Assert.ThrowsExactly<IOException>(() =>
-			new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, new IOException("boom")).ThrowIfNotWritten()
-		);
+		var result = new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, new IOException("boom"));
 
-		StringAssert.Contains(exception.Message, "read it");
+		var exception = Assert.Throws<IOException>(() => result.ThrowIfNotWritten());
+
+		Assert.IsInstanceOfType<AtomicWriteException>(exception);
 	}
 
 	[TestMethod]
-	public void ThrowIfNotWritten_ForAFailureWithAnotherException_WrapsItInAnIOException()
+	public void ThrowIfNotWritten_ForAnUnknownPublishWithAPathAndAStagedFile_NamesBoth()
+	{
+		var exception = Assert.ThrowsExactly<AtomicWriteException>(() =>
+			new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, new IOException("boom"), @"C:\Maps\.abc.tmp").ThrowIfNotWritten(
+				@"C:\Maps\level.map"
+			)
+		);
+
+		Assert.AreEqual(
+			@"The file 'C:\Maps\level.map' could not be written and is missing. The only copy of the new content is 'C:\Maps\.abc.tmp'.",
+			exception.Message
+		);
+	}
+
+	[TestMethod]
+	public void ThrowIfNotWritten_ForAnUnknownPublishWithAPathAndNoStagedFile_NamesOnlyThePath()
+	{
+		var exception = Assert.ThrowsExactly<AtomicWriteException>(() =>
+			new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, new IOException("boom")).ThrowIfNotWritten(@"C:\Engine\tomb4.exe")
+		);
+
+		Assert.AreEqual(
+			@"The file 'C:\Engine\tomb4.exe' could not be written, and it may hold its earlier content or the new.",
+			exception.Message
+		);
+	}
+
+	[TestMethod]
+	public void ThrowIfNotWritten_ForAnUnknownPublishWithNoPathAndAStagedFile_NamesOnlyTheStagedFile()
+	{
+		var exception = Assert.ThrowsExactly<AtomicWriteException>(() =>
+			new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, new IOException("boom"), @"C:\Maps\.abc.tmp").ThrowIfNotWritten()
+		);
+
+		Assert.IsNull(exception.DestinationPath);
+		Assert.AreEqual(
+			@"The file could not be written and is missing. The only copy of the new content is 'C:\Maps\.abc.tmp'.",
+			exception.Message
+		);
+	}
+
+	[TestMethod]
+	public void ThrowIfNotWritten_ForAnUnknownPublishWithNeitherPathNorStagedFile_GivesNoAdviceToReadTheFile()
+	{
+		var exception = Assert.ThrowsExactly<AtomicWriteException>(() =>
+			new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, new IOException("boom")).ThrowIfNotWritten()
+		);
+
+		Assert.IsNull(exception.DestinationPath);
+		Assert.IsNull(exception.StagedFilePath);
+		Assert.AreEqual("The file could not be written, and it may hold its earlier content or the new.", exception.Message);
+	}
+
+	[TestMethod]
+	public void ThrowIfNotWritten_ForAFailureWithAnotherException_WrapsItInATypedException()
 	{
 		var cause = new PlatformNotSupportedException("no");
 
-		var exception = Assert.ThrowsExactly<IOException>(() => new AtomicWriteResult(AtomicWriteOutcome.Failed, cause).ThrowIfNotWritten());
+		var exception = Assert.ThrowsExactly<AtomicWriteException>(() =>
+			new AtomicWriteResult(AtomicWriteOutcome.Failed, cause).ThrowIfNotWritten("x.txt")
+		);
 
+		Assert.AreEqual(AtomicWriteOutcome.Failed, exception.Outcome);
+		Assert.AreEqual("x.txt", exception.DestinationPath);
+		Assert.IsNull(exception.StagedFilePath);
 		Assert.AreSame(cause, exception.InnerException);
 	}
 }

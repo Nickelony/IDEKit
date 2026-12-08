@@ -50,6 +50,10 @@ Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.ThrowIfNotReplaced(strin
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer.AtomicFolderReplacer() -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer.ReplaceAsync(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult!>!
+Nickelony.Toolkit.AtomicFiles.AtomicWriteException
+Nickelony.Toolkit.AtomicFiles.AtomicWriteException.DestinationPath.get -> string?
+Nickelony.Toolkit.AtomicFiles.AtomicWriteException.Outcome.get -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicWriteException.StagedFilePath.get -> string?
 Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
 Nickelony.Toolkit.AtomicFiles.AtomicWriteMode.CreateNew = 2 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
 Nickelony.Toolkit.AtomicFiles.AtomicWriteMode.ReplaceExisting = 1 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode

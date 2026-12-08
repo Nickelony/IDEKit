@@ -43,7 +43,7 @@ if (result.Outcome != AtomicWriteOutcome.Written)
   `Exception` say what happened, and a write that did not reach its publish leaves the old file untouched.
 - **`WriteStreamAsync` takes a callback instead of bytes.** The callback streams a source of any size into the staged
   file, and `AtomicWriteResult.ThrowIfNotWritten` turns a result into an exception for a caller that does not branch on
-  outcomes.
+  outcomes: an I/O or access error as it was, and any other outcome as a typed `AtomicWriteException`.
 - **`ExclusiveFileLock` is a lock file for a folder.** One process holds it, a contender on Windows reads who holds it, and the file goes away with the handle, so a killed process leaves no lock. `AcquireAsync` waits for it with an asynchronous delay and reports a timeout as a result.
 - **The folder must exist.** The writer stages a `.{guid}.tmp` file beside the destination and does not create
   the folder.
