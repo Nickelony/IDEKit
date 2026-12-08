@@ -434,8 +434,8 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		style.Setters.Add(new Setter(Control.TemplateProperty, s_paneTemplate));
 
-		// The foreground is the key of the strip, because the theme of the library may color its own tab item. The padding and margin are the generic theme's,
-		// which the tab template expects. The header holds no text a screen reader reads as the tab's name, so the tab uses the
+		// The foreground, the padding and the margin are keys, because the theme of the library may color and size its own tab item, and a host
+		// changes the keys of the open tabs. The header holds no text a screen reader reads as the tab's name, so the tab uses the
 		// title of its document as its name.
 		if (FindSetterValue(baseStyle, ItemsControl.ItemContainerStyleProperty) is Style containerStyle)
 		{
@@ -450,8 +450,20 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 				)
 			);
 
-			tab.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(left: 2, top: 0, right: 2, bottom: 0)));
-			tab.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(left: 0, top: 2, right: 0, bottom: 0)));
+			tab.Setters.Add(
+				new Setter(
+					Control.PaddingProperty,
+					new DynamicResourceExtension(EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabPadding)
+				)
+			);
+
+			tab.Setters.Add(
+				new Setter(
+					FrameworkElement.MarginProperty,
+					new DynamicResourceExtension(EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabMargin)
+				)
+			);
+
 			tab.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LayoutDocument.Title))));
 			style.Setters.Add(new Setter(ItemsControl.ItemContainerStyleProperty, tab));
 		}

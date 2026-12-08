@@ -233,16 +233,25 @@ window.Content = dock.Root;
   with the panel of AvalonDock, or the header with the one of AvalonDock changes nothing measurable, so the adapter
   keeps its templates small (a tab holds about twenty elements) and invalidates the measure of the two tabs a new tab
   changes and no other.
-- **A tab header shows what the library lacks.** The title of a preview tab in italics, a marker behind the
-  title of a tab with unsaved text, and a pin behind both for a pinned tab show state that AvalonDock does not
-  hold. The layout supplies the pinned and preview state, and `IsDirty` supplies the unsaved marker. Each tab
-  item uses the title as its automation name.
+- **A tab header shows what the library lacks.** The title of a preview tab in italics, a dot for a tab with
+  unsaved text, and a pin for a pinned tab show state that AvalonDock does not hold. The layout supplies the
+  pinned and preview state, and `IsDirty` supplies the unsaved state. Each tab item uses the title as its
+  automation name.
+- **A tab does not change size or move its title.** The tab has one padding and one margin in every state, which
+  `EditorAvalonDockPresenterTabPadding` (default `12,0,8,0`) and `EditorAvalonDockPresenterTabMargin` (default
+  `0`) set and a change of which reaches the open tabs. The header ends in a slot of 16 by 16 device-independent
+  pixels that is always reserved, so the tab is as wide unsaved or pinned as it was. While the pointer is over the
+  tab or the tab is selected, the slot shows the close button, or the pin of a pinned tab; otherwise it shows the
+  dot of a tab with unsaved text, and otherwise the pin of a pinned tab. The close button is the one of the theme
+  of the library, which the header moves onto the slot and sizes to it when the theme lays it out in a grid, as
+  the generic theme and the Visual Studio themes do; a theme that does not leaves the button where it puts it,
+  and the tab then grows by the button. The accent stripe of the selected tab overlays the tab and moves nothing.
 - **A tab may show an icon.** The `GetIcon` hook gives an `ImageSource` for a tab, or `null` for none. The
   presenter sets it as the `IconSource` of the document each time it applies the layout to the tab and on
   `Refresh`, and the header shows it at 16 by 16 device-independent pixels before the title. A tab with no icon
   shows nothing in its place, so a file icon that changes with the state of the tab needs a `Refresh` after the
   change. The Dock adapter has no header of its own and no icon hook.
-- **A pinned tab does not close by accident.** The pin stands in place of the close button, and a click on the
+- **A pinned tab does not close by accident.** The pin stands in place of the close button in the slot, and a click on the
   pin unpins the tab through `EditorLayout.Unpin`. The pin has an explicit style, so the button style of the host
   does not resize it, and its tooltip and accessible name are `EditorAvalonDockPresenterOptions.UnpinLabel`. The
   document of a pinned tab has `CanClose` set to `false`, so the library shows no close button for it and its

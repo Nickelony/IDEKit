@@ -135,7 +135,7 @@ separator:
   part of the element and stands before the property, as in `OverviewRulerErrorBrush` and
   `ChatTranscriptViewUserMessageBackground`.
 - `{Property}` is the property the value sets, named as the engine names it, and one of `Background`,
-  `Foreground`, `BorderBrush`, `BorderThickness`, `CornerRadius`, `Padding`, `Opacity`, `Brush`, `Thickness`,
+  `Foreground`, `BorderBrush`, `BorderThickness`, `CornerRadius`, `Padding`, `Margin`, `Opacity`, `Brush`, `Thickness`,
   `Radius`, `Geometry`, `MinWidth`, `MaxWidth`, `Height`, `Size` or `Style`.
 - `{State}` is an optional condition that a part is in at one time, and it is always the last word: `Hover`,
   `Pressed`, `Focused`, `Selected`, `Checked`, `Active`, `Inactive`, `Current`, `Disabled`, `Dimmed`, `Problem`, `Scrubbing`,

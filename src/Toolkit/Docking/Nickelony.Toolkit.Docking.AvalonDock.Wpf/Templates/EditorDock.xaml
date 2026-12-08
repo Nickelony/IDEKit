@@ -2,7 +2,8 @@
 	The templates of the document pane of the editor area. The pane template is the template of the generic theme of AvalonDock, with the tab strip
 	panel of the adapter in place of the panel of the library, which moves the selected tab of an overflowing strip to the front of the model. The tab
 	template draws the tab that the pane holds. Both read their colors from the keys of EditorAvalonDockResourceKeys, so a host's theme variant reaches them.
-	The header of a tab and the content of the pane stay with the style of the active theme.
+	The header of a tab and the content of the pane stay with the style of the active theme. The tab has the same size and padding in every state, so its title
+	stays at one pixel when the tab is selected, under the pointer, unsaved or pinned: the states change colors only, and the accent stripe overlays the tab.
 -->
 <ResourceDictionary
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -132,7 +133,7 @@
 				<ContentPresenter
 					x:Name="Content"
 					HorizontalAlignment="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-					VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+					VerticalAlignment="Center"
 					ContentSource="Header"
 					RecognizesAccessKey="True"
 					SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
@@ -170,8 +171,6 @@
 					Value="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrush}}"
 				/>
 				<Setter Property="Panel.ZIndex" Value="1" />
-				<Setter Property="Margin" Value="0,0,0,-2" />
-				<Setter TargetName="Content" Property="Margin" Value="0,0,0,3" />
 			</Trigger>
 
 			<!-- The selected tab of a group that does not hold the active document takes the dimmed accent. -->

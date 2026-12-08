@@ -90,6 +90,8 @@ static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.Edi
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentBrushInactive.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabMargin.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabPadding.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForegroundHover.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabForegroundSelected.get -> System.Windows.ComponentResourceKey!

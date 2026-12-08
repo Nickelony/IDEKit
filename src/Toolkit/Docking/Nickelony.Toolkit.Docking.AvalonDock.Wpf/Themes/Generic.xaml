@@ -22,7 +22,12 @@
 		TargetType="{x:Type ToggleButton}"
 	/>
 
-	<!-- The metrics of the tab are the same in every variant, so they live here and not in the variant files. The tab has no stripe and no inset while they are zero. -->
+	<!--
+		The metrics of the tab are the same in every variant, so they live here and not in the variant files. The tab has no stripe and no inset while they are
+		zero. The padding is the room around the icon, the title and the slot at the end of the tab; the margin is the room around the tab.
+	-->
 	<Thickness x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabStripPadding}">0</Thickness>
+	<Thickness x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabPadding}">12,0,8,0</Thickness>
+	<Thickness x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabMargin}">0</Thickness>
 	<sys:Double x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentThickness}">0</sys:Double>
 </ResourceDictionary>

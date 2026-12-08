@@ -69,6 +69,27 @@ public static class EditorAvalonDockResourceKeys
 		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabStripPadding));
 
 	/// <summary>
+	/// The padding inside a tab, between its edge and its icon, title and the slot at its end, as a <c>Thickness</c>;
+	/// defaults to <c>12,0,8,0</c>.
+	/// </summary>
+	/// <remarks>
+	/// The padding is the same in every state of the tab, so the title stays where it is when the tab is selected,
+	/// under the pointer, unsaved or pinned. A change of the key reaches the open tabs.
+	/// </remarks>
+	public static ResourceKey EditorAvalonDockPresenterTabPadding { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabPadding));
+
+	/// <summary>
+	/// The margin around a tab, as a <c>Thickness</c>; defaults to <c>0</c>, so the tabs touch each other and the edges
+	/// of the strip.
+	/// </summary>
+	/// <remarks>
+	/// The margin is the same in every state of the tab. A change of the key reaches the open tabs.
+	/// </remarks>
+	public static ResourceKey EditorAvalonDockPresenterTabMargin { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabMargin));
+
+	/// <summary>
 	/// The brush of the accent stripe along the top edge of the selected tab, while the group of the tab
 	/// holds the active document, which shows only while <see cref="EditorAvalonDockPresenterTabAccentThickness"/>
 	/// is above zero.
