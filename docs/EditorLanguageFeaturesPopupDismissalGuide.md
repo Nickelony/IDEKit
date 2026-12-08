@@ -41,10 +41,11 @@ raises each event.
 | The text area replaces its document | Closes. | Closes. | Closes. | Closes when the set of actions changes. |
 
 A press inside the popup closes nothing, so a link or a selection in a hover, and an item of a completion
-list, stay usable. While a pointer button is down, the hover asks for no hover and reports no target, so a drag
-that selects text opens none, and an answer that arrives after the press is dropped. A pointer move that reports no
-pressed button ends a press whose release another element took. A move of the caret drops a hover request in flight, as a
-key cancels the hover in Visual Studio Code.
+list, stay usable. The link of the quick-fix row takes no keyboard focus, because a press that moved the focus
+into the popup would count as the text area losing it. While a pointer button is down, the hover asks for no
+hover and reports no target, so a drag that selects text opens none, and an answer that arrives after the press
+is dropped. A pointer move that reports no pressed button ends a press whose release another element took. A move
+of the caret drops a hover request in flight, as a key cancels the hover in Visual Studio Code.
 
 ## Where CodeKit differs
 

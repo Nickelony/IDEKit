@@ -19,7 +19,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// </para>
 /// <para>
 /// The link of the quick-fix row is a hyperlink in a text block, which WPF announces as a hyperlink and invokes
-/// without code of its own.
+/// without code of its own. The hyperlink takes no keyboard focus, so a press on it leaves the focus in the text area.
 /// </para>
 /// </remarks>
 internal static class HoverSeam
@@ -77,7 +77,9 @@ internal static class HoverSeam
 	/// <include file="../../../../../shared/docs/HoverSeam.xml" path="doc/members/member[@name='AddQuickFixLink']/*"/>
 	internal static void AddQuickFixLink(UIElement panel, TextArea textArea, string label, Action invoked)
 	{
-		var hyperlink = new Hyperlink(new Run(label)) { TextDecorations = TextDecorations.Underline };
+		// A hyperlink takes the keyboard focus when it is pressed, and the popup closes when the text area loses the focus, so a focusable link would
+		// close the popup before the button is released and the click would never arrive.
+		var hyperlink = new Hyperlink(new Run(label)) { TextDecorations = TextDecorations.Underline, Focusable = false };
 
 		// A hyperlink takes its color from the default style of the platform. A color that a host defines near the text area is not visible from the popup,
 		// which is a window of its own, so it is read here; a host with no theme and no color leaves the key to the popup, which resolves it itself.

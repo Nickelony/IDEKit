@@ -22,7 +22,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// The presenter owns a <see cref="CodeActionPresenter"/> over
 /// <see cref="DiagnosticQuickFixController.Controller"/> and never adds its margin to the text area, because the menu
 /// opens at the position of the popup and not at a line. A host passes <see cref="Hooks"/> to the hover presenter
-/// as its quick-fix hooks.
+/// as its quick-fix hooks, and the link of the popup then opens the code action menu that the light bulb opens, with
+/// the quick fixes of the hovered diagnostic and not those of the caret.
 /// </para>
 /// <para>
 /// The presenter must be created and used on the thread that owns the text area. It owns the menu and not the
@@ -72,7 +73,7 @@ public sealed class DiagnosticQuickFixPresenter : IDisposable
 	/// <summary>The hooks that give the hover popup of a diagnostic its quick-fix row.</summary>
 	/// <remarks>
 	/// The first hook is <see cref="DiagnosticQuickFixController.RequestAsync"/>, and the second opens the menu of
-	/// this presenter at the position of the popup.
+	/// this presenter at the position of the popup, after the click on the link has ended.
 	/// </remarks>
 	public HoverQuickFixHooks Hooks { get; }
 

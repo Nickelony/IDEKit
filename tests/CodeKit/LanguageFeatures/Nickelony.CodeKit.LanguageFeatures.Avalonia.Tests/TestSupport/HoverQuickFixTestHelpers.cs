@@ -27,6 +27,17 @@ internal static class HoverQuickFixTestHelpers
 		).Invoke();
 	}
 
+	/// <summary>Clicks the link of the quick-fix row, which the link answers as it answers an invoke.</summary>
+	/// <param name="content">The content of the popup, which holds the link.</param>
+	internal static void ClickRow(object? content) => ActivateRow(content);
+
+	/// <summary>
+	/// Presses the pointer on the link of the quick-fix row, which changes nothing in the popup because the link acts on
+	/// the release.
+	/// </summary>
+	/// <param name="content">The content of the popup, which holds the link.</param>
+	internal static void PressRow(object? content) => _ = LinkOf(content);
+
 	/// <summary>Returns the role that the link of the quick-fix row has for assistive technology.</summary>
 	/// <param name="content">The content of the popup, which holds the link.</param>
 	/// <returns>The role.</returns>

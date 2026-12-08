@@ -21,7 +21,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// <param name="TryOpenQuickFixes">
 /// Opens the quick fixes of a diagnostic at a position in the coordinate space of the text area,
 /// where the popup was, and returns whether they opened. The popup closes before the call, so the quick fixes
-/// replace it, and the presenter does not act on the answer, which exists so that a method such as
+/// replace it, and the call comes after the input that activated the row has ended, so the menu opens when the
+/// popup no longer holds the pointer. The presenter does not act on the answer, which exists so that a method such as
 /// <c>TryOpenMenu(Point)</c> binds to the hook.
 /// </param>
 /// <remarks>
@@ -30,7 +31,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// the quick fixes, so a host that finds them through a <c>DiagnosticQuickFixController</c> takes the pair from
 /// <c>DiagnosticQuickFixPresenter</c>, which builds it over a menu of its own. A host that wires the hooks itself passes
 /// <c>RequestAsync</c> as the first hook and <c>TryOpenMenu(Point)</c> of a <c>CodeActionPresenter</c> over the controller
-/// as the second. A diagnostic without quick fixes shows no row.
+/// as the second. A diagnostic without quick fixes shows no row. The row opens the code action menu that the light bulb
+/// opens, with the quick fixes of the diagnostic.
 /// </para>
 /// <para>
 /// The presenter contains and logs a fault of either hook through its logger as a warning. A <c>HasQuickFixesAsync</c>

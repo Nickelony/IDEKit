@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
 /// Covers the WPF link of the quick-fix row: the color it takes, which is the key of the link color that a theme
-/// or a host defines.
+/// or a host defines, and that pressing it leaves the keyboard focus in the text area.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -59,5 +59,25 @@ public sealed class HoverQuickFixLinkTests
 
 		Assert.AreEqual(1, invoked);
 		Assert.AreEqual("content\nQuick Fix...", HoverQuickFixTestHelpers.TextOf(panel));
+	}
+
+	[TestMethod]
+	public void AddQuickFixLink_PressingTheLink_LeavesTheKeyboardFocusInTheTextArea()
+	{
+		using var host = new PopupTestHost("first line");
+
+		UIElement panel = HoverSeam.CreateQuickFixPanel(new TextBlock { Text = "content" });
+
+		HoverSeam.AddQuickFixLink(panel, textArea: host.Editor.TextArea, label: "Quick Fix...", invoked: static () => { });
+
+		host.Panel.Children.Add(panel);
+		host.Window.UpdateLayout();
+
+		Assert.IsTrue(host.Editor.TextArea.Focus());
+		Assert.IsTrue(host.Editor.TextArea.IsKeyboardFocusWithin);
+
+		HoverQuickFixTestHelpers.PressRow(panel);
+
+		Assert.IsTrue(host.Editor.TextArea.IsKeyboardFocusWithin, "The press moved the keyboard focus to the link, which closes a popup that shows it.");
 	}
 }
