@@ -69,6 +69,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 /// in the foreground.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// The popup refuses keyboard focus, because it closes when the text area loses it, so a focusable element of the content,
+/// such as a link, works by pointer and a press on it keeps the popup open.
+/// </description>
+/// </item>
 /// <item><description>The presenter must be used on the text area's thread.</description></item>
 /// </list>
 /// </remarks>
