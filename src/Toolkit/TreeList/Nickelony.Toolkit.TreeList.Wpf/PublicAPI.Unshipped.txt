@@ -21,6 +21,8 @@ Nickelony.Toolkit.TreeList.Wpf.TreeListView.GetIconGlyph.get -> System.Func<stri
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.GetIconGlyph.set -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.IconFactory.get -> System.Func<Nickelony.Toolkit.TreeList.TreeListRow!, object?>?
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.IconFactory.set -> void
+Nickelony.Toolkit.TreeList.Wpf.TreeListView.IsFilterBoxEnabled.get -> bool
+Nickelony.Toolkit.TreeList.Wpf.TreeListView.IsFilterBoxEnabled.set -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.IndentWidth.get -> double
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.IndentWidth.set -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.RowHeight.get -> double
@@ -67,6 +69,7 @@ static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListView.HasEditErrorProperty
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListView.HasEditWarningProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListView.HasNoMatchesProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListView.IndentWidthProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListView.IsFilterBoxEnabledProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListView.RowHeightProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.TreeList.Wpf.TreeListRowElement.DecorationKindProperty -> System.Windows.DependencyProperty!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementForegroundDimmed.get -> System.Windows.ComponentResourceKey!

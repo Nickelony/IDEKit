@@ -44,6 +44,7 @@ Nickelony.Toolkit.TreeList.ITreeListController.CommitEditAsync(string! text, Sys
 Nickelony.Toolkit.TreeList.ITreeListController.CompletePress(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.CycleEditSelection() -> void
 Nickelony.Toolkit.TreeList.ITreeListController.Edit.get -> Nickelony.Toolkit.TreeList.TreeListEditState?
+Nickelony.Toolkit.TreeList.ITreeListController.FilterInputRequested -> System.EventHandler?
 Nickelony.Toolkit.TreeList.ITreeListController.FilterText.get -> string?
 Nickelony.Toolkit.TreeList.ITreeListController.AccessibleName.get -> string!
 Nickelony.Toolkit.TreeList.ITreeListController.FilterAccessibleName.get -> string!
@@ -135,6 +136,7 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.Dispose() -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.Edit.get -> Nickelony.Toolkit.TreeList.TreeListEditState?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ExpandAsync(TKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ExpandSubtreeAsync(TKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FilterInputRequested -> System.EventHandler?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FilterText.get -> string?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.AccessibleName.get -> string!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FilterAccessibleName.get -> string!

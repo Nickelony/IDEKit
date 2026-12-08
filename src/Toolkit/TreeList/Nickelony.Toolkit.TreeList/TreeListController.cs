@@ -163,6 +163,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <inheritdoc/>
 	public event EventHandler? StateChanged;
 
+	/// <inheritdoc/>
+	public event EventHandler? FilterInputRequested;
+
 	/// <summary>Raised when the user activates the selected items with Enter or a double click.</summary>
 	public event EventHandler<ItemsActivatedEventArgs<TKey>>? ItemsActivated;
 
@@ -808,6 +811,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	{
 		_filter.Open();
 		Publish();
+
+		FilterInputRequested?.Invoke(this, EventArgs.Empty);
 	}
 
 	/// <inheritdoc/>

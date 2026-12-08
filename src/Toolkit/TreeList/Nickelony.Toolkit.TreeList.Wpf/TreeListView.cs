@@ -31,6 +31,14 @@ public sealed partial class TreeListView : Control
 		validateValueCallback: IsNonNegative
 	);
 
+	/// <summary>Identifies the <see cref="IsFilterBoxEnabled"/> dependency property.</summary>
+	public static readonly DependencyProperty IsFilterBoxEnabledProperty = DependencyProperty.Register(
+		name: nameof(IsFilterBoxEnabled),
+		propertyType: typeof(bool),
+		ownerType: typeof(TreeListView),
+		typeMetadata: new FrameworkPropertyMetadata(true, HandleLayoutChanged)
+	);
+
 	// Holds whatever the key of the triangle resolves to, so a change of the resource reaches the list and refreshes it.
 	private static readonly DependencyProperty s_expanderFontSizeResourceProperty = DependencyProperty.Register(
 		name: "ExpanderFontSizeResource",
@@ -64,6 +72,17 @@ public sealed partial class TreeListView : Control
 	{
 		get => (double)GetValue(IndentWidthProperty);
 		set => SetValue(IndentWidthProperty, value);
+	}
+
+	/// <summary>Whether the view shows its own filter box; defaults to <see langword="true"/>.</summary>
+	/// <remarks>
+	/// A host that filters from a search box of its own sets it to <see langword="false"/>. The controller still filters the rows
+	/// and the view still draws the match highlight, but the view shows no box and the filter key (Ctrl+F) does nothing.
+	/// </remarks>
+	public bool IsFilterBoxEnabled
+	{
+		get => (bool)GetValue(IsFilterBoxEnabledProperty);
+		set => SetValue(IsFilterBoxEnabledProperty, value);
 	}
 
 	/// <summary>Whether the name in the rename box has an error; the view sets it.</summary>

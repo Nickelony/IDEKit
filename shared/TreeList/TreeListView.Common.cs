@@ -197,6 +197,7 @@ public sealed partial class TreeListView : IDisposable
 		TreeListSeam.AttachFocus(this, HandleFocusChanged);
 
 		Controller.StateChanged += HandleStateChanged;
+		Controller.FilterInputRequested += HandleFilterInputRequested;
 
 		if (_coordinator is not null)
 			_coordinator.StateChanged += HandleDragStateChanged;
@@ -353,6 +354,7 @@ public sealed partial class TreeListView : IDisposable
 		_isDisposed = true;
 
 		Controller.StateChanged -= HandleStateChanged;
+		Controller.FilterInputRequested -= HandleFilterInputRequested;
 
 		if (_coordinator is not null)
 			_coordinator.StateChanged -= HandleDragStateChanged;
@@ -513,7 +515,7 @@ public sealed partial class TreeListView : IDisposable
 		bool isTopLevelChanged = UpdateNesting(rows);
 
 		_rename?.Update(state: Controller.Edit, layout, offset: ScrollOffset);
-		_filter?.Update(text: Controller.FilterText, rowCount: Controller.RowCount, layout);
+		_filter?.Update(text: Controller.FilterText, rowCount: Controller.RowCount, layout, isEnabled: IsFilterBoxEnabled);
 
 		// The scroll bar and the boxes are children of the list for assistive technology only while they show, so a change of which of them show
 		// changes the children even when the rows stay the same.
@@ -671,6 +673,13 @@ public sealed partial class TreeListView : IDisposable
 
 	private void HandleDragStateChanged(object? sender, EventArgs e) => Refresh();
 
+	// Only a request to type a filter moves the focus; a filter that a host sets through SetFilterText never does.
+	private void HandleFilterInputRequested(object? sender, EventArgs e)
+	{
+		if (IsFilterBoxEnabled)
+			_filter?.Focus();
+	}
+
 	private void HandleFocusChanged(bool hasFocus)
 	{
 		_hasFocus = hasFocus;
@@ -765,6 +774,10 @@ public sealed partial class TreeListView : IDisposable
 		{
 			return false;
 		}
+
+		// A host that filters from its own box turned the filter box off, so the key leaves the list to the host.
+		if (input.Key is TreeListKeyKind.Filter && !IsFilterBoxEnabled)
+			return false;
 
 		if (input.Text is { Length: > 0 } text)
 			return Controller.HandleTextInput(text);

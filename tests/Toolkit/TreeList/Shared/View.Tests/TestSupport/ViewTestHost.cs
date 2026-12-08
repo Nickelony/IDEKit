@@ -31,7 +31,8 @@ internal sealed class ViewTestHost : IDisposable
 		DropZonePolicy zonePolicy = DropZonePolicy.Sorted,
 		TreeListControllerOptions? options = null,
 		GatedViewSource? gated = null,
-		Func<ITreeListDragCoordinator, ITreeListDragCoordinator>? wrapCoordinator = null
+		Func<ITreeListDragCoordinator, ITreeListDragCoordinator>? wrapCoordinator = null,
+		Element? neighbor = null
 	)
 	{
 #if !AVALONIA
@@ -98,13 +99,50 @@ internal sealed class ViewTestHost : IDisposable
 		View.Width = width;
 		View.Height = height;
 
-		Window = AvaloniaToolkitTestHost.ShowInHostWindow(View);
-#else
-		// A WPF control that no window shows finds its default style, and so its template, only after it is initialized.
-		_ = WpfToolkitTestHost.Realize(View);
+		if (neighbor is null)
+		{
+			Window = AvaloniaToolkitTestHost.ShowInHostWindow(View);
+		}
+		else
+		{
+			// An element of the host above the view, which can hold the focus that the view must leave alone.
+			var panel = new global::Avalonia.Controls.DockPanel();
 
-		View.Measure(new Size(width, height));
-		View.Arrange(new Rect(x: 0.0, y: 0.0, width, height));
+			global::Avalonia.Controls.DockPanel.SetDock(neighbor, global::Avalonia.Controls.Dock.Top);
+
+			panel.Children.Add(neighbor);
+			panel.Children.Add(View);
+
+			Window = AvaloniaToolkitTestHost.ShowInHostWindow(panel);
+		}
+#else
+		if (neighbor is null)
+		{
+			// A WPF control that no window shows finds its default style, and so its template, only after it is initialized.
+			_ = WpfToolkitTestHost.Realize(View);
+
+			View.Measure(new Size(width, height));
+			View.Arrange(new Rect(x: 0.0, y: 0.0, width, height));
+		}
+		else
+		{
+			// Keyboard focus needs a window that is active, so a host with a neighbor shows the view in one.
+			var panel = new System.Windows.Controls.DockPanel();
+
+			System.Windows.Controls.DockPanel.SetDock(neighbor, System.Windows.Controls.Dock.Top);
+
+			View.HorizontalAlignment = HorizontalAlignment.Left;
+			View.VerticalAlignment = VerticalAlignment.Top;
+			View.Width = width;
+			View.Height = height;
+
+			panel.Children.Add(neighbor);
+			panel.Children.Add(View);
+
+			Window = WpfToolkitTestHost.ShowInHostWindow(panel);
+
+			TestWindowActivation.Activate(Window);
+		}
 #endif // AVALONIA
 
 		View.Refresh();
@@ -137,6 +175,11 @@ internal sealed class ViewTestHost : IDisposable
 		View.HandlePressed(Pointer(x, y: RowY(row), modifiers, clicks));
 
 	public void Release(int row, InputModifiers modifiers = InputModifiers.None) => View.HandleReleased(Pointer(100.0, RowY(row), modifiers));
+
+#if !AVALONIA
+	/// <summary>The window that holds the view and its neighbor, or <see langword="null"/> when the view stands alone.</summary>
+	public HostWindow? Window { get; }
+#endif // AVALONIA
 
 #if AVALONIA
 	/// <summary>The window of the headless platform that holds the view.</summary>
@@ -188,6 +231,8 @@ internal sealed class ViewTestHost : IDisposable
 	{
 #if AVALONIA
 		Window.Dispose();
+#else
+		Window?.Dispose();
 #endif // AVALONIA
 
 		View.Dispose();
