@@ -18,6 +18,8 @@ internal static class PreviewWindowInterop
 	private const int TransparentStyle = 0x00000020;
 
 	private const uint NoSize = 0x0001;
+	private const uint NoMove = 0x0002;
+	private const uint NoZOrder = 0x0004;
 	private const uint NoActivate = 0x0010;
 
 	private static readonly IntPtr s_topmost = new(-1);
@@ -31,6 +33,17 @@ internal static class PreviewWindowInterop
 		int style = GetWindowLong(handle, ExtendedStyleIndex);
 		_ = SetWindowLong(handle, ExtendedStyleIndex, style | NoActivateStyle | ToolWindowStyle | TransparentStyle);
 	}
+
+	/// <summary>Resizes a window that is not shown yet, so that WPF reads its minimum tracking size again.</summary>
+	/// <param name="handle">The handle of the window, after its styles are final.</param>
+	/// <remarks>
+	/// WPF floors the size of a window that sizes to its content at the minimum tracking size that it reads while the
+	/// handle is created. That is the minimum of the system (136 by 39 pixels at 100 percent) for a window with no
+	/// position or in a Per-Monitor-V2 thread. A resize after the styles are final makes it read the real minimum, which
+	/// is a few pixels.
+	/// </remarks>
+	internal static void RereadMinimumSize(IntPtr handle) =>
+		_ = SetWindowPos(handle, insertAfter: IntPtr.Zero, x: 0, y: 0, cx: 1, cy: 1, flags: NoMove | NoZOrder | NoActivate);
 
 	/// <summary>Moves a window to a position on the screen, above the other windows, without activating it.</summary>
 	/// <param name="handle">The handle of the window.</param>

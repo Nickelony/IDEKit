@@ -59,9 +59,14 @@ internal sealed class TreeListFilterOverlay
 	/// <summary>The text box, which a test types into.</summary>
 	internal TextBox FilterBox { get; }
 
-	internal void Update(string? text, int rowCount, TreeListViewLayout layout)
+	/// <summary>Shows the box with the text of the filter, or hides it; it never moves the keyboard focus.</summary>
+	/// <param name="text">The filter text, or <see langword="null"/> while no filter is set.</param>
+	/// <param name="rowCount">The number of rows that match.</param>
+	/// <param name="layout">The layout of the list.</param>
+	/// <param name="isEnabled">Whether the host allows the box; a box that is not allowed stays hidden.</param>
+	internal void Update(string? text, int rowCount, TreeListViewLayout layout, bool isEnabled)
 	{
-		if (text is null)
+		if (text is null || !isEnabled)
 		{
 			Close();
 			return;
@@ -86,8 +91,6 @@ internal sealed class TreeListFilterOverlay
 			{
 				IsOpen = true;
 				FilterBox.Text = text;
-
-				TreeListSeam.SelectRange(FilterBox, 0, text.Length);
 			}
 			else if (!_isComposing && (FilterBox.Text ?? string.Empty) != text)
 			{
@@ -98,12 +101,22 @@ internal sealed class TreeListFilterOverlay
 		{
 			_isUpdating = false;
 		}
+	}
 
-		if (opening)
-		{
-			TreeListSeam.FocusElement(FilterBox);
-			TreeListSeam.FocusElementLater(FilterBox, () => IsOpen);
-		}
+	/// <summary>Moves the keyboard focus to the open box and selects its text, so the next keys replace it.</summary>
+	/// <remarks>
+	/// Only a request to type a filter calls this; a filter that a host sets leaves the focus where it is.
+	/// </remarks>
+	internal void Focus()
+	{
+		if (!IsOpen)
+			return;
+
+		TreeListSeam.FocusElement(FilterBox);
+		TreeListSeam.SelectRange(FilterBox, 0, (FilterBox.Text ?? string.Empty).Length);
+
+		// A command that opens the box can come from a menu, whose closing gives the focus back to the list after the command ran.
+		TreeListSeam.FocusElementLater(FilterBox, () => IsOpen);
 	}
 
 	internal void Close()

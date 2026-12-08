@@ -275,6 +275,14 @@ of the pointer. `DragPreviewPresenter` owns it in each engine package:
   and it tells a client the pointer only over its own surfaces. So the preview is a layer in the overlay of
   the window, which follows the drag positions that window sees. The cursor position comes from the platform:
   the system cursor on Windows, Quartz on macOS, and `XQueryPointer` under X11.
+- **The window is exactly the size of its content.** The window sizes to its content, and `ShownHeight` is the height of
+  that content. Windows keeps a window at least as large as the minimum tracking size of the system (136 by 39 pixels at
+  100 percent), however small the label is, and WPF floors a window that sizes to its content at the minimum that it reads
+  while the handle is created, in a Per-Monitor-V2 thread as in a system-aware one. So the WPF window is resized once, right
+  after its handle exists and its styles are final, and WPF then reads the real minimum. The Avalonia window on Windows
+  becomes a pop-up window right after its first show, which has no minimum, and keeps that style when it moves to a monitor
+  with another scale. Avalonia reports the larger of the content and the window as `ShownHeight`, so a hint never lies
+  under the preview.
 - **The preview is created once for each drag.** The pointer moving only moves it. A test counts template
   applications.
 - **The owner of the presenter disposes it.** The presenter owns a timer, a subscription and a window while a

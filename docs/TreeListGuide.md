@@ -353,6 +353,17 @@ shared source, so both answer the same way. The view is a lookless control that 
   no row hides behind it however narrow the list is. Control+F (Command+F on macOS in Avalonia) opens the box, typing
   filters the rows, Enter hands the focus back to the list, and Escape closes it. The arrow and page keys still move
   through the rows it keeps.
+- **A filter that a host sets never moves the focus.** `SetFilterText` shows the box with the text and selects none of it,
+  so the keys that the user types into a search box of the host stay there. Only a request for a text moves the focus
+  into the box and selects the text in it: Control+F and `BeginFilter`, which raise `FilterInputRequested` for the view.
+- **A host with a search box of its own turns the box of the tree off.** Set `IsFilterBoxEnabled` of the view to
+  `false` (it is `true` by default), and call `SetFilterText` with each change of the search box of the host and
+  `ClearFilter` when the host clears it. The controller still filters the rows and a row still draws its match in bold,
+  but the view shows no box and leaves Control+F to the host. Typing a letter in the list still jumps to the next row that
+  starts with it, and the arrow keys still move. Escape in the list clears the filter, so the host reads `FilterText` on
+  `StateChanged` and empties its own box when it is `null`. `BeginFilter`, such as a menu command "Filter the rows", opens
+  an empty filter that nothing shows and that the next Escape in the list consumes, so the host sends that command to its
+  own box instead. A box that holds the focus when the host turns the option off hands the focus to the list.
 - **A row shows its matched characters.** The matched characters of the label are bold, in the substring and
   in the fuzzy mode, and a compact row shows the part of the range that lies over each segment.
 - **A row shows its decoration.** The kind of the decoration of a row is a state of `TreeListRowElement`, the

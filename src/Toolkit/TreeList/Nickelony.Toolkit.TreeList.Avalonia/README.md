@@ -45,6 +45,11 @@ var view = new TreeListView(controller, coordinator)
   `Nickelony.Toolkit.DragAndDrop.Avalonia`, keyed by `DragAndDropResourceKeys`, so one look serves any control that takes a drop.
 - **A row shows no hover until a host sets its key.** `TreeListRowElementBackgroundHover` is the brush that a row that is not selected paints over its background while the pointer is over it, and it defaults to transparent.
 - **The selected text of the rename and filter boxes has a key.** `TreeListViewEditSelectionForeground` is the color of the selected text, and no theme defines it, so the boxes look as they did before the key existed. Avalonia draws the selection under the text, so a host that maps an opaque selection color sets this key to a color that reads on it.
+- **A host with a search box of its own sets `IsFilterBoxEnabled` to `false`.** `SetFilterText` keeps the focus where it is and selects
+  no text, whether the filter box of the tree shows or not. With the property off, the view shows no box and leaves Control+F to the host,
+  while the controller still filters the rows, the matches still draw in bold, and `ClearFilter` still works. Escape in the list clears the
+  filter, so the host reads `FilterText` on `StateChanged` to empty its own box. `BeginFilter` is the command that moves the focus into the
+  box of the tree, so with the box off a host sends its "Filter the rows" command to its own box.
 - **High contrast is a variant that the host selects.** Fluent has none, so the host assigns
   `ThemeVariantResolver.Resolve(requested, PlatformSettings)` of `Nickelony.Toolkit.Theming.Avalonia` to `RequestedThemeVariant`.
 - **Icons are text, or what the host creates.** `GetIconGlyph` returns the text for each icon key. `IconFactory` takes the row and returns an

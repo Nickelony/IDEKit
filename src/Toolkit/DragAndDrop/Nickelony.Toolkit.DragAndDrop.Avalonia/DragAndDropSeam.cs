@@ -164,9 +164,15 @@ internal static class DragAndDropSeam
 		};
 	}
 
-	// The height that the content wants. The bounds of a preview that the window has not sized yet are the size of the window and not of the
-	// content, so the measured size answers.
-	internal static double GetPreviewHeight(object handle) => FindPreview(handle)?.DesiredSize.Height ?? 0.0;
+	// The height that the content wants, or the height of the window when that is larger, because a hint below the preview must not lie under
+	// the part of the window that the system keeps beyond the content. The bounds of a preview that the window has not sized yet are the
+	// size of the window and not of the content, so the measured size answers until the window is shown.
+	internal static double GetPreviewHeight(object handle)
+	{
+		double wanted = FindPreview(handle)?.DesiredSize.Height ?? 0.0;
+
+		return handle is Window { IsVisible: true } window ? Math.Max(wanted, window.ClientSize.Height) : wanted;
+	}
 
 	// The window of the preview can leave the window of the source, so the position of the pointer on the screen places it where the system
 	// tells that position. The overlay stays inside the window of the source, so it follows only what that window saw.
@@ -191,8 +197,13 @@ internal static class DragAndDropSeam
 
 		window.Position = new PixelPoint((int)(screenX + PreviewOffset), (int)(screenY + PreviewOffset));
 
-		if (!window.IsVisible)
-			window.Show();
+		if (window.IsVisible)
+			return;
+
+		window.Show();
+
+		// On Windows the window is never smaller than the minimum tracking size of the system unless it is a pop-up window.
+		PreviewWindowInterop.FitToContent(window);
 	}
 
 	internal static void ClosePreview(object handle)

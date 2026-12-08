@@ -116,6 +116,8 @@ public sealed partial class TreeListView : IDisposable
 	private double _expanderWidth = TreeListRowElement.ExpanderWidth;
 
 	private bool _hasFocus;
+	private bool _isFilterFocusPending;
+	private string? _pendingFilterText;
 	private bool _isUpdatingScrollBar;
 	private bool _isDisposed;
 
@@ -197,6 +199,7 @@ public sealed partial class TreeListView : IDisposable
 		TreeListSeam.AttachFocus(this, HandleFocusChanged);
 
 		Controller.StateChanged += HandleStateChanged;
+		Controller.FilterInputRequested += HandleFilterInputRequested;
 
 		if (_coordinator is not null)
 			_coordinator.StateChanged += HandleDragStateChanged;
@@ -296,6 +299,9 @@ public sealed partial class TreeListView : IDisposable
 	/// <summary>The filter box, which a test types into.</summary>
 	internal TreeListFilterOverlay FilterBox => _filter ?? throw new InvalidOperationException("The template has no filter box.");
 
+	/// <summary>Whether a request to type a filter waits for the template, which a test reads.</summary>
+	internal bool IsFilterFocusPending => _isFilterFocusPending;
+
 	/// <summary>The controller whose rows the view shows, which the automation peers act through.</summary>
 	internal ITreeListController Controller { get; }
 
@@ -353,6 +359,7 @@ public sealed partial class TreeListView : IDisposable
 		_isDisposed = true;
 
 		Controller.StateChanged -= HandleStateChanged;
+		Controller.FilterInputRequested -= HandleFilterInputRequested;
 
 		if (_coordinator is not null)
 			_coordinator.StateChanged -= HandleDragStateChanged;
@@ -513,7 +520,10 @@ public sealed partial class TreeListView : IDisposable
 		bool isTopLevelChanged = UpdateNesting(rows);
 
 		_rename?.Update(state: Controller.Edit, layout, offset: ScrollOffset);
-		_filter?.Update(text: Controller.FilterText, rowCount: Controller.RowCount, layout);
+
+		bool hadFilterFocus = _filter is { HasFocus: true };
+
+		_filter?.Update(text: Controller.FilterText, rowCount: Controller.RowCount, layout, isEnabled: IsFilterBoxEnabled);
 
 		// The scroll bar and the boxes are children of the list for assistive technology only while they show, so a change of which of them show
 		// changes the children even when the rows stay the same.
@@ -528,6 +538,11 @@ public sealed partial class TreeListView : IDisposable
 		}
 
 		UpdateDropOverlay(layout, height);
+
+		// A box that hides while it holds the focus, as when the host turns it off, hands the focus to the list and not to nothing. The focus
+		// changes the list, which refreshes it again, so this is the last step of the pass.
+		if (hadFilterFocus && _filter is { IsOpen: false })
+			FocusList();
 	}
 
 	// The template gives the view its parts. A template applied again replaces them, and the rows realized in the old canvas go with it.
@@ -584,6 +599,15 @@ public sealed partial class TreeListView : IDisposable
 		}
 
 		Refresh();
+
+		// A template that has no filter box drops the request too, so a later template does not take the focus for it.
+		if (_isFilterFocusPending)
+		{
+			_isFilterFocusPending = false;
+
+			if (IsFilterBoxEnabled)
+				_filter?.Focus();
+		}
 	}
 
 	private void SetEditIssue(TreeListEditSeverity? severity)
@@ -667,9 +691,32 @@ public sealed partial class TreeListView : IDisposable
 	// Refreshes the list when the key of the triangle or the font size of the list changes, because the place of the triangle depends on both.
 	private partial void TrackExpanderFontSize();
 
-	private void HandleStateChanged(object? sender, EventArgs e) => Refresh();
+	private void HandleStateChanged(object? sender, EventArgs e)
+	{
+		// A filter that a host sets or clears after the request answers another command, so the box that opens with the template keeps no focus.
+		if (_isFilterFocusPending && Controller.FilterText != _pendingFilterText)
+			_isFilterFocusPending = false;
+
+		Refresh();
+	}
 
 	private void HandleDragStateChanged(object? sender, EventArgs e) => Refresh();
+
+	// Only a request to type a filter moves the focus; a filter that a host sets through SetFilterText never does.
+	private void HandleFilterInputRequested(object? sender, EventArgs e)
+	{
+		if (!IsFilterBoxEnabled)
+			return;
+
+		// A request that arrives before the template is applied waits for the box, which opens with the template.
+		if (_filter is null)
+		{
+			_isFilterFocusPending = true;
+			_pendingFilterText = Controller.FilterText;
+		}
+		else
+			_filter.Focus();
+	}
 
 	private void HandleFocusChanged(bool hasFocus)
 	{
@@ -765,6 +812,10 @@ public sealed partial class TreeListView : IDisposable
 		{
 			return false;
 		}
+
+		// A host that filters from its own box turned the filter box off, so the key leaves the list to the host.
+		if (input.Key is TreeListKeyKind.Filter && !IsFilterBoxEnabled)
+			return false;
 
 		if (input.Text is { Length: > 0 } text)
 			return Controller.HandleTextInput(text);

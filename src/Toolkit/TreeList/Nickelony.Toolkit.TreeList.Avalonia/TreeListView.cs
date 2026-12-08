@@ -24,6 +24,12 @@ public sealed partial class TreeListView : TemplatedControl
 		validate: IsNonNegative
 	);
 
+	/// <summary>Identifies the <see cref="IsFilterBoxEnabled"/> styled property.</summary>
+	public static readonly StyledProperty<bool> IsFilterBoxEnabledProperty = AvaloniaProperty.Register<TreeListView, bool>(
+		nameof(IsFilterBoxEnabled),
+		defaultValue: true
+	);
+
 	// Holds whatever the key of the triangle resolves to, so a change of the resource reaches the list and refreshes it.
 	private static readonly StyledProperty<object?> s_expanderFontSizeResourceProperty = AvaloniaProperty.Register<TreeListView, object?>(
 		"ExpanderFontSizeResource"
@@ -42,6 +48,7 @@ public sealed partial class TreeListView : TemplatedControl
 	{
 		RowHeightProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.Refresh());
 		IndentWidthProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.Refresh());
+		IsFilterBoxEnabledProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.Refresh());
 		FontSizeProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.Refresh());
 		s_expanderFontSizeResourceProperty.Changed.AddClassHandler<TreeListView>((view, _) => view.Refresh());
 
@@ -64,6 +71,17 @@ public sealed partial class TreeListView : TemplatedControl
 	{
 		get => GetValue(IndentWidthProperty);
 		set => SetValue(IndentWidthProperty, value);
+	}
+
+	/// <summary>Whether the view shows its own filter box; defaults to <see langword="true"/>.</summary>
+	/// <remarks>
+	/// A host that filters from a search box of its own sets it to <see langword="false"/>. The controller still filters the rows
+	/// and the view still draws the match highlight, but the view shows no box and leaves Control+F to the host.
+	/// </remarks>
+	public bool IsFilterBoxEnabled
+	{
+		get => GetValue(IsFilterBoxEnabledProperty);
+		set => SetValue(IsFilterBoxEnabledProperty, value);
 	}
 
 	/// <summary>Whether the name in the rename box has an error; the view sets it.</summary>

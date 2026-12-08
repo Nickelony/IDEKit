@@ -21,6 +21,8 @@ Nickelony.Toolkit.TreeList.Avalonia.TreeListView.GetIconGlyph.get -> System.Func
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.GetIconGlyph.set -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IconFactory.get -> System.Func<Nickelony.Toolkit.TreeList.TreeListRow!, object?>?
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IconFactory.set -> void
+Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IsFilterBoxEnabled.get -> bool
+Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IsFilterBoxEnabled.set -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IndentWidth.get -> double
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IndentWidth.set -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.RowHeight.get -> double
@@ -62,6 +64,7 @@ static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListView.HasEditErrorPro
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListView.HasEditWarningProperty -> Avalonia.StyledProperty<bool>!
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListView.HasNoMatchesProperty -> Avalonia.StyledProperty<bool>!
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IndentWidthProperty -> Avalonia.StyledProperty<double>!
+static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IsFilterBoxEnabledProperty -> Avalonia.StyledProperty<bool>!
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListView.RowHeightProperty -> Avalonia.StyledProperty<double>!
 static readonly Nickelony.Toolkit.TreeList.Avalonia.TreeListRowElement.DecorationKindProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.TreeList.TreeListDecorationKind>!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementForegroundDimmed.get -> string!

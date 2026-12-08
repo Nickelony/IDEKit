@@ -14,6 +14,12 @@ public interface ITreeListController
 	/// <summary>Raised after the rows, the selection, the current row or the edit changed.</summary>
 	event EventHandler? StateChanged;
 
+	/// <summary>Raised when <see cref="BeginFilter"/> asks for text, so the adapter moves the keyboard focus to its filter box.</summary>
+	/// <remarks>
+	/// <see cref="SetFilterText"/> raises no such event, so a host that filters from a box of its own keeps the focus where it is.
+	/// </remarks>
+	event EventHandler? FilterInputRequested;
+
 	/// <summary>A number that grows with each change, so an adapter can tell that its rows are stale.</summary>
 	int Version { get; }
 
@@ -134,14 +140,24 @@ public interface ITreeListController
 	/// <summary>Ends the inline edit without a commit.</summary>
 	void CancelEdit();
 
-	/// <summary>Opens the filter box, which keeps the text it holds.</summary>
+	/// <summary>Opens the filter box, which keeps the text it holds, and asks the adapter to focus it.</summary>
+	/// <remarks>
+	/// This is the command of a menu or a key. It raises <see cref="FilterInputRequested"/> after the state change, even when
+	/// the box is open already, so the user can type into the box at once.
+	/// </remarks>
 	void BeginFilter();
 
 	/// <summary>Sets the text of the filter box, which filters the rows and opens the box when it is closed.</summary>
 	/// <param name="text">The text; empty keeps every row.</param>
 	/// <remarks>
+	/// <para>
+	/// The call never moves the keyboard focus and never selects text, so a host that filters from a search box of
+	/// its own keeps the focus in that box. The adapter shows its filter box unless the host turned it off.
+	/// </para>
+	/// <para>
 	/// A source that implements <see cref="ITreeListFilterSource{TKey}"/> adds the matches in folders
 	/// that were never loaded, whose rows appear once the folders above them load.
+	/// </para>
 	/// </remarks>
 	void SetFilterText(string text);
 
