@@ -212,7 +212,8 @@ list.
   while none is shown, and for a preview of another UI thread), whichever control of the thread started the
   drag, and the preview stands 16 below the pointer. A list moves its hint down by that height, so the hint
   lies below the preview and not under it, and a hint that does not fit below goes above the pointer. The window of the
-  preview is exactly as large as its content, so that height is the height of the label and its padding.
+  preview is exactly as large as its content on Windows in WPF and Avalonia, in a system-aware and a Per-Monitor-V2 process,
+  so that height is the height of the label and its padding.
 - **The owner disposes the presenter.** `DragPreviewPresenter` owns a timer, a subscription and a window while a preview
   is open, so it is `IDisposable`. `Dispose` closes an open preview, and `Show` after `Dispose` throws
   `ObjectDisposedException`. A host that shows one preview for each drag closes it in a `finally` or a `using`.

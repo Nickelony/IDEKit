@@ -4,6 +4,7 @@ using Avalonia.Controls;
 namespace Nickelony.Toolkit.DragAndDrop.Avalonia.Tests;
 
 #else
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -21,6 +22,10 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf.Tests;
 #endif
 public sealed class DragPreviewSizeTests
 {
+#if !AVALONIA
+	private const int PerMonitorV2Context = -4;
+#endif // AVALONIA
+
 	private const string LongLabel = "A much longer label that goes on and on for the drag of a whole folder of files";
 
 	private static DragPreviewPresenter CreatePresenter()
@@ -68,11 +73,41 @@ public sealed class DragPreviewSizeTests
 		);
 	}
 
+#if !AVALONIA
+	// The host of a Per-Monitor-V2 application, such as TombIDE and the WPF sample, creates its windows in a thread of that kind, and the window then
+	// reads another minimum size than in a system-aware thread, which the test host is.
 	[TestMethod]
 	[DataRow("a")]
 	[DataRow("3 items")]
 	[DataRow(LongLabel)]
-	public void TheWindowOfAShownPreview_IsTheSizeOfItsContent_ForALabelOfAnyLength(string label)
+	public void TheWindowOfAShownPreview_IsTheSizeOfItsContent_InAPerMonitorV2Thread(string label)
+	{
+		IntPtr previous = SetThreadDpiAwarenessContext(new IntPtr(PerMonitorV2Context));
+
+		if (previous == IntPtr.Zero)
+			Assert.Inconclusive("The system gives the thread no Per-Monitor-V2 awareness.");
+
+		try
+		{
+			ShowAndAssertSize(label);
+		}
+		finally
+		{
+			_ = SetThreadDpiAwarenessContext(previous);
+		}
+	}
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+#endif // AVALONIA
+
+	[TestMethod]
+	[DataRow("a")]
+	[DataRow("3 items")]
+	[DataRow(LongLabel)]
+	public void TheWindowOfAShownPreview_IsTheSizeOfItsContent_ForALabelOfAnyLength(string label) => ShowAndAssertSize(label);
+
+	private static void ShowAndAssertSize(string label)
 	{
 		DragPreviewPresenter presenter = CreatePresenter();
 

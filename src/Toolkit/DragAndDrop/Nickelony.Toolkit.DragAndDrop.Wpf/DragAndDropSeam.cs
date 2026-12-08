@@ -109,17 +109,19 @@ internal static class DragAndDropSeam
 			Focusable = false,
 			Content = preview,
 			WindowStartupLocation = WindowStartupLocation.Manual,
-
-			// A window with no position is created at the default position of the system, which also gives it the default size, and it then stays at
-			// least as large as the minimum tracking size of the system (136 by 39 pixels at the default scale) however small its content is.
-			Left = 0.0,
-			Top = 0.0,
-
 			FontFamily = TextElement.GetFontFamily(owner),
 			FontSize = TextElement.GetFontSize(owner),
 		};
 
-		PreviewWindowInterop.MakeClickThrough(new WindowInteropHelper(window).EnsureHandle());
+		IntPtr native = new WindowInteropHelper(window).EnsureHandle();
+
+		PreviewWindowInterop.MakeClickThrough(native);
+
+		// WPF floors the size of a window that sizes to its content at the minimum tracking size that it read while the handle was created, which is
+		// the one of the system (136 by 39 pixels at 100 percent) for a window with no position and in a Per-Monitor-V2 thread, however small the
+		// content is. A resize after the styles are final makes it read the real minimum. The window is hidden, so nothing flashes.
+		PreviewWindowInterop.RereadMinimumSize(native);
+
 		return window;
 	}
 
