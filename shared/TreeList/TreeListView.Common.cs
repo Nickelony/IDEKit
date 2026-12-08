@@ -519,7 +519,7 @@ public sealed partial class TreeListView : IDisposable
 
 		bool isTopLevelChanged = UpdateNesting(rows);
 
-		_rename?.Update(state: Controller.Edit, layout, offset: ScrollOffset);
+		_rename?.Update(state: Controller.Edit, layout with { RowInset = ResolveRowInset() }, offset: ScrollOffset);
 
 		bool hadFilterFocus = _filter is { HasFocus: true };
 
@@ -786,8 +786,12 @@ public sealed partial class TreeListView : IDisposable
 			RowHeight: RowHeight,
 			IndentWidth: IndentWidth,
 			Width: CanvasPart is null ? 0.0 : TreeListSeam.GetWidth(CanvasPart),
-			ExpanderWidth: _expanderWidth
+			ExpanderWidth: _expanderWidth,
+			RowInset: ResolveRowInset()
 		);
+
+	// The border of a row shifts its parts right, so the places that line up with a label read the border of the rows as they are styled.
+	private double ResolveRowInset() => _visuals.Count > 0 ? _visuals[0].BorderThickness.Left : TreeListRowElement.DefaultRowInset;
 
 	// The place of the chevron is as wide as the size that a key of the host sets, or else the font size of the list, and never less than 16, so a
 	// large size does not clip a large geometry and the hit area, the drop line and the rename box move with the place.

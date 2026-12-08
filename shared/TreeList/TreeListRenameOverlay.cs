@@ -14,7 +14,9 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// </summary>
 /// <remarks>
 /// The boxes are parts of the template of the view, so the overlay positions and fills them and leaves their look
-/// to the theme.
+/// to the theme. The text of the box starts where the label text of the row starts, as far as the inset of the box
+/// allows: the box never enters the slot of the icon, so a box whose inset is larger than the gap before the label
+/// has its text right of the label text by the excess.
 /// </remarks>
 internal sealed class TreeListRenameOverlay
 {
@@ -106,7 +108,7 @@ internal sealed class TreeListRenameOverlay
 			return;
 		}
 
-		double left = (row.Depth * layout.IndentWidth) + layout.ExpanderWidth + TreeListRowElement.IconWidth - 2.0;
+		double labelX = TreeListRowElement.GetLabelLeft(row, layout);
 		double top = (state.RowIndex * layout.RowHeight) - offset;
 
 		bool opening = !IsOpen;
@@ -115,15 +117,21 @@ internal sealed class TreeListRenameOverlay
 
 		try
 		{
-			EditBox.Width = Math.Max(120.0, layout.Width - left - 8.0);
 			EditBox.Height = layout.RowHeight;
+
+			// The inset of the text depends on the realized box, not on its width, so the box is sized for the label first, read, and then placed.
+			EditBox.Width = GetWidth(layout, labelX);
+			TreeListSeam.SetVisible(EditBox, true);
+
+			double left = GetLeft(labelX);
+
+			EditBox.Width = GetWidth(layout, left);
 
 			_boxLeft = left;
 			_boxTop = top;
 
 			Canvas.SetLeft(EditBox, left);
 			Canvas.SetTop(EditBox, top);
-			TreeListSeam.SetVisible(EditBox, true);
 
 			if (opening)
 			{
@@ -152,6 +160,19 @@ internal sealed class TreeListRenameOverlay
 			TreeListSeam.FocusElementLater(EditBox, () => IsOpen);
 		}
 	}
+
+	// The box starts where the text of the label starts, less the inset of its own text, so the two texts line up, and never left of the gap before
+	// the label, so the box does not touch the icon. A host box whose inset is larger than the gap ends up with its text right of the label.
+	private double GetLeft(double labelX)
+	{
+		double inset = TreeListSeam.TryGetTextInset(EditBox, out double measured)
+			? measured
+			: EditBox.BorderThickness.Left + EditBox.Padding.Left;
+
+		return labelX - Math.Min(Math.Max(inset, 0.0), TreeListRowElement.LabelGap);
+	}
+
+	private static double GetWidth(TreeListViewLayout layout, double left) => Math.Max(120.0, layout.Width - left - 8.0);
 
 	internal void Close()
 	{

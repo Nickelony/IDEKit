@@ -15,9 +15,13 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// The width of the place of the chevron that expands a row, which grows with the size of the chevron
 /// and is never less than the width of a chevron at the default size.
 /// </param>
+/// <param name="RowInset">
+/// The width of the left border of a row, which shifts everything the row draws to the right.
+/// </param>
 internal readonly record struct TreeListViewLayout(
 	double RowHeight,
 	double IndentWidth,
 	double Width,
-	double ExpanderWidth = TreeListRowElement.ExpanderWidth
+	double ExpanderWidth = TreeListRowElement.ExpanderWidth,
+	double RowInset = TreeListRowElement.DefaultRowInset
 );

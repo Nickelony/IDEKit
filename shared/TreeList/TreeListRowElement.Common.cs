@@ -41,7 +41,8 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// <item>
 /// <description>
 /// The default template names <c>PART_Label</c>, a stack panel that the element fills with one text block
-/// for each segment of the label, whose matched characters are bold runs.
+/// for each segment of the label, whose matched characters are bold runs. The element sets the left margin of
+/// the part to 4, the gap between the icon and the label, which the inline box of a rename keeps clear of the icon with.
 /// </description>
 /// </item>
 /// <item>
@@ -82,6 +83,13 @@ public sealed partial class TreeListRowElement
 	// The width of the place of the chevron at the default size, and the least that the place has: a larger size widens it.
 	internal const double ExpanderWidth = 16.0;
 	internal const double IconWidth = 20.0;
+
+	// The width of the left border of a row in the default styles, which the layout of the list holds until a realized row says otherwise.
+	internal const double DefaultRowInset = 1.0;
+
+	// The space between the icon slot and the label, which is the left margin of the label part: the inline box of a rename keeps clear of the icon
+	// by this much, and still has room for its own border and padding left of its text.
+	internal const double LabelGap = 4.0;
 
 	// The subscription that keeps each label text block on the foreground of the row, found by the block so that no index of the label panel has to match.
 	private readonly Dictionary<TextBlock, IDisposable> _labelForegrounds = [];
@@ -204,7 +212,7 @@ public sealed partial class TreeListRowElement
 		if (LabelPart is null || row.Descriptor.Segments.Count < 2)
 			return -1;
 
-		double left = (row.Depth * layout.IndentWidth) + layout.ExpanderWidth + IconWidth;
+		double left = GetLabelLeft(row, layout);
 
 		for (int index = 0; index < LabelPart.Children.Count; index++)
 		{
@@ -218,6 +226,14 @@ public sealed partial class TreeListRowElement
 
 		return row.Descriptor.Segments.Count - 1;
 	}
+
+	/// <summary>
+	/// Returns the horizontal position at which the label of a row starts, relative to the left edge of the row.
+	/// </summary>
+	/// <param name="row">The row.</param>
+	/// <param name="layout">The measures of the list.</param>
+	internal static double GetLabelLeft(TreeListRow row, TreeListViewLayout layout) =>
+		layout.RowInset + (row.Depth * layout.IndentWidth) + layout.ExpanderWidth + IconWidth + LabelGap;
 
 	private void AttachParts(
 		Border? indent,
@@ -243,6 +259,9 @@ public sealed partial class TreeListRowElement
 
 		if (IconPart is not null)
 			IconPart.Width = IconWidth;
+
+		if (LabelPart is not null)
+			TreeListSeam.SetLeftMargin(LabelPart, LabelGap);
 
 		TemplateApplyCount++;
 		SetRowContent();

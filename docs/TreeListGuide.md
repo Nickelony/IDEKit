@@ -337,6 +337,15 @@ shared source, so both answer the same way. The view is a lookless control that 
   pointer there goes above the pointer, where no preview stands.
 - **The rename box sits over the label.** F2, a menu command or `BeginRename` opens it with the stem selected, Enter commits,
   Escape cancels, and losing the focus commits or cancels. An issue shows below the box in the color of its severity.
+  The same box names a new item, which opens over the row of the new item. The text of the box starts where the label
+  text of a row starts, as in the explorer of VS Code: a row leaves 4 between its icon and its label, the box reads the
+  distance from its own left edge to its first character (its border, its padding and any inset of the template of
+  the host), and starts that far left of the label, never left of the 4. A host keeps the inset of its box at most 4
+  to get exact alignment: the library boxes do (`PART_RenameInput` has an inset of 4 in WPF and 3 in Avalonia), and a
+  box whose inset is larger stops at the icon slot, so its text starts right of the label text by the excess. The box
+  is measured each time the list places it, so a restyle of the box takes effect at the next refresh. The message
+  frame under the box starts where the box starts. The row sets the left margin of `PART_Label` to the 4, so a
+  template of a host leaves that margin to the row.
 - **Assistive technology reads the list as a tree.** The rows on screen are tree items with their name, selection and
   expand state, and with the actions to select, expand and collapse them. The list offers the selection pattern, and a row
   that is no item or that the list does not show is no part of what a client reads.

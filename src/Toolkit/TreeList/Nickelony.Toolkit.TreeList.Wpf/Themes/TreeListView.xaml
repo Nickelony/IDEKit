@@ -42,7 +42,7 @@
 							<Canvas x:Name="PART_Canvas" Background="Transparent" ClipToBounds="True">
 								<TextBox
 									x:Name="PART_RenameInput"
-									Padding="2,0"
+									Padding="1,0"
 									VerticalContentAlignment="Center"
 									Background="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBackground}}"
 									BorderBrush="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListViewEditBorderBrush}}"
