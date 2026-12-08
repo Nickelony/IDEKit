@@ -109,6 +109,12 @@ internal static class DragAndDropSeam
 			Focusable = false,
 			Content = preview,
 			WindowStartupLocation = WindowStartupLocation.Manual,
+
+			// A window with no position is created at the default position of the system, which also gives it the default size, and it then stays at
+			// least as large as the minimum tracking size of the system (136 by 39 pixels at the default scale) however small its content is.
+			Left = 0.0,
+			Top = 0.0,
+
 			FontFamily = TextElement.GetFontFamily(owner),
 			FontSize = TextElement.GetFontSize(owner),
 		};
