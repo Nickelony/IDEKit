@@ -2,8 +2,20 @@ namespace Nickelony.Toolkit.NativeIcons;
 
 /// <summary>Reads the application icon of a Windows executable from its resources, on any platform.</summary>
 /// <remarks>
+/// <para>
 /// The application icon is the first group icon of the file, which is the one the shell shows. The reader parses the PE
 /// image itself and calls no Windows API, so it also reads an executable that was copied to Linux or macOS.
+/// </para>
+/// <para>
+/// A host reads each file once: the returned <see cref="IconImageSet"/> holds every image of the icon, so the host
+/// keeps the set and picks a size from it with <see cref="IconImageSet.FindBestFit"/>, rather than reading the file
+/// again for each size.
+/// </para>
+/// <para>
+/// The reader enters the icon and group icon resources only, so a damaged resource of another type
+/// does not fail the read. It refuses a resource tree that lists a directory twice, or that lists more entries or data
+/// than its section holds, which no linker writes.
+/// </para>
 /// </remarks>
 public static class ExecutableIconReader
 {
@@ -23,7 +35,8 @@ public static class ExecutableIconReader
 	/// <param name="image">The complete content of the executable.</param>
 	/// <returns>The images of the icon, or <see langword="null"/> when the image holds no icon.</returns>
 	/// <exception cref="InvalidDataException">The bytes are no PE image, or its resources are malformed.</exception>
-	public static IconImageSet? Read(ReadOnlySpan<byte> image) => IconResources.Extract(PeImage.Open(image.ToArray()).ReadResources());
+	public static IconImageSet? Read(ReadOnlySpan<byte> image) =>
+		IconResources.Extract(PeImage.Open(image.ToArray()).ReadResources(IconResources.ReadTypes));
 
 	/// <summary>Tells whether a PE image in memory carries a certificate table, which a new icon invalidates.</summary>
 	/// <param name="image">The complete content of the executable.</param>

@@ -26,11 +26,22 @@ internal sealed class ResourceDirectory
 	/// <param name="section">The bytes of the resource section, from the start of the section.</param>
 	/// <param name="sectionRva">The relative virtual address of the first byte of <paramref name="section"/>.</param>
 	/// <param name="treeOffset">The offset of the root directory in <paramref name="section"/>.</param>
+	/// <param name="rootTypes">
+	/// The numbers of the resource types to parse, where the other entries of the root are skipped
+	/// without being entered; empty parses every entry, as a rewrite needs.
+	/// </param>
+	/// <returns>The tree, in which two entries that list one data entry hold one <see cref="ResourceLeaf"/>.</returns>
 	/// <exception cref="InvalidDataException">
-	/// The tree points outside the section or nests deeper than three levels.
+	/// The tree points outside the section, nests deeper than three levels, lists a directory twice,
+	/// or lists more entries, names or data than the section holds.
 	/// </exception>
-	internal static ResourceDirectory Parse(ReadOnlySpan<byte> section, uint sectionRva, int treeOffset) =>
-		ParseDirectory(section, sectionRva, treeOffset, offset: treeOffset, depth: 1);
+	/// <remarks>
+	/// A valid tree has no shared or overlapping parts, so the parse counts the entries of each directory,
+	/// the bytes of the names and the bytes of the data entries before it follows an entry or copies a byte.
+	/// That bounds the time and the memory of the parse by the size of the section.
+	/// </remarks>
+	internal static ResourceDirectory Parse(ReadOnlySpan<byte> section, uint sectionRva, int treeOffset, ReadOnlySpan<int> rootTypes = default) =>
+		new TreeParser(section, sectionRva, treeOffset, rootTypes).ParseDirectory(treeOffset, depth: 1);
 
 	internal ResourceDirectory? FindDirectory(ResourceKey key) => Find(key)?.Directory;
 
@@ -73,6 +84,7 @@ internal sealed class ResourceDirectory
 	{
 		var directories = new List<ResourceDirectory> { this };
 		var leaves = new List<ResourceLeaf>();
+		var listedLeaves = new HashSet<ResourceLeaf>();
 		var names = new List<string>();
 
 		for (int i = 0; i < directories.Count; i++)
@@ -84,7 +96,7 @@ internal sealed class ResourceDirectory
 
 				if (entry.Directory is { } child)
 					directories.Add(child);
-				else if (entry.Leaf is { } leaf)
+				else if (entry.Leaf is { } leaf && listedLeaves.Add(leaf))
 					leaves.Add(leaf);
 			}
 		}
@@ -187,79 +199,140 @@ internal sealed class ResourceDirectory
 			: left.Key.Id.CompareTo(right.Key.Id);
 	}
 
-	private static ResourceDirectory ParseDirectory(ReadOnlySpan<byte> section, uint sectionRva, int treeOffset, int offset, int depth)
+	/// <summary>
+	/// The state of one parse: the directories, data entries and names it has met, and the totals that bound it.
+	/// </summary>
+	private ref struct TreeParser
 	{
-		if (depth > MaxDepth)
-			throw new InvalidDataException("The resource tree is nested deeper than three levels.");
+		private readonly ReadOnlySpan<byte> _section;
+		private readonly uint _sectionRva;
+		private readonly int _treeOffset;
+		private readonly ReadOnlySpan<int> _rootTypes;
+		private readonly int _maxEntries;
 
-		if (offset < 0 || offset > section.Length - DirectoryHeaderLength)
-			throw new InvalidDataException("A resource directory points outside the resource section.");
+		private readonly HashSet<int> _directories = [];
+		private readonly Dictionary<int, ResourceLeaf> _leaves = [];
+		private readonly Dictionary<int, string> _names = [];
 
-		int count =
-			BinaryPrimitives.ReadUInt16LittleEndian(section[(offset + 12)..]) + BinaryPrimitives.ReadUInt16LittleEndian(section[(offset + 14)..]);
+		private long _entries;
+		private long _leafBytes;
+		private long _nameBytes;
 
-		if (count > (section.Length - offset - DirectoryHeaderLength) / EntryLength)
-			throw new InvalidDataException("A resource directory lists more entries than the section holds.");
-
-		var directory = new ResourceDirectory();
-
-		for (int i = 0; i < count; i++)
+		internal TreeParser(ReadOnlySpan<byte> section, uint sectionRva, int treeOffset, ReadOnlySpan<int> rootTypes)
 		{
-			int slot = offset + DirectoryHeaderLength + (i * EntryLength);
-
-			uint nameOrId = BinaryPrimitives.ReadUInt32LittleEndian(section[slot..]);
-			uint target = BinaryPrimitives.ReadUInt32LittleEndian(section[(slot + 4)..]);
-
-			ResourceKey key =
-				(nameOrId & HighBit) != 0
-					? new ResourceKey(0, ReadName(section, treeOffset + (int)(nameOrId & ~HighBit)))
-					: ResourceKey.ForId((int)nameOrId);
-
-			if ((target & HighBit) != 0)
-			{
-				directory._entries.Add(
-					new ResourceEntry(
-						key,
-						ParseDirectory(section, sectionRva, treeOffset, offset: treeOffset + (int)(target & ~HighBit), depth: depth + 1)
-					)
-				);
-			}
-			else
-			{
-				directory._entries.Add(new ResourceEntry(key, ReadLeaf(section, sectionRva, treeOffset + (int)target)));
-			}
+			_section = section;
+			_sectionRva = sectionRva;
+			_treeOffset = treeOffset;
+			_rootTypes = rootTypes;
+			_maxEntries = section.Length / EntryLength;
 		}
 
-		directory._entries.Sort(CompareEntries);
-		return directory;
-	}
+		internal ResourceDirectory ParseDirectory(int offset, int depth)
+		{
+			if (depth > MaxDepth)
+				throw new InvalidDataException("The resource tree is nested deeper than three levels.");
 
-	private static string ReadName(ReadOnlySpan<byte> section, int offset)
-	{
-		if (offset < 0 || offset > section.Length - 2)
-			throw new InvalidDataException("A resource name points outside the resource section.");
+			if (offset < 0 || offset > _section.Length - DirectoryHeaderLength)
+				throw new InvalidDataException("A resource directory points outside the resource section.");
 
-		int length = BinaryPrimitives.ReadUInt16LittleEndian(section[offset..]);
+			// Linkers never share a directory, and a directory listed twice is what multiplies the work of a crafted tree.
+			if (!_directories.Add(offset))
+				throw new InvalidDataException("A resource directory is listed more than once.");
 
-		if (length * 2 > section.Length - offset - 2)
-			throw new InvalidDataException("A resource name is longer than the resource section.");
+			int count =
+				BinaryPrimitives.ReadUInt16LittleEndian(_section[(offset + 12)..])
+				+ BinaryPrimitives.ReadUInt16LittleEndian(_section[(offset + 14)..]);
 
-		return Encoding.Unicode.GetString(section.Slice(offset + 2, length * 2));
-	}
+			if (count > (_section.Length - offset - DirectoryHeaderLength) / EntryLength)
+				throw new InvalidDataException("A resource directory lists more entries than the section holds.");
 
-	private static ResourceLeaf ReadLeaf(ReadOnlySpan<byte> section, uint sectionRva, int offset)
-	{
-		if (offset < 0 || offset > section.Length - DataEntryLength)
-			throw new InvalidDataException("A resource data entry points outside the resource section.");
+			// The entries of a valid tree lie on disjoint bytes of the section, so the count is checked before any entry is followed.
+			_entries += count;
 
-		uint rva = BinaryPrimitives.ReadUInt32LittleEndian(section[offset..]);
-		uint size = BinaryPrimitives.ReadUInt32LittleEndian(section[(offset + 4)..]);
+			if (_entries > _maxEntries)
+				throw new InvalidDataException("The resource tree lists more entries than its section holds.");
 
-		int codePage = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(section[(offset + 8)..]));
+			var directory = new ResourceDirectory();
 
-		if (rva < sectionRva || (long)rva - sectionRva + size > section.Length)
-			throw new InvalidDataException("A resource lies outside the resource section.");
+			for (int i = 0; i < count; i++)
+				ParseEntry(directory, slot: offset + DirectoryHeaderLength + (i * EntryLength), depth);
 
-		return new ResourceLeaf(section.Slice((int)(rva - sectionRva), (int)size).ToArray(), codePage);
+			directory._entries.Sort(CompareEntries);
+
+			return directory;
+		}
+
+		private void ParseEntry(ResourceDirectory directory, int slot, int depth)
+		{
+			uint nameOrId = BinaryPrimitives.ReadUInt32LittleEndian(_section[slot..]);
+			uint target = BinaryPrimitives.ReadUInt32LittleEndian(_section[(slot + 4)..]);
+
+			bool named = (nameOrId & HighBit) != 0;
+
+			if (depth == 1 && _rootTypes.Length > 0 && (named || !_rootTypes.Contains((int)nameOrId)))
+				return;
+
+			ResourceKey key = named ? new ResourceKey(0, ReadName(_treeOffset + (int)(nameOrId & ~HighBit))) : ResourceKey.ForId((int)nameOrId);
+
+			if ((target & HighBit) != 0)
+				directory._entries.Add(new ResourceEntry(key, ParseDirectory(_treeOffset + (int)(target & ~HighBit), depth + 1)));
+			else
+				directory._entries.Add(new ResourceEntry(key, ReadLeaf(_treeOffset + (int)target)));
+		}
+
+		private string ReadName(int offset)
+		{
+			if (_names.TryGetValue(offset, out string? known))
+				return known;
+
+			if (offset < 0 || offset > _section.Length - 2)
+				throw new InvalidDataException("A resource name points outside the resource section.");
+
+			int length = BinaryPrimitives.ReadUInt16LittleEndian(_section[offset..]);
+
+			if (length * 2 > _section.Length - offset - 2)
+				throw new InvalidDataException("A resource name is longer than the resource section.");
+
+			// The names of a valid tree are disjoint, whereas crafted names may overlap and each state the longest length that fits.
+			_nameBytes += length * 2;
+
+			if (_nameBytes > _section.Length)
+				throw new InvalidDataException("The resource names are longer than the resource section.");
+
+			string name = Encoding.Unicode.GetString(_section.Slice(offset + 2, length * 2));
+
+			_names.Add(offset, name);
+
+			return name;
+		}
+
+		private ResourceLeaf ReadLeaf(int offset)
+		{
+			if (_leaves.TryGetValue(offset, out ResourceLeaf? known))
+				return known;
+
+			if (offset < 0 || offset > _section.Length - DataEntryLength)
+				throw new InvalidDataException("A resource data entry points outside the resource section.");
+
+			uint rva = BinaryPrimitives.ReadUInt32LittleEndian(_section[offset..]);
+			uint size = BinaryPrimitives.ReadUInt32LittleEndian(_section[(offset + 4)..]);
+
+			int codePage = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(_section[(offset + 8)..]));
+
+			if (rva < _sectionRva || (long)rva - _sectionRva + size > _section.Length)
+				throw new InvalidDataException("A resource lies outside the resource section.");
+
+			// The payloads of a valid tree do not overlap, so the data that a tree keeps cannot pass the section.
+			_leafBytes += size;
+
+			if (_leafBytes > _section.Length)
+				throw new InvalidDataException("The resources hold more data than the resource section holds.");
+
+			var leaf = new ResourceLeaf(_section.Slice((int)(rva - _sectionRva), (int)size).ToArray(), codePage);
+
+			_leaves.Add(offset, leaf);
+
+			return leaf;
+		}
 	}
 }

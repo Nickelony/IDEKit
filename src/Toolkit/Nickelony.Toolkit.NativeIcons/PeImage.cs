@@ -83,8 +83,11 @@ internal sealed class PeImage
 	}
 
 	/// <summary>Reads the resource tree.</summary>
+	/// <param name="rootTypes">
+	/// The numbers of the resource types to read, where the other types are skipped; empty reads every type.
+	/// </param>
 	/// <returns>The tree, which is empty when the image has no resources.</returns>
-	internal ResourceDirectory ReadResources()
+	internal ResourceDirectory ReadResources(ReadOnlySpan<int> rootTypes = default)
 	{
 		if (ResourceSection < 0)
 			return new ResourceDirectory();
@@ -98,7 +101,7 @@ internal sealed class PeImage
 		int length = Math.Min(section.SizeOfRawData, Bytes.Length - start);
 		int treeOffset = PeHeader.ResourceTableDirectory.RelativeVirtualAddress - section.VirtualAddress;
 
-		return ResourceDirectory.Parse(Bytes.AsSpan(start, length), (uint)section.VirtualAddress, treeOffset);
+		return ResourceDirectory.Parse(Bytes.AsSpan(start, length), sectionRva: (uint)section.VirtualAddress, treeOffset, rootTypes);
 	}
 
 	/// <summary>Writes the image without its certificate table.</summary>

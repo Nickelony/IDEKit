@@ -15,6 +15,9 @@ internal static class IconResources
 	private const int GroupEntryLength = 14;
 	private const int NeutralLanguage = 0;
 
+	/// <summary>The resource types that reading the application icon needs: the icon images and the group icons.</summary>
+	internal static ReadOnlySpan<int> ReadTypes => [IconResourceType, GroupIconResourceType];
+
 	/// <summary>Reads the images of the first group icon.</summary>
 	/// <returns>The images, or <see langword="null"/> when the tree holds no group icon with an image.</returns>
 	internal static IconImageSet? Extract(ResourceDirectory root)
