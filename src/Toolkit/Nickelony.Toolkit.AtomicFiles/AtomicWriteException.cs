@@ -42,7 +42,8 @@ public sealed class AtomicWriteException : IOException
 	public AtomicWriteOutcome Outcome { get; }
 
 	/// <summary>
-	/// The path of the file that was to be written, as the caller named it, or <see langword="null"/> when it named none.
+	/// The path of the file that was to be written, as the caller named it, or <see langword="null"/> when it named
+	/// none.
 	/// </summary>
 	public string? DestinationPath { get; }
 

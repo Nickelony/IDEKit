@@ -94,7 +94,9 @@ public static class ExecutableIconWriter
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>
-	/// A task that ends when the executable holds the new icon; the file keeps its old content when the task fails.
+	/// A task that ends when the executable holds the new icon. When it fails, the file keeps its old content, unless
+	/// the exception is an <see cref="AtomicWriteException"/> whose <see cref="AtomicWriteException.Outcome"/> is
+	/// <see cref="AtomicWriteOutcome.PublishStateUnknown"/>.
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="path"/> is blank, an image of <paramref name="icon"/>
@@ -113,6 +115,9 @@ public static class ExecutableIconWriter
 	/// <exception cref="IOException">
 	/// The file cannot be read or replaced, such as when a running process holds it. A replace that ends with an
 	/// effect that is not known throws an <see cref="AtomicWriteException"/>, which derives from this type.
+	/// </exception>
+	/// <exception cref="UnauthorizedAccessException">
+	/// The system refused to read or replace the file, such as a read-only file or a folder the account may not write.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> canceled the write.

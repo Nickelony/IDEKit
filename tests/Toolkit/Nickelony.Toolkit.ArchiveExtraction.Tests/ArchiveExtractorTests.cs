@@ -543,8 +543,8 @@ public sealed class ArchiveExtractorTests
 		_ = Directory.CreateDirectory(target);
 		File.WriteAllText(file, "old");
 
-		// An I/O error of the replace that does not say whether it took effect, as when a program interferes.
-		var primitives = new AtomicFilePrimitives { ReplaceFile = (_, _, _) => throw new IOException("held", unchecked((int)0x80131620)) };
+		// An I/O error that the writer does not classify, so whether the replace took effect is not known.
+		var primitives = new AtomicFilePrimitives { ReplaceFile = (_, _, _) => throw new IOException("The replace failed.") };
 		var writer = new AtomicFileWriter(primitives);
 		using var archive = new ZipArchive(Zip(("tomb4.exe", "new")), ZipArchiveMode.Read);
 
