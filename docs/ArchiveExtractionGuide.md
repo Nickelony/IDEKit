@@ -34,7 +34,11 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
   A host that unpacks another archive format resolves its entry paths with the same method.
 - **A file is published whole or not at all.** Each entry is staged beside its target and published by
   `AtomicFileWriter.WriteStreamAsync`, with the modification time of the entry, so a cancellation or a full disk leaves the
-  file that was there, or none. Files extracted before the failure stay.
+  file that was there, or none. Files extracted before the failure stay. An I/O or access error of a write reaches
+  the caller as it is. Any other failed write, such as a replace that raised an error that does not say whether it
+  took effect, throws the `AtomicWriteException` of the atomic files package, which the extraction does not wrap. It
+  carries the `Outcome` and the `DestinationPath`, and it derives from `IOException`, so a caller that catches that
+  type keeps working. A host that knows more, such as which program holds the file, filters on the `Outcome` and adds it.
 - **`Overwrite = false` keeps a file that is there** and counts the entry as skipped, and `PathPrefixToTrim` and
   `ShouldExtract` pick and rename entries before the path check. An entry whose path is empty after the trim, such as
   the folder of the prefix, is skipped and counts as processed, not in `FilesSkipped`.

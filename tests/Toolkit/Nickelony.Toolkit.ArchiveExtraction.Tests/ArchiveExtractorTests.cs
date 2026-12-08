@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Text;
+using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.Toolkit.ArchiveExtraction.Tests;
 
@@ -531,6 +532,29 @@ public sealed class ArchiveExtractorTests
 		string resolved = ConfinedPathResolver.Resolve(target, "a/b/../c.txt");
 
 		Assert.AreEqual(Path.Combine(target, "a", "c.txt"), resolved);
+	}
+
+	[TestMethod]
+	public async Task ExtractAsync_WhenTheReplaceOfAFileHasAnUnknownEffect_ThrowsTheTypedAtomicWriteException()
+	{
+		using var temp = new TemporaryFolder();
+		string target = temp.GetFilePath("out");
+		string file = Path.Combine(target, "tomb4.exe");
+		_ = Directory.CreateDirectory(target);
+		File.WriteAllText(file, "old");
+
+		var primitives = new AtomicFilePrimitives { ReplaceFile = (_, _, _) => throw new PlatformNotSupportedException("The seam failed.") };
+		var writer = new AtomicFileWriter(primitives);
+		using var archive = new ZipArchive(Zip(("tomb4.exe", "new")), ZipArchiveMode.Read);
+
+		var exception = await Assert.ThrowsExactlyAsync<AtomicWriteException>(() =>
+			new ArchiveExtractor(writer).ExtractAsync(archive.Entries, target, null, null, Token)
+		);
+
+		Assert.AreEqual(AtomicWriteOutcome.PublishStateUnknown, exception.Outcome);
+		Assert.AreEqual(file, exception.DestinationPath);
+		StringAssert.Contains(exception.Message, file);
+		Assert.IsInstanceOfType<PlatformNotSupportedException>(exception.InnerException);
 	}
 
 	private sealed class SynchronousProgress(Action<ArchiveExtractionProgress> handler) : IProgress<ArchiveExtractionProgress>

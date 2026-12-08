@@ -54,6 +54,10 @@ Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
 Nickelony.Toolkit.AtomicFiles.AtomicWriteMode.CreateNew = 2 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
 Nickelony.Toolkit.AtomicFiles.AtomicWriteMode.ReplaceExisting = 1 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
 Nickelony.Toolkit.AtomicFiles.AtomicWriteMode.ReplaceOrCreate = 0 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
+Nickelony.Toolkit.AtomicFiles.AtomicWriteException
+Nickelony.Toolkit.AtomicFiles.AtomicWriteException.DestinationPath.get -> string?
+Nickelony.Toolkit.AtomicFiles.AtomicWriteException.Outcome.get -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
+Nickelony.Toolkit.AtomicFiles.AtomicWriteException.StagedFilePath.get -> string?
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions!
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.AtomicWriteOptions() -> void

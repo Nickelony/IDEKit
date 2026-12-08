@@ -781,6 +781,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.AtomicFiles: AtomicWriteException",
+			"scenario: A host that extracts or writes a file catches a publish of unknown effect by its Outcome and adds what it knows, such as the program that holds the file (AtomicFilesGuide)."
+		),
+
+		(
 			"Toolkit.Settings: JsonSettingsConflictPolicy",
 			"scenario: Two processes of one application save the same settings file, and the host picks the policy that merges a save with the other's changes (SettingsGuide)."
 		),
