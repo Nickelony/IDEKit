@@ -543,7 +543,8 @@ public sealed class ArchiveExtractorTests
 		_ = Directory.CreateDirectory(target);
 		File.WriteAllText(file, "old");
 
-		var primitives = new AtomicFilePrimitives { ReplaceFile = (_, _, _) => throw new PlatformNotSupportedException("The seam failed.") };
+		// An I/O error of the replace that does not say whether it took effect, as when a program interferes.
+		var primitives = new AtomicFilePrimitives { ReplaceFile = (_, _, _) => throw new IOException("held", unchecked((int)0x80131620)) };
 		var writer = new AtomicFileWriter(primitives);
 		using var archive = new ZipArchive(Zip(("tomb4.exe", "new")), ZipArchiveMode.Read);
 
@@ -554,7 +555,7 @@ public sealed class ArchiveExtractorTests
 		Assert.AreEqual(AtomicWriteOutcome.PublishStateUnknown, exception.Outcome);
 		Assert.AreEqual(file, exception.DestinationPath);
 		StringAssert.Contains(exception.Message, file);
-		Assert.IsInstanceOfType<PlatformNotSupportedException>(exception.InnerException);
+		Assert.IsInstanceOfType<IOException>(exception.InnerException);
 	}
 
 	private sealed class SynchronousProgress(Action<ArchiveExtractionProgress> handler) : IProgress<ArchiveExtractionProgress>

@@ -140,7 +140,12 @@ public sealed record AtomicWriteResult(AtomicWriteOutcome Outcome, Exception? Ex
 	/// </param>
 	/// <param name="cancellationToken">The token to carry on the cancellation that a canceled write throws.</param>
 	/// <exception cref="OperationCanceledException">The outcome is <see cref="AtomicWriteOutcome.Canceled"/>.</exception>
-	/// <exception cref="AtomicWriteException">The write did not take effect, or whether it did is not known.</exception>
+	/// <exception cref="IOException">
+	/// The write failed with an I/O error and published nothing; the error is rethrown as it is.
+	/// </exception>
+	/// <exception cref="AtomicWriteException">
+	/// The write did not take effect for another reason, or whether it did is not known.
+	/// </exception>
 	/// <exception cref="UnauthorizedAccessException">The write failed because the system refused access.</exception>
 	/// <remarks>
 	/// <para>
@@ -151,8 +156,9 @@ public sealed record AtomicWriteResult(AtomicWriteOutcome Outcome, Exception? Ex
 	/// <para>
 	/// Every other outcome throws an <see cref="AtomicWriteException"/>, which is an <see cref="IOException"/>, whose
 	/// message names the outcome and whose inner exception is <see cref="Exception"/>. A
-	/// <see cref="AtomicWriteOutcome.PublishStateUnknown"/> message says that the file may hold its old content or the new,
-	/// and names <see cref="StagedFilePath"/> when the writer kept it.
+	/// <see cref="AtomicWriteOutcome.PublishStateUnknown"/> message says that the file could not be written and may hold
+	/// its earlier content or the new. When the writer kept <see cref="StagedFilePath"/>, the message says instead that
+	/// the file is missing and that the staged file holds the only copy of the new content.
 	/// </para>
 	/// </remarks>
 	public void ThrowIfNotWritten(string? destinationPath = null, CancellationToken cancellationToken = default)
@@ -180,7 +186,8 @@ public sealed record AtomicWriteResult(AtomicWriteOutcome Outcome, Exception? Ex
 
 	private string DescribeUnknownPublish(string target)
 	{
-		string message = $"{target} could not be replaced, and it may hold its old content or the new.";
-		return StagedFilePath is null ? message : $"{message} The new content is also in '{StagedFilePath}'.";
+		return StagedFilePath is null
+			? $"{target} could not be written, and it may hold its earlier content or the new."
+			: $"{target} could not be written and is missing. The only copy of the new content is '{StagedFilePath}'.";
 	}
 }

@@ -73,9 +73,10 @@ public sealed class ArchiveExtractor
 	/// <exception cref="OperationCanceledException">The token was canceled.</exception>
 	/// <exception cref="IOException">A file could not be written.</exception>
 	/// <exception cref="AtomicWriteException">
-	/// A file was not written and the cause is no I/O or access error of its own, such as a replace that raised an error
-	/// that does not say whether it took effect. The type derives from <see cref="IOException"/>, and the extraction
-	/// does not wrap it, so a host can filter on its <see cref="AtomicWriteException.Outcome"/>.
+	/// A file may or may not have been written, such as when a replace raised an error that does not say whether it
+	/// took effect, or a write failed for a reason other than an I/O or access error. The type derives from
+	/// <see cref="IOException"/>, and the extraction does not wrap it, so a host can filter on its
+	/// <see cref="AtomicWriteException.Outcome"/>.
 	/// </exception>
 	/// <exception cref="UnauthorizedAccessException">The system refused to write a file.</exception>
 	/// <remarks>

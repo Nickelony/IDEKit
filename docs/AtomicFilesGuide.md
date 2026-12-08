@@ -92,9 +92,9 @@ A caller that treats every outcome but `Written` as an error calls `ThrowIfNotWr
 result. `Canceled` throws `OperationCanceledException`, and a `Failed` result that carries an `IOException` or an
 `UnauthorizedAccessException` rethrows that exception. Every other outcome throws an `AtomicWriteException`, which is
 an `IOException`, with the `Outcome`, the `DestinationPath` the caller named, the `StagedFilePath` and the result's
-exception as its inner exception. The message of `PublishStateUnknown` says that the file could not be replaced and
-may hold its old content or the new, whatever the file is, and adds that the new content is also in the staged file
-when the writer kept it. It does not guess a cause: a host that knows one filters on the `Outcome` of the exception
+exception as its inner exception. The message of `PublishStateUnknown` says that the file could not be written and
+may hold its earlier content or the new, whatever the file is. When the writer kept the staged file, it says instead
+that the file is missing and names the staged file as the only copy of the new content. It does not guess a cause: a host that knows one filters on the `Outcome` of the exception
 and names it, such as a program that holds the file.
 
 `AtomicFolderReplaceResult.ThrowIfNotReplaced(path, cancellationToken)` does the same for a replaced folder:

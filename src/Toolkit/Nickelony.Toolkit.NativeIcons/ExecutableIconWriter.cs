@@ -111,7 +111,8 @@ public static class ExecutableIconWriter
 	/// the constraint.
 	/// </exception>
 	/// <exception cref="IOException">
-	/// The file cannot be read or replaced, such as when a running process holds it.
+	/// The file cannot be read or replaced, such as when a running process holds it. A replace that ends with an
+	/// effect that is not known throws an <see cref="AtomicWriteException"/>, which derives from this type.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> canceled the write.

@@ -93,7 +93,7 @@ public sealed class AtomicWriteResultTests
 		);
 
 		Assert.AreEqual(
-			@"The file 'C:\Maps\level.map' could not be replaced, and it may hold its old content or the new. The new content is also in 'C:\Maps\.abc.tmp'.",
+			@"The file 'C:\Maps\level.map' could not be written and is missing. The only copy of the new content is 'C:\Maps\.abc.tmp'.",
 			exception.Message
 		);
 	}
@@ -102,11 +102,11 @@ public sealed class AtomicWriteResultTests
 	public void ThrowIfNotWritten_ForAnUnknownPublishWithAPathAndNoStagedFile_NamesOnlyThePath()
 	{
 		var exception = Assert.ThrowsExactly<AtomicWriteException>(() =>
-			new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, new IOException("boom")).ThrowIfNotWritten(@"C:\Engine	omb4.exe")
+			new AtomicWriteResult(AtomicWriteOutcome.PublishStateUnknown, new IOException("boom")).ThrowIfNotWritten(@"C:\Engine\tomb4.exe")
 		);
 
 		Assert.AreEqual(
-			@"The file 'C:\Engine	omb4.exe' could not be replaced, and it may hold its old content or the new.",
+			@"The file 'C:\Engine\tomb4.exe' could not be written, and it may hold its earlier content or the new.",
 			exception.Message
 		);
 	}
@@ -120,7 +120,7 @@ public sealed class AtomicWriteResultTests
 
 		Assert.IsNull(exception.DestinationPath);
 		Assert.AreEqual(
-			@"The file could not be replaced, and it may hold its old content or the new. The new content is also in 'C:\Maps\.abc.tmp'.",
+			@"The file could not be written and is missing. The only copy of the new content is 'C:\Maps\.abc.tmp'.",
 			exception.Message
 		);
 	}
@@ -134,7 +134,7 @@ public sealed class AtomicWriteResultTests
 
 		Assert.IsNull(exception.DestinationPath);
 		Assert.IsNull(exception.StagedFilePath);
-		Assert.AreEqual("The file could not be replaced, and it may hold its old content or the new.", exception.Message);
+		Assert.AreEqual("The file could not be written, and it may hold its earlier content or the new.", exception.Message);
 	}
 
 	[TestMethod]
