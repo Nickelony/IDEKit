@@ -44,6 +44,9 @@ internal static class DocumentTabHeader
 	private const double IconSize = 16;
 	private const double DotSize = 8;
 	private const double SlotGap = 6;
+	private const double ChromeCornerRadius = 3;
+
+	private const string ChromeName = "Chrome";
 
 	internal static readonly DependencyProperty IsPinnedProperty = DependencyProperty.RegisterAttached(
 		name: "IsPinned",
@@ -260,7 +263,7 @@ internal static class DocumentTabHeader
 		return style;
 	}
 
-	// The template of the pin draws only its glyph.
+	// The template of the pin draws its glyph over the rounded area that a button of the slot takes its hover and pressed backgrounds from.
 	private static ControlTemplate CreatePinTemplate()
 	{
 		var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
@@ -268,10 +271,10 @@ internal static class DocumentTabHeader
 		presenter.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
 		presenter.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 
-		return new ControlTemplate(typeof(Button)) { VisualTree = presenter };
+		return CreateSlotButtonTemplate(presenter);
 	}
 
-	// The template of the close button draws the geometry of the key, stroked in the color of the title, over a transparent area that takes the click.
+	// The template of the close button draws the geometry of the key, stroked in the color of the title, over the same rounded area.
 	private static ControlTemplate CreateCloseTemplate()
 	{
 		var glyph = new FrameworkElementFactory(typeof(Path));
@@ -283,14 +286,35 @@ internal static class DocumentTabHeader
 		glyph.SetValue(Shape.StretchProperty, Stretch.None);
 		glyph.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
 		glyph.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Top);
-		glyph.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
 
-		var area = new FrameworkElementFactory(typeof(Grid));
+		return CreateSlotButtonTemplate(glyph);
+	}
 
-		area.SetValue(Panel.BackgroundProperty, Brushes.Transparent);
-		area.AppendChild(glyph);
+	// The area is transparent, so it takes the click, and takes the hover and the pressed background of the keys, which a host maps.
+	private static ControlTemplate CreateSlotButtonTemplate(FrameworkElementFactory glyph)
+	{
+		var chrome = new FrameworkElementFactory(typeof(Border), ChromeName);
 
-		return new ControlTemplate(typeof(Button)) { VisualTree = area };
+		chrome.SetValue(Border.CornerRadiusProperty, new CornerRadius(ChromeCornerRadius));
+		chrome.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+
+		chrome.AppendChild(glyph);
+
+		var template = new ControlTemplate(typeof(Button)) { VisualTree = chrome };
+
+		template.Triggers.Add(CreateChromeTrigger(UIElement.IsMouseOverProperty, EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabCloseBackgroundHover));
+		template.Triggers.Add(CreateChromeTrigger(ButtonBase.IsPressedProperty, EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabCloseBackgroundPressed));
+
+		return template;
+	}
+
+	private static Trigger CreateChromeTrigger(DependencyProperty property, ComponentResourceKey background)
+	{
+		var trigger = new Trigger { Property = property, Value = true };
+
+		trigger.Setters.Add(new Setter(Border.BackgroundProperty, new DynamicResourceExtension(background), ChromeName));
+
+		return trigger;
 	}
 
 	private static DataTrigger CreateTrigger(DependencyProperty source, string targetName, DependencyProperty target, object value)

@@ -4,7 +4,9 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using AvalonDock.Controls;
@@ -12,6 +14,7 @@ using AvalonDock.Layout;
 using AvalonDock.Themes;
 using Nickelony.Testing;
 using Nickelony.Toolkit.EditorGroups;
+using Nickelony.Toolkit.Windowing;
 
 namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf.Tests;
 
@@ -28,7 +31,9 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf.Tests;
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class AvalonDockTabStabilityTests
 {
-	private static readonly FieldInfo s_isMouseOverKey = FindIsMouseOverKey();
+	private static readonly FieldInfo s_isMouseOverKey = FindKey(typeof(UIElement), "IsMouseOverPropertyKey");
+
+	private static readonly FieldInfo s_isPressedKey = FindKey(typeof(ButtonBase), "IsPressedPropertyKey");
 
 	// The part of the slot that shows.
 	public enum SlotContent
@@ -238,13 +243,21 @@ public sealed class AvalonDockTabStabilityTests
 	}
 
 	[TestMethod]
-	[DataRow(null, "Close", DisplayName = "default label")]
-	[DataRow("Schliessen", "Schliessen", DisplayName = "host label")]
-	public async Task TheCloseButton_TakesItsTooltipAndItsNameFromTheOptions(string? label, string expected)
+	public async Task TheCloseButton_ByDefault_TakesTheCloseThatAvalonDockLocalizes()
 	{
-		var options = label is null ? null : new EditorAvalonDockPresenterOptions { CloseLabel = label };
+		await using AvalonDockTestHost scene = OpenTabs();
 
-		await using var scene = new AvalonDockTestHost(options: options);
+		Button close = CloseOf(scene, "a");
+
+		Assert.AreEqual(global::AvalonDock.Properties.Resources.Document_Close, EditorAvalonDockPresenterOptions.Default.CloseLabel);
+		Assert.AreEqual(global::AvalonDock.Properties.Resources.Document_Close, close.ToolTip);
+		Assert.AreEqual(global::AvalonDock.Properties.Resources.Document_Close, AutomationProperties.GetName(close));
+	}
+
+	[TestMethod]
+	public async Task TheCloseButton_TakesItsTooltipAndItsNameFromTheOptionsOfTheHost()
+	{
+		await using var scene = new AvalonDockTestHost(options: new EditorAvalonDockPresenterOptions { CloseLabel = "Schliessen" });
 
 		_ = scene.Open("b");
 		_ = scene.Open("a");
@@ -254,8 +267,8 @@ public sealed class AvalonDockTabStabilityTests
 
 		Button close = CloseOf(scene, "a");
 
-		Assert.AreEqual(expected, close.ToolTip);
-		Assert.AreEqual(expected, AutomationProperties.GetName(close));
+		Assert.AreEqual("Schliessen", close.ToolTip);
+		Assert.AreEqual("Schliessen", AutomationProperties.GetName(close));
 	}
 
 	[TestMethod]
@@ -351,6 +364,102 @@ public sealed class AvalonDockTabStabilityTests
 	}
 
 	[TestMethod]
+	public async Task TheCloseBackgroundKeys_ByDefault_AreTheTranslucentTintsOfTheLightDictionary()
+	{
+		await using AvalonDockTestHost scene = OpenTabs();
+
+		Button close = CloseOf(scene, "a");
+
+		Assert.AreEqual(Colors.Transparent, ChromeOf(close).Background.GetValueOrDefault(Colors.Transparent));
+
+		SetHover(close, isHovered: true);
+
+		Assert.AreEqual(Color.FromArgb(0x1F, 0, 0, 0), ChromeOf(close).Background.GetValueOrDefault(Colors.Transparent));
+		Assert.AreEqual(new CornerRadius(3), ChromeOf(close).Border.CornerRadius);
+
+		SetPressed(close, isPressed: true);
+
+		Assert.AreEqual(Color.FromArgb(0x33, 0, 0, 0), ChromeOf(close).Background.GetValueOrDefault(Colors.Transparent));
+	}
+
+	[TestMethod]
+	public async Task TheCloseBackgroundKeys_OfAHost_ReachTheCloseButtonAndThePin()
+	{
+		await using AvalonDockTestHost scene = OpenTabs();
+
+		var hover = new SolidColorBrush(Color.FromRgb(0x10, 0x20, 0x30));
+		var pressed = new SolidColorBrush(Color.FromRgb(0x40, 0x50, 0x60));
+
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabCloseBackgroundHover] = hover;
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabCloseBackgroundPressed] = pressed;
+
+		ApplyState(scene, "b", "pinned");
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		foreach (Button button in new[] { CloseOf(scene, "a"), PartOf<Button>(scene, "b", DocumentTabHeader.PinName) })
+		{
+			SetHover(button, isHovered: true);
+
+			Assert.AreSame(hover, ChromeOf(button).Border.Background, "The hover background of the key reaches " + AutomationProperties.GetAutomationId(button));
+
+			SetPressed(button, isPressed: true);
+
+			Assert.AreSame(pressed, ChromeOf(button).Border.Background, "The pressed background of the key reaches " + AutomationProperties.GetAutomationId(button));
+		}
+	}
+
+	[TestMethod]
+	public async Task AFloatingPane_UsesTheAdaptersTabItem_AndAToolPanelKeepsTheItemOfTheTheme()
+	{
+		await using AvalonDockTestHost scene = OpenTabs("Vs2013Dark");
+
+		scene.Presenter.AddPanel(new DockedPanel { Id = "explorer", Title = "explorer", Content = new TextBlock { Text = "explorer" }, Side = DockedPanelSide.Left });
+
+		scene.Presenter.AddPanel(
+			new DockedPanel
+			{
+				Id = "outline",
+				Title = "outline",
+				Content = new TextBlock { Text = "outline" },
+				Side = DockedPanelSide.Left,
+				AnchorId = "explorer",
+				Relation = DockedPanelRelationKind.TabbedWith,
+			}
+		);
+
+		_ = scene.Layout.Float(TabOfLayout(scene, "b"), new WindowBounds(X: 140, Y: 160, Width: 640, Height: 480));
+
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		LayoutFloatingWindowControl floating = Assert.ContainsSingle(scene.Manager.FloatingWindows);
+		HwndHost contentHost = Find<HwndHost>(floating).Single();
+		var floatingRoot = (FrameworkElement)HwndSource.FromHwnd(contentHost.Handle).RootVisual;
+		List<LayoutDocumentTabItem> floatingItems = Find<LayoutDocumentTabItem>(floatingRoot);
+
+		Assert.IsNotEmpty(floatingItems);
+
+		// The theme draws its tab item with a border named Header and a button named DocumentCloseButton, which the adapter's item has neither of.
+		foreach (LayoutDocumentTabItem item in floatingItems)
+		{
+			Assert.IsFalse(Find<Border>(item).Any(static border => border.Name == "Header"), "A floating item has no border of the theme.");
+			Assert.IsFalse(Find<Button>(item).Any(static button => button.Name == "DocumentCloseButton"), "A floating item has no close button of the theme.");
+			Assert.AreSame(HeaderOf(scene, "a").TryFindResource(typeof(LayoutDocumentTabItem)), item.TryFindResource(typeof(LayoutDocumentTabItem)), "The floating pane has the item style of the main pane.");
+		}
+
+		List<LayoutAnchorableTabItem> toolItems = Find<LayoutAnchorableTabItem>(scene.Manager);
+
+		Assert.IsNotEmpty(toolItems, "The two tool panels show tabs.");
+
+		foreach (LayoutAnchorableTabItem item in toolItems)
+		{
+			Assert.AreNotSame(HeaderOf(scene, "a").TryFindResource(typeof(LayoutDocumentTabItem)), item.TryFindResource(typeof(LayoutDocumentTabItem)), "A tool panel does not see the item style of the adapter.");
+			Assert.IsFalse(Find<FrameworkElement>(item).Any(static part => AutomationProperties.GetAutomationId(part) == DocumentTabHeader.SlotName));
+		}
+	}
+
+	[TestMethod]
 	public async Task AChangeOfTheTheme_KeepsTheTitleAndTheSizeOfTheTabs()
 	{
 		await using AvalonDockTestHost scene = OpenTabs();
@@ -371,10 +480,9 @@ public sealed class AvalonDockTabStabilityTests
 		}
 	}
 
-	private static FieldInfo FindIsMouseOverKey()
+	private static FieldInfo FindKey(Type owner, string name)
 	{
-		return typeof(UIElement).GetField("IsMouseOverPropertyKey", BindingFlags.NonPublic | BindingFlags.Static)
-			?? throw new InvalidOperationException("UIElement has no IsMouseOver key.");
+		return owner.GetField(name, BindingFlags.NonPublic | BindingFlags.Static) ?? throw new InvalidOperationException(owner.Name + " has no " + name + ".");
 	}
 
 	private static AvalonDockTestHost OpenTabs(string theme = "Generic")
@@ -440,6 +548,15 @@ public sealed class AvalonDockTabStabilityTests
 	// The pointer cannot be moved over a tab of a test, so the state that the pointer sets is set directly on the tab.
 	private static void SetHover(UIElement element, bool isHovered)
 		=> element.SetValue((DependencyPropertyKey)s_isMouseOverKey.GetValue(null)!, isHovered);
+
+	private static void SetPressed(Button button, bool isPressed) => button.SetValue((DependencyPropertyKey)s_isPressedKey.GetValue(null)!, isPressed);
+
+	private static (Border Border, Color? Background) ChromeOf(Button button)
+	{
+		var border = (Border)button.Template.FindName("Chrome", button);
+
+		return (border, (border.Background as SolidColorBrush)?.Color);
+	}
 
 	private static SlotContent ShownIn(AvalonDockTestHost scene, string name)
 	{

@@ -101,6 +101,20 @@ public static class EditorAvalonDockResourceKeys
 		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabCloseGeometry));
 
 	/// <summary>
+	/// The background of the close button and of the pin of a tab while the pointer is over the button, drawn with a
+	/// small corner radius; defaults to a subtle translucent tint.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterTabCloseBackgroundHover { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabCloseBackgroundHover));
+
+	/// <summary>
+	/// The background of the close button and of the pin of a tab while the button is pressed; defaults to a stronger
+	/// translucent tint than the hover.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterTabCloseBackgroundPressed { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabCloseBackgroundPressed));
+
+	/// <summary>
 	/// The brush of the accent stripe along the top edge of the selected tab, while the group of the tab
 	/// holds the active document, which shows only while <see cref="EditorAvalonDockPresenterTabAccentThickness"/>
 	/// is above zero.

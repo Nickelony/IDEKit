@@ -248,9 +248,11 @@ window.Content = dock.Root;
   The item covers the whole tab, its padding included, so the middle click, the menu and the drag work over all of
   it. The close button is the adapter's, with an explicit style like the pin: it runs the close command of the
   library, which goes through the closer, its tooltip and accessible name are
-  `EditorAvalonDockPresenterOptions.CloseLabel` (default "Close", `null` for none), and its glyph is the
-  geometry of `EditorAvalonDockPresenterTabCloseGeometry`, an X by default. The theme of the library gives the
-  tabs of the editor area no close button, glyph or hover color. The accent stripe of the selected tab overlays
+  `EditorAvalonDockPresenterOptions.CloseLabel` (default the "Close" that AvalonDock localizes, `null` for none),
+  and its glyph is the geometry of `EditorAvalonDockPresenterTabCloseGeometry`, an X by default. The close button
+  and the pin take their hover and pressed backgrounds from `EditorAvalonDockPresenterTabCloseBackgroundHover`
+  and `...Pressed`. The theme of the library gives the tabs of the editor area no close button, glyph or hover
+  color. The accent stripe of the selected tab overlays
   the tab and moves nothing.
 - **A tab may show an icon.** The `GetIcon` hook gives an `ImageSource` for a tab, or `null` for none. The
   presenter sets it as the `IconSource` of the document each time it applies the layout to the tab and on

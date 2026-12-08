@@ -29,6 +29,6 @@
 	<Thickness x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabStripPadding}">0</Thickness>
 	<Thickness x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabPadding}">12,0,8,0</Thickness>
 	<Thickness x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabMargin}">0</Thickness>
-	<Geometry x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabCloseGeometry}">M4,4 L12,12 M12,4 L4,12</Geometry>
+	<Geometry x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabCloseGeometry}">M4.5,4.5 L11.5,11.5 M11.5,4.5 L4.5,11.5</Geometry>
 	<sys:Double x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentThickness}">0</sys:Double>
 </ResourceDictionary>
