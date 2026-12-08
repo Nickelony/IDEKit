@@ -45,4 +45,13 @@ public sealed record EditorAvalonDockPresenterOptions
 	/// A host that shows another language assigns its own text here.
 	/// </remarks>
 	public string? UnpinLabel { get; init; } = "Unpin";
+
+	/// <summary>
+	/// The text that the close button of a tab shows as its tooltip and gives as its accessible name; the default is
+	/// "Close", and <see langword="null"/> gives the button neither.
+	/// </summary>
+	/// <remarks>
+	/// A host that shows another language assigns its own text here.
+	/// </remarks>
+	public string? CloseLabel { get; init; } = "Close";
 }

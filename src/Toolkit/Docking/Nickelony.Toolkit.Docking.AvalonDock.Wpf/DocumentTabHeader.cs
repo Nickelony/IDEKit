@@ -22,22 +22,22 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 /// AvalonDock has no pinned, preview or unsaved state of a document. The target sets these properties from the tab of
 /// the layout, and the header template shows the icon of the tab before the title and the title of a preview tab in
 /// italics. A slot of 16 by 16 device-independent pixels ends the header in every state, so the tab keeps its width
-/// when it turns unsaved or pinned. The slot shows the close button of the library while the pointer is over the tab or
-/// the tab is selected, and the pin of a pinned tab in its place, which unpins the tab when it is clicked. Otherwise it
-/// shows the dot of a tab with unsaved text, and otherwise the pin of a pinned tab. The target gives a pinned document
-/// a <c>CanClose</c> of <see langword="false"/>, which hides the close button of the library and keeps its middle click
-/// from closing the tab. The icon is the <c>IconSource</c> of the document, which the target sets from the icon hook.
+/// when it turns unsaved or pinned. While the pointer is over the tab or the tab is selected, the slot shows the close
+/// button, or the pin of a pinned tab in its place, which unpins the tab when it is clicked. Otherwise it shows the dot
+/// of a tab with unsaved text, and otherwise the pin of a pinned tab. Every part of the slot reads the pointer and the
+/// selection of the one tab. The close button runs the close command of the library for the document, which the target
+/// disables for a pinned document by giving it a <c>CanClose</c> of <see langword="false"/>, and which keeps the middle
+/// click from closing the tab. The icon is the <c>IconSource</c> of the document, which the target sets from the icon
+/// hook.
 /// </remarks>
 internal static class DocumentTabHeader
 {
 	internal const string PinName = "Pin";
+	internal const string CloseName = "Close";
 	internal const string IconName = "Icon";
 	internal const string SlotName = "Slot";
 	internal const string DotName = "Dot";
 	internal const string TitleName = "Title";
-
-	// The name of the close button in the template of the tab item of the library, which every theme of the library keeps.
-	internal const string CloseButtonName = "DocumentCloseButton";
 
 	internal const double SlotSize = 16;
 
@@ -77,11 +77,11 @@ internal static class DocumentTabHeader
 	// A template made in code, because the properties are internal and a binding in markup resolves an attached property through a public type.
 	// The pin is a button, so its press is handled there and never reaches the tab item, which would activate the tab and arm its drag. It takes no focus
 	// from the editor. Its style is explicit, so the implicit button style of the host and of the theme never reaches it.
-	internal static DataTemplate CreateHeaderTemplate(Action<DependencyObject> unpin, string? unpinLabel)
+	internal static DataTemplate CreateHeaderTemplate(Action<DependencyObject> unpin, string? unpinLabel, string? closeLabel)
 	{
 		var pin = new FrameworkElementFactory(typeof(Button), PinName);
 
-		pin.SetValue(FrameworkElement.StyleProperty, CreatePinStyle());
+		pin.SetValue(FrameworkElement.StyleProperty, CreateSlotButtonStyle(CreatePinTemplate()));
 		pin.SetValue(ContentControl.ContentProperty, "\U0001F4CC");
 		pin.SetValue(AutomationProperties.AutomationIdProperty, PinName);
 		pin.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
@@ -94,6 +94,31 @@ internal static class DocumentTabHeader
 
 		pin.SetBinding(Control.ForegroundProperty, TabForeground());
 		pin.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((sender, _) => unpin((DependencyObject)sender)));
+
+		// The close button runs the close command of the library for the document, which the closer of the presenter takes over.
+		var close = new FrameworkElementFactory(typeof(Button), CloseName);
+
+		close.SetValue(FrameworkElement.StyleProperty, CreateSlotButtonStyle(CreateCloseTemplate()));
+		close.SetValue(AutomationProperties.AutomationIdProperty, CloseName);
+		close.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
+
+		if (closeLabel is not null)
+		{
+			close.SetValue(FrameworkElement.ToolTipProperty, closeLabel);
+			close.SetValue(AutomationProperties.NameProperty, closeLabel);
+		}
+
+		close.SetBinding(Control.ForegroundProperty, TabForeground());
+
+		close.SetBinding(
+			ButtonBase.CommandProperty,
+
+			new Binding
+			{
+				RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(LayoutDocumentTabItem), ancestorLevel: 1),
+				Path = new PropertyPath("LayoutItem.CloseCommand"),
+			}
+		);
 
 		var icon = new FrameworkElementFactory(typeof(Image), IconName);
 
@@ -139,6 +164,7 @@ internal static class DocumentTabHeader
 		slot.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 
 		slot.AppendChild(dot);
+		slot.AppendChild(close);
 		slot.AppendChild(pin);
 
 		var panel = new FrameworkElementFactory(typeof(StackPanel));
@@ -147,9 +173,6 @@ internal static class DocumentTabHeader
 
 		// The title takes the color that the tab template gives its tab, whatever color the theme of the library gives the item of the header.
 		panel.SetBinding(TextElement.ForegroundProperty, TabForeground());
-
-		// The close button belongs to the template of the tab item of the library, so it moves onto the slot once the header stands in that template.
-		panel.AddHandler(FrameworkElement.LoadedEvent, new RoutedEventHandler(HandleHeaderLoaded));
 
 		panel.AppendChild(icon);
 		panel.AppendChild(title);
@@ -174,14 +197,16 @@ internal static class DocumentTabHeader
 		return template;
 	}
 
-	// What the slot shows, in this order: the close button of the library, or the pin of a pinned tab, while the pointer is over the tab or the tab is
-	// selected; otherwise the dot of a tab with unsaved text; otherwise the pin of a pinned tab. The close button is the library's own and shows by the
-	// triggers of its template under the same two conditions, so the dot never shows under it.
+	// What the slot shows, in this order: the close button, or the pin of a pinned tab, while the pointer is over the tab or the tab is selected;
+	// otherwise the dot of a tab with unsaved text; otherwise the pin of a pinned tab. Every condition reads the one tab, so the slot is never empty.
 	private static void AddSlotTriggers(DataTemplate template)
 	{
 		template.Triggers.Add(
 			CreateSlotTrigger(DotName, (IsDirtyProperty, true), (UIElement.IsMouseOverProperty, false), (Selector.IsSelectedProperty, false))
 		);
+
+		template.Triggers.Add(CreateSlotTrigger(CloseName, (IsPinnedProperty, false), (UIElement.IsMouseOverProperty, true)));
+		template.Triggers.Add(CreateSlotTrigger(CloseName, (IsPinnedProperty, false), (Selector.IsSelectedProperty, true)));
 
 		template.Triggers.Add(CreateSlotTrigger(PinName, (IsPinnedProperty, true), (IsDirtyProperty, false)));
 		template.Triggers.Add(CreateSlotTrigger(PinName, (IsPinnedProperty, true), (UIElement.IsMouseOverProperty, true)));
@@ -207,51 +232,6 @@ internal static class DocumentTabHeader
 		return trigger;
 	}
 
-	private static void HandleHeaderLoaded(object sender, RoutedEventArgs e)
-	{
-		var header = (FrameworkElement)sender;
-
-		if (FindTabItem(header) is not { } item || item.Template?.FindName(CloseButtonName, item) is not Button button)
-			return;
-
-		// A theme that lays the button out in a container of another kind keeps the button where the theme puts it.
-		if (VisualTreeHelper.GetParent(button) is not Grid grid)
-			return;
-
-		// The button takes the size of the slot and stands on it, at the right edge of the header, so it adds no width and no height of its own to
-		// the tab, whether the theme shows it, hides it or collapses it. A theme that pads the header leaves a gap between the header and the edge
-		// of the column, which the margin of the button keeps.
-		button.SetValue(Grid.ColumnProperty, 0);
-		button.SetValue(FrameworkElement.WidthProperty, SlotSize);
-		button.SetValue(FrameworkElement.HeightProperty, SlotSize);
-		button.SetValue(FrameworkElement.MarginProperty, new Thickness(left: 0, top: 0, right: RightGapOf(header, grid), bottom: 0));
-		button.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Right);
-		button.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
-	}
-
-	// The room between the right edge of the header and the right edge of the first column of the grid, which the other columns of the last layout do
-	// not count: the button leaves them for the first column, so they are about to be empty.
-	private static double RightGapOf(FrameworkElement header, Grid grid)
-	{
-		if (header.ActualWidth <= 0 || grid.ActualWidth <= 0)
-			return 0;
-
-		double firstColumnWidth = grid.ActualWidth - grid.ColumnDefinitions.Skip(1).Sum(static definition => definition.ActualWidth);
-
-		return Math.Max(0, firstColumnWidth - header.TranslatePoint(new Point(header.ActualWidth, 0), grid).X);
-	}
-
-	private static LayoutDocumentTabItem? FindTabItem(DependencyObject start)
-	{
-		for (DependencyObject? current = start; current is not null; current = VisualTreeHelper.GetParent(current))
-		{
-			if (current is LayoutDocumentTabItem item)
-				return item;
-		}
-
-		return null;
-	}
-
 	private static Binding TabForeground() => TabProperty(Control.ForegroundProperty);
 
 	private static Binding TabProperty(DependencyProperty property)
@@ -263,13 +243,14 @@ internal static class DocumentTabHeader
 		};
 	}
 
-	// The style of the pin is its own: it overrides the default style, so a style that a host or a theme gives every button adds no size, frame or highlight.
-	private static Style CreatePinStyle()
+	// The style of a button of the slot is its own: it overrides the default style, so a style that a host or a theme gives every button adds no size, frame or
+	// highlight.
+	private static Style CreateSlotButtonStyle(ControlTemplate template)
 	{
 		var style = new Style(typeof(Button));
 
 		style.Setters.Add(new Setter(FrameworkElement.OverridesDefaultStyleProperty, true));
-		style.Setters.Add(new Setter(Control.TemplateProperty, CreatePinTemplate()));
+		style.Setters.Add(new Setter(Control.TemplateProperty, template));
 		style.Setters.Add(new Setter(UIElement.FocusableProperty, false));
 		style.Setters.Add(new Setter(FrameworkElement.CursorProperty, Cursors.Hand));
 		style.Setters.Add(new Setter(FrameworkElement.WidthProperty, SlotSize));
@@ -288,6 +269,28 @@ internal static class DocumentTabHeader
 		presenter.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 
 		return new ControlTemplate(typeof(Button)) { VisualTree = presenter };
+	}
+
+	// The template of the close button draws the geometry of the key, stroked in the color of the title, over a transparent area that takes the click.
+	private static ControlTemplate CreateCloseTemplate()
+	{
+		var glyph = new FrameworkElementFactory(typeof(Path));
+
+		glyph.SetResourceReference(Path.DataProperty, EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabCloseGeometry);
+
+		glyph.SetValue(Shape.StrokeProperty, new TemplateBindingExtension(Control.ForegroundProperty));
+		glyph.SetValue(Shape.StrokeThicknessProperty, 1.0);
+		glyph.SetValue(Shape.StretchProperty, Stretch.None);
+		glyph.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
+		glyph.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Top);
+		glyph.SetValue(UIElement.SnapsToDevicePixelsProperty, true);
+
+		var area = new FrameworkElementFactory(typeof(Grid));
+
+		area.SetValue(Panel.BackgroundProperty, Brushes.Transparent);
+		area.AppendChild(glyph);
+
+		return new ControlTemplate(typeof(Button)) { VisualTree = area };
 	}
 
 	private static DataTrigger CreateTrigger(DependencyProperty source, string targetName, DependencyProperty target, object value)

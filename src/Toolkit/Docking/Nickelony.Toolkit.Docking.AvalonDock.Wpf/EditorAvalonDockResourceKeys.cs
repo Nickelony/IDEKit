@@ -90,6 +90,17 @@ public static class EditorAvalonDockResourceKeys
 		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabMargin));
 
 	/// <summary>
+	/// The glyph of the close button of a tab, as a <c>Geometry</c> drawn in the 16 by 16 slot at the end of the tab
+	/// and stroked in the color of the title; defaults to an X.
+	/// </summary>
+	/// <remarks>
+	/// A host that restyles its icons defines the key as the geometry it wants, and a change reaches the open tabs. The
+	/// close button belongs to the adapter, so the theme of the library gives it no glyph.
+	/// </remarks>
+	public static ResourceKey EditorAvalonDockPresenterTabCloseGeometry { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterTabCloseGeometry));
+
+	/// <summary>
 	/// The brush of the accent stripe along the top edge of the selected tab, while the group of the tab
 	/// holds the active document, which shows only while <see cref="EditorAvalonDockPresenterTabAccentThickness"/>
 	/// is above zero.

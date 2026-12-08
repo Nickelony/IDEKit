@@ -242,28 +242,35 @@ window.Content = dock.Root;
   `0`) set and a change of which reaches the open tabs. The header ends in a slot of 16 by 16 device-independent
   pixels that is always reserved, so the tab is as wide unsaved or pinned as it was. While the pointer is over the
   tab or the tab is selected, the slot shows the close button, or the pin of a pinned tab; otherwise it shows the
-  dot of a tab with unsaved text, and otherwise the pin of a pinned tab. The close button is the one of the theme
-  of the library, which the header moves onto the slot and sizes to it when the theme lays it out in a grid, as
-  the generic theme and the Visual Studio themes do; a theme that does not leaves the button where it puts it,
-  and the tab then grows by the button. The accent stripe of the selected tab overlays the tab and moves nothing.
+  dot of a tab with unsaved text, and otherwise the pin of a pinned tab. Every part of the slot reads the pointer
+  and the selection of the one tab, so the slot is never empty. The header item of a tab is the adapter's own, so
+  the theme of the library pads, sizes and moves nothing in it, and the title stays at one pixel in every theme.
+  The item covers the whole tab, its padding included, so the middle click, the menu and the drag work over all of
+  it. The close button is the adapter's, with an explicit style like the pin: it runs the close command of the
+  library, which goes through the closer, its tooltip and accessible name are
+  `EditorAvalonDockPresenterOptions.CloseLabel` (default "Close", `null` for none), and its glyph is the
+  geometry of `EditorAvalonDockPresenterTabCloseGeometry`, an X by default. The theme of the library gives the
+  tabs of the editor area no close button, glyph or hover color. The accent stripe of the selected tab overlays
+  the tab and moves nothing.
 - **A tab may show an icon.** The `GetIcon` hook gives an `ImageSource` for a tab, or `null` for none. The
   presenter sets it as the `IconSource` of the document each time it applies the layout to the tab and on
   `Refresh`, and the header shows it at 16 by 16 device-independent pixels before the title. A tab with no icon
   shows nothing in its place, so a file icon that changes with the state of the tab needs a `Refresh` after the
   change. The Dock adapter has no header of its own and no icon hook.
-- **A pinned tab does not close by accident.** The pin stands in place of the close button in the slot, and a click on the
-  pin unpins the tab through `EditorLayout.Unpin`. The pin has an explicit style, so the button style of the host
-  does not resize it, and its tooltip and accessible name are `EditorAvalonDockPresenterOptions.UnpinLabel`. The
-  document of a pinned tab has `CanClose` set to `false`, so the library shows no close button for it and its
-  middle click does nothing. The `Pin` and `Unpin` of the layout reach the document at once, with no call of
-  `Refresh`. A close that the host asks for still closes the tab: `EditorTabCloser.CloseAsync` closes any tab,
-  pinned or not, so a Close command in the context menu of the host works for a pinned tab. Close All, Close
-  Others and Close to the Right spare it. The menu of AvalonDock, which shows while `GetContextMenu` answers
-  `null`, follows the flag: its Close is disabled for a pinned tab, and its Close All and Close All But This spare
-  it. AvalonDock disables the close button of the frame of a floating window while a document of the window cannot
-  close, so the presenter gives that button its own command, which closes the whole area of the window, pinned
-  tabs included, and the close of the window by the system or by Alt+F4 does the same. The keys, such as Ctrl+W,
-  stay with the host.
+- **A pinned tab does not close by accident.** The pin stands in place of the close button in the slot, and a
+  click on the pin unpins the tab through `EditorLayout.Unpin`. The pin has an explicit style, so the button
+  style of the host does not resize it, and its tooltip and accessible name are
+  `EditorAvalonDockPresenterOptions.UnpinLabel`. The document of a pinned tab has `CanClose` set to `false`,
+  so the close command of the library is disabled for it, the slot shows the pin and not the close button, and
+  its middle click does nothing. The `Pin` and `Unpin` of the layout reach the document at once, with no call
+  of `Refresh`. A close that the host asks for still closes the tab: `EditorTabCloser.CloseAsync` closes any
+  tab, pinned or not, so a Close command in the context menu of the host works for a pinned tab. Close All,
+  Close Others and Close to the Right spare it. The menu of AvalonDock, which shows while `GetContextMenu`
+  answers `null`, follows the flag: its Close is disabled for a pinned tab, and its Close All and Close All
+  But This spare it. AvalonDock disables the close button of the frame of a floating window while a document
+  of the window cannot close, so the presenter gives that button its own command, which closes the whole area
+  of the window, pinned tabs included, and the close of the window by the system or by Alt+F4 does the same.
+  The keys, such as Ctrl+W, stay with the host.
 - **A close goes through the closer.** The presenter cancels each close of a document and runs it through the
   `EditorTabCloser`. The close command of a floating window closes its documents one at a time in one turn, so
   a `DockingCloseCoalescer` makes them one close, and the user is asked once for each unsaved document.

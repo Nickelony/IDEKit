@@ -2,8 +2,10 @@
 	The templates of the document pane of the editor area. The pane template is the template of the generic theme of AvalonDock, with the tab strip
 	panel of the adapter in place of the panel of the library, which moves the selected tab of an overflowing strip to the front of the model. The tab
 	template draws the tab that the pane holds. Both read their colors from the keys of EditorAvalonDockResourceKeys, so a host's theme variant reaches them.
-	The header of a tab and the content of the pane stay with the style of the active theme. The tab has the same size and padding in every state, so its title
-	stays at one pixel when the tab is selected, under the pointer, unsaved or pinned: the states change colors only, and the accent stripe overlays the tab.
+	The content of the pane stays with the style of the active theme. The header item of a tab is the adapter's own, so the whole tab, its padding included, is
+	the area of the library's item: the middle click, the menu and the drag work over all of it, and no theme pads or moves the item. The tab has the same
+	size and padding in every state, so its title stays at one pixel when the tab is selected, under the pointer, unsaved or pinned: the states change colors
+	only, and the accent stripe overlays the tab.
 -->
 <ResourceDictionary
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -120,11 +122,29 @@
 		</ControlTemplate.Triggers>
 	</ControlTemplate>
 
+	<!--
+		The header item of a tab: the menu area of the library around a transparent border that carries the padding of the tab, around the header of the
+		manager. The close button is part of the header, so the item draws none.
+	-->
+	<ControlTemplate x:Key="EditorDocumentTabItemTemplate" TargetType="{x:Type avalonDockControls:LayoutDocumentTabItem}">
+		<avalonDockControls:DropDownControlArea
+			DropDownContextMenu="{Binding Model.Root.Manager.DocumentContextMenu, RelativeSource={RelativeSource TemplatedParent}}"
+			DropDownContextMenuDataContext="{Binding Path=LayoutItem, RelativeSource={RelativeSource TemplatedParent}}"
+		>
+			<Border Padding="{Binding Padding, RelativeSource={RelativeSource AncestorType={x:Type TabItem}}}" Background="Transparent">
+				<ContentPresenter
+					Content="{Binding Model, RelativeSource={RelativeSource TemplatedParent}}"
+					ContentTemplate="{Binding Model.Root.Manager.DocumentHeaderTemplate, RelativeSource={RelativeSource TemplatedParent}}"
+					ContentTemplateSelector="{Binding Model.Root.Manager.DocumentHeaderTemplateSelector, RelativeSource={RelativeSource TemplatedParent}}"
+				/>
+			</Border>
+		</avalonDockControls:DropDownControlArea>
+	</ControlTemplate>
+
 	<ControlTemplate x:Key="EditorDocumentTabTemplate" TargetType="{x:Type TabItem}">
 		<Grid SnapsToDevicePixels="true">
 			<Border
 				x:Name="Bd"
-				Padding="{TemplateBinding Padding}"
 				Background="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackground}}"
 				BorderBrush="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBorderBrush}}"
 				BorderThickness="1,1,1,0"
@@ -132,8 +152,8 @@
 			>
 				<ContentPresenter
 					x:Name="Content"
-					HorizontalAlignment="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-					VerticalAlignment="Center"
+					HorizontalAlignment="Stretch"
+					VerticalAlignment="Stretch"
 					ContentSource="Header"
 					RecognizesAccessKey="True"
 					SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
