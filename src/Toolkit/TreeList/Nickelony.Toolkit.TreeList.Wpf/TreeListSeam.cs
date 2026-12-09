@@ -164,19 +164,23 @@ internal static class TreeListSeam
 	internal static void SelectRange(TextBox box, int start, int length) => box.Select(start, length);
 
 	// The distance from the left edge of the box to where its first character draws, which holds the border, the padding and any inset of the
-	// template of the host. The box is measured and arranged at its own size when no layout pass reached it yet, and the horizontal scroll of the
-	// text is taken out, so the answer is the same at every call. The result is false while the box has no layout to read.
-	internal static bool TryGetTextInset(TextBox box, out double inset)
+	// template of the host. The box is measured and arranged at the given width and its own height when no layout pass reached it yet, and the
+	// horizontal scroll of the text is taken out, so the answer does not depend on how far a long name has scrolled. The result is false while
+	// the box has no layout to read.
+	internal static bool TryGetTextInset(TextBox box, double width, out double inset)
 	{
 		inset = 0.0;
 
-		if (double.IsNaN(box.Width) || double.IsNaN(box.Height))
+		if (double.IsNaN(box.Height))
 			return false;
 
 		if (!box.IsArrangeValid || box.ActualWidth <= 0.0)
 		{
-			box.Measure(new Size(box.Width, box.Height));
-			box.Arrange(new Rect(x: 0.0, y: 0.0, box.Width, box.Height));
+			box.Measure(new Size(width, box.Height));
+			box.Arrange(new Rect(x: 0.0, y: 0.0, width, box.Height));
+
+			// The arrange put the box at the origin, so the canvas arranges it again, whether or not anything else changed.
+			(VisualTreeHelper.GetParent(box) as UIElement)?.InvalidateArrange();
 		}
 
 		Rect first = box.GetRectFromCharacterIndex(0);

@@ -119,11 +119,10 @@ internal sealed class TreeListRenameOverlay
 		{
 			EditBox.Height = layout.RowHeight;
 
-			// The inset of the text depends on the realized box, not on its width, so the box is sized for the label first, read, and then placed.
-			EditBox.Width = GetWidth(layout, labelX);
+			// The inset of the text depends on the realized box, not on its width, so the box is read at the width for the label, and then placed.
 			TreeListSeam.SetVisible(EditBox, true);
 
-			double left = GetLeft(labelX);
+			double left = GetLeft(labelX, GetWidth(layout, labelX));
 
 			EditBox.Width = GetWidth(layout, left);
 
@@ -163,9 +162,9 @@ internal sealed class TreeListRenameOverlay
 
 	// The box starts where the text of the label starts, less the inset of its own text, so the two texts line up, and never left of the gap before
 	// the label, so the box does not touch the icon. A host box whose inset is larger than the gap ends up with its text right of the label.
-	private double GetLeft(double labelX)
+	private double GetLeft(double labelX, double width)
 	{
-		double inset = TreeListSeam.TryGetTextInset(EditBox, out double measured)
+		double inset = TreeListSeam.TryGetTextInset(EditBox, width, out double measured)
 			? measured
 			: EditBox.BorderThickness.Left + EditBox.Padding.Left;
 

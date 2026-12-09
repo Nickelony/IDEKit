@@ -189,19 +189,23 @@ internal static class TreeListSeam
 	}
 
 	// The distance from the left edge of the box to where its first character draws, which holds the border, the padding and any inset of the
-	// template of the host. The box is measured and arranged at its own size when no layout pass reached it yet, and the horizontal scroll of the
-	// text is taken out, so the answer is the same at every call. The result is false while the box has no text presenter to read.
-	internal static bool TryGetTextInset(TextBox box, out double inset)
+	// template of the host. The box is measured and arranged at the given width and its own height when no layout pass reached it yet, and the
+	// horizontal scroll of the text is taken out, so the answer does not depend on how far a long name has scrolled. The result is false while
+	// the box has no text presenter to read.
+	internal static bool TryGetTextInset(TextBox box, double width, out double inset)
 	{
 		inset = 0.0;
 
-		if (double.IsNaN(box.Width) || double.IsNaN(box.Height))
+		if (double.IsNaN(box.Height))
 			return false;
 
 		if (!box.IsArrangeValid || box.Bounds.Width <= 0.0)
 		{
-			box.Measure(new Size(box.Width, box.Height));
-			box.Arrange(new Rect(x: 0.0, y: 0.0, box.Width, box.Height));
+			box.Measure(new Size(width, box.Height));
+			box.Arrange(new Rect(x: 0.0, y: 0.0, width, box.Height));
+
+			// The arrange put the box at the origin, so the canvas arranges it again, whether or not anything else changed.
+			(box.GetVisualParent() as Control)?.InvalidateArrange();
 		}
 
 		TextPresenter? presenter = box.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault();
@@ -209,10 +213,25 @@ internal static class TreeListSeam
 		if (presenter?.TranslatePoint(default, box) is not { } origin)
 			return false;
 
-		double scroll = presenter.FindAncestorOfType<ScrollViewer>()?.Offset.X ?? 0.0;
+		double scroll = GetScrollOffset(presenter, box);
 
 		inset = origin.X + scroll;
 		return true;
+	}
+
+	// The horizontal scroll of the text of a box, from the scroll viewer between its presenter and the box, and never from one of the host around the box.
+	private static double GetScrollOffset(Visual presenter, Visual box)
+	{
+		foreach (Visual ancestor in presenter.GetVisualAncestors())
+		{
+			if (ancestor == box)
+				return 0.0;
+
+			if (ancestor is ScrollViewer viewer)
+				return viewer.Offset.X;
+		}
+
+		return 0.0;
 	}
 
 	// The box keeps the unfinished text of an input method editor out of its own text and hands it to the presenter, so the composition is read

@@ -42,7 +42,8 @@ namespace Nickelony.Toolkit.TreeList.Wpf;
 /// <description>
 /// The default template names <c>PART_Label</c>, a stack panel that the element fills with one text block
 /// for each segment of the label, whose matched characters are bold runs. The element sets the left margin of
-/// the part to 4, the gap between the icon and the label, which the inline box of a rename keeps clear of the icon with.
+/// the part to 4, the gap between the icon slot and the label, which leaves the inline rename box room for its
+/// border and padding.
 /// </description>
 /// </item>
 /// <item>

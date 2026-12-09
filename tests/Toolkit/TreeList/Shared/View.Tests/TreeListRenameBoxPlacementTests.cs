@@ -32,9 +32,9 @@ public sealed class TreeListRenameBoxPlacementTests
 	private static void Await(Task task) => DispatcherTestHelpers.PumpUntil(() => task.IsCompleted);
 
 	// Shows rows a, b and c, so c is at the depth of 2, and a sits at the depth of 0.
-	private static ViewTestHost CreateHost()
+	private static ViewTestHost CreateHost(double width = 400.0, Element? neighbor = null)
 	{
-		ViewTestHost host = new(Tree());
+		ViewTestHost host = new(Tree(), width: width, neighbor: neighbor);
 
 		Await(host.Controller.ExpandAsync("a"));
 		Await(host.Controller.ExpandAsync("b"));
@@ -76,11 +76,31 @@ public sealed class TreeListRenameBoxPlacementTests
 
 #if AVALONIA
 		TextPresenter presenter = box.GetVisualDescendants().OfType<TextPresenter>().First();
-		double scroll = presenter.FindAncestorOfType<ScrollViewer>()?.Offset.X ?? 0.0;
 
-		return XIn(presenter, scroll, host.View.CanvasPart!);
+		return XIn(presenter, ScrollOf(box), host.View.CanvasPart!);
 #else
 		return XIn(box, box.GetRectFromCharacterIndex(0).Left + box.HorizontalOffset, host.View.CanvasPart!);
+#endif // AVALONIA
+	}
+
+	// How far the text of the box has scrolled to the left, from the scroll viewer inside the box and never from one of the host around it.
+	private static double ScrollOf(TextBox box)
+	{
+#if AVALONIA
+		TextPresenter presenter = box.GetVisualDescendants().OfType<TextPresenter>().First();
+
+		foreach (Visual ancestor in presenter.GetVisualAncestors())
+		{
+			if (ancestor == box)
+				break;
+
+			if (ancestor is ScrollViewer viewer)
+				return viewer.Offset.X;
+		}
+
+		return 0.0;
+#else
+		return box.HorizontalOffset;
 #endif // AVALONIA
 	}
 
@@ -181,6 +201,72 @@ public sealed class TreeListRenameBoxPlacementTests
 
 		Assert.IsLessThan(narrow, BoxLeft(host), "A larger inset moves the box left, until it reaches the slot of the icon.");
 		Assert.AreEqual(LabelTextX(host, RowOf(host, 2)) - TreeListRowElement.LabelGap, BoxLeft(host), Tolerance);
+	}
+
+	[TestMethod]
+	[DataRow(160.0)]
+	[DataRow(400.0)]
+	public void ABoxWhoseArrangeWasInvalidated_IsDrawnWhereTheCanvasPlacesItAfterTheNextUpdate(double width)
+	{
+		// A restyle of the box can dirty its arrange alone, and the width then stays what it was, so nothing else asks the canvas to arrange it.
+		using ViewTestHost host = CreateHost(width);
+
+		OpenRename(host, 2);
+
+		TextBox box = host.View.RenameBox.EditBox;
+		double left = BoxLeft(host);
+
+		box.InvalidateArrange();
+		host.View.Refresh();
+		host.UpdateLayout();
+
+		Assert.AreEqual(left, BoxLeft(host), Tolerance);
+		Assert.AreEqual(left, XIn(box, 0.0, host.View.CanvasPart!), Tolerance);
+	}
+
+	[TestMethod]
+	public void ARowWhoseBorderIsThickerThanTheOthers_KeepsTheTextOfTheBoxAtItsLabel()
+	{
+		using ViewTestHost host = CreateHost();
+
+		// A style that thickens the border of the current row does the same to the element of that row alone.
+		RowOf(host, 2).BorderThickness = new Thickness(3.0);
+
+		OpenRename(host, 2);
+		host.View.RenameBox.EditBox.Text = "name";
+		host.UpdateLayout();
+
+		Assert.AreEqual(LabelTextX(host, RowOf(host, 2)), BoxTextX(host), Tolerance);
+		Assert.IsGreaterThanOrEqualTo(IconSlotRight(host, RowOf(host, 2)), BoxLeft(host) + Tolerance);
+	}
+
+	[TestMethod]
+#if !AVALONIA
+	[TestCategory(TestCategories.InteractiveWindow)]
+#endif
+	public void ALongNameThatHasScrolledToItsEnd_LeavesTheBoxWhereItWas()
+	{
+		// The text of a box scrolls only where a window arranges and renders it.
+		using ViewTestHost host = CreateHost(width: 160.0, neighbor: new Border { Height = 1.0 });
+
+		OpenRename(host, 2);
+
+		double left = BoxLeft(host);
+		TextBox box = host.View.RenameBox.EditBox;
+
+		box.Text = new string('w', 80);
+		host.UpdateLayout();
+
+		_ = box.Focus();
+		box.CaretIndex = box.Text.Length;
+		DispatcherTestHelpers.PumpUntilIdle();
+		host.UpdateLayout();
+		host.View.Refresh();
+		host.UpdateLayout();
+
+		Assert.IsGreaterThan(0.0, ScrollOf(box), "The name is longer than the box, so the text has scrolled.");
+		Assert.AreEqual(left, BoxLeft(host), Tolerance);
+		Assert.AreEqual(LabelTextX(host, RowOf(host, 2)), BoxTextX(host), Tolerance);
 	}
 
 	[TestMethod]
