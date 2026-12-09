@@ -126,17 +126,17 @@ public sealed class SignatureInformation
 		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(parameterIndex, Parameters.Count);
 
 		int nameEnd = GetNameEnd();
-		var skipping = ResolveParameters(nameEnd, parameterIndex, out int skippingCount);
+		TextRange? skipping = ResolveParameters(nameEnd, parameterIndex, out int skippingCount);
 
 		if (nameEnd == 0)
 			return skipping;
 
-		var fromStart = ResolveParameters(0, parameterIndex, out int fromStartCount);
+		TextRange? fromStart = ResolveParameters(0, parameterIndex, out int fromStartCount);
 
 		return fromStartCount > skippingCount ? fromStart : skipping;
 	}
 
-	// Resolves the parameters up to the index in order and returns the range of the last one; the count is the number located.
+	// Resolves every parameter in order and returns the range of the one at the index; the count is the number located.
 	private TextRange? ResolveParameters(int start, int parameterIndex, out int locatedCount)
 	{
 		int floor = 0;
@@ -147,7 +147,7 @@ public sealed class SignatureInformation
 
 		for (int i = 0; i < Parameters.Count; i++)
 		{
-			var located = LocateParameterLabel(Parameters[i], searchStart, floor);
+			TextRange? located = LocateParameterLabel(Parameters[i], searchStart, floor);
 
 			if (located is { } value)
 			{

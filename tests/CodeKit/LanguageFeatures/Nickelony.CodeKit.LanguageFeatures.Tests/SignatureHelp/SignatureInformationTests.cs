@@ -230,11 +230,11 @@ public sealed class SignatureInformationTests
 	{
 		var signature = new SignatureInformation(
 			"T value, T other",
-			parameters: [new ParameterInformation("T value"), new ParameterInformation("T other")]
+			parameters: [new ParameterInformation("T"), new ParameterInformation("T")]
 		);
 
-		Assert.AreEqual(new TextRange(0, 7), signature.GetParameterLabelRange(0));
-		Assert.AreEqual(new TextRange(9, 7), signature.GetParameterLabelRange(1));
+		Assert.AreEqual(new TextRange(0, 1), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(9, 1), signature.GetParameterLabelRange(1));
 	}
 
 	[TestMethod]
@@ -242,11 +242,11 @@ public sealed class SignatureInformationTests
 	{
 		var signature = new SignatureInformation(
 			"int x, int y",
-			parameters: [new ParameterInformation("int x"), new ParameterInformation("int y")]
+			parameters: [new ParameterInformation("int"), new ParameterInformation("int")]
 		);
 
-		Assert.AreEqual(new TextRange(0, 5), signature.GetParameterLabelRange(0));
-		Assert.AreEqual(new TextRange(7, 5), signature.GetParameterLabelRange(1));
+		Assert.AreEqual(new TextRange(0, 3), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(7, 3), signature.GetParameterLabelRange(1));
 	}
 
 	[TestMethod]
@@ -254,11 +254,11 @@ public sealed class SignatureInformationTests
 	{
 		var signature = new SignatureInformation(
 			"a: int, b: a",
-			parameters: [new ParameterInformation("a: int"), new ParameterInformation("b: a")]
+			parameters: [new ParameterInformation("a"), new ParameterInformation("b")]
 		);
 
-		Assert.AreEqual(new TextRange(0, 6), signature.GetParameterLabelRange(0));
-		Assert.AreEqual(new TextRange(8, 4), signature.GetParameterLabelRange(1));
+		Assert.AreEqual(new TextRange(0, 1), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(8, 1), signature.GetParameterLabelRange(1));
 	}
 
 	[TestMethod]
