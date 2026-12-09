@@ -134,17 +134,82 @@ internal static class MinimapGlyphCache
 
 	private static readonly byte[] s_cells = BuildCells();
 
+	/// <summary>The number of shapes in the table, which is one for each printable ASCII character.</summary>
+	internal static int ShapeCount => s_shapes.Length;
+
 	/// <summary>Returns the coverage of the cell of a character.</summary>
 	/// <param name="character">The character; a character outside the printable ASCII range has the shape of a number sign.</param>
 	/// <returns>
 	/// Eight bytes, row by row with <see cref="CellColumns"/> columns each, that run from zero for no coverage to 255 for
 	/// full coverage.
 	/// </returns>
-	internal static ReadOnlySpan<byte> GetCell(char character)
-	{
-		int index = character is >= (char)FirstCharacter and <= (char)LastCharacter ? character - FirstCharacter : '#' - FirstCharacter;
+	internal static ReadOnlySpan<byte> GetCell(char character) => s_cells.AsSpan(GetShapeIndex(character) * CellSize, CellSize);
 
-		return s_cells.AsSpan(index * CellSize, CellSize);
+	/// <summary>Returns the position of the shape of a character in the table.</summary>
+	/// <param name="character">The character; a character outside the printable ASCII range has the shape of a number sign.</param>
+	/// <returns>The zero-based index, from zero for the space.</returns>
+	internal static int GetShapeIndex(char character) =>
+		character is >= (char)FirstCharacter and <= (char)LastCharacter ? character - FirstCharacter : '#' - FirstCharacter;
+
+	/// <summary>Resamples every shape into a cell of another size, with the coverage of the area that each pixel spans.</summary>
+	/// <param name="width">The width of the new cell in pixels, at least one.</param>
+	/// <param name="height">The height of the new cell in pixels, at least one.</param>
+	/// <returns>
+	/// The cells of <see cref="ShapeCount"/> shapes in table order, each <paramref name="width"/> by <paramref name="height"/>
+	/// bytes row by row. A cell whose size is a whole multiple of the table cell repeats each pixel of the shape, so it
+	/// loses nothing, and any other size averages the pixels of the shape that its own pixel covers.
+	/// </returns>
+	internal static byte[] BuildTable(int width, int height)
+	{
+		ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
+		ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
+
+		int[,] columnWeights = GetWeights(CellColumns, width);
+		int[,] rowWeights = GetWeights(CellRows, height);
+
+		int cellArea = CellColumns * CellRows;
+		byte[] table = new byte[s_shapes.Length * width * height];
+
+		for (int shape = 0; shape < s_shapes.Length; shape++)
+		{
+			for (int y = 0; y < height; y++)
+			{
+				for (int x = 0; x < width; x++)
+				{
+					int sum = 0;
+
+					for (int row = 0; row < CellRows; row++)
+					{
+						for (int column = 0; column < CellColumns; column++)
+							sum += columnWeights[x, column] * rowWeights[y, row] * s_cells[(shape * CellSize) + (row * CellColumns) + column];
+					}
+
+					table[(((shape * height) + y) * width) + x] = (byte)((sum + (cellArea / 2)) / cellArea);
+				}
+			}
+		}
+
+		return table;
+	}
+
+	// The share of each source pixel in each new pixel along one axis, scaled by the new size so that the weights stay whole numbers: a new
+	// pixel spans sourceCount / newCount source pixels, so the weights of one new pixel add up to sourceCount.
+	private static int[,] GetWeights(int sourceCount, int newCount)
+	{
+		int[,] weights = new int[newCount, sourceCount];
+
+		for (int index = 0; index < newCount; index++)
+		{
+			for (int source = 0; source < sourceCount; source++)
+			{
+				int start = Math.Max(source * newCount, index * sourceCount);
+				int end = Math.Min((source + 1) * newCount, (index + 1) * sourceCount);
+
+				weights[index, source] = Math.Max(0, end - start);
+			}
+		}
+
+		return weights;
 	}
 
 	private static byte[] BuildCells()

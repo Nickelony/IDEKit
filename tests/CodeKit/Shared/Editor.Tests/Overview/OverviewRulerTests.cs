@@ -612,7 +612,7 @@ public sealed class OverviewRulerTests
 	}
 
 	[TestMethod]
-	public void MinimapOptions_WithRenderCharacters_MakesTheMinimapTwiceAsWide()
+	public void MinimapOptions_WithRenderCharacters_KeepsTheWidthOfTheMinimap()
 	{
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 1600.0);
 		using HostWindow _ = hostWindow;
@@ -627,8 +627,91 @@ public sealed class OverviewRulerTests
 
 		OverviewRuler.RulerFrame frame = ruler.BuildFrame(RulerHeight);
 
-		Assert.AreEqual(MinimapOptions.Default.MaxColumns * 2, frame.StripLeft);
+		Assert.AreEqual(MinimapOptions.Default.MaxColumns, frame.StripLeft, "Characters make the minimap no wider.");
 		Assert.AreEqual(frame.StripLeft, frame.MinimapWidth);
+	}
+
+	[TestMethod]
+	public void MinimapOptions_WithAFractionalScale_MakesTheMinimapThatManyColumnsWideWhateverRenderCharactersSays()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(10), static editor => editor.Width = 1600.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+
+		foreach (double scale in new[] { 0.5, 0.75, 1.25, 2.25, 3.0 })
+		{
+			foreach (bool characters in new[] { false, true })
+			{
+				ruler.MinimapOptions = new MinimapOptions { Scale = scale, RenderCharacters = characters };
+
+				OverviewRuler.RulerFrame frame = ruler.BuildFrame(RulerHeight);
+
+				Assert.AreEqual(MinimapOptions.Default.MaxColumns * scale, frame.MinimapWidth, $"Scale {scale}, characters {characters}.");
+				Assert.AreEqual(frame.MinimapWidth, frame.StripLeft);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void ScrollToPoint_OnAFractionalMinimap_CentersTheViewportOnTheLineAtThePositionOfThatLine()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(Lines(500), static editor => editor.Width = 1600.0);
+		using HostWindow _ = hostWindow;
+
+		Settle(editor, hostWindow);
+
+		TextView textView = editor.TextArea.TextView;
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true };
+
+		foreach (bool characters in new[] { false, true })
+		{
+			foreach (double scale in new[] { 0.5, 1.25, 3.0 })
+			{
+				var options = new MinimapOptions { Scale = scale, RenderCharacters = characters };
+
+				ruler.MinimapOptions = options;
+
+				ScrollOffsetTo(editor, 0.0);
+				Settle(editor, hostWindow);
+
+				OverviewBand slider = ruler.BuildFrame(RulerHeight).MinimapSlider;
+
+				// A press below the slider reveals the line under it, and the window is at the top, so the row of a line index is that line.
+				int firstBelow = (int)(slider.Bottom / options.LinePitch) + 2;
+				int windowLines = (int)(RulerHeight / options.LinePitch);
+
+				double deviceScale = ruler.Surface.DeviceScale;
+
+				foreach (int lineIndex in new[] { firstBelow, (firstBelow + windowLines) / 2, windowLines - 2 })
+				{
+					double expected = Math.Clamp(
+						textView.GetVisualTopByDocumentLine(lineIndex + 1) - (ViewportHeightOf(editor) / 2.0),
+						0.0,
+						textView.DocumentHeight - ViewportHeightOf(editor)
+					);
+
+					// The line is where the options put it and where its first pixel row is, which a fractional pitch rounds down to a device pixel.
+					double ideal = lineIndex * options.LinePitch;
+					double painted = Math.Floor((ideal * deviceScale) + 1e-6) / deviceScale;
+
+					foreach (double y in new[] { ideal, painted })
+					{
+						ScrollOffsetTo(editor, 0.0);
+						Settle(editor, hostWindow);
+						ruler.BuildFrame(RulerHeight);
+
+						ruler.ScrollToPoint(x: 10.0, y, height: RulerHeight, isStart: true);
+						ruler.EndDrag();
+						Settle(editor, hostWindow);
+
+						Assert.AreEqual(expected, textView.ScrollOffset.Y, 1.0, $"Scale {scale}, characters {characters}, line {lineIndex}, at {y}.");
+					}
+				}
+			}
+		}
 	}
 
 	[TestMethod]

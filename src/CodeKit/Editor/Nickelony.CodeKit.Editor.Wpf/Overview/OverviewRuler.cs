@@ -14,6 +14,9 @@ public sealed partial class OverviewRuler : FrameworkElement
 
 	private double HostWidth => _editor.ActualWidth + ActualWidth;
 
+	// The pixels of the minimap follow the device pixels of the element, so the bitmap shows with one of its pixels for each device pixel.
+	private double DeviceScale => VisualTreeHelper.GetDpi(this).DpiScaleX;
+
 	private void InitializeVisual()
 	{
 		ClipToBounds = true;
@@ -42,6 +45,15 @@ public sealed partial class OverviewRuler : FrameworkElement
 	private void ReleaseBitmap() => _bitmap = null;
 
 	private void PostAction(Action action) => Dispatcher.BeginInvoke(DispatcherPriority.Background, action);
+
+	/// <inheritdoc/>
+	protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+	{
+		base.OnDpiChanged(oldDpi, newDpi);
+
+		// The next render reads the new scale, and the surface paints its pixels again for it.
+		RequestRender();
+	}
 
 	/// <inheritdoc/>
 	protected override Size MeasureOverride(Size availableSize) =>
@@ -108,9 +120,15 @@ public sealed partial class OverviewRuler : FrameworkElement
 			);
 		}
 
-		// A narrow editor shows the first columns of each line, so the picture is clipped and never squeezed.
-		drawingContext.PushClip(new RectangleGeometry(new Rect(x: 0.0, y: 0.0, width: frame.MinimapWidth, height: _surface.Height)));
-		drawingContext.DrawImage(_bitmap, new Rect(x: 0.0, y: 0.0, width: _surface.Width, height: _surface.Height));
+		// The bitmap holds device pixels, so it shows at its size in device-independent pixels, with no stretch. A narrow editor shows the first
+		// columns of each line, so the picture is clipped at a device pixel and never squeezed.
+		double deviceScale = _surface.DeviceScale;
+		double imageWidth = _surface.Width / deviceScale;
+		double imageHeight = _surface.Height / deviceScale;
+		double clipWidth = Math.Min(Math.Round(frame.MinimapWidth * deviceScale, MidpointRounding.AwayFromZero) / deviceScale, imageWidth);
+
+		drawingContext.PushClip(new RectangleGeometry(new Rect(x: 0.0, y: 0.0, width: clipWidth, height: imageHeight)));
+		drawingContext.DrawImage(_bitmap, new Rect(x: 0.0, y: 0.0, width: imageWidth, height: imageHeight));
 		drawingContext.Pop();
 
 		if (!frame.ShowsMinimapSlider)

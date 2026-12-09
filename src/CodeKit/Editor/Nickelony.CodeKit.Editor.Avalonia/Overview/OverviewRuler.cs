@@ -19,10 +19,14 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Overview;
 public sealed partial class OverviewRuler : Control
 {
 	private WriteableBitmap? _bitmap;
+	private TopLevel? _topLevel;
 
 	private double ViewportHeight => TextView.Bounds.Height;
 
 	private double HostWidth => _editor.Bounds.Width + Bounds.Width;
+
+	// The pixels of the minimap follow the device pixels of the element, so the bitmap shows with one of its pixels for each device pixel.
+	private double DeviceScale => TopLevel.GetTopLevel(this)?.RenderScaling ?? 1.0;
 
 	private void InitializeVisual()
 	{
@@ -39,8 +43,34 @@ public sealed partial class OverviewRuler : Control
 		// A press the system takes the capture from, such as an Alt+Tab or a touch cancel, ends with no release event.
 		PointerCaptureLost += (_, _) => EndDrag();
 
-		DetachedFromVisualTree += (_, _) => ReleaseBitmap();
+		// A window that moves to a screen with another scale repaints the minimap for it.
+		AttachedToVisualTree += (_, _) => ObserveTopLevel();
+		DetachedFromVisualTree += (_, _) => ReleaseTopLevel();
 	}
+
+	private void ObserveTopLevel()
+	{
+		ReleaseTopLevel();
+
+		_topLevel = TopLevel.GetTopLevel(this);
+
+		if (_topLevel is not null)
+			_topLevel.ScalingChanged += HandleScalingChanged;
+
+		RequestRender();
+	}
+
+	private void ReleaseTopLevel()
+	{
+		if (_topLevel is not null)
+			_topLevel.ScalingChanged -= HandleScalingChanged;
+
+		_topLevel = null;
+
+		ReleaseBitmap();
+	}
+
+	private void HandleScalingChanged(object? sender, EventArgs e) => RequestRender();
 
 	private void RequestRender() => InvalidateVisual();
 
@@ -114,10 +144,16 @@ public sealed partial class OverviewRuler : Control
 		if (dirtyRows is { RowCount: > 0 } rows)
 			CopyRows(_bitmap, rows.FirstRow, rows.RowCount);
 
-		// A narrow editor shows the first columns of each line, so the picture is cropped and never squeezed.
-		var rectangle = new Rect(x: 0.0, y: 0.0, width: Math.Min(frame.MinimapWidth, _surface.Width), height: _surface.Height);
+		// The bitmap holds device pixels, so it shows at its size in device-independent pixels, with no stretch. A narrow editor shows the first
+		// columns of each line, so the picture is cropped at a device pixel and never squeezed.
+		double deviceScale = _surface.DeviceScale;
+		int shownWidth = Math.Min((int)Math.Round(frame.MinimapWidth * deviceScale, MidpointRounding.AwayFromZero), _surface.Width);
 
-		context.DrawImage(_bitmap, rectangle, rectangle);
+		context.DrawImage(
+			_bitmap,
+			sourceRect: new Rect(x: 0.0, y: 0.0, width: shownWidth, height: _surface.Height),
+			destRect: new Rect(x: 0.0, y: 0.0, width: shownWidth / deviceScale, height: _surface.Height / deviceScale)
+		);
 
 		if (!frame.ShowsMinimapSlider)
 			return;

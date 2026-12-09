@@ -215,14 +215,18 @@ editor on a click or a drag. The facts that the signatures do not show:
   move or a scroll step maps no mark again. A source that raises no event is read on every render.
 - **The ruler copies the diagnostics and reads their lines when it draws.** A host applies the spans again
   after the text changed enough to move them, as it does for a diagnostics renderer.
-- **The minimap is off until `IsMinimapShown` is set.** It paints one block for each character (one pixel wide by
-  default), and its window follows the scroll proportionally, so its cost follows the lines of the window and not the
-  document.
+- **The minimap is off until `IsMinimapShown` is set.** It paints one block for each character (one
+  device-independent pixel wide at the default scale), and its window follows the scroll proportionally, so its cost
+  follows the lines of the window and not the document.
 - **The minimap paints blocks, or the shape of each character with `MinimapOptions.RenderCharacters`.** A shape is a
   cell of two pixels by four, taken from one table of the printable ASCII characters that is designed for that cell,
   so it depends on no editor font and no theme; the minimap tints it with the color of the token, and a character
-  outside ASCII paints as a number sign. A minimap with shapes is twice as wide for the same `MaxColumns` and takes
-  four pixel rows for each line, whatever `LineHeight` says.
+  outside ASCII paints as a number sign. The shape is resampled once into the cell of the minimap, with the coverage
+  of the area that each pixel spans, so a cell that is a whole multiple of the table cell loses nothing.
+- **Shapes change neither the width nor the line height of the minimap.** A cell is `Scale` device-independent pixels
+  wide and a line is `LineHeight` times `Scale` tall with blocks and with shapes alike, so the minimap is
+  `MaxColumns * Scale` wide in both modes. A shape reads as a letter from about scale two, where the cell is the table
+  cell itself at the default `LineHeight`, and as a textured block below it.
 - **`MinimapOptions.Size` decides how much of its height the minimap uses.** `Proportional` (the default) keeps the
   size of every line, so a long document shows a window that scrolls. `Fill` and `Fit` show a long document whole, by
   painting every n-th line for the smallest n that fits, so the window never scrolls and the slider travels the whole
@@ -232,8 +236,16 @@ editor on a click or a drag. The facts that the signatures do not show:
 - **`MinimapOptions.SliderVisibility` set to `MouseOver` hides the slider of the minimap until the pointer is over it.**
   A drag of the minimap keeps the slider while it runs. The viewport band of the strip is not the slider and always
   shows.
-- **`MinimapOptions.Scale` magnifies the minimap by one, two or three.** Each pixel of a block or of a character shape
-  becomes a square of that many pixels, so the width for a `MaxColumns` and the pixel rows of a line grow with it.
+- **`MinimapOptions.Scale` is a number from 0.5 to 3, and any value in that range is valid.** It is the width of a
+  cell in device-independent pixels, so the width for a `MaxColumns` and the height of a line grow with it, and a host
+  picks its own steps, such as a quarter. A value outside the range, a `NaN` and an infinity throw.
+- **The minimap paints at device pixels.** The ruler reads the device scale of its element (the DPI in WPF and the
+  render scaling in Avalonia), builds a bitmap of the size in device-independent pixels times that scale, rounded to
+  whole pixels, and shows it at its own size with no stretch, so no cell blurs at 125 or 150 percent. The edge of a
+  column or of a line is the floor of its index times its size in device pixels, so fractional cells tile with no gap
+  and no overlap, and the gap between two lines of blocks stays one device pixel. A cell narrower than a device pixel,
+  such as scale 0.5 at 100 percent, takes the pixel it starts in and shares it with the next cell. A change of the DPI
+  paints the minimap again, and the resampled shapes are built once for each scale and device scale.
 - **The minimap repaints only what changed.** `MinimapSurface` repaints only the lines that a scroll, an edit
   or a recolor touched. `MinimapOptions` bounds it: a document with more lines than `MaxColoredLines`
   paints in one color and never asks for colors.

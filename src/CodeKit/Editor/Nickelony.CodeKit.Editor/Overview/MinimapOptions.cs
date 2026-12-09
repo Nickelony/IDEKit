@@ -7,15 +7,21 @@ namespace Nickelony.CodeKit.Editor.Overview;
 /// The minimap paints one block for each character of a line, or the shape of the character when
 /// <see cref="RenderCharacters"/> is set, and its cost follows the lines of its window and not the document: it paints
 /// only the rows that a scroll, an edit or a recolor touched.
+/// Its size is the same with and without characters: a character takes <see cref="Scale"/> device-independent pixels
+/// of width and a line takes <see cref="LinePitch"/> of height, so <see cref="Width"/> follows only
+/// <see cref="MaxColumns"/> and the scale.
 /// A document with more than <see cref="MaxColoredLines"/> lines paints every line in <see cref="PlainColor"/>,
 /// so a very large document never asks a color source for each line.
 /// </remarks>
 public sealed record MinimapOptions
 {
+	private const double MinScale = 0.5;
+	private const double MaxScale = 3.0;
+
 	private int _lineHeight = 2;
 	private int _maxColumns = 120;
 	private int _maxColoredLines = 50_000;
-	private int _scale = 1;
+	private double _scale = 1.0;
 	private MinimapVisibilityMode _visibility = MinimapVisibilityMode.Automatic;
 	private MinimapSizeMode _size = MinimapSizeMode.Proportional;
 	private MinimapSliderVisibilityMode _sliderVisibility = MinimapSliderVisibilityMode.Always;
@@ -24,8 +30,8 @@ public sealed record MinimapOptions
 	public static MinimapOptions Default { get; } = new();
 
 	/// <summary>
-	/// The height of one line of blocks in pixels at scale one, which is two by default; one pixel of it separates the
-	/// line from the next. A minimap that renders characters ignores it.
+	/// The height of one line in device-independent pixels at scale one; defaults to <c>2</c>. A block leaves one device
+	/// pixel of it as the gap to the next line, and a character shape is resampled into the whole height.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned height is less than two.</exception>
 	public int LineHeight
@@ -39,8 +45,8 @@ public sealed record MinimapOptions
 	}
 
 	/// <summary>
-	/// The most characters of a line that the minimap paints; its width in pixels is this count times
-	/// <see cref="CellWidth"/>.
+	/// The most characters of a line that the minimap paints; its width in device-independent pixels is this count times
+	/// <see cref="Scale"/>. Defaults to <c>120</c>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned count is less than one.</exception>
 	public int MaxColumns
@@ -68,13 +74,19 @@ public sealed record MinimapOptions
 	}
 
 	/// <summary>
-	/// Whether the minimap paints the shape of each character, two pixels by four, instead of a block of one pixel;
-	/// defaults to <see langword="false"/>.
+	/// Whether the minimap paints the shape of each character instead of a block; defaults to
+	/// <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// The shapes come from one table that is built once and tinted with the color of each token, so the setting costs
-	/// no more than the blocks do per painted character. A minimap that renders characters is twice as wide for the same
-	/// <see cref="MaxColumns"/> and takes four pixel rows for each line, at scale one.
+	/// <para>
+	/// The shapes come from one table of cells two pixels wide and four tall, which the minimap resamples once into the
+	/// cell that <see cref="Scale"/> and the device give, with the coverage of the area that each pixel spans, and
+	/// tints with the color of each token. The setting changes neither the width nor the line height of the minimap.
+	/// </para>
+	/// <para>
+	/// A shape reads as a letter from about scale two, where the cell is the table cell itself with the default
+	/// <see cref="LineHeight"/>, and as a textured block below it.
+	/// </para>
 	/// </remarks>
 	public bool RenderCharacters { get; init; }
 
@@ -129,35 +141,38 @@ public sealed record MinimapOptions
 	}
 
 	/// <summary>
-	/// How many times the minimap magnifies its blocks and character cells, from one to three; defaults to <c>1</c>.
+	/// The width of the cell of one character in device-independent pixels, from <c>0.5</c> to <c>3</c> including both;
+	/// defaults to <c>1.0</c>.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is less than one or more than three.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a finite number from 0.5 to 3.</exception>
 	/// <remarks>
-	/// Each pixel of a block or of a character shape becomes a square of this many pixels, so the minimap is as many
-	/// times wider for the same <see cref="MaxColumns"/> and as many times taller for the same lines.
+	/// Any value in range is valid, so a host picks its own steps. The height of a line is <see cref="LineHeight"/> times
+	/// the scale, so the minimap is as many times wider for the same <see cref="MaxColumns"/> and as many times taller
+	/// for the same lines. A cell narrower than one device pixel shares its pixel with the next cell.
 	/// </remarks>
-	public int Scale
+	public double Scale
 	{
 		get => _scale;
 		init
 		{
-			ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
-			ArgumentOutOfRangeException.ThrowIfGreaterThan(value, 3);
+			if (!double.IsFinite(value) || value < MinScale || value > MaxScale)
+				throw new ArgumentOutOfRangeException(nameof(Scale), value, "The scale is a finite number from 0.5 to 3.");
+
 			_scale = value;
 		}
 	}
 
 	/// <summary>
-	/// The width in pixels of the cell of one character: one pixel for a block and two for a character, times
-	/// <see cref="Scale"/>.
+	/// The width of the minimap in device-independent pixels, which is <see cref="MaxColumns"/> times
+	/// <see cref="Scale"/> whether or not <see cref="RenderCharacters"/> is set.
 	/// </summary>
-	public int CellWidth => (RenderCharacters ? MinimapGlyphCache.CellColumns : 1) * Scale;
+	public double Width => MaxColumns * Scale;
 
 	/// <summary>
-	/// The pixel rows that one line takes: <see cref="LineHeight"/> for blocks and four for characters, times
-	/// <see cref="Scale"/>.
+	/// The height of one line of the minimap in device-independent pixels, which is <see cref="LineHeight"/> times
+	/// <see cref="Scale"/> whether or not <see cref="RenderCharacters"/> is set.
 	/// </summary>
-	public int LinePitch => (RenderCharacters ? MinimapGlyphCache.CellRows : LineHeight) * Scale;
+	public double LinePitch => LineHeight * Scale;
 
 	/// <summary>
 	/// Whether the minimap hides in a narrow editor; <see cref="MinimapVisibilityMode.Automatic"/> (the default) hides it,
