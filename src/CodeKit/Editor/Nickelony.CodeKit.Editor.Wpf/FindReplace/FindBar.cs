@@ -4,7 +4,10 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
@@ -41,11 +44,21 @@ public sealed partial class FindBar : Control
 		typeMetadata: new FrameworkPropertyMetadata(false)
 	);
 
+	private static readonly DependencyPropertyKey s_stepsBackwardPropertyKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(StepsBackward),
+		propertyType: typeof(bool),
+		ownerType: typeof(FindBar),
+		typeMetadata: new FrameworkPropertyMetadata(false)
+	);
+
 	/// <summary>Identifies the <see cref="IsReplaceVisible"/> dependency property.</summary>
 	public static readonly DependencyProperty IsReplaceVisibleProperty = s_isReplaceVisiblePropertyKey.DependencyProperty;
 
 	/// <summary>Identifies the <see cref="HasProblem"/> dependency property.</summary>
 	public static readonly DependencyProperty HasProblemProperty = s_hasProblemPropertyKey.DependencyProperty;
+
+	/// <summary>Identifies the <see cref="StepsBackward"/> dependency property.</summary>
+	public static readonly DependencyProperty StepsBackwardProperty = s_stepsBackwardPropertyKey.DependencyProperty;
 
 	/// <summary>
 	/// Identifies the <c>ShowsFocusBorder</c> attached property, which a button of the bar holds while it has the keyboard focus
@@ -140,6 +153,12 @@ public sealed partial class FindBar : Control
 	/// the counter for it.
 	/// </summary>
 	public bool HasProblem => (bool)GetValue(HasProblemProperty);
+
+	/// <summary>
+	/// Whether the find next button steps to the previous match, because the last step of the bar went backward; a WPF template triggers on it,
+	/// and an Avalonia theme selects <c>:steps-backward</c>.
+	/// </summary>
+	public bool StepsBackward => (bool)GetValue(StepsBackwardProperty);
 
 	// A button shows its focus border only when the keyboard moved the focus to it, so a click leaves no border behind, as in Avalonia.
 	private static void HandleGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
@@ -275,17 +294,37 @@ public sealed partial class FindBar : Control
 		FindBarLabels labels = Labels;
 		var menu = new ContextMenu { PlacementTarget = anchor, Placement = PlacementMode.Bottom };
 
-		menu.Items.Add(CreateMenuItem(labels.NextName, labels.NextKeyText, CanStep, () => RunFromInput(FindNextAsync())));
-		menu.Items.Add(CreateMenuItem(labels.PreviousName, labels.PreviousKeyText, CanStep, () => RunFromInput(FindPreviousAsync())));
-		menu.Items.Add(CreateMenuItem(labels.FindAllName, labels.FindAllKeyText, CanFindAll, () => RunFromInput(FindAllAsync())));
+		menu.Items.Add(CreateMenuItem(labels.NextName, labels.NextKeyText, EditorResourceKeys.FindBarNextIconGeometry, CanStep, () => RunFromInput(FindNextAsync())));
+		menu.Items.Add(CreateMenuItem(labels.PreviousName, labels.PreviousKeyText, EditorResourceKeys.FindBarPreviousIconGeometry, CanStep, () => RunFromInput(FindPreviousAsync())));
+		menu.Items.Add(CreateMenuItem(labels.FindAllName, labels.FindAllKeyText, EditorResourceKeys.FindBarFindAllIconGeometry, CanFindAll, () => RunFromInput(FindAllAsync())));
 
 		OpenMenu(menu);
 	}
 
-	private static MenuItem CreateMenuItem(string name, string key, bool isEnabled, Action invoke)
+	private MenuItem CreateMenuItem(string name, string key, ResourceKey iconKey, bool isEnabled, Action invoke)
 	{
 		// A header that holds an underscore would make an access key of it.
 		var item = new MenuItem { Header = name.Replace("_", "__", StringComparison.Ordinal), InputGestureText = key, IsEnabled = isEnabled };
+
+		// The icon is a stroke in the foreground of its item, like the icons of the buttons, so a theme that maps the key recolors it too.
+		if (TryFindResource(iconKey) is Geometry geometry)
+		{
+			var icon = new Path
+			{
+				Data = geometry,
+				Width = 16.0,
+				Height = 16.0,
+				Stretch = Stretch.None,
+				StrokeThickness = 1.2,
+				StrokeStartLineCap = PenLineCap.Round,
+				StrokeEndLineCap = PenLineCap.Round,
+				StrokeLineJoin = PenLineJoin.Round,
+				IsHitTestVisible = false,
+			};
+
+			icon.SetBinding(Shape.StrokeProperty, new Binding(nameof(MenuItem.Foreground)) { Source = item });
+			item.Icon = icon;
+		}
 
 		item.Click += (_, _) => invoke();
 
@@ -306,6 +345,8 @@ public sealed partial class FindBar : Control
 	private void SetReplaceVisible(bool isVisible) => SetValue(s_isReplaceVisiblePropertyKey, isVisible);
 
 	private void SetHasProblem(bool hasProblem) => SetValue(s_hasProblemPropertyKey, hasProblem);
+
+	private void SetStepsBackward(bool stepsBackward) => SetValue(s_stepsBackwardPropertyKey, stepsBackward);
 
 	// The counter is a live region, so a screen reader announces "3 of 7" when a search or a step changes it. A WPF live region
 	// announces a change only when its peer raises the event, which the peer can do once a client has asked.

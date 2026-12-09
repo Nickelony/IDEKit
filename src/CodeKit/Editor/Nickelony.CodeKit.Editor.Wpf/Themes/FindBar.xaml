@@ -36,6 +36,12 @@
 	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarNextIconGeometry}">
 		M3,8 H12.5 M8.5,4 L12.5,8 L8.5,12
 	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarPreviousIconGeometry}">
+		M13,8 H3.5 M7.5,4 L3.5,8 L7.5,12
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarFindAllIconGeometry}">
+		M2.5,4 H3.5 M6.5,4 H13.5 M2.5,8 H3.5 M6.5,8 H13.5 M2.5,12 H3.5 M6.5,12 H13.5
+	</StreamGeometry>
 	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarCloseIconGeometry}">
 		M3.5,3.5 L12.5,12.5 M12.5,3.5 L3.5,12.5
 	</StreamGeometry>
@@ -388,20 +394,58 @@
 										</Grid>
 									</Border>
 
-									<!-- The split button: the main part finds the next match and the arrow opens the menu of the other finds. -->
-									<StackPanel Grid.Column="1" Margin="4,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
-										<Button x:Name="PART_Next" Margin="1,1,0,1" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}">
-											<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarNextIconGeometry}}" />
-										</Button>
-										<Button
-											x:Name="PART_NextMenu"
-											Focusable="False"
-											IsTabStop="False"
-											Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarSplitButtonStyle}}"
-										>
-											<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarDropDownIconGeometry}}" />
-										</Button>
-									</StackPanel>
+									<!-- The split button is one frame around two halves and a divider: the main part repeats the last step, and the arrow opens the menu of the finds. -->
+									<Border
+										x:Name="SplitFrame"
+										Grid.Column="1"
+										Height="24"
+										Margin="4,0,0,0"
+										VerticalAlignment="Center"
+										BorderThickness="1"
+										BorderBrush="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarBorderBrush}}"
+										SnapsToDevicePixels="True"
+									>
+										<Grid>
+											<Grid.ColumnDefinitions>
+												<ColumnDefinition Width="Auto" />
+												<ColumnDefinition Width="Auto" />
+												<ColumnDefinition Width="Auto" />
+											</Grid.ColumnDefinitions>
+
+											<Button
+												x:Name="PART_Next"
+												Width="22"
+												MinWidth="0"
+												Height="Auto"
+												Margin="0"
+												Padding="0"
+												VerticalAlignment="Stretch"
+												Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}"
+											>
+												<Path
+													x:Name="NextIcon"
+													Style="{StaticResource Icon}"
+													Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarNextIconGeometry}}"
+												/>
+											</Button>
+											<Border Grid.Column="1" Width="1" Background="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarBorderBrush}}" />
+											<Button
+												x:Name="PART_NextMenu"
+												Grid.Column="2"
+												Width="16"
+												MinWidth="0"
+												Height="Auto"
+												Margin="0"
+												Padding="0"
+												VerticalAlignment="Stretch"
+												Focusable="False"
+												IsTabStop="False"
+												Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarSplitButtonStyle}}"
+											>
+												<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarDropDownIconGeometry}}" />
+											</Button>
+										</Grid>
+									</Border>
 
 									<Button x:Name="PART_Close" Grid.Column="2" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}">
 										<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarCloseIconGeometry}}" />
@@ -547,6 +591,13 @@
 								TargetName="ReplaceChevron"
 								Property="Data"
 								Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarReplaceExpandedIconGeometry}}"
+							/>
+						</Trigger>
+						<Trigger Property="StepsBackward" Value="True">
+							<Setter
+								TargetName="NextIcon"
+								Property="Data"
+								Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarPreviousIconGeometry}}"
 							/>
 						</Trigger>
 						<Trigger Property="HasProblem" Value="True">

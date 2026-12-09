@@ -93,6 +93,12 @@
 	<StreamGeometry x:Key="FindBarNextIconGeometry">
 		M3,8 H12.5 M8.5,4 L12.5,8 L8.5,12
 	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarPreviousIconGeometry">
+		M13,8 H3.5 M7.5,4 L3.5,8 L7.5,12
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarFindAllIconGeometry">
+		M2.5,4 H3.5 M6.5,4 H13.5 M2.5,8 H3.5 M6.5,8 H13.5 M2.5,12 H3.5 M6.5,12 H13.5
+	</StreamGeometry>
 	<StreamGeometry x:Key="FindBarCloseIconGeometry">
 		M3.5,3.5 L12.5,12.5 M12.5,3.5 L3.5,12.5
 	</StreamGeometry>
@@ -157,15 +163,26 @@
 									</Grid>
 								</Border>
 
-								<!-- The split button: the main part finds the next match and the arrow opens the menu of the other finds. -->
-								<StackPanel Grid.Column="1" Margin="4,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
-									<Button Name="PART_Next" Margin="1,1,0,1" Classes="flat">
-										<Path Classes="icon" Data="{DynamicResource FindBarNextIconGeometry}" />
-									</Button>
-									<Button Name="PART_NextMenu" Classes="flat split" Focusable="False">
-										<Path Classes="icon" Data="{DynamicResource FindBarDropDownIconGeometry}" />
-									</Button>
-								</StackPanel>
+								<!-- The split button is one frame around two halves and a divider: the main part repeats the last step, and the arrow opens the menu of the finds. -->
+								<Border
+									Name="SplitFrame"
+									Grid.Column="1"
+									Height="24"
+									Margin="4,0,0,0"
+									VerticalAlignment="Center"
+									BorderThickness="1"
+									BorderBrush="{DynamicResource FindBarBorderBrush}"
+								>
+									<Grid ColumnDefinitions="Auto,Auto,Auto">
+										<Button Name="PART_Next" Classes="flat split-half" Width="22">
+											<Path Name="NextIcon" Classes="icon" Data="{DynamicResource FindBarNextIconGeometry}" />
+										</Button>
+										<Border Grid.Column="1" Width="1" Background="{DynamicResource FindBarBorderBrush}" />
+										<Button Name="PART_NextMenu" Grid.Column="2" Classes="flat split-half" Width="16" Focusable="False">
+											<Path Classes="icon" Data="{DynamicResource FindBarDropDownIconGeometry}" />
+										</Button>
+									</Grid>
+								</Border>
 
 								<Button Name="PART_Close" Grid.Column="2" Classes="flat">
 									<Path Classes="icon" Data="{DynamicResource FindBarCloseIconGeometry}" />
@@ -262,6 +279,10 @@
 
 		<Style Selector="^:replace-visible /template/ Path#ReplaceChevron">
 			<Setter Property="Data" Value="{DynamicResource FindBarReplaceExpandedIconGeometry}" />
+		</Style>
+
+		<Style Selector="^:steps-backward /template/ Path#NextIcon">
+			<Setter Property="Data" Value="{DynamicResource FindBarPreviousIconGeometry}" />
 		</Style>
 
 		<Style Selector="^:has-problem /template/ TextBlock#PART_Summary">
@@ -382,10 +403,11 @@
 			<Setter Property="VerticalAlignment" Value="Stretch" />
 		</Style>
 
-		<!-- The arrow of the split button is as narrow as the arrow. -->
-		<Style Selector="^ /template/ :is(Button).flat.split">
-			<Setter Property="Width" Value="16" />
-			<Setter Property="Margin" Value="0,1,1,1" />
+		<!-- A half of the split button fills the height inside its frame and has no margin. -->
+		<Style Selector="^ /template/ :is(Button).flat.split-half">
+			<Setter Property="Height" Value="NaN" />
+			<Setter Property="Margin" Value="0" />
+			<Setter Property="VerticalAlignment" Value="Stretch" />
 		</Style>
 
 		<Style Selector="^ /template/ :is(Button).flat:pointerover">

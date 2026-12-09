@@ -89,8 +89,9 @@ for what it does, such as `Find`, `Replace` and `Match Case`, because the contro
 find widget of Visual Studio, in three rows:
 
 - **The first row** holds the chevron that shows the replace row, the query box with a clear button and the recent
-  queries, the split button, and the close button. The main part of the split button finds the next match, and its
-  arrow opens a menu of Find Next, Find Previous and Find All.
+  queries, the split button, and the close button. The split button is one frame with a divider between its two
+  halves. The main part repeats the last step, and the arrow opens a menu of Find Next, Find Previous and Find All, each
+  with an icon.
 - **The second row** shows with the replace row. It holds the replace box with the recent replacements, Replace and
   Replace All.
 - **The third row** holds the switches for match case, whole word, regular expression and, while the replace row
@@ -113,6 +114,11 @@ The facts that the layout does not show:
 - **The two replace controls have two names.** The box is `Replace`, and the buttons are `Replace (Enter)` and
   `Replace All (Ctrl+Alt+Enter)`. The counter is a live region that announces the results of the query, and not an empty
   query or the `?` of a running search.
+- **The main part of the split button repeats the last step.** After Find Previous from the menu, Shift+Enter, Shift+F3
+  or `FindPrevious`, it draws `FindBarPreviousIconGeometry`, is named `Find Previous` and steps backward, and a step
+  forward turns it back. `StepsBackward` reports it, a WPF template triggers on it, and an Avalonia theme selects
+  `:steps-backward`. A bar starts forward each time it opens, and a bar that a host opens for a backward search with
+  `Open(state, fromEnd: true, ...)` starts backward.
 - **Enter acts by the control that holds the focus.** In the query box it steps, in the replace box it replaces, and on
   a button it presses the button.
 - **Alt+Down and F4 open the list of the control that has the focus.** A box opens its recent texts, the find next

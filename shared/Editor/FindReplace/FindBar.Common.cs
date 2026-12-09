@@ -57,6 +57,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// </item>
 /// <item>
 /// <description>
+/// The main part of the split button repeats the last step. After Find Previous from the menu, Shift+Enter, Shift+F3 or <see cref="FindPrevious"/>
+/// it shows the previous icon, is named Find Previous and steps backward, until a step forward makes it find the next match again.
+/// <see cref="StepsBackward"/> reports the direction, and a bar that opens starts forward.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// While the bar is open, Ctrl+Alt+Enter replaces every match, and Alt+C, Alt+W, Alt+R, Alt+P and Alt+L
 /// toggle match case, whole word, regular expression, preserve case and the selection scope. Alt+Down and F4 open the recent
 /// queries from a box and the menu of the split button from the find next button; a list of scopes opens with them as any list does.
@@ -495,7 +502,7 @@ public partial class FindBar
 
 		SubscribeToggle(_replaceToggle, () => ShowReplaceRow(_replaceToggle?.IsChecked == true));
 
-		SubscribeClick(parts.Next, () => HandleStepClicked(forward: true));
+		SubscribeClick(parts.Next, () => HandleStepClicked(forward: !StepsBackward));
 		SubscribeClick(parts.NextMenu, () => ShowNextMenu());
 		SubscribeClick(parts.Close, Close);
 		SubscribeClick(parts.ClearFind, HandleClearClicked);
@@ -547,6 +554,11 @@ public partial class FindBar
 
 		FindBarLabels labels = Labels;
 
+		// The find next button is named for the step that it repeats, and the menu names the previous step with the same words.
+		(string stepName, string stepTooltip, string stepKey) = StepsBackward
+			? (labels.PreviousName, labels.PreviousName, labels.PreviousKeyText)
+			: (labels.NextName, labels.NextTooltip, labels.NextKeyText);
+
 		(Control? Part, string Name, string Tooltip)[] described =
 		[
 			(FindBoxPart, labels.FindBoxName, labels.FindBoxTooltip),
@@ -556,7 +568,7 @@ public partial class FindBar
 			(_useRegex, labels.UseRegexName, WithKey(labels, labels.UseRegexTooltip, labels.UseRegexKeyText)),
 			(_preserveCase, labels.PreserveCaseName, WithKey(labels, labels.PreserveCaseTooltip, labels.PreserveCaseKeyText)),
 			(_replaceToggle, labels.ReplaceToggleName, labels.ReplaceToggleTooltip),
-			(parts.Next, labels.NextName, WithKey(labels, labels.NextTooltip, labels.NextKeyText)),
+			(parts.Next, stepName, WithKey(labels, stepTooltip, stepKey)),
 			(parts.NextMenu, labels.FindNextMenuName, WithKey(labels, labels.FindNextMenuName, labels.HistoryKeyText)),
 			(parts.Close, labels.CloseName, WithKey(labels, labels.CloseTooltip, labels.CloseKeyText)),
 			(parts.ClearFind, labels.ClearName, labels.ClearTooltip),
@@ -896,6 +908,9 @@ public partial class FindBar
 		if (!IsOpen)
 		{
 			IsOpen = true;
+
+			// A bar that opens starts a search, whose first step is the next match.
+			SetStepDirection(backward: false);
 			ShowBar(true);
 		}
 
@@ -1115,6 +1130,9 @@ public partial class FindBar
 			ShowBar(true);
 		}
 
+		// The search that goes on here is the step of the other bar, so this bar repeats it.
+		SetStepDirection(backward: fromEnd);
+
 		ApplyQuery();
 		RefreshScopeItems(force: true);
 		UpdateStates();
@@ -1151,6 +1169,7 @@ public partial class FindBar
 		if (!IsOpen)
 			ShowAndSeed(showReplace: false);
 
+		SetStepDirection(backward: !forward);
 		SyncText();
 		RecordSearch();
 
@@ -1344,6 +1363,7 @@ public partial class FindBar
 		if (!IsOpen)
 			ShowAndSeed(showReplace: false);
 
+		SetStepDirection(backward: !forward);
 		SyncText();
 		RecordSearch();
 
@@ -1625,6 +1645,16 @@ public partial class FindBar
 		{
 			_isAssigning = wasAssigning;
 		}
+	}
+
+	// The find next button repeats the last step, so a step that went backward makes it step backward, and a step that went forward makes it step forward.
+	private void SetStepDirection(bool backward)
+	{
+		if (StepsBackward == backward)
+			return;
+
+		SetStepsBackward(backward);
+		SetPartDescriptions();
 	}
 
 	private void HandleStepClicked(bool forward)
