@@ -22,10 +22,14 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 /// AvalonDock has no pinned, preview or unsaved state of a document. The target sets these properties from the tab of
 /// the layout, and the header template shows the icon of the tab before the title and the title of a preview tab in
 /// italics. A slot of 16 by 16 device-independent pixels ends the header in every state, so the tab keeps its width
-/// when it turns unsaved or pinned. While the pointer is over the tab or the tab is selected, the slot shows the close
-/// button, or the pin of a pinned tab in its place, which unpins the tab when it is clicked. Otherwise it shows the dot
-/// of a tab with unsaved text, and otherwise the pin of a pinned tab. Every part of the slot reads the pointer and the
-/// selection of the one tab. The close button runs the close command of the library for the document, which the target
+/// when it turns unsaved or pinned. A tab with unsaved text shows the dot in the slot in every state, selected or
+/// not and with the pointer anywhere on the tab, and the dot turns into the close button, or into the pin of a pinned
+/// tab, only while the pointer is over the slot itself. A tab with no unsaved text shows the close button while the
+/// pointer is over the tab or the tab is selected, and the pin of a pinned tab always. The pin unpins the tab when it is
+/// clicked. Keyboard focus never changes the slot: the buttons take no focus. The part of the slot that does not show
+/// stays in the tree, transparent and without a hit area, so that automation can still invoke the close button or the
+/// pin of a tab that shows the dot. Every part of the slot reads the pointer and the selection of the one tab and the
+/// pointer over the slot. The close button runs the close command of the library for the document, which the target
 /// disables for a pinned document by giving it a <c>CanClose</c> of <see langword="false"/>, and which keeps the middle
 /// click from closing the tab. The icon is the <c>IconSource</c> of the document, which the target sets from the icon
 /// hook.
@@ -84,10 +88,9 @@ internal static class DocumentTabHeader
 	{
 		var pin = new FrameworkElementFactory(typeof(Button), PinName);
 
-		pin.SetValue(FrameworkElement.StyleProperty, CreateSlotButtonStyle(CreatePinTemplate()));
+		pin.SetValue(FrameworkElement.StyleProperty, CreatePinStyle());
 		pin.SetValue(ContentControl.ContentProperty, "\U0001F4CC");
 		pin.SetValue(AutomationProperties.AutomationIdProperty, PinName);
-		pin.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
 
 		if (unpinLabel is not null)
 		{
@@ -101,9 +104,8 @@ internal static class DocumentTabHeader
 		// The close button runs the close command of the library for the document, which the closer of the presenter takes over.
 		var close = new FrameworkElementFactory(typeof(Button), CloseName);
 
-		close.SetValue(FrameworkElement.StyleProperty, CreateSlotButtonStyle(CreateCloseTemplate()));
+		close.SetValue(FrameworkElement.StyleProperty, CreateCloseStyle());
 		close.SetValue(AutomationProperties.AutomationIdProperty, CloseName);
-		close.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
 
 		if (closeLabel is not null)
 		{
@@ -155,7 +157,7 @@ internal static class DocumentTabHeader
 		dot.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
 		dot.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 		dot.SetValue(UIElement.IsHitTestVisibleProperty, false);
-		dot.SetValue(UIElement.VisibilityProperty, Visibility.Collapsed);
+		dot.SetValue(FrameworkElement.StyleProperty, CreateDotStyle());
 
 		// The slot has its size whichever of its parts shows, so no state of the tab changes the width of the header.
 		var slot = new FrameworkElementFactory(typeof(Grid), SlotName);
@@ -165,6 +167,9 @@ internal static class DocumentTabHeader
 		slot.SetValue(FrameworkElement.HeightProperty, SlotSize);
 		slot.SetValue(FrameworkElement.MarginProperty, new Thickness(left: SlotGap, top: 0, right: 0, bottom: 0));
 		slot.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+
+		// The slot takes the pointer over its whole area, so the dot turns into the button while the pointer is over the slot and not over a part of it.
+		slot.SetValue(Panel.BackgroundProperty, Brushes.Transparent);
 
 		slot.AppendChild(dot);
 		slot.AppendChild(close);
@@ -189,8 +194,6 @@ internal static class DocumentTabHeader
 		noIcon.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Collapsed, IconName));
 		template.Triggers.Add(noIcon);
 
-		AddSlotTriggers(template);
-
 		template.Triggers.Add(
 			CreateTrigger(source: IsPreviewProperty, targetName: TitleName, target: TextBlock.FontStyleProperty, value: FontStyles.Italic)
 		);
@@ -200,39 +203,80 @@ internal static class DocumentTabHeader
 		return template;
 	}
 
-	// What the slot shows, in this order: the close button, or the pin of a pinned tab, while the pointer is over the tab or the tab is selected;
-	// otherwise the dot of a tab with unsaved text; otherwise the pin of a pinned tab. Every condition reads the one tab, so the slot is never empty.
-	private static void AddSlotTriggers(DataTemplate template)
+	// What the slot shows: the dot of a tab with unsaved text, until the pointer is over the slot, where the close button or the pin of a pinned tab takes its
+	// place; with no unsaved text the close button while the pointer is over the tab or the tab is selected, and the pin of a pinned tab always. Keyboard focus
+	// is no condition. The parts read the state in their own styles, because only a style can bind to the slot that holds them. A style holds the base values
+	// and the triggers, so that the triggers win over them.
+	private static Style CreateDotStyle()
 	{
-		template.Triggers.Add(
-			CreateSlotTrigger(DotName, (IsDirtyProperty, true), (UIElement.IsMouseOverProperty, false), (Selector.IsSelectedProperty, false))
-		);
+		var style = new Style(typeof(Ellipse));
 
-		template.Triggers.Add(CreateSlotTrigger(CloseName, (IsPinnedProperty, false), (UIElement.IsMouseOverProperty, true)));
-		template.Triggers.Add(CreateSlotTrigger(CloseName, (IsPinnedProperty, false), (Selector.IsSelectedProperty, true)));
+		style.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Collapsed));
 
-		template.Triggers.Add(CreateSlotTrigger(PinName, (IsPinnedProperty, true), (IsDirtyProperty, false)));
-		template.Triggers.Add(CreateSlotTrigger(PinName, (IsPinnedProperty, true), (UIElement.IsMouseOverProperty, true)));
-		template.Triggers.Add(CreateSlotTrigger(PinName, (IsPinnedProperty, true), (Selector.IsSelectedProperty, true)));
+		var trigger = new MultiDataTrigger();
+
+		trigger.Conditions.Add(new Condition(Document(IsDirtyProperty), true));
+		trigger.Conditions.Add(new Condition(SlotHover(), false));
+		trigger.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible));
+		style.Triggers.Add(trigger);
+
+		return style;
 	}
 
-	// A condition on a property of the document is a binding to the data of the header, and a condition on IsMouseOver or IsSelected is a binding to the tab.
-	private static MultiDataTrigger CreateSlotTrigger(string targetName, params (DependencyProperty Property, bool Value)[] conditions)
+	// A button that does not show has no opacity and no hit area, but it keeps its visibility, so automation can still invoke it. The close button of a pinned
+	// tab is collapsed, because it has no action to invoke.
+	private static Style CreateCloseStyle()
+	{
+		Style style = CreateSlotButtonStyle(CreateCloseTemplate());
+
+		style.Triggers.Add(CreateVisibilityTrigger(source: IsPinnedProperty, value: Visibility.Collapsed));
+		style.Triggers.Add(CreateShowTrigger((Document(IsPinnedProperty), false), (SlotHover(), true)));
+
+		foreach (DependencyProperty tabState in new[] { UIElement.IsMouseOverProperty, Selector.IsSelectedProperty })
+			style.Triggers.Add(CreateShowTrigger((Document(IsPinnedProperty), false), (Document(IsDirtyProperty), false), (TabProperty(tabState), true)));
+
+		return style;
+	}
+
+	// The pin of a tab that is not pinned is collapsed, because it has no action to invoke.
+	private static Style CreatePinStyle()
+	{
+		Style style = CreateSlotButtonStyle(CreatePinTemplate());
+
+		style.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Collapsed));
+		style.Triggers.Add(CreateVisibilityTrigger(source: IsPinnedProperty, value: Visibility.Visible));
+		style.Triggers.Add(CreateShowTrigger((Document(IsPinnedProperty), true), (Document(IsDirtyProperty), false)));
+		style.Triggers.Add(CreateShowTrigger((Document(IsPinnedProperty), true), (SlotHover(), true)));
+
+		return style;
+	}
+
+	// The button takes its opacity and its hit area while its conditions hold.
+	private static MultiDataTrigger CreateShowTrigger(params (Binding Binding, bool Value)[] conditions)
 	{
 		var trigger = new MultiDataTrigger();
 
-		foreach ((DependencyProperty property, bool value) in conditions)
-		{
-			var binding = property == UIElement.IsMouseOverProperty || property == Selector.IsSelectedProperty
-				? TabProperty(property)
-				: new Binding { Path = new PropertyPath(property) };
-
+		foreach ((Binding binding, bool value) in conditions)
 			trigger.Conditions.Add(new Condition(binding, value));
-		}
 
-		trigger.Setters.Add(new Setter(UIElement.VisibilityProperty, Visibility.Visible, targetName));
+		trigger.Setters.Add(new Setter(UIElement.OpacityProperty, 1.0));
+		trigger.Setters.Add(new Setter(UIElement.IsHitTestVisibleProperty, true));
 
 		return trigger;
+	}
+
+	// A condition on a property of the document is a binding to the data of the header, one on the tab is a binding to the tab, and one on the slot reads the
+	// slot, which is the nearest Grid above a part. The parts must stay direct children of the slot, and no Grid may come between them and it; a test holds
+	// this.
+	private static Binding Document(DependencyProperty property) => new() { Path = new PropertyPath(property) };
+
+	private static Binding SlotHover()
+	{
+		return new Binding
+		{
+			RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Grid), ancestorLevel: 1),
+			Path = new PropertyPath(UIElement.IsMouseOverProperty),
+		};
 	}
 
 	private static Binding TabForeground() => TabProperty(Control.ForegroundProperty);
@@ -259,6 +303,8 @@ internal static class DocumentTabHeader
 		style.Setters.Add(new Setter(FrameworkElement.WidthProperty, SlotSize));
 		style.Setters.Add(new Setter(FrameworkElement.HeightProperty, SlotSize));
 		style.Setters.Add(new Setter(Control.FontSizeProperty, 11.0));
+		style.Setters.Add(new Setter(UIElement.OpacityProperty, 0.0));
+		style.Setters.Add(new Setter(UIElement.IsHitTestVisibleProperty, false));
 
 		return style;
 	}
@@ -326,6 +372,20 @@ internal static class DocumentTabHeader
 		};
 
 		trigger.Setters.Add(new Setter(target, value, targetName));
+
+		return trigger;
+	}
+
+	// The visibility of a button of the slot while the document is pinned.
+	private static DataTrigger CreateVisibilityTrigger(DependencyProperty source, Visibility value)
+	{
+		var trigger = new DataTrigger
+		{
+			Binding = new Binding { Path = new PropertyPath(source) },
+			Value = true,
+		};
+
+		trigger.Setters.Add(new Setter(UIElement.VisibilityProperty, value));
 
 		return trigger;
 	}

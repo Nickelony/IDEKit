@@ -472,10 +472,11 @@ public sealed class AvalonDockPinnedTabTests
 	private static FrameworkElement PinOf(DependencyObject header) =>
 		FindVisual<FrameworkElement>(header).First(static element => AutomationProperties.GetAutomationId(element) == "Pin");
 
-	private static bool IsShown(FrameworkElement element) => element.IsVisible && element.ActualWidth > 0;
+	// A part of the slot that does not show keeps its visibility and loses its opacity and its hit area.
+	private static bool IsShown(FrameworkElement element) => element.IsVisible && element.ActualWidth > 0 && element.Opacity > 0 && element.IsHitTestVisible;
 
 	private static bool CloseButtonsShown(DependencyObject header) =>
-		FindVisual<Button>(header).Any(static button => AutomationProperties.GetAutomationId(button) != "Pin" && button.IsVisible && button.ActualWidth > 0);
+		FindVisual<Button>(header).Any(static button => AutomationProperties.GetAutomationId(button) != "Pin" && IsShown(button));
 
 	private static void MiddleClick(UIElement target)
 	{

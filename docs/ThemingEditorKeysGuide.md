@@ -174,9 +174,12 @@ of `EditorSurfaceBackground`.
 A tab has the same size and padding in every state, so its title stays at one pixel whether the tab is selected,
 under the pointer, unsaved or pinned. `EditorAvalonDockPresenterTabPadding` (default `12,0,8,0`) and
 `EditorAvalonDockPresenterTabMargin` (default `0`) size every tab, and a change of either reaches the open tabs. The
-header ends in a slot of 16 by 16 device-independent pixels, which is always reserved. While the pointer is over the
-tab or the tab is selected, the slot shows the close button, or the pin of a pinned tab. Otherwise it shows a dot
-for a tab with unsaved text, and otherwise the pin of a pinned tab. The dot takes the color of the title. The
+header ends in a slot of 16 by 16 device-independent pixels, which is always reserved. A tab with unsaved text shows
+a dot in the slot in every state, and the dot turns into the close button, or into the pin of a pinned tab, only
+while the pointer is over the slot. A tab with no unsaved text shows the close button while the pointer is over the
+tab or the tab is selected, and the pin of a pinned tab always. The dot takes the color of the title in the state of
+the tab, which the `...TabForeground`, `...TabForegroundHover` and `...TabForegroundSelected` keys give, so a theme
+that gives each of them contrast against the matching `...TabBackground` key gives the dot that contrast. The
 close button is the adapter's, drawn from `EditorAvalonDockPresenterTabCloseGeometry` and stroked in the color
 of the title, so the theme of AvalonDock gives the tabs of the editor area no close glyph. The close button and the
 pin take their hover and pressed backgrounds from the two `...TabCloseBackground` keys. The theme of the library

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
@@ -33,7 +34,14 @@ public sealed class AvalonDockTabStabilityTests
 {
 	private static readonly FieldInfo s_isMouseOverKey = FindKey(typeof(UIElement), "IsMouseOverPropertyKey");
 
+	private static readonly FieldInfo s_isKeyboardFocusedKey = FindKey(typeof(UIElement), "IsKeyboardFocusedPropertyKey");
+
 	private static readonly FieldInfo s_isPressedKey = FindKey(typeof(ButtonBase), "IsPressedPropertyKey");
+
+	// The least contrast of the dot against the background of its tab: 3:1, which WCAG 2.2 asks of graphical objects (1.4.11). The bundled dictionaries give
+	// more than 9:1 in the library theme; the Classic dictionary follows the system colors, so the hover pair is the one that the accent color of the
+	// machine decides.
+	private const double MinimumDotContrast = 3.0;
 
 	// The part of the slot that shows.
 	public enum SlotContent
@@ -171,19 +179,37 @@ public sealed class AvalonDockTabStabilityTests
 	}
 
 	[TestMethod]
-	[DataRow(false, false, "normal", SlotContent.None)]
-	[DataRow(false, false, "hover", SlotContent.Close)]
-	[DataRow(false, false, "selected", SlotContent.Close)]
-	[DataRow(false, true, "normal", SlotContent.Dot)]
-	[DataRow(false, true, "hover", SlotContent.Close)]
-	[DataRow(false, true, "selected", SlotContent.Close)]
-	[DataRow(true, false, "normal", SlotContent.Pin)]
-	[DataRow(true, false, "hover", SlotContent.Pin)]
-	[DataRow(true, false, "selected", SlotContent.Pin)]
-	[DataRow(true, true, "normal", SlotContent.Dot)]
-	[DataRow(true, true, "hover", SlotContent.Pin)]
-	[DataRow(true, true, "selected", SlotContent.Pin)]
-	public async Task TheSlotOfATab_ShowsWhatTheStateOfTheTabSays(bool isPinned, bool isDirty, string pointer, SlotContent expected)
+	[DataRow(false, false, true, "away", SlotContent.Close)]
+	[DataRow(false, false, true, "tab", SlotContent.Close)]
+	[DataRow(false, false, true, "slot", SlotContent.Close)]
+	[DataRow(false, false, false, "away", SlotContent.None)]
+	[DataRow(false, false, false, "tab", SlotContent.Close)]
+	[DataRow(false, false, false, "slot", SlotContent.Close)]
+	[DataRow(false, true, true, "away", SlotContent.Dot)]
+	[DataRow(false, true, true, "tab", SlotContent.Dot)]
+	[DataRow(false, true, true, "slot", SlotContent.Close)]
+	[DataRow(false, true, false, "away", SlotContent.Dot)]
+	[DataRow(false, true, false, "tab", SlotContent.Dot)]
+	[DataRow(false, true, false, "slot", SlotContent.Close)]
+	[DataRow(true, true, true, "away", SlotContent.Dot)]
+	[DataRow(true, true, true, "tab", SlotContent.Dot)]
+	[DataRow(true, true, true, "slot", SlotContent.Pin)]
+	[DataRow(true, true, false, "away", SlotContent.Dot)]
+	[DataRow(true, true, false, "tab", SlotContent.Dot)]
+	[DataRow(true, true, false, "slot", SlotContent.Pin)]
+	[DataRow(true, false, true, "away", SlotContent.Pin)]
+	[DataRow(true, false, true, "tab", SlotContent.Pin)]
+	[DataRow(true, false, true, "slot", SlotContent.Pin)]
+	[DataRow(true, false, false, "away", SlotContent.Pin)]
+	[DataRow(true, false, false, "tab", SlotContent.Pin)]
+	[DataRow(true, false, false, "slot", SlotContent.Pin)]
+	public async Task TheSlotOfATab_ShowsWhatTheStateOfTheTabAndThePointerSay(
+		bool isPinned,
+		bool isDirty,
+		bool isSelected,
+		string pointer,
+		SlotContent expected
+	)
 	{
 		await using AvalonDockTestHost scene = OpenTabs();
 
@@ -193,14 +219,193 @@ public sealed class AvalonDockTabStabilityTests
 		if (isDirty)
 			ApplyState(scene, "b", "unsaved");
 
-		// Only the tab is hovered, as it is while the pointer is in its padding, and the one part of the slot that shows is the one of the table.
-		if (pointer != "normal")
-			ApplyState(scene, "b", pointer);
+		if (isSelected)
+			ApplyState(scene, "b", "selected");
+
+		// The pointer is the last step of a state: away from the tab, on the tab but not on the slot, or on the slot, which is on the tab.
+		if (pointer != "away")
+			ApplyState(scene, "b", pointer == "slot" ? "slot hover" : "hover");
 
 		scene.Window.UpdateLayout();
 
+		Assert.AreEqual(isSelected, TabOf(scene, "b").IsSelected);
 		Assert.AreEqual(expected, ShownIn(scene, "b"));
 		Assert.AreEqual(expected is SlotContent.None ? 0 : 1, ShownCount(scene, "b"), "One part of the slot shows at a time.");
+
+		AssertPartsTakeNoPointerUnlessShown(scene, "b");
+	}
+
+	[TestMethod]
+	public async Task ThePartsOfTheSlot_AreDirectChildrenOfTheSlot_WhichIsTheNearestGridThatTheirStylesBindTo()
+	{
+		await using AvalonDockTestHost scene = OpenTabs();
+
+		FrameworkElement slot = PartOf<FrameworkElement>(scene, "a", DocumentTabHeader.SlotName);
+
+		foreach (string id in new[] { DocumentTabHeader.DotName, DocumentTabHeader.CloseName, DocumentTabHeader.PinName })
+		{
+			FrameworkElement part = PartOf<FrameworkElement>(scene, "a", id);
+
+			Assert.AreSame(slot, VisualTreeHelper.GetParent(part), id + " is a direct child of the slot.");
+
+			// The styles of the parts bind to the nearest Grid above them, which must be the slot.
+			DependencyObject? grid = part;
+
+			do
+			{
+				grid = VisualTreeHelper.GetParent(grid);
+			}
+			while (grid is not null and not Grid);
+
+			Assert.AreSame(slot, grid, "The nearest Grid above " + id + " is the slot.");
+		}
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ThePointerOverTheSlotAlone_TurnsTheDotOfAnUnsavedTabIntoTheCloseButtonOrThePin(bool isPinned)
+	{
+		await using AvalonDockTestHost scene = OpenTabs();
+
+		if (isPinned)
+			ApplyState(scene, "b", "pinned");
+
+		ApplyState(scene, "b", "unsaved");
+		SetHover(PartOf<FrameworkElement>(scene, "b", DocumentTabHeader.SlotName), isHovered: true);
+
+		scene.Window.UpdateLayout();
+
+		Assert.AreEqual(isPinned ? SlotContent.Pin : SlotContent.Close, ShownIn(scene, "b"));
+	}
+
+	[TestMethod]
+	[DataRow(false, false)]
+	[DataRow(false, true)]
+	[DataRow(true, false)]
+	[DataRow(true, true)]
+	public async Task KeyboardFocusOnTheTab_NeverChangesTheSlot(bool isPinned, bool isSelected)
+	{
+		await using AvalonDockTestHost scene = OpenTabs();
+
+		if (isPinned)
+			ApplyState(scene, "b", "pinned");
+
+		ApplyState(scene, "b", "unsaved");
+
+		if (isSelected)
+			ApplyState(scene, "b", "selected");
+
+		TabItem tab = TabOf(scene, "b");
+
+		SetKeyboardFocus(tab);
+
+		scene.Window.UpdateLayout();
+
+		Assert.IsTrue((bool)tab.GetValue(UIElement.IsKeyboardFocusedProperty), "Triggers read the property, which holds the focus.");
+		Assert.IsFalse(tab.IsMouseOver);
+		Assert.AreEqual(SlotContent.Dot, ShownIn(scene, "b"), "Focus is not hover: the dot stays.");
+		Assert.AreEqual(1, ShownCount(scene, "b"));
+	}
+
+	[TestMethod]
+	public async Task TheButtonsOfTheSlot_TakeNoKeyboardFocus_SoTheFocusNeverShowsThemInPlaceOfTheDot()
+	{
+		await using AvalonDockTestHost scene = OpenTabs();
+
+		ApplyState(scene, "b", "pinned and unsaved");
+
+		scene.Window.UpdateLayout();
+
+		foreach (Button button in new[] { CloseOf(scene, "b"), PartOf<Button>(scene, "b", DocumentTabHeader.PinName) })
+		{
+			Assert.IsFalse(button.Focusable, AutomationProperties.GetAutomationId(button) + " takes no focus from the editor.");
+			Assert.IsFalse(button.Focus());
+			Assert.IsFalse(button.IsKeyboardFocused);
+		}
+
+		Assert.AreEqual(SlotContent.Dot, ShownIn(scene, "b"));
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task WhileTheDotShows_TheCloseButtonOfTheTabStaysInTheTreeAndAutomationCanInvokeIt(bool isSelected)
+	{
+		await using AvalonDockTestHost scene = OpenTabs();
+
+		EditorTab b = TabOfLayout(scene, "b");
+
+		ApplyState(scene, "b", "unsaved");
+
+		if (isSelected)
+			ApplyState(scene, "b", "selected");
+
+		scene.Window.UpdateLayout();
+
+		Button close = CloseOf(scene, "b");
+
+		Assert.AreEqual(SlotContent.Dot, ShownIn(scene, "b"));
+		Assert.IsTrue(close.IsVisible, "The close button is hidden by its opacity and keeps its place in the tree.");
+		Assert.AreEqual(0.0, close.Opacity);
+		Assert.IsFalse(close.IsHitTestVisible, "The pointer reaches the slot and not the hidden button.");
+
+		var peer = new ButtonAutomationPeer(close);
+
+		Assert.IsTrue(peer.IsEnabled());
+		Assert.IsNotNull(peer.GetPattern(PatternInterface.Invoke));
+
+		((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)!).Invoke();
+
+		AvalonDockTestHost.Settle();
+		AvalonDockTestHost.Settle();
+
+		Assert.IsFalse(b.IsOpen, "Invoke closes the unsaved tab through the closer, which the host asks about the unsaved text.");
+	}
+
+	[TestMethod]
+	[DataRow("light")]
+	[DataRow("dark")]
+	[DataRow("classic")]
+	public async Task TheDot_FollowsTheForegroundOfTheStateOfTheTab_AndKeepsTheContrastOfTextAgainstItsBackground(string dictionary)
+	{
+		await using AvalonDockTestHost scene = OpenTabs();
+
+		string? source = dictionary switch
+		{
+			"dark" => EditorAvalonDockResourceKeys.DarkThemeUri.ToString(),
+			"classic" => "pack://application:,,,/Nickelony.Toolkit.Docking.AvalonDock.Wpf;component/Themes/Classic.xaml",
+			_ => null,
+		};
+
+		if (source is not null)
+			scene.Window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(source) });
+
+		ApplyState(scene, "a", "unsaved");
+		ApplyState(scene, "b", "unsaved");
+
+		scene.Window.UpdateLayout();
+
+		// The selected tab, the tab at rest and the tab under the pointer, with and without the active document.
+		foreach ((string name, string state) in new[] { ("a", "selected"), ("a", "selected and active"), ("b", "normal"), ("b", "hover") })
+		{
+			if (state != "normal")
+				ApplyState(scene, name, state);
+
+			scene.Window.UpdateLayout();
+
+			TabItem tab = TabOf(scene, name);
+			var dot = PartOf<Ellipse>(scene, name, DocumentTabHeader.DotName);
+
+			var background = (Border)tab.Template.FindName("Bd", tab);
+
+			Assert.IsTrue(IsShown(dot), "The dot shows in the state " + state + " of " + name + ".");
+			Assert.AreSame(tab.Foreground, dot.Fill, "The dot is drawn in the foreground of the state: " + state);
+
+			double contrast = ContrastRatio(((SolidColorBrush)dot.Fill).Color, ((SolidColorBrush)background.Background).Color);
+
+			Assert.IsGreaterThanOrEqualTo(MinimumDotContrast, contrast, dictionary + ", " + state + ": " + contrast.ToString("0.00", CultureInfo.InvariantCulture));
+		}
 	}
 
 	[TestMethod]
@@ -533,8 +738,15 @@ public sealed class AvalonDockTabStabilityTests
 					break;
 
 				case "hover":
-					// The tab alone is hovered, because every part of the slot reads the tab.
+					// The tab is hovered and the slot is not, as while the pointer is in the padding or on the title.
 					SetHover(TabOf(scene, name), isHovered: true);
+					continue;
+
+				case "slot hover":
+					// The pointer over the slot is over the tab as well.
+					SetHover(TabOf(scene, name), isHovered: true);
+
+					SetHover(PartOf<FrameworkElement>(scene, name, DocumentTabHeader.SlotName), isHovered: true);
 					continue;
 
 				default:
@@ -548,6 +760,10 @@ public sealed class AvalonDockTabStabilityTests
 	// The pointer cannot be moved over a tab of a test, so the state that the pointer sets is set directly on the tab.
 	private static void SetHover(UIElement element, bool isHovered)
 		=> element.SetValue((DependencyPropertyKey)s_isMouseOverKey.GetValue(null)!, isHovered);
+
+	// The window of a test is not active, so the property of the focus of the tab is set directly, as the pointer state is. The property is what a trigger
+	// reads; the CLR getter of the element keeps its own cached flag.
+	private static void SetKeyboardFocus(UIElement element) => element.SetValue((DependencyPropertyKey)s_isKeyboardFocusedKey.GetValue(null)!, true);
 
 	private static void SetPressed(Button button, bool isPressed) => button.SetValue((DependencyPropertyKey)s_isPressedKey.GetValue(null)!, isPressed);
 
@@ -569,13 +785,50 @@ public sealed class AvalonDockTabStabilityTests
 		return IsShown(CloseOf(scene, name)) ? SlotContent.Close : SlotContent.None;
 	}
 
+	// A button that does not show takes no pointer, so it cannot swallow the click that belongs to the slot; a button that shows is fully opaque.
+	private static void AssertPartsTakeNoPointerUnlessShown(AvalonDockTestHost scene, string name)
+	{
+		foreach (string id in new[] { DocumentTabHeader.CloseName, DocumentTabHeader.PinName })
+		{
+			var button = PartOf<Button>(scene, name, id);
+
+			if (IsShown(button))
+				Assert.AreEqual(1.0, button.Opacity, id + " is opaque while it shows.");
+			else
+				Assert.IsTrue(!button.IsHitTestVisible || button.Visibility != Visibility.Visible, id + " takes no pointer while it does not show.");
+		}
+	}
+
 	private static int ShownCount(AvalonDockTestHost scene, string name)
 	{
 		string[] ids = [DocumentTabHeader.PinName, DocumentTabHeader.DotName, DocumentTabHeader.CloseName];
 		return ids.Count(id => IsShown(PartOf<FrameworkElement>(scene, name, id)));
 	}
 
-	private static bool IsShown(FrameworkElement element) => element.IsVisible && element.ActualWidth > 0;
+	// A button of the slot that does not show keeps its visibility and loses its opacity and its hit area; the dot has no hit area at all.
+	private static bool IsShown(FrameworkElement part) => part.IsVisible && part.ActualWidth > 0 && (part is not Button || TakesPointer(part));
+
+	private static bool TakesPointer(UIElement element) => element.Opacity > 0 && element.IsHitTestVisible;
+
+	// The contrast ratio of WCAG 2.2 between two opaque colors.
+	private static double ContrastRatio(Color first, Color second)
+	{
+		double a = RelativeLuminance(first);
+		double b = RelativeLuminance(second);
+
+		return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+	}
+
+	private static double RelativeLuminance(Color color)
+	{
+		static double Channel(byte value)
+		{
+			double c = value / 255.0;
+			return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+		}
+
+		return (0.2126 * Channel(color.R)) + (0.7152 * Channel(color.G)) + (0.0722 * Channel(color.B));
+	}
 
 	private static LayoutDocumentTabItem? HeaderItemAbove(DependencyObject start)
 	{
