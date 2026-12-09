@@ -190,7 +190,8 @@ from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
   payloads that together pass it throw `InvalidDataException`, and a rewrite refuses the same trees. Only a read
   refuses a resource section over 256 MiB. Data entries that list one payload are fine, as Visual Studio's resource
   compiler writes them. The reader enters the icon and group icon resources only, so a damaged resource of another type
-  does not fail it.- **`ExecutableIconOptions` chooses the resource ids.** `GroupId` writes the group under that number, replacing the
+  does not fail it.
+- **`ExecutableIconOptions` chooses the resource ids.** `GroupId` writes the group under that number, replacing the
   group that has it, and `FirstImageId` numbers the images from there. The shell shows the group with the lowest
   number, so a lower `GroupId` than the existing ones makes the new icon the application icon. A number cannot sort
   before a named group, so when the first group is named and no group has the `GroupId`, the writer replaces the named
