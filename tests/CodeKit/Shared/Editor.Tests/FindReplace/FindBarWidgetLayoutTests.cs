@@ -12,6 +12,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 using ButtonBase = Avalonia.Controls.Button;
+using Element = Avalonia.Controls.Control;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
@@ -26,6 +27,7 @@ using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Wpf.FindReplace;
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
@@ -41,6 +43,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif
 public sealed class FindBarWidgetLayoutTests
 {
+	// The gap between two rows of the bar, which the default template declares.
+	private const double RowSpacing = 4.0;
+
 	private static Control PartOf(FindBar bar, string name) =>
 #if AVALONIA
 		bar.GetVisualDescendants().OfType<Control>().Single(element => element.Name == name);
@@ -60,26 +65,45 @@ public sealed class FindBarWidgetLayoutTests
 		}
 	}
 
-	private static double WidthOf(Control element) =>
+	private static double WidthOf(Element element) =>
 #if AVALONIA
 		element.Bounds.Width;
 #else
 		element.ActualWidth;
 #endif
 
-	private static double HeightOf(Control element) =>
+	private static double HeightOf(Element element) =>
 #if AVALONIA
 		element.Bounds.Height;
 #else
 		element.ActualHeight;
 #endif
 
-	private static Point PositionIn(Control element, Control ancestor) =>
+	private static Point PositionIn(Element element, Element ancestor) =>
 #if AVALONIA
 		element.TranslatePoint(new Point(0.0, 0.0), ancestor)!.Value;
 #else
 		element.TranslatePoint(new Point(0.0, 0.0), ancestor);
 #endif
+
+	private static double TopOf(Element element, Element ancestor) => PositionIn(element, ancestor).Y;
+
+	private static double BottomOf(Element element, Element ancestor) => PositionIn(element, ancestor).Y + HeightOf(element);
+
+	// The frame that draws the border of a box: the border around the grid that holds the box and its buttons.
+	private static Border FrameOfBox(Control box)
+	{
+#if AVALONIA
+		return box.GetVisualAncestors().OfType<Border>().First();
+#else
+		DependencyObject? parent = VisualTreeHelper.GetParent(box);
+
+		while (parent is not Border and not null)
+			parent = VisualTreeHelper.GetParent(parent);
+
+		return (Border)parent!;
+#endif
+	}
 
 	private static void SetEditorWidth(Grid layout, double width) => layout.Width = width;
 
@@ -349,6 +373,37 @@ public sealed class FindBarWidgetLayoutTests
 			Assert.IsNotNull(grip.Cursor);
 			Assert.AreEqual("Resize the find widget", NameOfPart(grip));
 			Assert.IsLessThan(gripAt.X + 1.0, PositionIn(chevron, bar).X, "The grip sits under the chevron.");
+		}
+	}
+
+	[TestMethod]
+	public void Rows_WithTheReplaceRowHiddenAndShown_AreOneSpacingApart()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+			Control scope = PartOf(bar, FindBar.ScopePartName);
+			Control chevron = PartOf(bar, FindBar.ReplaceTogglePartName);
+
+			Assert.AreEqual(RowSpacing, TopOf(scope, bar) - BottomOf(findFrame, bar), "A hidden replace row takes no room.");
+			Assert.AreEqual(BottomOf(findFrame, bar), BottomOf(chevron, bar), "The chevron is as high as the one row.");
+
+			bar.Open(showReplace: true);
+			Settle();
+
+			Border replaceFrame = FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName));
+
+			Assert.AreEqual(RowSpacing, TopOf(replaceFrame, bar) - BottomOf(findFrame, bar));
+			Assert.AreEqual(RowSpacing, TopOf(scope, bar) - BottomOf(replaceFrame, bar));
+			Assert.AreEqual(BottomOf(replaceFrame, bar), BottomOf(chevron, bar), "The chevron is as high as the two rows.");
+
+			((ToggleButton)chevron).IsChecked = false;
+			Settle();
+
+			Assert.IsFalse(bar.IsReplaceVisible);
+			Assert.AreEqual(RowSpacing, TopOf(scope, bar) - BottomOf(findFrame, bar), "The row takes no room again once it is hidden.");
 		}
 	}
 
