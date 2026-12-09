@@ -2,8 +2,6 @@
 	<PropertyGroup>
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
-		<!-- The suite has a longer legitimate worst case than the default session timeout of tests/test.runsettings. -->
-		<VSTestCLIRunSettings>RunConfiguration.TestSessionTimeout=600000</VSTestCLIRunSettings>
 	</PropertyGroup>
 
 	<ItemGroup>

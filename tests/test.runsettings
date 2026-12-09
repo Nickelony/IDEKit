@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RunSettings>
-  <RunConfiguration>
-    <!--
-      A wedged test fails the run after this session timeout instead of hanging it. The budget is generous because
-      the suites hold long-running characterization tests and concurrency tests that park work on gates, and a loaded
-      machine must not abort a healthy session.
-    -->
-    <TestSessionTimeout>300000</TestSessionTimeout>
-  </RunConfiguration>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <!--
+        A wedged test fails the run through vstest hang detection, the blame collector: when one test runs longer than
+        the test timeout, the collector kills the test host, the run ends with "Test Run Aborted" and a non-zero exit,
+        and its Sequence_*.xml attachment names the hung test (Completed="False"); the console does not. The timeout
+        bounds one test, not the session, so a long suite on a loaded machine is never cut off while its tests keep
+        finishing, and a run that ends early exits non-zero. HangDumpType None kills the host without
+        writing a dump file. A test that needs more than five minutes is not an ordinary test.
+      -->
+      <DataCollector friendlyName="blame" enabled="True">
+        <Configuration>
+          <CollectDumpOnTestSessionHang TestTimeout="5min" HangDumpType="None" />
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
 </RunSettings>

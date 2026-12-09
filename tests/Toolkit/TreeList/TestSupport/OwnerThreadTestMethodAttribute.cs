@@ -23,7 +23,7 @@ namespace Nickelony.Toolkit.TreeList.Testing;
 /// </remarks>
 internal sealed class OwnerThreadTestMethodAttribute : TestMethodAttribute
 {
-	// A test that never ends is cut by the session timeout of the runsettings, so this bound only keeps the pump from outliving it.
+	// A test that never ends is cut by the hang detection of the runsettings, so this bound only keeps the pump from outliving it.
 	private static readonly TimeSpan s_limit = TimeSpan.FromMinutes(10);
 
 	private readonly TestMethodAttribute _inner;

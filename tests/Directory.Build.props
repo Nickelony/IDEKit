@@ -3,7 +3,7 @@
 	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
 	<PropertyGroup>
-		<!-- Every test project runs under the session timeout of test.runsettings; a project that needs more sets VSTestCLIRunSettings. -->
+		<!-- Every test project runs under the hang detection of test.runsettings: one test that runs longer than its timeout fails the run. -->
 		<RunSettingsFilePath>$(MSBuildThisFileDirectory)test.runsettings</RunSettingsFilePath>
 
 		<!--
