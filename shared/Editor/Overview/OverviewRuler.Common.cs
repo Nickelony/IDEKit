@@ -1165,6 +1165,6 @@ public partial class OverviewRuler
 	/// <summary>Whether a minimap drag is under way, so the slider keeps its place under the pointer and shows.</summary>
 	internal bool IsDragging => _dragGrabOffset is not null;
 
-	/// <summary>The surface that the minimap paints into, which a test reads for its device scale and its pixels.</summary>
+	/// <summary>The surface that the minimap paints into, which a test reads for its scale and its pixels.</summary>
 	internal MinimapSurface Surface => _surface;
 }

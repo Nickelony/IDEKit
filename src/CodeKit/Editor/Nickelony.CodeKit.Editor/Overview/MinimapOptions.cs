@@ -30,8 +30,8 @@ public sealed record MinimapOptions
 	public static MinimapOptions Default { get; } = new();
 
 	/// <summary>
-	/// The height of one line in device-independent pixels at scale one; defaults to <c>2</c>. A block leaves one device
-	/// pixel of it as the gap to the next line, and a character shape is resampled into the whole height.
+	/// The height of one line in device-independent pixels at scale one; defaults to <c>2</c>. A block leaves one
+	/// device pixel of it as the gap to the next line, and a character shape is resampled into the whole height.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned height is less than two.</exception>
 	public int LineHeight
@@ -45,8 +45,8 @@ public sealed record MinimapOptions
 	}
 
 	/// <summary>
-	/// The most characters of a line that the minimap paints; its width in device-independent pixels is this count times
-	/// <see cref="Scale"/>. Defaults to <c>120</c>.
+	/// The most characters of a line that the minimap paints; its width in device-independent pixels is this count
+	/// times <see cref="Scale"/>. Defaults to <c>120</c>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned count is less than one.</exception>
 	public int MaxColumns
@@ -144,11 +144,13 @@ public sealed record MinimapOptions
 	/// The width of the cell of one character in device-independent pixels, from <c>0.5</c> to <c>3</c> including both;
 	/// defaults to <c>1.0</c>.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a finite number from 0.5 to 3.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The assigned value is not a finite number from 0.5 to 3.
+	/// </exception>
 	/// <remarks>
-	/// Any value in range is valid, so a host picks its own steps. The height of a line is <see cref="LineHeight"/> times
-	/// the scale, so the minimap is as many times wider for the same <see cref="MaxColumns"/> and as many times taller
-	/// for the same lines. A cell narrower than one device pixel shares its pixel with the next cell.
+	/// Any value in range is valid, so a host picks its own steps. The height of a line is <see cref="LineHeight"/>
+	/// times the scale, so the minimap is as many times wider for the same <see cref="MaxColumns"/> and as many times
+	/// taller for the same lines. A cell narrower than one device pixel shares its pixel with the next cell.
 	/// </remarks>
 	public double Scale
 	{

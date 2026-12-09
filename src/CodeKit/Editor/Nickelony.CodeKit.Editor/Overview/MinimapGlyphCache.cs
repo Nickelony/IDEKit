@@ -146,18 +146,21 @@ internal static class MinimapGlyphCache
 	internal static ReadOnlySpan<byte> GetCell(char character) => s_cells.AsSpan(GetShapeIndex(character) * CellSize, CellSize);
 
 	/// <summary>Returns the position of the shape of a character in the table.</summary>
-	/// <param name="character">The character; a character outside the printable ASCII range has the shape of a number sign.</param>
+	/// <param name="character">
+	/// The character; a character outside the printable ASCII range has the shape of a number sign.
+	/// </param>
 	/// <returns>The zero-based index, from zero for the space.</returns>
 	internal static int GetShapeIndex(char character) =>
 		character is >= (char)FirstCharacter and <= (char)LastCharacter ? character - FirstCharacter : '#' - FirstCharacter;
 
-	/// <summary>Resamples every shape into a cell of another size, with the coverage of the area that each pixel spans.</summary>
+	/// <summary>Resamples every shape into a cell of another size by the area that each pixel covers.</summary>
 	/// <param name="width">The width of the new cell in pixels, at least one.</param>
 	/// <param name="height">The height of the new cell in pixels, at least one.</param>
 	/// <returns>
-	/// The cells of <see cref="ShapeCount"/> shapes in table order, each <paramref name="width"/> by <paramref name="height"/>
-	/// bytes row by row. A cell whose size is a whole multiple of the table cell repeats each pixel of the shape, so it
-	/// loses nothing, and any other size averages the pixels of the shape that its own pixel covers.
+	/// The cells of <see cref="ShapeCount"/> shapes in table order, each <paramref name="width"/> by
+	/// <paramref name="height"/> bytes row by row. A cell whose size is a whole multiple of the table cell repeats each
+	/// pixel of the shape, so it loses nothing, and any other size averages the pixels of the shape that its own pixel
+	/// covers.
 	/// </returns>
 	internal static byte[] BuildTable(int width, int height)
 	{

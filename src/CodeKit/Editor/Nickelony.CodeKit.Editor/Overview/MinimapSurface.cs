@@ -100,12 +100,16 @@ public sealed class MinimapSurface
 	/// </summary>
 	public int LineStretch => _lineStretch;
 
-	/// <summary>Sets how many device pixels the element that shows the surface has for each device-independent pixel.</summary>
-	/// <param name="deviceScale">The factor, which is greater than zero and finite, such as <c>1.25</c> at 125 percent.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="deviceScale"/> is not a finite number above zero.</exception>
+	/// <summary>
+	/// Sets how many device pixels the element that shows the surface has for each device-independent pixel.
+	/// </summary>
+	/// <param name="deviceScale">The factor, a finite number above zero, such as <c>1.25</c> at 125 percent.</param>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="deviceScale"/> is not a finite number above zero.
+	/// </exception>
 	/// <remarks>
-	/// A change marks every line, because the pixels and the rows move, and discards the resampled shapes of the old scale.
-	/// The same value changes nothing.
+	/// A change marks every line, because the pixels and the rows move, and discards the resampled shapes of the old
+	/// scale. The same value changes nothing.
 	/// </remarks>
 	public void SetDeviceScale(double deviceScale)
 	{
@@ -157,10 +161,10 @@ public sealed class MinimapSurface
 	/// <summary>The zero-based index of the first line of the window.</summary>
 	public int FirstLineIndex { get; private set; }
 
-	/// <summary>Returns the line of the window whose slot holds a point, so a click on the minimap finds its line.</summary>
+	/// <summary>Returns the line of the window whose slot holds a point, so that a click finds its line.</summary>
 	/// <param name="y">
-	/// The distance from the top of the surface in device-independent pixels. A point above the surface is on the first line
-	/// and a point below it is on the last.
+	/// The distance from the top of the surface in device-independent pixels. A point above the surface is on the
+	/// first line and a point below it is on the last.
 	/// </param>
 	/// <returns>
 	/// The zero-based index of the window line, which shows the line <see cref="FirstLineIndex"/> plus the index times
@@ -238,13 +242,17 @@ public sealed class MinimapSurface
 	}
 
 	/// <summary>Returns the first pixel column of a character column of the minimap.</summary>
-	/// <param name="column">The zero-based character column, from zero to <see cref="MinimapOptions.MaxColumns"/>.</param>
-	/// <returns>The floor of the column times the cell width in device pixels; the span of a column ends where the next begins.</returns>
+	/// <param name="column">The zero-based column, from zero to <see cref="MinimapOptions.MaxColumns"/>.</param>
+	/// <returns>
+	/// The floor of the column times the cell width in device pixels; the span of a column ends where the next begins.
+	/// </returns>
 	internal int GetColumnLeft(int column) => Floor(column * _cellPixels);
 
 	/// <summary>Returns the first pixel row of the slot of a window line.</summary>
 	/// <param name="windowLineIndex">The zero-based window line, from zero to <see cref="WindowLineCount"/>.</param>
-	/// <returns>The floor of the slot index times the slot height in device pixels; a slot ends where the next begins.</returns>
+	/// <returns>
+	/// The floor of the slot index times the slot height in device pixels; a slot ends where the next begins.
+	/// </returns>
 	internal int GetRowTop(int windowLineIndex) => Floor(windowLineIndex * (double)_lineStretch * _linePixels);
 
 	/// <summary>Sets how many lines the window holds, and marks every line of the new window.</summary>
