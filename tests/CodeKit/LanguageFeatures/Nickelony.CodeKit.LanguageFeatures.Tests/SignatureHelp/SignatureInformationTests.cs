@@ -214,6 +214,66 @@ public sealed class SignatureInformationTests
 	}
 
 	[TestMethod]
+	public void GetParameterLabelRange_NamelessAssignmentLabel_KeepsBothParameters()
+	{
+		var signature = new SignatureInformation(
+			"x = 1, y = x",
+			parameters: [new ParameterInformation("x"), new ParameterInformation("y")]
+		);
+
+		Assert.AreEqual(new TextRange(0, 1), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(7, 1), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_NamelessTypedLabel_KeepsBothParameters()
+	{
+		var signature = new SignatureInformation(
+			"T value, T other",
+			parameters: [new ParameterInformation("T value"), new ParameterInformation("T other")]
+		);
+
+		Assert.AreEqual(new TextRange(0, 7), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(9, 7), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_NamelessTypeNameLabel_KeepsBothParameters()
+	{
+		var signature = new SignatureInformation(
+			"int x, int y",
+			parameters: [new ParameterInformation("int x"), new ParameterInformation("int y")]
+		);
+
+		Assert.AreEqual(new TextRange(0, 5), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(7, 5), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_NamelessAnnotatedLabel_KeepsBothParameters()
+	{
+		var signature = new SignatureInformation(
+			"a: int, b: a",
+			parameters: [new ParameterInformation("a: int"), new ParameterInformation("b: a")]
+		);
+
+		Assert.AreEqual(new TextRange(0, 6), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(8, 4), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_NamelessLabelWithSpaceBeforeComma_KeepsBothParameters()
+	{
+		var signature = new SignatureInformation(
+			"a , a",
+			parameters: [new ParameterInformation("a"), new ParameterInformation("a")]
+		);
+
+		Assert.AreEqual(new TextRange(0, 1), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(4, 1), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
 	public void GetParameterLabelRange_ForABlankLabel_ReturnsNull()
 	{
 		var signature = new SignatureInformation("f(a, b)", parameters: [new ParameterInformation(string.Empty), new ParameterInformation(" ")]);

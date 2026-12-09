@@ -77,12 +77,17 @@ and, when the provider resolved it from the protocol's label-offset form, an exa
 When the range is absent, the provider contract only guarantees that the label is a plain-text fragment of
 `SignatureInformation.Label`, so `GetParameterLabelRange` locates the label text inside the signature label by
 search, starting after the span of the previous parameter, and for the first parameter after the signature name
-(the run of letters, digits and underscores at the start of the label). A match counts only where it is not
+(the run of letters, digits and underscores at the start of the label, unless a comma, a semicolon or the end
+follows it). A match counts only where it is not
 glued to word characters, so `Slot` resolves to the argument and not to the `Slot` inside `AnimationSlot`; a
 label that starts or ends with punctuation (`...`, `[x]`) checks only its word sides. When no whole-word match
-exists, the search retries from the start of the label for the first parameter (a signature without a name) and
-then falls back to a plain ordinal search, so a label that resolved before still resolves. A plain label can
-repeat (`f(a, a)`) or appear earlier in the label, so the search is a fallback, not an exact position.
+exists, the search retries from the start of the label for every parameter until one is located, and then falls
+back to a plain ordinal search from the end of the previous parameter (or the label start), so a label that
+resolved before still resolves. The list is resolved twice, skipping the name and from the label start, and the
+skipping result is kept unless the other locates more parameters, so a label without a name (`x = 1, y = x`,
+`int x, int y`) keeps its parameters; a label that stays ambiguous (`a -> a -> a`) needs explicit
+`LabelRange` values. A plain label can repeat (`f(a, a)`) or appear earlier in the label, so the search is a
+fallback, not an exact position.
 
 When a label cannot be located (for example because the server omitted parameter text from the signature
 label, or because the provider left the label blank), `GetParameterLabelRange` returns `null`. Present the
