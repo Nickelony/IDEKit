@@ -519,7 +519,9 @@ public sealed partial class TreeListView : IDisposable
 
 		bool isTopLevelChanged = UpdateNesting(rows);
 
-		_rename?.Update(state: Controller.Edit, layout, offset: ScrollOffset);
+		double editRowInset = ResolveRowInset(ElementOfRow(Controller.Edit?.RowIndex ?? -1));
+
+		_rename?.Update(state: Controller.Edit, layout with { RowInset = editRowInset }, offset: ScrollOffset);
 
 		bool hadFilterFocus = _filter is { HasFocus: true };
 
@@ -781,13 +783,21 @@ public sealed partial class TreeListView : IDisposable
 		return isSame ? candidate : MovedRow;
 	}
 
-	private TreeListViewLayout CurrentLayout() =>
+	private TreeListViewLayout CurrentLayout(TreeListRowElement? row) =>
 		new(
 			RowHeight: RowHeight,
 			IndentWidth: IndentWidth,
 			Width: CanvasPart is null ? 0.0 : TreeListSeam.GetWidth(CanvasPart),
-			ExpanderWidth: _expanderWidth
+			ExpanderWidth: _expanderWidth,
+			RowInset: ResolveRowInset(row)
 		);
+
+	private TreeListRowElement? ElementOfRow(int rowIndex) => rowIndex < 0 ? null : _visuals.Find(visual => visual.RowIndex == rowIndex);
+
+	// The border of a row shifts its parts right, and a style can give one state of a row another border, so the places that line up with a label
+	// read the border of the row they work on. A row that is not realized takes the border of the first realized row, and the default without one.
+	private double ResolveRowInset(TreeListRowElement? row) =>
+		(row ?? _visuals.Find(visual => visual.RowIndex >= 0))?.BorderThickness.Left ?? TreeListRowElement.DefaultRowInset;
 
 	// The place of the chevron is as wide as the size that a key of the host sets, or else the font size of the list, and never less than 16, so a
 	// large size does not clip a large geometry and the hit area, the drop line and the rename box move with the place.
@@ -1094,7 +1104,7 @@ public sealed partial class TreeListView : IDisposable
 			ItemIndex: row,
 			fraction,
 			Offset: x,
-			SegmentIndex: visual?.GetSegmentAt(x, info, CurrentLayout()) ?? -1,
+			SegmentIndex: visual?.GetSegmentAt(x, info, CurrentLayout(visual)) ?? -1,
 			PointerLevel: level
 		);
 	}

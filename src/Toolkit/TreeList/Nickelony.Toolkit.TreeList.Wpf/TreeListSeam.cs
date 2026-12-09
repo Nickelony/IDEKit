@@ -88,6 +88,14 @@ internal static class TreeListSeam
 	internal static void SetMargin(Element element, double horizontal, double vertical) =>
 		element.Margin = new Thickness(left: horizontal, top: vertical, right: horizontal, bottom: vertical);
 
+	// The left margin of the label part, which keeps the label clear of the icon; the other sides stay as the template has them.
+	internal static void SetLeftMargin(Element element, double left)
+	{
+		Thickness margin = element.Margin;
+
+		element.Margin = new Thickness(left, margin.Top, margin.Right, margin.Bottom);
+	}
+
 	internal static void SetFocusable(Element element)
 	{
 		element.Focusable = true;
@@ -154,6 +162,35 @@ internal static class TreeListSeam
 	}
 
 	internal static void SelectRange(TextBox box, int start, int length) => box.Select(start, length);
+
+	// The distance from the left edge of the box to where its first character draws, which holds the border, the padding and any inset of the
+	// template of the host. The box is measured and arranged at the given width and its own height when no layout pass reached it yet, and the
+	// horizontal scroll of the text is taken out, so the answer does not depend on how far a long name has scrolled. The result is false while
+	// the box has no layout to read.
+	internal static bool TryGetTextInset(TextBox box, double width, out double inset)
+	{
+		inset = 0.0;
+
+		if (double.IsNaN(box.Height))
+			return false;
+
+		if (!box.IsArrangeValid || box.ActualWidth <= 0.0)
+		{
+			box.Measure(new Size(width, box.Height));
+			box.Arrange(new Rect(x: 0.0, y: 0.0, width, box.Height));
+
+			// The arrange put the box at the origin, so the canvas arranges it again, whether or not anything else changed.
+			(VisualTreeHelper.GetParent(box) as UIElement)?.InvalidateArrange();
+		}
+
+		Rect first = box.GetRectFromCharacterIndex(0);
+
+		if (first.IsEmpty || double.IsInfinity(first.Left) || double.IsNaN(first.Left))
+			return false;
+
+		inset = first.Left + box.HorizontalOffset;
+		return true;
+	}
 
 	// A key that an input method editor processed arrives as Key.ImeProcessed, so it maps to none here and the editor keeps it. The composition
 	// text is part of the text of the box while the user composes, so a composition event tells the view to hold the text back until it ends.
