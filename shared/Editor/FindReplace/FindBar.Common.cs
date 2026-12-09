@@ -51,14 +51,15 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// </item>
 /// <item>
 /// <description>
-/// While the bar is open, Enter and Shift+Enter in the query box select the next and the previous match,
-/// and Enter in the replace box replaces the current match. Enter on a focused button presses that button.
+/// While the bar is open, Enter in the query box selects the match in the direction that the split button shows, Shift+Enter always selects the
+/// previous match, and Enter in the replace box replaces the current match. Enter on a focused button presses that button.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// The main part of the split button repeats the last step. After Find Previous from the menu, Shift+Enter, Shift+F3 or <see cref="FindPrevious"/>
-/// it shows the previous icon, is named Find Previous and steps backward, until a step forward makes it find the next match again.
+/// The main part of the split button repeats the last step, and Enter in the query box does the same. After Find Previous from the menu,
+/// Shift+Enter, Shift+F3 or <see cref="FindPrevious"/> the button shows the previous icon, is named Find Previous, and the button and Enter
+/// step backward, until a step forward (Find Next from the menu, F3 or <see cref="FindNext"/>) makes them find the next match again.
 /// <see cref="StepsBackward"/> reports the direction, and a bar that opens starts forward.
 /// </description>
 /// </item>
@@ -659,8 +660,15 @@ public partial class FindBar
 	}
 
 	// The grip sits at the bottom left corner of a bar that hugs the right edge of the editor, so a drag to the left makes the bar wider.
-	// A drag past either bound stops at it, because the setter of the width refuses a negative value.
-	private void DragWidth(double horizontalChange) => RequestedWidth = Math.Clamp(ReadBarWidth() - horizontalChange, MinBarWidth, MaxBarWidth);
+	// A drag past either bound stops at it, because the setter of the width refuses a negative value. A bound that a theme gave as NaN or as a negative
+	// number counts as 0, so a bad key cannot let a drag through to the setter.
+	private void DragWidth(double horizontalChange)
+	{
+		double min = double.IsNaN(MinBarWidth) ? 0.0 : Math.Max(0.0, MinBarWidth);
+		double max = double.IsNaN(MaxBarWidth) ? min : Math.Max(min, MaxBarWidth);
+
+		RequestedWidth = Math.Clamp(ReadBarWidth() - horizontalChange, min, max);
+	}
 
 	private void RaiseResizeCompleted() => ResizeCompleted?.Invoke(this, EventArgs.Empty);
 
@@ -1920,7 +1928,8 @@ public partial class FindBar
 			}
 			else
 			{
-				RunFromInput(StepAsync(forward: !shift));
+				// Enter repeats the direction that the split button shows, and Shift+Enter always goes back.
+				RunFromInput(StepAsync(forward: !shift && !StepsBackward));
 			}
 
 			return true;

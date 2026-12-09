@@ -517,8 +517,14 @@ public sealed class FindBarWidgetLayoutTests
 
 		Assert.AreEqual(CenterXOf(button, bar), CenterXOf(icon, bar), 0.5, $"The glyph of {buttonName} is centered across the button.");
 		Assert.AreEqual(CenterYOf(button, bar), CenterYOf(icon, bar), 0.5, $"The glyph of {buttonName} is centered along the button.");
-		Assert.IsGreaterThanOrEqualTo(PositionIn(button, bar).X - 0.01, PositionIn(icon, bar).X, $"The glyph of {buttonName} is not cut on the left.");
-		Assert.IsLessThanOrEqualTo(RightOf(button, bar) + 0.01, RightOf(icon, bar), $"The glyph of {buttonName} is not cut on the right.");
+
+		// The glyph is whole when it lies in the content area of the button, which is the face less its ring and its padding.
+		var buttonControl = (ContentControl)button;
+		double slotLeft = PositionIn(button, bar).X + buttonControl.BorderThickness.Left + buttonControl.Padding.Left;
+		double slotRight = RightOf(button, bar) - buttonControl.BorderThickness.Right - buttonControl.Padding.Right;
+
+		Assert.IsGreaterThanOrEqualTo(slotLeft - 0.01, PositionIn(icon, bar).X, $"The glyph of {buttonName} is not cut on the left.");
+		Assert.IsLessThanOrEqualTo(slotRight + 0.01, RightOf(icon, bar), $"The glyph of {buttonName} is not cut on the right.");
 
 		return inset;
 	}
@@ -600,6 +606,35 @@ public sealed class FindBarWidgetLayoutTests
 		}
 	}
 
+	[TestMethod]
+	public void Boxes_WithTheReplaceRowShown_EndAtTheSameEdge()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			Settle();
+
+			AssertTheBoxesEndAtTheSameEdge(bar);
+
+			// A narrower row of buttons or a wider bar moves both edges together.
+			bar.RequestedWidth = 640.0;
+			Settle();
+
+			AssertTheBoxesEndAtTheSameEdge(bar);
+		}
+	}
+
+	private static void AssertTheBoxesEndAtTheSameEdge(FindBar bar)
+	{
+		Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+		Border replaceFrame = FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName));
+
+		Assert.AreEqual(RightOf(findFrame, bar), RightOf(replaceFrame, bar), 0.5, "The two boxes end at one edge.");
+		Assert.AreEqual(RightOf(PartOf(bar, FindBar.ClosePartName), bar), RightOf(PartOf(bar, FindBar.ReplaceAllPartName), bar), 0.5, "Replace All sits under Close.");
+	}
+
 #if !AVALONIA
 	// The metrics that a host brings with the styles of its own library: a taller button with a minimum width and a padding, a box that draws its own chrome
 	// and has a padding, and a taller list.
@@ -632,8 +667,10 @@ public sealed class FindBarWidgetLayoutTests
 			<Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="TextBox">
 				<Setter Property="Height" Value="28" />
 				<Setter Property="MinHeight" Value="28" />
+				<Setter Property="Margin" Value="2" />
 				<Setter Property="Padding" Value="3" />
 				<Setter Property="BorderThickness" Value="1" />
+				<Setter Property="FocusVisualStyle" Value="{DynamicResource {x:Static SystemParameters.FocusVisualStyleKey}}" />
 				<Setter Property="Template">
 					<Setter.Value>
 						<ControlTemplate TargetType="TextBox">
@@ -712,6 +749,49 @@ public sealed class FindBarWidgetLayoutTests
 			_ = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ClearFindPartName, findFrame);
 
 			Assert.AreEqual(findInset, replaceInset, 0.01);
+		}
+	}
+
+	[TestMethod]
+	public void Boxes_AHostThatMapsTheStyles_DrawNoFocusVisualOfTheirOwn_AndEndAtTheSameEdge_AtTwoScales()
+	{
+		FindBar bar = ShowWithHostStyles(out HostWindow window);
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			Settle();
+
+			foreach (string name in new[] { FindBar.FindInputPartName, FindBar.ReplaceInputPartName })
+				Assert.IsNull(PartOf(bar, name).FocusVisualStyle, $"{name} leaves the focus cue to its frame.");
+
+			foreach (double scale in new[] { 1.0, 1.5 })
+			{
+				VisualTreeHelper.SetRootDpi(window, new DpiScale(scale, scale));
+				window.UpdateLayout();
+				Settle();
+
+				AssertTheBoxesEndAtTheSameEdge(bar);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void SplitHalves_AHostThatMapsTheStyles_HaveNoRingOfTheirOwn()
+	{
+		FindBar bar = ShowWithHostStyles(out HostWindow window);
+
+		using (window)
+		{
+			foreach (string name in new[] { FindBar.NextPartName, FindBar.NextMenuPartName })
+			{
+				Control half = PartOf(bar, name);
+				Border chrome = TestHost.FindVisualDescendants<Border>(half).First();
+
+				Assert.AreEqual(0.0, chrome.BorderThickness.Left + chrome.BorderThickness.Top + chrome.BorderThickness.Right + chrome.BorderThickness.Bottom, name);
+				Assert.AreEqual(half.ActualWidth, chrome.ActualWidth, 0.01, name);
+				Assert.AreEqual(half.ActualHeight, chrome.ActualHeight, 0.01, name);
+			}
 		}
 	}
 

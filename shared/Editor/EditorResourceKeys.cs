@@ -489,7 +489,7 @@ public static class EditorResourceKeys
 	/// </summary>
 	/// <remarks>
 	/// The default style is flat and square. A host that has a button style of its own for the toolbars of its application maps this key to it, so the bar looks like
-	/// the rest of the application and never draws a rounded corner of its own. The template of the bar sets the size, the margin and the padding of each part, so
+	/// the rest of the application and never draws a rounded corner of its own. The template of the bar sets the size and the margin of each part and the padding of each button and box, so
 	/// the height, the minimum width and the padding of a mapped style change the look of a button and never the layout of a row. The same holds for the styles of
 	/// the other keys of the bar that name a part.
 	/// </remarks>

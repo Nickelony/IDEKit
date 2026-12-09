@@ -304,9 +304,8 @@ public sealed class FindBarSplitButtonTests
 		}
 	}
 
-#if AVALONIA
 	[TestMethod]
-	public void Arrow_FollowsShiftEnterAndEnterInTheQueryBox()
+	public void Enter_InTheQueryBox_StepsInTheDirectionOfTheArrow_AndF3GoesForward()
 	{
 		(FindBar bar, _, HostWindow window) = Show();
 
@@ -314,20 +313,112 @@ public sealed class FindBarSplitButtonTests
 		{
 			Control box = PartOf(bar, FindBar.FindInputPartName);
 
+			ChooseFromMenu(bar, index: 1);
+
+			int before = bar.Controller.CurrentIndex;
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.Enter));
+			Settle();
+
+			Assert.AreEqual((before + 2) % 3, bar.Controller.CurrentIndex, "Enter repeats Find Previous while the arrow shows it.");
+			AssertArrowStepsBackward(bar);
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.F3));
+			Settle();
+
+			Assert.AreEqual(before, bar.Controller.CurrentIndex, "F3 always finds the next match.");
+			AssertArrowStepsForward(bar);
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.Enter));
+			Settle();
+
+			Assert.AreEqual((before + 1) % 3, bar.Controller.CurrentIndex, "Enter finds the next match again once the arrow shows it.");
+			AssertArrowStepsForward(bar);
+		}
+	}
+
+#if AVALONIA
+	[TestMethod]
+	public void Shift_WithEnterAndF3_AlwaysStepsBackward_AndSetsTheArrow()
+	{
+		(FindBar bar, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Control box = PartOf(bar, FindBar.FindInputPartName);
+			int before = bar.Controller.CurrentIndex;
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.Enter, KeyModifiers.Shift));
+			Settle();
+
+			Assert.AreEqual((before + 2) % 3, bar.Controller.CurrentIndex);
+			AssertArrowStepsBackward(bar);
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.Enter, KeyModifiers.Shift));
+			Settle();
+
+			Assert.AreEqual((before + 1) % 3, bar.Controller.CurrentIndex, "Shift+Enter goes back whatever the arrow shows.");
+			AssertArrowStepsBackward(bar);
+
+			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.F3));
+			Settle();
+
+			AssertArrowStepsForward(bar);
+
 			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.Enter, KeyModifiers.Shift));
 			Settle();
 
 			AssertArrowStepsBackward(bar);
 
-			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.Enter));
-			Settle();
-
-			AssertArrowStepsForward(bar);
-
 			Assert.IsTrue(TestKeyEvents.RaiseKeyDown(box, Key.F3, KeyModifiers.Shift));
 			Settle();
 
 			AssertArrowStepsBackward(bar);
+		}
+	}
+#endif
+
+	[TestMethod]
+	public void SplitHalves_HaveNoRingOfTheirOwn_SoAHoverFillsThemUpToTheFrameAndTheDivider()
+	{
+		(FindBar bar, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			foreach (string name in new[] { FindBar.NextPartName, FindBar.NextMenuPartName })
+			{
+				Control half = PartOf(bar, name);
+				Border chrome = DescendantsOf<Border>(half).First();
+
+				Assert.AreEqual(0.0, chrome.BorderThickness.Left + chrome.BorderThickness.Top + chrome.BorderThickness.Right + chrome.BorderThickness.Bottom, name);
+				Assert.AreEqual(WidthOf(half), WidthOf(chrome), 0.01, name);
+				Assert.AreEqual(HeightOf(half), HeightOf(chrome), 0.01, name);
+			}
+		}
+	}
+
+#if !AVALONIA
+	[TestMethod]
+	public void KeyboardFocus_OfTheMainPartOfTheSplitButton_ColorsTheSharedFrame()
+	{
+		(FindBar bar, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Control next = PartOf(bar, FindBar.NextPartName);
+			Border frame = FrameOf(next);
+			Color rest = ((SolidColorBrush)frame.BorderBrush).Color;
+
+			FindBar.SetShowsFocusBorder(next, true);
+			Settle();
+
+			Assert.AreEqual(((SolidColorBrush)bar.FindResource(EditorResourceKeys.FindBarButtonBorderBrushFocused)).Color, ((SolidColorBrush)frame.BorderBrush).Color);
+			Assert.IsNull(next.FocusVisualStyle, "The frame is the focus cue, so the half draws none.");
+
+			FindBar.SetShowsFocusBorder(next, false);
+			Settle();
+
+			Assert.AreEqual(rest, ((SolidColorBrush)frame.BorderBrush).Color);
 		}
 	}
 #endif
