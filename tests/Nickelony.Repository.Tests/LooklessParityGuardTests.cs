@@ -836,6 +836,10 @@ public sealed partial class LooklessParityGuardTests
 
 		foreach (XElement trigger in triggers)
 		{
+			// A trigger on a named part reads the state of that part, not of the themed control, so its parity is the part's own.
+			if (trigger.Attribute("SourceName") is not null)
+				continue;
+
 			string? property = (string?)trigger.Attribute("Property");
 			string? value = (string?)trigger.Attribute("Value");
 
