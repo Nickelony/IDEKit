@@ -107,10 +107,17 @@ public sealed class SignatureInformation
 	/// <see cref="Label"/> or not a word character, and the character after it is the end or not a word character.
 	/// A label whose own first or last character is not a word character (<c>...</c>, <c>[x]</c>) checks only the
 	/// sides that are word characters. When no whole-word match exists after the start, the search retries from the
-	/// start of <see cref="Label"/> for the first parameter that has no located predecessor, so a label without a name
-	/// still resolves at offset zero, and then falls back to a plain ordinal search from the same start, so a label
-	/// that resolved before still resolves. The search is a fallback and not an exact position, so a host that
-	/// cannot rely on it shows the signature without a highlight when the result is <see langword="null"/>.
+	/// start of <see cref="Label"/> for every parameter until one is located, so a label without a name still
+	/// resolves at offset zero, and then falls back to a plain ordinal search from the floor (offset zero, or the end
+	/// of the previous parameter's span), so a label that resolved before still resolves.
+	/// </para>
+	/// <para>
+	/// The whole parameter list is resolved twice, once skipping the name and once from offset zero, and the
+	/// skipping result is kept unless the other locates more parameters, so a label without a name
+	/// (<c>x = 1, y = x</c>, <c>int x, int y</c>) does not lose parameters. A label that stays ambiguous
+	/// (<c>a -> a -> a</c>) needs explicit <see cref="ParameterInformation.LabelRange"/> values. The search is a
+	/// fallback and not an exact position, so a host that cannot rely on it shows the signature without a highlight
+	/// when the result is <see langword="null"/>.
 	/// </para>
 	/// </remarks>
 	public TextRange? GetParameterLabelRange(int parameterIndex)
@@ -118,20 +125,39 @@ public sealed class SignatureInformation
 		ArgumentOutOfRangeException.ThrowIfNegative(parameterIndex);
 		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(parameterIndex, Parameters.Count);
 
+		int nameEnd = GetNameEnd();
+		TextRange? skipping = ResolveParameters(nameEnd, parameterIndex, out int skippingCount);
+
+		if (nameEnd == 0)
+			return skipping;
+
+		TextRange? fromStart = ResolveParameters(0, parameterIndex, out int fromStartCount);
+
+		return fromStartCount > skippingCount ? fromStart : skipping;
+	}
+
+	// Resolves every parameter in order and returns the range of the one at the index; the count is the number located.
+	private TextRange? ResolveParameters(int start, int parameterIndex, out int locatedCount)
+	{
 		int floor = 0;
-		int searchStart = GetNameEnd();
+		int searchStart = start;
 
 		TextRange? range = null;
+		locatedCount = 0;
 
-		for (int i = 0; i <= parameterIndex; i++)
+		for (int i = 0; i < Parameters.Count; i++)
 		{
-			range = LocateParameterLabel(Parameters[i], searchStart, floor);
+			TextRange? located = LocateParameterLabel(Parameters[i], searchStart, floor);
 
-			if (range is { } located)
+			if (located is { } value)
 			{
-				floor = located.EndOffset;
+				floor = value.EndOffset;
 				searchStart = floor;
+				locatedCount++;
 			}
+
+			if (i == parameterIndex)
+				range = located;
 		}
 
 		return range;
