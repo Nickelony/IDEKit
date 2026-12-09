@@ -443,6 +443,39 @@ public sealed class MinimapSurfaceTests
 	}
 
 	[TestMethod]
+	public void Render_AtCellsNarrowerThanAPixel_KeepsTheCharacterThatSharesItsPixelWithWhiteSpace()
+	{
+		foreach (double deviceScale in s_deviceScales)
+		{
+			string situation = Describe(0.5, deviceScale);
+			MinimapSurface surface = Create(1, new MinimapOptions { Scale = 0.5, MaxColumns = 60 }, deviceScale);
+
+			// A third of the columns are spaces, which paint nothing, so a space that follows a character in its pixel never erases it.
+			string text = string.Concat(Enumerable.Range(0, 60).Select(index => index % 3 == 2 ? ' ' : 'x'));
+
+			RenderText(surface, text, colors: null);
+
+			bool[] expected = new bool[surface.Width];
+
+			for (int column = 0; column < 60; column++)
+			{
+				if (text[column] == ' ')
+					continue;
+
+				int left = surface.GetColumnLeft(column);
+
+				for (int x = left; x < Math.Min(Math.Max(surface.GetColumnLeft(column + 1), left + 1), surface.Width); x++)
+					expected[x] = true;
+			}
+
+			for (int x = 0; x < surface.Width; x++)
+				Assert.AreEqual(expected[x], Pixel(surface, x, 0) != 0u, $"{situation}: pixel column {x}.");
+
+			Assert.IsGreaterThan(surface.Width / 2, expected.Count(painted => painted), $"{situation}: most pixel columns hold a character.");
+		}
+	}
+
+	[TestMethod]
 	public void Render_AtFractionalLines_TilesTheRowsAndKeepsTheGapOfOneDevicePixel()
 	{
 		foreach (double scale in s_scales)
