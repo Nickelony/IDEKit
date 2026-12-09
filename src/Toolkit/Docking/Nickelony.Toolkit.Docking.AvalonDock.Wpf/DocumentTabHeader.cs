@@ -266,7 +266,8 @@ internal static class DocumentTabHeader
 	}
 
 	// A condition on a property of the document is a binding to the data of the header, one on the tab is a binding to the tab, and one on the slot reads the
-	// slot.
+	// slot, which is the nearest Grid above a part. The parts must stay direct children of the slot, and no Grid may come between them and it; a test holds
+	// this.
 	private static Binding Document(DependencyProperty property) => new() { Path = new PropertyPath(property) };
 
 	private static Binding SlotHover()

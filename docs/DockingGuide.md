@@ -248,11 +248,10 @@ window.Content = dock.Root;
   take no focus. A button that does not show keeps its place in the tree with no opacity and no hit area, so UI
   Automation can still invoke the close button or the pin of a tab that shows the dot. The dot is drawn in the
   foreground of the state of the tab, so it has the contrast of the title against the background of that state. The
-  header item of a tab is the adapter's own, so
-  the theme of the library pads, sizes and moves nothing in it, and the title stays at one pixel in every theme.
-  The item covers the whole tab, its padding included, so the middle click, the menu and the drag work over all of
-  it. The close button is the adapter's, with an explicit style like the pin: it runs the close command of the
-  library, which goes through the closer, its tooltip and accessible name are
+  header item of a tab is the adapter's own, so the theme of the library pads, sizes and moves nothing in it, and the
+  title stays at one pixel in every theme. The item covers the whole tab, its padding included, so the middle click, the
+  menu and the drag work over all of it. The close button is the adapter's, with an explicit style like the pin: it runs
+  the close command of the library, which goes through the closer, its tooltip and accessible name are
   `EditorAvalonDockPresenterOptions.CloseLabel` (default the "Close" that AvalonDock localizes, `null` for none),
   and its glyph is the geometry of `EditorAvalonDockPresenterTabCloseGeometry`, an X by default. The close button
   and the pin take their hover and pressed backgrounds from `EditorAvalonDockPresenterTabCloseBackgroundHover`

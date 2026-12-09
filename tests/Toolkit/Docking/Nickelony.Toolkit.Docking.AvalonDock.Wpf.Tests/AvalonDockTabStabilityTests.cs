@@ -231,6 +231,34 @@ public sealed class AvalonDockTabStabilityTests
 		Assert.AreEqual(isSelected, TabOf(scene, "b").IsSelected);
 		Assert.AreEqual(expected, ShownIn(scene, "b"));
 		Assert.AreEqual(expected is SlotContent.None ? 0 : 1, ShownCount(scene, "b"), "One part of the slot shows at a time.");
+
+		AssertPartsTakeNoPointerUnlessShown(scene, "b");
+	}
+
+	[TestMethod]
+	public async Task ThePartsOfTheSlot_AreDirectChildrenOfTheSlot_WhichIsTheNearestGridThatTheirStylesBindTo()
+	{
+		await using AvalonDockTestHost scene = OpenTabs();
+
+		FrameworkElement slot = PartOf<FrameworkElement>(scene, "a", DocumentTabHeader.SlotName);
+
+		foreach (string id in new[] { DocumentTabHeader.DotName, DocumentTabHeader.CloseName, DocumentTabHeader.PinName })
+		{
+			FrameworkElement part = PartOf<FrameworkElement>(scene, "a", id);
+
+			Assert.AreSame(slot, VisualTreeHelper.GetParent(part), id + " is a direct child of the slot.");
+
+			// The styles of the parts bind to the nearest Grid above them, which must be the slot.
+			DependencyObject? grid = part;
+
+			do
+			{
+				grid = VisualTreeHelper.GetParent(grid);
+			}
+			while (grid is not null and not Grid);
+
+			Assert.AreSame(slot, grid, "The nearest Grid above " + id + " is the slot.");
+		}
 	}
 
 	[TestMethod]
@@ -368,6 +396,7 @@ public sealed class AvalonDockTabStabilityTests
 
 			TabItem tab = TabOf(scene, name);
 			var dot = PartOf<Ellipse>(scene, name, DocumentTabHeader.DotName);
+
 			var background = (Border)tab.Template.FindName("Bd", tab);
 
 			Assert.IsTrue(IsShown(dot), "The dot shows in the state " + state + " of " + name + ".");
@@ -716,6 +745,7 @@ public sealed class AvalonDockTabStabilityTests
 				case "slot hover":
 					// The pointer over the slot is over the tab as well.
 					SetHover(TabOf(scene, name), isHovered: true);
+
 					SetHover(PartOf<FrameworkElement>(scene, name, DocumentTabHeader.SlotName), isHovered: true);
 					continue;
 
@@ -755,6 +785,20 @@ public sealed class AvalonDockTabStabilityTests
 		return IsShown(CloseOf(scene, name)) ? SlotContent.Close : SlotContent.None;
 	}
 
+	// A button that does not show takes no pointer, so it cannot swallow the click that belongs to the slot; a button that shows is fully opaque.
+	private static void AssertPartsTakeNoPointerUnlessShown(AvalonDockTestHost scene, string name)
+	{
+		foreach (string id in new[] { DocumentTabHeader.CloseName, DocumentTabHeader.PinName })
+		{
+			var button = PartOf<Button>(scene, name, id);
+
+			if (IsShown(button))
+				Assert.AreEqual(1.0, button.Opacity, id + " is opaque while it shows.");
+			else
+				Assert.IsTrue(!button.IsHitTestVisible || button.Visibility != Visibility.Visible, id + " takes no pointer while it does not show.");
+		}
+	}
+
 	private static int ShownCount(AvalonDockTestHost scene, string name)
 	{
 		string[] ids = [DocumentTabHeader.PinName, DocumentTabHeader.DotName, DocumentTabHeader.CloseName];
@@ -762,10 +806,9 @@ public sealed class AvalonDockTabStabilityTests
 	}
 
 	// A button of the slot that does not show keeps its visibility and loses its opacity and its hit area; the dot has no hit area at all.
-	private static bool IsShown(FrameworkElement element)
-	{
-		return element.IsVisible && element.ActualWidth > 0 && (element is not Button || (element.Opacity > 0 && element.IsHitTestVisible));
-	}
+	private static bool IsShown(FrameworkElement part) => part.IsVisible && part.ActualWidth > 0 && (part is not Button || TakesPointer(part));
+
+	private static bool TakesPointer(UIElement element) => element.Opacity > 0 && element.IsHitTestVisible;
 
 	// The contrast ratio of WCAG 2.2 between two opaque colors.
 	private static double ContrastRatio(Color first, Color second)
