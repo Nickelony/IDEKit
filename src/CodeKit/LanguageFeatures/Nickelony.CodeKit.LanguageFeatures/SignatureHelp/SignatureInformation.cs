@@ -87,48 +87,110 @@ public sealed class SignatureInformation
 	/// <param name="parameterIndex">The zero-based index of the parameter in <see cref="Parameters"/>.</param>
 	/// <returns>
 	/// The <see cref="ParameterInformation.LabelRange"/> of the parameter when it has one; otherwise, the first
-	/// occurrence of its label text at or after the end of the previous parameter's span; or <see langword="null"/>
-	/// when the label is blank or the text is not found.
+	/// whole-word occurrence of its label text at or after the end of the previous parameter's span (see the
+	/// remarks); or <see langword="null"/> when the label is blank or the text is not found.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="parameterIndex"/> is negative or not less than the number of <see cref="Parameters"/>.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// The search matches the label text ordinally. It starts after the span of the previous parameter, which is
 	/// located the same way, so a label that repeats (<c>f(a, a)</c>) resolves to the occurrence of its own
 	/// parameter. A previous parameter that cannot be located leaves the start of the search where it was. The
-	/// search is a fallback and not an exact position, so a host that cannot rely on it shows the signature without a
-	/// highlight when the result is <see langword="null"/>.
+	/// search starts after the signature name, the run of letters, digits and underscores at the start of
+	/// <see cref="Label"/> unless a comma, a semicolon or the end follows it, so a parameter whose text also occurs in
+	/// the name (<c>Slot</c> in <c>AnimationSlot</c>) resolves to its own occurrence.
+	/// </para>
+	/// <para>
+	/// A match counts only where it is not glued to word characters: the character before it is the start of
+	/// <see cref="Label"/> or not a word character, and the character after it is the end or not a word character.
+	/// A label whose own first or last character is not a word character (<c>...</c>, <c>[x]</c>) checks only the
+	/// sides that are word characters. When no whole-word match exists after the start, the search retries from the
+	/// start of <see cref="Label"/> for the first parameter that has no located predecessor, so a label without a name
+	/// still resolves at offset zero, and then falls back to a plain ordinal search from the same start, so a label
+	/// that resolved before still resolves. The search is a fallback and not an exact position, so a host that
+	/// cannot rely on it shows the signature without a highlight when the result is <see langword="null"/>.
+	/// </para>
 	/// </remarks>
 	public TextRange? GetParameterLabelRange(int parameterIndex)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegative(parameterIndex);
 		ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(parameterIndex, Parameters.Count);
 
-		int searchStart = 0;
+		int floor = 0;
+		int searchStart = GetNameEnd();
+
 		TextRange? range = null;
 
 		for (int i = 0; i <= parameterIndex; i++)
 		{
-			range = LocateParameterLabel(Parameters[i], searchStart);
+			range = LocateParameterLabel(Parameters[i], searchStart, floor);
 
 			if (range is { } located)
-				searchStart = located.EndOffset;
+			{
+				floor = located.EndOffset;
+				searchStart = floor;
+			}
 		}
 
 		return range;
 	}
 
-	private TextRange? LocateParameterLabel(ParameterInformation parameter, int searchStart)
+	// A leading word followed by a list separator or by nothing is the first parameter of a label without a name, not a name.
+	private int GetNameEnd()
+	{
+		int end = 0;
+
+		while (end < Label.Length && IsWordCharacter(Label[end]))
+			end++;
+
+		return end == Label.Length || Label[end] is ',' or ';' ? 0 : end;
+	}
+
+	private static bool IsWordCharacter(char value) => char.IsLetterOrDigit(value) || value == '_';
+
+	private TextRange? LocateParameterLabel(ParameterInformation parameter, int searchStart, int floor)
 	{
 		if (parameter.LabelRange is { } labelRange)
 			return labelRange;
 
-		if (string.IsNullOrWhiteSpace(parameter.Label) || searchStart > Label.Length)
+		string text = parameter.Label;
+
+		if (string.IsNullOrWhiteSpace(text) || searchStart > Label.Length)
 			return null;
 
-		int index = Label.IndexOf(parameter.Label, searchStart, StringComparison.Ordinal);
+		int index = IndexOfWholeWord(text, searchStart);
 
-		return index < 0 ? null : new TextRange(index, parameter.Label.Length);
+		if (index < 0 && floor < searchStart)
+			index = IndexOfWholeWord(text, floor);
+
+		if (index < 0)
+			index = Label.IndexOf(text, floor, StringComparison.Ordinal);
+
+		return index < 0 ? null : new TextRange(index, text.Length);
+	}
+
+	private int IndexOfWholeWord(string text, int start)
+	{
+		bool checkBefore = IsWordCharacter(text[0]);
+		bool checkAfter = IsWordCharacter(text[^1]);
+
+		int index = Label.IndexOf(text, start, StringComparison.Ordinal);
+
+		while (index >= 0)
+		{
+			int end = index + text.Length;
+
+			bool glued = (checkBefore && index > 0 && IsWordCharacter(Label[index - 1]))
+				|| (checkAfter && end < Label.Length && IsWordCharacter(Label[end]));
+
+			if (!glued)
+				return index;
+
+			index = Label.IndexOf(text, index + 1, StringComparison.Ordinal);
+		}
+
+		return -1;
 	}
 }

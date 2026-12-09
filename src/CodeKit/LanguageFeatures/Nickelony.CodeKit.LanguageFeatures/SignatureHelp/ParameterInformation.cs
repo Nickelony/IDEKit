@@ -49,7 +49,7 @@ public sealed class ParameterInformation
 	/// <remarks>
 	/// When the range is present a host highlights the active parameter by this offset range.
 	/// When it is absent, the label is a literal fragment of the signature label, which
-	/// <see cref="SignatureInformation.GetParameterLabelRange"/> locates by search; see the
+	/// <see cref="SignatureInformation.GetParameterLabelRange"/> locates by a whole-word search; see the
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorBindingPatternsGuide.md#66-signature-parameter-highlight">editor-binding patterns guide</see>.
 	/// </remarks>
 	public TextRange? LabelRange { get; }
