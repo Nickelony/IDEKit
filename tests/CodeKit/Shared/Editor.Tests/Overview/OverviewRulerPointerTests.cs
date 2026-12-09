@@ -100,7 +100,21 @@ public sealed class OverviewRulerPointerTests
 #endif
 	}
 
+	[TestMethod]
+	public void Minimap_PaintsAtTheDeviceScaleOfItsElement()
+	{
+		(OverviewRuler ruler, HostWindow window) = Show();
+		using HostWindow _ = window;
+
+		ruler.BuildFrame(RulerHeight);
+
+		Assert.AreEqual(DeviceScaleOf(ruler), ruler.Surface.DeviceScale, "The binding reads the scale of the element that shows the minimap.");
+		Assert.AreEqual((int)Math.Round(MinimapOptions.Default.Width * DeviceScaleOf(ruler), MidpointRounding.AwayFromZero), ruler.Surface.Width);
+	}
+
 #if AVALONIA
+	private static double DeviceScaleOf(OverviewRuler ruler) => TopLevel.GetTopLevel(ruler)?.RenderScaling ?? 1.0;
+
 	private static void MovePointerOver(OverviewRuler ruler, Point point) =>
 		ruler.RaiseEvent(CreatePointerEvent(InputElement.PointerMovedEvent, ruler, point));
 
@@ -124,6 +138,8 @@ public sealed class OverviewRulerPointerTests
 		);
 	}
 #else
+	private static double DeviceScaleOf(OverviewRuler ruler) => VisualTreeHelper.GetDpi(ruler).DpiScaleX;
+
 	private static void MovePointerOver(OverviewRuler ruler, Point point)
 	{
 		using (TestCursor.MoveOver(ruler, point))

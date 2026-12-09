@@ -107,6 +107,9 @@ public partial class OverviewRuler
 	// The fewest minimap pixels worth painting; a narrower share hides the minimap.
 	private const int MinMinimapWidth = 24;
 
+	// How far under a whole number of lines a quotient of heights may fall and still count as that number.
+	private const double FitTolerance = 1e-9;
+
 	private static readonly Brush s_fallbackBackground = new ArgbColor(A: 0x20, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 	private static readonly Brush s_fallbackViewportBrush = new ArgbColor(A: 0x38, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 	private static readonly Brush s_fallbackErrorBrush = new ArgbColor(A: 0xFF, R: 0xDC, G: 0x4C, B: 0x3C).ToBrush();
@@ -147,7 +150,7 @@ public partial class OverviewRuler
 	private FindController? _findController;
 	private IReadOnlyList<DiagnosticSpan> _diagnostics = [];
 	private bool _isMinimapShown;
-	private int _minimapWidth = MinimapOptions.Default.MaxColumns * MinimapOptions.Default.CellWidth;
+	private double _minimapWidth = MinimapOptions.Default.Width;
 	private TextDocument? _document;
 	private int _lastLineCount;
 
@@ -627,7 +630,10 @@ public partial class OverviewRuler
 	/// <summary>The width the ruler takes: the strip, and the minimap in front of it when it shows.</summary>
 	private double ContentWidth => StripWidth + (MinimapVisible ? _minimapWidth : 0);
 
-	/// <summary>Returns how many pixels of width the minimap takes in a host, which the editor and the ruler fill together.</summary>
+	/// <summary>
+	/// Returns how many device-independent pixels of width the minimap takes in a host, which the editor and the ruler
+	/// fill together.
+	/// </summary>
 	/// <param name="hostWidth">
 	/// The width the editor and the ruler take together; zero or less when not yet laid out.
 	/// </param>
@@ -637,25 +643,25 @@ public partial class OverviewRuler
 	/// <paramref name="maxWidth"/> when the host has no width yet or is wide, a smaller width in a narrow host,
 	/// and zero when the host leaves too few pixels to paint and <paramref name="visibility"/> lets the minimap hide.
 	/// </returns>
-	internal static int GetMinimapWidth(double hostWidth, int maxWidth, MinimapVisibilityMode visibility = MinimapVisibilityMode.Automatic)
+	internal static double GetMinimapWidth(double hostWidth, double maxWidth, MinimapVisibilityMode visibility = MinimapVisibilityMode.Automatic)
 	{
 		if (!double.IsFinite(hostWidth) || hostWidth <= 0.0)
 			return maxWidth;
 
 		int room = (int)(hostWidth * MaxMinimapShare) - (int)StripWidth;
-		int width = Math.Min(maxWidth, room);
-		int fewest = Math.Min(MinMinimapWidth, maxWidth);
+		double width = Math.Min(maxWidth, room);
+		double fewest = Math.Min(MinMinimapWidth, maxWidth);
 
 		if (width >= fewest)
 			return width;
 
 		// A minimap that stays takes the fewest pixels, and never more than the host leaves beside the strip.
-		return visibility is MinimapVisibilityMode.Always ? Math.Max(1, Math.Min(fewest, (int)hostWidth - (int)StripWidth)) : 0;
+		return visibility is MinimapVisibilityMode.Always ? Math.Max(1.0, Math.Min(fewest, (int)hostWidth - (int)StripWidth)) : 0.0;
 	}
 
 	private void UpdateMinimapWidth()
 	{
-		int width = GetMinimapWidth(HostWidth, _minimapOptions.MaxColumns * _minimapOptions.CellWidth, _minimapOptions.Visibility);
+		double width = GetMinimapWidth(HostWidth, _minimapOptions.Width, _minimapOptions.Visibility);
 
 		if (width == _minimapWidth)
 			return;
@@ -829,8 +835,10 @@ public partial class OverviewRuler
 	/// <summary>Returns the geometry of the minimap for a ruler height and a document, which the size mode of its options decides.</summary>
 	private MinimapRowPlan GetMinimapRowPlan(double height, int lineCount)
 	{
-		int pitch = _minimapOptions.LinePitch;
-		int fitting = Math.Max(0, (int)(height / pitch));
+		double pitch = _minimapOptions.LinePitch;
+
+		// A whole number of lines fits the height, and a quotient that falls a hair under it still counts.
+		int fitting = Math.Max(0, (int)((height / pitch) + FitTolerance));
 
 		int step = 1;
 		int stretch = 1;
@@ -851,7 +859,7 @@ public partial class OverviewRuler
 			}
 		}
 
-		double rowsPerLine = (double)pitch * stretch / step;
+		double rowsPerLine = pitch * stretch / step;
 
 		return new MinimapRowPlan(step, stretch, windowLineCount, rowsPerLine, ContentHeight: Math.Min(lineCount, (long)windowLineCount * step) * rowsPerLine);
 	}
@@ -871,6 +879,8 @@ public partial class OverviewRuler
 		double scrollRange = documentHeight - viewportHeight;
 		double scrollFraction = scrollRange > 0.0 ? scrollOffset / scrollRange : 0.0;
 
+		// The pixels follow the device scale of the element, which the surface repaints for when it changes.
+		_surface.SetDeviceScale(DeviceScale);
 		_surface.SetLayout(plan.LineStep, plan.LineStretch);
 		_surface.Resize(plan.WindowLineCount);
 
@@ -1112,7 +1122,7 @@ public partial class OverviewRuler
 			return Math.Clamp((y - _dragGrabOffset.Value) / travel, 0.0, 1.0) * scrollRange;
 		}
 
-		int lineIndex = Math.Clamp(_surface.FirstLineIndex + (int)(y / plan.RowsPerLine), 0, document.LineCount - 1);
+		int lineIndex = Math.Clamp(_surface.FirstLineIndex + (_surface.GetWindowLineIndexAt(y) * _surface.LineStep), 0, document.LineCount - 1);
 
 		// A press that only reveals a line starts no drag; a document that fits the minimap has nothing to drag.
 		_isRevealOnly = _minimapOptions.Size is MinimapSizeMode.Proportional;
@@ -1154,4 +1164,7 @@ public partial class OverviewRuler
 
 	/// <summary>Whether a minimap drag is under way, so the slider keeps its place under the pointer and shows.</summary>
 	internal bool IsDragging => _dragGrabOffset is not null;
+
+	/// <summary>The surface that the minimap paints into, which a test reads for its scale and its pixels.</summary>
+	internal MinimapSurface Surface => _surface;
 }
