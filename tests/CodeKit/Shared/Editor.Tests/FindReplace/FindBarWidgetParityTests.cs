@@ -398,18 +398,6 @@ public sealed class FindBarWidgetParityTests
 	}
 
 	[TestMethod]
-	public void Chevron_SpansTheRowOfTheQueryAndTheRowOfTheReplacement()
-	{
-		(FindBar bar, _, HostWindow window) = Show(showReplace: false);
-
-		using (window)
-		{
-			Assert.AreEqual(2, Grid.GetRowSpan(PartOf(bar, FindBar.ReplaceTogglePartName)));
-			Assert.AreEqual(0, Grid.GetColumn(PartOf(bar, FindBar.ReplaceTogglePartName)));
-		}
-	}
-
-	[TestMethod]
 	public void Tab_WithTheReplaceRowHiddenAndNoMatch_SkipsTheHiddenAndTheDisabledControls()
 	{
 		(FindBar bar, _, HostWindow window) = Show(showReplace: false);

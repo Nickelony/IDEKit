@@ -437,6 +437,7 @@ override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.GetLineOffset(int l
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.GetText(int offset, int length) -> string!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HasProblem.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceVisible.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.StepsBackward.get -> bool
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelActionIconBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelAddedLineBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelAddedInlineBrush.get -> string!
@@ -474,6 +475,8 @@ static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarMatchWholeWor
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarUseRegexIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarPreserveCaseIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarNextIconGeometry.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarPreviousIconGeometry.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarFindAllIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarCloseIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarReplaceIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarReplaceAllIconGeometry.get -> string!
@@ -495,6 +498,7 @@ static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorThemeColorApplier.AliasKey
 static Nickelony.CodeKit.Editor.Avalonia.Themes.EditorThemeColorApplier.Apply(Avalonia.Controls.IResourceDictionary! resources, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>! colors) -> System.IDisposable!
 static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HasProblemProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar!, bool>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsReplaceVisibleProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar!, bool>!
+static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.StepsBackwardProperty -> Avalonia.DirectProperty<Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar!, bool>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.LineHeightRatioProperty -> Avalonia.AttachedProperty<double>!
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorThemeColorApplier

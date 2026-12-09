@@ -442,6 +442,7 @@ Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.CornerRadius.get -> System.Wind
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.CornerRadius.set -> void
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.HasProblem.get -> bool
 Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.IsReplaceVisible.get -> bool
+Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.StepsBackward.get -> bool
 override Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.OnApplyTemplate() -> void
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DarkThemeUri.get -> System.Uri!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceBackground.get -> System.Windows.ComponentResourceKey!
@@ -479,6 +480,8 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarMatchWholeWordIcon
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarUseRegexIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarPreserveCaseIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarNextIconGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarPreviousIconGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarFindAllIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarCloseIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarReplaceIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.FindBarReplaceAllIconGeometry.get -> System.Windows.ComponentResourceKey!
@@ -499,6 +502,7 @@ static Nickelony.CodeKit.Editor.Wpf.Themes.EditorThemeColorApplier.Apply(System.
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.CornerRadiusProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.HasProblemProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.IsReplaceVisibleProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.CodeKit.Editor.Wpf.FindReplace.FindBar.StepsBackwardProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface.LineHeightRatioProperty -> System.Windows.DependencyProperty!
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorSurface
 Nickelony.CodeKit.Editor.Wpf.Themes.EditorThemeColorApplier

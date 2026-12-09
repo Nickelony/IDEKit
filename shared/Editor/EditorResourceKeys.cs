@@ -195,9 +195,18 @@ public static class EditorResourceKeys
 	public static ResourceKey FindBarPreserveCaseIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarPreserveCaseIconGeometry));
 
 	/// <summary>
-	/// The icon of the button that steps to the next match, as a <c>Geometry</c> in a box of 16 by 16.
+	/// The icon of the button that steps to the next match and of the Find Next item of its menu, as a <c>Geometry</c> in a box of 16 by 16.
 	/// </summary>
 	public static ResourceKey FindBarNextIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarNextIconGeometry));
+
+	/// <summary>
+	/// The icon that the button of the next match shows while the bar steps backward, and of the Find Previous item of its menu, as a
+	/// <c>Geometry</c> in a box of 16 by 16.
+	/// </summary>
+	public static ResourceKey FindBarPreviousIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarPreviousIconGeometry));
+
+	/// <summary>The icon of the Find All item of the menu of the split button, as a <c>Geometry</c> in a box of 16 by 16.</summary>
+	public static ResourceKey FindBarFindAllIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarFindAllIconGeometry));
 
 	/// <summary>The icon of the button that closes the bar, as a <c>Geometry</c> in a box of 16 by 16.</summary>
 	public static ResourceKey FindBarCloseIconGeometry { get; } = Create(typeof(FindBar), nameof(FindBarCloseIconGeometry));
@@ -479,8 +488,10 @@ public static class EditorResourceKeys
 	/// <c>Button</c>.
 	/// </summary>
 	/// <remarks>
-	/// The default style is flat and square, 22 pixels high. A host that has a button style of its own for the toolbars of its application maps this key to it, so the
-	/// bar looks like the rest of the application and never draws a rounded corner of its own.
+	/// The default style is flat and square. A host that has a button style of its own for the toolbars of its application maps this key to it, so the bar looks like
+	/// the rest of the application and never draws a rounded corner of its own. The template of the bar sets the size and the margin of each part and the padding of each button and box, so
+	/// the height, the minimum width and the padding of a mapped style change the look of a button and never the layout of a row. The same holds for the styles of
+	/// the other keys of the bar that name a part.
 	/// </remarks>
 	public static ResourceKey FindBarButtonStyle { get; } = Create(typeof(FindBar), nameof(FindBarButtonStyle));
 

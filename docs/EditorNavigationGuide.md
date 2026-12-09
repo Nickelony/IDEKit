@@ -89,8 +89,9 @@ for what it does, such as `Find`, `Replace` and `Match Case`, because the contro
 find widget of Visual Studio, in three rows:
 
 - **The first row** holds the chevron that shows the replace row, the query box with a clear button and the recent
-  queries, the split button, and the close button. The main part of the split button finds the next match, and its
-  arrow opens a menu of Find Next, Find Previous and Find All.
+  queries, the split button, and the close button. The split button is one frame with a divider between its two
+  halves. The main part repeats the last step, and the arrow opens a menu of Find Next, Find Previous and Find All, each
+  with an icon.
 - **The second row** shows with the replace row. It holds the replace box with the recent replacements, Replace and
   Replace All.
 - **The third row** holds the switches for match case, whole word, regular expression and, while the replace row
@@ -98,6 +99,15 @@ find widget of Visual Studio, in three rows:
 
 The facts that the layout does not show:
 
+- **The rows are 24 pixels high and 4 pixels apart,** and a hidden replace row takes no room. The chevron is as high
+  as the boxes, and a focused box changes the color of its frame and never its thickness, so nothing moves. The find
+  box and the replace box end at one edge, because the buttons after them share one column, and Replace All sits under
+  Close.
+- **The template sets the size and the margin of every part,** the buttons, the switches, the boxes and the list of
+  scopes, the padding of the buttons and the boxes, and the focus cue of a box is its frame. A WPF style that a host maps to one of the style keys
+  changes the look of a part and never the layout, so a button style with a larger height, minimum width or padding
+  leaves the rows, the chevron and the buttons inside the boxes where they are, and a focus visual of the style draws
+  nothing over a box.
 - **The boxes show a placeholder** while they are empty, `Find` and `Replace`.
 - **The counter reads `No results`, `3 of 12` or `?`.** `No results` shows for an empty query too, and it takes the
   problem color only for a query that found nothing. `?` stands for a position that is unknown while a search runs
@@ -113,8 +123,16 @@ The facts that the layout does not show:
 - **The two replace controls have two names.** The box is `Replace`, and the buttons are `Replace (Enter)` and
   `Replace All (Ctrl+Alt+Enter)`. The counter is a live region that announces the results of the query, and not an empty
   query or the `?` of a running search.
-- **Enter acts by the control that holds the focus.** In the query box it steps, in the replace box it replaces, and on
-  a button it presses the button.
+- **The main part of the split button repeats the last step, and so does Enter in the query box.** After Find Previous
+  from the menu, Shift+Enter, Shift+F3 or `FindPrevious`, the button draws `FindBarPreviousIconGeometry`, is named
+  `Find Previous`, and the button and Enter step backward. A step forward (Find Next from the menu, F3 or `FindNext`)
+  turns both back. Shift+Enter and Shift+F3 always step backward, and F3 always steps forward. The two halves of the
+  button share one frame and a divider, a hover fills a half up to them, and the keyboard focus of the main part colors
+  the frame. `StepsBackward` reports it, a WPF template triggers on it, and an Avalonia theme selects
+  `:steps-backward`. A bar starts forward each time it opens, and a bar that a host opens for a backward search with
+  `Open(state, fromEnd: true, ...)` starts backward.
+- **Enter acts by the control that holds the focus.** In the query box it steps in the direction of the split button,
+  in the replace box it replaces, and on a button it presses the button.
 - **Alt+Down and F4 open the list of the control that has the focus.** A box opens its recent texts, the find next
   button opens the menu of the split button, and the list of scopes opens as a combo box does. A choice from the recent
   texts goes into the box as the user's own edit.
@@ -170,9 +188,11 @@ reference, so the history does not keep a closed editor alive. A text enters the
 replacement uses it.
 
 The bar is `MinBarWidth` wide until the user drags the grip, which sets `RequestedWidth` between `MinBarWidth` and
-`MaxBarWidth`. The minimum is the key `FindBarMinWidth`, and the maximum is the width of the editor less the margins of
-the bar and a gap. A host that remembers the width reads `RequestedWidth` when `ResizeCompleted` is raised and assigns
-it to the next bar. An editor that shrinks takes the bar along and gives it back the chosen width when it grows again.
+`MaxBarWidth`, and a drag stops at either bound. The minimum is the key `FindBarMinWidth`, and the maximum is the width
+of the editor less the margins of the bar and a gap. A host that remembers the width reads `RequestedWidth` when
+`ResizeCompleted` is raised and assigns it to the next bar; a negative value is refused with an
+`ArgumentOutOfRangeException`. An editor that shrinks takes the bar along and gives it back the chosen width when it
+grows again.
 
 ### Labels
 

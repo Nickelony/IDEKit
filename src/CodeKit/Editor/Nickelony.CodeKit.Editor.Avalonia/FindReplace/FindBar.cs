@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using Nickelony.CodeKit.Editor.FindReplace;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.Theming.Avalonia;
+using ShapePath = Avalonia.Controls.Shapes.Path;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 
@@ -27,6 +28,12 @@ public sealed partial class FindBar : TemplatedControl
 		bar => bar.HasProblem
 	);
 
+	/// <summary>Identifies the <see cref="StepsBackward"/> styled property.</summary>
+	public static readonly DirectProperty<FindBar, bool> StepsBackwardProperty = AvaloniaProperty.RegisterDirect<FindBar, bool>(
+		nameof(StepsBackward),
+		bar => bar.StepsBackward
+	);
+
 	/// <summary>Identifies the <see cref="Labels"/> styled property.</summary>
 	public static readonly StyledProperty<FindBarLabels> LabelsProperty = AvaloniaProperty.Register<FindBar, FindBarLabels>(
 		nameof(Labels),
@@ -36,6 +43,7 @@ public sealed partial class FindBar : TemplatedControl
 
 	private bool _isReplaceVisible;
 	private bool _hasProblem;
+	private bool _stepsBackward;
 
 	static FindBar()
 	{
@@ -45,6 +53,7 @@ public sealed partial class FindBar : TemplatedControl
 
 		IsReplaceVisibleProperty.Changed.AddClassHandler<FindBar>(static (bar, e) => bar.PseudoClasses.Set(":replace-visible", e.NewValue is true));
 		HasProblemProperty.Changed.AddClassHandler<FindBar>(static (bar, e) => bar.PseudoClasses.Set(":has-problem", e.NewValue is true));
+		StepsBackwardProperty.Changed.AddClassHandler<FindBar>(static (bar, e) => bar.PseudoClasses.Set(":steps-backward", e.NewValue is true));
 	}
 
 	/// <summary>
@@ -72,6 +81,12 @@ public sealed partial class FindBar : TemplatedControl
 	/// the counter for it.
 	/// </summary>
 	public bool HasProblem => _hasProblem;
+
+	/// <summary>
+	/// Whether the find next button steps to the previous match, because the last step of the bar went backward; a WPF template triggers on it,
+	/// and an Avalonia theme selects <c>:steps-backward</c>.
+	/// </summary>
+	public bool StepsBackward => _stepsBackward;
 
 	/// <inheritdoc/>
 	protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -119,6 +134,8 @@ public sealed partial class FindBar : TemplatedControl
 	private void SetReplaceVisible(bool isVisible) => SetAndRaise(IsReplaceVisibleProperty, ref _isReplaceVisible, isVisible);
 
 	private void SetHasProblem(bool hasProblem) => SetAndRaise(HasProblemProperty, ref _hasProblem, hasProblem);
+
+	private void SetStepsBackward(bool stepsBackward) => SetAndRaise(StepsBackwardProperty, ref _stepsBackward, stepsBackward);
 
 	// The counter is a live region that a text block of a template does not list to automation by default, and an empty counter says nothing, so
 	// the block joins the content view only while it holds text.
@@ -284,14 +301,14 @@ public sealed partial class FindBar : TemplatedControl
 		FindBarLabels labels = Labels;
 		var menu = new ContextMenu();
 
-		menu.Items.Add(CreateMenuItem(labels.NextName, labels.NextKeyText, CanStep, () => RunFromInput(FindNextAsync())));
-		menu.Items.Add(CreateMenuItem(labels.PreviousName, labels.PreviousKeyText, CanStep, () => RunFromInput(FindPreviousAsync())));
-		menu.Items.Add(CreateMenuItem(labels.FindAllName, labels.FindAllKeyText, CanFindAll, () => RunFromInput(FindAllAsync())));
+		menu.Items.Add(CreateMenuItem(labels.NextName, labels.NextKeyText, EditorResourceKeys.FindBarNextIconGeometry, CanStep, () => RunFromInput(FindNextAsync())));
+		menu.Items.Add(CreateMenuItem(labels.PreviousName, labels.PreviousKeyText, EditorResourceKeys.FindBarPreviousIconGeometry, CanStep, () => RunFromInput(FindPreviousAsync())));
+		menu.Items.Add(CreateMenuItem(labels.FindAllName, labels.FindAllKeyText, EditorResourceKeys.FindBarFindAllIconGeometry, CanFindAll, () => RunFromInput(FindAllAsync())));
 
 		OpenMenu(menu, anchor);
 	}
 
-	private static MenuItem CreateMenuItem(string name, string key, bool isEnabled, Action invoke)
+	private MenuItem CreateMenuItem(string name, string key, string iconKey, bool isEnabled, Action invoke)
 	{
 		// The key is a text of the host's labels and need not read as a key gesture, so the item shows it as text beside the name, where WPF shows its gesture text.
 		var header = new Grid { ColumnDefinitions = [new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)] };
@@ -303,6 +320,25 @@ public sealed partial class FindBar : TemplatedControl
 		header.Children.Add(keyText);
 
 		var item = new MenuItem { Header = header, IsEnabled = isEnabled };
+
+		// The icon is a stroke in the foreground of its item, like the icons of the buttons, so a theme that maps the key recolors it too.
+		if (this.TryFindResource(iconKey, ActualThemeVariant, out object? found) && found is Geometry geometry)
+		{
+			var icon = new ShapePath
+			{
+				Data = geometry,
+				Width = 16.0,
+				Height = 16.0,
+				Stretch = Stretch.None,
+				StrokeThickness = 1.2,
+				StrokeLineCap = PenLineCap.Round,
+				StrokeJoin = PenLineJoin.Round,
+				IsHitTestVisible = false,
+			};
+
+			icon.Bind(ShapePath.StrokeProperty, item.GetObservable(TemplatedControl.ForegroundProperty));
+			item.Icon = icon;
+		}
 
 		AutomationProperties.SetName(item, name);
 

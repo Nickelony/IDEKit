@@ -1,6 +1,6 @@
 <!--
 	The Light, Dark and HighContrast values of the keys of FindBar, the keys that are the same in every variant, and the control theme of the control,
-	in the layout of the find widget of Visual Studio: a chevron column that spans the first two rows, a row with the query box and the split button of
+	in the layout of the find widget of Visual Studio: a chevron column as high as the rows of the query and of the replacement, a row with the query box and the split button of
 	find next, a row with the replace box, and a row with the switches, the list of scopes and the match counter. The grip that sets the width sits
 	under the chevron, at the bottom left corner.
 	The metrics are the same in every variant and so live here and not in the variant files. The icons are the geometry keys below, drawn as strokes in
@@ -93,6 +93,12 @@
 	<StreamGeometry x:Key="FindBarNextIconGeometry">
 		M3,8 H12.5 M8.5,4 L12.5,8 L8.5,12
 	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarPreviousIconGeometry">
+		M13,8 H3.5 M7.5,4 L3.5,8 L7.5,12
+	</StreamGeometry>
+	<StreamGeometry x:Key="FindBarFindAllIconGeometry">
+		M2.5,4 H3.5 M6.5,4 H13.5 M2.5,8 H3.5 M6.5,8 H13.5 M2.5,12 H3.5 M6.5,12 H13.5
+	</StreamGeometry>
 	<StreamGeometry x:Key="FindBarCloseIconGeometry">
 		M3.5,3.5 L12.5,12.5 M12.5,3.5 L3.5,12.5
 	</StreamGeometry>
@@ -135,61 +141,88 @@
 					CornerRadius="{TemplateBinding CornerRadius}"
 					Padding="{TemplateBinding Padding}"
 				>
-					<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto">
-						<!-- The chevron shows the state of the replace row by its shape and its checked look, and spans the rows of the query and of the replacement. -->
-						<ToggleButton Name="PART_ReplaceToggle" Grid.RowSpan="2" VerticalAlignment="Stretch" Classes="flat chevron">
+					<Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+						<!-- The chevron shows the state of the replace row by its shape and its checked look, and is as high as the rows of the query and of the replacement. -->
+						<ToggleButton Name="PART_ReplaceToggle" VerticalAlignment="Stretch" Classes="flat chevron">
 							<Path Name="ReplaceChevron" Classes="icon" Data="{DynamicResource FindBarReplaceCollapsedIconGeometry}" />
 						</ToggleButton>
 
-						<!-- The row of the query. -->
-						<Grid Grid.Column="1" ColumnDefinitions="*,Auto,Auto">
-							<Border Classes="input-frame">
-								<Grid ColumnDefinitions="*,Auto,Auto">
-									<TextBox Name="PART_FindInput" Grid.ColumnSpan="3" Classes="input" Padding="4,0,44,0" />
-									<Button Name="PART_ClearFind" Grid.Column="1" Classes="flat inner" Focusable="False">
+						<!-- The rows of the query and of the replacement stack in one cell, because a chevron that spans two rows of the grid gives the second row half of its height even while that row is empty. -->
+						<StackPanel Grid.Column="1" Grid.IsSharedSizeScope="True">
+							<!-- The row of the query. -->
+							<Grid>
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="*" />
+									<ColumnDefinition Width="Auto" SharedSizeGroup="Trailing" />
+								</Grid.ColumnDefinitions>
+
+								<Border Classes="input-frame">
+									<Grid ColumnDefinitions="*,Auto,Auto">
+										<TextBox Name="PART_FindInput" Grid.ColumnSpan="3" Classes="input" Padding="4,0,44,0" />
+										<Button Name="PART_ClearFind" Grid.Column="1" Classes="flat inner" Focusable="False">
+											<Path Classes="icon" Data="{DynamicResource FindBarCloseIconGeometry}" />
+										</Button>
+										<Button Name="PART_FindHistory" Grid.Column="2" Classes="flat inner" Focusable="False">
+											<Path Classes="icon" Data="{DynamicResource FindBarDropDownIconGeometry}" />
+										</Button>
+									</Grid>
+								</Border>
+
+								<StackPanel Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal">
+									<!-- The split button is one frame around two halves and a divider: the main part repeats the last step, and the arrow opens the menu of the finds. -->
+									<Border
+										Name="SplitFrame"
+										Height="24"
+										Margin="4,0,0,0"
+										VerticalAlignment="Center"
+										BorderThickness="1"
+										BorderBrush="{DynamicResource FindBarBorderBrush}"
+									>
+										<Grid ColumnDefinitions="Auto,Auto,Auto">
+											<Button Name="PART_Next" Classes="flat split-half" Width="22">
+												<Path Name="NextIcon" Classes="icon" Data="{DynamicResource FindBarNextIconGeometry}" />
+											</Button>
+											<Border Grid.Column="1" Width="1" Background="{DynamicResource FindBarBorderBrush}" />
+											<Button Name="PART_NextMenu" Grid.Column="2" Classes="flat split-half" Width="16" Focusable="False">
+												<Path Classes="icon" Data="{DynamicResource FindBarDropDownIconGeometry}" />
+											</Button>
+										</Grid>
+									</Border>
+
+									<Button Name="PART_Close" Classes="flat">
 										<Path Classes="icon" Data="{DynamicResource FindBarCloseIconGeometry}" />
 									</Button>
-									<Button Name="PART_FindHistory" Grid.Column="2" Classes="flat inner" Focusable="False">
-										<Path Classes="icon" Data="{DynamicResource FindBarDropDownIconGeometry}" />
+								</StackPanel>
+							</Grid>
+
+							<!-- The row of the replacement. -->
+							<Grid Name="ReplaceRow" Margin="0,4,0,0">
+								<Grid.ColumnDefinitions>
+									<ColumnDefinition Width="*" />
+									<ColumnDefinition Width="Auto" SharedSizeGroup="Trailing" />
+								</Grid.ColumnDefinitions>
+
+								<Border Classes="input-frame">
+									<Grid ColumnDefinitions="*,Auto">
+										<TextBox Name="PART_ReplaceInput" Grid.ColumnSpan="2" Classes="input" Padding="4,0,22,0" />
+										<Button Name="PART_ReplaceHistory" Grid.Column="1" Classes="flat inner" Focusable="False">
+											<Path Classes="icon" Data="{DynamicResource FindBarDropDownIconGeometry}" />
+										</Button>
+									</Grid>
+								</Border>
+								<StackPanel Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal">
+									<Button Name="PART_Replace" Margin="4,1,1,1" Classes="flat">
+										<Path Classes="icon" Data="{DynamicResource FindBarReplaceIconGeometry}" />
 									</Button>
-								</Grid>
-							</Border>
-
-							<!-- The split button: the main part finds the next match and the arrow opens the menu of the other finds. -->
-							<StackPanel Grid.Column="1" Margin="4,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
-								<Button Name="PART_Next" Margin="1,1,0,1" Classes="flat">
-									<Path Classes="icon" Data="{DynamicResource FindBarNextIconGeometry}" />
-								</Button>
-								<Button Name="PART_NextMenu" Classes="flat split" Focusable="False">
-									<Path Classes="icon" Data="{DynamicResource FindBarDropDownIconGeometry}" />
-								</Button>
-							</StackPanel>
-
-							<Button Name="PART_Close" Grid.Column="2" Classes="flat">
-								<Path Classes="icon" Data="{DynamicResource FindBarCloseIconGeometry}" />
-							</Button>
-						</Grid>
-
-						<!-- The row of the replacement. -->
-						<Grid Name="ReplaceRow" Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" ColumnDefinitions="*,Auto,Auto">
-							<Border Classes="input-frame">
-								<Grid ColumnDefinitions="*,Auto">
-									<TextBox Name="PART_ReplaceInput" Grid.ColumnSpan="2" Classes="input" Padding="4,0,22,0" />
-									<Button Name="PART_ReplaceHistory" Grid.Column="1" Classes="flat inner" Focusable="False">
-										<Path Classes="icon" Data="{DynamicResource FindBarDropDownIconGeometry}" />
+									<Button Name="PART_ReplaceAll" Classes="flat">
+										<Path Classes="icon" Data="{DynamicResource FindBarReplaceAllIconGeometry}" />
 									</Button>
-								</Grid>
-							</Border>
-							<Button Name="PART_Replace" Grid.Column="1" Margin="4,1,1,1" Classes="flat">
-								<Path Classes="icon" Data="{DynamicResource FindBarReplaceIconGeometry}" />
-							</Button>
-							<Button Name="PART_ReplaceAll" Grid.Column="2" Classes="flat">
-								<Path Classes="icon" Data="{DynamicResource FindBarReplaceAllIconGeometry}" />
-							</Button>
-						</Grid>
+								</StackPanel>
+							</Grid>
+						</StackPanel>
 
 						<!-- The row of the switches, the scopes and the counter. -->
-						<Grid Grid.Row="2" Grid.Column="1" Margin="0,4,0,0" ColumnDefinitions="Auto,*,Auto">
+						<Grid Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" ColumnDefinitions="Auto,*,Auto">
 							<StackPanel Orientation="Horizontal">
 								<ToggleButton Name="PART_MatchCase" Classes="flat">
 									<Path Classes="icon" Data="{DynamicResource FindBarMatchCaseIconGeometry}" />
@@ -218,7 +251,7 @@
 						</Grid>
 
 						<!-- The grip sets the width of the bar, as the grip of the find widget of Visual Studio does. -->
-						<Thumb Name="PART_ResizeGrip" Grid.Row="2" Width="20" Height="24" Margin="0,4,4,0" Focusable="False" Cursor="SizeWestEast">
+						<Thumb Name="PART_ResizeGrip" Grid.Row="1" Width="20" Height="24" Margin="0,4,4,0" Focusable="False" Cursor="SizeWestEast">
 							<Thumb.Template>
 								<ControlTemplate>
 									<Border Background="Transparent">
@@ -259,6 +292,10 @@
 
 		<Style Selector="^:replace-visible /template/ Path#ReplaceChevron">
 			<Setter Property="Data" Value="{DynamicResource FindBarReplaceExpandedIconGeometry}" />
+		</Style>
+
+		<Style Selector="^:steps-backward /template/ Path#NextIcon">
+			<Setter Property="Data" Value="{DynamicResource FindBarPreviousIconGeometry}" />
 		</Style>
 
 		<Style Selector="^:has-problem /template/ TextBlock#PART_Summary">
@@ -379,10 +416,12 @@
 			<Setter Property="VerticalAlignment" Value="Stretch" />
 		</Style>
 
-		<!-- The arrow of the split button is as narrow as the arrow. -->
-		<Style Selector="^ /template/ :is(Button).flat.split">
-			<Setter Property="Width" Value="16" />
-			<Setter Property="Margin" Value="0,1,1,1" />
+		<!-- A half of the split button fills the height inside its frame, has no margin and no ring, so a hover fills it up to the frame and the divider. -->
+		<Style Selector="^ /template/ :is(Button).flat.split-half">
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Height" Value="NaN" />
+			<Setter Property="Margin" Value="0" />
+			<Setter Property="VerticalAlignment" Value="Stretch" />
 		</Style>
 
 		<Style Selector="^ /template/ :is(Button).flat:pointerover">
@@ -405,6 +444,11 @@
 			<Setter Property="BorderBrush" Value="{DynamicResource FindBarButtonBorderBrushFocused}" />
 		</Style>
 
+		<!-- The keyboard focus of a half of the split button is a ring inside the frame, which the ring of the half draws only while it has the focus. -->
+		<Style Selector="^ /template/ :is(Button).flat.split-half:focus-visible">
+			<Setter Property="BorderThickness" Value="1" />
+		</Style>
+
 		<Style Selector="^ /template/ :is(Button).flat:disabled">
 			<Setter Property="Opacity" Value="0.5" />
 		</Style>
@@ -414,7 +458,7 @@
 			<Setter Property="Opacity" Value="0" />
 		</Style>
 
-		<!-- The chevron spans two rows, so it is as high as they are and has room beside it for the boxes. -->
+		<!-- The chevron stretches to the height of the rows beside it and has room beside it for the boxes. -->
 		<Style Selector="^ /template/ ToggleButton.flat.chevron">
 			<Setter Property="Width" Value="20" />
 			<Setter Property="Height" Value="NaN" />

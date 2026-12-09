@@ -242,8 +242,8 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The text of the find previous command of the split button menu, which assistive technology reads; defaults to
-	/// <c>Find Previous</c>.
+	/// The text of the find previous command of the split button menu, which assistive technology reads; the next match button
+	/// takes it as its name and its tooltip while the bar steps backward; defaults to <c>Find Previous</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string PreviousName
@@ -469,7 +469,8 @@ public sealed record FindBarLabels
 	}
 
 	/// <summary>
-	/// The key text that the find previous command of the split button menu shows beside its name; defaults to <c>Shift+F3</c>.
+	/// The key text that the find previous command of the split button menu shows beside its name, and that the tooltip of the next
+	/// match button names while the bar steps backward; defaults to <c>Shift+F3</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string PreviousKeyText

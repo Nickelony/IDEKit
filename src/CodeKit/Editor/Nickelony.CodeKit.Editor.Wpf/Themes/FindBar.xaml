@@ -1,12 +1,12 @@
 <!--
-	The default style and template of FindBar, in the layout of the find widget of Visual Studio: a chevron column that spans the first two rows, a row
+	The default style and template of FindBar, in the layout of the find widget of Visual Studio: a chevron column as high as the rows of the query and of the replacement, a row
 	with the query box and the split button of find next, a row with the replace box, and a row with the switches, the list of scopes and the match
 	counter. The grip that sets the width sits under the chevron, at the bottom left corner.
 	The metrics are the same in every variant and so live here and not in the variant files. The icons are the geometry keys below, drawn as strokes in
 	the foreground of their button.
 	The primitives of the bar (the buttons, the switches, the boxes and the list of scopes) take their style from the style keys of EditorResourceKeys, so a
-	host that has styles of its own maps the keys to them. The styles below are the defaults: flat, square and 22 or 24 pixels high. Only the frame of the
-	whole bar has a corner radius, which a key sets.
+	host that has styles of its own maps the keys to them. The styles below are the defaults: flat and square. Each part sets its own size and margin, and each button and box its padding (22 or 24
+	pixels high), so a mapped style changes the look of a part and never the layout of a row. Only the frame of the whole bar has a corner radius, which a key sets.
 -->
 <ResourceDictionary
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -36,6 +36,12 @@
 	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarNextIconGeometry}">
 		M3,8 H12.5 M8.5,4 L12.5,8 L8.5,12
 	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarPreviousIconGeometry}">
+		M13,8 H3.5 M7.5,4 L3.5,8 L7.5,12
+	</StreamGeometry>
+	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarFindAllIconGeometry}">
+		M2.5,4 H3.5 M6.5,4 H13.5 M2.5,8 H3.5 M6.5,8 H13.5 M2.5,12 H3.5 M6.5,12 H13.5
+	</StreamGeometry>
 	<StreamGeometry x:Key="{x:Static keys:EditorResourceKeys.FindBarCloseIconGeometry}">
 		M3.5,3.5 L12.5,12.5 M12.5,3.5 L3.5,12.5
 	</StreamGeometry>
@@ -58,19 +64,20 @@
 		M3,13 H3.1 M3,9 H3.1 M7,13 H7.1
 	</StreamGeometry>
 
-	<!-- The one style of every flat primitive of the bar draws a square chrome that has no border until it is on or has the keyboard focus. -->
+	<!--
+		The one style of every flat primitive of the bar draws a square chrome that has a ring of 1 pixel, which has no color until the button is on or has the keyboard focus; a part that has no
+		ring of its own, such as a half of the split button, sets its border thickness to 0. The style sets no size, margin or padding: the template of the bar sets those on each part, so a style
+		that a host maps to a key changes the look of a part and never the layout of a row.
+	-->
 	<Style x:Key="{x:Static keys:EditorResourceKeys.FindBarButtonStyle}" TargetType="{x:Type ButtonBase}">
 		<Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type local:FindBar}}}" />
 		<Setter Property="Background" Value="Transparent" />
-		<Setter Property="Width" Value="22" />
-		<Setter Property="Height" Value="22" />
-		<Setter Property="Margin" Value="1" />
-		<Setter Property="Padding" Value="0" />
+		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="FocusVisualStyle" Value="{x:Null}" />
 		<Setter Property="Template">
 			<Setter.Value>
 				<ControlTemplate TargetType="{x:Type ButtonBase}">
-					<Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1" SnapsToDevicePixels="True">
+					<Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
 						<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
 					</Border>
 					<ControlTemplate.Triggers>
@@ -105,23 +112,18 @@
 		BasedOn="{StaticResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}"
 	/>
 
-	<!-- The arrow of the split button is a button of its own beside the main part, as narrow as the arrow. -->
+	<!-- The arrow of the split button is a button of its own beside the main part, so a host can give it a look of its own. -->
 	<Style
 		x:Key="{x:Static keys:EditorResourceKeys.FindBarSplitButtonStyle}"
 		TargetType="{x:Type Button}"
 		BasedOn="{StaticResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}"
-	>
-		<Setter Property="Width" Value="16" />
-		<Setter Property="Margin" Value="0,1,1,1" />
-	</Style>
+	/>
 
 	<!-- The box takes no chrome of the system: the frame around it draws the border, and the frame draws the placeholder too, so a style of a host needs no support for it. -->
 	<Style x:Key="{x:Static keys:EditorResourceKeys.FindBarInputStyle}" TargetType="{x:Type TextBox}">
 		<Setter Property="Background" Value="Transparent" />
 		<Setter Property="Foreground" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}" />
 		<Setter Property="CaretBrush" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}" />
-		<Setter Property="BorderThickness" Value="0" />
-		<Setter Property="Padding" Value="4,0,4,0" />
 		<Setter Property="VerticalContentAlignment" Value="Center" />
 		<Setter Property="FocusVisualStyle" Value="{x:Null}" />
 		<Setter Property="Template">
@@ -147,7 +149,6 @@
 		<Setter Property="Background" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputBackground}}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputBorderBrush}}" />
 		<Setter Property="BorderThickness" Value="1" />
-		<Setter Property="Height" Value="24" />
 		<Setter Property="Padding" Value="4,0,0,0" />
 		<Setter Property="FocusVisualStyle" Value="{x:Null}" />
 		<Setter Property="SnapsToDevicePixels" Value="True" />
@@ -304,16 +305,17 @@
 							<Grid.RowDefinitions>
 								<RowDefinition Height="Auto" />
 								<RowDefinition Height="Auto" />
-								<RowDefinition Height="Auto" />
 							</Grid.RowDefinitions>
 
-							<!-- The chevron shows the state of the replace row by its shape, and spans the rows of the query and of the replacement. -->
+							<!-- The chevron shows the state of the replace row by its shape, and is as high as the rows of the query and of the replacement. -->
 							<ToggleButton
 								x:Name="PART_ReplaceToggle"
-								Grid.RowSpan="2"
 								Width="20"
+								MinWidth="0"
 								Height="Auto"
+								MinHeight="0"
 								Margin="0,0,4,0"
+								Padding="0"
 								VerticalAlignment="Stretch"
 								Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleButtonStyle}}"
 							>
@@ -324,153 +326,216 @@
 								/>
 							</ToggleButton>
 
-							<!-- The row of the query. -->
-							<Grid Grid.Column="1">
-								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="*" />
-									<ColumnDefinition Width="Auto" />
-									<ColumnDefinition Width="Auto" />
-								</Grid.ColumnDefinitions>
+							<!-- The rows of the query and of the replacement stack in one cell, because a chevron that spans two rows of the grid gives the second row half of its height even while that row is empty. -->
+							<StackPanel Grid.Column="1" Grid.IsSharedSizeScope="True">
+								<!-- The row of the query. -->
+								<Grid>
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" SharedSizeGroup="Trailing" />
+									</Grid.ColumnDefinitions>
 
-								<Border Style="{StaticResource InputFrame}">
-									<Grid>
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="*" />
-											<ColumnDefinition Width="Auto" />
-											<ColumnDefinition Width="Auto" />
-										</Grid.ColumnDefinitions>
+									<Border Style="{StaticResource InputFrame}">
+										<Grid>
+											<Grid.ColumnDefinitions>
+												<ColumnDefinition Width="*" />
+												<ColumnDefinition Width="Auto" />
+												<ColumnDefinition Width="Auto" />
+											</Grid.ColumnDefinitions>
 
-										<TextBox
-											x:Name="PART_FindInput"
-											Grid.ColumnSpan="3"
-											Height="Auto"
-											BorderThickness="0"
-											Background="Transparent"
-											Padding="4,0,44,0"
-											VerticalContentAlignment="Center"
-											Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputStyle}}"
-										/>
-										<TextBlock
-											x:Name="FindPlaceholder"
-											Grid.ColumnSpan="3"
-											Foreground="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}"
-											Style="{StaticResource Placeholder}"
-											Text="{Binding Labels.FindBoxPlaceholder, RelativeSource={RelativeSource TemplatedParent}}"
-										/>
-										<Button
-											x:Name="PART_ClearFind"
-											Grid.Column="1"
-											Width="20"
-											MinWidth="0"
-											Height="Auto"
-											Margin="0"
-											Focusable="False"
-											IsTabStop="False"
-											VerticalAlignment="Stretch"
-											Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}"
+											<TextBox
+												x:Name="PART_FindInput"
+												Margin="0"
+												FocusVisualStyle="{x:Null}"
+												Grid.ColumnSpan="3"
+												Height="Auto"
+												MinHeight="0"
+												BorderThickness="0"
+												Background="Transparent"
+												Padding="4,0,44,0"
+												VerticalContentAlignment="Center"
+												Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputStyle}}"
+											/>
+											<TextBlock
+												x:Name="FindPlaceholder"
+												Grid.ColumnSpan="3"
+												Foreground="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}"
+												Style="{StaticResource Placeholder}"
+												Text="{Binding Labels.FindBoxPlaceholder, RelativeSource={RelativeSource TemplatedParent}}"
+											/>
+											<Button
+												x:Name="PART_ClearFind"
+												Grid.Column="1"
+												Width="20"
+												MinWidth="0"
+												Height="Auto"
+												MinHeight="0"
+												Margin="0"
+												Padding="0"
+												Focusable="False"
+												IsTabStop="False"
+												VerticalAlignment="Stretch"
+												Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}"
+											>
+												<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarCloseIconGeometry}}" />
+											</Button>
+											<Button
+												x:Name="PART_FindHistory"
+												Grid.Column="2"
+												Width="20"
+												MinWidth="0"
+												Height="Auto"
+												MinHeight="0"
+												Margin="0"
+												Padding="0"
+												Focusable="False"
+												IsTabStop="False"
+												VerticalAlignment="Stretch"
+												Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}"
+											>
+												<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarDropDownIconGeometry}}" />
+											</Button>
+										</Grid>
+									</Border>
+
+									<StackPanel Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal">
+										<!-- The split button is one frame around two halves and a divider: the main part repeats the last step, and the arrow opens the menu of the finds. The halves have no ring of their own, so a hover fills a half up to the frame and the divider, and the keyboard focus of the main part colors the frame. -->
+										<Border
+											x:Name="SplitFrame"
+											Height="24"
+											Margin="4,0,0,0"
+											VerticalAlignment="Center"
+											BorderThickness="1"
+											BorderBrush="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarBorderBrush}}"
+											SnapsToDevicePixels="True"
 										>
+											<Grid>
+												<Grid.ColumnDefinitions>
+													<ColumnDefinition Width="Auto" />
+													<ColumnDefinition Width="Auto" />
+													<ColumnDefinition Width="Auto" />
+												</Grid.ColumnDefinitions>
+
+												<Button
+													x:Name="PART_Next"
+													Width="22"
+													MinWidth="0"
+													Height="Auto"
+													MinHeight="0"
+													Margin="0"
+													Padding="0"
+													BorderThickness="0"
+													VerticalAlignment="Stretch"
+													FocusVisualStyle="{x:Null}"
+													Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}"
+												>
+													<Path
+														x:Name="NextIcon"
+														Style="{StaticResource Icon}"
+														Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarNextIconGeometry}}"
+													/>
+												</Button>
+												<Border Grid.Column="1" Width="1" Background="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarBorderBrush}}" />
+												<Button
+													x:Name="PART_NextMenu"
+													Grid.Column="2"
+													Width="16"
+													MinWidth="0"
+													Height="Auto"
+													MinHeight="0"
+													Margin="0"
+													Padding="0"
+													BorderThickness="0"
+													VerticalAlignment="Stretch"
+													Focusable="False"
+													IsTabStop="False"
+													Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarSplitButtonStyle}}"
+												>
+													<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarDropDownIconGeometry}}" />
+												</Button>
+											</Grid>
+										</Border>
+
+										<Button x:Name="PART_Close" Width="22" MinWidth="0" Height="22" MinHeight="0" Margin="1" Padding="0" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}">
 											<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarCloseIconGeometry}}" />
 										</Button>
+									</StackPanel>
+								</Grid>
+
+								<!-- The row of the replacement. -->
+								<Grid x:Name="ReplaceRow" Margin="0,4,0,0" Visibility="Collapsed">
+									<Grid.ColumnDefinitions>
+										<ColumnDefinition Width="*" />
+										<ColumnDefinition Width="Auto" SharedSizeGroup="Trailing" />
+									</Grid.ColumnDefinitions>
+
+									<Border Style="{StaticResource InputFrame}">
+										<Grid>
+											<Grid.ColumnDefinitions>
+												<ColumnDefinition Width="*" />
+												<ColumnDefinition Width="Auto" />
+											</Grid.ColumnDefinitions>
+
+											<TextBox
+												x:Name="PART_ReplaceInput"
+												Margin="0"
+												FocusVisualStyle="{x:Null}"
+												Grid.ColumnSpan="2"
+												Height="Auto"
+												MinHeight="0"
+												BorderThickness="0"
+												Background="Transparent"
+												Padding="4,0,22,0"
+												VerticalContentAlignment="Center"
+												Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputStyle}}"
+											/>
+											<TextBlock
+												x:Name="ReplacePlaceholder"
+												Grid.ColumnSpan="2"
+												Foreground="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}"
+												Style="{StaticResource Placeholder}"
+												Text="{Binding Labels.ReplaceBoxPlaceholder, RelativeSource={RelativeSource TemplatedParent}}"
+											/>
+											<Button
+												x:Name="PART_ReplaceHistory"
+												Grid.Column="1"
+												Width="20"
+												MinWidth="0"
+												Height="Auto"
+												MinHeight="0"
+												Margin="0"
+												Padding="0"
+												Focusable="False"
+												IsTabStop="False"
+												VerticalAlignment="Stretch"
+												Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}"
+											>
+												<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarDropDownIconGeometry}}" />
+											</Button>
+										</Grid>
+									</Border>
+									<StackPanel Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal">
 										<Button
-											x:Name="PART_FindHistory"
-											Grid.Column="2"
-											Width="20"
+											x:Name="PART_Replace"
+											Width="22"
 											MinWidth="0"
-											Height="Auto"
-											Margin="0"
-											Focusable="False"
-											IsTabStop="False"
-											VerticalAlignment="Stretch"
+											Height="22"
+											MinHeight="0"
+											Margin="4,1,1,1"
+											Padding="0"
 											Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}"
 										>
-											<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarDropDownIconGeometry}}" />
+											<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarReplaceIconGeometry}}" />
 										</Button>
-									</Grid>
-								</Border>
-
-								<!-- The split button: the main part finds the next match and the arrow opens the menu of the other finds. -->
-								<StackPanel Grid.Column="1" Margin="4,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
-									<Button x:Name="PART_Next" Margin="1,1,0,1" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}">
-										<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarNextIconGeometry}}" />
-									</Button>
-									<Button
-										x:Name="PART_NextMenu"
-										Focusable="False"
-										IsTabStop="False"
-										Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarSplitButtonStyle}}"
-									>
-										<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarDropDownIconGeometry}}" />
-									</Button>
-								</StackPanel>
-
-								<Button x:Name="PART_Close" Grid.Column="2" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}">
-									<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarCloseIconGeometry}}" />
-								</Button>
-							</Grid>
-
-							<!-- The row of the replacement. -->
-							<Grid x:Name="ReplaceRow" Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Visibility="Collapsed">
-								<Grid.ColumnDefinitions>
-									<ColumnDefinition Width="*" />
-									<ColumnDefinition Width="Auto" />
-									<ColumnDefinition Width="Auto" />
-								</Grid.ColumnDefinitions>
-
-								<Border Style="{StaticResource InputFrame}">
-									<Grid>
-										<Grid.ColumnDefinitions>
-											<ColumnDefinition Width="*" />
-											<ColumnDefinition Width="Auto" />
-										</Grid.ColumnDefinitions>
-
-										<TextBox
-											x:Name="PART_ReplaceInput"
-											Grid.ColumnSpan="2"
-											Height="Auto"
-											BorderThickness="0"
-											Background="Transparent"
-											Padding="4,0,22,0"
-											VerticalContentAlignment="Center"
-											Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputStyle}}"
-										/>
-										<TextBlock
-											x:Name="ReplacePlaceholder"
-											Grid.ColumnSpan="2"
-											Foreground="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarInputForeground}}"
-											Style="{StaticResource Placeholder}"
-											Text="{Binding Labels.ReplaceBoxPlaceholder, RelativeSource={RelativeSource TemplatedParent}}"
-										/>
-										<Button
-											x:Name="PART_ReplaceHistory"
-											Grid.Column="1"
-											Width="20"
-											MinWidth="0"
-											Height="Auto"
-											Margin="0"
-											Focusable="False"
-											IsTabStop="False"
-											VerticalAlignment="Stretch"
-											Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}"
-										>
-											<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarDropDownIconGeometry}}" />
+										<Button x:Name="PART_ReplaceAll" Width="22" MinWidth="0" Height="22" MinHeight="0" Margin="1" Padding="0" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}">
+											<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarReplaceAllIconGeometry}}" />
 										</Button>
-									</Grid>
-								</Border>
-								<Button
-									x:Name="PART_Replace"
-									Grid.Column="1"
-									Margin="4,1,1,1"
-									Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}"
-								>
-									<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarReplaceIconGeometry}}" />
-								</Button>
-								<Button x:Name="PART_ReplaceAll" Grid.Column="2" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonStyle}}">
-									<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarReplaceAllIconGeometry}}" />
-								</Button>
-							</Grid>
+									</StackPanel>
+								</Grid>
+							</StackPanel>
 
 							<!-- The row of the switches, the scopes and the counter. -->
-							<Grid Grid.Row="2" Grid.Column="1" Margin="0,4,0,0">
+							<Grid Grid.Row="1" Grid.Column="1" Margin="0,4,0,0">
 								<Grid.ColumnDefinitions>
 									<ColumnDefinition Width="Auto" />
 									<ColumnDefinition Width="*" />
@@ -478,17 +543,23 @@
 								</Grid.ColumnDefinitions>
 
 								<StackPanel Orientation="Horizontal">
-									<ToggleButton x:Name="PART_MatchCase" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleButtonStyle}}">
+									<ToggleButton x:Name="PART_MatchCase" Width="22" MinWidth="0" Height="22" MinHeight="0" Margin="1" Padding="0" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleButtonStyle}}">
 										<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarMatchCaseIconGeometry}}" />
 									</ToggleButton>
-									<ToggleButton x:Name="PART_MatchWholeWord" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleButtonStyle}}">
+									<ToggleButton x:Name="PART_MatchWholeWord" Width="22" MinWidth="0" Height="22" MinHeight="0" Margin="1" Padding="0" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleButtonStyle}}">
 										<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarMatchWholeWordIconGeometry}}" />
 									</ToggleButton>
-									<ToggleButton x:Name="PART_UseRegex" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleButtonStyle}}">
+									<ToggleButton x:Name="PART_UseRegex" Width="22" MinWidth="0" Height="22" MinHeight="0" Margin="1" Padding="0" Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleButtonStyle}}">
 										<Path Style="{StaticResource Icon}" Data="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarUseRegexIconGeometry}}" />
 									</ToggleButton>
 									<ToggleButton
 										x:Name="PART_PreserveCase"
+										Width="22"
+										MinWidth="0"
+										Height="22"
+										MinHeight="0"
+										Margin="1"
+										Padding="0"
 										Visibility="Collapsed"
 										Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarToggleButtonStyle}}"
 									>
@@ -500,6 +571,8 @@
 									x:Name="PART_Scope"
 									Grid.Column="1"
 									MinWidth="140"
+									Height="24"
+									MinHeight="0"
 									Margin="8,0,8,0"
 									HorizontalAlignment="Stretch"
 									Style="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarComboBoxStyle}}"
@@ -511,7 +584,7 @@
 							<!-- The grip sets the width of the bar, as the grip of the find widget of Visual Studio does. -->
 							<Thumb
 								x:Name="PART_ResizeGrip"
-								Grid.Row="2"
+								Grid.Row="1"
 								Width="20"
 								Height="24"
 								Margin="0,4,4,0"
@@ -548,6 +621,13 @@
 								Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarReplaceExpandedIconGeometry}}"
 							/>
 						</Trigger>
+						<Trigger Property="StepsBackward" Value="True">
+							<Setter
+								TargetName="NextIcon"
+								Property="Data"
+								Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarPreviousIconGeometry}}"
+							/>
+						</Trigger>
 						<Trigger Property="HasProblem" Value="True">
 							<Setter
 								TargetName="PART_Summary"
@@ -561,6 +641,9 @@
 						<DataTrigger Binding="{Binding Text, ElementName=PART_ReplaceInput}" Value="">
 							<Setter TargetName="ReplacePlaceholder" Property="Visibility" Value="Visible" />
 						</DataTrigger>
+						<Trigger SourceName="PART_Next" Property="local:FindBar.ShowsFocusBorder" Value="True">
+							<Setter TargetName="SplitFrame" Property="BorderBrush" Value="{DynamicResource {x:Static keys:EditorResourceKeys.FindBarButtonBorderBrushFocused}}" />
+						</Trigger>
 						<Trigger SourceName="PART_ClearFind" Property="IsEnabled" Value="False">
 							<Setter TargetName="PART_ClearFind" Property="Visibility" Value="Hidden" />
 						</Trigger>

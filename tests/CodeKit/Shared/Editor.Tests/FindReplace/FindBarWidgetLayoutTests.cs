@@ -12,6 +12,7 @@ using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using Nickelony.CodeKit.Editor.Avalonia.FindReplace;
 using ButtonBase = Avalonia.Controls.Button;
+using Element = Avalonia.Controls.Control;
 
 namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 
@@ -21,11 +22,13 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using Nickelony.CodeKit.Editor.Wpf.FindReplace;
+using Element = System.Windows.FrameworkElement;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
@@ -41,6 +44,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif
 public sealed class FindBarWidgetLayoutTests
 {
+	// The gap between two rows of the bar, which the default template declares.
+	private const double RowSpacing = 4.0;
+
 	private static Control PartOf(FindBar bar, string name) =>
 #if AVALONIA
 		bar.GetVisualDescendants().OfType<Control>().Single(element => element.Name == name);
@@ -60,26 +66,45 @@ public sealed class FindBarWidgetLayoutTests
 		}
 	}
 
-	private static double WidthOf(Control element) =>
+	private static double WidthOf(Element element) =>
 #if AVALONIA
 		element.Bounds.Width;
 #else
 		element.ActualWidth;
 #endif
 
-	private static double HeightOf(Control element) =>
+	private static double HeightOf(Element element) =>
 #if AVALONIA
 		element.Bounds.Height;
 #else
 		element.ActualHeight;
 #endif
 
-	private static Point PositionIn(Control element, Control ancestor) =>
+	private static Point PositionIn(Element element, Element ancestor) =>
 #if AVALONIA
 		element.TranslatePoint(new Point(0.0, 0.0), ancestor)!.Value;
 #else
 		element.TranslatePoint(new Point(0.0, 0.0), ancestor);
 #endif
+
+	private static double TopOf(Element element, Element ancestor) => PositionIn(element, ancestor).Y;
+
+	private static double BottomOf(Element element, Element ancestor) => PositionIn(element, ancestor).Y + HeightOf(element);
+
+	// The frame that draws the border of a box: the border around the grid that holds the box and its buttons.
+	private static Border FrameOfBox(Control box)
+	{
+#if AVALONIA
+		return box.GetVisualAncestors().OfType<Border>().First();
+#else
+		DependencyObject? parent = VisualTreeHelper.GetParent(box);
+
+		while (parent is not Border and not null)
+			parent = VisualTreeHelper.GetParent(parent);
+
+		return (Border)parent!;
+#endif
+	}
 
 	private static void SetEditorWidth(Grid layout, double width) => layout.Width = width;
 
@@ -284,6 +309,53 @@ public sealed class FindBarWidgetLayoutTests
 	}
 
 	[TestMethod]
+	public void Grip_ADragPastTheMinimum_LeavesTheBarAtTheMinimum_AndThrowsNothing()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Control grip = PartOf(bar, FindBar.ResizeGripPartName);
+
+			Drag(grip, 100.0);
+			Settle();
+
+			Assert.AreEqual(bar.MinBarWidth, WidthOf(bar), "A drag to the right of the minimum is held at the minimum.");
+			Assert.AreEqual(bar.MinBarWidth, bar.RequestedWidth);
+
+			Drag(grip, bar.MinBarWidth + 1000.0);
+			Settle();
+
+			Assert.AreEqual(bar.MinBarWidth, WidthOf(bar), "A drag past zero is held at the minimum too.");
+			Assert.AreEqual(bar.MinBarWidth, bar.RequestedWidth);
+
+			bar.RequestedWidth = bar.MinBarWidth + 120.0;
+			Settle();
+			Drag(grip, 5000.0);
+			Settle();
+
+			Assert.AreEqual(bar.MinBarWidth, WidthOf(bar), "A wide bar that is dragged past zero ends at the minimum.");
+		}
+	}
+
+	[TestMethod]
+	public void Grip_ADragPastTheWidthOfTheEditor_StopsAtTheMaximum()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show(editorWidth: 800.0);
+
+		using (window)
+		{
+			Control grip = PartOf(bar, FindBar.ResizeGripPartName);
+
+			Drag(grip, -5000.0);
+			Settle();
+
+			Assert.AreEqual(bar.MaxBarWidth, WidthOf(bar));
+			Assert.AreEqual(bar.MaxBarWidth, bar.RequestedWidth, "The request is the width where the drag stopped.");
+		}
+	}
+
+	[TestMethod]
 	public void Grip_SitsAtTheBottomLeftOfTheBar_AndHasAName()
 	{
 		(FindBar bar, _, _, HostWindow window) = Show();
@@ -302,6 +374,37 @@ public sealed class FindBarWidgetLayoutTests
 			Assert.IsNotNull(grip.Cursor);
 			Assert.AreEqual("Resize the find widget", NameOfPart(grip));
 			Assert.IsLessThan(gripAt.X + 1.0, PositionIn(chevron, bar).X, "The grip sits under the chevron.");
+		}
+	}
+
+	[TestMethod]
+	public void Rows_WithTheReplaceRowHiddenAndShown_AreOneSpacingApart()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+			Control scope = PartOf(bar, FindBar.ScopePartName);
+			Control chevron = PartOf(bar, FindBar.ReplaceTogglePartName);
+
+			Assert.AreEqual(RowSpacing, TopOf(scope, bar) - BottomOf(findFrame, bar), "A hidden replace row takes no room.");
+			Assert.AreEqual(BottomOf(findFrame, bar), BottomOf(chevron, bar), "The chevron is as high as the one row.");
+
+			bar.Open(showReplace: true);
+			Settle();
+
+			Border replaceFrame = FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName));
+
+			Assert.AreEqual(RowSpacing, TopOf(replaceFrame, bar) - BottomOf(findFrame, bar));
+			Assert.AreEqual(RowSpacing, TopOf(scope, bar) - BottomOf(replaceFrame, bar));
+			Assert.AreEqual(BottomOf(replaceFrame, bar), BottomOf(chevron, bar), "The chevron is as high as the two rows.");
+
+			((ToggleButton)chevron).IsChecked = false;
+			Settle();
+
+			Assert.IsFalse(bar.IsReplaceVisible);
+			Assert.AreEqual(RowSpacing, TopOf(scope, bar) - BottomOf(findFrame, bar), "The row takes no room again once it is hidden.");
 		}
 	}
 
@@ -371,6 +474,352 @@ public sealed class FindBarWidgetLayoutTests
 
 		foreach (string part in parts)
 			Assert.AreEqual("mapped", PartOf(bar, part).Tag, part);
+	}
+#endif
+
+	// The nearest thing to a glyph that a button holds: the icon of the button, which is the content of the part.
+	private static Element IconOfButton(Control button) => (Element)((ContentControl)button).Content!;
+
+	private static double CenterXOf(Element element, Element ancestor) => PositionIn(element, ancestor).X + (WidthOf(element) / 2.0);
+
+	private static double CenterYOf(Element element, Element ancestor) => TopOf(element, ancestor) + (HeightOf(element) / 2.0);
+
+	private static double RightOf(Element element, Element ancestor) => PositionIn(element, ancestor).X + WidthOf(element);
+
+	private static void Focus(Control box)
+	{
+		_ = box.Focus();
+		Settle();
+	}
+
+	// The chevron is as high as the rows of the boxes: it starts where the query frame starts and ends where the last frame ends.
+	private static void AssertChevronMatchesTheBoxes(FindBar bar, string state)
+	{
+		Control chevron = PartOf(bar, FindBar.ReplaceTogglePartName);
+		Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+		Element lastFrame = bar.IsReplaceVisible ? FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName)) : findFrame;
+
+		Assert.AreEqual(TopOf(findFrame, bar), TopOf(chevron, bar), 0.01, $"The chevron starts with the query frame ({state}).");
+		Assert.AreEqual(BottomOf(lastFrame, bar), BottomOf(chevron, bar), 0.01, $"The chevron ends with the last frame ({state}).");
+	}
+
+	// The in-box button sits inside its frame, centered in it, with its glyph centered in it; the result is the gap between the right edges.
+	private static double AssertInBoxButtonSitsInItsFrame(FindBar bar, string buttonName, Border frame)
+	{
+		Control button = PartOf(bar, buttonName);
+		Element icon = IconOfButton(button);
+		double inset = RightOf(frame, bar) - RightOf(button, bar);
+
+		Assert.IsGreaterThanOrEqualTo(1.0 - 0.01, inset, $"{buttonName} ends inside the border of its frame.");
+		Assert.IsGreaterThanOrEqualTo(TopOf(frame, bar) + 1.0 - 0.01, TopOf(button, bar), $"{buttonName} starts below the top border.");
+		Assert.IsLessThanOrEqualTo(BottomOf(frame, bar) - 1.0 + 0.01, BottomOf(button, bar), $"{buttonName} ends above the bottom border.");
+		Assert.AreEqual(CenterYOf(frame, bar), CenterYOf(button, bar), 0.5, $"{buttonName} is centered in its frame.");
+
+		Assert.AreEqual(CenterXOf(button, bar), CenterXOf(icon, bar), 0.5, $"The glyph of {buttonName} is centered across the button.");
+		Assert.AreEqual(CenterYOf(button, bar), CenterYOf(icon, bar), 0.5, $"The glyph of {buttonName} is centered along the button.");
+
+		// The glyph is whole when it lies in the content area of the button, which is the face less its ring and its padding.
+		var buttonControl = (ContentControl)button;
+		double slotLeft = PositionIn(button, bar).X + buttonControl.BorderThickness.Left + buttonControl.Padding.Left;
+		double slotRight = RightOf(button, bar) - buttonControl.BorderThickness.Right - buttonControl.Padding.Right;
+
+		Assert.IsGreaterThanOrEqualTo(slotLeft - 0.01, PositionIn(icon, bar).X, $"The glyph of {buttonName} is not cut on the left.");
+		Assert.IsLessThanOrEqualTo(slotRight + 0.01, RightOf(icon, bar), $"The glyph of {buttonName} is not cut on the right.");
+
+		return inset;
+	}
+
+	private static void AssertFocusChangesNothingAboutTheBoxes(FindBar bar)
+	{
+		bar.Open(showReplace: true);
+		Settle();
+
+		Control findBox = PartOf(bar, FindBar.FindInputPartName);
+		Control replaceBox = PartOf(bar, FindBar.ReplaceInputPartName);
+		Border findFrame = FrameOfBox(findBox);
+		Border replaceFrame = FrameOfBox(replaceBox);
+
+		bar.Query = new FindQuery("foo");
+		Settle();
+
+		double findWidth = WidthOf(findFrame);
+		double findHeight = HeightOf(findFrame);
+		double replaceWidth = WidthOf(replaceFrame);
+		double replaceHeight = HeightOf(replaceFrame);
+
+		AssertChevronMatchesTheBoxes(bar, "at rest");
+
+		foreach ((string state, Control box) in new[] { ("the query box has the focus", findBox), ("the replace box has the focus", replaceBox) })
+		{
+			Focus(box);
+
+			Assert.AreEqual(findWidth, WidthOf(findFrame), 0.01, $"The query frame keeps its width while {state}.");
+			Assert.AreEqual(findHeight, HeightOf(findFrame), 0.01, $"The query frame keeps its height while {state}.");
+			Assert.AreEqual(replaceWidth, WidthOf(replaceFrame), 0.01, $"The replace frame keeps its width while {state}.");
+			Assert.AreEqual(replaceHeight, HeightOf(replaceFrame), 0.01, $"The replace frame keeps its height while {state}.");
+
+			AssertChevronMatchesTheBoxes(bar, state);
+		}
+
+		double clearInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.FindHistoryPartName, findFrame);
+		double replaceInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ReplaceHistoryPartName, replaceFrame);
+
+		_ = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ClearFindPartName, findFrame);
+
+		Assert.AreEqual(clearInset, replaceInset, 0.01, "The buttons of both boxes end the same distance inside their frames.");
+	}
+
+	[TestMethod]
+	public void Chevron_AndTheBoxes_ShareTheirRows_WithAndWithoutFocus()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Focus(PartOf(bar, FindBar.FindInputPartName));
+			AssertChevronMatchesTheBoxes(bar, "the replace row is hidden");
+
+			AssertFocusChangesNothingAboutTheBoxes(bar);
+		}
+	}
+
+	[TestMethod]
+	public void InBoxButtons_SitInsideTheFrameOfBothBoxes_WithOneInsetAndCentered()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			Settle();
+
+			Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+			Border replaceFrame = FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName));
+
+			double findInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.FindHistoryPartName, findFrame);
+			double replaceInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ReplaceHistoryPartName, replaceFrame);
+
+			_ = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ClearFindPartName, findFrame);
+
+			Assert.AreEqual(findInset, replaceInset, 0.01);
+		}
+	}
+
+	[TestMethod]
+	public void Boxes_WithTheReplaceRowShown_EndAtTheSameEdge()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			Settle();
+
+			AssertTheBoxesEndAtTheSameEdge(bar);
+
+			// A narrower row of buttons or a wider bar moves both edges together.
+			bar.RequestedWidth = 640.0;
+			Settle();
+
+			AssertTheBoxesEndAtTheSameEdge(bar);
+		}
+	}
+
+	private static void AssertTheBoxesEndAtTheSameEdge(FindBar bar)
+	{
+		Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+		Border replaceFrame = FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName));
+
+		Assert.AreEqual(RightOf(findFrame, bar), RightOf(replaceFrame, bar), 0.5, "The two boxes end at one edge.");
+		Assert.AreEqual(RightOf(PartOf(bar, FindBar.ClosePartName), bar), RightOf(PartOf(bar, FindBar.ReplaceAllPartName), bar), 0.5, "Replace All sits under Close.");
+	}
+
+#if !AVALONIA
+	// The metrics that a host brings with the styles of its own library: a taller button with a minimum width and a padding, a box that draws its own chrome
+	// and has a padding, and a taller list.
+	private static Style HostStyle(string target) =>
+		(Style)XamlReader.Parse(
+			$$"""
+			<Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="{{target}}">
+				<Setter Property="Height" Value="24" />
+				<Setter Property="MinHeight" Value="24" />
+				<Setter Property="MinWidth" Value="24" />
+				<Setter Property="Margin" Value="2" />
+				<Setter Property="Padding" Value="3" />
+				<Setter Property="BorderThickness" Value="1" />
+				<Setter Property="Template">
+					<Setter.Value>
+						<ControlTemplate TargetType="{{target}}">
+							<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" ClipToBounds="True">
+								<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+							</Border>
+						</ControlTemplate>
+					</Setter.Value>
+				</Setter>
+			</Style>
+			"""
+		);
+
+	private static Style HostInputStyle() =>
+		(Style)XamlReader.Parse(
+			"""
+			<Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="TextBox">
+				<Setter Property="Height" Value="28" />
+				<Setter Property="MinHeight" Value="28" />
+				<Setter Property="Margin" Value="2" />
+				<Setter Property="Padding" Value="3" />
+				<Setter Property="BorderThickness" Value="1" />
+				<Setter Property="FocusVisualStyle" Value="{DynamicResource {x:Static SystemParameters.FocusVisualStyleKey}}" />
+				<Setter Property="Template">
+					<Setter.Value>
+						<ControlTemplate TargetType="TextBox">
+							<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+								<ScrollViewer x:Name="PART_ContentHost" />
+							</Border>
+						</ControlTemplate>
+					</Setter.Value>
+				</Setter>
+			</Style>
+			"""
+		);
+
+	private static FindBar ShowWithHostStyles(out HostWindow window)
+	{
+		var editor = new TextEditor { Document = new TextDocument("foo foo foo\nbar"), FontSize = 12.0 };
+		var bar = new FindBar(editor);
+		var layout = new Grid { Width = 800.0, Height = 300.0 };
+
+		bar.Resources[EditorResourceKeys.FindBarButtonStyle] = HostStyle("Button");
+		bar.Resources[EditorResourceKeys.FindBarSplitButtonStyle] = HostStyle("Button");
+		bar.Resources[EditorResourceKeys.FindBarToggleButtonStyle] = HostStyle("ToggleButton");
+		bar.Resources[EditorResourceKeys.FindBarInputStyle] = HostInputStyle();
+
+		var comboStyle = new Style(typeof(ComboBox), (Style)bar.FindResource(EditorResourceKeys.FindBarComboBoxStyle));
+
+		comboStyle.Setters.Add(new Setter(FrameworkElement.HeightProperty, 28.0));
+		comboStyle.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 28.0));
+
+		bar.Resources[EditorResourceKeys.FindBarComboBoxStyle] = comboStyle;
+
+		layout.Children.Add(editor);
+		layout.Children.Add(bar);
+
+		window = TestHost.ShowInHostWindow(layout);
+
+		TestWindowActivation.Activate(window);
+
+		bar.Open(showReplace: false);
+		Settle();
+
+		return bar;
+	}
+
+	[TestMethod]
+	public void Chevron_AndTheBoxes_ShareTheirRows_AHostThatMapsTheStyles_WithAndWithoutFocus()
+	{
+		FindBar bar = ShowWithHostStyles(out HostWindow window);
+
+		using (window)
+		{
+			Focus(PartOf(bar, FindBar.FindInputPartName));
+			AssertChevronMatchesTheBoxes(bar, "the replace row is hidden");
+
+			AssertFocusChangesNothingAboutTheBoxes(bar);
+		}
+	}
+
+	[TestMethod]
+	public void InBoxButtons_AHostThatMapsTheStyles_SitInsideTheFrameOfBothBoxes_WithOneInsetAndCentered()
+	{
+		FindBar bar = ShowWithHostStyles(out HostWindow window);
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			Settle();
+
+			Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+			Border replaceFrame = FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName));
+
+			double findInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.FindHistoryPartName, findFrame);
+			double replaceInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ReplaceHistoryPartName, replaceFrame);
+
+			_ = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ClearFindPartName, findFrame);
+
+			Assert.AreEqual(findInset, replaceInset, 0.01);
+		}
+	}
+
+	[TestMethod]
+	public void Boxes_AHostThatMapsTheStyles_DrawNoFocusVisualOfTheirOwn_AndEndAtTheSameEdge_AtTwoScales()
+	{
+		FindBar bar = ShowWithHostStyles(out HostWindow window);
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			Settle();
+
+			foreach (string name in new[] { FindBar.FindInputPartName, FindBar.ReplaceInputPartName })
+				Assert.IsNull(PartOf(bar, name).FocusVisualStyle, $"{name} leaves the focus cue to its frame.");
+
+			foreach (double scale in new[] { 1.0, 1.5 })
+			{
+				VisualTreeHelper.SetRootDpi(window, new DpiScale(scale, scale));
+				window.UpdateLayout();
+				Settle();
+
+				AssertTheBoxesEndAtTheSameEdge(bar);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void SplitHalves_AHostThatMapsTheStyles_HaveNoRingOfTheirOwn()
+	{
+		FindBar bar = ShowWithHostStyles(out HostWindow window);
+
+		using (window)
+		{
+			foreach (string name in new[] { FindBar.NextPartName, FindBar.NextMenuPartName })
+			{
+				Control half = PartOf(bar, name);
+				Border chrome = TestHost.FindVisualDescendants<Border>(half).First();
+
+				Assert.AreEqual(0.0, chrome.BorderThickness.Left + chrome.BorderThickness.Top + chrome.BorderThickness.Right + chrome.BorderThickness.Bottom, name);
+				Assert.AreEqual(half.ActualWidth, chrome.ActualWidth, 0.01, name);
+				Assert.AreEqual(half.ActualHeight, chrome.ActualHeight, 0.01, name);
+			}
+		}
+	}
+
+	[TestMethod]
+	public void Rows_AHostThatMapsTheStyles_AreOneSpacingApart_AndEveryRowIsAsHighAsItsFrame()
+	{
+		FindBar bar = ShowWithHostStyles(out HostWindow window);
+
+		using (window)
+		{
+			Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+			Control scope = PartOf(bar, FindBar.ScopePartName);
+
+			Assert.AreEqual(RowSpacing, TopOf(scope, bar) - BottomOf(findFrame, bar));
+			Assert.AreEqual(24.0, HeightOf(findFrame));
+			Assert.AreEqual(24.0, HeightOf(scope), "The list keeps the height of the row.");
+
+			bar.Open(showReplace: true);
+			Settle();
+
+			Border replaceFrame = FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName));
+
+			Assert.AreEqual(RowSpacing, TopOf(replaceFrame, bar) - BottomOf(findFrame, bar));
+			Assert.AreEqual(RowSpacing, TopOf(scope, bar) - BottomOf(replaceFrame, bar));
+
+			foreach (string name in new[] { FindBar.NextPartName, FindBar.ClosePartName, FindBar.ReplacePartName, FindBar.MatchCasePartName })
+				Assert.AreEqual(22.0, HeightOf(PartOf(bar, name)), name);
+		}
 	}
 #endif
 
