@@ -180,6 +180,17 @@ from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
 - **The application icon is the first group icon of the file.** The reader returns it, and a replacement changes it
   and leaves the other groups. Named groups come first, so the application icon of a Delphi, Lazarus, Visual Basic 6
   or MFC build is its `MAINICON`, and otherwise it is the group with the lowest number.
+- **The reader reads the headers and the resource section, and no more.** `Read(path)` leaves the rest of the file
+  on disk and holds the resource section, which is at most 256 MiB, plus a copy of the icon and group icon resources in
+  it, so an icon library costs about twice its section. `Read(bytes)` reads the image in place and copies those
+  resources only. The returned `IconImageSet` holds every image of the icon, so a host reads each file once, keeps the
+  set, and asks it for each size with `FindBestFit`.
+- **The reader refuses a resource tree that is larger than its section.** A directory that the tree lists twice, more
+  entries than the section holds or than 1,048,576, names that are together longer than the section, and overlapping
+  payloads that together pass it throw `InvalidDataException`, and a rewrite refuses the same trees. Only a read
+  refuses a resource section over 256 MiB. Data entries that list one payload are fine, as Visual Studio's resource
+  compiler writes them. The reader enters the icon and group icon resources only, so a damaged resource of another type
+  does not fail it.
 - **`ExecutableIconOptions` chooses the resource ids.** `GroupId` writes the group under that number, replacing the
   group that has it, and `FirstImageId` numbers the images from there. The shell shows the group with the lowest
   number, so a lower `GroupId` than the existing ones makes the new icon the application icon. A number cannot sort

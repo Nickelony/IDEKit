@@ -15,6 +15,11 @@ internal static class IconResources
 	private const int GroupEntryLength = 14;
 	private const int NeutralLanguage = 0;
 
+	/// <summary>
+	/// The resource types that reading the application icon needs: the icon images and the group icons.
+	/// </summary>
+	internal static ReadOnlySpan<int> ReadTypes => [IconResourceType, GroupIconResourceType];
+
 	/// <summary>Reads the images of the first group icon.</summary>
 	/// <returns>The images, or <see langword="null"/> when the tree holds no group icon with an image.</returns>
 	internal static IconImageSet? Extract(ResourceDirectory root)
@@ -32,7 +37,7 @@ internal static class IconResources
 		if (data.Length < GroupHeaderLength + (count * GroupEntryLength))
 			throw new InvalidDataException("The group icon resource is shorter than its directory.");
 
-		ResourceDirectory? icons = root.FindDirectory(ResourceKey.ForId(IconResourceType));
+		Dictionary<int, ResourceLeaf?> iconLeaves = IndexIcons(root.FindDirectory(ResourceKey.ForId(IconResourceType)));
 		var images = new List<IconImage>(count);
 
 		for (int i = 0; i < count; i++)
@@ -40,7 +45,7 @@ internal static class IconResources
 			ReadOnlySpan<byte> entry = data.AsSpan(GroupHeaderLength + (i * GroupEntryLength), GroupEntryLength);
 			int iconId = BinaryPrimitives.ReadUInt16LittleEndian(entry[12..]);
 
-			if (icons?.FindDirectory(ResourceKey.ForId(iconId)) is not { } languages || FirstLeaf(languages) is not { } iconLeaf)
+			if (!iconLeaves.TryGetValue(iconId, out ResourceLeaf? iconLeaf) || iconLeaf is null)
 				continue;
 
 			images.Add(
@@ -78,13 +83,18 @@ internal static class IconResources
 			?? FirstLanguage(groups.Entries.Count > 0 ? groups.Entries[0].Directory : null)
 			?? NeutralLanguage;
 
-		HashSet<int> replacedIds = ReferencedIconIds(groups.FindDirectory(groupKey));
+		// A group icon that several groups list is read once, whatever its number of images.
+		HashSet<int> replacedIds = [];
 		HashSet<int> otherIds = [];
+
+		HashSet<byte[]> readByOthers = new(ReferenceEqualityComparer.Instance);
+
+		AddReferencedIconIds(replacedIds, groups.FindDirectory(groupKey), readGroups: new HashSet<byte[]>(ReferenceEqualityComparer.Instance));
 
 		foreach (ResourceEntry other in groups.Entries)
 		{
 			if (other.Key != groupKey)
-				otherIds.UnionWith(ReferencedIconIds(other.Directory));
+				AddReferencedIconIds(otherIds, other.Directory, readByOthers);
 		}
 
 		replacedIds.ExceptWith(otherIds);
@@ -101,8 +111,7 @@ internal static class IconResources
 			}
 		}
 
-		foreach (int id in replacedIds)
-			icons.Remove(ResourceKey.ForId(id));
+		icons.RemoveNumbered(replacedIds);
 
 		byte[] group = new byte[GroupHeaderLength + (images.Count * GroupEntryLength)];
 
@@ -110,6 +119,7 @@ internal static class IconResources
 		BinaryPrimitives.WriteUInt16LittleEndian(group.AsSpan(4), (ushort)images.Count);
 
 		int nextId = 0;
+		HashSet<int> takenIds = [.. icons.Entries.Where(entry => !entry.Key.IsNamed).Select(entry => entry.Key.Id)];
 
 		for (int i = 0; i < images.Count; i++)
 		{
@@ -122,8 +132,10 @@ internal static class IconResources
 			else
 			{
 				do nextId++;
-				while (icons.Find(ResourceKey.ForId(nextId)) is not null);
+				while (takenIds.Contains(nextId));
 			}
+
+			takenIds.Add(nextId);
 
 			var languages = new ResourceDirectory();
 
@@ -204,16 +216,36 @@ internal static class IconResources
 		return null;
 	}
 
-	private static HashSet<int> ReferencedIconIds(ResourceDirectory? languages)
+	/// <summary>Finds the first leaf of each numbered icon, with one pass over the icon directory.</summary>
+	private static Dictionary<int, ResourceLeaf?> IndexIcons(ResourceDirectory? icons)
 	{
-		var ids = new HashSet<int>();
+		Dictionary<int, ResourceLeaf?> leaves = [];
 
+		foreach (ResourceEntry entry in icons?.Entries ?? [])
+		{
+			if (!entry.Key.IsNamed)
+				leaves.TryAdd(entry.Key.Id, FirstLeaf(entry.Directory));
+		}
+
+		return leaves;
+	}
+
+	/// <summary>
+	/// Adds the icon ids that the group icons of a language directory list, reading each group icon once.
+	/// </summary>
+	/// <param name="ids">The set that receives the ids.</param>
+	/// <param name="languages">The language directory of one group, or <see langword="null"/> for none.</param>
+	/// <param name="readGroups">
+	/// The group icon data that earlier calls with the same set have read, which this call skips and adds to.
+	/// </param>
+	private static void AddReferencedIconIds(HashSet<int> ids, ResourceDirectory? languages, HashSet<byte[]> readGroups)
+	{
 		if (languages is null)
-			return ids;
+			return;
 
 		foreach (ResourceEntry entry in languages.Entries)
 		{
-			if (entry.Leaf is not { } leaf || leaf.Data.Length < GroupHeaderLength)
+			if (entry.Leaf is not { } leaf || leaf.Data.Length < GroupHeaderLength || !readGroups.Add(leaf.Data))
 				continue;
 
 			int count = Math.Min(
@@ -224,7 +256,5 @@ internal static class IconResources
 			for (int i = 0; i < count; i++)
 				ids.Add(BinaryPrimitives.ReadUInt16LittleEndian(leaf.Data.AsSpan(GroupHeaderLength + (i * GroupEntryLength) + 12)));
 		}
-
-		return ids;
 	}
 }

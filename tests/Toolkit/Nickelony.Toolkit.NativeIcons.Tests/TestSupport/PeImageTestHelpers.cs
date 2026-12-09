@@ -15,6 +15,9 @@ internal static class PeImageTestHelpers
 
 	internal const int FlatAlignment = 0x200;
 
+	/// <summary>The address of the resource section in an image of the default layout.</summary>
+	internal const int ResourceAddress = 0x2000;
+
 	private const int DebugOffset = 0x100;
 
 	/// <summary>Builds an image whose sections are .text, .rsrc and, after the resources, an optional .reloc.</summary>
@@ -22,11 +25,15 @@ internal static class PeImageTestHelpers
 	/// The image runs: its entry point returns zero. The default layout leaves room in the headers for more section
 	/// headers, and <see cref="StubPeLayout.FullHeaders"/> and <see cref="StubPeLayout.Flat"/> leave none.
 	/// </remarks>
-	internal static byte[] Build(ResourceDirectory? resources, StubPeLayout? layout = null)
-	{
-		layout ??= new StubPeLayout();
+	internal static byte[] Build(ResourceDirectory? resources, StubPeLayout? layout = null) =>
+		BuildImage(resources is null ? null : resources.Serialize, layout ?? new StubPeLayout());
 
-		bool hasResources = resources is not null;
+	/// <summary>Builds an image whose resource section holds the given bytes as they are, which the section address names.</summary>
+	internal static byte[] BuildWithSection(byte[] section, StubPeLayout? layout = null) => BuildImage(_ => section, layout ?? new StubPeLayout());
+
+	private static byte[] BuildImage(Func<uint, byte[]>? sectionOf, StubPeLayout layout)
+	{
+		bool hasResources = sectionOf is not null;
 		bool hasReloc = layout.RelocVirtualAddress != 0;
 		int sectionCount = 1 + (hasResources ? 1 : 0) + (hasReloc ? 1 : 0);
 
@@ -39,9 +46,9 @@ internal static class PeImageTestHelpers
 		int textRaw = sizeOfHeaders;
 		int textAddress = layout.Flat ? textRaw : layout.FirstSectionAddress;
 		int rsrcStart = textRaw + 0x200;
-		int rsrcAddress = layout.Flat ? rsrcStart : 0x2000;
+		int rsrcAddress = layout.Flat ? rsrcStart : ResourceAddress;
 
-		byte[] rsrc = resources?.Serialize((uint)rsrcAddress) ?? [];
+		byte[] rsrc = sectionOf?.Invoke((uint)rsrcAddress) ?? [];
 		int rsrcRaw = hasResources ? Align(rsrc.Length, FileAlignment) : 0;
 
 		int relocStart = rsrcStart + rsrcRaw;
