@@ -240,10 +240,15 @@ window.Content = dock.Root;
 - **A tab does not change size or move its title.** The tab has one padding and one margin in every state, which
   `EditorAvalonDockPresenterTabPadding` (default `12,0,8,0`) and `EditorAvalonDockPresenterTabMargin` (default
   `0`) set and a change of which reaches the open tabs. The header ends in a slot of 16 by 16 device-independent
-  pixels that is always reserved, so the tab is as wide unsaved or pinned as it was. While the pointer is over the
-  tab or the tab is selected, the slot shows the close button, or the pin of a pinned tab; otherwise it shows the
-  dot of a tab with unsaved text, and otherwise the pin of a pinned tab. Every part of the slot reads the pointer
-  and the selection of the one tab, so the slot is never empty. The header item of a tab is the adapter's own, so
+  pixels that is always reserved, so the tab is as wide unsaved or pinned as it was. A tab with unsaved text shows
+  the dot in every state, selected or not and with the pointer anywhere on the tab, so the active document shows
+  that it is unsaved. The dot turns into the close button, or into the pin of a pinned tab, only while the pointer
+  is over the slot itself. A tab with no unsaved text shows the close button while the pointer is over the tab or
+  the tab is selected, and the pin of a pinned tab always. Keyboard focus never changes the slot, and the buttons
+  take no focus. A button that does not show keeps its place in the tree with no opacity and no hit area, so UI
+  Automation can still invoke the close button or the pin of a tab that shows the dot. The dot is drawn in the
+  foreground of the state of the tab, so it has the contrast of the title against the background of that state. The
+  header item of a tab is the adapter's own, so
   the theme of the library pads, sizes and moves nothing in it, and the title stays at one pixel in every theme.
   The item covers the whole tab, its padding included, so the middle click, the menu and the drag work over all of
   it. The close button is the adapter's, with an explicit style like the pin: it runs the close command of the
