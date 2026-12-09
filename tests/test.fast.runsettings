@@ -7,4 +7,14 @@
     -->
     <TestCaseFilter>TestCategory!=Integration</TestCaseFilter>
   </RunConfiguration>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <!-- A settings file replaces tests/test.runsettings, so the profile repeats its hang detection. -->
+      <DataCollector friendlyName="blame" enabled="True">
+        <Configuration>
+          <CollectDumpOnTestSessionHang TestTimeout="5min" HangDumpType="None" />
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
 </RunSettings>

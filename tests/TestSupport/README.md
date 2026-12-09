@@ -34,11 +34,15 @@ does not carry it.
 Every other category stays selected, so the release baseline stays honest. A fast or hermetic run can deselect a
 category with `--filter TestCategory!=<name>`.
 
-`tests/Directory.Build.props` points every test project at `tests/test.runsettings`, which sets a session
-timeout, so a wedged test fails the run instead of hanging it; the budget is generous so a loaded machine
-cannot abort a healthy session. A suite with a longer legitimate worst case, such as the Client suite, raises
-the timeout with `VSTestCLIRunSettings` in its project file. `tests/test.fast.runsettings` sets only the
-category filter.
+`tests/Directory.Build.props` points every test project at `tests/test.runsettings`, which turns on the vstest
+hang detection (the blame data collector) with a test timeout of five minutes and no dump. The timeout bounds one
+test, not the session: a test that runs longer kills the test host, and the run ends with a non-zero exit code and
+`Test Run Aborted`, while a long suite on a loaded machine is never cut off as long as its tests keep finishing.
+The console does not name the hung test; the `Sequence_*.xml` file that the run lists under `Attachments` does,
+as the one test with `Completed="False"`. A run has no session timeout, because a session timeout stops a healthy
+run silently, with a `Passed!` summary of the tests that finished first. `tests/test.fast.runsettings` sets the
+category filter and repeats the hang detection, because a settings file passed on the command line replaces
+`tests/test.runsettings` as a whole.
 
 The `Integration` category has two profiles:
 
