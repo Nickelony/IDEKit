@@ -20,7 +20,8 @@ namespace Nickelony.Repository.Tests;
 [TestCategory(TestCategories.Repository)]
 public sealed partial class PackedDependencyGuardTests
 {
-	private static readonly TimeSpan s_packTimeout = TimeSpan.FromMinutes(5);
+	// Under the five-minute hang detection of the runsettings, so the test reports its own timeout first.
+	private static readonly TimeSpan s_packTimeout = TimeSpan.FromMinutes(4);
 
 	// The libraries whose types appear in the public surface of a package, so a restore must not pick their next major for a host.
 	private static readonly string[] s_boundedPackages = ["AvalonEdit", "Avalonia", "Avalonia.AvaloniaEdit", "Markdig", "TextMateSharp"];
