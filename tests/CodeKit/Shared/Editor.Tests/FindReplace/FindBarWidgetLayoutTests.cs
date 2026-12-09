@@ -22,6 +22,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ICSharpCode.AvalonEdit;
@@ -473,6 +474,190 @@ public sealed class FindBarWidgetLayoutTests
 
 		foreach (string part in parts)
 			Assert.AreEqual("mapped", PartOf(bar, part).Tag, part);
+	}
+#endif
+
+	private static void Focus(Control box)
+	{
+		_ = box.Focus();
+		Settle();
+	}
+
+	// The chevron is as high as the rows of the boxes: it starts where the query frame starts and ends where the last frame ends.
+	private static void AssertChevronMatchesTheBoxes(FindBar bar, string state)
+	{
+		Control chevron = PartOf(bar, FindBar.ReplaceTogglePartName);
+		Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+		Element lastFrame = bar.IsReplaceVisible ? FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName)) : findFrame;
+
+		Assert.AreEqual(TopOf(findFrame, bar), TopOf(chevron, bar), 0.01, $"The chevron starts with the query frame ({state}).");
+		Assert.AreEqual(BottomOf(lastFrame, bar), BottomOf(chevron, bar), 0.01, $"The chevron ends with the last frame ({state}).");
+	}
+
+	private static void AssertFocusChangesNothingAboutTheBoxes(FindBar bar)
+	{
+		bar.Open(showReplace: true);
+		Settle();
+
+		Control findBox = PartOf(bar, FindBar.FindInputPartName);
+		Control replaceBox = PartOf(bar, FindBar.ReplaceInputPartName);
+		Border findFrame = FrameOfBox(findBox);
+		Border replaceFrame = FrameOfBox(replaceBox);
+
+		bar.Query = new FindQuery("foo");
+		Settle();
+
+		double findWidth = WidthOf(findFrame);
+		double findHeight = HeightOf(findFrame);
+		double replaceWidth = WidthOf(replaceFrame);
+		double replaceHeight = HeightOf(replaceFrame);
+
+		AssertChevronMatchesTheBoxes(bar, "at rest");
+
+		foreach ((string state, Control box) in new[] { ("the query box has the focus", findBox), ("the replace box has the focus", replaceBox) })
+		{
+			Focus(box);
+
+			Assert.AreEqual(findWidth, WidthOf(findFrame), 0.01, $"The query frame keeps its width while {state}.");
+			Assert.AreEqual(findHeight, HeightOf(findFrame), 0.01, $"The query frame keeps its height while {state}.");
+			Assert.AreEqual(replaceWidth, WidthOf(replaceFrame), 0.01, $"The replace frame keeps its width while {state}.");
+			Assert.AreEqual(replaceHeight, HeightOf(replaceFrame), 0.01, $"The replace frame keeps its height while {state}.");
+
+			AssertChevronMatchesTheBoxes(bar, state);
+		}
+	}
+
+	[TestMethod]
+	public void Chevron_AndTheBoxes_ShareTheirRows_WithAndWithoutFocus()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Focus(PartOf(bar, FindBar.FindInputPartName));
+			AssertChevronMatchesTheBoxes(bar, "the replace row is hidden");
+
+			AssertFocusChangesNothingAboutTheBoxes(bar);
+		}
+	}
+
+#if !AVALONIA
+	// The metrics that a host brings with the styles of its own library: a taller button with a minimum width and a padding, a box that draws its own chrome
+	// and has a padding, and a taller list.
+	private static Style HostStyle(string target) =>
+		(Style)XamlReader.Parse(
+			$$"""
+			<Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="{{target}}">
+				<Setter Property="Height" Value="24" />
+				<Setter Property="MinHeight" Value="24" />
+				<Setter Property="MinWidth" Value="24" />
+				<Setter Property="Margin" Value="2" />
+				<Setter Property="Padding" Value="3" />
+				<Setter Property="BorderThickness" Value="1" />
+				<Setter Property="Template">
+					<Setter.Value>
+						<ControlTemplate TargetType="{{target}}">
+							<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" ClipToBounds="True">
+								<ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+							</Border>
+						</ControlTemplate>
+					</Setter.Value>
+				</Setter>
+			</Style>
+			"""
+		);
+
+	private static Style HostInputStyle() =>
+		(Style)XamlReader.Parse(
+			"""
+			<Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="TextBox">
+				<Setter Property="Height" Value="28" />
+				<Setter Property="MinHeight" Value="28" />
+				<Setter Property="Padding" Value="3" />
+				<Setter Property="BorderThickness" Value="1" />
+				<Setter Property="Template">
+					<Setter.Value>
+						<ControlTemplate TargetType="TextBox">
+							<Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+								<ScrollViewer x:Name="PART_ContentHost" />
+							</Border>
+						</ControlTemplate>
+					</Setter.Value>
+				</Setter>
+			</Style>
+			"""
+		);
+
+	private static FindBar ShowWithHostStyles(out HostWindow window)
+	{
+		var editor = new TextEditor { Document = new TextDocument("foo foo foo\nbar"), FontSize = 12.0 };
+		var bar = new FindBar(editor);
+		var layout = new Grid { Width = 800.0, Height = 300.0 };
+
+		bar.Resources[EditorResourceKeys.FindBarButtonStyle] = HostStyle("Button");
+		bar.Resources[EditorResourceKeys.FindBarSplitButtonStyle] = HostStyle("Button");
+		bar.Resources[EditorResourceKeys.FindBarToggleButtonStyle] = HostStyle("ToggleButton");
+		bar.Resources[EditorResourceKeys.FindBarInputStyle] = HostInputStyle();
+
+		var comboStyle = new Style(typeof(ComboBox), (Style)bar.FindResource(EditorResourceKeys.FindBarComboBoxStyle));
+
+		comboStyle.Setters.Add(new Setter(FrameworkElement.HeightProperty, 28.0));
+		comboStyle.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 28.0));
+
+		bar.Resources[EditorResourceKeys.FindBarComboBoxStyle] = comboStyle;
+
+		layout.Children.Add(editor);
+		layout.Children.Add(bar);
+
+		window = TestHost.ShowInHostWindow(layout);
+
+		TestWindowActivation.Activate(window);
+
+		bar.Open(showReplace: false);
+		Settle();
+
+		return bar;
+	}
+
+	[TestMethod]
+	public void Chevron_AndTheBoxes_ShareTheirRows_AHostThatMapsTheStyles_WithAndWithoutFocus()
+	{
+		FindBar bar = ShowWithHostStyles(out HostWindow window);
+
+		using (window)
+		{
+			Focus(PartOf(bar, FindBar.FindInputPartName));
+			AssertChevronMatchesTheBoxes(bar, "the replace row is hidden");
+
+			AssertFocusChangesNothingAboutTheBoxes(bar);
+		}
+	}
+
+	[TestMethod]
+	public void Rows_AHostThatMapsTheStyles_AreOneSpacingApart_AndEveryRowIsAsHighAsItsFrame()
+	{
+		FindBar bar = ShowWithHostStyles(out HostWindow window);
+
+		using (window)
+		{
+			Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+			Control scope = PartOf(bar, FindBar.ScopePartName);
+
+			Assert.AreEqual(RowSpacing, TopOf(scope, bar) - BottomOf(findFrame, bar));
+			Assert.AreEqual(24.0, HeightOf(findFrame));
+			Assert.AreEqual(24.0, HeightOf(scope), "The list keeps the height of the row.");
+
+			bar.Open(showReplace: true);
+			Settle();
+
+			Border replaceFrame = FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName));
+
+			Assert.AreEqual(RowSpacing, TopOf(replaceFrame, bar) - BottomOf(findFrame, bar));
+			Assert.AreEqual(RowSpacing, TopOf(scope, bar) - BottomOf(replaceFrame, bar));
+
+			foreach (string name in new[] { FindBar.NextPartName, FindBar.ClosePartName, FindBar.ReplacePartName, FindBar.MatchCasePartName })
+				Assert.AreEqual(22.0, HeightOf(PartOf(bar, name)), name);
+		}
 	}
 #endif
 

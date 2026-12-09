@@ -99,6 +99,11 @@ find widget of Visual Studio, in three rows:
 
 The facts that the layout does not show:
 
+- **The rows are 24 pixels high and 4 pixels apart,** and a hidden replace row takes no room. The chevron is as high as the
+  boxes, and a focused box changes the color of its frame and never its thickness, so nothing moves.
+- **The template sets the size of every part,** the buttons, the switches, the boxes and the list of scopes. A WPF style that a
+  host maps to one of the style keys changes the look of a part and never the layout, so a button style with a larger
+  height, minimum width or padding leaves the rows, the chevron and the buttons inside the boxes where they are.
 - **The boxes show a placeholder** while they are empty, `Find` and `Replace`.
 - **The counter reads `No results`, `3 of 12` or `?`.** `No results` shows for an empty query too, and it takes the
   problem color only for a query that found nothing. `?` stands for a position that is unknown while a search runs
