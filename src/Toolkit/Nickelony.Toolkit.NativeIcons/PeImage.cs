@@ -48,11 +48,25 @@ internal sealed class PeImage
 	/// </exception>
 	internal static PeImage Open(byte[] bytes)
 	{
+		using var stream = new MemoryStream(bytes, writable: false);
+		PeHeaderSet set = ParseHeaders(stream);
+		CheckSectionTable(set.Headers, set.Headers.PEHeaderStartOffset, bytes.Length);
+
+		(PEHeaders headers, PEHeader peHeader) = set;
+
+		return new PeImage(bytes, headers, peHeader, resourceSection: FindResourceSection(set));
+	}
+
+	/// <summary>Parses the headers that a stream holds, from the DOS header on.</summary>
+	/// <exception cref="InvalidDataException">
+	/// The bytes are no PE image, or they are a COFF object, which has no PE header.
+	/// </exception>
+	internal static PeHeaderSet ParseHeaders(Stream stream)
+	{
 		PEHeaders headers;
 
 		try
 		{
-			using var stream = new MemoryStream(bytes, writable: false);
 			headers = new PEHeaders(stream);
 		}
 		catch (Exception exception) when (exception is BadImageFormatException or IOException)
@@ -60,26 +74,58 @@ internal sealed class PeImage
 			throw new InvalidDataException("The file is no PE image.", exception);
 		}
 
-		if (headers.PEHeader is null)
+		if (headers.PEHeader is not { } peHeader)
 			throw new InvalidDataException("The file is a COFF object and has no PE header.");
 
-		PEHeader peHeader = headers.PEHeader;
+		return new PeHeaderSet(headers, peHeader);
+	}
 
-		// The section table follows the optional header, whose size the file states, so a forged size can send the table past the end of the file.
-		if (
-			(long)headers.PEHeaderStartOffset
-				+ headers.CoffHeader.SizeOfOptionalHeader
-				+ ((long)headers.SectionHeaders.Length * PeImageOperations.SectionHeaderLength)
-			> bytes.Length
-		)
-		{
+	/// <summary>Checks that the section table lies inside the file.</summary>
+	/// <param name="headers">The headers of the image.</param>
+	/// <param name="optionalHeaderOffset">The offset of the optional header in the file.</param>
+	/// <param name="fileLength">The length of the file.</param>
+	/// <exception cref="InvalidDataException">The section table ends behind the file.</exception>
+	/// <remarks>
+	/// The section table follows the optional header, whose size the file states, so a forged size can send the table
+	/// past the end of the file.
+	/// </remarks>
+	internal static void CheckSectionTable(PEHeaders headers, long optionalHeaderOffset, long fileLength)
+	{
+		long tableLength = (long)headers.SectionHeaders.Length * PeImageOperations.SectionHeaderLength;
+
+		if (optionalHeaderOffset + headers.CoffHeader.SizeOfOptionalHeader + tableLength > fileLength)
 			throw new InvalidDataException("The section table lies outside the file.");
-		}
+	}
 
-		DirectoryEntry resources = peHeader.ResourceTableDirectory;
-		int section = resources.Size == 0 ? -1 : headers.GetContainingSectionIndex(resources.RelativeVirtualAddress);
+	/// <summary>Finds the section that holds the resource directory.</summary>
+	/// <returns>The index of the section, or <c>-1</c> for an image without resources.</returns>
+	internal static int FindResourceSection(PeHeaderSet headers)
+	{
+		DirectoryEntry resources = headers.Optional.ResourceTableDirectory;
+		return resources.Size == 0 ? -1 : headers.Headers.GetContainingSectionIndex(resources.RelativeVirtualAddress);
+	}
 
-		return new PeImage(bytes, headers, peHeader, resourceSection: section);
+	/// <summary>Finds where the resource tree lies in the file.</summary>
+	/// <param name="headers">The headers of the image.</param>
+	/// <param name="section">The index of the section that holds the resource directory.</param>
+	/// <param name="fileLength">The length of the file.</param>
+	/// <exception cref="InvalidDataException">The raw data of the section lies outside the file.</exception>
+	/// <remarks>
+	/// A section whose raw data is declared past the end of the file keeps the bytes that the file has.
+	/// </remarks>
+	internal static ResourceSectionRange LocateResources(PeHeaderSet headers, int section, long fileLength)
+	{
+		SectionHeader header = headers.Headers.SectionHeaders[section];
+
+		if (header.PointerToRawData < 0 || header.PointerToRawData > fileLength || header.SizeOfRawData < 0)
+			throw new InvalidDataException("The resource section lies outside the file.");
+
+		return new ResourceSectionRange(
+			Start: header.PointerToRawData,
+			Length: (int)Math.Min(header.SizeOfRawData, fileLength - header.PointerToRawData),
+			Rva: (uint)header.VirtualAddress,
+			TreeOffset: headers.Optional.ResourceTableDirectory.RelativeVirtualAddress - header.VirtualAddress
+		);
 	}
 
 	/// <summary>Reads the resource tree.</summary>
@@ -92,16 +138,14 @@ internal sealed class PeImage
 		if (ResourceSection < 0)
 			return new ResourceDirectory();
 
-		SectionHeader section = Headers.SectionHeaders[ResourceSection];
-		int start = section.PointerToRawData;
+		ResourceSectionRange range = LocateResources(new PeHeaderSet(Headers, PeHeader), ResourceSection, Bytes.Length);
 
-		if (start < 0 || start > Bytes.Length || section.SizeOfRawData < 0)
-			throw new InvalidDataException("The resource section lies outside the file.");
-
-		int length = Math.Min(section.SizeOfRawData, Bytes.Length - start);
-		int treeOffset = PeHeader.ResourceTableDirectory.RelativeVirtualAddress - section.VirtualAddress;
-
-		return ResourceDirectory.Parse(Bytes.AsSpan(start, length), sectionRva: (uint)section.VirtualAddress, treeOffset, rootTypes);
+		return ResourceDirectory.Parse(
+			section: Bytes.AsSpan(range.Start, range.Length),
+			sectionRva: range.Rva,
+			treeOffset: range.TreeOffset,
+			rootTypes
+		);
 	}
 
 	/// <summary>Writes the image without its certificate table.</summary>

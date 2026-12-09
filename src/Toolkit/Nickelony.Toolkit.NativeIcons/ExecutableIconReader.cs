@@ -23,20 +23,27 @@ public static class ExecutableIconReader
 	/// <param name="path">The path of a PE file such as an <c>.exe</c> or a <c>.dll</c>.</param>
 	/// <returns>The images of the icon, or <see langword="null"/> when the file holds no icon.</returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
-	/// <exception cref="InvalidDataException">The file is no PE image, or its resources are malformed.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The file is no PE image, it ends inside its headers, or its resources are malformed.
+	/// </exception>
 	/// <exception cref="IOException">The file cannot be read.</exception>
+	/// <remarks>
+	/// The reader reads the headers and the resource section of the file, and not the rest of it.
+	/// </remarks>
 	public static IconImageSet? Read(string path)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(path);
-		return Read(File.ReadAllBytes(path));
+		return IconResources.Extract(PeResourceReader.ReadIconTree(path));
 	}
 
 	/// <summary>Reads the application icon of a PE image in memory.</summary>
 	/// <param name="image">The complete content of the executable.</param>
 	/// <returns>The images of the icon, or <see langword="null"/> when the image holds no icon.</returns>
 	/// <exception cref="InvalidDataException">The bytes are no PE image, or its resources are malformed.</exception>
-	public static IconImageSet? Read(ReadOnlySpan<byte> image) =>
-		IconResources.Extract(PeImage.Open(image.ToArray()).ReadResources(IconResources.ReadTypes));
+	/// <remarks>
+	/// The reader reads the image in place and copies the images of the icon only.
+	/// </remarks>
+	public static IconImageSet? Read(ReadOnlySpan<byte> image) => IconResources.Extract(PeResourceReader.ReadIconTree(image));
 
 	/// <summary>Tells whether a PE image in memory carries a certificate table, which a new icon invalidates.</summary>
 	/// <param name="image">The complete content of the executable.</param>
@@ -51,5 +58,5 @@ public static class ExecutableIconReader
 	/// that refusal as <see cref="IconTargetOutcome.UnsupportedExecutable"/>. The test reads the headers and does not
 	/// check the certificate.
 	/// </remarks>
-	public static bool IsSigned(ReadOnlySpan<byte> image) => PeImage.Open(image.ToArray()).IsSigned;
+	public static bool IsSigned(ReadOnlySpan<byte> image) => PeHeaderReader.Read(image).Optional.CertificateTableDirectory.Size != 0;
 }

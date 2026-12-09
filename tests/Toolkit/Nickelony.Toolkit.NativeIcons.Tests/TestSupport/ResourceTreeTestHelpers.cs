@@ -30,11 +30,11 @@ internal static class ResourceTreeTestHelpers
 
 		byte[] section = new byte[SectionLength];
 
-		WriteDirectory(section, 0, entries, _ => (IconType, HighBit | (uint)second));
-		WriteDirectory(section, second, entries, i => ((uint)i, HighBit | (uint)third));
-		WriteDirectory(section, third, entries, i => ((uint)i, (uint)data));
+		WriteDirectory(section, offset: 0, count: entries, entry: _ => (IconType, HighBit | (uint)second));
+		WriteDirectory(section, offset: second, count: entries, entry: i => ((uint)i, HighBit | (uint)third));
+		WriteDirectory(section, offset: third, count: entries, entry: i => ((uint)i, (uint)data));
 
-		WriteDataEntry(section, data, payload: data + 16, size: 64);
+		WriteDataEntry(section, offset: data, payload: data + 16, size: 64);
 
 		return section;
 	}
@@ -54,8 +54,8 @@ internal static class ResourceTreeTestHelpers
 
 		byte[] section = new byte[SectionLength];
 
-		WriteDirectory(section, 0, 3, i => (IconType, HighBit | (uint)(first + (8 * i))));
-		WriteDataEntry(section, dataEntry, payload: 2000, size: 16);
+		WriteDirectory(section, offset: 0, count: 3, entry: i => (IconType, HighBit | (uint)(first + (8 * i))));
+		WriteDataEntry(section, offset: dataEntry, payload: 2000, size: 16);
 
 		for (int offset = first; offset + EntryLength <= section.Length; offset += EntryLength)
 		{
@@ -74,10 +74,10 @@ internal static class ResourceTreeTestHelpers
 
 		byte[] section = new byte[SectionLength];
 
-		WriteDirectory(section, 0, entries, i => (IconType, (uint)(firstDataEntry + (16 * i))));
+		WriteDirectory(section, offset: 0, count: entries, entry: i => (IconType, (uint)(firstDataEntry + (16 * i))));
 
 		for (int i = 0; i < entries; i++)
-			WriteDataEntry(section, firstDataEntry + (16 * i), payload, size);
+			WriteDataEntry(section, offset: firstDataEntry + (16 * i), payload, size);
 
 		return section;
 	}
@@ -93,12 +93,17 @@ internal static class ResourceTreeTestHelpers
 
 		byte[] section = new byte[SectionLength];
 
-		WriteDirectory(section, 0, entries, i => (IconType, HighBit | (uint)(firstDirectory + (i * (DirectoryHeaderLength + EntryLength)))));
+		WriteDirectory(
+			section,
+			offset: 0,
+			count: entries,
+			entry: i => (IconType, HighBit | (uint)(firstDirectory + (i * (DirectoryHeaderLength + EntryLength))))
+		);
 
 		for (int i = 0; i < entries; i++)
-			WriteDirectory(section, firstDirectory + (i * (DirectoryHeaderLength + EntryLength)), 1, _ => (0, (uint)dataEntry));
+			WriteDirectory(section, offset: firstDirectory + (i * (DirectoryHeaderLength + EntryLength)), count: 1, entry: _ => (0, (uint)dataEntry));
 
-		WriteDataEntry(section, dataEntry, payload: dataEntry + 16, size);
+		WriteDataEntry(section, offset: dataEntry, payload: dataEntry + 16, size);
 
 		return section;
 	}
@@ -114,8 +119,8 @@ internal static class ResourceTreeTestHelpers
 
 		byte[] section = new byte[4 * SectionLength];
 
-		WriteDirectory(section, 0, entries, i => (HighBit | (uint)(field + (2 * i)), dataEntry), named: true);
-		WriteDataEntry(section, dataEntry, payload: dataEntry + 16, size: 8);
+		WriteDirectory(section, offset: 0, count: entries, entry: i => (HighBit | (uint)(field + (2 * i)), dataEntry), named: true);
+		WriteDataEntry(section, offset: dataEntry, payload: dataEntry + 16, size: 8);
 
 		// Every name of the field states 16,384 characters, which is 32 KiB of text.
 		for (int offset = field; offset + 2 <= section.Length; offset += 2)
@@ -129,10 +134,10 @@ internal static class ResourceTreeTestHelpers
 	{
 		byte[] section = new byte[SectionLength];
 
-		WriteDirectory(section, 0, 2, i => i == 0 ? (IconType, HighBit | 100) : (99, HighBit | 0x00FFFFFF));
-		WriteDirectory(section, 100, 1, _ => (0, 200));
+		WriteDirectory(section, offset: 0, count: 2, entry: i => i == 0 ? (IconType, HighBit | 100) : (99, HighBit | 0x00FFFFFF));
+		WriteDirectory(section, offset: 100, count: 1, entry: _ => (0, 200));
 
-		WriteDataEntry(section, 200, payload: 300, size: 8);
+		WriteDataEntry(section, offset: 200, payload: 300, size: 8);
 
 		return section;
 	}
@@ -142,8 +147,8 @@ internal static class ResourceTreeTestHelpers
 	{
 		byte[] section = new byte[SectionLength];
 
-		WriteDirectory(section, 0, 1, _ => (IconType, HighBit | 100));
-		WriteDirectory(section, 100, 1, _ => (0, HighBit | 0));
+		WriteDirectory(section, offset: 0, count: 1, entry: _ => (IconType, HighBit | 100));
+		WriteDirectory(section, offset: 100, count: 1, entry: _ => (0, HighBit | 0));
 
 		return section;
 	}

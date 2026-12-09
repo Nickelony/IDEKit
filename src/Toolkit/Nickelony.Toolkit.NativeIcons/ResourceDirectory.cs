@@ -86,12 +86,13 @@ internal sealed class ResourceDirectory
 		var leaves = new List<ResourceLeaf>();
 		var listedLeaves = new HashSet<ResourceLeaf>();
 		var names = new List<string>();
+		var listedNames = new HashSet<string>();
 
 		for (int i = 0; i < directories.Count; i++)
 		{
 			foreach (ResourceEntry entry in directories[i]._entries)
 			{
-				if (entry.Key.Name is { } name && !names.Contains(name))
+				if (entry.Key.Name is { } name && listedNames.Add(name))
 					names.Add(name);
 
 				if (entry.Directory is { } child)
