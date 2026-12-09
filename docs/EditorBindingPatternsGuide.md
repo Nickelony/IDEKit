@@ -76,8 +76,13 @@ and, when the provider resolved it from the protocol's label-offset form, an exa
 
 When the range is absent, the provider contract only guarantees that the label is a plain-text fragment of
 `SignatureInformation.Label`, so `GetParameterLabelRange` locates the label text inside the signature label by
-search, starting after the span of the previous parameter. A plain label can repeat (`f(a, a)`) or appear
-earlier in the label, so the search is a fallback, not an exact position.
+search, starting after the span of the previous parameter, and for the first parameter after the signature name
+(the run of letters, digits and underscores at the start of the label). A match counts only where it is not
+glued to word characters, so `Slot` resolves to the argument and not to the `Slot` inside `AnimationSlot`; a
+label that starts or ends with punctuation (`...`, `[x]`) checks only its word sides. When no whole-word match
+exists, the search retries from the start of the label for the first parameter (a signature without a name) and
+then falls back to a plain ordinal search, so a label that resolved before still resolves. A plain label can
+repeat (`f(a, a)`) or appear earlier in the label, so the search is a fallback, not an exact position.
 
 When a label cannot be located (for example because the server omitted parameter text from the signature
 label, or because the provider left the label blank), `GetParameterLabelRange` returns `null`. Present the

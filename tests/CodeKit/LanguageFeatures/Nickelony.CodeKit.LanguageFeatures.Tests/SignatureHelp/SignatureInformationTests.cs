@@ -109,6 +109,102 @@ public sealed class SignatureInformationTests
 	}
 
 	[TestMethod]
+	public void GetParameterLabelRange_ForAFirstParameterThatIsInsideTheName_ResolvesToTheArgument()
+	{
+		var signature = new SignatureInformation(
+			"AnimationSlot= Slot, AnimSlotFlags, ...",
+			parameters: [new ParameterInformation("Slot"), new ParameterInformation("AnimSlotFlags"), new ParameterInformation("...")]
+		);
+
+		Assert.AreEqual(new TextRange(15, 4), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(21, 13), signature.GetParameterLabelRange(1));
+		Assert.AreEqual(new TextRange(36, 3), signature.GetParameterLabelRange(2));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForANameEqualToTheFirstParameter_ResolvesToTheSecondOccurrence()
+	{
+		var signature = new SignatureInformation(
+			"Slot= Slot, Flags",
+			parameters: [new ParameterInformation("Slot"), new ParameterInformation("Flags")]
+		);
+
+		Assert.AreEqual(new TextRange(6, 4), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(12, 5), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForParametersThatAreASuffixAndAPrefixOfTheName_ResolveToTheArguments()
+	{
+		var signature = new SignatureInformation(
+			"foo(oo, f)",
+			parameters: [new ParameterInformation("oo"), new ParameterInformation("f")]
+		);
+
+		Assert.AreEqual(new TextRange(4, 2), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(8, 1), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForALaterParameterInsideAnEarlierArgument_ResolvesToTheWholeWord()
+	{
+		var signature = new SignatureInformation(
+			"f(a, ba, b)",
+			parameters: [new ParameterInformation("a"), new ParameterInformation("b")]
+		);
+
+		Assert.AreEqual(new TextRange(2, 1), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(9, 1), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForALabelWithPunctuationAtItsEdges_ChecksOnlyTheWordSides()
+	{
+		var signature = new SignatureInformation(
+			"f(ax..., x..., [x])",
+			parameters: [new ParameterInformation("x..."), new ParameterInformation("[x]")]
+		);
+
+		Assert.AreEqual(new TextRange(9, 4), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(15, 3), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForALabelWithoutAWholeWordMatch_FallsBackToThePlainSearch()
+	{
+		var signature = new SignatureInformation(
+			"f(foobar)",
+			parameters: [new ParameterInformation("oba")]
+		);
+
+		Assert.AreEqual(new TextRange(4, 3), signature.GetParameterLabelRange(0));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForALabelWithoutAName_ResolvesTheFirstParameterAtZero()
+	{
+		var signature = new SignatureInformation(
+			"Slot, Flags",
+			parameters: [new ParameterInformation("Slot"), new ParameterInformation("Flags")]
+		);
+
+		Assert.AreEqual(new TextRange(0, 4), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(6, 5), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForTwoParametersWithTheSamePlainLabel_ResolveToTheirOwnOccurrences()
+	{
+		var signature = new SignatureInformation(
+			"f(x, x)",
+			parameters: [new ParameterInformation("x"), new ParameterInformation("x")]
+		);
+
+		Assert.AreEqual(new TextRange(2, 1), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(5, 1), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
 	public void GetParameterLabelRange_ForABlankLabel_ReturnsNull()
 	{
 		var signature = new SignatureInformation("f(a, b)", parameters: [new ParameterInformation(string.Empty), new ParameterInformation(" ")]);

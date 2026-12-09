@@ -295,7 +295,8 @@ from diagnostics to semantic tokens.
   the three-state selection as it was constructed, which a host that decorates the payload needs to build it
   again. The language-server provider writes each signature's own selection into the retrigger context with them.
 - `SignatureInformation.GetParameterLabelRange(index)` answers the span to highlight: the `LabelRange` of the
-  parameter, or else a search for its label after the previous parameter's span, or `null`.
+  parameter, or else a whole-word search for its label after the previous parameter's span (after the signature
+  name for the first parameter), or `null`.
 
 ### Navigation
 
