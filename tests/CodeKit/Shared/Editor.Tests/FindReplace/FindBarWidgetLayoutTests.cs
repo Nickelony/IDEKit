@@ -284,6 +284,53 @@ public sealed class FindBarWidgetLayoutTests
 	}
 
 	[TestMethod]
+	public void Grip_ADragPastTheMinimum_LeavesTheBarAtTheMinimum_AndThrowsNothing()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Control grip = PartOf(bar, FindBar.ResizeGripPartName);
+
+			Drag(grip, 100.0);
+			Settle();
+
+			Assert.AreEqual(bar.MinBarWidth, WidthOf(bar), "A drag to the right of the minimum is held at the minimum.");
+			Assert.AreEqual(bar.MinBarWidth, bar.RequestedWidth);
+
+			Drag(grip, bar.MinBarWidth + 1000.0);
+			Settle();
+
+			Assert.AreEqual(bar.MinBarWidth, WidthOf(bar), "A drag past zero is held at the minimum too.");
+			Assert.AreEqual(bar.MinBarWidth, bar.RequestedWidth);
+
+			bar.RequestedWidth = bar.MinBarWidth + 120.0;
+			Settle();
+			Drag(grip, 5000.0);
+			Settle();
+
+			Assert.AreEqual(bar.MinBarWidth, WidthOf(bar), "A wide bar that is dragged past zero ends at the minimum.");
+		}
+	}
+
+	[TestMethod]
+	public void Grip_ADragPastTheWidthOfTheEditor_StopsAtTheMaximum()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show(editorWidth: 800.0);
+
+		using (window)
+		{
+			Control grip = PartOf(bar, FindBar.ResizeGripPartName);
+
+			Drag(grip, -5000.0);
+			Settle();
+
+			Assert.AreEqual(bar.MaxBarWidth, WidthOf(bar));
+			Assert.AreEqual(bar.MaxBarWidth, bar.RequestedWidth, "The request is the width where the drag stopped.");
+		}
+	}
+
+	[TestMethod]
 	public void Grip_SitsAtTheBottomLeftOfTheBar_AndHasAName()
 	{
 		(FindBar bar, _, _, HostWindow window) = Show();

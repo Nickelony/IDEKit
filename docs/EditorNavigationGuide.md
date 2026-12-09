@@ -170,9 +170,10 @@ reference, so the history does not keep a closed editor alive. A text enters the
 replacement uses it.
 
 The bar is `MinBarWidth` wide until the user drags the grip, which sets `RequestedWidth` between `MinBarWidth` and
-`MaxBarWidth`. The minimum is the key `FindBarMinWidth`, and the maximum is the width of the editor less the margins of
-the bar and a gap. A host that remembers the width reads `RequestedWidth` when `ResizeCompleted` is raised and assigns
-it to the next bar. An editor that shrinks takes the bar along and gives it back the chosen width when it grows again.
+`MaxBarWidth`, and a drag stops at either bound. The minimum is the key `FindBarMinWidth`, and the maximum is the width
+of the editor less the margins of the bar and a gap. A host that remembers the width reads `RequestedWidth` when
+`ResizeCompleted` is raised and assigns it to the next bar; a negative value is refused with an
+`ArgumentOutOfRangeException`. An editor that shrinks takes the bar along and gives it back the chosen width when it grows again.
 
 ### Labels
 

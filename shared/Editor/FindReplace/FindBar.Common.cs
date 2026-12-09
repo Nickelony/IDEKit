@@ -608,7 +608,8 @@ public partial class FindBar
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
 	/// The bar is as wide as this value between <see cref="MinBarWidth"/> and <see cref="MaxBarWidth"/>, and the value itself is kept as it is, so a
-	/// window that grows again gives the bar the width that the user chose.
+	/// window that grows again gives the bar the width that the user chose. A drag of the grip stops at either bound, so it never leaves a value
+	/// outside them.
 	/// </remarks>
 	public double RequestedWidth
 	{
@@ -646,7 +647,8 @@ public partial class FindBar
 	}
 
 	// The grip sits at the bottom left corner of a bar that hugs the right edge of the editor, so a drag to the left makes the bar wider.
-	private void DragWidth(double horizontalChange) => RequestedWidth = ReadBarWidth() - horizontalChange;
+	// A drag past either bound stops at it, because the setter of the width refuses a negative value.
+	private void DragWidth(double horizontalChange) => RequestedWidth = Math.Clamp(ReadBarWidth() - horizontalChange, MinBarWidth, MaxBarWidth);
 
 	private void RaiseResizeCompleted() => ResizeCompleted?.Invoke(this, EventArgs.Empty);
 
