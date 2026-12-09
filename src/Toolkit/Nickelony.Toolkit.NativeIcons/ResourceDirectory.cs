@@ -18,6 +18,9 @@ internal sealed class ResourceDirectory
 	private const uint HighBit = 0x80000000;
 	private const int MaxDepth = 3;
 
+	/// <summary>The most entries that one parse accepts.</summary>
+	internal const int MaxEntries = 1_048_576;
+
 	private readonly List<ResourceEntry> _entries = [];
 
 	internal IReadOnlyList<ResourceEntry> Entries => _entries;
@@ -32,13 +35,18 @@ internal sealed class ResourceDirectory
 	/// </param>
 	/// <returns>The tree, in which two entries that list one data entry hold one <see cref="ResourceLeaf"/>.</returns>
 	/// <exception cref="InvalidDataException">
-	/// The tree points outside the section, nests deeper than three levels, lists a directory twice,
-	/// or lists more entries, names or data than the section holds.
+	/// The tree points outside the section, nests deeper than three levels, lists a directory twice, lists more entries
+	/// than the section holds or than the ceiling, or lists names or payloads that pass the section.
 	/// </exception>
 	/// <remarks>
-	/// A valid tree has no shared or overlapping parts, so the parse counts the entries of each directory,
-	/// the bytes of the names and the bytes of the data entries before it follows an entry or copies a byte.
-	/// That bounds the time and the memory of the parse by the size of the section.
+	/// A valid tree lists each directory once, and its entries, names and payloads lie on disjoint bytes
+	/// of the section, except that several data entries may list one payload. The parse refuses a tree that passes
+	/// the section in any of these counts: the entries (also at most the ceiling of <see cref="MaxEntries"/>),
+	/// the bytes of the names that the entries list, and the bytes of the distinct payload ranges,
+	/// each checked before the parse follows an entry or copies a byte. So the entries of a parse,
+	/// the strings it decodes and the data it copies are bounded by the section, and the time is bounded by the entries
+	/// and the sorting of the names. The memory per entry is several times the 8 bytes it takes in the section,
+	/// which the ceiling bounds.
 	/// </remarks>
 	internal static ResourceDirectory Parse(ReadOnlySpan<byte> section, uint sectionRva, int treeOffset, ReadOnlySpan<int> rootTypes = default) =>
 		new TreeParser(section, sectionRva, treeOffset, rootTypes).ParseDirectory(treeOffset, depth: 1);
@@ -76,6 +84,9 @@ internal sealed class ResourceDirectory
 
 	internal void Remove(ResourceKey key) => _entries.RemoveAll(entry => entry.Key == key);
 
+	/// <summary>Removes the entries that have one of the numbers, in one pass.</summary>
+	internal void RemoveNumbered(HashSet<int> ids) => _entries.RemoveAll(entry => !entry.Key.IsNamed && ids.Contains(entry.Key.Id));
+
 	/// <summary>Writes the tree so that its first byte is the root directory.</summary>
 	/// <param name="sectionRva">
 	/// The relative virtual address that the first byte of the result takes in the image.
@@ -105,6 +116,7 @@ internal sealed class ResourceDirectory
 		var directoryOffsets = new Dictionary<ResourceDirectory, int>(ReferenceEqualityComparer.Instance);
 		var leafEntryOffsets = new Dictionary<ResourceLeaf, int>(ReferenceEqualityComparer.Instance);
 		var leafDataOffsets = new Dictionary<ResourceLeaf, int>(ReferenceEqualityComparer.Instance);
+		var payloadOffsets = new Dictionary<byte[], int>(ReferenceEqualityComparer.Instance);
 		var nameOffsets = new Dictionary<string, int>();
 
 		int position = 0;
@@ -127,9 +139,16 @@ internal sealed class ResourceDirectory
 			position = Align4(position + 2 + (name.Length * 2));
 		}
 
+		// Data entries that list one payload keep sharing it, so a payload is written once.
 		foreach (ResourceLeaf leaf in leaves)
 		{
-			leafDataOffsets[leaf] = position;
+			if (payloadOffsets.TryGetValue(leaf.Data, out int shared))
+			{
+				leafDataOffsets[leaf] = shared;
+				continue;
+			}
+
+			leafDataOffsets[leaf] = payloadOffsets[leaf.Data] = position;
 			position = Align4(position + leaf.Data.Length);
 		}
 
@@ -213,6 +232,7 @@ internal sealed class ResourceDirectory
 
 		private readonly HashSet<int> _directories = [];
 		private readonly Dictionary<int, ResourceLeaf> _leaves = [];
+		private readonly Dictionary<(uint Rva, uint Size), byte[]> _payloads = [];
 		private readonly Dictionary<int, string> _names = [];
 
 		private long _entries;
@@ -225,7 +245,7 @@ internal sealed class ResourceDirectory
 			_sectionRva = sectionRva;
 			_treeOffset = treeOffset;
 			_rootTypes = rootTypes;
-			_maxEntries = section.Length / EntryLength;
+			_maxEntries = Math.Min(section.Length / EntryLength, MaxEntries);
 		}
 
 		internal ResourceDirectory ParseDirectory(int offset, int depth)
@@ -251,7 +271,13 @@ internal sealed class ResourceDirectory
 			_entries += count;
 
 			if (_entries > _maxEntries)
-				throw new InvalidDataException("The resource tree lists more entries than its section holds.");
+			{
+				throw new InvalidDataException(
+					_maxEntries == MaxEntries
+						? $"The resource tree lists more than {MaxEntries:N0} entries."
+						: "The resource tree lists more entries than its section holds."
+				);
+			}
 
 			var directory = new ResourceDirectory();
 
@@ -283,9 +309,6 @@ internal sealed class ResourceDirectory
 
 		private string ReadName(int offset)
 		{
-			if (_names.TryGetValue(offset, out string? known))
-				return known;
-
 			if (offset < 0 || offset > _section.Length - 2)
 				throw new InvalidDataException("A resource name points outside the resource section.");
 
@@ -294,11 +317,15 @@ internal sealed class ResourceDirectory
 			if (length * 2 > _section.Length - offset - 2)
 				throw new InvalidDataException("A resource name is longer than the resource section.");
 
-			// The names of a valid tree are disjoint, whereas crafted names may overlap and each state the longest length that fits.
+			// The names of a valid tree are disjoint, whereas crafted entries may share one name or overlap names, and sorting
+			// the entries compares names character by character, so every entry pays for the name it lists.
 			_nameBytes += length * 2;
 
 			if (_nameBytes > _section.Length)
 				throw new InvalidDataException("The resource names are longer than the resource section.");
+
+			if (_names.TryGetValue(offset, out string? known))
+				return known;
 
 			string name = Encoding.Unicode.GetString(_section.Slice(offset + 2, length * 2));
 
@@ -323,13 +350,22 @@ internal sealed class ResourceDirectory
 			if (rva < _sectionRva || (long)rva - _sectionRva + size > _section.Length)
 				throw new InvalidDataException("A resource lies outside the resource section.");
 
-			// The payloads of a valid tree do not overlap, so the data that a tree keeps cannot pass the section.
-			_leafBytes += size;
+			// A resource compiler stores one payload once and lists it from several data entries, each with its own code page, so
+			// a range is copied and charged once. Ranges that differ but overlap are charged each, which bounds what a crafted
+			// tree keeps by the section.
+			if (!_payloads.TryGetValue((rva, size), out byte[]? data))
+			{
+				_leafBytes += size;
 
-			if (_leafBytes > _section.Length)
-				throw new InvalidDataException("The resources hold more data than the resource section holds.");
+				if (_leafBytes > _section.Length)
+					throw new InvalidDataException("The resources hold more data than the resource section holds.");
 
-			var leaf = new ResourceLeaf(_section.Slice((int)(rva - _sectionRva), (int)size).ToArray(), codePage);
+				data = _section.Slice((int)(rva - _sectionRva), (int)size).ToArray();
+
+				_payloads.Add((rva, size), data);
+			}
+
+			var leaf = new ResourceLeaf(data, codePage);
 
 			_leaves.Add(offset, leaf);
 

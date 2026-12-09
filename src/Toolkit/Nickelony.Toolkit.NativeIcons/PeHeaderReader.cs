@@ -38,6 +38,9 @@ internal static class PeHeaderReader
 	private const ushort Pe32PlusMagic = 0x20B;
 
 	/// <summary>Reads the headers of an image in memory.</summary>
+	/// <returns>
+	/// The headers, whose offsets are relative to the window and not to the image; see <see cref="PeHeaderSet"/>.
+	/// </returns>
 	/// <exception cref="InvalidDataException">The bytes are no PE image, or its headers lie outside it.</exception>
 	internal static PeHeaderSet Read(ReadOnlySpan<byte> image)
 	{
@@ -53,6 +56,9 @@ internal static class PeHeaderReader
 	}
 
 	/// <summary>Reads the headers of the file that a seekable stream holds.</summary>
+	/// <returns>
+	/// The headers, whose offsets are relative to the window and not to the file; see <see cref="PeHeaderSet"/>.
+	/// </returns>
 	/// <exception cref="InvalidDataException">
 	/// The bytes are no PE image, or the file is shorter than its headers state.
 	/// </exception>
@@ -146,10 +152,11 @@ internal static class PeHeaderReader
 		if (tableOffset < 0)
 			return;
 
-		int optionalLength = BinaryPrimitives.ReadUInt16LittleEndian(window[(DosHeaderLength + OptionalHeaderSizeField)..]);
+		// The parser reads all 16 directories behind the optional header whatever size the file states, so the entry is cleared
+		// wherever it lies in the window.
 		int entry = optionalHeader + tableOffset + (ClrDirectoryIndex * 8);
 
-		if (entry + 8 <= Math.Min(window.Length, optionalHeader + optionalLength))
+		if (entry + 8 <= window.Length)
 			window.Slice(entry, 8).Clear();
 	}
 }

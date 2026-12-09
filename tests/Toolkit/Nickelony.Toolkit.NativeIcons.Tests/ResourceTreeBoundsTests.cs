@@ -98,9 +98,9 @@ public sealed class ResourceTreeBoundsTests
 
 	[TestMethod]
 	[Timeout(10000)]
-	public void Parse_DataEntriesThatTogetherHoldMoreThanTheSection_ThrowsInvalidData()
+	public void Parse_RangesThatOverlapAndTogetherHoldMoreThanTheSection_ThrowsInvalidData()
 	{
-		byte[] section = ResourceTreeTestHelpers.DistinctDataEntriesOfOnePayload(entries: 9, size: 8192);
+		byte[] section = ResourceTreeTestHelpers.DataEntriesOnPayloads(entries: 9, size: 8192, payloadStep: 100);
 
 		var refusal = Assert.ThrowsExactly<InvalidDataException>(() => ResourceDirectory.Parse(section, PeImageTestHelpers.ResourceAddress, 0));
 
@@ -109,13 +109,68 @@ public sealed class ResourceTreeBoundsTests
 
 	[TestMethod]
 	[Timeout(10000)]
-	public void Parse_DataEntriesThatTogetherHoldTheSection_ParsesEveryEntry()
+	public void Parse_RangesThatTogetherHoldTheSection_ParsesEveryEntry()
 	{
-		byte[] section = ResourceTreeTestHelpers.DistinctDataEntriesOfOnePayload(entries: 8, size: 8192);
+		byte[] section = ResourceTreeTestHelpers.DataEntriesOnPayloads(entries: 8, size: 8192, payloadStep: 100);
 
 		ResourceDirectory root = ResourceDirectory.Parse(section, PeImageTestHelpers.ResourceAddress, 0);
 
 		Assert.HasCount(8, root.Entries);
+	}
+
+	[TestMethod]
+	[Timeout(10000)]
+	public void Parse_SeveralDataEntriesOfOnePayloadThatSumToMoreThanTheSection_KeepsOneCopyAndRoundTrips()
+	{
+		// A resource compiler stores a payload once and lists it from the data entries of several ids, as the Visual Studio DLLs do.
+		byte[] section = ResourceTreeTestHelpers.IconsOnSharedPayload(ids: 4, size: 30000);
+
+		ResourceDirectory root = ResourceDirectory.Parse(section, PeImageTestHelpers.ResourceAddress, 0);
+
+		List<ResourceLeaf> leaves = Leaves(root);
+
+		Assert.HasCount(4, leaves);
+		Assert.IsTrue(leaves.All(leaf => ReferenceEquals(leaf.Data, leaves[0].Data)));
+		Assert.IsFalse(ReferenceEquals(leaves[0], leaves[1]));
+		Assert.IsGreaterThan(section.Length, leaves.Sum(leaf => leaf.Data.Length));
+
+		byte[] written = root.Serialize(PeImageTestHelpers.ResourceAddress);
+
+		Assert.IsLessThan(2 * section.Length, written.Length);
+
+		List<ResourceLeaf> again = Leaves(ResourceDirectory.Parse(written, PeImageTestHelpers.ResourceAddress, 0));
+
+		Assert.HasCount(4, again);
+		Assert.AreEqual(30000, again[3].Data.Length);
+	}
+
+	[TestMethod]
+	[Timeout(10000)]
+	public void Replace_SeveralDataEntriesOfOnePayloadThatSumToMoreThanTheSection_KeepsTheTreeAndAddsTheNewIcon()
+	{
+		byte[] image = PeImageTestHelpers.BuildWithSection(ResourceTreeTestHelpers.IconsOnSharedPayload(ids: 4, size: 30000));
+
+		byte[] changed = ExecutableIconWriter.Replace(image, s_icon);
+
+		Assert.HasCount(1, ExecutableIconReader.Read(changed)!);
+
+		Assert.HasCount(
+			4,
+			Leaves(PeImage.Open(changed).ReadResources().FindDirectory(ResourceKey.ForId(3))!).Where(leaf => leaf.Data.Length == 30000).ToList()
+		);
+	}
+
+	[TestMethod]
+	[Timeout(10000)]
+	public void Serialize_ManyDataEntriesOfOnePayload_WritesThePayloadOnce()
+	{
+		byte[] section = ResourceTreeTestHelpers.IconsOnSharedPayload(ids: 3000, size: 20000);
+
+		ResourceDirectory root = ResourceDirectory.Parse(section, PeImageTestHelpers.ResourceAddress, 0);
+
+		byte[] written = root.Serialize(PeImageTestHelpers.ResourceAddress);
+
+		Assert.IsLessThan(2 * section.Length, written.Length);
 	}
 
 	[TestMethod]
@@ -127,6 +182,31 @@ public sealed class ResourceTreeBoundsTests
 		var refusal = Assert.ThrowsExactly<InvalidDataException>(() => ResourceDirectory.Parse(section, PeImageTestHelpers.ResourceAddress, 0));
 
 		Assert.Contains("names are longer than", refusal.Message);
+	}
+
+	[TestMethod]
+	[Timeout(10000)]
+	public void Read_LongIdenticalNamesThatManyEntriesList_ThrowsInvalidDataQuickly()
+	{
+		byte[] image = PeImageTestHelpers.BuildWithSection(ResourceTreeTestHelpers.IdenticalLongNames(entries: 65535, names: 8));
+
+		long elapsed = TimeRefusal(() => ExecutableIconReader.Read(image), out InvalidDataException refusal);
+
+		TestContext.WriteLine($"The reader refused the long names in {elapsed} ms: {refusal.Message}");
+
+		Assert.Contains("names are longer than", refusal.Message);
+		Assert.IsLessThan(MaxMilliseconds, elapsed);
+	}
+
+	[TestMethod]
+	[Timeout(20000)]
+	public void Read_MoreEntriesThanTheCeilingInASectionThatCouldHoldThem_ThrowsInvalidData()
+	{
+		byte[] image = PeImageTestHelpers.BuildWithSection(ResourceTreeTestHelpers.ManyEntriesUnderManyDirectories(directories: 17));
+
+		var refusal = Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconReader.Read(image));
+
+		Assert.Contains("1,048,576", refusal.Message);
 	}
 
 	[TestMethod]
@@ -189,6 +269,21 @@ public sealed class ResourceTreeBoundsTests
 
 		Assert.IsNull(ExecutableIconReader.Read(image));
 		Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconWriter.Replace(image, s_icon));
+	}
+
+	private static List<ResourceLeaf> Leaves(ResourceDirectory directory)
+	{
+		List<ResourceLeaf> leaves = [];
+
+		foreach (ResourceEntry entry in directory.Entries)
+		{
+			if (entry.Leaf is { } leaf)
+				leaves.Add(leaf);
+			else if (entry.Directory is { } child)
+				leaves.AddRange(Leaves(child));
+		}
+
+		return leaves;
 	}
 
 	private static long TimeRefusal(Action action, out InvalidDataException refusal)

@@ -11,6 +11,7 @@ namespace Nickelony.Toolkit.NativeIcons.Tests;
 public sealed class ExecutableIconReaderInputTests
 {
 	private const int HeadersEnd = 0x400;
+	private const int SizeOfRawData = 16;
 	private const int PointerToRawData = 20;
 	private const int PayloadLength = 16 * 1024 * 1024;
 
@@ -171,6 +172,67 @@ public sealed class ExecutableIconReaderInputTests
 		}
 
 		Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures));
+	}
+
+	[TestMethod]
+	[DataRow((ushort)0xF0)]
+	[DataRow((ushort)0xE8)]
+	[DataRow((ushort)0xE0)]
+	public void Read_AClrHeaderWhateverSizeTheOptionalHeaderStates_ReturnsTheIconAsTheWriterDoes(ushort stated)
+	{
+		byte[] image = BuiltImage();
+
+		int pe = BinaryPrimitives.ReadInt32LittleEndian(image.AsSpan(0x3C));
+		int clrEntry = pe + 24 + 112 + (14 * 8);
+
+		BinaryPrimitives.WriteUInt16LittleEndian(image.AsSpan(pe + 20), stated);
+
+		BinaryPrimitives.WriteInt32LittleEndian(image.AsSpan(clrEntry), 0x1100);
+		BinaryPrimitives.WriteInt32LittleEndian(image.AsSpan(clrEntry + 4), 72);
+
+		// IMAGE_COR20_HEADER in the code section: size, version, and the metadata directory.
+		Span<byte> header = image.AsSpan(0x500);
+
+		BinaryPrimitives.WriteInt32LittleEndian(header, 72);
+
+		BinaryPrimitives.WriteUInt16LittleEndian(header[4..], 2);
+		BinaryPrimitives.WriteUInt16LittleEndian(header[6..], 5);
+
+		BinaryPrimitives.WriteInt32LittleEndian(header[8..], 0x1180);
+		BinaryPrimitives.WriteInt32LittleEndian(header[12..], 0x20);
+
+		using var folder = new TemporaryFolder("input-");
+		string path = folder.GetFilePath("clr.bin");
+
+		File.WriteAllBytes(path, image);
+
+		Assert.HasCount(2, ExecutableIconReader.Read(image)!);
+		Assert.HasCount(2, ExecutableIconReader.Read(path)!);
+		Assert.IsFalse(ExecutableIconReader.IsSigned(image));
+
+		// The writer reads the same image through the whole-file parse and does not refuse it.
+		Assert.IsNotEmpty(ExecutableIconWriter.Replace(image, new IconImageSet([PeImageTestHelpers.Square(16, 1)])));
+	}
+
+	[TestMethod]
+	public void Read_AResourceSectionLargerThanTheCeiling_ThrowsInvalidDataThatNamesTheLimit()
+	{
+		byte[] image = BuiltImage();
+
+		SetSectionField(image, name: ".rsrc", field: SizeOfRawData, value: 257 * 1024 * 1024);
+
+		using var folder = new TemporaryFolder("input-");
+		string path = folder.GetFilePath("huge-section.bin");
+
+		File.WriteAllBytes(path, image);
+
+		// The file is extended without writing the bytes, so the section that the header states lies inside it.
+		using (var file = new FileStream(path, mode: FileMode.Open, access: FileAccess.Write, share: FileShare.None))
+			file.SetLength(0x600 + (258L * 1024 * 1024));
+
+		var refusal = Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconReader.Read(path));
+
+		Assert.Contains("256 MiB", refusal.Message);
 	}
 
 	[TestMethod]

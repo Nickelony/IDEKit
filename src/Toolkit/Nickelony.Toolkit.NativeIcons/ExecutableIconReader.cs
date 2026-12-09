@@ -13,8 +13,10 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// </para>
 /// <para>
 /// The reader enters the icon and group icon resources only, so a damaged resource of another type
-/// does not fail the read. It refuses a resource tree that lists a directory twice, or that lists more entries or data
-/// than its section holds, which no linker writes.
+/// does not fail the read. It refuses a resource tree that lists a directory twice, that lists more entries
+/// than its section holds or more than 1,048,576, whose names are together longer than the section, or whose payload
+/// ranges overlap and together pass it, and a resource section larger than 256 MiB. Several data entries
+/// may list one payload, as a resource compiler writes for an icon that two ids share.
 /// </para>
 /// </remarks>
 public static class ExecutableIconReader
@@ -24,11 +26,17 @@ public static class ExecutableIconReader
 	/// <returns>The images of the icon, or <see langword="null"/> when the file holds no icon.</returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
 	/// <exception cref="InvalidDataException">
-	/// The file is no PE image, it ends inside its headers, or its resources are malformed.
+	/// The file is no PE image, it ends inside its headers, its resources are malformed, or its resource section
+	/// is larger than 256 MiB.
 	/// </exception>
 	/// <exception cref="IOException">The file cannot be read.</exception>
+	/// <exception cref="UnauthorizedAccessException">
+	/// The system refused to read the file, such as a directory or a file that the account may not read.
+	/// </exception>
 	/// <remarks>
-	/// The reader reads the headers and the resource section of the file, and not the rest of it.
+	/// The reader reads the headers and the resource section of the file,
+	/// and not the rest of it. It holds the resource section, which is at most 256 MiB, and a copy of the icon
+	/// and group icon resources in it.
 	/// </remarks>
 	public static IconImageSet? Read(string path)
 	{
@@ -39,9 +47,12 @@ public static class ExecutableIconReader
 	/// <summary>Reads the application icon of a PE image in memory.</summary>
 	/// <param name="image">The complete content of the executable.</param>
 	/// <returns>The images of the icon, or <see langword="null"/> when the image holds no icon.</returns>
-	/// <exception cref="InvalidDataException">The bytes are no PE image, or its resources are malformed.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The bytes are no PE image, its resources are malformed, or its resource section is larger than 256 MiB.
+	/// </exception>
 	/// <remarks>
-	/// The reader reads the image in place and copies the images of the icon only.
+	/// The reader reads the image in place and copies the icon and group icon resources of the file, whatever the size
+	/// of the icon it returns.
 	/// </remarks>
 	public static IconImageSet? Read(ReadOnlySpan<byte> image) => IconResources.Extract(PeResourceReader.ReadIconTree(image));
 

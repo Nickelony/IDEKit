@@ -9,6 +9,9 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// </remarks>
 internal static class PeResourceReader
 {
+	/// <summary>The largest resource section that a read loads or parses, which is 256 MiB.</summary>
+	internal const int MaxSectionLength = 256 * 1024 * 1024;
+
 	/// <summary>Reads the resources of the application icon of the file at a path.</summary>
 	/// <exception cref="InvalidDataException">
 	/// The file is no PE image, or its headers or resources are malformed.
@@ -35,12 +38,9 @@ internal static class PeResourceReader
 			return new ResourceDirectory();
 
 		ResourceSectionRange range = PeImage.LocateResources(headers, section, stream.Length);
-
-		if (range.Length > Array.MaxLength)
-			throw new InvalidDataException("The resource section is larger than the reader can hold.");
+		CheckSectionSize(range);
 
 		byte[] bytes = new byte[range.Length];
-
 		PeHeaderReader.ReadAt(stream, range.Start, bytes);
 
 		return ResourceDirectory.Parse(section: bytes, sectionRva: range.Rva, treeOffset: range.TreeOffset, rootTypes: IconResources.ReadTypes);
@@ -60,11 +60,19 @@ internal static class PeResourceReader
 
 		ResourceSectionRange range = PeImage.LocateResources(headers, section, image.Length);
 
+		CheckSectionSize(range);
+
 		return ResourceDirectory.Parse(
 			section: image.Slice(range.Start, range.Length),
 			sectionRva: range.Rva,
 			treeOffset: range.TreeOffset,
 			rootTypes: IconResources.ReadTypes
 		);
+	}
+
+	private static void CheckSectionSize(ResourceSectionRange range)
+	{
+		if (range.Length > MaxSectionLength)
+			throw new InvalidDataException("The resource section is larger than the 256 MiB that the reader accepts.");
 	}
 }
