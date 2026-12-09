@@ -180,9 +180,11 @@ internal sealed class ResourceDirectory
 			BinaryPrimitives.WriteUInt32LittleEndian(slot, sectionRva + (uint)leafDataOffsets[leaf]);
 			BinaryPrimitives.WriteUInt32LittleEndian(slot[4..], (uint)leaf.Data.Length);
 			BinaryPrimitives.WriteUInt32LittleEndian(slot[8..], (uint)leaf.CodePage);
-
-			leaf.Data.CopyTo(span[leafDataOffsets[leaf]..]);
 		}
+
+		// Each distinct payload is copied once, however many data entries list it.
+		foreach ((byte[] payload, int offset) in payloadOffsets)
+			payload.CopyTo(span[offset..]);
 
 		foreach (string name in names)
 		{
@@ -274,7 +276,7 @@ internal sealed class ResourceDirectory
 			{
 				throw new InvalidDataException(
 					_maxEntries == MaxEntries
-						? $"The resource tree lists more than {MaxEntries:N0} entries."
+						? "The resource tree lists more than 1,048,576 entries."
 						: "The resource tree lists more entries than its section holds."
 				);
 			}

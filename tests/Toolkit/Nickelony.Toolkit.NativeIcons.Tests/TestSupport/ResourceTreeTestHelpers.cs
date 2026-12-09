@@ -247,7 +247,7 @@ internal static class ResourceTreeTestHelpers
 
 		WriteMixedDirectory(
 			section,
-			icons,
+			offset: icons,
 			named: count,
 			numbered: count,
 			entry: i => i < count ? (HighBit | (uint)name, (uint)iconEntry) : ((uint)(100 + i), (uint)iconEntry)
@@ -314,7 +314,7 @@ internal static class ResourceTreeTestHelpers
 
 		WriteMixedDirectory(
 			section,
-			icons,
+			offset: icons,
 			named: ids,
 			numbered: ids,
 			entry: i => i < ids ? (HighBit | (uint)name, (uint)iconEntry) : ((uint)(i - ids + 1), (uint)iconEntry)
@@ -383,6 +383,29 @@ internal static class ResourceTreeTestHelpers
 			WriteDirectory(section, offset: languages + (i * 24), count: 1, entry: _ => (0, (uint)(dataEntries + (i * 16))));
 			WriteDataEntry(section, offset: dataEntries + (i * 16), payload, size);
 		}
+
+		return section;
+	}
+
+	/// <summary>
+	/// Builds one icon directory of <paramref name="entries"/> entries, each with its own data entry, that all list one payload,
+	/// so the section charges the payload once and a rewrite has to place it once, not once for every entry.
+	/// </summary>
+	internal static byte[] DataEntriesOnOneLargePayload(int entries, int size)
+	{
+		const int icons = 32;
+
+		int dataEntries = icons + DirectoryHeaderLength + (entries * EntryLength);
+		int payload = dataEntries + (entries * 16);
+
+		byte[] section = new byte[payload + size];
+
+		WriteDirectory(section, offset: 0, count: 1, entry: _ => (IconType, HighBit | icons));
+
+		WriteDirectory(section, offset: icons, count: entries, entry: i => ((uint)i, (uint)(dataEntries + (i * 16))));
+
+		for (int i = 0; i < entries; i++)
+			WriteDataEntry(section, offset: dataEntries + (i * 16), payload, size);
 
 		return section;
 	}

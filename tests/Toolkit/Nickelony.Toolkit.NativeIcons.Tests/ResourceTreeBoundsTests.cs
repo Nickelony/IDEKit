@@ -174,6 +174,23 @@ public sealed class ResourceTreeBoundsTests
 	}
 
 	[TestMethod]
+	[Timeout(20000)]
+	public void Serialize_DataEntriesOfOneLargePayload_CopiesThePayloadOnceQuickly()
+	{
+		byte[] section = ResourceTreeTestHelpers.DataEntriesOnOneLargePayload(entries: 65535, size: 4 * 1024 * 1024);
+
+		ResourceDirectory root = ResourceDirectory.Parse(section, PeImageTestHelpers.ResourceAddress, 0);
+
+		var watch = Stopwatch.StartNew();
+		byte[] written = root.Serialize(PeImageTestHelpers.ResourceAddress);
+
+		TestContext.WriteLine($"Serialize wrote {written.Length} bytes in {watch.ElapsedMilliseconds} ms.");
+
+		Assert.IsLessThan(2 * section.Length, written.Length);
+		Assert.IsLessThan(MaxMilliseconds, watch.ElapsedMilliseconds);
+	}
+
+	[TestMethod]
 	[Timeout(10000)]
 	public void Parse_NamesThatOverlapAndTogetherAreLongerThanTheSection_ThrowsInvalidData()
 	{
