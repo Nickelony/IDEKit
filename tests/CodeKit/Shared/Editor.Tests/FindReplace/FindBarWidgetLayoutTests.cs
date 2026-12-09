@@ -477,6 +477,15 @@ public sealed class FindBarWidgetLayoutTests
 	}
 #endif
 
+	// The nearest thing to a glyph that a button holds: the icon of the button, which is the content of the part.
+	private static Element IconOfButton(Control button) => (Element)((ContentControl)button).Content!;
+
+	private static double CenterXOf(Element element, Element ancestor) => PositionIn(element, ancestor).X + (WidthOf(element) / 2.0);
+
+	private static double CenterYOf(Element element, Element ancestor) => TopOf(element, ancestor) + (HeightOf(element) / 2.0);
+
+	private static double RightOf(Element element, Element ancestor) => PositionIn(element, ancestor).X + WidthOf(element);
+
 	private static void Focus(Control box)
 	{
 		_ = box.Focus();
@@ -492,6 +501,26 @@ public sealed class FindBarWidgetLayoutTests
 
 		Assert.AreEqual(TopOf(findFrame, bar), TopOf(chevron, bar), 0.01, $"The chevron starts with the query frame ({state}).");
 		Assert.AreEqual(BottomOf(lastFrame, bar), BottomOf(chevron, bar), 0.01, $"The chevron ends with the last frame ({state}).");
+	}
+
+	// The in-box button sits inside its frame, centered in it, with its glyph centered in it; the result is the gap between the right edges.
+	private static double AssertInBoxButtonSitsInItsFrame(FindBar bar, string buttonName, Border frame)
+	{
+		Control button = PartOf(bar, buttonName);
+		Element icon = IconOfButton(button);
+		double inset = RightOf(frame, bar) - RightOf(button, bar);
+
+		Assert.IsGreaterThanOrEqualTo(1.0 - 0.01, inset, $"{buttonName} ends inside the border of its frame.");
+		Assert.IsGreaterThanOrEqualTo(TopOf(frame, bar) + 1.0 - 0.01, TopOf(button, bar), $"{buttonName} starts below the top border.");
+		Assert.IsLessThanOrEqualTo(BottomOf(frame, bar) - 1.0 + 0.01, BottomOf(button, bar), $"{buttonName} ends above the bottom border.");
+		Assert.AreEqual(CenterYOf(frame, bar), CenterYOf(button, bar), 0.5, $"{buttonName} is centered in its frame.");
+
+		Assert.AreEqual(CenterXOf(button, bar), CenterXOf(icon, bar), 0.5, $"The glyph of {buttonName} is centered across the button.");
+		Assert.AreEqual(CenterYOf(button, bar), CenterYOf(icon, bar), 0.5, $"The glyph of {buttonName} is centered along the button.");
+		Assert.IsGreaterThanOrEqualTo(PositionIn(button, bar).X - 0.01, PositionIn(icon, bar).X, $"The glyph of {buttonName} is not cut on the left.");
+		Assert.IsLessThanOrEqualTo(RightOf(button, bar) + 0.01, RightOf(icon, bar), $"The glyph of {buttonName} is not cut on the right.");
+
+		return inset;
 	}
 
 	private static void AssertFocusChangesNothingAboutTheBoxes(FindBar bar)
@@ -525,6 +554,13 @@ public sealed class FindBarWidgetLayoutTests
 
 			AssertChevronMatchesTheBoxes(bar, state);
 		}
+
+		double clearInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.FindHistoryPartName, findFrame);
+		double replaceInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ReplaceHistoryPartName, replaceFrame);
+
+		_ = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ClearFindPartName, findFrame);
+
+		Assert.AreEqual(clearInset, replaceInset, 0.01, "The buttons of both boxes end the same distance inside their frames.");
 	}
 
 	[TestMethod]
@@ -538,6 +574,29 @@ public sealed class FindBarWidgetLayoutTests
 			AssertChevronMatchesTheBoxes(bar, "the replace row is hidden");
 
 			AssertFocusChangesNothingAboutTheBoxes(bar);
+		}
+	}
+
+	[TestMethod]
+	public void InBoxButtons_SitInsideTheFrameOfBothBoxes_WithOneInsetAndCentered()
+	{
+		(FindBar bar, _, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			Settle();
+
+			Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+			Border replaceFrame = FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName));
+
+			double findInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.FindHistoryPartName, findFrame);
+			double replaceInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ReplaceHistoryPartName, replaceFrame);
+
+			_ = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ClearFindPartName, findFrame);
+
+			Assert.AreEqual(findInset, replaceInset, 0.01);
 		}
 	}
 
@@ -630,6 +689,29 @@ public sealed class FindBarWidgetLayoutTests
 			AssertChevronMatchesTheBoxes(bar, "the replace row is hidden");
 
 			AssertFocusChangesNothingAboutTheBoxes(bar);
+		}
+	}
+
+	[TestMethod]
+	public void InBoxButtons_AHostThatMapsTheStyles_SitInsideTheFrameOfBothBoxes_WithOneInsetAndCentered()
+	{
+		FindBar bar = ShowWithHostStyles(out HostWindow window);
+
+		using (window)
+		{
+			bar.Open(showReplace: true);
+			bar.Query = new FindQuery("foo");
+			Settle();
+
+			Border findFrame = FrameOfBox(PartOf(bar, FindBar.FindInputPartName));
+			Border replaceFrame = FrameOfBox(PartOf(bar, FindBar.ReplaceInputPartName));
+
+			double findInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.FindHistoryPartName, findFrame);
+			double replaceInset = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ReplaceHistoryPartName, replaceFrame);
+
+			_ = AssertInBoxButtonSitsInItsFrame(bar, FindBar.ClearFindPartName, findFrame);
+
+			Assert.AreEqual(findInset, replaceInset, 0.01);
 		}
 	}
 
