@@ -193,6 +193,15 @@ public sealed class SignatureInformationTests
 	}
 
 	[TestMethod]
+	public void GetParameterLabelRange_ForALabelWithoutANameWhoseFirstParameterRepeats_ResolvesEachInOrder()
+	{
+		var signature = new SignatureInformation("x, x", parameters: [new ParameterInformation("x"), new ParameterInformation("x")]);
+
+		Assert.AreEqual(new TextRange(0, 1), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(3, 1), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
 	public void GetParameterLabelRange_ForTwoParametersWithTheSamePlainLabel_ResolveToTheirOwnOccurrences()
 	{
 		var signature = new SignatureInformation(

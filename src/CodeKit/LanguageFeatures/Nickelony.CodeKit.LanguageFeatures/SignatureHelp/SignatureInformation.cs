@@ -99,8 +99,8 @@ public sealed class SignatureInformation
 	/// located the same way, so a label that repeats (<c>f(a, a)</c>) resolves to the occurrence of its own
 	/// parameter. A previous parameter that cannot be located leaves the start of the search where it was. The
 	/// search starts after the signature name, the run of letters, digits and underscores at the start of
-	/// <see cref="Label"/>, so a parameter whose text also occurs in the name (<c>Slot</c> in <c>AnimationSlot</c>)
-	/// resolves to its own occurrence.
+	/// <see cref="Label"/> unless a comma, a semicolon or the end follows it, so a parameter whose text also occurs in
+	/// the name (<c>Slot</c> in <c>AnimationSlot</c>) resolves to its own occurrence.
 	/// </para>
 	/// <para>
 	/// A match counts only where it is not glued to word characters: the character before it is the start of
@@ -120,6 +120,7 @@ public sealed class SignatureInformation
 
 		int floor = 0;
 		int searchStart = GetNameEnd();
+
 		TextRange? range = null;
 
 		for (int i = 0; i <= parameterIndex; i++)
@@ -136,6 +137,7 @@ public sealed class SignatureInformation
 		return range;
 	}
 
+	// A leading word followed by a list separator or by nothing is the first parameter of a label without a name, not a name.
 	private int GetNameEnd()
 	{
 		int end = 0;
@@ -143,11 +145,10 @@ public sealed class SignatureInformation
 		while (end < Label.Length && IsWordCharacter(Label[end]))
 			end++;
 
-		return end;
+		return end == Label.Length || Label[end] is ',' or ';' ? 0 : end;
 	}
 
-	private static bool IsWordCharacter(char value)
-		=> char.IsLetterOrDigit(value) || value == '_';
+	private static bool IsWordCharacter(char value) => char.IsLetterOrDigit(value) || value == '_';
 
 	private TextRange? LocateParameterLabel(ParameterInformation parameter, int searchStart, int floor)
 	{
