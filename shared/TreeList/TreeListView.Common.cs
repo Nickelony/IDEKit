@@ -519,7 +519,9 @@ public sealed partial class TreeListView : IDisposable
 
 		bool isTopLevelChanged = UpdateNesting(rows);
 
-		_rename?.Update(state: Controller.Edit, layout with { RowInset = ResolveRowInset(ElementOfRow(Controller.Edit?.RowIndex ?? -1)) }, offset: ScrollOffset);
+		double editRowInset = ResolveRowInset(ElementOfRow(Controller.Edit?.RowIndex ?? -1));
+
+		_rename?.Update(state: Controller.Edit, layout with { RowInset = editRowInset }, offset: ScrollOffset);
 
 		bool hadFilterFocus = _filter is { HasFocus: true };
 

@@ -219,7 +219,8 @@ internal static class TreeListSeam
 		return true;
 	}
 
-	// The horizontal scroll of the text of a box, from the scroll viewer between its presenter and the box, and never from one of the host around the box.
+	// The horizontal scroll of the text of a box, from the scroll viewer between its presenter and the box, and never
+	// from one of the host around the box.
 	private static double GetScrollOffset(Visual presenter, Visual box)
 	{
 		foreach (Visual ancestor in presenter.GetVisualAncestors())
