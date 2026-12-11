@@ -169,6 +169,17 @@ The same optional target is exposed by the other editing surfaces:
   Avalonia), because the text area marks Backspace handled in its own bubbling handling and the method then does
   nothing.
 
+`AutoClosingSession` connects a service to the typing of one editor, so a host writes no handler:
+
+```csharp
+var autoClosing = new AutoClosingSession(editor, options);  // dispose it before the editor goes
+autoClosing.Options = optionsOfTheNewLanguage;                    // on a change of language
+```
+
+It handles `TextEntering` and a tunneling key-down, and passes its `EditTarget` to both calls. A `TextEntering`
+handler that must see the input first, such as the commit of a completion list, subscribes before it. A host that
+needs the `AppliedAutoClosing` of each input calls the service from handlers of its own.
+
 `AutoClosingService.HandleTextEntering` ignores an input event that is already handled and an editor without a
 document. The rest of its behavior:
 

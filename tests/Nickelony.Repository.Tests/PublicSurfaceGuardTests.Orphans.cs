@@ -111,6 +111,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Editor.Wpf: AutoClosingService",
+			"scenario: A host that acts on the result of each typed pair, such as a typing trigger of its own, calls the service from handlers of its own instead of the session (EditorUsageGuide)."
+		),
+
+		(
+			"CodeKit.Editor.Avalonia: AutoClosingService",
+			"scenario: A host that acts on the result of each typed pair, such as a typing trigger of its own, calls the service from handlers of its own instead of the session (EditorUsageGuide)."
+		),
+
+		(
 			"CodeKit.LanguageFeatures.Wpf: FeaturePopupChrome",
 			"scenario: A host that builds a popup of its own shows its content in the frame of the hover and restyles the frame by key (EditorLanguageFeaturesGuide)."
 		),
@@ -213,6 +223,11 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.KeyBindings: KeyBindingServiceExtensions",
 			"extension: A shortcut editor calls AddBindingAsync and RemoveBindingAsync on the service to edit one binding at a time (KeyBindingsCustomizationGuide)."
+		),
+
+		(
+			"Toolkit.KeyBindings: InMemoryKeyBindingOverrideStore",
+			"scenario: A host with no settings file, or a first run of the key bindings, keeps the overrides of the session in memory (KeyBindingsCustomizationGuide)."
 		),
 
 		(

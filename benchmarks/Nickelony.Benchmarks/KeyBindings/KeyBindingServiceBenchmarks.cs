@@ -27,7 +27,7 @@ public class KeyBindingServiceBenchmarks
 	public void Setup()
 	{
 		_catalog = KeyBindingWorkloads.CreateCatalog(CommandCount);
-		_service = KeyBindingService.CreateAsync(_catalog, new MemoryKeyBindingOverrideStore()).GetAwaiter().GetResult();
+		_service = KeyBindingService.CreateAsync(_catalog, new InMemoryKeyBindingOverrideStore()).GetAwaiter().GetResult();
 
 		_freeChord = [KeyBindingWorkloads.UnboundChord(0)];
 		_ownedChord = [KeyBindingWorkloads.DefaultChord(1)];
@@ -53,7 +53,7 @@ public class KeyBindingServiceBenchmarks
 	}
 
 	[Benchmark]
-	public Task<KeyBindingService> Construct() => KeyBindingService.CreateAsync(_catalog, new MemoryKeyBindingOverrideStore());
+	public Task<KeyBindingService> Construct() => KeyBindingService.CreateAsync(_catalog, new InMemoryKeyBindingOverrideStore());
 
 	[Benchmark]
 	public KeyBindingOutcome ValidateFreeChord() => _service.Validate(KeyBindingWorkloads.CommandId(0), _freeChord);

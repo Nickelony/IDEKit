@@ -5,16 +5,21 @@ the [key bindings guide](KeyBindingsGuide.md) owns the key model and the precede
 
 ## Persistence
 
-The library never reads or writes files. A host implements `IKeyBindingOverrideStore` and passes it to the
-service: `LoadAsync` supplies the initial overrides once, when `KeyBindingService.CreateAsync` creates the
+The library never reads or writes files. A host passes an `IKeyBindingOverrideStore` to the service:
+`LoadAsync` supplies the initial overrides once, when `KeyBindingService.CreateAsync` creates the
 service (`KeyBindingService.Create` takes a document the host already holds instead), and `SaveAsync` receives
 every committed mutation as a snapshot to persist.
 
 Both members are asynchronous, so a store can write through a file, a network or a database without blocking
 the input thread. The service runs one mutation at a time, so a store never sees two saves at once and needs
-no lock of its own. A host that keeps the overrides in a JSON file takes `JsonKeyBindingOverrideStore` of
-`Nickelony.Toolkit.Settings.KeyBindings`, which replaces the file atomically and never overwrites a file it
-could not read, as the [settings guide](SettingsGuide.md#adapters) says.
+no lock of its own. A host takes one of these stores, or implements the interface over a settings object of its
+own, as the example below does:
+
+- `InMemoryKeyBindingOverrideStore` keeps the last saved snapshot until the process ends, and its `Overrides`
+  property returns it.
+- `JsonKeyBindingOverrideStore` of `Nickelony.Toolkit.Settings.KeyBindings` keeps the overrides in a JSON file,
+  which it replaces atomically and never overwrites while it cannot read it, as the
+  [settings guide](SettingsGuide.md#adapters) says.
 
 The service keeps its own copy of the runtime state, so the instances the store returns and receives are never
 mutated by the library, and the file format stays a host decision.

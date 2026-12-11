@@ -15,8 +15,8 @@ rebinding, and dispatch.
 dotnet add package Nickelony.Toolkit.KeyBindings --prerelease
 ```
 
-A host registers a key binding catalog, builds a `KeyBindingService` from an
-overrides store, and dispatches strokes through `KeyBindingDispatcher`:
+A host registers a key binding catalog, builds a `KeyBindingService` over an overrides store, and dispatches
+strokes through `KeyBindingDispatcher`:
 
 ```csharp
 using Nickelony.Toolkit.KeyBindings;
@@ -29,7 +29,7 @@ var catalog = new KeyBindingCatalog(
         new KeyStroke(KeyCode.S, KeyModifiers.Control)),
 ]);
 
-KeyBindingService service = await KeyBindingService.CreateAsync(catalog, new MemoryOverridesStore());
+KeyBindingService service = await KeyBindingService.CreateAsync(catalog, new InMemoryKeyBindingOverrideStore());
 
 var dispatcher = new KeyBindingDispatcher(
     service,
@@ -42,24 +42,11 @@ KeyStrokeDispatchOutcome outcome = dispatcher.Dispatch(new KeyStroke(KeyCode.S, 
 // outcome is Dispatched, and the hook wrote "Run file.save".
 ```
 
-Command ids are strings that the persisted overrides name; they compare ordinally, so choose stable ids. The host persists the overrides; this store keeps them in memory:
-
-```csharp
-using Nickelony.Toolkit.KeyBindings;
-
-sealed class MemoryOverridesStore : IKeyBindingOverrideStore
-{
-    private KeyBindingOverrides _overrides = new();
-
-    public Task<KeyBindingOverrides> LoadAsync(CancellationToken cancellationToken) => Task.FromResult(_overrides);
-
-    public Task<bool> SaveAsync(KeyBindingOverrides snapshot, CancellationToken cancellationToken)
-    {
-        _overrides = snapshot;
-        return Task.FromResult(true);
-    }
-}
-```
+Command ids are strings that the persisted overrides name; they compare ordinally, so choose stable ids.
+`InMemoryKeyBindingOverrideStore` keeps the user's changes until the process ends. A host that keeps them in a
+JSON file passes `JsonKeyBindingOverrideStore` of
+[`Nickelony.Toolkit.Settings.KeyBindings`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Settings/Nickelony.Toolkit.Settings.KeyBindings/README.md)
+instead, and a host with a settings store of its own implements `IKeyBindingOverrideStore`.
 
 ## Remarks
 

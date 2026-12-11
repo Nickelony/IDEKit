@@ -11,7 +11,6 @@ using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
 #if AVALONIA
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
@@ -49,21 +48,19 @@ internal sealed class SampleEditingFeatures : IDisposable
 
 	private readonly TextEditor _editor;
 	private readonly CodeEditor _codeEditor;
-	private readonly AutoClosingService _autoClosing = new();
 	private readonly LineCommentService _lineComments = new();
 	private readonly BlockCommentService _blockComments = new();
 	private readonly DocumentFormatterService _formatting = new();
 
 	private readonly WheelZoomSession _zoom;
 	private readonly PasteReindentSession _pasteReindent;
+	private readonly AutoClosingSession _autoClosing;
 
 	private IIndentationPolicy _policy = new PreviousLineIndentationPolicy();
 	private bool _isPasteReindentEnabled = true;
 	private CommentSyntax _comments;
 	private IndentationDetection _detection;
 	private bool _isIndentationChosen;
-
-	private AutoClosingOptions _autoClosingOptions = AutoClosingOptions.Default;
 
 	private CommentSyntax _scopeSyntax;
 	private Func<ITextSnapshot, int, AutoClosingScopeKinds> _scopeClassifier = AutoClosingScopeProbe.CreateClassifier(default);
@@ -81,19 +78,9 @@ internal sealed class SampleEditingFeatures : IDisposable
 		_zoom.FontSizeChanged += (_, _) => Zoomed?.Invoke(this, EventArgs.Empty);
 
 		_pasteReindent = new PasteReindentSession(editor);
+		_autoClosing = new AutoClosingSession(editor);
 
 		ApplyKind(kind);
-
-		_editor.TextArea.TextEntering += (_, e) => _autoClosing.HandleTextEntering(_editor, e, _autoClosingOptions);
-#if AVALONIA
-		_editor.AddHandler(
-			InputElement.KeyDownEvent,
-			(_, e) => _autoClosing.TryDeletePair(_editor, e, _autoClosingOptions),
-			RoutingStrategies.Tunnel
-		);
-#else
-		_editor.PreviewKeyDown += (_, e) => _autoClosing.TryDeletePair(_editor, e, _autoClosingOptions);
-#endif
 	}
 
 	/// <summary>
@@ -131,7 +118,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 		_scopeClassifier = AutoClosingScopeProbe.CreateClassifier(_scopeSyntax);
 
 		// A language with a configuration file takes its pairs from the file, and the others keep the pairs set here.
-		_autoClosingOptions = configuration?.CreateAutoClosingOptions() ?? CreateAutoClosingOptions();
+		_autoClosing.Options = configuration?.CreateAutoClosingOptions() ?? CreateAutoClosingOptions();
 
 		IIndentationPolicy policy = configuration?.CreateIndentationPolicy() ?? new PreviousLineIndentationPolicy();
 
@@ -146,11 +133,12 @@ internal sealed class SampleEditingFeatures : IDisposable
 		_pasteReindent.IndentationPolicy = policy;
 	}
 
-	/// <summary>Stops the wheel zoom and the re-indentation of pastes.</summary>
+	/// <summary>Stops the wheel zoom, the re-indentation of pastes and the auto-closing of pairs.</summary>
 	public void Dispose()
 	{
 		_zoom.Dispose();
 		_pasteReindent.Dispose();
+		_autoClosing.Dispose();
 	}
 
 	/// <summary>Raised after the mouse wheel with Ctrl held changed the font size of the editor.</summary>

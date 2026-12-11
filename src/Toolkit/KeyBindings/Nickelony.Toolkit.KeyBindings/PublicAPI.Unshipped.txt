@@ -18,6 +18,11 @@ Nickelony.Toolkit.KeyBindings.KeyStrokeDispatchOutcome.Abandoned = 3 -> Nickelon
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore.LoadAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.KeyBindings.KeyBindingOverrides!>!
 Nickelony.Toolkit.KeyBindings.IKeyBindingOverrideStore.SaveAsync(Nickelony.Toolkit.KeyBindings.KeyBindingOverrides! snapshot, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Toolkit.KeyBindings.InMemoryKeyBindingOverrideStore
+Nickelony.Toolkit.KeyBindings.InMemoryKeyBindingOverrideStore.InMemoryKeyBindingOverrideStore(Nickelony.Toolkit.KeyBindings.KeyBindingOverrides? initialOverrides = null) -> void
+Nickelony.Toolkit.KeyBindings.InMemoryKeyBindingOverrideStore.LoadAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.KeyBindings.KeyBindingOverrides!>!
+Nickelony.Toolkit.KeyBindings.InMemoryKeyBindingOverrideStore.Overrides.get -> Nickelony.Toolkit.KeyBindings.KeyBindingOverrides!
+Nickelony.Toolkit.KeyBindings.InMemoryKeyBindingOverrideStore.SaveAsync(Nickelony.Toolkit.KeyBindings.KeyBindingOverrides! snapshot, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Toolkit.KeyBindings.IKeyBindingResolver
 Nickelony.Toolkit.KeyBindings.IKeyBindingResolver.IsChordPrefix(Nickelony.Toolkit.KeyBindings.KeyChord keyChord, string? context, Nickelony.Toolkit.KeyBindings.KeyBindingTier tier, System.Func<string!, bool>! commandPredicate) -> bool
 Nickelony.Toolkit.KeyBindings.IKeyBindingResolver.IsChordPrefix(Nickelony.Toolkit.KeyBindings.KeyChord keyChord, string? context, System.Func<string!, bool>! commandPredicate) -> bool

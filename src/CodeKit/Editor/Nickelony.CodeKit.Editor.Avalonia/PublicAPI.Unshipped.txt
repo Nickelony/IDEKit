@@ -4,6 +4,15 @@ Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.HandleTextEnter
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.AutoClosingService() -> void
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.TryDeletePair(AvaloniaEdit.TextEditor! editor, Avalonia.Input.KeyEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.TryPlanAction(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, string! inputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingSession
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingSession.AutoClosingSession(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions? options = null, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingSession.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingSession.EditTarget.get -> Nickelony.CodeKit.Text.Editing.ITextEditTarget?
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingSession.EditTarget.set -> void
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingSession.IsEnabled.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingSession.IsEnabled.set -> void
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingSession.Options.get -> Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions!
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingSession.Options.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker! tracker) -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource! bookmarkSource, Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler! bookmarkToggler) -> void

@@ -17,7 +17,7 @@ contract of `Nickelony.CodeKit.Editor`. It targets `net8.0-windows` (WPF).
 dotnet add package Nickelony.CodeKit.Editor.Wpf --prerelease
 ```
 
-A minimal editor setup: compose the auto-closing service, attach a change-marker margin, and restore
+A minimal editor setup: attach auto-closing and a change-marker margin, and restore
 the bookmarks of the document from the state file of its workspace.
 
 ```csharp
@@ -25,7 +25,6 @@ using ICSharpCode.AvalonEdit;
 using Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 using Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 using Nickelony.CodeKit.Editor.Wpf.LineStatus;
-using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.WorkspaceState;
@@ -35,11 +34,7 @@ string filePath = @"C:\scripts\main.lua";
 string originalText = File.ReadAllText(filePath);
 var editor = new TextEditor { Text = originalText };
 
-var autoClosing = new AutoClosingService();
-var options = AutoClosingOptions.Default;
-
-editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, options);
-editor.PreviewKeyDown += (_, e) => autoClosing.TryDeletePair(editor, e, options);
+var autoClosing = new AutoClosingSession(editor);   // dispose it before the editor goes
 
 var tracker = new UnsavedChangesTracker(() => editor.Document);
 tracker.SetSavedText(originalText);                       // after load or save

@@ -1037,6 +1037,23 @@ Done when a client that asks for the tools list reads an `outputSchema`, a succe
 carries `structuredContent` that validates against the schema of the command, and a client that ignores it still
 reads the text.
 
+### EDITOR-294 - Set up the common editor features in one call
+**Value 40 · M · design, feature · Nickelony.CodeKit.Editor.Wpf/Avalonia, Nickelony.CodeKit.LanguageFeatures.Wpf/Avalonia**
+
+A host that wants the usual code editor composes each feature from its own type: the surface style, the gutter,
+auto-closing, the change markers, the bookmarks and, with language features, the completion presenter. Each takes
+a line or two, but together they take 20 to 30 lines over several concepts, which is the largest gap between the
+readmes and a drop-in setup. A setup call over the existing types, such as `EditorSetup.Apply(editor, options)`,
+would attach the common features and return an `IDisposable` that removes them, and the granular types stay for a
+host that wants only a part.
+
+The call has to make the choices a host makes now: where the bookmarks are saved, which margins it adds, and which
+theme it applies. Take each default from what the editor setup of Tomb Editor writes, so the call removes code a
+real host repeats, and leave a feature out when that host and the sample hosts set it up differently.
+
+Done when a design note in `docs/` names the parts and the defaults, the readme of each editor binding starts with
+the call, disposing its result removes every part it added, and a test of each binding checks the call.
+
 ### QUICKPICK-2 - Pick several rows of a quick pick
 **Value 35 · M · feature · Nickelony.Toolkit.QuickPick**
 
@@ -1079,16 +1096,6 @@ descriptor and falls back to the `Category`, and the icon factory of the host ke
 
 Done when a command with an icon id shows it in the palette, a command without one shows its category as before, and
 a test reads the icon key of both rows.
-
-### EDITOR-251 - Attach the auto-closing service to an editor in one call
-**Value 25 · S · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
-
-A host that wants auto-closing subscribes `TextEntering` and a tunneling key-down by hand and passes each event to
-`AutoClosingService`, which the readmes show in four lines. `EditorGutter.Apply` is the shape for the same job: an
-`Attach(editor, options)` that makes the service and the subscriptions and returns an `IDisposable` that removes them.
-
-Done when the readme example attaches with one call, disposing the result removes both handlers, and a test types a
-bracket and Backspace through the attached editor.
 
 ### UNDO-10 - Create an undoable command that takes no arguments
 **Value 20 · S · feature · Nickelony.Toolkit.Undo.Commands**
