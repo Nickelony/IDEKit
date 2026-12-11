@@ -23,7 +23,7 @@ public sealed class InMemoryKeyBindingOverrideStoreTests
 		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), store);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(SaveCommand, [s_f6]));
-		Assert.AreEqual(1, store.Overrides.Entries.Count);
+		Assert.AreEqual(1, store.GetOverrides().Entries.Count);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ReloadAsync());
 		Assert.AreSequenceEqual([(KeyChord)s_f6], [.. service.GetBindings(SaveCommand)]);
@@ -32,13 +32,9 @@ public sealed class InMemoryKeyBindingOverrideStoreTests
 	[TestMethod]
 	public async Task CreateAsync_OverInitialOverrides_AppliesThem()
 	{
-		var seed = new InMemoryKeyBindingOverrideStore();
-		KeyBindingService seeded = await KeyBindingService.CreateAsync(CreateCatalog(), seed);
-		await seeded.ApplyAsync(SaveCommand, [s_f6]);
-
 		KeyBindingService service = await KeyBindingService.CreateAsync(
 			CreateCatalog(),
-			new InMemoryKeyBindingOverrideStore(seed.Overrides)
+			new InMemoryKeyBindingOverrideStore(await CreateRebindingAsync())
 		);
 
 		Assert.AreSequenceEqual([(KeyChord)s_f6], [.. service.GetBindings(SaveCommand)]);
@@ -47,13 +43,84 @@ public sealed class InMemoryKeyBindingOverrideStoreTests
 	[TestMethod]
 	public async Task SaveAsync_WithACanceledToken_IsCanceled_AndKeepsTheStoredSnapshot()
 	{
-		var initial = new KeyBindingOverrides();
-		var store = new InMemoryKeyBindingOverrideStore(initial);
+		var store = new InMemoryKeyBindingOverrideStore();
 
-		Task<bool> save = store.SaveAsync(new KeyBindingOverrides(), new CancellationToken(canceled: true));
+		Task<bool> save = store.SaveAsync(await CreateRebindingAsync(), new CancellationToken(canceled: true));
 
 		await Assert.ThrowsExactlyAsync<TaskCanceledException>(() => save);
-		Assert.AreSame(initial, store.Overrides);
+		Assert.IsEmpty(store.GetOverrides().Entries);
+	}
+
+	[TestMethod]
+	public async Task SaveAsync_KeepsACopy_SoALaterChangeOfTheSnapshotDoesNotReachTheNextLoad()
+	{
+		var store = new InMemoryKeyBindingOverrideStore();
+		KeyBindingOverrides snapshot = await CreateRebindingAsync();
+
+		Assert.IsTrue(await store.SaveAsync(snapshot, CancellationToken.None));
+		snapshot.Entries.Clear();
+
+		Assert.AreEqual(1, (await store.LoadAsync(CancellationToken.None)).Entries.Count);
+	}
+
+	[TestMethod]
+	public async Task GetOverrides_ReturnsACopy_ThatTheCallerCanChange()
+	{
+		var store = new InMemoryKeyBindingOverrideStore(await CreateRebindingAsync());
+
+		store.GetOverrides().Entries.Clear();
+
+		Assert.AreEqual(1, store.GetOverrides().Entries.Count);
+	}
+
+	[TestMethod]
+	public async Task Constructor_KeepsACopy_SoALaterChangeOfTheInitialOverridesDoesNotReachTheFirstLoad()
+	{
+		KeyBindingOverrides initial = await CreateRebindingAsync();
+		var store = new InMemoryKeyBindingOverrideStore(initial);
+
+		initial.Entries.Clear();
+
+		Assert.AreEqual(1, (await store.LoadAsync(CancellationToken.None)).Entries.Count);
+	}
+
+	[TestMethod]
+	public async Task LoadAsync_ReturnsACopy_SoAChangeOfTheResultDoesNotReachTheNextLoad()
+	{
+		var store = new InMemoryKeyBindingOverrideStore(await CreateRebindingAsync());
+
+		(await store.LoadAsync(CancellationToken.None)).Entries.Clear();
+
+		Assert.AreEqual(1, (await store.LoadAsync(CancellationToken.None)).Entries.Count);
+	}
+
+	[TestMethod]
+	public void Constructor_OverADocumentWithANullEntry_ThrowsInvalidDataException()
+	{
+		var malformed = new KeyBindingOverrides();
+		malformed.Entries.Add(null!);
+
+		Assert.ThrowsExactly<InvalidDataException>(() => new InMemoryKeyBindingOverrideStore(malformed));
+	}
+
+	[TestMethod]
+	public async Task SaveAsync_OfADocumentWithANullEntryList_ThrowsInvalidDataException_AndKeepsTheStoredSnapshot()
+	{
+		var store = new InMemoryKeyBindingOverrideStore();
+		var malformed = new KeyBindingOverrides { Entries = null! };
+
+		Assert.ThrowsExactly<InvalidDataException>(() => store.SaveAsync(malformed, CancellationToken.None));
+		Assert.IsEmpty((await store.LoadAsync(CancellationToken.None)).Entries);
+	}
+
+	// A rebinding that the service itself saved, so the document is one the service accepts.
+	private static async Task<KeyBindingOverrides> CreateRebindingAsync()
+	{
+		var store = new InMemoryKeyBindingOverrideStore();
+		KeyBindingService service = await KeyBindingService.CreateAsync(CreateCatalog(), store);
+		await service.ApplyAsync(SaveCommand, [s_f6]);
+
+		return store.GetOverrides();
 	}
 
 	private static KeyBindingCatalog CreateCatalog() =>

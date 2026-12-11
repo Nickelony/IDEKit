@@ -191,9 +191,10 @@ Test layering:
   signature help, are binding surface, which the presenters and the completion controller own.
 - Workspace-edit application is not binding surface either: `WorkspaceEditApplier` of
   `Nickelony.CodeKit.Documents.Views` applies a language-server edit to every view of the documents it names.
-- Composition is host code too: no binding offers a per-editor object that installs the auto-closing service,
-  the trackers and the margins in one call, a one-call workspace setup, or a lookup that picks a language
-  server by file extension.
+- Composition is host code too. A binding offers a type per feature, and a feature that hooks the typing of one
+  editor comes as a session such as `AutoClosingSession`. No binding offers an object that installs the auto-closing,
+  the trackers, and the margins in one call, a one-call workspace setup, or a lookup that picks a language server by
+  file extension.
 - Each host composes those pieces, as the base package readme shows, because the pieces a host installs and their
   order differ between hosts.
 - The document packages (`Nickelony.CodeKit.Documents`, `Nickelony.Toolkit.QuickPick.Files`,

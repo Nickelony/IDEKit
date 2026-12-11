@@ -94,6 +94,8 @@ public sealed class AutoClosingSessionTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => session.Options = null!);
 	}
 
+	// The Backspace tests raise a WPF key event on the editor. The Avalonia tests press Backspace through the headless
+	// input pipeline instead, in AutoClosingSessionInputTests and ReadmeAutoClosingWiringTests.
 #if !AVALONIA
 	[TestMethod]
 	public void BackspaceBetweenATypedPair_RemovesTheWholePair()
@@ -113,6 +115,26 @@ public sealed class AutoClosingSessionTests
 			Assert.IsTrue(backspace.Handled);
 			Assert.AreEqual("ab", editor.Text);
 			Assert.AreEqual(2, editor.CaretOffset);
+		}
+	}
+
+	[TestMethod]
+	public void Dispose_LeavesBackspaceToTheEditor()
+	{
+		(TextEditor editor, HostWindow hostWindow) = ShowEditor();
+
+		using (hostWindow)
+		{
+			var session = new AutoClosingSession(editor);
+			editor.TextArea.PerformTextInput("(");
+			session.Dispose();
+
+			KeyEventArgs backspace = CreateBackspaceArgs(hostWindow);
+			backspace.RoutedEvent = Keyboard.PreviewKeyDownEvent;
+			editor.RaiseEvent(backspace);
+
+			Assert.IsFalse(backspace.Handled);
+			Assert.AreEqual("ab()", editor.Text);
 		}
 	}
 #endif // !AVALONIA

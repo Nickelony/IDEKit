@@ -1037,7 +1037,7 @@ Done when a client that asks for the tools list reads an `outputSchema`, a succe
 carries `structuredContent` that validates against the schema of the command, and a client that ignores it still
 reads the text.
 
-### EDITOR-294 - Set up the common editor features in one call
+### EDITOR-300 - Set up the common editor features in one call
 **Value 40 · M · design, feature · Nickelony.CodeKit.Editor.Wpf/Avalonia, Nickelony.CodeKit.LanguageFeatures.Wpf/Avalonia**
 
 A host that wants the usual code editor composes each feature from its own type: the surface style, the gutter,
@@ -1050,6 +1050,8 @@ host that wants only a part.
 The call has to make the choices a host makes now: where the bookmarks are saved, which margins it adds, and which
 theme it applies. Take each default from what the editor setup of Tomb Editor writes, so the call removes code a
 real host repeats, and leave a feature out when that host and the sample hosts set it up differently.
+The call changes the rule of the [binding patterns guide](docs/EditorBindingPatternsGuide.md) that an all-in-one setup
+is host code, so that guide changes with it.
 
 Done when a design note in `docs/` names the parts and the defaults, the readme of each editor binding starts with
 the call, disposing its result removes every part it added, and a test of each binding checks the call.

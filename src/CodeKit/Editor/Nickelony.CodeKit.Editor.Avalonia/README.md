@@ -34,7 +34,7 @@ string filePath = "/home/user/scripts/main.lua";
 string originalText = File.ReadAllText(filePath);
 var editor = new TextEditor { Text = originalText };
 
-var autoClosing = new AutoClosingSession(editor);   // dispose it before the editor goes
+var autoClosing = new AutoClosingSession(editor);         // dispose it before the editor goes
 
 var tracker = new UnsavedChangesTracker(() => editor.Document);
 tracker.SetSavedText(originalText);                       // after load or save
@@ -46,7 +46,7 @@ var bookmarks = new BookmarkTracker(editor.TextArea);
 // BookmarkSidecarStore, which writes a sidecar file beside each document, instead.
 var workspace = WorkspaceStateStore.CreateInWorkspace(rootFolder, ".myapp", LocalPathComparisonPolicy.ForCurrentPlatform);
 var store = new BookmarkWorkspaceStore(workspace);
-bookmarks.RestoreFrom(store, documentUri);               // on load, for the new document
+bookmarks.RestoreFrom(store, documentUri);                // on load, for the new document
 ```
 
 An Avalonia control gets its look from a theme that the host includes once. Include the theme of the package, select the variant with

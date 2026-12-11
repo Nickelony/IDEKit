@@ -173,7 +173,7 @@ The same optional target is exposed by the other editing surfaces:
 
 ```csharp
 var autoClosing = new AutoClosingSession(editor, options);  // dispose it before the editor goes
-autoClosing.Options = optionsOfTheNewLanguage;                    // on a change of language
+autoClosing.Options = optionsOfTheNewLanguage;              // on a change of language
 ```
 
 It handles `TextEntering` and a tunneling key-down, and passes its `EditTarget` to both calls. A `TextEntering`

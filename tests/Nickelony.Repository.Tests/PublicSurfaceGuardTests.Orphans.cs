@@ -227,7 +227,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.KeyBindings: InMemoryKeyBindingOverrideStore",
-			"scenario: A host with no settings file, or a first run of the key bindings, keeps the overrides of the session in memory (KeyBindingsCustomizationGuide)."
+			"scenario: A host with no settings file keeps the overrides of the session in memory, and one that saves them when the session ends reads them with GetOverrides (KeyBindingsCustomizationGuide)."
 		),
 
 		(

@@ -16,7 +16,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 
 #endif // AVALONIA
 
-/// <summary>Applies auto-closing, overtype, selection wrapping and pair deletion to the typing of one editor.</summary>
+/// <summary>
+/// Applies auto-closing, overtype, selection wrapping, and pair deletion to the typing of one editor.
+/// </summary>
 /// <remarks>
 /// <list type="bullet">
 /// <item>
@@ -76,8 +78,8 @@ public sealed class AutoClosingSession : IDisposable
 	}
 
 	/// <summary>The pairs and the rules that the next input follows.</summary>
-	/// <remarks>A host that changes the language of the editor assigns the options of the new one here.</remarks>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>A host that changes the language of the editor assigns the options of the new one here.</remarks>
 	public AutoClosingOptions Options
 	{
 		get => _options;

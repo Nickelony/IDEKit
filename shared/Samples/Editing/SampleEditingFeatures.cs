@@ -10,7 +10,6 @@ using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
 #if AVALONIA
-using Avalonia.Input;
 using AvaloniaEdit;
 using Nickelony.CodeKit.Editor.Avalonia;
 using Nickelony.CodeKit.Editor.Avalonia.AutoClosing;
@@ -133,7 +132,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 		_pasteReindent.IndentationPolicy = policy;
 	}
 
-	/// <summary>Stops the wheel zoom, the re-indentation of pastes and the auto-closing of pairs.</summary>
+	/// <summary>Stops the wheel zoom, the re-indentation of pastes, and the auto-closing of pairs.</summary>
 	public void Dispose()
 	{
 		_zoom.Dispose();
