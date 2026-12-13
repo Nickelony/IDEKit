@@ -68,7 +68,9 @@ public sealed record ModalOptions
 	/// defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
-	/// A window runs it when it first becomes visible, and an overlay runs it right after it is laid out. An exception
+	/// A window runs it as it first becomes visible, before its final placement, and an overlay runs it right after it is laid
+	/// out. A host that places the window itself sets <see cref="WindowStartupLocation.Manual"/>, because the toolkit centers a window
+	/// that opens in the center once it has its size. An exception
 	/// that the hook throws takes the modal down again, leaves the session open, and reaches the caller of the call that shows
 	/// the modal, or the task of a WPF dialog that opens after the call returned.
 	/// </remarks>
@@ -95,6 +97,13 @@ public sealed record ModalOptions
 	/// and the center of the screen when it has none.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined location.</exception>
+	/// <remarks>
+	/// A WPF window is centered again once its size is known, over the frame that the user sees of its owner, which may be a WPF
+	/// window, a native window or a maximized one, and kept on the working area of the monitor. A window with no owner, or whose owner
+	/// is hidden, is centered on the working area of the monitor under the mouse cursor; an owner that is minimized keeps the window
+	/// on its own monitor. <see cref="WindowStartupLocation.CenterScreen"/> centers on the monitor of the owner, as WPF does, and on
+	/// the monitor under the cursor only when the window has no visible owner.
+	/// </remarks>
 	public WindowStartupLocation WindowStartupLocation
 	{
 		get => _windowStartupLocation;
@@ -103,6 +112,29 @@ public sealed record ModalOptions
 				? value
 				: throw new ArgumentOutOfRangeException(nameof(WindowStartupLocation), value, "The value is not a defined member of its enum.");
 	}
+
+	/// <summary>
+	/// Whether the window takes the focus when it opens, which applies to the window presentation only; defaults to
+	/// <see langword="true"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The option is meant for a window that is not modal (<see cref="IsModal"/> set to <see langword="false"/>), such as a notice
+	/// that nobody asked for while the user works in another window: the window that was active stays active, and the keyboard keeps
+	/// writing there. The window is then in front of its owner but inactive, and the user activates it by clicking it or by its
+	/// taskbar button when it has one.
+	/// </para>
+	/// <para>
+	/// A modal dialog disables its owner and the other windows of the thread, and Windows takes the keyboard focus from a window it
+	/// disables, so a modal dialog that opens inactive leaves the keys going nowhere until the user activates it. A host that clears
+	/// the option on a modal dialog accepts that.
+	/// </para>
+	/// <para>
+	/// A WPF window waits with its initial focus, which is the default button or the place that an <see cref="IModalContent"/> asks
+	/// for, until the user activates it, because moving the focus into a window activates it.
+	/// </para>
+	/// </remarks>
+	public bool ShowActivated { get; init; } = true;
 
 	/// <summary>
 	/// Whether the window has a taskbar button,

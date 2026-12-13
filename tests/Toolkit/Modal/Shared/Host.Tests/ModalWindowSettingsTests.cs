@@ -145,6 +145,26 @@ public sealed class ModalWindowSettingsTests
 	}
 
 	[TestMethod]
+	public void TheShowActivatedOption_IsOnByDefault_AndSetsTheWindow()
+	{
+		Assert.IsTrue(ModalOptions.Default.ShowActivated);
+
+		ModalWindow activated = Open(ModalOptions.Default, prepare: null);
+		ModalWindow inactive = Open(ModalOptions.Default with { ShowActivated = false }, prepare: null);
+
+		try
+		{
+			Assert.IsTrue(activated.ShowActivated);
+			Assert.IsFalse(inactive.ShowActivated);
+		}
+		finally
+		{
+			activated.Close();
+			inactive.Close();
+		}
+	}
+
+	[TestMethod]
 	public void TheWindow_CannotBeResized_UntilTheOptionsSayItCan()
 	{
 		ModalWindow fixedSize = Open(ModalOptions.Default, prepare: null);

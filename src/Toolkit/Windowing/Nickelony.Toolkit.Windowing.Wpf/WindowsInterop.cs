@@ -8,7 +8,10 @@ namespace Nickelony.Toolkit.Windowing.Wpf;
 /// </summary>
 internal static class WindowsInterop
 {
+	private const int ExtendedFrameBounds = 9;
+	private const nint PerMonitorAwareV2 = -4;
 	private const uint MonitorInfoPrimary = 1;
+	private const uint NoSize = 0x0001;
 	private const uint NoZOrder = 0x0004;
 	private const uint NoActivate = 0x0010;
 
@@ -24,24 +27,74 @@ internal static class WindowsInterop
 		return new WindowBounds(X: rect._left, Y: rect._top, Width: rect._right - rect._left, Height: rect._bottom - rect._top);
 	}
 
-	// Reports the bounds of a window that is visible and not minimized, which is what a dialog centers over; a maximized window reports the
-	// bounds of the screen it fills.
+	// Reports the frame that the user sees of a window that is visible and not minimized, which is what a dialog centers over; a maximized
+	// window reports the part of its screen that it fills.
 	internal static WindowBounds? GetVisibleWindowBounds(nint window)
 	{
 		if (window == 0 || !IsWindowVisible(window) || IsIconic(window) || !GetWindowRect(window, out NativeBounds rect))
 			return null;
 
-		return new WindowBounds(X: rect._left, Y: rect._top, Width: rect._right - rect._left, Height: rect._bottom - rect._top);
+		return ToVisibleFrame(window, rect);
+	}
+
+	// Reports the frame that the user sees of a window, which leaves out the invisible resize borders that the rectangle of a window with the
+	// system frame counts on its left, right and bottom edges, and on all four edges when it is maximized.
+	internal static WindowBounds GetVisibleFrame(nint window)
+	{
+		if (!GetWindowRect(window, out NativeBounds rect))
+			throw new InvalidOperationException("Windows did not report the bounds of the window.");
+
+		return ToVisibleFrame(window, rect);
+	}
+
+	// The compositor reports the frame in physical pixels and the rectangle in those of the awareness of the process, which differ in a process
+	// that is not per-monitor aware. A frame that does not lie inside the rectangle is in other pixels than the rectangle, so the rectangle
+	// stands in for it, as it does for a window that the compositor does not know.
+	private static WindowBounds ToVisibleFrame(nint window, NativeBounds rect)
+	{
+		NativeBounds visible =
+			DwmGetWindowAttribute(window, ExtendedFrameBounds, out NativeBounds frame, Marshal.SizeOf<NativeBounds>()) == 0
+			&& frame._right > frame._left
+			&& frame._bottom > frame._top
+			&& frame._left >= rect._left
+			&& frame._top >= rect._top
+			&& frame._right <= rect._right
+			&& frame._bottom <= rect._bottom
+				? frame
+				: rect;
+
+		return new WindowBounds(X: visible._left, Y: visible._top, Width: visible._right - visible._left, Height: visible._bottom - visible._top);
 	}
 
 	internal static bool IsVisible(nint window) => window != 0 && IsWindowVisible(window);
 
-	internal static WindowBounds? GetCursorScreenWorkingArea()
-	{
-		if (!GetCursorPos(out NativePoint cursor))
-			return null;
+	internal static WindowBounds? GetCursorScreenWorkingArea() =>
+		GetCursorPos(out NativePoint cursor) ? GetWorkingArea(MonitorFromPoint(cursor, MonitorDefaultToNearest)) : null;
 
-		nint monitor = MonitorFromPoint(cursor, MonitorDefaultToNearest);
+	// The monitor that holds most of the window, or the nearest one for a window that is minimized or lies on none.
+	internal static WindowBounds? GetWindowScreenWorkingArea(nint window) =>
+		window == 0 ? null : GetWorkingArea(MonitorFromWindow(window, MonitorDefaultToNearest));
+
+	// The window system reads and writes the pixels of the awareness of the calling thread, and the compositor always reports physical pixels. A
+	// thread that is per-monitor aware for the span of one centering sees the pixels of the virtual desktop for every window, whatever the
+	// awareness of the process, so the rectangle, the frame, the monitors and the move agree.
+	internal static PhysicalPixelsScope EnterPhysicalPixels() => EnterPhysicalPixels(SetThreadDpiAwarenessContext);
+
+	// Windows before 10 version 1607 has no such call, and the work then runs in the pixels of the process, as it did before the scope.
+	internal static PhysicalPixelsScope EnterPhysicalPixels(Func<nint, nint> setAwareness)
+	{
+		try
+		{
+			return new PhysicalPixelsScope(setAwareness(PerMonitorAwareV2), setAwareness);
+		}
+		catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException)
+		{
+			return default;
+		}
+	}
+
+	private static WindowBounds? GetWorkingArea(nint monitor)
+	{
 		var info = new MonitorInfo { _size = (uint)Marshal.SizeOf<MonitorInfo>() };
 
 		if (monitor == 0 || !GetMonitorInfo(monitor, ref info))
@@ -52,9 +105,13 @@ internal static class WindowsInterop
 		return new WindowBounds(X: work._left, Y: work._top, Width: work._right - work._left, Height: work._bottom - work._top);
 	}
 
-	internal static void SetWindowBounds(nint window, WindowBounds bounds)
+	// A move that keeps the size passes no size, so a window that lands on a monitor of another scale is scaled by Windows for it, as a
+	// window that the user drags there is, and a process that is not per-monitor aware keeps the logical size of the window.
+	internal static void SetWindowBounds(nint window, WindowBounds bounds, bool keepsSize = false)
 	{
-		if (!SetWindowPos(window, insertAfter: 0, x: bounds.X, y: bounds.Y, width: bounds.Width, height: bounds.Height, flags: NoZOrder | NoActivate))
+		uint flags = keepsSize ? NoZOrder | NoActivate | NoSize : NoZOrder | NoActivate;
+
+		if (!SetWindowPos(window, insertAfter: 0, x: bounds.X, y: bounds.Y, width: bounds.Width, height: bounds.Height, flags))
 			throw new InvalidOperationException("Windows did not move the window.");
 	}
 
@@ -89,6 +146,17 @@ internal static class WindowsInterop
 		);
 
 		return enumerated && screens.Count > 0 ? screens : throw new InvalidOperationException("Windows did not list the monitors.");
+	}
+
+	/// <summary>Puts the thread back to the awareness it had before <see cref="EnterPhysicalPixels"/>.</summary>
+	internal readonly struct PhysicalPixelsScope(nint previous, Func<nint, nint>? setAwareness) : IDisposable
+	{
+		/// <inheritdoc/>
+		public void Dispose()
+		{
+			if (previous != 0)
+				_ = setAwareness?.Invoke(previous);
+		}
 	}
 
 	[StructLayout(LayoutKind.Sequential)]
@@ -148,4 +216,13 @@ internal static class WindowsInterop
 
 	[DllImport("user32.dll")]
 	private static extern nint MonitorFromPoint(NativePoint point, uint flags);
+
+	[DllImport("user32.dll")]
+	private static extern nint MonitorFromWindow(nint window, uint flags);
+
+	[DllImport("user32.dll")]
+	private static extern nint SetThreadDpiAwarenessContext(nint context);
+
+	[DllImport("dwmapi.dll")]
+	private static extern int DwmGetWindowAttribute(nint window, int attribute, out NativeBounds value, int size);
 }

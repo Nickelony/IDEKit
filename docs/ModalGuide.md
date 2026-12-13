@@ -107,11 +107,13 @@ window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a 
 - **WPF can block on purpose.** `ModalPresenter.Show` opens the modal dialog and returns the answer when the window
   closes, for code that is not asynchronous. It refuses the overlay and a window that is not modal, because neither could
   make the caller wait.
-- **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`, `ShowInTaskbar`,
-  `Topmost`, `ShowTitleBarIcon`, `IsModal`, `CanResize`, `MinWidth`, `MinHeight`, `CanClose`, `NativeOwner` and
+- **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`, `ShowActivated`,
+  `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `IsModal`, `CanResize`, `MinWidth`, `MinHeight`, `CanClose`, `NativeOwner` and
   `WindowStyleKey` (WPF) or `WindowStyleClasses` (Avalonia). The overlay centers itself in its owner.
-- **`Opened` runs once the modal is on screen.** A window runs it when it first becomes visible and an overlay right
-  after it is laid out, so a host plays a sound or announces the modal there.
+- **`Opened` runs once the modal is on screen.** A window runs it as it first becomes visible, before its final placement,
+  and an overlay right after it is laid out, so a host plays a sound or announces the modal there. A position that a host sets
+  there holds only under `WindowStartupLocation.Manual`, because the toolkit centers a window that opens in the center
+  once it has its size.
 - **A modal that fails to show leaves nothing behind.** The exception of the window or of the `Opened` hook reaches the
   caller, through the returned task for a WPF dialog that opens after the call. The window closes or the overlay goes, the
   content behind it is enabled again, and the session stays open, so the caller may handle the exception and show again.
@@ -161,9 +163,39 @@ in Light, Dark and high contrast. The [theming guide](ThemingGuide.md) owns how 
 
 A window sizes itself to its content when it first shows. The host then fits it to the screens that exist with
 `Nickelony.Toolkit.Windowing`: a window that grew past an edge, or opened on a screen that is gone, comes back onto
-one. A WPF window under `WindowStartupLocation.CenterOwner` is centered over its owner again once its size is known. A WPF
-window that is bigger than the screens is resized to fit them, whereas an Avalonia window only moves back onto a screen and
-keeps its size, so a content that is larger than the screen has to size itself.
+one. A WPF window that is bigger than the screens is resized to fit them, whereas an Avalonia window only moves back onto a
+screen and keeps its size, so a content that is larger than the screen has to size itself.
+
+A WPF window is centered once its size is known, because WPF centers with the size the window has before it is shown, misses
+a native owner and reads the bounds that a maximized owner returns to. The frame that the user sees of the window is
+centered on the frame of the owner as it is on screen, and the window stays on the working area of the monitor, so a dialog
+that is larger than its owner still opens inside the monitor:
+
+- **A WPF owner, a native owner and a maximized owner** are all centered on. A maximized owner counts as the part of its
+  screen that it fills, and the invisible resize borders of a window with the system frame are left out on both sides.
+- **`CenterScreen`** centers on the working area of the monitor of the visible owner, as WPF does, and on the working area
+  of the monitor under the mouse cursor only when the window has no visible owner.
+- **A hidden owner, or none,** leaves nothing to center on under `CenterOwner`, so the window centers on the monitor under the
+  mouse cursor. A minimized owner is still visible to the window system, so the window centers on its monitor.
+- **A monitor of another scale** needs no conversion: the work is done in pixels of the virtual desktop. When Windows resizes
+  the window on its way to such a monitor, the window is centered again with the size it has there.
+- **`WindowStartupLocation.Manual`** only keeps the window on a monitor, and the position the host chose stays.
+
+## Open without taking the focus
+
+A host that opens a window while the user works in another window clears `ShowActivated`, and the window opens in front of its
+owner without taking the focus. The option is meant for a window that is not modal (`IsModal` set to `false`).
+
+- **The window that was active stays active.** For a window that is not modal, the keyboard keeps writing where it did, and the
+  window is inactive until the user clicks it, switches to it with the keyboard or uses its taskbar button, when it has one.
+- **The initial focus waits for the activation.** The default button, or the place that an `IModalContent` asks for, takes the
+  focus the first time the user activates the dialog, because moving the focus into a window activates it.
+- **A modal dialog loses the keyboard.** A modal dialog disables its owner and the other windows of the thread, and Windows
+  takes the keyboard focus from a window it disables, so keys go nowhere until the user activates the dialog. A host that must
+  not interrupt typing sets `IsModal` to `false` with `ShowActivated`; the message box and the dialogs of the toolkit carry
+  `ModalOptions`, so they reach both options too.
+- **Avalonia sets the same property of its window,** which the platform honors as it does for any window; the focus rules
+  above are those of the WPF window, which is the one that the toolkit measures.
 
 ## Resize and close
 

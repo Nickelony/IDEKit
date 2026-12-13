@@ -31,6 +31,7 @@ internal sealed class ModalWindow : Window
 		MinHeight = options.MinHeight;
 		SizeToContent = SizeToContent.WidthAndHeight;
 		WindowStartupLocation = options.WindowStartupLocation;
+		ShowActivated = options.ShowActivated;
 		ShowInTaskbar = options.ShowInTaskbar;
 		Topmost = options.Topmost;
 
