@@ -96,7 +96,11 @@ and is composite.
 - **A text block of a template binds its foreground.** A text block that inherits its foreground takes the one
   that an implicit `TextBlock` style of the host sets, because a style setter beats an inherited value. A text
   block of a template or of a row therefore binds the foreground of the control or the row that holds it, so
-  the states of that control, such as a selected row, reach the text.
+  the states of that control, such as a selected row, reach the text. The exception is an element that a list
+  caches and moves between its item containers, such as the row element of a completion item in WPF. A
+  `FindAncestor` binding stays on the container that held the element first, which the list has discarded by
+  then, so the text draws the default black. That text block sets its style to `null`, which keeps the implicit
+  style off and leaves the foreground to the inheritance from the item.
 - **The text editor is a hosted engine control.** Its colors are look: the background, the foreground, the
   selection, the line numbers, the current line, the link text and AvalonEdit's static folding placeholder
   brush. The Editor package owns their keys, which start with `EditorSurface`, the name of the public type that

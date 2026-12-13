@@ -165,8 +165,15 @@ public sealed partial class CompletionPopup
 		return (DataTemplate)
 			XamlReader.Parse(
 				"""
-				<DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+				<DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+				              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+				              xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 				  <Grid>
+				    <Grid.Resources>
+				      <DataTemplate DataType="{x:Type sys:String}">
+				        <TextBlock Text="{Binding}" Style="{x:Null}"/>
+				      </DataTemplate>
+				    </Grid.Resources>
 				    <Grid.ColumnDefinitions>
 				      <ColumnDefinition Width="Auto"/>
 				      <ColumnDefinition Width="*"/>
