@@ -30,8 +30,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <item>
 /// <description>
 /// A call may come from any thread. Each save replaces the whole snapshot with a private copy that nothing changes
-/// afterwards, so a read sees a complete document, and two saves at once leave the later one, as the interface allows
-/// one save at a time.
+/// afterwards, so a read sees a complete document. The service never runs two saves at once; if a host does, the last
+/// write wins.
 /// </description>
 /// </item>
 /// </list>

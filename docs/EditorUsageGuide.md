@@ -179,8 +179,8 @@ autoClosing.Options = optionsOfTheNewLanguage;              // on a change of la
 ```
 
 It handles `TextEntering` and a tunneling key-down, and passes its `EditTarget` to both calls. A `TextEntering`
-handler that must see the input first, such as a host's own commit of an AvalonEdit completion window, subscribes
-before it. The `CompletionPresenter` of the language features needs no particular order, because it commits on the
+handler that must see the input first, such as a host's own commit of an AvalonEdit or AvaloniaEdit completion
+window, subscribes before it. The `CompletionPresenter` of the language features needs no particular order, because it commits on the
 preview text-input stage, as the [completion guide](EditorLanguageFeaturesCompletionGuide.md) describes. A host that
 needs the `AppliedAutoClosing` of each input calls the service from handlers of its own.
 

@@ -29,8 +29,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.AutoClosing;
 /// </item>
 /// <item>
 /// <description>
-/// A <c>TextEntering</c> handler that must see the input first, such as a host's own commit of an AvalonEdit
-/// completion window, subscribes before the session is created, because a handled input is left alone. The
+/// A <c>TextEntering</c> handler that must see the input first, such as a host's own commit of an AvalonEdit or
+/// AvaloniaEdit completion window, subscribes before the session is created, because a handled input is left alone. The
 /// <c>CompletionPresenter</c> of the language features commits on an earlier stage and needs no particular order.
 /// </description>
 /// </item>
