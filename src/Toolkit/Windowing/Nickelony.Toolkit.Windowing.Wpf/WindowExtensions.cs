@@ -23,6 +23,8 @@ namespace Nickelony.Toolkit.Windowing.Wpf;
 /// </remarks>
 public static class WindowExtensions
 {
+	private const int MaxCenteringPasses = 3;
+
 	/// <summary>
 	/// Returns the native handle of a window, creating it without showing the window when it does not exist yet.
 	/// </summary>
@@ -184,10 +186,16 @@ public static class WindowExtensions
 	/// <summary>Reads the real bounds of the visible owner of a window in the pixels of the virtual desktop.</summary>
 	/// <param name="window">The window.</param>
 	/// <returns>
-	/// The bounds of the owner on screen, which are those of its screen for a maximized owner, or <see langword="null"/>
-	/// when the window has no visible owner or the owner is minimized.
+	/// The frame of the owner that the user sees, or <see langword="null"/> when the window has no visible owner or the owner is
+	/// minimized.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The owner is a WPF window or a native one. The frame is the rectangle of the owner on screen, without the invisible resize
+	/// borders that the system frame of a window adds to the rectangle, so a maximized owner reports the part of its screen that it
+	/// fills, not the bounds it restores to. A process that is not per-monitor DPI aware gets the rectangle of the owner, borders included,
+	/// where the system reports the frame in pixels other than the rectangle.
+	/// </remarks>
 	public static WindowBounds? GetOwnerBounds(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
@@ -206,19 +214,22 @@ public static class WindowExtensions
 	/// Windows did not report the bounds of the window, did not list the monitors, or did not move the window.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// <see cref="WindowStartupLocation.CenterOwner"/> centers with the size the window has before it is shown and misses a
 	/// native owner. A window that learns its size once it is on screen calls this again then.
+	/// </para>
+	/// <para>
+	/// The frame that the user sees of the window is centered on the frame of the owner, whether the owner is a WPF window, a native
+	/// window or a maximized one, and the window stays on the working area of the monitor. The work is done in the pixels of the virtual
+	/// desktop, so an owner on a monitor of another scale than the window needs no conversion. A window that Windows resizes on its way
+	/// to a monitor of another scale is centered again with the size it has there.
+	/// </para>
 	/// </remarks>
 	public static bool TryCenterOverOwner(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 
-		if (window.GetOwnerBounds() is not { } owner)
-			return false;
-
-		window.FitToScreens(window.GetBounds(), owner);
-
-		return true;
+		return TryCenterOver(new WindowPlacement(window, static candidate => candidate.GetOwnerBounds()));
 	}
 
 	/// <summary>Centers the window on the working area of the screen under the mouse cursor.</summary>
@@ -228,15 +239,51 @@ public static class WindowExtensions
 	/// <exception cref="InvalidOperationException">
 	/// Windows did not report the bounds of the window, did not list the monitors, or did not move the window.
 	/// </exception>
+	/// <remarks>
+	/// The frame that the user sees of the window is centered, and a window that Windows resizes on its way to a screen of another
+	/// scale is centered again with the size it has there, as <see cref="TryCenterOverOwner"/> does.
+	/// </remarks>
 	public static bool TryCenterOnCursorScreen(this Window window)
 	{
 		ArgumentNullException.ThrowIfNull(window);
 
-		if (GetCursorScreenWorkingArea() is not { } screen)
-			return false;
+		return TryCenterOver(new WindowPlacement(window, static _ => GetCursorScreenWorkingArea()));
+	}
 
-		window.FitToScreens(window.GetBounds(), screen);
+	// Moving a per-monitor aware window onto a monitor of another scale makes Windows resize it, so the first move centers the old size and the
+	// next one the new size. The target is read again for each pass, because the monitor of the owner may have changed in the meantime.
+	internal static bool TryCenterOver(IWindowPlacement placement)
+	{
+		bool isCentered = false;
+
+		for (int pass = 0; pass < MaxCenteringPasses; pass++)
+		{
+			if (placement.GetTarget() is not { } target)
+				return isCentered;
+
+			WindowBounds wanted = placement.GetBounds();
+
+			// The planner centers the rectangle, which counts the invisible resize borders of the system frame.
+			WindowFitPlan plan = placement.Fit(wanted, OffsetByFrame(target, rectangle: wanted, frame: placement.GetFrame()));
+
+			isCentered = true;
+
+			WindowBounds placed = placement.GetBounds();
+
+			if (placed.Width == plan.Bounds.Width && placed.Height == plan.Bounds.Height)
+				return true;
+		}
 
 		return true;
+	}
+
+	// Moves the target by how far the center of the rectangle of the window lies from the center of the frame that the user sees, so the
+	// planner, which centers the rectangle, puts the frame at the center of the target.
+	private static WindowBounds OffsetByFrame(WindowBounds target, WindowBounds rectangle, WindowBounds frame)
+	{
+		int offsetX = ((2 * rectangle.X) + rectangle.Width - (2 * frame.X) - frame.Width) / 2;
+		int offsetY = ((2 * rectangle.Y) + rectangle.Height - (2 * frame.Y) - frame.Height) / 2;
+
+		return target with { X = target.X + offsetX, Y = target.Y + offsetY };
 	}
 }

@@ -241,6 +241,37 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
+	public void GetOwnerBounds_OfAnOwnerWithTheSystemFrame_LeavesOutItsInvisibleResizeBorders()
+	{
+		RunOnWindow(owner =>
+		{
+			owner.WindowStyle = WindowStyle.SingleBorderWindow;
+			owner.FitToScreens(new WindowBounds(X: 100, Y: 100, Width: 500, Height: 400));
+
+			Window dialog = NewWindow();
+			dialog.Owner = owner;
+
+			try
+			{
+				WindowBounds rectangle = owner.GetBounds();
+
+				// The system frame of a window has invisible resize borders on its left, right and bottom edges, which the rectangle counts
+				// and the compositor leaves out.
+				WindowBounds visible = ReadVisibleFrame(owner.EnsureNativeWindow().Handle);
+
+				if (visible == rectangle || visible.X < rectangle.X || visible.Right > rectangle.Right)
+					Assert.Inconclusive("The process does not share the pixels of the window system, which the invisible borders are measured in.");
+
+				Assert.AreEqual(visible, dialog.GetOwnerBounds());
+			}
+			finally
+			{
+				dialog.Close();
+			}
+		});
+	}
+
+	[TestMethod]
 	public void TryCenterOnCursorScreen_KeepsTheWindowInsideTheWorkingAreaUnderTheCursor()
 	{
 		RunOnWindow(window =>
@@ -472,6 +503,19 @@ public sealed class WindowExtensionsTests
 		Assert.AreEqual(0, questions);
 		Assert.IsFalse(gate.IsClosing);
 	}
+
+	private static WindowBounds ReadVisibleFrame(nint window)
+	{
+		Assert.AreEqual(0, DwmGetWindowAttribute(window, 9, out NativeRectangle frame, System.Runtime.InteropServices.Marshal.SizeOf<NativeRectangle>()));
+
+		return new WindowBounds(X: frame.Left, Y: frame.Top, Width: frame.Right - frame.Left, Height: frame.Bottom - frame.Top);
+	}
+
+	[System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+	private static extern int DwmGetWindowAttribute(nint window, int attribute, out NativeRectangle value, int size);
+
+	[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+	private readonly record struct NativeRectangle(int Left, int Top, int Right, int Bottom);
 
 	private static void PumpUntil(Func<bool> done)
 	{

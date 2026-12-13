@@ -8,6 +8,7 @@ namespace Nickelony.Toolkit.Windowing.Wpf;
 /// </summary>
 internal static class WindowsInterop
 {
+	private const int ExtendedFrameBounds = 9;
 	private const uint MonitorInfoPrimary = 1;
 	private const uint NoZOrder = 0x0004;
 	private const uint NoActivate = 0x0010;
@@ -24,14 +25,43 @@ internal static class WindowsInterop
 		return new WindowBounds(X: rect._left, Y: rect._top, Width: rect._right - rect._left, Height: rect._bottom - rect._top);
 	}
 
-	// Reports the bounds of a window that is visible and not minimized, which is what a dialog centers over; a maximized window reports the
-	// bounds of the screen it fills.
+	// Reports the frame that the user sees of a window that is visible and not minimized, which is what a dialog centers over; a maximized
+	// window reports the part of its screen that it fills.
 	internal static WindowBounds? GetVisibleWindowBounds(nint window)
 	{
 		if (window == 0 || !IsWindowVisible(window) || IsIconic(window) || !GetWindowRect(window, out NativeBounds rect))
 			return null;
 
-		return new WindowBounds(X: rect._left, Y: rect._top, Width: rect._right - rect._left, Height: rect._bottom - rect._top);
+		return ToVisibleFrame(window, rect);
+	}
+
+	// Reports the frame that the user sees of a window, which leaves out the invisible resize borders that the rectangle of a window with the
+	// system frame counts on its left, right and bottom edges, and on all four edges when it is maximized.
+	internal static WindowBounds GetVisibleFrame(nint window)
+	{
+		if (!GetWindowRect(window, out NativeBounds rect))
+			throw new InvalidOperationException("Windows did not report the bounds of the window.");
+
+		return ToVisibleFrame(window, rect);
+	}
+
+	// The compositor reports the frame in physical pixels and the rectangle in those of the awareness of the process, which differ in a process
+	// that is not per-monitor aware. A frame that does not lie inside the rectangle is in other pixels than the rectangle, so the rectangle
+	// stands in for it, as it does for a window that the compositor does not know.
+	private static WindowBounds ToVisibleFrame(nint window, NativeBounds rect)
+	{
+		NativeBounds visible =
+			DwmGetWindowAttribute(window, ExtendedFrameBounds, out NativeBounds frame, Marshal.SizeOf<NativeBounds>()) == 0
+			&& frame._right > frame._left
+			&& frame._bottom > frame._top
+			&& frame._left >= rect._left
+			&& frame._top >= rect._top
+			&& frame._right <= rect._right
+			&& frame._bottom <= rect._bottom
+				? frame
+				: rect;
+
+		return new WindowBounds(X: visible._left, Y: visible._top, Width: visible._right - visible._left, Height: visible._bottom - visible._top);
 	}
 
 	internal static bool IsVisible(nint window) => window != 0 && IsWindowVisible(window);
@@ -148,4 +178,7 @@ internal static class WindowsInterop
 
 	[DllImport("user32.dll")]
 	private static extern nint MonitorFromPoint(NativePoint point, uint flags);
+
+	[DllImport("dwmapi.dll")]
+	private static extern int DwmGetWindowAttribute(nint window, int attribute, out NativeBounds value, int size);
 }

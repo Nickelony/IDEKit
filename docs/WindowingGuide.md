@@ -72,8 +72,8 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 | `GetBounds` | The rectangle of the window in pixels, creating the native handle of a window that has none; the bounds a maximized or minimized window returns to | The position and the frame in pixels, multiplied by the desktop scaling; a window that is not in the normal state returns the bounds the adapter remembers |
 | `FitToScreens` | Lists the monitors, fits, and sets the pixels of the window, creating its native handle when it has none | Lists the screens, fits, and sets the position and the size in device-independent units |
 | `EnsureNativeWindow` (WPF), `GetNativeWindow` (Avalonia) | The `HWND`, created without showing the window | The handle the platform gives, in the window system of its descriptor, or `null` when the window has none yet |
-| `GetOwnerBounds` | The real bounds of a visible, unminimized owner that is a WPF or a native window | The frame of an owner that is a visible, unminimized `Window` |
-| `TryCenterOverOwner` | Fits the window centered over those bounds, and returns `false` when there is no usable owner | The same |
+| `GetOwnerBounds` | The frame that the user sees of a visible, unminimized owner that is a WPF or a native window, without the invisible resize borders of its rectangle | The frame of an owner that is a visible, unminimized `Window` |
+| `TryCenterOverOwner` | Fits the frame of the window centered over those bounds, again when Windows resizes it on its way to a monitor of another scale, and returns `false` when there is no usable owner | The same, without the frame and the second pass |
 | `TryCenterOnCursorScreen`, `SetOwner`, `GetVisibleOwner` | The work area under the mouse cursor, a native `HWND` as the owner, and the visible owner as a native window | None: Avalonia has no cursor position and no foreign owner |
 | Minimum size | The `MinWidth` and `MinHeight` of the window, converted from device-independent units to pixels | The same |
 
@@ -82,8 +82,9 @@ working area of a screen, which leaves out the taskbar and the menu bar.
   consistent, so the window still stays on a monitor.
 - **`TryCenterOverOwner` centers with the final size of the window.** `CenterOwner` of the start location centers with the
   size the window has before it is shown, and a window that learns its size on screen calls `TryCenterOverOwner` once it
-  has it. The bounds of a maximized owner are those of its screen, and a minimized or hidden owner gives none, so the
-  call returns `false` and the window stays where it is.
+  has it. The frame of a maximized owner is the part of its screen that it fills, not the bounds it returns to, and a
+  minimized or hidden owner gives none, so the call returns `false` and the window stays where it is. The work is done in
+  pixels of the virtual desktop, so an owner on a monitor of another scale than the window needs no conversion.
 - **A fit before `Show` needs a manual start location.** The adapters set the position and the size without showing
   the window, and a start location other than `Manual` would center the window afterwards.
 - **An Avalonia window that is not shown has no frame yet.** The size it gets is the size of the client area, and the
