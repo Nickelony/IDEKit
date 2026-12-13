@@ -2393,11 +2393,11 @@ Changes that need a breaking change, which wait for a major version.
 that read only those take it. The factories that read the pointer or the typed text still take the engine control, because
 the contract has no event for either: `HoverControllerFactory`, `CompletionControllerFactory`, `SignatureHelpControllerFactory`,
 `DocumentLinkControllerFactory`, `FormattingServiceExtensions.AttachOnTypeFormatting`,
-`TextAreaNavigationExtensions.AttachGoToDefinitionOnClick` and `AutoClosingService`. The shape is a neutral pointer event (the
-offset under the pointer, the modifiers and the button) and a typed-text event as virtual members of `CodeEditor` with default
-implementations, so a derived class written before them still compiles, and the engine mapping of a point to an offset stays in
-the adapter. Each controller factory then moves to `Nickelony.CodeKit.LanguageFeatures.Controllers`, and the factory of each
-binding goes.
+`TextAreaNavigationExtensions.AttachGoToDefinitionOnClick`, `AutoClosingService` and `AutoClosingSession`. The shape is a neutral
+pointer event (the offset under the pointer, the modifiers and the button) and a typed-text event as virtual members of
+`CodeEditor` with default implementations, so a derived class written before them still compiles, and the engine mapping of a
+point to an offset stays in the adapter. Each controller factory then moves to `Nickelony.CodeKit.LanguageFeatures.Controllers`,
+and the factory of each binding goes.
 
 Done when each factory listed takes a `CodeEditor` and lives in an engine-free package, the observation of a typed character and
 the pointer-to-offset mapping exist once in the adapter of each binding, and the shared binding tests reach the factories through

@@ -183,10 +183,10 @@ lists the recent items first under that group, in the order of use. A host that 
 passes an `IQuickPickRecentStore`, whose two asynchronous members load and save a document of keys per mode. The
 controller owns the order and the capacity (`MaxRecentItems`), so a store only reads and writes, as
 `JsonQuickPickRecentStore` of `Nickelony.Toolkit.Settings.QuickPick` does over a [settings file](SettingsGuide.md).
-`InMemoryQuickPickRecentStore` keeps the keys for the life of the process. A controller loads its store once, when it is
-created, so a controller created later with the same instance starts with what the earlier ones saved; two controllers
-that live at the same time each keep their own list, and the later save replaces the earlier one. A controller created
-without a store keeps its own.
+`InMemoryQuickPickRecentStore` keeps the keys for the life of the process, and any thread may call it. A controller
+loads its store once, when it is created, so a controller created later with the same instance starts with what the
+earlier ones saved; two controllers that live at the same time each keep their own list, and the later save replaces the
+earlier one. A controller created without a store keeps its own.
 
 A store that cannot read its document throws `InvalidDataException`, as the key-binding override store does, and one
 that cannot open it now throws the `IOException` or the `UnauthorizedAccessException` of the open. The controller

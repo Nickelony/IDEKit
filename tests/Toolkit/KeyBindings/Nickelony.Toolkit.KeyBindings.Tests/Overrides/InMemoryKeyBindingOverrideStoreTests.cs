@@ -113,6 +113,26 @@ public sealed class InMemoryKeyBindingOverrideStoreTests
 		Assert.IsEmpty((await store.LoadAsync(CancellationToken.None)).Entries);
 	}
 
+	[TestMethod]
+	public async Task SaveAsync_OfAMalformedDocument_WithACanceledToken_IsCanceled_AndKeepsTheStoredSnapshot()
+	{
+		var store = new InMemoryKeyBindingOverrideStore(await CreateRebindingAsync());
+		var malformed = new KeyBindingOverrides { Entries = null! };
+
+		Task<bool> save = store.SaveAsync(malformed, new CancellationToken(canceled: true));
+
+		await Assert.ThrowsExactlyAsync<TaskCanceledException>(() => save);
+		Assert.AreEqual(1, store.GetOverrides().Entries.Count);
+	}
+
+	[TestMethod]
+	public void SaveAsync_OfANullDocument_WithACanceledToken_ThrowsArgumentNullException()
+	{
+		var store = new InMemoryKeyBindingOverrideStore();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.SaveAsync(null!, new CancellationToken(canceled: true)));
+	}
+
 	// A rebinding that the service itself saved, so the document is one the service accepts.
 	private static async Task<KeyBindingOverrides> CreateRebindingAsync()
 	{
