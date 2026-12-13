@@ -5,15 +5,16 @@ using ResourceKey = System.Windows.ComponentResourceKey;
 namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 
 /// <summary>
-/// The resource keys of the tab strip, the tabs and the menu button of a document pane, and the addresses
-/// of the theme files.
+/// The resource keys of the tab strip, the tabs and the menu button of a document pane, the glyphs of the menu
+/// of a panel, and the addresses of the theme files.
 /// </summary>
 /// <remarks>
 /// <para>
 /// A key is a <see cref="ComponentResourceKey"/>, and each property is named exactly as its key string. A theme file
 /// and the code both refer to a key through this class, so a host overrides one without spelling it. The keys style
 /// the parts that this package ships. The title bars of the panels, the drop overlays, the frames of the floating
-/// windows and the menus of AvalonDock stay with <see cref="DockingManager.Theme"/>.
+/// windows and the menus of AvalonDock stay with <see cref="DockingManager.Theme"/>, apart from the glyphs
+/// that the presenter can add before the items of the menu of a panel.
 /// </para>
 /// </remarks>
 public static class EditorAvalonDockResourceKeys
@@ -158,6 +159,56 @@ public static class EditorAvalonDockResourceKeys
 	/// </remarks>
 	public static ResourceKey EditorAvalonDockPresenterMenuButtonStyle { get; } =
 		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterMenuButtonStyle));
+
+	/// <summary>
+	/// The glyph before the Float item of the menu of a panel, as a <c>Geometry</c> drawn in a 16 by 16 box and stroked
+	/// in the color of the text of the item; defaults to a window that lifts off another one.
+	/// </summary>
+	/// <remarks>
+	/// The glyphs of the menu show only while <see cref="EditorAvalonDockPresenterOptions.ShowDefaultPanelMenuIcons"/>
+	/// is <see langword="true"/> and the host gives the item no icon. A change of a key reaches the open menu.
+	/// </remarks>
+	public static ResourceKey EditorAvalonDockPresenterPanelMenuFloatGeometry { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterPanelMenuFloatGeometry));
+
+	/// <summary>
+	/// The glyph before the Window item of the menu of a panel, as a <c>Geometry</c>; defaults to a window
+	/// with an arrow that leaves it.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterPanelMenuDetachToWindowGeometry { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterPanelMenuDetachToWindowGeometry));
+
+	/// <summary>
+	/// The glyph before the Dock item of the menu of a panel, as a <c>Geometry</c>; defaults to a frame with a pane
+	/// that stands in its left part.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterPanelMenuDockGeometry { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterPanelMenuDockGeometry));
+
+	/// <summary>
+	/// The glyph before the Dock as Tabbed Document item of the menu of a panel, as a <c>Geometry</c>;
+	/// defaults to a window with two tabs.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterPanelMenuDockAsDocumentGeometry { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterPanelMenuDockAsDocumentGeometry));
+
+	/// <summary>
+	/// The glyph before the Auto Hide item of the menu of a panel, as a <c>Geometry</c>; defaults to a pin on its side.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterPanelMenuAutoHideGeometry { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterPanelMenuAutoHideGeometry));
+
+	/// <summary>
+	/// The glyph before the Close item of the menu of a panel, as a <c>Geometry</c>; defaults to an X.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterPanelMenuCloseGeometry { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterPanelMenuCloseGeometry));
+
+	/// <summary>
+	/// The glyph before the Hide item of the menu of a panel, as a <c>Geometry</c>; defaults to an eye with a slash.
+	/// </summary>
+	public static ResourceKey EditorAvalonDockPresenterPanelMenuHideGeometry { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterPanelMenuHideGeometry));
 
 	/// <summary>The color of the text of a disabled pane and of a disabled tab.</summary>
 	public static ResourceKey EditorAvalonDockPresenterForegroundDisabled { get; } =

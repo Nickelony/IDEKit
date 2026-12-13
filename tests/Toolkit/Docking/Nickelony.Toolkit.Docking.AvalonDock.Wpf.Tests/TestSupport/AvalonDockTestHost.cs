@@ -29,8 +29,18 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 	/// Whether the host window is shown; a test that only reads the layout model leaves it hidden, so it needs no interactive desktop.
 	/// </param>
 	/// <param name="options">The options of the presenter, or <see langword="null"/> for the defaults.</param>
-	public AvalonDockTestHost(ILogger? logger = null, bool show = true, EditorAvalonDockPresenterOptions? options = null)
+	/// <param name="hasPanelMenuHook">Whether the presenter gets the icon hook of the panel menu, which answers from <see cref="PanelMenuIcons"/>.</param>
+	/// <param name="configure">Fills the answers of the host before the presenter asks for any of them.</param>
+	public AvalonDockTestHost(
+		ILogger? logger = null,
+		bool show = true,
+		EditorAvalonDockPresenterOptions? options = null,
+		bool hasPanelMenuHook = true,
+		Action<AvalonDockTestHost>? configure = null
+	)
 	{
+		configure?.Invoke(this);
+
 		var dispatcher = UiDispatcher.FromCurrent();
 
 		Layout = new EditorLayout();
@@ -68,6 +78,7 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 				IsDirty = tab => Dirty.Contains(tab),
 				GetIcon = tab => Icons.GetValueOrDefault(tab),
 				GetFocusTarget = tab => FocusTargets.GetValueOrDefault(tab),
+				GetPanelMenuIcon = hasPanelMenuHook ? AnswerPanelMenuIcon : null,
 
 				GetContextMenu = tab =>
 				{
@@ -151,6 +162,15 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 	/// <summary>The icons that the host answers for the tabs, which a tab without an entry leaves without an icon.</summary>
 	public Dictionary<EditorTab, ImageSource> Icons { get; } = [];
 
+	/// <summary>The icons that the host answers for the items of the panel menu, which an item without an entry leaves without an icon.</summary>
+	public Dictionary<DockedPanelMenuItemKind, ImageSource> PanelMenuIcons { get; } = [];
+
+	/// <summary>The kinds for which the icon hook of the host throws.</summary>
+	public HashSet<DockedPanelMenuItemKind> ThrowingPanelMenuKinds { get; } = [];
+
+	/// <summary>The kinds that the presenter asked the host for, in the order it asked.</summary>
+	public List<DockedPanelMenuItemKind> PanelMenuIconCalls { get; } = [];
+
 	/// <summary>The element that the host answers as the focus target of a tab, which a tab without an entry leaves to the presenter.</summary>
 	public Dictionary<EditorTab, IInputElement> FocusTargets { get; } = [];
 
@@ -222,6 +242,16 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 			_window.Close();
 
 		return ValueTask.CompletedTask;
+	}
+
+	private ImageSource? AnswerPanelMenuIcon(DockedPanelMenuItemKind kind)
+	{
+		PanelMenuIconCalls.Add(kind);
+
+		if (ThrowingPanelMenuKinds.Contains(kind))
+			throw new InvalidOperationException("The host failed to answer an icon.");
+
+		return PanelMenuIcons.GetValueOrDefault(kind);
 	}
 
 	private sealed class Attachment(AvalonDockTestHost scene) : IDisposable

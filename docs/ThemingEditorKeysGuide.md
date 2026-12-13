@@ -185,6 +185,12 @@ of the title, so the theme of AvalonDock gives the tabs of the editor area no cl
 pin take their hover and pressed backgrounds from the two `...TabCloseBackground` keys. The theme of the library
 also sets no padding or size of the header item there.
 
+The menu of a panel draws no icons unless the host asks. A host that sets `ShowDefaultPanelMenuIcons` in the
+options of the presenter gets a line glyph before each item whose icon the `GetPanelMenuIcon` hook leaves out,
+drawn from the `...PanelMenu...Geometry` keys in a 16 by 16 box and stroked in the color of the text of the
+item, so the color follows the theme and a disabled item dims its glyph. A host that wants other shapes defines
+a key as the geometry it wants, and a change reaches the open menu.
+
 | Surface | Key | Sets |
 | --- | --- | --- |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabStripBackground` | The background of the strip that holds the tabs of a document pane, which also shows behind the menu button |
@@ -209,4 +215,11 @@ also sets no padding or size of the header item there.
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonBackground` | The background behind the arrow of the button that lists the tabs of a pane |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonForeground` | The color of the arrow of the button that lists the tabs of a pane |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonStyle` | The style of the button that lists the tabs of a pane, a `Style` for a toggle button; the default is the style of the toggle button of a tool bar |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterPanelMenuFloatGeometry` | The glyph before the Float item of the menu of a panel, a `Geometry` drawn in a 16 by 16 box and stroked in the color of the text of the item; the default is a window that lifts off another one |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterPanelMenuDetachToWindowGeometry` | The glyph before the Window item of the menu of a panel; the default is a window with an arrow that leaves it |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterPanelMenuDockGeometry` | The glyph before the Dock item of the menu of a panel; the default is a frame with a pane in its left part |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterPanelMenuDockAsDocumentGeometry` | The glyph before the Dock as Tabbed Document item of the menu of a panel; the default is a window with two tabs |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterPanelMenuAutoHideGeometry` | The glyph before the Auto Hide item of the menu of a panel; the default is a pin on its side |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterPanelMenuCloseGeometry` | The glyph before the Close item of the menu of a panel; the default is an X |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterPanelMenuHideGeometry` | The glyph before the Hide item of the menu of a panel; the default is an eye with a slash |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterForegroundDisabled` | The color of the text of a disabled pane and of a disabled tab |

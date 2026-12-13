@@ -74,6 +74,34 @@ public sealed class EditorAvalonDockPresenterHooks
 	public Func<EditorTab, System.Windows.Controls.ContextMenu?>? GetContextMenu { get; init; }
 
 	/// <summary>
+	/// Gives the icon of an item of the menu that AvalonDock shows for a panel, which the menu draws before the text
+	/// of the item at 16 by 16 device-independent pixels, or <see langword="null"/> for an item that shows none.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The presenter calls it on the UI thread, once for each item that the menu of the manager shows,
+	/// when the manager gives the presenter a menu, which happens when it loads and when its theme changes,
+	/// and on <see cref="EditorAvalonDockPresenter.Refresh"/>. A host that draws its icons for the theme answers
+	/// the icon for the current theme and calls <c>Refresh</c> after a switch.
+	/// </para>
+	/// <para>
+	/// The menu keeps its items, their order and their commands. An item that already has an icon
+	/// of the theme or of the host keeps it, and an item that no kind names is left alone. Answer the same instance
+	/// for the same kind: a bitmap that the host loads once and freezes is shared by every menu at no cost.
+	/// </para>
+	/// <para>
+	/// AvalonDock uses one menu for every panel of the manager, so the icon depends on the kind of the item
+	/// and never on the panel. A menu object that a host assigns to several managers is not supported.
+	/// </para>
+	/// <para>
+	/// A kind that the hook answers <see langword="null"/> for shows the default glyph of the kind
+	/// while <see cref="EditorAvalonDockPresenterOptions.ShowDefaultPanelMenuIcons"/> is <see langword="true"/>,
+	/// and no icon otherwise.
+	/// </para>
+	/// </remarks>
+	public Func<DockedPanelMenuItemKind, ImageSource?>? GetPanelMenuIcon { get; init; }
+
+	/// <summary>
 	/// Gives the element that takes the keyboard focus for a tab when the active floating window closes.
 	/// </summary>
 	/// <remarks>

@@ -263,6 +263,22 @@ window.Content = dock.Root;
   `Refresh`, and the header shows it at 16 by 16 device-independent pixels before the title. A tab with no icon
   shows nothing in its place, so a file icon that changes with the state of the tab needs a `Refresh` after the
   change. The Dock adapter has no header of its own and no icon hook.
+- **The menu of a panel may show icons.** The menu that AvalonDock shows for a panel comes from the theme of
+  the manager and draws no icons. The `GetPanelMenuIcon` hook gives an `ImageSource` for each
+  `DockedPanelMenuItemKind` (`Float`, `DetachToWindow`, `Dock`, `DockAsDocument`, `AutoHide`, `Close` and
+  `Hide`), or `null` for none, and the presenter shows it before the item at 16 by 16 device-independent
+  pixels. The theme decides which of the items its menu shows. The presenter names an item by the command that
+  it binds, such as `FloatCommand`, so the menu keeps its items, their order and their commands, an item that
+  already has an icon keeps it, and an item that binds another command is left alone. The presenter asks on
+  the UI thread when the manager gives it a menu, which happens when the manager loads and when its theme
+  changes, and on `Refresh`, so a host that draws its icons for the theme calls `Refresh` after a switch. A
+  host that gives nothing sees the menu that its theme draws.
+- **The default glyphs of the menu are opt-in.** A host that sets `ShowDefaultPanelMenuIcons` in the options
+  of the presenter gets a line glyph of the library before each item whose icon the hook leaves out, and the
+  icon of the hook always wins. The glyph is stroked in the color of the text of its item, so it follows the
+  theme and dims with a disabled item. Each glyph is a geometry that a host maps through a key of
+  `EditorAvalonDockResourceKeys`, which the [editor and drawn-surface keys
+  guide](ThemingEditorKeysGuide.md#the-keys-of-the-avalondock-tabs) lists.
 - **A pinned tab does not close by accident.** The pin stands in place of the close button in the slot, and a
   click on the pin unpins the tab through `EditorLayout.Unpin`. The pin has an explicit style, so the button
   style of the host does not resize it, and its tooltip and accessible name are
@@ -360,9 +376,9 @@ window.Content = dock.Root;
 ### The theme of the manager
 
 The adapter themes the parts that it ships. It leaves the rest of AvalonDock to `DockingManager.Theme`: the
-title bars and tab strips of the panels, the drop overlays, the frames of the floating windows, the menus, and
-the glyph of a tab's close button. A host that runs dark sets the theme of the manager together with its own
-variant, so the chrome of the library follows:
+title bars and tab strips of the panels, the drop overlays, the frames of the floating windows, the menus (the
+presenter only adds icons before the items of the menu of a panel), and the glyph of a tab's close button. A host
+that runs dark sets the theme of the manager together with its own variant, so the chrome of the library follows:
 
 ```csharp
 // Vs2013DarkTheme is in the package Dirkster.AvalonDock.Themes.VS2013 5.x.
