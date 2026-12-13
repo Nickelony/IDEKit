@@ -437,7 +437,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		_ = Root.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, ApplyPaneStyle);
 	}
 
-	private void ApplyPaneStyle()
+	internal void ApplyPaneStyle()
 	{
 		if (
 			_isDisposed
@@ -461,6 +461,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		// The foreground, the padding and the margin are keys, because the theme of the library may color and size its own tab, and a host
 		// changes the keys of the open tabs. The header holds no text a screen reader reads as the tab's name, so the tab uses the
 		// title of its document as its name.
+		// With a tooltip hook the tab binds the tooltip of its document, because the item container style of a theme may leave it unbound.
 		if (FindSetterValue(baseStyle, ItemsControl.ItemContainerStyleProperty) is Style containerStyle)
 		{
 			var tab = new Style(typeof(TabItem), containerStyle);
@@ -489,6 +490,10 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			);
 
 			tab.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding(nameof(LayoutDocument.Title))));
+
+			if (_hooks.GetTooltip is not null)
+				tab.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new Binding(nameof(LayoutDocument.ToolTip))));
+
 			style.Setters.Add(new Setter(ItemsControl.ItemContainerStyleProperty, tab));
 		}
 
