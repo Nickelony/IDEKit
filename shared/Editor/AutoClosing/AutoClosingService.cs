@@ -147,7 +147,7 @@ public sealed class AutoClosingService
 		ArgumentNullException.ThrowIfNull(e);
 		ArgumentNullException.ThrowIfNull(options);
 
-		// Another TextEntering subscriber (for example a completion list) already handled the input.
+		// Another TextEntering subscriber (for example a host's own completion window) already handled the input.
 		if (e.Handled)
 			return AppliedAutoClosing.None;
 

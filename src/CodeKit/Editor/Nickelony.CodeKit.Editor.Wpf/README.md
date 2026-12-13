@@ -34,7 +34,7 @@ string filePath = @"C:\scripts\main.lua";
 string originalText = File.ReadAllText(filePath);
 var editor = new TextEditor { Text = originalText };
 
-var autoClosing = new AutoClosingSession(editor);         // dispose it before the editor goes
+var autoClosing = new AutoClosingSession(editor);         // dispose it to stop the handling
 
 var tracker = new UnsavedChangesTracker(() => editor.Document);
 tracker.SetSavedText(originalText);                       // after load or save

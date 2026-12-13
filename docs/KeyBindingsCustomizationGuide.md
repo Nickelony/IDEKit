@@ -16,7 +16,7 @@ no lock of its own. A host takes one of these stores, or implements the interfac
 own:
 
 - `InMemoryKeyBindingOverrideStore` keeps the last saved snapshot until the process ends, and its `GetOverrides`
-  method returns it.
+  method returns it. Any thread may call it, because each save replaces the snapshot as a whole.
 - `JsonKeyBindingOverrideStore` of `Nickelony.Toolkit.Settings.KeyBindings` keeps the overrides in a JSON file,
   which it replaces atomically and never overwrites while it cannot read it, as the
   [settings guide](SettingsGuide.md#adapters) says.

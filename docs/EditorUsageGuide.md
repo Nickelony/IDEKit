@@ -117,6 +117,8 @@ and `UiDispatcher.FromCurrent()` wraps the calling thread's dispatcher on WPF an
   without disposal, and a disposed instance degrades to reporting no marked lines or `default` states
   instead of throwing from a render pass. A write to a disposed instance still fails:
   `UnsavedChangesTracker.SetSavedText` raises `ObjectDisposedException`.
+- `AutoClosingSession` subscribes only to the editor and its text area, so an editor that is dropped takes the session
+  along. `Dispose`, which is idempotent, stops the handling while the editor lives.
 - Without a document, the editing helpers throw `InvalidOperationException` ("The editor has no document
   assigned."), and the auto-closing handlers report no action.
 - The read-only members report that nothing is there: `GetMarkedLineNumbers` returns an empty list,
@@ -172,12 +174,14 @@ The same optional target is exposed by the other editing surfaces:
 `AutoClosingSession` connects a service to the typing of one editor, so a host writes no handler:
 
 ```csharp
-var autoClosing = new AutoClosingSession(editor, options);  // dispose it before the editor goes
+var autoClosing = new AutoClosingSession(editor, options);  // dispose it to stop the handling
 autoClosing.Options = optionsOfTheNewLanguage;              // on a change of language
 ```
 
 It handles `TextEntering` and a tunneling key-down, and passes its `EditTarget` to both calls. A `TextEntering`
-handler that must see the input first, such as the commit of a completion list, subscribes before it. A host that
+handler that must see the input first, such as a host's own commit of an AvalonEdit or AvaloniaEdit completion
+window, subscribes before it. The `CompletionPresenter` of the language features needs no particular order, because it commits on the
+preview text-input stage, as the [completion guide](EditorLanguageFeaturesCompletionGuide.md) describes. A host that
 needs the `AppliedAutoClosing` of each input calls the service from handlers of its own.
 
 `AutoClosingService.HandleTextEntering` ignores an input event that is already handled and an editor without a
@@ -231,7 +235,8 @@ A line number passed to `SelectLine` or `ReplaceLine` is one-based and must name
 throws `ArgumentOutOfRangeException` before it changes anything.
 
 `AutoClosingService`, `LineCommentService`, and `BlockCommentService` are sealed classes that a host composes
-once per editor. `IDocumentFormatter` is the interface that a host implements to format with a formatter of
+once per editor, and a host normally composes `AutoClosingSession`, which owns an `AutoClosingService`, instead of
+the service. `IDocumentFormatter` is the interface that a host implements to format with a formatter of
 its own. Fixed behavior is a static helper class; behavior a host may substitute per editor is an instance
 service behind an interface.
 

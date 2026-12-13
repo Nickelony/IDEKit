@@ -3,11 +3,12 @@ using Nickelony.Toolkit.KeyBindings.OverrideEntries;
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>
-/// Checks that the overrides a store returned have no unset list, entry, identifier, binding or stroke.
+/// Checks that the overrides a store loads, keeps or saves have no unset list, entry, identifier, binding or stroke.
 /// </summary>
 /// <remarks>
 /// A document with such a hole is unusable data, so the check reports it as <see cref="InvalidDataException"/>, the type that
-/// the service reports every other unusable document with.
+/// the service reports every other unusable document with. The messages name the overrides without saying where they
+/// came from, because a store throws them from its constructor and from a save as well as from a load.
 /// </remarks>
 internal static class KeyBindingOverrideValidation
 {
@@ -21,15 +22,15 @@ internal static class KeyBindingOverrideValidation
 	internal static void Validate(KeyBindingOverrides overrides)
 	{
 		if (overrides.Entries is null)
-			throw new InvalidDataException("The loaded overrides must have a non-null entry list.");
+			throw new InvalidDataException("The overrides must have a non-null entry list.");
 
 		foreach (KeyBindingOverrideEntry entry in overrides.Entries)
 		{
 			if (entry is null)
-				throw new InvalidDataException("The loaded overrides must not contain null entries.");
+				throw new InvalidDataException("The overrides must not contain null entries.");
 
 			if (entry.CommandId is null)
-				throw new InvalidDataException("The loaded overrides must not contain an entry with a null command id.");
+				throw new InvalidDataException("The overrides must not contain an entry with a null command id.");
 
 			if (entry.Bindings is null)
 				throw new InvalidDataException($"Override entry '{entry.CommandId}' must have a non-null binding list.");

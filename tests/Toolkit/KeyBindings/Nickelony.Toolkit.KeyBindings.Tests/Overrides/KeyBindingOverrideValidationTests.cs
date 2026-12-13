@@ -25,6 +25,9 @@ public sealed class KeyBindingOverrideValidationTests
 			InvalidDataException exception = Assert.ThrowsExactly<InvalidDataException>(() => KeyBindingOverrideValidation.Validate(malformed));
 
 			Assert.IsFalse(string.IsNullOrWhiteSpace(exception.Message));
+
+			// A store throws these messages from its constructor and from a save, so none says where the document came from.
+			Assert.DoesNotContain("loaded", exception.Message);
 		}
 	}
 

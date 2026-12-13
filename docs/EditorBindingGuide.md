@@ -211,7 +211,7 @@ binding is free to arrange them differently.
 | Snapshot and document adapters | `TextDocumentSnapshot` (base) | `CodeKit.Text` snapshot/line contracts (`ITextSnapshot`) |
 | Editor contract adapter | `TextEditorAdapter` and `TextEditorExtensions.GetCodeEditor` (base) | `CodeEditor` (`Editor`), with `IUiDispatcher` for its dispatcher |
 | Edit-target adapter | `TextEditorEditTarget` (base, internal; the adapter hands it out as `CodeEditor.EditTarget`) | `ITextEditVersionTarget` (`CodeKit.Text.Editing`) |
-| Auto-closing input service | `AutoClosingService` (base) | `AutoClosingPlanner` (`Editor.AutoClosing`) |
+| Auto-closing input service | `AutoClosingService` and `AutoClosingSession` (base) | `AutoClosingPlanner` (`Editor.AutoClosing`) |
 | Bracket pair colors | `BracketPairColorizer` (base) | `BracketOperations` (`Editor.Brackets`), `CommentSyntax` (`Editor.Scanning`) |
 | Character marks | `CharacterMarkRenderer` (base) | `CharacterMarkOperations` (`Editor.CharacterMarks`), `CommentSyntax` (`Editor.Scanning`) |
 | On-type formatting attachment | `FormattingServiceExtensions.AttachOnTypeFormatting` (language features) | `FormattingService` (`Controllers.Formatting`), `IOnTypeFormattingProvider` (`LanguageFeatures.Formatting`) |

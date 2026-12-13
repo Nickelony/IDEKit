@@ -22,7 +22,17 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// </description>
 /// </item>
 /// <item>
-/// <description>A canceled token ends a call as a canceled task, and the stored snapshot stays as it was.</description>
+/// <description>
+/// A canceled token ends a call as a canceled task, and the stored snapshot stays as it was, even when the snapshot
+/// of a save is malformed. A <see langword="null"/> snapshot still throws first.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A call may come from any thread. Each save replaces the whole snapshot with a private copy that nothing changes
+/// afterwards, so a read sees a complete document. The service never runs two saves at once; if a host does, the last
+/// write wins.
+/// </description>
 /// </item>
 /// </list>
 /// </remarks>
@@ -66,16 +76,18 @@ public sealed class InMemoryKeyBindingOverrideStore : IKeyBindingOverrideStore
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidDataException">
-	/// <paramref name="snapshot"/> holds a <see langword="null"/> list, entry, command id, binding, or stroke.
+	/// <paramref name="snapshot"/> holds a <see langword="null"/> list, entry, command id, binding, or stroke, and the
+	/// token is not canceled.
 	/// </exception>
 	/// <remarks>The store reports every save as persisted.</remarks>
 	public Task<bool> SaveAsync(KeyBindingOverrides snapshot, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
-		KeyBindingOverrideValidation.Validate(snapshot);
 
 		if (cancellationToken.IsCancellationRequested)
 			return Task.FromCanceled<bool>(cancellationToken);
+
+		KeyBindingOverrideValidation.Validate(snapshot);
 
 		_overrides = snapshot.Clone();
 		return Task.FromResult(true);
