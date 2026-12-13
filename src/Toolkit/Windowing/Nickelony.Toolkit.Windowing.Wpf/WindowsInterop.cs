@@ -148,7 +148,7 @@ internal static class WindowsInterop
 		return enumerated && screens.Count > 0 ? screens : throw new InvalidOperationException("Windows did not list the monitors.");
 	}
 
-	/// <summary>Puts the thread back to the awareness it had before <see cref="EnterPhysicalPixels"/>.</summary>
+	/// <summary>Puts the thread back to the awareness it had before <see cref="EnterPhysicalPixels()"/>.</summary>
 	internal readonly struct PhysicalPixelsScope(nint previous, Func<nint, nint>? setAwareness) : IDisposable
 	{
 		/// <inheritdoc/>
