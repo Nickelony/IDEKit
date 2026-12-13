@@ -70,8 +70,6 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// <remarks>
 	/// <para>
 	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on <c>Refresh</c>.
-	/// </para>
-	/// <para>
 	/// A tooltip that changes with the state of the tab shows after the next <c>Refresh</c>.
 	/// </para>
 	/// <para>
@@ -91,8 +89,6 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// </para>
 	/// <para>
 	/// With this hook set, the presenter owns the <c>ToolTip</c> of each document tab, whatever its theme sets.
-	/// </para>
-	/// <para>
 	/// Without this hook, the presenter leaves the tooltip of a document and of its tab to the host and the theme.
 	/// </para>
 	/// </remarks>

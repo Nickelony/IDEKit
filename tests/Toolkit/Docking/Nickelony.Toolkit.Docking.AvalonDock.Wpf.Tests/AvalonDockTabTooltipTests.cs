@@ -177,7 +177,7 @@ public sealed class AvalonDockTabTooltipTests
 
 		Assert.AreEqual("host tooltip", scene.DocumentOf("a").ToolTip, "A refresh leaves it.");
 
-		// A new tab, a float and a move each apply the layout to every tab.
+		// A new tab and a float each apply the layout to every tab.
 		_ = scene.Open("c");
 		_ = scene.Layout.Float(a, new WindowBounds(X: 140, Y: 160, Width: 640, Height: 480));
 
@@ -273,6 +273,7 @@ public sealed class AvalonDockTabTooltipTests
 	{
 		LayoutFloatingWindowControl floating = Assert.ContainsSingle(scene.Manager.FloatingWindows);
 		HwndHost contentHost = Find<HwndHost>(floating).Single();
+
 		var floatingRoot = (FrameworkElement)HwndSource.FromHwnd(contentHost.Handle).RootVisual;
 
 		return Find<TabItem>(floatingRoot).Single(tab => tab.DataContext is LayoutDocument document && document.Title == name);
@@ -280,7 +281,16 @@ public sealed class AvalonDockTabTooltipTests
 
 	private static BitmapSource NewIcon()
 	{
-		BitmapSource bitmap = BitmapSource.Create(16, 16, 96, 96, PixelFormats.Bgra32, null, new byte[16 * 16 * 4], 16 * 4);
+		BitmapSource bitmap = BitmapSource.Create(
+			pixelWidth: 16,
+			pixelHeight: 16,
+			dpiX: 96,
+			dpiY: 96,
+			pixelFormat: PixelFormats.Bgra32,
+			palette: null,
+			pixels: new byte[16 * 16 * 4],
+			stride: 16 * 4
+		);
 
 		bitmap.Freeze();
 
