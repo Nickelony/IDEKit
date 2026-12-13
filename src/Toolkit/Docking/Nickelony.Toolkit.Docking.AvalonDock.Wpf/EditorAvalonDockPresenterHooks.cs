@@ -69,22 +69,34 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on
-	/// <see cref="EditorAvalonDockPresenter.Refresh"/>, so a tooltip that changes with the state of the tab, such as
-	/// the path of a document that was saved under a new name, shows after the next <c>Refresh</c>.
+	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on <c>Refresh</c>.
 	/// </para>
 	/// <para>
-	/// The answer is what the <c>ToolTip</c> property of a WPF element takes: a string, a
-	/// <see cref="System.Windows.Controls.ToolTip"/> or any content. The tooltip belongs to the tab as a whole. The pin
-	/// and the close button of the header keep their own tooltips,
-	/// <see cref="EditorAvalonDockPresenterOptions.UnpinLabel"/> and
-	/// <see cref="EditorAvalonDockPresenterOptions.CloseLabel"/>, while the pointer is over them.
+	/// A tooltip that changes with the state of the tab shows after the next <c>Refresh</c>.
 	/// </para>
 	/// <para>
-	/// A host with documents of the same name in different folders answers the path of the document, so the tabs differ.
+	/// The answer is what the <c>ToolTip</c> property of a WPF element takes, such as a string or a <c>ToolTip</c>.
+	/// </para>
+	/// <para>
+	/// An element that already stands in another tree cannot be shown.
+	/// </para>
+	/// <para>
+	/// Answer <see langword="null"/>, not an empty string, for a tab with no tooltip.
+	/// </para>
+	/// <para>
+	/// The tooltip belongs to the tab as a whole, so the pin and the close button of the header keep their own.
+	/// </para>
+	/// <para>
+	/// A host with documents of the same name in different folders answers the path of the document.
+	/// </para>
+	/// <para>
+	/// With this hook set, the presenter owns the <c>ToolTip</c> of each document tab, whatever its theme sets.
+	/// </para>
+	/// <para>
+	/// Without this hook, the presenter leaves the tooltip of a document and of its tab to the host and the theme.
 	/// </para>
 	/// </remarks>
-	public Func<EditorTab, object?>? GetToolTip { get; init; }
+	public Func<EditorTab, object?>? GetTooltip { get; init; }
 
 	/// <summary>
 	/// Gives the context menu of the header of a tab, or <see langword="null"/> for the menu of AvalonDock.

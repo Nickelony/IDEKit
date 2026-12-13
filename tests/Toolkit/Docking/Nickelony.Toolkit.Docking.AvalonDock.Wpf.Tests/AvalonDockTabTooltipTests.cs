@@ -1,10 +1,11 @@
-using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using AvalonDock.Controls;
 using AvalonDock.Layout;
 using AvalonDock.Themes;
@@ -24,12 +25,12 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf.Tests;
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
-public sealed class AvalonDockTabToolTipTests
+public sealed class AvalonDockTabTooltipTests
 {
 	[TestMethod]
 	[DataRow("Generic")]
 	[DataRow("Vs2013Dark")]
-	public async Task TheToolTipThatTheHostAnswers_ReachesTheDocumentAndTheTabItem(string theme)
+	public async Task TheTooltipThatTheHostAnswers_ReachesTheDocumentAndTheTabItem(string theme)
 	{
 		await using var scene = new AvalonDockTestHost();
 
@@ -37,7 +38,8 @@ public sealed class AvalonDockTabToolTipTests
 
 		_ = scene.Open("b");
 
-		scene.ToolTips[a] = @"C:\project\one\a.txt";
+		scene.Tooltips[a] = @"C:\project\one\a.txt";
+		scene.Icons[a] = NewIcon();
 
 		SetTheme(scene, theme);
 		scene.Presenter.Refresh();
@@ -45,15 +47,15 @@ public sealed class AvalonDockTabToolTipTests
 
 		Assert.AreEqual(@"C:\project\one\a.txt", scene.DocumentOf("a").ToolTip);
 		Assert.AreEqual(@"C:\project\one\a.txt", TabOf(scene, "a").ToolTip);
-		Assert.AreEqual(@"C:\project\one\a.txt", ShownToolTip(TitleOf(scene, "a")), "The pointer over the title shows the tooltip of the tab.");
-		Assert.AreEqual(@"C:\project\one\a.txt", ShownToolTip(PartOf<Image>(scene, "a", DocumentTabHeader.IconName)), "The pointer over the icon shows it too.");
+		Assert.AreEqual(@"C:\project\one\a.txt", ShownTooltip(TitleOf(scene, "a")), "The pointer over the title shows the tooltip of the tab.");
+		Assert.AreEqual(@"C:\project\one\a.txt", ShownTooltip(PartOf<Image>(scene, "a", DocumentTabHeader.IconName)), "The pointer over the icon shows it too.");
 		Assert.IsNull(TabOf(scene, "b").ToolTip, "A tab that the host answers no tooltip for shows none.");
-		Assert.IsNull(ShownToolTip(TitleOf(scene, "b")));
+		Assert.IsNull(ShownTooltip(TitleOf(scene, "b")));
 	}
 
 	// A theme whose tab container style has no tooltip binding, as the theme of an application may be: the tab shows the tooltip of the host all the same.
 	[TestMethod]
-	public async Task AThemeWithoutAToolTipBindingOnItsTabs_StillShowsTheToolTipOfTheHost()
+	public async Task AThemeWithoutATooltipBindingOnItsTabs_StillShowsTheTooltipOfTheHost()
 	{
 		await using var scene = new AvalonDockTestHost();
 
@@ -61,7 +63,7 @@ public sealed class AvalonDockTabToolTipTests
 
 		_ = scene.Open("b");
 
-		scene.ToolTips[a] = "path a";
+		scene.Tooltips[a] = "path a";
 
 		UseBareTabStyle(scene);
 
@@ -70,12 +72,29 @@ public sealed class AvalonDockTabToolTipTests
 
 		Assert.AreEqual("path a", scene.DocumentOf("a").ToolTip);
 		Assert.AreEqual("path a", TabOf(scene, "a").ToolTip);
-		Assert.AreEqual("path a", ShownToolTip(TitleOf(scene, "a")));
+		Assert.AreEqual("path a", ShownTooltip(TitleOf(scene, "a")));
 		Assert.IsNull(TabOf(scene, "b").ToolTip);
 	}
 
+	// With no hook the presenter adds no binding of its own, so a theme that leaves the tooltip of its tabs unbound keeps them without one.
 	[TestMethod]
-	public async Task AToolTipOfRichContent_ReachesTheTabItemAsGiven()
+	public async Task WithNoHook_ThePresenterAddsNoTooltipBindingToTheTabs()
+	{
+		await using var scene = new AvalonDockTestHost(hasTooltipHook: false);
+
+		_ = scene.Open("a");
+		_ = scene.Open("b");
+
+		scene.DocumentOf("a").ToolTip = "host tooltip";
+
+		UseBareTabStyle(scene);
+
+		Assert.AreEqual("host tooltip", scene.DocumentOf("a").ToolTip);
+		Assert.IsNull(TabOf(scene, "a").ToolTip);
+	}
+
+	[TestMethod]
+	public async Task ATooltipOfRichContent_ReachesTheTabItemAsGiven()
 	{
 		await using var scene = new AvalonDockTestHost();
 
@@ -85,7 +104,7 @@ public sealed class AvalonDockTabToolTipTests
 
 		var rich = new ToolTip { Content = new TextBlock { Text = @"C:\project\one\a.txt" } };
 
-		scene.ToolTips[a] = rich;
+		scene.Tooltips[a] = rich;
 		scene.Presenter.Refresh();
 		scene.Window.UpdateLayout();
 
@@ -94,7 +113,7 @@ public sealed class AvalonDockTabToolTipTests
 	}
 
 	[TestMethod]
-	public async Task ARefresh_UpdatesTheToolTip_AndAnEmptyAnswerRemovesIt()
+	public async Task ARefresh_UpdatesTheTooltip_AndAnEmptyAnswerRemovesIt()
 	{
 		await using var scene = new AvalonDockTestHost();
 
@@ -107,18 +126,18 @@ public sealed class AvalonDockTabToolTipTests
 
 		Assert.IsNull(TabOf(scene, "a").ToolTip);
 
-		scene.ToolTips[a] = "first";
+		scene.Tooltips[a] = "first";
 		scene.Presenter.Refresh();
 		scene.Window.UpdateLayout();
 
 		Assert.AreEqual("first", TabOf(scene, "a").ToolTip);
 
-		scene.ToolTips[a] = "second";
+		scene.Tooltips[a] = "second";
 		scene.Presenter.Refresh();
 
 		Assert.AreEqual("second", TabOf(scene, "a").ToolTip);
 
-		_ = scene.ToolTips.Remove(a);
+		_ = scene.Tooltips.Remove(a);
 		scene.Presenter.Refresh();
 
 		Assert.IsNull(scene.DocumentOf("a").ToolTip);
@@ -126,35 +145,61 @@ public sealed class AvalonDockTabToolTipTests
 	}
 
 	[TestMethod]
-	public async Task ANullHook_LeavesTheDocumentAndTheTabWithoutAToolTip()
+	public async Task ANullHook_LeavesTheDocumentAndTheTabWithoutATooltip()
 	{
-		await using var scene = new AvalonDockTestHost(hasToolTipHook: false);
+		await using var scene = new AvalonDockTestHost(hasTooltipHook: false);
 
 		EditorTab a = scene.Open("a");
 
 		_ = scene.Open("b");
 
-		scene.ToolTips[a] = "ignored";
+		scene.Tooltips[a] = "ignored";
 		scene.Presenter.Refresh();
 		scene.Window.UpdateLayout();
 
 		Assert.IsNull(scene.DocumentOf("a").ToolTip);
 		Assert.IsNull(TabOf(scene, "a").ToolTip);
-		Assert.IsNull(ShownToolTip(TitleOf(scene, "a")));
+		Assert.IsNull(ShownTooltip(TitleOf(scene, "a")));
+	}
+
+	[TestMethod]
+	public async Task ATooltipThatTheHostSetsItself_SurvivesARefreshAndALayoutApply_WhenNoHookIsGiven()
+	{
+		await using var scene = new AvalonDockTestHost(hasTooltipHook: false);
+
+		EditorTab a = scene.Open("a");
+
+		_ = scene.Open("b");
+
+		scene.DocumentOf("a").ToolTip = "host tooltip";
+
+		scene.Presenter.Refresh();
+
+		Assert.AreEqual("host tooltip", scene.DocumentOf("a").ToolTip, "A refresh leaves it.");
+
+		// A new tab, a float and a move each apply the layout to every tab.
+		_ = scene.Open("c");
+		_ = scene.Layout.Float(a, new WindowBounds(X: 140, Y: 160, Width: 640, Height: 480));
+
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		Assert.AreEqual("host tooltip", scene.DocumentOf("a").ToolTip, "A layout apply leaves it.");
+		Assert.IsNull(scene.DocumentOf("b").ToolTip);
 	}
 
 	[TestMethod]
 	[DataRow("Generic")]
 	[DataRow("Vs2013Dark")]
-	public async Task ThePinAndTheCloseButton_KeepTheirOwnToolTips_UnderATabToolTip(string theme)
+	public async Task ThePinAndTheCloseButton_KeepTheirOwnTooltips_UnderATabTooltip(string theme)
 	{
 		await using var scene = new AvalonDockTestHost();
 
 		EditorTab a = scene.Open("a");
 		EditorTab b = scene.Open("b");
 
-		scene.ToolTips[a] = "path a";
-		scene.ToolTips[b] = "path b";
+		scene.Tooltips[a] = "path a";
+		scene.Tooltips[b] = "path b";
 
 		SetTheme(scene, theme);
 		scene.Layout.Pin(a);
@@ -169,14 +214,14 @@ public sealed class AvalonDockTabToolTipTests
 		Assert.AreEqual("path b", TabOf(scene, "b").ToolTip);
 
 		Assert.AreEqual(EditorAvalonDockPresenterOptions.Default.UnpinLabel, pin.ToolTip);
-		Assert.AreEqual(EditorAvalonDockPresenterOptions.Default.UnpinLabel, ShownToolTip(pin), "The pointer over the pin shows the tooltip of the pin, not the tab's.");
+		Assert.AreEqual(EditorAvalonDockPresenterOptions.Default.UnpinLabel, ShownTooltip(pin), "The pointer over the pin shows the tooltip of the pin, not the tab's.");
 
 		Assert.AreEqual(global::AvalonDock.Properties.Resources.Document_Close, close.ToolTip);
-		Assert.AreEqual(global::AvalonDock.Properties.Resources.Document_Close, ShownToolTip(close), "The pointer over the close button shows its tooltip, not the tab's.");
+		Assert.AreEqual(global::AvalonDock.Properties.Resources.Document_Close, ShownTooltip(close), "The pointer over the close button shows its tooltip, not the tab's.");
 	}
 
 	[TestMethod]
-	public async Task ANullCloseLabel_LetsTheTabToolTipShowOverTheCloseButton()
+	public async Task ANullCloseLabel_LetsTheTabTooltipShowOverTheCloseButton()
 	{
 		await using var scene = new AvalonDockTestHost(options: new EditorAvalonDockPresenterOptions { CloseLabel = null });
 
@@ -184,18 +229,18 @@ public sealed class AvalonDockTabToolTipTests
 
 		_ = scene.Open("b");
 
-		scene.ToolTips[a] = "path a";
+		scene.Tooltips[a] = "path a";
 		scene.Presenter.Refresh();
 		scene.Window.UpdateLayout();
 
 		Button close = PartOf<Button>(scene, "a", DocumentTabHeader.CloseName);
 
 		Assert.IsNull(close.ToolTip);
-		Assert.AreEqual("path a", ShownToolTip(close));
+		Assert.AreEqual("path a", ShownTooltip(close));
 	}
 
 	[TestMethod]
-	public async Task TheToolTip_FollowsTheTabIntoAFloatingWindow()
+	public async Task TheTooltip_FollowsTheTabIntoAFloatingWindow()
 	{
 		await using var scene = new AvalonDockTestHost();
 
@@ -203,7 +248,7 @@ public sealed class AvalonDockTabToolTipTests
 
 		_ = scene.Open("b");
 
-		scene.ToolTips[a] = "path a";
+		scene.Tooltips[a] = "path a";
 		scene.Presenter.Refresh();
 
 		_ = scene.Layout.Float(a, new WindowBounds(X: 140, Y: 160, Width: 640, Height: 480));
@@ -211,7 +256,35 @@ public sealed class AvalonDockTabToolTipTests
 		AvalonDockTestHost.Settle();
 		scene.Window.UpdateLayout();
 
-		Assert.AreEqual("path a", scene.DocumentOf("a").ToolTip);
+		scene.Presenter.Refresh();
+
+		TabItem floatingTab = FloatingTabOf(scene, "a");
+
+		Assert.AreEqual("path a", floatingTab.ToolTip);
+
+		scene.Tooltips[a] = "path a, renamed";
+		scene.Presenter.Refresh();
+
+		Assert.AreEqual("path a, renamed", floatingTab.ToolTip);
+	}
+
+	// The tab item of a document that sits in the floating window of the library, which has a root of its own.
+	private static TabItem FloatingTabOf(AvalonDockTestHost scene, string name)
+	{
+		LayoutFloatingWindowControl floating = Assert.ContainsSingle(scene.Manager.FloatingWindows);
+		HwndHost contentHost = Find<HwndHost>(floating).Single();
+		var floatingRoot = (FrameworkElement)HwndSource.FromHwnd(contentHost.Handle).RootVisual;
+
+		return Find<TabItem>(floatingRoot).Single(tab => tab.DataContext is LayoutDocument document && document.Title == name);
+	}
+
+	private static BitmapSource NewIcon()
+	{
+		BitmapSource bitmap = BitmapSource.Create(16, 16, 96, 96, PixelFormats.Bgra32, null, new byte[16 * 16 * 4], 16 * 4);
+
+		bitmap.Freeze();
+
+		return bitmap;
 	}
 
 	// Gives the manager the pane style of a theme that sets the container of a tab with a selection binding and nothing else, and lets the presenter
@@ -233,19 +306,19 @@ public sealed class AvalonDockTabToolTipTests
 
 		scene.Manager.DocumentPaneControlStyle = bare;
 
-		typeof(EditorAvalonDockPresenter).GetMethod("ApplyPaneStyle", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(scene.Presenter, null);
+		scene.Presenter.ApplyPaneStyle();
 
 		AvalonDockTestHost.Settle();
 		scene.Window.UpdateLayout();
 	}
 
 	// What a pointer over the part shows: the tooltip of the nearest element at or above it that has one.
-	private static object? ShownToolTip(DependencyObject part)
+	private static object? ShownTooltip(DependencyObject part)
 	{
 		for (DependencyObject? current = part; current is not null; current = VisualTreeHelper.GetParent(current))
 		{
-			if (current is FrameworkElement { ToolTip: { } toolTip })
-				return toolTip;
+			if (current is FrameworkElement { ToolTip: { } tooltip })
+				return tooltip;
 		}
 
 		return null;

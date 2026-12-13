@@ -463,7 +463,10 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	{
 		document.Title = hooks.GetTitle(tab);
 		document.IconSource = hooks.GetIcon?.Invoke(tab);
-		document.ToolTip = hooks.GetToolTip?.Invoke(tab);
+
+		// With no hook the tooltip of the document is the host's own, so the presenter leaves it alone.
+		if (hooks.GetTooltip is { } getTooltip)
+			document.ToolTip = getTooltip(tab);
 
 		SetPin(document, tab);
 
