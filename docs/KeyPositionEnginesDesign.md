@@ -18,9 +18,9 @@ layout gives to a place the user has not pressed, which each engine solves in it
   `Slash` and `IntlBackslash`.
 - **Some physical keys name no place.** `PhysicalKey.None`, which a platform that cannot tell reports, gives
   no position, and so do `IntlRo` and `IntlYen`, which are no key of the position set.
-- **The character is `KeyEventArgs.Key`**, the reading of a character stroke. An IME event has no `Key` that a
-  `KeyCode` names, so its press keeps the position alone, and a dead-character event that a platform could raise
-  is read the same way.
+- **The character is `KeyEventArgs.Key`**, the reading of a character stroke. An IME event has no `Key` that
+  a `KeyCode` names, so its press keeps the position alone, and a dead-character event that a platform could
+  raise is read the same way.
 - **The layout source depends on the platform.** Avalonia has no call that lists a layout.
 - **On Windows the source asks the operating system.** Avalonia has no `KeyInterop` and no
   `InputLanguageManager`, so a table of virtual keys to `KeyCode` lives in `shared/KeyBindings/` beside the
@@ -55,7 +55,8 @@ produced the key:
      the reader falls back to step 2.
 2. The fallback is `MapVirtualKeyEx` with `MAPVK_VK_TO_VSC_EX` and the layout handle of the thread, applied to
    `KeyInterop.VirtualKeyFromKey` of the event key. A key pressed while a dead-key accent is pending gives its
-   `DeadCharProcessedKey`, and an IME event gives its `ImeProcessedKey`, which is the key of the press for the same call.
+   `DeadCharProcessedKey`, and an IME event gives its `ImeProcessedKey`, which is the key of the press for the
+   same call.
 3. A scan code with the extended prefix gives no position, because no key of the position set is extended.
 4. A table maps the scan code to the position, over the set 1 codes:
 

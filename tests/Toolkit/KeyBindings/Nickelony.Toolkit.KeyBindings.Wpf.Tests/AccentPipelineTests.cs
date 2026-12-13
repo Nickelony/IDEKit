@@ -15,8 +15,9 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf.Tests;
 /// </summary>
 /// <remarks>
 /// The reports go straight to <see cref="InputManager.ProcessInput"/> of a hidden window, which creates no window message and
-/// reads no real device. The report types are internal to WPF, so the test reaches them by reflection and fails with a clear
-/// message when their shape changes.
+/// moves no focus. WPF still reads the modifier state with <c>GetKeyState</c> on the test thread, and nothing else of the
+/// machine. The report types are internal to WPF, so the test reaches them by reflection and fails with a clear message when
+/// their shape changes.
 /// </remarks>
 [STATestClass]
 public sealed class AccentPipelineTests
@@ -66,11 +67,16 @@ public sealed class AccentPipelineTests
 
 		// A key with no binding is left alone, so the character that Windows composes for it reaches the text input.
 		pipeline.PressKey(VirtualKeyE, ScanCodeE);
-		pipeline.TypeCharacter(EWithCircumflex, isDead: false);
-		pipeline.ReleaseKey(VirtualKeyE, ScanCodeE);
 
 		Assert.AreEqual((Key.DeadCharProcessed, Key.E), pipeline.Seen[3]);
 		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, outcomes[3]);
+
+		// The message loop translates a key-down into WM_CHAR only when nothing handled it, so the report follows the outcome.
+		if (outcomes[3] == KeyStrokeDispatchOutcome.NotHandled)
+			pipeline.TypeCharacter(EWithCircumflex, isDead: false);
+
+		pipeline.ReleaseKey(VirtualKeyE, ScanCodeE);
+
 		Assert.AreSequenceEqual([TestCommand.Build, TestCommand.Build], ran);
 		Assert.IsTrue(pipeline.TextInputs.Contains(EWithCircumflex.ToString()), "The composed character reaches the text input.");
 	}
@@ -129,6 +135,10 @@ public sealed class AccentPipelineTests
 		public void Dispose()
 		{
 			InputManager.Current.PostProcessInput -= OnPostProcessInput;
+
+			// Only a Deactivate report clears the active source of the keyboard device, which would otherwise outlive the window.
+			SendKey(0, 0, "Deactivate");
+
 			_source.Dispose();
 		}
 

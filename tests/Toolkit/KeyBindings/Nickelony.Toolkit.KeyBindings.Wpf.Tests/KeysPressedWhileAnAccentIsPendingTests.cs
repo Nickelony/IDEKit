@@ -225,7 +225,7 @@ public sealed class KeysPressedWhileAnAccentIsPendingTests
 	}
 
 	[TestMethod]
-	public void HandleKeyDown_AControlBoundDeadKeyInATextBox_IsConsumedAndAnUnboundOneStaysUnhandled()
+	public void HandleKeyDown_ADeadKeyBoundOnTheHostInATextBox_IsConsumedAndAnUnboundOneStaysUnhandled()
 	{
 		var ran = new List<string>();
 		TextBox textBox = CreateHost(ran, new KeyStroke(KeyCode.Grave, KeyModifiers.None));
@@ -283,13 +283,14 @@ public sealed class KeysPressedWhileAnAccentIsPendingTests
 	{
 		var detector = new ModifierDoubleTapDetector();
 
+		// WPF marks only the key-down, never the key-up, so the key-ups are plain events.
 		detector.HandleKeyDown(CreatePendingAccentKey(Key.LeftShift));
 
-		Assert.IsNull(detector.HandleKeyUp(CreatePendingAccentKey(Key.LeftShift)));
+		Assert.IsNull(detector.HandleKeyUp(TestKeyEvents.CreateKeyDown(Key.LeftShift)));
 
 		detector.HandleKeyDown(CreatePendingAccentKey(Key.RightShift));
 
-		Assert.AreEqual(new KeyStroke(KeyCode.ShiftDoubleTap, KeyModifiers.None), detector.HandleKeyUp(CreatePendingAccentKey(Key.RightShift)));
+		Assert.AreEqual(new KeyStroke(KeyCode.ShiftDoubleTap, KeyModifiers.None), detector.HandleKeyUp(TestKeyEvents.CreateKeyDown(Key.RightShift)));
 	}
 
 	private static void AssertTheDeadKeyItselfDispatches(FakeWindowsKeyboard keyboard, Key key, KeyCode boundCharacter)

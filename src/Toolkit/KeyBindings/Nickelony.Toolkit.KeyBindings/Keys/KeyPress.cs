@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// as the <see langword="default"/> stroke is, and dispatches nothing.
 /// </para>
 /// <para>
-/// A press with a position and no key is allowed, because a dead key, a key that an input method processed and a key
+/// A press with a position and no key is allowed, because a key that an input method processed and a key
 /// with no <see cref="KeyCode"/> still have a place on the keyboard, and a binding by position can name it.
 /// </para>
 /// </remarks>

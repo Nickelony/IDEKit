@@ -73,7 +73,7 @@ public static class KeyBindingDispatcherExtensions
 	/// A press that an input method processed dispatches only while a modifier other than Shift is held, because an unmodified key
 	/// during a composition belongs to the input method.
 	/// </description></item>
-	/// <item><description>A dead key dispatches by its place alone.</description></item>
+	/// <item><description>A dead key dispatches like any other key, and <see cref="KeyDownHandlingOptions"/> says what each backend reports.</description></item>
 	/// <item><description>
 	/// A repeat that the gate ignores never runs the command again, and <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/>
 	/// decides what the call reports for it.

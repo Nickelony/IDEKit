@@ -132,7 +132,8 @@ public readonly struct KeyPress : IEquatable<KeyPress>
   type, and the adapters build it from the event.
 - **The AltGr filter and the auto-repeat filter work on the event**, before either reading, so a position
   binding never fires for an AltGr press, which types a character through the layout. The filter reads the key
-  that the event carries, the processed key of a dead-key or IME event included.
+  that the event carries, the key pressed while an accent is pending and the processed key of an IME event
+  included.
 - **The repeat memory stores the press.** The memory that reports the outcome of a repeated press holds the
   `KeyPress` it consumed and compares presses by value, and the Avalonia repeat gate keys a held key on the
   pair of its physical key and its key.

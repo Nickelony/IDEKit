@@ -16,9 +16,10 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// <para>
 /// A dead key needs no option here. Avalonia on Windows reports the virtual
 /// key of a dead key as <see cref="KeyEventArgs.Key"/>, so the press matches a binding by character like any other key.
-/// Avalonia on X11 maps no dead keysym to a key and falls back to the US QWERTY key of the place, so the press
-/// carries that key, which can differ from the key that Windows reports for the same layout, and a binding by position
-/// matches on both. Neither backend raises <see cref="Key.DeadCharProcessed"/>, so the adapter needs no counterpart
+/// Avalonia on X11 maps no dead keysym to a key, so it takes the key that another configured layout gives the place,
+/// or else the US QWERTY key of the place. That key can differ from the key that Windows reports for the same layout,
+/// a binding by position matches on both, and an input method may take the dead key before any key event arrives.
+/// Neither backend raises <see cref="Key.DeadCharProcessed"/>, so the adapter needs no counterpart
 /// of the WPF <c>GetPressedKey</c>.
 /// </para>
 /// </remarks>

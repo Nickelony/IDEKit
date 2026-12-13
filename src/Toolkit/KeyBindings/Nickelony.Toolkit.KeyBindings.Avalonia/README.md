@@ -49,7 +49,8 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyRepeatGate repeatGate,
 - **AltGr is ignored on Windows only.** `new KeyDownHandlingOptions { IgnoreAltGr = false }` dispatches AltGr presses
   too, and `IsAltGr` applies the same test to a key event that you read yourself.
 - **Dead keys need no option.** On Windows a dead key arrives with its key, so it matches a binding by character; on X11 it
-  arrives with the US QWERTY key of its place, which can differ from the Windows key, and a binding by position matches on both.
+  arrives with the key that another configured layout or else US QWERTY gives its place, which can differ from the Windows key,
+  and a binding by position matches on both.
 - **The guide owns the details.** The [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#altgr-and-auto-repeat) describes what the gate admits and forgets, how AltGr is
   detected on each platform, and what a held key does to a chord that repeats its stroke.
 - **Key positions.** The place is `KeyEventArgs.PhysicalKey`, and `new KeyLayoutSource(window)` supplies the layout

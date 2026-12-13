@@ -84,7 +84,8 @@ public static class KeyEventArgsExtensions
 	}
 
 	/// <summary>
-	/// Reads the key that a press is of, which is the key of the event unless WPF replaced it with a placeholder.
+	/// Reads the key that a press is of, which is the key of the event unless WPF replaced
+	/// it with <see cref="Key.System"/> or <see cref="Key.DeadCharProcessed"/>.
 	/// </summary>
 	/// <param name="e">The WPF key event to read.</param>
 	/// <returns>
@@ -95,8 +96,8 @@ public static class KeyEventArgsExtensions
 	/// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// WPF reports <see cref="Key.System"/>
-	/// for a key pressed with Alt, and <see cref="Key.DeadCharProcessed"/> for every key pressed while the accent
+	/// WPF reports <see cref="Key.System"/> for a key
+	/// pressed with Alt and for F10, and <see cref="Key.DeadCharProcessed"/> for every key pressed while the accent
 	/// of a dead key is pending, until a key types a character. That covers the key after the dead key and the keys
 	/// that type nothing, such as the function keys, the arrows and Delete. The press of the dead key itself carries
 	/// its own key. A host that tests a key directly, such as an Escape that cancels a pending chord, compares this key

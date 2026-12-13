@@ -80,7 +80,7 @@ public sealed class KeyChordRecorder
 	/// <remarks>
 	/// A shortcut editor sets it from a toggle such as "bind to the key position". A press whose key has no position,
 	/// such as <c>F5</c>, records its stroke by character while the kind is <see cref="KeyStrokeKind.Position"/>,
-	/// because no stroke by position could name it, and a press with no key, such as a dead key,
+	/// because no stroke by position could name it, and a press with no key, such as an IME-processed press,
 	/// is ignored while the kind is <see cref="KeyStrokeKind.Character"/>.
 	/// </remarks>
 	public KeyStrokeKind StrokeKind

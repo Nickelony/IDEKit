@@ -121,10 +121,11 @@ conversion code, and a host that dispatches its own events calls `ToKeyPress` it
   `TranslateMessage` does not run for it, and the accent stays, so the next character typed may still receive
   it. A key that no binding names is left alone, so the accent composes with it as before.
 - **Avalonia needs no counterpart.** On Windows it reports the virtual key of a dead key as
-  `KeyEventArgs.Key`. On X11 no dead keysym maps to a key, so the lookup falls back to the US QWERTY key of
-  the place, which can differ from the key that Windows reports for the layout, and a binding by position
-  matches on both. Neither backend raises `DeadCharProcessed`. Whether the macOS backend ever raises it is not
-  verified.
+  `KeyEventArgs.Key`. On X11 no dead keysym maps to a key, so the lookup takes the key that another configured
+  layout gives the place, or else the US QWERTY key of the place. That key can differ from the key that Windows
+  reports for the layout, a binding by position matches on both, and an input method may take the dead key before
+  any key event arrives. Neither backend raises `DeadCharProcessed`. Whether the macOS backend ever raises it is
+  not verified.
 - **`KeyLayoutSource` supplies the layout.** Create one on the UI thread over the window that routes the key
   presses, pass it as `KeyBindingServiceOptions.LayoutSource`, and dispose it with the window.
 - **Windows reads the layout from the operating system.** On Windows the adapters read the layout of the UI
