@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 
 /// <summary>
-/// Carries the choices of an <see cref="EditorAvalonDockPresenter"/> that shape the frame of the panels around the
-/// editor area.
+/// Carries the choices of an <see cref="EditorAvalonDockPresenter"/> that shape the frame of the panels
+/// around the editor area, the texts of a tab, and the menu of a panel.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -55,4 +55,21 @@ public sealed record EditorAvalonDockPresenterOptions
 	/// another text assigns its own here.
 	/// </remarks>
 	public string? CloseLabel { get; init; } = global::AvalonDock.Properties.Resources.Document_Close;
+
+	/// <summary>
+	/// Whether the menu of a panel shows the glyph of the library before an item whose icon the host does not give;
+	/// the default is <see langword="false"/>, so the menu stays as the theme of the manager draws it.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host opts in to get an icon
+	/// on every item at once. The icon that <see cref="EditorAvalonDockPresenterHooks.GetPanelMenuIcon"/> answers
+	/// for an item always wins over the glyph.
+	/// </para>
+	/// <para>
+	/// Each glyph is a geometry that a host maps through the keys of <see cref="EditorAvalonDockResourceKeys"/>,
+	/// and it is stroked in the color of the text of its item.
+	/// </para>
+	/// </remarks>
+	public bool ShowDefaultPanelMenuIcons { get; init; }
 }

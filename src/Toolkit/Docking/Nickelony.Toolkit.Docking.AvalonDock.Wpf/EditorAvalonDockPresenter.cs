@@ -74,6 +74,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	private readonly EditorAvalonDockPresenterHooks _hooks;
 	private readonly AvalonDockEditorTarget _target;
 	private readonly AvalonDockPanelLayout _panels;
+	private readonly PanelMenuIconApplier _menuIcons;
 	private readonly DockingSynchronizer _synchronizer;
 	private readonly DockingCloseCoalescer _coalescer;
 	private readonly ILogger _logger;
@@ -134,6 +135,15 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		_target = new AvalonDockEditorTarget(Root, hooks);
 		_panels = new AvalonDockPanelLayout(Root, _target.Area, (options ?? EditorAvalonDockPresenterOptions.Default).SpanBottomFullWidth);
 
+		_menuIcons = new PanelMenuIconApplier(
+			manager: Root,
+			getIcon: hooks.GetPanelMenuIcon,
+			showDefaults: labels.ShowDefaultPanelMenuIcons,
+			logger: _logger
+		);
+
+		_unsubscribe.Add(_menuIcons.Dispose);
+
 		_target.WindowCreated = control => HandleWindowCreated(this, new LayoutFloatingWindowControlCreatedEventArgs(control));
 
 		_synchronizer = new DockingSynchronizer(layout, target: _target, dispatcher, logger);
@@ -159,9 +169,13 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 	/// <summary>
 	/// Gives each document the title and the markers that the host answers now, which a change of a tab that the layout
-	/// does not report needs.
+	/// does not report needs, and each item of the menu of a panel the icon that the host answers now.
 	/// </summary>
-	public void Refresh() => _target.Refresh(_layout.Groups.SelectMany(static group => group.Tabs), _synchronizer.Map);
+	public void Refresh()
+	{
+		_target.Refresh(_layout.Groups.SelectMany(static group => group.Tabs), _synchronizer.Map);
+		_menuIcons.Apply();
+	}
 
 	/// <summary>Finds the tab whose header holds an element, such as the source of a mouse event.</summary>
 	/// <param name="element">

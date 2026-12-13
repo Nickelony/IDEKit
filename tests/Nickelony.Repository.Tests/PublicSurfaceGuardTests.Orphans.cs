@@ -1646,6 +1646,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Docking.AvalonDock.Wpf: DockedPanelMenuItemKind",
+			"scenario: A host gives each item of the menu of a panel an icon from its own icon set, keyed by the kind of the item (DockingGuide)."
+		),
+
+		(
 			"Toolkit.TreeList.Files: FileWatchFailedEventArgs",
 			"scenario: A host that started the watcher of a file tree source learns from the event that the watcher failed, why, and whether a replacement runs (TreeListGuide)."
 		),

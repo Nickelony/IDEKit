@@ -21,6 +21,14 @@ Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.Size.get -> double
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.Size.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.Title.get -> string!
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.Title.init -> void
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind.AutoHide = 5 -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind.Close = 6 -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind.DetachToWindow = 2 -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind.Dock = 3 -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind.DockAsDocument = 4 -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind.Float = 1 -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind.Hide = 7 -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelRelationKind
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelRelationKind.Above = 2 -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelRelationKind
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelRelationKind.Below = 1 -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelRelationKind
@@ -51,6 +59,8 @@ Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetFocus
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetFocusTarget.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetIcon.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, System.Windows.Media.ImageSource?>?
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetIcon.init -> void
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetPanelMenuIcon.get -> System.Func<Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind, System.Windows.Media.ImageSource?>?
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetPanelMenuIcon.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsDirty.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, bool>?
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsDirty.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetTitle.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, string!>!
@@ -65,6 +75,8 @@ Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.CloseL
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.CloseLabel.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.UnpinLabel.get -> string?
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.UnpinLabel.init -> void
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.ShowDefaultPanelMenuIcons.get -> bool
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.ShowDefaultPanelMenuIcons.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys
 override Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.GetHashCode() -> int
@@ -82,6 +94,13 @@ static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.Edi
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonForeground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonStyle.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuAutoHideGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuCloseGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuDetachToWindowGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuDockGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuDockAsDocumentGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuFloatGeometry.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuHideGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundHover.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundSelected.get -> System.Windows.ComponentResourceKey!
