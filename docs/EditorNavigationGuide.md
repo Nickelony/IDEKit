@@ -273,7 +273,7 @@ editor on a click or a drag. The facts that the signatures do not show:
   the floor of its line number times the slot height in device pixels, less the same for the first line of the window.
   A line therefore keeps its height in pixel rows wherever the window stands, so a scroll is one copy of the kept rows
   plus the paint of the new lines, a block does not change height while it scrolls, and the height of the surface (the
-  slots of the window, rounded up) never depends on the first line. GetLineIndexAt maps a point to the line of the
+  slots of the window, rounded up) never depends on the first line. `GetLineIndexAt` maps a point to the line of the
   document under it through the same edges, and the caller clamps the line to the number of lines of the document. A
   device scale below one is valid, and a line is never shorter than one device pixel row.
 - **A drag of the minimap slider reaches the whole document.** The slider's travel maps to the scroll

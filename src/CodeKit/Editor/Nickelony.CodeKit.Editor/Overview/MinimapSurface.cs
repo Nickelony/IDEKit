@@ -93,7 +93,8 @@ public sealed class MinimapSurface
 
 	/// <summary>
 	/// The height of the surface in pixels, which is zero for a window with no line and otherwise the number of window
-	/// lines times the height of a slot in device pixels, rounded up.
+	/// lines times the height of a slot in device pixels, rounded up; a product a hair above a whole number counts as that
+	/// number, as it does in the edges of the lines.
 	/// </summary>
 	/// <remarks>
 	/// The height does not depend on <see cref="FirstLineIndex"/>, so a scroll never reallocates the pixels or the bitmap
@@ -101,7 +102,7 @@ public sealed class MinimapSurface
 	/// first line, so a window whose slots add up to a fractional number of rows keeps a spare row for the first lines
 	/// that need it, and the row stays empty for the others.
 	/// </remarks>
-	public int Height => WindowLineCount == 0 ? 0 : (int)Math.Ceiling(WindowLineCount * SlotPixels);
+	public int Height => WindowLineCount == 0 ? 0 : (int)Math.Ceiling((WindowLineCount * SlotPixels) - EdgeTolerance);
 
 	/// <summary>
 	/// The number of device pixels of the element that shows the surface for each device-independent pixel; defaults to
