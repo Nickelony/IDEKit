@@ -45,6 +45,7 @@ Nickelony.Toolkit.Undo.UndoGroup.Description.get -> string!
 Nickelony.Toolkit.Undo.UndoGroup.Dispose() -> void
 Nickelony.Toolkit.Undo.UndoGroup.IsClosed.get -> bool
 Nickelony.Toolkit.Undo.UndoHistory
+Nickelony.Toolkit.Undo.UndoHistory.BarrierDescription.get -> string?
 Nickelony.Toolkit.Undo.UndoHistory.BeginCapture<TState>(Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>! request) -> Nickelony.Toolkit.Undo.UndoCaptureHandle<TState>!
 Nickelony.Toolkit.Undo.UndoHistory.CanRedo.get -> bool
 Nickelony.Toolkit.Undo.UndoHistory.CanUndo.get -> bool

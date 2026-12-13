@@ -282,6 +282,244 @@ public sealed class UndoFailureTests
 	}
 
 	[TestMethod]
+	public void BarrierDescription_OfANewHistory_IsNull()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		Assert.IsNull(history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public void BarrierDescription_AfterRecordBarrier_HoldsTheDescriptionAndALaterBarrierReplacesIt()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("a"));
+		history.RecordBarrier("permanent delete");
+
+		Assert.AreEqual("permanent delete", history.BarrierDescription);
+
+		history.RecordBarrier("overwrite");
+
+		Assert.AreEqual("overwrite", history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_AfterAFailedRun_NamesTheFailedRunOnEveryHistoryOfTheEntry()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			a.Record(new RecordingUndoEntry("child a"));
+			b.Record(new RecordingUndoEntry("child b") { UndoFailure = new IOException("disk") });
+		}
+
+		_ = await a.UndoAsync();
+
+		Assert.AreEqual("the failed undo of \"Step\"", a.BarrierDescription);
+		Assert.AreEqual("the failed undo of \"Step\"", b.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_AfterAFailedRedo_NamesTheRedo()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("move") { RedoFailure = new InvalidOperationException("No.") });
+
+		_ = await history.UndoAsync();
+		_ = await history.RedoAsync();
+
+		Assert.AreEqual("the failed redo of \"move\"", history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_AfterARefusal_StaysNull()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("move") { UndoFailure = new UndoRefusedException(UndoReadiness.Obsolete("Gone.")) });
+
+		_ = await history.UndoAsync();
+
+		Assert.IsNull(history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public void BarrierDescription_AfterDiscardNewest_HoldsTheDescriptionOnEveryHistoryOfTheEntry()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			a.Record(new RecordingUndoEntry("child a"));
+			b.Record(new RecordingUndoEntry("child b"));
+		}
+
+		a.DiscardNewest("an outside change");
+
+		Assert.AreEqual("an outside change", a.BarrierDescription);
+		Assert.AreEqual("an outside change", b.BarrierDescription);
+	}
+
+	[TestMethod]
+	public void BarrierDescription_AfterClear_ReturnsToNull()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.RecordBarrier("permanent delete");
+		history.Clear();
+
+		Assert.IsNull(history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public void BarrierDescription_AfterTrackerClear_ReturnsToNull()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		history.RecordBarrier("permanent delete");
+		tracker.Clear();
+
+		Assert.IsNull(history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_WhileAnEntryWaitsAboveTheBarrier_IsNullAndShowsAgainOnceTheEntryIsUndone()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.RecordBarrier("permanent delete");
+		history.Record(new RecordingUndoEntry("later"));
+
+		Assert.IsNull(history.BarrierDescription, "The list does not end at the barrier while an entry waits.");
+
+		_ = await history.UndoAsync();
+
+		Assert.AreEqual("permanent delete", history.BarrierDescription);
+		Assert.AreEqual("Nothing to undo after permanent delete.", (await history.UndoAsync()).Message);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_AfterAnEvictionPastTheBarrier_IsNullAndTheRunnerSaysNothingToUndo()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document", new UndoHistoryOptions { MaxDepth = 2 });
+
+		history.RecordBarrier("permanent delete");
+
+		history.Record(new RecordingUndoEntry("one"));
+		history.Record(new RecordingUndoEntry("two"));
+		history.Record(new RecordingUndoEntry("three"));
+
+		_ = await history.UndoAsync();
+		_ = await history.UndoAsync();
+
+		Assert.IsFalse(history.CanUndo);
+		Assert.IsNull(history.BarrierDescription, "The oldest entry was evicted, so the list ends at the eviction.");
+		Assert.AreEqual("Nothing to undo.", (await history.UndoAsync()).Message);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_AfterAnotherHistoryDroppedASpanningEntry_IsNullAndTheRunnerSaysNothingToUndo()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		a.RecordBarrier("old delete on a");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			a.Record(new RecordingUndoEntry("child a"));
+			b.Record(new RecordingUndoEntry("child b"));
+		}
+
+		b.RecordBarrier("delete on b");
+
+		Assert.IsFalse(a.CanUndo, "The barrier of b removed the spanning entry from a.");
+		Assert.IsNull(a.BarrierDescription, "The list of a ends at the removal, not at its own barrier.");
+		Assert.AreEqual("delete on b", b.BarrierDescription);
+		Assert.AreEqual("Nothing to undo.", (await a.UndoAsync()).Message);
+		Assert.AreEqual("Nothing to undo after delete on b.", (await b.UndoAsync()).Message);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_AfterClearOwnEntries_IsNullAndTheRunnerSaysNothingToUndo()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.RecordBarrier("permanent delete");
+		history.Record(new RecordingUndoEntry("later"));
+		history.ClearOwnEntries();
+
+		Assert.IsNull(history.BarrierDescription);
+		Assert.AreEqual("Nothing to undo.", (await history.UndoAsync()).Message);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_AfterAnObsoleteEntryWasDropped_IsNullAndTheRunnerSaysNothingToUndo()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.RecordBarrier("permanent delete");
+		history.Record(new RecordingUndoEntry("move") { UndoFailure = new UndoRefusedException(UndoReadiness.Obsolete("Gone.")) });
+
+		Assert.AreEqual(UndoOutcome.Refused, (await history.UndoAsync()).Outcome);
+		Assert.IsNull(history.BarrierDescription);
+		Assert.AreEqual("Nothing to undo.", (await history.UndoAsync()).Message);
+	}
+
+	[TestMethod]
+	public void BarrierDescription_AfterRemoveHistory_ReturnsToNull()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		history.RecordBarrier("permanent delete");
+		tracker.RemoveHistory("document");
+
+		Assert.IsNull(history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task Changed_IsRaisedWhenTheVisibleBarrierDescriptionChangesAcrossBarrierRecordAndUndo()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		List<string?> seen = [];
+
+		history.Changed += (_, _) => seen.Add(history.BarrierDescription);
+
+		history.RecordBarrier("permanent delete");
+		history.Record(new RecordingUndoEntry("later"));
+
+		_ = await history.UndoAsync();
+
+		Assert.AreSequenceEqual(["permanent delete", null, "permanent delete"], seen);
+	}
+
+	[TestMethod]
+	public void Changed_IsRaisedAfterTheBarrierDescriptionIsSetAndAfterItIsCleared()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		List<string?> seen = [];
+
+		history.Changed += (_, _) => seen.Add(history.BarrierDescription);
+
+		history.RecordBarrier("permanent delete");
+		history.Clear();
+
+		Assert.AreSequenceEqual(["permanent delete", null], seen);
+	}
+
+	[TestMethod]
 	public async Task RunCompleted_ReportsEveryResultIncludingARefusal()
 	{
 		UndoTracker tracker = new();
