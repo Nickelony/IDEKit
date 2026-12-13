@@ -67,7 +67,9 @@ public sealed class KeyEventArgsToKeyPressTests
 	}
 
 	/// <summary>
-	/// A dead-key event or an IME event has no key that the model names, so its press keeps the place alone.
+	/// A dead-character event or an IME event has no key that the model names, so its press keeps the place alone.
+	/// Neither Avalonia backend that the package reads raises <see cref="Key.DeadCharProcessed"/>, so this is the reading
+	/// of an event that a platform could raise.
 	/// </summary>
 	[TestMethod]
 	[DataRow(Key.DeadCharProcessed)]
@@ -119,8 +121,8 @@ public sealed class KeyEventArgsToKeyPressTests
 
 	/// <summary>
 	/// Avalonia on Windows reports the virtual key of a dead key press as <see cref="KeyEventArgs.Key"/> and raises no
-	/// <see cref="Key.DeadCharProcessed"/>, so a binding by character matches a dead key with no option, where WPF needs
-	/// <c>MatchDeadKeyByCharacter</c>. The rows are the virtual keys of the French, German and US-International layouts.
+	/// <see cref="Key.DeadCharProcessed"/>, so a binding by character matches a dead key like any other key, as it does
+	/// on WPF. The rows are the virtual keys of the French, German and US-International layouts.
 	/// </summary>
 	[TestMethod]
 	[DataRow(Key.Oem6, PhysicalKey.BracketLeft, KeyCode.RightBracket, DisplayName = "French circumflex")]
@@ -137,22 +139,23 @@ public sealed class KeyEventArgsToKeyPressTests
 	}
 
 	/// <summary>
-	/// Avalonia on X11 maps no dead keysym to a key, so a dead key arrives with no key and its place alone, and no
-	/// option can recover the character: only a binding by position dispatches it.
+	/// Avalonia on X11 maps no dead keysym to a key, so its lookup falls back to the US QWERTY key of the place: the
+	/// press carries that key, which can differ from the key that Windows reports for the layout. The row is the
+	/// circumflex of a German layout, whose place is the grave key and whose Windows key is <see cref="Key.Oem5"/>.
 	/// </summary>
 	[TestMethod]
-	public void HandleKeyDown_ADeadKeyThatX11ReportsAsNoKey_DispatchesByPositionAlone()
+	public void HandleKeyDown_ADeadKeyThatX11ReportsWithTheKeyOfItsPlace_DispatchesABindingOnThatKey()
 	{
-		(KeyBindingDispatcher byCharacter, List<string> ranByCharacter, _) = CreateDispatcher(CreateService(new KeyStroke(KeyCode.Grave, KeyModifiers.None)));
-		(KeyBindingDispatcher byPosition, List<string> ranByPosition, _) = CreateDispatcher(CreateService(Position(KeyCode.Grave)));
+		(KeyBindingDispatcher onWindowsKey, List<string> ranOnWindowsKey, _) = CreateDispatcher(CreateService(new KeyStroke(KeyCode.Backslash, KeyModifiers.None)));
+		(KeyBindingDispatcher onPlaceKey, List<string> ranOnPlaceKey, _) = CreateDispatcher(CreateService(new KeyStroke(KeyCode.Grave, KeyModifiers.None)));
 
-		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.None, physicalKey: PhysicalKey.Backquote);
+		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.OemTilde, physicalKey: PhysicalKey.Backquote);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, byCharacter.HandleKeyDown(args, null));
-		Assert.IsEmpty(ranByCharacter);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, onWindowsKey.HandleKeyDown(args, null));
+		Assert.IsEmpty(ranOnWindowsKey);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, byPosition.HandleKeyDown(args, null));
-		Assert.AreSequenceEqual([TestCommand.Build], ranByPosition);
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, onPlaceKey.HandleKeyDown(args, null));
+		Assert.AreSequenceEqual([TestCommand.Build], ranOnPlaceKey);
 	}
 
 	/// <summary>

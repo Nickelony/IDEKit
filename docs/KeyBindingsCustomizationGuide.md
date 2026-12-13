@@ -338,7 +338,7 @@ host's own buttons are the way out.
 
 `StrokeKind` decides which reading of a press the recorder keeps, and an editor sets it from a toggle such as
 "bind to the key position". With `KeyStrokeKind.Character`, the default, the recorder keeps the stroke by
-character and ignores a press that has no key, such as a dead key. With `KeyStrokeKind.Position` it keeps the
+character and ignores a press that has no key, such as an IME-processed press. With `KeyStrokeKind.Position` it keeps the
 stroke by position, and a press whose key has no place, such as `F5`, records its stroke by character because
 no stroke by position could name it.
 

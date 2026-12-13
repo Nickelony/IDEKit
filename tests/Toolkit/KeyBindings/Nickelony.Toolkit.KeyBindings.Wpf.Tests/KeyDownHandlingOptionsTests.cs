@@ -14,7 +14,4 @@ public sealed class KeyDownHandlingOptionsTests
 		Assert.IsTrue(KeyDownHandlingOptions.Default.IgnoreAltGr);
 		Assert.IsTrue(KeyDownHandlingOptions.Default.ConsumeRepeatOfConsumedPress);
 	}
-
-	[TestMethod]
-	public void Default_DoesNotMatchADeadKeyByCharacter() => Assert.IsFalse(KeyDownHandlingOptions.Default.MatchDeadKeyByCharacter);
 }

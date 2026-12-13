@@ -53,8 +53,8 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
 
 - `dispatcher.HandleMouseDown(e, context)` dispatches a mouse press as a gesture, and `ModifierDoubleTapDetector.HandleKeyDown` and `HandleKeyUp` turn two taps of a modifier into the stroke to dispatch.
 
-- **Key conversion.** `ToKeyStroke` normalizes `Key.System`, reads modifiers from the event's keyboard
-  device, and returns no stroke for IME or dead-character events. `ToKeyPress` also carries the place of the key,
+- **Key conversion.** `ToKeyStroke` normalizes `Key.System` and `Key.DeadCharProcessed` (see `GetPressedKey`), reads
+  modifiers from the event's keyboard device, and returns no stroke for IME events. `ToKeyPress` also carries the place of the key,
   which a binding by position matches.
 - **Key positions.** The place comes from the scan code of the keyboard message that WPF routes, and
   `KeyLayoutSource` reads the layout of the UI thread, so a stroke by position shows the key that the user presses.
@@ -64,9 +64,10 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
 - **Dropped strokes.** Auto-repeat and AltGr strokes are dropped unless `KeyDownHandlingOptions` opts them back in, as
   `new KeyDownHandlingOptions { IgnoreAutoRepeat = false }` does for a command meant to repeat while the key is held. The
   [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#altgr-and-auto-repeat) owns the AltGr detection and the repeat rules.
-- **Dead keys.** A dead key matches a binding by position alone, and `new KeyDownHandlingOptions { MatchDeadKeyByCharacter = true }` lets it
-  match a binding by character too, as the French circumflex or the US-International grave needs. The
-  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#reading-a-press-in-an-adapter) lists the layouts.
+- **Dead keys.** WPF reports every key pressed while the accent of a dead key is pending, F5 and the arrows included, as
+  `Key.DeadCharProcessed`. `HandleKeyDown`, `ToKeyPress` and the chord recorder read the key behind the mark, and a host that
+  tests `e.Key` itself calls `e.GetPressedKey()` instead. The
+  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#reading-a-press-in-an-adapter) has the details.
 - **Display text.** `KeyGestureDisplayTextFormatter` renders the text WPF's converter produces: `Meta` as
   `Windows+`, letters and main-row digits as characters, WPF's key text for the rest (so `Slash` renders as
   `OemQuestion`), and a chord's strokes joined with a comma.

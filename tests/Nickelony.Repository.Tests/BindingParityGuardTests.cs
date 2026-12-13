@@ -123,8 +123,8 @@ public sealed class BindingParityGuardTests
 		),
 
 		(
-			"KeyBindings: Wpf only: KeyDownHandlingOptions.MatchDeadKeyByCharacter",
-			"WPF reports a dead key as Key.DeadCharProcessed with no key of the model, and the option reads the key from DeadCharProcessedKey; Avalonia on Windows delivers the virtual key of a dead key as Key, so a dead key already matches a binding by character there, and the Windows and X11 backends of Avalonia raise no DeadCharProcessed to read."
+			"KeyBindings: Wpf only: KeyEventArgsExtensions.GetPressedKey",
+			"WPF reports Key.System and, for every key pressed while a dead-key accent is pending, Key.DeadCharProcessed, and the helper reads the key behind the mark; the Win32 and X11 backends of Avalonia raise neither, so an Avalonia press already carries its key."
 		),
 
 		(

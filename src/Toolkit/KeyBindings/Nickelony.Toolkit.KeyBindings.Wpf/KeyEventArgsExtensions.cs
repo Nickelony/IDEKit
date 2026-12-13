@@ -12,10 +12,11 @@ public static class KeyEventArgsExtensions
 	/// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// <see cref="Key.System"/> is normalized to <see cref="KeyEventArgs.SystemKey"/>,
-	/// and modifiers are read from the event's keyboard device rather than the global <see cref="Keyboard.Modifiers"/>.
-	/// IME and dead-character events, modifier-only key events, and keys that cannot be bound
-	/// return <see langword="null"/>.
+	/// <see cref="GetPressedKey"/> names
+	/// the key that the stroke is of, so <see cref="Key.System"/> reads as <see cref="KeyEventArgs.SystemKey"/>
+	/// and <see cref="Key.DeadCharProcessed"/> as <see cref="KeyEventArgs.DeadCharProcessedKey"/>. Modifiers are read
+	/// from the event's keyboard device rather than the global <see cref="Keyboard.Modifiers"/>. IME events,
+	/// modifier-only key events, and keys that cannot be bound return <see langword="null"/>.
 	/// </para>
 	/// <para>
 	/// The conversion does not inspect <see cref="KeyEventArgs.IsRepeat"/> or AltGr;
@@ -28,9 +29,9 @@ public static class KeyEventArgsExtensions
 	{
 		ArgumentNullException.ThrowIfNull(e);
 
-		Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+		Key key = e.GetPressedKey();
 
-		if (key is Key.ImeProcessed or Key.DeadCharProcessed)
+		if (key == Key.ImeProcessed)
 			return null;
 
 		var keyCode = KeyCodeConversion.ToKeyCode(key);
@@ -53,14 +54,12 @@ public static class KeyEventArgsExtensions
 	/// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// The place comes from the scan
+	/// The key is the one that <see cref="GetPressedKey"/> names, so a key pressed while the accent
+	/// of a dead key is pending reads with its key and its place like any other. The place comes from the scan
 	/// code of the press, which WPF does not report: the reader takes it from the keyboard message that WPF is routing,
-	/// and for an event that no key message started, it derives it from the virtual key under the layout of the thread.
-	/// A key that an input method or a dead key processed has no key of the model, so its press keeps the place alone,
-	/// taken from <see cref="KeyEventArgs.ImeProcessedKey"/> or <see cref="KeyEventArgs.DeadCharProcessedKey"/>,
-	/// and a binding by position can still name it. A host that binds
-	/// a character on a dead key sets <see cref="KeyDownHandlingOptions.MatchDeadKeyByCharacter"/>,
-	/// and <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> then reads the press with that key too.
+	/// and for an event that no key message started, it derives it from the virtual key under the layout
+	/// of the thread. A key that an input method processed has no key of the model, so its press keeps the place alone,
+	/// taken from <see cref="KeyEventArgs.ImeProcessedKey"/>, and a binding by position can still name it.
 	/// </para>
 	/// <para>
 	/// The conversion does not inspect <see cref="KeyEventArgs.IsRepeat"/>, AltGr or the processing of an input method;
@@ -76,12 +75,48 @@ public static class KeyEventArgsExtensions
 
 	internal static KeyPress? ReadKeyPress(KeyEventArgs e, MSG message, KeyboardLayoutPrimitives primitives)
 	{
-		Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+		Key key = e.GetPressedKey();
 
-		KeyCode? character = key is Key.ImeProcessed or Key.DeadCharProcessed ? null : KeyCodeConversion.ToKeyCode(key);
+		KeyCode? character = key == Key.ImeProcessed ? null : KeyCodeConversion.ToKeyCode(key);
 		KeyCode? position = KeyPositionReader.GetPosition(GetPlaceKey(e), message, primitives);
 
 		return character is null && position is null ? null : new KeyPress(character, position, ReadModifiers(e.KeyboardDevice));
+	}
+
+	/// <summary>
+	/// Reads the key that a press is of, which is the key of the event unless WPF replaced it with a placeholder.
+	/// </summary>
+	/// <param name="e">The WPF key event to read.</param>
+	/// <returns>
+	/// <see cref="KeyEventArgs.SystemKey"/> for <see cref="Key.System"/>,
+	/// <see cref="KeyEventArgs.DeadCharProcessedKey"/> for <see cref="Key.DeadCharProcessed"/>,
+	/// and <see cref="KeyEventArgs.Key"/> otherwise, <see cref="Key.ImeProcessed"/> included.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="e"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// WPF reports <see cref="Key.System"/>
+	/// for a key pressed with Alt, and <see cref="Key.DeadCharProcessed"/> for every key pressed while the accent
+	/// of a dead key is pending, until a key types a character. That covers the key after the dead key and the keys
+	/// that type nothing, such as the function keys, the arrows and Delete. The press of the dead key itself carries
+	/// its own key. A host that tests a key directly, such as an Escape that cancels a pending chord, compares this key
+	/// instead of <see cref="KeyEventArgs.Key"/>.
+	/// </para>
+	/// <para>
+	/// <see cref="Key.ImeProcessed"/> is returned as it is, because that press belongs to the input method;
+	/// <see cref="ToKeyPress"/> reads its place from <see cref="KeyEventArgs.ImeProcessedKey"/>.
+	/// </para>
+	/// </remarks>
+	public static Key GetPressedKey(this KeyEventArgs e)
+	{
+		ArgumentNullException.ThrowIfNull(e);
+
+		return e.Key switch
+		{
+			Key.System => e.SystemKey,
+			Key.DeadCharProcessed => e.DeadCharProcessedKey,
+			_ => e.Key,
+		};
 	}
 
 	/// <summary>
@@ -106,19 +141,8 @@ public static class KeyEventArgsExtensions
 		return IsCharacterProducingKey(GetPlaceKey(e)) && keyboardDevice.IsKeyDown(Key.RightAlt) && keyboardDevice.IsKeyDown(Key.LeftCtrl);
 	}
 
-	/// <summary>
-	/// Reads the key that a press is of: the key of the event, or the key that an input method or a dead key processed.
-	/// </summary>
-	private static Key GetPlaceKey(KeyEventArgs e)
-	{
-		return e.Key switch
-		{
-			Key.System => e.SystemKey,
-			Key.ImeProcessed => e.ImeProcessedKey,
-			Key.DeadCharProcessed => e.DeadCharProcessedKey,
-			_ => e.Key,
-		};
-	}
+	/// <summary>Reads the key whose place a press has, which is the processed key for an IME press.</summary>
+	private static Key GetPlaceKey(KeyEventArgs e) => e.Key == Key.ImeProcessed ? e.ImeProcessedKey : e.GetPressedKey();
 
 	/// <summary>
 	/// Determines whether a key types a character on a standard layout: a letter, a main-row digit, or an OEM
