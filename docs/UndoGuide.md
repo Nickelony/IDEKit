@@ -168,7 +168,7 @@ to undo after" and the description. `Clear` forgets every entry and any barrier,
 the folder.
 
 `UndoHistory.BarrierDescription` is that description for a host that shows why Undo is disabled, such as a tooltip
-"Nothing to undo after permanent delete", without running an undo. It is the barrier that bounds an empty undo list,
+"Nothing to undo after permanent delete", without running an undo. It names the barrier that bounds an empty undo list,
 or `null`, so a host needs no `CanUndo` guard: the value is `null` while the list holds an entry, and on a new history.
 `RecordBarrier` sets it, and so does a failed run, which names itself (`the failed undo of "Rename symbol"`) on every
 history of the entry, and so does `DiscardNewest` when it drops an entry, on every history of that entry. A later
@@ -179,6 +179,7 @@ undo after" message follows the same value. A record, an undo, a redo and a save
 entries sit above shows again once an undo has taken them back. The read takes the lock of the tracker like `CanUndo`,
 so any thread may read it, and every change of it raises `UndoHistory.Changed` after the value is set, which is the
 event that a tooltip refreshes on. A barrier that waits for a run shows after the run ends.
+
 An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 
 | `UndoOutcome` | Meaning | The history afterward |

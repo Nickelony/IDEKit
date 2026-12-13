@@ -490,6 +490,22 @@ public sealed class UndoFailureTests
 	}
 
 	[TestMethod]
+	public async Task Changed_IsRaisedWhenTheVisibleBarrierDescriptionChangesAcrossBarrierRecordAndUndo()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		List<string?> seen = [];
+
+		history.Changed += (_, _) => seen.Add(history.BarrierDescription);
+
+		history.RecordBarrier("permanent delete");
+		history.Record(new RecordingUndoEntry("later"));
+
+		_ = await history.UndoAsync();
+
+		Assert.AreSequenceEqual(["permanent delete", null, "permanent delete"], seen);
+	}
+
+	[TestMethod]
 	public void Changed_IsRaisedAfterTheBarrierDescriptionIsSetAndAfterItIsCleared()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");

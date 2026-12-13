@@ -392,7 +392,8 @@ never throws for it.
   `ClearOwnEntries` and an obsolete drop do, because the list then ends at a loss that the barrier did not cause.
   The getter returns `null` while the list holds an entry, so a host reads the value without a `CanUndo` guard.
   The runner's message reads the same field, so "Nothing to undo after" never names a barrier that the list has
-  moved past.- **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
+  moved past.
+- **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
   level that the history belongs to. It leaves the saved point where it was. `UndoTracker.Clear()` does it for
   every history.
 - **Older entries check themselves.** A dropped entry does not drop the ones below it: each carries its own
