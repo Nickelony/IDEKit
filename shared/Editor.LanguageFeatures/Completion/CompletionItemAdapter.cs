@@ -240,11 +240,12 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 		}
 	}
 
-	// The text draws with the foreground of the list item that holds it, selected or not. It is bound because a text block that inherits its foreground
-	// takes the one that an implicit TextBlock style of the host sets.
-	private static TextBlock BindToRow(TextBlock block)
+	// The text draws with the foreground of the list item that holds it, selected or not, and an implicit TextBlock style of the host never recolors it.
+	// The element is cached, so the list moves it between item containers while it scrolls.
+	internal static TextBlock FollowRow(TextBlock block)
 	{
 #if AVALONIA
+		// A binding to the nearest list item follows the element from container to container.
 		block.Bind(
 			TextBlock.ForegroundProperty,
 
@@ -254,10 +255,10 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 			}
 		);
 #else
-		block.SetBinding(
-			TextBlock.ForegroundProperty,
-			new Binding(nameof(ListBoxItem.Foreground)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1) }
-		);
+		// The foreground is inherited from the list item. A FindAncestor binding does not follow a cached element that moves between containers: it
+		// stays on the container that held the element first, which the list has discarded by then, and the text draws the default black. A null style
+		// keeps the implicit TextBlock style of the host from applying, which is why the foreground was bound at all.
+		block.Style = null;
 #endif // AVALONIA
 
 		return block;
@@ -265,7 +266,7 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 
 	private object CreateContent()
 	{
-		var label = BindToRow(new TextBlock { Text = Item.Label });
+		var label = FollowRow(new TextBlock { Text = Item.Label });
 
 		if (_isDeprecated)
 			label.TextDecorations = TextDecorations.Strikethrough;
@@ -275,8 +276,8 @@ public sealed partial class CompletionItemAdapter : ICompletionData, ICompletion
 
 		// The detail follows the label, and the description sits at the right edge of the row, because the completion list spans its rows across
 		// its width. The spacer column keeps the two apart when the texts fill the row.
-		var detail = BindToRow(new TextBlock { Text = Item.LabelDetails?.Detail, Opacity = DetailOpacity });
-		var description = BindToRow(new TextBlock { Text = KindLabel ?? Item.LabelDetails?.Description, Opacity = DescriptionOpacity });
+		var detail = FollowRow(new TextBlock { Text = Item.LabelDetails?.Detail, Opacity = DetailOpacity });
+		var description = FollowRow(new TextBlock { Text = KindLabel ?? Item.LabelDetails?.Description, Opacity = DescriptionOpacity });
 		var labelAndDetail = new StackPanel { Orientation = Orientation.Horizontal };
 
 		labelAndDetail.Children.Add(label);
