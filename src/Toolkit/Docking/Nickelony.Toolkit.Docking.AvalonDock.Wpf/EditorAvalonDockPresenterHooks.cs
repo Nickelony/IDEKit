@@ -65,6 +65,28 @@ public sealed class EditorAvalonDockPresenterHooks
 	public Func<EditorTab, ImageSource?>? GetIcon { get; init; }
 
 	/// <summary>
+	/// Gives what the tooltip of the tab of a document shows, or <see langword="null"/> for a tab that shows none.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The presenter calls it on the UI thread, each time it applies the layout to a tab and on
+	/// <see cref="EditorAvalonDockPresenter.Refresh"/>, so a tooltip that changes with the state of the tab, such as
+	/// the path of a document that was saved under a new name, shows after the next <c>Refresh</c>.
+	/// </para>
+	/// <para>
+	/// The answer is what the <c>ToolTip</c> property of a WPF element takes: a string, a
+	/// <see cref="System.Windows.Controls.ToolTip"/> or any content. The tooltip belongs to the tab as a whole. The pin
+	/// and the close button of the header keep their own tooltips,
+	/// <see cref="EditorAvalonDockPresenterOptions.UnpinLabel"/> and
+	/// <see cref="EditorAvalonDockPresenterOptions.CloseLabel"/>, while the pointer is over them.
+	/// </para>
+	/// <para>
+	/// A host with documents of the same name in different folders answers the path of the document, so the tabs differ.
+	/// </para>
+	/// </remarks>
+	public Func<EditorTab, object?>? GetToolTip { get; init; }
+
+	/// <summary>
 	/// Gives the context menu of the header of a tab, or <see langword="null"/> for the menu of AvalonDock.
 	/// </summary>
 	/// <remarks>

@@ -61,6 +61,8 @@ Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetIcon.
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetIcon.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetPanelMenuIcon.get -> System.Func<Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanelMenuItemKind, System.Windows.Media.ImageSource?>?
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetPanelMenuIcon.init -> void
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetToolTip.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, object?>?
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetToolTip.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsDirty.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, bool>?
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsDirty.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetTitle.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, string!>!

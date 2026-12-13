@@ -463,6 +463,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	{
 		document.Title = hooks.GetTitle(tab);
 		document.IconSource = hooks.GetIcon?.Invoke(tab);
+		document.ToolTip = hooks.GetToolTip?.Invoke(tab);
 
 		SetPin(document, tab);
 

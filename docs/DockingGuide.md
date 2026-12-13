@@ -263,6 +263,14 @@ window.Content = dock.Root;
   `Refresh`, and the header shows it at 16 by 16 device-independent pixels before the title. A tab with no icon
   shows nothing in its place, so a file icon that changes with the state of the tab needs a `Refresh` after the
   change. The Dock adapter has no header of its own and no icon hook.
+- **A tab may show a tooltip.** The `GetToolTip` hook gives what the tooltip of a tab shows, a string, a `ToolTip` or
+  any content that the `ToolTip` property of an element takes, or `null` for none. A host with documents of the
+  same name in different folders answers the path of the document, so the tabs tell apart. The presenter sets it as
+  the `ToolTip` of the document each time it applies the layout to the tab and on `Refresh`, and the tab item
+  binds it, whichever theme the manager has: a theme that binds the tooltip of its tabs and one that does not
+  show the same. The pin and the close button of the header keep their own tooltips, `UnpinLabel` and
+  `CloseLabel`, while the pointer is over them. Dock.Avalonia 12.1 has no tooltip on the model of a
+  document and none in its theme, so the Dock adapter has no tooltip hook.
 - **The menu of a panel may show icons.** The menu that AvalonDock shows for a panel comes from the theme of
   the manager and draws no icons. The `GetPanelMenuIcon` hook gives an `ImageSource` for each
   `DockedPanelMenuItemKind` (`Float`, `DetachToWindow`, `Dock`, `DockAsDocument`, `AutoHide`, `Close` and

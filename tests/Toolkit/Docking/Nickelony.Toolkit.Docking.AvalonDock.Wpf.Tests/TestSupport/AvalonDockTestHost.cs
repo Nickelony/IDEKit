@@ -29,6 +29,7 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 	/// Whether the host window is shown; a test that only reads the layout model leaves it hidden, so it needs no interactive desktop.
 	/// </param>
 	/// <param name="options">The options of the presenter, or <see langword="null"/> for the defaults.</param>
+	/// <param name="hasToolTipHook">Whether the presenter gets the tooltip hook, which answers from <see cref="ToolTips"/>.</param>
 	/// <param name="hasPanelMenuHook">Whether the presenter gets the icon hook of the panel menu, which answers from <see cref="PanelMenuIcons"/>.</param>
 	/// <param name="configure">Fills the answers of the host before the presenter asks for any of them.</param>
 	public AvalonDockTestHost(
@@ -36,6 +37,7 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 		bool show = true,
 		EditorAvalonDockPresenterOptions? options = null,
 		bool hasPanelMenuHook = true,
+		bool hasToolTipHook = true,
 		Action<AvalonDockTestHost>? configure = null
 	)
 	{
@@ -77,6 +79,7 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 
 				IsDirty = tab => Dirty.Contains(tab),
 				GetIcon = tab => Icons.GetValueOrDefault(tab),
+				GetToolTip = hasToolTipHook ? tab => ToolTips.GetValueOrDefault(tab) : null,
 				GetFocusTarget = tab => FocusTargets.GetValueOrDefault(tab),
 				GetPanelMenuIcon = hasPanelMenuHook ? AnswerPanelMenuIcon : null,
 
@@ -166,6 +169,9 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 
 	/// <summary>The icons that the host answers for the tabs, which a tab without an entry leaves without an icon.</summary>
 	public Dictionary<EditorTab, ImageSource> Icons { get; } = [];
+
+	/// <summary>The tooltips that the host answers for the tabs, which a tab without an entry leaves without a tooltip.</summary>
+	public Dictionary<EditorTab, object> ToolTips { get; } = [];
 
 	/// <summary>The icons that the host answers for the items of the panel menu, which an item without an entry leaves without an icon.</summary>
 	public Dictionary<DockedPanelMenuItemKind, ImageSource> PanelMenuIcons { get; } = [];
