@@ -18,28 +18,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class CompletionTooltipWheelTests
 {
-	[DllImport("user32.dll")]
-	private static extern bool SetCursorPos(int x, int y);
+	// The cursor that the popup reads, in pixels of the screen; the tests script it, so the cursor of the desktop never moves.
+	private Point? _cursor;
 
-	[DllImport("user32.dll")]
-	[return: MarshalAs(UnmanagedType.Bool)]
-	private static extern bool GetCursorPos(out Point32 point);
-
-	[StructLayout(LayoutKind.Sequential)]
-	private struct Point32
-	{
-		public int X;
-		public int Y;
-	}
-
-	private Point32 _pointerBefore;
-
-	// The tests place the real pointer over the tooltip, so the pointer goes back where it was: a menu that a later test opens would otherwise be under it.
-	[TestInitialize]
-	public void RememberThePointer() => _ = GetCursorPos(out _pointerBefore);
-
-	[TestCleanup]
-	public void RestoreThePointer() => _ = SetCursorPos(_pointerBefore.X, _pointerBefore.Y);
+	private CursorPrimitives ScriptedCursor => new(() => _cursor);
 
 	[DllImport("user32.dll")]
 	[return: MarshalAs(UnmanagedType.Bool)]
@@ -55,9 +37,9 @@ public sealed class CompletionTooltipWheelTests
 	}
 
 	// A documentation that is much taller than its tooltip, in a tooltip that is open next to the list.
-	private static (ShownPopup Shown, ScrollViewer Documentation) ShowWithATallDocumentation()
+	private (ShownPopup Shown, ScrollViewer Documentation) ShowWithATallDocumentation()
 	{
-		ShownPopup shown = Show();
+		ShownPopup shown = Show(ScriptedCursor);
 
 		var documentation = new ScrollViewer
 		{
@@ -74,12 +56,14 @@ public sealed class CompletionTooltipWheelTests
 		return (shown, documentation);
 	}
 
-	private static void PlacePointerOver(UIElement tooltip, double dx = 0.0)
+	// The cursor rests at the middle of the window of the tooltip, shifted by dx pixels, so the popup compares it with the real bounds of that window.
+	private void PlacePointerOver(UIElement tooltip, double dx = 0.0)
 	{
 		var source = (HwndSource)PresentationSource.FromVisual(tooltip)!;
 
 		_ = GetWindowRect(source.Handle, out Rect32 bounds);
-		_ = SetCursorPos(((bounds.Left + bounds.Right) / 2) + (int)dx, (bounds.Top + bounds.Bottom) / 2);
+
+		_cursor = new Point(((bounds.Left + bounds.Right) / 2) + (int)dx, (bounds.Top + bounds.Bottom) / 2);
 	}
 
 	// The wheel turn of a user, which the window of the editor receives from the window below the tooltip.
@@ -115,7 +99,7 @@ public sealed class CompletionTooltipWheelTests
 	[TestMethod]
 	public void TheWheelOverTheTooltip_ScrollsADocumentationThatScrollsThroughItsTemplate()
 	{
-		ShownPopup shown = Show();
+		ShownPopup shown = Show(ScriptedCursor);
 
 		var paragraphs = new FlowDocument();
 

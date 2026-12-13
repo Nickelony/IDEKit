@@ -33,6 +33,10 @@ public abstract class FoldingChevronMarginTestsBase
 {
 	private const string Text = "alpha\nbeta\ngamma\ndelta";
 
+	/// <summary>Creates the margin that the pointer scenarios press and move over.</summary>
+	/// <returns>A margin that reads the pointer the way the binding's scenarios script it.</returns>
+	protected virtual FoldingChevronMargin CreateMargin() => new();
+
 	/// <summary>Runs the margin's draw pass into a throwaway drawing.</summary>
 	/// <param name="margin">The margin whose draw pass runs.</param>
 	/// <returns>The recorded drawing, or <see langword="null"/> when the margin drew nothing.</returns>
@@ -309,7 +313,7 @@ public abstract class FoldingChevronMarginTestsBase
 	public void TheTextArea_WhenThePointerMovesOverTheGutterAndThenOverTheText_RevealsAndHidesTheChevrons()
 	{
 		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
-		var margin = new FoldingChevronMargin();
+		FoldingChevronMargin margin = CreateMargin();
 
 		using var host = new HostedMarginTestHost(editor, margin);
 
@@ -375,7 +379,7 @@ public abstract class FoldingChevronMarginTestsBase
 	public void Press_OnTheFirstLineOfAFoldThatStartsAtItsFirstCharacter_TogglesIt()
 	{
 		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
-		var margin = new FoldingChevronMargin();
+		FoldingChevronMargin margin = CreateMargin();
 
 		using var host = new HostedMarginTestHost(editor, margin);
 
@@ -392,7 +396,7 @@ public abstract class FoldingChevronMarginTestsBase
 	public void Press_OnTheFirstLineOfAFold_TogglesIt()
 	{
 		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
-		var margin = new FoldingChevronMargin();
+		FoldingChevronMargin margin = CreateMargin();
 
 		using var host = new HostedMarginTestHost(editor, margin);
 
@@ -414,7 +418,7 @@ public abstract class FoldingChevronMarginTestsBase
 	public void Press_OnARowThatStartsNoFold_TogglesNoFold()
 	{
 		var editor = new TextEditor { Document = new TextDocument(Text), FontSize = 12.0 };
-		var margin = new FoldingChevronMargin();
+		FoldingChevronMargin margin = CreateMargin();
 
 		using var host = new HostedMarginTestHost(editor, margin);
 

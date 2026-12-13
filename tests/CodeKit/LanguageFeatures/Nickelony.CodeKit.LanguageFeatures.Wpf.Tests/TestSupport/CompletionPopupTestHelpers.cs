@@ -22,11 +22,27 @@ internal static class CompletionPopupTestHelpers
 	/// <returns>
 	/// The shown popup with its editor and host window; dispose it to close the popup and the window.
 	/// </returns>
-	internal static ShownPopup Show(string text = "sample", int startOffset = 0, int endOffset = 6, params string[] itemTexts)
+	internal static ShownPopup Show(string text = "sample", int startOffset = 0, int endOffset = 6, params string[] itemTexts) =>
+		Show(CursorPrimitives.Default, text, startOffset, endOffset, itemTexts);
+
+	/// <summary>Opens a completion popup that reads the cursor of the desktop through a call of the test.</summary>
+	/// <param name="cursor">The call that reads the cursor, which a test scripts so that no real cursor moves.</param>
+	/// <param name="text">The text of the document.</param>
+	/// <param name="startOffset">The offset where the replaced text starts.</param>
+	/// <param name="endOffset">The offset where the replaced text ends.</param>
+	/// <param name="itemTexts">The texts of the items; two items by default.</param>
+	/// <returns>The shown popup with its editor and host window; dispose it to close the popup and the window.</returns>
+	internal static ShownPopup Show(
+		CursorPrimitives cursor,
+		string text = "sample",
+		int startOffset = 0,
+		int endOffset = 6,
+		params string[] itemTexts
+	)
 	{
 		(TextEditor editor, HostWindow hostWindow) = WpfTestHost.ShowHostedEditor(text);
 
-		var popup = new CompletionPopup(editor.TextArea) { StartOffset = startOffset, EndOffset = endOffset };
+		var popup = new CompletionPopup(editor.TextArea, cursor) { StartOffset = startOffset, EndOffset = endOffset };
 
 		foreach (string itemText in itemTexts.Length == 0 ? ["alpha", "beta"] : itemTexts)
 			popup.CompletionList.CompletionData.Add(new RecordingCompletionData(itemText, popup));

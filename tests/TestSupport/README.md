@@ -151,11 +151,15 @@ The policy for the category:
   window station (the default leg on a headless machine) reports the environment failure as inconclusive instead of
   a red test.
 - Every other exception still propagates, so a product regression cannot masquerade as a headless skip.
-- A test that needs the pointer position of a mouse event moves the real cursor over the element with `TestCursor`
-  (in the `TestSupport` folder of the `Nickelony.CodeKit.Editor.Wpf.Tests` project), because `GetPosition` reads the
-  cursor of the desktop and a synthetic event carries none.
-- Such a test restores the cursor afterwards, carries `[DoNotParallelize]` because the desktop has one pointer, and
-  reports itself inconclusive when the window does not receive the moved cursor.
+- No test moves or clicks the real cursor, and none sends real input (`SetCursorPos`, `mouse_event`, `SendInput`,
+  `keybd_event`). A mouse event carries no position, and `GetPosition` reads the cursor of the desktop, so an element
+  that reads the position of the pointer takes the call that reads it from an internal constructor. A test hands it
+  a scripted position and raises the routed events itself.
+- The editor margins and the overview ruler take a `PointerPrimitives`, and a test gives them a `ScriptedPointer` (in
+  the `TestSupport` folder of the `Nickelony.CodeKit.Editor.Wpf.Tests` project) that rests over a point of an element.
+  The completion popup takes a `CursorPrimitives`, because its tooltip asks whether the cursor of the desktop is over
+  its window, and a test scripts that cursor in screen pixels.
+- Such a test needs no `[DoNotParallelize]`, because it shares no desktop pointer.
 
 The KeyBindings WPF adapter suites (`Nickelony.Toolkit.KeyBindings.Wpf.Tests`) are outside this category on purpose. They
 construct `KeyEventArgs` over a stubbed `KeyboardDevice` and `PresentationSource` and never create an HWND.
