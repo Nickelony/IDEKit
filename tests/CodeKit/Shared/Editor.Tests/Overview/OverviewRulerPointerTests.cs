@@ -29,6 +29,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// slider that shows on mouse over follows it, and the scaling of the minimap bitmap.
 /// </summary>
 [STATestClass]
+#if !AVALONIA
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif // !AVALONIA
 public sealed class OverviewRulerPointerTests
 {
 	private const double RulerHeight = 400.0;

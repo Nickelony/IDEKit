@@ -57,7 +57,7 @@ internal static class PopupWindowInterop
 		return pointer.X >= bounds.Left && pointer.X < bounds.Right && pointer.Y >= bounds.Top && pointer.Y < bounds.Bottom;
 	}
 
-	/// <summary>Reads the cursor of the desktop, in physical pixels of the screen.</summary>
+	/// <summary>Reads the cursor of the desktop, in the screen coordinate space of <c>GetWindowRect</c>.</summary>
 	/// <returns>The position of the cursor, or <see langword="null"/> when the system cannot report it.</returns>
 	internal static Point? GetCursorPosition() => GetCursorPos(out CursorPoint pointer) ? new Point(pointer.X, pointer.Y) : null;
 

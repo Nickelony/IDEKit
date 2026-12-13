@@ -13,6 +13,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// </remarks>
 internal sealed class ScriptedPointer
 {
+	// Where an unplaced pointer rests: far outside any element, so a move that the real cursor causes before the test places the pointer
+	// reads as not over the element.
+	private static readonly Point s_unplaced = new(-100000.0, -100000.0);
+
 	private UIElement? _element;
 	private Point _point;
 
@@ -30,7 +34,9 @@ internal sealed class ScriptedPointer
 
 	private Point GetPosition(UIElement relativeTo)
 	{
-		UIElement element = _element ?? throw new InvalidOperationException("The test has not placed the pointer.");
+		if (_element is not { } element)
+			return s_unplaced;
+
 		return ReferenceEquals(element, relativeTo) ? _point : element.TranslatePoint(_point, relativeTo);
 	}
 }
