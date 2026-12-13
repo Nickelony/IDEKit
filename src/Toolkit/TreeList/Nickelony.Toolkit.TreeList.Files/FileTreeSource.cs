@@ -680,6 +680,10 @@ public sealed class FileTreeSource
 
 			if (Path.GetDirectoryName(change.FilePath) is { } parent)
 				_ = folders.Add(parent);
+
+			// The stock watcher never reports a rename, but a watcher that the host supplies can, and the folder of the old path changes too.
+			if (change.OldFilePath is not null && Path.GetDirectoryName(change.OldFilePath) is { } oldParent)
+				_ = folders.Add(oldParent);
 		}
 
 		if (changesIgnoreRules)

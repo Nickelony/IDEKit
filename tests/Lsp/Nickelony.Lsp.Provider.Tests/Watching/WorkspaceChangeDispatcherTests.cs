@@ -912,4 +912,25 @@ public sealed class WorkspaceChangeDispatcherTests
 		Assert.IsNull(fixture.Watchers.GetActiveWatcher(s_settings));
 		Assert.AreEqual(0, fixture.Client.NegotiatedCapabilitiesChangedSubscriberCount);
 	}
+
+	[TestMethod]
+	public async Task DispatchWorkspaceChangesAsync_ForARenamedChange_ForwardsTheDeleteOfTheOldPathAndTheCreateOfTheNewPathAndTracksBoth()
+	{
+		// The protocol has no rename, so the server learns of a renamed file as it learns of a replaced one.
+		using var fixture = new TestHost();
+
+		string oldPath = Path.Combine(s_rootA, "old.test");
+		string newPath = Path.Combine(s_rootA, "new.test");
+
+		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
+		await fixture.DeliverAsync(s_rootA, new FileChange(newPath, FileChangeKind.Renamed, oldPath)).ConfigureAwait(false);
+
+		Assert.AreEqual(1, fixture.ForwardedBatchCount);
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(oldPath), FileUriConversion.FromPath(newPath)], [.. fixture.ForwardedUris()]);
+
+		Assert.AreSequenceEqual(
+			[new FileChange(oldPath, FileChangeKind.Deleted), new FileChange(newPath, FileChangeKind.Created)],
+			[.. fixture.TrackerFor(s_rootA).AppliedChanges]
+		);
+	}
 }

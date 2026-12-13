@@ -598,7 +598,10 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The options reach the stock watcher the provider creates. A watcher a host supplies through the factory
-	/// of the provider keeps its own choices.
+	/// of the provider keeps its own choices. The provider leaves <see cref="FileWatcherOptions.ReportRenames"/>
+	/// off because the protocol has no rename in <c>workspace/didChangeWatchedFiles</c>;
+	/// a rename that reaches it anyway, through that option or a watcher of the host, is forwarded as the deletion
+	/// of the old path and the creation of the new path.
 	/// </remarks>
 	public FileWatcherOptions FileWatching
 	{
