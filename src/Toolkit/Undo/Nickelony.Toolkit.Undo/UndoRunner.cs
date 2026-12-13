@@ -258,7 +258,7 @@ internal sealed class UndoRunner(
 	{
 		string message =
 			redo ? "Nothing to redo."
-			: history.BarrierDescription is { } barrier ? $"Nothing to undo after {barrier}."
+			: history.BarrierDescriptionLocked is { } barrier ? $"Nothing to undo after {barrier}."
 			: "Nothing to undo.";
 
 		return new UndoResult(UndoOutcome.NothingToApply, Description: null, message);

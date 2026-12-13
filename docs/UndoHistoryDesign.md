@@ -386,7 +386,13 @@ never throws for it.
 - **`BarrierDescription` is public and read under the gate.** A host that shows why Undo is disabled needs the text
   that a refused run carries in its message, without running anything. The getter locks like `CanUndo`, and every
   change of it marks the history changed, so `Changed` is the refresh signal and the tracker gets no event of its own.
-- **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
+- **The text names the barrier that bounds an empty undo list, or it is `null`.** A record leaves the text, so a
+  barrier that entries sit above shows again after an undo takes them back. An entry that leaves the oldest end of
+  the undo list without running clears it, as an eviction, a spanning entry that another history dropped,
+  `ClearOwnEntries` and an obsolete drop do, because the list then ends at a loss that the barrier did not cause.
+  The getter returns `null` while the list holds an entry, so a host reads the value without a `CanUndo` guard.
+  The runner's message reads the same field, so "Nothing to undo after" never names a barrier that the list has
+  moved past.- **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
   level that the history belongs to. It leaves the saved point where it was. `UndoTracker.Clear()` does it for
   every history.
 - **Older entries check themselves.** A dropped entry does not drop the ones below it: each carries its own

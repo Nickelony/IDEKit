@@ -168,14 +168,17 @@ to undo after" and the description. `Clear` forgets every entry and any barrier,
 the folder.
 
 `UndoHistory.BarrierDescription` is that description for a host that shows why Undo is disabled, such as a tooltip
-"Nothing to undo after permanent delete", without running an undo. It is `null` on a new history. `RecordBarrier`
-sets it, and so does a failed run, which names itself (`the failed undo of "Rename symbol"`) on every history of the
-entry, and so does `DiscardNewest`. A later barrier replaces it, and `Clear` and `RemoveHistory` reset it. A record,
-an undo, a redo, a save and an eviction leave it, so read it only after `CanUndo` returned `false`. It is read under
-the lock of the tracker like `CanUndo`, so any thread may read it, and every change of it raises
-`UndoHistory.Changed` after the value is set, which is the event that a tooltip refreshes on. A barrier that waits for
-a run shows after the run ends.
-
+"Nothing to undo after permanent delete", without running an undo. It is the barrier that bounds an empty undo list,
+or `null`, so a host needs no `CanUndo` guard: the value is `null` while the list holds an entry, and on a new history.
+`RecordBarrier` sets it, and so does a failed run, which names itself (`the failed undo of "Rename symbol"`) on every
+history of the entry, and so does `DiscardNewest` when it drops an entry, on every history of that entry. A later
+barrier replaces it, and `Clear` and `RemoveHistory` reset it. So does an entry that leaves the oldest end of the undo
+list without running, because the list then ends at a loss that the barrier did not cause: an eviction, a spanning
+entry that another history dropped, `ClearOwnEntries` and an obsolete entry that was dropped. The runner's "Nothing to
+undo after" message follows the same value. A record, an undo, a redo and a save leave it, so a barrier that newer
+entries sit above shows again once an undo has taken them back. The read takes the lock of the tracker like `CanUndo`,
+so any thread may read it, and every change of it raises `UndoHistory.Changed` after the value is set, which is the
+event that a tooltip refreshes on. A barrier that waits for a run shows after the run ends.
 An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 
 | `UndoOutcome` | Meaning | The history afterward |

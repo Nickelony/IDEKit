@@ -131,25 +131,31 @@ public sealed class UndoHistory
 	}
 
 	/// <summary>
-	/// The description of the barrier that ended the history, or <see langword="null"/> when none did, such as
-	/// "permanent delete"; a host shows it as "Nothing to undo after" and this text when <see cref="CanUndo"/> is
-	/// <see langword="false"/>.
+	/// The description of the barrier that bounds an empty undo list, such as "permanent delete",
+	/// or <see langword="null"/> when no barrier does.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// A new history has none. <see cref="RecordBarrier"/> sets it, and so does a run that failed, as the failed undo or
-	/// redo of its entry (<c>the failed undo of "Rename symbol"</c>), on every history that the entry was on, and so
-	/// does <see cref="DiscardNewest"/> when it dropped an entry. A later barrier replaces it. <see cref="Clear"/>
-	/// and <see cref="UndoTracker.Clear"/> forget it, and so does the removal of the history. Nothing else changes it:
-	/// a record, an undo, a redo, a save, an eviction and <see cref="ClearOwnEntries"/> leave it as it was, so it can
-	/// name a barrier that newer entries have since passed. Read it only to explain a disabled undo, after
-	/// <see cref="CanUndo"/> returned <see langword="false"/>.
+	/// A host shows it as "Nothing to undo after" and this text when <see cref="CanUndo"/> is <see langword="false"/>,
+	/// and needs no <see cref="CanUndo"/> guard, because the value is <see langword="null"/> while the undo
+	/// list holds an entry. A new history has none. <see cref="RecordBarrier"/> sets it, and so does a run that failed,
+	/// as the failed undo or redo of its entry (<c>the failed undo of "Rename symbol"</c>), on every history
+	/// that the entry was on, and so does <see cref="DiscardNewest"/> when it drops an entry, on every history
+	/// of that entry. A later barrier replaces it.
 	/// </para>
 	/// <para>
-	/// Every change of it comes with <see cref="Changed"/>, which is raised after the value is set, so a host that
-	/// shows a tooltip for a disabled undo refreshes it from the handler. A barrier recorded while a run holds the
-	/// history is held until the run ends, and this property then shows the earlier value until <see cref="Changed"/>
-	/// is raised. The read is safe from any thread.
+	/// <see cref="Clear"/>, <see cref="UndoTracker.Clear"/> and the removal of the history forget it. So does an entry
+	/// that leaves the oldest end of the undo list without running, because the list then ends at a loss
+	/// that the barrier did not cause: an eviction by depth or by size, a spanning entry that another history dropped,
+	/// a <see cref="ClearOwnEntries"/> call and an obsolete entry that was dropped. A record, an undo,
+	/// a redo and a save leave it, so a barrier that newer entries sit above shows again once an undo has taken
+	/// them back.
+	/// </para>
+	/// <para>
+	/// Every change of it comes with <see cref="Changed"/>, which is raised after the value is set,
+	/// so a host that shows a tooltip for a disabled undo refreshes it from the handler. A barrier recorded
+	/// while a run holds the history is held until the run ends, and this property then shows the earlier value
+	/// until <see cref="Changed"/> is raised. The read is safe from any thread.
 	/// </para>
 	/// </remarks>
 	public string? BarrierDescription
@@ -157,7 +163,7 @@ public sealed class UndoHistory
 		get
 		{
 			lock (Gate)
-				return _barrierDescription;
+				return _undo.Count == 0 ? _barrierDescription : null;
 		}
 	}
 
@@ -182,6 +188,9 @@ public sealed class UndoHistory
 	internal bool CanMerge { get; set; }
 
 	internal long CurrentRevision { get; set; }
+
+	/// <summary>The barrier text that the runner reads when it holds the gate and the undo list is empty.</summary>
+	internal string? BarrierDescriptionLocked => _barrierDescription;
 
 	private object Gate => Tracker.Gate;
 
@@ -471,6 +480,10 @@ public sealed class UndoHistory
 
 	internal void RemoveNodeLocked(UndoNode node, UndoChangeSet changes)
 	{
+		// An entry that leaves the oldest end without running ends the list at a loss that the barrier did not cause.
+		if (_undo.Count > 0 && ReferenceEquals(_undo[0], node))
+			_barrierDescription = null;
+
 		if (!_undo.Remove(node))
 			_ = _redo.Remove(node);
 
