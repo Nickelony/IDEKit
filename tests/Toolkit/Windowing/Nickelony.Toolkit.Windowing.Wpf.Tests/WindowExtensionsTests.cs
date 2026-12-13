@@ -14,6 +14,9 @@ public sealed class WindowExtensionsTests
 	// DWMWA_EXTENDED_FRAME_BOUNDS: the frame that the user sees, without the invisible resize borders.
 	private const int ExtendedFrameBounds = 9;
 
+	// DPI_AWARENESS_CONTEXT_SYSTEM_AWARE.
+	private const nint SystemAware = -2;
+
 	private static Window NewWindow()
 	{
 		return new()
@@ -289,7 +292,8 @@ public sealed class WindowExtensionsTests
 
 			try
 			{
-				WindowBounds area = WindowsInterop.GetWindowScreenWorkingArea(owner.EnsureNativeWindow().Handle)!.Value;
+				WindowBounds area =
+					WindowsInterop.GetWindowScreenWorkingArea(owner.EnsureNativeWindow().Handle) ?? throw new InvalidOperationException("The owner is on no screen.");
 
 				Assert.IsTrue(dialog.TryCenterOnOwnerScreen());
 
@@ -304,6 +308,99 @@ public sealed class WindowExtensionsTests
 				dialog.Close();
 			}
 		});
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void TryCenterOverOwner_OfAWindowOnAMonitorOfAnotherScale_KeepsItsLogicalSize_AndCentersTheFrame(bool ownerOnTheLargerScale)
+	{
+		// The windows are system aware, as the windows of a WPF project with no manifest are: Windows scales them for a monitor of another
+		// scale, and keeps their physical size when a call moves them there with a size.
+		nint previous = SetThreadDpiAwarenessContext(SystemAware);
+
+		try
+		{
+			IReadOnlyList<ScreenDescriptor> logical = WindowsInterop.GetScreens();
+			IReadOnlyList<ScreenDescriptor> physical;
+
+			using (WindowsInterop.EnterPhysicalPixels())
+				physical = WindowsInterop.GetScreens();
+
+			double[] scales = [.. logical.Select((screen, index) => (double)physical[index].WorkingArea.Width / screen.WorkingArea.Width)];
+
+			int larger = Array.IndexOf(scales, scales.Max());
+			int smaller = Array.IndexOf(scales, scales.Min());
+
+			if (scales[larger] - scales[smaller] < 0.1)
+				Assert.Inconclusive("The test needs two monitors of different scales.");
+
+			WindowBounds ownerArea = logical[ownerOnTheLargerScale ? larger : smaller].WorkingArea;
+			WindowBounds dialogArea = logical[ownerOnTheLargerScale ? smaller : larger].WorkingArea;
+
+			RunOnWindow(owner =>
+			{
+				owner.FitToScreens(new WindowBounds(X: ownerArea.X + 100, Y: ownerArea.Y + 100, Width: 500, Height: 400));
+
+				Window dialog = NewWindow();
+				dialog.Owner = owner;
+				dialog.Show();
+
+				try
+				{
+					dialog.FitToScreens(new WindowBounds(X: dialogArea.X + 100, Y: dialogArea.Y + 100, Width: 320, Height: 200));
+
+					WindowBounds before = dialog.GetBounds();
+
+					Assert.IsTrue(dialog.TryCenterOverOwner());
+
+					WindowBounds after = dialog.GetBounds();
+
+					Assert.AreEqual(before.Width, after.Width, 1, "The window keeps its logical width on the other monitor.");
+					Assert.AreEqual(before.Height, after.Height, 1, "The window keeps its logical height on the other monitor.");
+
+					// The compositor reports both frames in physical pixels.
+					WindowBounds dialogFrame = ReadVisibleFrame(dialog.EnsureNativeWindow().Handle);
+					WindowBounds ownerFrame = ReadVisibleFrame(owner.EnsureNativeWindow().Handle);
+
+					Assert.AreEqual(ownerFrame.X + (ownerFrame.Width / 2.0), dialogFrame.X + (dialogFrame.Width / 2.0), 4.0);
+					Assert.AreEqual(ownerFrame.Y + (ownerFrame.Height / 2.0), dialogFrame.Y + (dialogFrame.Height / 2.0), 4.0);
+				}
+				finally
+				{
+					dialog.Close();
+				}
+			});
+		}
+		finally
+		{
+			_ = SetThreadDpiAwarenessContext(previous);
+		}
+	}
+
+	[TestMethod]
+	public void EnterPhysicalPixels_WhereTheWindowSystemHasNoSuchCall_DoesNothing()
+	{
+		var calls = new List<nint>();
+
+		using (WindowsInterop.PhysicalPixelsScope scope = WindowsInterop.EnterPhysicalPixels(awareness => throw new EntryPointNotFoundException()))
+			calls.Add(0);
+
+		Assert.HasCount(1, calls, "Neither entering nor leaving the scope throws.");
+
+		var seen = new List<nint>();
+
+		using (WindowsInterop.EnterPhysicalPixels(awareness =>
+		{
+			seen.Add(awareness);
+
+			return 7;
+		}))
+		{
+			Assert.HasCount(1, seen);
+		}
+
+		CollectionAssert.AreEqual(new nint[] { seen[0], 7 }, seen, "The scope puts back the awareness that the thread had.");
 	}
 
 	[TestMethod]
@@ -539,6 +636,9 @@ public sealed class WindowExtensionsTests
 		Assert.AreEqual(0, questions);
 		Assert.IsFalse(gate.IsClosing);
 	}
+
+	[DllImport("user32.dll")]
+	private static extern nint SetThreadDpiAwarenessContext(nint context);
 
 	private static WindowBounds ReadVisibleFrame(nint window)
 	{

@@ -11,6 +11,7 @@ internal static class WindowsInterop
 	private const int ExtendedFrameBounds = 9;
 	private const nint PerMonitorAwareV2 = -4;
 	private const uint MonitorInfoPrimary = 1;
+	private const uint NoSize = 0x0001;
 	private const uint NoZOrder = 0x0004;
 	private const uint NoActivate = 0x0010;
 
@@ -77,7 +78,20 @@ internal static class WindowsInterop
 	// The window system reads and writes the pixels of the awareness of the calling thread, and the compositor always reports physical pixels. A
 	// thread that is per-monitor aware for the span of one centering sees the pixels of the virtual desktop for every window, whatever the
 	// awareness of the process, so the rectangle, the frame, the monitors and the move agree.
-	internal static PhysicalPixelsScope EnterPhysicalPixels() => new(SetThreadDpiAwarenessContext(PerMonitorAwareV2));
+	internal static PhysicalPixelsScope EnterPhysicalPixels() => EnterPhysicalPixels(SetThreadDpiAwarenessContext);
+
+	// Windows before 10 version 1607 has no such call, and the work then runs in the pixels of the process, as it did before the scope.
+	internal static PhysicalPixelsScope EnterPhysicalPixels(Func<nint, nint> setAwareness)
+	{
+		try
+		{
+			return new PhysicalPixelsScope(setAwareness(PerMonitorAwareV2), setAwareness);
+		}
+		catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException)
+		{
+			return default;
+		}
+	}
 
 	private static WindowBounds? GetWorkingArea(nint monitor)
 	{
@@ -91,9 +105,13 @@ internal static class WindowsInterop
 		return new WindowBounds(X: work._left, Y: work._top, Width: work._right - work._left, Height: work._bottom - work._top);
 	}
 
-	internal static void SetWindowBounds(nint window, WindowBounds bounds)
+	// A move that keeps the size passes no size, so a window that lands on a monitor of another scale is scaled by Windows for it, as a
+	// window that the user drags there is, and a process that is not per-monitor aware keeps the logical size of the window.
+	internal static void SetWindowBounds(nint window, WindowBounds bounds, bool keepsSize = false)
 	{
-		if (!SetWindowPos(window, insertAfter: 0, x: bounds.X, y: bounds.Y, width: bounds.Width, height: bounds.Height, flags: NoZOrder | NoActivate))
+		uint flags = keepsSize ? NoZOrder | NoActivate | NoSize : NoZOrder | NoActivate;
+
+		if (!SetWindowPos(window, insertAfter: 0, x: bounds.X, y: bounds.Y, width: bounds.Width, height: bounds.Height, flags))
 			throw new InvalidOperationException("Windows did not move the window.");
 	}
 
@@ -131,13 +149,13 @@ internal static class WindowsInterop
 	}
 
 	/// <summary>Puts the thread back to the awareness it had before <see cref="EnterPhysicalPixels"/>.</summary>
-	internal readonly struct PhysicalPixelsScope(nint previous) : IDisposable
+	internal readonly struct PhysicalPixelsScope(nint previous, Func<nint, nint>? setAwareness) : IDisposable
 	{
 		/// <inheritdoc/>
 		public void Dispose()
 		{
 			if (previous != 0)
-				_ = SetThreadDpiAwarenessContext(previous);
+				_ = setAwareness?.Invoke(previous);
 		}
 	}
 

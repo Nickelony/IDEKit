@@ -74,7 +74,8 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 | `EnsureNativeWindow` (WPF), `GetNativeWindow` (Avalonia) | The `HWND`, created without showing the window | The handle the platform gives, in the window system of its descriptor, or `null` when the window has none yet |
 | `GetOwnerBounds` | The frame that the user sees of a visible, unminimized owner that is a WPF or a native window, without the invisible resize borders of its rectangle | The frame of an owner that is a visible, unminimized `Window` |
 | `TryCenterOverOwner` | Fits the frame of the window centered over those bounds, again when Windows resizes it on its way to a monitor of another scale, and returns `false` when there is no usable owner | The same, without the frame and the second pass |
-| `TryCenterOnCursorScreen`, `TryCenterOnOwnerScreen`, `SetOwner`, `GetVisibleOwner` | The work area under the mouse cursor, the work area of the screen of the visible owner (a minimized owner included), a native `HWND` as the owner, and the visible owner as a native window | None: Avalonia has no cursor position and no foreign owner |
+| `TryCenterOnCursorScreen`, `SetOwner`, `GetVisibleOwner` | The work area under the mouse cursor, a native `HWND` as the owner, and the visible owner as a native window | None: Avalonia has no cursor position and no foreign owner |
+| `TryCenterOnOwnerScreen` | The work area of the screen of the visible owner, a minimized owner included | None yet: the Avalonia modal window does not center again once it has its size, so nothing calls such a member; it can be added later without a break |
 | Minimum size | The `MinWidth` and `MinHeight` of the window, converted from device-independent units to pixels | The same |
 
 - **A WPF host declares per-monitor DPI awareness** in its application manifest, and then the pixels match the

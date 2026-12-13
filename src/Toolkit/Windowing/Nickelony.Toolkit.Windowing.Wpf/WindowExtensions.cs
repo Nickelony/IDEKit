@@ -137,7 +137,10 @@ public static class WindowExtensions
 			}
 		);
 
-		WindowsInterop.SetWindowBounds(handle, plan.Bounds);
+		// A plan that leaves the size of the window as it is only moves it.
+		WindowBounds current = WindowsInterop.GetWindowBounds(handle);
+
+		WindowsInterop.SetWindowBounds(handle, plan.Bounds, keepsSize: plan.Bounds.Width == current.Width && plan.Bounds.Height == current.Height);
 
 		return plan;
 	}
@@ -228,7 +231,9 @@ public static class WindowExtensions
 	/// window or a maximized one, and the window stays on the working area of the monitor. The work is done in the pixels of the virtual
 	/// desktop, so an owner on a monitor of another scale than the window needs no conversion. A window that Windows resizes on its way
 	/// to a monitor of another scale is centered again with the size it has there. The call reads and moves in physical pixels whatever
-	/// the DPI awareness of the process, for as long as it runs.
+	/// the DPI awareness of the process, for as long as it runs. A window that Windows moves to a monitor of another scale keeps its
+	/// logical size, in a process that is not per-monitor aware too. The minimum size of the window is converted with the DPI that WPF
+	/// reports for it, which in such a process is that of the system, so on a scaled monitor it can be smaller than the window shows.
 	/// </para>
 	/// </remarks>
 	public static bool TryCenterOverOwner(this Window window)
