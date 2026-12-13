@@ -35,6 +35,28 @@ public sealed partial class LooklessParityGuardTests
 	// A state that WPF triggers on and that Avalonia sets on every control itself, keyed by the kebab-case name of the WPF property, with the pseudo-class.
 	private static readonly Dictionary<string, string> s_frameworkStates = new(StringComparer.Ordinal) { ["mouse-over"] = "pointerover" };
 
+	// A trigger of a WPF template that reads the state of a named part, not of the themed control, keyed "{control}: {SourceName} {Property}". The row names the
+	// selector of the Avalonia theme that colors the same element on the same occasion, and the pseudo-class that the control sets for it when no selector of the
+	// framework can say it. A trigger that no row names fails the guard, and so does a row whose selector the theme does not hold.
+	private static readonly PartTrigger[] s_partTriggerRows =
+	[
+		new(
+			"FindBar: PART_Next local:FindBar.ShowsFocusBorder",
+			"^:split-focus-visible /template/ Border#SplitFrame",
+			":split-focus-visible",
+			"The keyboard focus of the split button colors the whole frame around both halves, which Avalonia reaches through the pseudo-class that the bar sets while a half has :focus-visible, because a selector cannot reach a parent from a focused child."
+		),
+
+		new(
+			"FindBar: PART_ClearFind IsEnabled",
+			"^ /template/ Button#PART_ClearFind:disabled",
+			null,
+			"The clear button is hidden while it is disabled, and Avalonia hides it with the :disabled state of the button itself."
+		),
+	];
+
+	private static readonly AllowList s_partTriggers = new("part triggers", [.. s_partTriggerRows.Select(row => (row.Entry, row.Reason))]);
+
 	// The names of the control types that a default template gives a part; a role never ends in one, because a host may swap the type.
 	private static readonly string[] s_typeWords =
 	[
@@ -400,6 +422,56 @@ public sealed partial class LooklessParityGuardTests
 
 		Assert.IsGreaterThan(0, states, "No state trigger was found, so the guard checks nothing.");
 		Assert.IsEmpty(violations, Report("States", violations));
+	}
+
+	[TestMethod]
+	public void ATriggerOnAPartOfTheTemplateIsListedWithTheSelectorThatAvaloniaHasForIt()
+	{
+		List<string> violations = [];
+		int triggers = 0;
+
+		foreach (LooklessPackage package in Packages().Where(package => !package.WpfOnly))
+		{
+			foreach (
+				string wpfFile in Directory
+					.EnumerateFiles(package.WpfThemes, "*.xaml")
+					.Where(file => File.ReadAllText(file).Contains("ControlTemplate.Triggers", StringComparison.Ordinal))
+			)
+			{
+				string type = Path.GetFileNameWithoutExtension(wpfFile);
+				string avaloniaFile = Path.Combine(package.AvaloniaThemes, type + ".axaml");
+				string avaloniaText = File.Exists(avaloniaFile) ? File.ReadAllText(avaloniaFile) : string.Empty;
+
+				foreach (XElement trigger in PartTriggers(wpfFile, type))
+				{
+					triggers++;
+
+					string entry = $"{type}: {(string?)trigger.Attribute("SourceName")} {(string?)trigger.Attribute("Property")}";
+
+					if (!s_partTriggers.Allows(entry))
+					{
+						violations.Add(
+							s_partTriggers.Rejection($"{package.Name}: the WPF template of {type} triggers on the state of a part ({entry}), and nothing says which Avalonia selector does the same.", Guard)
+						);
+
+						continue;
+					}
+
+					PartTrigger row = s_partTriggerRows.Single(candidate => candidate.Entry == entry);
+
+					if (!avaloniaText.Contains($"Selector=\"{row.Selector}\"", StringComparison.Ordinal))
+						violations.Add($"{package.Name}: the list names the selector '{row.Selector}' for '{entry}', and the Avalonia theme of {type} holds no such selector.");
+
+					if (row.PseudoClass is not null && !File.ReadAllText(AvaloniaCodeFile(package, type)).Contains($"\"{row.PseudoClass}\"", StringComparison.Ordinal))
+						violations.Add($"{package.Name}: the Avalonia {type} never sets the pseudo-class '{row.PseudoClass}' that the selector for '{entry}' needs.");
+				}
+			}
+		}
+
+		violations.AddRange(s_partTriggers.UnmatchedMessages(Guard));
+
+		Assert.IsGreaterThan(0, triggers, "No trigger on a part was found, so the guard checks nothing.");
+		Assert.IsEmpty(violations, Report("Part triggers", violations));
 	}
 
 	[TestMethod]
@@ -811,7 +883,26 @@ public sealed partial class LooklessParityGuardTests
 	// as the one of a list item, is no state of the control, and a null or an empty value is no state.
 	private static IEnumerable<string> StateTriggers(string wpfFile, string type)
 	{
-		IEnumerable<XElement> triggers = XDocument
+		// A trigger on a named part reads the state of that part, not of the themed control, and PartTriggers hands it to the allow-list.
+		foreach (XElement trigger in TemplateTriggers(wpfFile, type).Where(trigger => trigger.Attribute("SourceName") is null))
+		{
+			string? property = (string?)trigger.Attribute("Property");
+			string? value = (string?)trigger.Attribute("Value");
+
+			if (value == "True" && property is not null)
+				yield return Kebab(IsPrefix().Replace(property, string.Empty));
+			else if (value is not null && value != "False" && CapitalizedWord().IsMatch(value))
+				yield return Kebab(value);
+		}
+	}
+
+	// The triggers that name a part of the template as their source, whatever the value they wait for.
+	private static IEnumerable<XElement> PartTriggers(string wpfFile, string type) =>
+		TemplateTriggers(wpfFile, type).Where(trigger => trigger.Attribute("SourceName") is not null);
+
+	// The triggers of the templates of a control, and the conditions of its multi-triggers, that sit directly in the template.
+	private static IEnumerable<XElement> TemplateTriggers(string wpfFile, string type) =>
+		XDocument
 			.Load(wpfFile)
 			.Descendants()
 			.Where(element =>
@@ -834,22 +925,6 @@ public sealed partial class LooklessParityGuardTests
 				}
 			);
 
-		foreach (XElement trigger in triggers)
-		{
-			// A trigger on a named part reads the state of that part, not of the themed control, so its parity is the part's own.
-			if (trigger.Attribute("SourceName") is not null)
-				continue;
-
-			string? property = (string?)trigger.Attribute("Property");
-			string? value = (string?)trigger.Attribute("Value");
-
-			if (value == "True" && property is not null)
-				yield return Kebab(IsPrefix().Replace(property, string.Empty));
-			else if (value is not null && value != "False" && CapitalizedWord().IsMatch(value))
-				yield return Kebab(value);
-		}
-	}
-
 	// A selector of an Avalonia theme that starts at the themed control selects a state when the pseudo-class stands in it, alone or with others.
 	private static bool SelectsState(string avaloniaText, string state) =>
 		Regex.IsMatch(avaloniaText, $@"Selector=""\^[^""]*:{Regex.Escape(state)}(?![\w-])");
@@ -867,6 +942,8 @@ public sealed partial class LooklessParityGuardTests
 		string? Holder,
 		bool WpfOnly
 	);
+
+	private sealed record PartTrigger(string Entry, string Selector, string? PseudoClass, string Reason);
 
 	private sealed class KeyDefinitions
 	{

@@ -397,6 +397,55 @@ public sealed class FindBarSplitButtonTests
 		}
 	}
 
+#if AVALONIA
+	[TestMethod]
+	public void KeyboardFocus_OfTheMainPartOfTheSplitButton_ColorsTheSharedFrame_AndAPointerFocusDoesNot()
+	{
+		(FindBar bar, _, HostWindow window) = Show();
+
+		using (window)
+		{
+			Control next = PartOf(bar, FindBar.NextPartName);
+			Control box = PartOf(bar, FindBar.FindInputPartName);
+			Border frame = FrameOf(next);
+			Border chrome = DescendantsOf<Border>(next).First();
+			Color rest = ((SolidColorBrush)frame.BorderBrush!).Color;
+			Color focused = ((SolidColorBrush)GeometryOf(bar, nameof(EditorResourceKeys.FindBarButtonBorderBrushFocused))).Color;
+
+			Assert.AreNotEqual(rest, focused, "The two keys differ, so the frame tells the states apart.");
+
+			// A click or a touch moves the focus to the half and shows no border.
+			Assert.IsTrue(next.Focus(NavigationMethod.Pointer));
+			Settle();
+
+			Assert.IsTrue(next.IsKeyboardFocusWithin);
+			Assert.IsFalse(next.Classes.Contains(":focus-visible"));
+			Assert.AreEqual(rest, ((SolidColorBrush)frame.BorderBrush!).Color, "A pointer focus leaves the frame at rest.");
+
+			// The keyboard colors the whole frame and draws no ring of its own inside it.
+			Assert.IsTrue(box.Focus(NavigationMethod.Pointer));
+			Assert.IsTrue(next.Focus(NavigationMethod.Tab));
+			Settle();
+
+			Assert.IsTrue(next.Classes.Contains(":focus-visible"));
+			Assert.AreEqual(focused, ((SolidColorBrush)frame.BorderBrush!).Color);
+			Assert.AreEqual(0.0, chrome.BorderThickness.Left + chrome.BorderThickness.Top + chrome.BorderThickness.Right + chrome.BorderThickness.Bottom);
+			Assert.AreEqual(1.0, frame.BorderThickness.Left);
+
+			Assert.IsTrue(box.Focus(NavigationMethod.Tab));
+			Settle();
+
+			Assert.AreEqual(rest, ((SolidColorBrush)frame.BorderBrush!).Color, "The frame returns to rest when the half loses the focus.");
+
+			// The arrow keys are the keyboard too.
+			Assert.IsTrue(next.Focus(NavigationMethod.Directional));
+			Settle();
+
+			Assert.AreEqual(focused, ((SolidColorBrush)frame.BorderBrush!).Color);
+		}
+	}
+#endif
+
 #if !AVALONIA
 	[TestMethod]
 	public void KeyboardFocus_OfTheMainPartOfTheSplitButton_ColorsTheSharedFrame()

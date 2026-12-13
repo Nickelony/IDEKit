@@ -176,7 +176,6 @@
 										Margin="4,0,0,0"
 										VerticalAlignment="Center"
 										BorderThickness="1"
-										BorderBrush="{DynamicResource FindBarBorderBrush}"
 									>
 										<Grid ColumnDefinitions="Auto,Auto,Auto">
 											<Button Name="PART_Next" Classes="flat split-half" Width="22">
@@ -444,9 +443,13 @@
 			<Setter Property="BorderBrush" Value="{DynamicResource FindBarButtonBorderBrushFocused}" />
 		</Style>
 
-		<!-- The keyboard focus of a half of the split button is a ring inside the frame, which the ring of the half draws only while it has the focus. -->
-		<Style Selector="^ /template/ :is(Button).flat.split-half:focus-visible">
-			<Setter Property="BorderThickness" Value="1" />
+		<Style Selector="^ /template/ Border#SplitFrame">
+			<Setter Property="BorderBrush" Value="{DynamicResource FindBarBorderBrush}" />
+		</Style>
+
+		<!-- The keyboard focus of a half of the split button colors the one frame around both halves, as the WPF template does; the bar sets the pseudo-class while a half has :focus-visible. -->
+		<Style Selector="^:split-focus-visible /template/ Border#SplitFrame">
+			<Setter Property="BorderBrush" Value="{DynamicResource FindBarButtonBorderBrushFocused}" />
 		</Style>
 
 		<Style Selector="^ /template/ :is(Button).flat:disabled">

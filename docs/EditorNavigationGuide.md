@@ -104,10 +104,10 @@ The facts that the layout does not show:
   box and the replace box end at one edge, because the buttons after them share one column, and Replace All sits under
   Close.
 - **The template sets the size and the margin of every part,** the buttons, the switches, the boxes and the list of
-  scopes, the padding of the buttons and the boxes, and the focus cue of a box is its frame. A WPF style that a host maps to one of the style keys
-  changes the look of a part and never the layout, so a button style with a larger height, minimum width or padding
-  leaves the rows, the chevron and the buttons inside the boxes where they are, and a focus visual of the style draws
-  nothing over a box.
+  scopes, the padding of the buttons and the boxes, and the focus cue of a box is its frame. A WPF style that a host
+  maps to one of the style keys changes the look of a part and never the layout, so a button style with a larger
+  height, minimum width or padding leaves the rows, the chevron and the buttons inside the boxes where they are, and
+  a focus visual of the style draws nothing over a box.
 - **The boxes show a placeholder** while they are empty, `Find` and `Replace`.
 - **The counter reads `No results`, `3 of 12` or `?`.** `No results` shows for an empty query too, and it takes the
   problem color only for a query that found nothing. `?` stands for a position that is unknown while a search runs
