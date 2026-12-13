@@ -112,6 +112,11 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 			Content = _content,
 			Width = 900,
 			Height = 600,
+
+			// The window opens left of the virtual screen, where the real cursor never rests, so the pointer state of a tab is the one the test forces.
+			WindowStartupLocation = WindowStartupLocation.Manual,
+			Left = SystemParameters.VirtualScreenLeft - 900 - 1000,
+			Top = SystemParameters.VirtualScreenTop,
 			ShowActivated = false,
 			ShowInTaskbar = false,
 		};

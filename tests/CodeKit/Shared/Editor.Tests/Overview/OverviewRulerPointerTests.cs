@@ -29,21 +29,25 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// slider that shows on mouse over follows it, and the scaling of the minimap bitmap.
 /// </summary>
 [STATestClass]
-[DoNotParallelize]
+#if !AVALONIA
+[TestCategory(TestCategories.InteractiveWindow)]
+#endif // !AVALONIA
 public sealed class OverviewRulerPointerTests
 {
 	private const double RulerHeight = 400.0;
 
-	private static (OverviewRuler Ruler, HostWindow Window) Show()
+#if !AVALONIA
+	private readonly ScriptedPointer _pointer = new();
+#endif // !AVALONIA
+
+	private (OverviewRuler Ruler, HostWindow Window) Show()
 	{
 		TextEditor editor = TestHost.CreateEditor(string.Join("\r\n", Enumerable.Range(1, 500).Select(line => $"line {line}")));
+		OverviewRuler ruler = CreateRuler(editor);
 
-		var ruler = new OverviewRuler(editor)
-		{
-			IsMinimapShown = true,
-			MinimapOptions = new MinimapOptions { SliderVisibility = MinimapSliderVisibilityMode.MouseOver },
-			HorizontalAlignment = HorizontalAlignment.Right,
-		};
+		ruler.IsMinimapShown = true;
+		ruler.MinimapOptions = new MinimapOptions { SliderVisibility = MinimapSliderVisibilityMode.MouseOver };
+		ruler.HorizontalAlignment = HorizontalAlignment.Right;
 
 		var layout = new Grid { Width = 700.0, Height = RulerHeight };
 
@@ -55,11 +59,7 @@ public sealed class OverviewRulerPointerTests
 
 	private static bool ShowsSlider(OverviewRuler ruler) => ruler.BuildFrame(RulerHeight).ShowsMinimapSlider;
 
-	// The WPF pointer reads the cursor of the desktop, so the test moves it and needs an interactive session.
 	[TestMethod]
-#if !AVALONIA
-	[TestCategory(TestCategories.InteractiveWindow)]
-#endif
 	public void PointerMoved_OverTheMinimap_ShowsTheSliderOfAMouseOverMinimap()
 	{
 		(OverviewRuler ruler, HostWindow window) = Show();
@@ -113,6 +113,8 @@ public sealed class OverviewRulerPointerTests
 	}
 
 #if AVALONIA
+	private static OverviewRuler CreateRuler(TextEditor editor) => new(editor);
+
 	private static double DeviceScaleOf(OverviewRuler ruler) => TopLevel.GetTopLevel(ruler)?.RenderScaling ?? 1.0;
 
 	private static void MovePointerOver(OverviewRuler ruler, Point point) =>
@@ -138,12 +140,15 @@ public sealed class OverviewRulerPointerTests
 		);
 	}
 #else
+	// The ruler reads the position of the pointer through the primitives it is given, so the test scripts the position.
+	private OverviewRuler CreateRuler(TextEditor editor) => new(editor, _pointer.Primitives);
+
 	private static double DeviceScaleOf(OverviewRuler ruler) => VisualTreeHelper.GetDpi(ruler).DpiScaleX;
 
-	private static void MovePointerOver(OverviewRuler ruler, Point point)
+	private void MovePointerOver(OverviewRuler ruler, Point point)
 	{
-		using (TestCursor.MoveOver(ruler, point))
-			ruler.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, Environment.TickCount) { RoutedEvent = Mouse.MouseMoveEvent });
+		_pointer.PlaceOver(ruler, point);
+		ruler.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, Environment.TickCount) { RoutedEvent = Mouse.MouseMoveEvent });
 	}
 
 	private static void LeavePointer(OverviewRuler ruler) =>

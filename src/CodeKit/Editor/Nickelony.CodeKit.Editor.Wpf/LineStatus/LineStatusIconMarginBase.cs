@@ -37,6 +37,12 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 		validateValueCallback: ValidateIconGeometry
 	);
 
+	private readonly PointerPrimitives _pointer = PointerPrimitives.Default;
+
+	/// <summary>Creates a margin that reads the position of the pointer through <paramref name="pointer"/>.</summary>
+	internal LineStatusIconMarginBase(PointerPrimitives pointer)
+		: this() => _pointer = pointer;
+
 	/// <include file="../../../../../shared/docs/LineStatusIconMarginBase.xml" path="doc/members/member[@name='IconBrush']/*"/>
 	[AllowNull]
 	public Brush IconBrush
@@ -69,7 +75,7 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 		if (e.Handled)
 			return;
 
-		if (TryHandleClickAt(e.GetPosition(this)))
+		if (TryHandleClickAt(_pointer.GetPosition(e, this)))
 			e.Handled = true;
 	}
 
@@ -77,7 +83,7 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	protected override void OnMouseMove(MouseEventArgs e)
 	{
 		base.OnMouseMove(e);
-		SetPointer(e.GetPosition(this));
+		SetPointer(_pointer.GetPosition(e, this));
 	}
 
 	/// <inheritdoc/>

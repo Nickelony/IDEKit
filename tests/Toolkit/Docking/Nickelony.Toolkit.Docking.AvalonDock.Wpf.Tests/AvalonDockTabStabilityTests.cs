@@ -26,7 +26,7 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf.Tests;
 /// </summary>
 /// <remarks>
 /// A test that forces the pointer state of a tab needs the real pointer to be away from the shown window, because a turn of the dispatcher puts the real
-/// pointer state back.
+/// pointer state back. The host window opens off the screen, so no real pointer can be over it.
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

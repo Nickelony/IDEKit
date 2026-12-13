@@ -9,12 +9,16 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
 /// The AvalonEdit binding of the shared <see cref="FoldingChevronMarginTestsBase"/> scenarios; it supplies the WPF
-/// draw-pass and chevron-counting hooks and presses the margin with the real cursor over it.
+/// draw-pass and chevron-counting hooks and presses the margin with a scripted pointer over it.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
 {
+	private readonly ScriptedPointer _pointer = new();
+
+	protected override FoldingChevronMargin CreateMargin() => new(_pointer.Primitives);
+
 	protected override DrawingGroup? Draw(FoldingChevronMargin margin)
 	{
 		var visual = new DrawingVisual();
@@ -31,16 +35,16 @@ public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
 
 	protected override bool Press(FoldingChevronMargin margin, double rowTop)
 	{
-		using (TestCursor.MoveOver(margin, new Point(4.0, rowTop)))
-		{
-			var press = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
-			{
-				RoutedEvent = UIElement.MouseLeftButtonDownEvent,
-			};
+		_pointer.PlaceOver(margin, new Point(4.0, rowTop));
 
-			margin.RaiseEvent(press);
-			return press.Handled;
-		}
+		var press = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+		{
+			RoutedEvent = UIElement.MouseLeftButtonDownEvent,
+		};
+
+		margin.RaiseEvent(press);
+
+		return press.Handled;
 	}
 
 	protected override void MovePointerOver(TextEditor editor, bool overGutter)
@@ -50,11 +54,10 @@ public sealed class FoldingChevronMarginTests : FoldingChevronMarginTestsBase
 		double textViewLeft = textArea.TextView.TranslatePoint(new Point(0.0, 0.0), textArea).X;
 		var point = new Point(overGutter ? Math.Max(1.0, textViewLeft / 2.0) : textViewLeft + 10.0, 5.0);
 
-		using (TestCursor.MoveOver(textArea, point))
-		{
-			var move = new MouseEventArgs(Mouse.PrimaryDevice, Environment.TickCount) { RoutedEvent = Mouse.MouseMoveEvent };
-			textArea.RaiseEvent(move);
-		}
+		_pointer.PlaceOver(textArea, point);
+
+		var move = new MouseEventArgs(Mouse.PrimaryDevice, Environment.TickCount) { RoutedEvent = Mouse.MouseMoveEvent };
+		textArea.RaiseEvent(move);
 	}
 
 	protected override void LeaveTextArea(TextEditor editor)

@@ -10,13 +10,15 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 
 /// <summary>
 /// The AvalonEdit binding of the shared <see cref="LineStatusIconMarginBaseTestsBase"/> icon-margin scenarios;
-/// it supplies the WPF empty-geometry, draw-pass, and drawing hooks, and presses the margin with the real cursor
+/// it supplies the WPF empty-geometry, draw-pass, and drawing hooks, and presses the margin with a scripted pointer
 /// over it.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
 public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTestsBase
 {
+	private readonly ScriptedPointer _pointer = new();
+
 	protected override void AssertDefaultIconGeometryIsEmpty(LineStatusIconMarginBase margin)
 	{
 		Assert.AreSame(Geometry.Empty, margin.IconGeometry);
@@ -70,10 +72,9 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 	[DataRow(true, DisplayName = "TheClickActionHandlesIt")]
 	[DataRow(false, DisplayName = "TheClickActionDeclinesIt")]
 	[TestMethod]
-	[DoNotParallelize]
 	public void MouseLeftButtonDown_OverALine_ReportsThePressHandledOnlyWhenTheClickActionHandlesIt(bool clickActionHandles)
 	{
-		var margin = new PressRecordingMargin { Handles = clickActionHandles };
+		var margin = new PressRecordingMargin(_pointer.Primitives) { Handles = clickActionHandles };
 		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
 
 		using HostWindow window = TestHost.ShowEditorWithMargin(editor, margin);
@@ -83,22 +84,20 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
 		var position = new Point(4.0, secondLine.GetTextLineVisualYPosition(secondLine.TextLines[0], VisualYPosition.TextTop) + 2.0);
 
-		using (TestCursor.MoveOver(margin, position))
-		{
-			MouseButtonEventArgs press = RaiseLeftButtonDown(margin);
+		_pointer.PlaceOver(margin, position);
 
-			// The handler reads the position from the event, which the real cursor supplies, so the second line resolves.
-			Assert.AreEqual(1, margin.ClickCount);
-			Assert.AreEqual(2, margin.ClickedLineNumber);
-			Assert.AreEqual(clickActionHandles, press.Handled);
-		}
+		MouseButtonEventArgs press = RaiseLeftButtonDown(margin);
+
+		// The handler reads the position through the pointer that the margin was given, so the second line resolves.
+		Assert.AreEqual(1, margin.ClickCount);
+		Assert.AreEqual(2, margin.ClickedLineNumber);
+		Assert.AreEqual(clickActionHandles, press.Handled);
 	}
 
 	[TestMethod]
-	[DoNotParallelize]
 	public void MouseLeftButtonDown_BelowTheLastLine_LeavesThePressUnhandled()
 	{
-		var margin = new PressRecordingMargin { Handles = true };
+		var margin = new PressRecordingMargin(_pointer.Primitives) { Handles = true };
 		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
 
 		using HostWindow window = TestHost.ShowEditorWithMargin(editor, margin);
@@ -108,20 +107,18 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 		VisualLine lastLine = editor.TextArea.TextView.VisualLines[^1];
 		double belowTheText = lastLine.VisualTop + lastLine.Height + 40.0;
 
-		using (TestCursor.MoveOver(margin, new Point(4.0, belowTheText)))
-		{
-			MouseButtonEventArgs press = RaiseLeftButtonDown(margin);
+		_pointer.PlaceOver(margin, new Point(4.0, belowTheText));
 
-			Assert.AreEqual(0, margin.ClickCount);
-			Assert.IsFalse(press.Handled);
-		}
+		MouseButtonEventArgs press = RaiseLeftButtonDown(margin);
+
+		Assert.AreEqual(0, margin.ClickCount);
+		Assert.IsFalse(press.Handled);
 	}
 
 	[TestMethod]
-	[DoNotParallelize]
 	public void DrawHoverPreview_PointerOnAnUnmarkedRow_DrawsThePreview()
 	{
-		var margin = new MarkedIconMargin { HoverPreviewOpacity = 0.4, IconGeometry = CreateIconGeometry() };
+		var margin = new MarkedIconMargin(_pointer.Primitives) { HoverPreviewOpacity = 0.4, IconGeometry = CreateIconGeometry() };
 
 		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
 
@@ -135,18 +132,15 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 		// Nothing is previewed before the pointer reaches the margin.
 		Assert.IsNull(DrawHoverPreview(margin));
 
-		using (TestCursor.MoveOver(margin, position))
-		{
-			DispatcherTestHelpers.PumpUntil(() => DrawHoverPreview(margin) is not null);
-			Assert.IsNotNull(DrawHoverPreview(margin), "The margin previews its icon on the row under the pointer.");
-		}
+		MovePointerOver(margin, position);
+
+		Assert.IsNotNull(DrawHoverPreview(margin), "The margin previews its icon on the row under the pointer.");
 	}
 
 	[TestMethod]
-	[DoNotParallelize]
 	public void DrawHoverPreview_ZeroOpacity_DrawsNothingOnAnUnmarkedRow()
 	{
-		var margin = new MarkedIconMargin { HoverPreviewOpacity = 0.4, IconGeometry = CreateIconGeometry() };
+		var margin = new MarkedIconMargin(_pointer.Primitives) { HoverPreviewOpacity = 0.4, IconGeometry = CreateIconGeometry() };
 
 		var editor = new TextEditor { Document = new TextDocument("one\r\ntwo\r\nthree"), FontSize = 12.0 };
 
@@ -157,21 +151,19 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
 		var position = new Point(4.0, secondLine.GetTextLineVisualYPosition(secondLine.TextLines[0], VisualYPosition.TextTop) + 2.0);
 
-		using (TestCursor.MoveOver(margin, position))
-		{
-			DispatcherTestHelpers.PumpUntil(() => DrawHoverPreview(margin) is not null);
+		MovePointerOver(margin, position);
 
-			margin.HoverPreviewOpacity = 0.0;
+		Assert.IsNotNull(DrawHoverPreview(margin));
 
-			Assert.IsNull(DrawHoverPreview(margin));
-		}
+		margin.HoverPreviewOpacity = 0.0;
+
+		Assert.IsNull(DrawHoverPreview(margin));
 	}
 
 	[TestMethod]
-	[DoNotParallelize]
 	public void DrawHoverPreview_AfterScroll_PreviewFollowsThePointer()
 	{
-		var margin = new MarkedIconMargin { HoverPreviewOpacity = 0.4, IconGeometry = CreateIconGeometry() };
+		var margin = new MarkedIconMargin(_pointer.Primitives) { HoverPreviewOpacity = 0.4, IconGeometry = CreateIconGeometry() };
 
 		var editor = new TextEditor { Document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 300))), FontSize = 12.0 };
 
@@ -182,30 +174,28 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 		VisualLine secondLine = editor.TextArea.TextView.VisualLines.First(visualLine => visualLine.FirstDocumentLine.LineNumber == 2);
 		var position = new Point(4.0, secondLine.GetTextLineVisualYPosition(secondLine.TextLines[0], VisualYPosition.TextTop) + 2.0);
 
-		using (TestCursor.MoveOver(margin, position))
-		{
-			DispatcherTestHelpers.PumpUntil(() => DrawHoverPreview(margin) is not null);
-			Assert.IsNotNull(DrawHoverPreview(margin));
+		MovePointerOver(margin, position);
 
-			// The pointer rests where it was while the text scrolls, so the preview moves to the line that is now under it.
-			editor.ScrollToLine(150);
-			editor.UpdateLayout();
+		Assert.IsNotNull(DrawHoverPreview(margin));
 
-			TextView textView = editor.TextArea.TextView;
-			VisualLine? lineUnderPointer = textView.GetVisualLineFromVisualTop(position.Y + textView.VerticalOffset);
+		// The pointer rests where it was while the text scrolls, so the preview moves to the line that is now under it.
+		editor.ScrollToLine(150);
+		editor.UpdateLayout();
 
-			Assert.IsNotNull(lineUnderPointer);
-			Assert.AreNotEqual(2, lineUnderPointer.FirstDocumentLine.LineNumber);
+		TextView textView = editor.TextArea.TextView;
+		VisualLine? lineUnderPointer = textView.GetVisualLineFromVisualTop(position.Y + textView.VerticalOffset);
 
-			DrawingGroup? drawing = DrawHoverPreview(margin);
+		Assert.IsNotNull(lineUnderPointer);
+		Assert.AreNotEqual(2, lineUnderPointer.FirstDocumentLine.LineNumber);
 
-			Assert.IsNotNull(drawing);
+		DrawingGroup? drawing = DrawHoverPreview(margin);
 
-			double lineTop = lineUnderPointer.VisualTop - textView.VerticalOffset;
+		Assert.IsNotNull(drawing);
 
-			Assert.IsGreaterThanOrEqualTo(lineTop, drawing.Bounds.Top);
-			Assert.IsLessThanOrEqualTo(lineTop + lineUnderPointer.Height, drawing.Bounds.Bottom);
-		}
+		double lineTop = lineUnderPointer.VisualTop - textView.VerticalOffset;
+
+		Assert.IsGreaterThanOrEqualTo(lineTop, drawing.Bounds.Top);
+		Assert.IsLessThanOrEqualTo(lineTop + lineUnderPointer.Height, drawing.Bounds.Bottom);
 	}
 
 	private static Geometry CreateIconGeometry()
@@ -228,6 +218,13 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 		return drawing?.Children.Count > 0 ? drawing : null;
 	}
 
+	// The pointer rests over the point and the margin sees the move, as it does when the cursor of the desktop arrives there.
+	private void MovePointerOver(UIElement margin, Point position)
+	{
+		_pointer.PlaceOver(margin, position);
+		margin.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, Environment.TickCount) { RoutedEvent = Mouse.MouseMoveEvent });
+	}
+
 	private static MouseButtonEventArgs RaiseLeftButtonDown(UIElement margin)
 	{
 		var press = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
@@ -240,13 +237,13 @@ public sealed class LineStatusIconMarginBaseTests : LineStatusIconMarginBaseTest
 		return press;
 	}
 
-	private sealed class MarkedIconMargin : LineStatusIconMarginBase
+	private sealed class MarkedIconMargin(PointerPrimitives? pointer = null) : LineStatusIconMarginBase(pointer ?? PointerPrimitives.Default)
 	{
 		protected override IReadOnlyList<int> GetMarkedLineNumbers() => [1];
 	}
 
 	/// <summary>An icon margin that records the click action it receives and reports a configured result.</summary>
-	private sealed class PressRecordingMargin : LineStatusIconMarginBase
+	private sealed class PressRecordingMargin(PointerPrimitives pointer) : LineStatusIconMarginBase(pointer)
 	{
 		public bool Handles { get; init; }
 
