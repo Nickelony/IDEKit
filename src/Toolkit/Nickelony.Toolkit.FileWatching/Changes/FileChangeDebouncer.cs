@@ -129,6 +129,26 @@ internal sealed class FileChangeDebouncer : IDisposable
 
 		_bufferedChanges.AddPending(filePath, kind);
 
+		ScheduleDispatchForQueuedChange();
+	}
+
+	/// <summary>
+	/// Queues the rename of one file as a single change and restarts the debounce timer as <see cref="Queue"/> does.
+	/// </summary>
+	/// <param name="oldFilePath">The path the file had.</param>
+	/// <param name="newFilePath">The path the file has now.</param>
+	internal void QueueRename(string oldFilePath, string newFilePath)
+	{
+		if (_isDisposed || string.IsNullOrEmpty(oldFilePath) || string.IsNullOrEmpty(newFilePath))
+			return;
+
+		_bufferedChanges.AddPendingRename(oldFilePath, newFilePath);
+
+		ScheduleDispatchForQueuedChange();
+	}
+
+	private void ScheduleDispatchForQueuedChange()
+	{
 		long now = GetTimestampMilliseconds();
 
 		lock (_scheduleSyncRoot)

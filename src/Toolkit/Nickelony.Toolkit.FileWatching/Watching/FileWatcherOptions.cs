@@ -4,7 +4,8 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <remarks>
 /// The values bound how long a burst of changes waits before it reaches the owner, how often a failed
 /// dispatch is tried, how long a locked file is waited for, and how much the operating system queues for a watcher.
-/// The <see cref="Default"/> options suit an interactive host.
+/// <see cref="ReportRenames"/> chooses whether a rename is one change. The <see cref="Default"/> options suit
+/// an interactive host.
 /// </remarks>
 public sealed record FileWatcherOptions
 {
@@ -101,6 +102,26 @@ public sealed record FileWatcherOptions
 			_maxLockedFileWait = value;
 		}
 	}
+
+	/// <summary>
+	/// Whether a rename that the watcher sees is reported as one <see cref="FileChangeKind.Renamed"/> change
+	/// instead of a deletion of the old path and a creation of the new path; <see langword="false"/> by default.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host that moves an open document to the new path turns it on. A host that switches
+	/// over <see cref="FileChangeKind"/> and was written for three kinds keeps working with it off.
+	/// </para>
+	/// <para>
+	/// A renamed change is a promise, and its absence is not: the watcher reports one only for a rename
+	/// that it saw as one event and whose two names both match a watch specification. A rename into the watched
+	/// set is a creation and a rename out of it is a deletion, as they are with the option off. A rename that is lost
+	/// to a buffer overflow, a snapshot reconciliation after a watcher failure, a watcher restart, or a change
+	/// of letter case only is reported as the deletion and the creation. The changes of a debounce window coalesce
+	/// around the rename, so a chain of renames reports one change from the first old path to the last new path.
+	/// </para>
+	/// </remarks>
+	public bool ReportRenames { get; init; }
 
 	/// <summary>
 	/// The size in bytes of the buffer the operating system keeps for each native watcher; 64 KiB by default.

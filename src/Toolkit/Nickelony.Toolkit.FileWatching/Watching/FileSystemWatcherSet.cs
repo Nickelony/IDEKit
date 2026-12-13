@@ -16,6 +16,7 @@ internal sealed class FileSystemWatcherSet
 	private readonly string _rootFolderPath;
 	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly Action<string, FileChangeKind> _queueChange;
+	private readonly Action<string, string>? _queueRename;
 	private readonly Action<Exception?, FileSystemWatcher> _handleError;
 	private readonly Func<string, FileWatchSpecification, FileSystemWatcher> _createFileSystemWatcher;
 	private readonly ILogger _logger;
@@ -36,6 +37,10 @@ internal sealed class FileSystemWatcherSet
 	/// </param>
 	/// <param name="bufferSize">The internal buffer size in bytes that each watcher is given.</param>
 	/// <param name="logger">The logger instance.</param>
+	/// <param name="queueRename">
+	/// Queues the rename of one file from its old path to its new path, or <see langword="null"/> to report a rename
+	/// as the deletion of the old path and the creation of the new path.
+	/// </param>
 	internal FileSystemWatcherSet(
 		string rootFolderPath,
 		LocalPathComparisonPolicy pathComparison,
@@ -43,13 +48,15 @@ internal sealed class FileSystemWatcherSet
 		Action<Exception?, FileSystemWatcher> handleError,
 		Func<string, FileWatchSpecification, FileSystemWatcher>? createFileSystemWatcher,
 		int bufferSize,
-		ILogger logger
+		ILogger logger,
+		Action<string, string>? queueRename = null
 	)
 	{
 		_bufferSize = bufferSize;
 		_rootFolderPath = rootFolderPath;
 		_pathComparison = pathComparison;
 		_queueChange = queueChange;
+		_queueRename = queueRename;
 		_handleError = handleError;
 		_createFileSystemWatcher = createFileSystemWatcher ?? CreateBuiltInWatcher;
 		_logger = logger;
@@ -196,10 +203,21 @@ internal sealed class FileSystemWatcherSet
 				// The unfiltered watcher raises every rename in its scope; forward only the endpoints that a specification
 				// of the scope matches, so a rename out of the watched set cannot forward an unmatched create. The check
 				// uses the same simple wildcard grammar as the snapshot walk.
-				if (scope.Matches(e.OldFullPath, _pathComparison))
+				bool oldMatches = scope.Matches(e.OldFullPath, _pathComparison);
+				bool newMatches = scope.Matches(e.FullPath, _pathComparison);
+
+				// A rename that both names match is one change when the owner asked for it. A rename of letter case only
+				// stays the deletion and the creation, which the buffer keeps observable.
+				if (oldMatches && newMatches && _queueRename is not null && !_pathComparison.Comparer.Equals(e.OldFullPath, e.FullPath))
+				{
+					_queueRename(e.OldFullPath, e.FullPath);
+					return;
+				}
+
+				if (oldMatches)
 					_queueChange(e.OldFullPath, FileChangeKind.Deleted);
 
-				if (scope.Matches(e.FullPath, _pathComparison))
+				if (newMatches)
 					_queueChange(e.FullPath, FileChangeKind.Created);
 			};
 

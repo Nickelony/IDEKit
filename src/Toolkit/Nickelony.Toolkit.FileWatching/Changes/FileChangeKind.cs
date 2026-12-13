@@ -2,8 +2,10 @@ namespace Nickelony.Toolkit.FileWatching;
 
 /// <summary>Classifies how a watched file changed.</summary>
 /// <remarks>
-/// The set is closed because a watched file is created, changed, or deleted, so a <see langword="switch"/> over it
-/// needs no default branch.
+/// A watcher reports <see cref="Created"/>, <see cref="Changed"/> and <see cref="Deleted"/>
+/// unless the host asks for <c>FileWatcherOptions.ReportRenames</c>, so a host that leaves it off needs
+/// no branch for <see cref="Renamed"/>. A host that switches over the kind keeps a default branch, because a later
+/// member can join the set.
 /// </remarks>
 public enum FileChangeKind
 {
@@ -15,4 +17,14 @@ public enum FileChangeKind
 
 	/// <summary>The file was deleted.</summary>
 	Deleted = 3,
+
+	/// <summary>
+	/// The file moved from <see cref="FileChange.OldFilePath"/> to <see cref="FileChange.FilePath"/>; a watcher reports
+	/// it only when <c>FileWatcherOptions.ReportRenames</c> is on.
+	/// </summary>
+	/// <remarks>
+	/// A renamed change is a promise and its absence is not: a rename that the watcher could not pair stays a deletion
+	/// of the old path and a creation of the new path.
+	/// </remarks>
+	Renamed = 4,
 }

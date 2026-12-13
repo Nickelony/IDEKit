@@ -28,9 +28,23 @@ public sealed class FileSystemWatcherSetTests
 			Func<string, FileWatchSpecification, FileSystemWatcher>? createFileSystemWatcher = null,
 			IReadOnlyList<FileWatchSpecification>? specifications = null,
 			LocalPathComparisonPolicy? pathComparison = null,
-			int bufferSize = 64 * 1024
+			int bufferSize = 64 * 1024,
+			bool reportRenames = false,
+			bool useRaisableWatchers = false
 		)
 		{
+			if (useRaisableWatchers)
+			{
+				createFileSystemWatcher = (root, specification) =>
+				{
+					var watcher = new RaisableFileSystemWatcher(root, specification.Filter);
+
+					Watchers.Add(watcher);
+
+					return watcher;
+				};
+			}
+
 			_specifications = specifications ?? s_twoSpecifications;
 
 			Set = new FileSystemWatcherSet(
@@ -46,13 +60,23 @@ public sealed class FileSystemWatcherSetTests
 				handleError: (_, _) => { },
 				createFileSystemWatcher,
 				bufferSize,
-				logger: NullLogger.Instance
+				logger: NullLogger.Instance,
+
+				queueRename: reportRenames
+					? (oldPath, newPath) =>
+					{
+						lock (Changes)
+							Renames.Add((oldPath, newPath));
+					}
+					: null
 			);
 		}
 
 		internal FileSystemWatcherSet Set { get; }
 
 		internal List<(string Path, FileChangeKind Kind)> Changes { get; } = [];
+		internal List<(string OldPath, string NewPath)> Renames { get; } = [];
+		internal List<RaisableFileSystemWatcher> Watchers { get; } = [];
 
 		internal string FolderPath => _folder.Path;
 
@@ -403,5 +427,108 @@ public sealed class FileSystemWatcherSetTests
 			fixture.HasAnyChange(ignoredPath),
 			"A name that differs in case from the filter is not forwarded under a case-sensitive comparison."
 		);
+	}
+
+	[TestMethod]
+	public void Activate_ForARenameWithinTheWatchedSet_WhenRenamesAreReported_QueuesOneRenameAndNoDeleteOrCreate()
+	{
+		using var fixture = new TestHost(useRaisableWatchers: true, reportRenames: true);
+		fixture.Activate();
+
+		string oldPath = Path.Combine(fixture.FolderPath, "before.one");
+		string newPath = Path.Combine(fixture.FolderPath, "after.one");
+
+		RaiseRenamed(fixture, oldPath, newPath);
+
+		Assert.AreEqual((oldPath, newPath), Assert.ContainsSingle(fixture.Renames));
+		Assert.IsEmpty(fixture.Changes);
+	}
+
+	[TestMethod]
+	public void Activate_ForARenameWithinTheWatchedSet_WhenRenamesAreNotReported_QueuesADeleteAndACreate()
+	{
+		using var fixture = new TestHost(useRaisableWatchers: true);
+		fixture.Activate();
+
+		string oldPath = Path.Combine(fixture.FolderPath, "before.one");
+		string newPath = Path.Combine(fixture.FolderPath, "after.one");
+
+		RaiseRenamed(fixture, oldPath, newPath);
+
+		Assert.AreSequenceEqual([(oldPath, FileChangeKind.Deleted), (newPath, FileChangeKind.Created)], fixture.Changes);
+		Assert.IsEmpty(fixture.Renames);
+	}
+
+	[TestMethod]
+	public void Activate_ForARenameOutOfTheWatchedSet_WhenRenamesAreReported_QueuesOnlyTheDeleteOfTheOldPath()
+	{
+		using var fixture = new TestHost(useRaisableWatchers: true, reportRenames: true);
+		fixture.Activate();
+
+		string oldPath = Path.Combine(fixture.FolderPath, "inside.one");
+
+		RaiseRenamed(fixture, oldPath, Path.Combine(fixture.FolderPath, "outside.other"));
+
+		Assert.AreSequenceEqual([(oldPath, FileChangeKind.Deleted)], fixture.Changes);
+		Assert.IsEmpty(fixture.Renames);
+	}
+
+	[TestMethod]
+	public void Activate_ForARenameIntoTheWatchedSet_WhenRenamesAreReported_QueuesOnlyTheCreateOfTheNewPath()
+	{
+		using var fixture = new TestHost(useRaisableWatchers: true, reportRenames: true);
+		fixture.Activate();
+
+		string newPath = Path.Combine(fixture.FolderPath, "inside.one");
+
+		RaiseRenamed(fixture, Path.Combine(fixture.FolderPath, "outside.other"), newPath);
+
+		Assert.AreSequenceEqual([(newPath, FileChangeKind.Created)], fixture.Changes);
+		Assert.IsEmpty(fixture.Renames);
+	}
+
+	[TestMethod]
+	public void Activate_ForARenameBetweenNamesNoSpecificationMatches_WhenRenamesAreReported_QueuesNothing()
+	{
+		using var fixture = new TestHost(useRaisableWatchers: true, reportRenames: true);
+		fixture.Activate();
+
+		RaiseRenamed(fixture, Path.Combine(fixture.FolderPath, "before.other"), Path.Combine(fixture.FolderPath, "after.other"));
+
+		Assert.IsEmpty(fixture.Changes);
+		Assert.IsEmpty(fixture.Renames);
+	}
+
+	[TestMethod]
+	public void Activate_ForARenameThatOnlyChangesTheCase_WhenRenamesAreReported_QueuesADeleteAndACreate()
+	{
+		using var fixture = new TestHost(
+			useRaisableWatchers: true,
+			pathComparison: LocalPathComparisonPolicy.CaseInsensitive,
+			reportRenames: true
+		);
+
+		fixture.Activate();
+
+		string oldPath = Path.Combine(fixture.FolderPath, "name.one");
+		string newPath = Path.Combine(fixture.FolderPath, "NAME.one");
+
+		RaiseRenamed(fixture, oldPath, newPath);
+
+		Assert.AreSequenceEqual([(oldPath, FileChangeKind.Deleted), (newPath, FileChangeKind.Created)], fixture.Changes);
+		Assert.IsEmpty(fixture.Renames);
+	}
+
+	// Raises the event on the watcher of the scope that holds files of the flat specification, without touching the file system.
+	private static void RaiseRenamed(TestHost fixture, string oldPath, string newPath)
+	{
+		RaisableFileSystemWatcher watcher = fixture.Watchers.Single(candidate => !candidate.IncludeSubdirectories);
+		watcher.RaiseRenamed(Path.GetDirectoryName(newPath) ?? string.Empty, Path.GetFileName(newPath), Path.GetFileName(oldPath));
+	}
+
+	private sealed class RaisableFileSystemWatcher(string path, string filter) : FileSystemWatcher(path, filter)
+	{
+		internal void RaiseRenamed(string directory, string name, string oldName) =>
+			OnRenamed(new RenamedEventArgs(changeType: WatcherChangeTypes.Renamed, directory, name, oldName));
 	}
 }

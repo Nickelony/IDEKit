@@ -293,6 +293,10 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 					continue;
 				}
 
+				// A renamed file leaves its old path, and the new path is read below like a created one.
+				if (change.Kind == FileChangeKind.Renamed && !string.IsNullOrWhiteSpace(change.OldFilePath))
+					updates.Add((change.OldFilePath, null));
+
 				if (FileSnapshotWalker.TryCreateEntry(change.FilePath, out FileSnapshotEntry entry, _logger))
 					updates.Add((change.FilePath, entry));
 				else if (FileSnapshotWalker.TryDeterminePathMissing(change.FilePath, out bool isMissing, _logger) && isMissing)

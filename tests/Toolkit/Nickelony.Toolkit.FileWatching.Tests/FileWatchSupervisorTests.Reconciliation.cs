@@ -542,4 +542,35 @@ public sealed partial class FileWatchSupervisorTests
 			}
 		}
 	}
+
+	[TestMethod]
+	public async Task HandleWatcherFailure_WhenAFileMovedMeanwhile_DispatchesADeleteAndACreateEvenWhenRenamesAreReported()
+	{
+		// A rename that the failed watcher missed is only a path gone and a path new in the snapshot difference, so
+		// a renamed change is a promise and its absence is not.
+		using var fixture = new TestHost(watcherOptions: new FileWatcherOptions { ReportRenames = true });
+
+		string oldPath = TestPaths.Script("old.test");
+		string newPath = TestPaths.Script("new.test");
+
+		fixture.Tracker.PublishesCaptures = true;
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [oldPath] = s_entry };
+
+		fixture.Tracker.OnReplace = () => fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [newPath] = s_entry };
+
+		fixture.Tracker.ExistingPaths.Add(newPath);
+
+		StubFileWatcher failed = fixture.EnqueueWatcher();
+		fixture.EnqueueWatcher();
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		fixture.Supervisor.HandleWatcherFailure(failed, new InternalBufferOverflowException("The watcher overflowed."));
+
+		await AwaitBackgroundTasksAsync(fixture).ConfigureAwait(false);
+
+		DispatchCall call = Assert.ContainsSingle(fixture.Dispatches);
+
+		Assert.AreSequenceEqual([new FileChange(newPath, FileChangeKind.Created), new FileChange(oldPath, FileChangeKind.Deleted)], [.. call.Batch.Changes]);
+	}
 }

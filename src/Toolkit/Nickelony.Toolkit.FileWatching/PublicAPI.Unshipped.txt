@@ -4,10 +4,13 @@ Nickelony.Toolkit.FileWatching.FileChange.Deconstruct(out string! FilePath, out 
 Nickelony.Toolkit.FileWatching.FileChange.Equals(Nickelony.Toolkit.FileWatching.FileChange other) -> bool
 Nickelony.Toolkit.FileWatching.FileChange.FileChange() -> void
 Nickelony.Toolkit.FileWatching.FileChange.FileChange(string! FilePath, Nickelony.Toolkit.FileWatching.FileChangeKind Kind) -> void
+Nickelony.Toolkit.FileWatching.FileChange.FileChange(string! filePath, Nickelony.Toolkit.FileWatching.FileChangeKind kind, string? oldFilePath) -> void
 Nickelony.Toolkit.FileWatching.FileChange.FilePath.get -> string!
 Nickelony.Toolkit.FileWatching.FileChange.FilePath.init -> void
 Nickelony.Toolkit.FileWatching.FileChange.Kind.get -> Nickelony.Toolkit.FileWatching.FileChangeKind
 Nickelony.Toolkit.FileWatching.FileChange.Kind.init -> void
+Nickelony.Toolkit.FileWatching.FileChange.OldFilePath.get -> string?
+Nickelony.Toolkit.FileWatching.FileChange.OldFilePath.init -> void
 Nickelony.Toolkit.FileWatching.FileChangeBatch
 Nickelony.Toolkit.FileWatching.FileChangeBatch.Count.get -> int
 Nickelony.Toolkit.FileWatching.FileChangeBatch.Changes.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileChange>!
@@ -27,6 +30,7 @@ Nickelony.Toolkit.FileWatching.FileChangeKind
 Nickelony.Toolkit.FileWatching.FileChangeKind.Changed = 2 -> Nickelony.Toolkit.FileWatching.FileChangeKind
 Nickelony.Toolkit.FileWatching.FileChangeKind.Created = 1 -> Nickelony.Toolkit.FileWatching.FileChangeKind
 Nickelony.Toolkit.FileWatching.FileChangeKind.Deleted = 3 -> Nickelony.Toolkit.FileWatching.FileChangeKind
+Nickelony.Toolkit.FileWatching.FileChangeKind.Renamed = 4 -> Nickelony.Toolkit.FileWatching.FileChangeKind
 Nickelony.Toolkit.FileWatching.FileSnapshotDiffer
 Nickelony.Toolkit.FileWatching.FileSnapshotEntry
 Nickelony.Toolkit.FileWatching.FileSnapshotEntry.ContentFingerprint.get -> ulong
@@ -133,6 +137,8 @@ Nickelony.Toolkit.FileWatching.FileWatcherOptions.MaxDispatchDelay.get -> System
 Nickelony.Toolkit.FileWatching.FileWatcherOptions.MaxDispatchDelay.init -> void
 Nickelony.Toolkit.FileWatching.FileWatcherOptions.MaxLockedFileWait.get -> System.TimeSpan
 Nickelony.Toolkit.FileWatching.FileWatcherOptions.MaxLockedFileWait.init -> void
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.ReportRenames.get -> bool
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.ReportRenames.init -> void
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.AlreadyRunning = 2 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Disposed = 3 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome

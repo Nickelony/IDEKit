@@ -235,4 +235,39 @@ public sealed class LockedFileGateTests
 
 		Assert.ContainsSingle(gate.Split(new FileChangeBatch([Changed(s_first.ToUpperInvariant())])).Held.Changes);
 	}
+
+	[TestMethod]
+	public void Split_WhenTheNewFileOfARenameIsLocked_HoldsTheRenameWithItsOldPath()
+	{
+		var host = new GateTestHost();
+		var renamed = new FileChange(s_second, FileChangeKind.Renamed, s_first);
+
+		host.LockedPaths.Add(s_second);
+
+		(FileChangeBatch ready, FileChangeBatch held) = host.Split(renamed);
+
+		Assert.AreEqual(0, ready.Count);
+		Assert.AreEqual(renamed, Assert.ContainsSingle(held.Changes));
+	}
+
+	[TestMethod]
+	public void Split_WhenAFileMovesAway_ForgetsTheWaitOfItsOldPath()
+	{
+		var host = new GateTestHost();
+
+		host.LockedPaths.Add(s_first);
+		host.Split(Changed(s_first));
+		host.Time.Advance(s_maxWait * 3 / 4);
+
+		// The held file moves away, and a new file takes its name and is locked as well.
+		host.LockedPaths.Clear();
+		host.Split(new FileChange(s_second, FileChangeKind.Renamed, s_first));
+		host.LockedPaths.Add(s_first);
+		host.Time.Advance(s_maxWait / 2);
+
+		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first));
+
+		Assert.AreEqual(0, ready.Count);
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(held.Changes));
+	}
 }

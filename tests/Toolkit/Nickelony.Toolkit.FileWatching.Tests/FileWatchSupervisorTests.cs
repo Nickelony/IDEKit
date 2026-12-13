@@ -18,7 +18,7 @@ public sealed partial class FileWatchSupervisorTests
 		private readonly List<Task> _backgroundTasks = [];
 		private readonly List<(string Root, IReadOnlyList<FileWatchSpecification> Specifications)> _trackerCreations = [];
 
-		internal TestHost(string? root = null, bool isEnabled = true, TimeSpan? rootRetryInterval = null)
+		internal TestHost(string? root = null, bool isEnabled = true, TimeSpan? rootRetryInterval = null, FileWatcherOptions? watcherOptions = null)
 		{
 			Root = root ?? TestPaths.Root;
 			IsEnabled = isEnabled;
@@ -71,7 +71,8 @@ public sealed partial class FileWatchSupervisorTests
 				},
 
 				rootRetryInterval,
-				TimeProvider: Time
+				TimeProvider: Time,
+				watcherOptions
 			);
 
 			Supervisor = new FileWatchSupervisor(request, hooks, Logger);

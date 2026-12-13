@@ -956,4 +956,26 @@ public sealed class FileSnapshotTrackerTests
 		batch.Changes.First(change => string.Equals(change.FilePath, filePath, StringComparison.OrdinalIgnoreCase));
 
 	public required TestContext TestContext { get; set; }
+
+	[TestMethod]
+	public void ApplyChanges_WithARenamedChange_MovesTheTrackedEntryToTheNewPath()
+	{
+		using var folder = new TemporaryFolder("SnapshotApplyRenamed_");
+
+		string oldPath = Path.Combine(folder.Path, "before.txt");
+		string newPath = Path.Combine(folder.Path, "after.txt");
+
+		File.WriteAllText(oldPath, "return 1");
+
+		FileSnapshotTracker tracker = CreateTracker(folder.Path);
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
+
+		File.Move(oldPath, newPath);
+		tracker.ApplyChanges([new FileChange(LocalPath.Normalize(newPath), FileChangeKind.Renamed, LocalPath.Normalize(oldPath))]);
+
+		IReadOnlyDictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
+
+		Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(newPath)));
+		Assert.IsFalse(snapshot.ContainsKey(LocalPath.Normalize(oldPath)), "The old path no longer holds a tracked file.");
+	}
 }

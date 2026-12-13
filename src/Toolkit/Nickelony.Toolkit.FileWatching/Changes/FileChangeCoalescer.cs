@@ -15,14 +15,53 @@ namespace Nickelony.Toolkit.FileWatching;
 /// </para>
 /// <para>
 /// Draining returns the coalesced changes in first-pending order and clears the coalescer. The coalescer is safe
-/// for concurrent callers.
+/// for concurrent callers: every change to its entries runs under one lock, because a rename touches the entries
+/// of two paths.
 /// </para>
+/// <para>
+/// A rename that <see cref="AddRename"/> takes joins the entries of its two paths, and the pending entries
+/// decide what the rename becomes. A pending entry is either known to the host (the file existed before the window)
+/// or fresh (the window created it), and the result keeps that difference:
+/// </para>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// A rename of a file the host knows becomes <see cref="FileChangeKind.Renamed"/>,
+/// with a <see cref="FileChangeKind.Changed"/> after it when the file changed in the window. A rename of a file
+/// the window created becomes a creation of the new path.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A rename of a renamed file moves its start: the chain A to B and B to C is one rename from A to C, and a rename
+/// back to the start is no change at all unless the file changed meanwhile, in which case it is a change of the start.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A rename onto a path the host knows replaces that file: the old path is deleted and the new path changed.
+/// A deletion of a renamed file deletes the path it came from.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A state that no rule above covers, such as a rename that only changes letter case, is added as the deletion
+/// of the old path and the creation of the new path, which is what the coalescer does without renames.
+/// </description>
+/// </item>
+/// </list>
 /// </remarks>
 internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathComparison = null)
 {
+	private readonly StringComparer _pathComparer = (pathComparison ?? LocalPathComparisonPolicy.ForCurrentPlatform).Comparer;
+
 	private readonly ConcurrentDictionary<string, CoalescedFileChange> _changes = new(
 		(pathComparison ?? LocalPathComparisonPolicy.ForCurrentPlatform).Comparer
 	);
+
+	// Every write to _changes holds it: a rename reads and writes the entries of two paths as one step. The lock-free
+	// reads of IsEmpty and Count stay valid because the dictionary is concurrent.
+	private readonly object _syncRoot = new();
 
 	private long _nextSequence;
 
@@ -38,14 +77,20 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 	/// <param name="PrimaryKind">The first effective coalesced change kind.</param>
 	/// <param name="SecondaryPath">The path casing of the occurrence that owns the secondary change kind.</param>
 	/// <param name="SecondaryKind">
-	/// The second effective coalesced change kind when a delete/create pair must be preserved.
+	/// The second effective coalesced change kind when a delete/create pair must be preserved, or the change
+	/// of a renamed file.
+	/// </param>
+	/// <param name="PrimaryOldPath">
+	/// The path the renamed file came
+	/// from when <paramref name="PrimaryKind"/> is <see cref="FileChangeKind.Renamed"/>; otherwise, <see langword="null"/>.
 	/// </param>
 	private readonly record struct CoalescedFileChange(
 		long Sequence,
 		string PrimaryPath,
 		FileChangeKind PrimaryKind,
 		string? SecondaryPath = null,
-		FileChangeKind? SecondaryKind = null
+		FileChangeKind? SecondaryKind = null,
+		string? PrimaryOldPath = null
 	);
 
 	internal bool IsEmpty => _changes.IsEmpty;
@@ -61,34 +106,54 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 	/// </param>
 	/// <param name="kind">
 	/// The incoming change kind. An undefined kind is stored only when no change is buffered for the path.
+	/// A <see cref="FileChangeKind.Renamed"/> kind that names no old path is a creation of <paramref name="filePath"/>.
 	/// </param>
 	internal void Add(string filePath, FileChangeKind kind)
 	{
 		if (string.IsNullOrWhiteSpace(filePath))
 			return;
 
-		long newSequence = Interlocked.Increment(ref _nextSequence);
+		lock (_syncRoot)
+			AddCore(filePath, kind == FileChangeKind.Renamed ? FileChangeKind.Created : kind);
+	}
 
-		while (true)
+	/// <summary>Adds a change, taking the rename of <see cref="FileChange.OldFilePath"/> as a rename.</summary>
+	/// <param name="change">The change to add.</param>
+	internal void Add(FileChange change)
+	{
+		if (change.Kind == FileChangeKind.Renamed && !string.IsNullOrWhiteSpace(change.OldFilePath))
+			AddRename(change.OldFilePath, change.FilePath);
+		else
+			Add(change.FilePath, change.Kind);
+	}
+
+	/// <summary>
+	/// Adds the rename of a file, joining it with the buffered changes of both paths as the type remarks describe.
+	/// </summary>
+	/// <param name="oldFilePath">The normalized path the file had.</param>
+	/// <param name="newFilePath">The normalized path the file has now.</param>
+	/// <remarks>
+	/// A blank path leaves the other path to the plain add: a blank old path is a creation, and a blank new path
+	/// is a deletion.
+	/// </remarks>
+	internal void AddRename(string oldFilePath, string newFilePath)
+	{
+		if (string.IsNullOrWhiteSpace(oldFilePath))
 		{
-			if (!_changes.TryGetValue(filePath, out CoalescedFileChange existingChange))
-			{
-				if (_changes.TryAdd(filePath, new CoalescedFileChange(newSequence, filePath, kind)))
-					return;
+			Add(newFilePath, FileChangeKind.Created);
+			return;
+		}
 
-				continue;
-			}
+		if (string.IsNullOrWhiteSpace(newFilePath))
+		{
+			Add(oldFilePath, FileChangeKind.Deleted);
+			return;
+		}
 
-			if (!TryCombine(existing: existingChange, incomingPath: filePath, incoming: kind, combined: out CoalescedFileChange combinedChange))
-			{
-				if (_changes.TryRemove(new KeyValuePair<string, CoalescedFileChange>(filePath, existingChange)))
-					return;
-
-				continue;
-			}
-
-			if (_changes.TryUpdate(filePath, combinedChange, existingChange))
-				return;
+		lock (_syncRoot)
+		{
+			if (!TryAddRename(oldFilePath, newFilePath))
+				AddAsDeleteAndCreate(oldFilePath, newFilePath);
 		}
 	}
 
@@ -97,7 +162,240 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 	internal void AddRange(IReadOnlyList<FileChange> changes)
 	{
 		for (int i = 0; i < changes.Count; i++)
-			Add(changes[i].FilePath, changes[i].Kind);
+			Add(changes[i]);
+	}
+
+	/// <summary>Adds one change under the lock; the caller holds <see cref="_syncRoot"/>.</summary>
+	private void AddCore(string filePath, FileChangeKind kind)
+	{
+		long newSequence = Interlocked.Increment(ref _nextSequence);
+
+		if (!_changes.TryGetValue(filePath, out CoalescedFileChange existingChange))
+		{
+			_changes[filePath] = new CoalescedFileChange(newSequence, filePath, kind);
+			return;
+		}
+
+		if (existingChange.PrimaryKind == FileChangeKind.Renamed)
+		{
+			AddToRenamed(existingChange, filePath, kind);
+			return;
+		}
+
+		if (TryCombine(existing: existingChange, incomingPath: filePath, incoming: kind, combined: out CoalescedFileChange combinedChange))
+			_changes[filePath] = combinedChange;
+		else
+			_ = _changes.TryRemove(filePath, out _);
+	}
+
+	private void AddAsDeleteAndCreate(string oldFilePath, string newFilePath)
+	{
+		AddCore(oldFilePath, FileChangeKind.Deleted);
+		AddCore(newFilePath, FileChangeKind.Created);
+	}
+
+	/// <summary>Where the content that a rename moves came from, as far as the buffered changes tell.</summary>
+	/// <param name="Path">The path the host knew the file by.</param>
+	/// <param name="IsFresh">Whether the window created the file, so the host knows no path for it.</param>
+	/// <param name="IsChanged">Whether the file changed in the window.</param>
+	private readonly record struct RenameState(string Path, bool IsFresh, bool IsChanged);
+
+	/// <summary>
+	/// Joins a rename with the buffered changes of its two paths; the caller holds <see cref="_syncRoot"/>.
+	/// </summary>
+	/// <returns>
+	/// <see langword="false"/> when the buffered changes are in a state that no rename rule covers,
+	/// and nothing changed.
+	/// </returns>
+	private bool TryAddRename(string oldFilePath, string newFilePath)
+	{
+		// Both names are one key when the comparison ignores case, which makes the rename the case-only replacement
+		// that the delete and create rules already keep observable.
+		if (_pathComparer.Equals(oldFilePath, newFilePath))
+			return false;
+
+		bool hasSource = _changes.TryGetValue(oldFilePath, out CoalescedFileChange source);
+		bool hasTarget = _changes.TryGetValue(newFilePath, out CoalescedFileChange target);
+
+		if (!TryReadOrigin(hasEntry: hasSource, entry: source, oldFilePath, out RenameState origin))
+			return false;
+
+		if (!TryReadTarget(hasEntry: hasTarget, entry: target, isKnown: out bool targetIsKnown, out string? replacedOrigin))
+			return false;
+
+		if (!origin.IsFresh && _pathComparer.Equals(origin.Path, newFilePath))
+		{
+			// The file is back where the host knows it, so only a change in the window is left to report.
+			if (hasTarget)
+				return false;
+
+			_ = _changes.TryRemove(oldFilePath, out _);
+
+			if (origin.IsChanged)
+				AddCore(newFilePath, FileChangeKind.Changed);
+
+			return true;
+		}
+
+		_ = _changes.TryRemove(oldFilePath, out _);
+		_ = _changes.TryRemove(newFilePath, out _);
+
+		// A file the host knows is gone once another file takes its path, so its old path is deleted before the new
+		// path is reported.
+		if (targetIsKnown && !origin.IsFresh)
+			AddEarlierDelete(origin.Path);
+
+		if (replacedOrigin is not null)
+			AddEarlierDelete(replacedOrigin);
+
+		long sequence = Interlocked.Increment(ref _nextSequence);
+
+		_changes[newFilePath] = (targetIsKnown, origin) switch
+		{
+			(true, _) => new CoalescedFileChange(sequence, newFilePath, FileChangeKind.Changed),
+			(_, { IsFresh: true }) => new CoalescedFileChange(sequence, newFilePath, FileChangeKind.Created),
+
+			(_, { IsChanged: true }) => new CoalescedFileChange(
+				sequence,
+				PrimaryPath: newFilePath,
+				PrimaryKind: FileChangeKind.Renamed,
+				SecondaryPath: newFilePath,
+				SecondaryKind: FileChangeKind.Changed,
+				PrimaryOldPath: origin.Path
+			),
+
+			_ => new CoalescedFileChange(
+				sequence,
+				PrimaryPath: newFilePath,
+				PrimaryKind: FileChangeKind.Renamed,
+				PrimaryOldPath: origin.Path
+			),
+		};
+
+		return true;
+	}
+
+	private static bool TryReadOrigin(bool hasEntry, CoalescedFileChange entry, string oldFilePath, out RenameState origin)
+	{
+		origin = new RenameState(oldFilePath, IsFresh: false, IsChanged: false);
+
+		if (!hasEntry)
+			return true;
+
+		switch (entry.PrimaryKind, entry.SecondaryKind)
+		{
+			case (FileChangeKind.Created, null):
+				origin = origin with { IsFresh = true };
+				return true;
+
+			case (FileChangeKind.Changed, null):
+			case (FileChangeKind.Deleted, FileChangeKind.Created):
+				origin = origin with { IsChanged = true };
+				return true;
+
+			case (FileChangeKind.Renamed, null):
+			case (FileChangeKind.Renamed, FileChangeKind.Changed):
+				origin = new RenameState(entry.PrimaryOldPath ?? oldFilePath, IsFresh: false, entry.SecondaryKind is not null);
+				return true;
+
+			default:
+				return false;
+		}
+	}
+
+	private static bool TryReadTarget(bool hasEntry, CoalescedFileChange entry, out bool isKnown, out string? replacedOrigin)
+	{
+		isKnown = false;
+		replacedOrigin = null;
+
+		if (!hasEntry)
+			return true;
+
+		switch (entry.PrimaryKind, entry.SecondaryKind)
+		{
+			case (FileChangeKind.Created, null):
+				return true;
+
+			case (FileChangeKind.Changed, null):
+			case (FileChangeKind.Deleted, null):
+			case (FileChangeKind.Deleted, FileChangeKind.Created):
+				isKnown = true;
+				return true;
+
+			case (FileChangeKind.Renamed, null):
+			case (FileChangeKind.Renamed, FileChangeKind.Changed):
+				replacedOrigin = entry.PrimaryOldPath;
+				return true;
+
+			default:
+				return false;
+		}
+	}
+
+	/// <summary>
+	/// Adds the deletion of a file that the host knows and that went away before the buffered changes of its path.
+	/// </summary>
+	/// <param name="path">The path the host knows the file by.</param>
+	/// <remarks>
+	/// The deletion comes first because the buffered changes of the path happened after the file moved away, so a file
+	/// that was created there since replaces it instead of canceling the deletion.
+	/// </remarks>
+	private void AddEarlierDelete(string path)
+	{
+		long sequence = Interlocked.Increment(ref _nextSequence);
+
+		if (!_changes.TryGetValue(path, out CoalescedFileChange existing))
+		{
+			_changes[path] = new CoalescedFileChange(sequence, path, FileChangeKind.Deleted);
+			return;
+		}
+
+		switch (existing.PrimaryKind, existing.SecondaryKind)
+		{
+			case (FileChangeKind.Created, null):
+				_changes[path] = existing with
+				{
+					PrimaryPath = path,
+					PrimaryKind = FileChangeKind.Deleted,
+					SecondaryPath = existing.PrimaryPath,
+					SecondaryKind = FileChangeKind.Created,
+				};
+
+				break;
+
+			case (FileChangeKind.Renamed, _):
+				// Another file was renamed onto the path that the host knew, which replaced it and deleted the file
+				// that moved.
+				_changes[path] = new CoalescedFileChange(existing.Sequence, existing.PrimaryPath, FileChangeKind.Changed);
+
+				if (existing.PrimaryOldPath is not null)
+					AddEarlierDelete(existing.PrimaryOldPath);
+
+				break;
+		}
+	}
+
+	/// <summary>Adds a change to the entry of a renamed file; the caller holds <see cref="_syncRoot"/>.</summary>
+	private void AddToRenamed(CoalescedFileChange existing, string filePath, FileChangeKind incoming)
+	{
+		if (incoming != FileChangeKind.Deleted)
+		{
+			// A write after the rename leaves the rename and adds the change of the new path.
+			_changes[filePath] = existing with
+			{
+				PrimaryPath = filePath,
+				SecondaryPath = filePath,
+				SecondaryKind = FileChangeKind.Changed,
+			};
+
+			return;
+		}
+
+		// A deleted file that came from another path leaves that path deleted, and no rename.
+		_ = _changes.TryRemove(filePath, out _);
+
+		if (existing.PrimaryOldPath is not null)
+			AddEarlierDelete(existing.PrimaryOldPath);
 	}
 
 	/// <summary>Drains all pending changes into a batch ready for forwarding.</summary>
@@ -106,10 +404,13 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 	{
 		var drainedChanges = new List<CoalescedFileChange>();
 
-		foreach (KeyValuePair<string, CoalescedFileChange> entry in _changes)
+		lock (_syncRoot)
 		{
-			if (_changes.TryRemove(entry.Key, out CoalescedFileChange change))
-				drainedChanges.Add(change);
+			foreach (KeyValuePair<string, CoalescedFileChange> entry in _changes)
+			{
+				if (_changes.TryRemove(entry.Key, out CoalescedFileChange change))
+					drainedChanges.Add(change);
+			}
 		}
 
 		drainedChanges.Sort(static (left, right) => left.Sequence.CompareTo(right.Sequence));
@@ -118,7 +419,11 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 
 		for (int i = 0; i < drainedChanges.Count; i++)
 		{
-			changes.Add(new FileChange(drainedChanges[i].PrimaryPath, drainedChanges[i].PrimaryKind));
+			changes.Add(
+				drainedChanges[i].PrimaryKind == FileChangeKind.Renamed
+					? new FileChange(drainedChanges[i].PrimaryPath, FileChangeKind.Renamed, drainedChanges[i].PrimaryOldPath)
+					: new FileChange(drainedChanges[i].PrimaryPath, drainedChanges[i].PrimaryKind)
+			);
 
 			if (drainedChanges[i].SecondaryPath is string secondaryPath && drainedChanges[i].SecondaryKind is FileChangeKind secondaryKind)
 				changes.Add(new FileChange(secondaryPath, secondaryKind));

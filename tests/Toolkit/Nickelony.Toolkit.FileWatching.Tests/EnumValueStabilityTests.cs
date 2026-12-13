@@ -7,7 +7,7 @@ public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
 	public void FileChangeKindValues_AreStable() =>
-		AssertPinnedValues((FileChangeKind.Created, 1), (FileChangeKind.Changed, 2), (FileChangeKind.Deleted, 3));
+		AssertPinnedValues((FileChangeKind.Created, 1), (FileChangeKind.Changed, 2), (FileChangeKind.Deleted, 3), (FileChangeKind.Renamed, 4));
 
 	[TestMethod]
 	public void FileWatcherStartOutcomeValues_AreStable()

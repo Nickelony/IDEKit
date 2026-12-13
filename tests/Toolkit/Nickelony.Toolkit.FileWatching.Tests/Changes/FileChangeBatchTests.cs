@@ -63,4 +63,14 @@ public sealed class FileChangeBatchTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new FileChangeBatch(null!, []));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new FileChangeBatch([], null!));
 	}
+
+	[TestMethod]
+	public void FoldReplacements_OfARenamedChange_LeavesTheBatchAsItIs()
+	{
+		string path = TestPaths.Script("target.test");
+
+		var batch = new FileChangeBatch([new FileChange(path, FileChangeKind.Deleted), new FileChange(path, FileChangeKind.Renamed, TestPaths.Script("source.test"))]);
+
+		Assert.AreSame(batch, batch.FoldReplacements());
+	}
 }

@@ -119,4 +119,38 @@ public sealed class FileChangeBufferTests
 
 		Assert.AreEqual(1, caseInsensitive.DrainBatch().Count);
 	}
+
+	[TestMethod]
+	public void AddPending_WithTheRenamedKind_Throws()
+	{
+		var buffer = new FileChangeBuffer();
+
+		Assert.ThrowsExactly<ArgumentException>(() => buffer.AddPending(TestPaths.Script("a.test"), FileChangeKind.Renamed));
+		Assert.IsTrue(buffer.IsEmpty);
+	}
+
+	[TestMethod]
+	public void AddPendingRange_WithARenamedChange_DrainsTheRenameWithItsOldPath()
+	{
+		var buffer = new FileChangeBuffer();
+		var renamed = new FileChange(TestPaths.Script("b.test"), FileChangeKind.Renamed, TestPaths.Script("a.test"));
+
+		buffer.AddPendingRange([renamed]);
+
+		Assert.AreEqual(renamed, Assert.ContainsSingle(buffer.DrainBatch().Changes));
+	}
+
+	[TestMethod]
+	public void AddReplayed_OfARenamedBatch_KeepsTheRenameAndTheChangeAfterIt()
+	{
+		var buffer = new FileChangeBuffer();
+		var renamed = new FileChange(TestPaths.Script("b.test"), FileChangeKind.Renamed, TestPaths.Script("a.test"));
+
+		FileChange changed = Change("b.test", FileChangeKind.Changed);
+
+		buffer.AddReplayed(new FileChangeBatch([renamed, changed]));
+		buffer.AddPending(TestPaths.Script("c.test"), FileChangeKind.Created);
+
+		Assert.AreSequenceEqual([renamed, changed, Change("c.test", FileChangeKind.Created)], [.. buffer.DrainBatch().Changes]);
+	}
 }

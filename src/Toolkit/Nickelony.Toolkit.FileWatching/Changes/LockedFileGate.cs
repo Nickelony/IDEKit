@@ -92,6 +92,10 @@ internal sealed class LockedFileGate
 				continue;
 			}
 
+			// A file that moved away takes no wait of its old path along, so a later file of that name starts its own.
+			if (change.Kind == FileChangeKind.Renamed && change.OldFilePath is not null)
+				_ = _lockedSince.Remove(change.OldFilePath);
+
 			// A path that appears twice in one batch is probed once, so both changes reach the same list.
 			if (!outcomes.TryGetValue(change.FilePath, out LockedFileOutcome outcome))
 			{

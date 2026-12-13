@@ -123,4 +123,23 @@ public sealed class FileSnapshotDifferTests
 
 		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. batch.Changes]);
 	}
+
+	[TestMethod]
+	public void Compare_ForAFileThatMoved_ReportsTheDeleteOfTheOldPathAndTheCreateOfTheNewPath()
+	{
+		// A snapshot holds no history, so the difference cannot tell a rename from a delete and a create, whatever the
+		// watcher options say.
+		string moved = TestPaths.Script("moved.ext");
+		string old = TestPaths.Script("old.ext");
+
+		FileChangeBatch batch = FileSnapshotDiffer.Compare(
+			previousSnapshot: new Dictionary<string, FileSnapshotEntry> { [old] = s_entry },
+			currentSnapshot: new Dictionary<string, FileSnapshotEntry> { [moved] = s_entry },
+			pathComparison: TestPaths.PathComparison,
+			isPathMissing: static _ => true
+		);
+
+		Assert.AreSequenceEqual([new FileChange(moved, FileChangeKind.Created), new FileChange(old, FileChangeKind.Deleted)], [.. batch.Changes]);
+		Assert.DoesNotContain(change => change.Kind == FileChangeKind.Renamed, batch.Changes);
+	}
 }
