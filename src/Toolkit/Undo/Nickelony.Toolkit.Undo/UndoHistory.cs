@@ -25,6 +25,7 @@ public sealed class UndoHistory
 
 	private object _key;
 	private long? _saved = 0;
+	private string? _barrierDescription;
 
 	internal UndoHistory(UndoTracker tracker, object key, UndoHistoryOptions options, long sequence)
 	{
@@ -129,6 +130,37 @@ public sealed class UndoHistory
 		}
 	}
 
+	/// <summary>
+	/// The description of the barrier that ended the history, or <see langword="null"/> when none did, such as
+	/// "permanent delete"; a host shows it as "Nothing to undo after" and this text when <see cref="CanUndo"/> is
+	/// <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A new history has none. <see cref="RecordBarrier"/> sets it, and so does a run that failed, as the failed undo or
+	/// redo of its entry (<c>the failed undo of "Rename symbol"</c>), on every history that the entry was on, and so
+	/// does <see cref="DiscardNewest"/> when it dropped an entry. A later barrier replaces it. <see cref="Clear"/>
+	/// and <see cref="UndoTracker.Clear"/> forget it, and so does the removal of the history. Nothing else changes it:
+	/// a record, an undo, a redo, a save, an eviction and <see cref="ClearOwnEntries"/> leave it as it was, so it can
+	/// name a barrier that newer entries have since passed. Read it only to explain a disabled undo, after
+	/// <see cref="CanUndo"/> returned <see langword="false"/>.
+	/// </para>
+	/// <para>
+	/// Every change of it comes with <see cref="Changed"/>, which is raised after the value is set, so a host that
+	/// shows a tooltip for a disabled undo refreshes it from the handler. A barrier recorded while a run holds the
+	/// history is held until the run ends, and this property then shows the earlier value until <see cref="Changed"/>
+	/// is raised. The read is safe from any thread.
+	/// </para>
+	/// </remarks>
+	public string? BarrierDescription
+	{
+		get
+		{
+			lock (Gate)
+				return _barrierDescription;
+		}
+	}
+
 	internal UndoTracker Tracker { get; }
 
 	internal UndoHistoryOptions Options { get; }
@@ -148,11 +180,6 @@ public sealed class UndoHistory
 
 	/// <summary>Whether the newest entry may absorb the next record.</summary>
 	internal bool CanMerge { get; set; }
-
-	/// <summary>
-	/// The description of the barrier that ended the history, or <see langword="null"/> when none did.
-	/// </summary>
-	internal string? BarrierDescription { get; private set; }
 
 	internal long CurrentRevision { get; set; }
 
@@ -480,7 +507,7 @@ public sealed class UndoHistory
 	{
 		EmptyLocked(changes);
 
-		BarrierDescription = description;
+		_barrierDescription = description;
 
 		CurrentRevision = Tracker.NextRevisionLocked();
 		_saved = null;
@@ -489,7 +516,7 @@ public sealed class UndoHistory
 	internal void ClearLocked(UndoChangeSet changes)
 	{
 		EmptyLocked(changes);
-		BarrierDescription = null;
+		_barrierDescription = null;
 	}
 
 	// Each handler is contained on its own, so one that throws neither reaches the caller whose change raised the event nor hides it from the next
@@ -549,7 +576,7 @@ public sealed class UndoHistory
 
 		foreach (UndoHistory history in newest.Histories)
 		{
-			history.BarrierDescription = description;
+			history._barrierDescription = description;
 			history.CanMerge = false;
 
 			changes.MarkChanged(history);

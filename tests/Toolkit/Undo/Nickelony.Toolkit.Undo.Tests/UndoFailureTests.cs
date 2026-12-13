@@ -282,6 +282,141 @@ public sealed class UndoFailureTests
 	}
 
 	[TestMethod]
+	public void BarrierDescription_OfANewHistory_IsNull()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		Assert.IsNull(history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public void BarrierDescription_AfterRecordBarrier_HoldsTheDescriptionAndALaterBarrierReplacesIt()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("a"));
+		history.RecordBarrier("permanent delete");
+
+		Assert.AreEqual("permanent delete", history.BarrierDescription);
+
+		history.RecordBarrier("overwrite");
+
+		Assert.AreEqual("overwrite", history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_AfterAFailedRun_NamesTheFailedRunOnEveryHistoryOfTheEntry()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			a.Record(new RecordingUndoEntry("child a"));
+			b.Record(new RecordingUndoEntry("child b") { UndoFailure = new IOException("disk") });
+		}
+
+		_ = await a.UndoAsync();
+
+		Assert.AreEqual("the failed undo of \"Step\"", a.BarrierDescription);
+		Assert.AreEqual("the failed undo of \"Step\"", b.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_AfterAFailedRedo_NamesTheRedo()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("move") { RedoFailure = new InvalidOperationException("No.") });
+
+		_ = await history.UndoAsync();
+		_ = await history.RedoAsync();
+
+		Assert.AreEqual("the failed redo of \"move\"", history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_AfterARefusal_StaysNull()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("move") { UndoFailure = new UndoRefusedException(UndoReadiness.Obsolete("Gone.")) });
+
+		_ = await history.UndoAsync();
+
+		Assert.IsNull(history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public void BarrierDescription_AfterDiscardNewest_HoldsTheDescriptionOnEveryHistoryOfTheEntry()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			a.Record(new RecordingUndoEntry("child a"));
+			b.Record(new RecordingUndoEntry("child b"));
+		}
+
+		a.DiscardNewest("an outside change");
+
+		Assert.AreEqual("an outside change", a.BarrierDescription);
+		Assert.AreEqual("an outside change", b.BarrierDescription);
+	}
+
+	[TestMethod]
+	public void BarrierDescription_AfterClear_ReturnsToNull()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.RecordBarrier("permanent delete");
+		history.Clear();
+
+		Assert.IsNull(history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public void BarrierDescription_AfterTrackerClear_ReturnsToNull()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		history.RecordBarrier("permanent delete");
+		tracker.Clear();
+
+		Assert.IsNull(history.BarrierDescription);
+	}
+
+	[TestMethod]
+	public void BarrierDescription_AfterALaterRecord_StaysAsItWas()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.RecordBarrier("permanent delete");
+		history.Record(new RecordingUndoEntry("later"));
+
+		Assert.AreEqual("permanent delete", history.BarrierDescription, "Only a barrier or a clear changes it.");
+	}
+
+	[TestMethod]
+	public void Changed_IsRaisedAfterTheBarrierDescriptionIsSetAndAfterItIsCleared()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		List<string?> seen = [];
+
+		history.Changed += (_, _) => seen.Add(history.BarrierDescription);
+
+		history.RecordBarrier("permanent delete");
+		history.Clear();
+
+		Assert.AreSequenceEqual(["permanent delete", null], seen);
+	}
+
+	[TestMethod]
 	public async Task RunCompleted_ReportsEveryResultIncludingARefusal()
 	{
 		UndoTracker tracker = new();

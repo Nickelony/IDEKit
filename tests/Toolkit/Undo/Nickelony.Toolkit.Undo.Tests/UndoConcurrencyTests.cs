@@ -180,6 +180,49 @@ public sealed class UndoConcurrencyTests
 	}
 
 	[TestMethod]
+	public async Task BarrierDescription_ReadFromAnotherThreadWhileARunHoldsTheHistory_ShowsTheBarrierOnlyAfterTheRunEnds()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		GatedUndoEntry gated = new("gated");
+
+		history.Record(new RecordingUndoEntry("older"));
+		history.Record(gated);
+
+		Task<UndoResult> run = history.UndoAsync().AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout);
+
+		history.RecordBarrier("a permanent delete");
+
+		Assert.IsNull(await Task.Run(() => history.BarrierDescription).WaitAsync(s_timeout), "The barrier waits for the run.");
+
+		gated.ReleaseUndo();
+		_ = await run.WaitAsync(s_timeout);
+
+		Assert.AreEqual("a permanent delete", await Task.Run(() => history.BarrierDescription).WaitAsync(s_timeout));
+	}
+
+	[TestMethod]
+	public void BarrierDescription_ReadInAChangedHandlerFromAnotherThread_DoesNotWaitForTheLockOfTheTracker()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		string? readFromAnotherThread = null;
+		bool completed = false;
+
+		history.Changed += (_, _) =>
+		{
+			Task<string?> read = Task.Run(() => history.BarrierDescription);
+
+			completed = read.Wait(s_timeout);
+			readFromAnotherThread = completed ? read.Result : null;
+		};
+
+		history.RecordBarrier("a permanent delete");
+
+		Assert.IsTrue(completed, "The event is raised outside the lock, so another thread can read.");
+		Assert.AreEqual("a permanent delete", readFromAnotherThread);
+	}
+
+	[TestMethod]
 	public async Task UndoAsync_OfAnEntryThatAwaitsOnAPoolThread_ContinuesAndCompletes()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");

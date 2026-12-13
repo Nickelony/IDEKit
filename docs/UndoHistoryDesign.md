@@ -383,6 +383,9 @@ never throws for it.
   empties both lists of the history it names. The description is what the host shows when the list ends there:
   `NothingToApply` carries "Nothing to undo after {description}". A barrier removes a spanning entry from
   every history it was on.
+- **`BarrierDescription` is public and read under the gate.** A host that shows why Undo is disabled needs the text
+  that a refused run carries in its message, without running anything. The getter locks like `CanUndo`, and every
+  change of it marks the history changed, so `Changed` is the refresh signal and the tracker gets no event of its own.
 - **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
   level that the history belongs to. It leaves the saved point where it was. `UndoTracker.Clear()` does it for
   every history.
