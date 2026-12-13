@@ -416,6 +416,10 @@ public sealed class MinimapSurfaceTests
 				Assert.AreEqual(0, surface.GetColumnLeft(0), situation);
 				Assert.IsLessThanOrEqualTo(surface.Width, end, situation);
 
+				// The edge is the floor of the column times the cell, not a rounded value, so a rounding edge fails here.
+				for (int column = 0; column <= 60; column++)
+					Assert.AreEqual((int)Math.Floor((column * scale * deviceScale) + 1e-6), surface.GetColumnLeft(column), $"{situation}: the edge of column {column}.");
+
 				uint[] expected = new uint[surface.Width];
 
 				for (int column = 0; column < 60; column++)
@@ -487,8 +491,11 @@ public sealed class MinimapSurfaceTests
 
 				RenderText(surface, string.Join('\n', Enumerable.Repeat("x", 12)), colors: null);
 
+				double slot = 2 * scale * deviceScale;
+
 				Assert.AreEqual(0, surface.GetRowTop(0), situation);
-				Assert.AreEqual((int)Math.Floor(12 * 2 * scale * deviceScale), surface.Height, $"{situation}: the bottom of the last line.");
+				Assert.AreEqual((int)Math.Floor(12 * slot), surface.GetRowTop(12), $"{situation}: the bottom of the last line.");
+				Assert.AreEqual((int)Math.Ceiling((12 * slot) - 1e-6), surface.Height, $"{situation}: the slots of the window, rounded up.");
 
 				for (int line = 0; line < 12; line++)
 				{
@@ -510,52 +517,89 @@ public sealed class MinimapSurfaceTests
 	}
 
 	[TestMethod]
-	public void GetWindowLineIndexAt_ForAPointInALine_FindsThatLineAtEveryScale()
+	public void GetLineIndexAt_ForAPointInALine_FindsThatLineOfTheDocumentAtEveryScale()
 	{
 		foreach (double scale in s_scales)
 		{
 			foreach (double deviceScale in s_deviceScales)
 			{
-				string situation = Describe(scale, deviceScale);
-				var options = new MinimapOptions { Scale = scale };
-				MinimapSurface surface = Create(40, options, deviceScale);
-
-				for (int line = 0; line < 40; line++)
+				foreach (int firstLine in new[] { 0, 7, 1001 })
 				{
-					int top = surface.GetRowTop(line);
-					int last = surface.GetRowTop(line + 1) - 1;
+					string situation = $"{Describe(scale, deviceScale)}, first line {firstLine}";
+					var options = new MinimapOptions { Scale = scale };
+					MinimapSurface surface = Create(40, options, deviceScale);
 
-					Assert.AreEqual(line, surface.GetWindowLineIndexAt(top / deviceScale), $"{situation}: the top of line {line}.");
-					Assert.AreEqual(line, surface.GetWindowLineIndexAt((top + 0.5) / deviceScale), $"{situation}: the middle of the first row of line {line}.");
-					Assert.AreEqual(line, surface.GetWindowLineIndexAt((last + 0.5) / deviceScale), $"{situation}: the last row of line {line}.");
-					Assert.AreEqual(line, surface.GetWindowLineIndexAt(line * options.LinePitch), $"{situation}: the position of line {line} that the options give.");
+					surface.ScrollTo(firstLine);
+
+					for (int line = 0; line < 40; line++)
+					{
+						int top = surface.GetRowTop(line);
+						int last = surface.GetRowTop(line + 1) - 1;
+
+						Assert.AreEqual(firstLine + line, surface.GetLineIndexAt(top / deviceScale), $"{situation}: the top of line {line}.");
+						Assert.AreEqual(firstLine + line, surface.GetLineIndexAt((top + 0.5) / deviceScale), $"{situation}: the middle of the first row of line {line}.");
+						Assert.AreEqual(firstLine + line, surface.GetLineIndexAt((last + 0.5) / deviceScale), $"{situation}: the last row of line {line}.");
+					}
 				}
 			}
 		}
 	}
 
 	[TestMethod]
-	public void GetWindowLineIndexAt_OutsideTheSurfaceOrWithoutLines_ClampsToTheEnds()
+	public void GetLineIndexAt_InAProportionalWindow_MapsARowThroughTheEdgesOfTheDocument()
 	{
-		MinimapSurface surface = Create(5);
+		// A slot is 2.5 rows at scale one on a device scale of one and a quarter. The expected edges are computed here from the document line, so
+		// a window that measures from its own top gives other lines.
+		var options = new MinimapOptions { Scale = 1.0 };
+		MinimapSurface surface = Create(20, options, deviceScale: 1.25);
 
-		Assert.AreEqual(0, surface.GetWindowLineIndexAt(-4.0));
-		Assert.AreEqual(0, surface.GetWindowLineIndexAt(double.NaN));
-		Assert.AreEqual(4, surface.GetWindowLineIndexAt(10.0));
-		Assert.AreEqual(4, surface.GetWindowLineIndexAt(1000.0));
-		Assert.AreEqual(0, Create(0).GetWindowLineIndexAt(3.0));
+		surface.ScrollTo(3);
+
+		for (int row = 0; row < surface.GetRowTop(20); row++)
+		{
+			double absoluteRow = row + Math.Floor(3 * 2.5);
+			int expected = 0;
+
+			while (Math.Floor((expected + 1) * 2.5) <= absoluteRow)
+				expected++;
+
+			Assert.AreEqual(expected, surface.GetLineIndexAt((row + 0.5) / 1.25), $"The middle of row {row}.");
+		}
 	}
 
 	[TestMethod]
-	public void GetWindowLineIndexAt_UnderAStretch_MapsASlotToItsLine()
+	public void GetLineIndexAt_UnderFillAndFit_MapsASlotToTheFirstLineOfItsGroup()
 	{
-		MinimapSurface surface = Create(4);
+		MinimapSurface fill = Create(4);
 
-		surface.SetLayout(lineStep: 1, lineStretch: 3);
+		fill.SetLayout(lineStep: 1, lineStretch: 3);
 
-		Assert.AreEqual(0, surface.GetWindowLineIndexAt(5.0), "The empty rest of a slot belongs to its line.");
-		Assert.AreEqual(1, surface.GetWindowLineIndexAt(6.0));
-		Assert.AreEqual(3, surface.GetWindowLineIndexAt(23.0));
+		Assert.AreEqual(0, fill.GetLineIndexAt(5.0), "The empty rest of a slot belongs to its line.");
+		Assert.AreEqual(1, fill.GetLineIndexAt(6.0));
+		Assert.AreEqual(3, fill.GetLineIndexAt(23.0));
+
+		MinimapSurface fit = Create(5);
+
+		fit.SetLayout(lineStep: 4, lineStretch: 1);
+
+		Assert.AreEqual(0, fit.GetLineIndexAt(1.0), "The first window line shows the first line of its group.");
+		Assert.AreEqual(4, fit.GetLineIndexAt(2.0));
+		Assert.AreEqual(8, fit.GetLineIndexAt(5.0));
+		Assert.AreEqual(16, fit.GetLineIndexAt(500.0), "A point below the surface is on the first line of the last group.");
+	}
+
+	[TestMethod]
+	public void GetLineIndexAt_OutsideTheSurfaceOrWithoutLines_ClampsToTheEndsOfTheWindow()
+	{
+		MinimapSurface surface = Create(5);
+
+		surface.ScrollTo(7);
+
+		Assert.AreEqual(7, surface.GetLineIndexAt(-4.0));
+		Assert.AreEqual(7, surface.GetLineIndexAt(double.NaN));
+		Assert.AreEqual(11, surface.GetLineIndexAt(10.0));
+		Assert.AreEqual(11, surface.GetLineIndexAt(1000.0));
+		Assert.AreEqual(0, Create(0).GetLineIndexAt(3.0));
 	}
 
 	[TestMethod]
@@ -605,6 +649,81 @@ public sealed class MinimapSurfaceTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => surface.SetDeviceScale(-1.0));
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => surface.SetDeviceScale(double.NaN));
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => surface.SetDeviceScale(double.PositiveInfinity));
+	}
+
+	[TestMethod]
+	public void Render_AtADeviceScaleBelowOne_LeavesNoStaleRowAfterAnEdit()
+	{
+		foreach (double scale in new[] { 0.5, 1.0 })
+		{
+			foreach (bool characters in new[] { false, true })
+			{
+				var options = new MinimapOptions { Scale = scale, MaxColumns = 40, RenderCharacters = characters };
+				string[] lines = [.. Enumerable.Range(0, 14).Select(index => new string('x', 3 + ((index * 7) % 11)))];
+
+				MinimapSurface surface = Create(14, options, deviceScale: 0.75);
+
+				surface.Render(14, index => lines[index], colors: null);
+
+				// A line is never shorter than one pixel row, so at 0.75 no two lines share a row, and a long line that replaces a short one
+				// next to a short one cannot spill onto the row of its neighbor.
+				for (int edited = 0; edited < 14; edited++)
+				{
+					lines[edited] = new string('y', 30);
+
+					surface.InvalidateLines(edited, edited);
+					surface.Render(14, index => lines[index], colors: null);
+
+					MinimapSurface fresh = Create(14, options, deviceScale: 0.75);
+
+					fresh.Render(14, index => lines[index], colors: null);
+
+					Assert.AreEqual(fresh.Height, surface.Height);
+					Assert.AreSequenceEqual(Rows(fresh, 0, fresh.Height), Rows(surface, 0, surface.Height), $"Scale {scale}, characters {characters}, edited line {edited}.");
+				}
+
+				for (int line = 0; line < 14; line++)
+					Assert.IsGreaterThan(0, surface.GetRowTop(line + 1) - surface.GetRowTop(line), $"Scale {scale}: line {line} has a row of its own.");
+			}
+		}
+	}
+
+	[TestMethod]
+	public void Render_WithCharactersAtAFractionalCell_PaintsEachCellFromTheTableOfItsOwnSize()
+	{
+		// A cell is 1.5625 pixels wide and a line 3.125 tall, so a cell is one of two widths and a line one of two heights, and the surface keeps
+		// the table of each of the four sizes.
+		var options = new MinimapOptions { Scale = 1.25, MaxColumns = 24, RenderCharacters = true };
+		MinimapSurface surface = Create(9, options, deviceScale: 1.25);
+		string[] lines = [.. Enumerable.Range(0, 9).Select(line => string.Concat(Enumerable.Range(0, 24).Select(column => "x#%@i&Wm"[(column + line) % 8])))];
+
+		surface.Render(9, index => lines[index], colors: null);
+
+		var sizes = new HashSet<(int, int)>();
+
+		for (int line = 0; line < 9; line++)
+		{
+			int top = surface.GetRowTop(line);
+			int rows = surface.GetRowTop(line + 1) - top;
+
+			for (int column = 0; column < 24; column++)
+			{
+				int left = surface.GetColumnLeft(column);
+				int width = surface.GetColumnLeft(column + 1) - left;
+				byte[] table = MinimapGlyphCache.BuildTable(width, rows);
+				int shape = MinimapGlyphCache.GetShapeIndex(lines[line][column]);
+
+				sizes.Add((width, rows));
+
+				for (int row = 0; row < rows; row++)
+				{
+					for (int x = 0; x < width; x++)
+						Assert.AreEqual(Tinted(table[(((shape * rows) + row) * width) + x]), Pixel(surface, left + x, top + row), $"Line {line}, column {column}, pixel {x}, row {row}.");
+				}
+			}
+		}
+
+		Assert.HasCount(4, sizes, "Two widths and two heights give four sizes of cell, which the surface tells apart.");
 	}
 
 	[TestMethod]
@@ -671,18 +790,190 @@ public sealed class MinimapSurfaceTests
 	}
 
 	[TestMethod]
-	public void ScrollTo_ByOneLineAtAFractionalPitch_PaintsTheLinesWhoseHeightChangesAndKeepsTheRest()
+	[DataRow(1.0, 1.0, 1)]
+	[DataRow(1.0, 1.0, 3)]
+	[DataRow(1.0, 1.25, 1)]
+	[DataRow(1.0, 1.25, 3)]
+	[DataRow(1.0, 1.25, -1)]
+	[DataRow(1.0, 1.25, -3)]
+	[DataRow(1.25, 1.25, 1)]
+	[DataRow(1.25, 1.25, 3)]
+	public void ScrollTo_ByFewLines_PaintsOnlyTheNewLinesAndKeepsThePixelHeightOfTheKeptOnes(double scale, double deviceScale, int lines)
 	{
-		var options = new MinimapOptions { Scale = 1.25, MaxColumns = 10 };
-		MinimapSurface surface = Create(20, options, deviceScale: 1.25);
+		var options = new MinimapOptions { Scale = scale, MaxColumns = 10 };
+		MinimapSurface surface = Create(20, options, deviceScale);
 		string text = string.Join('\n', Enumerable.Repeat("abc", 80));
 
+		surface.ScrollTo(30);
 		RenderText(surface, text, colors: null);
+
+		int height = surface.Height;
+		int painted = surface.PaintedLineCount;
+		int[] heightsBefore = [.. Enumerable.Range(0, 20).Select(line => surface.GetRowTop(line + 1) - surface.GetRowTop(line))];
+
+		surface.ScrollTo(30 + lines);
+		RenderText(surface, text, colors: null);
+
+		Assert.AreEqual(height, surface.Height, "The surface keeps its height wherever the window stands.");
+		Assert.AreEqual(painted + Math.Abs(lines), surface.PaintedLineCount, "Only the lines that come in paint, at a fractional pitch too.");
+
+		for (int line = 0; line < 20; line++)
+		{
+			int documentLine = 30 + lines + line;
+
+			if (documentLine < 30 || documentLine >= 50)
+				continue;
+
+			Assert.AreEqual(heightsBefore[documentLine - 30], surface.GetRowTop(line + 1) - surface.GetRowTop(line), $"Document line {documentLine} keeps its height.");
+		}
+	}
+
+	[TestMethod]
+	public void ScrollTo_AtAFractionalPitch_PutsEveryLineAtItsEdgeInTheDocument()
+	{
+		// Slots of 2.5 rows: the top of line j is floor(j * 2.5), measured from the top of the first line of the window.
+		var options = new MinimapOptions { Scale = 1.0 };
+		MinimapSurface surface = Create(10, options, deviceScale: 1.25);
+
+		foreach (int firstLine in new[] { 0, 1, 2, 5, 1001 })
+		{
+			surface.ScrollTo(firstLine);
+
+			for (int line = 0; line <= 10; line++)
+			{
+				int expected = (int)Math.Floor((firstLine + line) * 2.5) - (int)Math.Floor(firstLine * 2.5);
+
+				Assert.AreEqual(expected, surface.GetRowTop(line), $"First line {firstLine}, window line {line}.");
+			}
+
+			Assert.AreEqual(25, surface.Height, "Ten slots of 2.5 rows are a whole number of rows, so no first line pushes the bottom edge past them.");
+		}
+	}
+
+	[TestMethod]
+	public void Height_AtAnyFirstLine_HoldsTheBottomEdgeOfTheWindowAndNeverMoves()
+	{
+		foreach (double scale in s_scales)
+		{
+			foreach (double deviceScale in s_deviceScales)
+			{
+				foreach (int lines in new[] { 1, 7, 11, 40 })
+				{
+					MinimapSurface surface = Create(lines, new MinimapOptions { Scale = scale }, deviceScale);
+					int height = surface.Height;
+
+					for (int firstLine = 0; firstLine < 60; firstLine++)
+					{
+						surface.ScrollTo(firstLine);
+
+						Assert.AreEqual(height, surface.Height, $"{Describe(scale, deviceScale)}, {lines} lines, first line {firstLine}.");
+						Assert.IsLessThanOrEqualTo(height, surface.GetRowTop(lines), $"{Describe(scale, deviceScale)}, {lines} lines, first line {firstLine}: the bottom edge.");
+					}
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	[DataRow(0.5, 1.1, 50, 55)]
+	[DataRow(0.5, 1.1, 110, 121)]
+	[DataRow(1.1, 1.0, 5, 11)]
+	[DataRow(1.0, 1.25, 11, 28)]
+	public void Height_WhenTheSlotsAddUpToAWholeNumberInExactArithmetic_HasNoSpareRow(double scale, double deviceScale, int lines, int expected)
+	{
+		// The product of the slot and the lines comes out a hair above the whole number in doubles for the first rows, and the edges ignore
+		// that hair, so the height must too, or the bitmap is a row taller than the ruler.
+		MinimapSurface surface = Create(lines, new MinimapOptions { Scale = scale }, deviceScale);
+
+		Assert.AreEqual(expected, surface.Height);
+
+		for (int firstLine = 0; firstLine < 40; firstLine++)
+		{
+			surface.ScrollTo(firstLine);
+
+			Assert.IsLessThanOrEqualTo(surface.Height, surface.GetRowTop(lines), $"First line {firstLine}: the bottom edge.");
+		}
+	}
+
+	[TestMethod]
+	public void GetLineIndexAt_UnderAFillStretchAtAFractionalDeviceScale_MapsEveryRowThroughTheEdgesOfTheDocument()
+	{
+		// A slot is three lines of 2.5 rows, 7.5 rows, and the edges of the slots in the document are floor(j * 7.5).
+		foreach (int firstLine in new[] { 0, 1, 2, 5 })
+		{
+			MinimapSurface surface = Create(4, deviceScale: 1.25);
+
+			surface.SetLayout(lineStep: 1, lineStretch: 3);
+			surface.ScrollTo(firstLine);
+
+			Assert.AreEqual(30, surface.Height);
+
+			for (int row = 0; row < surface.Height; row++)
+			{
+				double absoluteRow = row + Math.Floor(firstLine * 7.5);
+				int expected = 0;
+
+				while (Math.Floor((expected + 1) * 7.5) <= absoluteRow)
+					expected++;
+
+				Assert.AreEqual(expected, surface.GetLineIndexAt((row + 0.5) / 1.25), $"First line {firstLine}, row {row}.");
+			}
+		}
+	}
+
+	[TestMethod]
+	public void ScrollTo_AtAFractionalPitch_LeavesTheRowBelowTheLastLineEmpty()
+	{
+		// A bar paints every row of its line in characters mode, the last row of a three row line included.
+		var options = new MinimapOptions { Scale = 1.0, MaxColumns = 10, RenderCharacters = true };
+		MinimapSurface surface = Create(11, options, deviceScale: 1.25);
+		string text = string.Join('\n', Enumerable.Repeat("||||||||", 40));
+
+		// Eleven slots of 2.5 rows are 27.5 rows: first line 1 puts the bottom edge of the window at row 28, the spare row, and first line 2 at row 27.
 		surface.ScrollTo(1);
 		RenderText(surface, text, colors: null);
 
-		Assert.IsGreaterThan(20, surface.PaintedLineCount, "The new line paints.");
-		Assert.IsLessThan(40, surface.PaintedLineCount, "A line that keeps its height keeps its rows, so the window does not paint twice.");
+		Assert.AreEqual(28, surface.GetRowTop(11));
+
+		surface.ScrollTo(2);
+		RenderText(surface, text, colors: null);
+
+		int bottom = surface.GetRowTop(11);
+
+		Assert.AreEqual(27, bottom);
+		Assert.AreEqual(28, surface.Height);
+
+		for (int row = bottom; row < surface.Height; row++)
+		{
+			for (int column = 0; column < surface.Width; column++)
+				Assert.AreEqual(0u, Pixel(surface, column, row), $"Row {row}, column {column}.");
+		}
+	}
+
+	[TestMethod]
+	[DataRow(1.0)]
+	[DataRow(1.25)]
+	public void ScrollTo_AfterEveryStepOfAWalk_GivesTheRowsOfASurfaceThatPaintedAtThatLine(double scale)
+	{
+		string text = string.Join('\n', Enumerable.Range(0, 60).Select(index => new string('a', 2 + (index % 9)) + " x"));
+		var options = new MinimapOptions { Scale = scale, MaxColumns = 20 };
+		MinimapSurface walked = Create(12, options, deviceScale: 1.25);
+
+		walked.ScrollTo(15);
+		RenderText(walked, text, colors: null);
+
+		foreach (int step in new[] { 1, 1, 3, 3, -1, 2, -3, -3, 1, 5, -2, -7, 1 })
+		{
+			walked.ScrollTo(walked.FirstLineIndex + step);
+			RenderText(walked, text, colors: null);
+
+			MinimapSurface fresh = Create(12, options, deviceScale: 1.25);
+
+			fresh.ScrollTo(walked.FirstLineIndex);
+			RenderText(fresh, text, colors: null);
+
+			Assert.AreSequenceEqual(Rows(fresh, 0, fresh.Height), Rows(walked, 0, walked.Height), $"At line {walked.FirstLineIndex}.");
+		}
 	}
 
 	[TestMethod]

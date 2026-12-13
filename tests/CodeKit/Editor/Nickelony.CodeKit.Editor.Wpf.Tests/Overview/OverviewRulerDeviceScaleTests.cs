@@ -125,6 +125,61 @@ public sealed class OverviewRulerDeviceScaleTests
 	}
 
 	[TestMethod]
+	public void BuildFrame_AtADeviceScaleBelowOne_PlansWithTheRowsThatTheSurfacePaints()
+	{
+		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor(string.Join("\r\n", Enumerable.Range(1, 500).Select(line => $"line {line}")));
+		using HostWindow _ = hostWindow;
+
+		var textView = editor.TextArea.TextView;
+
+		editor.UpdateLayout();
+		textView.EnsureVisualLines();
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+		editor.ScrollToVerticalOffset(textView.DocumentHeight / 2.0);
+		editor.UpdateLayout();
+		textView.EnsureVisualLines();
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+
+		// Scale 0.5 is a line of one device-independent pixel, which is three quarters of a device pixel at 0.75, so the surface paints a line as one
+		// pixel row and a window line takes 4/3 device-independent pixels.
+		var ruler = new OverviewRuler(editor) { IsMinimapShown = true, MinimapOptions = new MinimapOptions { Scale = 0.5, MaxColumns = 40 } };
+
+		VisualTreeHelper.SetRootDpi(ruler, new DpiScale(0.75, 0.75));
+
+		var frame = ruler.BuildFrame(RulerHeight);
+		MinimapSurface surface = ruler.Surface;
+
+		Assert.AreEqual(0.75, surface.DeviceScale);
+		Assert.AreEqual((int)Math.Round(RulerHeight * 0.75), surface.Height, "The surface is as tall as the ruler, not a third taller.");
+		Assert.AreEqual((int)Math.Round(RulerHeight * 0.75), surface.WindowLineCount, "A line is one device pixel row.");
+		Assert.IsGreaterThan(0, surface.FirstLineIndex, "The window has scrolled with the editor.");
+
+		// The slider sits on the painted rows of the first visible line.
+		int firstIndex = textView.GetDocumentLineByVisualTop(textView.ScrollOffset.Y)!.LineNumber - 1;
+
+		// A line is one pixel row, so the row of a window line is its index.
+		Assert.AreEqual(firstIndex - surface.FirstLineIndex, frame.MinimapSlider.Top * 0.75, 0.01, "The slider follows the painted rows.");
+
+		// A press on the painted row of a line above the slider reveals that line.
+		int pressedLine = surface.FirstLineIndex + 2;
+		double y = 2.5 / 0.75;
+
+		Assert.AreEqual(pressedLine, surface.GetLineIndexAt(y));
+		Assert.IsLessThan(frame.MinimapSlider.Top, y, "The press is outside the slider.");
+
+		double viewport = textView.ActualHeight;
+		double expected = Math.Clamp(textView.GetVisualTopByDocumentLine(pressedLine + 1) - (viewport / 2.0), 0.0, textView.DocumentHeight - viewport);
+
+		ruler.ScrollToPoint(x: 10.0, y, height: RulerHeight, isStart: true);
+		ruler.EndDrag();
+		editor.UpdateLayout();
+		textView.EnsureVisualLines();
+		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
+
+		Assert.AreEqual(expected, textView.ScrollOffset.Y, 1.0);
+	}
+
+	[TestMethod]
 	public void Render_AfterTheDpiOfTheWindowChanges_PaintsTheMinimapAgainAtTheNewScale()
 	{
 		(OverviewRuler ruler, TextEditor editor) = CreateRuler(new MinimapOptions { Scale = 1.25, MaxColumns = 40 });

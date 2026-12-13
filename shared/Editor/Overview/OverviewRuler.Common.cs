@@ -835,7 +835,9 @@ public partial class OverviewRuler
 	/// <summary>Returns the geometry of the minimap for a ruler height and a document, which the size mode of its options decides.</summary>
 	private MinimapRowPlan GetMinimapRowPlan(double height, int lineCount)
 	{
-		double pitch = _minimapOptions.LinePitch;
+		// The surface never makes a line shorter than one device pixel, so the plan measures with that pitch too, and the lines that fit, the slider
+		// and the press all agree with the rows that the surface paints at a device scale below one.
+		double pitch = Math.Max(_minimapOptions.LinePitch, 1.0 / DeviceScale);
 
 		// A whole number of lines fits the height, and a quotient that falls a hair under it still counts.
 		int fitting = Math.Max(0, (int)((height / pitch) + FitTolerance));
@@ -1122,7 +1124,7 @@ public partial class OverviewRuler
 			return Math.Clamp((y - _dragGrabOffset.Value) / travel, 0.0, 1.0) * scrollRange;
 		}
 
-		int lineIndex = Math.Clamp(_surface.FirstLineIndex + (_surface.GetWindowLineIndexAt(y) * _surface.LineStep), 0, document.LineCount - 1);
+		int lineIndex = Math.Clamp(_surface.GetLineIndexAt(y), 0, document.LineCount - 1);
 
 		// A press that only reveals a line starts no drag; a document that fits the minimap has nothing to drag.
 		_isRevealOnly = _minimapOptions.Size is MinimapSizeMode.Proportional;

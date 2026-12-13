@@ -16,9 +16,17 @@ namespace Nickelony.CodeKit.Editor.Overview;
 /// The pixels are device pixels. A cell is <see cref="MinimapOptions.Scale"/> device-independent pixels wide and a line
 /// is <see cref="MinimapOptions.LinePitch"/> tall, times the <see cref="DeviceScale"/> that the binding reads from its
 /// element, so the bitmap shows at its size in device-independent pixels with one pixel of it for each device pixel.
-/// The edge of a column or of a line is the floor of its index times that size in device pixels, so fractional cells
+/// The edge of a column is the floor of its index times that size in device pixels, so fractional cells
 /// tile with no gap and no overlap, except that a cell narrower than one pixel takes the pixel that it starts in and
 /// shares it with the next one.
+/// </para>
+/// <para>
+/// The edge of a line is measured from the document line, not from the top of the window: the top of the window line
+/// <c>k</c> is the floor of <c>(FirstLineIndex + k)</c> times the slot height in device pixels, less the same for
+/// <see cref="FirstLineIndex"/>. A line therefore keeps its height in pixel rows wherever the window stands, a scroll
+/// is one block copy of the kept rows plus the paint of the new lines, and the height of the surface does not depend
+/// on the first line. A line is never shorter than one device pixel, so a device scale below one still gives every
+/// line a row of its own.
 /// </para>
 /// <para>
 /// A character paints as a block as wide as its cell and one device pixel shorter than its line, or, with
@@ -38,11 +46,15 @@ public sealed class MinimapSurface
 	// lands on its pixel, in the edges of a column or a line and in the line that a point maps to alike.
 	private const double EdgeTolerance = 1e-6;
 
+	// Two widths of cell by two heights of cell.
+	private const int GlyphTableSlots = 4;
+
 	private readonly MinimapOptions _options;
 
-	// The resampled shapes for each size of cell in pixels, which a change of the device scale discards. A scale of the minimap and a device scale give
-	// at most two widths and two heights of cell, so the table of a size is built once and not for each character.
-	private readonly Dictionary<(int Width, int Height), byte[]> _glyphTables = [];
+	// The resampled shapes for each size of cell in pixels, which a change of the device scale discards. The edges are floors, so a cell is one of two
+	// widths, the whole part of its size and one more, and one of two heights alike: the tables of those at most four sizes sit in an array that the
+	// offsets of the width and the height index, and a character costs no lookup in a dictionary.
+	private readonly byte[]?[] _glyphTables = new byte[]?[GlyphTableSlots];
 
 	private uint[] _pixels = [];
 	private bool[] _dirtyLines = [];
@@ -59,8 +71,8 @@ public sealed class MinimapSurface
 
 	private int _width;
 
-	private (int Width, int Height) _lastTableSize;
-	private byte[] _lastTable = [];
+	private int _glyphBaseWidth = 1;
+	private int _glyphBaseRows = 1;
 
 	/// <param name="options">The scale and the cost bounds of the minimap.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
@@ -79,8 +91,18 @@ public sealed class MinimapSurface
 	/// </summary>
 	public int Width => _width;
 
-	/// <summary>The height of the surface in pixels, which is the bottom edge of the last line of the window.</summary>
-	public int Height => GetRowTop(WindowLineCount);
+	/// <summary>
+	/// The height of the surface in pixels, which is zero for a window with no line and otherwise the number of window
+	/// lines times the height of a slot in device pixels, rounded up; a product a hair above a whole number counts as that
+	/// number, as it does in the edges of the lines.
+	/// </summary>
+	/// <remarks>
+	/// The height does not depend on <see cref="FirstLineIndex"/>, so a scroll never reallocates the pixels or the bitmap
+	/// of a binding. The bottom edge of the last line is the floor of that product or one row more, according to the
+	/// first line, so a window whose slots add up to a fractional number of rows keeps a spare row for the first lines
+	/// that need it, and the row stays empty for the others.
+	/// </remarks>
+	public int Height => WindowLineCount == 0 ? 0 : (int)Math.Ceiling((WindowLineCount * SlotPixels) - EdgeTolerance);
 
 	/// <summary>
 	/// The number of device pixels of the element that shows the surface for each device-independent pixel; defaults to
@@ -109,7 +131,8 @@ public sealed class MinimapSurface
 	/// </exception>
 	/// <remarks>
 	/// A change marks every line, because the pixels and the rows move, and discards the resampled shapes of the old
-	/// scale. The same value changes nothing.
+	/// scale. The same value changes nothing. A device scale below one is valid, and a line is then still one pixel row
+	/// tall at the least, so a line is never left with no row of its own and a repaint of one line leaves no stale row.
 	/// </remarks>
 	public void SetDeviceScale(double deviceScale)
 	{
@@ -122,6 +145,7 @@ public sealed class MinimapSurface
 		_deviceScale = deviceScale;
 
 		UpdateGeometry();
+		ClearPixels();
 		InvalidateAll();
 
 		_dirtyFirstRow = 0;
@@ -149,6 +173,7 @@ public sealed class MinimapSurface
 		_lineStep = lineStep;
 		_lineStretch = lineStretch;
 
+		ClearPixels();
 		InvalidateAll();
 
 		_dirtyFirstRow = 0;
@@ -161,40 +186,42 @@ public sealed class MinimapSurface
 	/// <summary>The zero-based index of the first line of the window.</summary>
 	public int FirstLineIndex { get; private set; }
 
-	/// <summary>Returns the line of the window whose slot holds a point, so that a click finds its line.</summary>
+	/// <summary>Returns the line of the document whose slot holds a point, so that a click finds its line.</summary>
 	/// <param name="y">
 	/// The distance from the top of the surface in device-independent pixels. A point above the surface is on the
-	/// first line and a point below it is on the last.
+	/// first line of the window and a point below it is on the last.
 	/// </param>
 	/// <returns>
-	/// The zero-based index of the window line, which shows the line <see cref="FirstLineIndex"/> plus the index times
-	/// <see cref="LineStep"/>; zero when the window holds no line.
+	/// The zero-based index of the line of the document that the window line under the point shows, which is
+	/// <see cref="FirstLineIndex"/> plus the index of the window line times <see cref="LineStep"/>, and
+	/// <see cref="FirstLineIndex"/> when the window holds no line. The index may lie past the last line of a short
+	/// document, so the caller clamps it to the number of lines of the document.
 	/// </returns>
 	/// <remarks>
 	/// The point maps through the pixel rows that the surface paints, not through the ideal height of a line, so the
 	/// top of a painted line maps to that line at any device scale.
 	/// </remarks>
-	public int GetWindowLineIndexAt(double y)
+	public int GetLineIndexAt(double y)
 	{
 		if (WindowLineCount == 0 || !(y > 0.0))
-			return 0;
+			return FirstLineIndex;
 
 		double row = (y * _deviceScale) + EdgeTolerance;
 
 		if (row >= Height)
-			return WindowLineCount - 1;
+			return FirstLineIndex + ((WindowLineCount - 1) * _lineStep);
 
 		int pixelRow = (int)row;
-		int index = Math.Clamp((int)(row / (_linePixels * _lineStretch)), 0, WindowLineCount - 1);
+		int index = Math.Clamp((int)(row / SlotPixels), 0, WindowLineCount - 1);
 
-		// The estimate is within one line of the answer, because the edges are floors of multiples of the slot size.
+		// The estimate is within a line or two of the answer, because the edges are floors of multiples of the slot size.
 		while (index > 0 && GetRowTop(index) > pixelRow)
 			index--;
 
 		while (index < WindowLineCount - 1 && GetRowTop(index + 1) <= pixelRow)
 			index++;
 
-		return index;
+		return FirstLineIndex + (index * _lineStep);
 	}
 
 	/// <summary>Copies rows of the surface into a buffer, which a binding writes into its bitmap.</summary>
@@ -251,9 +278,10 @@ public sealed class MinimapSurface
 	/// <summary>Returns the first pixel row of the slot of a window line.</summary>
 	/// <param name="windowLineIndex">The zero-based window line, from zero to <see cref="WindowLineCount"/>.</param>
 	/// <returns>
-	/// The floor of the slot index times the slot height in device pixels; a slot ends where the next begins.
+	/// The floor of the slot index of the line in the document times the slot height in device pixels, less the same
+	/// for the first line of the window; a slot ends where the next begins.
 	/// </returns>
-	internal int GetRowTop(int windowLineIndex) => Floor(windowLineIndex * (double)_lineStretch * _linePixels);
+	internal int GetRowTop(int windowLineIndex) => GetRowTop(FirstLineIndex, windowLineIndex);
 
 	/// <summary>Sets how many lines the window holds, and marks every line of the new window.</summary>
 	/// <param name="windowLineCount">The number of lines, at least zero.</param>
@@ -278,9 +306,9 @@ public sealed class MinimapSurface
 	/// <param name="firstLineIndex">The zero-based index of the first line of the window.</param>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="firstLineIndex"/> is negative.</exception>
 	/// <remarks>
-	/// A kept line moves with its rows when its slot and its line have the same height at the new place, which is every
-	/// line when a slot is a whole number of pixels. A fractional slot gives some lines a pixel more or less at the new
-	/// place, and the surface paints those again.
+	/// A scroll copies the rows of the kept lines in one block and paints only the lines that come in, at any scale
+	/// and device scale, because a line keeps its height wherever the window stands. A window that stands for several
+	/// lines in each of its lines paints every line again.
 	/// </remarks>
 	public void ScrollTo(int firstLineIndex)
 	{
@@ -291,35 +319,24 @@ public sealed class MinimapSurface
 		if (delta == 0)
 			return;
 
-		FirstLineIndex = firstLineIndex;
+		int oldFirstLineIndex = FirstLineIndex;
 
-		// A window that stands for several lines in each of its lines moves by whole groups, so its rows are painted again.
-		if (_lineStep != 1 || Math.Abs(delta) >= WindowLineCount)
-		{
-			InvalidateAll();
-			return;
-		}
+		FirstLineIndex = firstLineIndex;
 
 		EnsurePixels();
 
-		int shiftedLines = WindowLineCount - Math.Abs(delta);
+		// A window that stands for several lines in each of its lines moves by whole groups, so its rows are painted again.
+		if (_lineStep != 1 || Math.Abs(delta) >= WindowLineCount)
+			InvalidateAll();
+		else
+			ScrollWindow(oldFirstLineIndex, delta);
 
-		Array.Copy(
-			sourceArray: _dirtyLines,
-			sourceIndex: Math.Max(delta, 0),
-			destinationArray: _dirtyLines,
-			destinationIndex: Math.Max(-delta, 0),
-			length: shiftedLines
-		);
+		// The rows below the last slot may hold the rows of a line of the old window, and the kept rows moved on screen too, so the bitmap copy
+		// covers the whole window.
+		int bottom = GetRowTop(WindowLineCount);
 
-		MoveKeptLines(delta, shiftedLines);
+		Array.Clear(_pixels, bottom * Width, (Height - bottom) * Width);
 
-		int firstNewWindowLineIndex = delta > 0 ? WindowLineCount - delta : 0;
-
-		for (int windowLineIndex = firstNewWindowLineIndex; windowLineIndex < firstNewWindowLineIndex + Math.Abs(delta); windowLineIndex++)
-			MarkDirty(windowLineIndex);
-
-		// The kept rows moved on screen too, so the bitmap copy covers the whole window.
 		_dirtyFirstRow = 0;
 		_dirtyLastRow = Height - 1;
 	}
@@ -402,25 +419,33 @@ public sealed class MinimapSurface
 
 	private static uint ToPixel(ArgbColor color) => ((uint)color.A << 24) | ((uint)color.R << 16) | ((uint)color.G << 8) | color.B;
 
+	// The height of a slot in device pixels, which a line never undercuts: a line one pixel tall at the least keeps a slot at one pixel row or more,
+	// so a window line owns a row of its own at a device scale below one too.
+	private double SlotPixels => _lineStretch * _linePixels;
+
 	// The sizes in device pixels follow the options and the device scale, which a change of the scale marks every line for.
 	private void UpdateGeometry()
 	{
 		_cellPixels = _options.Scale * _deviceScale;
-		_linePixels = _options.LinePitch * _deviceScale;
+		_linePixels = Math.Max(1.0, _options.LinePitch * _deviceScale);
 		_width = Math.Max(1, (int)Math.Round(_options.Width * _deviceScale, MidpointRounding.AwayFromZero));
 
-		_glyphTables.Clear();
+		_glyphBaseWidth = Math.Max(1, (int)Math.Floor(_cellPixels));
+		_glyphBaseRows = Math.Max(1, (int)Math.Floor(_linePixels));
 
-		_lastTableSize = default;
-		_lastTable = [];
+		Array.Clear(_glyphTables);
 	}
+
+	// The first pixel row of a window line when the window starts at a line: the edge of the slot in the document, less the edge of the first line,
+	// so that a line has the same rows wherever the window stands.
+	private int GetRowTop(int firstLineIndex, int windowLineIndex) => Floor((firstLineIndex + windowLineIndex) * SlotPixels) - Floor(firstLineIndex * SlotPixels);
 
 	// The rows that the line of a slot paints, which a stretch leaves the rest of the slot below.
 	private int GetLineRows(int windowLineIndex)
 	{
-		int bottom = Floor(((windowLineIndex * (double)_lineStretch) + 1.0) * _linePixels);
+		double slotTop = (FirstLineIndex + windowLineIndex) * SlotPixels;
 
-		return Math.Max(1, bottom - GetRowTop(windowLineIndex));
+		return Math.Max(1, Floor(slotTop + _linePixels) - Floor(slotTop));
 	}
 
 	private void MarkDirty(int windowLineIndex)
@@ -431,38 +456,40 @@ public sealed class MinimapSurface
 		_dirtyLastRow = Math.Max(_dirtyLastRow, GetRowTop(windowLineIndex + 1) - 1);
 	}
 
-	// A scroll down moves the kept rows up and a scroll up moves them down. A line moves with its rows when its slot and its line have the same height at
-	// the new place, and the rows of the others are painted again. The loop runs in the direction of the move, so a copy never overwrites rows that a
-	// later one reads: the old slot of a line lies at or beyond the new slots of the lines before it.
-	private void MoveKeptLines(int delta, int keptLines)
+	private void ClearPixels() => Array.Clear(_pixels);
+
+	// A scroll down moves the kept rows up and a scroll up moves them down, by the same number of rows for every kept line, because the rows of a
+	// line are the same in both windows: the lines that stay are one block of rows, whose bounds are the edges of its first and its last slot.
+	// The lines that come in are marked, and Array.Copy handles the overlap of the two blocks.
+	private void ScrollWindow(int oldFirstLineIndex, int delta)
 	{
-		int width = Width;
+		int keptLines = WindowLineCount - Math.Abs(delta);
+		int oldFirstKept = Math.Max(delta, 0);
+		int newFirstKept = Math.Max(-delta, 0);
 
-		for (int step = 0; step < keptLines; step++)
-		{
-			int newIndex = delta > 0 ? step : WindowLineCount - 1 - step;
-			int oldIndex = newIndex + delta;
+		Array.Copy(
+			sourceArray: _dirtyLines,
+			sourceIndex: oldFirstKept,
+			destinationArray: _dirtyLines,
+			destinationIndex: newFirstKept,
+			length: keptLines
+		);
 
-			int newTop = GetRowTop(newIndex);
-			int oldTop = GetRowTop(oldIndex);
+		int oldTop = GetRowTop(oldFirstLineIndex, oldFirstKept);
+		int oldBottom = GetRowTop(oldFirstLineIndex, oldFirstKept + keptLines);
 
-			int slotRows = GetRowTop(newIndex + 1) - newTop;
+		Array.Copy(
+			sourceArray: _pixels,
+			sourceIndex: oldTop * Width,
+			destinationArray: _pixels,
+			destinationIndex: GetRowTop(newFirstKept) * Width,
+			length: (oldBottom - oldTop) * Width
+		);
 
-			if (slotRows == GetRowTop(oldIndex + 1) - oldTop && GetLineRows(newIndex) == GetLineRows(oldIndex))
-			{
-				Array.Copy(
-					sourceArray: _pixels,
-					sourceIndex: oldTop * width,
-					destinationArray: _pixels,
-					destinationIndex: newTop * width,
-					length: slotRows * width
-				);
-			}
-			else
-			{
-				MarkDirty(newIndex);
-			}
-		}
+		int firstNewWindowLineIndex = delta > 0 ? keptLines : 0;
+
+		for (int windowLineIndex = firstNewWindowLineIndex; windowLineIndex < firstNewWindowLineIndex + Math.Abs(delta); windowLineIndex++)
+			MarkDirty(windowLineIndex);
 	}
 
 	private void PaintLine(int documentLineCount, Func<int, string> getLineText, ILineColorSource? colors, int lineIndex, int windowLineIndex)
@@ -567,18 +594,16 @@ public sealed class MinimapSurface
 
 	private byte[] GetGlyphTable(int cellWidth, int cellHeight)
 	{
-		if (_lastTableSize == (cellWidth, cellHeight))
-			return _lastTable;
+		int widthOffset = cellWidth - _glyphBaseWidth;
+		int heightOffset = cellHeight - _glyphBaseRows;
 
-		if (!_glyphTables.TryGetValue((cellWidth, cellHeight), out byte[]? table))
-		{
-			table = MinimapGlyphCache.BuildTable(cellWidth, cellHeight);
-			_glyphTables.Add((cellWidth, cellHeight), table);
-		}
+		// The edges are floors, so a cell is the whole part of its size or one more. A cell that a surface edge cut short is outside that, and
+		// takes a table of its own that is not kept.
+		if (widthOffset is < 0 or > 1 || heightOffset is < 0 or > 1)
+			return MinimapGlyphCache.BuildTable(cellWidth, cellHeight);
 
-		_lastTableSize = (cellWidth, cellHeight);
-		_lastTable = table;
+		int slot = (widthOffset * 2) + heightOffset;
 
-		return table;
+		return _glyphTables[slot] ??= MinimapGlyphCache.BuildTable(cellWidth, cellHeight);
 	}
 }
