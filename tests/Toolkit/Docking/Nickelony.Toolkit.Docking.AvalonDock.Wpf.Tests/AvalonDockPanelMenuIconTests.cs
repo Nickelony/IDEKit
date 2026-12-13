@@ -32,6 +32,8 @@ public sealed class AvalonDockPanelMenuIconTests
 		DockedPanelMenuItemKind.Hide,
 	];
 
+	private static readonly DockedPanelMenuItemKind[] s_vs2013Kinds = [.. s_genericKinds.Where(static kind => kind != DockedPanelMenuItemKind.Close)];
+
 	private static readonly EditorAvalonDockPresenterOptions s_withGlyphs = new() { ShowDefaultPanelMenuIcons = true };
 
 	[TestMethod]
@@ -60,7 +62,7 @@ public sealed class AvalonDockPanelMenuIconTests
 	[TestMethod]
 	public async Task AHostThatAnswersNullForAKind_LeavesThatItemWithoutAnIcon()
 	{
-		await using AvalonDockTestHost scene = OpenScene(configure: static host => host.PanelMenuIcons[DockedPanelMenuItemKind.Float] = NewIcon());
+		await using AvalonDockTestHost scene = OpenScene(configure: Answer(DockedPanelMenuItemKind.Float));
 
 		Dictionary<DockedPanelMenuItemKind, MenuItem> items = ItemsOf(scene);
 
@@ -86,7 +88,7 @@ public sealed class AvalonDockPanelMenuIconTests
 	public async Task TheItemOrderTheHeadersAndTheCommands_StayAsTheMenuHadThem()
 	{
 		await using AvalonDockTestHost plain = OpenScene(hasPanelMenuHook: false);
-		await using AvalonDockTestHost icons = OpenScene(options: s_withGlyphs, configure: static host => host.PanelMenuIcons[DockedPanelMenuItemKind.Dock] = NewIcon());
+		await using AvalonDockTestHost icons = OpenScene(options: s_withGlyphs, configure: Answer(DockedPanelMenuItemKind.Dock));
 
 		Assert.IsTrue(ItemsOf(icons).Values.All(static item => item.Icon is not null), "The menu of the second host shows its icons.");
 
@@ -94,8 +96,8 @@ public sealed class AvalonDockPanelMenuIconTests
 		ContextMenu after = icons.Manager.AnchorableContextMenu!;
 
 		Assert.AreSequenceEqual([.. Describe(before)], [.. Describe(after)]);
-		Assert.AreSequenceEqual([.. before.Items.OfType<MenuItem>().Select(CommandPathOf)], [.. after.Items.OfType<MenuItem>().Select(CommandPathOf)]);
-		Assert.AreSequenceEqual([.. before.Items.Cast<object>().Select(static item => item.GetType())], [.. after.Items.Cast<object>().Select(static item => item.GetType())]);
+		Assert.AreSequenceEqual([.. CommandPathsOf(before)], [.. CommandPathsOf(after)]);
+		Assert.AreSequenceEqual([.. ItemTypesOf(before)], [.. ItemTypesOf(after)]);
 	}
 
 	[TestMethod]
@@ -120,7 +122,7 @@ public sealed class AvalonDockPanelMenuIconTests
 	[TestMethod]
 	public async Task AnIconOfTheHost_WinsOverTheDefaultGlyphOfItsKind()
 	{
-		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: static host => host.PanelMenuIcons[DockedPanelMenuItemKind.Float] = NewIcon());
+		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: Answer(DockedPanelMenuItemKind.Float));
 
 		Dictionary<DockedPanelMenuItemKind, MenuItem> items = ItemsOf(scene);
 
@@ -174,9 +176,9 @@ public sealed class AvalonDockPanelMenuIconTests
 	}
 
 	[TestMethod]
-	public async Task ADisabledItem_DimsItsIcon()
+	public async Task ADisabledItem_DimsTheIconOfTheHostAndLeavesTheGlyphToItsTextColor()
 	{
-		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: static host => host.PanelMenuIcons[DockedPanelMenuItemKind.Dock] = NewIcon());
+		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: Answer(DockedPanelMenuItemKind.Dock));
 
 		using var open = new OpenMenu(scene);
 
@@ -188,13 +190,18 @@ public sealed class AvalonDockPanelMenuIconTests
 		Assert.AreEqual(1.0, ((UIElement)dock.Icon).Opacity);
 		Assert.AreEqual(1.0, ((UIElement)close.Icon).Opacity);
 
+		Color enabledStroke = ((SolidColorBrush)((Path)close.Icon).Stroke).Color;
+
 		dock.IsEnabled = false;
 		close.IsEnabled = false;
 
 		scene.Manager.AnchorableContextMenu!.UpdateLayout();
 
+		var glyph = Assert.IsInstanceOfType<Path>(close.Icon);
+
 		Assert.IsLessThan(1.0, ((UIElement)dock.Icon).Opacity, "The icon of the host dims with its item.");
-		Assert.IsLessThan(1.0, ((UIElement)close.Icon).Opacity, "The glyph dims with its item.");
+		Assert.AreEqual(1.0, glyph.Opacity, "The glyph is not dimmed again: it follows the disabled text color of its item.");
+		Assert.AreNotEqual(enabledStroke, ((SolidColorBrush)glyph.Stroke).Color, "The disabled item has another text color, which the glyph took.");
 
 		dock.IsEnabled = true;
 
@@ -206,7 +213,7 @@ public sealed class AvalonDockPanelMenuIconTests
 	[TestMethod]
 	public async Task TheOpenMenu_ShowsTheIconsAtSixteenPixelsBeforeTheText()
 	{
-		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: static host => host.PanelMenuIcons[DockedPanelMenuItemKind.Float] = NewIcon());
+		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: Answer(DockedPanelMenuItemKind.Float));
 
 		using var open = new OpenMenu(scene);
 
@@ -225,7 +232,10 @@ public sealed class AvalonDockPanelMenuIconTests
 	{
 		Dictionary<DockedPanelMenuItemKind, ImageSource> icons = s_genericKinds.ToDictionary(static kind => kind, static _ => NewIcon());
 
-		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: host => AddAll(host.PanelMenuIcons, icons, except: DockedPanelMenuItemKind.Hide));
+		await using AvalonDockTestHost scene = OpenScene(
+			options: s_withGlyphs,
+			configure: host => AddAll(host.PanelMenuIcons, icons, except: DockedPanelMenuItemKind.Hide)
+		);
 
 		ContextMenu generic = scene.Manager.AnchorableContextMenu!;
 
@@ -240,10 +250,7 @@ public sealed class AvalonDockPanelMenuIconTests
 
 		Dictionary<DockedPanelMenuItemKind, MenuItem> items = ItemsOf(scene);
 
-		Assert.AreSequenceEqual(
-			[DockedPanelMenuItemKind.Float, DockedPanelMenuItemKind.DetachToWindow, DockedPanelMenuItemKind.Dock, DockedPanelMenuItemKind.DockAsDocument, DockedPanelMenuItemKind.AutoHide, DockedPanelMenuItemKind.Hide],
-			items.Keys.Order()
-		);
+		Assert.AreSequenceEqual(s_vs2013Kinds, [.. items.Keys.Order()]);
 
 		Assert.AreSame(icons[DockedPanelMenuItemKind.Dock], Assert.IsInstanceOfType<Image>(items[DockedPanelMenuItemKind.Dock].Icon).Source);
 		Assert.IsInstanceOfType<Path>(items[DockedPanelMenuItemKind.Hide].Icon, "The default glyph reaches the menu of the new theme.");
@@ -252,7 +259,7 @@ public sealed class AvalonDockPanelMenuIconTests
 	[TestMethod]
 	public async Task Refresh_AsksTheHostAgainAndShowsWhatItAnswersNow()
 	{
-		await using AvalonDockTestHost scene = OpenScene(configure: static host => host.PanelMenuIcons[DockedPanelMenuItemKind.Float] = NewIcon());
+		await using AvalonDockTestHost scene = OpenScene(configure: Answer(DockedPanelMenuItemKind.Float));
 
 		MenuItem floatItem = ItemsOf(scene)[DockedPanelMenuItemKind.Float];
 		MenuItem hide = ItemsOf(scene)[DockedPanelMenuItemKind.Hide];
@@ -276,13 +283,16 @@ public sealed class AvalonDockPanelMenuIconTests
 	[TestMethod]
 	public async Task AnItemThatAlreadyHasAnIcon_KeepsIt()
 	{
-		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: static host => host.PanelMenuIcons[DockedPanelMenuItemKind.Float] = NewIcon());
+		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: Answer(DockedPanelMenuItemKind.Float));
 
 		var own = new TextBlock { Text = "own" };
 
 		MenuItem floatItem = ItemsOf(scene)[DockedPanelMenuItemKind.Float];
 
 		floatItem.Icon = own;
+
+		// The host answers another icon, so only the guard for an icon that the presenter did not make keeps the item as it is.
+		scene.PanelMenuIcons[DockedPanelMenuItemKind.Float] = NewIcon();
 
 		scene.Presenter.Refresh();
 
@@ -293,7 +303,7 @@ public sealed class AvalonDockPanelMenuIconTests
 	[TestMethod]
 	public async Task AMenuThatTheHostSetsOnTheManager_GetsTheIconsToo()
 	{
-		await using AvalonDockTestHost scene = OpenScene(configure: static host => host.PanelMenuIcons[DockedPanelMenuItemKind.Hide] = NewIcon());
+		await using AvalonDockTestHost scene = OpenScene(configure: Answer(DockedPanelMenuItemKind.Hide));
 
 		var hide = new MenuItem { Header = "Hide" };
 		var other = new MenuItem { Header = "Other" };
@@ -310,9 +320,29 @@ public sealed class AvalonDockPanelMenuIconTests
 	}
 
 	[TestMethod]
+	public async Task AnItemThatHasAnIconBeforeThePresenterFirstSeesIt_KeepsIt()
+	{
+		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: Answer(DockedPanelMenuItemKind.Hide));
+
+		var own = new TextBlock { Text = "own" };
+		var hide = new MenuItem { Header = "Hide", Icon = own };
+		var dock = new MenuItem { Header = "Dock" };
+
+		_ = hide.SetBinding(MenuItem.CommandProperty, new Binding("HideCommand"));
+		_ = dock.SetBinding(MenuItem.CommandProperty, new Binding("DockCommand"));
+
+		scene.Manager.AnchorableContextMenu = new ContextMenu { Items = { hide, dock } };
+
+		AvalonDockTestHost.Settle();
+
+		Assert.AreSame(own, hide.Icon, "The icon that came with the menu stays, although the host answers one for Hide.");
+		Assert.IsInstanceOfType<Path>(dock.Icon, "The neighbor without an icon gets the glyph.");
+	}
+
+	[TestMethod]
 	public async Task Dispose_TakesTheIconsOffTheMenu()
 	{
-		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: static host => host.PanelMenuIcons[DockedPanelMenuItemKind.Float] = NewIcon());
+		await using AvalonDockTestHost scene = OpenScene(options: s_withGlyphs, configure: Answer(DockedPanelMenuItemKind.Float));
 
 		Dictionary<DockedPanelMenuItemKind, MenuItem> items = ItemsOf(scene);
 
@@ -345,6 +375,31 @@ public sealed class AvalonDockPanelMenuIconTests
 		Assert.IsTrue(logger.HasEntryAtLeast(Microsoft.Extensions.Logging.LogLevel.Error), "The fault of the host is logged.");
 	}
 
+	[TestMethod]
+	public async Task AHookThatKeepsThrowing_IsLoggedOnceForEachKindAndMenu()
+	{
+		using var logger = new RecordingLogger();
+
+		await using AvalonDockTestHost scene = OpenScene(
+			options: s_withGlyphs,
+			logger: logger,
+			configure: static host => _ = host.ThrowingPanelMenuKinds.Add(DockedPanelMenuItemKind.Float)
+		);
+
+		for (int i = 0; i < 3; i++)
+			scene.Presenter.Refresh();
+
+		Assert.AreEqual(1, ErrorsOf(logger), "The fault of one kind is logged once, however often the host is asked.");
+		Assert.IsInstanceOfType<Path>(ItemsOf(scene)[DockedPanelMenuItemKind.Float].Icon, "With the glyphs on, the item still shows its glyph.");
+
+		scene.Manager.Theme = new Vs2013DarkTheme();
+
+		AvalonDockTestHost.Settle();
+		scene.Presenter.Refresh();
+
+		Assert.AreEqual(2, ErrorsOf(logger), "The menu of another theme logs the fault again, once.");
+	}
+
 	private static AvalonDockTestHost OpenScene(
 		EditorAvalonDockPresenterOptions? options = null,
 		bool hasPanelMenuHook = true,
@@ -354,7 +409,15 @@ public sealed class AvalonDockPanelMenuIconTests
 	{
 		var scene = new AvalonDockTestHost(logger, options: options, hasPanelMenuHook: hasPanelMenuHook, configure: configure);
 
-		scene.Presenter.AddPanel(new DockedPanel { Id = "tools", Title = "Tools", Content = new TextBlock { Text = "tools" }, Side = DockedPanelSide.Left });
+		scene.Presenter.AddPanel(
+			new DockedPanel
+			{
+				Id = "tools",
+				Title = "Tools",
+				Content = new TextBlock { Text = "tools" },
+				Side = DockedPanelSide.Left,
+			}
+		);
 
 		AvalonDockTestHost.Settle();
 		scene.Window.UpdateLayout();
@@ -362,11 +425,20 @@ public sealed class AvalonDockPanelMenuIconTests
 		return scene;
 	}
 
-	private static void AddAll(Dictionary<DockedPanelMenuItemKind, ImageSource> target, Dictionary<DockedPanelMenuItemKind, ImageSource> source, DockedPanelMenuItemKind? except = null)
+	private static void AddAll(
+		Dictionary<DockedPanelMenuItemKind, ImageSource> target,
+		Dictionary<DockedPanelMenuItemKind, ImageSource> source,
+		DockedPanelMenuItemKind? except = null
+	)
 	{
 		foreach ((DockedPanelMenuItemKind kind, ImageSource icon) in source.Where(pair => pair.Key != except))
 			target[kind] = icon;
 	}
+
+	private static int ErrorsOf(RecordingLogger logger) =>
+		logger.Entries.Count(static entry => entry.Level == Microsoft.Extensions.Logging.LogLevel.Error);
+
+	private static Action<AvalonDockTestHost> Answer(DockedPanelMenuItemKind kind) => host => host.PanelMenuIcons[kind] = NewIcon();
 
 	private static ImageSource NewIcon()
 	{
@@ -393,6 +465,8 @@ public sealed class AvalonDockPanelMenuIconTests
 		return Enum.Parse<DockedPanelMenuItemKind>(path[..^"Command".Length]);
 	}
 
+	private static IEnumerable<string> CommandPathsOf(ContextMenu menu) => menu.Items.OfType<MenuItem>().Select(CommandPathOf);
+	private static IEnumerable<Type> ItemTypesOf(ContextMenu menu) => menu.Items.Cast<object>().Select(static item => item.GetType());
 	private static string CommandPathOf(MenuItem item) => BindingOperations.GetBinding(item, MenuItem.CommandProperty)!.Path.Path;
 
 	private static ResourceKey KeyOf(DockedPanelMenuItemKind kind)

@@ -34,8 +34,8 @@
 
 	<!--
 		The glyphs of the menu of a panel are line drawings in a 16 by 16 box, drawn for the package and stroked by the presenter in the color of the text of the
-		item at one device-independent pixel, with round caps and joins. Every line sits on a half unit, so it covers whole pixels at 100 percent scale. A shape is the
-		same in every variant, so the keys live here.
+		item at one device-independent pixel, with round caps and joins. Each horizontal and vertical line sits on a half unit, so it covers whole pixels at 100
+		percent scale; a diagonal line or a curve is anti-aliased as usual. A shape is the same in every variant, so the keys live here.
 	-->
 	<Geometry x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuFloatGeometry}">M2.5,6.5 H10.5 V13.5 H2.5 Z M2.5,8.5 H10.5 M5.5,6.5 V2.5 H13.5 V9.5 H10.5 M5.5,4.5 H13.5</Geometry>
 	<Geometry x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuDetachToWindowGeometry}">M6.5,3.5 H2.5 V13.5 H12.5 V9.5 M7.5,8.5 L13.5,2.5 M9.5,2.5 H13.5 V6.5</Geometry>
@@ -43,5 +43,5 @@
 	<Geometry x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuDockAsDocumentGeometry}">M1.5,4.5 H14.5 V13.5 H1.5 Z M1.5,4.5 V2.5 H6.5 V4.5 M8.5,4.5 V2.5 H13.5 V4.5</Geometry>
 	<Geometry x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuAutoHideGeometry}">M1.5,8.5 H5.5 M5.5,5.5 V11.5 M5.5,6.5 H10.5 V10.5 H5.5 M10.5,7.5 H13.5 V9.5 H10.5</Geometry>
 	<Geometry x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuCloseGeometry}">M4.5,4.5 L11.5,11.5 M11.5,4.5 L4.5,11.5</Geometry>
-	<Geometry x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuHideGeometry}">M1.5,8 C4,4.5 12,4.5 14.5,8 C12,11.5 4,11.5 1.5,8 Z M8,6.5 A1.5,1.5 0 1 0 8,9.5 A1.5,1.5 0 1 0 8,6.5 Z M3,13 L13,3</Geometry>
+	<Geometry x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterPanelMenuHideGeometry}">M1.5,8.5 C4,4.5 12,4.5 14.5,8.5 C12,12.5 4,12.5 1.5,8.5 Z M2.5,13.5 L13.5,2.5</Geometry>
 </ResourceDictionary>

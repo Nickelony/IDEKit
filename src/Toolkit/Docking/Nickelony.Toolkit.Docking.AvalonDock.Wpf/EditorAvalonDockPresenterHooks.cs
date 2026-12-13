@@ -90,6 +90,10 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// for the same kind: a bitmap that the host loads once and freezes is shared by every menu at no cost.
 	/// </para>
 	/// <para>
+	/// AvalonDock uses one menu for every panel of the manager, so the icon depends on the kind of the item
+	/// and never on the panel. A menu object that a host assigns to several managers is not supported.
+	/// </para>
+	/// <para>
 	/// A kind that the hook answers <see langword="null"/> for shows the default glyph of the kind
 	/// while <see cref="EditorAvalonDockPresenterOptions.ShowDefaultPanelMenuIcons"/> is <see langword="true"/>,
 	/// and no icon otherwise.

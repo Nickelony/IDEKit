@@ -40,6 +40,7 @@ internal sealed class PanelMenuIconApplier : IDisposable
 	private readonly ILogger _logger;
 	private readonly Style _disabledStyle;
 	private readonly Dictionary<MenuItem, AppliedIcon> _applied = [];
+	private readonly HashSet<DockedPanelMenuItemKind> _faultedKinds = [];
 
 	private ContextMenu? _menu;
 	private bool _isDisposed;
@@ -106,6 +107,7 @@ internal sealed class PanelMenuIconApplier : IDisposable
 		Clear();
 	}
 
+	// Only the icon of the host is dimmed: its colors cannot follow the state of the item.
 	private static Style CreateDisabledStyle()
 	{
 		var style = new Style(typeof(FrameworkElement));
@@ -186,7 +188,11 @@ internal sealed class PanelMenuIconApplier : IDisposable
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{
-			_logger.LogError(exception, "The icon hook of the panel menu threw for {Kind}, so the item shows no icon.", kind);
+			// A fault is logged once for each kind and menu, because the hook is asked again on every Refresh and a fault that stays
+			// would flood the log.
+			if (_faultedKinds.Add(kind))
+				_logger.LogError(exception, "The icon hook of the panel menu threw for {Kind}, so the item shows no icon of the host.", kind);
+
 			return null;
 		}
 	}
@@ -204,9 +210,9 @@ internal sealed class PanelMenuIconApplier : IDisposable
 		};
 	}
 
-	// The glyph is drawn at one pixel in the color of the text of its item, which follows the theme and the state of the item, and its geometry is
-	// a resource, so a host maps it and a change reaches the open menu.
-	private Path CreateGlyph(DockedPanelMenuItemKind kind)
+	// The glyph is drawn at one pixel in the color of the text of its item, which follows the theme and the disabled state of the item, so it needs
+	// no dimming of its own. Its geometry is a resource, so a host maps it and a change reaches the open menu.
+	private static Path CreateGlyph(DockedPanelMenuItemKind kind)
 	{
 		var glyph = new Path
 		{
@@ -218,7 +224,6 @@ internal sealed class PanelMenuIconApplier : IDisposable
 			StrokeEndLineCap = PenLineCap.Round,
 			StrokeLineJoin = PenLineJoin.Round,
 			SnapsToDevicePixels = true,
-			Style = _disabledStyle,
 		};
 
 		glyph.SetResourceReference(Path.DataProperty, GlyphKeyOf(kind));
@@ -246,6 +251,8 @@ internal sealed class PanelMenuIconApplier : IDisposable
 		}
 
 		_applied.Clear();
+
+		_faultedKinds.Clear();
 		_menu = null;
 	}
 
