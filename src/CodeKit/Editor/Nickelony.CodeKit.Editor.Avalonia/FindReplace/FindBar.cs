@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -40,6 +41,10 @@ public sealed partial class FindBar : TemplatedControl
 		FindBarLabels.Default,
 		validate: static value => value is not null
 	);
+
+	private const string FocusVisiblePseudoClass = ":focus-visible";
+
+	private const string SplitFocusVisiblePseudoClass = ":split-focus-visible";
 
 	private bool _isReplaceVisible;
 	private bool _hasProblem;
@@ -118,6 +123,8 @@ public sealed partial class FindBar : TemplatedControl
 				ResizeGrip = e.NameScope.Find<Control>(ResizeGripPartName),
 			}
 		);
+
+		TrackSplitFocus(e.NameScope.Find<Control>(NextPartName), e.NameScope.Find<Control>(NextMenuPartName));
 	}
 
 	/// <inheritdoc/>
@@ -159,6 +166,32 @@ public sealed partial class FindBar : TemplatedControl
 	{
 		box.Watermark = text;
 		AutomationProperties.SetHelpText(box, text);
+	}
+
+	// The keyboard focus of either half of the split button colors the one frame around both, so the bar mirrors the :focus-visible of a half, which a
+	// click leaves unset, into a pseudo-class of its own that a selector can reach the frame by.
+	private void TrackSplitFocus(Control? next, Control? nextMenu)
+	{
+		Control[] halves = [.. new[] { next, nextMenu }.OfType<Control>()];
+
+		void Update() => PseudoClasses.Set(SplitFocusVisiblePseudoClass, halves.Any(half => half.Classes.Contains(FocusVisiblePseudoClass)));
+
+		void Changed(object? sender, NotifyCollectionChangedEventArgs e) => Update();
+
+		foreach (Control half in halves)
+			half.Classes.CollectionChanged += Changed;
+
+		_partSubscriptions.Add(
+			new ActionSubscription(() =>
+			{
+				foreach (Control half in halves)
+					half.Classes.CollectionChanged -= Changed;
+
+				PseudoClasses.Set(SplitFocusVisiblePseudoClass, false);
+			})
+		);
+
+		Update();
 	}
 
 	// A focus by Tab marks the control for :focus-visible, which the focus border of the buttons selects, as the focus of the engine's own Tab does.
