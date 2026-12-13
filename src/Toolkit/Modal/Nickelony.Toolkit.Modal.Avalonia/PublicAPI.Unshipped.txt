@@ -18,6 +18,8 @@ Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Opened.get -> System.Action?
 Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Opened.init -> void
 Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Presentation.get -> Nickelony.Toolkit.Modal.ModalPresentationMode
 Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Presentation.init -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.ShowActivated.get -> bool
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.ShowActivated.init -> void
 Nickelony.Toolkit.Modal.Avalonia.ModalOptions.ShowInTaskbar.get -> bool
 Nickelony.Toolkit.Modal.Avalonia.ModalOptions.ShowInTaskbar.init -> void
 Nickelony.Toolkit.Modal.Avalonia.ModalOptions.ShowTitleBarIcon.get -> bool

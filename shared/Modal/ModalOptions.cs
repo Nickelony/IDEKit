@@ -95,6 +95,11 @@ public sealed record ModalOptions
 	/// and the center of the screen when it has none.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not a defined location.</exception>
+	/// <remarks>
+	/// A WPF window is centered again once its size is known, over the frame that the user sees of its owner, which may be a WPF
+	/// window, a native window or a maximized one, and kept on the working area of the monitor. A window with no owner, or whose owner
+	/// is hidden or minimized, is centered on the working area of the monitor under the mouse cursor.
+	/// </remarks>
 	public WindowStartupLocation WindowStartupLocation
 	{
 		get => _windowStartupLocation;
@@ -103,6 +108,25 @@ public sealed record ModalOptions
 				? value
 				: throw new ArgumentOutOfRangeException(nameof(WindowStartupLocation), value, "The value is not a defined member of its enum.");
 	}
+
+	/// <summary>
+	/// Whether the window takes the focus when it opens, which applies to the window presentation only; defaults to
+	/// <see langword="true"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host that opens a dialog while the user works in another window, such as a notice that nobody asked for, clears it so that
+	/// the dialog shows without taking the focus: the window that was active stays active, and the keyboard keeps writing there. The
+	/// dialog is then in front of its owner but inactive, and the user activates it by clicking it or by its taskbar button when it has
+	/// one.
+	/// </para>
+	/// <para>
+	/// A WPF window waits with its initial focus, which is the default button or the place that an <see cref="IModalContent"/> asks
+	/// for, until the user activates it, because moving the focus into a window activates it. A modal dialog still disables its owner
+	/// either way, so a host that must not interrupt the user sets <see cref="IsModal"/> to <see langword="false"/> too.
+	/// </para>
+	/// </remarks>
+	public bool ShowActivated { get; init; } = true;
 
 	/// <summary>
 	/// Whether the window has a taskbar button,

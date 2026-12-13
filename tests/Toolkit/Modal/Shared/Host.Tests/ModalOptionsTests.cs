@@ -23,6 +23,7 @@ public sealed class ModalOptionsTests
 		Assert.IsTrue(options.IsModal);
 		Assert.IsNull(options.Opened);
 		Assert.AreEqual(WindowStartupLocation.CenterOwner, options.WindowStartupLocation);
+		Assert.IsTrue(options.ShowActivated);
 		Assert.IsFalse(options.ShowInTaskbar);
 		Assert.IsFalse(options.Topmost);
 

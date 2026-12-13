@@ -11,6 +11,7 @@ internal static class ModalInterop
 	private const int DialogModalFrameStyle = 0x0001;
 
 	private const uint SetWindowPositionFrameChanged = 0x0020;
+	private const uint SetWindowPositionNoActivate = 0x0010;
 	private const uint SetWindowPositionNoMove = 0x0002;
 	private const uint SetWindowPositionNoSize = 0x0001;
 	private const uint SetWindowPositionNoZOrder = 0x0004;
@@ -33,7 +34,11 @@ internal static class ModalInterop
 			y: 0,
 			width: 0,
 			height: 0,
-			flags: SetWindowPositionNoMove | SetWindowPositionNoSize | SetWindowPositionNoZOrder | SetWindowPositionFrameChanged
+			flags: SetWindowPositionNoMove
+				| SetWindowPositionNoSize
+				| SetWindowPositionNoZOrder
+				| SetWindowPositionNoActivate
+				| SetWindowPositionFrameChanged
 		);
 	}
 

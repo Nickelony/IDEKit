@@ -30,6 +30,7 @@ internal sealed class ModalWindow : Window
 		MinWidth = options.MinWidth;
 		MinHeight = options.MinHeight;
 		WindowStartupLocation = options.WindowStartupLocation;
+		ShowActivated = options.ShowActivated;
 		ShowInTaskbar = options.ShowInTaskbar;
 		Topmost = options.Topmost;
 
@@ -39,7 +40,7 @@ internal sealed class ModalWindow : Window
 
 		Content = content;
 
-		Loaded += (_, _) => ModalPresenter.FocusInitial(root: this, content);
+		Loaded += HandleLoaded;
 		PreviewKeyDown += HandlePreviewKeyDown;
 		SourceInitialized += HandleSourceInitialized;
 		IsVisibleChanged += HandleFirstVisible;
@@ -114,12 +115,36 @@ internal sealed class ModalWindow : Window
 			_ = ModalButtonBehavior.NotifyAccepting(this, _content, focused);
 	}
 
+	// WPF places the window when it creates it, after the window became visible and before it is shown on screen, so the window is placed again
+	// from here, which leaves no step to see. The size is the final one by then, and a content that changes it while it loads is taken in by
+	// the placement that the load makes.
 	private void HandleSourceInitialized(object? sender, EventArgs e)
 	{
 		SourceInitialized -= HandleSourceInitialized;
 
 		if (!_options.ShowTitleBarIcon)
 			ModalInterop.HideTitleBarIcon(this);
+
+		FitToScreen();
+	}
+
+	// Moving the focus into a window activates it, so a window that opens without taking the focus waits with the initial focus until the
+	// user activates it.
+	private void HandleLoaded(object sender, RoutedEventArgs e)
+	{
+		FitToScreen();
+
+		if (ShowActivated)
+			ModalPresenter.FocusInitial(root: this, _content);
+		else
+			Activated += HandleFirstActivated;
+	}
+
+	private void HandleFirstActivated(object? sender, EventArgs e)
+	{
+		Activated -= HandleFirstActivated;
+
+		ModalPresenter.FocusInitial(root: this, _content);
 	}
 
 	// The size follows the content only once the window is shown, because a custom window style would otherwise be measured too early.
@@ -129,19 +154,25 @@ internal sealed class ModalWindow : Window
 
 		SizeToContent = SizeToContent.WidthAndHeight;
 
-		FitToScreen();
-
 		_options.Opened?.Invoke();
 	}
 
 	// The window has its final size once the content is measured, so a window that grew past the screen or off its edge comes back onto the
-	// monitor, and a window centered on its owner is centered again over the size it has now.
+	// monitor, and a window that opens in the center is centered again over the size it has now. WPF centers a window before it has its size,
+	// does not center on a native owner, and reads the restored bounds of a maximized owner, so the window centers over the real rectangle of
+	// its owner. An owner that is hidden or minimized leaves nothing to center on, and the window takes the screen of the cursor then.
 	private void FitToScreen()
 	{
 		UpdateLayout();
 
-		WindowBounds? centerOver = Owner is not null && WindowStartupLocation == WindowStartupLocation.CenterOwner ? Owner.GetBounds() : null;
+		bool isCentered = WindowStartupLocation switch
+		{
+			WindowStartupLocation.CenterOwner => this.TryCenterOverOwner() || this.TryCenterOnCursorScreen(),
+			WindowStartupLocation.CenterScreen => this.TryCenterOnCursorScreen(),
+			_ => false,
+		};
 
-		_ = this.FitToScreens(this.GetBounds(), centerOver);
+		if (!isCentered)
+			_ = this.FitToScreens(this.GetBounds());
 	}
 }

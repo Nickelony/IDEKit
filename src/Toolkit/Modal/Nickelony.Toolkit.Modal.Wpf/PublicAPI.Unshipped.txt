@@ -20,6 +20,8 @@ Nickelony.Toolkit.Modal.Wpf.ModalOptions.Opened.get -> System.Action?
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.Opened.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.Presentation.get -> Nickelony.Toolkit.Modal.ModalPresentationMode
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.Presentation.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.ShowActivated.get -> bool
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.ShowActivated.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.ShowInTaskbar.get -> bool
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.ShowInTaskbar.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.ShowTitleBarIcon.get -> bool
