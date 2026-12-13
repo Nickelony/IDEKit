@@ -279,7 +279,10 @@ The sender and the filters decide what reaches the server:
 
 - `WorkspaceChangeSender` sends a forwarded batch to the server as a `workspace/didChangeWatchedFiles`
   notification. When the batch touched a configuration path, a settings push through the client precedes the
-  notification. `ProtocolFileChangeConversion` maps each `FileChangeKind` to the protocol's `FileChangeType`.
+  notification. `ProtocolFileChangeConversion` maps each `FileChangeKind` to the protocol's `FileChangeType`. The
+  protocol has no rename in that notification, so the dispatcher first splits a `Renamed` change, which a host can
+  receive by turning on `FileWatcherOptions.ReportRenames`, into a deleted change of the old path and a created change
+  of the new path.
 - `ConfigurationPathRule` is the sender's configuration-path test. It accepts a path whose file name equals a
   name of the profile's `ConfigurationFileNames`, under the file case rule of the provider's document
   identity. It asks the profile's hook only for a path that no name accepts. A profile with no names hands the

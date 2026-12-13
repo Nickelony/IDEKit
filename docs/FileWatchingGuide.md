@@ -58,7 +58,8 @@ a host that wants no watching creates no watcher.
 
 `FileWatcher` queues each event of its `FileSystemWatcher` instances as a `FileChange` with a
 `FileChangeKind`. A rename reports a deleted change for the old path and a created change for the new path,
-and each endpoint counts only when it still matches a specification.
+and each endpoint counts only when it still matches a specification. A host that wants a rename as one change
+turns on `FileWatcherOptions.ReportRenames`; see [Renames](#renames).
 
 The watcher starts one unfiltered `FileSystemWatcher` per `IncludeSubdirectories` value and forwards an event only
 when a specification of that value matches its file name. Each `FileSystemWatcher` holds its own OS handle and buffer,
@@ -106,12 +107,56 @@ probe each created or changed file before it dispatches the change:
 - The wait of a file starts at the first probe that finds it locked, and a change that arrives meanwhile does not
   restart it.
 - A deletion of a held path supersedes the held change, so the batch carries the deletion alone.
+- A renamed change is probed at its new path and held with its old path, and the wait of the old path ends with
+  the rename.
 - A missing file, a folder and a file that cannot be read for another reason are not locked, and neither is a file
   that a cloud provider keeps online only, because opening it would download it.
 
 The default is zero, which probes nothing and dispatches a change as soon as its debounce ends. `LockedChanges` is a
 subset of `Changes`, so a host that reads only `Changes` still sees the change, and its own read of a file that another
 program still holds fails visibly.
+
+### Renames
+
+A rename is a deleted change of the old path and a created change of the new path, and a host that wants to move an
+open document guesses which two changes belong together. `FileWatcherOptions.ReportRenames` makes it a fact: the
+watcher reports a rename that it saw as one event as one `FileChange` of kind `Renamed`, which carries the new path in
+`FilePath` and the old path in `OldFilePath`. The option is off by default, so a host written for three kinds, and
+the consumers in this repository that switch over `FileChangeKind`, see no new kind unless they ask.
+
+- **A renamed change is a promise, and its absence is not.** A rename that the watcher could not pair arrives as the
+  deleted change and the created change it always was: one lost to a buffer overflow, the delta of a recovery or a
+  rescan, which compares snapshots that hold no history, and one that a watcher restart missed. A host that handles
+  `Renamed` still handles the pair.
+- **Both names must match a specification.** A rename out of the watched set is a deleted change of the old path, and a
+  rename into it a created change of the new path, whatever the option says. A rename that changes only the letter
+  case also stays a delete and a create, because the coalescer keeps a case-only replacement observable.
+- **The changes of one debounce window coalesce around the rename.** The batch describes what the host finds now,
+  in an order the host applies from front to back:
+
+| In one window | The batch holds |
+| --- | --- |
+| rename A to B | `Renamed` A to B |
+| rename A to B, then a write to B | `Renamed` A to B, then `Changed` B, because a rename says nothing of the content |
+| write A, then rename A to B | `Renamed` A to B, then `Changed` B |
+| rename A to B, then B to C | `Renamed` A to C |
+| rename A to B, then B to A | nothing, or `Changed` A when B was written meanwhile |
+| rename A to B, then delete B | `Deleted` A |
+| create A, then rename A to B | `Created` B, because the host knows no A |
+| delete B, then rename A to B | `Deleted` A, then `Changed` B, because the rename replaced a file the host knows |
+| rename A to B, then C to B | `Deleted` A, then `Renamed` C to B |
+| rename A to B, then create A and delete B | `Deleted` A, then `Created` A, which the dispatcher folds into `Changed` A |
+
+- **A state no rule covers is a delete and a create.** The fallback is the behavior without the option, so a
+  coalescing window never loses a change that it cannot describe as a rename.
+- **A renamed folder is reported like a renamed file** when its name matches a specification, and the files below it get
+  no change from the watcher, as without the option. A host that tracks them rescans.
+- **The tracked snapshot follows.** `FileSnapshotTracker.ApplyChanges`, and so `FileWatchSupervisor.ApplyTrackedChanges`,
+  drops the old path of a renamed change from the snapshot and reads the new path.
+- **A consumer that cannot move a document splits the rename.** The language-server provider forwards a renamed change
+  as a delete and a create, because `workspace/didChangeWatchedFiles` has no rename, so the option does no harm
+  there. The tree, quick-pick and document-reload consumers of this repository build their stock watchers with the
+  default options.
 
 ## The supervisor
 
@@ -248,7 +293,8 @@ integration test of the deleted root ends inconclusive where the platform raises
 A change reaches the owner in four steps under a supervisor:
 
 1. A `FileSystemWatcher` raises an event, and the watcher drops it unless it matches a specification. A rename is
-   split into its two endpoints, and each endpoint is matched on its own.
+   split into its two endpoints, and each endpoint is matched on its own, unless the options ask for
+   [renames](#renames) and both endpoints match, which queues one rename.
 2. The debouncer coalesces the change by path with the other pending changes and restarts its timer, which is held to
    the maximum dispatch delay.
 3. When the timer fires, the dispatcher drains the pending changes into a `FileChangeBatch`, sets aside the
@@ -358,7 +404,8 @@ A substituted tracker keeps its snapshots as `FileSnapshotEntry` values keyed by
 
 A host that reloads documents passes a `FileChangeBatch` to `QueueFileChanges` of
 `Nickelony.CodeKit.Documents`. It queues the created and the changed files on a
-`FileReloadCoordinator<TDecision>` and skips the entries of kind `Deleted`.
+`FileReloadCoordinator<TDecision>` and skips the entries of kind `Deleted`. An entry of kind `Renamed`
+counts as created, so its new path is queued.
 
 The dispatch queues the paths and starts a pass, or joins the running one, without awaiting it, which
 `StartOrJoinObservedPassAsync` does while it observes a pass that it started. A conflict prompt would stall the
@@ -403,8 +450,8 @@ applied, and the host tells the user from the `LockedChanges` list when its read
 
 - The pattern applies to folders too, because the engine matches it against the name of every item it reports.
 - A `*` filter reports the creation, change and deletion of a folder as a `FileChange` that names the folder.
-  A renamed folder that matches is a deletion of the old path and a creation of the new one, with no change
-  for the files below it.
+  A renamed folder that matches is a deletion of the old path and a creation of the new one, or one `Renamed` change
+  when the options ask for [renames](#renames), with no change for the files below it.
 - A filter such as `*.cs` reports nothing for a folder whose name does not match, so the changes to the files
   below a folder that moves in, moves out or is renamed under such a name go unreported until `RescanAsync` or
   a recovery reconciles them.
