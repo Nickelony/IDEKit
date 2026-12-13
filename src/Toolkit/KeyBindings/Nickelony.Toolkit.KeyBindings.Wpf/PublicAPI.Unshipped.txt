@@ -12,6 +12,8 @@ Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.IgnoreAltGr.init -> voi
 Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.IgnoreAutoRepeat.get -> bool
 Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.IgnoreAutoRepeat.init -> void
 Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.KeyDownHandlingOptions() -> void
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.MatchDeadKeyByCharacter.get -> bool
+Nickelony.Toolkit.KeyBindings.Wpf.KeyDownHandlingOptions.MatchDeadKeyByCharacter.init -> void
 Nickelony.Toolkit.KeyBindings.Wpf.KeyEventArgsExtensions
 Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter
 Nickelony.Toolkit.KeyBindings.Wpf.KeyGestureDisplayTextFormatter.KeyGestureDisplayTextFormatter(System.Globalization.CultureInfo? culture = null) -> void

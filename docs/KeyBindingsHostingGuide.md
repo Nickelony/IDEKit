@@ -106,6 +106,17 @@ conversion code, and a host that dispatches its own events calls `ToKeyPress` it
 - **A dead key and an IME press carry the place alone.** Neither has a key of the model, so only a binding by
   position names it. An IME press dispatches only while a modifier other than Shift is held, because an
   unmodified key during a composition belongs to the IME.
+- **WPF reads a dead key by character on request.** `KeyDownHandlingOptions.MatchDeadKeyByCharacter`, off by
+  default, makes `HandleKeyDown` read a dead key with the key of `KeyEventArgs.DeadCharProcessedKey` as well
+  as its place, so a binding by character on that key dispatches. The French circumflex (`VK_OEM_6`), the
+  German circumflex (`VK_OEM_5`) and acute (`VK_OEM_6`), and the US-International grave, tilde (`VK_OEM_3`)
+  and quote (`VK_OEM_7`) are dead keys of this kind. A dead key that no binding names still reaches the
+  control, which composes its text. `ToKeyPress` and the chord recorder keep reading a dead key by its place,
+  which dispatches with or without the option.
+- **Avalonia needs no option for a dead key.** On Windows it reports the virtual key of a dead key as
+  `KeyEventArgs.Key`, so the key matches a binding by character. On X11 no dead keysym maps to a key, so the
+  press carries its place alone and only a binding by position matches. Neither backend raises
+  `DeadCharProcessed`. The macOS backend takes its key from native code that this guide has not read.
 - **`KeyLayoutSource` supplies the layout.** Create one on the UI thread over the window that routes the key
   presses, pass it as `KeyBindingServiceOptions.LayoutSource`, and dispose it with the window.
 - **Windows reads the layout from the operating system.** On Windows the adapters read the layout of the UI

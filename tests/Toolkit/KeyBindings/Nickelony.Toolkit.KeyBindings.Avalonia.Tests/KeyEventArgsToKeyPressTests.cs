@@ -118,6 +118,44 @@ public sealed class KeyEventArgsToKeyPressTests
 	}
 
 	/// <summary>
+	/// Avalonia on Windows reports the virtual key of a dead key press as <see cref="KeyEventArgs.Key"/> and raises no
+	/// <see cref="Key.DeadCharProcessed"/>, so a binding by character matches a dead key with no option, where WPF needs
+	/// <c>MatchDeadKeyByCharacter</c>. The rows are the virtual keys of the French, German and US-International layouts.
+	/// </summary>
+	[TestMethod]
+	[DataRow(Key.Oem6, PhysicalKey.BracketLeft, KeyCode.RightBracket, DisplayName = "French circumflex")]
+	[DataRow(Key.Oem5, PhysicalKey.Backquote, KeyCode.Backslash, DisplayName = "German circumflex")]
+	[DataRow(Key.Oem6, PhysicalKey.Equal, KeyCode.RightBracket, DisplayName = "German acute")]
+	[DataRow(Key.Oem3, PhysicalKey.Backquote, KeyCode.Grave, DisplayName = "US-International grave")]
+	[DataRow(Key.Oem7, PhysicalKey.Quote, KeyCode.Apostrophe, DisplayName = "US-International quote")]
+	public void HandleKeyDown_ADeadKeyThatWindowsReportsByItsVirtualKey_DispatchesABindingByCharacter(Key key, PhysicalKey physicalKey, KeyCode bound)
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, _) = CreateDispatcher(CreateService(new KeyStroke(bound, KeyModifiers.None)));
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(key, physicalKey: physicalKey), null));
+		Assert.AreSequenceEqual([TestCommand.Build], ran);
+	}
+
+	/// <summary>
+	/// Avalonia on X11 maps no dead keysym to a key, so a dead key arrives with no key and its place alone, and no
+	/// option can recover the character: only a binding by position dispatches it.
+	/// </summary>
+	[TestMethod]
+	public void HandleKeyDown_ADeadKeyThatX11ReportsAsNoKey_DispatchesByPositionAlone()
+	{
+		(KeyBindingDispatcher byCharacter, List<string> ranByCharacter, _) = CreateDispatcher(CreateService(new KeyStroke(KeyCode.Grave, KeyModifiers.None)));
+		(KeyBindingDispatcher byPosition, List<string> ranByPosition, _) = CreateDispatcher(CreateService(Position(KeyCode.Grave)));
+
+		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.None, physicalKey: PhysicalKey.Backquote);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, byCharacter.HandleKeyDown(args, null));
+		Assert.IsEmpty(ranByCharacter);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, byPosition.HandleKeyDown(args, null));
+		Assert.AreSequenceEqual([TestCommand.Build], ranByPosition);
+	}
+
+	/// <summary>
 	/// An unmodified key during a composition belongs to the input method, and a position binding must not take letters
 	/// out of it.
 	/// </summary>

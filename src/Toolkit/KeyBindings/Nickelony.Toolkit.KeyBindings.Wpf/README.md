@@ -64,6 +64,9 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
 - **Dropped strokes.** Auto-repeat and AltGr strokes are dropped unless `KeyDownHandlingOptions` opts them back in, as
   `new KeyDownHandlingOptions { IgnoreAutoRepeat = false }` does for a command meant to repeat while the key is held. The
   [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#altgr-and-auto-repeat) owns the AltGr detection and the repeat rules.
+- **Dead keys.** A dead key matches a binding by position alone, and `new KeyDownHandlingOptions { MatchDeadKeyByCharacter = true }` lets it
+  match a binding by character too, as the French circumflex or the US-International grave needs. The
+  [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#reading-a-press-in-an-adapter) lists the layouts.
 - **Display text.** `KeyGestureDisplayTextFormatter` renders the text WPF's converter produces: `Meta` as
   `Windows+`, letters and main-row digits as characters, WPF's key text for the rest (so `Slash` renders as
   `OemQuestion`), and a chord's strokes joined with a comma.

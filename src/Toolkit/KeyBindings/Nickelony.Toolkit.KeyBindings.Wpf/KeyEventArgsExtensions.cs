@@ -58,7 +58,9 @@ public static class KeyEventArgsExtensions
 	/// and for an event that no key message started, it derives it from the virtual key under the layout of the thread.
 	/// A key that an input method or a dead key processed has no key of the model, so its press keeps the place alone,
 	/// taken from <see cref="KeyEventArgs.ImeProcessedKey"/> or <see cref="KeyEventArgs.DeadCharProcessedKey"/>,
-	/// and a binding by position can still name it.
+	/// and a binding by position can still name it. A host that binds
+	/// a character on a dead key sets <see cref="KeyDownHandlingOptions.MatchDeadKeyByCharacter"/>,
+	/// and <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/> then reads the press with that key too.
 	/// </para>
 	/// <para>
 	/// The conversion does not inspect <see cref="KeyEventArgs.IsRepeat"/>, AltGr or the processing of an input method;

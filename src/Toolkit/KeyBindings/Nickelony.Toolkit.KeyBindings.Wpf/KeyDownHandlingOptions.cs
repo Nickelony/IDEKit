@@ -1,3 +1,5 @@
+using System.Windows.Input;
+
 namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
 /// <summary>
@@ -40,4 +42,24 @@ public sealed record KeyDownHandlingOptions
 	/// <see cref="KeyEventArgsExtensions.IsAltGr"/> describes the detection.
 	/// </remarks>
 	public bool IgnoreAltGr { get; init; } = true;
+
+	/// <summary>Whether a dead key can match a binding by character as well as a binding by position.</summary>
+	/// <remarks>
+	/// <para>
+	/// Defaults to <see langword="false"/>, so a dead key matches bindings by position alone
+	/// and no host changes behavior without asking. WPF reports a dead key as <see cref="Key.DeadCharProcessed"/>,
+	/// which has no key of the model, so a binding by character on a key that a layout
+	/// makes dead never dispatches. Examples are the circumflex on a French AZERTY layout, the circumflex and the acute
+	/// on a German layout, and the grave, the tilde and the quote on the US-International layout. Set the option
+	/// to <see langword="true"/> on a host that binds such a key by character, and the press also carries the key
+	/// of <see cref="KeyEventArgs.DeadCharProcessedKey"/>.
+	/// </para>
+	/// <para>
+	/// A dead key that no binding names is still <see cref="KeyStrokeDispatchOutcome.NotHandled"/>, so the focused
+	/// control composes its text as before. <see cref="KeyEventArgsExtensions.ToKeyPress"/> keeps its reading
+	/// of a dead key by place alone, and the chord recorder records a dead key
+	/// by its place too, which dispatches with or without this option.
+	/// </para>
+	/// </remarks>
+	public bool MatchDeadKeyByCharacter { get; init; }
 }

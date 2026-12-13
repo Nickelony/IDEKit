@@ -70,7 +70,8 @@ public static class KeyBindingDispatcherExtensions
 	/// handled is never dispatched, and <paramref name="options"/> decides which further events are skipped (auto-repeat and AltGr by default).
 	/// The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyPress"/> apply to what remains. A press that an input method processed
 	/// dispatches only while a modifier other than Shift is held, because an unmodified key during a composition belongs to the input method.
-	/// A dead key dispatches by its place alone.
+	/// A dead key dispatches by its place alone, unless <see cref="KeyDownHandlingOptions.MatchDeadKeyByCharacter"/> lets it match a binding
+	/// by character too.
 	/// </para>
 	/// <para>
 	/// A skipped auto-repeat never runs the command again, and <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/> decides
@@ -110,12 +111,12 @@ public static class KeyBindingDispatcherExtensions
 		if (effectiveOptions.IgnoreAutoRepeat && e.IsRepeat)
 		{
 			return effectiveOptions.ConsumeRepeatOfConsumedPress
-				? GetOutcomeOfRepeatedPress(dispatcher, e, readPress)
+				? GetOutcomeOfRepeatedPress(dispatcher, ReadPress(e, effectiveOptions, readPress))
 				: KeyStrokeDispatchOutcome.NotHandled;
 		}
 
 		KeyStrokeDispatchOutcome outcome = KeyStrokeDispatchOutcome.NotHandled;
-		KeyPress? keyPress = effectiveOptions.IgnoreAltGr && e.IsAltGr() ? null : ReadDispatchablePress(e, readPress);
+		KeyPress? keyPress = effectiveOptions.IgnoreAltGr && e.IsAltGr() ? null : ReadDispatchablePress(e, effectiveOptions, readPress);
 
 		if (keyPress is not null)
 			outcome = dispatcher.Dispatch(keyPress.Value, context);
@@ -201,22 +202,39 @@ public static class KeyBindingDispatcherExtensions
 	}
 
 	// An unmodified key during a composition belongs to the input method, so a press it processed dispatches only with a modifier other than Shift held.
-	private static KeyPress? ReadDispatchablePress(KeyEventArgs e, Func<KeyEventArgs, KeyPress?> readPress)
+	private static KeyPress? ReadDispatchablePress(KeyEventArgs e, KeyDownHandlingOptions options, Func<KeyEventArgs, KeyPress?> readPress)
 	{
-		KeyPress? keyPress = readPress(e);
+		KeyPress? keyPress = ReadPress(e, options, readPress);
 		return e.Key == Key.ImeProcessed && keyPress is { } value && (value.Modifiers & ~KeyModifiers.Shift) == KeyModifiers.None ? null : keyPress;
 	}
 
-	private static KeyStrokeDispatchOutcome GetOutcomeOfRepeatedPress(
-		IKeyBindingDispatcher dispatcher,
-		KeyEventArgs e,
-		Func<KeyEventArgs, KeyPress?> readPress
-	)
+	// A dead key has no key of the model, so a host that binds a character on one asks for the key that the dead key processed.
+	// The remembered press and its repeat are read the same way, so the repeat of a consumed dead key compares equal.
+	private static KeyPress? ReadPress(KeyEventArgs e, KeyDownHandlingOptions options, Func<KeyEventArgs, KeyPress?> readPress)
+	{
+		KeyPress? keyPress = readPress(e);
+
+		if (!options.MatchDeadKeyByCharacter || e.Key != Key.DeadCharProcessed)
+			return keyPress;
+
+		KeyCode? character = KeyCodeConversion.ToKeyCode(e.DeadCharProcessedKey);
+
+		if (character is null)
+			return keyPress;
+
+		return new KeyPress(
+			key: character,
+			position: keyPress?.Position,
+			modifiers: keyPress?.Modifiers ?? KeyEventArgsExtensions.ReadModifiers(e.KeyboardDevice)
+		);
+	}
+
+	private static KeyStrokeDispatchOutcome GetOutcomeOfRepeatedPress(IKeyBindingDispatcher dispatcher, KeyPress? repeatedPress)
 	{
 		if (!s_consumedPresses.TryGetValue(dispatcher, out StrongBox<(KeyPress Press, KeyStrokeDispatchOutcome Outcome)>? press))
 			return KeyStrokeDispatchOutcome.NotHandled;
 
-		return press.Value.Press == readPress(e) ? press.Value.Outcome : KeyStrokeDispatchOutcome.NotHandled;
+		return press.Value.Press == repeatedPress ? press.Value.Outcome : KeyStrokeDispatchOutcome.NotHandled;
 	}
 
 	private static void RememberPress(IKeyBindingDispatcher dispatcher, KeyPress? consumedPress, KeyStrokeDispatchOutcome outcome)
