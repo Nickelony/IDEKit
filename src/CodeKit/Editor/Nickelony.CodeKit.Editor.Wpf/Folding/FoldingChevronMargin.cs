@@ -45,7 +45,13 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 		validateValueCallback: value => (TimeSpan)value >= TimeSpan.Zero
 	);
 
+	private readonly PointerPrimitives _pointer = PointerPrimitives.Default;
+
 	private TextArea? _gutterArea;
+
+	/// <summary>Creates a margin that reads the position of the pointer through <paramref name="pointer"/>.</summary>
+	internal FoldingChevronMargin(PointerPrimitives pointer)
+		: this() => _pointer = pointer;
 
 	/// <include file="../../../../../shared/docs/FoldingChevronMargin.xml" path="doc/members/member[@name='ChevronPen']/*"/>
 	[AllowNull]
@@ -88,7 +94,7 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 	{
 		base.OnMouseLeftButtonDown(e);
 
-		if (!e.Handled && ToggleFoldAt(e.GetPosition(this).Y))
+		if (!e.Handled && ToggleFoldAt(_pointer.GetPosition(e, this).Y))
 			e.Handled = true;
 	}
 
@@ -124,7 +130,7 @@ public sealed partial class FoldingChevronMargin : AbstractMargin
 		if (_gutterArea is not { } textArea || TextView is not { } textView)
 			return;
 
-		HandleGutterPointer(e.GetPosition(textArea).X, textView.TranslatePoint(new Point(0.0, 0.0), textArea).X);
+		HandleGutterPointer(_pointer.GetPosition(e, textArea).X, textView.TranslatePoint(new Point(0.0, 0.0), textArea).X);
 	}
 
 	private void HandleGutterMouseLeave(object sender, MouseEventArgs e) => ForgetPointer();

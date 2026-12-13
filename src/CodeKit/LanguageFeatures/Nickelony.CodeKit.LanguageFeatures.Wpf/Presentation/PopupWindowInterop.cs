@@ -39,20 +39,27 @@ internal static class PopupWindowInterop
 	/// tooltip transparent to the pointer, so a wheel turn over it goes to the window below and the tooltip never hears of it.
 	/// </summary>
 	/// <param name="element">An element that is shown in the window.</param>
+	/// <param name="getCursorPosition">
+	/// The call that reads the cursor of the desktop, such as <see cref="GetCursorPosition"/>.
+	/// </param>
 	/// <returns><see langword="true"/> when the element is shown in a window and the pointer is inside it.</returns>
 	/// <remarks>
 	/// The pointer is read from the system and not from the mouse device of WPF, which knows the pointer only while it is over a window of WPF that it can hit.
 	/// </remarks>
-	internal static bool IsPointerOverWindowOf(Visual element)
+	internal static bool IsPointerOverWindowOf(Visual element, Func<Point?> getCursorPosition)
 	{
 		if (PresentationSource.FromVisual(element) is not HwndSource { Handle: var handle } || handle == IntPtr.Zero)
 			return false;
 
-		if (!GetWindowRect(handle, out WindowBounds bounds) || !GetCursorPos(out CursorPoint pointer))
+		if (!GetWindowRect(handle, out WindowBounds bounds) || getCursorPosition() is not { } pointer)
 			return false;
 
 		return pointer.X >= bounds.Left && pointer.X < bounds.Right && pointer.Y >= bounds.Top && pointer.Y < bounds.Bottom;
 	}
+
+	/// <summary>Reads the cursor of the desktop, in physical pixels of the screen.</summary>
+	/// <returns>The position of the cursor, or <see langword="null"/> when the system cannot report it.</returns>
+	internal static Point? GetCursorPosition() => GetCursorPos(out CursorPoint pointer) ? new Point(pointer.X, pointer.Y) : null;
 
 	/// <summary>Reports whether the top-level window, or a window that owns it, is the foreground window.</summary>
 	internal static bool IsForeground(IntPtr rootWindow) => IsSelfOrOwner(rootWindow, GetForegroundWindow());

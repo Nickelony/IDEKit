@@ -3,12 +3,21 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using ICSharpCode.AvalonEdit;
 
 namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 
 public sealed partial class OverviewRuler : FrameworkElement
 {
 	private WriteableBitmap? _bitmap;
+
+	private readonly PointerPrimitives _pointer = PointerPrimitives.Default;
+
+	/// <summary>Creates a ruler that reads the position of the pointer through <paramref name="pointer"/>.</summary>
+	/// <param name="editor">The editor the ruler shows and scrolls.</param>
+	/// <param name="pointer">The call that reads the position of the pointer.</param>
+	internal OverviewRuler(TextEditor editor, PointerPrimitives pointer)
+		: this(editor) => _pointer = pointer;
 
 	private double ViewportHeight => TextView.ActualHeight;
 
@@ -143,7 +152,7 @@ public sealed partial class OverviewRuler : FrameworkElement
 
 	private void HandleMouseDown(MouseButtonEventArgs e)
 	{
-		Point position = e.GetPosition(this);
+		Point position = _pointer.GetPosition(e, this);
 
 		CaptureMouse();
 		ScrollToPoint(x: position.X, y: position.Y, height: ActualHeight, isStart: true);
@@ -153,7 +162,7 @@ public sealed partial class OverviewRuler : FrameworkElement
 
 	private void HandleMouseMove(MouseEventArgs e)
 	{
-		Point position = e.GetPosition(this);
+		Point position = _pointer.GetPosition(e, this);
 
 		UpdateMinimapHover(position.X, position.Y, ActualHeight);
 

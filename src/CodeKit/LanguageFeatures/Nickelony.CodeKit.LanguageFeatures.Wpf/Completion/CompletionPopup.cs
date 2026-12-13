@@ -20,6 +20,12 @@ public sealed partial class CompletionPopup
 
 	private double _tooltipNudge = RepositionNudge;
 
+	/// <summary>Creates a popup whose tooltip reads the cursor of the desktop through <paramref name="cursor"/>.</summary>
+	/// <param name="textArea">The text area the popup completes in.</param>
+	/// <param name="cursor">The call that reads the cursor of the desktop.</param>
+	internal CompletionPopup(TextArea textArea, CursorPrimitives cursor)
+		: this(textArea) => Cursor = cursor;
+
 	internal CompletionPopup(TextArea textArea)
 	{
 		TextArea = textArea;
@@ -72,6 +78,9 @@ public sealed partial class CompletionPopup
 
 		StartOffset = EndOffset = textArea.Caret.Offset;
 	}
+
+	/// <summary>The call that reads the cursor of the desktop, which tells whether the pointer is over the tooltip.</summary>
+	internal CursorPrimitives Cursor { get; } = CursorPrimitives.Default;
 
 	/// <summary>The border that draws the frame of the popup and holds the list.</summary>
 	internal Border Frame { get; }

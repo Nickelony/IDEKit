@@ -94,7 +94,7 @@ internal sealed partial class CompletionPopupSession
 	// whether or not the documentation scrolls, so the text view behind it does not scroll under the pointer.
 	private void HandleRootMouseWheel(object sender, MouseWheelEventArgs e)
 	{
-		if (e.Handled || !_popup.IsTooltipOpen || _popup.Tooltip.Content is not UIElement documentation || !PopupWindowInterop.IsPointerOverWindowOf(_popup.Tooltip))
+		if (e.Handled || !_popup.IsTooltipOpen || _popup.Tooltip.Content is not UIElement documentation || !PopupWindowInterop.IsPointerOverWindowOf(_popup.Tooltip, _popup.Cursor.GetPosition))
 			return;
 
 		_ = Forward(e, documentation);
