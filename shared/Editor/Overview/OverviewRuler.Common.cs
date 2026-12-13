@@ -1122,7 +1122,7 @@ public partial class OverviewRuler
 			return Math.Clamp((y - _dragGrabOffset.Value) / travel, 0.0, 1.0) * scrollRange;
 		}
 
-		int lineIndex = Math.Clamp(_surface.FirstLineIndex + (_surface.GetWindowLineIndexAt(y) * _surface.LineStep), 0, document.LineCount - 1);
+		int lineIndex = Math.Clamp(_surface.GetLineIndexAt(y), 0, document.LineCount - 1);
 
 		// A press that only reveals a line starts no drag; a document that fits the minimap has nothing to drag.
 		_isRevealOnly = _minimapOptions.Size is MinimapSizeMode.Proportional;
