@@ -107,8 +107,9 @@ probe each created or changed file before it dispatches the change:
 - The wait of a file starts at the first probe that finds it locked, and a change that arrives meanwhile does not
   restart it.
 - A deletion of a held path supersedes the held change, so the batch carries the deletion alone.
-- A renamed change is probed at its new path and held with its old path, and the wait of the old path ends with
-  the rename.
+- A renamed change is never held, because it moves no content and a held rename could be overtaken by a change of its old
+  path. When the new file is locked or the old path was held, the batch carries the deletion of the old path and the
+  creation of the new path, and the creation waits as any created file does.
 - A missing file, a folder and a file that cannot be read for another reason are not locked, and neither is a file
   that a cloud provider keeps online only, because opening it would download it.
 
@@ -128,9 +129,17 @@ the consumers in this repository that switch over `FileChangeKind`, see no new k
   deleted change and the created change it always was: one lost to a buffer overflow, the delta of a recovery or a
   rescan, which compares snapshots that hold no history, and one that a watcher restart missed. A host that handles
   `Renamed` still handles the pair.
-- **Both names must match a specification.** A rename out of the watched set is a deleted change of the old path, and a
-  rename into it a created change of the new path, whatever the option says. A rename that changes only the letter
-  case also stays a delete and a create, because the coalescer keeps a case-only replacement observable.
+- **Both names must match a specification of one `IncludeSubdirectories` group.** Each native watcher matches only its own
+  group, so specifications `("*.lua", true)` and `("*.txt", false)` report a rename of a.lua to a.txt at the root as a
+  delete and a create. A rename out of the watched set is a deleted change of the old path, and a rename into it a
+  created change of the new path, whatever the option says. A rename that changes only the letter case also stays a
+  delete and a create, because the coalescer keeps a case-only replacement observable.
+- **A move between folders is not a rename on Windows.** Only a rename inside one folder pairs there; File.Move between
+  two folders arrives as a deleted change and a created change, with or without the option (measured).
+- **What a host that moves a document expects.** The new path can be a file the host already knows, because the rename
+  replaced it where the platform reports no deletion of the replaced file, so the host treats it as a replacement of that
+  file. The old path can be one the host does not know, such as a file created while the watcher started or one that the
+  host filters out, and the host then treats the change as a creation.
 - **The changes of one debounce window coalesce around the rename.** The batch describes what the host finds now,
   in an order the host applies from front to back:
 
@@ -146,17 +155,24 @@ the consumers in this repository that switch over `FileChangeKind`, see no new k
 | delete B, then rename A to B | `Deleted` A, then `Changed` B, because the rename replaced a file the host knows |
 | rename A to B, then C to B | `Deleted` A, then `Renamed` C to B |
 | rename A to B, then create A and delete B | `Deleted` A, then `Created` A, which the dispatcher folds into `Changed` A |
+| rename A to B, create A, then rename B to C | `Renamed` A to C, then `Created` A |
+| rename A to B, C to A, then B to D | `Renamed` A to D, then `Renamed` C to A |
+| swap A and B through a temporary name | `Changed` A and `Changed` B, which is what the engine reported without the option |
+| the same rename reported twice | one `Renamed`, as when two scopes of different `IncludeSubdirectories` both report it |
 
 - **A state no rule covers is a delete and a create.** The fallback is the behavior without the option, so a
-  coalescing window never loses a change that it cannot describe as a rename.
+  coalescing window never loses a change that it cannot describe as a rename. It also applies when a chain of renames
+  ends on a path that another pending rename vacates (a swap, a rotation, a rename back over a moved name), because no
+  order would let a host apply such a chain from front to back, and to a rename that a failed dispatch replays as a rename
+  back to the start. A chain whose start path has a pending entry keeps the place of its first rename, so the entry that
+  follows the rename in the batch is a change of the path after it moved away.
 - **A renamed folder is reported like a renamed file** when its name matches a specification, and the files below it get
   no change from the watcher, as without the option. A host that tracks them rescans.
 - **The tracked snapshot follows.** `FileSnapshotTracker.ApplyChanges`, and so `FileWatchSupervisor.ApplyTrackedChanges`,
   drops the old path of a renamed change from the snapshot and reads the new path.
 - **A consumer that cannot move a document splits the rename.** The language-server provider forwards a renamed change
   as a delete and a create, because `workspace/didChangeWatchedFiles` has no rename, so the option does no harm
-  there. The tree, quick-pick and document-reload consumers of this repository build their stock watchers with the
-  default options.
+  there. The tree and quick-pick consumers of this repository build their stock watchers with the default options.
 
 ## The supervisor
 
@@ -405,7 +421,10 @@ A substituted tracker keeps its snapshots as `FileSnapshotEntry` values keyed by
 A host that reloads documents passes a `FileChangeBatch` to `QueueFileChanges` of
 `Nickelony.CodeKit.Documents`. It queues the created and the changed files on a
 `FileReloadCoordinator<TDecision>` and skips the entries of kind `Deleted`. An entry of kind `Renamed`
-counts as created, so its new path is queued.
+counts as created, so its new path is queued and its old path is not. The store does not follow an external rename: the
+document stays tracked at the old path, with no reload and no notice, as it does when the option is off, and the store has
+no call that re-targets it to the new file. A host that keeps its documents in the store closes the old one and opens the
+new one.
 
 The dispatch queues the paths and starts a pass, or joins the running one, without awaiting it, which
 `StartOrJoinObservedPassAsync` does while it observes a pass that it started. A conflict prompt would stall the
