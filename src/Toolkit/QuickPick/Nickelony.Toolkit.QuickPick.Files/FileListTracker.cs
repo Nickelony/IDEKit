@@ -480,7 +480,7 @@ internal sealed class FileListTracker : IDisposable
 	}
 
 	// A change of content leaves the list as it is. A rename changes two paths, though the stock watcher reports one only when the host
-	// supplies a watcher that does.
+	// supplies a watcher (FileQuickPickOptions.CreateWatcher) that asks for renames.
 	private static IEnumerable<string> ChangedPaths(FileChangeBatch batch)
 	{
 		foreach (FileChange change in batch.Changes)
@@ -488,7 +488,7 @@ internal sealed class FileListTracker : IDisposable
 			if (change.Kind == FileChangeKind.Changed)
 				continue;
 
-			if (change.OldFilePath is not null)
+			if (change.Kind == FileChangeKind.Renamed && change.OldFilePath is not null)
 				yield return change.OldFilePath;
 
 			yield return change.FilePath;

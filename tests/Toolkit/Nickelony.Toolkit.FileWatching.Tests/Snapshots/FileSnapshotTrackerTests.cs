@@ -978,4 +978,27 @@ public sealed class FileSnapshotTrackerTests
 		Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(newPath)));
 		Assert.IsFalse(snapshot.ContainsKey(LocalPath.Normalize(oldPath)), "The old path no longer holds a tracked file.");
 	}
+
+	[TestMethod]
+	public void ApplyChanges_WithARenamedChangeWhoseOldPathHoldsAFileAgain_KeepsTheTrackedEntryOfTheOldPath()
+	{
+		using var folder = new TemporaryFolder("SnapshotApplyRenamedBack_");
+
+		string oldPath = Path.Combine(folder.Path, "before.txt");
+		string newPath = Path.Combine(folder.Path, "after.txt");
+
+		File.WriteAllText(oldPath, "return 1");
+
+		FileSnapshotTracker tracker = CreateTracker(folder.Path);
+		tracker.CaptureTrackedSnapshot(TestContext.CancellationToken);
+
+		File.Move(oldPath, newPath);
+		File.WriteAllText(oldPath, "return 2");
+		tracker.ApplyChanges([new FileChange(LocalPath.Normalize(newPath), FileChangeKind.Renamed, LocalPath.Normalize(oldPath))]);
+
+		IReadOnlyDictionary<string, FileSnapshotEntry> snapshot = tracker.CloneTrackedSnapshot();
+
+		Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(newPath)));
+		Assert.IsTrue(snapshot.ContainsKey(LocalPath.Normalize(oldPath)), "The old path holds a file, so the tracker follows the disk.");
+	}
 }

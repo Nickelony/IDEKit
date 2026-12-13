@@ -326,4 +326,25 @@ public sealed class FileChangeDebouncerTests
 
 		Assert.AreSequenceEqual([renamed, new FileChange(TestPaths.Script("c.ext"), FileChangeKind.Created)], [.. debouncer.DrainBatch().Changes]);
 	}
+
+	[TestMethod]
+	public void QueueRename_WithOneEmptyPath_QueuesTheOtherPathAsTheCoalescerDoes()
+	{
+		var timeProvider = new FakeTimeProvider();
+
+		using var debouncer = new FileChangeDebouncer(
+			debounceDelay: TimeSpan.FromMilliseconds(50),
+			maxDispatchDelay: TimeSpan.FromSeconds(30),
+			dispatchPendingChanges: () => { },
+			timeProvider
+		);
+
+		debouncer.QueueRename(string.Empty, TestPaths.Script("b.ext"));
+		debouncer.QueueRename(TestPaths.Script("c.ext"), string.Empty);
+
+		Assert.AreSequenceEqual(
+			[new FileChange(TestPaths.Script("b.ext"), FileChangeKind.Created), new FileChange(TestPaths.Script("c.ext"), FileChangeKind.Deleted)],
+			[.. debouncer.DrainBatch().Changes]
+		);
+	}
 }

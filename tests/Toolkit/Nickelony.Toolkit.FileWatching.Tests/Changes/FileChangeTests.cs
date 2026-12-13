@@ -38,4 +38,29 @@ public sealed class FileChangeTests
 		Assert.AreNotEqual(fromA, fromB);
 		Assert.AreEqual(fromA, new FileChange(TestPaths.Script("c.ext"), FileChangeKind.Renamed) { OldFilePath = TestPaths.Script("a.ext") });
 	}
+
+	[TestMethod]
+	public void Constructor_WithTheRenamedKindAndNoOldPath_Throws() =>
+		Assert.ThrowsExactly<ArgumentException>(() => new FileChange(TestPaths.Script("b.ext"), FileChangeKind.Renamed, null));
+
+	[TestMethod]
+	public void Constructor_WithAnOldPathAndAnotherKind_Throws() =>
+		Assert.ThrowsExactly<ArgumentException>(() => new FileChange(TestPaths.Script("b.ext"), FileChangeKind.Changed, TestPaths.Script("a.ext")));
+
+	[TestMethod]
+	public void Constructor_WithAnotherKindAndNoOldPath_IsTheSameChangeAsTheTwoArgumentConstructor()
+	{
+		Assert.AreEqual(
+			new FileChange(TestPaths.Script("a.ext"), FileChangeKind.Created),
+			new FileChange(TestPaths.Script("a.ext"), FileChangeKind.Created, null)
+		);
+	}
+
+	[TestMethod]
+	public void With_CanStillBuildAChangeOfAnotherKindThatKeepsTheOldPath()
+	{
+		// Only the constructor validates the pair, so a reader ignores the old path unless the kind is Renamed.
+		FileChange changed = new FileChange(TestPaths.Script("b.ext"), FileChangeKind.Renamed, TestPaths.Script("a.ext")) with { Kind = FileChangeKind.Changed };
+		Assert.AreEqual(TestPaths.Script("a.ext"), changed.OldFilePath);
+	}
 }

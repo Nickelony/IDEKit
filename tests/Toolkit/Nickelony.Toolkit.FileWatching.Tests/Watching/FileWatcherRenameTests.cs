@@ -12,18 +12,20 @@ public sealed class FileWatcherRenameTests
 		private readonly List<RaisableFileSystemWatcher> _nativeWatchers = [];
 		private readonly List<FileChangeBatch> _batches = [];
 
-		internal RenameHost(bool reportRenames)
+		internal RenameHost(bool reportRenames, FileWatchSpecification[]? specifications = null)
 		{
 			Watcher = new FileWatcher(
 				rootFolderPath: _folder.Path,
 
 				dispatchAsync: (batch, _) =>
 				{
-					_batches.Add(batch);
+					lock (_batches)
+						_batches.Add(batch);
+
 					return Task.CompletedTask;
 				},
 
-				watchSpecifications: s_specifications,
+				watchSpecifications: specifications ?? s_specifications,
 
 				createFileSystemWatcher: (root, specification) =>
 				{
@@ -34,7 +36,13 @@ public sealed class FileWatcherRenameTests
 					return native;
 				},
 
-				options: new FileWatcherOptions { ReportRenames = reportRenames }
+				// The tests dispatch by hand, so no timer may split a window into two batches.
+				options: new FileWatcherOptions
+				{
+					ReportRenames = reportRenames,
+					DispatchDebounceDelay = TimeSpan.FromHours(1),
+					MaxDispatchDelay = TimeSpan.FromHours(1),
+				}
 			);
 
 			Assert.AreEqual(FileWatcherStartOutcome.Started, Watcher.Start().Outcome);
@@ -45,12 +53,21 @@ public sealed class FileWatcherRenameTests
 		internal string Path(string fileName) => System.IO.Path.Combine(_folder.Path, fileName);
 		internal string Normalized(string fileName) => LocalPath.Normalize(Path(fileName));
 		internal void Rename(string oldName, string newName) => _nativeWatchers[0].RaiseRenamed(_folder.Path, newName, oldName);
+
+		internal void RenameOnEveryScope(string oldName, string newName)
+		{
+			foreach (RaisableFileSystemWatcher native in _nativeWatchers)
+				native.RaiseRenamed(_folder.Path, newName, oldName);
+		}
+
 		internal void Overflow() => _nativeWatchers[0].RaiseError(new InternalBufferOverflowException("The watcher overflowed."));
 
 		internal async Task<IReadOnlyList<FileChange>> DispatchAsync()
 		{
 			await Watcher.DispatchPendingChangesAsync().ConfigureAwait(false);
-			return [.. _batches.SelectMany(batch => batch.Changes)];
+
+			lock (_batches)
+				return [.. _batches.SelectMany(batch => batch.Changes)];
 		}
 
 		public void Dispose()
@@ -216,5 +233,49 @@ public sealed class FileWatcherRenameTests
 			OnRenamed(new RenamedEventArgs(changeType: WatcherChangeTypes.Renamed, directory, name, oldName));
 
 		internal void RaiseError(Exception exception) => OnError(new ErrorEventArgs(exception));
+	}
+
+	[TestMethod]
+	public async Task ASwapOfTwoFilesThroughATemporaryName_IsAChangeOfBothFiles()
+	{
+		using var host = new RenameHost(reportRenames: true);
+
+		host.Rename("a.ext", "temporary.ext");
+		host.Rename("b.ext", "a.ext");
+		host.Rename("temporary.ext", "b.ext");
+
+		IReadOnlyList<FileChange> changes = await host.DispatchAsync().ConfigureAwait(false);
+
+		Assert.AreSequenceEqual([new FileChange(host.Normalized("a.ext"), FileChangeKind.Changed), new FileChange(host.Normalized("b.ext"), FileChangeKind.Changed)], changes);
+	}
+
+	[TestMethod]
+	public async Task ARenameThatAFileIsCreatedBeneathBeforeItIsRenamedAgain_KeepsTheRenamesApplicableInOrder()
+	{
+		using var host = new RenameHost(reportRenames: true);
+
+		host.Rename("a.ext", "b.ext");
+		host.Watcher.QueueChange(host.Path("a.ext"), FileChangeKind.Created);
+		host.Rename("b.ext", "c.ext");
+
+		IReadOnlyList<FileChange> changes = await host.DispatchAsync().ConfigureAwait(false);
+
+		Assert.AreSequenceEqual(
+			[new FileChange(host.Normalized("c.ext"), FileChangeKind.Renamed, host.Normalized("a.ext")), new FileChange(host.Normalized("a.ext"), FileChangeKind.Created)],
+			changes
+		);
+	}
+
+	[TestMethod]
+	public async Task ARenameThatTwoScopesReport_IsOneRenamedChange()
+	{
+		// The recursive and the flat scope each own a native watcher, and both see a rename at the root.
+		using var host = new RenameHost(reportRenames: true, [new FileWatchSpecification("*", IncludeSubdirectories: true), new FileWatchSpecification("*.txt", IncludeSubdirectories: false)]);
+
+		host.RenameOnEveryScope("a.txt", "b.txt");
+
+		IReadOnlyList<FileChange> changes = await host.DispatchAsync().ConfigureAwait(false);
+
+		Assert.AreSequenceEqual([new FileChange(host.Normalized("b.txt"), FileChangeKind.Renamed, host.Normalized("a.txt"))], changes);
 	}
 }

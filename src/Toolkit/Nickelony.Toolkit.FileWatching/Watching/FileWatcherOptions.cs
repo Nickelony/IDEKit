@@ -113,12 +113,20 @@ public sealed record FileWatcherOptions
 	/// over <see cref="FileChangeKind"/> and was written for three kinds keeps working with it off.
 	/// </para>
 	/// <para>
-	/// A renamed change is a promise, and its absence is not: the watcher reports one only for a rename
-	/// that it saw as one event and whose two names both match a watch specification. A rename into the watched
+	/// A renamed change is a promise, and its absence is not: the watcher reports
+	/// one only for a rename that it saw as one event and whose two names both match a watch specification
+	/// of the same <see cref="FileWatchSpecification.IncludeSubdirectories"/> value. A rename into the watched
 	/// set is a creation and a rename out of it is a deletion, as they are with the option off. A rename that is lost
 	/// to a buffer overflow, a snapshot reconciliation after a watcher failure, a watcher restart, or a change
 	/// of letter case only is reported as the deletion and the creation. The changes of a debounce window coalesce
-	/// around the rename, so a chain of renames reports one change from the first old path to the last new path.
+	/// around the rename, so a chain of renames reports one change from the first old path to the last new path,
+	/// unless the chain crosses another pending rename, as a swap of two names does, which reports the changed files.
+	/// </para>
+	/// <para>
+	/// A host that handles the kind expects the following. On Windows only a rename inside one folder pairs, and a move
+	/// between folders arrives as a deletion and a creation. The new path can be a file the host already knows,
+	/// which the rename replaced, so the host treats it as a replacement. The old path can be one the host
+	/// does not know, which the host treats as a creation.
 	/// </para>
 	/// </remarks>
 	public bool ReportRenames { get; init; }

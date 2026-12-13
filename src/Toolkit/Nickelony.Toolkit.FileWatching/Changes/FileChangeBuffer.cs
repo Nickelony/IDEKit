@@ -92,7 +92,7 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 	public void AddReplayed(FileChangeBatch batch)
 	{
 		ArgumentNullException.ThrowIfNull(batch);
-		_replayedChanges.AddRange(batch.Changes);
+		_replayedChanges.AddRange(batch.Changes, isReplay: true);
 	}
 
 	/// <summary>Adds or merges a sequence of changes into the replay buffer.</summary>
@@ -101,7 +101,7 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 	public void AddReplayedRange(IReadOnlyList<FileChange> changes)
 	{
 		ArgumentNullException.ThrowIfNull(changes);
-		_replayedChanges.AddRange(changes);
+		_replayedChanges.AddRange(changes, isReplay: true);
 	}
 
 	/// <summary>Drains the coalescers into the next batch, replayed changes first.</summary>

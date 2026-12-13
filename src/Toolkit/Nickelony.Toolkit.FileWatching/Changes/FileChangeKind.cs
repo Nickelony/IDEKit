@@ -24,7 +24,9 @@ public enum FileChangeKind
 	/// </summary>
 	/// <remarks>
 	/// A renamed change is a promise and its absence is not: a rename that the watcher could not pair stays a deletion
-	/// of the old path and a creation of the new path.
+	/// of the old path and a creation of the new path, as a move between folders does on Windows. The new path
+	/// can be a file that the host knows, which the rename replaced, and the old path can be one that the host
+	/// does not know.
 	/// </remarks>
 	Renamed = 4,
 }

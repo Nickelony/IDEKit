@@ -139,7 +139,7 @@ internal sealed class FileChangeDebouncer : IDisposable
 	/// <param name="newFilePath">The path the file has now.</param>
 	internal void QueueRename(string oldFilePath, string newFilePath)
 	{
-		if (_isDisposed || string.IsNullOrEmpty(oldFilePath) || string.IsNullOrEmpty(newFilePath))
+		if (_isDisposed || (string.IsNullOrEmpty(oldFilePath) && string.IsNullOrEmpty(newFilePath)))
 			return;
 
 		_bufferedChanges.AddPendingRename(oldFilePath, newFilePath);
