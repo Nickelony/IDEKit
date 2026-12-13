@@ -61,9 +61,9 @@ public sealed class KeyEventArgsToKeyPressTests
 		Assert.AreEqual(KeyCode.A, press.Value.Position);
 	}
 
-	/// <summary>The press of a dead key reports a place and no key, so a binding by position can name it.</summary>
+	/// <summary>A key pressed while the accent of a dead key is pending reads with its key and its place, like any key.</summary>
 	[TestMethod]
-	public void ReadKeyPress_ADeadKey_CarriesThePlaceAlone()
+	public void ReadKeyPress_AKeyPressedWhileAnAccentIsPending_CarriesTheKeyAndThePlace()
 	{
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.Oem3);
 		WpfInternalsTestHelpers.MarkDeadCharProcessed(args);
@@ -75,7 +75,7 @@ public sealed class KeyEventArgsToKeyPressTests
 		Assert.AreEqual(Key.DeadCharProcessed, args.Key);
 		Assert.AreEqual(Key.Oem3, args.DeadCharProcessedKey);
 		Assert.IsNotNull(press);
-		Assert.IsNull(press.Value.Key);
+		Assert.AreEqual(KeyCode.Grave, press.Value.Key);
 		Assert.AreEqual(KeyCode.Grave, press.Value.Position);
 	}
 
@@ -100,16 +100,16 @@ public sealed class KeyEventArgsToKeyPressTests
 	}
 
 	[TestMethod]
-	public void IsAltGr_ADeadKeyThatAltGrTypes_IsAltGr()
+	public void IsAltGr_AKeyPressedWhileAnAccentIsPendingUnderAltGr_IsAltGr()
 	{
 		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.E, Key.LeftCtrl, Key.RightAlt);
 		WpfInternalsTestHelpers.MarkDeadCharProcessed(args);
 
-		Assert.IsTrue(args.IsAltGr(), "The filter reads the key that the dead key press carries.");
+		Assert.IsTrue(args.IsAltGr(), "The filter reads the key that the mark hides.");
 	}
 
 	[TestMethod]
-	public void HandleKeyDown_ADeadKeyBoundByPosition_DispatchesAndTheCallerMarksTheEventHandled()
+	public void HandleKeyDown_AKeyPressedWhileAnAccentIsPendingBoundByPosition_DispatchesAndTheCallerMarksTheEventHandled()
 	{
 		KeyBindingDispatcher dispatcher = CreateDispatcher(CreateGraveService()).Dispatcher;
 

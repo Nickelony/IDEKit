@@ -35,8 +35,8 @@ design](KeyPositionDesign.md) gives the reasoning behind each rule below.
 - **A key press carries both readings.** A `KeyPress` holds the key that the layout reported, the position and
   the modifiers of one input event, and `IKeyBindingDispatcher.Dispatch` takes it.
 - **A stroke converts to a press.** A `KeyStroke` converts to a press implicitly, so a host that dispatches a
-  stroke compiles as it did. A press may have a position and no key, as the press of a dead key does, so a
-  binding by position can still name it.
+  stroke compiles as it did. A press may have a position and no key, as the press of an IME-processed key
+  does, so a binding by position can still name it.
 
 ### Matching a press
 
@@ -103,9 +103,29 @@ conversion code, and a host that dispatches its own events calls `ToKeyPress` it
   position set names no place either.
 - **Avalonia reads `KeyEventArgs.PhysicalKey`.** It follows the W3C codes whatever the layout, and
   `PhysicalKey.None`, `IntlRo` and `IntlYen` name no place.
-- **A dead key and an IME press carry the place alone.** Neither has a key of the model, so only a binding by
-  position names it. An IME press dispatches only while a modifier other than Shift is held, because an
-  unmodified key during a composition belongs to the IME.
+- **An IME press carries the place alone.** It has no key of the model, so only a binding by position names
+  it. It dispatches only while a modifier other than Shift is held, because an unmodified key during a
+  composition belongs to the IME.
+- **The press of a dead key is an ordinary press.** The French circumflex (`VK_OEM_6`), the German circumflex
+  (`VK_OEM_5`) and acute (`VK_OEM_6`), and the US-International grave and tilde (`VK_OEM_3`), quote and double
+  quote (`VK_OEM_7`) and Shift+6 (`VK_6`) arrive with their own key, so a binding by character names them.
+- **WPF marks the keys pressed while an accent is pending.** After a dead key that nothing consumed, WPF
+  reports every key as `Key.DeadCharProcessed` until a key types a character, and the real key is
+  `KeyEventArgs.DeadCharProcessedKey`. That covers the key that completes the accent and the keys that type
+  nothing, such as F5, the arrows, Delete and Escape. `GetPressedKey` returns the key behind the mark, as it
+  returns `SystemKey` for `Key.System`, and `ToKeyStroke`, `ToKeyPress`, `HandleKeyDown`, the chord recorder
+  and the double-tap detector read the key that way, so such a press reads with its key and its place. A host
+  that tests a key itself, such as an Escape that cancels a pending chord, calls `GetPressedKey` instead of
+  reading `e.Key`.
+- **A binding that consumes such a key leaves the accent pending.** The host marks the event handled,
+  `TranslateMessage` does not run for it, and the accent stays, so the next character typed may still receive
+  it. A key that no binding names is left alone, so the accent composes with it as before.
+- **Avalonia needs no counterpart.** On Windows it reports the virtual key of a dead key as
+  `KeyEventArgs.Key`. On X11 no dead keysym maps to a key, so the lookup takes the key that another configured
+  layout gives the place, or else the US QWERTY key of the place. That key can differ from the key that Windows
+  reports for the layout, a binding by position matches on both, and an input method may take the dead key before
+  any key event arrives. Neither backend raises `DeadCharProcessed`. Whether the macOS backend ever raises it is
+  not verified.
 - **`KeyLayoutSource` supplies the layout.** Create one on the UI thread over the window that routes the key
   presses, pass it as `KeyBindingServiceOptions.LayoutSource`, and dispose it with the window.
 - **Windows reads the layout from the operating system.** On Windows the adapters read the layout of the UI

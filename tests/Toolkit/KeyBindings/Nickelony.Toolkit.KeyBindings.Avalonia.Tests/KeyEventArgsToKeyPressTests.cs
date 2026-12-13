@@ -67,7 +67,9 @@ public sealed class KeyEventArgsToKeyPressTests
 	}
 
 	/// <summary>
-	/// A dead-key event or an IME event has no key that the model names, so its press keeps the place alone.
+	/// A dead-character event or an IME event has no key that the model names, so its press keeps the place alone.
+	/// Neither Avalonia backend that the package reads raises <see cref="Key.DeadCharProcessed"/>, so this is the reading
+	/// of an event that a platform could raise.
 	/// </summary>
 	[TestMethod]
 	[DataRow(Key.DeadCharProcessed)]
@@ -115,6 +117,45 @@ public sealed class KeyEventArgsToKeyPressTests
 		);
 
 		Assert.AreSequenceEqual([TestCommand.Build], ran);
+	}
+
+	/// <summary>
+	/// Avalonia on Windows reports the virtual key of a dead key press as <see cref="KeyEventArgs.Key"/> and raises no
+	/// <see cref="Key.DeadCharProcessed"/>, so a binding by character matches a dead key like any other key, as it does
+	/// on WPF. The rows are the virtual keys of the French, German and US-International layouts.
+	/// </summary>
+	[TestMethod]
+	[DataRow(Key.Oem6, PhysicalKey.BracketLeft, KeyCode.RightBracket, DisplayName = "French circumflex")]
+	[DataRow(Key.Oem5, PhysicalKey.Backquote, KeyCode.Backslash, DisplayName = "German circumflex")]
+	[DataRow(Key.Oem6, PhysicalKey.Equal, KeyCode.RightBracket, DisplayName = "German acute")]
+	[DataRow(Key.Oem3, PhysicalKey.Backquote, KeyCode.Grave, DisplayName = "US-International grave")]
+	[DataRow(Key.Oem7, PhysicalKey.Quote, KeyCode.Apostrophe, DisplayName = "US-International quote")]
+	public void HandleKeyDown_ADeadKeyThatWindowsReportsByItsVirtualKey_DispatchesABindingByCharacter(Key key, PhysicalKey physicalKey, KeyCode bound)
+	{
+		(KeyBindingDispatcher dispatcher, List<string> ran, _) = CreateDispatcher(CreateService(new KeyStroke(bound, KeyModifiers.None)));
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(key, physicalKey: physicalKey), null));
+		Assert.AreSequenceEqual([TestCommand.Build], ran);
+	}
+
+	/// <summary>
+	/// Avalonia on X11 maps no dead keysym to a key, so its lookup falls back to the US QWERTY key of the place: the
+	/// press carries that key, which can differ from the key that Windows reports for the layout. The row is the
+	/// circumflex of a German layout, whose place is the grave key and whose Windows key is <see cref="Key.Oem5"/>.
+	/// </summary>
+	[TestMethod]
+	public void HandleKeyDown_ADeadKeyThatX11ReportsWithTheKeyOfItsPlace_DispatchesABindingOnThatKey()
+	{
+		(KeyBindingDispatcher onWindowsKey, List<string> ranOnWindowsKey, _) = CreateDispatcher(CreateService(new KeyStroke(KeyCode.Backslash, KeyModifiers.None)));
+		(KeyBindingDispatcher onPlaceKey, List<string> ranOnPlaceKey, _) = CreateDispatcher(CreateService(new KeyStroke(KeyCode.Grave, KeyModifiers.None)));
+
+		KeyEventArgs args = TestKeyEvents.CreateKeyDown(Key.OemTilde, physicalKey: PhysicalKey.Backquote);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, onWindowsKey.HandleKeyDown(args, null));
+		Assert.IsEmpty(ranOnWindowsKey);
+
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, onPlaceKey.HandleKeyDown(args, null));
+		Assert.AreSequenceEqual([TestCommand.Build], ranOnPlaceKey);
 	}
 
 	/// <summary>

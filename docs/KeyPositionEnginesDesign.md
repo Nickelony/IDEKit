@@ -18,8 +18,9 @@ layout gives to a place the user has not pressed, which each engine solves in it
   `Slash` and `IntlBackslash`.
 - **Some physical keys name no place.** `PhysicalKey.None`, which a platform that cannot tell reports, gives
   no position, and so do `IntlRo` and `IntlYen`, which are no key of the position set.
-- **The character is `KeyEventArgs.Key`**, the reading of a character stroke. A dead-key event or an IME event
-  has no `Key` that a `KeyCode` names, so its press keeps the position alone.
+- **The character is `KeyEventArgs.Key`**, the reading of a character stroke. An IME event has no `Key` that
+  a `KeyCode` names, so its press keeps the position alone, and a dead-character event that a platform could
+  raise is read the same way.
 - **The layout source depends on the platform.** Avalonia has no call that lists a layout.
 - **On Windows the source asks the operating system.** Avalonia has no `KeyInterop` and no
   `InputLanguageManager`, so a table of virtual keys to `KeyCode` lives in `shared/KeyBindings/` beside the
@@ -53,8 +54,9 @@ produced the key:
    - For an event that code synthesized, the property is zeroed or holds the message of an earlier key, and
      the reader falls back to step 2.
 2. The fallback is `MapVirtualKeyEx` with `MAPVK_VK_TO_VSC_EX` and the layout handle of the thread, applied to
-   `KeyInterop.VirtualKeyFromKey` of the event key. A dead-key event gives its `DeadCharProcessedKey`, and an
-   IME event gives its `ImeProcessedKey`, which is the key of the press for the same call.
+   `KeyInterop.VirtualKeyFromKey` of the event key. A key pressed while a dead-key accent is pending gives its
+   `DeadCharProcessedKey`, and an IME event gives its `ImeProcessedKey`, which is the key of the press for the
+   same call.
 3. A scan code with the extended prefix gives no position, because no key of the position set is extended.
 4. A table maps the scan code to the position, over the set 1 codes:
 
@@ -94,7 +96,7 @@ produced the key:
   system with a table.
 
 The adapters keep their filters: an AltGr press and a press that is a modifier alone yield no key press, and
-an IME or dead-key press yields the position-only press that [section
+an IME press yields the position-only press that [section
 2.2](KeyPositionDesign.md#22-the-key-press) describes. A host that calls only `HandleKeyDown` compiles
 unchanged, because the adapter converts the event itself.
 
@@ -137,7 +139,7 @@ tests cover the dispatcher, the detector, the formatter and the codec in one pro
 - **The detector reports the layout that causes a conflict**: `Ctrl+[Z]` against `Ctrl+Y` conflicts on QWERTZ
   only, and the table of [section 2.5](KeyPositionDesign.md#25-conflicts-under-the-active-layout) holds for
   each layout of the table above. Two positions that a layout maps to one key do not conflict.
-- **A press with a position and no character fires a binding by position.** The test covers the dead key and
+- **A press with a position and no character fires a binding by position.** The test covers the IME press and
   the key that has no `KeyCode`.
 - **A context binding by position beats an always-active binding by character, and one tier runs the character
   binding** when both readings of a press are bound there.

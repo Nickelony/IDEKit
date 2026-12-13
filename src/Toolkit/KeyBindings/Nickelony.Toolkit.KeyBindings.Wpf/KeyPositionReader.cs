@@ -25,7 +25,7 @@ internal static class KeyPositionReader
 
 	/// <summary>Finds the place of the key of an event.</summary>
 	/// <param name="key">
-	/// The key that the press is of: the key of the event, or the key an input method or a dead key processed.
+	/// The key whose place the press has: the pressed key, or the key that an input method processed.
 	/// </param>
 	/// <param name="message">
 	/// The keyboard message that WPF is routing, which is the default value outside the handling of a key message.

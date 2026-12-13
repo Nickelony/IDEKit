@@ -15,8 +15,10 @@ public static class ModifierDoubleTapDetectorExtensions
 	/// </exception>
 	/// <remarks>
 	/// Pass every key-down event of the control that routes the keys, whether or not another handler marked it handled,
-	/// because a key that something else consumed still came between the two taps. The press of a mouse button reaches
-	/// the detector through <see cref="ModifierDoubleTapDetector.HandleOtherInput"/>.
+	/// because a key that something else consumed still came between the two taps. The press of a mouse
+	/// button reaches the detector through <see cref="ModifierDoubleTapDetector.HandleOtherInput"/>.
+	/// The key is the one that <see cref="KeyEventArgsExtensions.GetPressedKey"/> names, so a modifier pressed
+	/// while the accent of a dead key is pending still starts a tap.
 	/// </remarks>
 	public static void HandleKeyDown(this ModifierDoubleTapDetector detector, KeyEventArgs e)
 	{
@@ -25,7 +27,7 @@ public static class ModifierDoubleTapDetectorExtensions
 
 		detector.HandleHeldModifiers(KeyCodeConversion.ToKeyModifiers(e.KeyboardDevice.Modifiers));
 
-		if (KeyCodeConversion.ToModifier(e.Key == Key.System ? e.SystemKey : e.Key) is { } modifier)
+		if (KeyCodeConversion.ToModifier(e.GetPressedKey()) is { } modifier)
 			detector.HandleModifierDown(modifier);
 		else
 			detector.HandleOtherInput();
@@ -49,7 +51,7 @@ public static class ModifierDoubleTapDetectorExtensions
 		ArgumentNullException.ThrowIfNull(detector);
 		ArgumentNullException.ThrowIfNull(e);
 
-		KeyStroke? doubleTap = KeyCodeConversion.ToModifier(e.Key == Key.System ? e.SystemKey : e.Key) is { } modifier
+		KeyStroke? doubleTap = KeyCodeConversion.ToModifier(e.GetPressedKey()) is { } modifier
 			? detector.HandleModifierUp(modifier)
 			: null;
 

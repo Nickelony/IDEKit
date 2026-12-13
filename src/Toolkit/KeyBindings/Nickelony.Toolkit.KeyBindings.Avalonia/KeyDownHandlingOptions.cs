@@ -1,3 +1,5 @@
+using Avalonia.Input;
+
 namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 
 /// <summary>
@@ -5,10 +7,21 @@ namespace Nickelony.Toolkit.KeyBindings.Avalonia;
 /// to the bound command.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The options only filter <em>which</em> events are considered; an event that another handler already marked
 /// handled is never dispatched, whatever the options say. They carry no auto-repeat filter, because Avalonia reports
 /// no repeat flag: pass a <see cref="KeyRepeatGate"/> to <see cref="KeyBindingDispatcherExtensions.HandleKeyDown"/>
 /// to ignore a held key.
+/// </para>
+/// <para>
+/// A dead key needs no option here. Avalonia on Windows reports the virtual
+/// key of a dead key as <see cref="KeyEventArgs.Key"/>, so the press matches a binding by character like any other key.
+/// Avalonia on X11 maps no dead keysym to a key, so it takes the key that another configured layout gives the place,
+/// or else the US QWERTY key of the place. That key can differ from the key that Windows reports for the same layout,
+/// a binding by position matches on both, and an input method may take the dead key before any key event arrives.
+/// Neither backend raises <see cref="Key.DeadCharProcessed"/>, so the adapter needs no counterpart
+/// of the WPF <c>GetPressedKey</c>.
+/// </para>
 /// </remarks>
 public sealed record KeyDownHandlingOptions
 {

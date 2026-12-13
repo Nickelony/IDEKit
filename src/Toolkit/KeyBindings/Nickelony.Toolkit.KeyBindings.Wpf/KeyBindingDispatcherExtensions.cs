@@ -70,7 +70,8 @@ public static class KeyBindingDispatcherExtensions
 	/// handled is never dispatched, and <paramref name="options"/> decides which further events are skipped (auto-repeat and AltGr by default).
 	/// The conversion notes of <see cref="KeyEventArgsExtensions.ToKeyPress"/> apply to what remains. A press that an input method processed
 	/// dispatches only while a modifier other than Shift is held, because an unmodified key during a composition belongs to the input method.
-	/// A dead key dispatches by its place alone.
+	/// A key pressed while the accent of a dead key is pending reads with its key and its place like any other, and a press that
+	/// a binding consumes there leaves the accent pending, so the next character typed may still receive it.
 	/// </para>
 	/// <para>
 	/// A skipped auto-repeat never runs the command again, and <see cref="KeyDownHandlingOptions.ConsumeRepeatOfConsumedPress"/> decides

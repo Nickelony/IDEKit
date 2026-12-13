@@ -123,6 +123,11 @@ public sealed class BindingParityGuardTests
 		),
 
 		(
+			"KeyBindings: Wpf only: KeyEventArgsExtensions.GetPressedKey",
+			"WPF reports Key.System and, for every key pressed while a dead-key accent is pending, Key.DeadCharProcessed, and the helper reads the key behind the mark; the Win32 and X11 backends of Avalonia raise neither, so an Avalonia press already carries its key."
+		),
+
+		(
 			"KeyBindings: Wpf only: KeyGestureDisplayTextFormatter",
 			"Renders through the WPF key-gesture converter; the Avalonia adapter ships no formatter."
 		),

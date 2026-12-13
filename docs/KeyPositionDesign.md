@@ -115,14 +115,14 @@ public readonly struct KeyPress : IEquatable<KeyPress>
 - **The conversion from a stroke is total.** A character stroke becomes a press with that key and no position,
   and a position stroke becomes a press with that position and no key. A gesture is a character stroke, so the
   callers that dispatch a mouse gesture or the double tap of a modifier compile as they are.
-- **A press with no character reading is allowed.** A dead key, a key that an IME processed and a key that has
-  no `KeyCode` still have a place on the keyboard, so a binding by position can name them.
+- **A press with no character reading is allowed.** A key that an IME processed and a key that has no `KeyCode`
+  still have a place on the keyboard, so a binding by position can name them.
 - **The console key is the example that matters.** It types a dead accent on German, US International and ABNT
-  layouts, so a press of it has no character reading there.
+  layouts. The press of the dead key itself carries its key like any press, so a binding by character names it.
 - **A dispatched dead key is a consumed press.** The host marks the event handled, as it does for any consumed
   press, and a host that wants the accent leaves that position unbound. A handled dead-key event is expected
   to start no accent, but no test shows it, because a real press needs a layout with a dead key on an
-  unmodified key.
+  unmodified key. A press that a binding consumes while an accent is already pending leaves that accent pending.
 - **An IME-processed press dispatches only with a modifier other than Shift held.** An unmodified key during a
   composition belongs to the IME, and a position binding must not take letters out of the composition.
 - **The adapters add `ToKeyPress`.** `ToKeyStroke` stays and returns the character reading, which the code
@@ -132,7 +132,8 @@ public readonly struct KeyPress : IEquatable<KeyPress>
   type, and the adapters build it from the event.
 - **The AltGr filter and the auto-repeat filter work on the event**, before either reading, so a position
   binding never fires for an AltGr press, which types a character through the layout. The filter reads the key
-  that the event carries, the processed key of a dead-key or IME event included.
+  that the event carries, the key pressed while an accent is pending and the processed key of an IME event
+  included.
 - **The repeat memory stores the press.** The memory that reports the outcome of a repeated press holds the
   `KeyPress` it consumed and compares presses by value, and the Avalonia repeat gate keys a held key on the
   pair of its physical key and its key.
