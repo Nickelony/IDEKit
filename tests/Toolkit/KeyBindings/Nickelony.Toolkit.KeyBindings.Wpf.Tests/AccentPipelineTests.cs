@@ -29,7 +29,7 @@ public sealed class AccentPipelineTests
 	private const int ScanCodeE = 0x12;
 
 	private const char Circumflex = '^';
-	private const char EWithCircumflex = 'ê';
+	private const char EWithCircumflex = '\u00EA';
 
 	[TestMethod]
 	public void TheKeysAfterAnUnconsumedDeadKey_ReachABindingAndTheNextCharacterStillComposes()
