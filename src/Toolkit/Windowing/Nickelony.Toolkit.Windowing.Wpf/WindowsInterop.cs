@@ -9,6 +9,7 @@ namespace Nickelony.Toolkit.Windowing.Wpf;
 internal static class WindowsInterop
 {
 	private const int ExtendedFrameBounds = 9;
+	private const nint PerMonitorAwareV2 = -4;
 	private const uint MonitorInfoPrimary = 1;
 	private const uint NoZOrder = 0x0004;
 	private const uint NoActivate = 0x0010;
@@ -66,12 +67,20 @@ internal static class WindowsInterop
 
 	internal static bool IsVisible(nint window) => window != 0 && IsWindowVisible(window);
 
-	internal static WindowBounds? GetCursorScreenWorkingArea()
-	{
-		if (!GetCursorPos(out NativePoint cursor))
-			return null;
+	internal static WindowBounds? GetCursorScreenWorkingArea() =>
+		GetCursorPos(out NativePoint cursor) ? GetWorkingArea(MonitorFromPoint(cursor, MonitorDefaultToNearest)) : null;
 
-		nint monitor = MonitorFromPoint(cursor, MonitorDefaultToNearest);
+	// The monitor that holds most of the window, or the nearest one for a window that is minimized or lies on none.
+	internal static WindowBounds? GetWindowScreenWorkingArea(nint window) =>
+		window == 0 ? null : GetWorkingArea(MonitorFromWindow(window, MonitorDefaultToNearest));
+
+	// The window system reads and writes the pixels of the awareness of the calling thread, and the compositor always reports physical pixels. A
+	// thread that is per-monitor aware for the span of one centering sees the pixels of the virtual desktop for every window, whatever the
+	// awareness of the process, so the rectangle, the frame, the monitors and the move agree.
+	internal static PhysicalPixelsScope EnterPhysicalPixels() => new(SetThreadDpiAwarenessContext(PerMonitorAwareV2));
+
+	private static WindowBounds? GetWorkingArea(nint monitor)
+	{
 		var info = new MonitorInfo { _size = (uint)Marshal.SizeOf<MonitorInfo>() };
 
 		if (monitor == 0 || !GetMonitorInfo(monitor, ref info))
@@ -119,6 +128,17 @@ internal static class WindowsInterop
 		);
 
 		return enumerated && screens.Count > 0 ? screens : throw new InvalidOperationException("Windows did not list the monitors.");
+	}
+
+	/// <summary>Puts the thread back to the awareness it had before <see cref="EnterPhysicalPixels"/>.</summary>
+	internal readonly struct PhysicalPixelsScope(nint previous) : IDisposable
+	{
+		/// <inheritdoc/>
+		public void Dispose()
+		{
+			if (previous != 0)
+				_ = SetThreadDpiAwarenessContext(previous);
+		}
 	}
 
 	[StructLayout(LayoutKind.Sequential)]
@@ -178,6 +198,12 @@ internal static class WindowsInterop
 
 	[DllImport("user32.dll")]
 	private static extern nint MonitorFromPoint(NativePoint point, uint flags);
+
+	[DllImport("user32.dll")]
+	private static extern nint MonitorFromWindow(nint window, uint flags);
+
+	[DllImport("user32.dll")]
+	private static extern nint SetThreadDpiAwarenessContext(nint context);
 
 	[DllImport("dwmapi.dll")]
 	private static extern int DwmGetWindowAttribute(nint window, int attribute, out NativeBounds value, int size);

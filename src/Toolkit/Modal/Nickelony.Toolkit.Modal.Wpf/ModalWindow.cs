@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -128,13 +129,21 @@ internal sealed class ModalWindow : Window
 		FitToScreen();
 	}
 
-	// Moving the focus into a window activates it, so a window that opens without taking the focus waits with the initial focus until the
-	// user activates it.
+	// The pass of SourceInitialized placed the window, so this one only corrects a size that the load changed, and it never takes the
+	// application down: the dispatcher of a window that is not modal has no caller to receive the exception. Moving the focus into a window
+	// activates it, so a window that opens without taking the focus waits with the initial focus until the user activates it.
 	private void HandleLoaded(object sender, RoutedEventArgs e)
 	{
-		FitToScreen();
+		try
+		{
+			FitToScreen();
+		}
+		catch (InvalidOperationException exception)
+		{
+			Trace.TraceWarning($"The modal window could not be placed again after it loaded: {exception.Message}");
+		}
 
-		if (ShowActivated)
+		if (ShowActivated || IsActive)
 			ModalPresenter.FocusInitial(root: this, _content);
 		else
 			Activated += HandleFirstActivated;
@@ -160,15 +169,16 @@ internal sealed class ModalWindow : Window
 	// The window has its final size once the content is measured, so a window that grew past the screen or off its edge comes back onto the
 	// monitor, and a window that opens in the center is centered again over the size it has now. WPF centers a window before it has its size,
 	// does not center on a native owner, and reads the restored bounds of a maximized owner, so the window centers over the real rectangle of
-	// its owner. An owner that is hidden or minimized leaves nothing to center on, and the window takes the screen of the cursor then.
+	// its owner. An owner that is hidden or minimized leaves nothing to center on, and the window takes the screen of the owner then, as WPF
+	// does for CenterScreen, or the screen of the cursor when it has no visible owner at all.
 	private void FitToScreen()
 	{
 		UpdateLayout();
 
 		bool isCentered = WindowStartupLocation switch
 		{
-			WindowStartupLocation.CenterOwner => this.TryCenterOverOwner() || this.TryCenterOnCursorScreen(),
-			WindowStartupLocation.CenterScreen => this.TryCenterOnCursorScreen(),
+			WindowStartupLocation.CenterOwner => this.TryCenterOverOwner() || this.TryCenterOnOwnerScreen() || this.TryCenterOnCursorScreen(),
+			WindowStartupLocation.CenterScreen => this.TryCenterOnOwnerScreen() || this.TryCenterOnCursorScreen(),
 			_ => false,
 		};
 

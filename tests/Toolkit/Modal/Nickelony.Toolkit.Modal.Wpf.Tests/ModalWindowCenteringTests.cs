@@ -81,7 +81,7 @@ public sealed class ModalWindowCenteringTests
 	}
 
 	[TestMethod]
-	public void ADialogOfAMinimizedOwner_IsCenteredOnTheWorkAreaUnderTheCursor()
+	public void ADialogOfAMinimizedOwner_IsCenteredOnTheMonitorOfTheOwner()
 	{
 		using OwnerScope owner = OwnerScope.Open(OwnerKind.Wpf, isMaximized: false, new Rect(0.15, 0.1, 0.4, 0.35));
 
@@ -91,9 +91,44 @@ public sealed class ModalWindowCenteringTests
 
 		Assert.IsTrue(owner.IsMinimized);
 
-		WindowBounds area = WindowExtensions.GetCursorScreenWorkingArea() ?? throw new InvalidOperationException("No screen.");
+		// The owner is on the primary monitor, and the cursor may be on another one: the dialog follows the app, not the cursor.
+		AssertCentered(frames.Dialog, PrimaryWorkArea(), "a minimized owner");
+	}
 
-		AssertCentered(frames.Dialog, new Rectangle(area.X, area.Y, area.Width, area.Height), "a minimized owner");
+	[TestMethod]
+	[DataRow(WindowStartupLocation.CenterScreen)]
+	[DataRow(WindowStartupLocation.CenterOwner)]
+	public void ADialogOfAVisibleOwner_OpensOnTheMonitorOfTheOwner_NotUnderTheCursor(WindowStartupLocation location)
+	{
+		// The owner sits on a monitor that the cursor is not on, which a layout of one monitor or the cursor over every monitor cannot give.
+		System.Drawing.Point cursor = System.Windows.Forms.Cursor.Position;
+		Screen? other = Screen.AllScreens.FirstOrDefault(screen => !screen.WorkingArea.Contains(cursor));
+
+		if (other is null)
+			Assert.Inconclusive("The test needs a monitor that the mouse cursor is not on.");
+
+		Rectangle work = other.WorkingArea;
+
+		using OwnerScope owner = OwnerScope.Open(OwnerKind.Wpf, isMaximized: false, new Rect(0.3, 0.3, 0.3, 0.3), work);
+
+		Frames frames = ShowDialog(
+			owner,
+			new ModalOptions { WindowStartupLocation = location },
+			new Border { Width = 320.0, Height = 180.0 },
+			readFrames: false
+		);
+
+		// A monitor of another scale than the test process reports other pixels for the frame, so only the rectangle of the dialog is read; its
+		// center is the center of the frame to a few pixels.
+		Rectangle dialog = frames.DialogRectangle;
+
+		Assert.IsTrue(work.Contains(dialog), $"The dialog {dialog} lies on the work area {work} of the monitor of its owner.");
+
+		if (location == WindowStartupLocation.CenterScreen)
+		{
+			Assert.IsLessThanOrEqualTo(10, Math.Abs(CenterX(dialog) - (work.Left + (work.Width / 2.0))), $"Horizontal center of {dialog} on {work}.");
+			Assert.IsLessThanOrEqualTo(10, Math.Abs(CenterY(dialog) - (work.Top + (work.Height / 2.0))), $"Vertical center of {dialog} on {work}.");
+		}
 	}
 
 	[TestMethod]
@@ -121,7 +156,7 @@ public sealed class ModalWindowCenteringTests
 	/// <summary>
 	/// Shows the dialog, which blocks, and reads the frames of the dialog and of its owner from a queued action that closes the dialog again.
 	/// </summary>
-	private static Frames ShowDialog(OwnerScope? owner, ModalOptions options, object content)
+	private static Frames ShowDialog(OwnerScope? owner, ModalOptions options, object content, bool readFrames = true)
 	{
 		Frames? frames = null;
 		Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
@@ -139,7 +174,9 @@ public sealed class ModalWindowCenteringTests
 
 				nint handle = new WindowInteropHelper(box).Handle;
 
-				frames = new Frames(VisibleFrame(handle), owner is null || owner.IsMinimized ? default : VisibleFrame(owner.Handle), WindowRectangle(handle));
+				frames = readFrames
+					? new Frames(VisibleFrame(handle), owner is null || owner.IsMinimized ? default : VisibleFrame(owner.Handle), WindowRectangle(handle))
+					: new Frames(default, default, WindowRectangle(handle));
 				box.Close();
 			}
 		);
@@ -222,28 +259,32 @@ public sealed class ModalWindowCenteringTests
 	/// <summary>An owner of a dialog that is shown without taking the focus, and closed again.</summary>
 	private sealed class OwnerScope : IDisposable
 	{
-		private readonly Window? _wpf;
-		private readonly Form? _form;
+		private readonly Func<bool> _isMinimized;
+		private readonly Action _minimize;
+		private readonly Action _close;
 
-		private OwnerScope(Window? wpf, Form? form)
+		private OwnerScope(Window? wpf, nint handle, Func<bool> isMinimized, Action minimize, Action close)
 		{
-			_wpf = wpf;
-			_form = form;
+			Wpf = wpf;
+			Handle = handle;
+			_isMinimized = isMinimized;
+			_minimize = minimize;
+			_close = close;
 		}
 
 		/// <summary>Gets the WPF owner, or <see langword="null"/> for a native one.</summary>
-		public Window? Wpf => _wpf;
+		public Window? Wpf { get; }
 
 		/// <summary>Gets the handle of the owner.</summary>
-		public nint Handle => _wpf is null ? _form!.Handle : new WindowInteropHelper(_wpf).Handle;
+		public nint Handle { get; }
 
 		/// <summary>Gets whether the owner is minimized.</summary>
-		public bool IsMinimized => _wpf is not null ? _wpf.WindowState == WindowState.Minimized : _form!.WindowState == FormWindowState.Minimized;
+		public bool IsMinimized => _isMinimized();
 
-		/// <summary>Shows an owner in the given part of the primary working area, as fractions of it.</summary>
-		public static OwnerScope Open(OwnerKind kind, bool isMaximized, Rect part)
+		/// <summary>Shows an owner in the given part of a working area, as fractions of it; the primary one unless the test names another.</summary>
+		public static OwnerScope Open(OwnerKind kind, bool isMaximized, Rect part, Rectangle? area = null)
 		{
-			Rectangle work = PrimaryWorkArea();
+			Rectangle work = area ?? PrimaryWorkArea();
 			var bounds = new Rectangle(
 				work.Left + (int)(work.Width * part.X),
 				work.Top + (int)(work.Height * part.Y),
@@ -274,7 +315,13 @@ public sealed class ModalWindowCenteringTests
 
 					Settle(window.Dispatcher);
 
-					return new OwnerScope(window, form: null);
+					return new OwnerScope(
+						window,
+						new WindowInteropHelper(window).Handle,
+						() => window.WindowState == WindowState.Minimized,
+						() => window.WindowState = WindowState.Minimized,
+						window.Close
+					);
 				}
 
 				var form = new NoActivateForm
@@ -293,7 +340,13 @@ public sealed class ModalWindowCenteringTests
 
 				Settle(Dispatcher.CurrentDispatcher);
 
-				return new OwnerScope(wpf: null, form);
+				return new OwnerScope(
+					wpf: null,
+					form.Handle,
+					() => form.WindowState == FormWindowState.Minimized,
+					() => form.WindowState = FormWindowState.Minimized,
+					form.Dispose
+				);
 			}
 			catch (Win32Exception exception)
 			{
@@ -305,20 +358,13 @@ public sealed class ModalWindowCenteringTests
 		/// <summary>Minimizes the owner.</summary>
 		public void Minimize()
 		{
-			if (_wpf is not null)
-				_wpf.WindowState = WindowState.Minimized;
-			else
-				_form!.WindowState = FormWindowState.Minimized;
+			_minimize();
 
 			Settle(Dispatcher.CurrentDispatcher);
 		}
 
 		/// <inheritdoc/>
-		public void Dispose()
-		{
-			_wpf?.Close();
-			_form?.Dispose();
-		}
+		public void Dispose() => _close();
 
 		private static void Settle(Dispatcher dispatcher) => dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(() => { }));
 	}

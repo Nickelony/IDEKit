@@ -3,6 +3,7 @@ Nickelony.Toolkit.Windowing.Wpf.WindowCloseGateExtensions
 Nickelony.Toolkit.Windowing.Wpf.WindowExtensions
 static Nickelony.Toolkit.Windowing.Wpf.WindowCloseGateExtensions.AttachCloseGate(this System.Windows.Window! window, System.Func<System.Threading.Tasks.Task<bool>!>! confirmAsync, System.Func<System.Threading.Tasks.Task!>? stopAsync = null, System.Func<bool>? isDirty = null, System.Action<System.Exception!>? reportFault = null) -> Nickelony.Toolkit.Windowing.WindowCloseGate!
 static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.TryCenterOnCursorScreen(this System.Windows.Window! window) -> bool
+static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.TryCenterOnOwnerScreen(this System.Windows.Window! window) -> bool
 static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.TryCenterOverOwner(this System.Windows.Window! window) -> bool
 static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.CreateTaskbarProgress(this System.Windows.Window! window) -> Nickelony.Toolkit.Windowing.TaskbarProgressHandle!
 static Nickelony.Toolkit.Windowing.Wpf.WindowExtensions.FitToScreens(this System.Windows.Window! window, Nickelony.Toolkit.Windowing.WindowBounds wanted, Nickelony.Toolkit.Windowing.WindowBounds? centerOver = null) -> Nickelony.Toolkit.Windowing.WindowFitPlan!

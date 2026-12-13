@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 
@@ -10,6 +11,9 @@ namespace Nickelony.Toolkit.Windowing.Wpf.Tests;
 [STATestClass]
 public sealed class WindowExtensionsTests
 {
+	// DWMWA_EXTENDED_FRAME_BOUNDS: the frame that the user sees, without the invisible resize borders.
+	private const int ExtendedFrameBounds = 9;
+
 	private static Window NewWindow()
 	{
 		return new()
@@ -185,6 +189,7 @@ public sealed class WindowExtensionsTests
 		Assert.IsNull(dialog.GetVisibleOwner());
 		Assert.IsNull(dialog.GetOwnerBounds());
 		Assert.IsFalse(dialog.TryCenterOverOwner());
+		Assert.IsFalse(dialog.TryCenterOnOwnerScreen());
 	}
 
 	[TestMethod]
@@ -272,6 +277,36 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
+	public void TryCenterOnOwnerScreen_CentersTheWindowOnTheWorkingAreaOfTheScreenOfItsOwner()
+	{
+		RunOnWindow(owner =>
+		{
+			owner.FitToScreens(new WindowBounds(X: 100, Y: 100, Width: 500, Height: 400));
+
+			Window dialog = NewWindow();
+			dialog.Owner = owner;
+			dialog.Show();
+
+			try
+			{
+				WindowBounds area = WindowsInterop.GetWindowScreenWorkingArea(owner.EnsureNativeWindow().Handle)!.Value;
+
+				Assert.IsTrue(dialog.TryCenterOnOwnerScreen());
+
+				// The frame that the user sees is centered, and the rectangle of a window with a resize border counts a few pixels more.
+				WindowBounds bounds = ReadVisibleFrame(dialog.EnsureNativeWindow().Handle);
+
+				Assert.AreEqual(area.X + (area.Width / 2), bounds.X + (bounds.Width / 2), 2);
+				Assert.AreEqual(area.Y + (area.Height / 2), bounds.Y + (bounds.Height / 2), 2);
+			}
+			finally
+			{
+				dialog.Close();
+			}
+		});
+	}
+
+	[TestMethod]
 	public void TryCenterOnCursorScreen_KeepsTheWindowInsideTheWorkingAreaUnderTheCursor()
 	{
 		RunOnWindow(window =>
@@ -300,6 +335,7 @@ public sealed class WindowExtensionsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).GetOwnerBounds());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).TryCenterOverOwner());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).TryCenterOnCursorScreen());
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).TryCenterOnOwnerScreen());
 		Assert.ThrowsExactly<ArgumentNullException>(() => ((Window)null!).SetOwner(default));
 	}
 
@@ -506,15 +542,15 @@ public sealed class WindowExtensionsTests
 
 	private static WindowBounds ReadVisibleFrame(nint window)
 	{
-		Assert.AreEqual(0, DwmGetWindowAttribute(window, 9, out NativeRectangle frame, System.Runtime.InteropServices.Marshal.SizeOf<NativeRectangle>()));
+		Assert.AreEqual(0, DwmGetWindowAttribute(window, ExtendedFrameBounds, out NativeRectangle frame, Marshal.SizeOf<NativeRectangle>()));
 
 		return new WindowBounds(X: frame.Left, Y: frame.Top, Width: frame.Right - frame.Left, Height: frame.Bottom - frame.Top);
 	}
 
-	[System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+	[DllImport("dwmapi.dll")]
 	private static extern int DwmGetWindowAttribute(nint window, int attribute, out NativeRectangle value, int size);
 
-	[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+	[StructLayout(LayoutKind.Sequential)]
 	private readonly record struct NativeRectangle(int Left, int Top, int Right, int Bottom);
 
 	private static void PumpUntil(Func<bool> done)

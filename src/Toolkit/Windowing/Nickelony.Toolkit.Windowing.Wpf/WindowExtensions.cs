@@ -100,7 +100,9 @@ public static class WindowExtensions
 	/// <param name="wanted">The bounds the window wants, such as the bounds the host saved when it closed.</param>
 	/// <param name="centerOver">
 	/// The bounds of the window to center this one over, such as the owner of a dialog,
-	/// or <see langword="null"/> to keep the position of <paramref name="wanted"/>.
+	/// or <see langword="null"/> to keep the position of <paramref name="wanted"/>. The rectangle of the window is centered, which
+	/// counts the invisible resize borders of a system frame, so <see cref="TryCenterOverOwner"/> is the call that centers the frame that
+	/// the user sees.
 	/// </param>
 	/// <returns>
 	/// The plan the window now follows. Its <see cref="WindowFitPlan.ScreenIndex"/> is the position of the monitor in the
@@ -143,7 +145,8 @@ public static class WindowExtensions
 	/// <summary>Reads the bounds of the working area of the screen under the mouse cursor, in the pixels of the virtual desktop.</summary>
 	/// <returns>The working area, which excludes the taskbar, or <see langword="null"/> when Windows reports none.</returns>
 	/// <remarks>
-	/// This is the screen that WPF itself centers a window on for <see cref="WindowStartupLocation.CenterScreen"/>.
+	/// This is the screen that WPF itself centers a window on for <see cref="WindowStartupLocation.CenterScreen"/> when the window has
+	/// no owner; with an owner, WPF centers on the screen of the owner, which <see cref="TryCenterOnOwnerScreen"/> does.
 	/// </remarks>
 	public static WindowBounds? GetCursorScreenWorkingArea() => WindowsInterop.GetCursorScreenWorkingArea();
 
@@ -183,7 +186,7 @@ public static class WindowExtensions
 		return WindowsInterop.IsVisible(handle) ? new NativeWindow(handle, NativeWindowKind.Win32) : null;
 	}
 
-	/// <summary>Reads the real bounds of the visible owner of a window in the pixels of the virtual desktop.</summary>
+	/// <summary>Reads the frame that the user sees of the visible owner of a window, in the pixels of the virtual desktop.</summary>
 	/// <param name="window">The window.</param>
 	/// <returns>
 	/// The frame of the owner that the user sees, or <see langword="null"/> when the window has no visible owner or the owner is
@@ -194,7 +197,9 @@ public static class WindowExtensions
 	/// The owner is a WPF window or a native one. The frame is the rectangle of the owner on screen, without the invisible resize
 	/// borders that the system frame of a window adds to the rectangle, so a maximized owner reports the part of its screen that it
 	/// fills, not the bounds it restores to. A process that is not per-monitor DPI aware gets the rectangle of the owner, borders included,
-	/// where the system reports the frame in pixels other than the rectangle.
+	/// where the system reports the frame in pixels other than the rectangle. <see cref="GetBounds"/> returns the rectangle of a window,
+	/// so passing both to <see cref="FitToScreens"/> centers a rectangle on a frame, which leaves a window with the system frame a few
+	/// pixels off; <see cref="TryCenterOverOwner"/> corrects for the borders of the window too.
 	/// </remarks>
 	public static WindowBounds? GetOwnerBounds(this Window window)
 	{
@@ -222,7 +227,8 @@ public static class WindowExtensions
 	/// The frame that the user sees of the window is centered on the frame of the owner, whether the owner is a WPF window, a native
 	/// window or a maximized one, and the window stays on the working area of the monitor. The work is done in the pixels of the virtual
 	/// desktop, so an owner on a monitor of another scale than the window needs no conversion. A window that Windows resizes on its way
-	/// to a monitor of another scale is centered again with the size it has there.
+	/// to a monitor of another scale is centered again with the size it has there. The call reads and moves in physical pixels whatever
+	/// the DPI awareness of the process, for as long as it runs.
 	/// </para>
 	/// </remarks>
 	public static bool TryCenterOverOwner(this Window window)
@@ -250,10 +256,39 @@ public static class WindowExtensions
 		return TryCenterOver(new WindowPlacement(window, static _ => GetCursorScreenWorkingArea()));
 	}
 
+	/// <summary>Centers the window on the working area of the screen that its visible owner is on.</summary>
+	/// <param name="window">The window, whose size is final.</param>
+	/// <returns>
+	/// <see langword="true"/> when the window was centered; <see langword="false"/> when it has no visible owner, and then it
+	/// stays where it is.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// Windows did not report the bounds of the window, did not list the monitors, or did not move the window.
+	/// </exception>
+	/// <remarks>
+	/// This is where WPF centers a window that has an owner for <see cref="WindowStartupLocation.CenterScreen"/>. The owner may be a WPF
+	/// window or a native one, and a minimized owner counts, because it still belongs to a screen. The frame that the user sees of the
+	/// window is centered, as <see cref="TryCenterOverOwner"/> does.
+	/// </remarks>
+	public static bool TryCenterOnOwnerScreen(this Window window)
+	{
+		ArgumentNullException.ThrowIfNull(window);
+
+		return TryCenterOver(
+			new WindowPlacement(
+				window,
+				static candidate => candidate.GetVisibleOwner() is { } owner ? WindowsInterop.GetWindowScreenWorkingArea(owner.Handle) : null
+			)
+		);
+	}
+
 	// Moving a per-monitor aware window onto a monitor of another scale makes Windows resize it, so the first move centers the old size and the
 	// next one the new size. The target is read again for each pass, because the monitor of the owner may have changed in the meantime.
 	internal static bool TryCenterOver(IWindowPlacement placement)
 	{
+		using WindowsInterop.PhysicalPixelsScope scope = WindowsInterop.EnterPhysicalPixels();
+
 		bool isCentered = false;
 
 		for (int pass = 0; pass < MaxCenteringPasses; pass++)
