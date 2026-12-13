@@ -13,8 +13,8 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionTestHelpers;
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
-/// Covers the foreground of the text of a completion row: it follows the list item that holds it, also for the rows that
-/// are realized after the list scrolled.
+/// Covers the foreground and the font of the text of a completion row: they follow the list item and the list that hold it, also
+/// for the rows that are realized after the list scrolled and for the selected row.
 /// </summary>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]
@@ -68,6 +68,8 @@ public sealed class CompletionPopupRowForegroundTests
 				var hostStyle = new Style(typeof(TextBlock));
 
 				hostStyle.Setters.Add(new Setter(TextBlock.ForegroundProperty, new SolidColorBrush(s_hostColor)));
+				hostStyle.Setters.Add(new Setter(TextBlock.FontSizeProperty, 30.0));
+				hostStyle.Setters.Add(new Setter(TextBlock.FontFamilyProperty, new FontFamily("Courier New")));
 				popup.Frame.Resources.Add(typeof(TextBlock), hostStyle);
 			}
 
@@ -78,8 +80,10 @@ public sealed class CompletionPopupRowForegroundTests
 			DispatcherTestHelpers.PumpUntilIdle();
 
 			ScrollViewer scroll = WpfTestHost.FindVisualDescendants<ScrollViewer>(listBox).First();
+
 			int page = Math.Max(1, (int)scroll.ViewportHeight);
 			int checkedRows = 0;
+
 			List<string> failures = [];
 
 			Assert.IsGreaterThan(page * 3, items.Length, "The list holds more than a few pages.");
@@ -95,23 +99,54 @@ public sealed class CompletionPopupRowForegroundTests
 				foreach (TextBlock offender in TextBlockStyleTestHelpers.Offenders(listBox))
 					failures.Add($"offset {offset}: '{offender.Text}' takes the foreground of an implicit TextBlock style");
 
-				foreach (TextBlock text in WpfTestHost.FindVisualDescendants<TextBlock>(listBox).Where(static block => !string.IsNullOrEmpty(block.Text)))
-				{
-					if (ItemOf(text) is not { } container)
-						continue;
-
-					checkedRows++;
-
-					if (container.Foreground is not SolidColorBrush { Color: var itemColor } || itemColor != s_itemColor)
-						failures.Add($"offset {offset}: the item of '{text.Text}' lost its foreground: {container.Foreground}");
-					else if (text.Foreground is not SolidColorBrush { Color: var textColor } || textColor != itemColor)
-						failures.Add($"offset {offset}: '{text.Text}' draws {text.Foreground}, its item {container.Foreground}");
-				}
+				checkedRows += CheckRows(root: listBox, where: $"offset {offset}", failures, requireItemColor: true);
 			}
 
+			// The selected row is the one whose item carries another foreground, which the list item style sets.
+			popup.CompletionList.SelectedItem = items[100];
+			listBox.ScrollIntoView(items[100]);
+			popup.Frame.UpdateLayout();
+			DispatcherTestHelpers.PumpUntilIdle();
+
+			var selected = listBox.ItemContainerGenerator.ContainerFromItem(items[100]) as ListBoxItem ?? throw new InvalidOperationException("The item to select is not realized.");
+
+			Assert.IsTrue(selected.IsSelected, "The item to select is selected.");
+			Assert.AreNotEqual(s_itemColor, (selected.Foreground as SolidColorBrush)?.Color, "The selected item carries a foreground of its own.");
+
+			List<string> selectedFailures = [];
+			int selectedRows = CheckRows(root: selected, where: "the selected row", failures: selectedFailures, requireItemColor: false);
+
+			Assert.IsGreaterThan(0, selectedRows, "The selected row shows its text.");
+			Assert.IsEmpty(selectedFailures, string.Join(Environment.NewLine, selectedFailures.Take(5)));
 			Assert.IsGreaterThan(items.Length, checkedRows, "Every page showed its rows.");
 			Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures.Take(5)));
 		}
+	}
+
+	// Compares the foreground and the font of every text below the root with the item and the list that hold it, and returns the number of texts.
+	private static int CheckRows(DependencyObject root, string where, List<string> failures, bool requireItemColor)
+	{
+		int count = 0;
+
+		foreach (TextBlock text in WpfTestHost.FindVisualDescendants<TextBlock>(root).Where(static block => !string.IsNullOrEmpty(block.Text)))
+		{
+			if (ItemOf(text) is not { } container)
+				continue;
+
+			count++;
+
+			ListBox list = (ListBox)ItemsControl.ItemsControlFromItemContainer(container);
+
+			if (requireItemColor && (container.Foreground is not SolidColorBrush { Color: var expected } || expected != s_itemColor))
+				failures.Add($"{where}: the item of '{text.Text}' lost its foreground: {container.Foreground}");
+			else if (text.Foreground is not SolidColorBrush { Color: var drawn } || container.Foreground is not SolidColorBrush { Color: var itemColor } || drawn != itemColor)
+				failures.Add($"{where}: '{text.Text}' draws {text.Foreground}, its item {container.Foreground}");
+
+			if (text.FontSize != list.FontSize || !Equals(text.FontFamily, list.FontFamily))
+				failures.Add($"{where}: '{text.Text}' draws {text.FontFamily} {text.FontSize}, its list {list.FontFamily} {list.FontSize}");
+		}
+
+		return count;
 	}
 
 	private static ListBoxItem? ItemOf(DependencyObject element)

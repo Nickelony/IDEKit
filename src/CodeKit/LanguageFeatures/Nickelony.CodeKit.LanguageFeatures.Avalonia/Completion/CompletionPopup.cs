@@ -161,7 +161,7 @@ public sealed partial class CompletionPopup
 		var content = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
 
 		// The text of an item without a row element is the label itself. Its text block follows the item like the text blocks of a row element do,
-		// rather than taking the foreground of the control theme of the content control or of a host style.
+		// rather than the foreground that the theme sets on the item presenter or that a host style sets.
 		content.DataTemplates.Add(new FuncDataTemplate<string>(static (label, _) => CompletionItemAdapter.FollowRow(new TextBlock { Text = label })));
 
 		image.Bind(Image.SourceProperty, new Binding(nameof(ICompletionData.Image)));

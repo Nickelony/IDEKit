@@ -96,11 +96,16 @@ and is composite.
 - **A text block of a template binds its foreground.** A text block that inherits its foreground takes the one
   that an implicit `TextBlock` style of the host sets, because a style setter beats an inherited value. A text
   block of a template or of a row therefore binds the foreground of the control or the row that holds it, so
-  the states of that control, such as a selected row, reach the text. The exception is an element that a list
-  caches and moves between its item containers, such as the row element of a completion item in WPF. A
-  `FindAncestor` binding stays on the container that held the element first, which the list has discarded by
-  then, so the text draws the default black. That text block sets its style to `null`, which keeps the implicit
-  style off and leaves the foreground to the inheritance from the item.
+  the states of that control, such as a selected row, reach the text. The exception is the text blocks of a
+  completion row in WPF, the row element of an item and the label of a plain item. A list caches the row element
+  and moves it between its item containers, and a `FindAncestor` binding stays on the container that held the
+  element first, which the list has discarded by then, so the text draws the default black. These text blocks set
+  their style to `null`, which keeps every setter of an implicit style of the host off them, the foreground and
+  the font alike. They take the foreground from the list item and the font from the list, which is the system
+  message font. A host that wants another font sets it on the list in the window hook, for example
+  `popup.CompletionList.FontSize = editor.FontSize` in `CompletionPresenterHooks.ConfigurePopup`. In Avalonia the
+  binding follows the element, so the text blocks of a row, the plain label included, bind the foreground of the
+  list item, and a host style keeps its font setters.
 - **The text editor is a hosted engine control.** Its colors are look: the background, the foreground, the
   selection, the line numbers, the current line, the link text and AvalonEdit's static folding placeholder
   brush. The Editor package owns their keys, which start with `EditorSurface`, the name of the public type that

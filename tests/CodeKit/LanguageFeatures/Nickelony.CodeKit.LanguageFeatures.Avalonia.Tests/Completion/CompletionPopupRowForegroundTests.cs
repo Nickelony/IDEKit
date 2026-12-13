@@ -30,7 +30,6 @@ public sealed class CompletionPopupRowForegroundTests
 	public void TheText_OfEveryRow_FollowsTheForegroundOfItsItem_UnderAnImplicitTextBlockStyle()
 	{
 		using IDisposable hostStyle = TextBlockStyleTestHelpers.Install();
-
 		AssertRowsFollowTheirItems();
 	}
 
