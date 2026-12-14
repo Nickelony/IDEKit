@@ -528,6 +528,26 @@ public sealed class FileSystemWatcherSetTests
 
 	private sealed class RaisableFileSystemWatcher(string path, string filter) : FileSystemWatcher(path, filter)
 	{
+		internal void RaiseEvent(WatcherChangeTypes type, string directory, string name)
+		{
+			var arguments = new FileSystemEventArgs(type, directory, name);
+
+			switch (type)
+			{
+				case WatcherChangeTypes.Created:
+					OnCreated(arguments);
+					break;
+
+				case WatcherChangeTypes.Deleted:
+					OnDeleted(arguments);
+					break;
+
+				default:
+					OnChanged(arguments);
+					break;
+			}
+		}
+
 		internal void RaiseRenamed(string directory, string name, string oldName) =>
 			OnRenamed(new RenamedEventArgs(changeType: WatcherChangeTypes.Renamed, directory, name, oldName));
 	}
@@ -572,7 +592,7 @@ public sealed class FileSystemWatcherSetTests
 	}
 
 	[TestMethod]
-	public void Activate_ForARenameThatTheRecursiveGroupMatchesByOneNameOnly_WhenRenamesAreReported_KeepsTheRootOnlyHandling()
+	public void Activate_ForARenameThatTheRecursiveGroupMatchesByOneNameOnly_WhenRenamesAreReported_QueuesTheCoveredNameOnceAndTheOtherAsACreate()
 	{
 		using var fixture = new TestHost(
 			specifications: [new FileWatchSpecification("*.two", IncludeSubdirectories: true), new FileWatchSpecification("*", IncludeSubdirectories: false)],
@@ -587,8 +607,10 @@ public sealed class FileSystemWatcherSetTests
 
 		RaiseRenamedOnEveryWatcher(fixture, oldPath, newPath);
 
-		Assert.AreEqual((oldPath, newPath), Assert.ContainsSingle(fixture.Renames));
-		Assert.AreSequenceEqual([(oldPath, FileChangeKind.Deleted)], fixture.Changes);
+		// The recursive watcher reports the covered old name as a deletion; the root-only watcher leaves that name to it and
+		// reports the new name, which only it matches, as a creation.
+		Assert.IsEmpty(fixture.Renames);
+		Assert.AreSequenceEqual([(oldPath, FileChangeKind.Deleted), (newPath, FileChangeKind.Created)], fixture.Changes);
 	}
 
 	[TestMethod]
@@ -616,5 +638,55 @@ public sealed class FileSystemWatcherSetTests
 	{
 		foreach (RaisableFileSystemWatcher watcher in fixture.Watchers)
 			watcher.RaiseRenamed(Path.GetDirectoryName(newPath) ?? string.Empty, Path.GetFileName(newPath), Path.GetFileName(oldPath));
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void Activate_ForACreateChangeAndDeleteOfACoveredName_LeavesThemToTheRecursiveWatcherOnlyWhenRenamesAreReported(bool reportRenames)
+	{
+		using var fixture = new TestHost(
+			specifications: [new FileWatchSpecification("*", IncludeSubdirectories: true), new FileWatchSpecification("*.one", IncludeSubdirectories: false)],
+			useRaisableWatchers: true,
+			reportRenames: reportRenames
+		);
+
+		fixture.Activate();
+
+		RaisableFileSystemWatcher rootOnly = fixture.Watchers.Single(candidate => !candidate.IncludeSubdirectories);
+
+		foreach (WatcherChangeTypes type in new[] { WatcherChangeTypes.Created, WatcherChangeTypes.Changed, WatcherChangeTypes.Deleted })
+			rootOnly.RaiseEvent(type, fixture.FolderPath, "covered.one");
+
+		// With renames on the recursive watcher reports the name, so the root-only watcher queues nothing; without them
+		// the root-only watcher keeps queuing, as it always did.
+		Assert.HasCount(reportRenames ? 0 : 3, fixture.Changes);
+	}
+
+	[TestMethod]
+	public void Activate_WhenRenamesAreReported_ActivatesTheRecursiveWatcherFirst()
+	{
+		using var fixture = new TestHost(
+			specifications: [new FileWatchSpecification("*.one", IncludeSubdirectories: false), new FileWatchSpecification("*", IncludeSubdirectories: true)],
+			useRaisableWatchers: true,
+			reportRenames: true
+		);
+
+		fixture.Activate();
+
+		Assert.AreSequenceEqual([true, false], [.. fixture.Watchers.Select(watcher => watcher.IncludeSubdirectories)]);
+	}
+
+	[TestMethod]
+	public void Activate_WhenRenamesAreNotReported_ActivatesTheScopesInTheOrderOfTheSpecifications()
+	{
+		using var fixture = new TestHost(
+			specifications: [new FileWatchSpecification("*.one", IncludeSubdirectories: false), new FileWatchSpecification("*", IncludeSubdirectories: true)],
+			useRaisableWatchers: true
+		);
+
+		fixture.Activate();
+
+		Assert.AreSequenceEqual([false, true], [.. fixture.Watchers.Select(watcher => watcher.IncludeSubdirectories)]);
 	}
 }

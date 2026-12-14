@@ -305,6 +305,107 @@ public sealed class FileWatcherRenameTests
 		Assert.AreSequenceEqual([new FileChange(host.Normalized("b.txt"), FileChangeKind.Renamed, host.Normalized("a.txt"))], changes);
 	}
 
+	[TestMethod]
+	public async Task AMoveOverAnExistingFile_WithTheRootOnlyScopeBehind_DeletesTheMovedNameAndChangesTheTarget()
+	{
+		// W1: the late root-only deletion of the replaced file must not land after the rename and delete the new file.
+		using var host = new RenameHost(reportRenames: true, s_twoGroups);
+
+		Raise(
+			host,
+			(Recursive: true, Event: "deleted", Name: "a.txt", OldName: null),
+			(Recursive: true, Event: "renamed", Name: "a.txt", OldName: "c.txt"),
+			(Recursive: false, Event: "deleted", Name: "a.txt", OldName: null),
+			(Recursive: false, Event: "renamed", Name: "a.txt", OldName: "c.txt")
+		);
+
+		IReadOnlyList<FileChange> changes = await host.DispatchAsync().ConfigureAwait(false);
+
+		Assert.AreSequenceEqual([new FileChange(host.Normalized("c.txt"), FileChangeKind.Deleted), new FileChange(host.Normalized("a.txt"), FileChangeKind.Changed)], changes);
+	}
+
+	[TestMethod]
+	public async Task ASaveThroughATemporaryFile_WithTheRootOnlyScopeBehind_ChangesTheFile()
+	{
+		// W2: the usual save of an editor; the temporary name matches only the recursive group.
+		using var host = new RenameHost(reportRenames: true, s_twoGroups);
+
+		Raise(
+			host,
+			(Recursive: true, Event: "created", Name: "a.txt.tmp", OldName: null),
+			(Recursive: true, Event: "changed", Name: "a.txt.tmp", OldName: null),
+			(Recursive: true, Event: "deleted", Name: "a.txt", OldName: null),
+			(Recursive: true, Event: "renamed", Name: "a.txt", OldName: "a.txt.tmp"),
+			(Recursive: false, Event: "deleted", Name: "a.txt", OldName: null),
+			(Recursive: false, Event: "renamed", Name: "a.txt", OldName: "a.txt.tmp")
+		);
+
+		IReadOnlyList<FileChange> changes = await host.DispatchAsync().ConfigureAwait(false);
+
+		Assert.AreSequenceEqual([new FileChange(host.Normalized("a.txt"), FileChangeKind.Changed)], changes);
+	}
+
+	[TestMethod]
+	public async Task ALateRootOnlyChangeOfTheOldName_AfterTheRecursiveRename_NamesNoGoneFile()
+	{
+		// W3.
+		using var host = new RenameHost(reportRenames: true, s_twoGroups);
+
+		Raise(
+			host,
+			(Recursive: true, Event: "changed", Name: "a.txt", OldName: null),
+			(Recursive: true, Event: "renamed", Name: "b.txt", OldName: "a.txt"),
+			(Recursive: false, Event: "changed", Name: "a.txt", OldName: null)
+		);
+
+		IReadOnlyList<FileChange> changes = await host.DispatchAsync().ConfigureAwait(false);
+
+		Assert.AreSequenceEqual(
+			[new FileChange(host.Normalized("b.txt"), FileChangeKind.Renamed, host.Normalized("a.txt")), new FileChange(host.Normalized("b.txt"), FileChangeKind.Changed)],
+			changes
+		);
+	}
+
+	[TestMethod]
+	public async Task ALateRootOnlyCreationOfTheOldName_AfterTheRecursiveRename_NamesNoGoneFile()
+	{
+		// W4.
+		using var host = new RenameHost(reportRenames: true, s_twoGroups);
+
+		Raise(
+			host,
+			(Recursive: true, Event: "created", Name: "a.txt", OldName: null),
+			(Recursive: true, Event: "renamed", Name: "b.txt", OldName: "a.txt"),
+			(Recursive: false, Event: "created", Name: "a.txt", OldName: null)
+		);
+
+		IReadOnlyList<FileChange> changes = await host.DispatchAsync().ConfigureAwait(false);
+
+		Assert.AreSequenceEqual([new FileChange(host.Normalized("b.txt"), FileChangeKind.Created)], changes);
+	}
+
+	[TestMethod]
+	public async Task ABehindRootOnlyStreamOfAChangedAndRenamedFile_AddsNothingToTheRecursiveStream()
+	{
+		// W5.
+		using var host = new RenameHost(reportRenames: true, s_twoGroups);
+
+		Raise(
+			host,
+			(Recursive: true, Event: "changed", Name: "a.txt", OldName: null),
+			(Recursive: true, Event: "renamed", Name: "b.txt", OldName: "a.txt"),
+			(Recursive: false, Event: "changed", Name: "a.txt", OldName: null),
+			(Recursive: false, Event: "renamed", Name: "b.txt", OldName: "a.txt")
+		);
+
+		IReadOnlyList<FileChange> changes = await host.DispatchAsync().ConfigureAwait(false);
+
+		Assert.AreSequenceEqual(
+			[new FileChange(host.Normalized("b.txt"), FileChangeKind.Renamed, host.Normalized("a.txt")), new FileChange(host.Normalized("b.txt"), FileChangeKind.Changed)],
+			changes
+		);
+	}
+
 	private static void Raise(RenameHost host, params (bool Recursive, string Event, string Name, string? OldName)[] events)
 	{
 		string root = host.Path(string.Empty);
@@ -323,6 +424,10 @@ public sealed class FileWatcherRenameTests
 					native.RaiseCreated(root, name);
 					break;
 
+				case "deleted":
+					native.RaiseDeleted(root, name);
+					break;
+
 				default:
 					native.RaiseRenamed(root, name, oldName ?? string.Empty);
 					break;
@@ -335,6 +440,7 @@ public sealed class FileWatcherRenameTests
 	private sealed class RaisableFileSystemWatcher(string path, string filter) : FileSystemWatcher(path, filter)
 	{
 		internal void RaiseChanged(string directory, string name) => OnChanged(new FileSystemEventArgs(WatcherChangeTypes.Changed, directory, name));
+		internal void RaiseDeleted(string directory, string name) => OnDeleted(new FileSystemEventArgs(WatcherChangeTypes.Deleted, directory, name));
 		internal void RaiseCreated(string directory, string name) => OnCreated(new FileSystemEventArgs(WatcherChangeTypes.Created, directory, name));
 
 		internal void RaiseRenamed(string directory, string name, string oldName) =>

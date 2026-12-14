@@ -114,6 +114,10 @@ internal sealed class FileSystemWatcherSet
 
 			List<WatchScope> scopes = BuildScopes(specifications);
 
+			// The recursive watcher runs first, so a root-only watcher never leaves a name to a watcher that is not raising yet.
+			if (_queueRename is not null)
+				scopes = [.. scopes.OrderByDescending(static scope => scope.Native.IncludeSubdirectories)];
+
 			for (int i = 0; i < scopes.Count; i++)
 			{
 				FileSystemWatcher watcher = CreateWatcher(scopes[i]);
@@ -206,11 +210,11 @@ internal sealed class FileSystemWatcherSet
 				bool oldMatches = scope.Matches(e.OldFullPath, _pathComparison);
 				bool newMatches = scope.Matches(e.FullPath, _pathComparison);
 
-				// A recursive watcher reports every rename at the root too, and the two watchers raise their events on their
-				// own threads, so a second report of one rename could land after a later change of the same path. With renames
-				// on, the root-only watcher leaves the rename to the recursive watcher when that watcher matches both names.
-				if (_queueRename is not null && scope.Covering is { } covering && covering.Matches(e.OldFullPath, _pathComparison) && covering.Matches(e.FullPath, _pathComparison))
-					return;
+				// With renames on, the root-only watcher leaves each name that the recursive watcher matches to that watcher,
+				// so a covered name has one complete stream. A rename with one covered name reports its other name as a deletion
+				// or a creation, because the recursive watcher reports the covered name alone.
+				oldMatches &= !IsCovered(scope, e.OldFullPath);
+				newMatches &= !IsCovered(scope, e.FullPath);
 
 				// A rename that both names match is one change when the owner asked for it. A rename of letter case only
 				// stays the deletion and the creation, which the buffer keeps observable.
@@ -240,9 +244,15 @@ internal sealed class FileSystemWatcherSet
 
 	private void QueueMatching(WatchScope scope, string fullPath, FileChangeKind kind)
 	{
-		if (scope.Matches(fullPath, _pathComparison))
+		if (scope.Matches(fullPath, _pathComparison) && !IsCovered(scope, fullPath))
 			_queueChange(fullPath, kind);
 	}
+
+	// A recursive watcher also sees the root, and the two watchers raise their events on their own threads, so a name that
+	// both report can arrive twice and out of order. With renames on, the root-only watcher leaves such a name to the
+	// recursive one; with renames off the set keeps both streams as it always did.
+	private bool IsCovered(WatchScope scope, string fullPath) =>
+		_queueRename is not null && scope.Covering is { } covering && covering.Matches(fullPath, _pathComparison);
 
 	private static List<WatchScope> BuildScopes(IReadOnlyList<FileWatchSpecification> specifications)
 	{
