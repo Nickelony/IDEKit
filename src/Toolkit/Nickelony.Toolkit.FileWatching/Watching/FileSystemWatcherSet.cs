@@ -206,6 +206,12 @@ internal sealed class FileSystemWatcherSet
 				bool oldMatches = scope.Matches(e.OldFullPath, _pathComparison);
 				bool newMatches = scope.Matches(e.FullPath, _pathComparison);
 
+				// A recursive watcher reports every rename at the root too, and the two watchers raise their events on their
+				// own threads, so a second report of one rename could land after a later change of the same path. With renames
+				// on, the root-only watcher leaves the rename to the recursive watcher when that watcher matches both names.
+				if (_queueRename is not null && scope.Covering is { } covering && covering.Matches(e.OldFullPath, _pathComparison) && covering.Matches(e.FullPath, _pathComparison))
+					return;
+
 				// A rename that both names match is one change when the owner asked for it. A rename of letter case only
 				// stays the deletion and the creation, which the buffer keeps observable.
 				if (oldMatches && newMatches && _queueRename is not null && !_pathComparison.Comparer.Equals(e.OldFullPath, e.FullPath))
@@ -245,7 +251,12 @@ internal sealed class FileSystemWatcherSet
 		foreach (IGrouping<bool, FileWatchSpecification> group in specifications.GroupBy(static specification => specification.IncludeSubdirectories))
 			scopes.Add(new WatchScope(new FileWatchSpecification("*", group.Key), [.. group]));
 
-		return scopes;
+		WatchScope? recursiveScope = scopes.Find(static scope => scope.Native.IncludeSubdirectories);
+
+		// The root-only scope knows the recursive scope that covers it, so a rename that both report is queued once.
+		return recursiveScope is null
+			? scopes
+			: [.. scopes.Select(scope => scope.Native.IncludeSubdirectories ? scope : scope with { Covering = recursiveScope })];
 	}
 
 	private static FileSystemWatcher CreateBuiltInWatcher(string rootFolderPath, FileWatchSpecification specification) =>
@@ -270,6 +281,13 @@ internal sealed class FileSystemWatcherSet
 	/// <param name="Members">The specifications that decide which events of the watcher are forwarded.</param>
 	private sealed record WatchScope(FileWatchSpecification Native, FileWatchSpecification[] Members)
 	{
+		/// <summary>
+		/// The recursive scope that sees
+		/// every event of this root-only scope too, or <see langword="null"/> for a recursive scope and when the set
+		/// has no recursive scope.
+		/// </summary>
+		internal WatchScope? Covering { get; init; }
+
 		internal bool Matches(string filePath, LocalPathComparisonPolicy pathComparison)
 		{
 			for (int i = 0; i < Members.Length; i++)

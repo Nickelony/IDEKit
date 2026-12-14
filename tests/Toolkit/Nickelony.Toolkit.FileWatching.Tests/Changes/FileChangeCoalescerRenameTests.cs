@@ -140,16 +140,15 @@ public sealed class FileChangeCoalescerRenameTests
 	}
 
 	[TestMethod]
-	public void AddRename_BackToTheOldPath_ReportsNothing()
+	public void AddRename_BackToTheOldPath_ReportsTheChangeOfTheOldPath()
 	{
-		// Every write raises a change of its own, so a file that came back without one is the file the host knows.
+		// The host can have read the start while the file was away, so the start is reported as changed.
 		var coalescer = new FileChangeCoalescer();
 
 		coalescer.AddRename(s_a, s_b);
 		coalescer.AddRename(s_b, s_a);
 
-		Assert.IsEmpty(Drain(coalescer));
-		Assert.IsTrue(coalescer.IsEmpty);
+		Assert.AreSequenceEqual([new FileChange(s_a, FileChangeKind.Changed)], Drain(coalescer));
 	}
 
 	[TestMethod]

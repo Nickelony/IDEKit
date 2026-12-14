@@ -34,7 +34,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <item>
 /// <description>
 /// A rename of a renamed file moves its start: the chain A to B and B to C is one rename from A to C, and a rename
-/// back to the start is no change at all unless the file changed meanwhile, in which case it is a change of the start.
+/// back to the start is a change of the start, because the host may have read the start while the file was away.
 /// </description>
 /// </item>
 /// <item>
@@ -237,15 +237,15 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 
 		if (!origin.IsFresh && _changes.Comparer.Equals(origin.Path, newFilePath))
 		{
-			// The file is back where the host knows it, so only a change in the window is left to report. A batch that
-			// was drained already is no proof of that.
+			// The file is back where the host knows it, but the host can have read the start while the file was away, so the
+			// start is reported as changed and a host that reads it again finds the file. A batch that was drained already
+			// is added as a delete and a create, which the dispatcher folds into the same change.
 			if (hasTarget || isReplay)
 				return false;
 
 			_ = _changes.TryRemove(oldFilePath, out _);
 
-			if (origin.IsChanged)
-				AddCore(newFilePath, FileChangeKind.Changed);
+			AddCore(newFilePath, FileChangeKind.Changed);
 
 			return true;
 		}
@@ -278,7 +278,7 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 			(_, { IsFresh: true }) => new CoalescedFileChange(sequence, newFilePath, FileChangeKind.Created),
 
 			(_, { IsChanged: true }) => new CoalescedFileChange(
-				renameSequence,
+				Sequence: renameSequence,
 				PrimaryPath: newFilePath,
 				PrimaryKind: FileChangeKind.Renamed,
 				SecondaryPath: newFilePath,
@@ -287,7 +287,7 @@ internal sealed class FileChangeCoalescer(LocalPathComparisonPolicy? pathCompari
 			),
 
 			_ => new CoalescedFileChange(
-				renameSequence,
+				Sequence: renameSequence,
 				PrimaryPath: newFilePath,
 				PrimaryKind: FileChangeKind.Renamed,
 				PrimaryOldPath: origin.Path

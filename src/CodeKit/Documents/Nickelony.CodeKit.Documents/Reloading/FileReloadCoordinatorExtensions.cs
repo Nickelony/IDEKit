@@ -18,9 +18,10 @@ public static class FileReloadCoordinatorExtensions
 	/// <remarks>
 	/// A deleted file has no content to reload. A <see cref="FileChangeKind.Renamed"/> entry counts as created,
 	/// so its new path is queued and its old path is not, which is what a deletion of the old path and a creation
-	/// of the new path queue. The store does not follow an external rename: a document stays tracked at the old path, and
-	/// a host that wants it at the new path closes it and opens the new file. The coordinator ignores a blank or already queued path, and a pass skips a path the store
-	/// does not track; <see cref="FileReloadCoordinator{TDecision}.PendingFileCount"/> counts what the queue holds.
+	/// of the new path queue. The store does not follow an external rename: a document stays tracked at the old path,
+	/// and a host that wants it at the new path closes it and opens the new file. The coordinator ignores a blank or
+	/// already queued path, and a pass skips a path the store does not track;
+	/// <see cref="FileReloadCoordinator{TDecision}.PendingFileCount"/> counts what the queue holds.
 	/// The call starts no pass; <see cref="StartOrJoinObservedPassAsync{TDecision}"/> queues the batch and starts
 	/// or joins a pass that a dispatch need not wait for.
 	/// </remarks>

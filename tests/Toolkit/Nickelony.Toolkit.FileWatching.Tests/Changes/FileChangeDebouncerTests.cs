@@ -285,7 +285,7 @@ public sealed class FileChangeDebouncerTests
 	}
 
 	[TestMethod]
-	public void QueueRename_OfARenameThatCancelsOut_DispatchesNothing()
+	public void QueueRename_OfARenameBackToTheStart_DispatchesAChangeOfTheStart()
 	{
 		int dispatchCount = 0;
 
@@ -303,8 +303,8 @@ public sealed class FileChangeDebouncerTests
 
 		timeProvider.Advance(TimeSpan.FromMilliseconds(100));
 
-		Assert.AreEqual(0, dispatchCount);
-		Assert.IsTrue(debouncer.IsEmpty);
+		Assert.AreEqual(1, dispatchCount);
+		Assert.AreEqual(new FileChange(TestPaths.Script("a.ext"), FileChangeKind.Changed), Assert.ContainsSingle(debouncer.DrainBatch().Changes));
 	}
 
 	[TestMethod]

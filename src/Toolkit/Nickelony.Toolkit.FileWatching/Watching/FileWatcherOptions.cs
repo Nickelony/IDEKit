@@ -128,6 +128,11 @@ public sealed record FileWatcherOptions
 	/// which the rename replaced, so the host treats it as a replacement. The old path can be one the host
 	/// does not know, which the host treats as a creation.
 	/// </para>
+	/// <para>
+	/// A renamed change says that the file moved, not that it holds what the host last read. A host that keeps a
+	/// document across a rename checks the new file against what it loaded (its time stamp and length), or reloads
+	/// the document when it has no edits, because the host's read of the old path can come after the move.
+	/// </para>
 	/// </remarks>
 	public bool ReportRenames { get; init; }
 

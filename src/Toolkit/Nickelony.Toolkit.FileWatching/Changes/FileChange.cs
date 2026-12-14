@@ -18,14 +18,14 @@ public readonly record struct FileChange(string FilePath, FileChangeKind Kind)
 	/// The path before the rename for <see cref="FileChangeKind.Renamed"/>; <see langword="null"/> for any other kind.
 	/// </param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="oldFilePath"/> is <see langword="null"/>
+	/// <paramref name="oldFilePath"/> is <see langword="null"/>, empty or whitespace-only
 	/// and <paramref name="kind"/> is <see cref="FileChangeKind.Renamed"/>,
 	/// or <paramref name="oldFilePath"/> is not <see langword="null"/> and <paramref name="kind"/> is another kind.
 	/// </exception>
 	public FileChange(string filePath, FileChangeKind kind, string? oldFilePath)
 		: this(filePath, kind)
 	{
-		if ((kind == FileChangeKind.Renamed) != (oldFilePath is not null))
+		if (kind == FileChangeKind.Renamed ? string.IsNullOrWhiteSpace(oldFilePath) : oldFilePath is not null)
 			throw new ArgumentException("A renamed change names its old path, and a change of another kind names none.", nameof(oldFilePath));
 
 		OldFilePath = oldFilePath;

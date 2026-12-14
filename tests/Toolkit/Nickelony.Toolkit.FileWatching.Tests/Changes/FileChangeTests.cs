@@ -63,4 +63,10 @@ public sealed class FileChangeTests
 		FileChange changed = new FileChange(TestPaths.Script("b.ext"), FileChangeKind.Renamed, TestPaths.Script("a.ext")) with { Kind = FileChangeKind.Changed };
 		Assert.AreEqual(TestPaths.Script("a.ext"), changed.OldFilePath);
 	}
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow("   ")]
+	public void Constructor_WithTheRenamedKindAndABlankOldPath_Throws(string oldPath) =>
+		Assert.ThrowsExactly<ArgumentException>(() => new FileChange(TestPaths.Script("b.ext"), FileChangeKind.Renamed, oldPath));
 }

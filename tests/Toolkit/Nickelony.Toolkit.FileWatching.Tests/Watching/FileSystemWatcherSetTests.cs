@@ -531,4 +531,90 @@ public sealed class FileSystemWatcherSetTests
 		internal void RaiseRenamed(string directory, string name, string oldName) =>
 			OnRenamed(new RenamedEventArgs(changeType: WatcherChangeTypes.Renamed, directory, name, oldName));
 	}
+
+	[TestMethod]
+	public void Activate_ForARenameThatTheRecursiveGroupMatchesToo_WhenRenamesAreReported_QueuesOneRenameFromTheRecursiveWatcherOnly()
+	{
+		using var fixture = new TestHost(
+			specifications: [new FileWatchSpecification("*", IncludeSubdirectories: true), new FileWatchSpecification("*.one", IncludeSubdirectories: false)],
+			useRaisableWatchers: true,
+			reportRenames: true
+		);
+
+		fixture.Activate();
+
+		string oldPath = Path.Combine(fixture.FolderPath, "before.one");
+		string newPath = Path.Combine(fixture.FolderPath, "after.one");
+
+		RaiseRenamedOnEveryWatcher(fixture, oldPath, newPath);
+
+		Assert.AreEqual((oldPath, newPath), Assert.ContainsSingle(fixture.Renames));
+		Assert.IsEmpty(fixture.Changes);
+	}
+
+	[TestMethod]
+	public void Activate_ForARenameThatOnlyTheRootOnlyGroupMatches_WhenRenamesAreReported_QueuesTheRename()
+	{
+		using var fixture = new TestHost(
+			specifications: [new FileWatchSpecification("*.two", IncludeSubdirectories: true), new FileWatchSpecification("*.one", IncludeSubdirectories: false)],
+			useRaisableWatchers: true,
+			reportRenames: true
+		);
+
+		fixture.Activate();
+
+		string oldPath = Path.Combine(fixture.FolderPath, "before.one");
+		string newPath = Path.Combine(fixture.FolderPath, "after.one");
+
+		RaiseRenamedOnEveryWatcher(fixture, oldPath, newPath);
+
+		Assert.AreEqual((oldPath, newPath), Assert.ContainsSingle(fixture.Renames));
+	}
+
+	[TestMethod]
+	public void Activate_ForARenameThatTheRecursiveGroupMatchesByOneNameOnly_WhenRenamesAreReported_KeepsTheRootOnlyHandling()
+	{
+		using var fixture = new TestHost(
+			specifications: [new FileWatchSpecification("*.two", IncludeSubdirectories: true), new FileWatchSpecification("*", IncludeSubdirectories: false)],
+			useRaisableWatchers: true,
+			reportRenames: true
+		);
+
+		fixture.Activate();
+
+		string oldPath = Path.Combine(fixture.FolderPath, "before.two");
+		string newPath = Path.Combine(fixture.FolderPath, "after.one");
+
+		RaiseRenamedOnEveryWatcher(fixture, oldPath, newPath);
+
+		Assert.AreEqual((oldPath, newPath), Assert.ContainsSingle(fixture.Renames));
+		Assert.AreSequenceEqual([(oldPath, FileChangeKind.Deleted)], fixture.Changes);
+	}
+
+	[TestMethod]
+	public void Activate_ForARenameThatBothGroupsMatch_WhenRenamesAreNotReported_QueuesTheDeleteAndTheCreateOfEachGroup()
+	{
+		using var fixture = new TestHost(
+			specifications: [new FileWatchSpecification("*", IncludeSubdirectories: true), new FileWatchSpecification("*.one", IncludeSubdirectories: false)],
+			useRaisableWatchers: true
+		);
+
+		fixture.Activate();
+
+		string oldPath = Path.Combine(fixture.FolderPath, "before.one");
+		string newPath = Path.Combine(fixture.FolderPath, "after.one");
+
+		RaiseRenamedOnEveryWatcher(fixture, oldPath, newPath);
+
+		Assert.AreSequenceEqual(
+			[(oldPath, FileChangeKind.Deleted), (newPath, FileChangeKind.Created), (oldPath, FileChangeKind.Deleted), (newPath, FileChangeKind.Created)],
+			fixture.Changes
+		);
+	}
+
+	private static void RaiseRenamedOnEveryWatcher(TestHost fixture, string oldPath, string newPath)
+	{
+		foreach (RaisableFileSystemWatcher watcher in fixture.Watchers)
+			watcher.RaiseRenamed(Path.GetDirectoryName(newPath) ?? string.Empty, Path.GetFileName(newPath), Path.GetFileName(oldPath));
+	}
 }
