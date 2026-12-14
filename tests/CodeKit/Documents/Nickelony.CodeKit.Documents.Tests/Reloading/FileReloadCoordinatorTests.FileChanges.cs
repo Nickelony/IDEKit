@@ -62,4 +62,24 @@ public sealed partial class FileReloadCoordinatorTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => coordinator.QueueFileChanges(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => FileReloadCoordinatorExtensions.QueueFileChanges<string>(null!, new FileChangeBatch([])));
 	}
+
+	[TestMethod]
+	public async Task QueueFileChanges_ARenamedFile_ReloadsTheNewPathAndNotTheOldOne()
+	{
+		var reloadedPaths = new List<string>();
+
+		FileReloadCoordinator<string> coordinator = CreateCoordinator(
+			CreateHooks(filePath =>
+			{
+				reloadedPaths.Add(filePath);
+				return CreateReloadResult(filePath, DocumentReloadOutcome.Reloaded);
+			})
+		);
+
+		coordinator.QueueFileChanges(new FileChangeBatch([new FileChange(Script("new.txt"), FileChangeKind.Renamed, Script("old.txt"))]));
+
+		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
+
+		Assert.AreSequenceEqual([Script("new.txt")], [.. reloadedPaths]);
+	}
 }

@@ -4,7 +4,8 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <remarks>
 /// The values bound how long a burst of changes waits before it reaches the owner, how often a failed
 /// dispatch is tried, how long a locked file is waited for, and how much the operating system queues for a watcher.
-/// The <see cref="Default"/> options suit an interactive host.
+/// <see cref="ReportRenames"/> chooses whether a rename is one change. The <see cref="Default"/> options suit
+/// an interactive host.
 /// </remarks>
 public sealed record FileWatcherOptions
 {
@@ -101,6 +102,39 @@ public sealed record FileWatcherOptions
 			_maxLockedFileWait = value;
 		}
 	}
+
+	/// <summary>
+	/// Whether a rename that the watcher sees is reported as one <see cref="FileChangeKind.Renamed"/> change
+	/// instead of a deletion of the old path and a creation of the new path; <see langword="false"/> by default.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host that moves an open document to the new path turns it on. A host that switches
+	/// over <see cref="FileChangeKind"/> and was written for three kinds keeps working with it off.
+	/// </para>
+	/// <para>
+	/// A renamed change is a promise, and its absence is not: the watcher reports
+	/// one only for a rename that it saw as one event and whose two names both match a watch specification
+	/// of the same <see cref="FileWatchSpecification.IncludeSubdirectories"/> value. A rename into the watched
+	/// set is a creation and a rename out of it is a deletion, as they are with the option off. A rename that is lost
+	/// to a buffer overflow, a snapshot reconciliation after a watcher failure, a watcher restart, or a change
+	/// of letter case only is reported as the deletion and the creation. The changes of a debounce window coalesce
+	/// around the rename, so a chain of renames reports one change from the first old path to the last new path,
+	/// unless the chain crosses another pending rename, as a swap of two names does, which reports the changed files.
+	/// </para>
+	/// <para>
+	/// A host that handles the kind expects the following. On Windows only a rename inside one folder pairs, and a move
+	/// between folders arrives as a deletion and a creation. The new path can be a file the host already knows,
+	/// which the rename replaced, so the host treats it as a replacement. The old path can be one the host
+	/// does not know, which the host treats as a creation.
+	/// </para>
+	/// <para>
+	/// A renamed change says that the file moved, not that it holds what the host last read. A host that keeps a
+	/// document across a rename checks the new file against what it loaded (its time stamp and length), or reloads
+	/// the document when it has no edits, because the host's read of the old path can come after the move.
+	/// </para>
+	/// </remarks>
+	public bool ReportRenames { get; init; }
 
 	/// <summary>
 	/// The size in bytes of the buffer the operating system keeps for each native watcher; 64 KiB by default.

@@ -157,7 +157,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 		var changes = new List<FileChange>(batch.Count);
 
-		foreach ((string path, FileChangeKind kind) in batch.Changes)
+		foreach ((string path, FileChangeKind kind) in ProtocolFileChangeConversion.SplitRenames(batch.Changes))
 		{
 			FileWatchSupervisor? owningSupervisor = FindOwningSupervisor(path);
 

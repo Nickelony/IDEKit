@@ -45,6 +45,7 @@ snapshot shows were missed, so a host that watches for the life of a window uses
 
 - **Bursts coalesce.** Changes close together form one batch, and a sustained stream still dispatches periodically.
 - **A failed dispatch retries with backoff.** After the attempt limit the batch is dropped and the owner is told once, so it can replace the watcher.
+- **A rename can be one change.** `FileWatcherOptions.ReportRenames` reports a rename that the watcher saw as one `FileChangeKind.Renamed` change with the old path in `OldFilePath`, so a host moves its open document instead of guessing which deleted and created change belong together. The option is off by default, and a rename that could not be paired is still the deleted and the created change.
 - **A saved file can wait for its writer.** A positive `FileWatcherOptions.MaxLockedFileWait` holds a change back until the file opens for reading, and a file that stays locked is reported in `FileChangeBatch.Changes` and named in `FileChangeBatch.LockedChanges`.
 - **Patterns are file-name filters.** A filter holds no directory separator, and the casing rule follows the `LocalPathComparisonPolicy` that the host passes.
 

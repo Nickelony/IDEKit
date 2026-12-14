@@ -56,13 +56,26 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 
 	/// <summary>Adds or merges one pending change.</summary>
 	/// <param name="filePath">The normalized file path.</param>
-	/// <param name="kind">The change kind.</param>
+	/// <param name="kind">
+	/// The change kind, which is not <see cref="FileChangeKind.Renamed"/>: a rename names its old path,
+	/// so <see cref="AddPendingRange"/> takes it as a <see cref="FileChange"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="kind"/> is <see cref="FileChangeKind.Renamed"/>.</exception>
 	public void AddPending(string filePath, FileChangeKind kind)
 	{
 		ArgumentNullException.ThrowIfNull(filePath);
+
+		if (kind == FileChangeKind.Renamed)
+			throw new ArgumentException("A renamed change names its old path, so add it as a FileChange through AddPendingRange.", nameof(kind));
+
 		_pendingChanges.Add(filePath, kind);
 	}
+
+	/// <summary>Adds or merges the rename of one file into the pending changes.</summary>
+	/// <param name="oldFilePath">The normalized path the file had.</param>
+	/// <param name="newFilePath">The normalized path the file has now.</param>
+	internal void AddPendingRename(string oldFilePath, string newFilePath) => _pendingChanges.AddRename(oldFilePath, newFilePath);
 
 	/// <summary>Adds or merges a sequence of pending changes.</summary>
 	/// <param name="changes">The changes to merge.</param>
@@ -79,9 +92,7 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 	public void AddReplayed(FileChangeBatch batch)
 	{
 		ArgumentNullException.ThrowIfNull(batch);
-
-		for (int i = 0; i < batch.Count; i++)
-			_replayedChanges.Add(batch.Changes[i].FilePath, batch.Changes[i].Kind);
+		_replayedChanges.AddRange(batch.Changes, isReplay: true);
 	}
 
 	/// <summary>Adds or merges a sequence of changes into the replay buffer.</summary>
@@ -90,7 +101,7 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 	public void AddReplayedRange(IReadOnlyList<FileChange> changes)
 	{
 		ArgumentNullException.ThrowIfNull(changes);
-		_replayedChanges.AddRange(changes);
+		_replayedChanges.AddRange(changes, isReplay: true);
 	}
 
 	/// <summary>Drains the coalescers into the next batch, replayed changes first.</summary>

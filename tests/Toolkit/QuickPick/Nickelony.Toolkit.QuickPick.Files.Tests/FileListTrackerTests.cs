@@ -1143,4 +1143,23 @@ public sealed class FileListTrackerTests
 
 		yield break;
 	}
+
+	[TestMethod]
+	public async Task DeliverAsync_ARenamedFile_ListsItAtTheNewPathOnly()
+	{
+		// The stock watcher reports no rename, but a watcher that the host supplies can.
+		using var host = new FileListTestHost();
+
+		host.Write("old.txt");
+
+		FileListTracker tracker = host.CreateTracker();
+
+		await tracker.EnsureStartedAsync(CancellationToken.None);
+
+		File.Move(host.PathOf("old.txt"), host.PathOf("renamed.txt"));
+
+		await host.DeliverAsync(new FileChange(host.PathOf("renamed.txt"), FileChangeKind.Renamed, host.PathOf("old.txt")));
+
+		Assert.AreSequenceEqual([host.PathOf("renamed.txt")], FileListTestHost.PathsOf(tracker));
+	}
 }

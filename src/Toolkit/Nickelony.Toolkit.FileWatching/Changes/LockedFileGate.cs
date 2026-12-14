@@ -69,10 +69,10 @@ internal sealed class LockedFileGate
 	{
 		long now = _timeProvider.GetTimestamp();
 
-		IReadOnlyList<FileChange> changes = drained.Changes;
-		Dictionary<string, int> lastDeletions = FindLastDeletions(changes);
-
 		var outcomes = new Dictionary<string, LockedFileOutcome>(_pathComparison.Comparer);
+
+		List<FileChange> changes = SplitUnreadyRenames(drained.Changes, outcomes, now);
+		Dictionary<string, int> lastDeletions = FindLastDeletions(changes);
 
 		var delivered = new List<FileChange>();
 		var held = new List<FileChange>();
@@ -121,6 +121,58 @@ internal sealed class LockedFileGate
 		}
 
 		return (new FileChangeBatch(delivered, expired), new FileChangeBatch(held));
+	}
+
+	/// <summary>
+	/// Replaces each renamed change whose file cannot be delivered yet with the deletion of its old path
+	/// and the creation of its new path, so the gate never holds a rename.
+	/// </summary>
+	/// <remarks>
+	/// A rename is not held because it moves no content: a held rename would let a later change
+	/// of its old path overtake it, or lose the old path when a deletion of the new path follows. A rename is split
+	/// when its new file is locked or its old path was held before, and the creation of the new path then waits
+	/// as it does without renames. A rename that names no old path counts as a creation, and a file that moved away
+	/// takes no wait of its old path along.
+	/// </remarks>
+	private List<FileChange> SplitUnreadyRenames(IReadOnlyList<FileChange> changes, Dictionary<string, LockedFileOutcome> outcomes, long now)
+	{
+		var result = new List<FileChange>(changes.Count);
+
+		foreach (FileChange change in changes)
+		{
+			if (change.Kind != FileChangeKind.Renamed)
+			{
+				result.Add(change);
+				continue;
+			}
+
+			if (change.OldFilePath is not string oldPath)
+			{
+				result.Add(new FileChange(change.FilePath, FileChangeKind.Created));
+				continue;
+			}
+
+			if (!outcomes.TryGetValue(change.FilePath, out LockedFileOutcome outcome))
+			{
+				outcome = Judge(change.FilePath, now);
+				outcomes[change.FilePath] = outcome;
+			}
+
+			bool isUnready = outcome != LockedFileOutcome.Ready || _lockedSince.ContainsKey(oldPath);
+
+			_ = _lockedSince.Remove(oldPath);
+
+			if (!isUnready)
+			{
+				result.Add(change);
+				continue;
+			}
+
+			result.Add(new FileChange(oldPath, FileChangeKind.Deleted));
+			result.Add(new FileChange(change.FilePath, FileChangeKind.Created));
+		}
+
+		return result;
 	}
 
 	private Dictionary<string, int> FindLastDeletions(IReadOnlyList<FileChange> changes)

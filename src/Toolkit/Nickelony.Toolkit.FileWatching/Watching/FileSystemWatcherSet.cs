@@ -16,6 +16,7 @@ internal sealed class FileSystemWatcherSet
 	private readonly string _rootFolderPath;
 	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly Action<string, FileChangeKind> _queueChange;
+	private readonly Action<string, string>? _queueRename;
 	private readonly Action<Exception?, FileSystemWatcher> _handleError;
 	private readonly Func<string, FileWatchSpecification, FileSystemWatcher> _createFileSystemWatcher;
 	private readonly ILogger _logger;
@@ -36,6 +37,10 @@ internal sealed class FileSystemWatcherSet
 	/// </param>
 	/// <param name="bufferSize">The internal buffer size in bytes that each watcher is given.</param>
 	/// <param name="logger">The logger instance.</param>
+	/// <param name="queueRename">
+	/// Queues the rename of one file from its old path to its new path, or <see langword="null"/> to report a rename
+	/// as the deletion of the old path and the creation of the new path.
+	/// </param>
 	internal FileSystemWatcherSet(
 		string rootFolderPath,
 		LocalPathComparisonPolicy pathComparison,
@@ -43,13 +48,15 @@ internal sealed class FileSystemWatcherSet
 		Action<Exception?, FileSystemWatcher> handleError,
 		Func<string, FileWatchSpecification, FileSystemWatcher>? createFileSystemWatcher,
 		int bufferSize,
-		ILogger logger
+		ILogger logger,
+		Action<string, string>? queueRename = null
 	)
 	{
 		_bufferSize = bufferSize;
 		_rootFolderPath = rootFolderPath;
 		_pathComparison = pathComparison;
 		_queueChange = queueChange;
+		_queueRename = queueRename;
 		_handleError = handleError;
 		_createFileSystemWatcher = createFileSystemWatcher ?? CreateBuiltInWatcher;
 		_logger = logger;
@@ -106,6 +113,10 @@ internal sealed class FileSystemWatcherSet
 				return FileSystemWatcherActivationOutcome.AlreadyRunning;
 
 			List<WatchScope> scopes = BuildScopes(specifications);
+
+			// The recursive watcher runs first, so a root-only watcher never leaves a name to a watcher that is not raising yet.
+			if (_queueRename is not null)
+				scopes = [.. scopes.OrderByDescending(static scope => scope.Native.IncludeSubdirectories)];
 
 			for (int i = 0; i < scopes.Count; i++)
 			{
@@ -196,10 +207,27 @@ internal sealed class FileSystemWatcherSet
 				// The unfiltered watcher raises every rename in its scope; forward only the endpoints that a specification
 				// of the scope matches, so a rename out of the watched set cannot forward an unmatched create. The check
 				// uses the same simple wildcard grammar as the snapshot walk.
-				if (scope.Matches(e.OldFullPath, _pathComparison))
+				bool oldMatches = scope.Matches(e.OldFullPath, _pathComparison);
+				bool newMatches = scope.Matches(e.FullPath, _pathComparison);
+
+				// With renames on, the root-only watcher leaves each name that the recursive watcher matches to that watcher,
+				// so a covered name has one complete stream. A rename with one covered name reports its other name as a deletion
+				// or a creation, because the recursive watcher reports the covered name alone.
+				oldMatches &= !IsCovered(scope, e.OldFullPath);
+				newMatches &= !IsCovered(scope, e.FullPath);
+
+				// A rename that both names match is one change when the owner asked for it. A rename of letter case only
+				// stays the deletion and the creation, which the buffer keeps observable.
+				if (oldMatches && newMatches && _queueRename is not null && !_pathComparison.Comparer.Equals(e.OldFullPath, e.FullPath))
+				{
+					_queueRename(e.OldFullPath, e.FullPath);
+					return;
+				}
+
+				if (oldMatches)
 					_queueChange(e.OldFullPath, FileChangeKind.Deleted);
 
-				if (scope.Matches(e.FullPath, _pathComparison))
+				if (newMatches)
 					_queueChange(e.FullPath, FileChangeKind.Created);
 			};
 
@@ -216,9 +244,15 @@ internal sealed class FileSystemWatcherSet
 
 	private void QueueMatching(WatchScope scope, string fullPath, FileChangeKind kind)
 	{
-		if (scope.Matches(fullPath, _pathComparison))
+		if (scope.Matches(fullPath, _pathComparison) && !IsCovered(scope, fullPath))
 			_queueChange(fullPath, kind);
 	}
+
+	// A recursive watcher also sees the root, and the two watchers raise their events on their own threads, so a name that
+	// both report can arrive twice and out of order. With renames on, the root-only watcher leaves such a name to the
+	// recursive one; with renames off the set keeps both streams as it always did.
+	private bool IsCovered(WatchScope scope, string fullPath) =>
+		_queueRename is not null && scope.Covering is { } covering && covering.Matches(fullPath, _pathComparison);
 
 	private static List<WatchScope> BuildScopes(IReadOnlyList<FileWatchSpecification> specifications)
 	{
@@ -227,7 +261,12 @@ internal sealed class FileSystemWatcherSet
 		foreach (IGrouping<bool, FileWatchSpecification> group in specifications.GroupBy(static specification => specification.IncludeSubdirectories))
 			scopes.Add(new WatchScope(new FileWatchSpecification("*", group.Key), [.. group]));
 
-		return scopes;
+		WatchScope? recursiveScope = scopes.Find(static scope => scope.Native.IncludeSubdirectories);
+
+		// The root-only scope knows the recursive scope that covers it, so a rename that both report is queued once.
+		return recursiveScope is null
+			? scopes
+			: [.. scopes.Select(scope => scope.Native.IncludeSubdirectories ? scope : scope with { Covering = recursiveScope })];
 	}
 
 	private static FileSystemWatcher CreateBuiltInWatcher(string rootFolderPath, FileWatchSpecification specification) =>
@@ -252,6 +291,13 @@ internal sealed class FileSystemWatcherSet
 	/// <param name="Members">The specifications that decide which events of the watcher are forwarded.</param>
 	private sealed record WatchScope(FileWatchSpecification Native, FileWatchSpecification[] Members)
 	{
+		/// <summary>
+		/// The recursive scope that sees
+		/// every event of this root-only scope too, or <see langword="null"/> for a recursive scope and when the set
+		/// has no recursive scope.
+		/// </summary>
+		internal WatchScope? Covering { get; init; }
+
 		internal bool Matches(string filePath, LocalPathComparisonPolicy pathComparison)
 		{
 			for (int i = 0; i < Members.Length; i++)

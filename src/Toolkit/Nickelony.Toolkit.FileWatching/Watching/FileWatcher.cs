@@ -105,18 +105,22 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// Creates the file-system watcher of one scope from its synthesized specification, so a test can force
 	/// the creation to fail.
 	/// </param>
+	/// <param name="options">
+	/// The debounce, retry and buffer choices, or <see langword="null"/> for <see cref="FileWatcherOptions.Default"/>.
+	/// </param>
 	internal FileWatcher(
 		string rootFolderPath,
 		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
-		Func<string, FileWatchSpecification, FileSystemWatcher> createFileSystemWatcher
+		Func<string, FileWatchSpecification, FileSystemWatcher> createFileSystemWatcher,
+		FileWatcherOptions? options = null
 	)
 		: this(
 			rootFolderPath,
 			dispatchAsync,
 			watchSpecifications,
 			createFileSystemWatcher,
-			options: FileWatcherOptions.Default,
+			options: options ?? FileWatcherOptions.Default,
 			onWatcherFailed: null,
 			pathComparison: null,
 			logger: null
@@ -157,7 +161,8 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 			handleError: HandleWatcherFailure,
 			createFileSystemWatcher,
 			bufferSize: options.BufferSize,
-			logger: _logger
+			logger: _logger,
+			queueRename: options.ReportRenames ? QueueRename : null
 		);
 
 		// Changes within the debounce delay of each other coalesce into one dispatch, but a sustained edit stream still dispatches at least once
@@ -317,6 +322,29 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		}
 
 		_changeDebouncer.Queue(normalizedFilePath, kind);
+	}
+
+	/// <summary>Queues the rename of one file as a single change for the next debounced dispatch.</summary>
+	/// <param name="oldFilePath">The path the file had.</param>
+	/// <param name="newFilePath">The path the file has now.</param>
+	/// <remarks>
+	/// A path that cannot be normalized cannot join a rename, so the endpoint
+	/// that can be normalized is queued as the deletion of the old path or the creation of the new path,
+	/// as without <see cref="FileWatcherOptions.ReportRenames"/>.
+	/// </remarks>
+	internal void QueueRename(string oldFilePath, string newFilePath)
+	{
+		if (_isDisposed)
+			return;
+
+		if (LocalPath.TryNormalize(oldFilePath, out string normalizedOldFilePath) && LocalPath.TryNormalize(newFilePath, out string normalizedNewFilePath))
+		{
+			_changeDebouncer.QueueRename(normalizedOldFilePath, normalizedNewFilePath);
+			return;
+		}
+
+		QueueChange(oldFilePath, FileChangeKind.Deleted);
+		QueueChange(newFilePath, FileChangeKind.Created);
 	}
 
 	/// <summary>Dispatches any currently pending changes through the watcher's dispatcher.</summary>

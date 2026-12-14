@@ -254,4 +254,97 @@ public sealed class FileChangeDebouncerTests
 
 		await TestPolling.UntilAsync(() => Volatile.Read(ref dispatchCount) == 1, TimeSpan.FromSeconds(5)).ConfigureAwait(false);
 	}
+
+	[TestMethod]
+	public void QueueRename_DispatchesOnceAfterTheDebounceDelayAndDrainsOneRenamedChange()
+	{
+		int dispatchCount = 0;
+
+		var timeProvider = new FakeTimeProvider();
+
+		using var debouncer = new FileChangeDebouncer(
+			debounceDelay: TimeSpan.FromMilliseconds(50),
+			maxDispatchDelay: TimeSpan.FromSeconds(30),
+			dispatchPendingChanges: () => dispatchCount++,
+			timeProvider
+		);
+
+		debouncer.QueueRename(TestPaths.Script("a.ext"), TestPaths.Script("b.ext"));
+		debouncer.Queue(TestPaths.Script("b.ext"), FileChangeKind.Changed);
+
+		timeProvider.Advance(TimeSpan.FromMilliseconds(49));
+		Assert.AreEqual(0, dispatchCount);
+
+		timeProvider.Advance(TimeSpan.FromMilliseconds(2));
+		Assert.AreEqual(1, dispatchCount);
+
+		Assert.AreSequenceEqual(
+			[new FileChange(TestPaths.Script("b.ext"), FileChangeKind.Renamed, TestPaths.Script("a.ext")), new FileChange(TestPaths.Script("b.ext"), FileChangeKind.Changed)],
+			[.. debouncer.DrainBatch().Changes]
+		);
+	}
+
+	[TestMethod]
+	public void QueueRename_OfARenameBackToTheStart_DispatchesAChangeOfTheStart()
+	{
+		int dispatchCount = 0;
+
+		var timeProvider = new FakeTimeProvider();
+
+		using var debouncer = new FileChangeDebouncer(
+			debounceDelay: TimeSpan.FromMilliseconds(50),
+			maxDispatchDelay: TimeSpan.FromSeconds(30),
+			dispatchPendingChanges: () => dispatchCount++,
+			timeProvider
+		);
+
+		debouncer.QueueRename(TestPaths.Script("a.ext"), TestPaths.Script("b.ext"));
+		debouncer.QueueRename(TestPaths.Script("b.ext"), TestPaths.Script("a.ext"));
+
+		timeProvider.Advance(TimeSpan.FromMilliseconds(100));
+
+		Assert.AreEqual(1, dispatchCount);
+		Assert.AreEqual(new FileChange(TestPaths.Script("a.ext"), FileChangeKind.Changed), Assert.ContainsSingle(debouncer.DrainBatch().Changes));
+	}
+
+	[TestMethod]
+	public void Requeue_OfABatchWithARename_KeepsTheRenameAheadOfNewerChanges()
+	{
+		var timeProvider = new FakeTimeProvider();
+
+		using var debouncer = new FileChangeDebouncer(
+			debounceDelay: TimeSpan.FromMilliseconds(50),
+			maxDispatchDelay: TimeSpan.FromSeconds(30),
+			dispatchPendingChanges: () => { },
+			timeProvider
+		);
+
+		var renamed = new FileChange(TestPaths.Script("b.ext"), FileChangeKind.Renamed, TestPaths.Script("a.ext"));
+
+		debouncer.Requeue(new FileChangeBatch([renamed]));
+		debouncer.Queue(TestPaths.Script("c.ext"), FileChangeKind.Created);
+
+		Assert.AreSequenceEqual([renamed, new FileChange(TestPaths.Script("c.ext"), FileChangeKind.Created)], [.. debouncer.DrainBatch().Changes]);
+	}
+
+	[TestMethod]
+	public void QueueRename_WithOneEmptyPath_QueuesTheOtherPathAsTheCoalescerDoes()
+	{
+		var timeProvider = new FakeTimeProvider();
+
+		using var debouncer = new FileChangeDebouncer(
+			debounceDelay: TimeSpan.FromMilliseconds(50),
+			maxDispatchDelay: TimeSpan.FromSeconds(30),
+			dispatchPendingChanges: () => { },
+			timeProvider
+		);
+
+		debouncer.QueueRename(string.Empty, TestPaths.Script("b.ext"));
+		debouncer.QueueRename(TestPaths.Script("c.ext"), string.Empty);
+
+		Assert.AreSequenceEqual(
+			[new FileChange(TestPaths.Script("b.ext"), FileChangeKind.Created), new FileChange(TestPaths.Script("c.ext"), FileChangeKind.Deleted)],
+			[.. debouncer.DrainBatch().Changes]
+		);
+	}
 }

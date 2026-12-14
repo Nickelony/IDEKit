@@ -94,4 +94,11 @@ public sealed class FileWatcherOptionsTests
 			names
 		);
 	}
+
+	[TestMethod]
+	public void ReportRenames_IsOffByDefaultAndCanBeTurnedOn()
+	{
+		Assert.IsFalse(FileWatcherOptions.Default.ReportRenames);
+		Assert.IsTrue(new FileWatcherOptions { ReportRenames = true }.ReportRenames);
+	}
 }

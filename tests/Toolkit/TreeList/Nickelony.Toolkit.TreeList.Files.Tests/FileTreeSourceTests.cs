@@ -647,4 +647,20 @@ public sealed class FileTreeSourceTests
 		Assert.AreEqual(FileWatcherStartOutcome.Started, first);
 		Assert.AreEqual(FileWatcherStartOutcome.AlreadyRunning, second);
 	}
+
+	[TestMethod]
+	public async Task HandleBatchAsync_ReloadsTheParentsOfBothPathsOfARename()
+	{
+		// The stock watcher reports no rename, but a watcher that the host supplies can.
+		using FileTreeSource source = CreateSource(FileTreeSourceOptions.Default with { CompactFolders = false });
+		List<string> reloaded = [];
+		source.ItemsChanged += (_, e) => reloaded.Add(e.Kind == TreeListChangeKind.Reset ? "<root>" : e.Key);
+
+		await source.HandleBatchAsync(
+			new FileChangeBatch([new FileChange(_tree.PathOf("b/moved.txt"), FileChangeKind.Renamed, _tree.PathOf("a/moved.txt"))]),
+			CancellationToken.None
+		);
+
+		Assert.AreSequenceEqual([_tree.PathOf("a"), _tree.PathOf("b")], reloaded, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
+	}
 }

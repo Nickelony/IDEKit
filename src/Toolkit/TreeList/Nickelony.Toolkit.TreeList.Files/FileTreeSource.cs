@@ -680,6 +680,11 @@ public sealed class FileTreeSource
 
 			if (Path.GetDirectoryName(change.FilePath) is { } parent)
 				_ = folders.Add(parent);
+
+			// The stock watcher builds its options without renames and the watcher factory is internal, so only a caller inside
+			// the package, a test included, hands in a rename; the folder of its old path changes too.
+			if (change.Kind == FileChangeKind.Renamed && change.OldFilePath is not null && Path.GetDirectoryName(change.OldFilePath) is { } oldParent)
+				_ = folders.Add(oldParent);
 		}
 
 		if (changesIgnoreRules)

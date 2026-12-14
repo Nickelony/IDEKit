@@ -458,8 +458,8 @@ internal sealed class FileListTracker : IDisposable
 				// While a walk runs, its result would replace what the batch changes, so the batch waits for the walk.
 				if (_pending is not null)
 				{
-					foreach (FileChange change in batch.Changes.Where(static change => change.Kind != FileChangeKind.Changed))
-						_pending.Add(change.FilePath);
+					foreach (string path in ChangedPaths(batch))
+						_pending.Add(path);
 
 					_isRescanRequested |= changesPatterns;
 
@@ -467,7 +467,7 @@ internal sealed class FileListTracker : IDisposable
 				}
 			}
 
-			changed = Reconcile(batch.Changes.Where(static change => change.Kind != FileChangeKind.Changed).Select(static change => change.FilePath));
+			changed = Reconcile(ChangedPaths(batch));
 		}
 
 		if (changed)
@@ -477,6 +477,22 @@ internal sealed class FileListTracker : IDisposable
 			StartRescan();
 
 		return Task.CompletedTask;
+	}
+
+	// A change of content leaves the list as it is. A rename changes two paths, though the stock watcher reports one only when the host
+	// supplies a watcher (FileQuickPickOptions.CreateWatcher) that asks for renames.
+	private static IEnumerable<string> ChangedPaths(FileChangeBatch batch)
+	{
+		foreach (FileChange change in batch.Changes)
+		{
+			if (change.Kind == FileChangeKind.Changed)
+				continue;
+
+			if (change.Kind == FileChangeKind.Renamed && change.OldFilePath is not null)
+				yield return change.OldFilePath;
+
+			yield return change.FilePath;
+		}
 	}
 
 	private static bool IsGitIgnoreFile(string path) =>
