@@ -107,9 +107,11 @@ probe each created or changed file before it dispatches the change:
 - The wait of a file starts at the first probe that finds it locked, and a change that arrives meanwhile does not
   restart it.
 - A deletion of a held path supersedes the held change, so the batch carries the deletion alone.
-- A renamed change is never held, because it moves no content and a held rename could be overtaken by a change of its old
-  path. When the new file is locked or the old path was held, the batch carries the deletion of the old path and the
-  creation of the new path, and the creation waits as any created file does.
+- The gate does not hold a renamed change, because it moves no content and a held rename could be overtaken by a
+  change of its old path. It splits a rename it sees with a locked new file, or with an old path that was held, into
+  the deletion of the old path and the creation of the new path, and the creation waits as any created file does. A
+  narrow race can still hold one: a rename that the gate judged ready is judged again when an earlier deletion of its
+  path in the same batch cleared the first judgment, and the file locks between the two probes.
 - A missing file, a folder and a file that cannot be read for another reason are not locked, and neither is a file
   that a cloud provider keeps online only, because opening it would download it.
 
@@ -131,15 +133,20 @@ the consumers in this repository that switch over `FileChangeKind`, see no new k
   `Renamed` still handles the pair.
 - **Both names must match a specification of one `IncludeSubdirectories` group.** Each native watcher matches only its own
   group, so specifications `("*.lua", true)` and `("*.txt", false)` report a rename of a.lua to a.txt at the root as a
-  delete and a create. A rename out of the watched set is a deleted change of the old path, and a rename into it a
-  created change of the new path, whatever the option says. A rename that changes only the letter case also stays a
-  delete and a create, because the coalescer keeps a case-only replacement observable.
+  delete and a create. When a set has both groups, the root-only watcher leaves a rename to the recursive watcher if
+  that watcher matches both names, so the buffer never sees a second report of one rename that could land after a
+  later change. A rename out of the watched set is a deleted change of the old path, and a rename into it a created
+  change of the new path, whatever the option says. A rename that changes only the letter case also stays a delete
+  and a create, because the coalescer keeps a case-only replacement observable.
 - **A move between folders is not a rename on Windows.** Only a rename inside one folder pairs there; File.Move between
   two folders arrives as a deleted change and a created change, with or without the option (measured).
 - **What a host that moves a document expects.** The new path can be a file the host already knows, because the rename
   replaced it where the platform reports no deletion of the replaced file, so the host treats it as a replacement of that
   file. The old path can be one the host does not know, such as a file created while the watcher started or one that the
   host filters out, and the host then treats the change as a creation.
+- **A renamed change does not say the content is what the host last read.** A host that keeps a document across a
+  rename checks the new file against what it loaded (its time stamp and length), or reloads the document when it has
+  no edits, because its read of the old path can come after the move, and a save would then overwrite the newer file.
 - **The changes of one debounce window coalesce around the rename.** The batch describes what the host finds now,
   in an order the host applies from front to back:
 
@@ -149,7 +156,7 @@ the consumers in this repository that switch over `FileChangeKind`, see no new k
 | rename A to B, then a write to B | `Renamed` A to B, then `Changed` B, because a rename says nothing of the content |
 | write A, then rename A to B | `Renamed` A to B, then `Changed` B |
 | rename A to B, then B to C | `Renamed` A to C |
-| rename A to B, then B to A | nothing, or `Changed` A when B was written meanwhile |
+| rename A to B, then B to A | `Changed` A, because the host can have read A while the file was away |
 | rename A to B, then delete B | `Deleted` A |
 | create A, then rename A to B | `Created` B, because the host knows no A |
 | delete B, then rename A to B | `Deleted` A, then `Changed` B, because the rename replaced a file the host knows |
