@@ -133,11 +133,17 @@ the consumers in this repository that switch over `FileChangeKind`, see no new k
   `Renamed` still handles the pair.
 - **Both names must match a specification of one `IncludeSubdirectories` group.** Each native watcher matches only its own
   group, so specifications `("*.lua", true)` and `("*.txt", false)` report a rename of a.lua to a.txt at the root as a
-  delete and a create. When a set has both groups, the root-only watcher leaves a rename to the recursive watcher if
-  that watcher matches both names, so the buffer never sees a second report of one rename that could land after a
-  later change. A rename out of the watched set is a deleted change of the old path, and a rename into it a created
-  change of the new path, whatever the option says. A rename that changes only the letter case also stays a delete
-  and a create, because the coalescer keeps a case-only replacement observable.
+  delete and a create. A rename out of the watched set is a deleted change of the old path, and a rename into it a
+  created change of the new path, whatever the option says. A rename that changes only the letter case also stays a
+  delete and a create, because the coalescer keeps a case-only replacement observable.
+- **Overlapping groups report a name once.** A recursive group also sees the root, and the two native watchers raise
+  their events on their own threads, so a name that both groups match could be reported twice, the second report landing
+  after a later change. With `ReportRenames` on and both groups present, the root-only watcher leaves every event of a
+  name that the recursive group matches to the recursive watcher (a creation, a change, a deletion, and each name of a
+  rename), and the recursive watcher starts first. A rename of which the recursive group matches one name is reported
+  by it as a deletion or a creation of that name, and the root-only watcher reports the other name as the creation
+  or the deletion, so such a rename arrives as a delete and a create. With the option off both watchers report as they
+  always did.
 - **A move between folders is not a rename on Windows.** Only a rename inside one folder pairs there; File.Move between
   two folders arrives as a deleted change and a created change, with or without the option (measured).
 - **What a host that moves a document expects.** The new path can be a file the host already knows, because the rename
