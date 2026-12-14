@@ -175,7 +175,7 @@ internal sealed class LockedFileGate
 		return result;
 	}
 
-	private Dictionary<string, int> FindLastDeletions(IReadOnlyList<FileChange> changes)
+	private Dictionary<string, int> FindLastDeletions(List<FileChange> changes)
 	{
 		var lastDeletions = new Dictionary<string, int>(_pathComparison.Comparer);
 
