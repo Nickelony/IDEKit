@@ -351,6 +351,73 @@ public sealed class UndoGroupRevertTests
 	}
 
 	[TestMethod]
+	public async Task RevertAsync_WhileAStepOfTheHistoryWaitsForARunOnAnotherHistory_IsRefusedAndKeepsTheStep()
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+		UndoHistory rooms = tracker.CreateHistory("rooms");
+		GatedUndoEntry slow = new("slow");
+		List<string> log = [];
+
+		rooms.Record(slow);
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		level.Record(new RecordingUndoEntry("set 5", log));
+
+		Task<UndoResult> undo = InAnotherFlowAsync(() => rooms.UndoAsync().AsTask());
+		await slow.UndoStarted.WaitAsync(s_timeout);
+
+		// The spanning step waits for the undo of the rooms, and the edit of the user on the level waits behind it.
+		await InAnotherFlowAsync(() => tracker.RecordSpanning(new RecordingUndoEntry("Move both", log), [level, rooms]));
+		await InAnotherFlowAsync(() => level.Record(new RecordingUndoEntry("User edit", log)));
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.DoesNotContain("undo set 5", log);
+
+		slow.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await undo.WaitAsync(s_timeout)).Outcome);
+
+		Assert.AreSequenceEqual(
+			["Batch", "User edit", "Move both"],
+			[.. level.UndoDescriptions],
+			"The edit of the user did not land on a taken-back state."
+		);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_WhileASaveOfTheHistoryWaitsForARunOnAnotherHistory_IsRefused()
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+		UndoHistory rooms = tracker.CreateHistory("rooms");
+		GatedUndoEntry slow = new("slow");
+		List<string> log = [];
+
+		rooms.Record(slow);
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		level.Record(new RecordingUndoEntry("set 5", log));
+
+		Task<UndoResult> undo = InAnotherFlowAsync(() => rooms.UndoAsync().AsTask());
+		await slow.UndoStarted.WaitAsync(s_timeout);
+
+		await InAnotherFlowAsync(() => tracker.RecordSpanning(new RecordingUndoEntry("Move both", log), [level, rooms]));
+		level.MarkSaved();
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome, "The file is about to hold the change that the revert would take back.");
+		Assert.DoesNotContain("undo set 5", log);
+
+		slow.ReleaseUndo();
+		_ = await undo.WaitAsync(s_timeout);
+
+		Assert.Contains("Batch", level.UndoDescriptions);
+	}
+
+	[TestMethod]
 	public async Task RevertAsync_WhenABarrierLandsWhileItWaitsForTheHistory_LeavesNoStep()
 	{
 		UndoTracker tracker = new();

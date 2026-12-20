@@ -484,8 +484,8 @@ Console.WriteLine($"{preview.Outcome} {preview.Reverted} {preview.Runs[1].Value}
   such an effect does not belong in a preview. A save inside the batch wrote the changes, so after the revert the history
   of `Nickelony.Toolkit.Undo` reads dirty until the next save.
 - **A revert never undoes over a newer step.** When another flow, such as the user, changed a history of the step while
-  the batch ran, the revert is refused and the batch stays as one step to undo. The result is `Failed` with
-  `Reverted` false, and the message says the changes may remain.
+  the batch ran, even one whose step still waits for a run on another history, the revert is refused and the batch
+  stays as one step to undo. The result is `Failed` with `Reverted` false, and the message says the changes may remain.
 
 ## Arguments and the schema
 

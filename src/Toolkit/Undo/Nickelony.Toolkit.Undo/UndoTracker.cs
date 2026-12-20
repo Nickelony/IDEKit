@@ -505,6 +505,10 @@ public sealed class UndoTracker
 		group.Children.Clear();
 	}
 
+	/// <summary>Whether a change that waits for a run touches one of the histories, so it lands on them later.</summary>
+	internal bool HasDeferredLocked(IReadOnlyList<UndoHistory> histories) =>
+		_deferred.Any(operation => operation.Histories.Any(histories.Contains));
+
 	/// <summary>Applies a change of the lists now, or when the runs on the histories it touches have ended.</summary>
 	internal void Submit(IReadOnlyList<UndoHistory> histories, Action<UndoChangeSet> operation)
 	{
@@ -679,8 +683,7 @@ public sealed class UndoTracker
 
 	private UndoGroup? OpenAmbientLocked() => _ambientGroup.Value is { IsClosed: false } open && open.Tracker == this ? open : null;
 
-	private bool IsHeldLocked(IReadOnlyList<UndoHistory> histories) =>
-		histories.Any(history => history.RunCount > 0) || _deferred.Any(operation => operation.Histories.Any(histories.Contains));
+	private bool IsHeldLocked(IReadOnlyList<UndoHistory> histories) => histories.Any(history => history.RunCount > 0) || HasDeferredLocked(histories);
 
 	private void RecordSpanningCore(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup? group)
 	{

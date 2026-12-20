@@ -183,12 +183,14 @@ internal sealed class UndoRunner(
 				foreach (UndoHistory busy in _busy)
 					busy.RunCount++;
 
-				// The run holds the histories from here on, so the entries of the group stay as they are, and a step that another flow
-				// committed after the group began shows in the revision.
+				// The run holds the histories from here on, so the entries of the group stay as they are, a step that another flow committed
+				// after the group began shows in the revision, and a change that waits for another run would land over the revert.
 				children = [.. group.Children];
 				reached = [.. children.SelectMany(child => child.Histories).Distinct().OrderBy(history => history.Sequence)];
 
-				moved = group.StartRevisions.Any(start => start.Key.CurrentRevision != start.Value);
+				moved =
+					tracker.HasDeferredLocked(reached)
+					|| group.StartRevisions.Any(start => start.Key.CurrentRevision != start.Value);
 
 				if (children.Length == 0)
 					tracker.DetachGroupLocked(group);

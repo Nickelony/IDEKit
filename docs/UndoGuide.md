@@ -114,7 +114,8 @@ else
 - **A refusal keeps the step.** A check that answers blocked or obsolete, a token canceled before any entry ran, a
   call from inside a run that holds a history of the group, and a history that another flow changed after the group
   collected its first entry there, such as an edit of the user, run no entry, and the group commits as its disposal
-  would. So a revert never undoes over a newer change.
+  would. A change of the history that still waits for a run on another history refuses the revert too, so a revert
+  never undoes over a newer change.
 - **A save inside the group leaves the history dirty.** The file holds what the entries did, so an applied revert forgets
   the saved point of a history that was saved while the group held its entries.
 - **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier on every history

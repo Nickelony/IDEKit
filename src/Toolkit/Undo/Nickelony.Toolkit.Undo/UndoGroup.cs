@@ -120,8 +120,8 @@ public sealed class UndoGroup : IDisposable
 	/// <description>
 	/// <see cref="UndoOutcome.Refused"/> means no entry ran, because a check answered blocked or obsolete, an undo
 	/// or a redo opened the group, the call came from inside a run that holds a history of the group, or another
-	/// flow changed a history of the group after the group collected its first entry there, such as a step of the user
-	/// that an undo of the group would overwrite.
+	/// flow changed a history of the group after the group collected its first entry there, or has a change of it
+	/// waiting for a run to end, such as a step of the user that an undo of the group would overwrite.
 	/// <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry ran. In both cases the group
 	/// commits as its disposal would, so the user can still undo the step.
 	/// </description>
