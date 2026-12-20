@@ -246,12 +246,12 @@ internal sealed class UndoRunner(
 	/// </summary>
 	private UndoResult Reentry()
 	{
-		string? description;
+		UndoNode? newest;
 
 		lock (tracker.Gate)
-			description = history.NewestLocked(redo)?.Description;
+			newest = history.NewestLocked(redo);
 
-		return new UndoResult(UndoOutcome.Refused, description, ReentryMessage);
+		return new UndoResult(UndoOutcome.Refused, newest?.Description, ReentryMessage) { Author = newest?.Author };
 	}
 
 	private UndoResult NothingToApplyLocked()
@@ -283,6 +283,7 @@ internal sealed class UndoRunner(
 				$"'{node.Description}' is covered by {above} newer {(above == 1 ? "step" : "steps")} of '{spanned.Key}', the newest being '{list[^1].Description}'."
 			)
 			{
+				Author = node.Author,
 				BlockingHistory = spanned,
 				BlockingDescription = list[^1].Description,
 				BlockingEntryCount = above,
@@ -313,7 +314,10 @@ internal sealed class UndoRunner(
 					UndoOutcome.Refused,
 					whole.Description,
 					$"'{whole.Description}' is one change across several histories, so it cannot be cut."
-				),
+				)
+				{
+					Author = whole.Author,
+				},
 
 				null
 			);
@@ -331,7 +335,10 @@ internal sealed class UndoRunner(
 					UndoOutcome.Refused,
 					whole.Description,
 					$"'{whole.Description}' is one change across {string.Join(", ", tied.Select(tiedHistory => $"'{tiedHistory.Key}'"))}, so it cannot be cut."
-				),
+				)
+				{
+					Author = whole.Author,
+				},
 
 				null
 			);
@@ -346,7 +353,7 @@ internal sealed class UndoRunner(
 				.ConfigureAwait(true);
 
 			if (answer.Kind == UndoReadinessKind.Blocked)
-				return (null, new UndoResult(UndoOutcome.Refused, whole.Description, answer.Reason), null);
+				return (null, new UndoResult(UndoOutcome.Refused, whole.Description, answer.Reason) { Author = whole.Author }, null);
 
 			readiness = answer;
 		}
@@ -373,6 +380,7 @@ internal sealed class UndoRunner(
 				UndoNode part = new(
 					entry: group.Subset(tied),
 					description: whole.Description,
+					author: whole.Author,
 					histories: tied,
 					before: [.. tied.Select(whole.BeforeOf)],
 					after: whole.After,
@@ -435,7 +443,7 @@ internal sealed class UndoRunner(
 			}
 		}
 
-		return new UndoResult(UndoOutcome.Applied, node.Description, Message: null);
+		return new UndoResult(UndoOutcome.Applied, node.Description, Message: null) { Author = node.Author };
 	}
 
 	private UndoResult Refuse(UndoNode node, UndoReadiness readiness)
@@ -446,7 +454,7 @@ internal sealed class UndoRunner(
 				node.RemoveEverywhereLocked(changes);
 		}
 
-		return new UndoResult(UndoOutcome.Refused, node.Description, readiness.Reason);
+		return new UndoResult(UndoOutcome.Refused, node.Description, readiness.Reason) { Author = node.Author };
 	}
 
 	private UndoResult Fail(UndoNode node, Exception exception)
@@ -461,10 +469,11 @@ internal sealed class UndoRunner(
 				spanned.BarrierLocked(description, changes);
 		}
 
-		return new UndoResult(UndoOutcome.Failed, node.Description, exception.Message) { Exception = exception };
+		return new UndoResult(UndoOutcome.Failed, node.Description, exception.Message) { Author = node.Author, Exception = exception };
 	}
 
-	private static UndoResult Canceled(UndoNode? node) => new(UndoOutcome.Canceled, node?.Description, "The operation was canceled.");
+	private static UndoResult Canceled(UndoNode? node) =>
+		new(UndoOutcome.Canceled, node?.Description, "The operation was canceled.") { Author = node?.Author };
 
 	/// <summary>Ends the run, frees the histories, applies the records that waited and releases the lanes.</summary>
 	private void End()

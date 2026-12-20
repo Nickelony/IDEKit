@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.Undo;
 /// </para>
 /// <para>
 /// Groups are ambient: a group covers the entries recorded in the async flow of the caller
-/// that opened it, as <see cref="BeginGroup"/> describes.
+/// that opened it, as <see cref="BeginGroup(string)"/> describes.
 /// </para>
 /// </remarks>
 public sealed class UndoTracker
@@ -273,19 +273,35 @@ public sealed class UndoTracker
 	public UndoGroup BeginGroup(string description)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+		return BeginGroupCore(description, author: null);
+	}
 
-		lock (Gate)
-		{
-			if (OpenAmbientLocked() is { } open)
-				return open.Join();
+	/// <summary>
+	/// Opens a group for the async flow of the caller, as <see cref="BeginGroup(string)"/> does, for a step whose
+	/// author the host tracks.
+	/// </summary>
+	/// <param name="description">
+	/// The name of the step, such as "Rename symbol", which a host shows as "Undo Rename symbol".
+	/// </param>
+	/// <param name="author">
+	/// Who makes the step, as <see cref="IUndoEntry.Author"/> describes, such as <c>"user"</c> (an example).
+	/// </param>
+	/// <returns>
+	/// The group, which commits as one step when it is disposed; or a handle that does nothing when a group is open
+	/// in this flow already.
+	/// </returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> or <paramref name="author"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// A nested call joins the open group and keeps its author, as it keeps its description.
+	/// </remarks>
+	public UndoGroup BeginGroup(string description, string author)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+		ArgumentException.ThrowIfNullOrWhiteSpace(author);
 
-			UndoGroup group = new(this, description, isBoundToRun: ActiveRun is not null);
-
-			_collecting.Add(group);
-			_ambientGroup.Value = group;
-
-			return group;
-		}
+		return BeginGroupCore(description, author);
 	}
 
 	/// <summary>
@@ -322,7 +338,7 @@ public sealed class UndoTracker
 	/// <param name="entry">The change; it cannot be cut into one part for each history.</param>
 	/// <param name="histories">The histories that the change touches, which belong to this tracker.</param>
 	/// <param name="group">
-	/// The group to join, which the code that started the work took from <see cref="BeginGroup"/>.
+	/// The group to join, which the code that started the work took from <see cref="BeginGroup(string)"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="entry"/>, <paramref name="histories"/> or <paramref name="group"/> is
@@ -548,6 +564,22 @@ public sealed class UndoTracker
 		return history;
 	}
 
+	private UndoGroup BeginGroupCore(string description, string? author)
+	{
+		lock (Gate)
+		{
+			if (OpenAmbientLocked() is { } open)
+				return open.Join();
+
+			UndoGroup group = new(this, description, author, isBoundToRun: ActiveRun is not null);
+
+			_collecting.Add(group);
+			_ambientGroup.Value = group;
+
+			return group;
+		}
+	}
+
 	/// <summary>
 	/// The run that this async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
 	/// </summary>
@@ -588,7 +620,10 @@ public sealed class UndoTracker
 			}
 		}
 
-		Submit(distinct, changes => CommitLocked(entry, description: entry.Description, histories: distinct, isGroup: false, changes));
+		Submit(
+			distinct,
+			changes => CommitLocked(entry, description: entry.Description, author: entry.Author, histories: distinct, isGroup: false, changes)
+		);
 	}
 
 	private void RecordLocked(UndoHistory history, IUndoEntry entry, UndoChangeSet changes)
@@ -602,6 +637,7 @@ public sealed class UndoTracker
 		if (
 			history.CanMerge
 			&& history.NewestLocked(redo: false) is { IsGroup: false, IsSpanning: false } newest
+			&& string.Equals(newest.Author, entry.Author, StringComparison.Ordinal)
 			&& TryMergeLocked(newest.Entry, entry)
 		)
 		{
@@ -616,7 +652,7 @@ public sealed class UndoTracker
 			return;
 		}
 
-		CommitLocked(entry, description: entry.Description, histories: [history], isGroup: false, changes);
+		CommitLocked(entry, description: entry.Description, author: entry.Author, histories: [history], isGroup: false, changes);
 		history.CanMerge = true;
 	}
 
@@ -642,15 +678,15 @@ public sealed class UndoTracker
 			return;
 
 		UndoHistory[] histories = [.. live.SelectMany(child => child.Histories).Distinct().OrderBy(history => history.Sequence)];
-		UndoGroupEntry groupEntry = new(this, group.Description, [.. live]);
+		UndoGroupEntry groupEntry = new(this, group.Description, group.Author, [.. live]);
 
-		CommitLocked(entry: groupEntry, description: group.Description, histories, isGroup: true, changes);
+		CommitLocked(entry: groupEntry, description: group.Description, author: group.Author, histories, isGroup: true, changes);
 	}
 
 	/// <summary>
 	/// Puts one new entry on the undo list of each history it touches, after it cleared their redo lists.
 	/// </summary>
-	private void CommitLocked(IUndoEntry entry, string description, UndoHistory[] histories, bool isGroup, UndoChangeSet changes)
+	private void CommitLocked(IUndoEntry entry, string description, string? author, UndoHistory[] histories, bool isGroup, UndoChangeSet changes)
 	{
 		UndoHistory[] live = [.. histories.Where(history => !history.IsRemoved && history.Options.MaxDepth > 0)];
 
@@ -666,6 +702,7 @@ public sealed class UndoTracker
 		UndoNode node = new(
 			entry,
 			description,
+			author,
 			histories: live,
 			before: [.. live.Select(history => history.CurrentRevision)],
 			after: NextRevisionLocked(),

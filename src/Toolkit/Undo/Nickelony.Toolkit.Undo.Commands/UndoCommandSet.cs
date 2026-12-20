@@ -13,9 +13,9 @@ namespace Nickelony.Toolkit.Undo.Commands;
 /// Their availability follows <see cref="UndoHistory.CanUndo"/> and <see cref="UndoHistory.CanRedo"/>, and their titles
 /// name the next entry, such as "Undo Rename symbol". A history raises <see cref="UndoHistory.Changed"/>
 /// for every keystroke, so the set tells the runner once for each turn of the dispatcher of the options,
-/// and the runner then reads the titles and the availability again. <see cref="BeginGroup"/> is the function to pass as
-/// <see cref="CommandRunnerOptions.BeginUndoGroup"/>, and <see cref="Attach"/> connects the runner once it exists,
-/// because a set with no runner tells nobody, so the titles and the availability never refresh.
+/// and the runner then reads the titles and the availability again. <see cref="BeginGroup(CommandDescriptor)"/> is
+/// the function to pass as <see cref="CommandRunnerOptions.BeginUndoGroup"/>, and <see cref="Attach"/> connects the
+/// runner once it exists, because a set with no runner tells nobody, so the titles and the availability never refresh.
 /// </para>
 /// </remarks>
 public sealed class UndoCommandSet : IDisposable
@@ -83,7 +83,36 @@ public sealed class UndoCommandSet : IDisposable
 	public UndoGroup? BeginGroup(CommandDescriptor descriptor)
 	{
 		ArgumentNullException.ThrowIfNull(descriptor);
-		return descriptor.Id is UndoId or RedoId ? null : _tracker.BeginGroup(DescribeStep(descriptor));
+		return IsUndoCommand(descriptor) ? null : _tracker.BeginGroup(DescribeStep(descriptor));
+	}
+
+	/// <summary>
+	/// Opens the undo group of a command run as <see cref="BeginGroup(CommandDescriptor)"/> does, for a host that
+	/// tracks which actor runs each command.
+	/// </summary>
+	/// <param name="descriptor">The command that starts to run.</param>
+	/// <param name="author">
+	/// The actor that runs the command, which becomes the author of the step, as <see cref="IUndoEntry.Author"/>
+	/// describes.
+	/// </param>
+	/// <returns>
+	/// The group, which the runner disposes once the handler ended; or <see langword="null"/> for the two
+	/// undo commands.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="descriptor"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="author"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// A host passes a function that calls it as <see cref="CommandRunnerOptions.BeginUndoGroup"/>, such as
+	/// <c>descriptor =&gt; commands.BeginGroup(descriptor, currentAuthor)</c>.
+	/// </remarks>
+	public UndoGroup? BeginGroup(CommandDescriptor descriptor, string author)
+	{
+		ArgumentNullException.ThrowIfNull(descriptor);
+		ArgumentException.ThrowIfNullOrWhiteSpace(author);
+
+		return IsUndoCommand(descriptor) ? null : _tracker.BeginGroup(DescribeStep(descriptor), author);
 	}
 
 	/// <summary>
@@ -116,6 +145,8 @@ public sealed class UndoCommandSet : IDisposable
 		_tracker.ActiveHistoryChanged -= HandleActiveHistoryChanged;
 		Watch(history: null);
 	}
+
+	private static bool IsUndoCommand(CommandDescriptor descriptor) => descriptor.Id is UndoId or RedoId;
 
 	// A command that asks for more input ends its title in an ellipsis, which names no part of what the step did.
 	private static string DescribeStep(CommandDescriptor descriptor)
@@ -163,6 +194,7 @@ public sealed class UndoCommandSet : IDisposable
 
 			_ => new UndoCommandResult(result.Outcome, result.Description, result.Message)
 			{
+				Author = result.Author,
 				BlockingDescription = result.BlockingDescription,
 				BlockingEntryCount = result.BlockingEntryCount,
 			},

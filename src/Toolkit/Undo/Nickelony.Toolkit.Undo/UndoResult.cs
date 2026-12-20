@@ -9,6 +9,15 @@ namespace Nickelony.Toolkit.Undo;
 public sealed record UndoResult(UndoOutcome Outcome, string? Description, string? Message)
 {
 	/// <summary>
+	/// The author of the entry that was applied, refused or dropped, or <see langword="null"/> when the entry has none
+	/// or none was waiting.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="IUndoEntry.Author"/> says what an author is and where the author of a step comes from.
+	/// </remarks>
+	public string? Author { get; init; }
+
+	/// <summary>
 	/// The first history with an entry above a spanning entry, when that is why the call was refused.
 	/// </summary>
 	public UndoHistory? BlockingHistory { get; init; }

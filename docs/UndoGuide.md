@@ -118,6 +118,28 @@ capture.Commit();
 
 An add or a remove is no swap, so it records an entry of its own.
 
+## Authors
+
+An author tells apart the steps of different actors that edit one history, such as the user, a script, an
+automation or an AI agent. A host with one actor never meets it: a step has no author unless the host gives one.
+
+```csharp
+using (tracker.BeginGroup("Raise sectors", "assistant"))
+    level.Record(raiseEntry);
+
+int own = level.CountNewestUndoStepsBy("assistant"); // undo this many, and no step of another actor
+```
+
+- **The author is an id that the host chooses**, such as `"user"` or `"assistant"` (examples), not a person's name,
+  and the history compares two authors as ordinal strings.
+- **A plain step takes `IUndoEntry.Author`**, which `UndoCaptureRequest<TState>.Author` sets for a capture. A group
+  step takes the author of `BeginGroup`, and the authors of its children are not read.
+- **The history shows the authors** beside the descriptions: `NextUndoAuthor`, `NextRedoAuthor`, `UndoAuthors` and
+  `RedoAuthors`. `UndoResult.Author` names the author of the step that a run concerned.
+- **Two entries of different authors never merge.**
+- **`CountNewestUndoStepsBy` reads one moment**, so its count holds for a run of undos only while nothing else
+  records into the history.
+
 ## Several histories
 
 A rename across `a.lua` and `b.lua` is one group that touches both histories, so one entry sits on both lists.
@@ -269,6 +291,9 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 - **A command run is one step.** `BeginGroup` is the `BeginUndoGroup` of the runner: it opens a group named by the title
   of the command without a trailing ellipsis, and it opens none for the undo and redo commands, so they record nothing. A query opens none either, as the
   runner decides.
+- **A command run can have an author.** A host whose commands run for several actors passes
+  `descriptor => commands.BeginGroup(descriptor, author)` as the `BeginUndoGroup`, and `UndoCommandResult.Author` names
+  the author of the step that an undo or a redo concerned.
 - **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, which names the
   blocking step of a refusal. A canceled run ends as canceled, and a failed run throws, so `CommandRunCompleted` reports it.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the runner once for

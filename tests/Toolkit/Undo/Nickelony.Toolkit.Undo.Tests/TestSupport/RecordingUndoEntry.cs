@@ -15,6 +15,8 @@ internal sealed class RecordingUndoEntry(string description, List<string>? log =
 
 	public string Description { get; } = description;
 
+	public string? Author { get; init; }
+
 	public IUiDispatcher? Dispatcher { get; init; }
 
 	public bool CanRedo { get; init; } = true;

@@ -91,6 +91,64 @@ public sealed class UndoHistory
 		}
 	}
 
+	/// <summary>
+	/// The author of the entry that an undo would revert, or <see langword="null"/> when that entry has none or none
+	/// waits.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="IUndoEntry.Author"/> says where the author of a step comes from, and <see cref="CanUndo"/> tells
+	/// an entry with no author from an empty list.
+	/// </remarks>
+	public string? NextUndoAuthor
+	{
+		get
+		{
+			lock (Gate)
+				return _undo.Count > 0 ? _undo[^1].Author : null;
+		}
+	}
+
+	/// <summary>
+	/// The author of the entry that a redo would do again, or <see langword="null"/> when that entry has none or none
+	/// waits.
+	/// </summary>
+	public string? NextRedoAuthor
+	{
+		get
+		{
+			lock (Gate)
+				return _redo.Count > 0 ? _redo[^1].Author : null;
+		}
+	}
+
+	/// <summary>
+	/// The authors of the undo list, newest first, with <see langword="null"/> for an entry that has none.
+	/// </summary>
+	/// <remarks>
+	/// The list is read under its own lock, so it lines up with <see cref="UndoDescriptions"/> only while nothing
+	/// records between the two reads.
+	/// </remarks>
+	public IReadOnlyList<string?> UndoAuthors
+	{
+		get
+		{
+			lock (Gate)
+				return [.. _undo.AsEnumerable().Reverse().Select(node => node.Author)];
+		}
+	}
+
+	/// <summary>
+	/// The authors of the redo list, newest first, with <see langword="null"/> for an entry that has none.
+	/// </summary>
+	public IReadOnlyList<string?> RedoAuthors
+	{
+		get
+		{
+			lock (Gate)
+				return [.. _redo.AsEnumerable().Reverse().Select(node => node.Author)];
+		}
+	}
+
 	/// <summary>Whether the undo list holds an entry.</summary>
 	public bool CanUndo
 	{
@@ -435,6 +493,39 @@ public sealed class UndoHistory
 		UndoHistory[] affected = Tracker.HistoriesOfNewest(this);
 
 		Tracker.Submit(affected, changes => DiscardNewestLocked(description, changes));
+	}
+
+	/// <summary>
+	/// Counts the newest entries of the undo list, in a row, that one author made, so a host can undo the steps of one
+	/// actor and no step of another.
+	/// </summary>
+	/// <param name="author">
+	/// The author to count, as <see cref="IUndoEntry.Author"/> describes, compared as an ordinal string.
+	/// </param>
+	/// <returns>
+	/// The number of entries from the newest down to the first one of another author or of none; <c>0</c> when
+	/// the newest entry is not by <paramref name="author"/> or the list is empty.
+	/// </returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="author"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// The count is read at one moment. A record from another flow can land between the count and an undo, so the count
+	/// holds for a run of undos only while the host lets nothing else record into the history.
+	/// </remarks>
+	public int CountNewestUndoStepsBy(string author)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(author);
+
+		lock (Gate)
+		{
+			int count = 0;
+
+			for (int index = _undo.Count - 1; index >= 0 && string.Equals(_undo[index].Author, author, StringComparison.Ordinal); index--)
+				count++;
+
+			return count;
+		}
 	}
 
 	internal UndoNode? NewestLocked(bool redo)

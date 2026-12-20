@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.Undo;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="UndoTracker.BeginGroup"/> opens a group for the async flow of the caller,
+/// <see cref="UndoTracker.BeginGroup(string)"/> opens a group for the async flow of the caller,
 /// and every entry recorded in that flow joins it. A nested <c>BeginGroup</c> joins the open group and returns a handle
 /// whose disposal does nothing, so only the outermost call names the step.
 /// </para>
@@ -21,10 +21,11 @@ public sealed class UndoGroup : IDisposable
 
 	private volatile bool _isClosed;
 
-	internal UndoGroup(UndoTracker tracker, string description, bool isBoundToRun)
+	internal UndoGroup(UndoTracker tracker, string description, string? author, bool isBoundToRun)
 	{
 		Tracker = tracker;
 		Description = description;
+		Author = author;
 		IsBoundToRun = isBoundToRun;
 	}
 
@@ -34,10 +35,19 @@ public sealed class UndoGroup : IDisposable
 
 		Tracker = outer.Tracker;
 		Description = outer.Description;
+		Author = outer.Author;
 	}
 
-	/// <summary>The name of the step, which the outermost <see cref="UndoTracker.BeginGroup"/> call gave.</summary>
+	/// <summary>
+	/// The name of the step, which the outermost <see cref="UndoTracker.BeginGroup(string)"/> call gave.
+	/// </summary>
 	public string Description { get; }
+
+	/// <summary>
+	/// The actor that makes the step, which the outermost <see cref="UndoTracker.BeginGroup(string, string)"/> call
+	/// gave, or <see langword="null"/> when the host does not track authors.
+	/// </summary>
+	public string? Author { get; }
 
 	/// <summary>Whether the group was disposed, after which it collects nothing.</summary>
 	public bool IsClosed => Root._isClosed;
@@ -57,7 +67,7 @@ public sealed class UndoGroup : IDisposable
 
 	/// <summary>Commits the group as one step of every history that its entries touch.</summary>
 	/// <remarks>
-	/// The disposal of a handle that a nested <see cref="UndoTracker.BeginGroup"/> returned does nothing.
+	/// The disposal of a handle that a nested <see cref="UndoTracker.BeginGroup(string)"/> returned does nothing.
 	/// </remarks>
 	public void Dispose()
 	{
