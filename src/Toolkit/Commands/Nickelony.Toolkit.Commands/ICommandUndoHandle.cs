@@ -27,7 +27,7 @@ public interface ICommandUndoHandle : IDisposable
 	/// <param name="cancellationToken">A token that can cancel the revert before it changes anything.</param>
 	/// <returns>A task that completes once the changes are undone.</returns>
 	/// <exception cref="CommandUndoRefusedException">
-	/// The step refused to undo the changes and changed nothing, so they stay in it as one step to undo.
+	/// The step refused to undo the changes and changed nothing, so it keeps what it holds as its disposal would.
 	/// </exception>
 	/// <exception cref="CommandUndoIncompleteException">
 	/// The step undid only the changes it still held, or none, because the history dropped the others, which stay with no

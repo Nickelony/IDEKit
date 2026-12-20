@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.Commands;
 /// <remarks>
 /// <see cref="ICommandUndoHandle.RevertAsync"/> throws it after it took back what it still held, such as when a failed
 /// undo of another flow or a clear of the history dropped part of the step while the batch ran. The batch ends as
-/// <see cref="CommandRunOutcome.Failed"/> with <see cref="CommandBatchResult.RevertIncomplete"/> set, and its message
-/// carries the reason of this exception.
+/// <see cref="CommandRunOutcome.Failed"/> with <see cref="CommandBatchResult.Revert"/> set to
+/// <see cref="CommandBatchRevertOutcome.Incomplete"/>, and its message carries the reason of this exception.
 /// </remarks>
 public sealed class CommandUndoIncompleteException : Exception
 {

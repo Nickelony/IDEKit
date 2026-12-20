@@ -659,7 +659,7 @@ public sealed class CommandRunner
 				CommandRunOutcome.Failed,
 				runs: [],
 				failedRunIndex: null,
-				reverted: false,
+				revert: CommandBatchRevertOutcome.None,
 				message: exception.Message,
 				exception
 			);

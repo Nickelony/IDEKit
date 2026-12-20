@@ -1,12 +1,14 @@
 namespace Nickelony.Toolkit.Commands;
 
 /// <summary>
-/// Tells the runner that the undo step of a batch refused to take its changes back, which stay in it as one step to undo.
+/// Tells the runner that the undo step of a batch refused to take its changes back, so it took none back and keeps what
+/// it holds as it keeps a kept batch.
 /// </summary>
 /// <remarks>
-/// <see cref="ICommandUndoHandle.RevertAsync"/> throws it when it changed nothing and keeps the step, such as when the
-/// user changed the same history while the batch ran. The batch ends as <see cref="CommandRunOutcome.Failed"/> with
-/// <see cref="CommandBatchResult.RevertRefused"/> set, and its message carries the reason of this exception.
+/// <see cref="ICommandUndoHandle.RevertAsync"/> throws it when it changed nothing, such as when the user changed the same
+/// history while the batch ran. The batch ends as <see cref="CommandRunOutcome.Failed"/> with
+/// <see cref="CommandBatchResult.Revert"/> set to <see cref="CommandBatchRevertOutcome.Refused"/>, and its message
+/// carries the reason of this exception.
 /// </remarks>
 public sealed class CommandUndoRefusedException : Exception
 {

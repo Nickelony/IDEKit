@@ -212,9 +212,13 @@ Nickelony.Toolkit.Commands.CommandBatchResult.Exception.get -> System.Exception?
 Nickelony.Toolkit.Commands.CommandBatchResult.FailedRunIndex.get -> int?
 Nickelony.Toolkit.Commands.CommandBatchResult.Message.get -> string?
 Nickelony.Toolkit.Commands.CommandBatchResult.Outcome.get -> Nickelony.Toolkit.Commands.CommandRunOutcome
-Nickelony.Toolkit.Commands.CommandBatchResult.Reverted.get -> bool
-Nickelony.Toolkit.Commands.CommandBatchResult.RevertRefused.get -> bool
-Nickelony.Toolkit.Commands.CommandBatchResult.RevertIncomplete.get -> bool
+Nickelony.Toolkit.Commands.CommandBatchResult.Revert.get -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome.Failed = 4 -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome.Incomplete = 3 -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome.None = 0 -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome.Refused = 2 -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome.Reverted = 1 -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
 Nickelony.Toolkit.Commands.CommandBatchResult.Runs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandRunResult!>!
 Nickelony.Toolkit.Commands.CommandRunCompletedEventArgs.Batch.get -> Nickelony.Toolkit.Commands.CommandBatchRequest?
 Nickelony.Toolkit.Commands.CommandRunCompletedEventArgs.Batch.init -> void

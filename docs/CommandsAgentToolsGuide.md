@@ -123,10 +123,11 @@ lists the tool, and adds a paragraph about it to the instructions of the server,
   ```
 
   When the undo history refused to take them back, such as when the user changed the document while the batch ran, the
-  error starts with `Failed` and says that the changes stay as one step to undo and that the batch must not run again.
-  When a failed undo of another flow or a clear of the history dropped part of them, the error starts with `Failed`
-  and says that the batch was only partly taken back, that the document still holds some of its changes, and that
-  the batch must not run again. When taking them back failed, the error says that the changes may remain.
+  error starts with `Failed` and says that nothing was taken back, that the document still holds the changes, and that
+  the batch must not run again. When a failed undo of another flow or a clear of the history dropped some or all of
+  them, the error starts with `Failed` and says that the batch was not fully taken back, that the document still holds
+  some or all of its changes, and that the batch must not run again. When taking them back failed, the error says that
+  the changes may remain.
 - **A preview keeps nothing that the undo history holds.** It runs the commands and takes them back, so an agent sees
   what an edit returns before it makes the edit. A command with an effect outside the history, such as a saved file,
   keeps that effect, so such a command does not belong in a preview.

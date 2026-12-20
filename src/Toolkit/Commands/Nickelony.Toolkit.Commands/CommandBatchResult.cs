@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.Commands;
 /// <summary>Reports how a batch ended: the result of each run it made, and whether its changes were kept.</summary>
 /// <remarks>
 /// A batch is kept only when every run completed and it was no preview. Otherwise the runner takes back the runs that
-/// completed, and <see cref="Reverted"/> says whether that worked.
+/// completed, and <see cref="Revert"/> says how that went.
 /// </remarks>
 public sealed class CommandBatchResult
 {
@@ -11,19 +11,15 @@ public sealed class CommandBatchResult
 		CommandRunOutcome outcome,
 		IReadOnlyList<CommandRunResult> runs,
 		int? failedRunIndex,
-		bool reverted,
+		CommandBatchRevertOutcome revert,
 		string? message,
-		Exception? exception,
-		bool revertRefused = false,
-		bool revertIncomplete = false
+		Exception? exception
 	)
 	{
 		Outcome = outcome;
 		Runs = Array.AsReadOnly([.. runs]);
 		FailedRunIndex = failedRunIndex;
-		Reverted = reverted;
-		RevertRefused = revertRefused;
-		RevertIncomplete = revertIncomplete;
+		Revert = revert;
 		Message = message;
 		Exception = exception;
 	}
@@ -57,30 +53,13 @@ public sealed class CommandBatchResult
 	public int? FailedRunIndex { get; }
 
 	/// <summary>
-	/// Whether the runner took the completed runs back, as it does for a preview and for a batch whose run did not complete,
-	/// so the batch changed nothing that the undo step holds.
-	/// </summary>
-	public bool Reverted { get; }
-
-	/// <summary>
-	/// Whether the undo step refused to take the runs back, so their changes stay in it as one step to undo.
+	/// How the runner took the completed runs back, as it does for a preview and for a batch whose run did not complete,
+	/// or <see cref="CommandBatchRevertOutcome.None"/> when it tried no revert.
 	/// </summary>
 	/// <remarks>
-	/// The step throws <see cref="CommandUndoRefusedException"/> to say so. A revert that failed in any other way leaves
-	/// this <see langword="false"/>, because its changes may remain with no step to undo.
+	/// Only <see cref="CommandBatchRevertOutcome.Reverted"/> means that the batch changed nothing that the undo step holds.
 	/// </remarks>
-	public bool RevertRefused { get; }
-
-	/// <summary>
-	/// Whether the undo step took back only part of the changes of the runs, or none, because the history dropped the
-	/// others, which the document still holds with no step to undo them.
-	/// </summary>
-	/// <remarks>
-	/// The step throws <see cref="CommandUndoIncompleteException"/> to say so, such as when a failed undo of another flow
-	/// or a clear of the history dropped part of the step while the batch ran. <see cref="Reverted"/> is then
-	/// <see langword="false"/>.
-	/// </remarks>
-	public bool RevertIncomplete { get; }
+	public CommandBatchRevertOutcome Revert { get; }
 
 	/// <summary>
 	/// What the caller needs to know beyond the outcome: why the batch ended and what became of its changes,
@@ -93,4 +72,45 @@ public sealed class CommandBatchResult
 	/// <see cref="AggregateException"/>; or <see langword="null"/>.
 	/// </summary>
 	public Exception? Exception { get; }
+}
+
+/// <summary>Describes how a batch took back the runs that completed.</summary>
+/// <remarks>
+/// The enum can grow as a runner learns another way for a revert to end, so a host that switches over it keeps a default
+/// branch and reads a member it does not know as changes that may remain.
+/// </remarks>
+public enum CommandBatchRevertOutcome
+{
+	/// <summary>
+	/// The runner tried no revert, because no run started, or every run completed and the batch was no preview.
+	/// </summary>
+	None = 0,
+
+	/// <summary>The undo step took back every change of the runs, so the batch changed nothing that the step holds.</summary>
+	Reverted = 1,
+
+	/// <summary>
+	/// The undo step took nothing back and keeps what it holds as it keeps a kept batch, such as when the user changed the
+	/// same history while the batch ran.
+	/// </summary>
+	/// <remarks>
+	/// The step throws <see cref="CommandUndoRefusedException"/> to say so, and <see cref="CommandBatchResult.Message"/>
+	/// carries its reason, which says whether part of the changes was already left with no step to undo.
+	/// </remarks>
+	Refused = 2,
+
+	/// <summary>
+	/// The undo step took back only the changes it still held, or none, because the history dropped the others, which the
+	/// document still holds with no step to undo them.
+	/// </summary>
+	/// <remarks>
+	/// The step throws <see cref="CommandUndoIncompleteException"/> to say so, such as when a failed undo of another flow
+	/// or a clear of the history dropped part of the step while the batch ran.
+	/// </remarks>
+	Incomplete = 3,
+
+	/// <summary>
+	/// The revert threw in another way, such as an undo that failed halfway, so the changes may remain with no step to undo.
+	/// </summary>
+	Failed = 4,
 }

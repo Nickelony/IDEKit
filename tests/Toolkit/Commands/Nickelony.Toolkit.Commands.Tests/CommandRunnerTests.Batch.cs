@@ -79,7 +79,7 @@ public sealed partial class CommandRunnerTests
 		CommandBatchResult result = await runner.RunBatchAsync(new CommandBatchRequest([Add("a"), Add("b")]));
 
 		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
-		Assert.IsFalse(result.Reverted);
+		Assert.AreEqual(CommandBatchRevertOutcome.None, result.Revert);
 		Assert.IsNull(result.FailedRunIndex);
 		Assert.IsNull(result.Message);
 
@@ -119,7 +119,7 @@ public sealed partial class CommandRunnerTests
 
 		Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
 		Assert.AreEqual(1, result.FailedRunIndex);
-		Assert.IsTrue(result.Reverted);
+		Assert.AreEqual(CommandBatchRevertOutcome.Reverted, result.Revert);
 		Assert.AreSame(failure, result.Exception);
 		Assert.HasCount(2, result.Runs, "The third run never started.");
 		Assert.AreEqual("Command 2 of 3, 'doc.save', ended as Failed: The disk is full. The batch took back the commands before it, so nothing changed.", result.Message);
@@ -157,7 +157,7 @@ public sealed partial class CommandRunnerTests
 		);
 
 		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
-		Assert.IsTrue(result.Reverted);
+		Assert.AreEqual(CommandBatchRevertOutcome.Reverted, result.Revert);
 		Assert.IsNull(result.FailedRunIndex);
 		Assert.AreEqual("The preview ran every command and took the changes back, so nothing changed.", result.Message);
 
@@ -177,7 +177,7 @@ public sealed partial class CommandRunnerTests
 
 		Assert.AreEqual(CommandRunOutcome.NotFound, result.Outcome);
 		Assert.AreEqual(1, result.FailedRunIndex);
-		Assert.IsFalse(result.Reverted);
+		Assert.AreEqual(CommandBatchRevertOutcome.None, result.Revert);
 		Assert.IsEmpty(result.Runs);
 		Assert.AreEqual("Command 2 of 2, 'doc.missing', cannot run, so no command ran: No command has the id 'doc.missing'.", result.Message);
 
@@ -252,22 +252,21 @@ public sealed partial class CommandRunnerTests
 		CommandBatchResult failed = await runner.RunBatchAsync(new CommandBatchRequest([Add("a"), TestCommands.Request("doc.save")]));
 
 		Assert.AreEqual(CommandRunOutcome.Failed, failed.Outcome);
-		Assert.IsFalse(failed.Reverted);
+		Assert.AreEqual(CommandBatchRevertOutcome.Failed, failed.Revert);
 		Assert.AreEqual(1, failed.FailedRunIndex);
 		Assert.IsInstanceOfType<AggregateException>(failed.Exception);
 		StringAssert.EndsWith(failed.Message, "Taking back the commands before it failed, so their changes may remain: The entry is gone.");
-		Assert.IsFalse(failed.RevertRefused);
 
 		CommandBatchResult preview = await runner.RunBatchAsync(new CommandBatchRequest([Add("b")]) { Preview = true });
 
 		Assert.AreEqual(CommandRunOutcome.Failed, preview.Outcome);
-		Assert.IsFalse(preview.Reverted);
+		Assert.AreEqual(CommandBatchRevertOutcome.Failed, preview.Revert);
 		Assert.IsNull(preview.FailedRunIndex);
 		Assert.AreSame(failure, preview.Exception);
 	}
 
 	[TestMethod]
-	public async Task RunBatchAsync_WhenTheStepRefusesTheRevert_SaysThatTheChangesStayAsOneStep()
+	public async Task RunBatchAsync_WhenTheStepRefusesTheRevert_SaysThatNothingWasTakenBack()
 	{
 		IOException diskFull = new("The disk is full.");
 		var document = new RecordingBatchDocument { FailureOnRevert = new CommandUndoRefusedException("Another change reached the history.") };
@@ -276,24 +275,23 @@ public sealed partial class CommandRunnerTests
 		CommandBatchResult failed = await runner.RunBatchAsync(new CommandBatchRequest([Add("a"), TestCommands.Request("doc.save")]));
 
 		Assert.AreEqual(CommandRunOutcome.Failed, failed.Outcome);
-		Assert.IsFalse(failed.Reverted);
-		Assert.IsTrue(failed.RevertRefused);
-		Assert.IsFalse(failed.RevertIncomplete);
+		Assert.AreEqual(CommandBatchRevertOutcome.Refused, failed.Revert);
 		Assert.AreEqual(1, failed.FailedRunIndex);
 		Assert.AreSame(diskFull, failed.Exception, "The refusal is no fault, so only the failing run carries an exception.");
 		StringAssert.EndsWith(
 			failed.Message,
-			"The batch could not take its changes back, so they stay as one step to undo: Another change reached the history."
+			"The batch took none of its changes back, so the document still holds them, and the undo step keeps what it holds as it keeps a "
+				+ "kept batch: Another change reached the history."
 		);
 
 		CommandBatchResult preview = await runner.RunBatchAsync(new CommandBatchRequest([Add("b")]) { Preview = true });
 
 		Assert.AreEqual(CommandRunOutcome.Failed, preview.Outcome);
-		Assert.IsTrue(preview.RevertRefused);
+		Assert.AreEqual(CommandBatchRevertOutcome.Refused, preview.Revert);
 		Assert.IsNull(preview.Exception);
 		Assert.AreEqual(
-			"The preview ran every command, but it could not take the changes back, so they stay as one step to undo: "
-				+ "Another change reached the history.",
+			"The preview ran every command, but it took none of the changes back, so the document still holds them, and the undo step "
+				+ "keeps what it holds as it keeps a kept batch: Another change reached the history.",
 			preview.Message
 		);
 	}
@@ -310,9 +308,7 @@ public sealed partial class CommandRunnerTests
 		CommandBatchResult failed = await runner.RunBatchAsync(new CommandBatchRequest([Add("a"), TestCommands.Request("doc.save")]));
 
 		Assert.AreEqual(CommandRunOutcome.Failed, failed.Outcome);
-		Assert.IsFalse(failed.Reverted, "Part of the changes stays, so the batch was not taken back.");
-		Assert.IsTrue(failed.RevertIncomplete);
-		Assert.IsFalse(failed.RevertRefused);
+		Assert.AreEqual(CommandBatchRevertOutcome.Incomplete, failed.Revert, "Part of the changes stays, so the batch was not taken back.");
 		Assert.AreEqual(1, failed.FailedRunIndex);
 		Assert.AreSame(diskFull, failed.Exception, "The lost part is no fault of the batch, so only the failing run carries an exception.");
 		StringAssert.EndsWith(
@@ -323,8 +319,7 @@ public sealed partial class CommandRunnerTests
 		CommandBatchResult preview = await runner.RunBatchAsync(new CommandBatchRequest([Add("b")]) { Preview = true });
 
 		Assert.AreEqual(CommandRunOutcome.Failed, preview.Outcome);
-		Assert.IsFalse(preview.Reverted);
-		Assert.IsTrue(preview.RevertIncomplete);
+		Assert.AreEqual(CommandBatchRevertOutcome.Incomplete, preview.Revert);
 		Assert.IsNull(preview.Exception);
 		Assert.AreEqual(
 			"The preview ran every command, but it could not take back all of the changes, "
@@ -363,7 +358,7 @@ public sealed partial class CommandRunnerTests
 
 		Assert.AreEqual(CommandRunOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(2, result.FailedRunIndex);
-		Assert.IsTrue(result.Reverted);
+		Assert.AreEqual(CommandBatchRevertOutcome.Reverted, result.Revert);
 		Assert.IsEmpty(document.Values);
 	}
 
@@ -417,7 +412,7 @@ public sealed partial class CommandRunnerTests
 		await runner.RunAsync(TestCommands.Request("doc.count"));
 
 		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
-		Assert.IsTrue(result.Reverted);
+		Assert.AreEqual(CommandBatchRevertOutcome.Reverted, result.Revert);
 		Assert.AreSequenceEqual(["run doc.add True", "run doc.count True", "run doc.count False"], events);
 	}
 
@@ -471,7 +466,7 @@ public sealed partial class CommandRunnerTests
 
 		CommandBatchResult result = await batch.WaitAsync(TimeSpan.FromSeconds(10));
 
-		Assert.IsTrue(result.Reverted, result.Message);
+		Assert.AreEqual(CommandBatchRevertOutcome.Reverted, result.Revert, result.Message);
 		Assert.AreSequenceEqual(["user"], document.Values, "The edit of the user did not join the batch, so the revert left it.");
 		Assert.AreSequenceEqual(["user"], document.KeptSteps);
 	}
@@ -496,7 +491,7 @@ public sealed partial class CommandRunnerTests
 			() => runner.RunBatchAsync(new CommandBatchRequest([Add("c", yields: true)]) { Preview = true })
 		);
 
-		Assert.IsTrue(preview.Reverted);
+		Assert.AreEqual(CommandBatchRevertOutcome.Reverted, preview.Revert);
 		Assert.AreEqual(dispatcher.ThreadId, document.RevertedOnThread);
 		Assert.AreSequenceEqual(["a", "b"], document.Values);
 	}

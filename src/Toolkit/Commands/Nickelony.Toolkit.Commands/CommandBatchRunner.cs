@@ -70,7 +70,7 @@ internal sealed class CommandBatchRunner(
 				CommandRunOutcome.Failed,
 				runs: [],
 				failedRunIndex: null,
-				reverted: false,
+				revert: CommandBatchRevertOutcome.None,
 				$"The undo step of the batch could not open, so no command ran: {exception.Message}",
 				exception
 			);
@@ -141,14 +141,14 @@ internal sealed class CommandBatchRunner(
 	}
 
 	private static CommandBatchResult Refuse(CommandRunOutcome outcome, string message) =>
-		new(outcome, runs: [], failedRunIndex: null, reverted: false, message, exception: null);
+		new(outcome, runs: [], failedRunIndex: null, revert: CommandBatchRevertOutcome.None, message, exception: null);
 
 	private static CommandBatchResult RefuseRun(CommandRunOutcome outcome, int index, int count, string commandId, string? reason) =>
 		new(
 			outcome,
 			runs: [],
 			failedRunIndex: index,
-			reverted: false,
+			revert: CommandBatchRevertOutcome.None,
 			$"{DescribeRun(index, count, commandId)} cannot run, so no command ran: {reason}",
 			exception: null
 		);
@@ -163,7 +163,7 @@ internal sealed class CommandBatchRunner(
 				CommandRunOutcome.Completed,
 				results,
 				failedRunIndex: null,
-				reverted: true,
+				revert: CommandBatchRevertOutcome.Reverted,
 				"The preview ran every command and took the changes back, so nothing changed.",
 				exception: null
 			);
@@ -172,10 +172,18 @@ internal sealed class CommandBatchRunner(
 		CommandRunResult failed = results[index];
 		string after = index == 0 ? "Nothing changed." : "The batch took back the commands before it, so nothing changed.";
 
-		return new CommandBatchResult(failed.Outcome, results, index, reverted: true, $"{DescribeEnd(runs, failed, index)} {after}", failed.Exception);
+		return new CommandBatchResult(
+			failed.Outcome,
+			results,
+			index,
+			revert: CommandBatchRevertOutcome.Reverted,
+			$"{DescribeEnd(runs, failed, index)} {after}",
+			failed.Exception
+		);
 	}
 
-	// The step changed nothing and keeps the changes, so the refusal is no fault of the batch and only the failing run can carry an exception.
+	// The step took nothing back and keeps what it holds as it keeps a kept batch, so the refusal is no fault of the batch and only the failing run
+	// can carry an exception.
 	private static CommandBatchResult DescribeRevertRefusal(
 		IReadOnlyList<CommandRunRequest> runs,
 		List<CommandRunResult> results,
@@ -183,20 +191,19 @@ internal sealed class CommandBatchRunner(
 		CommandUndoRefusedException refusal
 	)
 	{
-		string staying = $"so they stay as one step to undo: {refusal.Message}";
+		string staying = $"so the document still holds them, and the undo step keeps what it holds as it keeps a kept batch: {refusal.Message}";
 
 		string message = failedIndex is { } index
-			? $"{DescribeEnd(runs, results[index], index)} The batch could not take its changes back, {staying}"
-			: $"The preview ran every command, but it could not take the changes back, {staying}";
+			? $"{DescribeEnd(runs, results[index], index)} The batch took none of its changes back, {staying}"
+			: $"The preview ran every command, but it took none of the changes back, {staying}";
 
 		return new CommandBatchResult(
 			CommandRunOutcome.Failed,
 			results,
 			failedIndex,
-			reverted: false,
+			revert: CommandBatchRevertOutcome.Refused,
 			message,
-			failedIndex is { } failed ? results[failed].Exception : null,
-			revertRefused: true
+			failedIndex is { } failed ? results[failed].Exception : null
 		);
 	}
 
@@ -218,10 +225,9 @@ internal sealed class CommandBatchRunner(
 			CommandRunOutcome.Failed,
 			results,
 			failedIndex,
-			reverted: false,
+			revert: CommandBatchRevertOutcome.Incomplete,
 			message,
-			failedIndex is { } failed ? results[failed].Exception : null,
-			revertIncomplete: true
+			failedIndex is { } failed ? results[failed].Exception : null
 		);
 	}
 
@@ -238,7 +244,7 @@ internal sealed class CommandBatchRunner(
 				CommandRunOutcome.Failed,
 				results,
 				failedRunIndex: null,
-				reverted: false,
+				revert: CommandBatchRevertOutcome.Failed,
 				$"The preview ran every command, but taking the changes back failed, so they may remain: {fault.Message}",
 				fault
 			);
@@ -250,7 +256,7 @@ internal sealed class CommandBatchRunner(
 			CommandRunOutcome.Failed,
 			results,
 			index,
-			reverted: false,
+			revert: CommandBatchRevertOutcome.Failed,
 			$"{DescribeEnd(runs, failed, index)} Taking back the commands before it failed, so their changes may remain: {fault.Message}",
 			failed.Exception is { } earlier ? new AggregateException(earlier, fault) : fault
 		);
@@ -271,13 +277,20 @@ internal sealed class CommandBatchRunner(
 				CommandRunOutcome.Failed,
 				results,
 				failedRunIndex: null,
-				reverted: false,
+				revert: CommandBatchRevertOutcome.None,
 				$"Every command ran, but the undo step of the batch could not close, so it cannot be trusted: {exception.Message}",
 				exception
 			);
 		}
 
-		return new CommandBatchResult(CommandRunOutcome.Completed, results, failedRunIndex: null, reverted: false, message: null, exception: null);
+		return new CommandBatchResult(
+			CommandRunOutcome.Completed,
+			results,
+			failedRunIndex: null,
+			revert: CommandBatchRevertOutcome.None,
+			message: null,
+			exception: null
+		);
 	}
 
 	// The step is disposed whatever the revert did, and a disposal after a revert keeps nothing, as ICommandUndoHandle states.

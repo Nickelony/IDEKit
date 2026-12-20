@@ -143,7 +143,7 @@ public sealed class CommandMcpServerBatchTests
 	}
 
 	[TestMethod]
-	public async Task RunBatch_ARevertThatTheStepRefuses_SaysTheChangesStayAsOneStepAndNotToRunItAgain()
+	public async Task RunBatch_ARevertThatTheStepRefuses_SaysNothingWasTakenBackAndNotToRunItAgain()
 	{
 		var document = new RecordingMcpBatchDocument { RevertRefusal = "Another change reached the document." };
 		await using McpTestHost host = Start(document);
@@ -157,8 +157,9 @@ public sealed class CommandMcpServerBatchTests
 		Assert.IsTrue(result.IsError);
 		Assert.AreEqual(
 			"Failed: Command 2 of 2, 'doc.locked', ended as Unavailable: The document is locked. "
-				+ "The batch could not take its changes back, so they stay as one step to undo: Another change reached the document. "
-				+ "The changes stay as one step to undo, so do not run the batch again: read the state with a query instead.",
+				+ "The batch took none of its changes back, so the document still holds them, and the undo step keeps what it holds as it keeps "
+				+ "a kept batch: Another change reached the document. "
+				+ "Nothing was taken back, so the document still holds the changes. Do not run the batch again: read the state with a query instead.",
 			result.Text()
 		);
 
@@ -183,7 +184,7 @@ public sealed class CommandMcpServerBatchTests
 			"Failed: Command 3 of 3, 'doc.locked', ended as Unavailable: The document is locked. "
 				+ "The batch could not take back all of its changes, so what it could not take back stays with no step to undo: "
 				+ "Part of \"Add two\" could not be taken back, because a history was cleared. The rest was taken back. "
-				+ "The batch was only partly taken back, so the document still holds some of its changes. "
+				+ "The batch was not fully taken back, so the document still holds some or all of its changes. "
 				+ "Do not run the batch again: read the state with a query instead.",
 			result.Text()
 		);
@@ -193,7 +194,7 @@ public sealed class CommandMcpServerBatchTests
 	}
 
 	[TestMethod]
-	public async Task RunBatch_APreviewWhoseRevertTakesBackNothing_SaysThatItWasOnlyPartlyTakenBack()
+	public async Task RunBatch_APreviewWhoseRevertTakesBackNothing_SaysThatItWasNotFullyTakenBack()
 	{
 		var document = new RecordingMcpBatchDocument { DroppedOnRevert = 1 };
 		await using McpTestHost host = Start(document);
@@ -209,7 +210,7 @@ public sealed class CommandMcpServerBatchTests
 			"Failed: The preview ran every command, but it could not take back all of the changes, "
 				+ "so what it could not take back stays with no step to undo: "
 				+ "\"Add a\" could not be taken back, because a history was cleared. "
-				+ "The batch was only partly taken back, so the document still holds some of its changes. "
+				+ "The batch was not fully taken back, so the document still holds some or all of its changes. "
 				+ "Do not run the batch again: read the state with a query instead.",
 			result.Text()
 		);

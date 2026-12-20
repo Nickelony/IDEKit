@@ -155,7 +155,7 @@ public sealed class UndoCommandSetBatchTests
 
 			Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome);
 			Assert.AreEqual(2, result.FailedRunIndex);
-			Assert.IsTrue(result.Reverted, result.Message);
+			Assert.AreEqual(CommandBatchRevertOutcome.Reverted, result.Revert, result.Message);
 
 			Assert.AreEqual(1, level.Volume);
 			Assert.AreSequenceEqual(["Set volume"], [.. history.UndoDescriptions]);
@@ -176,7 +176,7 @@ public sealed class UndoCommandSetBatchTests
 			);
 
 			Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
-			Assert.IsTrue(result.Reverted);
+			Assert.AreEqual(CommandBatchRevertOutcome.Reverted, result.Revert);
 			Assert.AreEqual(4, result.Runs[1].ReadValue<int>());
 
 			Assert.AreEqual(0, level.Volume);
@@ -280,9 +280,8 @@ public sealed class UndoCommandSetBatchTests
 			CommandBatchResult result = await batch;
 
 			Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
-			Assert.IsFalse(result.Reverted);
-			Assert.IsTrue(result.RevertRefused);
-			Assert.Contains("The batch could not take its changes back, so they stay as one step to undo", result.Message ?? string.Empty);
+			Assert.AreEqual(CommandBatchRevertOutcome.Refused, result.Revert);
+			Assert.Contains("The batch took none of its changes back, so the document still holds them", result.Message ?? string.Empty);
 			Assert.Contains("Another change reached the history", result.Message ?? string.Empty);
 			Assert.AreEqual(7, level.Volume, "The revert did not overwrite the edit of the user.");
 			Assert.AreSequenceEqual(["Fade out", "User edit"], [.. history.UndoDescriptions]);
@@ -308,9 +307,7 @@ public sealed class UndoCommandSetBatchTests
 			CommandBatchResult result = await batch;
 
 			Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
-			Assert.IsFalse(result.Reverted, "The level still holds the change that the barrier dropped.");
-			Assert.IsTrue(result.RevertIncomplete);
-			Assert.IsFalse(result.RevertRefused);
+			Assert.AreEqual(CommandBatchRevertOutcome.Incomplete, result.Revert, "The level still holds the change that the barrier dropped.");
 			StringAssert.EndsWith(
 				result.Message,
 				"The batch could not take back all of its changes, so what it could not take back stays with no step to undo: "
@@ -342,8 +339,11 @@ public sealed class UndoCommandSetBatchTests
 			CommandBatchResult result = await batch;
 
 			Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
-			Assert.IsFalse(result.Reverted, "The clear left the change in the level, so nothing was taken back.");
-			Assert.IsTrue(result.RevertIncomplete);
+			Assert.AreEqual(
+				CommandBatchRevertOutcome.Incomplete,
+				result.Revert,
+				"The clear left the change in the level, so nothing was taken back."
+			);
 			StringAssert.EndsWith(
 				result.Message,
 				"\"Fade out\" could not be taken back, because a history was cleared, so the document still holds its changes."
