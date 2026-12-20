@@ -175,9 +175,10 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// An undo back to the saved entry reports
 	/// no unsaved changes, and a redo past it reports some. A barrier loses the point, and so does a change that leaves
-	/// the saved state without a path: a record that clears the redo list that holds it, and an eviction of the entry
-	/// that follows it. This stays <see langword="true"/> until the next <see cref="MarkSaved"/>. A document history
-	/// follows the store, whose content comparison stays the authority for a document.
+	/// the saved state without a path: a record that clears the redo list that holds it, an eviction of the entry
+	/// that follows it, and the commit of a group that held entries of the history at the save, as
+	/// <see cref="UndoGroup"/> describes. This stays <see langword="true"/> until the next <see cref="MarkSaved"/>. A
+	/// document history follows the store, whose content comparison stays the authority for a document.
 	/// </remarks>
 	public bool IsDirty
 	{

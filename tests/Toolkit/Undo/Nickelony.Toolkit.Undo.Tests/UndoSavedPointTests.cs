@@ -279,4 +279,43 @@ public sealed class UndoSavedPointTests
 		Assert.IsTrue(a.IsDirty);
 		Assert.IsFalse(b.IsDirty, "The undo took the second history back to the state it opened in.");
 	}
+
+	[TestMethod]
+	public async Task GroupCommit_AfterASaveWhileTheGroupHeldEntries_StaysDirtyThroughAnUndoOfTheStep()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		using (tracker.BeginGroup("Batch"))
+		{
+			history.Record(new RecordingUndoEntry("set 5"));
+			history.MarkSaved();
+		}
+
+		Assert.IsTrue(history.IsDirty);
+
+		_ = await history.UndoAsync();
+
+		Assert.IsTrue(history.IsDirty, "The file holds the change that the undo took back.");
+	}
+
+	[TestMethod]
+	public async Task GroupCommit_AfterASaveThatFollowedABarrierInsideTheGroup_KeepsThatSavedPoint()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		using (tracker.BeginGroup("Batch"))
+		{
+			history.Record(new RecordingUndoEntry("dropped"));
+			history.MarkSaved();
+			history.RecordBarrier("permanent delete");
+			history.MarkSaved();
+			history.Record(new RecordingUndoEntry("kept"));
+		}
+
+		_ = await history.UndoAsync();
+
+		Assert.IsFalse(history.IsDirty, "The second save holds the state before the entry that the step kept.");
+	}
 }

@@ -116,8 +116,9 @@ else
   collected its first entry there, such as an edit of the user, run no entry, and the group commits as its disposal
   would. A change of the history that still waits for a run on another history refuses the revert too, so a revert
   never undoes over a newer change.
-- **A save inside the group leaves the history dirty.** The file holds what the entries did, so an applied revert forgets
-  the saved point of a history that was saved while the group held its entries.
+- **A save inside the group leaves the history dirty.** The file holds what the entries did, at a state that no revision
+  names, so the commit and an applied revert both forget the saved point of a history that was saved while the group
+  held its entries.
 - **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier on every history
   they touch, as a failed undo does.
 - **Only the outermost handle reverts.** A nested handle (`UndoGroup.IsNested`) throws, because an outer call owns the
@@ -216,8 +217,9 @@ key. `ActiveHistory` is the history that the focus selects, which the host sets.
 `MarkSaved` records the state that the file holds, and `IsDirty` tells whether the history is
 anywhere else. An undo back to the saved entry reports no unsaved changes, and a redo past it reports some. A
 new history starts at its saved point, and `MarkUnsaved` is for a document that has no file yet. A barrier
-loses the point, and so does a record that clears the redo list that holds the saved state, so
-`IsDirty` then stays `true` until the next `MarkSaved`. `ClearOwnEntries` keeps the point while the
+loses the point, and so do a record that clears the redo list that holds the saved state and a
+[group](#taking-a-group-back) that was saved while it held entries of the history, so `IsDirty` then stays
+`true` until the next `MarkSaved`. `ClearOwnEntries` keeps the point while the
 history is at it, because it changes no text. A save seals the newest entry, so nothing merges into the entry
 that the file holds.
 

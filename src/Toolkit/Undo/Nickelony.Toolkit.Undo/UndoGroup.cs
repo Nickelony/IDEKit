@@ -16,6 +16,11 @@ namespace Nickelony.Toolkit.Undo;
 /// <see cref="RevertAsync"/> undoes what the group collected instead of committing it, so an action that
 /// must apply whole or not at all can take back its first changes when a later one fails.
 /// </para>
+/// <para>
+/// A save recorded while the group held entries of a history wrote those entries to the file, at a state that no
+/// revision names. The commit and the applied revert of the group forget the saved point of that history, so
+/// <see cref="UndoHistory.IsDirty"/> reads <see langword="true"/> until the next save.
+/// </para>
 /// </remarks>
 public sealed class UndoGroup : IDisposable
 {
@@ -84,8 +89,8 @@ public sealed class UndoGroup : IDisposable
 	internal Dictionary<UndoHistory, long> StartRevisions { get; } = [];
 
 	/// <summary>
-	/// The histories that recorded a save while the group held entries of them, so the file holds those entries and a
-	/// revert leaves the file at a state that no revision names.
+	/// The histories that recorded a save while the group held entries of them, so the file holds those entries and no
+	/// revision names its state once the group commits or reverts.
 	/// </summary>
 	internal HashSet<UndoHistory> SavedWhileCollecting { get; } = [];
 
@@ -136,11 +141,6 @@ public sealed class UndoGroup : IDisposable
 	/// <para>
 	/// The revert holds the histories while it runs, as an undo does, and raises no
 	/// <see cref="UndoTracker.RunCompleted"/>, because no step of a history moved.
-	/// </para>
-	/// <para>
-	/// A save recorded while the group held entries of a history wrote those entries to the file, so an applied revert
-	/// forgets the saved point of that history and <see cref="UndoHistory.IsDirty"/> reads <see langword="true"/> until
-	/// the next save.
 	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> RevertAsync(CancellationToken cancellationToken = default)

@@ -585,8 +585,10 @@ public sealed class UndoTracker
 				changes.Dispose(entry, history);
 			}
 
-			// The barrier moved the revision and left no entry of the group there, so a later entry starts from the new revision.
+			// The barrier moved the revision, lost the saved point and left no entry of the group there, so a later entry starts from the new
+			// revision and a later save covers only the entries after it.
 			_ = group.StartRevisions.Remove(history);
+			_ = group.SavedWhileCollecting.Remove(history);
 		}
 	}
 
@@ -777,6 +779,10 @@ public sealed class UndoTracker
 		UndoGroupEntry groupEntry = new(this, group.Description, group.Author, [.. live]);
 
 		CommitLocked(entry: groupEntry, description: group.Description, author: group.Author, histories, isGroup: true, changes);
+
+		// A save while the group collected named a revision without its entries, but the file holds them, so an undo of the step would read clean.
+		foreach (UndoHistory history in histories.Where(group.SavedWhileCollecting.Contains))
+			history.ForgetSavedLocked(changes);
 	}
 
 	private static UndoHistory[] HistoriesOfLocked(UndoGroup group) =>
