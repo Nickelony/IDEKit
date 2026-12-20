@@ -440,6 +440,58 @@ public sealed class UndoTracker
 		Submit(touched, changes => CommitGroupLocked(group, changes));
 	}
 
+	internal async ValueTask<UndoResult> RevertGroupAsync(UndoGroup group, CancellationToken cancellationToken)
+	{
+		(UndoHistory[] Histories, IUndoEntry Entry)[] children;
+
+		lock (Gate)
+		{
+			if (group.IsClosed)
+				throw new InvalidOperationException($"The group '{group.Description}' was committed or reverted already.");
+
+			group.MarkClosed();
+
+			if (ReferenceEquals(_ambientGroup.Value, group))
+				_ambientGroup.Value = null;
+
+			_ = _collecting.Remove(group);
+
+			children = [.. group.Children];
+			group.Children.Clear();
+		}
+
+		if (children.Length == 0)
+			return new UndoResult(UndoOutcome.NothingToApply, group.Description, "The group collected no entry.") { Author = group.Author };
+
+		UndoHistory[] touched = [.. children.SelectMany(child => child.Histories).Distinct().OrderBy(history => history.Sequence)];
+
+		// What a playback records belongs to the running entry, so the group of a run reverts nothing of its own.
+		if (group.IsBoundToRun)
+			return Keep(group, children, touched, UndoOutcome.Refused, "The group opened inside an undo or a redo, whose entry owns what it recorded.");
+
+		if (cancellationToken.IsCancellationRequested)
+			return Keep(group, children, touched, UndoOutcome.Canceled, "The operation was canceled.");
+
+		UndoChangeSet changes = new();
+		UndoGroupEntry entry = new(this, group.Description, group.Author, children);
+		UndoRunner runner = new(tracker: this, touched[0], redo: false, hereOnly: false, author: null, changes, outer: RawRun?.FirstLiveRun());
+
+		UndoResult result = await runner.RevertAsync(entry, touched).ConfigureAwait(true);
+
+		changes.Complete(this);
+
+		switch (result.Outcome)
+		{
+			case UndoOutcome.Refused:
+				return Keep(group, children, touched, result.Outcome, result.Message);
+
+			default:
+				// An entry that ran its undo, or one that a failure dropped, is gone from every list, so it is disposed here.
+				entry.Dispose();
+				return result;
+		}
+	}
+
 	/// <summary>Applies a change of the lists now, or when the runs on the histories it touches have ended.</summary>
 	internal void Submit(IReadOnlyList<UndoHistory> histories, Action<UndoChangeSet> operation)
 	{
@@ -666,9 +718,30 @@ public sealed class UndoTracker
 	{
 		_ = _collecting.Remove(group);
 
+		(UndoHistory[] Histories, IUndoEntry Entry)[] children = [.. group.Children];
+		group.Children.Clear();
+
+		CommitChildrenLocked(group, children, changes);
+	}
+
+	// A revert that ran no entry leaves the step that the disposal would have committed, so the user can still undo it.
+	private UndoResult Keep(
+		UndoGroup group,
+		(UndoHistory[] Histories, IUndoEntry Entry)[] children,
+		UndoHistory[] touched,
+		UndoOutcome outcome,
+		string? message
+	)
+	{
+		Submit(touched, changes => CommitChildrenLocked(group, children, changes));
+		return new UndoResult(outcome, group.Description, message) { Author = group.Author };
+	}
+
+	private void CommitChildrenLocked(UndoGroup group, (UndoHistory[] Histories, IUndoEntry Entry)[] children, UndoChangeSet changes)
+	{
 		List<(UndoHistory[] Histories, IUndoEntry Entry)> live = [];
 
-		foreach ((UndoHistory[] childHistories, IUndoEntry entry) in group.Children)
+		foreach ((UndoHistory[] childHistories, IUndoEntry entry) in children)
 		{
 			UndoHistory[] alive = [.. childHistories.Where(history => !history.IsRemoved && history.Options.MaxDepth > 0)];
 
@@ -677,8 +750,6 @@ public sealed class UndoTracker
 			else
 				live.Add((alive, entry));
 		}
-
-		group.Children.Clear();
 
 		if (live.Count == 0)
 			return;

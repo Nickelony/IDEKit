@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
-/// Runs one undo or redo of a history: it takes the lanes, checks the entry, runs it and moves it to the opposite list.
+/// Runs one undo or redo of a history: it takes the lanes, checks the entry, runs it and moves it to the opposite list;
+/// or it reverts the entries of an open group, which no list holds.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -124,6 +125,77 @@ internal sealed class UndoRunner(
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
 			return Canceled(_node);
+		}
+		finally
+		{
+			End();
+		}
+	}
+
+	/// <summary>
+	/// Undoes the entries of an open group that no list holds yet, as one group, while the run holds every history they
+	/// touch.
+	/// </summary>
+	/// <param name="group">The entries, which the caller took from the group it closed.</param>
+	/// <param name="histories">The histories the entries touch, in the order of the creation sequence numbers.</param>
+	/// <remarks>
+	/// The caller creates the run with the first of <paramref name="histories"/>, which this path does not read. The
+	/// lanes are taken in order, so the revert cannot wait for a run that waits for it, and the entries run without a
+	/// token, because a group half reverted is worse than one reverted.
+	/// </remarks>
+	internal async ValueTask<UndoResult> RevertAsync(UndoGroupEntry group, UndoHistory[] histories)
+	{
+		if (_outer is { } outer && histories.Any(outer.Holds))
+			return new UndoResult(UndoOutcome.Refused, group.Description, ReentryMessage) { Author = group.Author };
+
+		tracker.MarkRun(this);
+
+		try
+		{
+			foreach (UndoHistory spanned in histories)
+			{
+				await spanned.Lane.WaitAsync(CancellationToken.None).ConfigureAwait(true);
+				_held.Add(spanned);
+			}
+
+			lock (tracker.Gate)
+			{
+				_busy = histories;
+
+				foreach (UndoHistory busy in _busy)
+					busy.RunCount++;
+			}
+
+			Enter(group);
+
+			UndoReadiness readiness = await UndoEntryInvoker
+				.CheckAsync(tracker, entry: group, redo: false, fallback: null, CancellationToken.None)
+				.ConfigureAwait(true);
+
+			if (readiness.Kind != UndoReadinessKind.Ready)
+				return new UndoResult(UndoOutcome.Refused, group.Description, readiness.Reason) { Author = group.Author };
+
+			await UndoEntryInvoker.RunAsync(tracker, entry: group, redo: false, fallback: null, CancellationToken.None).ConfigureAwait(true);
+
+			return new UndoResult(UndoOutcome.Applied, group.Description, Message: null) { Author = group.Author };
+		}
+		catch (UndoRefusedException refused)
+		{
+			// An entry that refuses before any child of the group changed state leaves the group whole, as a refused undo does.
+			return new UndoResult(UndoOutcome.Refused, group.Description, refused.Readiness.Reason) { Author = group.Author };
+		}
+		catch (Exception exception)
+		{
+			// The check or an entry threw, so the state the entries left cannot be trusted, as after a failed undo.
+			string description = $"the failed revert of \"{group.Description}\"";
+
+			lock (tracker.Gate)
+			{
+				foreach (UndoHistory spanned in histories)
+					spanned.BarrierLocked(description, changes);
+			}
+
+			return new UndoResult(UndoOutcome.Failed, group.Description, exception.Message) { Author = group.Author, Exception = exception };
 		}
 		finally
 		{

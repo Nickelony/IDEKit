@@ -13,6 +13,8 @@ namespace Nickelony.Toolkit.Undo;
 /// Disposal commits the group, whatever happened inside, because the changes that were made are made.
 /// A group with no entry adds nothing, and a group with one entry is that entry under the name of the group.
 /// A closed group collects nothing: a recorder that arrives after the disposal records an entry of its own.
+/// <see cref="RevertAsync"/> undoes what the group collected instead of committing it, so an action that
+/// must apply whole or not at all can take back its first changes when a later one fails.
 /// </para>
 /// </remarks>
 public sealed class UndoGroup : IDisposable
@@ -49,8 +51,18 @@ public sealed class UndoGroup : IDisposable
 	/// </summary>
 	public string? Author { get; }
 
-	/// <summary>Whether the group was disposed, after which it collects nothing.</summary>
+	/// <summary>Whether the group was disposed or reverted, after which it collects nothing.</summary>
 	public bool IsClosed => Root._isClosed;
+
+	/// <summary>
+	/// Whether a nested <see cref="UndoTracker.BeginGroup(string)"/> returned the handle, which joined a group that
+	/// an outer call opened.
+	/// </summary>
+	/// <remarks>
+	/// The outer call owns the step, so the disposal of a nested handle does nothing and <see cref="RevertAsync"/>
+	/// throws for it.
+	/// </remarks>
+	public bool IsNested => _outer is not null;
 
 	internal UndoTracker Tracker { get; }
 
@@ -73,6 +85,50 @@ public sealed class UndoGroup : IDisposable
 	{
 		if (_outer is null)
 			Tracker.CloseGroup(this);
+	}
+
+	/// <summary>
+	/// Undoes the entries that the group collected, newest first, and closes it without adding a step, so a failed
+	/// or tried action leaves the histories as they were.
+	/// </summary>
+	/// <param name="cancellationToken">A token that can cancel the revert before any entry runs.</param>
+	/// <returns>What the revert did; it never throws for a token that was canceled.</returns>
+	/// <exception cref="InvalidOperationException">The handle is nested, or the group is closed.</exception>
+	/// <remarks>
+	/// <para>The group is closed when the call returns, whatever the outcome, and a later disposal does nothing:</para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// <see cref="UndoOutcome.Applied"/> means every entry ran its undo and was disposed, and no history changed
+	/// its lists. <see cref="UndoOutcome.NothingToApply"/> means the group collected no entry.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="UndoOutcome.Refused"/> means no entry ran, because a check answered blocked or obsolete, an undo
+	/// or a redo opened the group, or the call came from inside a run that holds a history of the group.
+	/// <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry ran. In both cases the group
+	/// commits as its disposal would, so the user can still undo the step.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="UndoOutcome.Failed"/> means a check or an entry threw, so the entries are dropped and every history
+	/// they touch gets a barrier, as a failed undo leaves it.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// <para>
+	/// The revert holds the histories while it runs, as an undo does, and raises no
+	/// <see cref="UndoTracker.RunCompleted"/>, because no step of a history moved.
+	/// </para>
+	/// </remarks>
+	public ValueTask<UndoResult> RevertAsync(CancellationToken cancellationToken = default)
+	{
+		if (_outer is not null)
+			throw new InvalidOperationException($"The handle joined the group '{Description}' that an outer call opened, so only that call can revert it.");
+
+		return Tracker.RevertGroupAsync(this, cancellationToken);
 	}
 
 	internal void MarkClosed() => _isClosed = true;

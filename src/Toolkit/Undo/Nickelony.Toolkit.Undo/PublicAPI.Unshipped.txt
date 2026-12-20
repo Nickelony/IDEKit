@@ -47,6 +47,8 @@ Nickelony.Toolkit.Undo.UndoGroup
 Nickelony.Toolkit.Undo.UndoGroup.Description.get -> string!
 Nickelony.Toolkit.Undo.UndoGroup.Dispose() -> void
 Nickelony.Toolkit.Undo.UndoGroup.IsClosed.get -> bool
+Nickelony.Toolkit.Undo.UndoGroup.IsNested.get -> bool
+Nickelony.Toolkit.Undo.UndoGroup.RevertAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
 Nickelony.Toolkit.Undo.UndoHistory
 Nickelony.Toolkit.Undo.UndoHistory.BarrierDescription.get -> string?
 Nickelony.Toolkit.Undo.UndoHistory.BeginCapture<TState>(Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>! request) -> Nickelony.Toolkit.Undo.UndoCaptureHandle<TState>!
