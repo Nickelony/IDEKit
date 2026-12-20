@@ -278,4 +278,80 @@ public sealed class UndoGroupRevertTests
 		Assert.IsEmpty(log, "No entry of the group ran.");
 		Assert.AreSequenceEqual(["Inner"], [.. history.UndoDescriptions]);
 	}
+
+	[TestMethod]
+	public async Task RevertAsync_AfterAnotherFlowCommittedAStepOnTheHistory_IsRefusedAndKeepsBothSteps()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		UndoGroup group = tracker.BeginGroup("Batch", "agent");
+		history.Record(new RecordingUndoEntry("set 5", log));
+
+		await RecordInAnotherFlowAsync(history, new RecordingUndoEntry("User edit", log));
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual(
+			"Another change reached the history after \"Batch\" began, so taking it back would undo over that change. It stays as one step to undo.",
+			result.Message
+		);
+
+		Assert.IsFalse(log.Any(line => line.StartsWith("undo ", StringComparison.Ordinal)), "No entry ran over the newer step.");
+		Assert.AreSequenceEqual(["Batch", "User edit"], [.. history.UndoDescriptions], "The group commits above the newer step, as its disposal would.");
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_AStepOfAnotherFlowBeforeTheGroupReachedTheHistory_DoesNotBlockIt()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		await RecordInAnotherFlowAsync(history, new RecordingUndoEntry("User edit", log));
+		history.Record(new RecordingUndoEntry("set 5", log));
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
+		Assert.AreSequenceEqual(["User edit"], [.. history.UndoDescriptions]);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_AfterASaveWhileTheGroupHeldEntries_LeavesTheHistoryDirty()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		history.Record(new RecordingUndoEntry("set 5"));
+		history.MarkSaved();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await group.RevertAsync(TestContext.CancellationToken)).Outcome);
+		Assert.IsTrue(history.IsDirty, "The file holds the change that the revert took back.");
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_AfterASaveBeforeTheGroup_LeavesTheHistoryClean()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+
+		history.MarkSaved();
+		UndoGroup group = tracker.BeginGroup("Batch");
+		history.Record(new RecordingUndoEntry("set 5"));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await group.RevertAsync(TestContext.CancellationToken)).Outcome);
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	// The flow of the group is not copied, so the record does not see the ambient group, as an edit of the user does not.
+	private static Task RecordInAnotherFlowAsync(UndoHistory history, IUndoEntry entry)
+	{
+		using (ExecutionContext.SuppressFlow())
+			return Task.Run(() => history.Record(entry));
+	}
 }

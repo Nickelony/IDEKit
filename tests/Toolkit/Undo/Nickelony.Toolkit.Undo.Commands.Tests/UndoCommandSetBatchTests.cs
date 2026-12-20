@@ -42,6 +42,38 @@ public sealed class UndoCommandSetBatchTests
 				)
 				.WithTitle("Set volume");
 
+		/// <summary>Completes when <c>level.wait</c> has started.</summary>
+		public TaskCompletionSource WaitStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		/// <summary>Lets <c>level.wait</c> finish.</summary>
+		public TaskCompletionSource WaitRelease { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		/// <summary>Sets the volume as an edit of the user does, in a flow that does not see the step of a batch.</summary>
+		public Task EditAsUserAsync(int value)
+		{
+			using (ExecutionContext.SuppressFlow())
+			{
+				return Task.Run(() =>
+				{
+					int before = Volume;
+					Volume = value;
+					history.Record(UndoEntryFactory.Create("User edit", () => Volume = before, () => Volume = value));
+				});
+			}
+		}
+
+		public CommandDescriptor CreateWait() =>
+			CommandDescriptor.CreateWithoutResult(
+				"level.wait",
+				CommandKind.Action,
+
+				async (_, _) =>
+				{
+					WaitStarted.SetResult();
+					await WaitRelease.Task;
+				}
+			);
+
 		public CommandDescriptor CreateRead() =>
 			CommandDescriptor.Create<int>("level.readVolume", CommandKind.Query, (_, _) => Task.FromResult(Volume)).WithTitle("Read volume");
 	}
@@ -69,7 +101,7 @@ public sealed class UndoCommandSetBatchTests
 		tracker.ActiveHistory = history;
 
 		var runner = new CommandRunner(
-			new CommandCatalog([level.CreateSet(), level.CreateRead(), .. undoCommands.Commands]),
+			new CommandCatalog([level.CreateSet(), level.CreateRead(), level.CreateWait(), .. undoCommands.Commands]),
 
 			author is null
 				? new CommandRunnerOptions { BeginUndoGroup = undoCommands.BeginGroup, BeginBatchUndo = undoCommands.BeginBatch }
@@ -227,5 +259,32 @@ public sealed class UndoCommandSetBatchTests
 
 		Assert.AreEqual("'Locked' could not be taken back, so it stays as one step to undo: Set volume: The level is locked.", refused.Message);
 		Assert.AreSequenceEqual(["Locked"], [.. history.UndoDescriptions]);
+	}
+
+	[TestMethod]
+	public async Task AFailedBatch_AfterAnEditOfTheUserLanded_KeepsItsStepAndNeverUndoesOverTheEdit()
+	{
+		(CommandRunner runner, UndoHistory history, Level level, UndoCommandSet undoCommands) = Create(author: "agent");
+
+		using (undoCommands)
+		{
+			Task<CommandBatchResult> batch = runner.RunBatchAsync(
+				new CommandBatchRequest([Set(5), new CommandRunRequest("level.wait"), Set(-1)]) { Title = "Fade out" },
+				TestContext.CancellationToken
+			);
+
+			await level.WaitStarted.Task.WaitAsync(TestContext.CancellationToken);
+			await level.EditAsUserAsync(7);
+			level.WaitRelease.SetResult();
+
+			CommandBatchResult result = await batch;
+
+			Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
+			Assert.IsFalse(result.Reverted);
+			Assert.Contains("Taking back the commands before it failed, so their changes may remain", result.Message ?? string.Empty);
+			Assert.Contains("Another change reached the history", result.Message ?? string.Empty);
+			Assert.AreEqual(7, level.Volume, "The revert did not overwrite the edit of the user.");
+			Assert.AreSequenceEqual(["Fade out", "User edit"], [.. history.UndoDescriptions]);
+		}
 	}
 }

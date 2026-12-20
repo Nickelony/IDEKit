@@ -380,7 +380,7 @@ public sealed class UndoTracker
 
 			if (target is { IsClosed: false })
 			{
-				target.Children.Add(([history], entry));
+				AddChildLocked(target, [history], entry);
 				return;
 			}
 		}
@@ -443,6 +443,8 @@ public sealed class UndoTracker
 	internal async ValueTask<UndoResult> RevertGroupAsync(UndoGroup group, CancellationToken cancellationToken)
 	{
 		(UndoHistory[] Histories, IUndoEntry Entry)[] children;
+		Dictionary<UndoHistory, long> startRevisions;
+		UndoHistory[] saved;
 
 		lock (Gate)
 		{
@@ -458,6 +460,9 @@ public sealed class UndoTracker
 
 			children = [.. group.Children];
 			group.Children.Clear();
+
+			startRevisions = new Dictionary<UndoHistory, long>(group.StartRevisions);
+			saved = [.. group.SavedWhileCollecting];
 		}
 
 		if (children.Length == 0)
@@ -476,7 +481,17 @@ public sealed class UndoTracker
 		UndoGroupEntry entry = new(this, group.Description, group.Author, children);
 		UndoRunner runner = new(tracker: this, touched[0], redo: false, hereOnly: false, author: null, changes, outer: RawRun?.FirstLiveRun());
 
-		UndoResult result = await runner.RevertAsync(entry, touched).ConfigureAwait(true);
+		UndoResult result = await runner.RevertAsync(entry, touched, startRevisions).ConfigureAwait(true);
+
+		// The file holds what the entries did before the revert, so no revision names its state any more.
+		if (result.Outcome == UndoOutcome.Applied && saved.Length > 0)
+		{
+			lock (Gate)
+			{
+				foreach (UndoHistory history in saved)
+					history.ForgetSavedLocked(changes);
+			}
+		}
 
 		changes.Complete(this);
 
@@ -567,7 +582,28 @@ public sealed class UndoTracker
 				group.Children.RemoveAt(index);
 				changes.Dispose(entry, history);
 			}
+
+			// The barrier moved the revision and left no entry of the group there, so a later entry starts from the new revision.
+			_ = group.StartRevisions.Remove(history);
 		}
+	}
+
+	/// <summary>Notes a save of a history in every open group that holds an entry of it.</summary>
+	internal void NoteSaveLocked(UndoHistory history)
+	{
+		foreach (UndoGroup group in _collecting)
+		{
+			if (group.StartRevisions.ContainsKey(history))
+				_ = group.SavedWhileCollecting.Add(history);
+		}
+	}
+
+	private static void AddChildLocked(UndoGroup group, UndoHistory[] histories, IUndoEntry entry)
+	{
+		group.Children.Add((histories, entry));
+
+		foreach (UndoHistory history in histories)
+			_ = group.StartRevisions.TryAdd(history, history.CurrentRevision);
 	}
 
 	/// <summary>
@@ -673,7 +709,7 @@ public sealed class UndoTracker
 
 			if (target is { IsClosed: false })
 			{
-				target.Children.Add((distinct, entry));
+				AddChildLocked(target, distinct, entry);
 				return;
 			}
 		}

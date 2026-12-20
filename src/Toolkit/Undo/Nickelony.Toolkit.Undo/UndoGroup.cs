@@ -77,6 +77,18 @@ public sealed class UndoGroup : IDisposable
 	/// </summary>
 	internal List<(UndoHistory[] Histories, IUndoEntry Entry)> Children { get; } = [];
 
+	/// <summary>
+	/// The revision of each history when the group first collected an entry for it, which a revert compares with the
+	/// revision of the history, so it never undoes over a step that another flow committed meanwhile.
+	/// </summary>
+	internal Dictionary<UndoHistory, long> StartRevisions { get; } = [];
+
+	/// <summary>
+	/// The histories that recorded a save while the group held entries of them, so the file holds those entries and a
+	/// revert leaves the file at a state that no revision names.
+	/// </summary>
+	internal HashSet<UndoHistory> SavedWhileCollecting { get; } = [];
+
 	/// <summary>Commits the group as one step of every history that its entries touch.</summary>
 	/// <remarks>
 	/// The disposal of a handle that a nested <see cref="UndoTracker.BeginGroup(string)"/> returned does nothing.
@@ -106,7 +118,9 @@ public sealed class UndoGroup : IDisposable
 	/// <item>
 	/// <description>
 	/// <see cref="UndoOutcome.Refused"/> means no entry ran, because a check answered blocked or obsolete, an undo
-	/// or a redo opened the group, or the call came from inside a run that holds a history of the group.
+	/// or a redo opened the group, the call came from inside a run that holds a history of the group, or another
+	/// flow changed a history of the group after the group collected its first entry there, such as a step of the user
+	/// that an undo of the group would overwrite.
 	/// <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry ran. In both cases the group
 	/// commits as its disposal would, so the user can still undo the step.
 	/// </description>
@@ -121,6 +135,11 @@ public sealed class UndoGroup : IDisposable
 	/// <para>
 	/// The revert holds the histories while it runs, as an undo does, and raises no
 	/// <see cref="UndoTracker.RunCompleted"/>, because no step of a history moved.
+	/// </para>
+	/// <para>
+	/// A save recorded while the group held entries of a history wrote those entries to the file, so an applied revert
+	/// forgets the saved point of that history and <see cref="UndoHistory.IsDirty"/> reads <see langword="true"/> until
+	/// the next save.
 	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> RevertAsync(CancellationToken cancellationToken = default)

@@ -138,12 +138,16 @@ internal sealed class UndoRunner(
 	/// </summary>
 	/// <param name="group">The entries, which the caller took from the group it closed.</param>
 	/// <param name="histories">The histories the entries touch, in the order of the creation sequence numbers.</param>
+	/// <param name="startRevisions">
+	/// The revision of each history when the group first collected an entry for it; a history that moved since refuses
+	/// the revert.
+	/// </param>
 	/// <remarks>
 	/// The caller creates the run with the first of <paramref name="histories"/>, which this path does not read. The
 	/// lanes are taken in order, so the revert cannot wait for a run that waits for it, and the entries run without a
 	/// token, because a group half reverted is worse than one reverted.
 	/// </remarks>
-	internal async ValueTask<UndoResult> RevertAsync(UndoGroupEntry group, UndoHistory[] histories)
+	internal async ValueTask<UndoResult> RevertAsync(UndoGroupEntry group, UndoHistory[] histories, IReadOnlyDictionary<UndoHistory, long> startRevisions)
 	{
 		if (_outer is { } outer && histories.Any(outer.Holds))
 			return new UndoResult(UndoOutcome.Refused, group.Description, ReentryMessage) { Author = group.Author };
@@ -158,12 +162,32 @@ internal sealed class UndoRunner(
 				_held.Add(spanned);
 			}
 
+			UndoHistory? moved;
+
 			lock (tracker.Gate)
 			{
 				_busy = histories;
 
 				foreach (UndoHistory busy in _busy)
 					busy.RunCount++;
+
+				// The run holds the histories from here on, so a step that another flow committed after the group began shows in the revision and
+				// no later one can land before the entries run.
+				moved = histories.FirstOrDefault(history =>
+					startRevisions.TryGetValue(history, out long start) && history.CurrentRevision != start
+				);
+			}
+
+			if (moved is not null)
+			{
+				return new UndoResult(
+					UndoOutcome.Refused,
+					group.Description,
+					$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. It stays as one step to undo."
+				)
+				{
+					Author = group.Author,
+				};
 			}
 
 			Enter(group);

@@ -80,6 +80,13 @@ step, and only the outermost call names it.
 - **A group that touches several histories** is one entry on the lists of all of them.
 - **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own.
 
+The ambient value is the open group, which the tracker keeps in an `AsyncLocal` and `UndoHistory.Record` reads when it is
+given no group. It reaches the awaits and the pool threads of the flow, and it misses work that was queued
+before the group opened, code that suppressed the flow of the execution context, and input that a nested
+dispatcher frame handles. A recorder that can be in one of these cases takes the `UndoGroup` that `BeginGroup`
+returned from the code that started the work and passes it to `UndoHistory.Record(entry, group)`, or to
+`UndoTracker.RecordSpanning(entry, histories, group)` for an entry over several histories.
+
 ### Taking a group back
 
 `UndoGroup.RevertAsync` undoes what the group collected, newest first, and closes it without adding a step, so an
@@ -89,26 +96,31 @@ histories do not change, so the user keeps the redo list that a commit and an un
 ```csharp
 UndoGroup group = tracker.BeginGroup("Raise floors");
 
-if (!TryRaiseEveryFloor())
-    await group.RevertAsync(); // Applied: nothing of the action is left
-else
+if (TryRaiseEveryFloor())
+{
     group.Dispose();
+}
+else
+{
+    UndoResult result = await group.RevertAsync();
+
+    // Applied: nothing of the action is left. Any other outcome kept it as one step, or set a barrier, and says why.
+    if (result.Outcome != UndoOutcome.Applied)
+        ShowWarning(result.Message);
+}
 ```
 
 - **The group is closed once the call returns,** whatever the outcome, so a later disposal does nothing.
-- **A refusal keeps the step.** A check that answers blocked or obsolete, a token canceled before any entry ran, and a
-  call from inside a run that holds a history of the group run no entry, and the group commits as its disposal would.
+- **A refusal keeps the step.** A check that answers blocked or obsolete, a token canceled before any entry ran, a
+  call from inside a run that holds a history of the group, and a history that another flow changed after the group
+  collected its first entry there, such as an edit of the user, run no entry, and the group commits as its disposal
+  would. So a revert never undoes over a newer change.
+- **A save inside the group leaves the history dirty.** The file holds what the entries did, so an applied revert forgets
+  the saved point of a history that was saved while the group held its entries.
 - **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier on every history
   they touch, as a failed undo does.
 - **Only the outermost handle reverts.** A nested handle (`UndoGroup.IsNested`) throws, because an outer call owns the
   step.
-
-The ambient value is the open group, which the tracker keeps in an `AsyncLocal` and `UndoHistory.Record` reads when it is
-given no group. It reaches the awaits and the pool threads of the flow, and it misses work that was queued
-before the group opened, code that suppressed the flow of the execution context, and input that a nested
-dispatcher frame handles. A recorder that can be in one of these cases takes the `UndoGroup` that `BeginGroup`
-returned from the code that started the work and passes it to `UndoHistory.Record(entry, group)`, or to
-`UndoTracker.RecordSpanning(entry, histories, group)` for an entry over several histories.
 
 ## Capture
 

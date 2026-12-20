@@ -342,6 +342,7 @@ public sealed class UndoHistory
 			{
 				_saved = CurrentRevision;
 				CanMerge = false;
+				Tracker.NoteSaveLocked(this);
 				changes.MarkChanged(this);
 			}
 		);
@@ -628,6 +629,13 @@ public sealed class UndoHistory
 		if (!_undo.Remove(node))
 			_ = _redo.Remove(node);
 
+		changes.MarkChanged(this);
+	}
+
+	/// <summary>Forgets the saved point, because the file holds a state that no revision names.</summary>
+	internal void ForgetSavedLocked(UndoChangeSet changes)
+	{
+		_saved = null;
 		changes.MarkChanged(this);
 	}
 
