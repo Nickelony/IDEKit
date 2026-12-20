@@ -471,8 +471,8 @@ Console.WriteLine($"{preview.Outcome} {preview.Reverted} {preview.Runs[1].Value}
 ```
 
 - **The host supplies the step.** `CommandRunnerOptions.BeginBatchUndo` opens an `ICommandUndoHandle` named by the title of
-  the batch, which the runner disposes to keep the batch and reverts to take it back. A runner without it refuses every
-  batch as `Unavailable`, and `SupportsBatches` tells a surface so. `UndoCommandSet.BeginBatch` of
+  the batch, which the runner disposes to keep the batch and reverts to take it back. A runner without it, or without
+  `BeginUndoGroup`, refuses every batch as `Unavailable`, and `SupportsBatches` tells a surface so. `UndoCommandSet.BeginBatch` of
   [`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) is the function for an undo tracker.
 - **Nothing runs when a request is wrong.** Every request must name a command whose arguments bind before the first run starts.
 - **Each run is a run.** It raises `CommandRunStarted` and `CommandRunCompleted`, with `CommandRunCompletedEventArgs.Batch`
@@ -481,7 +481,11 @@ Console.WriteLine($"{preview.Outcome} {preview.Reverted} {preview.Runs[1].Value}
   inside a batch, because its change would stay out of the step.
 - **A query reads the state the runs before it left,** and has nothing to take back.
 - **A preview undoes only the step.** A change outside the undo history, such as a saved file, stays, so a command with
-  such an effect does not belong in a preview.
+  such an effect does not belong in a preview. A save inside the batch wrote the changes, so after the revert the history
+  of `Nickelony.Toolkit.Undo` reads dirty until the next save.
+- **A revert never undoes over a newer step.** When another flow, such as the user, changed a history of the step while
+  the batch ran, the revert is refused and the batch stays as one step to undo. The result is `Failed` with
+  `Reverted` false, and the message says the changes may remain.
 
 ## Arguments and the schema
 

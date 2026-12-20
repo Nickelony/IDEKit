@@ -35,13 +35,16 @@ public sealed record CommandRunnerOptions
 	/// <remarks>
 	/// <para>
 	/// A runner without the function refuses every batch as <see cref="CommandRunOutcome.Unavailable"/> before any run,
-	/// and a function that returns <see langword="null"/> refuses that batch the same way, such as when the batch would
+	/// and so does a runner without <see cref="BeginUndoGroup"/>, because the group of a run is how the runner tells an
+	/// action that keeps no undo step, whose change a revert would miss. A function that returns <see langword="null"/> refuses that batch the same way, such as when the batch would
 	/// run inside an undo step that an outer call keeps. A function that throws ends the batch as
 	/// <see cref="CommandRunOutcome.Failed"/> before any run.
 	/// </para>
 	/// <para>
-	/// The runner calls the function on the thread of <see cref="Dispatcher"/>, and makes every run of the batch in the
-	/// execution context in which it returned, so the runs join the step. A run of an action whose
+	/// The runner calls the function on the thread of <see cref="Dispatcher"/>, inside a copy of the execution context of
+	/// that thread, so an ambient value that the function sets stays with the batch and never reaches another callback of
+	/// the dispatcher. It makes every run of the batch, and keeps or reverts the step, in the execution context in which
+	/// the function returned, so the runs join the step. A run of an action whose
 	/// <see cref="BeginUndoGroup"/> returns <see langword="null"/> ends as <see cref="CommandRunOutcome.Unavailable"/>
 	/// inside a batch, because its changes would stay out of the step and a revert would miss them.
 	/// <see cref="ICommandUndoHandle"/> states what the runner calls on the handle.

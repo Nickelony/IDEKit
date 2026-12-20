@@ -17,7 +17,7 @@ public sealed class CommandBatchResult
 	)
 	{
 		Outcome = outcome;
-		Runs = runs;
+		Runs = Array.AsReadOnly([.. runs]);
 		FailedRunIndex = failedRunIndex;
 		Reverted = reverted;
 		Message = message;

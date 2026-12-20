@@ -29,7 +29,8 @@ internal sealed class CommandBatchRunner(
 		if (cancellationToken.IsCancellationRequested)
 			return Refuse(CommandRunOutcome.Canceled, "The batch was canceled before it started, so no command ran.");
 
-		if (options.BeginBatchUndo is not { } beginBatchUndo)
+		// Without the group of a run the runner cannot tell an action that keeps no undo step, whose change a revert would miss.
+		if (options.BeginBatchUndo is not { } beginBatchUndo || options.BeginUndoGroup is null)
 		{
 			return Refuse(
 				CommandRunOutcome.Unavailable,
@@ -59,11 +60,9 @@ internal sealed class CommandBatchRunner(
 
 		try
 		{
-			(step, context) = await InvokeOnHandlerThreadAsync(
-					context: null,
-					() => (beginBatchUndo(request.Title ?? DescribeStep(descriptors)), ExecutionContext.Capture())
-				)
-				.ConfigureAwait(false);
+			string title = string.IsNullOrWhiteSpace(request.Title) ? DescribeStep(descriptors) : request.Title;
+
+			(step, context) = await InvokeOnHandlerThreadAsync(context: null, () => OpenStep(beginBatchUndo, title)).ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -101,17 +100,30 @@ internal sealed class CommandBatchRunner(
 		}
 
 		if (failedIndex is null && !request.Preview)
-			return await KeepAsync(step, results).ConfigureAwait(false);
+			return await KeepAsync(step, context, results).ConfigureAwait(false);
 
 		return await RevertAsync(step, context).ConfigureAwait(false) is { } fault
 			? DescribeRevertFailure(runs, results, failedIndex, fault)
 			: DescribeReverted(runs, results, failedIndex);
 	}
 
-	// A step that cannot be read whole names its first command and counts the rest, as the Edit menu has one line for it.
+	// The step opens in a copy of the context of the handler thread, so an ambient step stays in the flow of the batch and never reaches the next
+	// callback of a dispatcher that does not isolate its callbacks, such as an edit of the user that would join the batch and vanish with its revert.
+	private static (ICommandUndoHandle? Step, ExecutionContext? Context) OpenStep(Func<string, ICommandUndoHandle?> beginBatchUndo, string title)
+	{
+		ExecutionContext outer =
+			ExecutionContext.Capture()
+			?? throw new InvalidOperationException("The thread that runs handlers suppressed the flow of its execution context, so the step of a batch cannot open apart from it.");
+
+		return RunInContext(outer, () => (beginBatchUndo(title), ExecutionContext.Capture()));
+	}
+
+	// A step that cannot be read whole names its first action and counts the rest, as the Edit menu has one line for it. A query changes nothing the
+	// step holds, so it names the step only in a batch of queries alone.
 	private static string DescribeStep(CommandDescriptor[] descriptors)
 	{
-		string[] names = [.. descriptors.Select(DescribeCommand).Distinct(StringComparer.Ordinal)];
+		CommandDescriptor[] actions = [.. descriptors.Where(descriptor => descriptor.Kind != CommandKind.Query)];
+		string[] names = [.. (actions.Length > 0 ? actions : descriptors).Select(DescribeCommand).Distinct(StringComparer.Ordinal)];
 		return names.Length == 1 ? names[0] : $"{names[0]} and {names.Length - 1} more";
 	}
 
@@ -193,11 +205,11 @@ internal sealed class CommandBatchRunner(
 	private static string DescribeEnd(IReadOnlyList<CommandRunRequest> runs, CommandRunResult failed, int index) =>
 		$"{DescribeRun(index, runs.Count, runs[index].CommandId)} ended as {failed.Outcome}: {failed.Message ?? "no reason was given."}";
 
-	private async Task<CommandBatchResult> KeepAsync(ICommandUndoHandle step, List<CommandRunResult> results)
+	private async Task<CommandBatchResult> KeepAsync(ICommandUndoHandle step, ExecutionContext? context, List<CommandRunResult> results)
 	{
 		try
 		{
-			await InvokeOnHandlerThreadAsync(step.Dispose).ConfigureAwait(false);
+			await InvokeOnHandlerThreadAsync(context, step.Dispose).ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -231,7 +243,7 @@ internal sealed class CommandBatchRunner(
 
 		try
 		{
-			await InvokeOnHandlerThreadAsync(step.Dispose).ConfigureAwait(false);
+			await InvokeOnHandlerThreadAsync(context, step.Dispose).ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -258,14 +270,22 @@ internal sealed class CommandBatchRunner(
 		}
 	}
 
-	private Task InvokeOnHandlerThreadAsync(Action callback)
+	private Task InvokeOnHandlerThreadAsync(ExecutionContext? context, Action callback)
 	{
+		void Run()
+		{
+			if (context is null)
+				callback();
+			else
+				ExecutionContext.Run(context, _ => callback(), state: null);
+		}
+
 		if (options.Dispatcher is { } dispatcher)
-			return dispatcher.InvokeAsync(callback);
+			return dispatcher.InvokeAsync(Run);
 
 		try
 		{
-			callback();
+			Run();
 			return Task.CompletedTask;
 		}
 		catch (Exception exception)

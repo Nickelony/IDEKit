@@ -34,8 +34,9 @@ public sealed record CommandBatchRequest
 	/// after its commands.
 	/// </summary>
 	/// <remarks>
-	/// Without a title, the step takes the title of its one command, or the title of the first command and the number of
-	/// the others, such as <c>Rotate rooms and 2 more</c> (an example).
+	/// A title that is empty or only whitespace counts as none. Without a title, the step takes the title of its one
+	/// action, or the title of the first action and the number of the other actions, such as <c>Rotate rooms and 2 more</c>
+	/// (an example), because a query changes nothing that the step holds. A batch of queries alone is named after them.
 	/// </remarks>
 	public string? Title { get; init; }
 

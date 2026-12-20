@@ -7,7 +7,11 @@ public sealed partial class CommandRunnerTests
 
 	private static CommandRunner CreateBatchRunner(RecordingBatchDocument document, CommandRunnerOptions? options = null, params CommandDescriptor[] more) =>
 		CreateRunner(
-			(options ?? CommandRunnerOptions.Default) with { BeginBatchUndo = document.Factory },
+			(options ?? CommandRunnerOptions.Default) with
+			{
+				BeginBatchUndo = document.Factory,
+				BeginUndoGroup = options?.BeginUndoGroup ?? new RecordingUndoHistory().Factory,
+			},
 			[document.CreateAdd(), document.CreateCount(), .. more]
 		);
 
@@ -52,6 +56,21 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
+	public async Task RunBatchAsync_WithoutBeginUndoGroup_IsUnavailable_BecauseAnActionThatKeepsNoStepCouldNotBeTold()
+	{
+		var document = new RecordingBatchDocument();
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { BeginBatchUndo = document.Factory }, document.CreateAdd());
+
+		CommandBatchResult result = await runner.RunBatchAsync(new CommandBatchRequest([Add("a")]));
+
+		Assert.IsFalse(runner.SupportsBatches);
+		Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
+		StringAssert.Contains(result.Message, "keeps no undo history that can take a batch back");
+		Assert.IsEmpty(document.Log, "No step opened.");
+		Assert.IsEmpty(document.Values);
+	}
+
+	[TestMethod]
 	public async Task RunBatchAsync_KeepsEveryRunAsOneStepAndAnswersEachRun()
 	{
 		var document = new RecordingBatchDocument();
@@ -79,8 +98,14 @@ public sealed partial class CommandRunnerTests
 		_ = await runner.RunBatchAsync(new CommandBatchRequest([Add("a"), TestCommands.Request("doc.clear"), TestCommands.Request("doc.count")]));
 		_ = await runner.RunBatchAsync(new CommandBatchRequest([TestCommands.Request("doc.clear")]));
 		_ = await runner.RunBatchAsync(new CommandBatchRequest([Add("b")]) { Title = "Fill the list" });
+		_ = await runner.RunBatchAsync(new CommandBatchRequest([Add("c")]) { Title = "  " });
+		_ = await runner.RunBatchAsync(new CommandBatchRequest([TestCommands.Request("doc.count")]));
 
-		Assert.AreSequenceEqual(["open Add value and 2 more", "open Clear values", "open Fill the list"], [.. document.Log.Where(line => line.StartsWith("open", StringComparison.Ordinal))]);
+		Assert.AreSequenceEqual(
+			["open Add value and 1 more", "open Clear values", "open Fill the list", "open Add value", "open Count values"],
+			[.. document.Log.Where(line => line.StartsWith("open", StringComparison.Ordinal))],
+			"A query changes nothing the step holds, so it names a step only in a batch of queries, and a blank title is none."
+		);
 	}
 
 	[TestMethod]
@@ -307,7 +332,7 @@ public sealed partial class CommandRunnerTests
 		_ = await runner.RunBatchAsync(new CommandBatchRequest([Add("a"), TestCommands.Request("doc.count"), Add("b")]));
 
 		Assert.AreSequenceEqual(["open doc.add", "close doc.add", "open doc.add", "close doc.add"], history.Log, "A query opens no group.");
-		Assert.AreSequenceEqual(["Add value and 1 more"], document.KeptSteps);
+		Assert.AreSequenceEqual(["Add value"], document.KeptSteps);
 	}
 
 	[TestMethod]
@@ -344,6 +369,43 @@ public sealed partial class CommandRunnerTests
 		Assert.AreSequenceEqual(["Add value"], document.KeptSteps);
 		Assert.HasCount(1, faults);
 		Assert.AreSame(failure, faults[0]);
+	}
+
+	[TestMethod]
+	public async Task RunBatchAsync_WithADispatcherThatSharesOneContext_KeepsTheStepOutOfItsOtherCallbacks()
+	{
+		// The dispatcher runs every callback in the context of its thread, as a custom loop does, so a step set there would reach the next callback.
+		using var dispatcher = new FakeThreadDispatcher();
+		var document = new RecordingBatchDocument();
+		var waitStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		CommandDescriptor wait = CommandDescriptor.CreateWithoutResult(
+			"doc.wait",
+			CommandKind.Action,
+
+			async (_, _) =>
+			{
+				waitStarted.SetResult();
+				await release.Task;
+			}
+		);
+
+		CommandRunner runner = CreateBatchRunner(document, new CommandRunnerOptions { Dispatcher = dispatcher }, wait);
+
+		Task<CommandBatchResult> batch = Task.Run(
+			() => runner.RunBatchAsync(new CommandBatchRequest([Add("a"), new CommandRunRequest("doc.wait")]) { Preview = true })
+		);
+
+		await waitStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		await dispatcher.InvokeAsync(() => document.Add("user"));
+		release.SetResult();
+
+		CommandBatchResult result = await batch.WaitAsync(TimeSpan.FromSeconds(10));
+
+		Assert.IsTrue(result.Reverted, result.Message);
+		Assert.AreSequenceEqual(["user"], document.Values, "The edit of the user did not join the batch, so the revert left it.");
+		Assert.AreSequenceEqual(["user"], document.KeptSteps);
 	}
 
 	[TestMethod]

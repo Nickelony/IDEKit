@@ -81,7 +81,7 @@ An agent, a script or a test sends the same run as JSON: `new CommandRunRequest(
   `Nickelony.Toolkit.AsyncCoordination.Avalonia` as `CommandRunnerOptions.Dispatcher`, so handlers start on the UI thread
   whichever thread calls.
 - **A batch is one step, kept whole or not at all.** `RunBatchAsync` runs several requests, takes back the runs before the first
-  one that fails, and takes the whole batch back for a preview. `CommandRunnerOptions.BeginBatchUndo` supplies the step.
+  one that fails, and takes the whole batch back for a preview. `CommandRunnerOptions.BeginBatchUndo` supplies the step, beside `BeginUndoGroup`.
 - **A command declares what a surface asks about it.** A key, a menu and the palette read its availability, and an agent reads its
   description. A command that its context never supports (`WithSupport`, `CommandRunner.IsSupported`) is hidden by menus and toolbars and left out of the palette, where one that is only unavailable for now stays listed and dimmed.
 - **A rename keeps stored data working.** `WithFormerIds` makes the catalog resolve the old id.

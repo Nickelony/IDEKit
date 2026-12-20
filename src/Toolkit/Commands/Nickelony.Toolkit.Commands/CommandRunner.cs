@@ -316,13 +316,14 @@ public sealed class CommandRunner
 	}
 
 	/// <summary>
-	/// Whether the runner can run a batch, which it can when <see cref="CommandRunnerOptions.BeginBatchUndo"/> is set.
+	/// Whether the runner can run a batch, which it can when <see cref="CommandRunnerOptions.BeginBatchUndo"/> and
+	/// <see cref="CommandRunnerOptions.BeginUndoGroup"/> are set.
 	/// </summary>
 	/// <remarks>
 	/// A surface that offers batches, such as the batch tool of the agent bridge, asks first, so a host without an undo
 	/// history that can take a batch back never offers one.
 	/// </remarks>
-	public bool SupportsBatches => _options.BeginBatchUndo is not null;
+	public bool SupportsBatches => _options is { BeginBatchUndo: not null, BeginUndoGroup: not null };
 
 	/// <summary>
 	/// Runs several commands in order as one undo step that is kept whole or not at all, and reports how the batch ended.
