@@ -112,7 +112,8 @@ public sealed class UndoGroup : IDisposable
 	/// <item>
 	/// <description>
 	/// <see cref="UndoOutcome.Applied"/> means every entry ran its undo and was disposed, and no history changed
-	/// its lists. <see cref="UndoOutcome.NothingToApply"/> means the group collected no entry.
+	/// its lists. <see cref="UndoOutcome.NothingToApply"/> means the group collected no entry, or a barrier or a clear
+	/// dropped every entry it collected before the revert held their histories.
 	/// </description>
 	/// </item>
 	/// <item>

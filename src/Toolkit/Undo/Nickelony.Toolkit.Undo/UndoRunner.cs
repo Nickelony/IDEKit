@@ -2,7 +2,7 @@ namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
 /// Runs one undo or redo of a history: it takes the lanes, checks the entry, runs it and moves it to the opposite list;
-/// or it reverts the entries of an open group, which no list holds.
+/// or it reverts the entries of a group that no list holds yet.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -133,26 +133,37 @@ internal sealed class UndoRunner(
 	}
 
 	/// <summary>
-	/// Undoes the entries of an open group that no list holds yet, as one group, while the run holds every history they
-	/// touch.
+	/// Undoes the entries of a group that a revert closed, which no list holds yet, as one group, while the run holds
+	/// every history they touch.
 	/// </summary>
-	/// <param name="group">The entries, which the caller took from the group it closed.</param>
-	/// <param name="histories">The histories the entries touch, in the order of the creation sequence numbers.</param>
-	/// <param name="startRevisions">
-	/// The revision of each history when the group first collected an entry for it; a history that moved since refuses
-	/// the revert.
+	/// <param name="group">The group, which keeps collecting until the run holds the histories.</param>
+	/// <param name="histories">
+	/// The histories the entries touched when the group closed, in the order of the creation sequence numbers.
 	/// </param>
+	/// <returns>
+	/// What the revert did, and the entry that ran, which the caller disposes once the lists changed; the entry is
+	/// <see langword="null"/> when none ran or a barrier dropped them.
+	/// </returns>
 	/// <remarks>
+	/// <para>
 	/// The caller creates the run with the first of <paramref name="histories"/>, which this path does not read. The
 	/// lanes are taken in order, so the revert cannot wait for a run that waits for it, and the entries run without a
 	/// token, because a group half reverted is worse than one reverted.
+	/// </para>
+	/// <para>
+	/// A barrier can drop entries of the group until the run holds the histories, and nothing changes them after that. A
+	/// refusal commits the group through the tracker, which waits for this run to end.
+	/// </para>
 	/// </remarks>
-	internal async ValueTask<UndoResult> RevertAsync(UndoGroupEntry group, UndoHistory[] histories, IReadOnlyDictionary<UndoHistory, long> startRevisions)
+	internal async ValueTask<(UndoResult Result, UndoGroupEntry? Reverted)> RevertAsync(UndoGroup group, UndoHistory[] histories)
 	{
 		if (_outer is { } outer && histories.Any(outer.Holds))
-			return new UndoResult(UndoOutcome.Refused, group.Description, ReentryMessage) { Author = group.Author };
+			return (tracker.KeepGroup(group, histories, UndoOutcome.Refused, ReentryMessage), null);
 
 		tracker.MarkRun(this);
+
+		// The histories that the entries of the group touch, which a barrier narrows until the run holds them.
+		UndoHistory[] reached = histories;
 
 		try
 		{
@@ -162,7 +173,8 @@ internal sealed class UndoRunner(
 				_held.Add(spanned);
 			}
 
-			UndoHistory? moved;
+			(UndoHistory[] Histories, IUndoEntry Entry)[] children;
+			bool moved;
 
 			lock (tracker.Gate)
 			{
@@ -171,55 +183,86 @@ internal sealed class UndoRunner(
 				foreach (UndoHistory busy in _busy)
 					busy.RunCount++;
 
-				// The run holds the histories from here on, so a step that another flow committed after the group began shows in the revision and
-				// no later one can land before the entries run.
-				moved = histories.FirstOrDefault(history =>
-					startRevisions.TryGetValue(history, out long start) && history.CurrentRevision != start
+				// The run holds the histories from here on, so the entries of the group stay as they are, and a step that another flow
+				// committed after the group began shows in the revision.
+				children = [.. group.Children];
+				reached = [.. children.SelectMany(child => child.Histories).Distinct().OrderBy(history => history.Sequence)];
+
+				moved = group.StartRevisions.Any(start => start.Key.CurrentRevision != start.Value);
+
+				if (children.Length == 0)
+					tracker.DetachGroupLocked(group);
+			}
+
+			if (children.Length == 0)
+			{
+				return (
+					new UndoResult(
+						UndoOutcome.NothingToApply,
+						group.Description,
+						"A barrier or a clear of a history dropped every entry that the group collected."
+					)
+					{
+						Author = group.Author,
+					},
+
+					null
 				);
 			}
 
-			if (moved is not null)
+			if (moved)
 			{
-				return new UndoResult(
-					UndoOutcome.Refused,
-					group.Description,
-					$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. It stays as one step to undo."
-				)
-				{
-					Author = group.Author,
-				};
+				string message =
+					$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. It stays as one step to undo.";
+
+				return (tracker.KeepGroup(group, reached, UndoOutcome.Refused, message), null);
 			}
 
-			Enter(group);
+			UndoGroupEntry entry = new(tracker, group.Description, group.Author, children);
+
+			Enter(entry);
 
 			UndoReadiness readiness = await UndoEntryInvoker
-				.CheckAsync(tracker, entry: group, redo: false, fallback: null, CancellationToken.None)
+				.CheckAsync(tracker, entry, redo: false, fallback: null, CancellationToken.None)
 				.ConfigureAwait(true);
 
 			if (readiness.Kind != UndoReadinessKind.Ready)
-				return new UndoResult(UndoOutcome.Refused, group.Description, readiness.Reason) { Author = group.Author };
+				return (tracker.KeepGroup(group, reached, UndoOutcome.Refused, readiness.Reason), null);
 
-			await UndoEntryInvoker.RunAsync(tracker, entry: group, redo: false, fallback: null, CancellationToken.None).ConfigureAwait(true);
+			await UndoEntryInvoker.RunAsync(tracker, entry, redo: false, fallback: null, CancellationToken.None).ConfigureAwait(true);
 
-			return new UndoResult(UndoOutcome.Applied, group.Description, Message: null) { Author = group.Author };
+			lock (tracker.Gate)
+			{
+				tracker.DetachGroupLocked(group);
+
+				// The file holds what the entries did, so no revision names its state any more. The point is forgotten while the run
+				// holds the histories, so a save that waits for the run to end stays.
+				foreach (UndoHistory saved in group.SavedWhileCollecting)
+					saved.ForgetSavedLocked(changes);
+			}
+
+			return (new UndoResult(UndoOutcome.Applied, group.Description, Message: null) { Author = group.Author }, entry);
 		}
 		catch (UndoRefusedException refused)
 		{
 			// An entry that refuses before any child of the group changed state leaves the group whole, as a refused undo does.
-			return new UndoResult(UndoOutcome.Refused, group.Description, refused.Readiness.Reason) { Author = group.Author };
+			return (tracker.KeepGroup(group, reached, UndoOutcome.Refused, refused.Readiness.Reason), null);
 		}
 		catch (Exception exception)
 		{
-			// The check or an entry threw, so the state the entries left cannot be trusted, as after a failed undo.
+			// The check or an entry threw, so the state the entries left cannot be trusted, as after a failed undo. The group still
+			// collects, so the barrier drops and disposes its entries as it does those of an open group.
 			string description = $"the failed revert of \"{group.Description}\"";
 
 			lock (tracker.Gate)
 			{
-				foreach (UndoHistory spanned in histories)
+				foreach (UndoHistory spanned in reached)
 					spanned.BarrierLocked(description, changes);
+
+				tracker.DetachGroupLocked(group);
 			}
 
-			return new UndoResult(UndoOutcome.Failed, group.Description, exception.Message) { Author = group.Author, Exception = exception };
+			return (new UndoResult(UndoOutcome.Failed, group.Description, exception.Message) { Author = group.Author, Exception = exception }, null);
 		}
 		finally
 		{

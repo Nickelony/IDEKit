@@ -38,6 +38,12 @@ internal sealed class RecordingUndoEntry(string description, List<string>? log =
 	/// <summary>The exception that the undo check throws, or <see langword="null"/>.</summary>
 	public Exception? CheckFailure { get; set; }
 
+	/// <summary>
+	/// The answer of the undo check that the test makes the check await, which replaces <see cref="UndoReadiness"/>, or
+	/// <see langword="null"/>.
+	/// </summary>
+	public Func<Task<UndoReadiness>>? UndoCheck { get; init; }
+
 	/// <summary>Decides whether the entry absorbs a newer one, or <see langword="null"/> to never merge.</summary>
 	public Func<IUndoEntry, bool>? MergesWith { get; init; }
 
@@ -60,7 +66,11 @@ internal sealed class RecordingUndoEntry(string description, List<string>? log =
 	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)
 	{
 		Note("check-undo");
-		return CheckFailure is { } failure ? throw failure : new ValueTask<UndoReadiness>(UndoReadiness);
+
+		if (CheckFailure is { } failure)
+			throw failure;
+
+		return UndoCheck is { } check ? new ValueTask<UndoReadiness>(check()) : new ValueTask<UndoReadiness>(UndoReadiness);
 	}
 
 	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken)

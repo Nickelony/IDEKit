@@ -3,6 +3,8 @@ namespace Nickelony.Toolkit.Undo.Tests;
 [TestClass]
 public sealed class UndoGroupRevertTests
 {
+	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
+
 	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
@@ -289,7 +291,7 @@ public sealed class UndoGroupRevertTests
 		UndoGroup group = tracker.BeginGroup("Batch", "agent");
 		history.Record(new RecordingUndoEntry("set 5", log));
 
-		await RecordInAnotherFlowAsync(history, new RecordingUndoEntry("User edit", log));
+		await InAnotherFlowAsync(() => history.Record(new RecordingUndoEntry("User edit", log)));
 
 		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
 
@@ -311,7 +313,7 @@ public sealed class UndoGroupRevertTests
 		List<string> log = [];
 
 		UndoGroup group = tracker.BeginGroup("Batch");
-		await RecordInAnotherFlowAsync(history, new RecordingUndoEntry("User edit", log));
+		await InAnotherFlowAsync(() => history.Record(new RecordingUndoEntry("User edit", log)));
 		history.Record(new RecordingUndoEntry("set 5", log));
 
 		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
@@ -348,10 +350,131 @@ public sealed class UndoGroupRevertTests
 		Assert.IsFalse(history.IsDirty);
 	}
 
-	// The flow of the group is not copied, so the record does not see the ambient group, as an edit of the user does not.
-	private static Task RecordInAnotherFlowAsync(UndoHistory history, IUndoEntry entry)
+	[TestMethod]
+	public async Task RevertAsync_WhenABarrierLandsWhileItWaitsForTheHistory_LeavesNoStep()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		GatedUndoEntry slow = new("slow");
+		RecordingUndoEntry edit = new("set 5");
+
+		history.Record(slow);
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		history.Record(edit);
+
+		Task<UndoResult> undo = InAnotherFlowAsync(() => history.UndoAsync().AsTask());
+		await slow.UndoStarted.WaitAsync(s_timeout);
+
+		history.RecordBarrier("permanent delete");
+		Task<UndoResult> revert = group.RevertAsync(TestContext.CancellationToken).AsTask();
+
+		slow.ReleaseUndo();
+		_ = await undo.WaitAsync(s_timeout);
+
+		UndoResult result = await revert.WaitAsync(s_timeout);
+
+		Assert.AreEqual(UndoOutcome.NothingToApply, result.Outcome);
+		Assert.IsFalse(history.CanUndo, "The barrier dropped the entry of the group, as it does on the way to a disposal.");
+		Assert.AreEqual("permanent delete", history.BarrierDescription);
+		Assert.AreEqual(1, edit.DisposeCount);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_WhenABarrierLandsBeforeTheStepItKeeps_LeavesNoStep()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		GatedUndoEntry slow = new("slow");
+		RecordingUndoEntry edit = new("set 5");
+
+		history.Record(slow);
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		history.Record(edit);
+
+		Task<UndoResult> undo = InAnotherFlowAsync(() => history.UndoAsync().AsTask());
+		await slow.UndoStarted.WaitAsync(s_timeout);
+
+		history.RecordBarrier("permanent delete");
+
+		// The step that the canceled revert keeps waits for the undo, behind the barrier.
+		Assert.AreEqual(UndoOutcome.Canceled, (await group.RevertAsync(new CancellationToken(canceled: true))).Outcome);
+
+		slow.ReleaseUndo();
+		_ = await undo.WaitAsync(s_timeout);
+
+		Assert.IsFalse(history.CanUndo, "The barrier dropped the entry of the group, so no step sits above it.");
+		Assert.AreEqual(1, edit.DisposeCount);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_WhenTheRefusedStepWaitsBehindABarrier_LeavesNoStep()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		TaskCompletionSource checkStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		TaskCompletionSource checkGate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+
+		RecordingUndoEntry edit = new("set 5")
+		{
+			UndoCheck = async () =>
+			{
+				checkStarted.TrySetResult();
+				await checkGate.Task;
+
+				return UndoReadiness.Blocked("The level is locked.");
+			},
+		};
+
+		history.Record(edit);
+
+		Task<UndoResult> revert = group.RevertAsync(TestContext.CancellationToken).AsTask();
+		await checkStarted.Task.WaitAsync(s_timeout);
+
+		// The revert holds the history, so the barrier waits for it, and the step that the refusal keeps waits behind the barrier.
+		history.RecordBarrier("permanent delete");
+		checkGate.SetResult();
+
+		Assert.AreEqual(UndoOutcome.Refused, (await revert.WaitAsync(s_timeout)).Outcome);
+		Assert.IsFalse(history.CanUndo);
+		Assert.AreEqual(1, edit.DisposeCount);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_KeepsASaveThatWaitedForIt()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		GatedUndoEntry edit = new("set 5");
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		history.Record(edit);
+		history.MarkSaved();
+
+		Task<UndoResult> revert = group.RevertAsync(TestContext.CancellationToken).AsTask();
+		await edit.UndoStarted.WaitAsync(s_timeout);
+
+		// The revert holds the history, so the save lands once it ended, and the file then holds the state that the revert left.
+		history.MarkSaved();
+		edit.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await revert.WaitAsync(s_timeout)).Outcome);
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	// The flow of the group is not copied, so the work does not see the ambient group, as an edit of the user does not.
+	private static Task InAnotherFlowAsync(Action action)
 	{
 		using (ExecutionContext.SuppressFlow())
-			return Task.Run(() => history.Record(entry));
+			return Task.Run(action);
+	}
+
+	private static Task<TResult> InAnotherFlowAsync<TResult>(Func<Task<TResult>> work)
+	{
+		using (ExecutionContext.SuppressFlow())
+			return Task.Run(work);
 	}
 }
