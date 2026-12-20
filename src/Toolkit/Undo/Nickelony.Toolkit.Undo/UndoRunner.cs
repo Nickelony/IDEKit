@@ -24,6 +24,7 @@ internal sealed class UndoRunner(
 	UndoHistory history,
 	bool redo,
 	bool hereOnly,
+	string? author,
 	UndoChangeSet changes,
 	UndoRunner? outer
 )
@@ -144,13 +145,17 @@ internal sealed class UndoRunner(
 			{
 				node = history.NewestLocked(redo);
 
+				// The author is read under the lock that a record takes, and the run holds the history from here on,
+				// so no step of another author can slip above the one that was checked.
 				if (node is null)
 					early = NothingToApplyLocked();
+				else if (author is not null && !string.Equals(node.Author, author, StringComparison.Ordinal))
+					early = NotByAuthor(node, author);
 				else if (!node.IsSpanning)
 					BeginLocked(node);
 			}
 
-			if (node is null || !node.IsSpanning)
+			if (node is null || early is not null || !node.IsSpanning)
 				return (node, early);
 
 			// The lanes of a spanning entry are taken in the order of the sequence numbers, so the lane of this history goes first back.
@@ -252,6 +257,15 @@ internal sealed class UndoRunner(
 			newest = history.NewestLocked(redo);
 
 		return new UndoResult(UndoOutcome.Refused, newest?.Description, ReentryMessage) { Author = newest?.Author };
+	}
+
+	private static UndoResult NotByAuthor(UndoNode node, string expected)
+	{
+		string message = node.Author is { } actual
+			? $"'{node.Description}' was made by '{actual}', not by '{expected}'."
+			: $"'{node.Description}' has no author, so it was not made by '{expected}'.";
+
+		return new UndoResult(UndoOutcome.NotByAuthor, node.Description, message) { Author = node.Author };
 	}
 
 	private UndoResult NothingToApplyLocked()

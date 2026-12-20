@@ -199,6 +199,8 @@ public sealed class UndoHistory
     public ValueTask<UndoResult> UndoAsync(CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default);
+    public ValueTask<UndoResult> UndoIfAuthorAsync(string author, CancellationToken cancellationToken = default);
+    public ValueTask<UndoResult> RedoIfAuthorAsync(string author, CancellationToken cancellationToken = default);
     public void DiscardNewest(string description);
     public bool TryAmendNewest(IUndoEntry entry, UndoGroup? group = null);
 }
@@ -268,7 +270,7 @@ public sealed record UndoHistoryOptions
     public static UndoHistoryOptions Default { get; } = new();
 }
 
-public enum UndoOutcome { Unknown = 0, Applied = 1, NothingToApply = 2, Refused = 3, Failed = 4, Canceled = 5 }
+public enum UndoOutcome { Unknown = 0, Applied = 1, NothingToApply = 2, Refused = 3, Failed = 4, Canceled = 5, NotByAuthor = 6 }
 
 public sealed record UndoResult(UndoOutcome Outcome, string? Description, string? Message)
 {

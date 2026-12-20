@@ -221,4 +221,146 @@ public sealed class UndoAuthorTests
 		Assert.HasCount(1, completed);
 		Assert.AreEqual("assistant", completed[0].Author);
 	}
+
+	[TestMethod]
+	public async Task UndoIfAuthorAsync_OfAStepOfAnotherAuthor_RefusesAndChangesNothing()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		List<string> log = [];
+
+		history.Record(new RecordingUndoEntry("Paint", log) { Author = "user" });
+
+		UndoResult result = await history.UndoIfAuthorAsync("assistant", TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.NotByAuthor, result.Outcome);
+		Assert.AreEqual("Paint", result.Description);
+		Assert.AreEqual("user", result.Author);
+		Assert.AreEqual("'Paint' was made by 'user', not by 'assistant'.", result.Message);
+
+		Assert.IsEmpty(log);
+		Assert.AreEqual("Paint", history.NextUndoDescription);
+		Assert.IsFalse(history.CanRedo);
+	}
+
+	[TestMethod]
+	public async Task UndoIfAuthorAsync_OfAStepWithNoAuthor_Refuses()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		List<string> log = [];
+
+		history.Record(new RecordingUndoEntry("Paint", log));
+
+		UndoResult result = await history.UndoIfAuthorAsync("assistant", TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.NotByAuthor, result.Outcome);
+		Assert.IsNull(result.Author);
+		Assert.AreEqual("'Paint' has no author, so it was not made by 'assistant'.", result.Message);
+		Assert.IsEmpty(log);
+		Assert.IsTrue(history.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task UndoIfAuthorAsync_OfItsOwnStep_UndoesIt()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		List<string> log = [];
+
+		history.Record(new RecordingUndoEntry("Paint", log) { Author = "assistant" });
+
+		UndoResult result = await history.UndoIfAuthorAsync("assistant", TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
+		Assert.AreEqual("assistant", result.Author);
+		Assert.AreSequenceEqual(["check-undo Paint", "undo Paint"], log);
+		Assert.AreEqual("assistant", history.NextRedoAuthor);
+	}
+
+	[TestMethod]
+	public async Task UndoIfAuthorAsync_InALoop_UndoesTheGroupStepsOfItsAuthorAndStopsAtTheStepOfAnother()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		history.Record(new RecordingUndoEntry("by hand", log) { Author = "user" });
+
+		using (tracker.BeginGroup("Raise sectors", "assistant"))
+		{
+			history.Record(new RecordingUndoEntry("raise", log));
+			history.Record(new RecordingUndoEntry("texture", log) { Author = "user" });
+		}
+
+		history.Record(new RecordingUndoEntry("Light", log) { Author = "assistant" });
+
+		List<UndoOutcome> outcomes = [];
+		UndoResult result;
+
+		do
+		{
+			result = await history.UndoIfAuthorAsync("assistant", TestContext.CancellationToken);
+			outcomes.Add(result.Outcome);
+		} while (result.Outcome == UndoOutcome.Applied);
+
+		Assert.AreSequenceEqual([UndoOutcome.Applied, UndoOutcome.Applied, UndoOutcome.NotByAuthor], outcomes);
+		Assert.AreSequenceEqual(["undo Light", "undo texture", "undo raise"], [.. log.Where(line => line.StartsWith("undo", StringComparison.Ordinal))]);
+		Assert.AreEqual("by hand", history.NextUndoDescription);
+	}
+
+	[TestMethod]
+	public async Task UndoIfAuthorAsync_OfASpanningGroupStepOfItsAuthor_UndoesItOnEveryHistory()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		using (tracker.BeginGroup("Rename symbol", "assistant"))
+		{
+			a.Record(new RecordingUndoEntry("change a"));
+			b.Record(new RecordingUndoEntry("change b"));
+		}
+
+		UndoResult result = await b.UndoIfAuthorAsync("assistant", TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
+		Assert.IsFalse(a.CanUndo || b.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task UndoIfAuthorAsync_OfAnEmptyList_HasNothingToApply_AndABlankAuthorThrows()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+
+		UndoResult result = await history.UndoIfAuthorAsync("assistant", TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.NothingToApply, result.Outcome);
+		_ = Assert.Throws<ArgumentException>(() => history.UndoIfAuthorAsync(" ", TestContext.CancellationToken));
+		_ = Assert.Throws<ArgumentException>(() => history.RedoIfAuthorAsync("", TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task RedoIfAuthorAsync_RedoesItsOwnStepAndRefusesAStepOfAnother()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		List<string> log = [];
+
+		history.Record(new RecordingUndoEntry("Light", log) { Author = "assistant" });
+		history.Record(new RecordingUndoEntry("Paint", log) { Author = "user" });
+
+		_ = await history.UndoAsync(TestContext.CancellationToken);
+		_ = await history.UndoAsync(TestContext.CancellationToken);
+		log.Clear();
+
+		UndoResult redone = await history.RedoIfAuthorAsync("assistant", TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+		Assert.AreEqual("Light", redone.Description);
+
+		UndoResult refused = await history.RedoIfAuthorAsync("assistant", TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.NotByAuthor, refused.Outcome);
+		Assert.AreEqual("user", refused.Author);
+		Assert.AreSequenceEqual(["check-redo Light", "redo Light"], log);
+		Assert.AreEqual("Paint", history.NextRedoDescription);
+	}
 }

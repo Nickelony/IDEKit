@@ -541,12 +541,18 @@ public sealed class UndoTracker
 	internal bool TryMergeLocked(IUndoEntry newest, IUndoEntry newer) =>
 		CallbackContainment.TryRun(() => newest.TryMerge(newer), ReportFault, out bool merged) && merged;
 
-	internal async ValueTask<UndoResult> RunAsync(UndoHistory history, bool redo, bool hereOnly, CancellationToken cancellationToken)
+	internal async ValueTask<UndoResult> RunAsync(
+		UndoHistory history,
+		bool redo,
+		bool hereOnly,
+		string? author,
+		CancellationToken cancellationToken
+	)
 	{
 		UndoChangeSet changes = new();
 
 		// A flow that an inner run left behind carries the marker of that run, so the run that started the inner one is the outer run while it lasts.
-		UndoRunner runner = new(tracker: this, history, redo, hereOnly, changes, outer: RawRun?.FirstLiveRun());
+		UndoRunner runner = new(tracker: this, history, redo, hereOnly, author, changes, outer: RawRun?.FirstLiveRun());
 
 		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 

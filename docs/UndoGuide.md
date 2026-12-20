@@ -127,7 +127,7 @@ automation or an AI agent. A host with one actor never meets it: a step has no a
 using (tracker.BeginGroup("Raise sectors", "assistant"))
     level.Record(raiseEntry);
 
-int own = level.CountNewestUndoStepsBy("assistant"); // undo this many, and no step of another actor
+UndoResult undone = await level.UndoIfAuthorAsync("assistant"); // NotByAuthor when the newest step is not its own
 ```
 
 - **The author is an id that the host chooses**, such as `"user"` or `"assistant"` (examples), not a person's name,
@@ -137,8 +137,11 @@ int own = level.CountNewestUndoStepsBy("assistant"); // undo this many, and no s
 - **The history shows the authors** beside the descriptions: `NextUndoAuthor`, `NextRedoAuthor`, `UndoAuthors` and
   `RedoAuthors`. `UndoResult.Author` names the author of the step that a run concerned.
 - **Two entries of different authors never merge.**
-- **`CountNewestUndoStepsBy` reads one moment**, so its count holds for a run of undos only while nothing else
-  records into the history.
+- **`UndoIfAuthorAsync` and `RedoIfAuthorAsync` never run a step of another actor.** They check the author of the
+  newest step under the lock that every record takes, and answer `NotByAuthor` and change nothing when the step has
+  another author or none, so an actor undoes its own steps by calling until the outcome is no longer `Applied`.
+- **`CountNewestUndoStepsBy` reads one moment**, such as for a prompt that says how many steps are an actor's own,
+  and a record from another flow can land before the undos run.
 
 ## Several histories
 
@@ -211,6 +214,7 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, a spanning entry has an entry above it, or the call came from inside a run that holds the history or a history that its next entry spans. | A blocked or covered entry stays, and an obsolete one is dropped. A call from inside a run changes nothing. |
 | `Failed` | An entry threw, a check threw, or a child threw after an earlier child changed state. | The entry is dropped and every history it was on gets a barrier. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
+| `NotByAuthor` | `UndoIfAuthorAsync` or `RedoIfAuthorAsync` found a newest entry of another author or of none. | Unchanged. |
 
 A run that changed state is never canceled halfway: once a child of a group has completed, the later children
 receive a token that is never canceled. `UndoTracker.RunCompleted` reports every result as a
@@ -293,7 +297,8 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
   runner decides.
 - **A command run can have an author.** A host whose commands run for several actors passes
   `descriptor => commands.BeginGroup(descriptor, author)` as the `BeginUndoGroup`, and `UndoCommandResult.Author` names
-  the author of the step that an undo or a redo concerned.
+  the author of the step that an undo or a redo concerned. `UndoCommandOptions.UndoAsync` set to a call of
+  `UndoIfAuthorAsync` limits the undo command to the steps of one actor, and it then answers `NotByAuthor` as data.
 - **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, which names the
   blocking step of a refusal. A canceled run ends as canceled, and a failed run throws, so `CommandRunCompleted` reports it.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the runner once for

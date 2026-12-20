@@ -437,7 +437,7 @@ public sealed class UndoHistory
 	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> UndoAsync(CancellationToken cancellationToken = default) =>
-		Tracker.RunAsync(history: this, redo: false, hereOnly: false, cancellationToken);
+		Tracker.RunAsync(history: this, redo: false, hereOnly: false, author: null, cancellationToken);
 
 	/// <summary>Does the newest undone entry again.</summary>
 	/// <param name="cancellationToken">A token that can cancel the redo.</param>
@@ -452,7 +452,56 @@ public sealed class UndoHistory
 	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default) =>
-		Tracker.RunAsync(history: this, redo: true, hereOnly: false, cancellationToken);
+		Tracker.RunAsync(history: this, redo: true, hereOnly: false, author: null, cancellationToken);
+
+	/// <summary>
+	/// Reverts the newest entry, as <see cref="UndoAsync"/> does, only when one author made it, so a host can let an
+	/// actor undo its own steps and never a step of another.
+	/// </summary>
+	/// <param name="author">
+	/// The author that the newest entry must have, as <see cref="IUndoEntry.Author"/> describes, compared as an ordinal
+	/// string.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the undo.</param>
+	/// <returns>
+	/// What the call did: <see cref="UndoOutcome.NotByAuthor"/> when the newest entry has another author or none,
+	/// otherwise what <see cref="UndoAsync"/> returns. It never throws for a token that was canceled.
+	/// </returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="author"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// The author is checked under the lock that every record takes, and the run then holds the history, so a step
+	/// that another flow records at the same time either lands first and is refused, or waits until the undo ended.
+	/// A host undoes the steps of one actor by calling it until the outcome is no longer
+	/// <see cref="UndoOutcome.Applied"/>.
+	/// </remarks>
+	public ValueTask<UndoResult> UndoIfAuthorAsync(string author, CancellationToken cancellationToken = default)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(author);
+		return Tracker.RunAsync(history: this, redo: false, hereOnly: false, author, cancellationToken);
+	}
+
+	/// <summary>
+	/// Does the newest undone entry again, as <see cref="RedoAsync"/> does, only when one author made it.
+	/// </summary>
+	/// <param name="author">
+	/// The author that the newest redo entry must have, as <see cref="IUndoEntry.Author"/> describes, compared as an
+	/// ordinal string.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the redo.</param>
+	/// <returns>
+	/// What the call did: <see cref="UndoOutcome.NotByAuthor"/> when the newest redo entry has another author or none,
+	/// otherwise what <see cref="RedoAsync"/> returns. It never throws for a token that was canceled.
+	/// </returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="author"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
+	public ValueTask<UndoResult> RedoIfAuthorAsync(string author, CancellationToken cancellationToken = default)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(author);
+		return Tracker.RunAsync(history: this, redo: true, hereOnly: false, author, cancellationToken);
+	}
 
 	/// <summary>
 	/// Undoes the part of the newest entry that belongs to this history and leaves the rest to the other histories.
@@ -472,7 +521,7 @@ public sealed class UndoHistory
 	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default) =>
-		Tracker.RunAsync(history: this, redo: false, hereOnly: true, cancellationToken);
+		Tracker.RunAsync(history: this, redo: false, hereOnly: true, author: null, cancellationToken);
 
 	/// <summary>
 	/// Drops the newest entry from every history it spans without running it, and records a described barrier
@@ -510,8 +559,9 @@ public sealed class UndoHistory
 	/// <paramref name="author"/> is <see langword="null"/>, empty or whitespace-only.
 	/// </exception>
 	/// <remarks>
-	/// The count is read at one moment. A record from another flow can land between the count and an undo, so the count
-	/// holds for a run of undos only while the host lets nothing else record into the history.
+	/// The count is read at one moment, and a record from another flow can land between the count and an undo, so a
+	/// host that must never undo a step of another author undoes with <see cref="UndoIfAuthorAsync"/>, which checks
+	/// each step as it runs.
 	/// </remarks>
 	public int CountNewestUndoStepsBy(string author)
 	{

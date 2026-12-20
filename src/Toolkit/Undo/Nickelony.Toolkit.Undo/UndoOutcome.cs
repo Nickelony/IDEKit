@@ -34,4 +34,13 @@ public enum UndoOutcome
 
 	/// <summary>The token was canceled before any change.</summary>
 	Canceled = 5,
+
+	/// <summary>
+	/// The entry did not run, because a call that names an author found an entry of another author or of none,
+	/// such as <see cref="UndoHistory.UndoIfAuthorAsync"/>.
+	/// </summary>
+	/// <remarks>
+	/// The entry stays, and the history changes nothing.
+	/// </remarks>
+	NotByAuthor = 6,
 }

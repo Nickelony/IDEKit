@@ -13,6 +13,7 @@ public sealed class EnumValueStabilityTests
 	[DataRow(UndoOutcome.Refused, 3)]
 	[DataRow(UndoOutcome.Failed, 4)]
 	[DataRow(UndoOutcome.Canceled, 5)]
+	[DataRow(UndoOutcome.NotByAuthor, 6)]
 	public void UndoOutcome_Member_KeepsItsValue(UndoOutcome member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]

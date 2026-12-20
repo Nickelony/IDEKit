@@ -272,6 +272,33 @@ public sealed class UndoCommandSetTests
 	}
 
 	[TestMethod]
+	public async Task AnUndoThatTheOptionsLimitToOneAuthor_AnswersNotByAuthorForTheStepOfAnother()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		using (tracker.BeginGroup("Paint", "user"))
+			history.Record(Entry("paint", log));
+
+		using var undoCommands = new UndoCommandSet(
+			tracker,
+			new UndoCommandOptions { UndoAsync = (target, cancellationToken) => target.UndoIfAuthorAsync("assistant", cancellationToken) }
+		);
+
+		CommandRunner runner = CreateRunner(undoCommands);
+		tracker.ActiveHistory = history;
+
+		CommandRunResult undone = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+		UndoCommandResult? answer = undone.Value?.Deserialize<UndoCommandResult>(s_json);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, undone.Outcome, undone.Message);
+		Assert.AreEqual(UndoOutcome.NotByAuthor, answer?.Outcome);
+		Assert.AreEqual("user", answer?.Author);
+		Assert.IsEmpty(log);
+	}
+
+	[TestMethod]
 	public void TheGroupOfACommand_IsNamedByItsTitleWithoutATrailingEllipsis()
 	{
 		UndoTracker tracker = new();
