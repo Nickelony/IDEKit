@@ -80,6 +80,29 @@ step, and only the outermost call names it.
 - **A group that touches several histories** is one entry on the lists of all of them.
 - **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own.
 
+### Taking a group back
+
+`UndoGroup.RevertAsync` undoes what the group collected, newest first, and closes it without adding a step, so an
+action that must apply whole or not at all takes back its first changes when a later one fails. The lists of the
+histories do not change, so the user keeps the redo list that a commit and an undo would have cleared.
+
+```csharp
+UndoGroup group = tracker.BeginGroup("Raise floors");
+
+if (!TryRaiseEveryFloor())
+    await group.RevertAsync(); // Applied: nothing of the action is left
+else
+    group.Dispose();
+```
+
+- **The group is closed once the call returns,** whatever the outcome, so a later disposal does nothing.
+- **A refusal keeps the step.** A check that answers blocked or obsolete, a token canceled before any entry ran, and a
+  call from inside a run that holds a history of the group run no entry, and the group commits as its disposal would.
+- **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier on every history
+  they touch, as a failed undo does.
+- **Only the outermost handle reverts.** A nested handle (`UndoGroup.IsNested`) throws, because an outer call owns the
+  step.
+
 The ambient value is the open group, which the tracker keeps in an `AsyncLocal` and `UndoHistory.Record` reads when it is
 given no group. It reaches the awaits and the pool threads of the flow, and it misses work that was queued
 before the group opened, code that suppressed the flow of the execution context, and input that a nested
@@ -307,6 +330,10 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 - **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the history, such as one
   that first has the views of a document publish what they hold back. They are called on the thread that runs the
   handlers of the runner, before the first await of the command.
+- **A batch is one step.** `BeginBatch` is the `BeginBatchUndo` of the runner: the runs of a batch join its group, the
+  runner disposes it to keep the batch and reverts it to take the batch back, and it returns `null` inside a group that is
+  open already, so the runner refuses the batch. An undo or a redo command opts out of the group of its run, so a batch
+  that holds one ends before it runs. The [commands guide](CommandsGuide.md#batches-and-previews) owns the batch.
 - **A command can return its inverse.** `UndoableCommandFactory.Create` takes a handler that answers an `UndoableAnswer` with
   the result and the entry that takes the change back, records the entry in the group of the run, and answers the caller
   with the result alone.

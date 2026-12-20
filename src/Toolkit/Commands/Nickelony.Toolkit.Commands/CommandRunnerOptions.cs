@@ -2,7 +2,8 @@ namespace Nickelony.Toolkit.Commands;
 
 /// <summary>
 /// Configures how a <see cref="CommandRunner"/> reaches the host: the thread that runs handlers, the undo group
-/// of a run, the <see cref="OperationTracker"/> that shows a run as an operation, and the report of a subscriber's fault.
+/// of a run and of a batch, the <see cref="OperationTracker"/> that shows a run as an operation, and the report of a
+/// subscriber's fault.
 /// </summary>
 public sealed record CommandRunnerOptions
 {
@@ -26,6 +27,27 @@ public sealed record CommandRunnerOptions
 	/// owns the order and what the step covers.
 	/// </remarks>
 	public Func<CommandDescriptor, IDisposable?>? BeginUndoGroup { get; init; }
+
+	/// <summary>
+	/// Opens the undo step of a batch, named by the title the function receives, or <see langword="null"/> when the host
+	/// keeps no undo history that can take a batch back.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A runner without the function refuses every batch as <see cref="CommandRunOutcome.Unavailable"/> before any run,
+	/// and a function that returns <see langword="null"/> refuses that batch the same way, such as when the batch would
+	/// run inside an undo step that an outer call keeps. A function that throws ends the batch as
+	/// <see cref="CommandRunOutcome.Failed"/> before any run.
+	/// </para>
+	/// <para>
+	/// The runner calls the function on the thread of <see cref="Dispatcher"/>, and makes every run of the batch in the
+	/// execution context in which it returned, so the runs join the step. A run of an action whose
+	/// <see cref="BeginUndoGroup"/> returns <see langword="null"/> ends as <see cref="CommandRunOutcome.Unavailable"/>
+	/// inside a batch, because its changes would stay out of the step and a revert would miss them.
+	/// <see cref="ICommandUndoHandle"/> states what the runner calls on the handle.
+	/// </para>
+	/// </remarks>
+	public Func<string, ICommandUndoHandle?>? BeginBatchUndo { get; init; }
 
 	/// <summary>
 	/// The tracker that shows each run as an operation with a cancel request, or <see langword="null"/> to track none.
@@ -53,7 +75,7 @@ public sealed record CommandRunnerOptions
 	public Action<Exception>? ReportFault { get; init; }
 
 	/// <summary>
-	/// The options with every member at its default: no dispatcher, no undo history and no fault report.
+	/// The options with every member at its default: no dispatcher, no undo history, so no batch, and no fault report.
 	/// </summary>
 	public static CommandRunnerOptions Default { get; } = new();
 }

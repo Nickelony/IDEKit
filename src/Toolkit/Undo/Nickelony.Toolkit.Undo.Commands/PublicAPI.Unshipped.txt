@@ -62,3 +62,5 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandResult.<Clone>$() -> Nickelony.Toolki
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Deconstruct(out Nickelony.Toolkit.Undo.UndoOutcome Outcome, out string? Description, out string? Message) -> void
 static Nickelony.Toolkit.Undo.Commands.UndoCommandSet.UndoCommandId.get -> string!
 static Nickelony.Toolkit.Undo.Commands.UndoCommandSet.RedoCommandId.get -> string!
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginBatch(string! title) -> Nickelony.Toolkit.Commands.ICommandUndoHandle?
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginBatch(string! title, string! author) -> Nickelony.Toolkit.Commands.ICommandUndoHandle?

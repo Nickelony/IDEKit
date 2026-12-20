@@ -1,0 +1,303 @@
+namespace Nickelony.Toolkit.Commands;
+
+/// <summary>
+/// Runs one batch: it checks every request, opens the undo step of the host, makes the runs in order, and keeps the step
+/// or takes it back.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The step opens on the thread that runs handlers, and the runner captures the execution context right there, so the
+/// step is ambient for every run of the batch whatever thread the batch resumes on and whether or not the dispatcher
+/// carries the context of its caller.
+/// </para>
+/// <para>
+/// Each run starts inside a visit of the dispatcher, so the runner of the command finds itself on the dispatcher thread
+/// and starts the handler in that visit, inside the captured context.
+/// </para>
+/// </remarks>
+/// <param name="catalog">The commands the requests name.</param>
+/// <param name="options">The dispatcher and the undo step of the host.</param>
+/// <param name="runAsync">Makes one run of the batch as the runner makes any run, with the events of a run.</param>
+internal sealed class CommandBatchRunner(
+	ICommandCatalog catalog,
+	CommandRunnerOptions options,
+	Func<CommandRunRequest, Task<CommandRunResult>> runAsync
+)
+{
+	internal async Task<CommandBatchResult> RunAsync(CommandBatchRequest request, CancellationToken cancellationToken)
+	{
+		if (cancellationToken.IsCancellationRequested)
+			return Refuse(CommandRunOutcome.Canceled, "The batch was canceled before it started, so no command ran.");
+
+		if (options.BeginBatchUndo is not { } beginBatchUndo)
+		{
+			return Refuse(
+				CommandRunOutcome.Unavailable,
+				"The application keeps no undo history that can take a batch back, so it runs no batch. Run the commands one at a time."
+			);
+		}
+
+		IReadOnlyList<CommandRunRequest> runs = request.Runs;
+		CommandDescriptor[] descriptors = new CommandDescriptor[runs.Count];
+
+		// Every request is checked before any runs, so a fault in the last one costs no revert.
+		for (int index = 0; index < runs.Count; index++)
+		{
+			CommandRunRequest run = runs[index];
+
+			if (!catalog.TryGetDescriptor(run.CommandId, out CommandDescriptor? descriptor))
+				return RefuseRun(CommandRunOutcome.NotFound, index, runs.Count, run.CommandId, $"No command has the id '{run.CommandId}'.");
+
+			if (!descriptor.TryBindArguments(run.Arguments, out _, out string? invalid))
+				return RefuseRun(CommandRunOutcome.InvalidArguments, index, runs.Count, run.CommandId, invalid);
+
+			descriptors[index] = descriptor;
+		}
+
+		ICommandUndoHandle? step;
+		ExecutionContext? context;
+
+		try
+		{
+			(step, context) = await InvokeOnHandlerThreadAsync(
+					context: null,
+					() => (beginBatchUndo(request.Title ?? DescribeStep(descriptors)), ExecutionContext.Capture())
+				)
+				.ConfigureAwait(false);
+		}
+		catch (Exception exception)
+		{
+			return new CommandBatchResult(
+				CommandRunOutcome.Failed,
+				runs: [],
+				failedRunIndex: null,
+				reverted: false,
+				$"The undo step of the batch could not open, so no command ran: {exception.Message}",
+				exception
+			);
+		}
+
+		if (step is null)
+		{
+			return Refuse(
+				CommandRunOutcome.Unavailable,
+				"The undo step of the batch could not open here, such as inside another undo step, so no command ran."
+			);
+		}
+
+		List<CommandRunResult> results = [];
+		int? failedIndex = null;
+
+		for (int index = 0; index < runs.Count; index++)
+		{
+			CommandRunResult result = await RunOneAsync(runs[index], context).ConfigureAwait(false);
+			results.Add(result);
+
+			if (result.Outcome != CommandRunOutcome.Completed)
+			{
+				failedIndex = index;
+				break;
+			}
+		}
+
+		if (failedIndex is null && !request.Preview)
+			return await KeepAsync(step, results).ConfigureAwait(false);
+
+		return await RevertAsync(step, context).ConfigureAwait(false) is { } fault
+			? DescribeRevertFailure(runs, results, failedIndex, fault)
+			: DescribeReverted(runs, results, failedIndex);
+	}
+
+	// A step that cannot be read whole names its first command and counts the rest, as the Edit menu has one line for it.
+	private static string DescribeStep(CommandDescriptor[] descriptors)
+	{
+		string[] names = [.. descriptors.Select(DescribeCommand).Distinct(StringComparer.Ordinal)];
+		return names.Length == 1 ? names[0] : $"{names[0]} and {names.Length - 1} more";
+	}
+
+	// A command that asks for more input ends its title in an ellipsis, which names no part of what the step did.
+	private static string DescribeCommand(CommandDescriptor descriptor)
+	{
+		string title = descriptor.Title ?? descriptor.Id;
+		string trimmed = title.TrimEnd('.', '…', ' ');
+
+		return trimmed.Length > 0 ? trimmed : title;
+	}
+
+	private static CommandBatchResult Refuse(CommandRunOutcome outcome, string message) =>
+		new(outcome, runs: [], failedRunIndex: null, reverted: false, message, exception: null);
+
+	private static CommandBatchResult RefuseRun(CommandRunOutcome outcome, int index, int count, string commandId, string? reason) =>
+		new(
+			outcome,
+			runs: [],
+			failedRunIndex: index,
+			reverted: false,
+			$"{DescribeRun(index, count, commandId)} cannot run, so no command ran: {reason}",
+			exception: null
+		);
+
+	private static string DescribeRun(int index, int count, string commandId) => $"Command {index + 1} of {count}, '{commandId}',";
+
+	private static CommandBatchResult DescribeReverted(IReadOnlyList<CommandRunRequest> runs, List<CommandRunResult> results, int? failedIndex)
+	{
+		if (failedIndex is not { } index)
+		{
+			return new CommandBatchResult(
+				CommandRunOutcome.Completed,
+				results,
+				failedRunIndex: null,
+				reverted: true,
+				"The preview ran every command and took the changes back, so nothing changed.",
+				exception: null
+			);
+		}
+
+		CommandRunResult failed = results[index];
+		string after = index == 0 ? "Nothing changed." : "The batch took back the commands before it, so nothing changed.";
+
+		return new CommandBatchResult(failed.Outcome, results, index, reverted: true, $"{DescribeEnd(runs, failed, index)} {after}", failed.Exception);
+	}
+
+	private static CommandBatchResult DescribeRevertFailure(
+		IReadOnlyList<CommandRunRequest> runs,
+		List<CommandRunResult> results,
+		int? failedIndex,
+		Exception fault
+	)
+	{
+		if (failedIndex is not { } index)
+		{
+			return new CommandBatchResult(
+				CommandRunOutcome.Failed,
+				results,
+				failedRunIndex: null,
+				reverted: false,
+				$"The preview ran every command, but taking the changes back failed, so they may remain: {fault.Message}",
+				fault
+			);
+		}
+
+		CommandRunResult failed = results[index];
+
+		return new CommandBatchResult(
+			CommandRunOutcome.Failed,
+			results,
+			index,
+			reverted: false,
+			$"{DescribeEnd(runs, failed, index)} Taking back the commands before it failed, so their changes may remain: {fault.Message}",
+			failed.Exception is { } earlier ? new AggregateException(earlier, fault) : fault
+		);
+	}
+
+	private static string DescribeEnd(IReadOnlyList<CommandRunRequest> runs, CommandRunResult failed, int index) =>
+		$"{DescribeRun(index, runs.Count, runs[index].CommandId)} ended as {failed.Outcome}: {failed.Message ?? "no reason was given."}";
+
+	private async Task<CommandBatchResult> KeepAsync(ICommandUndoHandle step, List<CommandRunResult> results)
+	{
+		try
+		{
+			await InvokeOnHandlerThreadAsync(step.Dispose).ConfigureAwait(false);
+		}
+		catch (Exception exception)
+		{
+			return new CommandBatchResult(
+				CommandRunOutcome.Failed,
+				results,
+				failedRunIndex: null,
+				reverted: false,
+				$"Every command ran, but the undo step of the batch could not close, so it cannot be trusted: {exception.Message}",
+				exception
+			);
+		}
+
+		return new CommandBatchResult(CommandRunOutcome.Completed, results, failedRunIndex: null, reverted: false, message: null, exception: null);
+	}
+
+	// The step is disposed whatever the revert did, and a disposal after a revert keeps nothing, as ICommandUndoHandle states.
+	private async Task<Exception?> RevertAsync(ICommandUndoHandle step, ExecutionContext? context)
+	{
+		Exception? fault = null;
+
+		try
+		{
+			Task revert = await InvokeOnHandlerThreadAsync(context, () => step.RevertAsync(CancellationToken.None).AsTask()).ConfigureAwait(false);
+			await revert.ConfigureAwait(false);
+		}
+		catch (Exception exception)
+		{
+			fault = exception;
+		}
+
+		try
+		{
+			await InvokeOnHandlerThreadAsync(step.Dispose).ConfigureAwait(false);
+		}
+		catch (Exception exception)
+		{
+			fault = fault is null ? exception : new AggregateException(fault, exception);
+		}
+
+		return fault;
+	}
+
+	// A dispatcher that refuses the visit starts no handler, as for a run of its own.
+	private async Task<CommandRunResult> RunOneAsync(CommandRunRequest run, ExecutionContext? context)
+	{
+		try
+		{
+			Task<CommandRunResult> started = await InvokeOnHandlerThreadAsync(context, () => runAsync(run)).ConfigureAwait(false);
+			return await started.ConfigureAwait(false);
+		}
+		catch (Exception exception)
+		{
+			return new CommandRunResult(
+				CommandRunOutcome.Unavailable,
+				message: $"The dispatcher refused the work, so the command did not start: {exception.Message}"
+			);
+		}
+	}
+
+	private Task InvokeOnHandlerThreadAsync(Action callback)
+	{
+		if (options.Dispatcher is { } dispatcher)
+			return dispatcher.InvokeAsync(callback);
+
+		try
+		{
+			callback();
+			return Task.CompletedTask;
+		}
+		catch (Exception exception)
+		{
+			return Task.FromException(exception);
+		}
+	}
+
+	private Task<TResult> InvokeOnHandlerThreadAsync<TResult>(ExecutionContext? context, Func<TResult> callback)
+	{
+		TResult Run() => context is null ? callback() : RunInContext(context, callback);
+
+		if (options.Dispatcher is { } dispatcher)
+			return dispatcher.InvokeAsync(Run);
+
+		try
+		{
+			return Task.FromResult(Run());
+		}
+		catch (Exception exception)
+		{
+			return Task.FromException<TResult>(exception);
+		}
+	}
+
+	// The value reaches the caller through a one-element array, because the callback of ExecutionContext.Run returns nothing.
+	private static TResult RunInContext<TResult>(ExecutionContext context, Func<TResult> callback)
+	{
+		TResult[] result = new TResult[1];
+
+		ExecutionContext.Run(context, _ => result[0] = callback(), state: null);
+
+		return result[0];
+	}
+}

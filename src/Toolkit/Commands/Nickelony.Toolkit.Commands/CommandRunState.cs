@@ -9,12 +9,14 @@ namespace Nickelony.Toolkit.Commands;
 /// step ends where it began. A handler that completes inside <see cref="Start"/> needs no second visit. The run hands
 /// its result to <c>onFinished</c> once, in the same visit that closes the undo step, so the subscribers of the runner
 /// hear it on that thread too. A request without arguments asks the availability check of the descriptor in that visit,
-/// before the undo step opens.
+/// before the undo step opens. A run of a batch whose command opts out of the undo step ends as unavailable before its
+/// handler starts.
 /// </remarks>
 internal sealed class CommandRunState(
 	CommandDescriptor descriptor,
 	object? arguments,
 	bool sendsArguments,
+	bool isInBatch,
 	CommandRunnerOptions options,
 	IProgress<CommandProgress>? progress,
 	Action<CommandRunResult> onFinished,
@@ -52,14 +54,37 @@ internal sealed class CommandRunState(
 			return;
 		}
 
+		bool optsOut;
+
 		try
 		{
 			if (descriptor.Kind != CommandKind.Query && options.BeginUndoGroup is { } beginUndoGroup)
+			{
 				_scope = beginUndoGroup(descriptor);
+				optsOut = _scope is null;
+			}
+			else
+			{
+				optsOut = false;
+			}
 		}
 		catch (Exception exception)
 		{
 			Publish(Failed($"The undo step could not start: {exception.Message}", exception));
+			return;
+		}
+
+		// A command that opts out of the undo step, such as an undo itself, changes what the step of the batch does not hold, so a revert would
+		// miss it.
+		if (isInBatch && optsOut)
+		{
+			Publish(
+				new CommandRunResult(
+					CommandRunOutcome.Unavailable,
+					message: $"'{descriptor.Title ?? descriptor.Id}' keeps no undo step, so a batch cannot take it back. Run it on its own."
+				)
+			);
+
 			return;
 		}
 

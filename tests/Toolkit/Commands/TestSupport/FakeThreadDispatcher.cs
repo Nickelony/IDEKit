@@ -35,6 +35,16 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 	public bool RefusesWork { get; set; }
 
 	/// <summary>
+	/// Whether a marshaled call runs in the execution context of its caller, as a WPF dispatcher runs it, so a value
+	/// that an <see cref="AsyncLocal{T}"/> holds reaches the call and a value the call sets stays inside it.
+	/// </summary>
+	/// <remarks>
+	/// Without it, a call runs in the context of the dispatcher thread, and a value it sets stays on that thread for
+	/// the calls after it.
+	/// </remarks>
+	public bool RunsInCallerContext { get; init; }
+
+	/// <summary>
 	/// The number of calls that were queued to the dispatcher thread, which excludes the calls that ran inline on it.
 	/// </summary>
 	public int MarshaledCalls => Volatile.Read(ref _marshaledCalls);
@@ -127,6 +137,8 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 
 		Interlocked.Increment(ref _marshaledCalls);
 
+		ExecutionContext? context = RunsInCallerContext ? ExecutionContext.Capture() : null;
+
 		const int Pending = 0;
 		const int Started = 1;
 		const int Canceled = 2;
@@ -156,7 +168,11 @@ internal sealed class FakeThreadDispatcher : IUiDispatcher, IDisposable
 					}
 					else if (Interlocked.CompareExchange(ref state, Started, Pending) == Pending)
 					{
-						callback();
+						if (context is null)
+							callback();
+						else
+							ExecutionContext.Run(context, _ => callback(), state: null);
+
 						completion.TrySetResult();
 					}
 				}

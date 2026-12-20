@@ -447,6 +447,42 @@ await first;
 - A run that is canceled, fails or never starts releases the claim. The setting limits the runs of one runner and not those of
   another.
 
+### Batches and previews
+
+`CommandRunner.RunBatchAsync` runs a list of requests in order as one undo step that is kept whole or not at all. The
+first run that does not complete ends the batch, the runner takes back the runs before it, and the result names the
+run that failed. A preview runs every request and then takes the batch back, so the caller reads what each run answered,
+and no command needs a dry run of its own.
+
+```csharp
+var batchRunner = new CommandRunner(
+    catalog,
+    new CommandRunnerOptions { BeginUndoGroup = undoCommands.BeginGroup, BeginBatchUndo = undoCommands.BeginBatch }
+);
+
+CommandBatchResult preview = await batchRunner.RunBatchAsync(
+    new CommandBatchRequest([CommandRunRequest.Create("rooms.rotate", new RotateRoomsArguments(1, [7])), new CommandRunRequest("rooms.list")])
+    {
+        Preview = true,
+    }
+);
+
+Console.WriteLine($"{preview.Outcome} {preview.Reverted} {preview.Runs[1].Value}"); // Completed True {"rooms":[...]}
+```
+
+- **The host supplies the step.** `CommandRunnerOptions.BeginBatchUndo` opens an `ICommandUndoHandle` named by the title of
+  the batch, which the runner disposes to keep the batch and reverts to take it back. A runner without it refuses every
+  batch as `Unavailable`, and `SupportsBatches` tells a surface so. `UndoCommandSet.BeginBatch` of
+  [`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) is the function for an undo tracker.
+- **Nothing runs when a request is wrong.** Every request must name a command whose arguments bind before the first run starts.
+- **Each run is a run.** It raises `CommandRunStarted` and `CommandRunCompleted`, with `CommandRunCompletedEventArgs.Batch`
+  set. A completed run of a batch is not final: the `CommandBatchResult` says whether the batch was kept or taken back.
+- **A run must join the step.** An action whose `BeginUndoGroup` returns `null`, such as an undo, ends as `Unavailable`
+  inside a batch, because its change would stay out of the step.
+- **A query reads the state the runs before it left,** and has nothing to take back.
+- **A preview undoes only the step.** A change outside the undo history, such as a saved file, stays, so a command with
+  such an effect does not belong in a preview.
+
 ## Arguments and the schema
 
 The arguments arrive as JSON and bind to the record with one set of rules, which the schema describes:
@@ -628,7 +664,7 @@ the same type, and attachments with the same name and media type, but not the sa
   no keyboard, and a host may run commands of its own. The
   [hosting key bindings guide](KeyBindingsHostingGuide.md#connecting-to-the-commands) shows the one line that
   connects them.
-- The package ships no agent bridge, no script runner and no undo history. The dispatcher and the undo group function
+- The package ships no agent bridge, no script runner and no undo history. The dispatcher and the undo functions
   of `CommandRunnerOptions` are the seams where the host supplies the thread and the history.
 - The package ships no command palette. `Nickelony.Toolkit.QuickPick.Commands` lists a catalog in a quick pick, and the
   [quick pick palette guide](QuickPickPaletteGuide.md#the-command-palette) describes it.
