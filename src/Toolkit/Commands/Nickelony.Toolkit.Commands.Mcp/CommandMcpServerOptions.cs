@@ -89,7 +89,8 @@ public sealed record CommandMcpServerOptions
 	/// <item>
 	/// <description>
 	/// The bridge asks before <c>run_command</c> or <c>query_command</c> starts a command,
-	/// and never for <c>list_commands</c> or <c>describe_command</c>.
+	/// and never for <c>list_commands</c> or <c>describe_command</c>. <c>run_batch</c> asks about each command of the
+	/// batch with the same arguments once, before the first runs, and sets <see cref="CommandMcpApprovalRequest.Batch"/>.
 	/// </description>
 	/// </item>
 	/// <item>

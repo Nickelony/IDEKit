@@ -139,6 +139,10 @@ internal sealed class CommandMcpApprovalGate
 	/// <param name="cancellationToken">
 	/// A token that ends the wait of this call, and the question when no other call waits for it.
 	/// </param>
+	/// <param name="batch">
+	/// The batch that holds the command, which the question carries so the host can show it, or <see langword="null"/>
+	/// for a run of its own.
+	/// </param>
 	/// <returns>How the question ended.</returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	internal async Task<CommandMcpApprovalOutcome> RequestAsync(
@@ -146,7 +150,8 @@ internal sealed class CommandMcpApprovalGate
 		JsonElement? arguments,
 		string clientName,
 		IProgress<CommandProgress>? progress,
-		CancellationToken cancellationToken
+		CancellationToken cancellationToken,
+		CommandBatchRequest? batch = null
 	)
 	{
 		string argumentsKey = GetArgumentsKey(arguments);
@@ -158,6 +163,7 @@ internal sealed class CommandMcpApprovalGate
 					arguments,
 					clientName,
 					progress,
+					batch,
 					cancellationToken
 				)
 				.ConfigureAwait(false);
@@ -180,6 +186,7 @@ internal sealed class CommandMcpApprovalGate
 		JsonElement? arguments,
 		string clientName,
 		IProgress<CommandProgress>? progress,
+		CommandBatchRequest? batch,
 		CancellationToken cancellationToken
 	)
 	{
@@ -212,6 +219,7 @@ internal sealed class CommandMcpApprovalGate
 					Command = command,
 					Arguments = arguments?.Clone(),
 					ClientName = clientName,
+					Batch = batch,
 				}
 			);
 		}

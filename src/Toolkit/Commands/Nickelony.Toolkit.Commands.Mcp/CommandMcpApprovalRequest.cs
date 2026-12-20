@@ -25,4 +25,15 @@ public sealed record CommandMcpApprovalRequest
 	/// of who is asking.
 	/// </remarks>
 	public string ClientName { get; init; } = string.Empty;
+
+	/// <summary>
+	/// The batch that holds the command, or <see langword="null"/> when the agent asked to run the command on its own.
+	/// </summary>
+	/// <remarks>
+	/// The bridge asks about each command of a batch before the first runs, so a host can show every command of
+	/// <see cref="CommandBatchRequest.Runs"/> beside the one it asks about, and say when
+	/// <see cref="CommandBatchRequest.Preview"/> means that the batch is taken back once it ran. A command that is already
+	/// allowed for the session raises no question, even inside a batch.
+	/// </remarks>
+	public CommandBatchRequest? Batch { get; init; }
 }

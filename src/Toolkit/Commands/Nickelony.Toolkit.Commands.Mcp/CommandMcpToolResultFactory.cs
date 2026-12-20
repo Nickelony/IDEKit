@@ -104,6 +104,54 @@ internal static class CommandMcpToolResultFactory
 		return new CallToolResult { Content = content };
 	}
 
+	/// <summary>Creates the result of the call that ran a batch.</summary>
+	/// <param name="result">The result of the batch.</param>
+	/// <param name="request">The batch that ran.</param>
+	/// <param name="maxTextBytes">
+	/// The most bytes that the text of the answer may hold, or <see langword="null"/> for no bound.
+	/// </param>
+	/// <remarks>
+	/// A completed batch returns one JSON object that says whether the changes were kept and holds the answer of each
+	/// run in order, under <c>runs</c>, without the attachments, because one call sends them for one run. Every other
+	/// outcome, and a batch whose changes could not be taken back, is an error that names the outcome of the run that
+	/// ended the batch, with the message of the runner, which names that run and says what became of the changes.
+	/// </remarks>
+	internal static CallToolResult CreateFromBatch(CommandBatchResult result, CommandBatchRequest request, int? maxTextBytes)
+	{
+		if (result.Outcome != CommandRunOutcome.Completed)
+		{
+			string message = result.Message ?? "The batch ended without a reason.";
+			return CreateError(result.Outcome.ToString(), $"{message}{HintAfter(result.Outcome)}");
+		}
+
+		string text = ToJson(writer =>
+		{
+			writer.WriteStartObject();
+			writer.WriteBoolean("kept", !result.Reverted);
+			writer.WriteBoolean("preview", request.Preview);
+			writer.WriteStartArray("runs");
+
+			for (int index = 0; index < result.Runs.Count; index++)
+			{
+				writer.WriteStartObject();
+				writer.WriteString("id", request.Runs[index].CommandId);
+
+				if (result.Runs[index].Value is { } value)
+				{
+					writer.WritePropertyName("answer");
+					value.WriteTo(writer);
+				}
+
+				writer.WriteEndObject();
+			}
+
+			writer.WriteEndArray();
+			writer.WriteEndObject();
+		});
+
+		return TooLargeText(text, maxTextBytes) ?? CreateText(text);
+	}
+
 	/// <summary>Creates the error for a text above the bound the bridge sends.</summary>
 	/// <param name="text">The text to send.</param>
 	/// <param name="maxTextBytes">

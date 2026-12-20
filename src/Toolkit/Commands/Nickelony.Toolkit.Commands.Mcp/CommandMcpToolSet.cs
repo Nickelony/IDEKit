@@ -50,12 +50,24 @@ internal sealed class CommandMcpToolSet(
 	internal const string DescribeCommandName = "describe_command";
 	internal const string RunCommandName = "run_command";
 	internal const string QueryCommandName = "query_command";
+	internal const string RunBatchName = "run_batch";
+
+	/// <summary>The most commands one <c>run_batch</c> call takes, which the schema repeats as <c>maxItems</c>.</summary>
+	internal const int MaxBatchCommands = 100;
+
+	/// <summary>The longest title of a batch, in characters, which the schema repeats as <c>maxLength</c>.</summary>
+	internal const int MaxBatchTitleCharacters = 100;
 
 	/// <summary>The text that orients an agent before it calls a tool.</summary>
 	internal const string Instructions =
 		"This application exposes its commands through tools. Call list_commands to find a command and read what it does, describe_command to read "
 		+ "the whole description, the arguments and the answer of one or several, and run_command to run it. A command of kind query reads state and an action changes it, so run "
 		+ "a query after an action to check the result. query_command runs a command of kind query and nothing else, so prefer it to read state.";
+
+	/// <summary>The sentence that tells an agent about <c>run_batch</c>, for a server whose runner runs batches.</summary>
+	internal const string BatchInstructions =
+		"run_batch runs several commands as one change that the user undoes in one step, and keeps none of them when one fails, so prefer it for an edit "
+		+ "that takes several commands. With preview set, it runs them, answers what each returned and takes them all back, so you can check an edit before you make it.";
 
 	/// <summary>
 	/// Describes the approval policy to an agent, for a server whose host asks the user before a command runs.
@@ -94,6 +106,10 @@ internal sealed class CommandMcpToolSet(
 		{"type":"object","properties":{"id":{"type":"string","description":"The id of the command, from list_commands."},"arguments":{"type":"object","description":"The arguments of the command, matching the schema from describe_command. Omit to send none."}},"required":["id"],"additionalProperties":false}
 		""";
 
+	private const string BatchSchema = """
+		{"type":"object","properties":{"commands":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"object","properties":{"id":{"type":"string","description":"The id of the command, from list_commands."},"arguments":{"type":"object","description":"The arguments of the command, matching the schema from describe_command. Omit to send none."}},"required":["id"],"additionalProperties":false},"description":"The commands to run, in this order. A command of kind query reads the state that the commands before it left."},"preview":{"type":"boolean","description":"true to run the commands, answer what each returned and then take them all back, so nothing is kept. Omit or false to keep them."},"title":{"type":"string","maxLength":100,"description":"A short name for the change, which the user sees in the undo menu, such as: Raise the floor of three rooms. Omit to name it after the commands."}},"required":["commands"],"additionalProperties":false}
+		""";
+
 	private readonly SemaphoreSlim _actionGate = new(1, 1);
 	private readonly TimeSpan _noticeInterval = noticeInterval ?? CommandMcpApprovalGate.DefaultNoticeInterval;
 
@@ -115,10 +131,14 @@ internal sealed class CommandMcpToolSet(
 	/// </summary>
 	internal CommandMcpRefusalTracker RefusalHold { get; } = new(options.RefusalCooldown, TimeProvider.System);
 
+	/// <summary>Whether the bridge offers <c>run_batch</c>, which it does when the runner runs batches.</summary>
+	internal bool OffersBatches => runner.SupportsBatches;
+
 	/// <summary>Creates the definitions of the tools, which are the whole contract an agent reads.</summary>
-	private static IList<Tool> CreateTools()
+	/// <param name="offersBatches">Whether the list holds <c>run_batch</c>.</param>
+	private static List<Tool> CreateTools(bool offersBatches)
 	{
-		return
+		List<Tool> tools =
 		[
 			Define(
 				name: ListCommandsName,
@@ -160,6 +180,25 @@ internal sealed class CommandMcpToolSet(
 				readOnly: true
 			),
 		];
+
+		if (offersBatches)
+		{
+			tools.Add(
+				Define(
+					name: RunBatchName,
+
+					description: "Runs several commands in order as one change that the user undoes in one step, all or nothing: when one does not complete, "
+						+ "the commands before it are taken back and the error names the one that failed, starting with its outcome. With preview true, it runs them all, "
+						+ "returns what each answered and takes them back, so nothing is kept; an effect outside the undo history, such as a saved file, is not taken back. "
+						+ "Every command is checked before any runs, and each needs the approval it needs in run_command.",
+
+					schema: BatchSchema,
+					readOnly: false
+				)
+			);
+		}
+
+		return tools;
 	}
 
 	private static Tool Define(string name, string description, string schema, bool readOnly)
@@ -176,12 +215,16 @@ internal sealed class CommandMcpToolSet(
 	}
 
 	/// <summary>Tells whether a name is the name of a built-in tool.</summary>
-	internal static bool IsBuiltInTool(string name) => name is ListCommandsName or DescribeCommandName or RunCommandName or QueryCommandName;
+	/// <remarks>
+	/// <c>run_batch</c> counts whether or not the runner runs batches, so a host tool never takes its name.
+	/// </remarks>
+	internal static bool IsBuiltInTool(string name) =>
+		name is ListCommandsName or DescribeCommandName or RunCommandName or QueryCommandName or RunBatchName;
 
 	/// <summary>Lists the built-in tools, and then the tools that the host added.</summary>
 	internal ListToolsResult ListTools()
 	{
-		IList<Tool> tools = CreateTools();
+		List<Tool> tools = CreateTools(OffersBatches);
 
 		foreach (CommandMcpToolDescriptor extra in options.ExtraTools)
 		{
@@ -233,6 +276,8 @@ internal sealed class CommandMcpToolSet(
 
 				QueryCommandName => await RunCommandAsync(arguments, approvals, clientName, queriesOnly: true, progress, cancellationToken)
 					.ConfigureAwait(false),
+
+				RunBatchName when OffersBatches => await RunBatchAsync(arguments, approvals, clientName, progress, cancellationToken).ConfigureAwait(false),
 
 				_ => await CallExtraToolAsync(request, arguments, approvals, clientName, progress, cancellationToken).ConfigureAwait(false),
 			};
@@ -608,7 +653,8 @@ internal sealed class CommandMcpToolSet(
 
 		try
 		{
-			await WaitForTurnAsync(descriptor.Id, progress, cancellationToken).ConfigureAwait(false);
+			await WaitForTurnAsync($"Waiting for another action to finish before '{descriptor.Id}' can run.", progress, cancellationToken)
+				.ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
@@ -634,9 +680,219 @@ internal sealed class CommandMcpToolSet(
 		}
 	}
 
+	// Every command is found, allowed by the policy and approved before the first runs, so a batch that the agent may not run changes nothing. The
+	// batch then takes the turn of the actions once, because its runs are one step that no other action may split.
+	private async ValueTask<CallToolResult> RunBatchAsync(
+		IDictionary<string, JsonElement> arguments,
+		CommandMcpApprovalGate approvals,
+		string clientName,
+		IProgress<CommandProgress>? progress,
+		CancellationToken cancellationToken
+	)
+	{
+		if (!TryReadBatch(arguments, out List<(string Id, JsonElement? Arguments)>? entries, out bool preview, out string? title, out string? problem))
+			return CommandMcpToolResultFactory.CreateError(nameof(CommandRunOutcome.InvalidArguments), problem);
+
+		var descriptors = new CommandDescriptor[entries.Count];
+
+		for (int index = 0; index < entries.Count; index++)
+		{
+			string position = DescribeEntry(index, entries.Count);
+
+			if (!TryFind(entries[index].Id, out CommandDescriptor? descriptor))
+			{
+				return CommandMcpToolResultFactory.CreateError(
+					nameof(CommandRunOutcome.NotFound),
+					$"{position}: no command has the id '{entries[index].Id}'. Use list_commands to find an id. No command ran."
+				);
+			}
+
+			if (RefusalReason(descriptor) is { } reason)
+			{
+				logger.LogWarning("An agent asked for the command '{CommandId}', which the agent bridge refuses: {Reason}", descriptor.Id, reason);
+
+				return CommandMcpToolResultFactory.CreateError(
+					CommandMcpToolResultFactory.Refused,
+					$"{position}: the command '{descriptor.Id}' {reason} No command ran."
+				);
+			}
+
+			descriptors[index] = descriptor;
+		}
+
+		var batch = new CommandBatchRequest([.. entries.Select((entry, index) => new CommandRunRequest(descriptors[index].Id, entry.Arguments))])
+		{
+			Title = title,
+			Preview = preview,
+		};
+
+		if (approvals.IsEnabled && await AskForBatchAsync(batch, descriptors, approvals, clientName, progress, cancellationToken).ConfigureAwait(false) is { } refusal)
+			return refusal;
+
+		try
+		{
+			await WaitForTurnAsync("Waiting for another action to finish before the batch can run.", progress, cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			return CommandMcpToolResultFactory.CreateError(
+				nameof(CommandRunOutcome.Canceled),
+				"The call was canceled while it waited for the action before it. No command ran."
+			);
+		}
+
+		CommandBatchResult result;
+
+		try
+		{
+			result = progress is null
+				? await runner.RunBatchAsync(batch, cancellationToken).ConfigureAwait(false)
+				: await runner.RunBatchAsync(batch, progress, cancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			_actionGate.Release();
+		}
+
+		return CommandMcpToolResultFactory.CreateFromBatch(result, batch, options.MaxTextBytes);
+	}
+
+	// Each command is asked about as a run_command call would ask, with the batch beside it so the host can show the whole change. One answer covers
+	// the same command with the same arguments, so a batch that repeats a call asks once.
+	private async ValueTask<CallToolResult?> AskForBatchAsync(
+		CommandBatchRequest batch,
+		CommandDescriptor[] descriptors,
+		CommandMcpApprovalGate approvals,
+		string clientName,
+		IProgress<CommandProgress>? progress,
+		CancellationToken cancellationToken
+	)
+	{
+		HashSet<(string, string)> asked = [];
+
+		for (int index = 0; index < descriptors.Length; index++)
+		{
+			JsonElement? commandArguments = batch.Runs[index].Arguments;
+
+			if (!asked.Add((descriptors[index].Id, CommandMcpApprovalGate.GetArgumentsKey(commandArguments))))
+				continue;
+
+			CallToolResult? refusal = await AskAsync(descriptors[index], commandArguments, approvals, clientName, progress, cancellationToken, batch: batch)
+				.ConfigureAwait(false);
+
+			if (refusal is not null)
+			{
+				string text = ToToolResult(refusal).Text;
+				return new CallToolResult { IsError = true, Content = [new TextContentBlock { Text = $"{text} No command of the batch ran." }] };
+			}
+		}
+
+		return null;
+	}
+
+	private static string DescribeEntry(int index, int count) => $"Command {index + 1} of {count}";
+
+	// The shape the schema states, read by hand as the other tools read theirs, so a fault names the entry it is in.
+	private static bool TryReadBatch(
+		IDictionary<string, JsonElement> arguments,
+		[NotNullWhen(true)] out List<(string Id, JsonElement? Arguments)>? entries,
+		out bool preview,
+		out string? title,
+		[NotNullWhen(false)] out string? problem
+	)
+	{
+		entries = null;
+		preview = false;
+		title = null;
+
+		if (!TryGetKnownKeys(arguments, tool: RunBatchName, allowed: ["commands", "preview", "title"], out problem))
+			return false;
+
+		if (!TryGetText(arguments, name: "title", out title, out string? invalidTitle))
+		{
+			problem = invalidTitle ?? "'title' must be a string.";
+			return false;
+		}
+
+		if (!TryGetFlag(arguments, name: "preview", out preview, out problem))
+			return false;
+
+		// The title names a step that the user reads in a menu, so it is one short line, and a blank one names nothing.
+		title = string.IsNullOrWhiteSpace(title) ? null : Cell(title, MaxBatchTitleCharacters);
+
+		if (!arguments.TryGetValue("commands", out JsonElement commands) || commands.ValueKind != JsonValueKind.Array)
+		{
+			problem = "'commands' is required and must be an array of objects with 'id' and, optionally, 'arguments'.";
+			return false;
+		}
+
+		int count = commands.GetArrayLength();
+
+		if (count is 0 or > MaxBatchCommands)
+		{
+			problem = $"'commands' must hold from 1 to {MaxBatchCommands} commands, and this holds {count}.";
+			return false;
+		}
+
+		var read = new List<(string Id, JsonElement? Arguments)>(count);
+
+		foreach (JsonElement command in commands.EnumerateArray())
+		{
+			string position = DescribeEntry(read.Count, count);
+
+			if (command.ValueKind != JsonValueKind.Object)
+			{
+				problem = $"{position} must be an object with 'id' and, optionally, 'arguments'.";
+				return false;
+			}
+
+			var members = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+
+			foreach (JsonProperty member in command.EnumerateObject())
+				members[member.Name] = member.Value;
+
+			if (!TryGetKnownKeys(members, tool: RunBatchName, allowed: ["id", "arguments"], out string? invalid) || !TryGetId(members, out string id, out invalid))
+			{
+				problem = $"{position}: {invalid}";
+				return false;
+			}
+
+			JsonElement? commandArguments =
+				members.TryGetValue("arguments", out JsonElement given) && given.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
+					? given
+					: null;
+
+			read.Add((id, commandArguments));
+		}
+
+		entries = read;
+		problem = null;
+
+		return true;
+	}
+
+	private static bool TryGetFlag(IDictionary<string, JsonElement> arguments, string name, out bool flag, [NotNullWhen(false)] out string? problem)
+	{
+		flag = false;
+		problem = null;
+
+		if (!arguments.TryGetValue(name, out JsonElement value) || value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+			return true;
+
+		if (value.ValueKind is JsonValueKind.True or JsonValueKind.False)
+		{
+			flag = value.GetBoolean();
+			return true;
+		}
+
+		problem = $"'{name}' must be true or false.";
+
+		return false;
+	}
+
 	// An action can hold the turn for minutes, such as one that waits for the user to review a change, and a client that sent a progress token gives
 	// up on silence, so the call that waits says so at each interval.
-	private async Task WaitForTurnAsync(string commandId, IProgress<CommandProgress>? progress, CancellationToken cancellationToken)
+	private async Task WaitForTurnAsync(string notice, IProgress<CommandProgress>? progress, CancellationToken cancellationToken)
 	{
 		if (_actionGate.Wait(0, CancellationToken.None))
 			return;
@@ -646,7 +902,7 @@ internal sealed class CommandMcpToolSet(
 		Task notices = progress is not null
 			? CommandMcpProgressSender.RepeatAsync(
 				progress,
-				message: $"Waiting for another action to finish before '{commandId}' can run.",
+				message: notice,
 				interval: _noticeInterval,
 				cancellationToken: stopNotices.Token
 			)
@@ -674,7 +930,8 @@ internal sealed class CommandMcpToolSet(
 		string clientName,
 		IProgress<CommandProgress>? progress,
 		CancellationToken cancellationToken,
-		CommandMcpGrantTracker? grants = null
+		CommandMcpGrantTracker? grants = null,
+		CommandBatchRequest? batch = null
 	)
 	{
 		CommandMcpApprovalOutcome outcome;
@@ -682,7 +939,7 @@ internal sealed class CommandMcpToolSet(
 		try
 		{
 			outcome = await approvals
-				.RequestAsync(command: descriptor, arguments: commandArguments, clientName, progress, cancellationToken)
+				.RequestAsync(command: descriptor, arguments: commandArguments, clientName, progress, cancellationToken, batch)
 				.ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
