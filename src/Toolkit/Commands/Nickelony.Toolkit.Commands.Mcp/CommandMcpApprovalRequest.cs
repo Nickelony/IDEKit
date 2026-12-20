@@ -30,10 +30,17 @@ public sealed record CommandMcpApprovalRequest
 	/// The batch that holds the command, or <see langword="null"/> when the agent asked to run the command on its own.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// The bridge asks about each command of a batch before the first runs, so a host can show every command of
 	/// <see cref="CommandBatchRequest.Runs"/> beside the one it asks about, and say when
 	/// <see cref="CommandBatchRequest.Preview"/> means that the batch is taken back once it ran. A command that is already
 	/// allowed for the session raises no question, even inside a batch.
+	/// </para>
+	/// <para>
+	/// Calls for the same command share one question, so a command of a batch can be covered by a question that a call
+	/// of its own raised a moment before, and that question shows <see langword="null"/> here. An allow-once answer to it
+	/// covers the command of the batch only when the arguments are the same.
+	/// </para>
 	/// </remarks>
 	public CommandBatchRequest? Batch { get; init; }
 }

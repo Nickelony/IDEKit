@@ -36,8 +36,11 @@ internal sealed class RecordingMcpBatchDocument
 		}
 	}
 
-	/// <summary>The options of a runner that runs batches in this document.</summary>
-	public CommandRunnerOptions Options() => new() { BeginBatchUndo = Begin };
+	/// <summary>
+	/// The options of a runner that runs batches in this document; the group of a run joins the step of the batch, so it
+	/// records nothing of its own.
+	/// </summary>
+	public CommandRunnerOptions Options() => new() { BeginBatchUndo = Begin, BeginUndoGroup = _ => new RunGroup() };
 
 	public IReadOnlyList<CommandDescriptor> Commands()
 	{
@@ -96,6 +99,13 @@ internal sealed class RecordingMcpBatchDocument
 			_openAdded = step.Added;
 
 		return step;
+	}
+
+	private sealed class RunGroup : IDisposable
+	{
+		public void Dispose()
+		{
+		}
 	}
 
 	private sealed class Step(RecordingMcpBatchDocument document, string title) : ICommandUndoHandle

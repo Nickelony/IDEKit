@@ -754,7 +754,7 @@ internal sealed class CommandMcpToolSet(
 			_actionGate.Release();
 		}
 
-		return CommandMcpToolResultFactory.CreateFromBatch(result, batch, options.MaxTextBytes);
+		return CommandMcpToolResultFactory.CreateFromBatch(result, batch, descriptors, options.MaxTextBytes);
 	}
 
 	// Each command is asked about as a run_command call would ask, with the batch beside it so the host can show the whole change. One answer covers
@@ -857,9 +857,10 @@ internal sealed class CommandMcpToolSet(
 				return false;
 			}
 
+			// The batch outlives the call in the question to the host, so its arguments own their memory.
 			JsonElement? commandArguments =
 				members.TryGetValue("arguments", out JsonElement given) && given.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
-					? given
+					? given.Clone()
 					: null;
 
 			read.Add((id, commandArguments));

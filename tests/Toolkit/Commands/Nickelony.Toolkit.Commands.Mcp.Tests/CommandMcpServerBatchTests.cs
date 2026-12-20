@@ -237,7 +237,45 @@ public sealed class CommandMcpServerBatchTests
 	}
 
 	[TestMethod]
-	public async Task RunBatch_AnAnswerAboveTheTextBound_IsTooLarge()
+	public async Task RunBatch_APreviewWhoseAnswerPassesTheTextBound_IsTooLarge()
+	{
+		var document = new RecordingMcpBatchDocument();
+		await using McpTestHost host = Start(document, new CommandMcpServerOptions { MaxTextBytes = 40 });
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync(
+			"run_batch",
+			"""{"preview":true,"commands":[{"id":"doc.add","arguments":{"value":"a"}},{"id":"doc.count"}]}"""
+		);
+
+		Assert.IsTrue(result.IsError);
+		Assert.StartsWith("TooLarge: ", result.Text());
+		Assert.IsEmpty(document.Values, "The preview kept nothing, so asking again for less is safe.");
+	}
+
+	[TestMethod]
+	public async Task RunBatch_AKeptBatchWhoseAnswersPassTheTextBound_SaysWhatRanWithoutTheAnswers()
+	{
+		var document = new RecordingMcpBatchDocument();
+		await using McpTestHost host = Start(document, new CommandMcpServerOptions { MaxTextBytes = 3000 });
+		McpClient client = await host.ConnectAsync();
+
+		string commands = string.Join(",", Enumerable.Range(0, 100).Select(index => $$$"""{"id":"doc.add","arguments":{"value":"v{{{index}}}"}}"""));
+		CallToolResult result = await client.CallAsync("run_batch", $$"""{"commands":[{{commands}}]}""");
+
+		Assert.AreNotEqual(true, result.IsError, result.Text());
+
+		using JsonDocument answer = JsonDocument.Parse(result.Text());
+
+		Assert.IsTrue(answer.RootElement.GetProperty("kept").GetBoolean());
+		Assert.AreEqual(100, answer.RootElement.GetProperty("runs").GetArrayLength());
+		Assert.IsFalse(answer.RootElement.GetProperty("runs")[0].TryGetProperty("answer", out _));
+		Assert.Contains("The changes were kept, so do not run the batch again", answer.RootElement.GetProperty("note").GetString() ?? string.Empty);
+		Assert.HasCount(100, document.Values);
+	}
+
+	[TestMethod]
+	public async Task RunBatch_AKeptBatchWhoseCommandListPassesTheTextBound_SaysItsChangesWereKept()
 	{
 		var document = new RecordingMcpBatchDocument();
 		await using McpTestHost host = Start(document, new CommandMcpServerOptions { MaxTextBytes = 40 });
@@ -246,8 +284,45 @@ public sealed class CommandMcpServerBatchTests
 		CallToolResult result = await client.CallAsync("run_batch", """{"commands":[{"id":"doc.add","arguments":{"value":"a"}},{"id":"doc.count"}]}""");
 
 		Assert.IsTrue(result.IsError);
-		Assert.StartsWith("TooLarge: ", result.Text());
-		Assert.AreSequenceEqual(["a"], document.Values, "The batch ran and was kept before its answer was measured.");
+		Assert.AreEqual(
+			"TooLarge: The batch ran and its changes were kept, but even the list of its commands passes the bound of the text the bridge sends. Do not run it again: read the state with a query instead.",
+			result.Text()
+		);
+
+		Assert.AreSequenceEqual(["a"], document.Values);
+	}
+
+	[TestMethod]
+	public async Task RunBatch_AnArgumentTheCommandLacks_IsNamedWithTheArgumentsItTakes()
+	{
+		var document = new RecordingMcpBatchDocument();
+		await using McpTestHost host = Start(document);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync(
+			"run_batch",
+			"""{"commands":[{"id":"doc.count"},{"id":"doc.add","arguments":{"value":"a","size":1}}]}"""
+		);
+
+		Assert.AreEqual(
+			"InvalidArguments: Command 2 of 2, 'doc.add', cannot run, so no command ran: The command 'doc.add' has no argument 'size'. It takes: value. Use describe_command to read the schema of the arguments.",
+			result.Text()
+		);
+
+		Assert.IsEmpty(host.Ran);
+	}
+
+	[TestMethod]
+	public async Task ListTools_TheSchemaOfRunBatch_StatesTheBoundsTheBridgeChecks()
+	{
+		await using McpTestHost host = Start(new RecordingMcpBatchDocument());
+		McpClient client = await host.ConnectAsync();
+
+		McpClientTool tool = (await client.ListToolsAsync()).Single(candidate => candidate.Name == "run_batch");
+		JsonElement properties = tool.JsonSchema.GetProperty("properties");
+
+		Assert.AreEqual(CommandMcpToolSet.MaxBatchCommands, properties.GetProperty("commands").GetProperty("maxItems").GetInt32());
+		Assert.AreEqual(CommandMcpToolSet.MaxBatchTitleCharacters, properties.GetProperty("title").GetProperty("maxLength").GetInt32());
 	}
 
 	[TestMethod]

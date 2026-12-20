@@ -74,7 +74,7 @@ foreach (CommandMcpAgentSnippet snippet in CommandMcpAgentSnippetFactory.Create(
   `ApproveAsync` nor `ApproveEveryRun`, `CommandMcpServerOptions.Default` included, so a host that has no user to ask says so with `ApproveEveryRun = true`.
 - **An agent runs through the runner.** The dispatcher, the undo step and `CommandRunCompleted` apply to its runs.
 - **A command that changes state runs alone.** The bridge runs one action at a time across all sessions, and a query runs beside it.
-- **A batch is one undo step.** `run_batch` is listed when `CommandRunnerOptions.BeginBatchUndo` is set. Every command of the batch is
+- **A batch is one undo step.** `run_batch` is listed when the runner `SupportsBatches` (`BeginBatchUndo` and `BeginUndoGroup` set). Every command of the batch is
   found, allowed by the rule and approved before the first runs, and a batch that fails or previews keeps nothing.
 - **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`. A run whose
   attachment or text passes `MaxAttachmentBytes` or `MaxTextBytes` answers `TooLarge`.

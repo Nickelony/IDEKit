@@ -22,7 +22,9 @@ public enum CommandMcpApprovalDecision
 	/// The agent may run the command for the calls that waited for this question with the arguments the request shows.
 	/// </summary>
 	/// <remarks>
-	/// The next call asks again. A call with other arguments that waited for the question is asked for itself.
+	/// The next call asks again. A call with other arguments that waited for the question is asked for itself. In a
+	/// <c>run_batch</c> call, one answer covers every command of the batch with the same id and the same arguments,
+	/// because the bridge asks once for each such pair before the first command runs.
 	/// </remarks>
 	AllowOnce = 1,
 

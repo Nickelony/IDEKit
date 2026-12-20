@@ -89,8 +89,8 @@ sample's `edit.replaceText` calls itself the safe way to edit, and `edit.replace
 
 `run_batch` serves an edit that takes several commands, such as a room that is added, named and lit. The runner keeps
 it as one undo step, so the user takes it back at once, and an edit that fails halfway leaves nothing behind. The bridge
-lists the tool, and adds a paragraph about it to the instructions of the server, only when
-`CommandRunnerOptions.BeginBatchUndo` is set.
+lists the tool, and adds a paragraph about it to the instructions of the server, only when the runner
+`SupportsBatches`, which needs `CommandRunnerOptions.BeginBatchUndo` and `BeginUndoGroup`.
 
 ```json
 { "title": "Add the lit room", "commands": [
@@ -99,18 +99,22 @@ lists the tool, and adds a paragraph about it to the instructions of the server,
   { "id": "rooms.list" } ] }
 ```
 
-- **Every command is checked first.** An id that is unknown or that the rule rejects answers `NotFound`, and an
+- **Every command is found first.** An id that is unknown or that the rule rejects answers `NotFound`, and an
   interactive command or a preset answers `Refused`, with the position of the command (`Command 2 of 3: ...`) and
-  `No command ran.` Arguments that do not bind answer `InvalidArguments` the same way. Nothing runs before every
-  command passes.
-- **Every command is approved first.** The bridge asks [the user](CommandsAgentBridgeGuide.md#ask-the-user-first)
+  `No command ran.`, before any question to the user.
+- **Every command is approved next.** The bridge asks [the user](CommandsAgentBridgeGuide.md#ask-the-user-first)
   about each command that `run_command` would ask about, once for each command with the same arguments, before the
   first runs, and a refusal of any of them runs none.
+- **Every command binds before the first runs.** Arguments that do not bind answer `InvalidArguments` with the position
+  of the command and `no command ran`, as `run_command` answers them after its question, and an argument that the
+  command lacks is named with the arguments it takes.
 - **A batch runs alone.** It takes the turn of the actions once, so no other action runs between its commands, and a
   query in it reads the state the commands before it left.
 - **A completed batch answers one JSON object.** `kept` says whether the changes stay, `preview` echoes the flag, and
   `runs` holds an entry for each command in order, with its `id` and, for a command that answers data, `answer`. The
-  attachments of a run stay out, and the whole text counts against `MaxTextBytes`.
+  attachments of a run stay out, and the whole text counts against `MaxTextBytes`. A kept batch whose answers pass the
+  bound leaves the answers out and adds a `note` that says so, because its changes stay and a second call would make
+  them twice. A preview over the bound answers `TooLarge`, since it kept nothing.
 - **A batch that does not complete is an error.** The error starts with the outcome of the command that ended it and
   names that command, and the commands before it were taken back:
 
@@ -118,12 +122,13 @@ lists the tool, and adds a paragraph about it to the instructions of the server,
   Unavailable: Command 2 of 3, 'rooms.light', ended as Unavailable: The room 'Hall' has no light slot. The batch took back the commands before it, so nothing changed.
   ```
 
-  When the undo history could not take them back, the error starts with `Failed` and says that their changes may remain.
+  When the undo history could not take them back, such as when the user changed the document while the batch ran, the
+  error starts with `Failed` and says that their changes may remain.
 - **A preview keeps nothing that the undo history holds.** It runs the commands and takes them back, so an agent sees
   what an edit returns before it makes the edit. A command with an effect outside the history, such as a saved file,
   keeps that effect, so such a command does not belong in a preview.
-- **`title`** names the undo step, which the user reads in the undo menu. Without one the step takes the title of the
-  command, or of the first command and a count.
+- **`title`** names the undo step, which the user reads in the undo menu. Without one, or with a blank one, the step
+  takes the title of its action, or of the first action and a count of the other actions.
 - **A batch is bounded.** It holds from 1 to 100 commands, and a title is cut at 100 characters.
 
 ## Progress of a call
