@@ -152,8 +152,9 @@ internal sealed class UndoRunner(
 	/// </para>
 	/// <para>
 	/// A barrier or a clear can drop entries of the group until the run holds the histories, and nothing changes them after
-	/// that. The revert then takes back the rest and answers <see cref="UndoOutcome.Incomplete"/>, because the document
-	/// keeps what the dropped entries did. A refusal commits the group through the tracker, which waits for this run to end.
+	/// that. A revert that runs the rest answers <see cref="UndoOutcome.Incomplete"/>, because the document keeps what the
+	/// dropped entries did. A refusal commits the group through the tracker, which waits for this run to end, so a barrier or
+	/// a clear that lands before the commit still drops entries.
 	/// </para>
 	/// </remarks>
 	internal async ValueTask<(UndoResult Result, UndoGroupEntry? Reverted)> RevertAsync(UndoGroup group, UndoHistory[] histories)
@@ -205,7 +206,7 @@ internal sealed class UndoRunner(
 			{
 				string message =
 					$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. "
-					+ "It stays as one step to undo.";
+					+ "Nothing was taken back, and the group commits as its disposal would.";
 
 				return (tracker.KeepGroup(group, reached, UndoOutcome.Refused, message), null);
 			}

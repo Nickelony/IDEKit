@@ -297,7 +297,8 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual(
-			"Another change reached the history after \"Batch\" began, so taking it back would undo over that change. It stays as one step to undo.",
+			"Another change reached the history after \"Batch\" began, so taking it back would undo over that change. "
+				+ "Nothing was taken back, and the group commits as its disposal would.",
 			result.Message
 		);
 
@@ -598,9 +599,133 @@ public sealed class UndoGroupRevertTests
 		history.RecordBarrier("permanent delete");
 		checkGate.SetResult();
 
-		Assert.AreEqual(UndoOutcome.Refused, (await revert.WaitAsync(s_timeout)).Outcome);
+		UndoResult result = await revert.WaitAsync(s_timeout);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual(
+			"set 5: The level is locked. "
+				+ "Some or all of \"Batch\" stays in the document with no step to undo, because a history ended at permanent delete.",
+			result.Message,
+			"The barrier landed as the revert ended, so the refusal promises no step."
+		);
+
 		Assert.IsFalse(history.CanUndo);
 		Assert.AreEqual(1, edit.DisposeCount);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_RefusedAfterABarrierDroppedPartOfTheGroup_SaysThatPartHasNoStep()
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+		UndoHistory rooms = tracker.CreateHistory("rooms");
+		List<string> log = [];
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		level.Record(new RecordingUndoEntry("set 5", log));
+		rooms.Record(new RecordingUndoEntry("add room", log));
+
+		level.RecordBarrier("the failed undo of \"Move\"");
+		await InAnotherFlowAsync(() => rooms.Record(new RecordingUndoEntry("User edit", log)));
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual(
+			"Another change reached the history after \"Batch\" began, so taking it back would undo over that change. "
+				+ "Nothing was taken back, and the group commits as its disposal would. "
+				+ "Some or all of \"Batch\" stays in the document with no step to undo, because a history ended at the failed undo of \"Move\".",
+			result.Message
+		);
+
+		Assert.IsFalse(log.Any(line => line.StartsWith("undo ", StringComparison.Ordinal)), "No entry ran over the newer step.");
+		Assert.IsFalse(level.CanUndo, "The barrier dropped the entry of the level, so no step can undo it.");
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_RefusedWhileAClearWaitsForARun_PromisesNoStep()
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+		UndoHistory rooms = tracker.CreateHistory("rooms");
+		GatedUndoEntry slow = new("slow");
+		RecordingUndoEntry edit = new("set 5");
+
+		rooms.Record(slow);
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		level.Record(edit);
+
+		Task<UndoResult> undo = InAnotherFlowAsync(() => rooms.UndoAsync().AsTask());
+		await slow.UndoStarted.WaitAsync(s_timeout);
+
+		// The clear waits for the undo of the rooms, and the step that the refusal keeps waits behind the clear.
+		await InAnotherFlowAsync(tracker.Clear);
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual(
+			"Another change reached the history after \"Batch\" began, so taking it back would undo over that change. "
+				+ "Nothing was taken back, and the group commits as its disposal would.",
+			result.Message
+		);
+
+		slow.ReleaseUndo();
+		_ = await undo.WaitAsync(s_timeout);
+
+		Assert.IsFalse(level.CanUndo, "The clear dropped the entry of the group before the commit.");
+		Assert.DoesNotContain("undo set 5", edit.Log);
+		Assert.AreEqual(1, edit.DisposeCount);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_AfterABarrierDroppedASpanningEntry_IgnoresAChangeOfTheOtherHistory()
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+		UndoHistory rooms = tracker.CreateHistory("rooms");
+		UndoHistory lights = tracker.CreateHistory("lights");
+		List<string> log = [];
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		tracker.RecordSpanning(new RecordingUndoEntry("Move both", log), [level, rooms]);
+		lights.Record(new RecordingUndoEntry("dim", log));
+
+		level.RecordBarrier("the failed undo of \"Move\"");
+
+		// The group holds nothing of the rooms any more, so the edit of the user there is no step that the revert would undo over.
+		await InAnotherFlowAsync(() => rooms.Record(new RecordingUndoEntry("User edit", log)));
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, result.Message);
+		Assert.AreSequenceEqual(["undo dim"], [.. log.Where(line => line.StartsWith("undo ", StringComparison.Ordinal))]);
+		Assert.IsFalse(lights.CanUndo);
+		Assert.AreSequenceEqual(["User edit"], [.. rooms.UndoDescriptions]);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_AfterABarrierDroppedASpanningEntry_KeepsTheSavedPointOfTheOtherHistory()
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+		UndoHistory rooms = tracker.CreateHistory("rooms");
+		UndoHistory lights = tracker.CreateHistory("lights");
+		List<string> log = [];
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		tracker.RecordSpanning(new RecordingUndoEntry("Move both", log), [level, rooms]);
+		lights.Record(new RecordingUndoEntry("dim", log));
+
+		rooms.MarkSaved();
+		level.RecordBarrier("the failed undo of \"Move\"");
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, result.Message);
+		Assert.AreSequenceEqual(["undo dim"], [.. log.Where(line => line.StartsWith("undo ", StringComparison.Ordinal))]);
+		Assert.IsFalse(rooms.IsDirty, "No step can undo the dropped entry that the file holds, so the rooms stay at the saved state.");
 	}
 
 	[TestMethod]

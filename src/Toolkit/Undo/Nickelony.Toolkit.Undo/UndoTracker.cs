@@ -468,28 +468,50 @@ public sealed class UndoTracker
 			}
 		}
 
+		UndoResult result;
+
 		// What a playback records belongs to the running entry, so the group of a run reverts nothing of its own.
 		if (group.IsBoundToRun)
-			return KeepGroup(group, touched, UndoOutcome.Refused, "The group opened inside an undo or a redo, whose entry owns what it recorded.");
+		{
+			result = KeepGroup(group, touched, UndoOutcome.Refused, "The group opened inside an undo or a redo, whose entry owns what it recorded.");
+		}
+		else if (cancellationToken.IsCancellationRequested)
+		{
+			result = KeepGroup(group, touched, UndoOutcome.Canceled, "The operation was canceled.");
+		}
+		else
+		{
+			UndoChangeSet changes = new();
+			UndoRunner runner = new(tracker: this, touched[0], redo: false, hereOnly: false, author: null, changes, outer: RawRun?.FirstLiveRun());
 
-		if (cancellationToken.IsCancellationRequested)
-			return KeepGroup(group, touched, UndoOutcome.Canceled, "The operation was canceled.");
+			(result, UndoGroupEntry? reverted) = await runner.RevertAsync(group, touched).ConfigureAwait(true);
 
-		UndoChangeSet changes = new();
-		UndoRunner runner = new(tracker: this, touched[0], redo: false, hereOnly: false, author: null, changes, outer: RawRun?.FirstLiveRun());
+			changes.Complete(this);
 
-		(UndoResult result, UndoGroupEntry? reverted) = await runner.RevertAsync(group, touched).ConfigureAwait(true);
+			// An entry that ran its undo is gone from the group and from every list, so it is disposed here.
+			reverted?.Dispose();
+		}
 
-		changes.Complete(this);
+		if (result.Outcome is not (UndoOutcome.Refused or UndoOutcome.Canceled))
+			return result;
 
-		// An entry that ran its undo is gone from the group and from every list, so it is disposed here.
-		reverted?.Dispose();
-		return result;
+		string? cause;
+
+		lock (Gate)
+			cause = group.DropCause;
+
+		// The group keeps what it still holds, but a barrier or a clear already dropped the rest, which no step can undo. A drop that the run
+		// flushed as it ended can have taken every entry, so the message claims no part that stays undoable.
+		if (cause is null)
+			return result;
+
+		string dropped = $"Some or all of \"{group.Description}\" stays in the document with no step to undo, because {cause}.";
+		return result with { Message = result.Message is { } message ? $"{message} {dropped}" : dropped };
 	}
 
 	/// <summary>
 	/// Commits a group that a revert closed without running its entries, as its disposal would, so the user can still
-	/// undo the step.
+	/// undo what it holds.
 	/// </summary>
 	/// <remarks>
 	/// The commit waits for the runs on the histories, a revert that holds them included, and the group keeps collecting
@@ -599,10 +621,15 @@ public sealed class UndoTracker
 				group.DropCause ??= cause;
 			}
 
-			// The barrier moved the revision, lost the saved point and left no entry of the group there, so a later entry starts from the new
-			// revision and a later save covers only the entries after it.
-			_ = group.StartRevisions.Remove(history);
-			_ = group.SavedWhileCollecting.Remove(history);
+			// The barrier moved the revision and lost the saved point of the history it emptied, and a dropped spanning entry leaves the group with
+			// nothing of its other histories either, so a revert compares no revision there, forgets no saved point there, and a later entry starts
+			// from the revision it finds.
+			HashSet<UndoHistory> held = [.. group.Children.SelectMany(child => child.Histories)];
+
+			foreach (UndoHistory left in group.StartRevisions.Keys.Where(key => !held.Contains(key)).ToArray())
+				_ = group.StartRevisions.Remove(left);
+
+			_ = group.SavedWhileCollecting.RemoveWhere(saved => !held.Contains(saved));
 		}
 	}
 

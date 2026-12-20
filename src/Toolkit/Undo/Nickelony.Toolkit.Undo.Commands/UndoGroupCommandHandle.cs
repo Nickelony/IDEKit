@@ -29,7 +29,7 @@ internal sealed class UndoGroupCommandHandle(UndoGroup group) : ICommandUndoHand
 			case UndoOutcome.Incomplete:
 				throw new CommandUndoIncompleteException(result.Message ?? $"Part of '{group.Description}' could not be taken back.");
 
-			// A revert that ran no entry commits the group as its disposal would, so the changes stay as one step.
+			// A revert that ran no entry took nothing back and commits what the group holds as its disposal would.
 			default:
 				throw new CommandUndoRefusedException(result.Message ?? $"'{group.Description}' could not be taken back.");
 		}

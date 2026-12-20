@@ -104,28 +104,30 @@ else
 {
     UndoResult result = await group.RevertAsync();
 
-    // Applied: nothing of the action is left. Any other outcome kept it as one step, set a barrier, or left part of
-    // it with no step, and says why.
+    // Applied: nothing of the action is left. Any other outcome kept what the group held as its disposal would, set a
+    // barrier, or left part of it with no step, and says why.
     if (result.Outcome != UndoOutcome.Applied)
         ShowWarning(result.Message);
 }
 ```
 
 - **The group is closed once the call returns,** whatever the outcome, so a later disposal does nothing.
-- **A refusal keeps the step.** A check that answers blocked or obsolete, a token canceled before any entry ran, a
+- **A refusal takes nothing back.** A check that answers blocked or obsolete, a token canceled before any entry ran, a
   call from inside a run that holds a history of the group, and a history that another flow changed after the group
-  collected its first entry there, such as an edit of the user, run no entry, and the group commits as its disposal
-  would. A change of the history that still waits for a run on another history refuses the revert too, so a revert
-  never undoes over a newer change.
+  collected its first entry there, such as an edit of the user, run no entry, and the group commits what it holds as
+  its disposal would. A change of the history that still waits for a run on another history refuses the revert too, so
+  a revert never undoes over a newer change. The commit waits for the runs on the histories, so a barrier or a clear
+  that lands first still drops entries, and the message names a drop that came before the call returned.
 - **A save inside the group leaves the history dirty.** The file holds what the entries did, at a state that no revision
-  names, so the commit and an applied revert both forget the saved point of a history that was saved while the group
-  held its entries.
+  names, so the commit and a revert that ran its entries both forget the saved point of a history that was saved while
+  the group held its entries.
 - **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier on every history
   they touch, as a failed undo does.
 - **A dropped entry makes the revert `Incomplete`.** A barrier, such as a failed undo of another flow, or a clear drops
-  the entries that an open group holds for the history it empties, and the document keeps what they did. The revert takes back
-  the entries that remain and answers `Incomplete`, never `Applied` or `NothingToApply`, and the message says that the
-  document still holds part of the change.
+  the entries that an open group holds for the history it empties, and the document keeps what they did. When it runs the
+  entries, the revert takes back those that remain and answers `Incomplete`, never `Applied` or `NothingToApply`, and the
+  message says that the document still holds part of the change. A drop followed by a refusal or a failure answers
+  `Refused` or `Failed`.
 - **Only the outermost handle reverts.** A nested handle (`UndoGroup.IsNested`) throws, because an outer call owns the
   step.
 
@@ -258,7 +260,7 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Failed` | An entry threw, a check threw, or a child threw after an earlier child changed state. | The entry is dropped and every history it was on gets a barrier. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 | `NotByAuthor` | `UndoIfAuthorAsync` or `RedoIfAuthorAsync` found a newest entry of another author or of none. | Unchanged. |
-| `Incomplete` | Only a group revert answers it: a barrier or a clear dropped some or all of the entries of the group. | The entries that remained are undone, and the document keeps what the dropped ones did. |
+| `Incomplete` | Only a group revert answers it: a barrier or a clear dropped some or all of the entries of the group, and the revert ran the rest. | The entries that remained are undone, and the document keeps what the dropped ones did. |
 
 A run that changed state is never canceled halfway: once a child of a group has completed, the later children
 receive a token that is never canceled. `UndoTracker.RunCompleted` reports every result as a

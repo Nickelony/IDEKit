@@ -18,8 +18,8 @@ namespace Nickelony.Toolkit.Undo;
 /// </para>
 /// <para>
 /// A save recorded while the group held entries of a history wrote those entries to the file, at a state that no
-/// revision names. The commit and the applied revert of the group forget the saved point of that history, so
-/// <see cref="UndoHistory.IsDirty"/> reads <see langword="true"/> until the next save.
+/// revision names. The commit of the group and a revert that ran its entries forget the saved point of that history,
+/// so <see cref="UndoHistory.IsDirty"/> reads <see langword="true"/> until the next save.
 /// </para>
 /// </remarks>
 public sealed class UndoGroup : IDisposable
@@ -99,8 +99,8 @@ public sealed class UndoGroup : IDisposable
 	/// <see langword="null"/> while the group holds every entry it collected.
 	/// </summary>
 	/// <remarks>
-	/// The document keeps what a dropped entry did, so a revert that finds this set answers
-	/// <see cref="UndoOutcome.Incomplete"/>. The first cause stays.
+	/// The document keeps what a dropped entry did, so a revert that finds this set and runs the entries answers
+	/// <see cref="UndoOutcome.Incomplete"/>, and a refusal says so in its message. The first cause stays.
 	/// </remarks>
 	internal string? DropCause { get; set; }
 
@@ -133,8 +133,9 @@ public sealed class UndoGroup : IDisposable
 	/// <item>
 	/// <description>
 	/// <see cref="UndoOutcome.Incomplete"/> means a barrier, such as a failed undo of another flow, or a clear dropped
-	/// some or all of the entries before the revert held their histories. The revert takes back the rest, and the
-	/// document still holds what the dropped entries did, which the message says.
+	/// some or all of the entries before the revert held their histories, and the revert ran the rest. The document
+	/// still holds what the dropped entries did, which the message says. A drop followed by a refusal or a failure
+	/// answers <see cref="UndoOutcome.Refused"/> or <see cref="UndoOutcome.Failed"/> instead.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -143,8 +144,10 @@ public sealed class UndoGroup : IDisposable
 	/// or a redo opened the group, the call came from inside a run that holds a history of the group, or another
 	/// flow changed a history of the group after the group collected its first entry there, or has a change of it
 	/// waiting for a run to end, such as a step of the user that an undo of the group would overwrite.
-	/// <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry ran. In both cases the group
-	/// commits as its disposal would, so the user can still undo the step.
+	/// <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry ran. In both cases nothing was
+	/// taken back, and the group commits what it holds as its disposal would, so a barrier or a clear that lands before
+	/// the commit still drops entries. When a barrier or a clear dropped entries before the call returned, the message
+	/// adds that some or all of the group stays with no step to undo.
 	/// </description>
 	/// </item>
 	/// <item>
