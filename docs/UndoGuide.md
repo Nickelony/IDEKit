@@ -104,7 +104,8 @@ else
 {
     UndoResult result = await group.RevertAsync();
 
-    // Applied: nothing of the action is left. Any other outcome kept it as one step, or set a barrier, and says why.
+    // Applied: nothing of the action is left. Any other outcome kept it as one step, set a barrier, or left part of
+    // it with no step, and says why.
     if (result.Outcome != UndoOutcome.Applied)
         ShowWarning(result.Message);
 }
@@ -121,6 +122,10 @@ else
   held its entries.
 - **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier on every history
   they touch, as a failed undo does.
+- **A dropped entry makes the revert `Incomplete`.** A barrier, such as a failed undo of another flow, or a clear drops
+  the entries that an open group holds for the history it empties, and the document keeps what they did. The revert takes back
+  the entries that remain and answers `Incomplete`, never `Applied` or `NothingToApply`, and the message says that the
+  document still holds part of the change.
 - **Only the outermost handle reverts.** A nested handle (`UndoGroup.IsNested`) throws, because an outer call owns the
   step.
 
@@ -253,6 +258,7 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Failed` | An entry threw, a check threw, or a child threw after an earlier child changed state. | The entry is dropped and every history it was on gets a barrier. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 | `NotByAuthor` | `UndoIfAuthorAsync` or `RedoIfAuthorAsync` found a newest entry of another author or of none. | Unchanged. |
+| `Incomplete` | Only a group revert answers it: a barrier or a clear dropped some or all of the entries of the group. | The entries that remained are undone, and the document keeps what the dropped ones did. |
 
 A run that changed state is never canceled halfway: once a child of a group has completed, the later children
 receive a token that is never canceled. `UndoTracker.RunCompleted` reports every result as a

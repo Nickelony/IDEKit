@@ -22,6 +22,12 @@ internal sealed class RecordingMcpBatchDocument
 	/// </summary>
 	public string? RevertRefusal { get; init; }
 
+	/// <summary>
+	/// The number of the oldest values of a step that its revert leaves in the document and reports as incomplete, as
+	/// when a failed undo dropped them from the history; 0 takes the whole step back.
+	/// </summary>
+	public int DroppedOnRevert { get; init; }
+
 	/// <summary>The exception that the opening of a step throws, or <see langword="null"/>.</summary>
 	public Exception? FailureOnOpen { get; init; }
 
@@ -134,15 +140,24 @@ internal sealed class RecordingMcpBatchDocument
 				throw new CommandUndoRefusedException(reason);
 			}
 
+			int dropped = Math.Min(document.DroppedOnRevert, Added.Count);
+
 			lock (document._sync)
 			{
-				for (int index = Added.Count - 1; index >= 0; index--)
+				for (int index = Added.Count - 1; index >= dropped; index--)
 					document._values.RemoveAt(document._values.LastIndexOf(Added[index]));
 
 				End();
 			}
 
-			return ValueTask.CompletedTask;
+			if (dropped == 0)
+				return ValueTask.CompletedTask;
+
+			throw new CommandUndoIncompleteException(
+				dropped < Added.Count
+					? $"Part of \"{title}\" could not be taken back, because a history was cleared. The rest was taken back."
+					: $"\"{title}\" could not be taken back, because a history was cleared."
+			);
 		}
 
 		public void Dispose()

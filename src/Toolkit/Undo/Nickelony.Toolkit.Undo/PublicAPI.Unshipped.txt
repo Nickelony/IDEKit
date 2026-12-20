@@ -141,6 +141,7 @@ Nickelony.Toolkit.Undo.UndoHistory.CountNewestUndoStepsBy(string! author) -> int
 Nickelony.Toolkit.Undo.UndoHistory.UndoIfAuthorAsync(string! author, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
 Nickelony.Toolkit.Undo.UndoHistory.RedoIfAuthorAsync(string! author, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
 Nickelony.Toolkit.Undo.UndoOutcome.NotByAuthor = 6 -> Nickelony.Toolkit.Undo.UndoOutcome
+Nickelony.Toolkit.Undo.UndoOutcome.Incomplete = 7 -> Nickelony.Toolkit.Undo.UndoOutcome
 Nickelony.Toolkit.Undo.UndoTracker.Clear() -> void
 Nickelony.Toolkit.Undo.UndoTracker.CreateHistory(object! key, Nickelony.Toolkit.Undo.UndoHistoryOptions? options = null) -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.Toolkit.Undo.UndoTracker.GetOrCreateHistory(object! key, Nickelony.Toolkit.Undo.UndoHistoryOptions? options = null) -> Nickelony.Toolkit.Undo.UndoHistory!

@@ -14,7 +14,8 @@ public sealed class CommandBatchResult
 		bool reverted,
 		string? message,
 		Exception? exception,
-		bool revertRefused = false
+		bool revertRefused = false,
+		bool revertIncomplete = false
 	)
 	{
 		Outcome = outcome;
@@ -22,6 +23,7 @@ public sealed class CommandBatchResult
 		FailedRunIndex = failedRunIndex;
 		Reverted = reverted;
 		RevertRefused = revertRefused;
+		RevertIncomplete = revertIncomplete;
 		Message = message;
 		Exception = exception;
 	}
@@ -33,7 +35,8 @@ public sealed class CommandBatchResult
 	/// <remarks>
 	/// A batch that the runner refused before any run, such as one for a host without
 	/// <see cref="CommandRunnerOptions.BeginBatchUndo"/>, ends as <see cref="CommandRunOutcome.Unavailable"/>, and a revert
-	/// that failed or that the undo step refused ends it as <see cref="CommandRunOutcome.Failed"/>.
+	/// that failed, that the undo step refused, or that took the runs back only in part ends it as
+	/// <see cref="CommandRunOutcome.Failed"/>.
 	/// </remarks>
 	public CommandRunOutcome Outcome { get; }
 
@@ -67,6 +70,17 @@ public sealed class CommandBatchResult
 	/// this <see langword="false"/>, because its changes may remain with no step to undo.
 	/// </remarks>
 	public bool RevertRefused { get; }
+
+	/// <summary>
+	/// Whether the undo step took back only part of the changes of the runs, or none, because the history dropped the
+	/// others, which the document still holds with no step to undo them.
+	/// </summary>
+	/// <remarks>
+	/// The step throws <see cref="CommandUndoIncompleteException"/> to say so, such as when a failed undo of another flow
+	/// or a clear of the history dropped part of the step while the batch ran. <see cref="Reverted"/> is then
+	/// <see langword="false"/>.
+	/// </remarks>
+	public bool RevertIncomplete { get; }
 
 	/// <summary>
 	/// What the caller needs to know beyond the outcome: why the batch ended and what became of its changes,

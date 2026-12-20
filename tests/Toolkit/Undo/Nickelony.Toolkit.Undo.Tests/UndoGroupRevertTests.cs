@@ -418,6 +418,94 @@ public sealed class UndoGroupRevertTests
 	}
 
 	[TestMethod]
+	public async Task RevertAsync_AfterABarrierDroppedPartOfTheGroup_TakesBackTheRestAndAnswersIncomplete()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+
+		history.Record(new RecordingUndoEntry("set 5", log));
+		history.RecordBarrier("the failed undo of \"Move\"");
+		history.Record(new RecordingUndoEntry("set 6", log));
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, "The document still holds what the dropped entry did.");
+		Assert.AreEqual("Batch", result.Description);
+		Assert.AreEqual(
+			"Part of \"Batch\" could not be taken back, because a history ended at the failed undo of \"Move\", "
+				+ "so the document still holds that part. The rest was taken back.",
+			result.Message
+		);
+
+		Assert.Contains("undo set 6", log);
+		Assert.DoesNotContain("undo set 5", log);
+		Assert.IsTrue(group.IsClosed);
+		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_AfterAClearDroppedEveryEntryOfTheGroup_AnswersIncompleteAndNotNothingToApply()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		RecordingUndoEntry edit = new("set 5");
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+
+		history.Record(edit);
+		tracker.Clear();
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual(
+			"\"Batch\" could not be taken back, because a history was cleared, so the document still holds its changes.",
+			result.Message
+		);
+
+		Assert.DoesNotContain("undo set 5", edit.Log);
+		Assert.AreEqual(1, edit.DisposeCount);
+		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_WhenABarrierDropsOneHistoryWhileItWaits_TakesBackTheOtherAndAnswersIncomplete()
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+		UndoHistory rooms = tracker.CreateHistory("rooms");
+		GatedUndoEntry slow = new("slow");
+		List<string> log = [];
+
+		level.Record(slow);
+
+		UndoGroup group = tracker.BeginGroup("Batch");
+		level.Record(new RecordingUndoEntry("set 5", log));
+		rooms.Record(new RecordingUndoEntry("add room", log));
+
+		Task<UndoResult> undo = InAnotherFlowAsync(() => level.UndoAsync().AsTask());
+		await slow.UndoStarted.WaitAsync(s_timeout);
+
+		// The barrier waits for the undo, and the revert waits for the lane of the level behind it.
+		level.RecordBarrier("permanent delete");
+		Task<UndoResult> revert = group.RevertAsync(TestContext.CancellationToken).AsTask();
+
+		slow.ReleaseUndo();
+		_ = await undo.WaitAsync(s_timeout);
+
+		UndoResult result = await revert.WaitAsync(s_timeout);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		StringAssert.StartsWith(result.Message, "Part of \"Batch\" could not be taken back, because a history ended at permanent delete");
+		Assert.AreSequenceEqual(["undo add room"], [.. log.Where(line => line.StartsWith("undo ", StringComparison.Ordinal))]);
+		Assert.IsFalse(rooms.CanUndo);
+		Assert.IsFalse(level.CanUndo);
+	}
+
+	[TestMethod]
 	public async Task RevertAsync_WhenABarrierLandsWhileItWaitsForTheHistory_LeavesNoStep()
 	{
 		UndoTracker tracker = new();
@@ -441,7 +529,12 @@ public sealed class UndoGroupRevertTests
 
 		UndoResult result = await revert.WaitAsync(s_timeout);
 
-		Assert.AreEqual(UndoOutcome.NothingToApply, result.Outcome);
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, "The document still holds what the dropped entry did.");
+		Assert.AreEqual(
+			"\"Batch\" could not be taken back, because a history ended at permanent delete, so the document still holds its changes.",
+			result.Message
+		);
+
 		Assert.IsFalse(history.CanUndo, "The barrier dropped the entry of the group, as it does on the way to a disposal.");
 		Assert.AreEqual("permanent delete", history.BarrierDescription);
 		Assert.AreEqual(1, edit.DisposeCount);

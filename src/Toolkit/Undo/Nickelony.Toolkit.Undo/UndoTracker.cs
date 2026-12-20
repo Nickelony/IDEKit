@@ -461,7 +461,10 @@ public sealed class UndoTracker
 			if (touched.Length == 0)
 			{
 				_ = _collecting.Remove(group);
-				return new UndoResult(UndoOutcome.NothingToApply, group.Description, "The group collected no entry.") { Author = group.Author };
+
+				return group.DropCause is null
+					? new UndoResult(UndoOutcome.NothingToApply, group.Description, "The group collected no entry.") { Author = group.Author }
+					: group.Incomplete(anyTakenBack: false);
 			}
 		}
 
@@ -569,8 +572,16 @@ public sealed class UndoTracker
 			return history.NewestLocked(redo: false)?.Histories ?? [history];
 	}
 
-	/// <summary>Drops the entries that the open groups collected for a history, because a barrier ended it.</summary>
-	internal void DropGroupChildrenLocked(UndoHistory history, UndoChangeSet changes)
+	/// <summary>
+	/// Drops the entries that the open groups collected for a history, because a barrier or a clear ended it.
+	/// </summary>
+	/// <param name="history">The history that a barrier or a clear emptied.</param>
+	/// <param name="cause">
+	/// Why the history emptied, such as "a history was cleared", which completes the "because" of what the revert of a
+	/// group that lost an entry here says.
+	/// </param>
+	/// <param name="changes">The changes of the barrier or the clear.</param>
+	internal void DropGroupChildrenLocked(UndoHistory history, string cause, UndoChangeSet changes)
 	{
 		foreach (UndoGroup group in _collecting)
 		{
@@ -583,6 +594,9 @@ public sealed class UndoTracker
 
 				group.Children.RemoveAt(index);
 				changes.Dispose(entry, history);
+
+				// The document keeps what the entry did, so a revert of the group can no longer take all of it back.
+				group.DropCause ??= cause;
 			}
 
 			// The barrier moved the revision, lost the saved point and left no entry of the group there, so a later entry starts from the new

@@ -94,6 +94,16 @@ public sealed class UndoGroup : IDisposable
 	/// </summary>
 	internal HashSet<UndoHistory> SavedWhileCollecting { get; } = [];
 
+	/// <summary>
+	/// Why a barrier or a clear dropped an entry that the group collected, such as "a history was cleared", or
+	/// <see langword="null"/> while the group holds every entry it collected.
+	/// </summary>
+	/// <remarks>
+	/// The document keeps what a dropped entry did, so a revert that finds this set answers
+	/// <see cref="UndoOutcome.Incomplete"/>. The first cause stays.
+	/// </remarks>
+	internal string? DropCause { get; set; }
+
 	/// <summary>Commits the group as one step of every history that its entries touch.</summary>
 	/// <remarks>
 	/// The disposal of a handle that a nested <see cref="UndoTracker.BeginGroup(string)"/> returned does nothing.
@@ -117,8 +127,14 @@ public sealed class UndoGroup : IDisposable
 	/// <item>
 	/// <description>
 	/// <see cref="UndoOutcome.Applied"/> means every entry ran its undo and was disposed, and no history changed
-	/// its lists. <see cref="UndoOutcome.NothingToApply"/> means the group collected no entry, or a barrier or a clear
-	/// dropped every entry it collected before the revert held their histories.
+	/// its lists. <see cref="UndoOutcome.NothingToApply"/> means the group collected no entry.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// <see cref="UndoOutcome.Incomplete"/> means a barrier, such as a failed undo of another flow, or a clear dropped
+	/// some or all of the entries before the revert held their histories. The revert takes back the rest, and the
+	/// document still holds what the dropped entries did, which the message says.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -152,6 +168,20 @@ public sealed class UndoGroup : IDisposable
 	}
 
 	internal void MarkClosed() => _isClosed = true;
+
+	/// <summary>
+	/// Creates the result of a revert that a barrier or a clear kept from taking back every change of the group.
+	/// </summary>
+	/// <param name="anyTakenBack">Whether the revert took back the entries that remained.</param>
+	internal UndoResult Incomplete(bool anyTakenBack)
+	{
+		string message = anyTakenBack
+			? $"Part of \"{Description}\" could not be taken back, because {DropCause}, so the document still holds that part. "
+				+ "The rest was taken back."
+			: $"\"{Description}\" could not be taken back, because {DropCause}, so the document still holds its changes.";
+
+		return new UndoResult(UndoOutcome.Incomplete, Description, message) { Author = Author };
+	}
 
 	internal UndoGroup Join() => new(this);
 }

@@ -25,6 +25,10 @@ internal sealed class UndoGroupCommandHandle(UndoGroup group) : ICommandUndoHand
 					result.Exception
 				);
 
+			// A barrier or a clear dropped part of the group, so the revert took back only the rest and the document keeps that part.
+			case UndoOutcome.Incomplete:
+				throw new CommandUndoIncompleteException(result.Message ?? $"Part of '{group.Description}' could not be taken back.");
+
 			// A revert that ran no entry commits the group as its disposal would, so the changes stay as one step.
 			default:
 				throw new CommandUndoRefusedException(result.Message ?? $"'{group.Description}' could not be taken back.");

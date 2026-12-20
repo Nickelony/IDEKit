@@ -43,4 +43,14 @@ public enum UndoOutcome
 	/// The entry stays, and the history changes nothing.
 	/// </remarks>
 	NotByAuthor = 6,
+
+	/// <summary>
+	/// A group revert took back only the entries that a barrier or a clear left it, or none, because the barrier or the
+	/// clear dropped the others while the group collected them.
+	/// </summary>
+	/// <remarks>
+	/// Only <see cref="UndoGroup.RevertAsync"/> returns it. The document still holds what the dropped entries did, with no
+	/// step to undo it, and the message says whether the revert took back the rest.
+	/// </remarks>
+	Incomplete = 7,
 }

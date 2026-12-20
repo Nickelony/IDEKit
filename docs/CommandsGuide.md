@@ -474,7 +474,8 @@ Console.WriteLine($"{preview.Outcome} {preview.Reverted} {preview.Runs[1].Value}
   the batch, which the runner disposes to keep the batch and reverts to take it back. A runner without it, or without
   `BeginUndoGroup`, refuses every batch as `Unavailable`, and `SupportsBatches` tells a surface so. `UndoCommandSet.BeginBatch` of
   [`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) is the function for an undo tracker. A step that
-  refuses the revert and keeps the changes throws `CommandUndoRefusedException`.
+  refuses the revert and keeps the changes throws `CommandUndoRefusedException`, and a step that takes back only the
+  changes it still holds throws `CommandUndoIncompleteException`.
 - **Nothing runs when a request is wrong.** Every request must name a command whose arguments bind before the first run starts.
 - **Each run is a run.** It raises `CommandRunStarted` and `CommandRunCompleted`, with `CommandRunCompletedEventArgs.Batch`
   set. A completed run of a batch is not final: the `CommandBatchResult` says whether the batch was kept or taken back.
@@ -489,6 +490,10 @@ Console.WriteLine($"{preview.Outcome} {preview.Reverted} {preview.Runs[1].Value}
   stays as one step to undo. The result is `Failed` with `Reverted` false and `RevertRefused` true, and the message
   says the changes stay as one step. A revert that fails in another way leaves `RevertRefused` false, and the message
   says the changes may remain.
+- **A revert never claims what it did not take back.** A failed undo of another flow sets a barrier, and a barrier or a
+  clear of a history drops the part of the step on that history, while the document keeps those changes. The revert
+  then takes back the rest, and the result is `Failed` with `Reverted` false and `RevertIncomplete` true, even
+  when nothing was left to take back. The message says what stays with no step to undo.
 
 ## Arguments and the schema
 

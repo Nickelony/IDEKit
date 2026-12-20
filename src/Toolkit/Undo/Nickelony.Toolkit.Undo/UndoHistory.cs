@@ -668,7 +668,7 @@ public sealed class UndoHistory
 
 	internal void BarrierLocked(string description, UndoChangeSet changes)
 	{
-		EmptyLocked(changes);
+		EmptyLocked(changes, $"a history ended at {description}");
 
 		_barrierDescription = description;
 
@@ -678,7 +678,7 @@ public sealed class UndoHistory
 
 	internal void ClearLocked(UndoChangeSet changes)
 	{
-		EmptyLocked(changes);
+		EmptyLocked(changes, "a history was cleared");
 		_barrierDescription = null;
 	}
 
@@ -710,12 +710,12 @@ public sealed class UndoHistory
 		changes.MarkChanged(this);
 	}
 
-	private void EmptyLocked(UndoChangeSet changes)
+	private void EmptyLocked(UndoChangeSet changes, string cause)
 	{
 		foreach (UndoNode node in _undo.Concat(_redo).ToArray())
 			node.RemoveEverywhereLocked(changes);
 
-		Tracker.DropGroupChildrenLocked(this, changes);
+		Tracker.DropGroupChildrenLocked(this, cause, changes);
 
 		CanMerge = false;
 		changes.MarkChanged(this);

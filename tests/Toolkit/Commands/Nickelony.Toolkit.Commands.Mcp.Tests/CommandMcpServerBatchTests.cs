@@ -156,12 +156,65 @@ public sealed class CommandMcpServerBatchTests
 
 		Assert.IsTrue(result.IsError);
 		Assert.AreEqual(
-			"Failed: Command 2 of 2, 'doc.locked', ended as Unavailable: The document is locked. The batch could not take its changes back, so they stay as one step to undo: Another change reached the document. The changes stay as one step to undo, so do not run the batch again: read the state with a query instead.",
+			"Failed: Command 2 of 2, 'doc.locked', ended as Unavailable: The document is locked. "
+				+ "The batch could not take its changes back, so they stay as one step to undo: Another change reached the document. "
+				+ "The changes stay as one step to undo, so do not run the batch again: read the state with a query instead.",
 			result.Text()
 		);
 
 		Assert.AreSequenceEqual(["a"], document.Values);
 		Assert.AreSequenceEqual(["Add a"], document.KeptSteps);
+	}
+
+	[TestMethod]
+	public async Task RunBatch_ARevertThatTakesBackOnlyPart_SaysSoAndNotToRunItAgain()
+	{
+		var document = new RecordingMcpBatchDocument { DroppedOnRevert = 1 };
+		await using McpTestHost host = Start(document);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync(
+			"run_batch",
+			"""{"title":"Add two","commands":[{"id":"doc.add","arguments":{"value":"a"}},{"id":"doc.add","arguments":{"value":"b"}},{"id":"doc.locked"}]}"""
+		);
+
+		Assert.IsTrue(result.IsError);
+		Assert.AreEqual(
+			"Failed: Command 3 of 3, 'doc.locked', ended as Unavailable: The document is locked. "
+				+ "The batch could not take back all of its changes, so what it could not take back stays with no step to undo: "
+				+ "Part of \"Add two\" could not be taken back, because a history was cleared. The rest was taken back. "
+				+ "The batch was only partly taken back, so the document still holds some of its changes. "
+				+ "Do not run the batch again: read the state with a query instead.",
+			result.Text()
+		);
+
+		Assert.AreSequenceEqual(["a"], document.Values);
+		Assert.IsEmpty(document.KeptSteps);
+	}
+
+	[TestMethod]
+	public async Task RunBatch_APreviewWhoseRevertTakesBackNothing_SaysThatItWasOnlyPartlyTakenBack()
+	{
+		var document = new RecordingMcpBatchDocument { DroppedOnRevert = 1 };
+		await using McpTestHost host = Start(document);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync(
+			"run_batch",
+			"""{"title":"Add a","preview":true,"commands":[{"id":"doc.add","arguments":{"value":"a"}}]}"""
+		);
+
+		Assert.IsTrue(result.IsError, "A preview that left a change behind never answers that it kept nothing.");
+		Assert.AreEqual(
+			"Failed: The preview ran every command, but it could not take back all of the changes, "
+				+ "so what it could not take back stays with no step to undo: "
+				+ "\"Add a\" could not be taken back, because a history was cleared. "
+				+ "The batch was only partly taken back, so the document still holds some of its changes. "
+				+ "Do not run the batch again: read the state with a query instead.",
+			result.Text()
+		);
+
+		Assert.AreSequenceEqual(["a"], document.Values);
 	}
 
 	[TestMethod]
@@ -175,7 +228,8 @@ public sealed class CommandMcpServerBatchTests
 
 		Assert.IsTrue(result.IsError);
 		Assert.AreEqual(
-			"Failed: The undo step of the batch could not open, so no command ran: The history is locked. The application raised this error as it opened the undo step of the batch, so a change to the call will not fix it.",
+			"Failed: The undo step of the batch could not open, so no command ran: The history is locked. "
+				+ "The application raised this error as it opened the undo step of the batch, so a change to the call will not fix it.",
 			result.Text()
 		);
 

@@ -29,6 +29,10 @@ public interface ICommandUndoHandle : IDisposable
 	/// <exception cref="CommandUndoRefusedException">
 	/// The step refused to undo the changes and changed nothing, so they stay in it as one step to undo.
 	/// </exception>
+	/// <exception cref="CommandUndoIncompleteException">
+	/// The step undid only the changes it still held, or none, because the history dropped the others, which stay with no
+	/// step to undo them.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The changes could not be undone, such as when an undo failed halfway. The message says why and what became of
 	/// them.

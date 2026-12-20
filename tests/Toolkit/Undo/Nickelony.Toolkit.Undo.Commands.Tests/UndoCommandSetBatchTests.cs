@@ -288,4 +288,76 @@ public sealed class UndoCommandSetBatchTests
 			Assert.AreSequenceEqual(["Fade out", "User edit"], [.. history.UndoDescriptions]);
 		}
 	}
+
+	[TestMethod]
+	public async Task AFailedBatch_AfterABarrierDroppedPartOfItsStep_TakesBackTheRestAndSaysThatPartStays()
+	{
+		(CommandRunner runner, UndoHistory history, Level level, UndoCommandSet undoCommands) = Create();
+
+		using (undoCommands)
+		{
+			Task<CommandBatchResult> batch = runner.RunBatchAsync(
+				new CommandBatchRequest([Set(5), new CommandRunRequest("level.wait"), Set(6), Set(-1)]) { Title = "Fade out" },
+				TestContext.CancellationToken
+			);
+
+			await level.WaitStarted.Task.WaitAsync(TestContext.CancellationToken);
+			await InAnotherFlowAsync(() => history.RecordBarrier("the failed undo of \"Move\""));
+			level.WaitRelease.SetResult();
+
+			CommandBatchResult result = await batch;
+
+			Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
+			Assert.IsFalse(result.Reverted, "The level still holds the change that the barrier dropped.");
+			Assert.IsTrue(result.RevertIncomplete);
+			Assert.IsFalse(result.RevertRefused);
+			StringAssert.EndsWith(
+				result.Message,
+				"The batch could not take back all of its changes, so what it could not take back stays with no step to undo: "
+					+ "Part of \"Fade out\" could not be taken back, because a history ended at the failed undo of \"Move\", "
+					+ "so the document still holds that part. The rest was taken back."
+			);
+
+			Assert.AreEqual(5, level.Volume, "The revert took back the change after the barrier only.");
+			Assert.IsFalse(history.CanUndo);
+		}
+	}
+
+	[TestMethod]
+	public async Task AFailedBatch_AfterAClearDroppedItsWholeStep_SaysThatItsChangesStay()
+	{
+		(CommandRunner runner, UndoHistory history, Level level, UndoCommandSet undoCommands) = Create();
+
+		using (undoCommands)
+		{
+			Task<CommandBatchResult> batch = runner.RunBatchAsync(
+				new CommandBatchRequest([Set(5), new CommandRunRequest("level.wait"), Set(-1)]) { Title = "Fade out" },
+				TestContext.CancellationToken
+			);
+
+			await level.WaitStarted.Task.WaitAsync(TestContext.CancellationToken);
+			await InAnotherFlowAsync(history.Clear);
+			level.WaitRelease.SetResult();
+
+			CommandBatchResult result = await batch;
+
+			Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
+			Assert.IsFalse(result.Reverted, "The clear left the change in the level, so nothing was taken back.");
+			Assert.IsTrue(result.RevertIncomplete);
+			StringAssert.EndsWith(
+				result.Message,
+				"\"Fade out\" could not be taken back, because a history was cleared, so the document still holds its changes."
+			);
+
+			Assert.AreEqual(5, level.Volume);
+			Assert.IsFalse(history.CanUndo);
+		}
+	}
+
+	// The flow of the batch is not copied, so the work does not see its step, as an edit of the user does not.
+	private static Task InAnotherFlowAsync(Action action)
+	{
+		using (ExecutionContext.SuppressFlow())
+			return Task.Run(action);
+	}
 }

@@ -278,6 +278,7 @@ public sealed partial class CommandRunnerTests
 		Assert.AreEqual(CommandRunOutcome.Failed, failed.Outcome);
 		Assert.IsFalse(failed.Reverted);
 		Assert.IsTrue(failed.RevertRefused);
+		Assert.IsFalse(failed.RevertIncomplete);
 		Assert.AreEqual(1, failed.FailedRunIndex);
 		Assert.AreSame(diskFull, failed.Exception, "The refusal is no fault, so only the failing run carries an exception.");
 		StringAssert.EndsWith(
@@ -291,7 +292,43 @@ public sealed partial class CommandRunnerTests
 		Assert.IsTrue(preview.RevertRefused);
 		Assert.IsNull(preview.Exception);
 		Assert.AreEqual(
-			"The preview ran every command, but it could not take the changes back, so they stay as one step to undo: Another change reached the history.",
+			"The preview ran every command, but it could not take the changes back, so they stay as one step to undo: "
+				+ "Another change reached the history.",
+			preview.Message
+		);
+	}
+
+	[TestMethod]
+	[DataRow("Part of \"Add a\" could not be taken back, because a history was cleared. The rest was taken back.", DisplayName = "Part dropped")]
+	[DataRow("\"Add a\" could not be taken back, because a history was cleared.", DisplayName = "All dropped")]
+	public async Task RunBatchAsync_WhenTheStepTakesBackOnlyPart_SaysThatTheRestStaysAndNeverThatItWasReverted(string reason)
+	{
+		IOException diskFull = new("The disk is full.");
+		var document = new RecordingBatchDocument { FailureOnRevert = new CommandUndoIncompleteException(reason) };
+		CommandRunner runner = CreateBatchRunner(document, options: null, Failing("doc.save", diskFull));
+
+		CommandBatchResult failed = await runner.RunBatchAsync(new CommandBatchRequest([Add("a"), TestCommands.Request("doc.save")]));
+
+		Assert.AreEqual(CommandRunOutcome.Failed, failed.Outcome);
+		Assert.IsFalse(failed.Reverted, "Part of the changes stays, so the batch was not taken back.");
+		Assert.IsTrue(failed.RevertIncomplete);
+		Assert.IsFalse(failed.RevertRefused);
+		Assert.AreEqual(1, failed.FailedRunIndex);
+		Assert.AreSame(diskFull, failed.Exception, "The lost part is no fault of the batch, so only the failing run carries an exception.");
+		StringAssert.EndsWith(
+			failed.Message,
+			$"The batch could not take back all of its changes, so what it could not take back stays with no step to undo: {reason}"
+		);
+
+		CommandBatchResult preview = await runner.RunBatchAsync(new CommandBatchRequest([Add("b")]) { Preview = true });
+
+		Assert.AreEqual(CommandRunOutcome.Failed, preview.Outcome);
+		Assert.IsFalse(preview.Reverted);
+		Assert.IsTrue(preview.RevertIncomplete);
+		Assert.IsNull(preview.Exception);
+		Assert.AreEqual(
+			"The preview ran every command, but it could not take back all of the changes, "
+				+ $"so what it could not take back stays with no step to undo: {reason}",
 			preview.Message
 		);
 	}

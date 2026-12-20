@@ -117,8 +117,8 @@ internal static class CommandMcpToolResultFactory
 	/// run in order, under <c>runs</c>, without the attachments, because one call sends them for one run. Every other
 	/// outcome, and a batch whose changes could not be taken back, is an error that names the outcome of the run that
 	/// ended the batch, with the message of the runner, which names that run and says what became of the changes.
-	/// A batch that failed as a whole, such as one whose revert was refused, takes a hint that says what became of the
-	/// changes in place of the hint of a failed command.
+	/// A batch that failed as a whole, such as one whose revert was refused or took back only part of the changes, takes a
+	/// hint that says what became of the changes in place of the hint of a failed command.
 	/// </para>
 	/// <para>
 	/// An argument that a command lacks is named with the arguments it takes, as for a run of its own, so the .NET type
@@ -279,6 +279,12 @@ internal static class CommandMcpToolResultFactory
 	{
 		if (result.RevertRefused)
 			return " The changes stay as one step to undo, so do not run the batch again: read the state with a query instead.";
+
+		if (result.RevertIncomplete)
+		{
+			return " The batch was only partly taken back, so the document still holds some of its changes. Do not run the batch again: "
+				+ "read the state with a query instead.";
+		}
 
 		if (result.Runs.Count > 0 && !result.Reverted)
 			return " Do not run the batch again, because its changes were not taken back: read the state with a query instead.";

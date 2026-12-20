@@ -106,6 +106,7 @@ internal sealed class CommandBatchRunner(
 		{
 			null => DescribeReverted(runs, results, failedIndex),
 			CommandUndoRefusedException refusal => DescribeRevertRefusal(runs, results, failedIndex, refusal),
+			CommandUndoIncompleteException incomplete => DescribeIncompleteRevert(runs, results, failedIndex, incomplete),
 			Exception fault => DescribeRevertFailure(runs, results, failedIndex, fault),
 		};
 	}
@@ -196,6 +197,31 @@ internal sealed class CommandBatchRunner(
 			message,
 			failedIndex is { } failed ? results[failed].Exception : null,
 			revertRefused: true
+		);
+	}
+
+	// The step took back what it still held, so the part it lost is no fault of the batch and only the failing run can carry an exception.
+	private static CommandBatchResult DescribeIncompleteRevert(
+		IReadOnlyList<CommandRunRequest> runs,
+		List<CommandRunResult> results,
+		int? failedIndex,
+		CommandUndoIncompleteException incomplete
+	)
+	{
+		string staying = $"so what it could not take back stays with no step to undo: {incomplete.Message}";
+
+		string message = failedIndex is { } index
+			? $"{DescribeEnd(runs, results[index], index)} The batch could not take back all of its changes, {staying}"
+			: $"The preview ran every command, but it could not take back all of the changes, {staying}";
+
+		return new CommandBatchResult(
+			CommandRunOutcome.Failed,
+			results,
+			failedIndex,
+			reverted: false,
+			message,
+			failedIndex is { } failed ? results[failed].Exception : null,
+			revertIncomplete: true
 		);
 	}
 

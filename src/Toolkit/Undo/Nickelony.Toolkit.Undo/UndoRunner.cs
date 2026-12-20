@@ -142,7 +142,7 @@ internal sealed class UndoRunner(
 	/// </param>
 	/// <returns>
 	/// What the revert did, and the entry that ran, which the caller disposes once the lists changed; the entry is
-	/// <see langword="null"/> when none ran or a barrier dropped them.
+	/// <see langword="null"/> when none ran or a barrier or a clear dropped them all.
 	/// </returns>
 	/// <remarks>
 	/// <para>
@@ -151,8 +151,9 @@ internal sealed class UndoRunner(
 	/// token, because a group half reverted is worse than one reverted.
 	/// </para>
 	/// <para>
-	/// A barrier can drop entries of the group until the run holds the histories, and nothing changes them after that. A
-	/// refusal commits the group through the tracker, which waits for this run to end.
+	/// A barrier or a clear can drop entries of the group until the run holds the histories, and nothing changes them after
+	/// that. The revert then takes back the rest and answers <see cref="UndoOutcome.Incomplete"/>, because the document
+	/// keeps what the dropped entries did. A refusal commits the group through the tracker, which waits for this run to end.
 	/// </para>
 	/// </remarks>
 	internal async ValueTask<(UndoResult Result, UndoGroupEntry? Reverted)> RevertAsync(UndoGroup group, UndoHistory[] histories)
@@ -196,26 +197,15 @@ internal sealed class UndoRunner(
 					tracker.DetachGroupLocked(group);
 			}
 
+			// The group had entries when it closed, so only a barrier or a clear emptied it, and the document keeps what they did.
 			if (children.Length == 0)
-			{
-				return (
-					new UndoResult(
-						UndoOutcome.NothingToApply,
-						group.Description,
-						"A barrier or a clear of a history dropped every entry that the group collected."
-					)
-					{
-						Author = group.Author,
-					},
-
-					null
-				);
-			}
+				return (group.Incomplete(anyTakenBack: false), null);
 
 			if (moved)
 			{
 				string message =
-					$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. It stays as one step to undo.";
+					$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. "
+					+ "It stays as one step to undo.";
 
 				return (tracker.KeepGroup(group, reached, UndoOutcome.Refused, message), null);
 			}
@@ -243,7 +233,11 @@ internal sealed class UndoRunner(
 					saved.ForgetSavedLocked(changes);
 			}
 
-			return (new UndoResult(UndoOutcome.Applied, group.Description, Message: null) { Author = group.Author }, entry);
+			UndoResult result = group.DropCause is null
+				? new UndoResult(UndoOutcome.Applied, group.Description, Message: null) { Author = group.Author }
+				: group.Incomplete(anyTakenBack: true);
+
+			return (result, entry);
 		}
 		catch (UndoRefusedException refused)
 		{
