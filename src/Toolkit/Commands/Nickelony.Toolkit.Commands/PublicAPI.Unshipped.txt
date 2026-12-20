@@ -140,6 +140,8 @@ Nickelony.Toolkit.Commands.CommandRunnerOptions.BeginUndoGroup.init -> void
 Nickelony.Toolkit.Commands.CommandUnavailableException
 Nickelony.Toolkit.Commands.CommandUnavailableException.CommandUnavailableException(string! reason) -> void
 Nickelony.Toolkit.Commands.CommandUnavailableException.CommandUnavailableException(string! reason, System.Exception? innerException) -> void
+Nickelony.Toolkit.Commands.CommandUndoRefusedException
+Nickelony.Toolkit.Commands.CommandUndoRefusedException.CommandUndoRefusedException(string! reason) -> void
 Nickelony.Toolkit.Commands.ICommandCatalog
 Nickelony.Toolkit.Commands.ICommandCatalog.Descriptors.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
 Nickelony.Toolkit.Commands.ICommandCatalog.TryGetDescriptor(string! id, out Nickelony.Toolkit.Commands.CommandDescriptor? descriptor) -> bool
@@ -209,6 +211,7 @@ Nickelony.Toolkit.Commands.CommandBatchResult.FailedRunIndex.get -> int?
 Nickelony.Toolkit.Commands.CommandBatchResult.Message.get -> string?
 Nickelony.Toolkit.Commands.CommandBatchResult.Outcome.get -> Nickelony.Toolkit.Commands.CommandRunOutcome
 Nickelony.Toolkit.Commands.CommandBatchResult.Reverted.get -> bool
+Nickelony.Toolkit.Commands.CommandBatchResult.RevertRefused.get -> bool
 Nickelony.Toolkit.Commands.CommandBatchResult.Runs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandRunResult!>!
 Nickelony.Toolkit.Commands.CommandRunCompletedEventArgs.Batch.get -> Nickelony.Toolkit.Commands.CommandBatchRequest?
 Nickelony.Toolkit.Commands.CommandRunCompletedEventArgs.Batch.init -> void

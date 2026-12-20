@@ -26,8 +26,12 @@ public interface ICommandUndoHandle : IDisposable
 	/// </summary>
 	/// <param name="cancellationToken">A token that can cancel the revert before it changes anything.</param>
 	/// <returns>A task that completes once the changes are undone.</returns>
+	/// <exception cref="CommandUndoRefusedException">
+	/// The step refused to undo the changes and changed nothing, so they stay in it as one step to undo.
+	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The changes could not be undone. The message says why and what became of them, such as that they stay as one step.
+	/// The changes could not be undone, such as when an undo failed halfway. The message says why and what became of
+	/// them.
 	/// </exception>
 	/// <remarks>
 	/// The runner passes <see cref="CancellationToken.None"/>, because a batch half taken back is worse than one

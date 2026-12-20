@@ -102,9 +102,12 @@ internal sealed class CommandBatchRunner(
 		if (failedIndex is null && !request.Preview)
 			return await KeepAsync(step, context, results).ConfigureAwait(false);
 
-		return await RevertAsync(step, context).ConfigureAwait(false) is { } fault
-			? DescribeRevertFailure(runs, results, failedIndex, fault)
-			: DescribeReverted(runs, results, failedIndex);
+		return await RevertAsync(step, context).ConfigureAwait(false) switch
+		{
+			null => DescribeReverted(runs, results, failedIndex),
+			CommandUndoRefusedException refusal => DescribeRevertRefusal(runs, results, failedIndex, refusal),
+			Exception fault => DescribeRevertFailure(runs, results, failedIndex, fault),
+		};
 	}
 
 	// The step opens in a copy of the context of the handler thread, so an ambient step stays in the flow of the batch and never reaches the next
@@ -169,6 +172,31 @@ internal sealed class CommandBatchRunner(
 		string after = index == 0 ? "Nothing changed." : "The batch took back the commands before it, so nothing changed.";
 
 		return new CommandBatchResult(failed.Outcome, results, index, reverted: true, $"{DescribeEnd(runs, failed, index)} {after}", failed.Exception);
+	}
+
+	// The step changed nothing and keeps the changes, so the refusal is no fault of the batch and only the failing run can carry an exception.
+	private static CommandBatchResult DescribeRevertRefusal(
+		IReadOnlyList<CommandRunRequest> runs,
+		List<CommandRunResult> results,
+		int? failedIndex,
+		CommandUndoRefusedException refusal
+	)
+	{
+		string staying = $"so they stay as one step to undo: {refusal.Message}";
+
+		string message = failedIndex is { } index
+			? $"{DescribeEnd(runs, results[index], index)} The batch could not take its changes back, {staying}"
+			: $"The preview ran every command, but it could not take the changes back, {staying}";
+
+		return new CommandBatchResult(
+			CommandRunOutcome.Failed,
+			results,
+			failedIndex,
+			reverted: false,
+			message,
+			failedIndex is { } failed ? results[failed].Exception : null,
+			revertRefused: true
+		);
 	}
 
 	private static CommandBatchResult DescribeRevertFailure(

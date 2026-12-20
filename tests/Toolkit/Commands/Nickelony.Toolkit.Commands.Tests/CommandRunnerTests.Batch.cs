@@ -256,6 +256,7 @@ public sealed partial class CommandRunnerTests
 		Assert.AreEqual(1, failed.FailedRunIndex);
 		Assert.IsInstanceOfType<AggregateException>(failed.Exception);
 		StringAssert.EndsWith(failed.Message, "Taking back the commands before it failed, so their changes may remain: The entry is gone.");
+		Assert.IsFalse(failed.RevertRefused);
 
 		CommandBatchResult preview = await runner.RunBatchAsync(new CommandBatchRequest([Add("b")]) { Preview = true });
 
@@ -263,6 +264,36 @@ public sealed partial class CommandRunnerTests
 		Assert.IsFalse(preview.Reverted);
 		Assert.IsNull(preview.FailedRunIndex);
 		Assert.AreSame(failure, preview.Exception);
+	}
+
+	[TestMethod]
+	public async Task RunBatchAsync_WhenTheStepRefusesTheRevert_SaysThatTheChangesStayAsOneStep()
+	{
+		IOException diskFull = new("The disk is full.");
+		var document = new RecordingBatchDocument { FailureOnRevert = new CommandUndoRefusedException("Another change reached the history.") };
+		CommandRunner runner = CreateBatchRunner(document, options: null, Failing("doc.save", diskFull));
+
+		CommandBatchResult failed = await runner.RunBatchAsync(new CommandBatchRequest([Add("a"), TestCommands.Request("doc.save")]));
+
+		Assert.AreEqual(CommandRunOutcome.Failed, failed.Outcome);
+		Assert.IsFalse(failed.Reverted);
+		Assert.IsTrue(failed.RevertRefused);
+		Assert.AreEqual(1, failed.FailedRunIndex);
+		Assert.AreSame(diskFull, failed.Exception, "The refusal is no fault, so only the failing run carries an exception.");
+		StringAssert.EndsWith(
+			failed.Message,
+			"The batch could not take its changes back, so they stay as one step to undo: Another change reached the history."
+		);
+
+		CommandBatchResult preview = await runner.RunBatchAsync(new CommandBatchRequest([Add("b")]) { Preview = true });
+
+		Assert.AreEqual(CommandRunOutcome.Failed, preview.Outcome);
+		Assert.IsTrue(preview.RevertRefused);
+		Assert.IsNull(preview.Exception);
+		Assert.AreEqual(
+			"The preview ran every command, but it could not take the changes back, so they stay as one step to undo: Another change reached the history.",
+			preview.Message
+		);
 	}
 
 	[TestMethod]

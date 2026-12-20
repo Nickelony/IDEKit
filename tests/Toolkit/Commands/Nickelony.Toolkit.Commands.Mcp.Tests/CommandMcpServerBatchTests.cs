@@ -143,6 +143,46 @@ public sealed class CommandMcpServerBatchTests
 	}
 
 	[TestMethod]
+	public async Task RunBatch_ARevertThatTheStepRefuses_SaysTheChangesStayAsOneStepAndNotToRunItAgain()
+	{
+		var document = new RecordingMcpBatchDocument { RevertRefusal = "Another change reached the document." };
+		await using McpTestHost host = Start(document);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync(
+			"run_batch",
+			"""{"title":"Add a","commands":[{"id":"doc.add","arguments":{"value":"a"}},{"id":"doc.locked"}]}"""
+		);
+
+		Assert.IsTrue(result.IsError);
+		Assert.AreEqual(
+			"Failed: Command 2 of 2, 'doc.locked', ended as Unavailable: The document is locked. The batch could not take its changes back, so they stay as one step to undo: Another change reached the document. The changes stay as one step to undo, so do not run the batch again: read the state with a query instead.",
+			result.Text()
+		);
+
+		Assert.AreSequenceEqual(["a"], document.Values);
+		Assert.AreSequenceEqual(["Add a"], document.KeptSteps);
+	}
+
+	[TestMethod]
+	public async Task RunBatch_AStepThatCannotOpen_SaysTheApplicationRaisedItAsItOpenedTheStep()
+	{
+		var document = new RecordingMcpBatchDocument { FailureOnOpen = new InvalidOperationException("The history is locked.") };
+		await using McpTestHost host = Start(document);
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_batch", """{"commands":[{"id":"doc.add","arguments":{"value":"a"}}]}""");
+
+		Assert.IsTrue(result.IsError);
+		Assert.AreEqual(
+			"Failed: The undo step of the batch could not open, so no command ran: The history is locked. The application raised this error as it opened the undo step of the batch, so a change to the call will not fix it.",
+			result.Text()
+		);
+
+		Assert.IsEmpty(host.Ran);
+	}
+
+	[TestMethod]
 	public async Task RunBatch_AnUnknownOrHiddenId_IsNotFoundBeforeAnythingRuns()
 	{
 		var document = new RecordingMcpBatchDocument();

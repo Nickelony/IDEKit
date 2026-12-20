@@ -25,10 +25,9 @@ internal sealed class UndoGroupCommandHandle(UndoGroup group) : ICommandUndoHand
 					result.Exception
 				);
 
+			// A revert that ran no entry commits the group as its disposal would, so the changes stay as one step.
 			default:
-				throw new InvalidOperationException(
-					$"'{group.Description}' could not be taken back, so it stays as one step to undo: {result.Message}"
-				);
+				throw new CommandUndoRefusedException(result.Message ?? $"'{group.Description}' could not be taken back.");
 		}
 	}
 

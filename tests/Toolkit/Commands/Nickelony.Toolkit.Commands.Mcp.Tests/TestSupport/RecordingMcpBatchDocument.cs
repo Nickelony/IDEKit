@@ -16,6 +16,15 @@ internal sealed class RecordingMcpBatchDocument
 
 	public sealed record Count(int Values);
 
+	/// <summary>
+	/// The reason with which the revert of a step refuses, after it kept the step, or <see langword="null"/> to take
+	/// the step back.
+	/// </summary>
+	public string? RevertRefusal { get; init; }
+
+	/// <summary>The exception that the opening of a step throws, or <see langword="null"/>.</summary>
+	public Exception? FailureOnOpen { get; init; }
+
 	/// <summary>The values of the document, in the order they were added.</summary>
 	public IReadOnlyList<string> Values
 	{
@@ -93,6 +102,9 @@ internal sealed class RecordingMcpBatchDocument
 
 	private Step Begin(string title)
 	{
+		if (FailureOnOpen is { } failure)
+			throw failure;
+
 		var step = new Step(this, title);
 
 		lock (_sync)
@@ -116,6 +128,12 @@ internal sealed class RecordingMcpBatchDocument
 
 		public ValueTask RevertAsync(CancellationToken cancellationToken)
 		{
+			if (document.RevertRefusal is { } reason)
+			{
+				Dispose();
+				throw new CommandUndoRefusedException(reason);
+			}
+
 			lock (document._sync)
 			{
 				for (int index = Added.Count - 1; index >= 0; index--)

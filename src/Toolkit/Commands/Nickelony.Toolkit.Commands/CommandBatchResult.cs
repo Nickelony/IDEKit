@@ -13,13 +13,15 @@ public sealed class CommandBatchResult
 		int? failedRunIndex,
 		bool reverted,
 		string? message,
-		Exception? exception
+		Exception? exception,
+		bool revertRefused = false
 	)
 	{
 		Outcome = outcome;
 		Runs = Array.AsReadOnly([.. runs]);
 		FailedRunIndex = failedRunIndex;
 		Reverted = reverted;
+		RevertRefused = revertRefused;
 		Message = message;
 		Exception = exception;
 	}
@@ -31,7 +33,7 @@ public sealed class CommandBatchResult
 	/// <remarks>
 	/// A batch that the runner refused before any run, such as one for a host without
 	/// <see cref="CommandRunnerOptions.BeginBatchUndo"/>, ends as <see cref="CommandRunOutcome.Unavailable"/>, and a revert
-	/// that failed ends it as <see cref="CommandRunOutcome.Failed"/>.
+	/// that failed or that the undo step refused ends it as <see cref="CommandRunOutcome.Failed"/>.
 	/// </remarks>
 	public CommandRunOutcome Outcome { get; }
 
@@ -56,6 +58,15 @@ public sealed class CommandBatchResult
 	/// so the batch changed nothing that the undo step holds.
 	/// </summary>
 	public bool Reverted { get; }
+
+	/// <summary>
+	/// Whether the undo step refused to take the runs back, so their changes stay in it as one step to undo.
+	/// </summary>
+	/// <remarks>
+	/// The step throws <see cref="CommandUndoRefusedException"/> to say so. A revert that failed in any other way leaves
+	/// this <see langword="false"/>, because its changes may remain with no step to undo.
+	/// </remarks>
+	public bool RevertRefused { get; }
 
 	/// <summary>
 	/// What the caller needs to know beyond the outcome: why the batch ended and what became of its changes,

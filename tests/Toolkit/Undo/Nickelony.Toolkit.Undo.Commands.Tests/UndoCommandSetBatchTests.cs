@@ -251,13 +251,13 @@ public sealed class UndoCommandSetBatchTests
 
 		history.Record(new BlockedEntry());
 
-		InvalidOperationException refused = await Assert.ThrowsExactlyAsync<InvalidOperationException>(
+		CommandUndoRefusedException refused = await Assert.ThrowsExactlyAsync<CommandUndoRefusedException>(
 			async () => await step.RevertAsync(TestContext.CancellationToken)
 		);
 
 		step.Dispose();
 
-		Assert.AreEqual("'Locked' could not be taken back, so it stays as one step to undo: Set volume: The level is locked.", refused.Message);
+		Assert.AreEqual("Set volume: The level is locked.", refused.Message);
 		Assert.AreSequenceEqual(["Locked"], [.. history.UndoDescriptions]);
 	}
 
@@ -281,7 +281,8 @@ public sealed class UndoCommandSetBatchTests
 
 			Assert.AreEqual(CommandRunOutcome.Failed, result.Outcome);
 			Assert.IsFalse(result.Reverted);
-			Assert.Contains("Taking back the commands before it failed, so their changes may remain", result.Message ?? string.Empty);
+			Assert.IsTrue(result.RevertRefused);
+			Assert.Contains("The batch could not take its changes back, so they stay as one step to undo", result.Message ?? string.Empty);
 			Assert.Contains("Another change reached the history", result.Message ?? string.Empty);
 			Assert.AreEqual(7, level.Volume, "The revert did not overwrite the edit of the user.");
 			Assert.AreSequenceEqual(["Fade out", "User edit"], [.. history.UndoDescriptions]);

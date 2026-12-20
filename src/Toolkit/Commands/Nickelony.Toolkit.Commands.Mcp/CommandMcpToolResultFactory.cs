@@ -117,6 +117,8 @@ internal static class CommandMcpToolResultFactory
 	/// run in order, under <c>runs</c>, without the attachments, because one call sends them for one run. Every other
 	/// outcome, and a batch whose changes could not be taken back, is an error that names the outcome of the run that
 	/// ended the batch, with the message of the runner, which names that run and says what became of the changes.
+	/// A batch that failed as a whole, such as one whose revert was refused, takes a hint that says what became of the
+	/// changes in place of the hint of a failed command.
 	/// </para>
 	/// <para>
 	/// An argument that a command lacks is named with the arguments it takes, as for a run of its own, so the .NET type
@@ -146,7 +148,7 @@ internal static class CommandMcpToolResultFactory
 				message = $"Command {index + 1} of {request.Runs.Count}, '{request.Runs[index].CommandId}', cannot run, so no command ran: {unknown}";
 			}
 
-			return CreateError(result.Outcome.ToString(), $"{message}{HintAfter(result.Outcome)}");
+			return CreateError(result.Outcome.ToString(), $"{message}{HintAfter(result)}");
 		}
 
 		string text = WriteBatch(result, request, withAnswers: true, note: null);
@@ -269,6 +271,22 @@ internal static class CommandMcpToolResultFactory
 		string takes = taken.Length == 0 ? "It takes no arguments." : $"It takes: {string.Join(", ", taken)}.";
 
 		return $"The command '{descriptor.Id}' has no {noun} {string.Join(", ", unknown.Select(name => $"'{name}'"))}. {takes}";
+	}
+
+	// A batch that failed as a whole raised no error of a command, so its hint says what became of the changes instead, and a batch that took
+	// its runs back answers for the run that ended it.
+	private static string HintAfter(CommandBatchResult result)
+	{
+		if (result.RevertRefused)
+			return " The changes stay as one step to undo, so do not run the batch again: read the state with a query instead.";
+
+		if (result.Runs.Count > 0 && !result.Reverted)
+			return " Do not run the batch again, because its changes were not taken back: read the state with a query instead.";
+
+		if (result.Runs.Count == 0 && result.FailedRunIndex is null && result.Outcome == CommandRunOutcome.Failed)
+			return " The application raised this error as it opened the undo step of the batch, so a change to the call will not fix it.";
+
+		return HintAfter(result.Outcome);
 	}
 
 	private static string HintAfter(CommandRunOutcome outcome)

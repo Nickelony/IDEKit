@@ -122,8 +122,9 @@ lists the tool, and adds a paragraph about it to the instructions of the server,
   Unavailable: Command 2 of 3, 'rooms.light', ended as Unavailable: The room 'Hall' has no light slot. The batch took back the commands before it, so nothing changed.
   ```
 
-  When the undo history could not take them back, such as when the user changed the document while the batch ran, the
-  error starts with `Failed` and says that their changes may remain.
+  When the undo history refused to take them back, such as when the user changed the document while the batch ran, the
+  error starts with `Failed` and says that the changes stay as one step to undo and that the batch must not run again.
+  When taking them back failed, the error says that the changes may remain.
 - **A preview keeps nothing that the undo history holds.** It runs the commands and takes them back, so an agent sees
   what an edit returns before it makes the edit. A command with an effect outside the history, such as a saved file,
   keeps that effect, so such a command does not belong in a preview.
