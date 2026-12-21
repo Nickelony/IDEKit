@@ -60,16 +60,34 @@ public sealed class MalformedPcxTests
 
 	[TestMethod]
 	[DynamicData(nameof(Samples))]
-	public void Decode_AFileCutShortAtAnyLength_ThrowsInvalidDataOnceTheSignatureIsThere(string name, byte[] pcx)
+	public void Decode_AFileCutShortAtAnyLength_ThrowsUnlessA24BitFileKeepsItsWholeRows(string name, byte[] pcx)
 	{
+		bool planar = pcx[65] == 3;
+		RasterImage whole = PcxCodec.Decode(pcx).GetImage();
+		int previous = 0;
+
 		for (int length = 0; length < pcx.Length; length++)
 		{
 			int cut = length;
+			string label = $"{name}: cut at {length} of {pcx.Length}";
 
 			if (length < PcxCodec.MinHeaderBytes)
-				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PcxCodec.Decode(pcx.AsSpan(0, cut)).Outcome, $"{name}: cut at {length}");
+			{
+				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PcxCodec.Decode(pcx.AsSpan(0, cut)).Outcome, label);
+			}
+			else if (!planar || length < PcxTestHelpers.HeaderLength)
+			{
+				Assert.ThrowsExactly<InvalidDataException>(() => PcxCodec.Decode(pcx.AsSpan(0, cut)), label);
+			}
 			else
-				Assert.ThrowsExactly<InvalidDataException>(() => PcxCodec.Decode(pcx.AsSpan(0, cut)), $"{name}: cut at {length} of {pcx.Length}");
+			{
+				int kept = PcxTestHelpers.CountKeptRows(PcxCodec.Instance.DecodeIncomplete(pcx[..length], label), whole, label);
+
+				Assert.IsGreaterThanOrEqualTo(previous, kept, label);
+				Assert.IsLessThan(whole.Height, kept, label);
+
+				previous = kept;
+			}
 		}
 	}
 

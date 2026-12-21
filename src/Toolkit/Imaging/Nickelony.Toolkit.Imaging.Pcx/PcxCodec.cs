@@ -36,7 +36,10 @@ public sealed class PcxCodec : IImageCodec
 	/// The image, with 8 bits per channel and an opaque alpha, or the outcome that says why none came: the data is no PCX file,
 	/// it is in a form this decoder does not read, or the image is larger than the bounds.
 	/// </returns>
-	/// <exception cref="InvalidDataException">The file is truncated or damaged.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The file is damaged, cut short before its pixels, or cut short anywhere in the 8-bit form, whose palette ends the file.
+	/// A 24-bit file cut short later is <see cref="ImageDecodeOutcome.Incomplete"/>.
+	/// </exception>
 	public static ImageDecodeResult Decode(ReadOnlySpan<byte> data) => PcxDecoder.Decode(data, ImageDecodeOptions.Default);
 
 	/// <summary>Decodes a PCX file within the given bounds.</summary>
@@ -47,7 +50,10 @@ public sealed class PcxCodec : IImageCodec
 	/// header and returns <see cref="ImageDecodeOutcome.TooLarge"/> before it allocates any pixel.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidDataException">The file is truncated or damaged.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The file is damaged, cut short before its pixels, or cut short anywhere in the 8-bit form, whose palette ends the file.
+	/// A 24-bit file cut short later is <see cref="ImageDecodeOutcome.Incomplete"/>.
+	/// </exception>
 	public static ImageDecodeResult Decode(ReadOnlySpan<byte> data, ImageDecodeOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(options);

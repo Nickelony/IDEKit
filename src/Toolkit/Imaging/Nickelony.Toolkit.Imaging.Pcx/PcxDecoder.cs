@@ -12,6 +12,10 @@ namespace Nickelony.Toolkit.Imaging.Pcx;
 /// <para>
 /// A run that reaches past the last scanline is cut at it. The format has no alpha, so every pixel is opaque.
 /// </para>
+/// <para>
+/// A 24-bit file whose scanlines end early gives an incomplete image of its whole rows, with the rest opaque black. The 8-bit
+/// form keeps its palette after the scanlines, so a cut file has lost its colors and throws.
+/// </para>
 /// </remarks>
 internal static class PcxDecoder
 {
@@ -85,31 +89,48 @@ internal static class PcxDecoder
 			throw new InvalidDataException("The PCX file holds less data than its size needs.");
 
 		byte[] scanlines = new byte[scanlineBytes];
-		int consumed = ReadScanlines(coded, scanlines);
+		int consumed = ReadScanlines(coded, scanlines, keepCut: planes == 3, out int filled, out string? cut);
 
 		byte[] pixels = new byte[(int)(width * height * 4)];
 
 		if (planes == 1)
+		{
 			ExpandIndexed(data, HeaderLength + consumed, scanlines, bytesPerLine, (int)width, (int)height, pixels);
-		else
-			ExpandPlanes(scanlines, bytesPerLine, (int)width, (int)height, pixels);
+			return ImageDecodeResult.FromImage(new RasterImage((int)width, (int)height, pixels));
+		}
 
-		return ImageDecodeResult.FromImage(new RasterImage((int)width, (int)height, pixels));
+		// A row whose planes the data cuts short shows none of them, so a cut image keeps whole rows only.
+		long lineBytes = (long)bytesPerLine * planes;
+		int rows = (int)(filled / lineBytes);
+
+		scanlines.AsSpan((int)(rows * lineBytes)).Clear();
+		ExpandPlanes(scanlines, bytesPerLine, (int)width, (int)height, pixels);
+
+		var image = new RasterImage((int)width, (int)height, pixels);
+
+		return cut is null ? ImageDecodeResult.FromImage(image) : ImageDecodeResult.FromIncompleteImage(image, cut);
 	}
 
 	/// <summary>
 	/// Unpacks the run-length code, where a byte with the two top bits set repeats the byte after it by its low six bits, and any
-	/// other byte is itself, and gives the bytes that the code took.
+	/// other byte is itself, and gives the bytes that the code took. <paramref name="filled"/> receives the scanline bytes that
+	/// the code filled. When <paramref name="keepCut"/> lets the code end early, <paramref name="cut"/> receives where it ends;
+	/// otherwise, a cut throws.
 	/// </summary>
-	private static int ReadScanlines(ReadOnlySpan<byte> coded, byte[] scanlines)
+	private static int ReadScanlines(ReadOnlySpan<byte> coded, byte[] scanlines, bool keepCut, out int filled, out string? cut)
 	{
 		int position = 0;
 		int index = 0;
 
+		filled = 0;
+		cut = null;
+
 		while (index < scanlines.Length)
 		{
+			filled = index;
+
 			if (position >= coded.Length)
-				throw new InvalidDataException("The PCX file ends before its last scanline.");
+				return Cut("The PCX file ends before its last scanline.", keepCut, position, out cut);
 
 			byte value = coded[position++];
 			int count = 1;
@@ -119,7 +140,7 @@ internal static class PcxDecoder
 				count = value & 0x3F;
 
 				if (position >= coded.Length)
-					throw new InvalidDataException("A run of the PCX file is truncated.");
+					return Cut("A run of the PCX file is truncated.", keepCut, position, out cut);
 
 				value = coded[position++];
 			}
@@ -131,6 +152,15 @@ internal static class PcxDecoder
 			index += count;
 		}
 
+		filled = index;
+
+		return position;
+	}
+
+	/// <summary>Throws the message of a cut, or keeps it in <paramref name="cut"/> and gives the position where the code ends.</summary>
+	private static int Cut(string message, bool keepCut, int position, out string? cut)
+	{
+		cut = keepCut ? message : throw new InvalidDataException(message);
 		return position;
 	}
 

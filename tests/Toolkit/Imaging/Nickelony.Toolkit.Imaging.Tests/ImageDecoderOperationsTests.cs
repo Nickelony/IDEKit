@@ -102,6 +102,29 @@ public sealed class ImageDecoderOperationsTests
 	}
 
 	[TestMethod]
+	public void Decode_TheDecoderGivesAnIncompleteImage_ThrowsItsMessageAndDoesNotTryTheNextDecoder()
+	{
+		var cut = new FakeImageDecoder((byte)'B', cut: true);
+		var next = new FakeImageDecoder((byte)'B');
+
+		InvalidDataException thrown = Assert.ThrowsExactly<InvalidDataException>(() => ImageDecoderOperations.Decode([cut, next], s_dataOfB));
+
+		Assert.AreEqual("The fake decoder is told that the file is cut short.", thrown.Message);
+		Assert.AreEqual(0, next.DecodeCalls);
+	}
+
+	[TestMethod]
+	public void Find_ADecoderThatGivesAnIncompleteImage_GivesItThroughTheContract()
+	{
+		IImageDecoder? decoder = ImageDecoderOperations.Find([new FakeImageDecoder((byte)'B', cut: true)], s_dataOfB);
+
+		ImageDecodeResult result = decoder!.Decode(s_dataOfB, ImageDecodeOptions.Default);
+
+		Assert.AreEqual(ImageDecodeOutcome.Incomplete, result.Outcome);
+		Assert.IsTrue(result.HasImage);
+	}
+
+	[TestMethod]
 	public void Decode_TheFirstDecoderFindsTheFileDamaged_ThrowsAndDoesNotTryTheNextDecoder()
 	{
 		var failing = new FakeImageDecoder((byte)'B', damaged: true);

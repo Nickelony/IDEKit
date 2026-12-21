@@ -20,14 +20,14 @@ using Nickelony.Toolkit.Imaging.Bmp;
 
 ImageDecodeResult result = BmpCodec.Decode(File.ReadAllBytes("texture.bmp"));
 
-if (result.Image is { } image)
+if (result is { Succeeded: true, Image: { } image })
     File.WriteAllBytes("copy.bmp", BmpCodec.Encode(image));
 ```
 
 ## Remarks
 
 - **The decoder reads the headers of 12, 40, 52, 56, 108 and 124 bytes** at 1, 4, 8, 16, 24 and 32 bits, bottom-up or top-down, with bit field masks and the run-length coding RLE4 and RLE8. It returns `Unsupported` for the JPEG and PNG compressions.
-- **A large image is refused from its header.** `Decode(data, options)` returns `TooLarge` with the size of the header for an image of more pixels than `ImageDecodeOptions.MaxPixels` before it allocates any pixel, and a damaged file throws `InvalidDataException`.
+- **A large image is refused from its header.** `Decode(data, options)` returns `TooLarge` with the size of the header for an image of more pixels than `ImageDecodeOptions.MaxPixels` before it allocates any pixel, and a damaged file throws `InvalidDataException`, apart from a file cut short among its pixels, which returns `Incomplete` with the part that it holds.
 - **Alpha follows the alpha mask.** A 32-bit bitmap with no masks reads as alpha where some alpha byte is above zero and as opaque otherwise, and a pixel that RLE coding never writes is transparent.
 - **The encoder writes 24 bits for an opaque image** and 32 bits otherwise, under a version 4 header whose alpha mask makes the transparency explicit.
 - **A bare bitmap has no file header.** `DecodeDib` and `EncodeDib` read and write the content of the clipboard format `CF_DIB`, and `DecodeDib` tells where the pixel data ends.

@@ -135,11 +135,89 @@ public sealed class TgaDecodeTests
 	}
 
 	[TestMethod]
-	public void Decode_ADataThatEndsBeforeTheLastRunLengthPacket_ThrowsInvalidData()
+	public void Decode_ADataThatEndsBeforeTheLastRunLengthPacket_IsIncompleteWithTheRestOpaqueBlack()
 	{
 		byte[] file = [0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 1, 0, 24, 0x20, 0x81, 1, 2, 3];
 
-		Assert.ThrowsExactly<InvalidDataException>(() => TgaCodec.Decode(file));
+		RasterImage image = TgaCodec.Instance.DecodeIncomplete(file);
+
+		Assert.AreSequenceEqual(new byte[] { 3, 2, 1, 255, 3, 2, 1, 255, 0, 0, 0, 255, 0, 0, 0, 255 }, image.Pixels.ToArray());
+		Assert.AreEqual("The packets of the TGA file end before its last pixel.", TgaCodec.Decode(file).Message);
+	}
+
+	[TestMethod]
+	public void Decode_ARunLengthFileCutAfterTheHeaderOfARun_KeepsThePixelsBeforeTheRun()
+	{
+		// One raw pixel, then a run of three whose pixel the cut took.
+		byte[] file = [0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 1, 0, 24, 0x20, 0x00, 1, 2, 3, 0x82, 4];
+
+		RasterImage image = TgaCodec.Instance.DecodeIncomplete(file);
+
+		Assert.AreSequenceEqual(new byte[] { 3, 2, 1, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255 }, image.Pixels.ToArray());
+		Assert.AreEqual("A run of the TGA file is truncated.", TgaCodec.Decode(file).Message);
+	}
+
+	[TestMethod]
+	public void Decode_ARunLengthFileCutInsideARawPacket_KeepsTheWholePixelsOfThePacket()
+	{
+		// A raw packet of four pixels, of which two and a byte of the third are left.
+		byte[] file = [0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 1, 0, 24, 0x20, 0x03, 1, 2, 3, 4, 5, 6, 7];
+
+		RasterImage image = TgaCodec.Instance.DecodeIncomplete(file);
+
+		Assert.AreSequenceEqual(new byte[] { 3, 2, 1, 255, 6, 5, 4, 255, 0, 0, 0, 255, 0, 0, 0, 255 }, image.Pixels.ToArray());
+		Assert.AreEqual("A raw packet of the TGA file is truncated.", TgaCodec.Decode(file).Message);
+	}
+
+	[TestMethod]
+	public void Decode_ARawFileCutByOneByte_KeepsEveryPixelButTheLast()
+	{
+		TgaKind kind = TgaKind.All[6];
+		byte[] file = TgaTestHelpers.Build(kind, top: true, right: false, runLength: false, footer: false);
+
+		RasterImage image = TgaCodec.Instance.DecodeIncomplete(file[..^1]);
+
+		for (int y = 0; y < TgaTestHelpers.Height; y++)
+		{
+			for (int x = 0; x < TgaTestHelpers.Width; x++)
+			{
+				bool last = x == TgaTestHelpers.Width - 1 && y == TgaTestHelpers.Height - 1;
+				byte[] expected = last ? [0, 0, 0, 255] : TgaTestHelpers.Expected(kind, x, y, footer: false);
+
+				Assert.AreSequenceEqual(expected, image.Pixels.Slice(((y * image.Width) + x) * 4, 4).ToArray(), $"at {x},{y}");
+			}
+		}
+
+		Assert.AreEqual("The pixels of the TGA file are truncated.", TgaCodec.Decode(file[..^1]).Message);
+	}
+
+	[TestMethod]
+	public void Decode_ABottomUpFileWithAlphaCutByTwoRows_KeepsItsBottomRowAndLeavesTheRestTransparent()
+	{
+		TgaKind kind = TgaKind.All[9];
+		byte[] file = TgaTestHelpers.Build(kind, top: false, right: false, runLength: false, footer: false);
+
+		RasterImage image = TgaCodec.Instance.DecodeIncomplete(file[..^(2 * TgaTestHelpers.Width * 4)]);
+
+		for (int y = 0; y < TgaTestHelpers.Height; y++)
+		{
+			for (int x = 0; x < TgaTestHelpers.Width; x++)
+			{
+				byte[] expected = y == TgaTestHelpers.Height - 1 ? TgaTestHelpers.Expected(kind, x, y, footer: false) : [0, 0, 0, 0];
+
+				Assert.AreSequenceEqual(expected, image.Pixels.Slice(((y * image.Width) + x) * 4, 4).ToArray(), $"at {x},{y}");
+			}
+		}
+	}
+
+	[TestMethod]
+	public void Decode_AWholeFile_SucceedsWithNoMessage()
+	{
+		ImageDecodeResult result = TgaCodec.Decode(TgaTestHelpers.Build(TgaKind.All[6], top: true, right: false, runLength: true, footer: false));
+
+		Assert.AreEqual(ImageDecodeOutcome.Succeeded, result.Outcome);
+		Assert.IsTrue(result.HasImage);
+		Assert.IsNull(result.Message);
 	}
 
 	[TestMethod]

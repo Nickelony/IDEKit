@@ -20,14 +20,14 @@ using Nickelony.Toolkit.Imaging.Png;
 
 ImageDecodeResult result = PngCodec.Decode(File.ReadAllBytes("texture.png"));
 
-if (result.Image is { } image)
+if (result is { Succeeded: true, Image: { } image })
     File.WriteAllBytes("small.png", PngCodec.Encode(image.Resize(width: 64, height: 64)));
 ```
 
 ## Remarks
 
 - **The decoder reads every layout.** It handles each color type and bit depth, the palette, `tRNS` transparency and Adam7 interlacing, verifies the chunk checksums, and ignores the color management chunks, so it takes the values as sRGB.
-- **A large image is refused from its header.** `Decode(data, options)` returns `TooLarge` with the size of the header for an image of more pixels than `ImageDecodeOptions.MaxPixels` before it allocates any pixel, and a damaged file throws `InvalidDataException`.
+- **A large image is refused from its header.** `Decode(data, options)` returns `TooLarge` with the size of the header for an image of more pixels than `ImageDecodeOptions.MaxPixels` before it allocates any pixel, and a damaged file throws `InvalidDataException`, apart from a file cut short inside or after its image data, which returns `Incomplete` with the part that it holds.
 - **The size needs no decode.** `PngCodec.ReadSize` reads the width and height from the first 33 bytes.
 - **The encoder writes eight bits per channel**: RGB for an image with no transparent pixel, and RGBA otherwise.
 - **The encoder has two modes.** `PngEncodeMode.Optimal`, the default, tries the five row filters and deflates at the optimal level, and `PngEncodeMode.Fast` filters every row with Sub and deflates at the fastest level, which writes a file about a quarter larger in about a fifth of the time. `PngCodec.Encode(image, options)` takes a `PngEncodeOptions`.

@@ -126,7 +126,7 @@ using Nickelony.Toolkit.NativeIcons;
 
 ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
 
-var source = new IconImageSet([IconImage.FromPng(decoded.Image ?? throw new InvalidDataException(decoded.Message))]);
+var source = new IconImageSet([IconImage.FromPng(decoded.Succeeded ? decoded.Image : throw new InvalidDataException(decoded.Message))]);
 
 ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new ApplicationIconRequest
 {
@@ -250,7 +250,7 @@ using Nickelony.Toolkit.NativeIcons;
 
 ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
 
-RasterImage large = decoded.Image ?? throw new InvalidDataException(decoded.Message);
+RasterImage large = decoded.Succeeded ? decoded.Image : throw new InvalidDataException(decoded.Message);
 RasterImage small = large.Resize(width: 32, height: 32);
 
 IconImage stored = IconImage.FromPng(small);   // or IconImage.FromBitmap(small)

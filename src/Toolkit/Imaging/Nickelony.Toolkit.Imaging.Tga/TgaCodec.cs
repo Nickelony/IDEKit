@@ -53,7 +53,9 @@ public sealed class TgaCodec : IImageCodec
 	/// The image, with 8 bits per channel and straight alpha, or the outcome that says why none came: the data holds no TGA
 	/// header, it is in a form this decoder does not read, or the image is larger than the bounds.
 	/// </returns>
-	/// <exception cref="InvalidDataException">The file is truncated or damaged.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The file is damaged, or cut short before its pixels. A file cut short later is <see cref="ImageDecodeOutcome.Incomplete"/>.
+	/// </exception>
 	public static ImageDecodeResult Decode(ReadOnlySpan<byte> data) => TgaDecoder.Decode(data, ImageDecodeOptions.Default);
 
 	/// <summary>Decodes a TGA file within the given bounds.</summary>
@@ -64,7 +66,9 @@ public sealed class TgaCodec : IImageCodec
 	/// header and returns <see cref="ImageDecodeOutcome.TooLarge"/> before it allocates any pixel.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidDataException">The file is truncated or damaged.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The file is damaged, or cut short before its pixels. A file cut short later is <see cref="ImageDecodeOutcome.Incomplete"/>.
+	/// </exception>
 	public static ImageDecodeResult Decode(ReadOnlySpan<byte> data, ImageDecodeOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(options);

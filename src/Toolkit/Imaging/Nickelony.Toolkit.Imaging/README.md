@@ -25,7 +25,7 @@ IImageDecoder[] decoders = [PngCodec.Instance, BmpCodec.Instance];
 
 ImageDecodeResult result = ImageDecoderOperations.Decode(decoders, File.ReadAllBytes("texture.bmp"));
 
-if (result.Image is { } image)
+if (result is { Succeeded: true, Image: { } image })
     File.WriteAllBytes("texture.png", PngCodec.Encode(image.Resize(width: 64, height: 64)));
 else
     Console.WriteLine($"{result.Outcome}: {result.Message}");
@@ -35,6 +35,7 @@ else
 
 - **Nothing registers globally.** The host names the formats it reads, and a format with no signature of its own goes last in the list.
 - **A file that is legal but declined is an outcome.** `ImageDecodeOutcome` tells a file of another format, a form that a decoder does not read, an image above the bounds and a layered document with no flattened image apart, and only a damaged file throws `InvalidDataException`.
+- **A file cut short among its pixels is `Incomplete`, never `Succeeded`.** The result holds the part of the image that the file had, and `ImageDecoderOperations.Decode` throws for it instead, for a host that only takes a whole image.
 - **A decode refuses a large image before it allocates.** `ImageDecodeOptions.MaxPixels` bounds each call, and `RasterImage.MaxSize` bounds each side.
 - **`RasterImage` wraps the memory it is given** and never copies it.
 - **`Resize` averages in linear light** on premultiplied alpha, so an edge next to transparent pixels gets no dark fringe.

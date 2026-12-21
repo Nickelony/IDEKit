@@ -12,6 +12,10 @@ namespace Nickelony.Toolkit.Imaging.Bmp;
 /// pixel that RLE coding never writes is transparent.
 /// </para>
 /// <para>
+/// Rows that end early give an incomplete image of the whole pixels they hold, with the rest black, and coded rows that end
+/// inside a command keep the pixels written before it.
+/// </para>
+/// <para>
 /// The color management fields of the later headers are ignored, so the values are taken as sRGB.
 /// </para>
 /// </remarks>
@@ -106,12 +110,16 @@ internal static class BmpDecoder
 
 		byte[] palette = header.IsIndexed ? ReadPalette(dib.Slice(header.PaletteStart, (int)entries * header.EntryLength), header.EntryLength) : [];
 
+		string? cut;
+
 		byte[] pixels =
 			header.Compression is BmpCompressionKind.Rle8 or BmpCompressionKind.Rle4
-				? BmpRleDecoder.Decode(dib, header, palette, dataStart, out bytesConsumed)
-				: DecodeRows(dib, header, palette, dataStart, out bytesConsumed);
+				? BmpRleDecoder.Decode(dib, header, palette, dataStart, out bytesConsumed, out cut)
+				: DecodeRows(dib, header, palette, dataStart, out bytesConsumed, out cut);
 
-		return ImageDecodeResult.FromImage(new RasterImage(header.Width, header.Height, pixels));
+		var image = new RasterImage(header.Width, header.Height, pixels);
+
+		return cut is null ? ImageDecodeResult.FromImage(image) : ImageDecodeResult.FromIncompleteImage(image, cut);
 	}
 
 	/// <summary>Turns the palette entries into RGBA colors, which is the form that the pixel conversions take.</summary>
@@ -130,38 +138,68 @@ internal static class BmpDecoder
 		return palette;
 	}
 
-	private static byte[] DecodeRows(ReadOnlySpan<byte> dib, BmpHeader header, byte[] palette, int dataStart, out int bytesConsumed)
+	/// <summary>
+	/// Decodes the uncompressed rows. Rows that end early give the whole pixels that the data holds, the rest stay black, and
+	/// <paramref name="cut"/> receives where they end.
+	/// </summary>
+	private static byte[] DecodeRows(ReadOnlySpan<byte> dib, BmpHeader header, byte[] palette, int dataStart, out int bytesConsumed, out string? cut)
 	{
 		long stride = (((long)header.Width * header.Depth) + 31) / 32 * 4;
+		long available = dib.Length - dataStart;
 
-		if (stride * header.Height > dib.Length - dataStart)
-			throw new InvalidDataException("The pixel rows of the bitmap are truncated.");
+		int pixelCount = header.Width * header.Height;
+		int decoded = pixelCount;
 
-		bytesConsumed = dataStart + (int)(stride * header.Height);
+		cut = null;
 
-		byte[] pixels = new byte[header.Width * header.Height * 4];
+		if (stride * header.Height > available)
+		{
+			cut = "The pixel rows of the bitmap are truncated.";
+
+			// The pixels are allocated whatever data follows, so cut rows take the bound of the run-length forms.
+			if (pixelCount > (available * MaxRlePixelsPerByte) + HarmlessRlePixels)
+				throw new InvalidDataException(cut);
+		}
+
+		byte[] pixels = new byte[pixelCount * 4];
+
+		if (cut is not null)
+		{
+			// The rows past the data hold no padding to skip, so the pixels that the data holds are counted by their bits.
+			int wholeRows = (int)(available / stride);
+			decoded = (wholeRows * header.Width) + (int)Math.Min(header.Width, (available - (wholeRows * stride)) * 8 / header.Depth);
+
+			// A decoded pixel sets all four bytes, so this leaves only the missing pixels opaque black.
+			if (!header.HasAlpha)
+				MakeOpaque(pixels);
+		}
+
+		bytesConsumed = dataStart + (int)Math.Min(stride * header.Height, available);
+
 		byte[] indices = header.IsIndexed ? new byte[header.Width] : [];
 
 		bool anyAlpha = false;
 
-		for (int i = 0; i < header.Height; i++)
+		for (int i = 0; i * header.Width < decoded; i++)
 		{
-			ReadOnlySpan<byte> row = dib.Slice(dataStart + (int)(i * stride), (int)stride);
-			Span<byte> target = pixels.AsSpan((header.TopDown ? i : header.Height - 1 - i) * header.Width * 4, header.Width * 4);
+			int width = Math.Min(header.Width, decoded - (i * header.Width));
+
+			ReadOnlySpan<byte> row = dib.Slice(dataStart + (int)(i * stride), (int)Math.Min(stride, available - (i * stride)));
+			Span<byte> target = pixels.AsSpan((header.TopDown ? i : header.Height - 1 - i) * header.Width * 4, width * 4);
 
 			switch (header.Depth)
 			{
 				case 24:
-					PixelOperations.ExpandBgr(row[..(header.Width * 3)], target);
+					PixelOperations.ExpandBgr(row[..(width * 3)], target);
 					break;
 
 				case 16 or 32:
-					anyAlpha |= ReadMaskedRow(row, header, target);
+					anyAlpha |= ReadMaskedRow(row, header, width, target);
 					break;
 
 				default:
-					Unpack(row, header.Depth, indices);
-					PixelOperations.ExpandPalette(indices, palette, target);
+					Unpack(row, header.Depth, indices.AsSpan(0, width));
+					PixelOperations.ExpandPalette(indices.AsSpan(0, width), palette, target);
 
 					break;
 			}
@@ -173,15 +211,15 @@ internal static class BmpDecoder
 		return pixels;
 	}
 
-	/// <summary>Reads a row of 16-bit or 32-bit pixels, and tells whether some pixel has an alpha above zero.</summary>
-	private static bool ReadMaskedRow(ReadOnlySpan<byte> row, BmpHeader header, Span<byte> target)
+	/// <summary>Reads the first <paramref name="width"/> pixels of a row of 16-bit or 32-bit pixels, and tells whether some pixel has an alpha above zero.</summary>
+	private static bool ReadMaskedRow(ReadOnlySpan<byte> row, BmpHeader header, int width, Span<byte> target)
 	{
 		uint[] masks = header.Masks;
 		bool anyAlpha = false;
 
 		if (header.Depth == 32 && masks[0] == 0x00FF0000 && masks[1] == 0x0000FF00 && masks[2] == 0x000000FF && masks[3] is 0xFF000000 or 0)
 		{
-			PixelOperations.SwapRedBlue(row[..(header.Width * 4)], target);
+			PixelOperations.SwapRedBlue(row[..(width * 4)], target);
 
 			for (int x = 0; x < target.Length; x += 4)
 			{
@@ -194,7 +232,7 @@ internal static class BmpDecoder
 			return anyAlpha;
 		}
 
-		for (int x = 0; x < header.Width; x++)
+		for (int x = 0; x < width; x++)
 		{
 			uint value = header.Depth == 16 ? BinaryPrimitives.ReadUInt16LittleEndian(row[(x * 2)..]) : BinaryPrimitives.ReadUInt32LittleEndian(row[(x * 4)..]);
 			Span<byte> pixel = target.Slice(x * 4, 4);

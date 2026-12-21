@@ -37,11 +37,15 @@ public interface IImageDecoder
 	/// <param name="data">The complete content of the file.</param>
 	/// <param name="options">The bounds of the decode; <see cref="ImageDecodeOptions.Default"/> for the usual ones.</param>
 	/// <returns>
-	/// The image, or the outcome that says why a legal file gave none: it is of another format, in a form this decoder does
-	/// not read, larger than the bounds, or a layered document with no flattened image. The decoder reads the header and
-	/// returns <see cref="ImageDecodeOutcome.TooLarge"/> before it allocates any pixel.
+	/// The image, the pixels of a file that is cut short as <see cref="ImageDecodeOutcome.Incomplete"/>, or the outcome that
+	/// says why a legal file gave none: it is of another format, in a form this decoder does not read, larger than the bounds,
+	/// or a layered document with no flattened image. The decoder reads the header and returns
+	/// <see cref="ImageDecodeOutcome.TooLarge"/> before it allocates any pixel.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidDataException">The file is damaged or truncated, so no outcome can describe it.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The file is damaged, or cut short inside its header or the data before its pixels, so no outcome can describe it. A
+	/// file cut short later ends as <see cref="ImageDecodeOutcome.Incomplete"/>.
+	/// </exception>
 	ImageDecodeResult Decode(ReadOnlySpan<byte> data, ImageDecodeOptions options);
 }

@@ -22,13 +22,14 @@ IImageDecoder[] decoders = [PngCodec.Instance, BmpCodec.Instance];
 
 ImageDecodeResult result = ImageDecoderOperations.Decode(decoders, File.ReadAllBytes("texture.bmp"));
 
-if (result.Image is { } image)
+if (result is { Succeeded: true, Image: { } image })
     File.WriteAllBytes("texture.png", PngCodec.Encode(image.Resize(width: 64, height: 64)));
 else
     Console.WriteLine($"{result.Outcome}: {result.Message}");
 ```
 
-A host that knows the format calls the codec directly, such as `PngCodec.Decode(data)`, which returns the same result.
+A host that knows the format calls the codec directly, such as `PngCodec.Decode(data)`, which returns the same result,
+except that a file [cut short](#files-that-are-cut-short) among its pixels is `Incomplete` there and throws here.
 
 ## The packages
 
@@ -90,7 +91,8 @@ fewest bytes it needs in `MinHeaderBytes`.
 
 A decode returns an `ImageDecodeResult`, and an `ImageDecodeOutcome` says how it ended. A legal file that the decoder
 declines is an outcome, because a host meets it in ordinary use, such as a user who picks a JPEG as a texture. A damaged
-file is no outcome: it throws `InvalidDataException`.
+file is no outcome: it throws `InvalidDataException`, except a file that is cut short among its pixels, which is
+`Incomplete`.
 
 | Outcome | Means | The host tells the user |
 | --- | --- | --- |
@@ -99,8 +101,11 @@ file is no outcome: it throws `InvalidDataException`.
 | `Unsupported` | The file is of this format in a form the decoder does not read, such as a BMP with JPEG compression. | That the file needs another program to be saved in a supported form. |
 | `TooLarge` | A side is longer than `RasterImage.MaxSize` or the pixels exceed `ImageDecodeOptions.MaxPixels`. | The size, which `Width` and `Height` state from the header. |
 | `NoFlattenedImage` | A layered document holds no flattened image. | To save the file again with the option that stores one. |
+| `Incomplete` | The file is [cut short](#files-that-are-cut-short) after the data before its pixels, and `Image` holds the part that it had. | That the file is damaged and the picture is partial. |
 
 - **`Unknown` is no result.** Its value is zero, so a result that was never filled in reads as no success.
+- **`Succeeded` means a whole image.** `HasImage` is also `true` for an `Incomplete` result, so a host that shows a
+  partial picture tests `HasImage` and a host that needs the whole image tests `Succeeded`.
 - **The set can grow.** A host that switches over the outcome keeps a default branch, because a later release may add an
   outcome for another way that a legal file gives no image.
 - **`Message` is for a log.** It is a sentence in English, and a host that shows text to the user words it from the outcome.
@@ -124,8 +129,9 @@ which never lifts the limit on each side.
 
 Each decoder reads a file that a user or a download chose, so it treats every length as a claim.
 
-- **Each length is checked against the bytes left.** A truncated or damaged file throws `InvalidDataException`, and
-  no other exception type, including a header that states a size the data cannot fill.
+- **Each length is checked against the bytes left.** A damaged file throws `InvalidDataException`, and no other
+  exception type, including a header that states a size the data cannot fill. A file
+  [cut short](#files-that-are-cut-short) among its pixels is the one exception.
 - **A small file cannot claim a large image.** A decoder returns `TooLarge` for an image above its bounds from the header,
   and refuses one whose size needs more data than the compressed bytes could hold, before it allocates the pixels. An RLE
   bitmap of up to a million pixels is read whatever its coded bytes, and a larger one needs a coded byte for every 128
@@ -136,6 +142,37 @@ Each decoder reads a file that a user or a download chose, so it treats every le
 - **The tests sweep hostile values.** Each format's tests set every field of the header to extreme values, cut a file at
   every length, and expect an outcome or `InvalidDataException` and nothing else. The repository has no coverage-guided
   fuzzing, so those sweeps and the fixtures that other encoders wrote are the evidence.
+
+## Files that are cut short
+
+A decoder that reads a whole header, and the color map or palette before the pixels, keeps the pixels of a file that ends
+early. The result is `Incomplete`, never `Succeeded`, with the image and a `Message` that says where the file is cut, so
+the host decides whether to show the part or drop it:
+
+```csharp
+ImageDecodeResult result = TgaCodec.Decode(data);
+
+if (result.Outcome == ImageDecodeOutcome.Incomplete)
+    Console.WriteLine($"Partial picture: {result.Message}");
+```
+
+- **`ImageDecoderOperations.Decode` throws for a cut file.** It turns `Incomplete` into `InvalidDataException` with the
+  same message, for a host that only takes a whole image. A host that wants the part calls `Find` and then the decoder.
+- **The missing pixels are black.** They are transparent where the image has alpha and opaque otherwise, and in a
+  run-length coded bitmap they are transparent, as every pixel that its coding skips is.
+- **A small file still cannot claim a large image.** The bounds of [untrusted files](#untrusted-files) that refuse a size
+  the data cannot honestly fill apply to a cut file too, and an uncompressed TGA or BMP file takes the bound of its
+  run-length form, so such a file throws.
+- **A cut that loses no pixel is still `Incomplete`.** A PNG file that ends after its image data, or a bitmap whose last
+  row lacks only its padding, holds the whole image, and the result says that the file is cut.
+
+| Format | What a cut file keeps |
+| --- | --- |
+| TGA | Every whole pixel before the cut, in raw data and in run-length packets alike. A file cut inside its footer decodes as a file without one, so it succeeds. |
+| BMP | Every whole pixel before the cut. Coded rows of RLE4 or RLE8 keep each pixel written before the command that the cut splits, and coded rows that end between two commands succeed, because the coding may leave pixels unwritten. |
+| PCX | Every whole row of a 24-bit file. The 8-bit form keeps its palette after the scanlines, so a cut file has lost its colors and throws. |
+| PNG | Every whole scanline that the image data holds. The bytes of a cut chunk are used without its checksum. |
+| PSD | Nothing: a cut file throws, because the file stores each channel of the whole image in turn, so a cut leaves no row whole. |
 
 ## Options of a format
 

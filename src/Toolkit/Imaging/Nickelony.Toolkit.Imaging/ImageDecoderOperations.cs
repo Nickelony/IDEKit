@@ -53,23 +53,31 @@ public static class ImageDecoderOperations
 		return null;
 	}
 
-	/// <summary>Decodes a file with the first listed decoder that recognizes it.</summary>
+	/// <summary>Decodes a file with the first listed decoder that recognizes it, and refuses a file that is cut short.</summary>
 	/// <param name="decoders">The decoders a host supports, in the order to try them.</param>
 	/// <param name="data">The complete content of the file.</param>
 	/// <param name="options">The bounds of the decode; <see langword="null"/> for <see cref="ImageDecodeOptions.Default"/>.</param>
 	/// <returns>
-	/// The result of that decoder, or <see cref="ImageDecodeOutcome.Unrecognized"/> when no decoder recognizes the data.
+	/// The result of that decoder, or <see cref="ImageDecodeOutcome.Unrecognized"/> when no decoder recognizes the data. It is
+	/// never <see cref="ImageDecodeOutcome.Incomplete"/>: a host that shows the part of a cut file calls
+	/// <see cref="Find"/> and then <see cref="IImageDecoder.Decode"/>, which returns it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="decoders"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidDataException">The decoder that recognizes the file finds it damaged.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The decoder that recognizes the file finds it damaged, or returns <see cref="ImageDecodeOutcome.Incomplete"/>, whose
+	/// <see cref="ImageDecodeResult.Message"/> becomes the message of the exception.
+	/// </exception>
 	public static ImageDecodeResult Decode(IReadOnlyList<IImageDecoder> decoders, ReadOnlySpan<byte> data, ImageDecodeOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(decoders);
 
 		IImageDecoder? decoder = Find(decoders, data);
 
-		return decoder is null
-			? ImageDecodeResult.Declined(ImageDecodeOutcome.Unrecognized, "No listed decoder recognizes the data as an image file.")
-			: decoder.Decode(data, options ?? ImageDecodeOptions.Default);
+		if (decoder is null)
+			return ImageDecodeResult.Declined(ImageDecodeOutcome.Unrecognized, "No listed decoder recognizes the data as an image file.");
+
+		ImageDecodeResult result = decoder.Decode(data, options ?? ImageDecodeOptions.Default);
+
+		return result.Outcome == ImageDecodeOutcome.Incomplete ? throw new InvalidDataException(result.Message) : result;
 	}
 }
