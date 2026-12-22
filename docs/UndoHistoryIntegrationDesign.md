@@ -30,13 +30,15 @@ command runner can use the undo package alone:
 - **A command that returns its inverse records it.** `UndoableCommandFactory.Create` takes a handler that
   returns an `UndoableAnswer` with the entry, unwraps the answer for the caller, and records the entry in the
   group of the run, so an agent that runs the command sees only the typed answer.
+- **It can follow one author.** `UndoCommandOptions.ResolveAuthor` names whoever runs a command, and the undo, the
+  redo, their titles and the group of a run then belong to that author.
 - **The commands answer in data.** `Applied`, `Refused` and `NothingToApply` come back as the
   `UndoCommandResult` of the command, which names the blocking step of a refusal. `Canceled` ends the run as
   `Canceled`, and `Failed` throws, so the run ends as `Failed` and `CommandRunCompleted` reports it.
 - **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the
   history, such as one that first has the views of a document publish the typing they hold back.
 - **The escapes of a refusal belong to the host.** The set answers a refusal as data and offers no command
-  that cuts the step. A host that wants "undo in this file only" or "discard the blocked step" calls
+  that cuts the step. A host that wants "undo in this file only" or "discard the covered step" calls
   `UndoHereOnlyAsync` and `DiscardNewest` from commands of its own, because it decides whether the choice is a
   menu item, a dialog or a status line.
 
@@ -92,7 +94,9 @@ stopped after a step is a failure that sets a barrier.
 The barrier stays for what cannot be reverted: a permanent delete, a move or a copy that replaces an item, and
 a copy that cannot be snapshotted for its undo. A tree with a trash deletes into it, and that delete undoes.
 
-The barrier lands in the history of the tree only, described by the label of the operation. A document that
+The barrier lands in the history of the tree only, described by the label of the operation. It names the paths that
+the operation touched, so the steps of other files stay. An entry names its paths too, as the file system of the tree
+compares them. A document that
 the operation deleted or overwrote ends its own history through the history tracker ([section 3.6 of the
 editor adapters](UndoHistoryAdaptersDesign.md#36-the-history-of-a-document-and-the-store)): the history of an
 overwritten document records a barrier, and the close of a deleted one drops its own entries.
@@ -159,6 +163,7 @@ public sealed class UndoTracker
 
     public UndoGroup BeginGroup(string description);
     public UndoGroup BeginGroup(string description, string author);
+
     public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories);
     public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup group);
 }
@@ -168,47 +173,86 @@ public sealed class UndoGroup : IDisposable
     public string Description { get; }
     public string? Author { get; }
     public bool IsClosed { get; }
+    public bool IsNested { get; }
+    public ValueTask<UndoResult> RevertAsync(CancellationToken cancellationToken = default);
 }
 
 public sealed class UndoHistory
 {
     public object Key { get; }
-    public string? NextUndoDescription { get; }
-    public string? NextRedoDescription { get; }
-    public IReadOnlyList<string> UndoDescriptions { get; }
-    public IReadOnlyList<string> RedoDescriptions { get; }
-    public string? NextUndoAuthor { get; }
-    public string? NextRedoAuthor { get; }
-    public IReadOnlyList<string?> UndoAuthors { get; }
-    public IReadOnlyList<string?> RedoAuthors { get; }
-    public int CountNewestUndoStepsBy(string author);
+    public UndoStep? NextUndo { get; }
+    public UndoStep? NextRedo { get; }
+    public IReadOnlyList<UndoStep> UndoSteps { get; }
+    public IReadOnlyList<UndoStep> RedoSteps { get; }
     public bool CanUndo { get; }
     public bool CanRedo { get; }
     public bool IsDirty { get; }
+    public string? BarrierDescription { get; }
     public event EventHandler? Changed;
+    public event EventHandler<StepChangedEventArgs>? StepChanged;
+
+    public UndoAuthorHistory ForAuthor(string? author);
 
     public void Record(IUndoEntry entry, UndoGroup? group = null);
+    public UndoGroup? BeginGroup(string description, string? author, UndoPlaces places, out UndoStep? holder);
     public UndoCaptureHandle<TState> BeginCapture<TState>(UndoCaptureRequest<TState> request);
+    public UndoCaptureHandle<TState>? BeginCapture<TState>(UndoCaptureRequest<TState> request, out UndoStep? holder);
 
     public void RecordBarrier(string description);
+    public void RecordBarrier(string description, UndoPlaces places);
     public void Clear();
     public void ClearOwnEntries();
     public void MarkSaved();
     public void MarkUnsaved();
 
     public ValueTask<UndoResult> UndoAsync(CancellationToken cancellationToken = default);
+    public ValueTask<UndoResult> UndoAsync(UndoStep step, CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default);
+    public ValueTask<UndoResult> RedoAsync(UndoStep step, CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default);
-    public ValueTask<UndoResult> UndoIfAuthorAsync(string author, CancellationToken cancellationToken = default);
-    public ValueTask<UndoResult> RedoIfAuthorAsync(string author, CancellationToken cancellationToken = default);
     public void DiscardNewest(string description);
     public bool TryAmendNewest(IUndoEntry entry, UndoGroup? group = null);
+}
+
+public sealed class UndoAuthorHistory
+{
+    public UndoHistory History { get; }
+    public string? Author { get; }
+    public UndoStep? NextUndo { get; }
+    public UndoStep? NextRedo { get; }
+    public IReadOnlyList<UndoStep> UndoSteps { get; }
+    public IReadOnlyList<UndoStep> RedoSteps { get; }
+    public bool CanUndo { get; }
+    public bool CanRedo { get; }
+    public event EventHandler? Changed;
+
+    public ValueTask<UndoResult> UndoAsync(CancellationToken cancellationToken = default);
+    public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default);
+}
+
+public sealed class UndoStep
+{
+    public UndoHistory History { get; }
+    public string Description { get; }
+    public IReadOnlyList<string?> Authors { get; }
+    public UndoPlaces Places { get; }
+    public bool IsInProgress { get; }
+    public UndoStep? FindBlockingStep();
+}
+
+public sealed class UndoPlaces
+{
+    public static UndoPlaces Everything { get; }
+    public static UndoPlaces Of(params string[] paths);
+    public bool IsEverything { get; }
+    public IReadOnlyList<string> Paths { get; }
 }
 
 public interface IUndoEntry
 {
     string Description { get; }
     string? Author => null;
+    UndoPlaces Places => UndoPlaces.Everything;
     IUiDispatcher? Dispatcher => null;
     bool CanRedo => true;
     long EstimatedBytes => 0;
@@ -236,16 +280,17 @@ public sealed class UndoRefusedException : Exception
 
 public static class UndoEntryFactory
 {
-    public static IUndoEntry Create(string description, Action undo, Action redo);
-    public static IUndoEntry Create(string description, Func<CancellationToken, ValueTask> undo, Func<CancellationToken, ValueTask> redo);
-    public static IUndoEntry CreateWithoutRedo(string description, Action undo);
-    public static IUndoEntry CreateWithoutRedo(string description, Func<CancellationToken, ValueTask> undo);
+    public static IUndoEntry Create(string description, Action undo, Action redo, UndoPlaces? places = null, string? author = null);
+    public static IUndoEntry CreateWithoutRedo(string description, Action undo, UndoPlaces? places = null, string? author = null);
+
+    // Each has an overload whose delegates are Func<CancellationToken, ValueTask>.
 }
 
 public sealed record UndoCaptureRequest<TState>
 {
     public required string Description { get; init; }
     public string? Author { get; init; }
+    public UndoPlaces Places { get; init; }          // everything by default
     public required Func<TState> CaptureState { get; init; }
     public required Action<TState> ApplyState { get; init; }
     public Func<TState, UndoReadiness>? CheckState { get; init; }
@@ -264,20 +309,18 @@ public sealed record UndoTrackerOptions
 
 public sealed record UndoHistoryOptions
 {
-    public int MaxDepth { get; init; }               // 100 by default
+    public int MaxDepth { get; init; }               // 100 for each author by default
     public long? MaxEstimatedBytes { get; init; }    // no budget by default
     public IUiDispatcher? Dispatcher { get; init; }
     public static UndoHistoryOptions Default { get; } = new();
 }
 
-public enum UndoOutcome { Unknown = 0, Applied = 1, NothingToApply = 2, Refused = 3, Failed = 4, Canceled = 5, NotByAuthor = 6 }
+public enum UndoOutcome { Unknown = 0, Applied = 1, NothingToApply = 2, Refused = 3, Failed = 4, Canceled = 5, Incomplete = 6 }
 
 public sealed record UndoResult(UndoOutcome Outcome, string? Description, string? Message)
 {
-    public string? Author { get; init; }
-    public UndoHistory? BlockingHistory { get; init; }
-    public string? BlockingDescription { get; init; }
-    public int BlockingEntryCount { get; init; }
+    public IReadOnlyList<string?> Authors { get; init; }
+    public UndoStep? BlockingStep { get; init; }
     public Exception? Exception { get; init; }
 }
 
@@ -287,6 +330,18 @@ public sealed class RunCompletedEventArgs : EventArgs
     public bool IsRedo { get; }
     public UndoResult Result { get; }
 }
+
+public sealed class StepChangedEventArgs : EventArgs
+{
+    public UndoStep Step { get; }
+    public UndoStepChangeKind Kind { get; }
+    public UndoDropKind? DropKind { get; init; }
+    public string? RequestedBy { get; init; }
+}
+
+public enum UndoStepChangeKind { Recorded = 0, Undone = 1, Redone = 2, Joined = 3, Dropped = 4 }
+
+public enum UndoDropKind { LimitReached = 0, RedoEnded = 1, Obsolete = 2, Failed = 3, Barrier = 4, Discarded = 5, Cleared = 6 }
 ```
 
 An `UndoCaptureHandle<TState>` is the value the caller holds while a capture is open: `Commit()` records the
@@ -294,7 +349,7 @@ entry and returns `false` for an unchanged state, and disposal without it record
 recorded by a group that touches several histories, or directly with `UndoTracker.RecordSpanning`, which joins
 the group that is open in the flow, or the group that the caller passes.
 
-Names follow the vocabulary of the conventions, and three need a row where they first appear:
+Names follow the vocabulary of the conventions, and four need a row where they first appear:
 
 - **`UndoHistory` is the history of one context**, and no type is named for the namespace `Undo`, so the
   tracker is `UndoTracker`. `VocabularyGuardTests` lists `History` among the concept nouns, for the list pair
@@ -302,6 +357,8 @@ Names follow the vocabulary of the conventions, and three need a row where they 
 - **`UndoReadiness` is a record struct, not an enum**, because an enum must end in a word that the naming rule
   for enums lists. The enum is `UndoReadinessKind`, and `VocabularyGuardTests` lists `Readiness` among the
   concept nouns, for the answer of a check.
+- **`UndoPlaces` is a plural,** because a step has a set of them and no call takes one alone. `VocabularyGuardTests`
+  lists `Places` among the concept nouns.
 - **`Capture` is retired as the last word of a type name**, so the request is `UndoCaptureRequest` and the
   value held while a capture is open is `UndoCaptureHandle`, which the `Handle` row describes. The helper that
   makes a command record its inverse is `UndoableCommandFactory`, so its last word is a row of the table.

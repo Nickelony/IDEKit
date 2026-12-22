@@ -42,8 +42,8 @@ UndoResult undone = await histories.UndoAsync(recorder.History);
   - The editor replaced or cleared its undo stack.
   - A replacement of the store pushed a group into the stack.
   - The recorder was disposed.
-  - A step that left the history, such as one that a barrier of another file removed, sits above the entry in
-    the engine stack.
+  - A step that left the history and kept the older ones, such as an obsolete one, sits above the entry in the
+    engine stack.
 - **A continued update extends the step of its group.** An update that the editor continued into the group
   before it, as a paste reindent does, extends that step and adds none.
 - **A save or a later step between two updates makes both text entries.** The update and its step each take

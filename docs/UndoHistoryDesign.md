@@ -5,13 +5,16 @@ so that the typing of an editor, a move in an explorer, a rename across files an
 through an object graph undo and redo in the order they were made, each user action as one step. The [undo
 guide](UndoGuide.md) owns the usage.
 
-This page records the decisions behind the package and the reasons for its model, in sections 1 and 2, and two
-more pages hold the rest:
+This page records the decisions behind the package and the reasons for its model, in sections 1 and 2, and
+three more pages hold the rest:
 
 - [Editor adapters](UndoHistoryAdaptersDesign.md) owns section 3, the mirror of each editor engine's undo
   stack in the history of its document.
 - [Integration design](UndoHistoryIntegrationDesign.md) owns sections 4 to 8, from the bridge to the command
   runner through the rejected alternatives.
+- [Undo with several authors](UndoAuthorsDesign.md) owns the rules that decide which step may run and which steps
+  leave together. They are the rules of every history, and a history with one author that names no places gets the
+  undo list and the redo list of this page from them.
 
 | Sections | Page |
 | --- | --- |
@@ -49,9 +52,10 @@ The terms of this note are fixed here:
 
 - **An entry** is one finished change that can be undone and done again.
 - **A history** is the undo list and the redo list of one context, such as a document, a tree or a level.
+- **A step** is what one undo takes back: an entry, or a group of them.
 - **The tracker** is the keyed set of histories. It opens the groups and holds the history that has the focus.
-- **A group** is the entries that one user action recorded, undone and redone as one entry.
-- **A spanning entry** is one entry that sits on the lists of several histories.
+- **A group** is the entries that one user action recorded, undone and redone as one step.
+- **A spanning step** is one step that sits on the lists of several histories.
 - **A barrier** ends the history that came before it, because the change after it cannot be reverted.
 - **The saved point** is the state that the file on disk holds.
 
@@ -92,16 +96,20 @@ A history hops to the dispatcher of an entry for the entry's check, run and disp
 uses the dispatcher of its history, and an entry of a history without one runs on the caller. A synchronous
 entry from `UndoEntryFactory` runs on the calling thread unless its history names a dispatcher.
 
-The undo of an entry that has no redo drops it and empties the redo list, because the entries on that list
-were made for a state that the undo changed without a way back. A group has no redo when one child has none,
+The undo of an entry that has no redo drops it and every undone step that was made over it, because those were made
+for a state that the undo changed without a way back. A group has no redo when one child has none,
 because a redo of only some children would reach a state that never was.
 
-The history disposes an entry when it is evicted, a barrier clears it, a record clears the redo list that held
-it, a failure or an `Obsolete` answer drops it, the newest entry absorbs it in a merge, its undo has no redo,
-or its history is removed. An entry that holds a detached object releases it there ([section 5 of the
-integration design](UndoHistoryIntegrationDesign.md#5-undoing-a-deletion-in-an-object-graph)). A fault of a
-disposal or of a merge is contained and reaches the `reportFault` that the host gave the tracker, and so does the
-fault of a handler of `Changed`, `ActiveHistoryChanged` or `RunCompleted`.
+The history disposes an entry when its step leaves for good or an older entry absorbs it in a merge: the step is
+beyond a limit, a barrier ends it, a record ends its redo, a failure or an `Obsolete` answer drops it, its undo has no
+redo, or its history is removed. An entry is disposed once, whichever of these comes first, also when its step joined
+with others. An entry that holds a detached object releases it there ([section 5 of the integration
+design](UndoHistoryIntegrationDesign.md#5-undoing-a-deletion-in-an-object-graph)).
+
+Entries that leave together are disposed from the far end of their list, the oldest done one first. An entry that
+mirrors a stack of its own then never finds one below it that is about to leave as well. A fault of a disposal or of a
+merge is contained and reaches the `reportFault` that the host gave the tracker, and so does the fault of a handler of
+`Changed`, `StepChanged`, `ActiveHistoryChanged` or `RunCompleted`.
 
 An entry is reusable: the same object undoes, redoes and undoes again. Tomb Editor builds a twin entry for the
 opposite direction before it runs the undo, which costs an allocation and splits one change over two types.
@@ -130,7 +138,7 @@ level. The tracker holds the histories, so a spanning entry can find its members
   without a command run still tells the host about a refusal.
 
 A history holds the two lists, the saved point, its options and its run lane, and it raises `Changed` when
-they change.
+they change. `StepChanged` says what happened to each step.
 
 ### 2.3 Groups
 
@@ -150,15 +158,18 @@ step:
   of its own.
 - **Children undo in reverse order and redo in recorded order**, so that a child that needs what an earlier
   child made finds it.
-- **A group that touches several histories is a spanning entry** (section 2.6), and a group in one history is
-  an entry of that history. A child of a group can touch several histories itself: `RecordSpanning` called
+- **A group that touches several histories is a spanning step** (section 2.6), and a group in one history is
+  a step of that history. A child of a group can touch several histories itself: `RecordSpanning` called
   while a group is open, or given a group, adds the entry to the group as one child over those histories.
 - **A group combines the checks of its children.** It asks each child in the order that the children would
   run, and it stops at the first `Obsolete`. Otherwise the first `Blocked` decides, and a group with neither
   is `Ready`. The reason names the child.
+- **An open group holds what it changed.** An undo from outside the group that would touch it is refused, because it
+  would run under a change that is not finished ([section 4 of the design for several
+  authors](UndoAuthorsDesign.md#4-a-change-in-progress-holds-its-places)).
 - **A barrier inside an open group** ends the history it was recorded in. The entries already on that history
   are cleared, and the children of the open group that touch it are dropped with them. The children that do
-  not touch it stay, and a group left with no child adds nothing.
+  not touch it stay, and a group left with no child adds nothing. A barrier that names places does so at those places.
 
 `Obsolete` wins over `Blocked`, because a group that can never run again gains nothing from waiting. Every
 check runs before any child does, so a child whose precondition an earlier child makes cannot be checked on
@@ -233,13 +244,15 @@ the links that it cut.
 
 ### 2.5 Merge
 
-`TryMerge(newer)` runs on the newest entry with the entry that was recorded after it. It returns `true` when
-the newest absorbed it, in which case nothing is pushed and the absorbed entry is disposed:
+`TryMerge(newer)` runs on the newest entry of the author with the entry that was recorded after it. It returns `true`
+when the newest absorbed it, in which case nothing is pushed and the absorbed entry is disposed:
 
 - **Only a plain entry merges.** A group is never merged into or from, because its children are one decision.
 - **Nothing merges across an undo, a redo, a barrier or the saved point.** An undo or a redo ends the run, and
   a merge into the entry that the file holds would make the saved state unreachable, so a save seals the
   newest entry.
+- **Nothing merges past a change of the same place,** by whoever made it. A step of another author in another place
+  does not end the run.
 - **A swap entry merges by key.** A capture request takes an optional merge key, and entries with equal keys
   merge by keeping the older held state and discarding the newer one. A drag that records a capture for each
   move is one step, because the state to return to is the state before the drag.
@@ -251,9 +264,9 @@ adapters](UndoHistoryAdaptersDesign.md#32-the-recorder)).
 
 A change that continues the newest entry adds no step through `TryAmendNewest(entry, group)`. The recorder
 asks the history first and extends the entry only when the call returns `true`, because an entry that the
-history declined must stay as it was. The history then moves the revision of the newest step to the state
-after the change, as a merge does, and leaves the saved point where it was. `group` is the optional group of
-`Record`.
+history declined must stay as it was. The step of the entry then counts as changed now, as after a merge, and the
+saved point stays where it was. The change has to stay at the places of the entry. `group` is the optional group
+of `Record`.
 
 A call made while an undo or a redo runs in the calling flow returns `false`, because the change belongs to
 the running entry. Otherwise, the explicit `group`, or the group that the calling flow has open, answers
@@ -261,19 +274,19 @@ before every other check when it holds a child for this history. The answer is `
 last child for this history, and `false` otherwise, because the group commits the entry with the state after
 the change.
 
-Without such a group, the call succeeds when the newest step is the entry, or a group that holds this history
-alone and has the entry as its last child. It returns `false` and changes nothing in these cases:
+Without such a group, the call succeeds when a step of this history alone ends with the entry. It returns `false` and
+changes nothing in these cases:
 
-- The history is at its saved point, because a save seals the newest entry.
-- The redo list holds an entry.
+- The file holds the entry, because a save seals the newest entry.
+- A later change touched a place of the entry, also one of a group that is open.
 - The history is removed, or its `MaxDepth` is zero.
 - A run, or a record that waits for a run, holds the history.
-- The newest step spans several histories or does not hold the entry.
+- The step of the entry spans several histories, or no step ends with it.
 
-### 2.6 Spanning entries
+### 2.6 Spanning steps
 
 A move in the explorer, the typing in `a.lua`, the typing in `b.lua` and a rename across both files fall in
-different histories, and the last one is a spanning entry:
+different histories, and the last one is a spanning step:
 
 ```text
 history a.lua     history b.lua     history explorer
@@ -281,63 +294,62 @@ history a.lua     history b.lua     history explorer
   Rename symbol     Rename symbol
 ```
 
-The two `Rename symbol` rows are one entry. The rules follow from that:
+The two `Rename symbol` rows are one step. The rules follow from that:
 
-- **A spanning entry runs only when it is the newest entry of every history it spans.** Otherwise the call is
-  `Refused` and names the first history with an entry above it (`BlockingHistory`), that history's newest
-  entry (`BlockingDescription`) and the number of entries above the spanning entry there
-  (`BlockingEntryCount`). A host can then say "Undo 3 steps in b.lua first".
-- **The history never undoes the blocking entries on its own**, because the user asked for one step.
-- **Redo mirrors undo.** A spanning entry redoes only when it is the newest redo entry of every history it
+- **A spanning step runs only when nothing lies over it in any history it spans.** Without places, this makes it the
+  newest step of each. Otherwise the call is `Refused`, and `UndoResult.BlockingStep` names the step in the way
+  and its history. A host can then say "Undo 'Typing' in b.lua first".
+- **The history never undoes the step in the way on its own**, because the user asked for one step.
+- **Redo mirrors undo.** A spanning step redoes only when it was made over no other undone step in any history it
   spans.
-- **A record clears the redo list of its history**, and a spanning entry that leaves one redo list leaves all
-  of them, because it cannot be done again as a whole.
-- **A spanning entry that leaves one undo list leaves all of them.** An eviction by depth, a barrier and the
-  removal of a history each do it, because an entry that part of its histories dropped cannot undo as a whole.
-- **A blocked spanning entry offers escapes, so it never wedges the histories it spans.** Without one, typing
+- **A record ends the redo in its history**, and a spanning step that leaves one redo list leaves all of them,
+  because it cannot be done again as a whole.
+- **A spanning step that leaves one undo list leaves all of them.** A limit, a barrier and the removal of a history
+  each do it, because a step that part of its histories dropped cannot undo as a whole. The steps that it was
+  made over leave with it in each history, because nobody can undo below a change that stays.
+- **A refused spanning step offers escapes, so it never wedges the histories it spans.** Without one, typing
   in `b.lua` after a rename would refuse the undo in `a.lua` for good. The host chooses one of these escapes,
   and neither call runs unprompted:
-  - `UndoHereOnlyAsync` undoes the part of the newest entry that belongs to this history. A child that touches
+  - `UndoHereOnlyAsync` undoes the part of the newest step that belongs to this history. A child that touches
     several histories ties them together, so the call refuses a group that ties this history to another,
-    because that child cannot be cut. It also refuses any other spanning entry.
-  - `DiscardNewest(description)` drops the newest entry from every history it spans without running it, and
-    records a described barrier in each of them. The entries older than it are cleared too, because they were
-    made for the state it changed. The entries above it stay.
+    because that child cannot be cut. It also refuses any other spanning step.
+  - `DiscardNewest(description)` drops the newest step from every history it spans without running it, and
+    records a described barrier in each of them. The older steps that it was made over are dropped too, because the
+    change under which they lie stays. The later steps stay.
 
-  The host can also undo the blocking entries itself, as many as `BlockingEntryCount` names, and try again.
-  The part that `UndoHereOnlyAsync` cuts is checked first, and only a part that is not blocked is cut, so a
-  blocked part leaves the entry whole. An obsolete part is cut and dropped, as any obsolete entry is. The rest
-  of the group stays as an entry of each other set of tied histories, below the entries that blocked them.
+  The host can also undo the step in the way itself and try again, until the result names no other one. The part that
+  `UndoHereOnlyAsync` cuts is checked first, and only a part that is not blocked is cut, so a blocked part leaves the
+  step whole. An obsolete part is cut and dropped, as any obsolete step is. The rest of the group stays as a step
+  of each other set of tied histories, at the place in the order that the whole had.
 
 ### 2.7 The saved point
 
-`MarkSaved()` records the current revision as the one the file holds, and `IsDirty` tells whether the history
-is anywhere else. Each recorded entry makes a revision from a counter of the tracker, and the entry keeps the
-revision that its history had before it. A record moves the history to the revision of the new entry, and an
-undo and a redo move it to the revision before or after the entry, so an undo back to the saved entry reports
-no unsaved changes.
+`MarkSaved()` records which changes are done as the state that the file holds, and `IsDirty` tells whether other
+changes are done now. An undo back to the saved step therefore reports no unsaved changes, and a set needs no order,
+which two authors who undo beside each other do not have.
 
 - **A new history starts at its saved point**, because the host opens a document in the state it read. A host
   whose document has no file yet calls `MarkUnsaved()`, and the document history tracker does it for a
   document that has no file.
-- **Clearing the entries of one history keeps the point where the history is at it.** `ClearOwnEntries()`
-  changes no text, so the revision stays. The point survives when the history is at it, and any other history
-  loses it, because the states between the entries that stay are gone.
-- **A barrier loses the point.** A barrier moves the history to a revision of its own.
-- **A change can leave the saved state without a path.** An eviction of the entry that follows the saved
-  state, or a record that clears the redo list that holds it, leaves the state unreachable, so `IsDirty` stays
-  `true` until the next `MarkSaved`.
-- **A user who saves, undoes and types loses the saved state.** The undo moved the saved state to the redo
-  list, and the typing clears that list.
-- **An eviction of the entry that made the saved state keeps the point,** because the undo of the entries
-  above it returns to that state.
+- **Clearing the entries of one history keeps the point where the file holds them.** `ClearOwnEntries()` changes no
+  text, so dropping steps that are in the state of the file changes nothing. The point is lost when a dropped step
+  is in another state than in the file.
+- **A barrier loses the point,** because the document holds a change that no step describes.
+- **A change can leave the saved state without a path.** A step that is dropped while it is done and the file does
+  not hold it, or a record that ends the redo of a step that the file holds, leaves the state unreachable, so `IsDirty`
+  stays `true` until the next `MarkSaved`.
+- **A user who saves, undoes and types loses the saved state.** The undo moved a saved step to the redo list, and the
+  typing ends its redo.
+- **A limit that drops a step of the file keeps the point,** because the undo of the later steps returns to that state.
+- **A group that was saved while it was open** is clean until it goes on. The commit keeps the point, and the undo of
+  the group makes the history dirty.
 - **A document history follows the store.** `IsDirty` of the document store compares content and stays the
   authority for a document, because typed text that equals the saved text is clean whichever steps led there.
   The saved point serves a history that has no content to compare, such as a level or a tree.
 
 ### 2.8 Running an entry
 
-An undo or a redo returns an `UndoResult`: an `UndoOutcome`, the description of the entry, and a message. A
+An undo or a redo returns an `UndoResult`: an `UndoOutcome`, the description of the step, its authors, and a message. A
 token that was canceled is reported as `Canceled` at every point the history can observe it, and the call
 never throws for it.
 
@@ -345,10 +357,10 @@ never throws for it.
 | --- | --- | --- |
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited; after a barrier, the message names it. | Unchanged. |
-| `Refused` | A check said `Blocked` or `Obsolete`, an entry threw `UndoRefusedException` before it changed anything, a spanning entry has an entry above it, or the call came from inside a run that holds the history or a history that its next entry spans. | `Blocked` and a covered spanning entry stay. `Obsolete` is dropped, from every history that holds it. A call from inside a run changes nothing. |
-| `Failed` | An entry or a check threw an exception other than `UndoRefusedException` or a cancellation, or a child of a group refused or was canceled after an earlier child changed state. | The entry is dropped and every history it was on gets a barrier. |
+| `Refused` | A check said `Blocked` or `Obsolete`, an entry threw `UndoRefusedException` before it changed anything, a step or a change in progress is in the way, one author asked for the joint step of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an `Obsolete` one, which is dropped from every history that holds it. A call from inside a run changes nothing. |
+| `Failed` | An entry or a check threw an exception other than `UndoRefusedException` or a cancellation, or a child of a group refused or was canceled after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
-| `NotByAuthor` | A call that names an author found a newest entry of another author or of none. | Unchanged. |
+| `Incomplete` | Only a revert of a group answers it: a barrier or a clear dropped entries of the group, and the revert ran the rest. | The document keeps what the dropped entries did. |
 
 - **One run lane per history.** A run waits for the run before it on the same history, so a slow explorer undo
   does not hold back the typing undo of a document.
@@ -366,8 +378,8 @@ never throws for it.
   before the token is looked at, as it does in the file-operations service. The mark ends with the run, and a flow
   that suppressed the capture of the execution context carries none, so those queue behind the run as any other
   call does. A call that the run starts and does not await is inside the run too, so it is refused and not queued.
-- **The run is check, then change.** It takes the lanes, confirms that the entry is the newest of each
-  history, and checks each child on its dispatcher before it runs the children in order. A spanning entry that
+- **The run is check, then change.** It takes the lanes, confirms that nothing lies in the way of the step in any
+  history, and checks each child on its dispatcher before it runs the children in order. A spanning step that
   is `Blocked` or `Obsolete` is judged by its group check (section 2.3).
 - **An entry can fail and change nothing.** It throws `UndoRefusedException` when it refused before it changed
   anything, or `OperationCanceledException` when its token was canceled before the first change. The history
@@ -375,21 +387,22 @@ never throws for it.
 - **A run that changed state is never canceled halfway.** After a child of a group completes, the later
   children receive a token that is never canceled, because a group half applied is worse than one applied. The
   caller's token reaches the checks and the first child only.
-- **A failure sets a barrier.** The entry may have changed part of the state, so each history it was on
-  empties both lists and loses the saved point, because the older entries were made for the state before.
+- **A failure sets a barrier.** The entry may have changed part of the state, so each history it was on drops the
+  steps that overlap its places, done and undone, and loses the saved point, because those steps were made for the
+  state before.
 - **A failed run names its barrier.** The barrier takes the description of the failed run, such as
   `the failed undo of "Rename symbol"`. The result carries the message and the exception, and the command set
   makes the command fail, so that a host hears of it through the channels it already watches.
 - **`RecordBarrier(description)` is for an operation that cannot be reverted**, such as a permanent delete. It
-  empties both lists of the history it names. The description is what the host shows when the list ends there:
-  `NothingToApply` carries "Nothing to undo after {description}". A barrier removes a spanning entry from
-  every history it was on.
+  empties both lists of the history it names, or drops what overlaps the places that the call names. The description
+  is what the host shows when the list ends there: `NothingToApply` carries "Nothing to undo after {description}". A
+  barrier removes a spanning step from every history it was on.
 - **`BarrierDescription` is public and read under the gate.** A host that shows why Undo is disabled needs the text
   that a refused run carries in its message, without running anything. The getter locks like `CanUndo`, and every
   change of it marks the history changed, so `Changed` is the refresh signal and the tracker gets no event of its own.
 - **The text names the barrier that bounds an empty undo list, or it is `null`.** A record leaves the text, so a
   barrier that entries sit above shows again after an undo takes them back. An entry that leaves the oldest end of
-  the undo list without running clears it, as an eviction, a spanning entry that another history dropped,
+  the undo list without running clears it, as a step beyond a limit, a spanning step that another history dropped,
   `ClearOwnEntries` and an obsolete drop do, because the list then ends at a loss that the barrier did not cause.
   The getter returns `null` while the list holds an entry, so a host reads the value without a `CanUndo` guard.
   The runner's message reads the same field, so "Nothing to undo after" never names a barrier that the list has
@@ -402,18 +415,19 @@ never throws for it.
 
 ### 2.9 Depth and what a host reads
 
-Each history keeps at most `MaxDepth` entries and drops the oldest first. A group counts as one. The default
-is 100, and a negative value throws. Zero keeps nothing: every record is disposed at once and `CanUndo` stays
+Each history keeps at most `MaxDepth` steps of each author and drops the oldest first. A group counts as one. The
+default is 100, and a negative value throws. Zero keeps nothing: every record is disposed at once and `CanUndo` stays
 `false`, which is how a host turns off the history of one context. A history with `MaxDepth` zero takes no
-part in a spanning entry.
+part in a spanning step.
 
-The unit is the entry and not the byte, because the entry is the step the user counts. An entry that holds a
-large state estimates its bytes, and a history with `MaxEstimatedBytes` also evicts the oldest entries beyond
-that budget. The budget counts the undo list, and the newest entry stays even when it alone is larger. An
-evicted entry is disposed, and a spanning entry leaves every history (section 2.6).
+The unit is the step and not the byte, because the step is what the user counts. An entry that holds a large
+state estimates its bytes, and a history with `MaxEstimatedBytes` also drops the oldest steps beyond that
+budget. The budget counts the done and the undone steps, because both hold memory, and the step with the last change
+stays even when it alone is larger. The entries of a dropped step are disposed, and a spanning step leaves every
+history (section 2.6).
 
-A host that shows a drop-down of steps reads `UndoDescriptions` and `RedoDescriptions`, newest first, and
-undoes as many entries as the user picked. `NextUndoDescription` and `NextRedoDescription` serve a menu item.
+A host that shows a drop-down of steps reads `UndoSteps` and `RedoSteps`, in the order in which repeated calls take
+them, and undoes as many as the user picked. `NextUndo` and `NextRedo` serve a menu item.
 
 ### 2.10 Threads
 
@@ -424,9 +438,10 @@ undoes as many entries as the user picked. `NextUndoDescription` and `NextRedoDe
 - **A change from outside the run waits for the run.** A record that arrives while a run moves an entry of the
   same history is held and applied when the run ends. So are a barrier, a clear, a save and a removal of the
   history, so that the lists show the order of the changes.
-- **A held record clears the redo list.** The change of the run comes first and the new record on top. An undo
-  that was moving an entry to the redo list drops that entry, because it would sit above a state that came
-  after it. A redo leaves the redone entry below the record.
+- **A held record ends the redo that it contradicts.** The change of the run comes first and the new record on top. An
+  undo that was moving a step to the redo list drops that step when the record has the same author or overlaps its
+  places, because the step would sit above a state that came after it. A redo leaves the redone step below the
+  record.
 - **A change that the run makes is no step of its own.** The run marks its async flow with the entry it moves,
   so a group that a recorder creates in that flow, such as the engine group of a replacement, belongs to that
   entry and records no new step.

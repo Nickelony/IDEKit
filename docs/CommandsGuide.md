@@ -487,9 +487,9 @@ Console.WriteLine($"{preview.Outcome} {preview.Revert} {preview.Runs[1].Value}")
   batch is kept, the history of `Nickelony.Toolkit.Undo` reads dirty until the next save.
 - **`CommandBatchResult.Revert` says how the runs were taken back.** It is `None` when the runner tried no revert, as
   for a kept batch, and `Reverted` only when the step took back every change.
-- **A revert never undoes over a newer step.** When another flow, such as the user, changed a history of the step while
-  the batch ran, even one whose step still waits for a run on another history, the revert is refused: nothing is taken
-  back, and the step keeps what it holds as it keeps a kept batch. The result is `Failed` with `Revert` set to
+- **A revert never undoes over a newer step.** When another flow, such as the user, changed what the step had changed
+  while the batch ran, even one whose step still waits for a run on another history, the revert is refused: nothing is
+  taken back, and the step keeps what it holds as it keeps a kept batch. The result is `Failed` with `Revert` set to
   `Refused`, and the message says that nothing was taken back. A revert that fails in another way sets `Failed`, and
   the message says the changes may remain.
 - **A revert never claims what it did not take back.** A failed undo of another flow sets a barrier, and a barrier or a

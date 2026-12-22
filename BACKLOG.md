@@ -837,11 +837,11 @@ without one runs nothing, and a test pins both.
 
 A refusal names the history that blocks a step by its key, so a host that keys its histories by a document URI,
 a tree or a level shows `'file:///c:/work/a.lua'` or the type name of the key to the user. `UndoTrackerOptions`
-takes a formatter from a key to a display name, and the messages of `UndoResult` and the escapes of a blocked step
+takes a formatter from a key to a display name, and the messages of `UndoResult` and the escapes of a covered step
 use it, so a host that has a title for each context gets the messages in those titles.
 
 Done when a refusal that names a history of the sample shows the file name, a test sets a formatter and reads the
-name in `Message` and in `BlockingHistory`, and a tracker without a formatter keeps today's text.
+name in `Message`, and a tracker without a formatter keeps today's text.
 
 ### UNDO-3 - Say in an UndoResult whether the step was dropped
 **Value 50 · S · feature · Nickelony.Toolkit.Undo**

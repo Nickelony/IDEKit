@@ -83,8 +83,8 @@ marker into the engine for every update, and records one mirror entry for it.
   succeeds for the newest plain step, for the last child of the newest group, and for an entry that a group
   still collects, so one press undoes both.
 - **A continuation that no step can take is a text entry.** The history declines when a save came between the
-  two, because the saved text stays one undo away, and when a later step or a step that spans other histories
-  stands above the owner.
+  two, because the saved text stays one undo away, when a later step stands above the owner, and when the step of the
+  owner spans other histories.
 - **The owner degrades with it.** The engine cannot play a group in halves, so the owner becomes a text entry
   with the continuation, and each takes one press that restores its own text. The degrade is a new epoch of
   the recorder, so every earlier entry of the recorder becomes a text entry too and loses the caret restore.
@@ -110,10 +110,13 @@ marker into the engine for every update, and records one mirror entry for it.
 - **A mirror entry degrades to a text entry** when the engine cannot play its group. That is so when the stack
   was replaced or cleared, when a replacement of the store pushed a group into it, or when the recorder was
   disposed.
-- **A spanning step above an older entry degrades the older entry.** A barrier, an eviction or a redo clear
-  that took one step of a spanning group out of this history, while an older entry remains below it, means the
-  engine cannot reach that older group without playing the group above it.
-- **The oldest group and a whole redo list degrade nothing.** They leave nothing below them.
+- **A step that leaves alone above an older entry degrades the older entry.** `ClearOwnEntries` keeps a spanning step
+  below typing that it drops, and an obsolete step leaves the ones below it. The engine then cannot reach the older
+  group without playing the group above it.
+- **A step that takes the older ones along degrades nothing.** A barrier, a limit and an ended redo leave no entry
+  below the one that they drop ([section 3 of the design for several
+  authors](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes)), so the engine drops the oldest groups and
+  plays the rest.
 - **A text entry restores the text through the store.** Each degrade raises the epoch, and an entry plays
   through the engine only while its epoch is current. A text entry replaces the text with its before snapshot
   for an undo and its after snapshot for a redo. It checks that the text is what the entry left and answers

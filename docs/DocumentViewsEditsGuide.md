@@ -275,7 +275,7 @@ var applier = new WorkspaceEditApplier(coordinator, new WorkspaceEditApplierOpti
 await applier.ApplyAsync(renameEdit);
 
 UndoResult undone = await histories.UndoAsync(histories.GetOrCreateHistory(DocumentUri.FromLocalPath(path)));
-// undone.Outcome: Applied, or Refused with the blocking history and the number of newer steps above the edit.
+// undone.Outcome: Applied, or Refused with the step that was made over the edit.
 ```
 
 A command run opens a group through the `BeginUndoGroup` of its `CommandRunnerOptions`, and the apply joins
@@ -292,9 +292,8 @@ that group. An apply with no group open in its flow opens one named `UndoDescrip
   created again since.
 - **The group spans every file it changed.** The entry that carries the other files spans their histories, so
   typing in any of those files lands above the group, and the undo of the edit is refused until that typing is
-  undone. The result names the blocking history, the newest step above it, and the number of steps
-  (`BlockingEntryCount`). Those files are one change, so `UndoHereOnlyAsync` is refused for them, but it still
-  undoes the part of a document that a recording view shows.
+  undone. `UndoResult.BlockingStep` names the step in the way and its history. Those files are one change, so
+  `UndoHereOnlyAsync` is refused for them, but it still undoes the part of a document that a recording view shows.
 - **The undo runs newest change first, and the redo runs in the order of the edit.** The undo restores text,
   moves renamed files and folders back, deletes created files, and writes a deleted file again. A document
   that the apply wrote to its file is written again. The run closes the documents it opened to read when it
