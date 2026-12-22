@@ -216,6 +216,35 @@ public sealed class UndoSpanningTests
 	}
 
 	[TestMethod]
+	public async Task UndoHereOnlyAsync_FreesTheOtherHistoriesWhileThePartRuns()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		GatedUndoEntry gated = new("change a");
+
+		using (tracker.BeginGroup("Rename symbol"))
+		{
+			a.Record(gated);
+			b.Record(new RecordingUndoEntry("change b"));
+		}
+
+		ValueTask<UndoResult> part = a.UndoHereOnlyAsync(a.UndoSteps[0]);
+		await gated.UndoStarted;
+
+		ValueTask<UndoResult> other = b.UndoAsync();
+		bool isFree = other.IsCompleted;
+
+		gated.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await part).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await other).Outcome);
+		Assert.IsTrue(isFree, "The rest of the step belongs to the other history alone, so its undo does not wait.");
+	}
+
+	[TestMethod]
 	public async Task UndoHereOnlyAsync_WhenThePartIsBlocked_RefusesAndLeavesTheStepWhole()
 	{
 		UndoTracker tracker = new();

@@ -194,6 +194,20 @@ public sealed class UndoChangeInProgressTests
 	}
 
 	[TestMethod]
+	public void ACaptureOverAStepThatTheHistoryForgot_LeavesNoStep()
+	{
+		using UndoCaptureHandle<string[]> drag = _host.Capture("drag", "linus", "r1/a");
+
+		_ = _host.Write("ada", "r1/a", "1");
+		Level.ClearOwnEntries();
+		_host.Set("r1/a", "2");
+		_ = drag.Commit();
+
+		Assert.IsEmpty(Level.UndoSteps, "The old state of the capture does not hold the change of ada, which stays for good.");
+		Assert.IsTrue(Level.IsDirty);
+	}
+
+	[TestMethod]
 	public async Task ACaptureThatABarrierCovered_EndsTheRedoOfItsAuthorLikeEveryRecord()
 	{
 		_ = _host.Write("ada", "r2/a", "0");
