@@ -278,7 +278,7 @@ public sealed class UiDispatcherTests
 		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
 		var flowing = new AsyncLocal<string?>();
 
-		Task<string?> caller = StartOnAnotherThread(() =>
+		Task<string?> caller = StartOnAnotherThread<string?>(() =>
 		{
 			flowing.Value = "caller";
 			return dispatcher.InvokeAsync(() => flowing.Value).GetAwaiter().GetResult();
