@@ -11,7 +11,8 @@ namespace Nickelony.Toolkit.Undo.Commands;
 /// The commands
 /// read the history that <see cref="UndoTracker.ActiveHistory"/> names, which the host sets as the focus moves.
 /// Their availability follows <see cref="UndoHistory.CanUndo"/> and <see cref="UndoHistory.CanRedo"/>, and their titles
-/// name the next entry, such as "Undo Rename symbol". A history raises <see cref="UndoHistory.Changed"/>
+/// name the next step, such as "Undo Rename symbol". With <see cref="UndoCommandOptions.ResolveAuthor"/>, all of it follows
+/// the steps of whoever runs the command. A history raises <see cref="UndoHistory.Changed"/>
 /// for every keystroke, so the set tells the runner once for each turn of the dispatcher of the options,
 /// and the runner then reads the titles and the availability again. <see cref="BeginGroup(CommandDescriptor)"/> is
 /// the function to pass as <see cref="CommandRunnerOptions.BeginUndoGroup"/>, <see cref="BeginBatch(string)"/> the one
@@ -37,7 +38,7 @@ public sealed class UndoCommandSet : IDisposable
 	/// <summary>Creates the undo and redo commands over the active history of the tracker.</summary>
 	/// <param name="tracker">The tracker whose active history the commands undo and redo in.</param>
 	/// <param name="options">
-	/// The dispatcher and the runs of an undo and a redo,
+	/// The dispatcher, the author and the runs of an undo and a redo,
 	/// or <see langword="null"/> for <see cref="UndoCommandOptions.Default"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="tracker"/> is <see langword="null"/>.</exception>
@@ -73,7 +74,8 @@ public sealed class UndoCommandSet : IDisposable
 	/// <remarks>
 	/// <para>
 	/// Pass it as <see cref="CommandRunnerOptions.BeginUndoGroup"/>. The group is named by the title of the command
-	/// without a trailing ellipsis, or by its id when it has no title.
+	/// without a trailing ellipsis, or by its id when it has no title, and it belongs to the author that
+	/// <see cref="UndoCommandOptions.ResolveAuthor"/> names.
 	/// </para>
 	/// <para>
 	/// It opens the group of a run, so every entry recorded in the run joins one step, and it opts the two
@@ -84,17 +86,16 @@ public sealed class UndoCommandSet : IDisposable
 	public UndoGroup? BeginGroup(CommandDescriptor descriptor)
 	{
 		ArgumentNullException.ThrowIfNull(descriptor);
-		return IsUndoCommand(descriptor) ? null : _tracker.BeginGroup(DescribeStep(descriptor));
+		return IsUndoCommand(descriptor) ? null : BeginStep(DescribeStep(descriptor));
 	}
 
 	/// <summary>
-	/// Opens the undo group of a command run as <see cref="BeginGroup(CommandDescriptor)"/> does, for a host that
-	/// tracks which actor runs each command.
+	/// Opens the undo group of a command run as <see cref="BeginGroup(CommandDescriptor)"/> does, for an author that the
+	/// caller names.
 	/// </summary>
 	/// <param name="descriptor">The command that starts to run.</param>
 	/// <param name="author">
-	/// The actor that runs the command, which becomes the author of the step, as <see cref="IUndoEntry.Author"/>
-	/// describes.
+	/// Who runs the command, which becomes the author of the step, as <see cref="IUndoEntry.Author"/> describes.
 	/// </param>
 	/// <returns>
 	/// The group, which the runner disposes once the handler ended; or <see langword="null"/> for the two
@@ -105,7 +106,8 @@ public sealed class UndoCommandSet : IDisposable
 	/// <paramref name="author"/> is <see langword="null"/>, empty or whitespace-only.
 	/// </exception>
 	/// <remarks>
-	/// A host passes a function that calls it as <see cref="CommandRunnerOptions.BeginUndoGroup"/>, such as
+	/// It serves a host whose steps name their authors while its undo command takes back the newest step of all. A host
+	/// passes a function that calls it as <see cref="CommandRunnerOptions.BeginUndoGroup"/>, such as
 	/// <c>descriptor =&gt; commands.BeginGroup(descriptor, currentAuthor)</c>.
 	/// </remarks>
 	public UndoGroup? BeginGroup(CommandDescriptor descriptor, string author)
@@ -133,16 +135,15 @@ public sealed class UndoCommandSet : IDisposable
 	public ICommandUndoHandle? BeginBatch(string title)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(title);
-		return Wrap(_tracker.BeginGroup(title));
+		return Wrap(BeginStep(title));
 	}
 
 	/// <summary>
-	/// Opens the undo step of a batch as <see cref="BeginBatch(string)"/> does, for a host that tracks which actor runs
-	/// each command.
+	/// Opens the undo step of a batch as <see cref="BeginBatch(string)"/> does, for an author that the caller names.
 	/// </summary>
 	/// <param name="title">The name of the step, which the runner derives from the batch.</param>
 	/// <param name="author">
-	/// The actor that runs the batch, which becomes the author of the step, as <see cref="IUndoEntry.Author"/> describes.
+	/// Who runs the batch, which becomes the author of the step, as <see cref="IUndoEntry.Author"/> describes.
 	/// </param>
 	/// <returns>
 	/// The step; or <see langword="null"/> when a group is open in the flow already.
@@ -214,6 +215,9 @@ public sealed class UndoCommandSet : IDisposable
 		return trimmed.Length > 0 ? trimmed : title;
 	}
 
+	private UndoGroup BeginStep(string title) =>
+		_options.ResolveAuthor?.Invoke() is { } author ? _tracker.BeginGroup(title, author) : _tracker.BeginGroup(title);
+
 	private CommandDescriptor CreateCommand(bool redo)
 	{
 		string verb = redo ? "Redo" : "Undo";
@@ -224,16 +228,22 @@ public sealed class UndoCommandSet : IDisposable
 			.WithCategory("Edit")
 			.WithDescription(
 				$"{verb}s the newest step of the history that has the focus, such as the last edit or a rename across files, and answers how it ended: "
-					+ "Applied, Refused with the reason when the files moved on, or NothingToApply."
+					+ "Applied, Refused with the reason when the files moved on or a later step lies in the way, or NothingToApply."
 			)
-			.WithAvailability(() =>
-				_tracker.ActiveHistory is { } history && (redo ? history.CanRedo : history.CanUndo) ? null : $"Nothing to {verb.ToLowerInvariant()}"
-			)
-			.WithContextTitle(() =>
-				(redo ? _tracker.ActiveHistory?.NextRedoDescription : _tracker.ActiveHistory?.NextUndoDescription) is { } next
-					? $"{verb} {next}"
-					: null
-			);
+			.WithAvailability(() => FindNext(redo) is not null ? null : $"Nothing to {verb.ToLowerInvariant()}")
+			.WithContextTitle(() => FindNext(redo) is { } next ? $"{verb} {next.Description}" : null);
+	}
+
+	private UndoStep? FindNext(bool redo)
+	{
+		if (_tracker.ActiveHistory is not { } history)
+			return null;
+
+		if (_options.ResolveAuthor is not { } resolveAuthor)
+			return redo ? history.NextRedo : history.NextUndo;
+
+		UndoAuthorHistory own = history.ForAuthor(resolveAuthor());
+		return redo ? own.NextRedo : own.NextUndo;
 	}
 
 	private async Task<UndoCommandResult> RunAsync(bool redo, CancellationToken cancellationToken)
@@ -251,16 +261,18 @@ public sealed class UndoCommandSet : IDisposable
 
 			_ => new UndoCommandResult(result.Outcome, result.Description, result.Message)
 			{
-				Author = result.Author,
-				BlockingDescription = result.BlockingDescription,
-				BlockingEntryCount = result.BlockingEntryCount,
+				Authors = result.Authors,
+				BlockingDescription = result.BlockingStep?.Description,
+				BlockingAuthors = result.BlockingStep?.Authors ?? [],
 			},
 		};
 	}
 
-	private static ValueTask<UndoResult> UndoAsync(UndoHistory history, CancellationToken cancellationToken) => history.UndoAsync(cancellationToken);
+	private ValueTask<UndoResult> UndoAsync(UndoHistory history, CancellationToken cancellationToken) =>
+		_options.ResolveAuthor is { } resolveAuthor ? history.ForAuthor(resolveAuthor()).UndoAsync(cancellationToken) : history.UndoAsync(cancellationToken);
 
-	private static ValueTask<UndoResult> RedoAsync(UndoHistory history, CancellationToken cancellationToken) => history.RedoAsync(cancellationToken);
+	private ValueTask<UndoResult> RedoAsync(UndoHistory history, CancellationToken cancellationToken) =>
+		_options.ResolveAuthor is { } resolveAuthor ? history.ForAuthor(resolveAuthor()).RedoAsync(cancellationToken) : history.RedoAsync(cancellationToken);
 
 	private void HandleActiveHistoryChanged(object? sender, EventArgs e)
 	{

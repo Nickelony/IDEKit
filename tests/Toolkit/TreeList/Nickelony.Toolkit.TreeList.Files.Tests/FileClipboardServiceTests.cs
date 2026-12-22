@@ -121,7 +121,7 @@ public sealed class FileClipboardServiceTests
 		Assert.AreEqual(FileOperationOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(host.Service.Messages.OperationCanceled, result.Message);
 		Assert.AreSequenceEqual(["a.txt", "target"], [.. host.Tree.Paths()]);
-		Assert.AreEqual(0, host.Service.History.UndoDescriptions.Count);
+		Assert.AreEqual(0, host.Service.History.UndoSteps.Count);
 
 		Assert.IsTrue(_clipboard.Content?.IsCut, "A refused paste leaves the cut where it was, so the user can paste it elsewhere.");
 		Assert.AreEqual(0, _clipboard.ClearCount);
@@ -426,7 +426,7 @@ public sealed class FileClipboardServiceTests
 
 		Assert.IsTrue(result?.Succeeded);
 		Assert.IsNotNull(_clipboard.Content);
-		Assert.AreEqual(0, host.Service.History.UndoDescriptions.Count);
+		Assert.AreEqual(0, host.Service.History.UndoSteps.Count);
 	}
 
 	[TestMethod]

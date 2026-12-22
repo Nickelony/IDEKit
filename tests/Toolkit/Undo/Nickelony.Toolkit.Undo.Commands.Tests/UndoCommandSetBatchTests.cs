@@ -128,8 +128,8 @@ public sealed class UndoCommandSetBatchTests
 
 			Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
 			Assert.AreEqual(7, level.Volume);
-			Assert.AreSequenceEqual(["Set volume"], [.. history.UndoDescriptions]);
-			Assert.AreEqual("agent", history.NextUndoAuthor);
+			Assert.AreSequenceEqual(["Set volume"], [.. history.UndoSteps.Select(step => step.Description)]);
+			Assert.AreSequenceEqual(["agent"], history.NextUndo?.Authors ?? []);
 
 			_ = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
 
@@ -158,8 +158,8 @@ public sealed class UndoCommandSetBatchTests
 			Assert.AreEqual(CommandBatchRevertOutcome.Reverted, result.Revert, result.Message);
 
 			Assert.AreEqual(1, level.Volume);
-			Assert.AreSequenceEqual(["Set volume"], [.. history.UndoDescriptions]);
-			Assert.AreSequenceEqual(["Set volume"], [.. history.RedoDescriptions], "The redo list of the user survived.");
+			Assert.AreSequenceEqual(["Set volume"], [.. history.UndoSteps.Select(step => step.Description)]);
+			Assert.AreSequenceEqual(["Set volume"], [.. history.RedoSteps.Select(step => step.Description)], "The redo list of the user survived.");
 		}
 	}
 
@@ -202,7 +202,7 @@ public sealed class UndoCommandSetBatchTests
 			Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
 			Assert.AreEqual(1, result.FailedRunIndex);
 			Assert.AreEqual(1, level.Volume, "The step of the user was not undone, and the batch was taken back.");
-			Assert.AreSequenceEqual(["Set volume"], [.. history.UndoDescriptions]);
+			Assert.AreSequenceEqual(["Set volume"], [.. history.UndoSteps.Select(step => step.Description)]);
 		}
 	}
 
@@ -258,7 +258,7 @@ public sealed class UndoCommandSetBatchTests
 		step.Dispose();
 
 		Assert.AreEqual("Set volume: The level is locked.", refused.Message);
-		Assert.AreSequenceEqual(["Locked"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Locked"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -284,7 +284,7 @@ public sealed class UndoCommandSetBatchTests
 			Assert.Contains("The batch took none of its changes back, so the document still holds them", result.Message ?? string.Empty);
 			Assert.Contains("Another change reached the history", result.Message ?? string.Empty);
 			Assert.AreEqual(7, level.Volume, "The revert did not overwrite the edit of the user.");
-			Assert.AreSequenceEqual(["Fade out", "User edit"], [.. history.UndoDescriptions]);
+			Assert.AreSequenceEqual(["User edit", "Fade out"], [.. history.UndoSteps.Select(step => step.Description)]);
 		}
 	}
 

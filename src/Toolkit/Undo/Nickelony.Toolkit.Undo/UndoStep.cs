@@ -1,0 +1,83 @@
+namespace Nickelony.Toolkit.Undo;
+
+/// <summary>
+/// One step of a history, as <see cref="UndoHistory.UndoSteps"/> lists it: what it did, who made it and what it changed.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The object stands for the step as long as a list holds it, so a host compares two steps by reference and hands one
+/// back to <see cref="UndoHistory.UndoAsync(UndoStep, CancellationToken)"/> or
+/// <see cref="UndoHistory.RedoAsync(UndoStep, CancellationToken)"/>. A step that sits on several histories is one object
+/// in each of them.
+/// </para>
+/// <para>
+/// A group or a capture that is still open is no step of a list yet, and <see cref="IsInProgress"/> tells it apart where
+/// it stands in the way of a call. The members are safe to call from any thread.
+/// </para>
+/// </remarks>
+public sealed class UndoStep
+{
+	private readonly UndoStepList _list;
+	private UndoPlaces _places;
+
+	internal UndoStep(UndoStepList list, UndoNode? node, string description, IReadOnlyList<string?> authors, UndoPlaces places)
+	{
+		_list = list;
+		_places = places;
+
+		Node = node;
+		Description = description;
+		Authors = authors;
+	}
+
+	/// <summary>The history that lists the step.</summary>
+	public UndoHistory History => _list.History;
+
+	/// <summary>
+	/// The text of the step, such as "Rename symbol", which a host shows as "Undo Rename symbol"; for steps that joined,
+	/// their texts with a comma between them.
+	/// </summary>
+	public string Description { get; }
+
+	/// <summary>
+	/// Who made the step: one author, or several when their steps joined, with <see langword="null"/> for the author that
+	/// has no name.
+	/// </summary>
+	/// <remarks>
+	/// The list is never empty. <see cref="IUndoEntry.Author"/> says what an author is and where the author of a step comes
+	/// from.
+	/// </remarks>
+	public IReadOnlyList<string?> Authors { get; }
+
+	/// <summary>What the step changed in <see cref="History"/>.</summary>
+	/// <remarks>
+	/// <see cref="UndoPlaces.IsEverything"/> shows a step whose entry named no place. An entry that merges into the step
+	/// adds its places.
+	/// </remarks>
+	public UndoPlaces Places
+	{
+		get => Volatile.Read(ref _places);
+		internal set => Volatile.Write(ref _places, value);
+	}
+
+	/// <summary>
+	/// Whether the change is still going on, as an open group or an open capture is, so it ends by itself and cannot be
+	/// undone yet.
+	/// </summary>
+	public bool IsInProgress => Node is null;
+
+	/// <summary>What the lists hold for the step, or <see langword="null"/> for a change in progress.</summary>
+	internal UndoNode? Node { get; set; }
+
+	/// <summary>
+	/// Finds what lies in the way of the step now: of its undo while it is done, and of its redo while it is undone.
+	/// </summary>
+	/// <returns>
+	/// The newest step in the way or a change in progress that holds a place of the step, whose <see cref="History"/> says
+	/// where; <see langword="null"/> when nothing is in the way or the step left its history.
+	/// </returns>
+	/// <remarks>
+	/// The answer can change with the next record, so a menu stays enabled and explains the refusal when it comes.
+	/// </remarks>
+	public UndoStep? FindBlockingStep() => History.Tracker.FindBlockingStep(this);
+}

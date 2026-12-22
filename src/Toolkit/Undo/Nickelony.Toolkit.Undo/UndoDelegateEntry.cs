@@ -6,6 +6,10 @@ internal sealed class UndoDelegateEntry(string description, Func<CancellationTok
 {
 	public string Description => description;
 
+	public string? Author { get; init; }
+
+	public UndoPlaces Places { get; init; } = UndoPlaces.Everything;
+
 	public bool CanRedo => redoAsync is not null;
 
 	public ValueTask UndoAsync(CancellationToken cancellationToken) => undoAsync(cancellationToken);

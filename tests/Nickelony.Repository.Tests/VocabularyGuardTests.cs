@@ -99,6 +99,18 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
+				"What a step of an undo history changed, named by paths, or by the word for all of them; the plural stands for the set, which no table word names.",
+				"Places"
+			),
+
+			.. Nouns(
+				"The order in which the changes of all histories of an undo tracker were made, with the rules that read it, which no table word names.",
+				"Timeline"
+			),
+
+			.. Nouns("Why steps left an undo history for good, as a kind for a program and a clause for a message, which no table word names.", "Loss"),
+
+			.. Nouns(
 				"The undo list and the redo list of one context, such as a document, a tree or a level, with its saved point, named as editors name the history of a document, which no table word names.",
 				"History"
 			),

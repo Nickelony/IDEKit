@@ -4,9 +4,9 @@ namespace Nickelony.Toolkit.Undo;
 /// <remarks>
 /// <para>
 /// An entry is reusable: the same object undoes, redoes and undoes again. The history disposes an entry that implements
-/// <see cref="IDisposable"/> when the entry leaves it without a further run. An entry leaves when it is evicted,
-/// cleared by a barrier or by a later record, dropped after a failure or an obsolete answer, absorbed by a merge,
-/// or left behind by the removal of its history.
+/// <see cref="IDisposable"/> when the entry leaves it without a further run. An entry leaves when it is beyond a limit,
+/// cleared by a barrier or by a later record, dropped after a failure or an obsolete answer, dropped with a step that
+/// was made over it and stays in the document, absorbed by a merge, or left behind by the removal of its history.
 /// </para>
 /// <para>
 /// An entry that throws <see cref="UndoRefusedException"/> or <see cref="OperationCanceledException"/> before its first
@@ -23,27 +23,40 @@ public interface IUndoEntry
 	string Description { get; }
 
 	/// <summary>
-	/// Which actor made the change, such as the user, a script, an automation or an AI agent, or
-	/// <see langword="null"/> when the host does not track authors.
+	/// Who made the change, such as a person, a script or an AI agent, or <see langword="null"/> for the author that has no
+	/// name.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// An author lets a host that has several actors editing one history tell their steps apart, so it can show who
-	/// made a step or undo only the newest steps of one actor (<see cref="UndoHistory.CountNewestUndoStepsBy"/>).
-	/// A host with one actor leaves every author <see langword="null"/>.
+	/// Authors let several of them work in one history: <see cref="UndoHistory.ForAuthor"/> undoes and redoes the steps of
+	/// one and leaves those of the others alone. A host with one author leaves every author <see langword="null"/>.
 	/// </para>
 	/// <para>
-	/// The value is an id of the actor that the host chooses, such as <c>"user"</c> or <c>"assistant"</c> (examples),
-	/// not a person's name. It is a plain string, so a command answer serializes it as it is, and the history
-	/// compares two authors as ordinal strings.
+	/// The value is a name that the host chooses and that the history compares as an ordinal string. Two who share a name
+	/// are one author, and one of them can take back the work of the other, so each needs a name of their own. It is a plain
+	/// string, so a log or a message carries it as it is.
 	/// </para>
 	/// <para>
-	/// The step of a plain entry takes this author when it is recorded. A group step takes the author that
+	/// The history reads it once, at the record. A group step takes the author that
 	/// <see cref="UndoTracker.BeginGroup(string, string)"/> gave, and the authors of its children are not read. Two
 	/// entries of different authors never merge.
 	/// </para>
 	/// </remarks>
 	string? Author => null;
+
+	/// <summary>What the change touched, which tells the history the steps that depend on each other.</summary>
+	/// <remarks>
+	/// <para>
+	/// The places are a promise: the undo, the redo and the checks read and write only what they name. Two steps whose
+	/// places do not overlap run in either order, so an author undoes one under a later step of another. A place that is
+	/// missing here damages the document without a word, and the default,
+	/// <see cref="UndoPlaces.Everything"/>, only refuses an undo that would have been safe.
+	/// </para>
+	/// <para>
+	/// The history reads them once, at the record. State that is computed again from the places does not count.
+	/// </para>
+	/// </remarks>
+	UndoPlaces Places => UndoPlaces.Everything;
 
 	/// <summary>
 	/// The dispatcher of the thread that the entry touches, or <see langword="null"/> to use the one of its history.
@@ -56,8 +69,8 @@ public interface IUndoEntry
 	/// <summary>Whether the entry can be done again after it was undone.</summary>
 	/// <remarks>
 	/// <see langword="false"/> marks a change that has no way back, such as the creation of an object
-	/// that its undo deletes. The undo of such an entry drops it and empties the redo list, because the entries
-	/// on that list were made for a state the undo changed.
+	/// that its undo deletes. The undo of such an entry drops it, together with the undone steps that lie over it, because
+	/// they were made for a state that nothing brings back.
 	/// </remarks>
 	bool CanRedo => true;
 
@@ -83,7 +96,7 @@ public interface IUndoEntry
 	ValueTask RedoAsync(CancellationToken cancellationToken);
 
 	/// <summary>
-	/// Lets the newest entry of a history absorb the entry that was recorded after it, so a slider drag is one step.
+	/// Lets the newest entry of an author absorb the entry that the author recorded after it, so a slider drag is one step.
 	/// </summary>
 	/// <param name="newer">The entry recorded next.</param>
 	/// <returns>
@@ -93,7 +106,8 @@ public interface IUndoEntry
 	/// <remarks>
 	/// The history calls it under its lock, so it reads its two
 	/// entries and calls nothing else. Only a plain entry merges: a group never merges into or from another entry,
-	/// and nothing merges across an undo, a redo, a barrier, the saved point or a change of <see cref="Author"/>.
+	/// and nothing merges across an undo or a redo of the author, a barrier or the saved point. Steps of other authors
+	/// between the two do not matter when they changed other places than both entries.
 	/// </remarks>
 	bool TryMerge(IUndoEntry newer) => false;
 }

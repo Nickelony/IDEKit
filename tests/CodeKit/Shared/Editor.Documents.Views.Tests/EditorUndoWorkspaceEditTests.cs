@@ -52,8 +52,8 @@ public sealed class EditorUndoWorkspaceEditTests
 		Assert.AreEqual("-- beta", File.ReadAllText(pathB));
 		Assert.AreEqual("-- gamma", File.ReadAllText(pathC));
 
-		Assert.AreSequenceEqual(["Rename symbol"], [.. historyB.UndoDescriptions]);
-		Assert.AreSequenceEqual(["Typing in c", "Rename symbol"], [.. historyC.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. historyB.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Typing in c", "Rename symbol"], [.. historyC.UndoSteps.Select(step => step.Description)]);
 
 		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(historyC, TestContext.CancellationToken)).Outcome);
 
@@ -90,9 +90,9 @@ public sealed class EditorUndoWorkspaceEditTests
 		Assert.AreEqual("-- gamma", File.ReadAllText(pathC));
 		Assert.AreEqual("typed -- alpha", a.Editor.Text);
 
-		Assert.AreSequenceEqual(["Rename symbol"], [.. historyB.UndoDescriptions]);
-		Assert.AreSequenceEqual(["Rename symbol"], [.. historyC.UndoDescriptions]);
-		Assert.AreSequenceEqual(["Edit", "Rename symbol"], [.. a.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. historyB.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. historyC.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Edit", "Rename symbol"], [.. a.History.UndoSteps.Select(step => step.Description)]);
 	}
 
 	private static (string A, string B, string C) WriteThreeFiles(TemporaryFolder directory)

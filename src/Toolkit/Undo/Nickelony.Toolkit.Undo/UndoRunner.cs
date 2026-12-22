@@ -1,34 +1,26 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
-/// Runs one undo or redo of a history: it takes the lanes, checks the entry, runs it and moves it to the opposite list;
-/// or it reverts the entries of a group that no list holds yet.
+/// Runs one undo or redo of a history: it takes the lanes, asks the rules and the entries, runs the step and moves it to
+/// the opposite list; or it reverts the entries of a group that no list holds yet.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The run holds one lane for each history of the entry, taken in the order of the creation sequence numbers,
-/// so two runs over the same histories cannot wait for each other. It confirms that the entry is the newest
-/// of each history before it checks anything, and it marks every history as running so that a record from outside waits
-/// until the run ends.
+/// The run holds one lane for each history of the step, taken in the order of the creation sequence numbers,
+/// so two runs over the same histories cannot wait for each other. It confirms that the call still chooses the step and
+/// that nothing lies in its way before it checks anything, and it marks every history as running so that a record from
+/// outside waits until the run ends.
 /// </para>
 /// <para>
 /// The run marks its async flow, so a recorder in that flow knows that a change belongs to the running entry.
 /// The same mark tells a call that an entry, a check or a handler makes from inside the run that the run, or a run that
-/// this run started inside of, holds the lane of its history, or of a history that the next entry of the call spans, so
+/// this run started inside of, holds the lane of its history, or of a history that the step of the call spans, so
 /// the call is refused instead of waiting for a run that waits for it.
 /// An entry that fails after it changed state, a check that throws, and a child that throws after an earlier child
 /// changed state each end the run as a failure with a barrier.
 /// </para>
 /// </remarks>
-internal sealed class UndoRunner(
-	UndoTracker tracker,
-	UndoHistory history,
-	bool redo,
-	bool hereOnly,
-	string? author,
-	UndoChangeSet changes,
-	UndoRunner? outer
-)
+internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, UndoChangeSet changes, UndoRunner? outer)
 {
 	// What a call made from inside a run is told, because the call would wait for the lane of the run that waits for it.
 	internal const string ReentryMessage =
@@ -48,6 +40,10 @@ internal sealed class UndoRunner(
 
 	/// <summary>Whether the run ended, after which a flow that inherited its marker no longer belongs to it.</summary>
 	internal bool IsEnded => Volatile.Read(ref _isEnded);
+
+	private bool IsRedo => request.IsRedo;
+
+	private UndoTimeline Timeline => tracker.Timeline;
 
 	internal void Enter(IUndoEntry entry) => Volatile.Write(ref _currentEntry, entry);
 
@@ -88,7 +84,7 @@ internal sealed class UndoRunner(
 	internal async ValueTask<UndoResult> RunAsync(CancellationToken cancellationToken)
 	{
 		// The flow of a run that holds the history is the flow of its entries, so the call would wait for the lane of a run that waits for it.
-		if (_outer?.Holds(history) == true)
+		if (_outer?.Holds(request.History) == true)
 			return Reentry();
 
 		tracker.MarkRun(this);
@@ -97,34 +93,18 @@ internal sealed class UndoRunner(
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			(UndoNode? node, UndoResult? early) = await AcquireAsync(cancellationToken).ConfigureAwait(true);
-
-			if (node is null)
-				return early ?? new UndoResult(UndoOutcome.NothingToApply, Description: null, Message: null);
-
-			if (early is not null)
+			if (await AcquireAsync(cancellationToken).ConfigureAwait(true) is { } early)
 				return early;
 
-			UndoReadiness? known = null;
+			UndoNode node = _node ?? throw new InvalidOperationException("The run holds its histories without a step.");
 
-			if (hereOnly && node.IsSpanning)
-			{
-				(UndoNode? own, UndoResult? refusal, known) = await CutAsync(node, cancellationToken).ConfigureAwait(true);
-
-				if (refusal is not null)
-					return refusal;
-
-				node = own ?? throw new InvalidOperationException("The cut of the step gave neither a part nor a refusal.");
-			}
-
-			_node = node;
-			Enter(node.Entry);
-
-			return await RunNodeAsync(node, known, cancellationToken).ConfigureAwait(true);
+			return request.IsHereOnly && node.IsSpanning
+				? await RunPartAsync(node, cancellationToken).ConfigureAwait(true)
+				: await RunNodeAsync(node, known: null, cancellationToken).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
-			return Canceled(_node);
+			return Canceled();
 		}
 		finally
 		{
@@ -133,17 +113,13 @@ internal sealed class UndoRunner(
 	}
 
 	/// <summary>
-	/// Undoes the entries of a group that a revert closed, which no list holds yet, as one group, while the run holds
-	/// every history they touch.
+	/// Undoes the entries of a group that a revert closed, which no list holds yet, while the run holds every history they
+	/// touch.
 	/// </summary>
-	/// <param name="group">The group, which keeps collecting until the run holds the histories.</param>
+	/// <param name="group">The group, which keeps its places until the revert ends.</param>
 	/// <param name="histories">
 	/// The histories the entries touched when the group closed, in the order of the creation sequence numbers.
 	/// </param>
-	/// <returns>
-	/// What the revert did, and the entry that ran, which the caller disposes once the lists changed; the entry is
-	/// <see langword="null"/> when none ran or a barrier or a clear dropped them all.
-	/// </returns>
 	/// <remarks>
 	/// <para>
 	/// The caller creates the run with the first of <paramref name="histories"/>, which this path does not read. The
@@ -151,208 +127,336 @@ internal sealed class UndoRunner(
 	/// token, because a group half reverted is worse than one reverted.
 	/// </para>
 	/// <para>
-	/// A barrier or a clear can drop entries of the group until the run holds the histories, and nothing changes them after
-	/// that. A revert that runs the rest answers <see cref="UndoOutcome.Incomplete"/>, because the document keeps what the
-	/// dropped entries did. A refusal commits the group through the tracker, which waits for this run to end, so a barrier or
-	/// a clear that lands before the commit still drops entries.
+	/// A barrier or a clear can drop entries of the group until the run holds the histories. A revert that runs the rest
+	/// answers <see cref="UndoOutcome.Incomplete"/>, because the document keeps what the dropped entries did. A refusal
+	/// commits the group through the tracker, which waits for this run to end, so a barrier or a clear that lands before the
+	/// commit still drops entries.
 	/// </para>
 	/// </remarks>
-	internal async ValueTask<(UndoResult Result, UndoGroupEntry? Reverted)> RevertAsync(UndoGroup group, UndoHistory[] histories)
+	internal async ValueTask<UndoResult> RevertAsync(UndoGroup group, UndoHistory[] histories)
 	{
 		if (_outer is { } outer && histories.Any(outer.Holds))
-			return (tracker.KeepGroup(group, histories, UndoOutcome.Refused, ReentryMessage), null);
+			return tracker.KeepGroup(group, histories, UndoOutcome.Refused, ReentryMessage);
 
 		tracker.MarkRun(this);
 
-		// The histories that the entries of the group touch, which a barrier narrows until the run holds them.
-		UndoHistory[] reached = histories;
+		UndoNode? node = null;
 
 		try
 		{
-			foreach (UndoHistory spanned in histories)
-			{
-				await spanned.Lane.WaitAsync(CancellationToken.None).ConfigureAwait(true);
-				_held.Add(spanned);
-			}
+			await TakeLanesAsync(histories, CancellationToken.None).ConfigureAwait(true);
 
-			(UndoHistory[] Histories, IUndoEntry Entry)[] children;
-			bool moved;
+			UndoStep? blocking;
+			bool isRefused;
 
 			lock (tracker.Gate)
 			{
-				_busy = histories;
+				BeginLocked(histories);
 
-				foreach (UndoHistory busy in _busy)
-					busy.RunCount++;
+				// The group had entries when it closed, so only a barrier or a clear emptied it, and the document keeps what they did.
+				if (group.Content.Changes.Count == 0)
+				{
+					Timeline.Close(group.Content);
+					return group.Incomplete(anyTakenBack: false);
+				}
 
-				// The run holds the histories from here on, so the entries of the group stay as they are, a step that another flow committed
-				// after the group began shows in the revision, and a change that waits for another run would land over the revert.
-				children = [.. group.Children];
-				reached = [.. children.SelectMany(child => child.Histories).Distinct().OrderBy(history => history.Sequence)];
+				node = group.Content.ToNode();
+				blocking = tracker.FindBlockingStepLocked(node, whole: group.Content);
 
-				moved =
-					tracker.HasDeferredLocked(reached)
-					|| group.StartRevisions.Any(start => start.Key.CurrentRevision != start.Value);
-
-				if (children.Length == 0)
-					tracker.DetachGroupLocked(group);
+				// A change that waits for another run would land over the revert.
+				isRefused = blocking is not null || tracker.HasDeferredLocked(node);
+				group.Content.IsReverting = !isRefused;
 			}
 
-			// The group had entries when it closed, so only a barrier or a clear emptied it, and the document keeps what they did.
-			if (children.Length == 0)
-				return (group.Incomplete(anyTakenBack: false), null);
-
-			if (moved)
+			if (isRefused)
 			{
 				string message =
 					$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. "
 					+ "Nothing was taken back, and the group commits as its disposal would.";
 
-				return (tracker.KeepGroup(group, reached, UndoOutcome.Refused, message), null);
+				return Keep(message) with { BlockingStep = blocking };
 			}
 
-			UndoGroupEntry entry = new(tracker, group.Description, group.Author, children);
-
-			Enter(entry);
-
-			UndoReadiness readiness = await UndoEntryInvoker
-				.CheckAsync(tracker, entry, redo: false, fallback: null, CancellationToken.None)
-				.ConfigureAwait(true);
+			UndoStepRunner playback = new(tracker, node, redo: false);
+			UndoReadiness readiness = await playback.CheckAsync(CancellationToken.None).ConfigureAwait(true);
 
 			if (readiness.Kind != UndoReadinessKind.Ready)
-				return (tracker.KeepGroup(group, reached, UndoOutcome.Refused, readiness.Reason), null);
+				return Keep(readiness.Reason);
 
-			await UndoEntryInvoker.RunAsync(tracker, entry, redo: false, fallback: null, CancellationToken.None).ConfigureAwait(true);
+			await playback.RunAsync(CancellationToken.None).ConfigureAwait(true);
 
+			// The point is lost while the run holds the histories, so a save that waits for the run to end stays.
 			lock (tracker.Gate)
-			{
-				tracker.DetachGroupLocked(group);
+				Timeline.Revert(group.Content, node, changes);
 
-				// The file holds what the entries did, so no revision names its state any more. The point is forgotten while the run
-				// holds the histories, so a save that waits for the run to end stays.
-				foreach (UndoHistory saved in group.SavedWhileCollecting)
-					saved.ForgetSavedLocked(changes);
-			}
-
-			UndoResult result = group.DropCause is null
-				? new UndoResult(UndoOutcome.Applied, group.Description, Message: null) { Author = group.Author }
+			return group.Content.DropCause is null
+				? new UndoResult(UndoOutcome.Applied, group.Description, Message: null) { Authors = [group.Author] }
 				: group.Incomplete(anyTakenBack: true);
-
-			return (result, entry);
 		}
 		catch (UndoRefusedException refused)
 		{
 			// An entry that refuses before any child of the group changed state leaves the group whole, as a refused undo does.
-			return (tracker.KeepGroup(group, reached, UndoOutcome.Refused, refused.Readiness.Reason), null);
+			return Keep(refused.Readiness.Reason);
 		}
 		catch (Exception exception)
 		{
-			// The check or an entry threw, so the state the entries left cannot be trusted, as after a failed undo. The group still
-			// collects, so the barrier drops and disposes its entries as it does those of an open group.
-			string description = $"the failed revert of \"{group.Description}\"";
-
 			lock (tracker.Gate)
 			{
-				foreach (UndoHistory spanned in reached)
-					spanned.BarrierLocked(description, changes);
+				// The state that the entries left cannot be trusted, as after a failed undo, so the barrier drops them from the group.
+				Timeline.Settle(group.Content, changes);
 
-				tracker.DetachGroupLocked(group);
+				if (node is not null)
+					BarLocked(node, "revert");
+
+				Timeline.Close(group.Content);
 			}
 
-			return (new UndoResult(UndoOutcome.Failed, group.Description, exception.Message) { Author = group.Author, Exception = exception }, null);
+			return Failed(group.Description, [group.Author], exception);
 		}
 		finally
 		{
 			End();
 		}
+
+		UndoResult Keep(string? message)
+		{
+			lock (tracker.Gate)
+				Timeline.Settle(group.Content, changes);
+
+			return tracker.KeepGroup(group, histories, UndoOutcome.Refused, message);
+		}
 	}
 
-	private async ValueTask<(UndoNode? Node, UndoResult? Early)> AcquireAsync(CancellationToken cancellationToken)
+	/// <summary>Takes the lanes of the step that the call chooses, and marks the step as running.</summary>
+	/// <returns>Why the step does not run, or <see langword="null"/> when it is ready for its checks.</returns>
+	private async ValueTask<UndoResult?> AcquireAsync(CancellationToken cancellationToken)
 	{
 		while (true)
 		{
-			await history.Lane.WaitAsync(cancellationToken).ConfigureAwait(true);
-			_held.Add(history);
-
 			UndoNode? node;
-			UndoResult? early = null;
+
+			await TakeLanesAsync([request.History], cancellationToken).ConfigureAwait(true);
 
 			lock (tracker.Gate)
 			{
-				node = history.NewestLocked(redo);
+				node = request.ChooseLocked();
 
-				// The author is read under the lock that a record takes, and the run holds the history from here on,
-				// so no step of another author can slip above the one that was checked.
 				if (node is null)
-					early = NothingToApplyLocked();
-				else if (author is not null && !string.Equals(node.Author, author, StringComparison.Ordinal))
-					early = NotByAuthor(node, author);
-				else if (!node.IsSpanning)
-					BeginLocked(node);
+					return NothingToApplyLocked();
+
+				// A record takes the same lock, and the run holds the history from here on, so nothing can slip into the way of a step that was free.
+				if (!node.IsSpanning)
+					return StartLocked(node);
 			}
 
-			if (node is null || early is not null || !node.IsSpanning)
-				return (node, early);
-
-			// The lanes of a spanning entry are taken in the order of the sequence numbers, so the lane of this history goes first back.
+			// The lanes of a spanning step are taken in the order of the sequence numbers, so the lane of this history goes back first.
 			ReleaseLanes();
 
-			// An entry that covers a history of a run of this flow would wait for the lane of that run, which waits for this call.
+			// A step that covers a history of a run of this flow would wait for the lane of that run, which waits for this call.
 			if (_outer is { } outer && node.Histories.Any(outer.Holds))
-				return (node, Reentry());
+				return Reentry();
 
-			foreach (UndoHistory spanned in node.Histories)
-			{
-				await spanned.Lane.WaitAsync(cancellationToken).ConfigureAwait(true);
-				_held.Add(spanned);
-			}
+			await TakeLanesAsync(node.Histories, cancellationToken).ConfigureAwait(true);
 
 			lock (tracker.Gate)
 			{
-				if (!node.IsRemoved && ReferenceEquals(history.NewestLocked(redo), node))
-				{
-					early = hereOnly ? null : BlockingLocked(node);
-
-					if (early is null)
-						BeginLocked(node);
-
-					return (node, early);
-				}
+				if (request.ChooseLocked() == node)
+					return StartLocked(node);
 			}
 
 			ReleaseLanes();
 		}
+	}
+
+	private async ValueTask TakeLanesAsync(IReadOnlyList<UndoHistory> histories, CancellationToken cancellationToken)
+	{
+		foreach (UndoHistory history in histories)
+		{
+			await history.Lane.WaitAsync(cancellationToken).ConfigureAwait(true);
+			_held.Add(history);
+		}
+	}
+
+	private UndoResult? StartLocked(UndoNode node)
+	{
+		if (RefuseLocked(node) is { } refusal)
+			return refusal;
+
+		_node = node;
+
+		BeginLocked(node.Histories);
+		Timeline.BeginRun(node);
+
+		return null;
+	}
+
+	/// <summary>Marks histories as running, which holds back the records that arrive from outside.</summary>
+	private void BeginLocked(IReadOnlyList<UndoHistory> histories)
+	{
+		_busy = [.. histories];
+
+		foreach (UndoHistory busy in _busy)
+			busy.RunCount++;
+	}
+
+	/// <summary>
+	/// Asks the rules whether the step may run now, or the part of it that the call wants, before any entry is asked.
+	/// </summary>
+	private UndoResult? RefuseLocked(UndoNode node)
+	{
+		if (request.Author is { } author && node.Authors.Count > 1)
+		{
+			string others = NamesOf(node.Authors.Where(other => other != author.Name));
+			return Refused(node, $"'{node.Description}' was made together with {others}, so only an undo or a redo for all authors runs it.");
+		}
+
+		UndoNode part = node;
+
+		if (request.IsHereOnly && node.IsSpanning)
+		{
+			if (RefuseCut(node) is { } uncut)
+				return uncut;
+
+			part = node.PartOn([request.History.List]);
+		}
+
+		if (tracker.FindBlockingStepLocked(part, whole: node) is { } blocking)
+			return Refused(node, Explain(node, blocking)) with { BlockingStep = blocking };
+
+		return tracker.HasDeferredLocked(part)
+			? Refused(node, $"A later change of the places of '{node.Description}' waits for another undo or redo to end.")
+			: null;
+	}
+
+	/// <summary>Refuses to cut a step whose changes tie the history to other histories.</summary>
+	private UndoResult? RefuseCut(UndoNode node)
+	{
+		if (!node.IsGroup)
+			return Refused(node, $"'{node.Description}' is one change across several histories, so it cannot be cut.");
+
+		// A change on several histories ties them together, so the part of this history is the set of histories that it belongs to.
+		UndoStepList[] tied = node.Partition().First(set => set.Contains(request.History.List));
+
+		return tied.Length > 1
+			? Refused(node, $"'{node.Description}' is one change across {string.Join(", ", tied.Select(list => $"'{list.History.Key}'"))}, so it cannot be cut.")
+			: null;
+	}
+
+	private static string Explain(UndoNode node, UndoStep blocking)
+	{
+		// A host with one author names none, so its message has none either.
+		string by = blocking.Authors is [null] ? string.Empty : $" by {NamesOf(blocking.Authors)}";
+		string there = $"'{blocking.Description}'{by} in '{blocking.History.Key}'";
+
+		if (blocking.IsInProgress)
+			return $"{there} is still in progress and holds a place of '{node.Description}'.";
+
+		return blocking.Node is { IsDone: false }
+			? $"'{node.Description}' was made over {there}, which must be done again first."
+			: $"{there} changed the same place after '{node.Description}'.";
+	}
+
+	private static string NamesOf(IEnumerable<string?> authors) =>
+		string.Join(" and ", authors.Select(author => author is null ? "the author without a name" : $"'{author}'"));
+
+	/// <summary>
+	/// Refuses a call from inside a run that holds the history, or a history of the step it would move, which names that
+	/// step.
+	/// </summary>
+	private UndoResult Reentry()
+	{
+		UndoNode? node;
+
+		lock (tracker.Gate)
+			node = request.ChooseLocked();
+
+		return new UndoResult(UndoOutcome.Refused, node?.Description, ReentryMessage) { Authors = node?.Authors ?? [] };
+	}
+
+	private UndoResult NothingToApplyLocked()
+	{
+		string message =
+			request.Step is { } step ? $"'{step.Description}' is not on the {(IsRedo ? "redo" : "undo")} list."
+			: IsRedo ? "Nothing to redo."
+			: request.History.List.BarrierDescription is { } barrier ? $"Nothing to undo after {barrier}."
+			: "Nothing to undo.";
+
+		return new UndoResult(UndoOutcome.NothingToApply, Description: null, message);
+	}
+
+	/// <summary>
+	/// Cuts a group that spans histories into one step for each set of histories that its changes tie together, and undoes
+	/// the part of this history alone.
+	/// </summary>
+	/// <remarks>
+	/// The part is checked before anything is cut, so a part that is blocked leaves the step whole.
+	/// </remarks>
+	private async ValueTask<UndoResult> RunPartAsync(UndoNode whole, CancellationToken cancellationToken)
+	{
+		UndoStepRunner playback = new(tracker, node: whole.PartOn([request.History.List]), redo: false);
+		UndoReadiness? readiness = null;
+
+		try
+		{
+			UndoReadiness answer = await playback.CheckAsync(cancellationToken).ConfigureAwait(true);
+
+			if (answer.Kind == UndoReadinessKind.Blocked)
+				return Refused(whole, answer.Reason);
+
+			readiness = answer;
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return Canceled();
+		}
+		catch (Exception)
+		{
+			// The part checks itself again once it is cut, and a check that throws then ends the run as a failure of the history that it cut.
+		}
+
+		UndoHistory[] others = [.. _busy.Where(busy => busy != request.History)];
+
+		lock (tracker.Gate)
+		{
+			_node = Timeline.Cut(whole, request.History.List, changes);
+			_busy = [request.History];
+
+			foreach (UndoHistory other in others)
+				other.RunCount--;
+		}
+
+		foreach (UndoHistory other in others)
+		{
+			_ = _held.Remove(other);
+			_ = other.Lane.Release();
+		}
+
+		return await RunNodeAsync(_node, readiness, cancellationToken).ConfigureAwait(true);
 	}
 
 	private async ValueTask<UndoResult> RunNodeAsync(UndoNode node, UndoReadiness? known, CancellationToken cancellationToken)
 	{
-		UndoReadiness readiness;
+		UndoStepRunner playback = new(tracker, node, IsRedo);
 
 		try
 		{
-			readiness =
-				known
-				?? await UndoEntryInvoker
-					.CheckAsync(tracker, entry: node.Entry, redo, fallback: node.FallbackDispatcher, cancellationToken)
-					.ConfigureAwait(true);
+			UndoReadiness readiness = known ?? await playback.CheckAsync(cancellationToken).ConfigureAwait(true);
+
+			if (readiness.Kind != UndoReadinessKind.Ready)
+				return Refuse(node, readiness);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
-			return Canceled(node);
+			return Canceled();
 		}
 		catch (Exception exception)
 		{
 			return Fail(node, exception);
 		}
 
-		if (readiness.Kind != UndoReadinessKind.Ready)
-			return Refuse(node, readiness);
-
 		try
 		{
-			await UndoEntryInvoker
-				.RunAsync(tracker, entry: node.Entry, redo, fallback: node.FallbackDispatcher, cancellationToken)
-				.ConfigureAwait(true);
+			await playback.RunAsync(cancellationToken).ConfigureAwait(true);
 		}
 		catch (UndoRefusedException refused)
 		{
@@ -360,7 +464,7 @@ internal sealed class UndoRunner(
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
-			return Canceled(node);
+			return Canceled();
 		}
 		catch (Exception exception)
 		{
@@ -370,230 +474,15 @@ internal sealed class UndoRunner(
 		return Apply(node);
 	}
 
-	/// <summary>
-	/// Marks every history of the entry as running, which holds back the records that arrive from outside.
-	/// </summary>
-	private void BeginLocked(UndoNode node)
-	{
-		_busy = node.Histories;
-
-		foreach (UndoHistory busy in _busy)
-			busy.RunCount++;
-	}
-
-	/// <summary>
-	/// Refuses a call from inside a run that holds the history, or the history of the entry it would move, which names
-	/// that entry.
-	/// </summary>
-	private UndoResult Reentry()
-	{
-		UndoNode? newest;
-
-		lock (tracker.Gate)
-			newest = history.NewestLocked(redo);
-
-		return new UndoResult(UndoOutcome.Refused, newest?.Description, ReentryMessage) { Author = newest?.Author };
-	}
-
-	private static UndoResult NotByAuthor(UndoNode node, string expected)
-	{
-		string message = node.Author is { } actual
-			? $"'{node.Description}' was made by '{actual}', not by '{expected}'."
-			: $"'{node.Description}' has no author, so it was not made by '{expected}'.";
-
-		return new UndoResult(UndoOutcome.NotByAuthor, node.Description, message) { Author = node.Author };
-	}
-
-	private UndoResult NothingToApplyLocked()
-	{
-		string message =
-			redo ? "Nothing to redo."
-			: history.BarrierDescriptionLocked is { } barrier ? $"Nothing to undo after {barrier}."
-			: "Nothing to undo.";
-
-		return new UndoResult(UndoOutcome.NothingToApply, Description: null, message);
-	}
-
-	/// <summary>
-	/// Finds the first history where an entry sits above the spanning entry, which the entry cannot run past.
-	/// </summary>
-	private UndoResult? BlockingLocked(UndoNode node)
-	{
-		foreach (UndoHistory spanned in node.Histories)
-		{
-			List<UndoNode> list = spanned.ListLocked(redo);
-			int above = list.Count - 1 - list.IndexOf(node);
-
-			if (above == 0)
-				continue;
-
-			return new UndoResult(
-				UndoOutcome.Refused,
-				node.Description,
-				$"'{node.Description}' is covered by {above} newer {(above == 1 ? "step" : "steps")} of '{spanned.Key}', the newest being '{list[^1].Description}'."
-			)
-			{
-				Author = node.Author,
-				BlockingHistory = spanned,
-				BlockingDescription = list[^1].Description,
-				BlockingEntryCount = above,
-			};
-		}
-
-		return null;
-	}
-
-	/// <summary>
-	/// Cuts a group that spans histories into one group for each history, and keeps the part of this history
-	/// to run alone.
-	/// </summary>
-	/// <remarks>
-	/// The part is checked before anything is cut, so a part that is blocked leaves the step whole.
-	/// </remarks>
-	private async ValueTask<(UndoNode? Part, UndoResult? Refusal, UndoReadiness? Readiness)> CutAsync(
-		UndoNode whole,
-		CancellationToken cancellationToken
-	)
-	{
-		if (whole.Entry is not UndoGroupEntry group)
-		{
-			return (
-				null,
-
-				new UndoResult(
-					UndoOutcome.Refused,
-					whole.Description,
-					$"'{whole.Description}' is one change across several histories, so it cannot be cut."
-				)
-				{
-					Author = whole.Author,
-				},
-
-				null
-			);
-		}
-
-		// A child that touches several histories ties them together, so the part of this history is the set of histories that it belongs to.
-		UndoHistory[] tied = group.Partition(whole.Histories).First(set => set.Contains(history));
-
-		if (tied.Length > 1)
-		{
-			return (
-				null,
-
-				new UndoResult(
-					UndoOutcome.Refused,
-					whole.Description,
-					$"'{whole.Description}' is one change across {string.Join(", ", tied.Select(tiedHistory => $"'{tiedHistory.Key}'"))}, so it cannot be cut."
-				)
-				{
-					Author = whole.Author,
-				},
-
-				null
-			);
-		}
-
-		UndoReadiness? readiness = null;
-
-		try
-		{
-			UndoReadiness answer = await UndoEntryInvoker
-				.CheckAsync(tracker, entry: group.Subset(tied), redo: false, fallback: whole.FallbackDispatcher, cancellationToken)
-				.ConfigureAwait(true);
-
-			if (answer.Kind == UndoReadinessKind.Blocked)
-				return (null, new UndoResult(UndoOutcome.Refused, whole.Description, answer.Reason) { Author = whole.Author }, null);
-
-			readiness = answer;
-		}
-		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-		{
-			return (null, Canceled(whole), null);
-		}
-		catch (Exception)
-		{
-			// The part checks itself again once it is cut, and a check that throws then ends the run as a failure of the history that it cut.
-		}
-
-		return (Split(whole, group), null, readiness);
-	}
-
-	private UndoNode Split(UndoNode whole, UndoGroupEntry group)
-	{
-		UndoNode? own = null;
-
-		lock (tracker.Gate)
-		{
-			foreach (UndoHistory[] tied in group.Partition(whole.Histories))
-			{
-				UndoNode part = new(
-					entry: group.Subset(tied),
-					description: whole.Description,
-					author: whole.Author,
-					histories: tied,
-					before: [.. tied.Select(whole.BeforeOf)],
-					after: whole.After,
-					isGroup: true
-				);
-
-				foreach (UndoHistory spanned in tied)
-				{
-					List<UndoNode> list = spanned.ListLocked(redo: false);
-
-					list[list.IndexOf(whole)] = part;
-					changes.MarkChanged(spanned);
-
-					if (spanned == history)
-						own = part;
-					else
-						spanned.RunCount--;
-				}
-			}
-
-			// The children now belong to the parts, so the whole is dropped without disposing them.
-			whole.IsRemoved = true;
-			_busy = [history];
-		}
-
-		foreach (UndoHistory spanned in whole.Histories.Where(spanned => spanned != history))
-		{
-			_ = _held.Remove(spanned);
-			_ = spanned.Lane.Release();
-		}
-
-		return own ?? throw new InvalidOperationException("The history is not one of the histories of its newest entry.");
-	}
-
 	private UndoResult Apply(UndoNode node)
 	{
-		bool hasNoRedo = !redo && !node.Entry.CanRedo;
-
 		lock (tracker.Gate)
 		{
-			foreach (UndoHistory spanned in node.Histories)
-			{
-				_ = spanned.ListLocked(redo).Remove(node);
-
-				if (hasNoRedo)
-					spanned.ClearRedoLocked(changes);
-				else
-					spanned.ListLocked(!redo).Add(node);
-
-				spanned.CurrentRevision = redo ? node.After : node.BeforeOf(spanned);
-				spanned.CanMerge = false;
-
-				changes.MarkChanged(spanned);
-			}
-
-			if (hasNoRedo)
-			{
-				node.IsRemoved = true;
-				changes.Dispose(node);
-			}
+			Timeline.EndRun(node);
+			Timeline.Move(node, IsRedo, changes);
 		}
 
-		return new UndoResult(UndoOutcome.Applied, node.Description, Message: null) { Author = node.Author };
+		return new UndoResult(UndoOutcome.Applied, node.Description, Message: null) { Authors = node.Authors };
 	}
 
 	private UndoResult Refuse(UndoNode node, UndoReadiness readiness)
@@ -601,29 +490,38 @@ internal sealed class UndoRunner(
 		if (readiness.Kind == UndoReadinessKind.Obsolete)
 		{
 			lock (tracker.Gate)
-				node.RemoveEverywhereLocked(changes);
+				UndoTimeline.LeaveAlone([node], UndoDropKind.Obsolete, changes);
 		}
 
-		return new UndoResult(UndoOutcome.Refused, node.Description, readiness.Reason) { Author = node.Author };
+		return Refused(node, readiness.Reason);
 	}
 
 	private UndoResult Fail(UndoNode node, Exception exception)
 	{
-		string description = $"the failed {(redo ? "redo" : "undo")} of \"{node.Description}\"";
-
 		lock (tracker.Gate)
 		{
-			node.RemoveEverywhereLocked(changes);
-
-			foreach (UndoHistory spanned in node.Histories)
-				spanned.BarrierLocked(description, changes);
+			Timeline.EndRun(node);
+			BarLocked(node, IsRedo ? "redo" : "undo");
 		}
 
-		return new UndoResult(UndoOutcome.Failed, node.Description, exception.Message) { Author = node.Author, Exception = exception };
+		return Failed(node.Description, node.Authors, exception);
 	}
 
-	private static UndoResult Canceled(UndoNode? node) =>
-		new(UndoOutcome.Canceled, node?.Description, "The operation was canceled.") { Author = node?.Author };
+	/// <summary>Ends what a failed step may have damaged, in each of its histories.</summary>
+	private void BarLocked(UndoNode node, string direction)
+	{
+		foreach (UndoStepList list in node.Lists)
+			Timeline.Bar(list, node.StepIn(list).Places, $"the failed {direction} of \"{node.Description}\"", UndoDropKind.Failed, changes);
+	}
+
+	private static UndoResult Refused(UndoNode node, string? message) =>
+		new(UndoOutcome.Refused, node.Description, message) { Authors = node.Authors };
+
+	private static UndoResult Failed(string description, IReadOnlyList<string?> authors, Exception exception) =>
+		new(UndoOutcome.Failed, description, exception.Message) { Authors = authors, Exception = exception };
+
+	private UndoResult Canceled() =>
+		new(UndoOutcome.Canceled, _node?.Description, "The operation was canceled.") { Authors = _node?.Authors ?? [] };
 
 	/// <summary>Ends the run, frees the histories, applies the records that waited and releases the lanes.</summary>
 	private void End()
@@ -638,6 +536,15 @@ internal sealed class UndoRunner(
 					busy.RunCount--;
 
 				_busy = [];
+
+				// What follows was not asked for by the call: other flows took the step along or recorded meanwhile.
+				changes.RequestedBy = null;
+
+				if (_node is { } node)
+				{
+					Timeline.EndRun(node);
+					Timeline.Settle(node, changes);
+				}
 
 				tracker.FlushDeferredLocked(changes);
 			}

@@ -39,7 +39,7 @@ public sealed class FileOperationServiceSerializationTests
 		Assert.IsTrue(results.All(result => result.Succeeded));
 		Assert.AreEqual(1, _participant.MaxActive);
 		Assert.AreSequenceEqual(["a.txt", "b.txt"], [.. _tree.Paths()]);
-		Assert.AreSequenceEqual(["Create b.txt", "Create a.txt"], [.. service.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Create b.txt", "Create a.txt"], [.. service.History.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -77,7 +77,7 @@ public sealed class FileOperationServiceSerializationTests
 		_ = await Task.WhenAll(first, second);
 
 		Assert.IsFalse(secondEnteredWhileTheFirstWasBeingRecorded, "The entry is recorded while the run is held.");
-		Assert.AreSequenceEqual(["Create b.txt", "Create a.txt"], [.. service.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Create b.txt", "Create a.txt"], [.. service.History.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -222,7 +222,7 @@ public sealed class FileOperationServiceSerializationTests
 
 		Assert.IsTrue((await first).Succeeded);
 		Assert.AreSequenceEqual(["a.txt"], [.. _tree.Paths()]);
-		Assert.AreSequenceEqual(["Create a.txt"], [.. service.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Create a.txt"], [.. service.History.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]

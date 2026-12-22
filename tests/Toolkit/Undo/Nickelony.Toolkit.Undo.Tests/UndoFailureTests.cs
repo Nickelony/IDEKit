@@ -113,7 +113,7 @@ public sealed class UndoFailureTests
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("The path exists.", result.Message);
 
-		Assert.AreSequenceEqual(["move", "older"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["move", "older"], [.. history.UndoSteps.Select(step => step.Description)]);
 		Assert.AreEqual(0, entry.DisposeCount);
 	}
 
@@ -131,7 +131,7 @@ public sealed class UndoFailureTests
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual(1, entry.DisposeCount);
 
-		Assert.AreSequenceEqual(["older"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["older"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -148,7 +148,7 @@ public sealed class UndoFailureTests
 		UndoResult result = await history.UndoAsync(source.Token);
 
 		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
-		Assert.AreSequenceEqual(["move", "older"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["move", "older"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -219,7 +219,7 @@ public sealed class UndoFailureTests
 		UndoResult result = await history.UndoAsync(source.Token);
 
 		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
-		Assert.AreEqual("Step", history.NextUndoDescription);
+		Assert.AreEqual("Step", history.NextUndo?.Description);
 	}
 
 	[TestMethod]

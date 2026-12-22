@@ -47,7 +47,7 @@ public sealed class UndoRunMarkerTests
 		Assert.AreSame(entry, seenDuringTheRun);
 		Assert.IsNull(seenAfterTheRun, "The run ended, so the flow that it started is no longer the run.");
 
-		Assert.AreSequenceEqual(["Background step"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Background step"], [.. history.UndoSteps.Select(step => step.Description)]);
 		Assert.IsFalse(history.CanRedo, "The record cleared the redo list as any record does.");
 	}
 
@@ -76,7 +76,7 @@ public sealed class UndoRunMarkerTests
 		});
 
 		Assert.IsNull(seen);
-		Assert.AreSequenceEqual(["Later group", "Later step"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Later group", "Later step"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -124,6 +124,6 @@ public sealed class UndoRunMarkerTests
 			"The lane of the history was released."
 		);
 
-		Assert.AreSequenceEqual(["after the fault"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["after the fault"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 }

@@ -22,10 +22,9 @@ public sealed class UndoSpanningTests
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("Rename symbol", result.Description);
-		Assert.AreSame(b, result.BlockingHistory);
-		Assert.AreEqual("Typing 2", result.BlockingDescription);
-		Assert.AreEqual(2, result.BlockingEntryCount);
-		Assert.AreEqual("Rename symbol", a.NextUndoDescription);
+		Assert.AreSame(b, result.BlockingStep?.History);
+		Assert.AreEqual("Typing 2", result.BlockingStep?.Description);
+		Assert.AreEqual("Rename symbol", a.NextUndo?.Description);
 
 		Assert.IsFalse(
 			log.Exists(line => line.StartsWith("undo ", StringComparison.Ordinal)),
@@ -54,8 +53,8 @@ public sealed class UndoSpanningTests
 
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
 		Assert.IsFalse(a.CanUndo);
-		Assert.AreEqual("Rename symbol", a.NextRedoDescription);
-		Assert.AreEqual("Rename symbol", b.NextRedoDescription);
+		Assert.AreEqual("Rename symbol", a.NextRedo?.Description);
+		Assert.AreEqual("Rename symbol", b.NextRedo?.Description);
 		Assert.AreEqual(1, log.Count(line => line == "undo change a"));
 		Assert.AreEqual(1, log.Count(line => line == "undo change b"));
 	}
@@ -81,13 +80,12 @@ public sealed class UndoSpanningTests
 		UndoResult refused = await a.RedoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
-		Assert.AreSame(b, refused.BlockingHistory);
-		Assert.AreEqual("Typing", refused.BlockingDescription);
-		Assert.AreEqual(1, refused.BlockingEntryCount);
+		Assert.AreSame(b, refused.BlockingStep?.History);
+		Assert.AreEqual("Typing", refused.BlockingStep?.Description);
 
 		Assert.AreEqual(UndoOutcome.Applied, (await b.RedoAsync()).Outcome);
 		Assert.AreEqual(UndoOutcome.Applied, (await a.RedoAsync()).Outcome);
-		Assert.AreEqual("Rename symbol", b.NextUndoDescription);
+		Assert.AreEqual("Rename symbol", b.NextUndo?.Description);
 	}
 
 	[TestMethod]
@@ -200,9 +198,9 @@ public sealed class UndoSpanningTests
 		Assert.AreSequenceEqual(["check-undo change a", "undo change a"], log);
 
 		Assert.IsFalse(a.CanUndo);
-		Assert.AreEqual("Rename symbol", a.NextRedoDescription);
+		Assert.AreEqual("Rename symbol", a.NextRedo?.Description);
 
-		Assert.AreSequenceEqual(["Typing", "Rename symbol"], [.. b.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Typing", "Rename symbol"], [.. b.UndoSteps.Select(step => step.Description)]);
 
 		log.Clear();
 
@@ -243,8 +241,8 @@ public sealed class UndoSpanningTests
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.Contains("a.lua is busy.", result.Message!);
 
-		Assert.AreSequenceEqual(["Rename symbol"], [.. a.UndoDescriptions]);
-		Assert.AreSequenceEqual(["Typing", "Rename symbol"], [.. b.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. a.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Typing", "Rename symbol"], [.. b.UndoSteps.Select(step => step.Description)]);
 
 		changeA.UndoReadiness = UndoReadiness.Ready;
 
@@ -257,7 +255,7 @@ public sealed class UndoSpanningTests
 		);
 
 		Assert.IsFalse(a.CanUndo);
-		Assert.AreEqual("Rename symbol", a.NextRedoDescription);
+		Assert.AreEqual("Rename symbol", a.NextRedo?.Description);
 
 		Assert.Contains("undo change a", log);
 		Assert.Contains("undo change b", log);
@@ -276,7 +274,7 @@ public sealed class UndoSpanningTests
 		UndoResult result = await a.UndoHereOnlyAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.AreEqual("One change", a.NextUndoDescription);
+		Assert.AreEqual("One change", a.NextUndo?.Description);
 	}
 
 	[TestMethod]
@@ -315,7 +313,7 @@ public sealed class UndoSpanningTests
 		Assert.Contains("dispose Older b", log);
 
 		Assert.IsFalse(a.CanUndo);
-		Assert.AreSequenceEqual(["Typing"], [.. b.UndoDescriptions], "The entries above it stay.");
+		Assert.AreSequenceEqual(["Typing"], [.. b.UndoSteps.Select(step => step.Description)], "The entries above it stay.");
 
 		UndoResult nothing = await a.UndoAsync();
 
@@ -351,8 +349,8 @@ public sealed class UndoSpanningTests
 
 		tracker.RecordSpanning(new RecordingUndoEntry("One change", log), [b, a]);
 
-		Assert.AreEqual("One change", a.NextUndoDescription);
-		Assert.AreEqual("One change", b.NextUndoDescription);
+		Assert.AreEqual("One change", a.NextUndo?.Description);
+		Assert.AreEqual("One change", b.NextUndo?.Description);
 
 		Assert.AreEqual(UndoOutcome.Applied, (await b.UndoAsync()).Outcome);
 		Assert.AreEqual(1, log.Count(line => line == "undo One change"));
@@ -408,10 +406,10 @@ public sealed class UndoSpanningTests
 
 		Assert.AreSequenceEqual(["check-undo change b", "undo change b"], log);
 
-		Assert.AreEqual("Rename symbol", a.NextUndoDescription);
-		Assert.AreEqual("Rename symbol", b.NextRedoDescription);
+		Assert.AreEqual("Rename symbol", a.NextUndo?.Description);
+		Assert.AreEqual("Rename symbol", b.NextRedo?.Description);
 
-		Assert.AreSequenceEqual(["Typing", "Rename symbol"], [.. c.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Typing", "Rename symbol"], [.. c.UndoSteps.Select(step => step.Description)]);
 
 		log.Clear();
 
@@ -485,8 +483,8 @@ public sealed class UndoSpanningTests
 		a.Record(new RecordingUndoEntry("Typing 2", log));
 		a.ClearOwnEntries();
 
-		Assert.AreSequenceEqual(["Rename symbol"], [.. a.UndoDescriptions]);
-		Assert.AreSequenceEqual(["Rename symbol"], [.. b.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. a.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. b.UndoSteps.Select(step => step.Description)]);
 
 		Assert.AreEqual(1, log.Count(line => line == "dispose Typing 1"));
 		Assert.AreEqual(1, log.Count(line => line == "dispose Typing 2"));

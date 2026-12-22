@@ -17,7 +17,7 @@ public sealed class UndoGroupRevertTests
 
 		history.Changed += (_, _) => raised++;
 
-		UndoGroup group = tracker.BeginGroup("Raise floors", "agent");
+		UndoGroup group = tracker.BeginGroup("Raise floors", "ada");
 
 		history.Record(new RecordingUndoEntry("first", log));
 		history.Record(new RecordingUndoEntry("second", log));
@@ -26,17 +26,17 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
 		Assert.AreEqual("Raise floors", result.Description);
-		Assert.AreEqual("agent", result.Author);
+		Assert.AreSequenceEqual(["ada"], result.Authors);
 		Assert.IsTrue(group.IsClosed);
 
 		Assert.AreSequenceEqual(
-			["check-undo second", "check-undo first", "undo second", "undo first", "dispose first", "dispose second"],
+			["check-undo second", "check-undo first", "undo second", "undo first", "dispose second", "dispose first"],
 			log
 		);
 
 		Assert.IsFalse(history.CanUndo);
 		Assert.IsFalse(history.CanRedo);
-		Assert.AreEqual(0, raised, "No list changed, so the history announced nothing.");
+		Assert.AreEqual(2, raised, "The first record gave the history unsaved changes, and the revert took them away.");
 	}
 
 	[TestMethod]
@@ -55,8 +55,8 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Applied, (await group.RevertAsync(TestContext.CancellationToken)).Outcome);
 
-		Assert.AreSequenceEqual(["Kept"], [.. history.UndoDescriptions]);
-		Assert.AreSequenceEqual(["Undone"], [.. history.RedoDescriptions], "A commit would have cleared the redo list.");
+		Assert.AreSequenceEqual(["Kept"], [.. history.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Undone"], [.. history.RedoSteps.Select(step => step.Description)], "A commit would have cleared the redo list.");
 	}
 
 	[TestMethod]
@@ -94,7 +94,7 @@ public sealed class UndoGroupRevertTests
 
 		history.Record(new RecordingUndoEntry("Later"));
 
-		Assert.AreSequenceEqual(["Later"], [.. history.UndoDescriptions], "A record after the revert is a step of its own.");
+		Assert.AreSequenceEqual(["Later"], [.. history.UndoSteps.Select(step => step.Description)], "A record after the revert is a step of its own.");
 	}
 
 	[TestMethod]
@@ -134,7 +134,7 @@ public sealed class UndoGroupRevertTests
 		_ = await reverted.RevertAsync(TestContext.CancellationToken);
 		reverted.Dispose();
 
-		Assert.AreSequenceEqual(["Committed"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Committed"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -154,7 +154,7 @@ public sealed class UndoGroupRevertTests
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.Contains("The level is locked.", result.Message ?? string.Empty);
 		Assert.IsFalse(log.Any(line => line.StartsWith("undo ", StringComparison.Ordinal)), "No entry ran.");
-		Assert.AreSequenceEqual(["Step"], [.. history.UndoDescriptions], "The step stays for the user to undo.");
+		Assert.AreSequenceEqual(["Step"], [.. history.UndoSteps.Select(step => step.Description)], "The step stays for the user to undo.");
 	}
 
 	[TestMethod]
@@ -171,7 +171,7 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("The file is read-only.", result.Message);
-		Assert.AreSequenceEqual(["Step"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Step"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -188,7 +188,7 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Canceled, result.Outcome);
 		Assert.IsEmpty(log);
-		Assert.AreSequenceEqual(["Step"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Step"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -252,7 +252,7 @@ public sealed class UndoGroupRevertTests
 			history.Record(new RecordingUndoEntry("b"));
 		}
 
-		Assert.AreSequenceEqual(["Next"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Next"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -260,13 +260,13 @@ public sealed class UndoGroupRevertTests
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("document");
-		RecordingUndoEntry outer = new("outer");
+		RecordingUndoEntry outer = new("outer") { Places = UndoPlaces.Of("walls") };
 		List<string> log = [];
 
 		history.Record(outer);
 
 		UndoGroup group = tracker.BeginGroup("Inner");
-		history.Record(new RecordingUndoEntry("in the group", log));
+		history.Record(new RecordingUndoEntry("in the group", log) { Places = UndoPlaces.Of("floor") });
 
 		Task<UndoResult>? inner = null;
 		outer.OnUndo = () => inner = group.RevertAsync(TestContext.CancellationToken).AsTask();
@@ -278,7 +278,7 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Refused, reverted.Outcome, "The revert would wait for the lane of the undo that waits for it.");
 		Assert.IsEmpty(log, "No entry of the group ran.");
-		Assert.AreSequenceEqual(["Inner"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Inner"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -288,7 +288,7 @@ public sealed class UndoGroupRevertTests
 		UndoHistory history = tracker.CreateHistory("level");
 		List<string> log = [];
 
-		UndoGroup group = tracker.BeginGroup("Batch", "agent");
+		UndoGroup group = tracker.BeginGroup("Batch", "ada");
 		history.Record(new RecordingUndoEntry("set 5", log));
 
 		await InAnotherFlowAsync(() => history.Record(new RecordingUndoEntry("User edit", log)));
@@ -303,7 +303,8 @@ public sealed class UndoGroupRevertTests
 		);
 
 		Assert.IsFalse(log.Any(line => line.StartsWith("undo ", StringComparison.Ordinal)), "No entry ran over the newer step.");
-		Assert.AreSequenceEqual(["Batch", "User edit"], [.. history.UndoDescriptions], "The group commits above the newer step, as its disposal would.");
+		Assert.AreSequenceEqual(["User edit", "Batch"], [.. history.UndoSteps.Select(step => step.Description)], "The list has the order of the changes and not that of the commits.");
+		Assert.AreEqual("User edit", result.BlockingStep?.Description);
 	}
 
 	[TestMethod]
@@ -320,7 +321,7 @@ public sealed class UndoGroupRevertTests
 		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
-		Assert.AreSequenceEqual(["User edit"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["User edit"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -381,8 +382,8 @@ public sealed class UndoGroupRevertTests
 		Assert.AreEqual(UndoOutcome.Applied, (await undo.WaitAsync(s_timeout)).Outcome);
 
 		Assert.AreSequenceEqual(
-			["Batch", "User edit", "Move both"],
-			[.. level.UndoDescriptions],
+			["User edit", "Move both", "Batch"],
+			[.. level.UndoSteps.Select(step => step.Description)],
 			"The edit of the user did not land on a taken-back state."
 		);
 	}
@@ -415,7 +416,7 @@ public sealed class UndoGroupRevertTests
 		slow.ReleaseUndo();
 		_ = await undo.WaitAsync(s_timeout);
 
-		Assert.Contains("Batch", level.UndoDescriptions);
+		Assert.Contains("Batch", level.UndoSteps.Select(step => step.Description));
 	}
 
 	[TestMethod]
@@ -478,13 +479,13 @@ public sealed class UndoGroupRevertTests
 		UndoTracker tracker = new();
 		UndoHistory level = tracker.CreateHistory("level");
 		UndoHistory rooms = tracker.CreateHistory("rooms");
-		GatedUndoEntry slow = new("slow");
+		GatedUndoEntry slow = new("slow") { Places = UndoPlaces.Of("walls") };
 		List<string> log = [];
 
 		level.Record(slow);
 
 		UndoGroup group = tracker.BeginGroup("Batch");
-		level.Record(new RecordingUndoEntry("set 5", log));
+		level.Record(new RecordingUndoEntry("set 5", log) { Places = UndoPlaces.Of("floor") });
 		rooms.Record(new RecordingUndoEntry("add room", log));
 
 		Task<UndoResult> undo = InAnotherFlowAsync(() => level.UndoAsync().AsTask());
@@ -511,8 +512,8 @@ public sealed class UndoGroupRevertTests
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("level");
-		GatedUndoEntry slow = new("slow");
-		RecordingUndoEntry edit = new("set 5");
+		GatedUndoEntry slow = new("slow") { Places = UndoPlaces.Of("walls") };
+		RecordingUndoEntry edit = new("set 5") { Places = UndoPlaces.Of("floor") };
 
 		history.Record(slow);
 
@@ -546,8 +547,8 @@ public sealed class UndoGroupRevertTests
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("level");
-		GatedUndoEntry slow = new("slow");
-		RecordingUndoEntry edit = new("set 5");
+		GatedUndoEntry slow = new("slow") { Places = UndoPlaces.Of("walls") };
+		RecordingUndoEntry edit = new("set 5") { Places = UndoPlaces.Of("floor") };
 
 		history.Record(slow);
 
@@ -702,7 +703,7 @@ public sealed class UndoGroupRevertTests
 		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, result.Message);
 		Assert.AreSequenceEqual(["undo dim"], [.. log.Where(line => line.StartsWith("undo ", StringComparison.Ordinal))]);
 		Assert.IsFalse(lights.CanUndo);
-		Assert.AreSequenceEqual(["User edit"], [.. rooms.UndoDescriptions]);
+		Assert.AreSequenceEqual(["User edit"], [.. rooms.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]

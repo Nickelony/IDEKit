@@ -297,7 +297,7 @@ public sealed class FileOperationMessagesScenarioTests
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSame(s_german, service.Messages);
-		Assert.AreSequenceEqual(["n.txt erstellen"], [.. service.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["n.txt erstellen"], [.. service.History.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]

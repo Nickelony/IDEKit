@@ -7,4 +7,8 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Undo.Tests" />
+	</ItemGroup>
 </Project>

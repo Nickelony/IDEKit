@@ -45,8 +45,8 @@ public sealed class WorkspaceEditRecordingTests
 
 		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First));
 
-		Assert.AreSequenceEqual(["Rename symbol"], [.. host.HistoryOf(host.First).UndoDescriptions]);
-		Assert.AreSequenceEqual(["Rename symbol"], [.. host.HistoryOf(host.Second).UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. host.HistoryOf(host.First).UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. host.HistoryOf(host.Second).UndoSteps.Select(step => step.Description)]);
 
 		UndoResult undone = await host.Histories.UndoAsync(host.HistoryOf(host.First), TestContext.CancellationToken);
 
@@ -159,8 +159,8 @@ public sealed class WorkspaceEditRecordingTests
 		UndoResult refused = await host.Histories.UndoAsync(host.HistoryOf(host.First), TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
-		Assert.AreSame(second, refused.BlockingHistory);
-		Assert.AreEqual("Typing", refused.BlockingDescription);
+		Assert.AreSame(second, refused.BlockingStep?.History);
+		Assert.AreEqual("Typing", refused.BlockingStep?.Description);
 		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First));
 	}
 
@@ -272,7 +272,7 @@ public sealed class WorkspaceEditRecordingTests
 			await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.Second, "-- 2\n")]), TestContext.CancellationToken);
 		}
 
-		Assert.AreSequenceEqual(["Fix all"], [.. host.HistoryOf(host.First).UndoDescriptions]);
+		Assert.AreSequenceEqual(["Fix all"], [.. host.HistoryOf(host.First).UndoSteps.Select(step => step.Description)]);
 
 		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(host.HistoryOf(host.First), TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));

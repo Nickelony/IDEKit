@@ -24,7 +24,6 @@ namespace Nickelony.Samples;
 internal sealed partial class SampleCommands : IDisposable
 {
 	private readonly UndoCommandSet _undoCommands;
-	private readonly SampleBlockedStep _blockedStep;
 
 	private static readonly IReadOnlyList<ContextMenuEntry> s_editorContextMenu =
 	[
@@ -154,8 +153,6 @@ internal sealed partial class SampleCommands : IDisposable
 			}
 		);
 
-		_blockedStep = new SampleBlockedStep(documents.Undo.UndoTracker);
-
 		CommandDescriptor openFile = CreateOpenFileCommand();
 		MenuCommands = [.. CreateMenuCommands(openFile).Select(PlaceInMenu)];
 
@@ -244,12 +241,10 @@ internal sealed partial class SampleCommands : IDisposable
 			Runner.RaiseCommandStateChanged(SampleCommandIds.GoToNextEdit);
 		};
 
-		// The two ways around a covered step are enabled only while an undo refused one, so the menus ask again after each undo.
-		_blockedStep.Changed += (_, _) =>
-		{
-			Runner.RaiseCommandStateChanged(SampleCommandIds.UndoHereOnly);
-			Runner.RaiseCommandStateChanged(SampleCommandIds.DiscardStep);
-		};
+		// The two ways around a covered step are enabled only while a step of another file covers it, so the menus ask again after each undo and with
+		// each history that gets the focus.
+		documents.Undo.UndoTracker.RunCompleted += (_, _) => RefreshCoveredStepCommands();
+		documents.Undo.UndoTracker.ActiveHistoryChanged += (_, _) => RefreshCoveredStepCommands();
 
 		// No window listens yet, so the notice waits in the status bar.
 		if (KeyBindings.RejectionNotice is { } rejection)
@@ -588,6 +583,21 @@ internal sealed partial class SampleCommands : IDisposable
 					+ "and answers the rows of the panel. A double click on a row does the same. No open hierarchy, a row that does not exist, and a provider "
 					+ "with no answer are unavailable."
 			);
+	}
+
+	private void RefreshCoveredStepCommands()
+	{
+		Runner.RaiseCommandStateChanged(SampleCommandIds.UndoHereOnly);
+		Runner.RaiseCommandStateChanged(SampleCommandIds.DiscardStep);
+	}
+
+	// The two ways around a covered step, cutting it and discarding it, apply only while something lies over it.
+	private string? FindNotCoveredReason()
+	{
+		if (_documents.Undo.UndoTracker.ActiveHistory?.NextUndo is not { } newest)
+			return "There is no step to undo";
+
+		return newest.FindBlockingStep() is null ? "No newer step of another file covers the newest step" : null;
 	}
 
 	// The command that the rename window runs once it has collected the new name. The command that opens the window is Interactive, and this
@@ -945,15 +955,15 @@ internal sealed partial class SampleCommands : IDisposable
 				runAsync: UndoHereOnlyAsync,
 				runsAnywhere: true,
 
-				description: "Undoes the part of the newest step that belongs to the history that has the focus, when the step is blocked by newer steps of another file and "
-					+ "each of its changes touches one file. The rest of the step stays below the steps that blocked it.",
+				description: "Undoes the part of the newest step that belongs to the history that has the focus, when newer steps of another file cover the step and "
+					+ "each of its changes touches one file. The rest of the step stays below the steps that cover it.",
 
-				getUnavailableReason: () => _blockedStep.FindNotBlockedReason(_documents.Undo.UndoTracker.ActiveHistory)
+				getUnavailableReason: FindNotCoveredReason
 			),
 
 			Command(
 				id: SampleCommandIds.DiscardStep,
-				caption: "Discard the _blocked step",
+				caption: "Discard the _covered step",
 				menu: "_Edit",
 
 				runAsync: () =>
@@ -967,7 +977,7 @@ internal sealed partial class SampleCommands : IDisposable
 				description: "Drops the newest step of the history that has the focus without running it, and ends the steps before it, because they were made for the "
 					+ "state that the step changed. The steps above it stay.",
 
-				getUnavailableReason: () => _blockedStep.FindNotBlockedReason(_documents.Undo.UndoTracker.ActiveHistory)
+				getUnavailableReason: FindNotCoveredReason
 			),
 
 			Command(

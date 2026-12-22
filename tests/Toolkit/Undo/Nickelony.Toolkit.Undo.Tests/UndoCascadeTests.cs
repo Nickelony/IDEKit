@@ -18,7 +18,7 @@ public sealed class UndoCascadeTests
 
 		Assert.AreSequenceEqual(["lever"], level.Objects);
 		Assert.AreSequenceEqual(["t1"], [.. level.Triggers.Select(trigger => trigger.Name)]);
-		Assert.AreSequenceEqual(["Delete door"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Delete door"], [.. history.UndoSteps.Select(step => step.Description)]);
 
 		UndoResult undo = await history.UndoAsync();
 

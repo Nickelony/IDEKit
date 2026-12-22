@@ -57,7 +57,7 @@ public sealed class FileTreePolicyRenameQuestionTests
 		Assert.AreEqual(host.Service.Messages.OperationCanceled, result.Issue?.Message);
 		Assert.AreEqual(TreeListEditSeverity.Error, result.Issue?.Severity);
 		Assert.AreSequenceEqual(["a.txt"], [.. host.Tree.Paths()]);
-		Assert.AreEqual(0, host.Service.History.UndoDescriptions.Count);
+		Assert.AreEqual(0, host.Service.History.UndoSteps.Count);
 		Assert.HasCount(1, _questions);
 	}
 

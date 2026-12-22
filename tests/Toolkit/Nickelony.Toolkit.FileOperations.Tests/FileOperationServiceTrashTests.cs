@@ -26,7 +26,7 @@ public sealed class FileOperationServiceTrashTests
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreEqual(0, Remaining().Length);
-		Assert.AreEqual(1, service.History.UndoDescriptions.Count);
+		Assert.AreEqual(1, service.History.UndoSteps.Count);
 
 		UndoResult undo = await service.History.UndoAsync();
 
@@ -68,7 +68,7 @@ public sealed class FileOperationServiceTrashTests
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual(["x.txt"], [.. _tree.Paths()]);
-		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
+		Assert.AreEqual(0, service.History.UndoSteps.Count);
 	}
 
 	[TestMethod]
@@ -82,7 +82,7 @@ public sealed class FileOperationServiceTrashTests
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual(["x.txt"], [.. _tree.Paths()]);
-		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
+		Assert.AreEqual(0, service.History.UndoSteps.Count);
 	}
 
 	[TestMethod]
@@ -170,7 +170,7 @@ public sealed class FileOperationServiceTrashTests
 
 		Assert.AreEqual(FileOperationOutcome.Failed, result.Outcome);
 		Assert.AreSequenceEqual(["a.txt"], Remaining());
-		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
+		Assert.AreEqual(0, service.History.UndoSteps.Count);
 	}
 
 	[TestMethod]

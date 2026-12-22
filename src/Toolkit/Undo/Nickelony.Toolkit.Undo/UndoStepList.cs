@@ -1,0 +1,215 @@
+namespace Nickelony.Toolkit.Undo;
+
+/// <summary>
+/// The list of one history: its done steps in the order of their changes, its undone steps in the order they were undone,
+/// and what the file holds.
+/// </summary>
+/// <remarks>
+/// It keeps the order and answers what is on it. Which step may run, join or leave is a question over several histories,
+/// so <see cref="UndoTimeline"/> owns the rules. The caller holds the lock of the tracker.
+/// </remarks>
+internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, UndoHistory? history = null)
+{
+	private readonly List<UndoNode> _done = [];
+	private readonly List<UndoNode> _undone = [];
+
+	// The changes that the document and the file do not agree on: done after the save, or saved as done and undone since.
+	private readonly HashSet<UndoChange> _unsaved = [];
+
+	private bool _isSavedStateLost;
+	private long _savedAt;
+	private string? _barrierDescription;
+
+	internal UndoHistoryOptions Options { get; } = options;
+
+	/// <summary>The number that the tracker gave the history, which orders the histories of a step.</summary>
+	internal long Sequence { get; } = sequence;
+
+	internal UndoHistory History => history ?? throw new InvalidOperationException("The list belongs to no history.");
+
+	internal bool IsRemoved { get; set; }
+
+	/// <summary>Whether the history takes steps; one that was removed or keeps none disposes what it receives.</summary>
+	internal bool TakesSteps => !IsRemoved && Options.MaxDepth > 0;
+
+	/// <summary>The done steps, sorted by their last change.</summary>
+	internal IReadOnlyList<UndoNode> Done => _done;
+
+	/// <summary>The undone steps, with the one that was undone last at the end.</summary>
+	internal IReadOnlyList<UndoNode> Undone => _undone;
+
+	/// <summary>What the done and the undone steps hold together, as their entries estimate it.</summary>
+	internal long Bytes { get; private set; }
+
+	/// <summary>The number of the last change of a done step, or zero without one.</summary>
+	internal long LastChange => _done.Count > 0 ? _done[^1].Last : 0;
+
+	internal bool IsDirty => _isSavedStateLost || _unsaved.Count > 0;
+
+	/// <summary>The text of the barrier that bounds an empty undo list.</summary>
+	internal string? BarrierDescription
+	{
+		get => _done.Count == 0 ? _barrierDescription : null;
+		set => _barrierDescription = value;
+	}
+
+	internal void Add(UndoNode node)
+	{
+		Insert(node);
+		Bytes += node.Bytes;
+	}
+
+	internal void Remove(UndoNode node)
+	{
+		// A step that leaves the oldest end without running ends the list at a loss that the barrier did not cause.
+		if (_done.Count > 0 && _done[0] == node)
+			_barrierDescription = null;
+
+		if (!_done.Remove(node))
+			_ = _undone.Remove(node);
+
+		Bytes -= node.Bytes;
+	}
+
+	/// <summary>Moves a step that ran to the steps of its new state.</summary>
+	internal void Move(UndoNode node)
+	{
+		if (node.IsDone)
+		{
+			_ = _undone.Remove(node);
+			Insert(node);
+		}
+		else
+		{
+			_ = _done.Remove(node);
+			_undone.Add(node);
+		}
+	}
+
+	/// <summary>Puts the part of a step that belongs to this list in the place of the whole.</summary>
+	internal void Replace(UndoNode whole, UndoNode part)
+	{
+		_ = _done.Remove(whole);
+		Insert(part);
+		Bytes += part.Bytes - whole.Bytes;
+	}
+
+	/// <summary>
+	/// Chooses the step that an undo or a redo runs when the call hands none over: the newest done step, which is one that
+	/// no other done step lies over, or the step that was undone last.
+	/// </summary>
+	/// <param name="redo"><see langword="true"/> for the redo; <see langword="false"/> for the undo.</param>
+	/// <param name="author">
+	/// The author whose steps the call chooses from, or <see langword="null"/> for the steps of all.
+	/// </param>
+	internal UndoNode? Choose(bool redo, UndoAuthorKey? author) =>
+		redo ? _undone.FindLast(node => node.IsBy(author)) : ChooseDone(_done, author);
+
+	/// <summary>Lists the steps in the order in which repeated undo calls, or redo calls, take them.</summary>
+	internal IEnumerable<UndoNode> List(bool redo, UndoAuthorKey? author)
+	{
+		if (redo)
+			return _undone.AsEnumerable().Reverse().Where(node => node.IsBy(author));
+
+		return ListDone([.. _done.Where(node => node.IsBy(author))]);
+	}
+
+	/// <summary>The done steps and the undone steps whose last change came after a number.</summary>
+	internal IEnumerable<UndoNode> Since(long number)
+	{
+		for (int index = _done.Count - 1; index >= 0 && _done[index].Last > number; index--)
+			yield return _done[index];
+
+		foreach (UndoNode undone in _undone.Where(undone => undone.Last > number))
+			yield return undone;
+	}
+
+	/// <summary>The done steps of one author, the oldest first.</summary>
+	internal IEnumerable<UndoNode> DoneBy(string? author) => _done.Where(node => node.Authors.Contains(author));
+
+	/// <summary>Notes that the document took in a change.</summary>
+	internal void Enter(UndoChange change)
+	{
+		// A save between the begin and the end of a change wrote a part of it, which no step reaches again.
+		if (change.First < _savedAt)
+			_isSavedStateLost = true;
+
+		Turn(change);
+	}
+
+	/// <summary>Notes that a run turned a change from done to undone or back.</summary>
+	internal void Turn(UndoChange change)
+	{
+		if (!_unsaved.Remove(change))
+			_ = _unsaved.Add(change);
+	}
+
+	/// <summary>Notes that a change stays as it is for good, which loses the file when the file holds it otherwise.</summary>
+	internal void Leave(UndoChange change)
+	{
+		if (_unsaved.Remove(change))
+			_isSavedStateLost = true;
+	}
+
+	/// <summary>Whether the file holds the change as it is now, so extending its entry would lose that state.</summary>
+	internal bool IsSaved(UndoChange change) => !_isSavedStateLost && !_unsaved.Contains(change);
+
+	internal void Save(long number)
+	{
+		_unsaved.Clear();
+		_isSavedStateLost = false;
+		_savedAt = number;
+	}
+
+	internal void LoseSavedState() => _isSavedStateLost = true;
+
+	/// <summary>Puts an extended step in its new place and counts its bytes again.</summary>
+	internal void Update(UndoNode node, long bytesBefore)
+	{
+		_ = _done.Remove(node);
+		Insert(node);
+		Bytes += node.Bytes - bytesBefore;
+	}
+
+	private void Insert(UndoNode node)
+	{
+		int index = _done.Count;
+
+		while (index > 0 && _done[index - 1].Last > node.Last)
+			index--;
+
+		_done.Insert(index, node);
+	}
+
+	private static IEnumerable<UndoNode> ListDone(List<UndoNode> rest)
+	{
+		while (ChooseDone(rest, author: null) is { } newest)
+		{
+			yield return newest;
+			rest.RemoveAt(rest.LastIndexOf(newest));
+		}
+	}
+
+	private static UndoNode? ChooseDone(List<UndoNode> steps, UndoAuthorKey? author)
+	{
+		for (int index = steps.Count - 1; index >= 0; index--)
+		{
+			if (steps[index].IsBy(author) && !IsCovered(steps, steps[index], author))
+				return steps[index];
+		}
+
+		return null;
+	}
+
+	// The steps are sorted by their last change, so only the steps at the end can lie over one.
+	private static bool IsCovered(List<UndoNode> steps, UndoNode step, UndoAuthorKey? author)
+	{
+		for (int index = steps.Count - 1; index >= 0 && steps[index].Last > step.First; index--)
+		{
+			if (steps[index] != step && steps[index].IsBy(author) && steps[index].LiesOver(step))
+				return true;
+		}
+
+		return false;
+	}
+}

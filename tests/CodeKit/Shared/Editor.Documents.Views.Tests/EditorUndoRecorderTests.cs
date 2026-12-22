@@ -30,11 +30,11 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.Replace(0, 3, "uno");
 
 		Assert.AreEqual("uno two", pane.Editor.Text);
-		Assert.AreSequenceEqual(["Edit"], [.. pane.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Edit"], [.. pane.History.UndoSteps.Select(step => step.Description)]);
 
 		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual("one two", pane.Editor.Text);
-		Assert.AreEqual("Edit", pane.History.NextRedoDescription);
+		Assert.AreEqual("Edit", pane.History.NextRedo?.Description);
 
 		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.RedoAsync(pane.History, TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual("uno two", pane.Editor.Text);
@@ -50,7 +50,7 @@ public sealed class EditorUndoRecorderTests
 
 		pane.View.Editor.Document.Replace(0, 3, "uno");
 
-		Assert.AreSequenceEqual(["Edit"], [.. pane.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Edit"], [.. pane.History.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -91,7 +91,7 @@ public sealed class EditorUndoRecorderTests
 		TypeCharacters(pane, "abc", host);
 
 		Assert.AreEqual("abc", pane.Editor.Text);
-		Assert.AreSequenceEqual(["Typing"], [.. pane.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Typing"], [.. pane.History.UndoSteps.Select(step => step.Description)]);
 
 		_ = await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
 
@@ -114,7 +114,7 @@ public sealed class EditorUndoRecorderTests
 
 		TypeCharacters(pane, characters: "cd", host, offset: 2);
 
-		Assert.HasCount(2, pane.History.UndoDescriptions);
+		Assert.HasCount(2, pane.History.UndoSteps.Select(step => step.Description));
 
 		_ = await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
 
@@ -130,7 +130,7 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.Insert(0, "a");
 		pane.Editor.Document.Insert(3, "b");
 
-		Assert.HasCount(2, pane.History.UndoDescriptions);
+		Assert.HasCount(2, pane.History.UndoSteps.Select(step => step.Description));
 	}
 
 	[TestMethod]
@@ -144,7 +144,7 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.Remove(2, 1);
 
 		Assert.AreEqual("he", pane.Editor.Text);
-		Assert.AreSequenceEqual(["Typing"], [.. pane.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Typing"], [.. pane.History.UndoSteps.Select(step => step.Description)]);
 
 		_ = await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
 
@@ -159,7 +159,7 @@ public sealed class EditorUndoRecorderTests
 
 		TypeCharacters(pane, "abc", host);
 
-		Assert.HasCount(3, pane.History.UndoDescriptions);
+		Assert.HasCount(3, pane.History.UndoSteps.Select(step => step.Description));
 	}
 
 	[TestMethod]
@@ -172,7 +172,7 @@ public sealed class EditorUndoRecorderTests
 		pane.History.MarkSaved();
 		TypeCharacters(pane, characters: "c", host, offset: 2);
 
-		Assert.HasCount(2, pane.History.UndoDescriptions);
+		Assert.HasCount(2, pane.History.UndoSteps.Select(step => step.Description));
 		Assert.IsTrue(pane.History.IsDirty);
 
 		_ = await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
@@ -204,7 +204,7 @@ public sealed class EditorUndoRecorderTests
 		pane.Editor.Document.Replace(0, 2, "AB");
 		pane.Editor.Document.UndoStack.EndUndoGroup();
 
-		Assert.HasCount(1, pane.History.UndoDescriptions);
+		Assert.HasCount(1, pane.History.UndoSteps.Select(step => step.Description));
 
 		_ = await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
 
@@ -272,7 +272,7 @@ public sealed class EditorUndoRecorderTests
 
 		second.Editor.Document.Replace(0, 3, "two");
 
-		Assert.AreEqual("Edit", second.History.NextUndoDescription);
+		Assert.AreEqual("Edit", second.History.NextUndo?.Description);
 	}
 
 	[TestMethod]
@@ -343,7 +343,7 @@ public sealed class EditorUndoRecorderTests
 		Assert.IsTrue(pane.Editor.Undo());
 
 		Assert.AreEqual("one", pane.Editor.Text);
-		Assert.AreEqual("Edit", pane.History.NextRedoDescription);
+		Assert.AreEqual("Edit", pane.History.NextRedo?.Description);
 	}
 
 	[TestMethod]
@@ -378,7 +378,7 @@ public sealed class EditorUndoRecorderTests
 
 		pane.Editor.Document.Insert(2, "c");
 
-		Assert.HasCount(2, pane.History.UndoDescriptions);
+		Assert.HasCount(2, pane.History.UndoSteps.Select(step => step.Description));
 		Assert.AreEqual(3, stack.SizeLimit, "The history dropped its oldest entry, so the engine drops its oldest group.");
 
 		pane.History.Clear();

@@ -162,7 +162,7 @@ public sealed class UndoSavedPointTests
 		history.Record(new RecordingUndoEntry("b"));
 		history.Record(new RecordingUndoEntry("c"));
 
-		Assert.AreEqual(2, history.UndoDescriptions.Count, "The entry a was evicted.");
+		Assert.AreEqual(2, history.UndoSteps.Count, "The entry a was evicted.");
 
 		_ = await history.UndoAsync();
 		_ = await history.UndoAsync();
@@ -281,7 +281,7 @@ public sealed class UndoSavedPointTests
 	}
 
 	[TestMethod]
-	public async Task GroupCommit_AfterASaveWhileTheGroupHeldEntries_StaysDirtyThroughAnUndoOfTheStep()
+	public async Task GroupCommit_AfterASaveWhileTheGroupHeldEntries_KeepsThatSavedPoint()
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("document");
@@ -292,11 +292,15 @@ public sealed class UndoSavedPointTests
 			history.MarkSaved();
 		}
 
-		Assert.IsTrue(history.IsDirty);
+		Assert.IsFalse(history.IsDirty, "The file holds every change of the step.");
 
 		_ = await history.UndoAsync();
 
 		Assert.IsTrue(history.IsDirty, "The file holds the change that the undo took back.");
+
+		_ = await history.RedoAsync();
+
+		Assert.IsFalse(history.IsDirty);
 	}
 
 	[TestMethod]

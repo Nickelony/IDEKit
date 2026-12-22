@@ -107,7 +107,7 @@ public sealed class DocumentHistoryTrackerTests
 		history.Record(Entry("More typing"));
 		host.Coordinator.DetachView(host.View);
 
-		Assert.AreSequenceEqual(["Rename"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename"], [.. history.UndoSteps.Select(step => step.Description)]);
 		Assert.IsTrue(histories.UndoTracker.TryGetHistory(opened.DocumentUri, out _));
 	}
 

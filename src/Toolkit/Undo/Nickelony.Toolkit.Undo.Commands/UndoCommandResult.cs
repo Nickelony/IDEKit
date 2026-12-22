@@ -13,19 +13,19 @@ namespace Nickelony.Toolkit.Undo.Commands;
 public sealed record UndoCommandResult(UndoOutcome Outcome, string? Description, string? Message)
 {
 	/// <summary>
-	/// The author of the step that was applied or refused, or <see langword="null"/> when the step has none or none
-	/// waited.
+	/// Who made the step that was applied or refused, as <see cref="UndoStep.Authors"/> describes; empty when none waited.
 	/// </summary>
-	/// <remarks>
-	/// <see cref="IUndoEntry.Author"/> says what an author is.
-	/// </remarks>
-	public string? Author { get; init; }
+	public IReadOnlyList<string?> Authors { get; init; } = [];
 
 	/// <summary>
-	/// The description of the newest step above a refused one that spans several histories, or <see langword="null"/>.
+	/// The description of the step or of the change in progress that lies in the way of a refused step, or
+	/// <see langword="null"/> when nothing does.
 	/// </summary>
 	public string? BlockingDescription { get; init; }
 
-	/// <summary>The number of steps above a refused step that spans several histories, or zero.</summary>
-	public int BlockingEntryCount { get; init; }
+	/// <summary>
+	/// Who makes or made what <see cref="BlockingDescription"/> names, as <see cref="UndoStep.Authors"/> describes; empty
+	/// when nothing lies in the way.
+	/// </summary>
+	public IReadOnlyList<string?> BlockingAuthors { get; init; } = [];
 }

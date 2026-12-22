@@ -12,6 +12,10 @@ internal sealed class GatedUndoEntry(string description) : IUndoEntry
 
 	public string Description { get; } = description;
 
+	public string? Author { get; init; }
+
+	public UndoPlaces Places { get; init; } = UndoPlaces.Everything;
+
 	/// <summary>Completes when the undo began and waits at its gate.</summary>
 	public Task UndoStarted => _undoStarted.Task;
 

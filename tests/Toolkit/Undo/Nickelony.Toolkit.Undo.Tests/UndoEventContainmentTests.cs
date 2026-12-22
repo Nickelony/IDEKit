@@ -131,7 +131,7 @@ public sealed class UndoEventContainmentTests
 		using (tracker.BeginGroup("Rename"))
 			history.Record(new RecordingUndoEntry("child"));
 
-		Assert.AreEqual("Rename", history.NextUndoDescription);
-		Assert.HasCount(1, faults);
+		Assert.AreEqual("Rename", history.NextUndo?.Description);
+		Assert.HasCount(2, faults, "The record gave the history unsaved changes, and the commit gave it a step.");
 	}
 }

@@ -39,7 +39,7 @@ public sealed class EditorUndoHandOverTests
 		Assert.IsTrue(second.Recorder.IsRecording);
 		Assert.AreEqual("one two", second.Editor.Text);
 
-		Assert.AreSequenceEqual(["Edit"], [.. second.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Edit"], [.. second.History.UndoSteps.Select(step => step.Description)]);
 
 		UndoResult undone = await host.Histories.UndoAsync(second.History, TestContext.CancellationToken);
 
@@ -95,12 +95,12 @@ public sealed class EditorUndoHandOverTests
 
 		_ = await host.Coordinator.PublishPendingEditsAsync(uri, TestContext.CancellationToken);
 
-		int steps = first.History.UndoDescriptions.Count;
+		int steps = first.History.UndoSteps.Count;
 
 		host.Close(first);
 
 		Assert.IsTrue(second.Recorder.IsRecording);
-		Assert.HasCount(steps, second.History.UndoDescriptions);
+		Assert.HasCount(steps, second.History.UndoSteps.Select(step => step.Description));
 	}
 
 	[TestMethod]
@@ -123,7 +123,7 @@ public sealed class EditorUndoHandOverTests
 		Assert.AreEqual("one", second.Editor.Text, "The closing view took its typing with it.");
 
 		// The typing is the first step, and the hand-over records the text that the history expected against the text of the view as the second.
-		Assert.AreSequenceEqual(["Edit", "Edit"], [.. second.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Edit", "Edit"], [.. second.History.UndoSteps.Select(step => step.Description)]);
 
 		UndoResult lost = await host.Histories.UndoAsync(second.History, TestContext.CancellationToken);
 

@@ -9,8 +9,6 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Message.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Outcome.get -> Nickelony.Toolkit.Undo.UndoOutcome
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Outcome.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.UndoCommandResult(Nickelony.Toolkit.Undo.UndoOutcome Outcome, string? Description, string? Message) -> void
-Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Author.get -> string?
-Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Author.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandOptions
 override Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.ToString() -> string!
 static Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.operator !=(Nickelony.Toolkit.Undo.Commands.UndoCommandOptions? left, Nickelony.Toolkit.Undo.Commands.UndoCommandOptions? right) -> bool
@@ -33,8 +31,6 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.RedoAsync.get -> System.Func<
 static Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.Default.get -> Nickelony.Toolkit.Undo.Commands.UndoCommandOptions!
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingDescription.get -> string?
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingDescription.init -> void
-Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingEntryCount.init -> void
-Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingEntryCount.get -> int
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Commands.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginGroup(Nickelony.Toolkit.Commands.CommandDescriptor! descriptor) -> Nickelony.Toolkit.Undo.UndoGroup?
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginGroup(Nickelony.Toolkit.Commands.CommandDescriptor! descriptor, string! author) -> Nickelony.Toolkit.Undo.UndoGroup?
@@ -64,3 +60,9 @@ static Nickelony.Toolkit.Undo.Commands.UndoCommandSet.UndoCommandId.get -> strin
 static Nickelony.Toolkit.Undo.Commands.UndoCommandSet.RedoCommandId.get -> string!
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginBatch(string! title) -> Nickelony.Toolkit.Commands.ICommandUndoHandle?
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginBatch(string! title, string! author) -> Nickelony.Toolkit.Commands.ICommandUndoHandle?
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.ResolveAuthor.get -> System.Func<string?>?
+Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.ResolveAuthor.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Authors.get -> System.Collections.Generic.IReadOnlyList<string?>!
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Authors.init -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingAuthors.get -> System.Collections.Generic.IReadOnlyList<string?>!
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingAuthors.init -> void

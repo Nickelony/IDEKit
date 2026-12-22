@@ -12,7 +12,7 @@ public sealed class UndoDepthTests
 		foreach (RecordingUndoEntry entry in entries)
 			history.Record(entry);
 
-		Assert.AreSequenceEqual(["e4", "e3", "e2"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["e4", "e3", "e2"], [.. history.UndoSteps.Select(step => step.Description)]);
 		Assert.AreSequenceEqual([1, 1, 0, 0, 0], [.. entries.Select(entry => entry.DisposeCount)]);
 	}
 
@@ -31,7 +31,7 @@ public sealed class UndoDepthTests
 			history.Record(new RecordingUndoEntry("child 3"));
 		}
 
-		Assert.AreSequenceEqual(["Group", "older"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Group", "older"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -68,7 +68,7 @@ public sealed class UndoDepthTests
 		Assert.AreEqual(1, droppedChild.DisposeCount);
 		Assert.IsFalse(off.CanUndo);
 
-		Assert.AreSequenceEqual(["Step"], [.. on.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Step"], [.. on.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -80,7 +80,7 @@ public sealed class UndoDepthTests
 		foreach (RecordingUndoEntry entry in entries)
 			history.Record(entry);
 
-		Assert.AreSequenceEqual(["e3", "e2"], [.. history.UndoDescriptions], "Two entries of 40 bytes fit the budget of 100.");
+		Assert.AreSequenceEqual(["e3", "e2"], [.. history.UndoSteps.Select(step => step.Description)], "Two entries of 40 bytes fit the budget of 100.");
 		Assert.AreSequenceEqual([1, 1, 0, 0], [.. entries.Select(entry => entry.DisposeCount)]);
 	}
 
@@ -92,7 +92,7 @@ public sealed class UndoDepthTests
 		history.Record(new RecordingUndoEntry("small") { EstimatedBytes = 10 });
 		history.Record(new RecordingUndoEntry("huge") { EstimatedBytes = 5_000 });
 
-		Assert.AreSequenceEqual(["huge"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["huge"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]

@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <typeparam name="TState">The state that the change replaces, held as a copy that the entry owns.</typeparam>
 /// <remarks>
 /// <para>
-/// <see cref="UndoHistory.BeginCapture{TState}"/> reads
+/// <see cref="UndoHistory.BeginCapture{TState}(UndoCaptureRequest{TState})"/> reads
 /// the state before the change, and <see cref="UndoCaptureHandle{TState}.Commit"/> records one entry. An undo captures
 /// the state now, applies the held state and holds the captured one, and a redo does the same, so one entry
 /// serves both directions and the redo state is whatever the state was when the undo ran. A change that touches a part
@@ -21,10 +21,16 @@ public sealed record UndoCaptureRequest<TState>
 	public required string Description { get; init; }
 
 	/// <summary>
-	/// Who made the change, which becomes <see cref="IUndoEntry.Author"/> of the entry, or <see langword="null"/>
-	/// for no author.
+	/// Who makes the change, which becomes <see cref="IUndoEntry.Author"/> of the entry, or <see langword="null"/>
+	/// for the author that has no name.
 	/// </summary>
 	public string? Author { get; init; }
+
+	/// <summary>
+	/// What the state covers, which becomes <see cref="IUndoEntry.Places"/> of the entry and is held while the capture is
+	/// open.
+	/// </summary>
+	public UndoPlaces Places { get; init; } = UndoPlaces.Everything;
 
 	/// <summary>Copies the state of the object as it is now.</summary>
 	/// <remarks>

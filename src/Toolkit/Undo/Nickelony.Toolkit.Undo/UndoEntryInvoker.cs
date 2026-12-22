@@ -12,32 +12,23 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 internal static class UndoEntryInvoker
 {
-	internal static ValueTask<UndoReadiness> CheckAsync(
-		UndoTracker tracker,
-		IUndoEntry entry,
-		bool redo,
-		IUiDispatcher? fallback,
-		CancellationToken cancellationToken
-	)
+	internal static ValueTask<UndoReadiness> CheckAsync(UndoTracker tracker, UndoChange change, bool redo, CancellationToken cancellationToken)
 	{
-		IUiDispatcher? dispatcher = entry.Dispatcher ?? fallback;
+		IUndoEntry entry = change.Entry;
+		IUiDispatcher? dispatcher = entry.Dispatcher ?? change.FallbackDispatcher;
 
 		return redo
 			? InvokeOnDispatcherAsync(tracker, dispatcher, () => entry.CheckRedoAsync(cancellationToken))
 			: InvokeOnDispatcherAsync(tracker, dispatcher, () => entry.CheckUndoAsync(cancellationToken));
 	}
 
-	internal static async ValueTask RunAsync(
-		UndoTracker tracker,
-		IUndoEntry entry,
-		bool redo,
-		IUiDispatcher? fallback,
-		CancellationToken cancellationToken
-	)
+	internal static async ValueTask RunAsync(UndoTracker tracker, UndoChange change, bool redo, CancellationToken cancellationToken)
 	{
+		IUndoEntry entry = change.Entry;
+
 		_ = await InvokeOnDispatcherAsync(
 				tracker,
-				entry.Dispatcher ?? fallback,
+				entry.Dispatcher ?? change.FallbackDispatcher,
 
 				async () =>
 				{

@@ -66,13 +66,13 @@ public sealed class UndoReentryTests
 
 		if (outerIsRedo)
 		{
-			Assert.AreSequenceEqual(["running", "older"], [.. history.UndoDescriptions]);
+			Assert.AreSequenceEqual(["running", "older"], [.. history.UndoSteps.Select(step => step.Description)]);
 			Assert.IsFalse(history.CanRedo);
 		}
 		else
 		{
-			Assert.AreSequenceEqual(["older"], [.. history.UndoDescriptions]);
-			Assert.AreSequenceEqual(["running"], [.. history.RedoDescriptions]);
+			Assert.AreSequenceEqual(["older"], [.. history.UndoSteps.Select(step => step.Description)]);
+			Assert.AreSequenceEqual(["running"], [.. history.RedoSteps.Select(step => step.Description)]);
 		}
 
 		Assert.AreSequenceEqual(
@@ -113,7 +113,7 @@ public sealed class UndoReentryTests
 		Assert.IsNotNull(nested, "The nested call waited for the lane of the run that made it.");
 		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
 		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
-		Assert.AreSequenceEqual(["older"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["older"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -152,7 +152,7 @@ public sealed class UndoReentryTests
 
 		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
 		Assert.IsFalse(a.CanUndo || b.CanUndo);
-		Assert.AreEqual("Rename symbol", b.NextRedoDescription);
+		Assert.AreEqual("Rename symbol", b.NextRedo?.Description);
 	}
 
 	[TestMethod]
@@ -199,7 +199,7 @@ public sealed class UndoReentryTests
 		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
 
 		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
-		Assert.AreSequenceEqual(["older"], [.. first.UndoDescriptions]);
+		Assert.AreSequenceEqual(["older"], [.. first.UndoSteps.Select(step => step.Description)]);
 		Assert.IsFalse(second.CanUndo);
 	}
 
@@ -320,7 +320,7 @@ public sealed class UndoReentryTests
 
 		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
 
-		string? stillThere = call == "redo" ? second.NextRedoDescription : second.NextUndoDescription;
+		string? stillThere = call == "redo" ? second.NextRedo?.Description : second.NextUndo?.Description;
 
 		Assert.AreEqual("Spanning step", stillThere, "The refusal left the spanning step as it was.");
 	}
@@ -386,7 +386,7 @@ public sealed class UndoReentryTests
 		Assert.AreEqual(UndoOutcome.Refused, fromHandler.Outcome);
 
 		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
-		Assert.AreSequenceEqual(["older"], [.. document.UndoDescriptions]);
+		Assert.AreSequenceEqual(["older"], [.. document.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -422,7 +422,7 @@ public sealed class UndoReentryTests
 		Assert.AreEqual("older", fromHandler.Description);
 
 		Assert.IsFalse(history.CanUndo);
-		Assert.AreSequenceEqual(["older", "newer"], [.. history.RedoDescriptions]);
+		Assert.AreSequenceEqual(["older", "newer"], [.. history.RedoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -525,7 +525,7 @@ public sealed class UndoReentryTests
 		Assert.IsNotNull(nested, "The nested call waited for the lane of the run whose check made it.");
 		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
 		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
-		Assert.AreSequenceEqual(["older"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["older"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]

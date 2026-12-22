@@ -391,7 +391,7 @@ public sealed class FileOperationServiceTests
 		);
 
 		Assert.IsTrue(result.Succeeded);
-		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
+		Assert.AreEqual(0, service.History.UndoSteps.Count);
 	}
 
 	[TestMethod]
@@ -434,7 +434,7 @@ public sealed class FileOperationServiceTests
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.IsFalse(_tree.Paths().Any(path => path.StartsWith("src", StringComparison.Ordinal)));
-		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
+		Assert.AreEqual(0, service.History.UndoSteps.Count);
 	}
 
 	[TestMethod]
@@ -451,7 +451,7 @@ public sealed class FileOperationServiceTests
 		);
 
 		Assert.AreEqual(FileOperationOutcome.Failed, result.Outcome);
-		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
+		Assert.AreEqual(0, service.History.UndoSteps.Count);
 		Assert.IsEmpty(_changes);
 	}
 
@@ -499,7 +499,7 @@ public sealed class FileOperationServiceTests
 
 		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
 		Assert.AreEqual("store is closed", result.Message);
-		Assert.AreEqual(1, service.History.UndoDescriptions.Count);
+		Assert.AreEqual(1, service.History.UndoSteps.Count);
 		Assert.HasCount(1, _changes);
 
 		Assert.AreSequenceEqual(["b.txt"], [.. _tree.Paths()]);

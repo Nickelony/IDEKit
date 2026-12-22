@@ -47,8 +47,8 @@ public sealed class SampleWorkspaceEditUndoTests
 				UndoHistory scriptHistory = workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(script.FilePath));
 				UndoHistory moduleHistory = workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(module.FilePath));
 
-				Assert.AreEqual("Rename symbol to yell", scriptHistory.NextUndoDescription);
-				Assert.AreEqual("Rename symbol to yell", moduleHistory.NextUndoDescription);
+				Assert.AreEqual("Rename symbol to yell", scriptHistory.NextUndo?.Description);
+				Assert.AreEqual("Rename symbol to yell", moduleHistory.NextUndo?.Description);
 
 				UndoResult undone = await workbench.Undo.UndoAsync(moduleHistory);
 
@@ -90,8 +90,7 @@ public sealed class SampleWorkspaceEditUndoTests
 				UndoResult refused = await workbench.Undo.UndoAsync(moduleHistory);
 
 				Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
-				Assert.AreSame(scriptHistory, refused.BlockingHistory);
-				Assert.AreEqual(1, refused.BlockingEntryCount);
+				Assert.AreSame(scriptHistory.NextUndo, refused.BlockingStep);
 				Assert.Contains("function util.yell(text)", module.Editor.Text);
 
 				// The typing is the newest step of its file, so undoing it first leaves the rename as the newest step.
@@ -244,8 +243,8 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId));
 
-				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "The undo was refused.");
-				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "The undo was refused.");
+				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "The typing covers the rename.");
+				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "The typing covers the rename.");
 
 				await runner.RunAsync(new CommandRunRequest(SampleCommandIds.UndoHereOnly));
 

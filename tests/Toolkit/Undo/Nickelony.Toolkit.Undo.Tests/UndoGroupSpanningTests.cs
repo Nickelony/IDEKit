@@ -23,7 +23,7 @@ public sealed class UndoGroupSpanningTests
 		}
 
 		foreach (UndoHistory history in new[] { a, b, c })
-			Assert.AreSequenceEqual(["Rename symbol"], [.. history.UndoDescriptions]);
+			Assert.AreSequenceEqual(["Rename symbol"], [.. history.UndoSteps.Select(step => step.Description)]);
 
 		UndoResult undone = await c.UndoAsync(TestContext.CancellationToken);
 
@@ -35,7 +35,7 @@ public sealed class UndoGroupSpanningTests
 		);
 
 		Assert.IsFalse(a.CanUndo || b.CanUndo || c.CanUndo);
-		Assert.AreEqual("Rename symbol", b.NextRedoDescription);
+		Assert.AreEqual("Rename symbol", b.NextRedo?.Description);
 	}
 
 	[TestMethod]
@@ -67,9 +67,9 @@ public sealed class UndoGroupSpanningTests
 
 		Assert.IsEmpty(log);
 
-		Assert.AreSequenceEqual(["Typing", "Rename symbol"], [.. a.UndoDescriptions]);
-		Assert.AreSequenceEqual(["Rename symbol"], [.. b.UndoDescriptions]);
-		Assert.AreSequenceEqual(["Rename symbol"], [.. c.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Typing", "Rename symbol"], [.. a.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. b.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. c.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -99,8 +99,8 @@ public sealed class UndoGroupSpanningTests
 
 		Assert.IsFalse(a.CanUndo);
 
-		Assert.AreSequenceEqual(["Typing", "Rename symbol"], [.. b.UndoDescriptions]);
-		Assert.AreSequenceEqual(["Rename symbol"], [.. c.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Typing", "Rename symbol"], [.. b.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. c.UndoSteps.Select(step => step.Description)]);
 
 		log.Clear();
 
@@ -141,7 +141,7 @@ public sealed class UndoGroupSpanningTests
 		}
 
 		Assert.AreEqual(1, spanning.DisposeCount);
-		Assert.AreSequenceEqual(["Rename symbol"], [.. a.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. a.UndoSteps.Select(step => step.Description)]);
 
 		Assert.IsFalse(b.CanUndo);
 		Assert.IsFalse(c.CanUndo);
@@ -193,17 +193,17 @@ public sealed class UndoGroupSpanningTests
 			);
 		}
 
-		Assert.AreSequenceEqual(["Rename symbol"], [.. a.UndoDescriptions]);
-		Assert.AreSequenceEqual(["Rename symbol", "alone"], [.. b.UndoDescriptions]);
-		Assert.AreSequenceEqual(["Rename symbol", "alone"], [.. c.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Rename symbol"], [.. a.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Rename symbol", "alone"], [.. b.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["Rename symbol", "alone"], [.. c.UndoSteps.Select(step => step.Description)]);
 
 		UndoResult undone = await a.UndoAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
 		Assert.IsFalse(a.CanUndo);
 
-		Assert.AreSequenceEqual(["alone"], [.. b.UndoDescriptions]);
-		Assert.AreSequenceEqual(["alone"], [.. c.UndoDescriptions]);
+		Assert.AreSequenceEqual(["alone"], [.. b.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["alone"], [.. c.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -221,8 +221,8 @@ public sealed class UndoGroupSpanningTests
 
 		tracker.RecordSpanning(new RecordingUndoEntry("late"), [a, b], group);
 
-		Assert.AreSequenceEqual(["late", "Step"], [.. a.UndoDescriptions]);
-		Assert.AreSequenceEqual(["late"], [.. b.UndoDescriptions]);
+		Assert.AreSequenceEqual(["late", "Step"], [.. a.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["late"], [.. b.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]

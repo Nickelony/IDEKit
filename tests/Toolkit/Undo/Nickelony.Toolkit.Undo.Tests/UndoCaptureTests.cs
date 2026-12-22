@@ -15,7 +15,7 @@ public sealed class UndoCaptureTests
 
 		Assert.IsTrue(capture.Commit());
 
-		Assert.AreEqual("Move slider", history.NextUndoDescription);
+		Assert.AreEqual("Move slider", history.NextUndo?.Description);
 
 		_ = await history.UndoAsync();
 		Assert.AreEqual(1, slider.Value);
@@ -151,7 +151,7 @@ public sealed class UndoCaptureTests
 			_ = capture.Commit();
 		}
 
-		Assert.HasCount(1, history.UndoDescriptions);
+		Assert.HasCount(1, history.UndoSteps.Select(step => step.Description));
 
 		_ = await history.UndoAsync();
 
@@ -177,7 +177,7 @@ public sealed class UndoCaptureTests
 			_ = capture.Commit();
 		}
 
-		Assert.HasCount(2, history.UndoDescriptions);
+		Assert.HasCount(2, history.UndoSteps.Select(step => step.Description));
 	}
 
 	[TestMethod]
@@ -201,7 +201,7 @@ public sealed class UndoCaptureTests
 			capture.Dispose();
 		}
 
-		Assert.AreSequenceEqual(["Step"], [.. history.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Step"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -249,7 +249,7 @@ public sealed class UndoCaptureTests
 			_ = capture.Commit();
 		}
 
-		Assert.HasCount(1, history.UndoDescriptions, "Two entries of 60 bytes exceed the budget of 100.");
+		Assert.HasCount(1, history.UndoSteps.Select(step => step.Description), "Two entries of 60 bytes exceed the budget of 100.");
 
 		_ = await history.UndoAsync();
 

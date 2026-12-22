@@ -110,7 +110,7 @@ public sealed class FileOperationServiceUndoTests
 			_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "c.txt", isFolder: false, cancellationToken: CancellationToken.None);
 		}
 
-		Assert.AreSequenceEqual(["Tidy up"], [.. service.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Tidy up"], [.. service.History.UndoSteps.Select(step => step.Description)]);
 
 		UndoResult undo = await service.History.UndoAsync();
 

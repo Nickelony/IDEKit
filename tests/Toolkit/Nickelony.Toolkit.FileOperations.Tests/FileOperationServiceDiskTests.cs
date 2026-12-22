@@ -105,7 +105,7 @@ public sealed class FileOperationServiceDiskTests
 		}
 
 		Assert.AreSequenceEqual([], Directory.GetFileSystemEntries(target));
-		Assert.AreEqual(0, service.History.UndoDescriptions.Count);
+		Assert.AreEqual(0, service.History.UndoSteps.Count);
 	}
 
 	[TestMethod]

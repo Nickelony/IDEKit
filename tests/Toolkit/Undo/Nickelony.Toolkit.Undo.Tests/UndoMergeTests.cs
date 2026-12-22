@@ -14,7 +14,7 @@ public sealed class UndoMergeTests
 		history.Record(typing);
 		history.Record(more);
 
-		Assert.HasCount(1, history.UndoDescriptions);
+		Assert.HasCount(1, history.UndoSteps.Select(step => step.Description));
 		Assert.AreEqual(1, more.DisposeCount);
 		Assert.AreEqual(0, typing.DisposeCount);
 
@@ -31,7 +31,7 @@ public sealed class UndoMergeTests
 		history.Record(new RecordingUndoEntry("Typing") { MergesWith = _ => false });
 		history.Record(new RecordingUndoEntry("Typing"));
 
-		Assert.HasCount(2, history.UndoDescriptions);
+		Assert.HasCount(2, history.UndoSteps.Select(step => step.Description));
 	}
 
 	[TestMethod]
@@ -46,7 +46,7 @@ public sealed class UndoMergeTests
 
 		history.Record(new RecordingUndoEntry("typing"));
 
-		Assert.HasCount(2, history.UndoDescriptions, "An undo ends the run, so nothing merges across it.");
+		Assert.HasCount(2, history.UndoSteps.Select(step => step.Description), "An undo ends the run, so nothing merges across it.");
 	}
 
 	[TestMethod]
@@ -61,7 +61,7 @@ public sealed class UndoMergeTests
 
 		history.Record(new RecordingUndoEntry("typing"));
 
-		Assert.HasCount(2, history.UndoDescriptions);
+		Assert.HasCount(2, history.UndoSteps.Select(step => step.Description));
 	}
 
 	[TestMethod]
@@ -73,7 +73,7 @@ public sealed class UndoMergeTests
 		history.MarkSaved();
 		history.Record(new RecordingUndoEntry("typing after the save"));
 
-		Assert.HasCount(2, history.UndoDescriptions, "A merge into the saved entry would make the saved state unreachable.");
+		Assert.HasCount(2, history.UndoSteps.Select(step => step.Description), "A merge into the saved entry would make the saved state unreachable.");
 		Assert.IsTrue(history.IsDirty);
 	}
 
@@ -88,7 +88,7 @@ public sealed class UndoMergeTests
 		history.Record(new RecordingUndoEntry("first after the barrier") { MergesWith = _ => true });
 		history.Record(new RecordingUndoEntry("second"));
 
-		Assert.HasCount(1, history.UndoDescriptions, "The merge of two entries after the barrier works as before.");
+		Assert.HasCount(1, history.UndoSteps.Select(step => step.Description), "The merge of two entries after the barrier works as before.");
 	}
 
 	[TestMethod]
@@ -104,7 +104,7 @@ public sealed class UndoMergeTests
 
 		history.Record(new RecordingUndoEntry("after"));
 
-		Assert.HasCount(3, history.UndoDescriptions);
+		Assert.HasCount(3, history.UndoSteps.Select(step => step.Description));
 	}
 
 	[TestMethod]
@@ -131,7 +131,7 @@ public sealed class UndoMergeTests
 		history.Record(new ThrowingMergeEntry());
 		history.Record(new RecordingUndoEntry("next"));
 
-		Assert.HasCount(2, history.UndoDescriptions);
+		Assert.HasCount(2, history.UndoSteps.Select(step => step.Description));
 		Assert.HasCount(1, faults);
 		Assert.IsInstanceOfType<InvalidOperationException>(faults[0]);
 	}

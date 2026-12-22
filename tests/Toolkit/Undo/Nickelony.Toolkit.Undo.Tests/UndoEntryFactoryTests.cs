@@ -124,4 +124,29 @@ public sealed class UndoEntryFactoryTests
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () => await entry.RedoAsync(CancellationToken.None));
 	}
+
+	[TestMethod]
+	public void EachFactory_PassesThePlacesAndTheAuthorOn_AndNamesNeitherByDefault()
+	{
+		UndoPlaces places = UndoPlaces.Of("rooms/3");
+
+		IUndoEntry[] named =
+		[
+			UndoEntryFactory.Create("a", () => { }, () => { }, places, "ada"),
+			UndoEntryFactory.Create("b", _ => ValueTask.CompletedTask, _ => ValueTask.CompletedTask, places, "ada"),
+			UndoEntryFactory.CreateWithoutRedo("c", () => { }, places, "ada"),
+			UndoEntryFactory.CreateWithoutRedo("d", _ => ValueTask.CompletedTask, places, "ada"),
+		];
+
+		foreach (IUndoEntry entry in named)
+		{
+			Assert.AreSame(places, entry.Places);
+			Assert.AreEqual("ada", entry.Author);
+		}
+
+		IUndoEntry plain = UndoEntryFactory.Create("e", () => { }, () => { });
+
+		Assert.IsTrue(plain.Places.IsEverything);
+		Assert.IsNull(plain.Author);
+	}
 }

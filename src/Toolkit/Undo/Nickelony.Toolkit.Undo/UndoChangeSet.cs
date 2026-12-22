@@ -1,36 +1,63 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
-/// Collects what a change of the lists owes outside the lock: the entries to dispose and the histories to announce.
+/// Collects what a change of the lists owes outside the lock: the entries to dispose, the steps to report and
+/// the histories to announce.
 /// </summary>
 internal sealed class UndoChangeSet
 {
-	private readonly List<(IUndoEntry Entry, IUiDispatcher? Fallback)> _disposals = [];
-	private readonly HashSet<UndoHistory> _changed = [];
+	private readonly List<(IUndoEntry Entry, IUiDispatcher? Fallback, long Order)> _disposals = [];
+	private readonly List<(UndoStepList List, StepChangedEventArgs Args)> _steps = [];
+	private readonly HashSet<UndoStepList> _changed = [];
 	private readonly List<Action> _afterwards = [];
 
-	internal void MarkChanged(UndoHistory history) => _changed.Add(history);
+	/// <summary>
+	/// The author that the undo or the redo behind the changes was asked for, or <see langword="null"/> when no call names
+	/// one.
+	/// </summary>
+	internal string? RequestedBy { get; set; }
+
+	internal void MarkChanged(UndoStepList list) => _changed.Add(list);
+
+	/// <summary>Queues what happened to a step, for each history that the step is on.</summary>
+	internal void Report(UndoNode node, UndoStepChangeKind kind, UndoDropKind? dropKind = null)
+	{
+		foreach (UndoStepList list in node.Lists)
+			_steps.Add((list, new StepChangedEventArgs(node.StepIn(list), kind) { DropKind = dropKind, RequestedBy = RequestedBy }));
+	}
 
 	/// <summary>Queues an announcement that the caller makes once the lock is released.</summary>
 	internal void After(Action announcement) => _afterwards.Add(announcement);
 
-	internal void Dispose(UndoNode node) => _disposals.Add((node.Entry, node.FallbackDispatcher));
-
-	internal void Dispose(IUndoEntry entry, UndoHistory history) => _disposals.Add((entry, history.Options.Dispatcher));
+	/// <summary>
+	/// Queues the disposal of an entry that left. Of the entries that leave together, the one that a run would reach last
+	/// comes first: the oldest done change, and the undone change that was made last.
+	/// </summary>
+	/// <remarks>
+	/// An entry that mirrors a stack of its own, as the one of an editor does, then never finds one below it that is about
+	/// to leave as well.
+	/// </remarks>
+	internal void Dispose(UndoChange change, bool isDone = true) =>
+		_disposals.Add((change.Entry, change.FallbackDispatcher, isDone ? change.First : -change.First));
 
 	/// <summary>
-	/// Disposes the entries that left, then raises <c>Changed</c> of each history that changed; the caller holds
-	/// no lock.
+	/// Disposes the entries that left, then raises <c>StepChanged</c> for each step and <c>Changed</c> of each history that
+	/// changed; the caller holds no lock.
 	/// </summary>
 	internal void Complete(UndoTracker tracker)
 	{
-		foreach ((IUndoEntry entry, IUiDispatcher? fallback) in _disposals)
+		foreach ((IUndoEntry entry, IUiDispatcher? fallback, _) in _disposals.OrderBy(disposal => disposal.Order))
 			tracker.DisposeEntry(entry, fallback);
 
 		_disposals.Clear();
 
-		foreach (UndoHistory history in _changed)
-			history.RaiseChanged();
+		foreach ((UndoStepList list, StepChangedEventArgs args) in _steps)
+			list.History.RaiseStepChanged(args);
+
+		_steps.Clear();
+
+		foreach (UndoStepList list in _changed)
+			list.History.RaiseChanged();
 
 		_changed.Clear();
 

@@ -59,7 +59,7 @@ public sealed class FileOperationServiceReentryTests
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual(["operation: InvalidOperationException", "undo: Refused", "redo: Refused"], outcomes);
 		Assert.AreSequenceEqual(["a.txt", "b.txt"], [.. _tree.Paths()]);
-		Assert.AreSequenceEqual(["Create b.txt", "Create a.txt"], [.. service.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Create b.txt", "Create a.txt"], [.. service.History.UndoSteps.Select(step => step.Description)]);
 
 		FileOperationResult next = await CreateFileAsync(service, "d.txt").WaitAsync(TestPolling.DefaultTimeout, Token);
 
@@ -173,7 +173,7 @@ public sealed class FileOperationServiceReentryTests
 
 		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
 		Assert.AreSequenceEqual(["a.txt"], [.. _tree.Paths()]);
-		Assert.AreSequenceEqual(["Create a.txt"], [.. service.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Create a.txt"], [.. service.History.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -248,7 +248,7 @@ public sealed class FileOperationServiceReentryTests
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual(["operation: InvalidOperationException", "undo: Refused", "redo: NothingToApply"], outcomes);
-		Assert.AreSequenceEqual(["Create b.txt", "Create a.txt"], [.. service.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Create b.txt", "Create a.txt"], [.. service.History.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
@@ -276,7 +276,7 @@ public sealed class FileOperationServiceReentryTests
 
 		Assert.IsTrue(first.Succeeded && second.Succeeded);
 		Assert.AreSequenceEqual(["b.txt", "later.txt"], [.. _tree.Paths()]);
-		Assert.AreSequenceEqual(["Create later.txt", "Create b.txt"], [.. service.History.UndoDescriptions]);
+		Assert.AreSequenceEqual(["Create later.txt", "Create b.txt"], [.. service.History.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]

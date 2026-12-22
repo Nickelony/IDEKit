@@ -17,9 +17,14 @@ namespace Nickelony.Toolkit.Undo;
 /// must apply whole or not at all can take back its first changes when a later one fails.
 /// </para>
 /// <para>
-/// A save recorded while the group held entries of a history wrote those entries to the file, at a state that no
-/// revision names. The commit of the group and a revert that ran its entries forget the saved point of that history,
-/// so <see cref="UndoHistory.IsDirty"/> reads <see langword="true"/> until the next save.
+/// An open group holds the places that its entries changed, and those that
+/// <see cref="UndoHistory.BeginGroup(string, string, UndoPlaces, out UndoStep)"/> took for it. An undo or a redo there from
+/// outside the group is refused until the group closes. A change of others that was recorded there all the same joins
+/// the step when the two came in turn, because neither can then be undone without the other.
+/// </para>
+/// <para>
+/// A save recorded while the group held entries of a history wrote those entries to the file. The history has no unsaved
+/// changes until the group goes on, and a revert that ran its entries loses the saved point.
 /// </para>
 /// </remarks>
 public sealed class UndoGroup : IDisposable
@@ -28,33 +33,26 @@ public sealed class UndoGroup : IDisposable
 
 	private volatile bool _isClosed;
 
-	internal UndoGroup(UndoTracker tracker, string description, string? author, bool isBoundToRun)
+	internal UndoGroup(UndoTracker tracker, UndoOpenChange content, bool isBoundToRun)
 	{
 		Tracker = tracker;
-		Description = description;
-		Author = author;
+		Content = content;
 		IsBoundToRun = isBoundToRun;
 	}
 
 	private UndoGroup(UndoGroup outer)
-	{
-		_outer = outer;
-
-		Tracker = outer.Tracker;
-		Description = outer.Description;
-		Author = outer.Author;
-	}
+		: this(outer.Tracker, outer.Content, outer.IsBoundToRun) => _outer = outer;
 
 	/// <summary>
 	/// The name of the step, which the outermost <see cref="UndoTracker.BeginGroup(string)"/> call gave.
 	/// </summary>
-	public string Description { get; }
+	public string Description => Content.Description;
 
 	/// <summary>
-	/// The actor that makes the step, which the outermost <see cref="UndoTracker.BeginGroup(string, string)"/> call
-	/// gave, or <see langword="null"/> when the host does not track authors.
+	/// Who makes the step, which the outermost <see cref="UndoTracker.BeginGroup(string, string)"/> call gave, or
+	/// <see langword="null"/> for the author that has no name.
 	/// </summary>
-	public string? Author { get; }
+	public string? Author => Content.Author;
 
 	/// <summary>Whether the group was disposed or reverted, after which it collects nothing.</summary>
 	public bool IsClosed => Root._isClosed;
@@ -76,33 +74,8 @@ public sealed class UndoGroup : IDisposable
 
 	internal UndoGroup Root => _outer?.Root ?? this;
 
-	/// <summary>
-	/// The entries that the group collected, each with the histories it touches: one for a plain entry,
-	/// several for a spanning one.
-	/// </summary>
-	internal List<(UndoHistory[] Histories, IUndoEntry Entry)> Children { get; } = [];
-
-	/// <summary>
-	/// The revision of each history when the group first collected an entry for it, which a revert compares with the
-	/// revision of the history, so it never undoes over a step that another flow committed meanwhile.
-	/// </summary>
-	internal Dictionary<UndoHistory, long> StartRevisions { get; } = [];
-
-	/// <summary>
-	/// The histories that recorded a save while the group held entries of them, so the file holds those entries and no
-	/// revision names its state once the group commits or reverts.
-	/// </summary>
-	internal HashSet<UndoHistory> SavedWhileCollecting { get; } = [];
-
-	/// <summary>
-	/// Why a barrier or a clear dropped an entry that the group collected, such as "a history was cleared", or
-	/// <see langword="null"/> while the group holds every entry it collected.
-	/// </summary>
-	/// <remarks>
-	/// The document keeps what a dropped entry did, so a revert that finds this set and runs the entries answers
-	/// <see cref="UndoOutcome.Incomplete"/>, and a refusal says so in its message. The first cause stays.
-	/// </remarks>
-	internal string? DropCause { get; set; }
+	/// <summary>What the group collected and the places that it holds.</summary>
+	internal UndoOpenChange Content { get; }
 
 	/// <summary>Commits the group as one step of every history that its entries touch.</summary>
 	/// <remarks>
@@ -126,8 +99,9 @@ public sealed class UndoGroup : IDisposable
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// <see cref="UndoOutcome.Applied"/> means every entry ran its undo and was disposed, and no history changed
-	/// its lists. <see cref="UndoOutcome.NothingToApply"/> means the group collected no entry.
+	/// <see cref="UndoOutcome.Applied"/> means every entry ran its undo and was disposed. The histories keep their
+	/// steps, except the undone ones that were made over a change of the group.
+	/// <see cref="UndoOutcome.NothingToApply"/> means the group collected no entry.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -141,9 +115,10 @@ public sealed class UndoGroup : IDisposable
 	/// <item>
 	/// <description>
 	/// <see cref="UndoOutcome.Refused"/> means no entry ran, because a check answered blocked or obsolete, an undo
-	/// or a redo opened the group, the call came from inside a run that holds a history of the group, or another
-	/// flow changed a history of the group after the group collected its first entry there, or has a change of it
-	/// waiting for a run to end, such as a step of the user that an undo of the group would overwrite.
+	/// or a redo opened the group, the call came from inside a run that holds a history of the group, or another flow
+	/// changed a place of the group after the group did, such as a step of the user that an undo of the group would
+	/// overwrite. A change that holds such a place or waits there for a run to end refuses the revert too, and
+	/// <see cref="UndoResult.BlockingStep"/> names a step or a change in progress that is in the way.
 	/// <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry ran. In both cases nothing was
 	/// taken back, and the group commits what it holds as its disposal would, so a barrier or a clear that lands before
 	/// the commit still drops entries. When a barrier or a clear dropped entries before the call returned, the message
@@ -153,7 +128,7 @@ public sealed class UndoGroup : IDisposable
 	/// <item>
 	/// <description>
 	/// <see cref="UndoOutcome.Failed"/> means a check or an entry threw, so the entries are dropped and every history
-	/// they touch gets a barrier, as a failed undo leaves it.
+	/// they touch gets a barrier at their places, as a failed undo leaves it.
 	/// </description>
 	/// </item>
 	/// </list>
@@ -179,11 +154,11 @@ public sealed class UndoGroup : IDisposable
 	internal UndoResult Incomplete(bool anyTakenBack)
 	{
 		string message = anyTakenBack
-			? $"Part of \"{Description}\" could not be taken back, because {DropCause}, so the document still holds that part. "
+			? $"Part of \"{Description}\" could not be taken back, because {Content.DropCause}, so the document still holds that part. "
 				+ "The rest was taken back."
-			: $"\"{Description}\" could not be taken back, because {DropCause}, so the document still holds its changes.";
+			: $"\"{Description}\" could not be taken back, because {Content.DropCause}, so the document still holds its changes.";
 
-		return new UndoResult(UndoOutcome.Incomplete, Description, message) { Author = Author };
+		return new UndoResult(UndoOutcome.Incomplete, Description, message) { Authors = [Author] };
 	}
 
 	internal UndoGroup Join() => new(this);

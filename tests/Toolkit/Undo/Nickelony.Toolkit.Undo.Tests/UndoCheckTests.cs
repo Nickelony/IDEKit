@@ -16,7 +16,7 @@ public sealed class UndoCheckTests
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("The path exists.", result.Message);
 		Assert.AreEqual("move", result.Description);
-		Assert.AreEqual("move", history.NextUndoDescription);
+		Assert.AreEqual("move", history.NextUndo?.Description);
 		Assert.AreEqual(0, entry.DisposeCount);
 
 		entry.UndoReadiness = UndoReadiness.Ready;
@@ -39,7 +39,7 @@ public sealed class UndoCheckTests
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("The trash lost the item.", result.Message);
-		Assert.AreEqual("older", history.NextUndoDescription, "The older entry checks itself and stays.");
+		Assert.AreEqual("older", history.NextUndo?.Description, "The older entry checks itself and stays.");
 		Assert.AreEqual(1, entry.DisposeCount);
 		Assert.IsFalse(history.CanRedo);
 	}
@@ -56,7 +56,7 @@ public sealed class UndoCheckTests
 		UndoResult result = await history.RedoAsync();
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.AreEqual("move", history.NextRedoDescription);
+		Assert.AreEqual("move", history.NextRedo?.Description);
 	}
 
 	[TestMethod]
@@ -100,7 +100,7 @@ public sealed class UndoCheckTests
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("blocked child: busy", result.Message);
-		Assert.AreEqual("Step", history.NextUndoDescription);
+		Assert.AreEqual("Step", history.NextUndo?.Description);
 
 		Assert.DoesNotContain("undo ready child", log, "Every check runs before any child does.");
 	}
