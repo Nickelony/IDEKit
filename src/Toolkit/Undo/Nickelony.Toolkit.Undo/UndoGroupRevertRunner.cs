@@ -6,8 +6,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <remarks>
 /// <para>
 /// The run takes the lanes of the histories that the group touched when it closed, in the order of their creation, so the
-/// revert cannot wait for a run that waits for it. The entries run without a token, because a group half reverted is worse
-/// than one reverted.
+/// revert cannot wait for a run that waits for it.
 /// </para>
 /// <para>
 /// The group keeps its places until the revert ends, so a barrier or a clear can drop entries of it until the run holds the
@@ -34,129 +33,110 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 
 			// The group stays open for the rules until the revert holds its histories, so a barrier that lands meanwhile still drops its
 			// entries; this copy only chooses the lanes, and a closed group never grows past it.
-			touched = tracker.CloseLocked(group);
+			tracker.CloseLocked(group);
 
-			if (touched.Length == 0)
-				Timeline.Close(Content, _changes);
+			touched =
+			[
+				.. Content.Changes.SelectMany(change => change.Lists).Distinct().OrderBy(list => list.Sequence).Select(list => list.History),
+			];
 		}
 
-		UndoResult result =
-			touched.Length == 0 ? Empty()
-			: cancellationToken.IsCancellationRequested ? Commit(touched, UndoOutcome.Canceled, "The operation was canceled.")
-			: await RunAsync(touched).ConfigureAwait(true);
-
+		UndoResult result = await RunAsync(touched, cancellationToken).ConfigureAwait(true);
 		_changes.Complete(tracker);
 
-		return result.Outcome is UndoOutcome.Refused or UndoOutcome.Canceled ? NameDropped(result) : result;
+		return result;
 	}
 
-	private async ValueTask<UndoResult> RunAsync(UndoHistory[] histories)
+	private async ValueTask<UndoResult> RunAsync(UndoHistory[] histories, CancellationToken cancellationToken)
 	{
-		UndoRun run = new(tracker, _changes);
-
-		if (run.WouldWaitForItself(histories))
-			return Commit(histories, UndoOutcome.Refused, UndoRun.ReentryMessage);
-
-		tracker.MarkRun(run);
-
-		UndoNode? node = null;
+		UndoRun run = new(tracker);
 
 		try
 		{
-			await run.TakeLanesAsync(histories, CancellationToken.None).ConfigureAwait(true);
+			if (run.WouldWaitForItself(histories))
+				return Commit(UndoOutcome.Refused, UndoRun.ReentryMessage);
 
-			UndoStep? blocking;
-			bool isRefused;
+			if (!await run.TakeLanesAsync(histories, cancellationToken).ConfigureAwait(true))
+				return Commit(UndoOutcome.Refused, UndoRun.BusyMessage);
+
+			UndoPlayback playback;
 
 			lock (tracker.Gate)
 			{
-				run.BeginLocked(histories);
-
-				// The group had entries when it closed, so only a barrier or a clear emptied it, and the document keeps what they did.
 				if (Content.Changes.Count == 0)
 				{
-					Timeline.Close(Content, _changes);
-					return Incomplete(anyTakenBack: false);
+					Timeline.Commit(Content, _changes);
+					return Empty();
 				}
 
-				node = Content.ToNode();
-				blocking = tracker.FindBlockingStepLocked(node, whole: Content);
+				playback = new UndoPlayback(Content.ToNode(), isRedo: false) { Group = Content };
 
-				// A change that waits for another run would land over the revert.
-				isRefused = blocking is not null || tracker.Operations.Touches(node);
-				Content.IsReverting = !isRefused;
+				if (RefuseLocked(playback) is { } refusal)
+				{
+					Timeline.Commit(Content, _changes);
+					return NameDropped(refusal);
+				}
+
+				Timeline.Begin(playback);
 			}
 
-			if (isRefused)
-			{
-				string message =
-					$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. "
-					+ "Nothing was taken back, and the group commits as its disposal would.";
-
-				return Refuse(message) with { BlockingStep = blocking };
-			}
-
-			UndoStepRunner playback = new(tracker, node, redo: false);
-			UndoReadiness readiness = await playback.CheckAsync(CancellationToken.None).ConfigureAwait(true);
-
-			if (readiness.Kind != UndoReadinessKind.Ready)
-				return Refuse(readiness.Reason);
-
-			await playback.RunAsync(CancellationToken.None).ConfigureAwait(true);
-
-			// The point is lost while the run holds the histories, so a save that waits for the run to end stays.
-			lock (tracker.Gate)
-				Timeline.Revert(Content, node, _changes);
-
-			return Content.DropCause is null
-				? new UndoResult(UndoOutcome.Applied, group.Description, Message: null)
-				: Incomplete(anyTakenBack: true);
+			return await PlayAsync(run, playback, cancellationToken).ConfigureAwait(true);
 		}
-		catch (UndoRefusedException refused)
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
-			// An entry that refuses before any child of the group changed state leaves the group whole, as a refused undo does.
-			return Refuse(refused.Readiness.Reason);
-		}
-		catch (Exception exception)
-		{
-			lock (tracker.Gate)
-			{
-				// The state that the entries left cannot be trusted, as after a failed undo, so the barrier drops them from the group.
-				Timeline.Settle(Content, _changes);
-
-				if (node is not null)
-					run.BarLocked(node, "revert");
-
-				Timeline.Close(Content, _changes);
-			}
-
-			return new UndoResult(UndoOutcome.Failed, group.Description, exception.Message) { Exception = exception };
+			return Commit(UndoOutcome.Canceled, "The operation was canceled.");
 		}
 		finally
 		{
 			run.End();
 		}
+	}
 
-		UndoResult Refuse(string? message)
+	private async ValueTask<UndoResult> PlayAsync(UndoRun run, UndoPlayback playback, CancellationToken cancellationToken)
+	{
+		UndoResult result = await new UndoStepRunner(tracker, run, playback, () => RefuseLocked(playback), _changes)
+			.RunAsync(cancellationToken)
+			.ConfigureAwait(true);
+
+		lock (tracker.Gate)
+			Timeline.EndRevert(playback, result.Outcome, _changes);
+
+		return result.Outcome switch
 		{
-			lock (tracker.Gate)
-				Timeline.Settle(Content, _changes);
+			UndoOutcome.Applied when Content.DropCause is null => result,
+			UndoOutcome.Applied => Incomplete(anyTakenBack: true),
+			UndoOutcome.Failed => result,
+			_ => NameDropped(result),
+		};
+	}
 
-			return Commit(histories, UndoOutcome.Refused, message);
-		}
+	private UndoResult? RefuseLocked(UndoPlayback playback)
+	{
+		UndoStep? blocking = Timeline.FindBlockingStep(playback.Part, own: null, whole: Content);
+
+		if (blocking is null && Content.Pin?.IfDone is null)
+			return null;
+
+		return new UndoResult(
+			UndoOutcome.Refused,
+			group.Description,
+			$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. "
+				+ "Nothing was taken back, and the group commits as its disposal would."
+		)
+		{
+			BlockingStep = blocking,
+		};
 	}
 
 	/// <summary>
 	/// Commits the group without running its entries, as its disposal would, so the user can still undo what it holds.
 	/// </summary>
-	/// <remarks>
-	/// The commit waits for the runs on the histories, this one included, and the group stays open for the rules until then, so
-	/// a barrier that lands first drops its entries as it drops those of an open group.
-	/// </remarks>
-	private UndoResult Commit(UndoHistory[] histories, UndoOutcome outcome, string? message)
+	private UndoResult Commit(UndoOutcome outcome, string message)
 	{
-		tracker.CommitGroup(group, histories);
-		return new UndoResult(outcome, group.Description, message);
+		lock (tracker.Gate)
+			Timeline.Commit(Content, _changes);
+
+		return NameDropped(new UndoResult(outcome, group.Description, message));
 	}
 
 	/// <summary>Creates the result of a revert that found no entry in the group.</summary>
@@ -188,17 +168,10 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 	/// <summary>Adds to the answer of a group that commits what a barrier or a clear dropped from it.</summary>
 	private UndoResult NameDropped(UndoResult result)
 	{
-		string? cause;
-
-		lock (tracker.Gate)
-			cause = Content.DropCause;
-
-		// The group keeps what it still holds, but a barrier or a clear already dropped the rest, which no step can undo. A drop that the run
-		// flushed as it ended can have taken every entry, so the message claims no part that stays undoable.
-		if (cause is null)
-			return result;
-
-		string dropped = $"Some or all of \"{group.Description}\" stays in the document with no step to undo, because {cause}.";
-		return result with { Message = result.Message is { } message ? $"{message} {dropped}" : dropped };
+		// The group keeps what it still holds, but a barrier or a clear already dropped the rest, which no step can undo. A drop during the run
+		// can have taken every entry, so the message claims no part that stays undoable.
+		return Content.DropCause is { } cause
+			? result with { Message = $"{result.Message} Some or all of \"{group.Description}\" stays in the document with no step to undo, because {cause}." }
+			: result;
 	}
 }

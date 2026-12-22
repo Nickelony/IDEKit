@@ -6,24 +6,47 @@ namespace Nickelony.Toolkit.Undo.Tests;
 [TestClass]
 public sealed class UndoTimelineTests
 {
-	private readonly UndoTimeline _timeline = new(exception => Assert.Fail(exception.Message));
+	private readonly UndoTimeline _timeline = new();
 	private readonly UndoChangeSet _changes = new();
 	private readonly UndoStepList _list = new(UndoHistoryOptions.Default, sequence: 1);
 
 	private static string Show(IEnumerable<UndoNode> steps) => string.Join(" | ", steps.Select(step => step.Description));
 
-	private UndoChange Change(string description, string author, string place, long? first = null, params UndoStepList[] lists)
-	{
-		long now = _timeline.NextNumber();
-		RecordingUndoEntry entry = new(description) { Author = author };
-
-		return new UndoChange(entry, lists.Length > 0 ? lists : [_list], UndoPlaces.Of(place), first ?? now, now);
-	}
+	private static UndoChange Change(string description, string? author, string place, long bytes = 0, params UndoStepList[] lists) =>
+		new(
+			new RecordingUndoEntry(description) { Author = author, Places = UndoPlaces.Of(place), EstimatedBytes = bytes },
+			lists,
+			exception => Assert.Fail(exception.Message)
+		);
 
 	private void Record(string description, string author, string place, params UndoStepList[] lists) =>
-		_timeline.Record(Change(description, author, place, lists: lists), group: null, capture: null, _changes);
+		_ = _timeline.Record(
+			Change(description, author, place, lists: lists.Length > 0 ? lists : [_list]),
+			group: null,
+			capture: null,
+			_changes
+		);
 
-	private void Undo(string author) => _timeline.Move(_list.Choose(redo: false, new UndoAuthorKey(author)) ?? throw new AssertFailedException("No step."), redo: false, _changes);
+	private void RecordInto(UndoOpenChange group, string place) =>
+		_ = _timeline.Record(Change(group.Description, group.Author, place, lists: _list), group, capture: null, _changes);
+
+	private UndoOpenChange OpenGroup(string description, string author)
+	{
+		UndoOpenChange group = new(description, author);
+		_timeline.Open(group);
+
+		return group;
+	}
+
+	private void Undo(string author) => Move(_list.Choose(redo: false, new UndoAuthorKey(author)) ?? throw new AssertFailedException("No step."));
+
+	private void Move(UndoNode step)
+	{
+		UndoPlayback run = new(step, isRedo: !step.IsDone) { Step = step };
+
+		_timeline.Begin(run);
+		_timeline.Move(run, canRedo: true, _changes);
+	}
 
 	[TestMethod]
 	public void ADoneStep_IsFreeWhenNoLaterChangeOverlapsIt()
@@ -45,7 +68,9 @@ public sealed class UndoTimelineTests
 		Record("under", "ada", "r1/a");
 		Undo("ada");
 
-		_list.Add(new UndoNode("over", ["grace"], [Change("over", "grace", "r1/a")], isGroup: false));
+		UndoChange over = Change("over", "grace", "r1/a", lists: _list);
+		over.First = over.Last = 100;
+		_list.Add(new UndoNode(over));
 
 		Assert.AreEqual("over", _timeline.FindBlockingStep(_list.Undone[0], own: null)?.Description);
 	}
@@ -66,12 +91,13 @@ public sealed class UndoTimelineTests
 	[TestMethod]
 	public void TheDoneSteps_AreSortedByTheirLastChange_AndTheUndoFollowsWhatLiesOver()
 	{
-		UndoChange first = Change("group", "linus", "r1/a");
+		UndoOpenChange group = OpenGroup("group", "linus");
 
+		RecordInto(group, "r1/a");
 		Record("single", "ada", "r1/a");
-		UndoChange second = Change("group", "linus", "r2/a");
+		RecordInto(group, "r2/a");
 
-		_timeline.Enter(new UndoNode("group", ["linus"], [first, second], isGroup: true), _changes);
+		_timeline.Commit(group, _changes);
 
 		Assert.AreEqual("single | group", Show(_list.Done), "The last change of the group came last.");
 		Assert.AreEqual("single", _list.Choose(redo: false, author: null)?.Description, "It lies over the group.");
@@ -81,14 +107,15 @@ public sealed class UndoTimelineTests
 	[TestMethod]
 	public void ACircleOfSteps_JoinsWhenItsLastStepEnters()
 	{
-		UndoChange first = Change("group", "linus", "r1/a");
+		UndoOpenChange group = OpenGroup("group", "linus");
 
+		RecordInto(group, "r1/a");
 		Record("one", "ada", "r1");
 		Record("two", "grace", "r1/b");
 		Record("apart", "grace", "r2/a");
-		UndoChange second = Change("group", "linus", "r1/b");
+		RecordInto(group, "r1/b");
 
-		_timeline.Enter(new UndoNode("group", ["linus"], [first, second], isGroup: true), _changes);
+		_timeline.Commit(group, _changes);
 
 		Assert.HasCount(2, _list.Done);
 		Assert.AreEqual("group, one, two", _list.Done[1].Description);
@@ -107,7 +134,7 @@ public sealed class UndoTimelineTests
 		Record("both", "linus", "r1", _list, other);
 		Record("over", "linus", "r1/a");
 
-		_timeline.Leave([_list.Done[1]], new UndoLoss(UndoDropKind.LimitReached, "a test"), _changes);
+		_timeline.Discard(_list.Done[1], "a test", _changes);
 
 		Assert.AreEqual("over", Show(_list.Done));
 		Assert.AreEqual("apart in the other", Show(other.Done));
@@ -119,12 +146,7 @@ public sealed class UndoTimelineTests
 		UndoStepList list = new(new UndoHistoryOptions { MaxEstimatedBytes = 20 }, sequence: 3);
 
 		foreach (string description in new[] { "1", "2", "3" })
-		{
-			long now = _timeline.NextNumber();
-			RecordingUndoEntry entry = new(description) { EstimatedBytes = 10 };
-
-			_timeline.Record(new UndoChange(entry, [list], UndoPlaces.Of(description), now, now), group: null, capture: null, _changes);
-		}
+			_ = _timeline.Record(Change(description, author: null, description, bytes: 10, list), group: null, capture: null, _changes);
 
 		Assert.AreEqual("2 | 3", Show(list.Done));
 		Assert.AreEqual(20, list.Bytes);
@@ -135,18 +157,18 @@ public sealed class UndoTimelineTests
 	{
 		Record("one", "ada", "r1/a");
 		Record("two", "grace", "r1/b");
-		_list.Save(_timeline.NextNumber());
+		_timeline.Save(_list, _changes);
 
 		Undo("ada");
 		Undo("grace");
 
 		Assert.IsTrue(_list.IsDirty);
 
-		_timeline.Move(_list.Undone[0], redo: true, _changes);
+		Move(_list.Undone[0]);
 
 		Assert.IsTrue(_list.IsDirty);
 
-		_timeline.Move(_list.Undone[0], redo: true, _changes);
+		Move(_list.Undone[0]);
 
 		Assert.IsFalse(_list.IsDirty, "Both are done again, in another order.");
 	}

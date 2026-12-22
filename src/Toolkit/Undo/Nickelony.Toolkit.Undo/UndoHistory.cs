@@ -79,6 +79,15 @@ public sealed class UndoHistory
 	public object Key => Volatile.Read(ref _key);
 
 	/// <summary>
+	/// What messages call the history, such as the name of its document, or <see langword="null"/> when they say "another
+	/// history".
+	/// </summary>
+	/// <remarks>
+	/// The message of a refused undo names a history only when the step in the way lies in another one than the call.
+	/// </remarks>
+	public string? DisplayName { get; set; }
+
+	/// <summary>
 	/// The step that <see cref="UndoAsync(CancellationToken)"/> takes back, or <see langword="null"/> when none waits.
 	/// </summary>
 	/// <remarks>
@@ -170,9 +179,6 @@ public sealed class UndoHistory
 	internal UndoStepList List { get; }
 
 	internal SemaphoreSlim Lane { get; } = new(1, 1);
-
-	/// <summary>The number of runs that changed this history and have not ended; a record waits for them.</summary>
-	internal int RunCount { get; set; }
 
 	private object Gate => Tracker.Gate;
 
@@ -377,14 +383,14 @@ public sealed class UndoHistory
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
 		ArgumentNullException.ThrowIfNull(places);
 
-		Tracker.Submit([this], places, (now, changes) => Timeline.Bar(List, places, description, UndoDropKind.Barrier, now, changes));
+		Tracker.Change(changes => Timeline.Bar(List, places, description, UndoDropKind.Barrier, changes));
 	}
 
 	/// <summary>
 	/// Forgets every step and any barrier, as a host does when it closes the folder or replaces the level
 	/// that the history belongs to.
 	/// </summary>
-	public void Clear() => Tracker.Submit([this], changes => Timeline.Clear(List, changes));
+	public void Clear() => Tracker.Change(changes => Timeline.Clear(List, changes));
 
 	/// <summary>
 	/// Forgets the steps that sit on this history alone and keeps the spanning ones, as a host does when the last
@@ -397,7 +403,7 @@ public sealed class UndoHistory
 	/// which the file does not hold loses the point. Nothing merges into a step that stays. A capture that is open over a
 	/// step that left commits no step, because its old state is older than that step.
 	/// </remarks>
-	public void ClearOwnEntries() => Tracker.Submit([this], changes => Timeline.ClearOwnEntries(List, changes));
+	public void ClearOwnEntries() => Tracker.Change(changes => Timeline.ClearOwnEntries(List, changes));
 
 	/// <summary>Records the current state as the one that the file holds.</summary>
 	/// <remarks>
@@ -410,32 +416,16 @@ public sealed class UndoHistory
 	/// entry has come, so a host that writes the file during a run waits for the run first.
 	/// </para>
 	/// </remarks>
-	public void MarkSaved()
-	{
-		Tracker.Submit(
-			[this],
-			UndoPlaces.Everything,
-
-			(now, changes) =>
-			{
-				List.Save(now);
-				changes.MarkChanged(List);
-			}
-		);
-	}
+	public void MarkSaved() => Tracker.Change(changes => Timeline.Save(List, changes));
 
 	/// <summary>Forgets the saved point, as a host does for a document that has no file yet.</summary>
 	public void MarkUnsaved()
 	{
-		Tracker.Submit(
-			[this],
-
-			changes =>
-			{
-				List.LoseSavedState();
-				changes.MarkChanged(List);
-			}
-		);
+		Tracker.Change(changes =>
+		{
+			List.LoseSavedState();
+			changes.MarkChanged(List);
+		});
 	}
 
 	/// <summary>
@@ -672,7 +662,10 @@ public sealed class UndoHistory
 	{
 		try
 		{
-			return new UndoCaptureHandle<TState>(this, request, open, request.CaptureState());
+			TState before = request.CaptureState();
+			Tracker.EndReading(open);
+
+			return new UndoCaptureHandle<TState>(this, request, open, before);
 		}
 		catch
 		{

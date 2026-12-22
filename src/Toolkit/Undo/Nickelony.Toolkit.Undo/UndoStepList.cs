@@ -19,7 +19,6 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	private readonly Dictionary<UndoAuthorKey, int> _depths = [];
 
 	private bool _isSavedStateLost;
-	private long _savedAt;
 	private string? _barrierDescription;
 
 	internal UndoHistoryOptions Options { get; } = options;
@@ -40,11 +39,11 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>The undone steps, with the one that was undone last at the end.</summary>
 	internal IReadOnlyList<UndoNode> Undone => _undone;
 
+	/// <summary>The authors who made a done step.</summary>
+	internal IReadOnlyCollection<UndoAuthorKey> Authors => _depths.Keys;
+
 	/// <summary>What the done and the undone steps hold together, as their entries estimate it.</summary>
 	internal long Bytes { get; private set; }
-
-	/// <summary>The number of the last change of a done step, or zero without one.</summary>
-	internal long LastChange => _done.Count > 0 ? _done[^1].Last : 0;
 
 	internal bool IsDirty => _isSavedStateLost || _unsaved.Count > 0;
 
@@ -95,14 +94,6 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		}
 	}
 
-	/// <summary>Puts the part of a step that belongs to this list in the place of the whole.</summary>
-	internal void Replace(UndoNode whole, UndoNode part)
-	{
-		_ = TakeDone(whole);
-		Insert(part);
-		Bytes += part.Bytes - whole.Bytes;
-	}
-
 	/// <summary>
 	/// Chooses the step that an undo or a redo runs when the call hands none over: the newest done step, which is one that
 	/// no other done step lies over, or the step that was undone last.
@@ -124,32 +115,22 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	}
 
 	/// <summary>The done steps and the undone steps whose last change came after a number.</summary>
-	internal IEnumerable<UndoNode> Since(long number)
+	internal IEnumerable<UndoNode> Since(long number) => DoneSince(number).Concat(_undone.Where(undone => undone.Last > number));
+
+	/// <summary>The done steps whose last change came after a number, the newest first.</summary>
+	internal IEnumerable<UndoNode> DoneSince(long number)
 	{
 		for (int index = _done.Count - 1; index >= 0 && _done[index].Last > number; index--)
 			yield return _done[index];
-
-		foreach (UndoNode undone in _undone.Where(undone => undone.Last > number))
-			yield return undone;
 	}
 
 	/// <summary>The done steps of one author, the oldest first.</summary>
-	internal IEnumerable<UndoNode> DoneBy(string? author) => _done.Where(node => node.Authors.Contains(author));
+	internal IEnumerable<UndoNode> DoneBy(UndoAuthorKey author) => _done.Where(node => node.IsBy(author));
 
 	/// <summary>The number of done steps that an author made, alone or with others.</summary>
-	internal int DepthOf(string? author) => _depths.GetValueOrDefault(new UndoAuthorKey(author));
+	internal int DepthOf(UndoAuthorKey author) => _depths.GetValueOrDefault(author);
 
-	/// <summary>Notes that the document took in a change.</summary>
-	internal void Enter(UndoChange change)
-	{
-		// A save between the begin and the end of a change wrote a part of it, which no step reaches again.
-		if (change.First < _savedAt)
-			_isSavedStateLost = true;
-
-		Turn(change);
-	}
-
-	/// <summary>Notes that a run turned a change from done to undone or back.</summary>
+	/// <summary>Notes that the document took in a change, or that a run turned one from done to undone or back.</summary>
 	internal void Turn(UndoChange change)
 	{
 		if (!_unsaved.Remove(change))
@@ -166,17 +147,21 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>Whether the file holds the change as it is now, so extending its entry would lose that state.</summary>
 	internal bool IsSaved(UndoChange change) => !_isSavedStateLost && !_unsaved.Contains(change);
 
-	/// <summary>Notes that the file holds the document as it was at a number.</summary>
-	/// <remarks>
-	/// The number can be older than the newest change, because a save waits for a run while an open group goes on.
-	/// </remarks>
-	internal void Save(long number)
+	/// <summary>Notes that a change became one with an older one, which the file holds as it is when it holds both.</summary>
+	internal void Fold(UndoChange newer, UndoChange older)
 	{
-		_ = _unsaved.RemoveWhere(change => change.Last < number);
+		if (_unsaved.Remove(newer))
+			_ = _unsaved.Add(older);
+	}
 
-		// The file holds a part of a change that went on after the save, which no step reaches again.
-		_isSavedStateLost = _unsaved.Any(change => change.First < number);
-		_savedAt = number;
+	/// <summary>Notes that the file holds the document as it is now.</summary>
+	/// <param name="isExact">
+	/// Whether the steps of the list describe the document, which they do not while something is half done.
+	/// </param>
+	internal void Save(bool isExact)
+	{
+		_unsaved.Clear();
+		_isSavedStateLost = !isExact;
 	}
 
 	internal void LoseSavedState() => _isSavedStateLost = true;
@@ -212,7 +197,15 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	private void Count(UndoNode node, int steps)
 	{
 		foreach (string? author in node.Authors)
-			_depths[new UndoAuthorKey(author)] = DepthOf(author) + steps;
+		{
+			UndoAuthorKey key = new(author);
+			int depth = DepthOf(key) + steps;
+
+			if (depth > 0)
+				_depths[key] = depth;
+			else
+				_ = _depths.Remove(key);
+		}
 	}
 
 	private static IEnumerable<UndoNode> ListDone(List<UndoNode> rest)

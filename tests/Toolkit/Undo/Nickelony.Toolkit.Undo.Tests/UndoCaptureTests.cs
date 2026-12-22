@@ -13,7 +13,7 @@ public sealed class UndoCaptureTests
 
 		slider.Value = 2;
 
-		Assert.IsTrue(capture.Commit());
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, capture.Commit());
 
 		Assert.AreEqual("Move slider", history.NextUndo?.Description);
 
@@ -71,7 +71,7 @@ public sealed class UndoCaptureTests
 		slider.Value = 9;
 		slider.Value = 3;
 
-		Assert.IsFalse(capture.Commit());
+		Assert.AreEqual(UndoCaptureOutcome.Unchanged, capture.Commit());
 		Assert.IsFalse(history.CanUndo, "A drag that ends where it started leaves no entry.");
 	}
 
@@ -87,7 +87,7 @@ public sealed class UndoCaptureTests
 
 		slider.Value = 12;
 
-		Assert.IsFalse(capture.Commit(), "The comparer treats 10 and 12 as one state.");
+		Assert.AreEqual(UndoCaptureOutcome.Unchanged, capture.Commit(), "The comparer treats 10 and 12 as one state.");
 	}
 
 	[TestMethod]
@@ -222,7 +222,7 @@ public sealed class UndoCaptureTests
 	}
 
 	[TestMethod]
-	public void Commit_WithAGroupOfAnotherTrackerAndAnUnchangedState_ReturnsFalseWithoutThrowing()
+	public void Commit_WithAGroupOfAnotherTrackerAndAnUnchangedState_DoesNotThrow()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("level");
 		using UndoGroup foreign = new UndoTracker().BeginGroup("Step");
@@ -230,7 +230,7 @@ public sealed class UndoCaptureTests
 
 		using UndoCaptureHandle<int> capture = history.BeginCapture(slider.Request("Move") with { Group = foreign });
 
-		Assert.IsFalse(capture.Commit());
+		Assert.AreEqual(UndoCaptureOutcome.Unchanged, capture.Commit());
 		Assert.IsFalse(history.CanUndo);
 	}
 

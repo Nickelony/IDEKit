@@ -9,7 +9,6 @@ internal sealed class UndoChangeSet
 	private readonly List<(IUndoEntry Entry, IUiDispatcher? Fallback, long Order)> _disposals = [];
 	private readonly List<(UndoStepList List, StepChangedEventArgs Args)> _steps = [];
 	private readonly HashSet<UndoStepList> _changed = [];
-	private readonly List<Action> _afterwards = [];
 
 	/// <summary>
 	/// The author that the undo or the redo behind the changes was asked for, or <see langword="null"/> when no call names
@@ -26,9 +25,6 @@ internal sealed class UndoChangeSet
 			_steps.Add((list, new StepChangedEventArgs(node.StepIn(list), kind) { DropKind = dropKind, RequestedBy = RequestedBy }));
 	}
 
-	/// <summary>Queues an announcement that the caller makes once the lock is released.</summary>
-	internal void After(Action announcement) => _afterwards.Add(announcement);
-
 	/// <summary>
 	/// Queues the disposal of an entry that left. Of the entries that leave together, the one that a run would reach last
 	/// comes first: the oldest done change, and the undone change that was made last.
@@ -39,6 +35,9 @@ internal sealed class UndoChangeSet
 	/// </remarks>
 	internal void Dispose(UndoChange change, bool isDone = true) =>
 		_disposals.Add((change.Entry, change.FallbackDispatcher, isDone ? change.First : -change.First));
+
+	/// <summary>Whether the entry of a change is among those that left.</summary>
+	internal bool Disposes(UndoChange change) => _disposals.Exists(disposal => ReferenceEquals(disposal.Entry, change.Entry));
 
 	/// <summary>
 	/// Disposes the entries that left, then raises <c>StepChanged</c> for each step and <c>Changed</c> of each history that
@@ -60,10 +59,5 @@ internal sealed class UndoChangeSet
 			list.History.RaiseChanged();
 
 		_changed.Clear();
-
-		foreach (Action announcement in _afterwards)
-			announcement();
-
-		_afterwards.Clear();
 	}
 }

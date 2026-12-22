@@ -26,6 +26,8 @@ public sealed class UndoStep
 		_places = places;
 
 		Node = node;
+		IsInProgress = node is null;
+
 		Description = description;
 		Authors = authors;
 	}
@@ -64,9 +66,12 @@ public sealed class UndoStep
 	/// Whether the change is still going on, as an open group or an open capture is, so it ends by itself and cannot be
 	/// undone yet.
 	/// </summary>
-	public bool IsInProgress => Node is null;
+	public bool IsInProgress { get; }
 
-	/// <summary>What the lists hold for the step, or <see langword="null"/> for a change in progress.</summary>
+	/// <summary>
+	/// What the lists hold for the step, which the lock of the tracker guards, or <see langword="null"/> for a change in
+	/// progress and once the step left.
+	/// </summary>
 	internal UndoNode? Node { get; set; }
 
 	/// <summary>

@@ -165,7 +165,7 @@ public sealed class UndoAuthorTests
 		)
 		{
 			volume = 8;
-			Assert.IsTrue(capture.Commit());
+			Assert.AreEqual(UndoCaptureOutcome.Recorded, capture.Commit());
 		}
 
 		Assert.AreEqual("script", AuthorsOf(history.UndoSteps));

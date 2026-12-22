@@ -2,18 +2,48 @@ namespace Nickelony.Toolkit.Undo;
 
 /// <summary>One change that histories received: its entry, the places it touched and when it was made.</summary>
 /// <remarks>
+/// <para>
 /// A change has the number of its record. One that took time has two: <see cref="First"/> is when it began and
 /// <see cref="Last"/> when it ended, as for a capture and for a drag whose entries merged. Another change between the two
 /// came both earlier and later, so neither can be undone without the other.
+/// </para>
+/// <para>
+/// The constructor reads what the rules need from the entry, which is code of the host, so it runs outside the lock of the
+/// tracker and before the change gets its number.
+/// </para>
 /// </remarks>
-internal sealed class UndoChange(IUndoEntry entry, UndoStepList[] lists, UndoPlaces places, long first, long last)
+internal sealed class UndoChange
 {
-	internal IUndoEntry Entry { get; } = entry;
+	/// <param name="entry">The entry of the change.</param>
+	/// <param name="lists">The lists of every history that the change touched.</param>
+	/// <param name="reportFault">
+	/// Receives the exception of a size that could not be estimated, which then counts as nothing.
+	/// </param>
+	internal UndoChange(IUndoEntry entry, UndoStepList[] lists, Action<Exception> reportFault)
+	{
+		Entry = entry;
+		Lists = lists;
+
+		Description = entry.Description;
+		Author = string.IsNullOrWhiteSpace(entry.Author) ? null : entry.Author;
+		Places = entry.Places;
+		Bytes = EstimateBytes(entry, fallback: 0, reportFault);
+	}
+
+	internal IUndoEntry Entry { get; }
+
+	internal string Description { get; }
+
+	/// <summary>Who made the change, where a blank name says no more than none.</summary>
+	internal string? Author { get; }
 
 	/// <summary>The lists that the change is on: one for a plain entry, several for a spanning one.</summary>
-	internal UndoStepList[] Lists { get; } = lists;
+	internal UndoStepList[] Lists { get; set; }
 
-	internal UndoPlaces Places { get; set; } = places;
+	internal UndoPlaces Places { get; set; }
+
+	/// <summary>What the entry said that it holds when the history last read it.</summary>
+	internal long Bytes { get; set; }
 
 	/// <summary>Whether a capture made the change, whose entry knows only the states at its begin and at its end.</summary>
 	internal bool IsCapture { get; init; }
@@ -24,27 +54,27 @@ internal sealed class UndoChange(IUndoEntry entry, UndoStepList[] lists, UndoPla
 	/// </summary>
 	internal bool CanMerge { get; init; }
 
-	internal long First { get; } = first;
+	internal long First { get; set; }
 
-	internal long Last { get; set; } = last;
+	internal long Last { get; set; }
 
 	/// <summary>The dispatcher of the first history that has one, for an entry that names none.</summary>
 	internal IUiDispatcher? FallbackDispatcher => Lists.Select(list => list.Options.Dispatcher).FirstOrDefault(dispatcher => dispatcher is not null);
 
-	/// <summary>
-	/// The change on the lists that take steps, or <see langword="null"/> when none does, as after the removal of its
-	/// history.
-	/// </summary>
-	internal UndoChange? WhereTaken()
+	/// <summary>Makes the change of a barrier, which no entry can take back.</summary>
+	internal static UndoChange CreateBarrier(UndoStepList list, UndoPlaces places, string description, long number)
 	{
-		if (Lists.All(list => list.TakesSteps))
-			return this;
-
-		UndoStepList[] taking = [.. Lists.Where(list => list.TakesSteps)];
-		return taking.Length > 0
-			? new UndoChange(Entry, taking, Places, First, Last) { IsCapture = IsCapture, CanMerge = CanMerge }
-			: null;
+		return new UndoChange(UndoEntryFactory.CreateWithoutRedo(description, static () => { }), [list], static _ => { })
+		{
+			Places = places,
+			First = number,
+			Last = number,
+		};
 	}
+
+	/// <summary>Asks an entry for its size, and keeps the value that is known when it throws.</summary>
+	internal static long EstimateBytes(IUndoEntry entry, long fallback, Action<Exception> reportFault) =>
+		CallbackContainment.RunOrDefault(() => entry.EstimatedBytes, fallback, reportFault);
 
 	internal bool IsOn(UndoStepList list) => Array.IndexOf(Lists, list) >= 0;
 

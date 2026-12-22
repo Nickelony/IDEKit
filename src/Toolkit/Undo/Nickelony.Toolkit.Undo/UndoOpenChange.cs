@@ -1,20 +1,33 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
-/// A change in progress: a group or a capture that is open, which holds places until it ends.
+/// A change in progress: a group or a capture that is open, or a record whose merge is not decided yet. It holds places
+/// until it ends.
 /// </summary>
 /// <param name="description">The text of the step that the change will make.</param>
 /// <param name="author">Who makes the change, or <see langword="null"/> for the author that has no name.</param>
-/// <param name="began">
-/// The number of the moment at which a capture read the old state, or <see langword="null"/> for a group.
-/// </param>
-internal sealed class UndoOpenChange(string description, string? author, long? began = null)
+internal sealed class UndoOpenChange(string description, string? author)
 {
 	internal string Description { get; } = description;
 
 	internal string? Author { get; } = author;
 
-	internal long? Began { get; } = began;
+	/// <summary>
+	/// The number of the moment at which a capture had read the old state, or of its begin while it still reads;
+	/// <see langword="null"/> for a group, whose changes have numbers of their own.
+	/// </summary>
+	internal long? Began { get; set; }
+
+	/// <summary>
+	/// Whether the change is a capture, which holds an old state of its places and says only at its end what it changed.
+	/// </summary>
+	internal bool IsCapture => Began is not null;
+
+	/// <summary>Whether a capture reads the old state at this moment.</summary>
+	internal bool IsReading { get; set; }
+
+	/// <summary>The thread on which a capture reads the old state, where a record made meanwhile comes before it.</summary>
+	internal int ReadingThread { get; } = Environment.CurrentManagedThreadId;
 
 	/// <summary>The places that the change was opened with, each in the history it counts for.</summary>
 	internal List<(UndoStepList List, UndoPlaces Places)> Taken { get; } = [];
@@ -33,22 +46,16 @@ internal sealed class UndoOpenChange(string description, string? author, long? b
 	internal string? DropCause { get; set; }
 
 	/// <summary>
-	/// Why a later change over the place of a capture stays in the document for good, so the capture leaves no step to undo,
-	/// or <see langword="null"/> while none does.
+	/// Why the old state of a capture does not lead back to anything, so the capture leaves no step to undo, or
+	/// <see langword="null"/> while it does.
 	/// </summary>
 	internal UndoLoss? CoveredBy { get; set; }
 
-	/// <summary>Whether a revert took the changes of a group over and runs their entries.</summary>
-	internal bool IsReverting { get; set; }
-
 	/// <summary>
-	/// Why the changes of a group leave once the revert in flight on them ended without running them, or
-	/// <see langword="null"/> when nothing took one along.
+	/// What was decided for the changes while a revert or a merge uses their entries, or <see langword="null"/> while
+	/// neither does.
 	/// </summary>
-	internal UndoLoss? TakenBy { get; set; }
-
-	/// <summary>What the changes of a group touched together.</summary>
-	internal UndoPlaces Places => UndoPlaces.Union([.. Changes.Select(change => change.Places)]);
+	internal UndoPin? Pin { get; set; }
 
 	internal bool Holds(UndoStepList list, UndoPlaces places) =>
 		Taken.Any(taken => taken.List == list && taken.Places.Overlaps(places))
@@ -67,4 +74,13 @@ internal sealed class UndoOpenChange(string description, string? author, long? b
 
 	/// <summary>Makes the step of the changes that a group holds.</summary>
 	internal UndoNode ToNode() => new(Description, [Author], Changes, isGroup: true);
+
+	/// <summary>
+	/// Lets go of the entries once the change ended, because a flow that started inside a group keeps the group.
+	/// </summary>
+	internal void Release()
+	{
+		Taken.Clear();
+		Changes.Clear();
+	}
 }
