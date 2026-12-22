@@ -13,7 +13,7 @@ public sealed class FileOperationServiceSerializationTests
 		new(fileSystem: fileSystem ?? _tree, namePolicy: FileNamePolicy.Windows, participants: [_participant]);
 
 	private Task<FileOperationResult> CreateFileAsync(FileOperationService service, string name, CancellationToken cancellationToken) =>
-		service.CreateAsync(parentFolderPath: _tree.Root, rawInput: name, isFolder: false, cancellationToken);
+		service.CreateAsync(parentFolderPath: _tree.Root, rawInput: name, isFolder: false, cancellationToken: cancellationToken);
 
 	[TestMethod]
 	public async Task TwoOperations_AreNeverInsideTheParticipantsAtOnce()

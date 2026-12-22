@@ -31,7 +31,7 @@ var participant = new DocumentFileOperationParticipant(
 var service = new FileOperationService(fileSystem, participants: [participant]);
 
 // A rename of an open file moves its document and its tab; a delete of a file with unsaved text is refused.
-FileOperationResult result = await service.RenameAsync(path, "renamed.txt", CancellationToken.None);
+FileOperationResult result = await service.RenameAsync(path, "renamed.txt");
 ```
 
 ## Remarks

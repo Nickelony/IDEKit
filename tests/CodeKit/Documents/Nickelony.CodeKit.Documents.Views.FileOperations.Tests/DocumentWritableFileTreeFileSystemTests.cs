@@ -533,7 +533,7 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 
 		await host.OpenAsync(source, view);
 
-		FileOperationResult result = await service.RenameAsync(source, "renamed.txt", CancellationToken.None);
+		FileOperationResult result = await service.RenameAsync(source, "renamed.txt", cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(FileOperationOutcome.Completed, result.Outcome);
 		Assert.IsTrue(host.IsTracked(destination));

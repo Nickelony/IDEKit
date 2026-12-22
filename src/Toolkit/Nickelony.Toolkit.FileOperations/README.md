@@ -20,9 +20,9 @@ using Nickelony.Toolkit.FileOperations;
 var service = new FileOperationService(LocalWritableFileTreeFileSystem.Instance);
 
 // "a/b/c.txt" creates both folders and the file as one undoable operation.
-FileOperationResult result = await service.CreateAsync(@"C:\Projects\Sample", "a/b/c.txt", isFolder: false, CancellationToken.None);
+FileOperationResult result = await service.CreateAsync(@"C:\Projects\Sample", "a/b/c.txt", isFolder: false);
 
-await service.TransferAsync([@"C:\Projects\Sample\a\b\c.txt"], @"C:\Projects\Sample", FileTransferMode.Move, CancellationToken.None);
+await service.TransferAsync([@"C:\Projects\Sample\a\b\c.txt"], @"C:\Projects\Sample", FileTransferMode.Move);
 await service.History.UndoAsync();
 ```
 

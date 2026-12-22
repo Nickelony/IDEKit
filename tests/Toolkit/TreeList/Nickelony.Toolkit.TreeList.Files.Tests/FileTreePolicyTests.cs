@@ -80,7 +80,7 @@ public sealed class FileTreePolicyTests
 
 		host.Controller.SelectKeys([host.Tree.PathOf("r/s/t/f.txt")]);
 
-		FileOperationResult result = await host.Service.RenameAsync(host.Tree.PathOf("r/s"), "q", CancellationToken.None);
+		FileOperationResult result = await host.Service.RenameAsync(host.Tree.PathOf("r/s"), "q", cancellationToken: CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
 

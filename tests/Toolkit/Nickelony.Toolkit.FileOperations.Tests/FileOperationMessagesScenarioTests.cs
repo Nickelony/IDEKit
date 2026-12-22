@@ -293,7 +293,7 @@ public sealed class FileOperationMessagesScenarioTests
 	{
 		FileOperationService service = CreateService();
 
-		FileOperationResult result = await service.CreateAsync(_tree.Root, "n.txt", isFolder: false, CancellationToken.None);
+		FileOperationResult result = await service.CreateAsync(_tree.Root, "n.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSame(s_german, service.Messages);
@@ -303,7 +303,7 @@ public sealed class FileOperationMessagesScenarioTests
 	[TestMethod]
 	public async Task CreateAsync_OfARefusedName_ReportsTheWordedReason()
 	{
-		FileOperationResult result = await CreateService().CreateAsync(_tree.Root, "/x", isFolder: false, CancellationToken.None);
+		FileOperationResult result = await CreateService().CreateAsync(_tree.Root, "/x", isFolder: false, cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(FileOperationOutcome.Refused, result.Outcome);
 		Assert.AreEqual("Kein Schraegstrich am Anfang.", result.Message);
@@ -315,7 +315,7 @@ public sealed class FileOperationMessagesScenarioTests
 		using var source = new CancellationTokenSource();
 		source.Cancel();
 
-		FileOperationResult result = await CreateService().CreateAsync(_tree.Root, "n.txt", isFolder: false, source.Token);
+		FileOperationResult result = await CreateService().CreateAsync(_tree.Root, "n.txt", isFolder: false, cancellationToken: source.Token);
 
 		Assert.AreEqual(FileOperationOutcome.Canceled, result.Outcome);
 		Assert.AreEqual("Abgebrochen.", result.Message);
@@ -328,7 +328,7 @@ public sealed class FileOperationMessagesScenarioTests
 		string target = _tree.AddFolder("target");
 		_ = _tree.AddFile("target/a.txt");
 
-		FileOperationResult result = await CreateService(new CancelingResolver()).TransferAsync([file], target, FileTransferMode.Move, CancellationToken.None);
+		FileOperationResult result = await CreateService(new CancelingResolver()).TransferAsync([file], target, FileTransferMode.Move, cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(FileOperationOutcome.Canceled, result.Outcome);
 		Assert.AreEqual("Abgebrochen.", result.Message);
@@ -340,7 +340,7 @@ public sealed class FileOperationMessagesScenarioTests
 		FileOperationService service = CreateService();
 		string file = _tree.AddFile("a.txt");
 
-		_ = await service.RenameAsync(file, "b.txt", CancellationToken.None);
+		_ = await service.RenameAsync(file, "b.txt", cancellationToken: CancellationToken.None);
 
 		_tree.Delete(_tree.PathOf("b.txt"), onlyIfEmpty: false);
 
@@ -355,7 +355,7 @@ public sealed class FileOperationMessagesScenarioTests
 		FileOperationService service = CreateService();
 		string file = _tree.AddFile("a.txt");
 
-		_ = await service.RenameAsync(file, "b.txt", CancellationToken.None);
+		_ = await service.RenameAsync(file, "b.txt", cancellationToken: CancellationToken.None);
 
 		_ = _tree.AddFile("a.txt");
 

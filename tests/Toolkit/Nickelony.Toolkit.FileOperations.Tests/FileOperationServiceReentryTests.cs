@@ -103,9 +103,9 @@ public sealed class FileOperationServiceReentryTests
 			}
 
 			await TryAsync("create", () => CreateFileAsync(service, "x.txt"));
-			await TryAsync("rename", () => service.RenameAsync(file, "y.txt", Token));
-			await TryAsync("transfer", () => service.TransferAsync(sourcePaths, destinationFolderPath, FileTransferMode.Move, Token));
-			await TryAsync("delete", () => service.DeleteAsync([file], Token));
+			await TryAsync("rename", () => service.RenameAsync(file, "y.txt", cancellationToken: Token));
+			await TryAsync("transfer", () => service.TransferAsync(sourcePaths, destinationFolderPath, FileTransferMode.Move, cancellationToken: Token));
+			await TryAsync("delete", () => service.DeleteAsync([file], cancellationToken: Token));
 			await TryAsync("deletePermanently", () => service.DeletePermanentlyAsync([file], Token));
 		};
 

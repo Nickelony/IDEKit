@@ -31,7 +31,7 @@ public sealed class FileOperationServiceNestingTests
 
 		FileOperationService service = CreateService();
 
-		FileOperationResult result = await service.RenameAsync(parent, "Clicker.razor", CancellationToken.None);
+		FileOperationResult result = await service.RenameAsync(parent, "Clicker.razor", cancellationToken: CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual(["Clicker.razor", "Clicker.razor.cs", "Index.razor"], [.. _tree.Paths()]);
@@ -53,7 +53,7 @@ public sealed class FileOperationServiceNestingTests
 		string parent = _tree.AddFile("Counter.razor");
 		_ = _tree.AddFile("Counter.razor.cs");
 
-		_ = await CreateService(withParticipant: true).RenameAsync(parent, "Clicker.razor", CancellationToken.None);
+		_ = await CreateService(withParticipant: true).RenameAsync(parent, "Clicker.razor", cancellationToken: CancellationToken.None);
 
 		Assert.AreSequenceEqual(
 			[
@@ -73,7 +73,7 @@ public sealed class FileOperationServiceNestingTests
 		string parent = _tree.AddFile("Counter.razor");
 		_ = _tree.AddFile("Counter.razor.cs");
 
-		_ = await CreateService().RenameAsync(parent, "Clicker.razor", CancellationToken.None);
+		_ = await CreateService().RenameAsync(parent, "Clicker.razor", cancellationToken: CancellationToken.None);
 
 		FoldersChangedEventArgs change = _changes.Single();
 
@@ -98,7 +98,7 @@ public sealed class FileOperationServiceNestingTests
 		_ = _tree.AddFile("Counter.razor.cs");
 		_ = _tree.AddFile("Clicker.razor.cs");
 
-		FileOperationResult result = await CreateService().RenameAsync(parent, "Clicker.razor", CancellationToken.None);
+		FileOperationResult result = await CreateService().RenameAsync(parent, "Clicker.razor", cancellationToken: CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual(["Clicker.razor", "Clicker.razor.cs", "Counter.razor.cs"], [.. _tree.Paths()]);
@@ -110,7 +110,7 @@ public sealed class FileOperationServiceNestingTests
 		string parent = _tree.AddFile("Counter.razor");
 		_ = _tree.AddFile("Counter.razor.cs");
 
-		FileOperationResult result = await CreateService().RenameAsync(parent, "counter.razor", CancellationToken.None);
+		FileOperationResult result = await CreateService().RenameAsync(parent, "counter.razor", cancellationToken: CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual(["counter.razor", "counter.razor.cs"], [.. _tree.Paths()]);

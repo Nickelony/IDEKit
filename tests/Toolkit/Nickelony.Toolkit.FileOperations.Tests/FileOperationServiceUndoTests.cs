@@ -87,7 +87,7 @@ public sealed class FileOperationServiceUndoTests
 	{
 		FileOperationService service = CreateService();
 		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
-		_ = await service.DeleteAsync([Path.Combine(_tree.Root, "a.txt")], CancellationToken.None);
+		_ = await service.DeleteAsync([Path.Combine(_tree.Root, "a.txt")], cancellationToken: CancellationToken.None);
 
 		UndoResult undo = await service.History.UndoAsync();
 
@@ -104,7 +104,7 @@ public sealed class FileOperationServiceUndoTests
 
 		using (tracker.BeginGroup("Tidy up"))
 		{
-			_ = await service.RenameAsync(file, "b.txt", CancellationToken.None);
+			_ = await service.RenameAsync(file, "b.txt", cancellationToken: CancellationToken.None);
 			_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "c.txt", isFolder: false, cancellationToken: CancellationToken.None);
 		}
 

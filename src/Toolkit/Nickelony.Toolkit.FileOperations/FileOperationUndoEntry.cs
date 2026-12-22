@@ -74,6 +74,8 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 
 	public string Description => _forward.Label;
 
+	public string? Author { get; init; }
+
 	public UndoPlaces Places { get; }
 
 	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckUndo, cancellationToken));

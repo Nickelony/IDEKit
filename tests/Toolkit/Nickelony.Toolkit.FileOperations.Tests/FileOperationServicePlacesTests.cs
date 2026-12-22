@@ -1,6 +1,8 @@
 namespace Nickelony.Toolkit.FileOperations.Tests;
 
-/// <summary>Covers the paths that an operation names as its places, by which several authors undo in one history.</summary>
+/// <summary>
+/// Covers the author and the paths that an operation names, by which several authors undo in one history.
+/// </summary>
 [TestClass]
 public sealed class FileOperationServicePlacesTests
 {
@@ -13,7 +15,7 @@ public sealed class FileOperationServicePlacesTests
 		(FileOperationService service, UndoHistory history) = Create(FileNamePolicy.Linux);
 
 		await CreateFileAsync(service, "src/a.txt", "ada");
-		await RenameAsync(service, "src/a.txt", "b.txt", "ada");
+		_ = await service.RenameAsync(Path.Combine(_tree.Root, "src", "a.txt"), "b.txt", "ada");
 
 		string root = TestPaths.Root.Replace(Path.DirectorySeparatorChar, '/').Trim('/');
 
@@ -35,11 +37,44 @@ public sealed class FileOperationServicePlacesTests
 	}
 
 	[TestMethod]
+	public async Task AnOperationInAGroup_BelongsToTheAuthorOfTheGroup()
+	{
+		(FileOperationService service, UndoHistory history) = Create(FileNamePolicy.Windows);
+
+		using (_tracker.BeginGroup("Operation", "ada"))
+			await CreateFileAsync(service, "a.txt", "grace");
+
+		Assert.AreSequenceEqual(["ada"], history.NextUndo?.Authors ?? []);
+	}
+
+	[TestMethod]
+	public async Task ABlankAuthor_IsRefusedBeforeAnythingRuns()
+	{
+		(FileOperationService service, _) = Create(FileNamePolicy.Windows);
+		string file = _tree.AddFile("a.txt");
+
+		foreach (Func<Task> runAsync in new Func<Task>[]
+		{
+			() => service.CreateAsync(_tree.Root, "b.txt", isFolder: false, author: " "),
+			() => service.RenameAsync(file, "b.txt", author: " "),
+			() => service.TransferAsync([file], _tree.Root, FileTransferMode.Copy, author: " "),
+			() => service.DeleteAsync([file], author: " "),
+		})
+		{
+			ArgumentException exception = await Assert.ThrowsExactlyAsync<ArgumentException>(runAsync);
+
+			Assert.AreEqual("author", exception.ParamName);
+		}
+
+		Assert.AreSequenceEqual(["a.txt"], [.. _tree.Paths()]);
+	}
+
+	[TestMethod]
 	public async Task ACreatedFolder_StaysWhileAnotherAuthorHasAFileInIt()
 	{
 		(FileOperationService service, UndoHistory history) = Create(FileNamePolicy.Windows);
 
-		_ = await RunAsync("ada", () => service.CreateAsync(_tree.Root, "src", isFolder: true));
+		_ = await service.CreateAsync(_tree.Root, "src", isFolder: true, "ada");
 		await CreateFileAsync(service, "src/a.txt", "grace");
 
 		UndoResult undone = await history.ForAuthor("ada").UndoAsync();
@@ -57,12 +92,12 @@ public sealed class FileOperationServicePlacesTests
 			UndoHistory history = _tracker.CreateHistory(policy);
 			FileOperationService service = new(fileSystem: tree, namePolicy: policy, history: history);
 
-			_ = await RunAsync("ada", () => service.CreateAsync(tree.Root, "Src", isFolder: true));
+			_ = await service.CreateAsync(tree.Root, "Src", isFolder: true, "ada");
 
 			if (!policy.PathComparison.IgnoreCase)
 				_ = tree.AddFolder("src");
 
-			_ = await RunAsync("grace", () => service.CreateAsync(Path.Combine(tree.Root, "src"), "a.txt", isFolder: false));
+			_ = await service.CreateAsync(Path.Combine(tree.Root, "src"), "a.txt", isFolder: false, "grace");
 
 			UndoResult undone = await history.ForAuthor("ada").UndoAsync();
 
@@ -76,18 +111,9 @@ public sealed class FileOperationServicePlacesTests
 		return (new FileOperationService(fileSystem: _tree, namePolicy: policy, history: history), history);
 	}
 
-	private Task CreateFileAsync(FileOperationService service, string path, string author) =>
-		RunAsync(author, () => service.CreateAsync(_tree.Root, path, isFolder: false));
-
-	private Task RenameAsync(FileOperationService service, string path, string newName, string author) =>
-		RunAsync(author, () => service.RenameAsync(Path.Combine(_tree.Root, path), newName));
-
-	private async Task<FileOperationResult> RunAsync(string author, Func<Task<FileOperationResult>> runAsync)
+	private async Task CreateFileAsync(FileOperationService service, string path, string author)
 	{
-		using UndoGroup group = _tracker.BeginGroup("Operation", author);
-		FileOperationResult result = await runAsync();
-
+		FileOperationResult result = await service.CreateAsync(_tree.Root, path, isFolder: false, author);
 		Assert.IsTrue(result.Succeeded, result.Message);
-		return result;
 	}
 }

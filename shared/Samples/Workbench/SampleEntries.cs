@@ -62,14 +62,14 @@ internal sealed class SampleEntries
 	/// follow it.
 	/// </summary>
 	internal async Task RenameEntryAsync(string path, string newName) =>
-		Report(await _explorer.Service.RenameAsync(path, newName, CancellationToken.None), $"Rename of {Path.GetFileName(path)}");
+		Report(await _explorer.Service.RenameAsync(path, newName, cancellationToken: CancellationToken.None), $"Rename of {Path.GetFileName(path)}");
 
 	/// <summary>
 	/// Moves a file or a folder into the trash through the store, and closes the tabs and clears the bookmarks of the documents it removes.
 	/// </summary>
 	/// <remarks>The undo of the explorer puts the entry back.</remarks>
 	internal async Task DeleteEntryAsync(string path) =>
-		Report(await _explorer.Service.DeleteAsync([path], CancellationToken.None), $"Delete of {Path.GetFileName(path)}");
+		Report(await _explorer.Service.DeleteAsync([path], cancellationToken: CancellationToken.None), $"Delete of {Path.GetFileName(path)}");
 
 	/// <summary>
 	/// Cuts or copies entries to the clipboard of the system, or pastes what it holds into the folder of an entry.

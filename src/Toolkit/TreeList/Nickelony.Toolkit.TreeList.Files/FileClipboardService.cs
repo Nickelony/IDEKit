@@ -141,7 +141,7 @@ public sealed class FileClipboardService
 				sourcePaths: snapshot.FilePaths,
 				destinationFolderPath: folder,
 				mode: isCut ? FileTransferMode.Move : FileTransferMode.Copy,
-				cancellationToken
+				cancellationToken: cancellationToken
 			)
 			.ConfigureAwait(false);
 

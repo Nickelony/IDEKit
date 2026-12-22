@@ -25,7 +25,7 @@ public sealed class FileOperationServiceDiskTests
 
 		try
 		{
-			FileOperationResult result = await service.DeleteAsync([folder], CancellationToken.None);
+			FileOperationResult result = await service.DeleteAsync([folder], cancellationToken: CancellationToken.None);
 
 			Assert.AreEqual(FileOperationOutcome.Completed, result.Outcome);
 			Assert.IsFalse(Directory.Exists(folder));

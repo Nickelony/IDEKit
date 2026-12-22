@@ -22,7 +22,7 @@ public sealed class FileOperationServiceTrashTests
 		_ = _tree.AddFile("src/a.txt", length: 4);
 		string file = _tree.AddFile("b.txt", length: 7);
 
-		FileOperationResult result = await service.DeleteAsync([folder, file], CancellationToken.None);
+		FileOperationResult result = await service.DeleteAsync([folder, file], cancellationToken: CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreEqual(0, Remaining().Length);
@@ -43,7 +43,7 @@ public sealed class FileOperationServiceTrashTests
 		FileOperationService service = CreateService(CreateTrash());
 		string file = _tree.AddFile("a.txt", length: 2);
 
-		_ = await service.DeleteAsync([file], CancellationToken.None);
+		_ = await service.DeleteAsync([file], cancellationToken: CancellationToken.None);
 		_ = await service.History.UndoAsync();
 
 		UndoResult redo = await service.History.RedoAsync();
@@ -64,7 +64,7 @@ public sealed class FileOperationServiceTrashTests
 		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
 		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
-		FileOperationResult result = await service.DeleteAsync([Path.Combine(_tree.Root, "a.txt")], CancellationToken.None);
+		FileOperationResult result = await service.DeleteAsync([Path.Combine(_tree.Root, "a.txt")], cancellationToken: CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual(["x.txt"], [.. _tree.Paths()]);
@@ -91,7 +91,7 @@ public sealed class FileOperationServiceTrashTests
 		FileOperationService service = CreateService(CreateTrash());
 		string file = _tree.AddFile("a.txt", length: 1);
 
-		_ = await service.DeleteAsync([file], CancellationToken.None);
+		_ = await service.DeleteAsync([file], cancellationToken: CancellationToken.None);
 		_ = _tree.AddFile("a.txt", length: 9);
 
 		UndoResult undo = await service.History.UndoAsync();
@@ -109,7 +109,7 @@ public sealed class FileOperationServiceTrashTests
 		FileOperationService service = CreateService(CreateTrash());
 		string file = _tree.AddFile("a.txt");
 
-		_ = await service.DeleteAsync([file], CancellationToken.None);
+		_ = await service.DeleteAsync([file], cancellationToken: CancellationToken.None);
 		_tree.Delete(_tree.PathOf(".trash"), onlyIfEmpty: false);
 
 		UndoResult undo = await service.History.UndoAsync();
@@ -126,7 +126,7 @@ public sealed class FileOperationServiceTrashTests
 		_ = _tree.AddFolder("src");
 		string file = _tree.AddFile("src/a.txt");
 
-		_ = await service.DeleteAsync([file], CancellationToken.None);
+		_ = await service.DeleteAsync([file], cancellationToken: CancellationToken.None);
 		_tree.Delete(_tree.PathOf("src"), onlyIfEmpty: false);
 
 		UndoResult undo = await service.History.UndoAsync();
@@ -146,7 +146,7 @@ public sealed class FileOperationServiceTrashTests
 
 		_tree.FailWhen = (verb, path) => verb == "move" && path.EndsWith("b.txt", StringComparison.OrdinalIgnoreCase);
 
-		FileOperationResult result = await service.DeleteAsync([first, second], CancellationToken.None);
+		FileOperationResult result = await service.DeleteAsync([first, second], cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(FileOperationOutcome.Partial, result.Outcome);
 		Assert.AreSequenceEqual(["b.txt"], Remaining());
@@ -166,7 +166,7 @@ public sealed class FileOperationServiceTrashTests
 
 		_tree.FailWhen = (verb, path) => verb == "move";
 
-		FileOperationResult result = await service.DeleteAsync([file], CancellationToken.None);
+		FileOperationResult result = await service.DeleteAsync([file], cancellationToken: CancellationToken.None);
 
 		Assert.AreEqual(FileOperationOutcome.Failed, result.Outcome);
 		Assert.AreSequenceEqual(["a.txt"], Remaining());
@@ -181,7 +181,7 @@ public sealed class FileOperationServiceTrashTests
 		FileOperationService service = CreateService(CreateTrash(), participant);
 		string file = _tree.AddFile("a.txt");
 
-		_ = await service.DeleteAsync([file], CancellationToken.None);
+		_ = await service.DeleteAsync([file], cancellationToken: CancellationToken.None);
 		_ = await service.History.UndoAsync();
 
 		Assert.AreSequenceEqual(
@@ -199,7 +199,7 @@ public sealed class FileOperationServiceTrashTests
 		service.FoldersChanged += (_, e) => changes.Add(e);
 		string file = _tree.AddFile("a.txt");
 
-		_ = await service.DeleteAsync([file], CancellationToken.None);
+		_ = await service.DeleteAsync([file], cancellationToken: CancellationToken.None);
 		_ = await service.History.UndoAsync();
 
 		Assert.HasCount(2, changes);

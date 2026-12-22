@@ -37,11 +37,12 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </para>
 /// <para>
 /// An entry names the paths of its operation as its <see cref="IUndoEntry.Places"/>, where a folder covers what it
-/// holds, so an author can undo an operation while a later one of another author touched other paths. An operation that
-/// cannot be undone, such as a permanent delete or a move that replaces an item, records a barrier for its paths,
-/// because an undo of an older entry there would act on a state that is gone. A service with a <see cref="IFileTrash"/>
-/// deletes into the trash instead, and that delete undoes. The entry of an operation joins the group that is open
-/// in the calling flow, so an operation that a command runs is part of the step of that command.
+/// holds, so the author that the call named can undo an operation while a later one of another author touched other
+/// paths. An operation that cannot be undone, such as a permanent delete or a move that replaces an item, records a
+/// barrier for its paths, because an undo of an older entry there would act on a state that is gone. A service with a
+/// <see cref="IFileTrash"/> deletes into the trash instead, and that delete undoes. The entry of an operation joins the
+/// group that is open in the calling flow, so an operation that a command runs is part of the step of that command and
+/// belongs to the author of the group.
 /// </para>
 /// </remarks>
 public sealed class FileOperationService
@@ -120,26 +121,41 @@ public sealed class FileOperationService
 	/// <param name="parentFolderPath">The folder that receives the item.</param>
 	/// <param name="rawInput">What the user typed, such as <c>a/b/c.txt</c>.</param>
 	/// <param name="isFolder">Whether the last segment is a folder even without a trailing slash.</param>
+	/// <param name="author">
+	/// Who asks for the operation, as <see cref="IUndoEntry.Author"/> describes, or <see langword="null"/> for the author
+	/// that has no name.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="parentFolderPath"/> or <paramref name="rawInput"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="ArgumentException"><paramref name="author"/> is empty or whitespace-only.</exception>
 	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
-	public Task<FileOperationResult> CreateAsync(string parentFolderPath, string rawInput, bool isFolder, CancellationToken cancellationToken = default) =>
-		RunAsync(Planner.PlanCreate(parentFolderPath, rawInput, isFolder), cancellationToken);
+	public Task<FileOperationResult> CreateAsync(
+		string parentFolderPath,
+		string rawInput,
+		bool isFolder,
+		string? author = null,
+		CancellationToken cancellationToken = default
+	) => RunAsync(Planner.PlanCreate(parentFolderPath, rawInput, isFolder), author, cancellationToken);
 
 	/// <summary>
 	/// Renames a file or a folder, and the files nested under a file when the service has a nesting policy.
 	/// </summary>
 	/// <param name="path">The item.</param>
 	/// <param name="newName">The new name.</param>
+	/// <param name="author">
+	/// Who asks for the operation, as <see cref="IUndoEntry.Author"/> describes, or <see langword="null"/> for the author
+	/// that has no name.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="path"/> or <paramref name="newName"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="ArgumentException"><paramref name="author"/> is empty or whitespace-only.</exception>
 	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
-	public Task<FileOperationResult> RenameAsync(string path, string newName, CancellationToken cancellationToken = default) =>
-		RunAsync(Planner.PlanRename(path, newName), cancellationToken);
+	public Task<FileOperationResult> RenameAsync(string path, string newName, string? author = null, CancellationToken cancellationToken = default) =>
+		RunAsync(Planner.PlanRename(path, newName), author, cancellationToken);
 
 	/// <summary>
 	/// Moves or copies items into a folder, asking the resolver what to do with an item that lands on an existing one.
@@ -147,22 +163,29 @@ public sealed class FileOperationService
 	/// <param name="sourcePaths">The items.</param>
 	/// <param name="destinationFolderPath">The path of the folder that receives them.</param>
 	/// <param name="mode">Whether the items move or are copied.</param>
+	/// <param name="author">
+	/// Who asks for the operation, as <see cref="IUndoEntry.Author"/> describes, or <see langword="null"/> for the author
+	/// that has no name.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="sourcePaths"/> or <paramref name="destinationFolderPath"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="ArgumentException"><paramref name="author"/> is empty or whitespace-only.</exception>
 	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
 	public async Task<FileOperationResult> TransferAsync(
 		IReadOnlyList<string> sourcePaths,
 		string destinationFolderPath,
 		FileTransferMode mode,
+		string? author = null,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(sourcePaths);
 		ArgumentNullException.ThrowIfNull(destinationFolderPath);
 
-		// The question of the resolver comes after the refusal, so a call from inside a run asks the user nothing.
+		// The question of the resolver comes after the refusals, so a call that cannot run asks the user nothing.
+		ThrowIfBlank(author);
 		ThrowIfInsideRun();
 
 		IReadOnlyList<FileConflict> conflicts = Planner.FindTransferConflicts(sourcePaths, destinationFolderPath);
@@ -190,18 +213,23 @@ public sealed class FileOperationService
 				resolutions[conflicts[index].SourcePath] = answers[index];
 		}
 
-		return await RunAsync(Planner.PlanTransfer(sourcePaths, destinationFolderPath, mode, resolutions), cancellationToken).ConfigureAwait(false);
+		return await RunAsync(Planner.PlanTransfer(sourcePaths, destinationFolderPath, mode, resolutions), author, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
 	/// Deletes items into the trash when the service has one, so the delete undoes; otherwise, deletes them for good.
 	/// </summary>
 	/// <param name="paths">The items.</param>
+	/// <param name="author">
+	/// Who asks for the operation, as <see cref="IUndoEntry.Author"/> describes, or <see langword="null"/> for the author
+	/// that has no name.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="author"/> is empty or whitespace-only.</exception>
 	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
-	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
-		RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
+	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, string? author = null, CancellationToken cancellationToken = default) =>
+		RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), author, cancellationToken);
 
 	/// <summary>
 	/// Deletes items for good, whether or not the service has a trash, which ends the undo of older operations on them.
@@ -211,7 +239,14 @@ public sealed class FileOperationService
 	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
 	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
-		RunAsync(Planner.PlanDelete(paths), cancellationToken);
+		RunAsync(Planner.PlanDelete(paths), author: null, cancellationToken);
+
+	// A blank author would be a step of the author that has no name, which the caller did not ask for.
+	private static void ThrowIfBlank(string? author)
+	{
+		if (author is not null)
+			ArgumentException.ThrowIfNullOrWhiteSpace(author);
+	}
 
 	private void ThrowIfInsideRun()
 	{
@@ -221,14 +256,15 @@ public sealed class FileOperationService
 
 	private FileOperationResult CreateCanceledResult() => new(FileOperationOutcome.Canceled, [], []) { Message = Messages.OperationCanceled };
 
-	private async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
+	private async Task<FileOperationResult> RunAsync(FileOperationPlan plan, string? author, CancellationToken cancellationToken)
 	{
+		ThrowIfBlank(author);
 		ThrowIfInsideRun();
 
 		// The entry is recorded while the run is still held, so the copies it snapshots and the order of the history are not
 		// overtaken by the next operation. FoldersChanged is raised after the hold.
 		FileOperationResult result = await _runner
-			.RunAsync(plan, cancellationToken, whileHeld: ran => RecordHistory(plan, ran))
+			.RunAsync(plan, cancellationToken, whileHeld: ran => RecordHistory(plan, author, ran))
 			.ConfigureAwait(false);
 
 		RaiseFoldersChanged(result);
@@ -236,7 +272,7 @@ public sealed class FileOperationService
 		return result;
 	}
 
-	private void RecordHistory(FileOperationPlan plan, FileOperationResult result)
+	private void RecordHistory(FileOperationPlan plan, string? author, FileOperationResult result)
 	{
 		if (result.CompletedSteps.Count == 0)
 			return;
@@ -269,6 +305,9 @@ public sealed class FileOperationService
 				places,
 				Messages
 			)
+			{
+				Author = author,
+			}
 		);
 	}
 

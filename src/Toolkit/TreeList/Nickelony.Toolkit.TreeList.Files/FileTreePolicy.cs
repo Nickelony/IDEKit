@@ -148,9 +148,14 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 
 		FileOperationResult result =
 			request.Kind == TreeListEditKind.Rename && request.Item is { } item
-				? await _service.RenameAsync(item.FilePath, request.Text, cancellationToken).ConfigureAwait(false)
+				? await _service.RenameAsync(item.FilePath, request.Text, cancellationToken: cancellationToken).ConfigureAwait(false)
 				: await _service
-					.CreateAsync(parentFolderPath: GetParentFolder(request), rawInput: request.Text, isFolder: request.IsContainer, cancellationToken)
+					.CreateAsync(
+						parentFolderPath: GetParentFolder(request),
+						rawInput: request.Text,
+						isFolder: request.IsContainer,
+						cancellationToken: cancellationToken
+					)
 					.ConfigureAwait(false);
 
 		ForgetListings();
@@ -268,7 +273,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 				sourcePaths: sources,
 				destinationFolderPath: target,
 				mode: decision.Effect == TransferEffects.Copy ? FileTransferMode.Copy : FileTransferMode.Move,
-				cancellationToken
+				cancellationToken: cancellationToken
 			)
 			.ConfigureAwait(false);
 

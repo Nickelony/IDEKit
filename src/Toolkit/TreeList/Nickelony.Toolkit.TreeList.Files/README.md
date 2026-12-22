@@ -37,7 +37,7 @@ var controller = new TreeListController<FileTreeItem, string>(
 source.StartWatching();
 
 // A window calls these for the user; "a/b/c.txt" creates both folders.
-await service.CreateAsync(@"C:\Projects\Sample", "a/b/c.txt", isFolder: false, CancellationToken.None);
+await service.CreateAsync(@"C:\Projects\Sample", "a/b/c.txt", isFolder: false);
 await service.History.UndoAsync();
 ```
 
