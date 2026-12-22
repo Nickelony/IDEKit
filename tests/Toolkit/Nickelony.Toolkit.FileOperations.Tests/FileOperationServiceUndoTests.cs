@@ -86,10 +86,8 @@ public sealed class FileOperationServiceUndoTests
 	public async Task AnOperationThatCannotBeUndone_RecordsABarrierThatNamesIt()
 	{
 		FileOperationService service = CreateService();
-		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
-		string file = _tree.AddFile("a.txt");
-
-		_ = await service.DeleteAsync([file], CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.DeleteAsync([Path.Combine(_tree.Root, "a.txt")], CancellationToken.None);
 
 		UndoResult undo = await service.History.UndoAsync();
 

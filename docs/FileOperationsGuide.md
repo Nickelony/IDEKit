@@ -185,8 +185,11 @@ that command.
 
 - **Undo reverts what ran.** The service records the inverse steps of a creation, a rename, a move, a copy and a
   delete into the trash as an entry of its history.
-- **A barrier replaces an entry that cannot revert.** A permanent delete and a move that overwrites record a barrier,
-  because an undo of an older entry would act on a state that is gone.
+- **An entry names its paths.** They are the [places](UndoGuide.md#several-authors) of the step, and a folder covers
+  what it holds, so an author can undo a rename while a later operation of another author touched other paths.
+- **A barrier replaces an entry that cannot revert.** A permanent delete and a move that overwrites record a barrier for
+  their paths, because an undo of an older entry there would act on a state that is gone. The entries of other paths
+  stay.
 - **The undo of a copy can be blocked.** It deletes the copy, so the entry blocks it once a file of the copy was edited
   or a file was added to it. The check is made again once the service holds the run, so a file that an operation in
   front of the undo put into the copy blocks the undo too, and the entry stays.

@@ -55,6 +55,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 		Action<FileOperationResult> changed,
 		IEqualityComparer<string> pathComparer,
 		Dictionary<string, CopySnapshot> copies,
+		UndoPlaces places,
 		FileOperationMessages messages
 	)
 	{
@@ -67,9 +68,13 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 		_pathComparer = pathComparer;
 		_copies = copies;
 		_messages = messages;
+
+		Places = places;
 	}
 
 	public string Description => _forward.Label;
+
+	public UndoPlaces Places { get; }
 
 	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckUndo, cancellationToken));
 

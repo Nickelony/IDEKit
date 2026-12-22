@@ -58,31 +58,31 @@ public sealed class FileOperationServiceTrashTests
 	}
 
 	[TestMethod]
-	public async Task DeleteAsync_WithoutATrash_DeletesForGoodAndEmptiesTheHistory()
+	public async Task DeleteAsync_WithoutATrash_DeletesForGoodAndEndsTheHistoryOfTheItem()
 	{
 		FileOperationService service = CreateService(trash: null);
 		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
-		string file = _tree.AddFile("a.txt");
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
-		FileOperationResult result = await service.DeleteAsync([file], CancellationToken.None);
+		FileOperationResult result = await service.DeleteAsync([Path.Combine(_tree.Root, "a.txt")], CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual(["x.txt"], [.. _tree.Paths()]);
-		Assert.AreEqual(0, service.History.UndoSteps.Count);
+		Assert.AreSequenceEqual(["Create x.txt"], [.. service.History.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]
-	public async Task DeletePermanentlyAsync_WithATrash_DeletesForGoodAndEmptiesTheHistory()
+	public async Task DeletePermanentlyAsync_WithATrash_DeletesForGoodAndEndsTheHistoryOfTheItem()
 	{
 		FileOperationService service = CreateService(CreateTrash());
 		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
-		string file = _tree.AddFile("a.txt");
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
-		FileOperationResult result = await service.DeletePermanentlyAsync([file], CancellationToken.None);
+		FileOperationResult result = await service.DeletePermanentlyAsync([Path.Combine(_tree.Root, "a.txt")], CancellationToken.None);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual(["x.txt"], [.. _tree.Paths()]);
-		Assert.AreEqual(0, service.History.UndoSteps.Count);
+		Assert.AreSequenceEqual(["Create x.txt"], [.. service.History.UndoSteps.Select(step => step.Description)]);
 	}
 
 	[TestMethod]

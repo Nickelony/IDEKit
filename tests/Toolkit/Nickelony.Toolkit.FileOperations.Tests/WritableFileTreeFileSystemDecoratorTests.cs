@@ -94,11 +94,10 @@ public sealed class WritableFileTreeFileSystemDecoratorTests
 		var decorator = new RecyclingFileSystem(_tree, recycled);
 		var service = new FileOperationService(fileSystem: decorator, namePolicy: FileNamePolicy.Windows);
 
-		_ = await service.CreateAsync(_tree.Root, "keep.txt", isFolder: false);
+		_ = _tree.AddFile("keep.txt");
+		_ = await service.CreateAsync(_tree.Root, "a.txt", isFolder: false);
 
-		string file = _tree.AddFile("a.txt");
-
-		FileOperationResult deleted = await service.DeleteAsync([file]);
+		FileOperationResult deleted = await service.DeleteAsync([Path.Combine(_tree.Root, "a.txt")]);
 
 		Assert.IsTrue(deleted.Succeeded);
 		Assert.AreSequenceEqual(["a.txt"], recycled.Select(path => Path.GetFileName(path)));

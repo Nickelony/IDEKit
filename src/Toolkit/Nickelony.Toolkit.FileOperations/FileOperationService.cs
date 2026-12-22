@@ -36,9 +36,10 @@ namespace Nickelony.Toolkit.FileOperations;
 /// context does not flow, such as in <c>Task.Run</c> under <c>ExecutionContext.SuppressFlow</c>.
 /// </para>
 /// <para>
-/// An operation that cannot be undone,
-/// such as a permanent delete or a move that replaces an item, records a barrier in the undo history,
-/// because an undo of an older entry would act on a state that is gone. A service with a <see cref="IFileTrash"/>
+/// An entry names the paths of its operation as its <see cref="IUndoEntry.Places"/>, where a folder covers what it
+/// holds, so an author can undo an operation while a later one of another author touched other paths. An operation that
+/// cannot be undone, such as a permanent delete or a move that replaces an item, records a barrier for its paths,
+/// because an undo of an older entry there would act on a state that is gone. A service with a <see cref="IFileTrash"/>
 /// deletes into the trash instead, and that delete undoes. The entry of an operation joins the group that is open
 /// in the calling flow, so an operation that a command runs is part of the step of that command.
 /// </para>
@@ -203,7 +204,7 @@ public sealed class FileOperationService
 		RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
 
 	/// <summary>
-	/// Deletes items for good, whether or not the service has a trash, which empties the undo history.
+	/// Deletes items for good, whether or not the service has a trash, which ends the undo of older operations on them.
 	/// </summary>
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
@@ -243,9 +244,11 @@ public sealed class FileOperationService
 		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps, Messages) : null;
 		Dictionary<string, CopySnapshot>? copies = inverse is null ? null : CopySnapshot.CaptureCopies(_fileSystem, result.CompletedSteps);
 
+		UndoPlaces places = FileOperationPlaces.Of(result.CompletedSteps, Planner.NamePolicy.PathComparison);
+
 		if (inverse is null || copies is null)
 		{
-			History.RecordBarrier(plan.Label);
+			History.RecordBarrier(plan.Label, places);
 			return;
 		}
 
@@ -263,6 +266,7 @@ public sealed class FileOperationService
 				changed: RaiseFoldersChanged,
 				pathComparer: Planner.NamePolicy.PathComparison.Comparer,
 				copies,
+				places,
 				Messages
 			)
 		);
