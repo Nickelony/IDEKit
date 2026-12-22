@@ -273,6 +273,24 @@ public sealed class UiDispatcherTests
 	}
 
 	[TestMethod]
+	public void InvokeAsync_FromAnotherThread_RunsInTheFlowOfItsCaller()
+	{
+		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
+		var flowing = new AsyncLocal<string?>();
+
+		Task<string?> caller = StartOnAnotherThread(() =>
+		{
+			flowing.Value = "caller";
+			return dispatcher.InvokeAsync(() => flowing.Value).GetAwaiter().GetResult();
+		});
+
+		PumpUntil(() => caller.IsCompleted);
+
+		Assert.AreEqual("caller", caller.GetAwaiter().GetResult());
+		Assert.IsNull(flowing.Value, "The value stays with the caller and does not reach the dispatcher thread.");
+	}
+
+	[TestMethod]
 	public void InvokeAsync_OnTheDispatcherThread_RunsInlineAndFaultsTheTaskOnAFailure()
 	{
 		var dispatcher = UiDispatcher.From(ToolkitDispatcher);
