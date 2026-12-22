@@ -1089,6 +1089,20 @@ while its target runs.
 Done when a test starts the target and then its preset and reads `Unavailable` for the preset, and the same with the
 two swapped.
 
+### UNDO-12 - Record a save as of the moment the file was written
+**Value 35 · S · design · Nickelony.Toolkit.Undo**
+
+`UndoHistory.MarkSaved` counts from its call, and a call during an undo or a redo counts the step that runs as the run
+leaves it, because the history cannot know how far the entry has come. A host that wrote the file before the entry
+changed the document reads `IsDirty` as `false` after the run, although the file holds the state before the undo. The
+documentation of `MarkSaved` tells the host to wait for the run. An overload takes a mark that the host reads from the
+history before it writes the file. A mark from before the run counts the step as it was then, and a mark from the time
+of the run leaves the history dirty, because the file can hold a part of the change.
+
+Done when a save whose mark was read before an undo leaves the history dirty once the undo ends and clean after its
+redo, a save whose mark was read during the undo leaves it dirty in both states, and the call without a mark behaves as
+before.
+
 ### COMMANDS-2 - Split the tool set of the agent bridge and the interim list of the quick pick controller
 **Value 30 · S · design · Nickelony.Toolkit.Commands.Mcp, Nickelony.Toolkit.QuickPick**
 
@@ -1100,6 +1114,19 @@ surface.
 
 Done when each class keeps its public surface and its tests, and each of the three internal types has a test of its
 own.
+
+### UNDO-13 - Keep a capture that begins during a run from restoring a half-done state
+**Value 30 · S · design · Nickelony.Toolkit.Undo**
+
+`UndoHistory.BeginCapture` is never refused, so one that begins while another flow undoes a step at its places reads the
+state that the running entry has reached by then. The undo of the captured step brings that state back, which the
+document never had at rest, and the history can report it as saved. `TryBeginCapture` is refused there, and the guide
+names it for a host with several flows. The history can note which run was in flight when a capture read its state, and
+add no step for it after that run moved its own, as it does for a capture over which something ended. A host without
+places then loses the step of every drag that begins during a run, so the work decides which loss is the smaller one.
+
+Done when a capture that began in the middle of an undo by another flow no longer restores the half-done state, and one
+that began during an undo that was refused commits its step as before.
 
 ### QUICKPICK-3 - Take the palette icon from the icon id of a command first
 **Value 25 · S · feature · Nickelony.Toolkit.QuickPick.Commands**
