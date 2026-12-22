@@ -140,6 +140,10 @@ Nickelony.Toolkit.Commands.CommandRunnerOptions.BeginUndoGroup.init -> void
 Nickelony.Toolkit.Commands.CommandUnavailableException
 Nickelony.Toolkit.Commands.CommandUnavailableException.CommandUnavailableException(string! reason) -> void
 Nickelony.Toolkit.Commands.CommandUnavailableException.CommandUnavailableException(string! reason, System.Exception? innerException) -> void
+Nickelony.Toolkit.Commands.CommandUndoRefusedException
+Nickelony.Toolkit.Commands.CommandUndoRefusedException.CommandUndoRefusedException(string! reason) -> void
+Nickelony.Toolkit.Commands.CommandUndoIncompleteException
+Nickelony.Toolkit.Commands.CommandUndoIncompleteException.CommandUndoIncompleteException(string! reason) -> void
 Nickelony.Toolkit.Commands.ICommandCatalog
 Nickelony.Toolkit.Commands.ICommandCatalog.Descriptors.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
 Nickelony.Toolkit.Commands.ICommandCatalog.TryGetDescriptor(string! id, out Nickelony.Toolkit.Commands.CommandDescriptor? descriptor) -> bool
@@ -194,3 +198,39 @@ static Nickelony.Toolkit.Commands.CommandDescriptor.Create<TArguments, TResult>(
 static Nickelony.Toolkit.Commands.CommandDescriptor.Create<TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, System.Text.Json.Serialization.Metadata.JsonTypeInfo<TResult>! resultInfo, System.Func<Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! handlerAsync) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 ~override Nickelony.Toolkit.Commands.CommandAvailabilityState.Equals(object obj) -> bool
 ~override Nickelony.Toolkit.Commands.CommandAvailabilityState.ToString() -> string
+Nickelony.Toolkit.Commands.CommandBatchRequest
+Nickelony.Toolkit.Commands.CommandBatchRequest.<Clone>$() -> Nickelony.Toolkit.Commands.CommandBatchRequest!
+Nickelony.Toolkit.Commands.CommandBatchRequest.CommandBatchRequest(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandRunRequest!>! runs) -> void
+Nickelony.Toolkit.Commands.CommandBatchRequest.Equals(Nickelony.Toolkit.Commands.CommandBatchRequest? other) -> bool
+Nickelony.Toolkit.Commands.CommandBatchRequest.Preview.get -> bool
+Nickelony.Toolkit.Commands.CommandBatchRequest.Preview.init -> void
+Nickelony.Toolkit.Commands.CommandBatchRequest.Runs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandRunRequest!>!
+Nickelony.Toolkit.Commands.CommandBatchRequest.Title.get -> string?
+Nickelony.Toolkit.Commands.CommandBatchRequest.Title.init -> void
+Nickelony.Toolkit.Commands.CommandBatchResult
+Nickelony.Toolkit.Commands.CommandBatchResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.Commands.CommandBatchResult.FailedRunIndex.get -> int?
+Nickelony.Toolkit.Commands.CommandBatchResult.Message.get -> string?
+Nickelony.Toolkit.Commands.CommandBatchResult.Outcome.get -> Nickelony.Toolkit.Commands.CommandRunOutcome
+Nickelony.Toolkit.Commands.CommandBatchResult.Revert.get -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome.Failed = 4 -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome.Incomplete = 3 -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome.None = 0 -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome.Refused = 2 -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchRevertOutcome.Reverted = 1 -> Nickelony.Toolkit.Commands.CommandBatchRevertOutcome
+Nickelony.Toolkit.Commands.CommandBatchResult.Runs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandRunResult!>!
+Nickelony.Toolkit.Commands.CommandRunCompletedEventArgs.Batch.get -> Nickelony.Toolkit.Commands.CommandBatchRequest?
+Nickelony.Toolkit.Commands.CommandRunCompletedEventArgs.Batch.init -> void
+Nickelony.Toolkit.Commands.CommandRunner.RunBatchAsync(Nickelony.Toolkit.Commands.CommandBatchRequest! request, System.IProgress<Nickelony.Toolkit.Commands.CommandProgress!>! progress, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.CommandBatchResult!>!
+Nickelony.Toolkit.Commands.CommandRunner.RunBatchAsync(Nickelony.Toolkit.Commands.CommandBatchRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.CommandBatchResult!>!
+Nickelony.Toolkit.Commands.CommandRunner.SupportsBatches.get -> bool
+Nickelony.Toolkit.Commands.CommandRunnerOptions.BeginBatchUndo.get -> System.Func<string!, Nickelony.Toolkit.Commands.ICommandUndoHandle?>?
+Nickelony.Toolkit.Commands.CommandRunnerOptions.BeginBatchUndo.init -> void
+Nickelony.Toolkit.Commands.ICommandUndoHandle
+Nickelony.Toolkit.Commands.ICommandUndoHandle.RevertAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+override Nickelony.Toolkit.Commands.CommandBatchRequest.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Commands.CommandBatchRequest.GetHashCode() -> int
+override Nickelony.Toolkit.Commands.CommandBatchRequest.ToString() -> string!
+static Nickelony.Toolkit.Commands.CommandBatchRequest.operator !=(Nickelony.Toolkit.Commands.CommandBatchRequest? left, Nickelony.Toolkit.Commands.CommandBatchRequest? right) -> bool
+static Nickelony.Toolkit.Commands.CommandBatchRequest.operator ==(Nickelony.Toolkit.Commands.CommandBatchRequest? left, Nickelony.Toolkit.Commands.CommandBatchRequest? right) -> bool

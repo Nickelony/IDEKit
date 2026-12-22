@@ -52,6 +52,27 @@ internal static class PcxTestHelpers
 		return [.. file, .. new[] { marker ? (byte)0x0C : (byte)0x0D }, .. Palette()];
 	}
 
+	/// <summary>The length of the header, which the scanlines follow.</summary>
+	internal const int HeaderLength = 128;
+
+	/// <summary>
+	/// Checks that the image of a cut file holds the rows of the whole file up to a row, and opaque black rows after it, and
+	/// gives the number of rows that it kept.
+	/// </summary>
+	internal static int CountKeptRows(RasterImage cut, RasterImage whole, string label)
+	{
+		int rowBytes = cut.Width * 4;
+		int kept = 0;
+
+		while (kept < cut.Height && cut.Pixels.Span.Slice(kept * rowBytes, rowBytes).SequenceEqual(whole.Pixels.Span.Slice(kept * rowBytes, rowBytes)))
+			kept++;
+
+		for (int i = kept * rowBytes; i < cut.Pixels.Length; i += 4)
+			Assert.AreSequenceEqual(new byte[] { 0, 0, 0, 255 }, cut.Pixels.Slice(i, 4).ToArray(), $"{label}: pixel {i / 4}");
+
+		return kept;
+	}
+
 	/// <summary>Builds a 24-bit file whose pixel at a column and row is the red, green and blue that the function gives.</summary>
 	internal static byte[] BuildPlanar(int width, int height, Func<int, int, byte[]> color, int bytesPerLine = -1)
 	{

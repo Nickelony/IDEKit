@@ -732,19 +732,96 @@ public sealed class BmpDecodeTests
 	[DataRow(new byte[] { 0, 2, 1 }, DisplayName = "a jump cut after its first offset")]
 	[DataRow(new byte[] { 0, 4, 0, 1 }, DisplayName = "an absolute run cut inside its pixels")]
 	[DataRow(new byte[] { 2, 1, 0 }, DisplayName = "an escape cut after its marker")]
-	public void Decode_ARunLengthBitmapCutInsideACommand_ThrowsInvalidData(byte[] rows)
+	public void Decode_ARunLengthBitmapCutInsideACommand_IsIncompleteWithThePixelsBeforeIt(byte[] rows)
 	{
-		byte[] file = BmpTestHelpers.BuildFile(width: 4, height: 1, depth: 8, palette: [0, 1, 2, 3, 4], compression: 1, rawRows: rows);
+		byte[] file = BmpTestHelpers.BuildFile(width: 4, height: 1, depth: 8, palette: [0x101010, 0x202020, 0x303030], compression: 1, rawRows: rows);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file).GetImage());
+		RasterImage image = BmpCodec.Instance.DecodeIncomplete(file);
+
+		// The rows code the colors 0 and 1 before each cut: a run of two of color 1, or an absolute run that keeps 0 and 1.
+		byte[][] expected = rows switch
+		{
+			[0, 4, ..] => [BmpTestHelpers.Rgba(0x101010), BmpTestHelpers.Rgba(0x202020), [0, 0, 0, 0], [0, 0, 0, 0]],
+			[2, 1, ..] => [BmpTestHelpers.Rgba(0x202020), BmpTestHelpers.Rgba(0x202020), [0, 0, 0, 0], [0, 0, 0, 0]],
+			_ => [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]],
+		};
+
+		for (int x = 0; x < 4; x++)
+			Assert.AreSequenceEqual(expected[x], BmpTestHelpers.Pixel(image, x, 0), $"at {x}");
+
+		Assert.AreEqual("The coded rows of the bitmap are truncated.", BmpCodec.Decode(file).Message);
 	}
 
 	[TestMethod]
-	public void Decode_AFileWhosePixelRowsAreCutShort_ThrowsInvalidData()
+	public void Decode_AFileCutInsideThePaddingOfItsLastRow_IsIncompleteWithEveryPixel()
 	{
 		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 24);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file.AsSpan(0, file.Length - 1)).GetImage());
+		RasterImage image = BmpCodec.Instance.DecodeIncomplete(file[..^1]);
+
+		Assert.AreSequenceEqual(BmpCodec.Decode(file).GetImage().Pixels.ToArray(), image.Pixels.ToArray());
+		Assert.AreEqual("The pixel rows of the bitmap are truncated.", BmpCodec.Decode(file[..^1]).Message);
+	}
+
+	[TestMethod]
+	public void Decode_AnOpaqueFileCutByTwoRows_KeepsItsBottomRowsAndLeavesTheRestOpaqueBlack()
+	{
+		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 24);
+
+		// A row of 24 bits and five pixels takes 16 bytes with its padding.
+		RasterImage image = BmpCodec.Instance.DecodeIncomplete(file[..^(2 * 16)]);
+
+		for (int y = 0; y < Height; y++)
+		{
+			for (int x = 0; x < Width; x++)
+				Assert.AreSequenceEqual(y >= 2 ? BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)) : [0, 0, 0, 255], BmpTestHelpers.Pixel(image, x, y), $"at {x},{y}");
+		}
+	}
+
+	[TestMethod]
+	public void Decode_AFileWithAnAlphaMaskCutInsideARow_KeepsTheWholePixelsAndLeavesTheRestTransparent()
+	{
+		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 32, (x, y) => 0x80000000u | BmpTestHelpers.ColorOf(x, y), masks: [0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000], headerLength: 108);
+
+		// Three rows are cut, and two bytes of the third pixel of the bottom row are left.
+		RasterImage image = BmpCodec.Instance.DecodeIncomplete(file[..^((3 * Width * 4) + 10)]);
+
+		for (int y = 0; y < Height; y++)
+		{
+			for (int x = 0; x < Width; x++)
+			{
+				byte[] expected = y == Height - 1 && x < 2 ? BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y), 0x80) : [0, 0, 0, 0];
+
+				Assert.AreSequenceEqual(expected, BmpTestHelpers.Pixel(image, x, y), $"at {x},{y}");
+			}
+		}
+	}
+
+	[TestMethod]
+	public void DecodeDib_ABitmapCutAmongItsRows_IsIncompleteAndConsumesTheWholeData()
+	{
+		byte[] dib = BmpTestHelpers.BuildDib(Width, Height, depth: 24);
+
+		ImageDecodeResult result = BmpCodec.DecodeDib(dib.AsSpan(0, dib.Length - 20), ImageDecodeOptions.Default, out int bytesConsumed);
+
+		Assert.AreEqual(ImageDecodeOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual(dib.Length - 20, bytesConsumed);
+	}
+
+	[TestMethod]
+	public void Decode_ACutFileWhoseHeaderClaimsAHugeImage_ThrowsBeforeAnythingIsAllocated()
+	{
+		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 24);
+
+		BinaryPrimitives.WriteInt32LittleEndian(file.AsSpan(18), 4096);
+		BinaryPrimitives.WriteInt32LittleEndian(file.AsSpan(22), 4096);
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		InvalidDataException thrown = Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file, new ImageDecodeOptions { MaxPixels = int.MaxValue }));
+
+		Assert.IsLessThan(1L << 20, GC.GetAllocatedBytesForCurrentThread() - before);
+		Assert.AreEqual("The pixel rows of the bitmap are truncated.", thrown.Message);
 	}
 
 	[TestMethod]

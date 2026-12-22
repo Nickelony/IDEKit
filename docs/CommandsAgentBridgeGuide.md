@@ -62,7 +62,8 @@ no agent can connect, so a host disposes it and starts another. The handler runs
 
 ### One action at a time
 
-The bridge runs one command that changes state at a time across all sessions, so one run stays one undo step. A second
+The bridge runs one command that changes state at a time across all sessions, so one run stays one undo step, and a
+`run_batch` holds that turn for all of its commands. A second
 `Action` waits for the first, reporting that it waits at each interval to a client that sent a progress token, and a
 call canceled while it waits answers `Canceled`. A `Query` never waits, so an agent reads while an action works. The
 runner holds no queue, so a key press or a menu click during an agent's action still overlaps it.
@@ -109,8 +110,8 @@ var options = new CommandMcpServerOptions
 
 The policy is fixed, so an agent can expect it:
 
-- **Only `run_command` and `query_command` ask.** `list_commands` and `describe_command` change nothing and
-  never ask. An allowance covers a command whichever of the two tools runs it.
+- **Only `run_command`, `query_command` and `run_batch` ask.** `list_commands` and `describe_command` change nothing
+  and never ask. An allowance covers a command whichever of the tools runs it.
 - **Refused calls never ask.** The bridge refuses a command that the rule rejects, an interactive command, a
   preset, and an `Action` sent to `query_command` before any question, so the user never sees them.
 - **A command is asked once for each session.** An `AllowForSession` holds until the agent disconnects, covers
@@ -120,6 +121,10 @@ The policy is fixed, so an agent can expect it:
 - **A script asks for each command, not once for the script.** Each command call of a `run_script` script goes through
   the same question as a direct call, because its question grants the run that follows it: a command that the session
   allowed already runs at once, and any other asks when the script reaches it.
+- **A batch asks for each command before any runs.** `run_batch` puts the question of `run_command` for each command
+  of the batch, once for each command with the same arguments, and `CommandMcpApprovalRequest.Batch` holds the whole
+  batch, so the dialog shows every command and says when `Preview` means it is taken back. A refusal of any command
+  runs none, and a command that the session allowed already raises no question.
 - **Concurrent calls share a question.** A call for a command that is already being asked waits for that
   answer, and the callback runs once.
 - **A question shows the arguments of its first call.** The arguments the callback sees are those of the call
@@ -152,6 +157,16 @@ returns, so the user never sees two questions over each other.
 
 The callback shows `ClientName` as the claim of the client, never as proof of who asks: the client chooses it,
 and the bridge only cuts it to one short line.
+
+A dialog for a command of a batch names the batch, so the user does not approve a step without its context:
+
+```csharp
+string title = request.Command.Title ?? request.Command.Id;
+
+string question = request.Batch is { } batch
+    ? $"{title}, one of {batch.Runs.Count} commands of {(batch.Preview ? "a preview that is taken back" : "one change")}"
+    : title;
+```
 
 ### Connecting an agent
 

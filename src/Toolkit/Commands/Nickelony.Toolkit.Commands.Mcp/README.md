@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The bridge serves a [`Nickelony.Toolkit.Commands`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands/README.md) catalog through the tools `list_commands`, `describe_command`, `run_command` and the read-only `query_command`, so an agent's context holds one definition for each tool and none for a command, however many commands the application has. It listens on a named pipe that the current user can open (the [threat model](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md#threat-model) lists who can connect), opens no TCP port, reaches only the commands a rule of the host exposes, and refuses interactive commands and presets.
+The bridge serves a [`Nickelony.Toolkit.Commands`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Commands/Nickelony.Toolkit.Commands/README.md) catalog through the tools `list_commands`, `describe_command`, `run_command`, the read-only `query_command` and, for a runner that runs batches, `run_batch`, which runs several commands as one undo step or previews them, so an agent's context holds one definition for each tool and none for a command, however many commands the application has. It listens on a named pipe that the current user can open (the [threat model](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsAgentBridgeGuide.md#threat-model) lists who can connect), opens no TCP port, reaches only the commands a rule of the host exposes, and refuses interactive commands and presets.
 
 ## Getting started
 
@@ -74,6 +74,8 @@ foreach (CommandMcpAgentSnippet snippet in CommandMcpAgentSnippetFactory.Create(
   `ApproveAsync` nor `ApproveEveryRun`, `CommandMcpServerOptions.Default` included, so a host that has no user to ask says so with `ApproveEveryRun = true`.
 - **An agent runs through the runner.** The dispatcher, the undo step and `CommandRunCompleted` apply to its runs.
 - **A command that changes state runs alone.** The bridge runs one action at a time across all sessions, and a query runs beside it.
+- **A batch is one undo step.** `run_batch` is listed when the runner `SupportsBatches` (`BeginBatchUndo` and `BeginUndoGroup` set). Every command of the batch is
+  found, allowed by the rule and approved before the first runs, and a batch that fails or previews keeps nothing.
 - **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`. A run whose
   attachment or text passes `MaxAttachmentBytes` or `MaxTextBytes` answers `TooLarge`.
 - **One name serves one running instance.** `Start` throws an `IOException` for a name that another process serves, or whose pipe belongs to another user.

@@ -91,6 +91,64 @@ public sealed class UndoHistory
 		}
 	}
 
+	/// <summary>
+	/// The author of the entry that an undo would revert, or <see langword="null"/> when that entry has none or none
+	/// waits.
+	/// </summary>
+	/// <remarks>
+	/// <see cref="IUndoEntry.Author"/> says where the author of a step comes from, and <see cref="CanUndo"/> tells
+	/// an entry with no author from an empty list.
+	/// </remarks>
+	public string? NextUndoAuthor
+	{
+		get
+		{
+			lock (Gate)
+				return _undo.Count > 0 ? _undo[^1].Author : null;
+		}
+	}
+
+	/// <summary>
+	/// The author of the entry that a redo would do again, or <see langword="null"/> when that entry has none or none
+	/// waits.
+	/// </summary>
+	public string? NextRedoAuthor
+	{
+		get
+		{
+			lock (Gate)
+				return _redo.Count > 0 ? _redo[^1].Author : null;
+		}
+	}
+
+	/// <summary>
+	/// The authors of the undo list, newest first, with <see langword="null"/> for an entry that has none.
+	/// </summary>
+	/// <remarks>
+	/// The list is read under its own lock, so it lines up with <see cref="UndoDescriptions"/> only while nothing
+	/// records between the two reads.
+	/// </remarks>
+	public IReadOnlyList<string?> UndoAuthors
+	{
+		get
+		{
+			lock (Gate)
+				return [.. _undo.AsEnumerable().Reverse().Select(node => node.Author)];
+		}
+	}
+
+	/// <summary>
+	/// The authors of the redo list, newest first, with <see langword="null"/> for an entry that has none.
+	/// </summary>
+	public IReadOnlyList<string?> RedoAuthors
+	{
+		get
+		{
+			lock (Gate)
+				return [.. _redo.AsEnumerable().Reverse().Select(node => node.Author)];
+		}
+	}
+
 	/// <summary>Whether the undo list holds an entry.</summary>
 	public bool CanUndo
 	{
@@ -117,9 +175,10 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// An undo back to the saved entry reports
 	/// no unsaved changes, and a redo past it reports some. A barrier loses the point, and so does a change that leaves
-	/// the saved state without a path: a record that clears the redo list that holds it, and an eviction of the entry
-	/// that follows it. This stays <see langword="true"/> until the next <see cref="MarkSaved"/>. A document history
-	/// follows the store, whose content comparison stays the authority for a document.
+	/// the saved state without a path: a record that clears the redo list that holds it, an eviction of the entry
+	/// that follows it, and the commit of a group that held entries of the history at the save, as
+	/// <see cref="UndoGroup"/> describes. This stays <see langword="true"/> until the next <see cref="MarkSaved"/>. A
+	/// document history follows the store, whose content comparison stays the authority for a document.
 	/// </remarks>
 	public bool IsDirty
 	{
@@ -284,6 +343,7 @@ public sealed class UndoHistory
 			{
 				_saved = CurrentRevision;
 				CanMerge = false;
+				Tracker.NoteSaveLocked(this);
 				changes.MarkChanged(this);
 			}
 		);
@@ -379,7 +439,7 @@ public sealed class UndoHistory
 	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> UndoAsync(CancellationToken cancellationToken = default) =>
-		Tracker.RunAsync(history: this, redo: false, hereOnly: false, cancellationToken);
+		Tracker.RunAsync(history: this, redo: false, hereOnly: false, author: null, cancellationToken);
 
 	/// <summary>Does the newest undone entry again.</summary>
 	/// <param name="cancellationToken">A token that can cancel the redo.</param>
@@ -394,7 +454,56 @@ public sealed class UndoHistory
 	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default) =>
-		Tracker.RunAsync(history: this, redo: true, hereOnly: false, cancellationToken);
+		Tracker.RunAsync(history: this, redo: true, hereOnly: false, author: null, cancellationToken);
+
+	/// <summary>
+	/// Reverts the newest entry, as <see cref="UndoAsync"/> does, only when one author made it, so a host can let an
+	/// actor undo its own steps and never a step of another.
+	/// </summary>
+	/// <param name="author">
+	/// The author that the newest entry must have, as <see cref="IUndoEntry.Author"/> describes, compared as an ordinal
+	/// string.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the undo.</param>
+	/// <returns>
+	/// What the call did: <see cref="UndoOutcome.NotByAuthor"/> when the newest entry has another author or none,
+	/// otherwise what <see cref="UndoAsync"/> returns. It never throws for a token that was canceled.
+	/// </returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="author"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// The author is checked under the lock that every record takes, and the run then holds the history, so a step
+	/// that another flow records at the same time either lands first and is refused, or waits until the undo ended.
+	/// A host undoes the steps of one actor by calling it until the outcome is no longer
+	/// <see cref="UndoOutcome.Applied"/>.
+	/// </remarks>
+	public ValueTask<UndoResult> UndoIfAuthorAsync(string author, CancellationToken cancellationToken = default)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(author);
+		return Tracker.RunAsync(history: this, redo: false, hereOnly: false, author, cancellationToken);
+	}
+
+	/// <summary>
+	/// Does the newest undone entry again, as <see cref="RedoAsync"/> does, only when one author made it.
+	/// </summary>
+	/// <param name="author">
+	/// The author that the newest redo entry must have, as <see cref="IUndoEntry.Author"/> describes, compared as an
+	/// ordinal string.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the redo.</param>
+	/// <returns>
+	/// What the call did: <see cref="UndoOutcome.NotByAuthor"/> when the newest redo entry has another author or none,
+	/// otherwise what <see cref="RedoAsync"/> returns. It never throws for a token that was canceled.
+	/// </returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="author"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
+	public ValueTask<UndoResult> RedoIfAuthorAsync(string author, CancellationToken cancellationToken = default)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(author);
+		return Tracker.RunAsync(history: this, redo: true, hereOnly: false, author, cancellationToken);
+	}
 
 	/// <summary>
 	/// Undoes the part of the newest entry that belongs to this history and leaves the rest to the other histories.
@@ -414,7 +523,7 @@ public sealed class UndoHistory
 	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default) =>
-		Tracker.RunAsync(history: this, redo: false, hereOnly: true, cancellationToken);
+		Tracker.RunAsync(history: this, redo: false, hereOnly: true, author: null, cancellationToken);
 
 	/// <summary>
 	/// Drops the newest entry from every history it spans without running it, and records a described barrier
@@ -435,6 +544,40 @@ public sealed class UndoHistory
 		UndoHistory[] affected = Tracker.HistoriesOfNewest(this);
 
 		Tracker.Submit(affected, changes => DiscardNewestLocked(description, changes));
+	}
+
+	/// <summary>
+	/// Counts the newest entries of the undo list, in a row, that one author made, so a host can undo the steps of one
+	/// actor and no step of another.
+	/// </summary>
+	/// <param name="author">
+	/// The author to count, as <see cref="IUndoEntry.Author"/> describes, compared as an ordinal string.
+	/// </param>
+	/// <returns>
+	/// The number of entries from the newest down to the first one of another author or of none; <c>0</c> when
+	/// the newest entry is not by <paramref name="author"/> or the list is empty.
+	/// </returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="author"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// The count is read at one moment, and a record from another flow can land between the count and an undo, so a
+	/// host that must never undo a step of another author undoes with <see cref="UndoIfAuthorAsync"/>, which checks
+	/// each step as it runs.
+	/// </remarks>
+	public int CountNewestUndoStepsBy(string author)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(author);
+
+		lock (Gate)
+		{
+			int count = 0;
+
+			for (int index = _undo.Count - 1; index >= 0 && string.Equals(_undo[index].Author, author, StringComparison.Ordinal); index--)
+				count++;
+
+			return count;
+		}
 	}
 
 	internal UndoNode? NewestLocked(bool redo)
@@ -490,6 +633,13 @@ public sealed class UndoHistory
 		changes.MarkChanged(this);
 	}
 
+	/// <summary>Forgets the saved point, because the file holds a state that no revision names.</summary>
+	internal void ForgetSavedLocked(UndoChangeSet changes)
+	{
+		_saved = null;
+		changes.MarkChanged(this);
+	}
+
 	internal void ClearRedoLocked(UndoChangeSet changes)
 	{
 		foreach (UndoNode node in _redo.ToArray())
@@ -518,7 +668,7 @@ public sealed class UndoHistory
 
 	internal void BarrierLocked(string description, UndoChangeSet changes)
 	{
-		EmptyLocked(changes);
+		EmptyLocked(changes, $"a history ended at {description}");
 
 		_barrierDescription = description;
 
@@ -528,7 +678,7 @@ public sealed class UndoHistory
 
 	internal void ClearLocked(UndoChangeSet changes)
 	{
-		EmptyLocked(changes);
+		EmptyLocked(changes, "a history was cleared");
 		_barrierDescription = null;
 	}
 
@@ -560,12 +710,12 @@ public sealed class UndoHistory
 		changes.MarkChanged(this);
 	}
 
-	private void EmptyLocked(UndoChangeSet changes)
+	private void EmptyLocked(UndoChangeSet changes, string cause)
 	{
 		foreach (UndoNode node in _undo.Concat(_redo).ToArray())
 			node.RemoveEverywhereLocked(changes);
 
-		Tracker.DropGroupChildrenLocked(this, changes);
+		Tracker.DropGroupChildrenLocked(this, cause, changes);
 
 		CanMerge = false;
 		changes.MarkChanged(this);

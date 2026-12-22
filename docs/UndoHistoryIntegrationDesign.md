@@ -158,6 +158,7 @@ public sealed class UndoTracker
     public IUndoEntry? RunningEntry { get; }
 
     public UndoGroup BeginGroup(string description);
+    public UndoGroup BeginGroup(string description, string author);
     public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories);
     public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup group);
 }
@@ -165,6 +166,7 @@ public sealed class UndoTracker
 public sealed class UndoGroup : IDisposable
 {
     public string Description { get; }
+    public string? Author { get; }
     public bool IsClosed { get; }
 }
 
@@ -175,6 +177,11 @@ public sealed class UndoHistory
     public string? NextRedoDescription { get; }
     public IReadOnlyList<string> UndoDescriptions { get; }
     public IReadOnlyList<string> RedoDescriptions { get; }
+    public string? NextUndoAuthor { get; }
+    public string? NextRedoAuthor { get; }
+    public IReadOnlyList<string?> UndoAuthors { get; }
+    public IReadOnlyList<string?> RedoAuthors { get; }
+    public int CountNewestUndoStepsBy(string author);
     public bool CanUndo { get; }
     public bool CanRedo { get; }
     public bool IsDirty { get; }
@@ -192,6 +199,8 @@ public sealed class UndoHistory
     public ValueTask<UndoResult> UndoAsync(CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default);
+    public ValueTask<UndoResult> UndoIfAuthorAsync(string author, CancellationToken cancellationToken = default);
+    public ValueTask<UndoResult> RedoIfAuthorAsync(string author, CancellationToken cancellationToken = default);
     public void DiscardNewest(string description);
     public bool TryAmendNewest(IUndoEntry entry, UndoGroup? group = null);
 }
@@ -199,6 +208,7 @@ public sealed class UndoHistory
 public interface IUndoEntry
 {
     string Description { get; }
+    string? Author => null;
     IUiDispatcher? Dispatcher => null;
     bool CanRedo => true;
     long EstimatedBytes => 0;
@@ -235,6 +245,7 @@ public static class UndoEntryFactory
 public sealed record UndoCaptureRequest<TState>
 {
     public required string Description { get; init; }
+    public string? Author { get; init; }
     public required Func<TState> CaptureState { get; init; }
     public required Action<TState> ApplyState { get; init; }
     public Func<TState, UndoReadiness>? CheckState { get; init; }
@@ -259,10 +270,11 @@ public sealed record UndoHistoryOptions
     public static UndoHistoryOptions Default { get; } = new();
 }
 
-public enum UndoOutcome { Unknown = 0, Applied = 1, NothingToApply = 2, Refused = 3, Failed = 4, Canceled = 5 }
+public enum UndoOutcome { Unknown = 0, Applied = 1, NothingToApply = 2, Refused = 3, Failed = 4, Canceled = 5, NotByAuthor = 6 }
 
 public sealed record UndoResult(UndoOutcome Outcome, string? Description, string? Message)
 {
+    public string? Author { get; init; }
     public UndoHistory? BlockingHistory { get; init; }
     public string? BlockingDescription { get; init; }
     public int BlockingEntryCount { get; init; }

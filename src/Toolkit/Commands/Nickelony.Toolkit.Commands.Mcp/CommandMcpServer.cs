@@ -61,9 +61,11 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 		_options = options;
 
+		string tools = runner.SupportsBatches ? $"{CommandMcpToolSet.Instructions}\n\n{CommandMcpToolSet.BatchInstructions}" : CommandMcpToolSet.Instructions;
+
 		string policy = options.ApproveAsync is null
-			? CommandMcpToolSet.Instructions
-			: $"{CommandMcpToolSet.Instructions}\n\n{CommandMcpToolSet.ApprovalInstructions(options.ApprovalTimeout, options.RefusalCooldown)}";
+			? tools
+			: $"{tools}\n\n{CommandMcpToolSet.ApprovalInstructions(options.ApprovalTimeout, options.RefusalCooldown)}";
 
 		_instructions = string.IsNullOrWhiteSpace(options.Instructions) ? policy : $"{policy}\n\n{options.Instructions}";
 	}

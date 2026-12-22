@@ -1,7 +1,7 @@
 # Agent tools
 
-This page owns the tools that an agent sees, how a command describes itself to an agent, the progress of a
-call, the editor commands, the way a host adds a tool, and the Lua script tool. The [commands
+This page owns the tools that an agent sees, how a command describes itself to an agent, the batch tool, the progress
+of a call, the editor commands, the way a host adds a tool, and the Lua script tool. The [commands
 guide](CommandsGuide.md) owns the rules of a command.
 
 ## What an agent sees
@@ -12,6 +12,7 @@ guide](CommandsGuide.md) owns the rules of a command.
 | `describe_command` | Returns the kind, the title, the category, the whole description, the JSON Schema of the arguments and, for a command that answers with data, the JSON Schema of the answer under `result`. `id` reads one command. `ids` reads up to 50 and answers a JSON array in the order asked, where an id that is unknown or refused has `error` and `message` members in place of the description. |
 | `run_command` | Runs the command `id` with the JSON object `arguments` and returns the answer as JSON text. |
 | `query_command` | Runs the command `id` the same way, but only when its kind is `Query`. The tool is annotated read-only, so a client can allow it without allowing `run_command`. An `Action` answers `Refused` and names `run_command`. |
+| `run_batch` | Runs the commands of `commands`, each an `id` with optional `arguments`, in order as one undo step, and keeps none of them when one does not complete. `preview` runs them, answers and takes them back. Listed only when the runner [runs batches](CommandsGuide.md#batches-and-previews). |
 
 An MCP client lists the tools at run time, so a later release can add a tool, as the
 [growth routes](ArchitectureEvolutionGuide.md#growth-routes) say.
@@ -84,9 +85,59 @@ carry one.
 An agent chooses by what it reads and obeys it, so the description of a command whose misuse does harm says so. The
 sample's `edit.replaceText` calls itself the safe way to edit, and `edit.replaceRange` points at it.
 
+## Run a batch
+
+`run_batch` serves an edit that takes several commands, such as a room that is added, named and lit. The runner keeps
+it as one undo step, so the user takes it back at once, and an edit that fails halfway leaves nothing behind. The bridge
+lists the tool, and adds a paragraph about it to the instructions of the server, only when the runner
+`SupportsBatches`, which needs `CommandRunnerOptions.BeginBatchUndo` and `BeginUndoGroup`.
+
+```json
+{ "title": "Add the lit room", "commands": [
+  { "id": "rooms.add", "arguments": { "name": "Hall" } },
+  { "id": "rooms.light", "arguments": { "room": "Hall", "intensity": 0.8 } },
+  { "id": "rooms.list" } ] }
+```
+
+- **Every command is found first.** An id that is unknown or that the rule rejects answers `NotFound`, and an
+  interactive command or a preset answers `Refused`, with the position of the command (`Command 2 of 3: ...`) and
+  `No command ran.`, before any question to the user.
+- **Every command is approved next.** The bridge asks [the user](CommandsAgentBridgeGuide.md#ask-the-user-first)
+  about each command that `run_command` would ask about, once for each command with the same arguments, before the
+  first runs, and a refusal of any of them runs none.
+- **Every command binds before the first runs.** Arguments that do not bind answer `InvalidArguments` with the position
+  of the command and `no command ran`, as `run_command` answers them after its question, and an argument that the
+  command lacks is named with the arguments it takes.
+- **A batch runs alone.** It takes the turn of the actions once, so no other action runs between its commands, and a
+  query in it reads the state the commands before it left.
+- **A completed batch answers one JSON object.** `kept` says whether the changes stay, `preview` echoes the flag, and
+  `runs` holds an entry for each command in order, with its `id` and, for a command that answers data, `answer`. The
+  attachments of a run stay out, and the whole text counts against `MaxTextBytes`. A kept batch whose answers pass the
+  bound leaves the answers out and adds a `note` that says so, because its changes stay and a second call would make
+  them twice. A preview over the bound answers `TooLarge`, since it kept nothing.
+- **A batch that does not complete is an error.** The error starts with the outcome of the command that ended it and
+  names that command, and the commands before it were taken back:
+
+  ```text
+  Unavailable: Command 2 of 3, 'rooms.light', ended as Unavailable: The room 'Hall' has no light slot. The batch took back the commands before it, so nothing changed.
+  ```
+
+  When the undo history refused to take them back, such as when the user changed the document while the batch ran, the
+  error starts with `Failed` and says that nothing was taken back, that the document still holds the changes, and that
+  the batch must not run again. When a failed undo of another flow or a clear of the history dropped some or all of
+  them, the error starts with `Failed` and says that the batch was not fully taken back, that the document still holds
+  some or all of its changes, and that the batch must not run again. When taking them back failed, the error says that
+  the changes may remain.
+- **A preview keeps nothing that the undo history holds.** It runs the commands and takes them back, so an agent sees
+  what an edit returns before it makes the edit. A command with an effect outside the history, such as a saved file,
+  keeps that effect, so such a command does not belong in a preview.
+- **`title`** names the undo step, which the user reads in the undo menu. Without one, or with a blank one, the step
+  takes the title of its action, or of the first action and a count of the other actions.
+- **A batch is bounded.** It holds from 1 to 100 commands, and a title is cut at 100 characters.
+
 ## Progress of a call
 
-A client that sends a progress token with a `run_command` or `query_command` call receives MCP progress notifications
+A client that sends a progress token with a `run_command`, `query_command` or `run_batch` call receives MCP progress notifications
 before the answer, so it knows that the command works and a client that gives up on silence keeps waiting:
 
 - **The reports of the handler.** Each `CommandContext.Report` goes out as a notification with its message,
@@ -240,6 +291,8 @@ with only the keys 1 to n is a JSON array, any other table is an object, and an 
 - **Each call is a run.** It raises `CommandRunner.CommandRunCompleted`, asks the approval of the user, and waits for its turn among
   the actions, so a script cannot do what `run_command` could not. The time that a script waits for the user is not
   part of its `Timeout`.
+- **Each call is its own undo step.** A script that fails halfway keeps the commands before the failure, so an edit
+  that must be all or nothing goes through [`run_batch`](#run-a-batch).
 - **The interpreter is sandboxed.** It opens the basic, string, table, math, and bit libraries, and it removes
   `print`, `dofile`, `loadfile`, `require`, and `collectgarbage`.
 - **A script is bounded.** `LuaScriptToolOptions` caps what a script costs, and the tool answers with the bound that

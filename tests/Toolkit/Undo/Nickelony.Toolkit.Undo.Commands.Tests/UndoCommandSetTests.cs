@@ -228,6 +228,77 @@ public sealed class UndoCommandSetTests
 	}
 
 	[TestMethod]
+	public async Task ACommandRunUnderAnAuthor_RecordsAStepOfThatAuthor_AndTheUndoAnswerNamesIt()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		CommandDescriptor mute = CommandDescriptor
+			.CreateWithoutResult(
+				"audio.mute",
+				CommandKind.Action,
+
+				(_, _) =>
+				{
+					history.Record(Entry("volume", log));
+					return Task.CompletedTask;
+				}
+			)
+			.WithTitle("Mute");
+
+		using var undoCommands = new UndoCommandSet(tracker);
+
+		var runner = new CommandRunner(
+			new CommandCatalog([mute, .. undoCommands.Commands]),
+			new CommandRunnerOptions { BeginUndoGroup = descriptor => undoCommands.BeginGroup(descriptor, "assistant") }
+		);
+
+		undoCommands.Attach(runner);
+		tracker.ActiveHistory = history;
+
+		CommandRunResult ran = await runner.RunAsync(new CommandRunRequest("audio.mute"), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
+		Assert.AreEqual("assistant", history.NextUndoAuthor);
+
+		CommandRunResult undone = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+		UndoCommandResult? answer = undone.Value?.Deserialize<UndoCommandResult>(s_json);
+
+		Assert.AreEqual(UndoOutcome.Applied, answer?.Outcome);
+		Assert.AreEqual("Mute", answer?.Description);
+		Assert.AreEqual("assistant", answer?.Author);
+		Assert.IsNull(undoCommands.BeginGroup(undoCommands.Commands[0], "assistant"));
+	}
+
+	[TestMethod]
+	public async Task AnUndoThatTheOptionsLimitToOneAuthor_AnswersNotByAuthorForTheStepOfAnother()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		using (tracker.BeginGroup("Paint", "user"))
+			history.Record(Entry("paint", log));
+
+		using var undoCommands = new UndoCommandSet(
+			tracker,
+			new UndoCommandOptions { UndoAsync = (target, cancellationToken) => target.UndoIfAuthorAsync("assistant", cancellationToken) }
+		);
+
+		CommandRunner runner = CreateRunner(undoCommands);
+		tracker.ActiveHistory = history;
+
+		CommandRunResult undone = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+		UndoCommandResult? answer = undone.Value?.Deserialize<UndoCommandResult>(s_json);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, undone.Outcome, undone.Message);
+		Assert.AreEqual(UndoOutcome.NotByAuthor, answer?.Outcome);
+		Assert.AreEqual("user", answer?.Author);
+		Assert.IsEmpty(log);
+	}
+
+	[TestMethod]
 	public void TheGroupOfACommand_IsNamedByItsTitleWithoutATrailingEllipsis()
 	{
 		UndoTracker tracker = new();

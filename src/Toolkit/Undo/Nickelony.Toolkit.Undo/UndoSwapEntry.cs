@@ -9,6 +9,8 @@ internal sealed class UndoSwapEntry<TState>(UndoCaptureRequest<TState> request, 
 
 	public string Description => request.Description;
 
+	public string? Author => request.Author;
+
 	public IUiDispatcher? Dispatcher => request.Dispatcher;
 
 	public long EstimatedBytes => request.EstimateBytes?.Invoke(_held) ?? 0;

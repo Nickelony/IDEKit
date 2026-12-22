@@ -21,6 +21,10 @@ namespace Nickelony.Toolkit.Imaging.Tga;
 /// A packet of a run-length coded image may run across the end of a row, as the first version of the format allows, and a
 /// packet that reaches past the last pixel is cut at it.
 /// </para>
+/// <para>
+/// Pixel data that ends early gives an incomplete image of the whole pixels it holds, including those of a cut raw packet,
+/// and leaves the rest black.
+/// </para>
 /// </remarks>
 internal static class TgaDecoder
 {
@@ -92,28 +96,46 @@ internal static class TgaDecoder
 		ReadOnlySpan<byte> coded = data[(int)position..];
 		int pixelCount = header.Width * header.Height;
 
+		if (header.IsRunLength && pixelCount > HarmlessPixels && pixelCount > (long)coded.Length * MaxRunPixelsPerByte)
+			throw new InvalidDataException("The TGA file holds less data than its size needs.");
+
 		byte[] stored;
+		int decoded;
+		string? cut = null;
 
 		if (header.IsRunLength)
 		{
-			if (pixelCount > HarmlessPixels && pixelCount > (long)coded.Length * MaxRunPixelsPerByte)
-				throw new InvalidDataException("The TGA file holds less data than its size needs.");
-
 			stored = new byte[pixelCount * 4];
-			DecodeRunLength(header, coded, colors, stored);
+			decoded = DecodeRunLength(header, coded, colors, stored, out cut);
 		}
 		else
 		{
+			decoded = pixelCount;
+
 			if ((long)pixelCount * header.BytesPerPixel > coded.Length)
-				throw new InvalidDataException("The pixels of the TGA file are truncated.");
+			{
+				cut = "The pixels of the TGA file are truncated.";
+				decoded = coded.Length / header.BytesPerPixel;
+
+				// The pixels are allocated whatever data follows, so a cut raw image takes the bound of a run-length one.
+				if (pixelCount > HarmlessPixels && pixelCount > (long)coded.Length * MaxRunPixelsPerByte)
+					throw new InvalidDataException(cut);
+			}
 
 			stored = new byte[pixelCount * 4];
-			ConvertPixels(header, coded, pixelCount, colors, stored);
+			ConvertPixels(header, coded, decoded, colors, stored);
 		}
+
+		// A missing pixel stays transparent black where the pixels carry alpha. A guessed alpha counts as alpha here, and
+		// ApplyAttributes makes every pixel opaque when no decoded pixel has any.
+		if (header.AlphaBits == 0)
+			MakeOpaque(stored.AsSpan(decoded * 4));
 
 		ApplyAttributes(attributes, stored);
 
-		return ImageDecodeResult.FromImage(new RasterImage(header.Width, header.Height, Orient(header, stored)));
+		var image = new RasterImage(header.Width, header.Height, Orient(header, stored));
+
+		return cut is null ? ImageDecodeResult.FromImage(image) : ImageDecodeResult.FromIncompleteImage(image, cut);
 	}
 
 	/// <summary>How the alpha of the pixels is to be read.</summary>
@@ -304,8 +326,11 @@ internal static class TgaDecoder
 			rgba[i] = 255;
 	}
 
-	/// <summary>Decodes the packets of a run-length coded image into RGBA pixels in the order of the file.</summary>
-	private static void DecodeRunLength(TgaHeader header, ReadOnlySpan<byte> coded, byte[] colors, byte[] target)
+	/// <summary>
+	/// Decodes the packets of a run-length coded image into RGBA pixels in the order of the file, and gives the pixels that it
+	/// decoded. Packets that end early leave the rest, and <paramref name="cut"/> receives where they end.
+	/// </summary>
+	private static int DecodeRunLength(TgaHeader header, ReadOnlySpan<byte> coded, byte[] colors, byte[] target, out string? cut)
 	{
 		int bytesPerPixel = header.BytesPerPixel;
 		int pixelCount = target.Length / 4;
@@ -313,10 +338,15 @@ internal static class TgaDecoder
 		int position = 0;
 		int written = 0;
 
+		cut = null;
+
 		while (written < pixelCount)
 		{
 			if (position >= coded.Length)
-				throw new InvalidDataException("The packets of the TGA file end before its last pixel.");
+			{
+				cut = "The packets of the TGA file end before its last pixel.";
+				return written;
+			}
 
 			int packet = coded[position++];
 			int count = Math.Min((packet & 0x7F) + 1, pixelCount - written);
@@ -324,7 +354,10 @@ internal static class TgaDecoder
 			if ((packet & 0x80) != 0)
 			{
 				if (coded.Length - position < bytesPerPixel)
-					throw new InvalidDataException("A run of the TGA file is truncated.");
+				{
+					cut = "A run of the TGA file is truncated.";
+					return written;
+				}
 
 				Span<byte> first = target.AsSpan(written * 4, 4);
 
@@ -338,7 +371,15 @@ internal static class TgaDecoder
 			else
 			{
 				if ((long)coded.Length - position < (long)count * bytesPerPixel)
-					throw new InvalidDataException("A raw packet of the TGA file is truncated.");
+				{
+					cut = "A raw packet of the TGA file is truncated.";
+
+					// The whole pixels that the cut packet holds are kept.
+					count = (coded.Length - position) / bytesPerPixel;
+					ConvertPixels(header, coded[position..], count, colors, target.AsSpan(written * 4, count * 4));
+
+					return written + count;
+				}
 
 				ConvertPixels(header, coded.Slice(position, count * bytesPerPixel), count, colors, target.AsSpan(written * 4, count * 4));
 
@@ -347,6 +388,8 @@ internal static class TgaDecoder
 
 			written += count;
 		}
+
+		return written;
 	}
 
 	/// <summary>Puts the pixels in the order of the image, which runs row by row from the top and from the left.</summary>

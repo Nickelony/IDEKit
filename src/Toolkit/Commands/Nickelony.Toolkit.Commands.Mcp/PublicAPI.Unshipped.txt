@@ -130,3 +130,5 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.IsReadOnly.get -> bool
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.IsReadOnly.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApproveEveryRun.get -> bool
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApproveEveryRun.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Batch.get -> Nickelony.Toolkit.Commands.CommandBatchRequest?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Batch.init -> void

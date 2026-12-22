@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.Undo;
 /// </para>
 /// <para>
 /// Groups are ambient: a group covers the entries recorded in the async flow of the caller
-/// that opened it, as <see cref="BeginGroup"/> describes.
+/// that opened it, as <see cref="BeginGroup(string)"/> describes.
 /// </para>
 /// </remarks>
 public sealed class UndoTracker
@@ -273,19 +273,35 @@ public sealed class UndoTracker
 	public UndoGroup BeginGroup(string description)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+		return BeginGroupCore(description, author: null);
+	}
 
-		lock (Gate)
-		{
-			if (OpenAmbientLocked() is { } open)
-				return open.Join();
+	/// <summary>
+	/// Opens a group for the async flow of the caller, as <see cref="BeginGroup(string)"/> does, for a step whose
+	/// author the host tracks.
+	/// </summary>
+	/// <param name="description">
+	/// The name of the step, such as "Rename symbol", which a host shows as "Undo Rename symbol".
+	/// </param>
+	/// <param name="author">
+	/// Who makes the step, as <see cref="IUndoEntry.Author"/> describes, such as <c>"user"</c> (an example).
+	/// </param>
+	/// <returns>
+	/// The group, which commits as one step when it is disposed; or a handle that does nothing when a group is open
+	/// in this flow already.
+	/// </returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> or <paramref name="author"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// A nested call joins the open group and keeps its author, as it keeps its description.
+	/// </remarks>
+	public UndoGroup BeginGroup(string description, string author)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+		ArgumentException.ThrowIfNullOrWhiteSpace(author);
 
-			UndoGroup group = new(this, description, isBoundToRun: ActiveRun is not null);
-
-			_collecting.Add(group);
-			_ambientGroup.Value = group;
-
-			return group;
-		}
+		return BeginGroupCore(description, author);
 	}
 
 	/// <summary>
@@ -322,7 +338,7 @@ public sealed class UndoTracker
 	/// <param name="entry">The change; it cannot be cut into one part for each history.</param>
 	/// <param name="histories">The histories that the change touches, which belong to this tracker.</param>
 	/// <param name="group">
-	/// The group to join, which the code that started the work took from <see cref="BeginGroup"/>.
+	/// The group to join, which the code that started the work took from <see cref="BeginGroup(string)"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="entry"/>, <paramref name="histories"/> or <paramref name="group"/> is
@@ -364,7 +380,7 @@ public sealed class UndoTracker
 
 			if (target is { IsClosed: false })
 			{
-				target.Children.Add(([history], entry));
+				AddChildLocked(target, [history], entry);
 				return;
 			}
 		}
@@ -418,11 +434,105 @@ public sealed class UndoTracker
 			if (ReferenceEquals(_ambientGroup.Value, group))
 				_ambientGroup.Value = null;
 
-			touched = [.. group.Children.SelectMany(child => child.Histories).Distinct().OrderBy(history => history.Sequence)];
+			touched = HistoriesOfLocked(group);
 		}
 
 		Submit(touched, changes => CommitGroupLocked(group, changes));
 	}
+
+	internal async ValueTask<UndoResult> RevertGroupAsync(UndoGroup group, CancellationToken cancellationToken)
+	{
+		UndoHistory[] touched;
+
+		lock (Gate)
+		{
+			if (group.IsClosed)
+				throw new InvalidOperationException($"The group '{group.Description}' was committed or reverted already.");
+
+			group.MarkClosed();
+
+			if (ReferenceEquals(_ambientGroup.Value, group))
+				_ambientGroup.Value = null;
+
+			// The group stays among the collecting ones until the revert holds its histories, so a barrier that lands meanwhile still drops its
+			// entries; this copy only chooses the lanes, and a closed group never grows past it.
+			touched = HistoriesOfLocked(group);
+
+			if (touched.Length == 0)
+			{
+				_ = _collecting.Remove(group);
+
+				return group.DropCause is null
+					? new UndoResult(UndoOutcome.NothingToApply, group.Description, "The group collected no entry.") { Author = group.Author }
+					: group.Incomplete(anyTakenBack: false);
+			}
+		}
+
+		UndoResult result;
+
+		// What a playback records belongs to the running entry, so the group of a run reverts nothing of its own.
+		if (group.IsBoundToRun)
+		{
+			result = KeepGroup(group, touched, UndoOutcome.Refused, "The group opened inside an undo or a redo, whose entry owns what it recorded.");
+		}
+		else if (cancellationToken.IsCancellationRequested)
+		{
+			result = KeepGroup(group, touched, UndoOutcome.Canceled, "The operation was canceled.");
+		}
+		else
+		{
+			UndoChangeSet changes = new();
+			UndoRunner runner = new(tracker: this, touched[0], redo: false, hereOnly: false, author: null, changes, outer: RawRun?.FirstLiveRun());
+
+			(result, UndoGroupEntry? reverted) = await runner.RevertAsync(group, touched).ConfigureAwait(true);
+
+			changes.Complete(this);
+
+			// An entry that ran its undo is gone from the group and from every list, so it is disposed here.
+			reverted?.Dispose();
+		}
+
+		if (result.Outcome is not (UndoOutcome.Refused or UndoOutcome.Canceled))
+			return result;
+
+		string? cause;
+
+		lock (Gate)
+			cause = group.DropCause;
+
+		// The group keeps what it still holds, but a barrier or a clear already dropped the rest, which no step can undo. A drop that the run
+		// flushed as it ended can have taken every entry, so the message claims no part that stays undoable.
+		if (cause is null)
+			return result;
+
+		string dropped = $"Some or all of \"{group.Description}\" stays in the document with no step to undo, because {cause}.";
+		return result with { Message = result.Message is { } message ? $"{message} {dropped}" : dropped };
+	}
+
+	/// <summary>
+	/// Commits a group that a revert closed without running its entries, as its disposal would, so the user can still
+	/// undo what it holds.
+	/// </summary>
+	/// <remarks>
+	/// The commit waits for the runs on the histories, a revert that holds them included, and the group keeps collecting
+	/// until then, so a barrier that lands first drops its entries as it drops those of an open group.
+	/// </remarks>
+	internal UndoResult KeepGroup(UndoGroup group, UndoHistory[] histories, UndoOutcome outcome, string? message)
+	{
+		Submit(histories, changes => CommitGroupLocked(group, changes));
+		return new UndoResult(outcome, group.Description, message) { Author = group.Author };
+	}
+
+	/// <summary>Takes the entries out of a group that a revert closed, so no barrier drops them any more.</summary>
+	internal void DetachGroupLocked(UndoGroup group)
+	{
+		_ = _collecting.Remove(group);
+		group.Children.Clear();
+	}
+
+	/// <summary>Whether a change that waits for a run touches one of the histories, so it lands on them later.</summary>
+	internal bool HasDeferredLocked(IReadOnlyList<UndoHistory> histories) =>
+		_deferred.Any(operation => operation.Histories.Any(histories.Contains));
 
 	/// <summary>Applies a change of the lists now, or when the runs on the histories it touches have ended.</summary>
 	internal void Submit(IReadOnlyList<UndoHistory> histories, Action<UndoChangeSet> operation)
@@ -484,8 +594,16 @@ public sealed class UndoTracker
 			return history.NewestLocked(redo: false)?.Histories ?? [history];
 	}
 
-	/// <summary>Drops the entries that the open groups collected for a history, because a barrier ended it.</summary>
-	internal void DropGroupChildrenLocked(UndoHistory history, UndoChangeSet changes)
+	/// <summary>
+	/// Drops the entries that the open groups collected for a history, because a barrier or a clear ended it.
+	/// </summary>
+	/// <param name="history">The history that a barrier or a clear emptied.</param>
+	/// <param name="cause">
+	/// Why the history emptied, such as "a history was cleared", which completes the "because" of what the revert of a
+	/// group that lost an entry here says.
+	/// </param>
+	/// <param name="changes">The changes of the barrier or the clear.</param>
+	internal void DropGroupChildrenLocked(UndoHistory history, string cause, UndoChangeSet changes)
 	{
 		foreach (UndoGroup group in _collecting)
 		{
@@ -498,8 +616,39 @@ public sealed class UndoTracker
 
 				group.Children.RemoveAt(index);
 				changes.Dispose(entry, history);
+
+				// The document keeps what the entry did, so a revert of the group can no longer take all of it back.
+				group.DropCause ??= cause;
 			}
+
+			// The barrier moved the revision and lost the saved point of the history it emptied, and a dropped spanning entry leaves the group with
+			// nothing of its other histories either, so a revert compares no revision there, forgets no saved point there, and a later entry starts
+			// from the revision it finds.
+			HashSet<UndoHistory> held = [.. group.Children.SelectMany(child => child.Histories)];
+
+			foreach (UndoHistory left in group.StartRevisions.Keys.Where(key => !held.Contains(key)).ToArray())
+				_ = group.StartRevisions.Remove(left);
+
+			_ = group.SavedWhileCollecting.RemoveWhere(saved => !held.Contains(saved));
 		}
+	}
+
+	/// <summary>Notes a save of a history in every open group that holds an entry of it.</summary>
+	internal void NoteSaveLocked(UndoHistory history)
+	{
+		foreach (UndoGroup group in _collecting)
+		{
+			if (group.StartRevisions.ContainsKey(history))
+				_ = group.SavedWhileCollecting.Add(history);
+		}
+	}
+
+	private static void AddChildLocked(UndoGroup group, UndoHistory[] histories, IUndoEntry entry)
+	{
+		group.Children.Add((histories, entry));
+
+		foreach (UndoHistory history in histories)
+			_ = group.StartRevisions.TryAdd(history, history.CurrentRevision);
 	}
 
 	/// <summary>
@@ -525,12 +674,18 @@ public sealed class UndoTracker
 	internal bool TryMergeLocked(IUndoEntry newest, IUndoEntry newer) =>
 		CallbackContainment.TryRun(() => newest.TryMerge(newer), ReportFault, out bool merged) && merged;
 
-	internal async ValueTask<UndoResult> RunAsync(UndoHistory history, bool redo, bool hereOnly, CancellationToken cancellationToken)
+	internal async ValueTask<UndoResult> RunAsync(
+		UndoHistory history,
+		bool redo,
+		bool hereOnly,
+		string? author,
+		CancellationToken cancellationToken
+	)
 	{
 		UndoChangeSet changes = new();
 
 		// A flow that an inner run left behind carries the marker of that run, so the run that started the inner one is the outer run while it lasts.
-		UndoRunner runner = new(tracker: this, history, redo, hereOnly, changes, outer: RawRun?.FirstLiveRun());
+		UndoRunner runner = new(tracker: this, history, redo, hereOnly, author, changes, outer: RawRun?.FirstLiveRun());
 
 		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
@@ -548,6 +703,22 @@ public sealed class UndoTracker
 		return history;
 	}
 
+	private UndoGroup BeginGroupCore(string description, string? author)
+	{
+		lock (Gate)
+		{
+			if (OpenAmbientLocked() is { } open)
+				return open.Join();
+
+			UndoGroup group = new(this, description, author, isBoundToRun: ActiveRun is not null);
+
+			_collecting.Add(group);
+			_ambientGroup.Value = group;
+
+			return group;
+		}
+	}
+
 	/// <summary>
 	/// The run that this async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
 	/// </summary>
@@ -555,8 +726,7 @@ public sealed class UndoTracker
 
 	private UndoGroup? OpenAmbientLocked() => _ambientGroup.Value is { IsClosed: false } open && open.Tracker == this ? open : null;
 
-	private bool IsHeldLocked(IReadOnlyList<UndoHistory> histories) =>
-		histories.Any(history => history.RunCount > 0) || _deferred.Any(operation => operation.Histories.Any(histories.Contains));
+	private bool IsHeldLocked(IReadOnlyList<UndoHistory> histories) => histories.Any(history => history.RunCount > 0) || HasDeferredLocked(histories);
 
 	private void RecordSpanningCore(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup? group)
 	{
@@ -583,12 +753,15 @@ public sealed class UndoTracker
 
 			if (target is { IsClosed: false })
 			{
-				target.Children.Add((distinct, entry));
+				AddChildLocked(target, distinct, entry);
 				return;
 			}
 		}
 
-		Submit(distinct, changes => CommitLocked(entry, description: entry.Description, histories: distinct, isGroup: false, changes));
+		Submit(
+			distinct,
+			changes => CommitLocked(entry, description: entry.Description, author: entry.Author, histories: distinct, isGroup: false, changes)
+		);
 	}
 
 	private void RecordLocked(UndoHistory history, IUndoEntry entry, UndoChangeSet changes)
@@ -602,6 +775,7 @@ public sealed class UndoTracker
 		if (
 			history.CanMerge
 			&& history.NewestLocked(redo: false) is { IsGroup: false, IsSpanning: false } newest
+			&& string.Equals(newest.Author, entry.Author, StringComparison.Ordinal)
 			&& TryMergeLocked(newest.Entry, entry)
 		)
 		{
@@ -616,7 +790,7 @@ public sealed class UndoTracker
 			return;
 		}
 
-		CommitLocked(entry, description: entry.Description, histories: [history], isGroup: false, changes);
+		CommitLocked(entry, description: entry.Description, author: entry.Author, histories: [history], isGroup: false, changes);
 		history.CanMerge = true;
 	}
 
@@ -624,9 +798,12 @@ public sealed class UndoTracker
 	{
 		_ = _collecting.Remove(group);
 
+		(UndoHistory[] Histories, IUndoEntry Entry)[] children = [.. group.Children];
+		group.Children.Clear();
+
 		List<(UndoHistory[] Histories, IUndoEntry Entry)> live = [];
 
-		foreach ((UndoHistory[] childHistories, IUndoEntry entry) in group.Children)
+		foreach ((UndoHistory[] childHistories, IUndoEntry entry) in children)
 		{
 			UndoHistory[] alive = [.. childHistories.Where(history => !history.IsRemoved && history.Options.MaxDepth > 0)];
 
@@ -636,21 +813,26 @@ public sealed class UndoTracker
 				live.Add((alive, entry));
 		}
 
-		group.Children.Clear();
-
 		if (live.Count == 0)
 			return;
 
 		UndoHistory[] histories = [.. live.SelectMany(child => child.Histories).Distinct().OrderBy(history => history.Sequence)];
-		UndoGroupEntry groupEntry = new(this, group.Description, [.. live]);
+		UndoGroupEntry groupEntry = new(this, group.Description, group.Author, [.. live]);
 
-		CommitLocked(entry: groupEntry, description: group.Description, histories, isGroup: true, changes);
+		CommitLocked(entry: groupEntry, description: group.Description, author: group.Author, histories, isGroup: true, changes);
+
+		// A save while the group collected named a revision without its entries, but the file holds them, so an undo of the step would read clean.
+		foreach (UndoHistory history in histories.Where(group.SavedWhileCollecting.Contains))
+			history.ForgetSavedLocked(changes);
 	}
+
+	private static UndoHistory[] HistoriesOfLocked(UndoGroup group) =>
+		[.. group.Children.SelectMany(child => child.Histories).Distinct().OrderBy(history => history.Sequence)];
 
 	/// <summary>
 	/// Puts one new entry on the undo list of each history it touches, after it cleared their redo lists.
 	/// </summary>
-	private void CommitLocked(IUndoEntry entry, string description, UndoHistory[] histories, bool isGroup, UndoChangeSet changes)
+	private void CommitLocked(IUndoEntry entry, string description, string? author, UndoHistory[] histories, bool isGroup, UndoChangeSet changes)
 	{
 		UndoHistory[] live = [.. histories.Where(history => !history.IsRemoved && history.Options.MaxDepth > 0)];
 
@@ -666,6 +848,7 @@ public sealed class UndoTracker
 		UndoNode node = new(
 			entry,
 			description,
+			author,
 			histories: live,
 			before: [.. live.Select(history => history.CurrentRevision)],
 			after: NextRevisionLocked(),

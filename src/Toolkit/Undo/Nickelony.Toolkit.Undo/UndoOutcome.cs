@@ -34,4 +34,23 @@ public enum UndoOutcome
 
 	/// <summary>The token was canceled before any change.</summary>
 	Canceled = 5,
+
+	/// <summary>
+	/// The entry did not run, because a call that names an author found an entry of another author or of none,
+	/// such as <see cref="UndoHistory.UndoIfAuthorAsync"/>.
+	/// </summary>
+	/// <remarks>
+	/// The entry stays, and the history changes nothing.
+	/// </remarks>
+	NotByAuthor = 6,
+
+	/// <summary>
+	/// A group revert took back only the entries that a barrier or a clear left it, or none, because the barrier or the
+	/// clear dropped the others while the group collected them.
+	/// </summary>
+	/// <remarks>
+	/// Only <see cref="UndoGroup.RevertAsync"/> returns it. The document still holds what the dropped entries did, with no
+	/// step to undo it, and the message says whether the revert took back the rest.
+	/// </remarks>
+	Incomplete = 7,
 }

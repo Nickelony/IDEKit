@@ -205,6 +205,56 @@ public sealed class PcxDecodeTests
 	}
 
 	[TestMethod]
+	public void Decode_A24BitFileCutByOneByte_KeepsEveryRowButTheLast()
+	{
+		byte[] file = PcxTestHelpers.BuildPlanar(5, 4, (x, y) => [(byte)((x * 9) + 1), (byte)((y * 9) + 1), 100]);
+
+		RasterImage image = PcxCodec.Instance.DecodeIncomplete(file[..^1]);
+
+		Assert.AreEqual(3, PcxTestHelpers.CountKeptRows(image, PcxCodec.Decode(file).GetImage(), "cut by one byte"));
+		Assert.AreEqual("The PCX file ends before its last scanline.", PcxCodec.Decode(file[..^1]).Message);
+	}
+
+	[TestMethod]
+	public void Decode_A24BitFileCutByTwoRows_KeepsTheRowsBefore()
+	{
+		// The rows start with a color that their padding never repeats, so no run crosses a row and the first two rows of the
+		// file are the scanlines of a file of two rows.
+		static byte[] Color(int x, int y) => [(byte)((x * 9) + 1), (byte)((y * 9) + 1), 100];
+
+		byte[] file = PcxTestHelpers.BuildPlanar(5, 4, Color);
+		byte[] twoRows = PcxTestHelpers.BuildPlanar(5, 2, Color);
+
+		RasterImage image = PcxCodec.Instance.DecodeIncomplete(file[..twoRows.Length]);
+
+		Assert.AreEqual(2, PcxTestHelpers.CountKeptRows(image, PcxCodec.Decode(file).GetImage(), "cut by two rows"));
+	}
+
+	[TestMethod]
+	public void Decode_A24BitFileCutAfterTheCountOfARun_KeepsTheRowsBeforeTheRun()
+	{
+		byte[] file = PcxTestHelpers.BuildPlanar(5, 4, (x, y) => [(byte)((x * 9) + 1), (byte)((y * 9) + 1), 100]);
+		// No color of the picture has the two top bits set, so the last such byte counts a run, the plane of blue in the last row.
+		int lastRun = Array.FindLastIndex(file, value => (value & 0xC0) == 0xC0);
+
+		RasterImage image = PcxCodec.Instance.DecodeIncomplete(file[..(lastRun + 1)]);
+
+		Assert.AreEqual(3, PcxTestHelpers.CountKeptRows(image, PcxCodec.Decode(file).GetImage(), "cut inside a run"));
+		Assert.AreEqual("A run of the PCX file is truncated.", PcxCodec.Decode(file[..(lastRun + 1)]).Message);
+	}
+
+	[TestMethod]
+	public void Decode_An8BitFileCutAmongItsScanlines_ThrowsBecauseItsPaletteIsGone()
+	{
+		byte[] file = PcxTestHelpers.BuildIndexed(5, 4, (x, y) => (x * 3) + y);
+		byte[] cut = file[..(PcxTestHelpers.HeaderLength + 4)];
+
+		InvalidDataException thrown = Assert.ThrowsExactly<InvalidDataException>(() => PcxCodec.Decode(cut));
+
+		Assert.AreEqual("The PCX file ends before its last scanline.", thrown.Message);
+	}
+
+	[TestMethod]
 	public void Decode_ATruncatedHeader_ThrowsInvalidData() =>
 		Assert.ThrowsExactly<InvalidDataException>(() => PcxCodec.Decode(PcxTestHelpers.BuildIndexed(4, 4, (x, y) => x + y).AsSpan(0, 100)));
 

@@ -22,6 +22,18 @@ public sealed class EnumValueStabilityTests
 		);
 	}
 
+	[TestMethod]
+	public void CommandBatchRevertOutcomeValues_AreStable()
+	{
+		AssertPinnedValues(
+			(CommandBatchRevertOutcome.None, 0),
+			(CommandBatchRevertOutcome.Reverted, 1),
+			(CommandBatchRevertOutcome.Refused, 2),
+			(CommandBatchRevertOutcome.Incomplete, 3),
+			(CommandBatchRevertOutcome.Failed, 4)
+		);
+	}
+
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,
 	/// or a duplicated numeric value all fail the test.

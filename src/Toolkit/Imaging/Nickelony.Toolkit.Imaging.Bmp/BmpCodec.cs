@@ -54,7 +54,9 @@ public sealed class BmpCodec : IImageCodec
 	/// The image, with 8 bits per channel and straight alpha, or the outcome that says why none came: the data is no BMP file,
 	/// it uses a compression this codec does not read, or the image is larger than the bounds.
 	/// </returns>
-	/// <exception cref="InvalidDataException">The file is truncated or damaged.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The file is damaged, or cut short before its pixels. A file cut short later is <see cref="ImageDecodeOutcome.Incomplete"/>.
+	/// </exception>
 	public static ImageDecodeResult Decode(ReadOnlySpan<byte> data) => BmpDecoder.DecodeFile(data, ImageDecodeOptions.Default);
 
 	/// <summary>Decodes a BMP file within the given bounds.</summary>
@@ -65,7 +67,9 @@ public sealed class BmpCodec : IImageCodec
 	/// header and returns <see cref="ImageDecodeOutcome.TooLarge"/> before it allocates any pixel.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidDataException">The file is truncated or damaged.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The file is damaged, or cut short before its pixels. A file cut short later is <see cref="ImageDecodeOutcome.Incomplete"/>.
+	/// </exception>
 	public static ImageDecodeResult Decode(ReadOnlySpan<byte> data, ImageDecodeOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(options);
@@ -75,7 +79,9 @@ public sealed class BmpCodec : IImageCodec
 	/// <summary>Decodes a bitmap that has no file header, with the default bounds.</summary>
 	/// <param name="data">The bitmap, starting at its header. Bytes after the pixel data are ignored.</param>
 	/// <returns>The image or the outcome that says why none came, as <see cref="Decode(ReadOnlySpan{byte})"/> says.</returns>
-	/// <exception cref="InvalidDataException">The bitmap is truncated or damaged.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The bitmap is damaged, or cut short before its pixels. A bitmap cut short later is <see cref="ImageDecodeOutcome.Incomplete"/>.
+	/// </exception>
 	public static ImageDecodeResult DecodeDib(ReadOnlySpan<byte> data) => BmpDecoder.DecodeDib(data, ImageDecodeOptions.Default, out _);
 
 	/// <summary>Decodes a bitmap that has no file header, and says where its data ends.</summary>
@@ -87,7 +93,10 @@ public sealed class BmpCodec : IImageCodec
 	/// </param>
 	/// <returns>The image or the outcome that says why none came, as <see cref="Decode(ReadOnlySpan{byte})"/> says.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidDataException">The bitmap is truncated or damaged, or its header is of a size that no specification defines.</exception>
+	/// <exception cref="InvalidDataException">
+	/// The bitmap is damaged, cut short before its pixels, or its header is of a size that no specification defines. A bitmap
+	/// cut short later is <see cref="ImageDecodeOutcome.Incomplete"/>.
+	/// </exception>
 	public static ImageDecodeResult DecodeDib(ReadOnlySpan<byte> data, ImageDecodeOptions options, out int bytesConsumed)
 	{
 		ArgumentNullException.ThrowIfNull(options);

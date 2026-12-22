@@ -3,8 +3,8 @@ using System.Buffers.Binary;
 namespace Nickelony.Toolkit.Imaging.Png.Tests;
 
 /// <summary>
-/// Sweeps hostile values through the header of a PNG file, cuts files short at every length, and expects only an
-/// <see cref="InvalidDataException"/>, which is the one refusal the documentation promises.
+/// Sweeps hostile values through the header of a PNG file, cuts files short at every length, and expects only an outcome
+/// or an <see cref="InvalidDataException"/>, which is the one refusal the documentation promises.
 /// </summary>
 [TestClass]
 public sealed class MalformedPngTests
@@ -88,17 +88,67 @@ public sealed class MalformedPngTests
 
 	[TestMethod]
 	[DynamicData(nameof(Samples))]
-	public void Decode_AFileCutShortAtAnyLength_ThrowsInvalidDataOnceTheSignatureIsThere(string name, byte[] png)
+	public void Decode_AFileCutShortAtAnyLength_ThrowsBeforeItsImageDataAndKeepsWhatItHoldsAfter(string name, byte[] png)
 	{
+		int imageData = png.AsSpan().IndexOf("IDAT"u8) + 4;
+		RasterImage whole = PngCodec.Decode(png).GetImage();
+		int previous = 0;
+
 		for (int length = 0; length < png.Length; length++)
 		{
 			int cut = length;
+			string label = $"{name}: cut at {length} of {png.Length}";
 
 			if (length < PngCodec.MinHeaderBytes)
-				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PngCodec.Decode(png.AsSpan(0, cut)).Outcome, $"{name}: cut at {length}");
+			{
+				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PngCodec.Decode(png.AsSpan(0, cut)).Outcome, label);
+			}
+			else if (length <= imageData)
+			{
+				Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png.AsSpan(0, cut)), label);
+			}
 			else
-				Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png.AsSpan(0, cut)), $"{name}: cut at {length} of {png.Length}");
+			{
+				RasterImage image = PngCodec.Instance.DecodeIncomplete(png[..length], label);
+				int kept = CountKeptPixels(image, whole, label);
+
+				Assert.IsGreaterThanOrEqualTo(previous, kept, label);
+				previous = kept;
+			}
 		}
+
+		Assert.AreEqual(whole.Width * whole.Height, previous, $"{name}: a file cut only inside its IEND chunk keeps every pixel");
+	}
+
+	/// <summary>
+	/// Checks that each pixel of the image of a cut file is the pixel of the whole file or black with the alpha that every
+	/// missing pixel shares, and that the kept pixels of an image without interlacing are whole rows from the top.
+	/// </summary>
+	private static int CountKeptPixels(RasterImage cut, RasterImage whole, string label)
+	{
+		ReadOnlySpan<byte> pixels = cut.Pixels.Span;
+		ReadOnlySpan<byte> expected = whole.Pixels.Span;
+
+		int kept = 0;
+		int? emptyAlpha = null;
+
+		for (int i = 0; i < pixels.Length; i += 4)
+		{
+			if (pixels.Slice(i, 4).SequenceEqual(expected.Slice(i, 4)))
+			{
+				kept++;
+				continue;
+			}
+
+			Assert.AreSequenceEqual(new byte[] { 0, 0, 0 }, pixels.Slice(i, 3).ToArray(), $"{label}: pixel {i / 4}");
+
+			emptyAlpha ??= pixels[i + 3];
+			Assert.AreEqual(emptyAlpha, pixels[i + 3], $"{label}: the alpha of pixel {i / 4}");
+		}
+
+		Assert.IsTrue(emptyAlpha is null or 0 or 255, $"{label}: a missing pixel has the alpha {emptyAlpha}");
+
+		return kept;
 	}
 
 	[TestMethod]

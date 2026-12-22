@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.Imaging.Bmp.Tests;
 
 /// <summary>
 /// Sweeps hostile values through every field of the headers of a BMP file, cuts files short at every length, and
-/// expects only an <see cref="InvalidDataException"/>, which is the one refusal the documentation promises.
+/// expects only an outcome or an <see cref="InvalidDataException"/>, which is the one refusal the documentation promises.
 /// </summary>
 [TestClass]
 public sealed class MalformedBmpTests
@@ -115,20 +115,96 @@ public sealed class MalformedBmpTests
 
 	[TestMethod]
 	[DynamicData(nameof(Samples))]
-	public void Decode_AFileOfAnUncompressedSampleCutShortAtAnyLength_ThrowsInvalidDataOnceTheHeaderSizeIsThere(string name, byte[] bmp)
+	public void Decode_AFileOfAnUncompressedSampleCutShortAtAnyLength_ThrowsBeforeItsPixelsAndKeepsTheWholePixelsAfter(string name, byte[] bmp)
 	{
 		if (name.StartsWith("Rle", StringComparison.Ordinal))
 			return;
 
+		int dataOffset = BinaryPrimitives.ReadInt32LittleEndian(bmp.AsSpan(10));
+		bool core = BinaryPrimitives.ReadInt32LittleEndian(bmp.AsSpan(14)) == 12;
+		int width = core ? BinaryPrimitives.ReadUInt16LittleEndian(bmp.AsSpan(18)) : BinaryPrimitives.ReadInt32LittleEndian(bmp.AsSpan(18));
+		int depth = BinaryPrimitives.ReadUInt16LittleEndian(bmp.AsSpan(core ? 24 : 28));
+		int stride = ((width * depth) + 31) / 32 * 4;
+
+		RasterImage whole = BmpCodec.Decode(bmp).GetImage();
+
 		for (int length = 0; length < bmp.Length; length++)
 		{
 			int cut = length;
+			string label = $"{name}: cut at {length} of {bmp.Length}";
 
 			if (length < BmpCodec.MinHeaderBytes)
-				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, BmpCodec.Decode(bmp.AsSpan(0, cut)).Outcome, $"{name}: cut at {length}");
+			{
+				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, BmpCodec.Decode(bmp.AsSpan(0, cut)).Outcome, label);
+			}
+			else if (length < dataOffset)
+			{
+				Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(bmp.AsSpan(0, cut)), label);
+			}
 			else
-				Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(bmp.AsSpan(0, cut)), $"{name}: cut at {length} of {bmp.Length}");
+			{
+				int available = length - dataOffset;
+				int kept = (available / stride * width) + Math.Min(width, available % stride * 8 / depth);
+
+				AssertKeptBottomUp(BmpCodec.Instance.DecodeIncomplete(bmp[..length], label), whole, kept, label);
+			}
 		}
+	}
+
+	[TestMethod]
+	[DynamicData(nameof(Samples))]
+	public void Decode_AFileOfARunLengthSampleCutShortAtAnyLength_ThrowsBeforeItsPixelsAndIsIncompleteInsideACommand(string name, byte[] bmp)
+	{
+		if (!name.StartsWith("Rle", StringComparison.Ordinal))
+			return;
+
+		int dataOffset = BinaryPrimitives.ReadInt32LittleEndian(bmp.AsSpan(10));
+
+		for (int length = BmpCodec.MinHeaderBytes; length < bmp.Length; length++)
+		{
+			int cut = length;
+			string label = $"{name}: cut at {length} of {bmp.Length}";
+
+			if (length < dataOffset)
+			{
+				Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(bmp.AsSpan(0, cut)), label);
+				continue;
+			}
+
+			// A cut between two commands leaves coded rows that are whole, and a cut inside one keeps what came before it.
+			ImageDecodeResult result = BmpCodec.Decode(bmp.AsSpan(0, cut));
+
+			if (result.Outcome == ImageDecodeOutcome.Incomplete)
+				_ = BmpCodec.Instance.DecodeIncomplete(bmp[..length], label);
+			else
+				Assert.AreEqual(ImageDecodeOutcome.Succeeded, result.Outcome, label);
+		}
+	}
+
+	/// <summary>Checks that the first pixels of a bottom-up bitmap, in the order of the file, are those of the whole file, and the rest are black.</summary>
+	private static void AssertKeptBottomUp(RasterImage cut, RasterImage whole, int kept, string label)
+	{
+		int? emptyAlpha = null;
+
+		for (int i = 0; i < cut.Width * cut.Height; i++)
+		{
+			int x = i % cut.Width;
+			int y = cut.Height - 1 - (i / cut.Width);
+			byte[] pixel = BmpTestHelpers.Pixel(cut, x, y);
+
+			if (i < kept)
+			{
+				Assert.AreSequenceEqual(BmpTestHelpers.Pixel(whole, x, y), pixel, $"{label}: kept pixel {i}");
+				continue;
+			}
+
+			Assert.AreSequenceEqual(new byte[] { 0, 0, 0 }, pixel[..3], $"{label}: missing pixel {i}");
+
+			emptyAlpha ??= pixel[3];
+			Assert.AreEqual(emptyAlpha, pixel[3], $"{label}: the alpha of missing pixel {i}");
+		}
+
+		Assert.IsTrue(emptyAlpha is null or 0 or 255, $"{label}: a missing pixel has the alpha {emptyAlpha}");
 	}
 
 	[TestMethod]

@@ -41,6 +41,7 @@ Console.WriteLine($"{undo.Outcome}: {level.NextRedoDescription}");  // Applied: 
 - **An entry describes itself and checks itself.** A check answers ready, blocked or obsolete, so an entry whose objects are gone is dropped instead of corrupting the state.
 - **A capture records the state before and after a change** as one entry that swaps the two, so no class is written for a change of a property.
 - **A spanning entry sits on several histories** and runs only when it is the newest of each. A refusal names the entries above it, and the host undoes them, undoes only the part of one history, or discards the entry.
+- **A group can be taken back.** `UndoGroup.RevertAsync` undoes what an open group collected and adds no step, so an action that fails halfway leaves nothing behind.
 - **A failure sets a barrier**, because the entries below it were made for a state that is gone, and a run reports its result through `UndoTracker.RunCompleted`.
 - **Recording and reading are safe from any thread**, and an entry that touches a thread-affine object names its dispatcher.
 

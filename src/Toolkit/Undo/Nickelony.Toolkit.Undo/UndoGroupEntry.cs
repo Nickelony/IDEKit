@@ -14,15 +14,18 @@ internal sealed class UndoGroupEntry : IUndoEntry, IDisposable
 	private readonly UndoTracker _tracker;
 	private readonly (UndoHistory[] Histories, IUndoEntry Entry)[] _children;
 
-	internal UndoGroupEntry(UndoTracker tracker, string description, (UndoHistory[] Histories, IUndoEntry Entry)[] children)
+	internal UndoGroupEntry(UndoTracker tracker, string description, string? author, (UndoHistory[] Histories, IUndoEntry Entry)[] children)
 	{
 		_tracker = tracker;
 		_children = children;
 
 		Description = description;
+		Author = author;
 	}
 
 	public string Description { get; }
+
+	public string? Author { get; }
 
 	public bool CanRedo => _children.All(child => child.Entry.CanRedo);
 
@@ -38,7 +41,7 @@ internal sealed class UndoGroupEntry : IUndoEntry, IDisposable
 	/// runs alone.
 	/// </summary>
 	internal UndoGroupEntry Subset(IReadOnlyCollection<UndoHistory> histories) =>
-		new(_tracker, Description, [.. _children.Where(child => child.Histories.Any(histories.Contains))]);
+		new(_tracker, Description, Author, [.. _children.Where(child => child.Histories.Any(histories.Contains))]);
 
 	/// <summary>
 	/// Splits histories into the sets that the children tie together: a child that touches several histories keeps

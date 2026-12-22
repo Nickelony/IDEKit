@@ -9,6 +9,8 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Message.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Outcome.get -> Nickelony.Toolkit.Undo.UndoOutcome
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Outcome.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.UndoCommandResult(Nickelony.Toolkit.Undo.UndoOutcome Outcome, string? Description, string? Message) -> void
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Author.get -> string?
+Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Author.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandOptions
 override Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.ToString() -> string!
 static Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.operator !=(Nickelony.Toolkit.Undo.Commands.UndoCommandOptions? left, Nickelony.Toolkit.Undo.Commands.UndoCommandOptions? right) -> bool
@@ -35,6 +37,7 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingEntryCount.init -> voi
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingEntryCount.get -> int
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Commands.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginGroup(Nickelony.Toolkit.Commands.CommandDescriptor! descriptor) -> Nickelony.Toolkit.Undo.UndoGroup?
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginGroup(Nickelony.Toolkit.Commands.CommandDescriptor! descriptor, string! author) -> Nickelony.Toolkit.Undo.UndoGroup?
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Attach(Nickelony.Toolkit.Commands.CommandRunner! runner) -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Dispose() -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Description.get -> string?
@@ -59,3 +62,5 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandResult.<Clone>$() -> Nickelony.Toolki
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Deconstruct(out Nickelony.Toolkit.Undo.UndoOutcome Outcome, out string? Description, out string? Message) -> void
 static Nickelony.Toolkit.Undo.Commands.UndoCommandSet.UndoCommandId.get -> string!
 static Nickelony.Toolkit.Undo.Commands.UndoCommandSet.RedoCommandId.get -> string!
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginBatch(string! title) -> Nickelony.Toolkit.Commands.ICommandUndoHandle?
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginBatch(string! title, string! author) -> Nickelony.Toolkit.Commands.ICommandUndoHandle?

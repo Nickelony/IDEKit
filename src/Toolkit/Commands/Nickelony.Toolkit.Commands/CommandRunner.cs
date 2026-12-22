@@ -284,7 +284,7 @@ public sealed class CommandRunner
 	public Task<CommandRunResult> RunAsync(CommandRunRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
-		return RunCoreAsync(request, progress: null, cancellationToken);
+		return RunCoreAsync(request, progress: null, batch: null, cancellationToken);
 	}
 
 	/// <summary>
@@ -312,7 +312,78 @@ public sealed class CommandRunner
 		ArgumentNullException.ThrowIfNull(request);
 		ArgumentNullException.ThrowIfNull(progress);
 
-		return RunCoreAsync(request, progress, cancellationToken);
+		return RunCoreAsync(request, progress, batch: null, cancellationToken);
+	}
+
+	/// <summary>
+	/// Whether the runner can run a batch, which it can when <see cref="CommandRunnerOptions.BeginBatchUndo"/> and
+	/// <see cref="CommandRunnerOptions.BeginUndoGroup"/> are set.
+	/// </summary>
+	/// <remarks>
+	/// A surface that offers batches, such as the batch tool of the agent bridge, asks first, so a host without an undo
+	/// history that can take a batch back never offers one.
+	/// </remarks>
+	public bool SupportsBatches => _options is { BeginBatchUndo: not null, BeginUndoGroup: not null };
+
+	/// <summary>
+	/// Runs several commands in order as one undo step that is kept whole or not at all, and reports how the batch ended.
+	/// </summary>
+	/// <param name="request">The runs, the name of the step and whether the batch is a preview.</param>
+	/// <param name="cancellationToken">A token that can cancel the batch; a canceled run takes the batch back.</param>
+	/// <returns>The result of the batch. The task never faults.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// The runner checks first that every request names a command and that its arguments bind, so a batch with such a fault
+	/// runs nothing. It then opens the step through <see cref="CommandRunnerOptions.BeginBatchUndo"/>, and makes each run as
+	/// <see cref="RunAsync(CommandRunRequest, CancellationToken)"/> does, with the same events and checks.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// The first run that does not complete ends the batch, and the runner takes back the runs before it. A preview
+	/// (<see cref="CommandBatchRequest.Preview"/>) is taken back after its last run, so no command needs a dry run of its own.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A query in a batch reads the state that the runs before it left, and has nothing to take back.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// </remarks>
+	public Task<CommandBatchResult> RunBatchAsync(CommandBatchRequest request, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		return RunBatchCoreAsync(request, progress: null, cancellationToken);
+	}
+
+	/// <summary>
+	/// Runs a batch as <see cref="RunBatchAsync(CommandBatchRequest, CancellationToken)"/> does, and passes on what the
+	/// handlers of its runs report along the way.
+	/// </summary>
+	/// <param name="request">The runs, the name of the step and whether the batch is a preview.</param>
+	/// <param name="progress">
+	/// Receives each <see cref="CommandContext.Report"/> of every run of the batch, as
+	/// <see cref="RunAsync(CommandRunRequest, IProgress{CommandProgress}, CancellationToken)"/> passes them on.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the batch; a canceled run takes the batch back.</param>
+	/// <returns>The result of the batch. The task never faults.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="request"/> or <paramref name="progress"/> is <see langword="null"/>.
+	/// </exception>
+	public Task<CommandBatchResult> RunBatchAsync(
+		CommandBatchRequest request,
+		IProgress<CommandProgress> progress,
+		CancellationToken cancellationToken
+	)
+	{
+		ArgumentNullException.ThrowIfNull(request);
+		ArgumentNullException.ThrowIfNull(progress);
+
+		return RunBatchCoreAsync(request, progress, cancellationToken);
 	}
 
 	/// <summary>Starts a command and returns without waiting for it, for a key or a menu that cannot await.</summary>
@@ -331,7 +402,7 @@ public sealed class CommandRunner
 	public void Start(CommandRunRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
-		_ = RunCoreAsync(request, progress: null, CancellationToken.None);
+		_ = RunCoreAsync(request, progress: null, batch: null, CancellationToken.None);
 	}
 
 	// A JSON null is no arguments, and neither is an empty object for a command whose schema has no members, such as a command with no
@@ -409,6 +480,7 @@ public sealed class CommandRunner
 	private async Task<CommandRunResult> RunCoreAsync(
 		CommandRunRequest request,
 		IProgress<CommandProgress>? progress,
+		CommandBatchRequest? batch,
 		CancellationToken cancellationToken
 	)
 	{
@@ -431,7 +503,8 @@ public sealed class CommandRunner
 				return await EndAsync(
 						request,
 						new CommandRunResult(CommandRunOutcome.Canceled, message: "The run was canceled before it started."),
-						viaDispatcher: true
+						viaDispatcher: true,
+						batch
 					)
 					.ConfigureAwait(false);
 			}
@@ -441,14 +514,15 @@ public sealed class CommandRunner
 				return await EndAsync(
 						request,
 						new CommandRunResult(CommandRunOutcome.NotFound, message: $"No command has the id '{request.CommandId}'."),
-						viaDispatcher: true
+						viaDispatcher: true,
+						batch
 					)
 					.ConfigureAwait(false);
 			}
 
 			if (!descriptor.TryBindArguments(request.Arguments, out object? arguments, out string? invalid))
 			{
-				return await EndAsync(request, new CommandRunResult(CommandRunOutcome.InvalidArguments, message: invalid), viaDispatcher: true)
+				return await EndAsync(request, new CommandRunResult(CommandRunOutcome.InvalidArguments, message: invalid), viaDispatcher: true, batch)
 					.ConfigureAwait(false);
 			}
 
@@ -459,7 +533,8 @@ public sealed class CommandRunner
 					return await EndAsync(
 							request,
 							new CommandRunResult(CommandRunOutcome.Unavailable, message: DescribeBusy(descriptor)),
-							viaDispatcher: true
+							viaDispatcher: true,
+							batch
 						)
 						.ConfigureAwait(false);
 				}
@@ -478,13 +553,14 @@ public sealed class CommandRunner
 				descriptor,
 				arguments,
 				sendsArguments,
+				isInBatch: batch is not null,
 				options: _options,
 
 				onFinished: result =>
 				{
 					ReleaseSingleRun();
 					EndOperation(operation, result);
-					RaiseCommandRunCompleted(request, result);
+					RaiseCommandRunCompleted(request, result, batch);
 				},
 
 				progress: CommandRunProgress.Create(operation, progress),
@@ -530,7 +606,7 @@ public sealed class CommandRunner
 				ReleaseSingleRun();
 				EndOperation(operation, refused);
 
-				return await EndAsync(request, refused, viaDispatcher: false).ConfigureAwait(false);
+				return await EndAsync(request, refused, viaDispatcher: false, batch).ConfigureAwait(false);
 			}
 
 			return await run.FinishAsync().ConfigureAwait(false);
@@ -547,7 +623,7 @@ public sealed class CommandRunner
 			ReleaseSingleRun();
 			EndOperation(operation, failed);
 
-			return await EndAsync(request, failed, viaDispatcher: false).ConfigureAwait(false);
+			return await EndAsync(request, failed, viaDispatcher: false, batch).ConfigureAwait(false);
 		}
 		finally
 		{
@@ -556,6 +632,40 @@ public sealed class CommandRunner
 			linked?.Dispose();
 			operation?.Dispose();
 		}
+	}
+
+	private async Task<CommandBatchResult> RunBatchCoreAsync(
+		CommandBatchRequest request,
+		IProgress<CommandProgress>? progress,
+		CancellationToken cancellationToken
+	)
+	{
+		CommandBatchResult result;
+
+		try
+		{
+			var batch = new CommandBatchRunner(
+				Catalog,
+				_options,
+				runAsync: run => RunCoreAsync(run, progress, request, cancellationToken)
+			);
+
+			result = await batch.RunAsync(request, cancellationToken).ConfigureAwait(false);
+		}
+		catch (Exception exception)
+		{
+			// The batch contains every fault, as a run does, so a caller that cannot handle one never sees one.
+			result = new CommandBatchResult(
+				CommandRunOutcome.Failed,
+				runs: [],
+				failedRunIndex: null,
+				revert: CommandBatchRevertOutcome.None,
+				message: exception.Message,
+				exception
+			);
+		}
+
+		return result;
 	}
 
 	// A run that ends before its handler started ends the operation too, so the surface never keeps an operation that nothing runs.
@@ -593,11 +703,11 @@ public sealed class CommandRunner
 	}
 
 	// Ends a run that never reached its handler. The event still fires on the dispatcher thread, so a subscriber sees one thread for every outcome.
-	private async Task<CommandRunResult> EndAsync(CommandRunRequest request, CommandRunResult result, bool viaDispatcher)
+	private async Task<CommandRunResult> EndAsync(CommandRunRequest request, CommandRunResult result, bool viaDispatcher, CommandBatchRequest? batch)
 	{
 		if (!viaDispatcher || _options.Dispatcher is not { } dispatcher)
 		{
-			RaiseCommandRunCompleted(request, result);
+			RaiseCommandRunCompleted(request, result, batch);
 			return result;
 		}
 
@@ -609,26 +719,26 @@ public sealed class CommandRunner
 				.InvokeAsync(() =>
 				{
 					raised = true;
-					RaiseCommandRunCompleted(request, result);
+					RaiseCommandRunCompleted(request, result, batch);
 				})
 				.ConfigureAwait(false);
 		}
 		catch (Exception) when (!raised)
 		{
 			// A dispatcher that refuses the visit leaves the event to the thread that finished the run.
-			RaiseCommandRunCompleted(request, result);
+			RaiseCommandRunCompleted(request, result, batch);
 		}
 
 		return result;
 	}
 
 	// Each subscriber is contained on its own, so one that throws neither changes the result nor hides the run from the next subscriber.
-	private void RaiseCommandRunCompleted(CommandRunRequest request, CommandRunResult result)
+	private void RaiseCommandRunCompleted(CommandRunRequest request, CommandRunResult result, CommandBatchRequest? batch)
 	{
 		if (CommandRunCompleted is not { } subscribers)
 			return;
 
-		var args = new CommandRunCompletedEventArgs(request, result);
+		var args = new CommandRunCompletedEventArgs(request, result) { Batch = batch };
 
 		foreach (Delegate subscriber in subscribers.GetInvocationList())
 		{

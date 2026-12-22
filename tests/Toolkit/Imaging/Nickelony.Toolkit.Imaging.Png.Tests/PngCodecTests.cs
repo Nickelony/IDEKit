@@ -213,10 +213,100 @@ public sealed class PngCodecTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => PngCodec.Decode(PngCodec.Encode(new RasterImage(1, 1, new byte[4])), new ImageDecodeOptions { MaxPixels = 0 }).GetImage());
 
 	[TestMethod]
-	public void Decode_ATruncatedFile_ThrowsInvalidData()
+	public void Decode_AFileCutByOneByte_IsIncompleteWithTheWholeImage()
 	{
-		byte[] png = PngCodec.Encode(new RasterImage(8, 8, new byte[256]));
-		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png.AsSpan(0, png.Length - 20)).GetImage());
+		RasterImage original = Noise(8, 8, opaque: false);
+		byte[] png = PngCodec.Encode(original);
+
+		RasterImage image = PngCodec.Instance.DecodeIncomplete(png[..^1]);
+
+		Assert.AreSequenceEqual(original.Pixels.ToArray(), image.Pixels.ToArray());
+		Assert.AreEqual("The PNG file ends before its IEND chunk.", PngCodec.Decode(png[..^1]).Message);
+	}
+
+	[TestMethod]
+	[DataRow(false, DisplayName = "with alpha")]
+	[DataRow(true, DisplayName = "opaque")]
+	public void Decode_AFileCutInsideItsImageData_KeepsTheRowsBeforeTheCutAndLeavesTheRestBlack(bool opaque)
+	{
+		// Noise barely compresses, so a cut halfway through the image data falls about halfway down the image.
+		RasterImage original = Noise(16, 16, opaque);
+		byte[] png = PngCodec.Encode(original);
+		int imageData = png.AsSpan().IndexOf("IDAT"u8) + 4;
+		int imageDataLength = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(imageData - 8));
+
+		byte[] cut = png[..(imageData + (imageDataLength / 2))];
+		RasterImage image = PngCodec.Instance.DecodeIncomplete(cut);
+
+		int rowBytes = 16 * 4;
+		int kept = 0;
+
+		while (image.Pixels.Span.Slice(kept * rowBytes, rowBytes).SequenceEqual(original.Pixels.Span.Slice(kept * rowBytes, rowBytes)))
+			kept++;
+
+		Assert.IsGreaterThan(2, kept);
+		Assert.IsLessThan(14, kept);
+
+		byte[] empty = [0, 0, 0, opaque ? (byte)255 : (byte)0];
+
+		for (int i = kept * rowBytes; i < image.Pixels.Length; i += 4)
+			Assert.AreSequenceEqual(empty, image.Pixels.Slice(i, 4).ToArray(), $"pixel {i / 4}");
+
+		Assert.AreEqual("A PNG chunk is longer than the file.", PngCodec.Decode(cut).Message);
+	}
+
+	[TestMethod]
+	public void Decode_AWholeFileWhoseImageDataEndsEarly_IsIncomplete()
+	{
+		RasterImage original = Noise(8, 8, opaque: true);
+		byte[] png = PngCodec.Encode(original);
+		int imageData = png.AsSpan().IndexOf("IDAT"u8) + 4;
+		int imageDataLength = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(imageData - 8));
+
+		using var shortened = new MemoryStream();
+
+		shortened.Write(png.AsSpan(0, imageData - 8));
+		PngTestHelpers.WriteChunk(shortened, "IDAT", png.AsSpan(imageData, imageDataLength / 2));
+		PngTestHelpers.WriteChunk(shortened, "IEND", []);
+
+		RasterImage image = PngCodec.Instance.DecodeIncomplete(shortened.ToArray());
+
+		Assert.AreSequenceEqual(original.Pixels.Slice(0, 8 * 4).ToArray(), image.Pixels.Slice(0, 8 * 4).ToArray());
+		Assert.AreEqual("The image data of the PNG file ends early.", PngCodec.Decode(shortened.ToArray()).Message);
+	}
+
+	[TestMethod]
+	public void Decode_AFileCutBeforeItsImageData_ThrowsInvalidData()
+	{
+		byte[] png = PngCodec.Encode(Noise(8, 8, opaque: true));
+		byte[] cut = png[..(png.AsSpan().IndexOf("IDAT"u8) + 4)];
+
+		InvalidDataException thrown = Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(cut));
+
+		Assert.AreEqual("The PNG file ends before its IEND chunk.", thrown.Message);
+	}
+
+	[TestMethod]
+	public void Decode_AWholeFile_SucceedsWithNoMessage()
+	{
+		ImageDecodeResult result = PngCodec.Decode(PngCodec.Encode(Noise(8, 8, opaque: false)));
+
+		Assert.AreEqual(ImageDecodeOutcome.Succeeded, result.Outcome);
+		Assert.IsTrue(result.HasImage);
+		Assert.IsNull(result.Message);
+	}
+
+	/// <summary>An image of random pixels, which deflate barely shrinks, with a fixed seed.</summary>
+	private static RasterImage Noise(int width, int height, bool opaque)
+	{
+		byte[] pixels = new byte[width * height * 4];
+
+		new Random(7).NextBytes(pixels);
+
+		for (int i = 3; i < pixels.Length; i += 4)
+			pixels[i] = opaque ? (byte)255 : (byte)Math.Max((int)pixels[i], 1);
+
+		return new RasterImage(width, height, pixels);
 	}
 
 	[TestMethod]

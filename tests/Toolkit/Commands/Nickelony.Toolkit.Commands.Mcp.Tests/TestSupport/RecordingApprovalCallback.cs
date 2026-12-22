@@ -96,7 +96,8 @@ internal sealed class RecordingApprovalCallback
 			ClientName: request.ClientName,
 			ThreadId: Environment.CurrentManagedThreadId,
 			IsThreadPoolThread: Thread.CurrentThread.IsThreadPoolThread,
-			Token: cancellationToken
+			Token: cancellationToken,
+			Batch: request.Batch
 		);
 
 		int running = Interlocked.Increment(ref _running);
@@ -141,6 +142,7 @@ internal sealed class RecordingApprovalCallback
 		string ClientName,
 		int ThreadId,
 		bool IsThreadPoolThread,
-		CancellationToken Token
+		CancellationToken Token,
+		CommandBatchRequest? Batch = null
 	);
 }

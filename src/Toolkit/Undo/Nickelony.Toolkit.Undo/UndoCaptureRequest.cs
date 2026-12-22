@@ -20,6 +20,12 @@ public sealed record UndoCaptureRequest<TState>
 	/// <summary>The text of the change, such as "Raise sectors".</summary>
 	public required string Description { get; init; }
 
+	/// <summary>
+	/// Who made the change, which becomes <see cref="IUndoEntry.Author"/> of the entry, or <see langword="null"/>
+	/// for no author.
+	/// </summary>
+	public string? Author { get; init; }
+
 	/// <summary>Copies the state of the object as it is now.</summary>
 	/// <remarks>
 	/// It runs when the capture begins, when the change commits and each time the entry swaps, on the thread

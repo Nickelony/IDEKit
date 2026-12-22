@@ -52,7 +52,10 @@ public sealed class PngCodec : IImageCodec
 	/// The image, with 8 bits per channel and straight alpha, or the outcome that says why none came: the data is no PNG
 	/// file, it holds a critical chunk this decoder lacks, or the image is larger than the bounds.
 	/// </returns>
-	/// <exception cref="InvalidDataException">A chunk fails its checksum, or the file is truncated or damaged.</exception>
+	/// <exception cref="InvalidDataException">
+	/// A whole chunk fails its checksum, or the file is damaged or cut short before its image data. A file cut short later is
+	/// <see cref="ImageDecodeOutcome.Incomplete"/>.
+	/// </exception>
 	public static ImageDecodeResult Decode(ReadOnlySpan<byte> data) => PngDecoder.Decode(data, ImageDecodeOptions.Default);
 
 	/// <summary>Decodes a PNG file within the given bounds.</summary>
@@ -63,7 +66,10 @@ public sealed class PngCodec : IImageCodec
 	/// header and returns <see cref="ImageDecodeOutcome.TooLarge"/> before it allocates any pixel.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidDataException">A chunk fails its checksum, or the file is truncated or damaged.</exception>
+	/// <exception cref="InvalidDataException">
+	/// A whole chunk fails its checksum, or the file is damaged or cut short before its image data. A file cut short later is
+	/// <see cref="ImageDecodeOutcome.Incomplete"/>.
+	/// </exception>
 	public static ImageDecodeResult Decode(ReadOnlySpan<byte> data, ImageDecodeOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(options);

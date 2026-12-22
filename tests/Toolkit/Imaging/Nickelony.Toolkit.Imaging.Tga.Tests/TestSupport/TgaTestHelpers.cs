@@ -121,6 +121,48 @@ internal static class TgaTestHelpers
 	/// <summary>The offset of the first byte after the pixel data of a file built with <see cref="Build"/>, without its footer.</summary>
 	internal static int DataEnd(byte[] file, bool footer) => file.Length - (footer ? 26 : 0);
 
+	/// <summary>The offset of the pixel data of a file: after the header, the identification field and the color map.</summary>
+	internal static int PixelStart(byte[] file) =>
+		18 + file[0] + (file[1] == 1 ? BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(5)) * ((file[7] + 7) / 8) : 0);
+
+	/// <summary>
+	/// Checks that the image of a cut file holds the pixels of the whole file up to a point in the order of the file, and black
+	/// pixels of one alpha after it, and gives the number of pixels that it kept.
+	/// </summary>
+	internal static int CountKeptPixels(RasterImage cut, RasterImage whole, byte[] file, string label)
+	{
+		bool top = (file[17] & 0x20) != 0;
+		bool right = (file[17] & 0x10) != 0;
+
+		int count = cut.Width * cut.Height;
+		int kept = 0;
+
+		int? emptyAlpha = null;
+
+		for (int i = 0; i < count; i++)
+		{
+			int x = right ? cut.Width - 1 - (i % cut.Width) : i % cut.Width;
+			int y = top ? i / cut.Width : cut.Height - 1 - (i / cut.Width);
+
+			ReadOnlySpan<byte> pixel = cut.Pixels.Span.Slice(((y * cut.Width) + x) * 4, 4);
+
+			if (kept == i && pixel.SequenceEqual(whole.Pixels.Span.Slice(((y * cut.Width) + x) * 4, 4)))
+			{
+				kept++;
+				continue;
+			}
+
+			Assert.AreSequenceEqual(new byte[] { 0, 0, 0 }, pixel[..3].ToArray(), $"{label}: pixel {i} in the order of the file");
+
+			emptyAlpha ??= pixel[3];
+			Assert.AreEqual(emptyAlpha, pixel[3], $"{label}: the alpha of pixel {i} in the order of the file");
+		}
+
+		Assert.IsTrue(emptyAlpha is null or 0 or 255, $"{label}: a missing pixel has the alpha {emptyAlpha}");
+
+		return kept;
+	}
+
 	private static byte[] Header(TgaKind kind, bool top, bool right, bool runLength, int idLength, int firstEntry)
 	{
 		byte[] header = new byte[18 + idLength];

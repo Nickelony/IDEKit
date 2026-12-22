@@ -23,6 +23,7 @@ public sealed class ImageDecodeOptionsTests
 		ImageDecodeResult result = ImageDecodeResult.FromImage(new RasterImage(2, 3, new byte[24]));
 
 		Assert.IsTrue(result.Succeeded);
+		Assert.IsTrue(result.HasImage);
 		Assert.AreEqual(ImageDecodeOutcome.Succeeded, result.Outcome);
 		Assert.AreEqual(2, result.Width);
 		Assert.AreEqual(3, result.Height);
@@ -31,6 +32,28 @@ public sealed class ImageDecodeOptionsTests
 
 	[TestMethod]
 	public void FromImage_ANullImage_ThrowsArgumentNull() => Assert.ThrowsExactly<ArgumentNullException>(() => ImageDecodeResult.FromImage(null!));
+
+	[TestMethod]
+	public void FromIncompleteImage_AnImage_IsIncompleteWithTheImageItsSizeAndTheMessage()
+	{
+		var image = new RasterImage(2, 3, new byte[24]);
+
+		ImageDecodeResult result = ImageDecodeResult.FromIncompleteImage(image, "cut");
+
+		Assert.AreEqual(ImageDecodeOutcome.Incomplete, result.Outcome);
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsTrue(result.HasImage);
+		Assert.AreSame(image, result.Image);
+		Assert.AreEqual((2, 3), (result.Width, result.Height));
+		Assert.AreEqual("cut", result.Message);
+	}
+
+	[TestMethod]
+	public void FromIncompleteImage_ANullArgument_ThrowsArgumentNull()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => ImageDecodeResult.FromIncompleteImage(null!, "cut"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => ImageDecodeResult.FromIncompleteImage(new RasterImage(1, 1, new byte[4]), null!));
+	}
 
 	[TestMethod]
 	[DataRow(ImageDecodeOutcome.Unrecognized)]
@@ -42,6 +65,7 @@ public sealed class ImageDecodeOptionsTests
 		ImageDecodeResult result = ImageDecodeResult.Declined(outcome, "why", width: 20000, height: 5);
 
 		Assert.IsFalse(result.Succeeded);
+		Assert.IsFalse(result.HasImage);
 		Assert.IsNull(result.Image);
 		Assert.AreEqual(outcome, result.Outcome);
 		Assert.AreEqual(20000, result.Width);
@@ -51,6 +75,7 @@ public sealed class ImageDecodeOptionsTests
 
 	[TestMethod]
 	[DataRow(ImageDecodeOutcome.Succeeded)]
+	[DataRow(ImageDecodeOutcome.Incomplete)]
 	[DataRow(ImageDecodeOutcome.Unknown)]
 	public void Declined_AnOutcomeThatIsNoRefusal_ThrowsArgumentException(ImageDecodeOutcome outcome) =>
 		Assert.ThrowsExactly<ArgumentException>(() => ImageDecodeResult.Declined(outcome));
@@ -71,5 +96,6 @@ public sealed class ImageDecodeOptionsTests
 		Assert.AreEqual(3, (int)ImageDecodeOutcome.Unsupported);
 		Assert.AreEqual(4, (int)ImageDecodeOutcome.TooLarge);
 		Assert.AreEqual(5, (int)ImageDecodeOutcome.NoFlattenedImage);
+		Assert.AreEqual(6, (int)ImageDecodeOutcome.Incomplete);
 	}
 }

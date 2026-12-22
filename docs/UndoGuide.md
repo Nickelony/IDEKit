@@ -87,6 +87,50 @@ dispatcher frame handles. A recorder that can be in one of these cases takes the
 returned from the code that started the work and passes it to `UndoHistory.Record(entry, group)`, or to
 `UndoTracker.RecordSpanning(entry, histories, group)` for an entry over several histories.
 
+### Taking a group back
+
+`UndoGroup.RevertAsync` undoes what the group collected, newest first, and closes it without adding a step, so an
+action that must apply whole or not at all takes back its first changes when a later one fails. The lists of the
+histories do not change, so the user keeps the redo list that a commit and an undo would have cleared.
+
+```csharp
+UndoGroup group = tracker.BeginGroup("Raise floors");
+
+if (TryRaiseEveryFloor())
+{
+    group.Dispose();
+}
+else
+{
+    UndoResult result = await group.RevertAsync();
+
+    // Applied: nothing of the action is left. Any other outcome kept what the group held as its disposal would, set a
+    // barrier, or left part of it with no step, and says why.
+    if (result.Outcome != UndoOutcome.Applied)
+        ShowWarning(result.Message);
+}
+```
+
+- **The group is closed once the call returns,** whatever the outcome, so a later disposal does nothing.
+- **A refusal takes nothing back.** A check that answers blocked or obsolete, a token canceled before any entry ran, a
+  call from inside a run that holds a history of the group, and a history that another flow changed after the group
+  collected its first entry there, such as an edit of the user, run no entry, and the group commits what it holds as
+  its disposal would. A change of the history that still waits for a run on another history refuses the revert too, so
+  a revert never undoes over a newer change. The commit waits for the runs on the histories, so a barrier or a clear
+  that lands first still drops entries, and the message names a drop that came before the call returned.
+- **A save inside the group leaves the history dirty.** The file holds what the entries did, at a state that no revision
+  names, so the commit and a revert that ran its entries both forget the saved point of a history that was saved while
+  the group held its entries.
+- **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier on every history
+  they touch, as a failed undo does.
+- **A dropped entry makes the revert `Incomplete`.** A barrier, such as a failed undo of another flow, or a clear drops
+  the entries that an open group holds for the history it empties, and the document keeps what they did. When it runs the
+  entries, the revert takes back those that remain and answers `Incomplete`, never `Applied` or `NothingToApply`, and the
+  message says that the document still holds part of the change. A drop followed by a refusal or a failure answers
+  `Refused` or `Failed`.
+- **Only the outermost handle reverts.** A nested handle (`UndoGroup.IsNested`) throws, because an outer call owns the
+  step.
+
 ## Capture
 
 Most changes of an editor have one shape: the state before, the change, the state after. A capture reads the
@@ -117,6 +161,31 @@ capture.Commit();
   thread-affine object, a flow that the ambient group does not reach and a state that costs memory.
 
 An add or a remove is no swap, so it records an entry of its own.
+
+## Authors
+
+An author tells apart the steps of different actors that edit one history, such as the user, a script, an
+automation or an AI agent. A host with one actor never meets it: a step has no author unless the host gives one.
+
+```csharp
+using (tracker.BeginGroup("Raise sectors", "assistant"))
+    level.Record(raiseEntry);
+
+UndoResult undone = await level.UndoIfAuthorAsync("assistant"); // NotByAuthor when the newest step is not its own
+```
+
+- **The author is an id that the host chooses**, such as `"user"` or `"assistant"` (examples), not a person's name,
+  and the history compares two authors as ordinal strings.
+- **A plain step takes `IUndoEntry.Author`**, which `UndoCaptureRequest<TState>.Author` sets for a capture. A group
+  step takes the author of `BeginGroup`, and the authors of its children are not read.
+- **The history shows the authors** beside the descriptions: `NextUndoAuthor`, `NextRedoAuthor`, `UndoAuthors` and
+  `RedoAuthors`. `UndoResult.Author` names the author of the step that a run concerned.
+- **Two entries of different authors never merge.**
+- **`UndoIfAuthorAsync` and `RedoIfAuthorAsync` never run a step of another actor.** They check the author of the
+  newest step under the lock that every record takes, and answer `NotByAuthor` and change nothing when the step has
+  another author or none, so an actor undoes its own steps by calling until the outcome is no longer `Applied`.
+- **`CountNewestUndoStepsBy` reads one moment**, such as for a prompt that says how many steps are an actor's own,
+  and a record from another flow can land before the undos run.
 
 ## Several histories
 
@@ -155,8 +224,9 @@ key. `ActiveHistory` is the history that the focus selects, which the host sets.
 `MarkSaved` records the state that the file holds, and `IsDirty` tells whether the history is
 anywhere else. An undo back to the saved entry reports no unsaved changes, and a redo past it reports some. A
 new history starts at its saved point, and `MarkUnsaved` is for a document that has no file yet. A barrier
-loses the point, and so does a record that clears the redo list that holds the saved state, so
-`IsDirty` then stays `true` until the next `MarkSaved`. `ClearOwnEntries` keeps the point while the
+loses the point, and so do a record that clears the redo list that holds the saved state and a
+[group](#taking-a-group-back) that was saved while it held entries of the history, so `IsDirty` then stays
+`true` until the next `MarkSaved`. `ClearOwnEntries` keeps the point while the
 history is at it, because it changes no text. A save seals the newest entry, so nothing merges into the entry
 that the file holds.
 
@@ -189,6 +259,8 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, a spanning entry has an entry above it, or the call came from inside a run that holds the history or a history that its next entry spans. | A blocked or covered entry stays, and an obsolete one is dropped. A call from inside a run changes nothing. |
 | `Failed` | An entry threw, a check threw, or a child threw after an earlier child changed state. | The entry is dropped and every history it was on gets a barrier. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
+| `NotByAuthor` | `UndoIfAuthorAsync` or `RedoIfAuthorAsync` found a newest entry of another author or of none. | Unchanged. |
+| `Incomplete` | Only a group revert answers it: a barrier or a clear dropped some or all of the entries of the group, and the revert ran the rest. | The entries that remained are undone, and the document keeps what the dropped ones did. |
 
 A run that changed state is never canceled halfway: once a child of a group has completed, the later children
 receive a token that is never canceled. `UndoTracker.RunCompleted` reports every result as a
@@ -269,6 +341,10 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 - **A command run is one step.** `BeginGroup` is the `BeginUndoGroup` of the runner: it opens a group named by the title
   of the command without a trailing ellipsis, and it opens none for the undo and redo commands, so they record nothing. A query opens none either, as the
   runner decides.
+- **A command run can have an author.** A host whose commands run for several actors passes
+  `descriptor => commands.BeginGroup(descriptor, author)` as the `BeginUndoGroup`, and `UndoCommandResult.Author` names
+  the author of the step that an undo or a redo concerned. `UndoCommandOptions.UndoAsync` set to a call of
+  `UndoIfAuthorAsync` limits the undo command to the steps of one actor, and it then answers `NotByAuthor` as data.
 - **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, which names the
   blocking step of a refusal. A canceled run ends as canceled, and a failed run throws, so `CommandRunCompleted` reports it.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the runner once for
@@ -277,6 +353,10 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 - **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the history, such as one
   that first has the views of a document publish what they hold back. They are called on the thread that runs the
   handlers of the runner, before the first await of the command.
+- **A batch is one step.** `BeginBatch` is the `BeginBatchUndo` of the runner: the runs of a batch join its group, the
+  runner disposes it to keep the batch and reverts it to take the batch back, and it returns `null` inside a group that is
+  open already, so the runner refuses the batch. An undo or a redo command opts out of the group of its run, so a batch
+  that holds one ends before it runs. The [commands guide](CommandsGuide.md#batches-and-previews) owns the batch.
 - **A command can return its inverse.** `UndoableCommandFactory.Create` takes a handler that answers an `UndoableAnswer` with
   the result and the entry that takes the change back, records the entry in the group of the run, and answers the caller
   with the result alone.

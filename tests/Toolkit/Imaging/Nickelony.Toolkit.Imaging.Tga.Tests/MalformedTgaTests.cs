@@ -63,19 +63,43 @@ public sealed class MalformedTgaTests
 
 	[TestMethod]
 	[DynamicData(nameof(Samples))]
-	public void Decode_AFileCutShortBeforeTheEndOfItsPixels_ThrowsInvalidDataOnceTheHeaderIsThere(string name, byte[] tga)
+	public void Decode_AFileCutShortBeforeTheEndOfItsPixels_ThrowsBeforeThePixelsAndKeepsTheirStartAfter(string name, byte[] tga)
 	{
 		bool footer = name.Contains("footer", StringComparison.Ordinal);
 		int dataEnd = TgaTestHelpers.DataEnd(tga, footer);
+		int pixelStart = TgaTestHelpers.PixelStart(tga);
+		int bytesPerPixel = (tga[16] + 7) / 8;
+		bool runLength = tga[2] >= 9;
+
+		// A cut file has lost its footer, so the whole file it is checked against has none either.
+		RasterImage whole = TgaCodec.Decode(tga.AsSpan(0, dataEnd)).GetImage();
+		int previous = 0;
 
 		for (int length = 0; length < dataEnd; length++)
 		{
 			int cut = length;
+			string label = $"{name}: cut at {length} of {dataEnd}";
 
 			if (length < TgaCodec.MinHeaderBytes)
-				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, TgaCodec.Decode(tga.AsSpan(0, cut)).Outcome, $"{name}: cut at {length}");
+			{
+				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, TgaCodec.Decode(tga.AsSpan(0, cut)).Outcome, label);
+			}
+			else if (length < pixelStart)
+			{
+				Assert.ThrowsExactly<InvalidDataException>(() => TgaCodec.Decode(tga.AsSpan(0, cut)), label);
+			}
 			else
-				Assert.ThrowsExactly<InvalidDataException>(() => TgaCodec.Decode(tga.AsSpan(0, cut)), $"{name}: cut at {length} of {dataEnd}");
+			{
+				RasterImage image = TgaCodec.Instance.DecodeIncomplete(tga[..length], label);
+				int kept = TgaTestHelpers.CountKeptPixels(image, whole, tga, label);
+
+				Assert.IsGreaterThanOrEqualTo(previous, kept, label);
+
+				if (!runLength)
+					Assert.AreEqual((length - pixelStart) / bytesPerPixel, kept, label);
+
+				previous = kept;
+			}
 		}
 	}
 

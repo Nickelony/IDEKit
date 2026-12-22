@@ -104,6 +104,112 @@ internal static class CommandMcpToolResultFactory
 		return new CallToolResult { Content = content };
 	}
 
+	/// <summary>Creates the result of the call that ran a batch.</summary>
+	/// <param name="result">The result of the batch.</param>
+	/// <param name="request">The batch that ran.</param>
+	/// <param name="descriptors">The command of each run of <paramref name="request"/>, in the same order.</param>
+	/// <param name="maxTextBytes">
+	/// The most bytes that the text of the answer may hold, or <see langword="null"/> for no bound.
+	/// </param>
+	/// <remarks>
+	/// <para>
+	/// A completed batch returns one JSON object that says whether the changes were kept and holds the answer of each
+	/// run in order, under <c>runs</c>, without the attachments, because one call sends them for one run. Every other
+	/// outcome, and a batch whose changes could not be taken back, is an error that names the outcome of the run that
+	/// ended the batch, with the message of the runner, which names that run and says what became of the changes.
+	/// A batch that failed as a whole, such as one whose revert was refused or did not take back every change, takes a
+	/// hint that says what became of the changes in place of the hint of a failed command.
+	/// </para>
+	/// <para>
+	/// An argument that a command lacks is named with the arguments it takes, as for a run of its own, so the .NET type
+	/// of the host stays out of the answer. A kept batch whose answers pass the bound still answers which commands ran,
+	/// without their answers, because the changes stay and a second call would make them twice.
+	/// </para>
+	/// </remarks>
+	internal static CallToolResult CreateFromBatch(
+		CommandBatchResult result,
+		CommandBatchRequest request,
+		IReadOnlyList<CommandDescriptor> descriptors,
+		int? maxTextBytes
+	)
+	{
+		if (result.Outcome != CommandRunOutcome.Completed)
+		{
+			string message = result.Message ?? "The batch ended without a reason.";
+
+			// A run that never started failed to bind, and the binder words that with the .NET type of the host.
+			if (
+				result.Outcome == CommandRunOutcome.InvalidArguments
+				&& result.FailedRunIndex is { } index
+				&& index >= result.Runs.Count
+				&& DescribeUnknownArguments(descriptors[index], request.Runs[index].Arguments) is { } unknown
+			)
+			{
+				message = $"Command {index + 1} of {request.Runs.Count}, '{request.Runs[index].CommandId}', cannot run, so no command ran: {unknown}";
+			}
+
+			return CreateError(result.Outcome.ToString(), $"{message}{HintAfter(result)}");
+		}
+
+		string text = WriteBatch(result, request, withAnswers: true, note: null);
+
+		if (TooLargeText(text, maxTextBytes) is not { } tooLarge)
+			return CreateText(text);
+
+		// Nothing was kept, so the agent can ask again for less.
+		if (result.Revert == CommandBatchRevertOutcome.Reverted)
+			return tooLarge;
+
+		string kept = WriteBatch(
+			result,
+			request,
+			withAnswers: false,
+			note: string.Create(
+				CultureInfo.InvariantCulture,
+				$"The answers hold {Encoding.UTF8.GetByteCount(text):N0} bytes of text and the bridge sends at most {maxTextBytes:N0} bytes, so it left them out. The changes were kept, so do not run the batch again: read the state with a query instead."
+			)
+		);
+
+		return TooLargeText(kept, maxTextBytes) is null
+			? CreateText(kept)
+			: CreateError(
+				TooLarge,
+				"The batch ran and its changes were kept, but even the list of its commands passes the bound of the text the bridge sends. Do not run it again: read the state with a query instead."
+			);
+	}
+
+	private static string WriteBatch(CommandBatchResult result, CommandBatchRequest request, bool withAnswers, string? note)
+	{
+		return ToJson(writer =>
+		{
+			writer.WriteStartObject();
+			writer.WriteBoolean("kept", result.Revert != CommandBatchRevertOutcome.Reverted);
+			writer.WriteBoolean("preview", request.Preview);
+			writer.WriteStartArray("runs");
+
+			for (int index = 0; index < result.Runs.Count; index++)
+			{
+				writer.WriteStartObject();
+				writer.WriteString("id", request.Runs[index].CommandId);
+
+				if (withAnswers && result.Runs[index].Value is { } value)
+				{
+					writer.WritePropertyName("answer");
+					value.WriteTo(writer);
+				}
+
+				writer.WriteEndObject();
+			}
+
+			writer.WriteEndArray();
+
+			if (note is not null)
+				writer.WriteString("note", note);
+
+			writer.WriteEndObject();
+		});
+	}
+
 	/// <summary>Creates the error for a text above the bound the bridge sends.</summary>
 	/// <param name="text">The text to send.</param>
 	/// <param name="maxTextBytes">
@@ -165,6 +271,28 @@ internal static class CommandMcpToolResultFactory
 		string takes = taken.Length == 0 ? "It takes no arguments." : $"It takes: {string.Join(", ", taken)}.";
 
 		return $"The command '{descriptor.Id}' has no {noun} {string.Join(", ", unknown.Select(name => $"'{name}'"))}. {takes}";
+	}
+
+	// A batch that failed as a whole raised no error of a command, so its hint says what became of the changes instead, and a batch that took
+	// its runs back answers for the run that ended it. A batch that ran and tried no revert kept its changes, but its step could not close.
+	private static string HintAfter(CommandBatchResult result)
+	{
+		const string NotTakenBack = " Do not run the batch again, because its changes were not taken back: read the state with a query instead.";
+
+		return result.Revert switch
+		{
+			CommandBatchRevertOutcome.Reverted => HintAfter(result.Outcome),
+			CommandBatchRevertOutcome.Refused =>
+				" Nothing was taken back, so the document still holds the changes. Do not run the batch again: read the state with a query instead.",
+			CommandBatchRevertOutcome.Incomplete =>
+				" The batch was not fully taken back, so the document still holds some or all of its changes. Do not run the batch again: "
+					+ "read the state with a query instead.",
+			CommandBatchRevertOutcome.Failed => NotTakenBack,
+			_ when result.Runs.Count > 0 => NotTakenBack,
+			_ when result.FailedRunIndex is null && result.Outcome == CommandRunOutcome.Failed =>
+				" The application raised this error as it opened the undo step of the batch, so a change to the call will not fix it.",
+			_ => HintAfter(result.Outcome),
+		};
 	}
 
 	private static string HintAfter(CommandRunOutcome outcome)

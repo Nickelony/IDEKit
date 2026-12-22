@@ -25,4 +25,13 @@ public sealed class CommandRunCompletedEventArgs : EventArgs
 
 	/// <summary>How the run ended, whatever the outcome.</summary>
 	public CommandRunResult Result { get; }
+
+	/// <summary>
+	/// The batch that made the run, or <see langword="null"/> for a run of its own.
+	/// </summary>
+	/// <remarks>
+	/// A completed run of a batch is not final: the runner takes it back when the batch is a preview or a later run
+	/// does not complete, and the <see cref="CommandBatchResult"/> of the batch says which.
+	/// </remarks>
+	public CommandBatchRequest? Batch { get; init; }
 }

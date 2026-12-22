@@ -8,10 +8,11 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 internal sealed class UndoNode
 {
-	internal UndoNode(IUndoEntry entry, string description, UndoHistory[] histories, long[] before, long after, bool isGroup)
+	internal UndoNode(IUndoEntry entry, string description, string? author, UndoHistory[] histories, long[] before, long after, bool isGroup)
 	{
 		Entry = entry;
 		Description = description;
+		Author = author;
 		Histories = histories;
 		Before = before;
 		After = after;
@@ -31,6 +32,9 @@ internal sealed class UndoNode
 	internal IUndoEntry Entry { get; }
 
 	internal string Description { get; }
+
+	/// <summary>The author of the step, read once when it was committed, or <see langword="null"/> for none.</summary>
+	internal string? Author { get; }
 
 	/// <summary>The histories the entry sits on, in the order of their creation sequence numbers.</summary>
 	internal UndoHistory[] Histories { get; }

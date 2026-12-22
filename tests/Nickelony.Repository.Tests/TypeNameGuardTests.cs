@@ -496,6 +496,11 @@ public sealed class TypeNameGuardTests
 		),
 
 		(
+			"CommandBatchRevertOutcome",
+			"A batch that tried no revert answers None, which is the natural answer for a kept batch and for one that never ran, and no code reads it as a revert."
+		),
+
+		(
 			"KeyStrokeDispatchOutcome",
 			"A method returns it directly, and NotHandled, which leaves no trace of the stroke, is the natural answer for a stroke nobody took."
 		)

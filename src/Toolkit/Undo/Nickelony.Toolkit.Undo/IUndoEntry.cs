@@ -23,6 +23,29 @@ public interface IUndoEntry
 	string Description { get; }
 
 	/// <summary>
+	/// Which actor made the change, such as the user, a script, an automation or an AI agent, or
+	/// <see langword="null"/> when the host does not track authors.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// An author lets a host that has several actors editing one history tell their steps apart, so it can show who
+	/// made a step or undo only the newest steps of one actor (<see cref="UndoHistory.CountNewestUndoStepsBy"/>).
+	/// A host with one actor leaves every author <see langword="null"/>.
+	/// </para>
+	/// <para>
+	/// The value is an id of the actor that the host chooses, such as <c>"user"</c> or <c>"assistant"</c> (examples),
+	/// not a person's name. It is a plain string, so a command answer serializes it as it is, and the history
+	/// compares two authors as ordinal strings.
+	/// </para>
+	/// <para>
+	/// The step of a plain entry takes this author when it is recorded. A group step takes the author that
+	/// <see cref="UndoTracker.BeginGroup(string, string)"/> gave, and the authors of its children are not read. Two
+	/// entries of different authors never merge.
+	/// </para>
+	/// </remarks>
+	string? Author => null;
+
+	/// <summary>
 	/// The dispatcher of the thread that the entry touches, or <see langword="null"/> to use the one of its history.
 	/// </summary>
 	/// <remarks>
@@ -70,7 +93,7 @@ public interface IUndoEntry
 	/// <remarks>
 	/// The history calls it under its lock, so it reads its two
 	/// entries and calls nothing else. Only a plain entry merges: a group never merges into or from another entry,
-	/// and nothing merges across an undo, a redo, a barrier or the saved point.
+	/// and nothing merges across an undo, a redo, a barrier, the saved point or a change of <see cref="Author"/>.
 	/// </remarks>
 	bool TryMerge(IUndoEntry newer) => false;
 }

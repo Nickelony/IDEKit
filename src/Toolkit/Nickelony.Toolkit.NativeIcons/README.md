@@ -23,7 +23,7 @@ using Nickelony.Toolkit.NativeIcons;
 
 ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
 
-var source = new IconImageSet([IconImage.FromPng(decoded.Image ?? throw new InvalidDataException(decoded.Message))]);
+var source = new IconImageSet([IconImage.FromPng(decoded.Succeeded ? decoded.Image : throw new InvalidDataException(decoded.Message))]);
 
 ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new ApplicationIconRequest
 {

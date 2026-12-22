@@ -12,6 +12,7 @@ Nickelony.Toolkit.Imaging.ImageDecodeOptions.ImageDecodeOptions() -> void
 Nickelony.Toolkit.Imaging.ImageDecodeOptions.MaxPixels.get -> int
 Nickelony.Toolkit.Imaging.ImageDecodeOptions.MaxPixels.init -> void
 Nickelony.Toolkit.Imaging.ImageDecodeOutcome
+Nickelony.Toolkit.Imaging.ImageDecodeOutcome.Incomplete = 6 -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
 Nickelony.Toolkit.Imaging.ImageDecodeOutcome.NoFlattenedImage = 5 -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
 Nickelony.Toolkit.Imaging.ImageDecodeOutcome.Succeeded = 1 -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
 Nickelony.Toolkit.Imaging.ImageDecodeOutcome.TooLarge = 4 -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
@@ -22,6 +23,7 @@ Nickelony.Toolkit.Imaging.ImageDecodeResult
 Nickelony.Toolkit.Imaging.ImageDecodeResult.<Clone>$() -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
 Nickelony.Toolkit.Imaging.ImageDecodeResult.Message.get -> string?
 Nickelony.Toolkit.Imaging.ImageDecodeResult.Equals(Nickelony.Toolkit.Imaging.ImageDecodeResult? other) -> bool
+Nickelony.Toolkit.Imaging.ImageDecodeResult.HasImage.get -> bool
 Nickelony.Toolkit.Imaging.ImageDecodeResult.Height.get -> int
 Nickelony.Toolkit.Imaging.ImageDecodeResult.Image.get -> Nickelony.Toolkit.Imaging.RasterImage?
 Nickelony.Toolkit.Imaging.ImageDecodeResult.Outcome.get -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
@@ -45,6 +47,7 @@ static Nickelony.Toolkit.Imaging.ImageDecodeOptions.Default.get -> Nickelony.Too
 static Nickelony.Toolkit.Imaging.ImageDecodeOptions.operator !=(Nickelony.Toolkit.Imaging.ImageDecodeOptions? left, Nickelony.Toolkit.Imaging.ImageDecodeOptions? right) -> bool
 static Nickelony.Toolkit.Imaging.ImageDecodeOptions.operator ==(Nickelony.Toolkit.Imaging.ImageDecodeOptions? left, Nickelony.Toolkit.Imaging.ImageDecodeOptions? right) -> bool
 static Nickelony.Toolkit.Imaging.ImageDecodeResult.Declined(Nickelony.Toolkit.Imaging.ImageDecodeOutcome outcome, string? message = null, int width = 0, int height = 0) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.ImageDecodeResult.FromIncompleteImage(Nickelony.Toolkit.Imaging.RasterImage! image, string! message) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
 static Nickelony.Toolkit.Imaging.ImageDecodeResult.FromImage(Nickelony.Toolkit.Imaging.RasterImage! image) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
 static Nickelony.Toolkit.Imaging.ImageDecodeResult.operator !=(Nickelony.Toolkit.Imaging.ImageDecodeResult? left, Nickelony.Toolkit.Imaging.ImageDecodeResult? right) -> bool
 static Nickelony.Toolkit.Imaging.ImageDecodeResult.operator ==(Nickelony.Toolkit.Imaging.ImageDecodeResult? left, Nickelony.Toolkit.Imaging.ImageDecodeResult? right) -> bool
