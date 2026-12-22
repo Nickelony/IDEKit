@@ -223,6 +223,8 @@
           href: UndoHistoryAdaptersDesign.md
         - name: Undo history - integration design
           href: UndoHistoryIntegrationDesign.md
+        - name: Undo with several authors
+          href: UndoAuthorsDesign.md
     - name: File tree filtering
       href: FileTreeFilteringDesign.md
     - name: Lookless controls
