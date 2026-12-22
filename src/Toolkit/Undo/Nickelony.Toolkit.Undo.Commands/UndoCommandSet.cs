@@ -215,8 +215,7 @@ public sealed class UndoCommandSet : IDisposable
 		return trimmed.Length > 0 ? trimmed : title;
 	}
 
-	private UndoGroup BeginStep(string title) =>
-		_options.ResolveAuthor?.Invoke() is { } author ? _tracker.BeginGroup(title, author) : _tracker.BeginGroup(title);
+	private UndoGroup BeginStep(string title) => _tracker.BeginGroup(title, _options.ResolveAuthor?.Invoke());
 
 	private CommandDescriptor CreateCommand(bool redo)
 	{
@@ -261,7 +260,7 @@ public sealed class UndoCommandSet : IDisposable
 
 			_ => new UndoCommandResult(result.Outcome, result.Description, result.Message)
 			{
-				Authors = result.Authors,
+				Authors = result.Step?.Authors ?? [],
 				BlockingDescription = result.BlockingStep?.Description,
 				BlockingAuthors = result.BlockingStep?.Authors ?? [],
 			},

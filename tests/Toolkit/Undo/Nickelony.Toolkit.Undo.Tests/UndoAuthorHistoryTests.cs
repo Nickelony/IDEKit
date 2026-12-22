@@ -42,26 +42,16 @@ public sealed class UndoAuthorHistoryTests
 	}
 
 	[TestMethod]
-	public void ForAuthor_AnswersOneObjectForEachName()
+	public void ForAuthor_ComparesTheNameAsItIsWritten()
 	{
-		Assert.AreSame(Level.ForAuthor("ada"), Level.ForAuthor("ada"));
-		Assert.AreNotSame(Level.ForAuthor("ada"), Level.ForAuthor("Ada"));
-		Assert.AreSame(Level.ForAuthor(null), Level.ForAuthor(null));
-
-		Assert.AreEqual("ada", Level.ForAuthor("ada").Author);
-		Assert.AreSame(Level, Level.ForAuthor("ada").History);
-	}
-
-	[TestMethod]
-	public void ChangedOfAnAuthor_IsRaisedWithTheHistory()
-	{
-		int changedCount = 0;
-		Level.ForAuthor("ada").Changed += (sender, _) => changedCount += sender == Level.ForAuthor("ada") ? 1 : 100;
-
 		_ = _host.Write("ada", "r1/a", "1");
-		_ = _host.Write("grace", "r1/a", "2");
+		_ = _host.Write("Ada", "r1/b", "2");
 
-		Assert.AreEqual(2, changedCount, "A step of another author can lie in the way of the next undo.");
+		UndoAuthorHistory ada = Level.ForAuthor("ada");
+
+		Assert.AreEqual("1", UndoTestHost.Show(ada.UndoSteps));
+		Assert.AreEqual("ada", ada.Author);
+		Assert.AreSame(Level, ada.History);
 	}
 
 	[TestMethod]
@@ -87,6 +77,91 @@ public sealed class UndoAuthorHistoryTests
 		_ = await Level.RedoAsync(free, TestContext.CancellationToken);
 
 		Assert.AreEqual("1 3 -", _host.Values);
+	}
+
+	[TestMethod]
+	public async Task TheStepOfARefusal_IsTheOneThatIsCut_UnderALaterStepOfAnotherAuthor()
+	{
+		(UndoHistory text, UndoStep refused) = await RefuseAsync();
+
+		UndoResult here = await Level.UndoHereOnlyAsync(refused, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, here.Outcome, here.Message);
+		Assert.AreSame(refused, here.Step);
+		Assert.AreEqual("- - 2", _host.Values);
+		Assert.AreEqual("typing | rename", UndoTestHost.Show(text.UndoSteps));
+
+		UndoResult again = await Level.UndoHereOnlyAsync(refused, TestContext.CancellationToken);
+		Assert.AreEqual(UndoOutcome.NothingToApply, again.Outcome);
+	}
+
+	[TestMethod]
+	public async Task TheStepOfARefusal_IsTheOneThatIsDiscarded_UnderALaterStepOfAnotherAuthor()
+	{
+		(UndoHistory text, UndoStep refused) = await RefuseAsync();
+
+		Level.Discard(refused, "a discarded rename");
+
+		Assert.AreEqual("1 - 2", _host.Values, "The document keeps what the step changed.");
+		Assert.AreEqual("2", UndoTestHost.Show(Level.UndoSteps));
+		Assert.AreEqual("typing", UndoTestHost.Show(text.UndoSteps));
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		Assert.AreEqual("a discarded rename", Level.BarrierDescription);
+	}
+
+	/// <summary>
+	/// Makes a rename by ada over two histories, which later typing of grace in the other one keeps from being undone.
+	/// </summary>
+	private async Task<(UndoHistory Text, UndoStep Refused)> RefuseAsync()
+	{
+		UndoHistory text = _host.Tracker.CreateHistory("text");
+
+		using (_host.Tracker.BeginGroup("rename", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "1");
+			text.Record(new RecordingUndoEntry("text"));
+		}
+
+		_ = _host.Write("grace", "r2/a", "2");
+		text.Record(new RecordingUndoEntry("typing") { Author = "grace" });
+
+		UndoResult refused = await Level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreSame(text.NextUndo, refused.BlockingStep);
+		Assert.IsNotNull(refused.Step);
+
+		return (text, refused.Step);
+	}
+
+	[TestMethod]
+	public async Task Discard_OfAStepThatIsNotOnTheUndoList_DoesNothing()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+		_ = _host.Write("ada", "r1/b", "2");
+
+		UndoStep undone = Level.UndoSteps[0];
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+
+		using UndoGroup open = _host.Open("batch", "grace");
+		_ = _host.Write("grace", "r1/a", "3", open);
+
+		UndoStep? inProgress = Level.UndoSteps[0].FindBlockingStep();
+
+		Assert.IsNotNull(inProgress);
+		Assert.IsTrue(inProgress.IsInProgress);
+
+		Level.Discard(undone, "a discard");
+		Level.Discard(inProgress, "a discard");
+
+		Assert.AreEqual("1", UndoTestHost.Show(Level.UndoSteps));
+		Assert.AreEqual("2", UndoTestHost.Show(Level.RedoSteps));
+
+		UndoHistory other = _host.Tracker.CreateHistory("other");
+
+		_ = Assert.ThrowsExactly<ArgumentException>(() => other.Discard(undone, "a discard"));
+		_ = Assert.ThrowsExactly<ArgumentException>(() => Level.Discard(undone, " "));
+		_ = await Assert.ThrowsExactlyAsync<ArgumentException>(async () => await other.UndoHereOnlyAsync(undone, TestContext.CancellationToken));
 	}
 
 	[TestMethod]

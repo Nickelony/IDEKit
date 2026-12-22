@@ -43,6 +43,8 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 
 	private bool IsRedo => request.IsRedo;
 
+	private string Verb => IsRedo ? "redone" : "undone";
+
 	private UndoTimeline Timeline => tracker.Timeline;
 
 	internal void Enter(IUndoEntry entry) => Volatile.Write(ref _currentEntry, entry);
@@ -156,7 +158,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 				// The group had entries when it closed, so only a barrier or a clear emptied it, and the document keeps what they did.
 				if (group.Content.Changes.Count == 0)
 				{
-					Timeline.Close(group.Content);
+					Timeline.Close(group.Content, changes);
 					return group.Incomplete(anyTakenBack: false);
 				}
 
@@ -190,7 +192,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 				Timeline.Revert(group.Content, node, changes);
 
 			return group.Content.DropCause is null
-				? new UndoResult(UndoOutcome.Applied, group.Description, Message: null) { Authors = [group.Author] }
+				? new UndoResult(UndoOutcome.Applied, group.Description, Message: null)
 				: group.Incomplete(anyTakenBack: true);
 		}
 		catch (UndoRefusedException refused)
@@ -208,10 +210,10 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 				if (node is not null)
 					BarLocked(node, "revert");
 
-				Timeline.Close(group.Content);
+				Timeline.Close(group.Content, changes);
 			}
 
-			return Failed(group.Description, [group.Author], exception);
+			return Failed(group.Description, exception);
 		}
 		finally
 		{
@@ -324,7 +326,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 			return Refused(node, Explain(node, blocking)) with { BlockingStep = blocking };
 
 		return tracker.HasDeferredLocked(part)
-			? Refused(node, $"A later change of the places of '{node.Description}' waits for another undo or redo to end.")
+			? Refused(node, $"A later change waits for another undo or redo to end, so '{node.Description}' cannot be {Verb} yet.")
 			: null;
 	}
 
@@ -342,18 +344,18 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 			: null;
 	}
 
-	private static string Explain(UndoNode node, UndoStep blocking)
+	private string Explain(UndoNode node, UndoStep blocking)
 	{
 		// A host with one author names none, so its message has none either.
 		string by = blocking.Authors is [null] ? string.Empty : $" by {NamesOf(blocking.Authors)}";
 		string there = $"'{blocking.Description}'{by} in '{blocking.History.Key}'";
 
 		if (blocking.IsInProgress)
-			return $"{there} is still in progress and holds a place of '{node.Description}'.";
+			return $"{there} is still going on, so '{node.Description}' cannot be {Verb} yet.";
 
 		return blocking.Node is { IsDone: false }
-			? $"'{node.Description}' was made over {there}, which must be done again first."
-			: $"{there} changed the same place after '{node.Description}'.";
+			? $"Redo {there} first; '{node.Description}' was made after it."
+			: $"Undo {there} first; it came after '{node.Description}'.";
 	}
 
 	private static string NamesOf(IEnumerable<string?> authors) =>
@@ -370,7 +372,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 		lock (tracker.Gate)
 			node = request.ChooseLocked();
 
-		return new UndoResult(UndoOutcome.Refused, node?.Description, ReentryMessage) { Authors = node?.Authors ?? [] };
+		return new UndoResult(UndoOutcome.Refused, node?.Description, ReentryMessage) { Step = StepOf(node) };
 	}
 
 	private UndoResult NothingToApplyLocked()
@@ -482,7 +484,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 			Timeline.Move(node, IsRedo, changes);
 		}
 
-		return new UndoResult(UndoOutcome.Applied, node.Description, Message: null) { Authors = node.Authors };
+		return new UndoResult(UndoOutcome.Applied, node.Description, Message: null) { Step = StepOf(node) };
 	}
 
 	private UndoResult Refuse(UndoNode node, UndoReadiness readiness)
@@ -504,7 +506,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 			BarLocked(node, IsRedo ? "redo" : "undo");
 		}
 
-		return Failed(node.Description, node.Authors, exception);
+		return Failed(node.Description, exception) with { Step = StepOf(node) };
 	}
 
 	/// <summary>Ends what a failed step may have damaged, in each of its histories.</summary>
@@ -516,14 +518,15 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 			Timeline.Bar(list, node.StepIn(list).Places, description, UndoDropKind.Failed, Timeline.NextNumber(), changes);
 	}
 
-	private static UndoResult Refused(UndoNode node, string? message) =>
-		new(UndoOutcome.Refused, node.Description, message) { Authors = node.Authors };
+	/// <summary>The step as the history that received the call shows it.</summary>
+	private UndoStep? StepOf(UndoNode? node) => node?.StepIn(request.History.List);
 
-	private static UndoResult Failed(string description, IReadOnlyList<string?> authors, Exception exception) =>
-		new(UndoOutcome.Failed, description, exception.Message) { Authors = authors, Exception = exception };
+	private UndoResult Refused(UndoNode node, string? message) => new(UndoOutcome.Refused, node.Description, message) { Step = StepOf(node) };
 
-	private UndoResult Canceled() =>
-		new(UndoOutcome.Canceled, _node?.Description, "The operation was canceled.") { Authors = _node?.Authors ?? [] };
+	private static UndoResult Failed(string description, Exception exception) =>
+		new(UndoOutcome.Failed, description, exception.Message) { Exception = exception };
+
+	private UndoResult Canceled() => new(UndoOutcome.Canceled, _node?.Description, "The operation was canceled.") { Step = StepOf(_node) };
 
 	/// <summary>Ends the run, frees the histories, applies the records that waited and releases the lanes.</summary>
 	private void End()

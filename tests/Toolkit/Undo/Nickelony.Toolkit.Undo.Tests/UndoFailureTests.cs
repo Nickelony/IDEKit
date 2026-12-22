@@ -349,7 +349,7 @@ public sealed class UndoFailureTests
 	}
 
 	[TestMethod]
-	public void BarrierDescription_AfterDiscardNewest_HoldsTheDescriptionOnEveryHistoryOfTheEntry()
+	public void BarrierDescription_AfterDiscard_HoldsTheDescriptionOnEveryHistoryOfTheEntry()
 	{
 		UndoTracker tracker = new();
 
@@ -362,7 +362,7 @@ public sealed class UndoFailureTests
 			b.Record(new RecordingUndoEntry("child b"));
 		}
 
-		a.DiscardNewest("an outside change");
+		a.Discard(a.UndoSteps[0], "an outside change");
 
 		Assert.AreEqual("an outside change", a.BarrierDescription);
 		Assert.AreEqual("an outside change", b.BarrierDescription);

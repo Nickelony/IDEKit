@@ -26,7 +26,7 @@ public sealed class UndoAuthorTests
 		UndoResult undone = await history.UndoAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
-		Assert.AreSequenceEqual([null], undone.Authors);
+		Assert.AreSequenceEqual([null], undone.Step?.Authors ?? []);
 		Assert.AreEqual("-", AuthorsOf(history.RedoSteps));
 	}
 
@@ -40,7 +40,7 @@ public sealed class UndoAuthorTests
 		UndoResult undone = await history.ForAuthor(null).UndoAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
-		Assert.AreSequenceEqual([null], undone.Authors);
+		Assert.AreSequenceEqual([null], undone.Step?.Authors ?? []);
 	}
 
 	[TestMethod]
@@ -58,14 +58,14 @@ public sealed class UndoAuthorTests
 		UndoResult undone = await history.UndoAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual("Raise sectors", undone.Description);
-		Assert.AreSequenceEqual(["linus"], undone.Authors);
+		Assert.AreSequenceEqual(["linus"], undone.Step?.Authors ?? []);
 		Assert.AreEqual("ada", AuthorsOf(history.UndoSteps));
 		Assert.AreEqual("linus", AuthorsOf(history.RedoSteps));
 		Assert.AreSame(raised, history.NextRedo, "One object stands for the step as long as a list holds it.");
 
 		UndoResult redone = await history.RedoAsync(TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual(["linus"], redone.Authors);
+		Assert.AreSequenceEqual(["linus"], redone.Step?.Authors ?? []);
 		Assert.AreSame(raised, history.NextUndo);
 		Assert.IsEmpty(history.RedoSteps);
 	}
@@ -95,15 +95,38 @@ public sealed class UndoAuthorTests
 	}
 
 	[TestMethod]
-	public void BeginGroup_WithABlankAuthor_Throws()
+	public void ABlankAuthor_IsRefusedByEveryCallThatTakesOne_AndCountsAsNoneInARecord()
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("level");
 
-		_ = Assert.Throws<ArgumentException>(() => tracker.BeginGroup("Raise sectors", " "));
-		_ = Assert.Throws<ArgumentNullException>(() => tracker.BeginGroup("Raise sectors", author: null!));
-		_ = Assert.Throws<ArgumentException>(() => history.BeginGroup("Raise sectors", " ", UndoPlaces.Everything, out _));
-		_ = Assert.Throws<ArgumentException>(() => history.ForAuthor(""));
+		UndoCaptureRequest<int> request = new()
+		{
+			Description = "Volume",
+			Author = " ",
+			CaptureState = () => 0,
+			ApplyState = _ => { },
+		};
+
+		foreach (Action call in new Action[]
+		{
+			() => tracker.BeginGroup("Raise sectors", " "),
+			() => history.TryBeginGroup("Raise sectors", UndoPlaces.Everything, out _, out _, " "),
+			() => history.ForAuthor(""),
+			() => history.BeginCapture(request),
+			() => history.TryBeginCapture(request, out _, out _),
+			() => UndoEntryFactory.Create("Raise sectors", undo: () => { }, redo: () => { }, author: " "),
+			() => UndoEntryFactory.Create("Raise sectors", undoAsync: _ => default, redoAsync: _ => default, author: " "),
+			() => UndoEntryFactory.CreateWithoutRedo("Raise sectors", undo: () => { }, author: " "),
+			() => UndoEntryFactory.CreateWithoutRedo("Raise sectors", undoAsync: _ => default, author: " "),
+		})
+		{
+			_ = Assert.ThrowsExactly<ArgumentException>(call);
+		}
+
+		history.Record(new RecordingUndoEntry("Raise sectors") { Author = " " });
+
+		Assert.AreEqual("-", AuthorsOf(history.UndoSteps), "A record is never refused.");
 	}
 
 	[TestMethod]
@@ -165,10 +188,10 @@ public sealed class UndoAuthorTests
 
 		b.Record(new RecordingUndoEntry("Typing") { Author = "ada" });
 
-		UndoResult undone = await a.UndoHereOnlyAsync(TestContext.CancellationToken);
+		UndoResult undone = await a.UndoHereOnlyAsync(a.UndoSteps[0], TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
-		Assert.AreSequenceEqual(["linus"], undone.Authors);
+		Assert.AreSequenceEqual(["linus"], undone.Step?.Authors ?? []);
 		Assert.AreEqual("linus", AuthorsOf(a.RedoSteps));
 		Assert.AreEqual("ada, linus", AuthorsOf(b.UndoSteps));
 	}
@@ -192,11 +215,11 @@ public sealed class UndoAuthorTests
 		UndoResult refused = await a.UndoAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
-		Assert.AreSequenceEqual(["linus"], refused.Authors);
+		Assert.AreSequenceEqual(["linus"], refused.Step?.Authors ?? []);
 
 		Assert.AreSame(b.NextUndo, refused.BlockingStep);
 		Assert.AreSame(b, refused.BlockingStep?.History);
-		Assert.AreEqual("'Typing' by 'ada' in 'b.lua' changed the same place after 'Rename symbol'.", refused.Message);
+		Assert.AreEqual("Undo 'Typing' by 'ada' in 'b.lua' first; it came after 'Rename symbol'.", refused.Message);
 
 		Assert.AreSequenceEqual([refused], completed);
 	}

@@ -192,7 +192,7 @@ public sealed class UndoSpanningTests
 		Assert.AreEqual(UndoOutcome.Refused, (await a.UndoAsync()).Outcome);
 
 		log.Clear();
-		UndoResult result = await a.UndoHereOnlyAsync();
+		UndoResult result = await a.UndoHereOnlyAsync(a.UndoSteps[0]);
 
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
 		Assert.AreSequenceEqual(["check-undo change a", "undo change a"], log);
@@ -236,7 +236,7 @@ public sealed class UndoSpanningTests
 
 		b.Record(new RecordingUndoEntry("Typing", log));
 
-		UndoResult result = await a.UndoHereOnlyAsync();
+		UndoResult result = await a.UndoHereOnlyAsync(a.UndoSteps[0]);
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.Contains("a.lua is busy.", result.Message!);
@@ -271,7 +271,7 @@ public sealed class UndoSpanningTests
 
 		tracker.RecordSpanning(new RecordingUndoEntry("One change"), [a, b]);
 
-		UndoResult result = await a.UndoHereOnlyAsync();
+		UndoResult result = await a.UndoHereOnlyAsync(a.UndoSteps[0]);
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("One change", a.NextUndo?.Description);
@@ -284,11 +284,11 @@ public sealed class UndoSpanningTests
 
 		history.Record(new RecordingUndoEntry("Typing"));
 
-		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoHereOnlyAsync()).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoHereOnlyAsync(history.UndoSteps[0])).Outcome);
 	}
 
 	[TestMethod]
-	public async Task DiscardNewest_DropsTheEntryFromEveryHistoryWithoutRunningItAndEndsTheOlderEntries()
+	public async Task Discard_DropsTheStepFromEveryHistoryWithoutRunningItAndEndsTheOlderEntries()
 	{
 		UndoTracker tracker = new();
 
@@ -304,7 +304,7 @@ public sealed class UndoSpanningTests
 
 		b.Record(new RecordingUndoEntry("Typing", log));
 
-		a.DiscardNewest("a discarded rename");
+		a.Discard(a.UndoSteps[0], "a discarded rename");
 
 		Assert.DoesNotContain("undo change a", log);
 
@@ -325,16 +325,6 @@ public sealed class UndoSpanningTests
 		UndoResult after = await b.UndoAsync();
 
 		Assert.AreEqual("Nothing to undo after a discarded rename.", after.Message);
-	}
-
-	[TestMethod]
-	public void DiscardNewest_OfAnEmptyHistory_DoesNothing()
-	{
-		UndoHistory history = new UndoTracker().CreateHistory("a.lua");
-
-		history.DiscardNewest("a discard");
-
-		Assert.IsFalse(history.CanUndo);
 	}
 
 	[TestMethod]
@@ -402,7 +392,7 @@ public sealed class UndoSpanningTests
 		c.Record(new RecordingUndoEntry("Typing", log));
 
 		log.Clear();
-		Assert.AreEqual(UndoOutcome.Applied, (await b.UndoHereOnlyAsync()).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await b.UndoHereOnlyAsync(b.UndoSteps[0])).Outcome);
 
 		Assert.AreSequenceEqual(["check-undo change b", "undo change b"], log);
 

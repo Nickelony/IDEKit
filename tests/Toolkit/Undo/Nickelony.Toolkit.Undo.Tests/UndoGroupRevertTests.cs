@@ -26,7 +26,7 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
 		Assert.AreEqual("Raise floors", result.Description);
-		Assert.AreSequenceEqual(["ada"], result.Authors);
+		Assert.IsNull(result.Step, "What an open group holds is no step yet.");
 		Assert.IsTrue(group.IsClosed);
 
 		Assert.AreSequenceEqual(

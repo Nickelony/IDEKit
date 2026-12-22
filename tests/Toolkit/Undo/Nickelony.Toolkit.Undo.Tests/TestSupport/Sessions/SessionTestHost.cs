@@ -200,11 +200,12 @@ internal sealed class SessionTestHost
 				UndoStep taken = steps[call.StepIndex % steps.Count];
 				return await RunAsync(call, taken, token => history.RedoAsync(taken, token)).ConfigureAwait(false);
 
-			case ScriptedCallKind.UndoHereOnly:
-				return await RunAsync(call, step: null, history.UndoHereOnlyAsync).ConfigureAwait(false);
+			case ScriptedCallKind.UndoHereOnly when history.UndoSteps is { Count: > 0 } steps:
+				UndoStep cut = steps[call.StepIndex % steps.Count];
+				return await RunAsync(call, step: null, token => history.UndoHereOnlyAsync(cut, token)).ConfigureAwait(false);
 
-			case ScriptedCallKind.Discard:
-				history.DiscardNewest("a discarded step");
+			case ScriptedCallKind.Discard when history.UndoSteps is { Count: > 0 } steps:
+				history.Discard(steps[call.StepIndex % steps.Count], "a discarded step");
 				return null;
 
 			case ScriptedCallKind.Save:
@@ -399,13 +400,13 @@ internal sealed class SessionTestHost
 
 		if (call.IsAlternative)
 		{
-			group = history.BeginGroup(slot, call.Author, call.Places, out UndoStep? holder);
+			bool isOpen = history.TryBeginGroup(slot, call.Places, out group, out UndoStep? holder, call.Author);
 
-			if (group is null == holder is null)
-				Report("BeginGroup gave neither a group nor a holder, or both");
+			if (isOpen != group is not null || isOpen != holder is null)
+				Report("TryBeginGroup gave neither a group nor a holder, or both");
 		}
 		else
-			group = call.Author is { } author ? _tracker.BeginGroup(slot, author) : _tracker.BeginGroup(slot);
+			group = _tracker.BeginGroup(slot, call.Author);
 
 		if (group is not null)
 			_groups[slot] = (group, ExecutionContext.Capture() ?? _flow);
@@ -439,10 +440,10 @@ internal sealed class SessionTestHost
 
 		if (call.IsAlternative)
 		{
-			handle = history.BeginCapture(request, out UndoStep? holder);
+			bool isOpen = history.TryBeginCapture(request, out handle, out UndoStep? holder);
 
-			if (handle is null == holder is null)
-				Report("BeginCapture gave neither a capture nor a holder, or both");
+			if (isOpen != handle is not null || isOpen != holder is null)
+				Report("TryBeginCapture gave neither a capture nor a holder, or both");
 		}
 		else
 			handle = history.BeginCapture(request);
@@ -563,8 +564,8 @@ internal sealed class SessionTestHost
 
 				if (redo)
 					history.Clear();
-				else
-					history.DiscardNewest("a refused step");
+				else if (result.Step is { } refused)
+					history.Discard(refused, "a refused step");
 
 				Check();
 			}
@@ -583,7 +584,8 @@ internal sealed class SessionTestHost
 
 		bool isExpected = args.Kind switch
 		{
-			UndoStepChangeKind.Recorded => !wasListed || wasDone,
+			UndoStepChangeKind.Recorded => !wasListed,
+			UndoStepChangeKind.Extended => wasListed && wasDone,
 			UndoStepChangeKind.Redone => wasListed && !wasDone,
 			UndoStepChangeKind.Undone or UndoStepChangeKind.Joined => wasListed && wasDone,
 			_ => wasListed,

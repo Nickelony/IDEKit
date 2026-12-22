@@ -837,7 +837,7 @@ without one runs nothing, and a test pins both.
 
 A refusal names the history that blocks a step by its key, so a host that keys its histories by a document URI,
 a tree or a level shows `'file:///c:/work/a.lua'` or the type name of the key to the user. `UndoTrackerOptions`
-takes a formatter from a key to a display name, and the messages of `UndoResult` and the escapes of a covered step
+takes a formatter from a key to a display name, and the messages of `UndoResult` and the escapes of a refused step
 use it, so a host that has a title for each context gets the messages in those titles.
 
 Done when a refusal that names a history of the sample shows the file name, a test sets a formatter and reads the

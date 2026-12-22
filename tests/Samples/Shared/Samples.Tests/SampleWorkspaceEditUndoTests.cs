@@ -236,15 +236,15 @@ public sealed class SampleWorkspaceEditUndoTests
 				await workbench.Commands.RenameSymbolAsync("yell");
 				workbench.Tabs.ActivePane = module;
 
-				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "No step is covered by a newer one.");
-				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "No step is covered by a newer one.");
+				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "Nothing is in the way of the step.");
+				Assert.IsNotNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "Nothing is in the way of the step.");
 
 				script.Editor.Document.Insert(script.Editor.Document.TextLength, "\n-- typed after the rename");
 
 				await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId));
 
-				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "The typing covers the rename.");
-				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "The typing covers the rename.");
+				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.UndoHereOnly), "The typing is in the way of the rename.");
+				Assert.IsNull(runner.GetUnavailableReason(SampleCommandIds.DiscardStep), "The typing is in the way of the rename.");
 
 				await runner.RunAsync(new CommandRunRequest(SampleCommandIds.UndoHereOnly));
 

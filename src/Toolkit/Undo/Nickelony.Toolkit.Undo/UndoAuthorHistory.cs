@@ -5,8 +5,12 @@ namespace Nickelony.Toolkit.Undo;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="UndoHistory.ForAuthor"/> returns it, and a menu that shows "my steps" binds to it in place of the history. A
-/// step of another author that touched the same place later lies in the way, so the undo is refused and
+/// <see cref="UndoHistory.ForAuthor"/> returns it, and a menu that shows "my steps" reads it in place of the history. It
+/// is a view that holds nothing itself, so <see cref="UndoHistory.Changed"/> of <see cref="History"/> tells when to read
+/// it again: a change of another author can come in the way of a step here or free one.
+/// </para>
+/// <para>
+/// A step of another author that touched the same place later lies in the way, so the undo is refused and
 /// <see cref="UndoResult.BlockingStep"/> names that step. The history never takes back the step of another author on its
 /// own and never skips to an older step of this one, because a person would not know what the key takes back.
 /// </para>
@@ -25,16 +29,6 @@ public sealed class UndoAuthorHistory
 		_author = new UndoAuthorKey(author);
 		History = history;
 	}
-
-	/// <summary>
-	/// Raised after the lists of the history changed, a change of another author included, because it can come in the way of
-	/// a step here or free one.
-	/// </summary>
-	/// <remarks>
-	/// It is raised after <see cref="UndoHistory.Changed"/>, on the same thread and outside the lock. A handler that throws
-	/// is contained and reported to <c>reportFault</c> of the tracker.
-	/// </remarks>
-	public event EventHandler? Changed;
 
 	/// <summary>The history that holds the steps.</summary>
 	public UndoHistory History { get; }
@@ -92,13 +86,4 @@ public sealed class UndoAuthorHistory
 	/// </remarks>
 	public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default) =>
 		History.Tracker.RunAsync(new UndoRunRequest(History, IsRedo: true) { Author = _author }, cancellationToken);
-
-	internal void RaiseChanged()
-	{
-		if (Changed is not { } subscribers)
-			return;
-
-		foreach (EventHandler handler in subscribers.GetInvocationList().Cast<EventHandler>())
-			_ = CallbackContainment.TryRun(() => handler(this, EventArgs.Empty), History.Tracker.ReportFault);
-	}
 }

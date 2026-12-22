@@ -37,9 +37,10 @@ public interface IUndoEntry
 	/// string, so a log or a message carries it as it is.
 	/// </para>
 	/// <para>
-	/// The history reads it once, at the record. A group step takes the author that
-	/// <see cref="UndoTracker.BeginGroup(string, string)"/> gave, and the authors of its children are not read. Two
-	/// entries of different authors never merge.
+	/// The history reads it once, at the record. An empty or whitespace-only author counts as none there, because a record is
+	/// never refused, while every call that takes an author throws for one. A group step takes the author that
+	/// <see cref="UndoTracker.BeginGroup"/> gave, and the authors of its children are not read. Two entries of different
+	/// authors never merge.
 	/// </para>
 	/// </remarks>
 	string? Author => null;

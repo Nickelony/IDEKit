@@ -45,7 +45,7 @@ public sealed class EditorUndoWorkspaceEditTests
 
 		Assert.AreEqual(UndoOutcome.Refused, (await host.Histories.UndoAsync(a.History, TestContext.CancellationToken)).Outcome);
 
-		UndoResult here = await a.History.UndoHereOnlyAsync(TestContext.CancellationToken);
+		UndoResult here = await a.History.UndoHereOnlyAsync(a.History.UndoSteps[0], TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, here.Outcome, here.Message);
 		Assert.AreEqual("alpha", a.Editor.Text);
@@ -81,7 +81,7 @@ public sealed class EditorUndoWorkspaceEditTests
 
 		a.Editor.Document.Insert(0, "typed ");
 
-		UndoResult here = await historyB.UndoHereOnlyAsync(TestContext.CancellationToken);
+		UndoResult here = await historyB.UndoHereOnlyAsync(historyB.UndoSteps[0], TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, here.Outcome);
 		Assert.Contains("cannot be cut", here.Message!);

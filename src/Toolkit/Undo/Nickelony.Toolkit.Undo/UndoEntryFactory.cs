@@ -29,7 +29,8 @@ public static class UndoEntryFactory
 	/// Who made the change, or <see langword="null"/> for the author that has no name.
 	/// </param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="author"/> is
+	/// empty or whitespace-only.
 	/// </exception>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="undo"/> or <paramref name="redo"/> is <see langword="null"/>.
@@ -41,6 +42,8 @@ public static class UndoEntryFactory
 
 		ArgumentNullException.ThrowIfNull(undo);
 		ArgumentNullException.ThrowIfNull(redo);
+
+		UndoAuthorKey.ThrowIfBlank(author);
 
 		return new UndoDelegateEntry(
 			description,
@@ -75,7 +78,8 @@ public static class UndoEntryFactory
 	/// Who made the change, or <see langword="null"/> for the author that has no name.
 	/// </param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="author"/> is
+	/// empty or whitespace-only.
 	/// </exception>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="undoAsync"/> or <paramref name="redoAsync"/> is <see langword="null"/>.
@@ -93,6 +97,8 @@ public static class UndoEntryFactory
 
 		ArgumentNullException.ThrowIfNull(undoAsync);
 		ArgumentNullException.ThrowIfNull(redoAsync);
+
+		UndoAuthorKey.ThrowIfBlank(author);
 
 		return new UndoDelegateEntry(description, undoAsync, redoAsync)
 		{
@@ -112,7 +118,8 @@ public static class UndoEntryFactory
 	/// Who made the change, or <see langword="null"/> for the author that has no name.
 	/// </param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="author"/> is
+	/// empty or whitespace-only.
 	/// </exception>
 	/// <exception cref="ArgumentNullException"><paramref name="undo"/> is <see langword="null"/>.</exception>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
@@ -120,6 +127,7 @@ public static class UndoEntryFactory
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
 		ArgumentNullException.ThrowIfNull(undo);
+		UndoAuthorKey.ThrowIfBlank(author);
 
 		return new UndoDelegateEntry(
 			description,
@@ -149,7 +157,8 @@ public static class UndoEntryFactory
 	/// Who made the change, or <see langword="null"/> for the author that has no name.
 	/// </param>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="author"/> is
+	/// empty or whitespace-only.
 	/// </exception>
 	/// <exception cref="ArgumentNullException"><paramref name="undoAsync"/> is <see langword="null"/>.</exception>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
@@ -162,6 +171,7 @@ public static class UndoEntryFactory
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
 		ArgumentNullException.ThrowIfNull(undoAsync);
+		UndoAuthorKey.ThrowIfBlank(author);
 
 		return new UndoDelegateEntry(description, undoAsync, redoAsync: null)
 		{

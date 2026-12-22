@@ -34,14 +34,8 @@ give the plain undo list and redo list, and no host chooses a mode.
 ## 2. The places of a step
 
 `IUndoEntry.Places` names what a step changes. A place is a path of names, such as `rooms/3/geometry`, and a path
-covers everything below it:
-
-| Step | Places | It overlaps |
-| --- | --- | --- |
-| Raise the floor of room 3 | `rooms/3/geometry` | Other changes of that geometry, and of room 3 as a whole |
-| Move an object from room 3 to room 4 | `rooms/3/objects/17`, `rooms/4/objects/17` | Other changes of that object, and of either room as a whole |
-| Create room 3 | `rooms/3` | Everything in room 3 |
-| A step that names nothing | `UndoPlaces.Everything` | Every step |
+covers everything below it. The [undo guide](UndoGuide.md#choosing-places) shows how a host chooses the places of its
+changes, and these are the reasons behind them:
 
 - **The places are a promise.** The undo, the redo and the checks of an entry read and write only what its places
   name. Two steps whose places do not overlap can then run in either order with the same result, and the rules in
@@ -127,9 +121,10 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **Calls from inside a group are free where the group holds a place.** They are refused only where the group itself
   changed the place after the step, because that change would lie under the undo. An open capture refuses its own flow
   too, because a change under its old state would be lost.
-- **`UndoHistory.BeginGroup` and `BeginCapture` can take their places at the start** and answer who holds them. One
+- **`UndoHistory.TryBeginGroup` and `TryBeginCapture` take their places at the start,** or answer who holds them. One
   call takes a place, so two authors cannot both hear that it is free. A host that starts a command for an author opens
-  its group this way, and waits or refuses while the place is taken.
+  its group this way, and waits or refuses while the place is taken. `Changed` is raised when a holder lets go of its
+  places without a step too, so a caller that waits asks again then.
 - **A record and a barrier are never refused,** because the change has already happened. A barrier drops what an open
   group changed at its places, and a revert of that group then answers `Incomplete`.
 - **A record, a barrier and a save wait for the end of a run on their history,** and each counts from its call. What an
@@ -162,7 +157,8 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **A spanning step follows the rules in each history it is on.** It runs when nothing lies over it in any of them.
   Its histories hold it as one step, so it leaves all of them together, and rule 4 goes on in each.
 - **An undo in one history only cuts the step.** `UndoHereOnlyAsync` runs the changes of a group in one history, and
-  the rest stays a step of the other histories at its place in the order.
+  the rest stays a step of the other histories at its place in the order. The host hands the step over, as it does to
+  `Discard`, because the refused step of an author need not be the newest one of the history.
 - **A merge reaches past the steps of others.** A drag records many entries, and another author can record between
   two of them. The entry merges into the newest step of its own author when no later step overlaps the old or the
   new entry, so the drag stays one step, whose places are those of both. A save seals the newest step of every author.
@@ -183,16 +179,21 @@ A group, a capture and a run take time, and other authors work during it. Each o
   stand for the parallel lists of descriptions and authors.
 - **`UndoStep` is one object in each history of the step,** and stays the same as long as the step lives. A host can
   keep it, show it as selected and hand it over later. A step that has left the list is answered with `NothingToApply`.
-- **`UndoAuthorHistory`** has the undo, the redo, their questions, the next steps and the two lists for one author,
-  and a `Changed` event. A menu that shows "my steps" binds to it in place of the history. `ForAuthor(null)` is the
-  author that has no name.
+- **`UndoAuthorHistory`** has the undo, the redo, their questions, the next steps and the two lists for one author. A
+  menu that shows "my steps" reads it in place of the history. It is a view that holds nothing and has no event of its
+  own, because any change of the history can come in the way of a step here. `ForAuthor(null)` is the author that has no
+  name.
+- **An author is optional in every call that takes one,** and `null` is the author that has no name. A blank name is a
+  mistake of the caller, so a call throws for it. A record is never refused, so there it counts as none.
 - **`CanUndo` says that a step exists.** Whether something lies in its way can change from one moment to the next,
   so `UndoStep.FindBlockingStep` answers it, and a menu can stay enabled and explain the refusal.
-- **`StepChanged`** reports each step that was recorded, undone, redone, joined or dropped, who asked for it when the
-  call names an author, and why a step was dropped. A journal, a list of activity and a program that shares the
-  document all follow it. `UndoTracker.RunCompleted` stays beside it, because it reports a call and its answer,
+- **`StepChanged`** reports each step that was recorded, extended, undone, redone, joined or dropped, who asked for it
+  when the call names an author, and why a step was dropped. A journal, a list of activity and a program that shares the
+  document all follow it. A merge extends a step and records none, so a drag is one line of a journal. `UndoTracker.RunCompleted` stays beside it, because it reports a call and its answer,
   also when no step moved.
-- **`UndoResult.BlockingStep`** names the step in the way, or the change in progress that holds the place.
+- **`UndoResult.Step`** is the step that the call concerned, and `UndoResult.BlockingStep` the one in its way, or the
+  change in progress that holds the place. The message says the same without the word "place", which a host with one
+  author never meets.
 - **The command set takes an author.** Undo and redo of `UndoCommandSet` act on the whole history or, with
   `UndoCommandOptions.ResolveAuthor`, which names whoever runs the command, on the steps of that author. The titles, the
   availability and the group of a command follow the same function.

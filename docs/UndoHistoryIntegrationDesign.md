@@ -38,9 +38,9 @@ command runner can use the undo package alone:
 - **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the
   history, such as one that first has the views of a document publish the typing they hold back.
 - **The escapes of a refusal belong to the host.** The set answers a refusal as data and offers no command
-  that cuts the step. A host that wants "undo in this file only" or "discard the covered step" calls
-  `UndoHereOnlyAsync` and `DiscardNewest` from commands of its own, because it decides whether the choice is a
-  menu item, a dialog or a status line.
+  that cuts the step. A host that wants "undo in this file only" or "discard the blocked step" calls
+  `UndoHereOnlyAsync` and `Discard` from commands of its own, because it decides whether the choice is a menu item, a
+  dialog or a status line.
 
 `Nickelony.Toolkit.Commands` keeps the seam and takes no reference to the undo package. The seam opens a
 group, so it is named for the undo group, because a history is the list of one context and no word of the
@@ -161,8 +161,7 @@ public sealed class UndoTracker
     public event EventHandler<RunCompletedEventArgs>? RunCompleted;
     public IUndoEntry? RunningEntry { get; }
 
-    public UndoGroup BeginGroup(string description);
-    public UndoGroup BeginGroup(string description, string author);
+    public UndoGroup BeginGroup(string description, string? author = null);
 
     public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories);
     public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup group);
@@ -194,9 +193,11 @@ public sealed class UndoHistory
     public UndoAuthorHistory ForAuthor(string? author);
 
     public void Record(IUndoEntry entry, UndoGroup? group = null);
-    public UndoGroup? BeginGroup(string description, string? author, UndoPlaces places, out UndoStep? holder);
     public UndoCaptureHandle<TState> BeginCapture<TState>(UndoCaptureRequest<TState> request);
-    public UndoCaptureHandle<TState>? BeginCapture<TState>(UndoCaptureRequest<TState> request, out UndoStep? holder);
+
+    // Each answers a group or a capture, or the step that holds one of the places.
+    public bool TryBeginGroup(string description, UndoPlaces places, out UndoGroup? group, out UndoStep? holder, string? author = null);
+    public bool TryBeginCapture<TState>(UndoCaptureRequest<TState> request, out UndoCaptureHandle<TState>? capture, out UndoStep? holder);
 
     public void RecordBarrier(string description);
     public void RecordBarrier(string description, UndoPlaces places);
@@ -209,8 +210,8 @@ public sealed class UndoHistory
     public ValueTask<UndoResult> UndoAsync(UndoStep step, CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> RedoAsync(UndoStep step, CancellationToken cancellationToken = default);
-    public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default);
-    public void DiscardNewest(string description);
+    public ValueTask<UndoResult> UndoHereOnlyAsync(UndoStep step, CancellationToken cancellationToken = default);
+    public void Discard(UndoStep step, string description);
     public bool TryAmendNewest(IUndoEntry entry, UndoGroup? group = null);
 }
 
@@ -224,7 +225,6 @@ public sealed class UndoAuthorHistory
     public IReadOnlyList<UndoStep> RedoSteps { get; }
     public bool CanUndo { get; }
     public bool CanRedo { get; }
-    public event EventHandler? Changed;
 
     public ValueTask<UndoResult> UndoAsync(CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> RedoAsync(CancellationToken cancellationToken = default);
@@ -319,7 +319,7 @@ public enum UndoOutcome { Unknown = 0, Applied = 1, NothingToApply = 2, Refused 
 
 public sealed record UndoResult(UndoOutcome Outcome, string? Description, string? Message)
 {
-    public IReadOnlyList<string?> Authors { get; init; }
+    public UndoStep? Step { get; init; }
     public UndoStep? BlockingStep { get; init; }
     public Exception? Exception { get; init; }
 }

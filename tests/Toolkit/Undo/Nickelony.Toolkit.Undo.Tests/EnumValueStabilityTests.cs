@@ -24,10 +24,11 @@ public sealed class EnumValueStabilityTests
 
 	[TestMethod]
 	[DataRow(UndoStepChangeKind.Recorded, 0)]
-	[DataRow(UndoStepChangeKind.Undone, 1)]
-	[DataRow(UndoStepChangeKind.Redone, 2)]
-	[DataRow(UndoStepChangeKind.Joined, 3)]
-	[DataRow(UndoStepChangeKind.Dropped, 4)]
+	[DataRow(UndoStepChangeKind.Extended, 1)]
+	[DataRow(UndoStepChangeKind.Undone, 2)]
+	[DataRow(UndoStepChangeKind.Redone, 3)]
+	[DataRow(UndoStepChangeKind.Joined, 4)]
+	[DataRow(UndoStepChangeKind.Dropped, 5)]
 	public void UndoStepChangeKind_Member_KeepsItsValue(UndoStepChangeKind member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]

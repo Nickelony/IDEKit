@@ -310,11 +310,11 @@ The two `Rename symbol` rows are one step. The rules follow from that:
 - **A refused spanning step offers escapes, so it never wedges the histories it spans.** Without one, typing
   in `b.lua` after a rename would refuse the undo in `a.lua` for good. The host chooses one of these escapes,
   and neither call runs unprompted:
-  - `UndoHereOnlyAsync` undoes the part of the newest step that belongs to this history. A child that touches
+  - `UndoHereOnlyAsync(step)` undoes the part of the step that belongs to this history. A child that touches
     several histories ties them together, so the call refuses a group that ties this history to another,
     because that child cannot be cut. It also refuses any other spanning step.
-  - `DiscardNewest(description)` drops the newest step from every history it spans without running it, and
-    records a described barrier in each of them. The older steps that it was made over are dropped too, because the
+  - `Discard(step, description)` drops the step from every history it spans without running it, and each of them shows
+    the description when its list ends there. The older steps that it was made over are dropped too, because the
     change under which they lie stays. The later steps stay.
 
   The host can also undo the step in the way itself and try again, until the result names no other one. The part that
@@ -410,8 +410,9 @@ never throws for it.
 - **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
   level that the history belongs to. It leaves the saved point where it was. `UndoTracker.Clear()` does it for
   every history.
-- **Older entries check themselves.** A dropped entry does not drop the ones below it: each carries its own
-  check, as the validity function of a Tomb Editor entry does.
+- **A dropped step takes the older steps along that it lies over**, by [rule
+  4](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes). Only an obsolete step and `ClearOwnEntries` leave
+  them, and those entries check themselves.
 
 ### 2.9 Depth and what a host reads
 

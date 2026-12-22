@@ -196,7 +196,7 @@ public sealed class UndoWaitingChangeTests
 			text.Record(new RecordingUndoEntry("text"));
 		}
 
-		ValueTask<UndoResult> run = Level.UndoHereOnlyAsync(TestContext.CancellationToken);
+		ValueTask<UndoResult> run = Level.UndoHereOnlyAsync(Level.UndoSteps[0], TestContext.CancellationToken);
 		await gate.Started;
 
 		DropOver("r1/a", group, text);

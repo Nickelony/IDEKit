@@ -32,8 +32,6 @@ public sealed class UndoHistory
 	private const string OverloadJustification =
 		"The overloads differ in the step that comes before the one optional token, so a call binds to one of them.";
 
-	private readonly Dictionary<string, UndoAuthorHistory> _authors = new(StringComparer.Ordinal);
-
 	private object _key;
 
 	internal UndoHistory(UndoTracker tracker, object key, UndoHistoryOptions options, long sequence)
@@ -44,17 +42,25 @@ public sealed class UndoHistory
 		_key = key;
 	}
 
-	/// <summary>Raised after the lists or the saved point changed.</summary>
+	/// <summary>
+	/// Raised after the lists or the saved point changed, and after a group that <see cref="TryBeginGroup"/> opened or a
+	/// capture let go of its places.
+	/// </summary>
 	/// <remarks>
-	/// <see cref="Changed"/> is raised on the thread that changed the lists, outside the lock; when a run on the history
-	/// delays a change, that is the thread that finishes the run. A handler that throws is contained and reported to
-	/// <c>reportFault</c> of the tracker that created the history, and the handlers after it still run.
+	/// <para>
+	/// A caller that a change in progress kept out asks again when it is raised.
+	/// </para>
+	/// <para>
+	/// It is raised on the thread that changed the lists, outside the lock; when a run on the history delays a change, that
+	/// is the thread that finishes the run. A handler that throws is contained and reported to <c>reportFault</c> of the
+	/// tracker that created the history, and the handlers after it still run.
+	/// </para>
 	/// </remarks>
 	public event EventHandler? Changed;
 
 	/// <summary>
-	/// Raised for each step that was recorded, undone, redone, joined or dropped, so a host keeps a journal or a list of
-	/// activity.
+	/// Raised for each step that was recorded, extended, undone, redone, joined or dropped, so a host keeps a journal or a
+	/// list of activity.
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -130,7 +136,7 @@ public sealed class UndoHistory
 	/// and needs no <see cref="CanUndo"/> guard, because the value is <see langword="null"/> while the undo
 	/// list holds a step. A new history has none. <see cref="RecordBarrier(string)"/> sets it, and so does a run that
 	/// failed, as the failed undo or redo of its step (<c>the failed undo of "Rename symbol"</c>), on every history
-	/// that the step was on, and so does <see cref="DiscardNewest"/> when it drops a step, on every history
+	/// that the step was on, and so does <see cref="Discard"/> when it drops a step, on every history
 	/// of that step. A later barrier replaces it. A barrier that named its places can leave steps of other places, and
 	/// the text then shows once those are undone too.
 	/// </para>
@@ -177,21 +183,12 @@ public sealed class UndoHistory
 	/// The author, compared as an ordinal string, or <see langword="null"/> for the one that has no name, which made every
 	/// step without an author.
 	/// </param>
-	/// <returns>The history of the author, which is the same object for each call with the same author.</returns>
+	/// <returns>A view of this history, which holds nothing itself, so a call for each question costs little.</returns>
 	/// <exception cref="ArgumentException"><paramref name="author"/> is empty or whitespace-only.</exception>
 	public UndoAuthorHistory ForAuthor(string? author)
 	{
-		if (author is not null)
-			ArgumentException.ThrowIfNullOrWhiteSpace(author);
-
-		lock (Gate)
-		{
-			// No author is empty, so the empty key stands for the one that has no name.
-			if (!_authors.TryGetValue(author ?? string.Empty, out UndoAuthorHistory? history))
-				_authors.Add(author ?? string.Empty, history = new UndoAuthorHistory(this, author));
-
-			return history;
-		}
+		UndoAuthorKey.ThrowIfBlank(author);
+		return new UndoAuthorHistory(this, author);
 	}
 
 	/// <summary>Records one change that was made, as a step of this history.</summary>
@@ -218,18 +215,20 @@ public sealed class UndoHistory
 	/// <param name="description">
 	/// The name of the step, such as "Rename symbol", which a host shows as "Undo Rename symbol".
 	/// </param>
-	/// <param name="author">
-	/// Who makes the step, as <see cref="IUndoEntry.Author"/> describes, or <see langword="null"/> for the author that has
-	/// no name.
-	/// </param>
 	/// <param name="places">What the group is going to change in this history.</param>
+	/// <param name="group">
+	/// The group, as <see cref="UndoTracker.BeginGroup"/> returns it, or <see langword="null"/> when nothing opened.
+	/// </param>
 	/// <param name="holder">
 	/// The change in progress or the running step that holds one of the places, or <see langword="null"/> when the group
 	/// opened.
 	/// </param>
+	/// <param name="author">
+	/// Who makes the step, as <see cref="IUndoEntry.Author"/> describes, or <see langword="null"/> for the author that has
+	/// no name.
+	/// </param>
 	/// <returns>
-	/// The group, as <see cref="UndoTracker.BeginGroup(string)"/> returns it, or <see langword="null"/> when
-	/// <paramref name="holder"/> holds a place and nothing opened.
+	/// <see langword="true"/> when the group opened; <see langword="false"/> when <paramref name="holder"/> holds a place.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="places"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
@@ -240,23 +239,28 @@ public sealed class UndoHistory
 	/// <para>
 	/// The question and the claim are one call, so two authors never both hear that a place is free. The group holds the
 	/// places until it closes: an undo or a redo of others there is refused, and a record is not, because it reports what
-	/// already happened.
+	/// already happened. A caller that was kept out asks again after <see cref="Changed"/>.
 	/// </para>
 	/// <para>
-	/// A nested call joins the open group, as a nested <see cref="UndoTracker.BeginGroup(string)"/> does, and adds the places
-	/// to it, so one action takes places in several histories. A call made while an undo or a redo runs in the same flow
-	/// holds nothing, because the running step holds its places.
+	/// A nested call joins the open group, as a nested <see cref="UndoTracker.BeginGroup"/> does, which keeps its description
+	/// and its author, and adds the places to it, so one action takes places in several histories. A call made while an undo
+	/// or a redo runs in the same flow holds nothing, because the running step holds its places.
 	/// </para>
 	/// </remarks>
-	public UndoGroup? BeginGroup(string description, string? author, UndoPlaces places, out UndoStep? holder)
+	public bool TryBeginGroup(
+		string description,
+		UndoPlaces places,
+		[NotNullWhen(true)] out UndoGroup? group,
+		[NotNullWhen(false)] out UndoStep? holder,
+		string? author = null
+	)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
 		ArgumentNullException.ThrowIfNull(places);
+		UndoAuthorKey.ThrowIfBlank(author);
 
-		if (author is not null)
-			ArgumentException.ThrowIfNullOrWhiteSpace(author);
-
-		return Tracker.BeginGroup(description, author, (List, places), out holder);
+		holder = Tracker.TakeGroup(this, description, author, places, out group);
+		return group is not null;
 	}
 
 	/// <summary>Reads the state before a change, so the change can record one entry that swaps the states.</summary>
@@ -267,18 +271,20 @@ public sealed class UndoHistory
 	/// <paramref name="request"/>, a required delegate or the places of it are <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only, or
+	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only.
 	/// </exception>
 	/// <remarks>
 	/// The capture holds its places until it is committed or disposed, because its old state is already taken: an undo or a
 	/// redo there is refused meanwhile. The call asks nobody, so one that comes while an undo or a redo changes the same
 	/// places reads a state that the run has not finished. A host with several flows or authors asks who holds the places
-	/// first, with <see cref="BeginCapture{TState}(UndoCaptureRequest{TState}, out UndoStep)"/>.
+	/// first, with <see cref="TryBeginCapture"/>.
 	/// </remarks>
 	public UndoCaptureHandle<TState> BeginCapture<TState>(UndoCaptureRequest<TState> request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		ArgumentException.ThrowIfNullOrWhiteSpace(request.Description);
+		UndoAuthorKey.ThrowIfBlank(request.Author);
 
 		ArgumentNullException.ThrowIfNull(request.CaptureState);
 		ArgumentNullException.ThrowIfNull(request.ApplyState);
@@ -288,39 +294,49 @@ public sealed class UndoHistory
 	}
 
 	/// <summary>
-	/// Reads the state before a change, as <see cref="BeginCapture{TState}(UndoCaptureRequest{TState})"/> does, unless
-	/// another change in progress holds one of the places.
+	/// Reads the state before a change, as <see cref="BeginCapture"/> does, unless another change in progress holds one of
+	/// the places.
 	/// </summary>
 	/// <typeparam name="TState">The state that the change replaces.</typeparam>
 	/// <param name="request">Says how to read, apply and check the state, and which places it is in.</param>
+	/// <param name="capture">
+	/// The handle that records the entry when the change is done, or <see langword="null"/> when nothing began.
+	/// </param>
 	/// <param name="holder">
 	/// The change in progress or the running step that holds one of the places, or <see langword="null"/> when the capture
 	/// began.
 	/// </param>
 	/// <returns>
-	/// The handle that records the entry when the change is done, or <see langword="null"/> when <paramref name="holder"/>
-	/// holds a place and nothing began.
+	/// <see langword="true"/> when the capture began; <see langword="false"/> when <paramref name="holder"/> holds a place.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="request"/>, a required delegate or the places of it are <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only, or
+	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only.
 	/// </exception>
 	/// <remarks>
-	/// The question and the claim are one call, as for
-	/// <see cref="BeginGroup(string, string, UndoPlaces, out UndoStep)"/>.
+	/// The question and the claim are one call, as for <see cref="TryBeginGroup"/>.
 	/// </remarks>
-	public UndoCaptureHandle<TState>? BeginCapture<TState>(UndoCaptureRequest<TState> request, out UndoStep? holder)
+	public bool TryBeginCapture<TState>(
+		UndoCaptureRequest<TState> request,
+		[NotNullWhen(true)] out UndoCaptureHandle<TState>? capture,
+		[NotNullWhen(false)] out UndoStep? holder
+	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		ArgumentException.ThrowIfNullOrWhiteSpace(request.Description);
+		UndoAuthorKey.ThrowIfBlank(request.Author);
 
 		ArgumentNullException.ThrowIfNull(request.CaptureState);
 		ArgumentNullException.ThrowIfNull(request.ApplyState);
 		ArgumentNullException.ThrowIfNull(request.Places);
 
-		return Tracker.BeginCapture(this, request, out holder) is { } open ? Capture(request, open) : null;
+		holder = Tracker.TakeCapture(this, request, out UndoOpenChange open);
+		capture = holder is null ? Capture(request, open) : null;
+
+		return capture is not null;
 	}
 
 	/// <summary>Records a change that cannot be reverted, which ends the history that came before it.</summary>
@@ -486,12 +502,12 @@ public sealed class UndoHistory
 	/// No finished step of this history lies in the way of the newest one. A spanning step also needs that nothing lies over
 	/// it in the other histories, and any step waits for a change in progress that holds one of its places. Otherwise, the
 	/// result is <see cref="UndoOutcome.Refused"/> and <see cref="UndoResult.BlockingStep"/> names what is in the way, and
-	/// the host chooses between <see cref="UndoHereOnlyAsync"/>, <see cref="DiscardNewest"/> and undoing that step first.
+	/// the host chooses between <see cref="UndoHereOnlyAsync"/>, <see cref="Discard"/> and undoing that step first.
 	/// </para>
 	/// <para>
 	/// A call from inside a run that holds this history, such as one that its entry or its check makes, or that a
 	/// handler of an event raised by the entry makes, is refused at once with <see cref="UndoOutcome.Refused"/> and no
-	/// entry runs, because it would wait for the lane of the run that waits for it. So is a call for a history whose
+	/// entry runs, because it would wait for the run that waits for it. So is a call for a history whose
 	/// next step spans a history that such a run holds, and a call from inside a run that such a run started. The
 	/// refusal comes before the token is looked at, so a canceled token does not turn it into
 	/// <see cref="UndoOutcome.Canceled"/>. A call that the run starts and does not await is refused too, and is not
@@ -565,10 +581,19 @@ public sealed class UndoHistory
 	}
 
 	/// <summary>
-	/// Undoes the part of the newest step that belongs to this history and leaves the rest to the other histories.
+	/// Undoes the part of a step that belongs to this history and leaves the rest to the other histories.
 	/// </summary>
+	/// <param name="step">
+	/// A step of <see cref="UndoSteps"/> of this history, such as <see cref="UndoResult.Step"/> of an undo that was refused.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the undo.</param>
-	/// <returns>What the call did.</returns>
+	/// <returns>
+	/// What the call did: <see cref="UndoOutcome.Refused"/> when a later step lies over the part, and
+	/// <see cref="UndoOutcome.NothingToApply"/> when the step is undone already or left the history. It never throws for a
+	/// token that was canceled.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="step"/> belongs to another history.</exception>
 	/// <remarks>
 	/// <para>
 	/// It is available for a group in which no child ties this history to another history. The other children
@@ -577,30 +602,43 @@ public sealed class UndoHistory
 	/// and so is any other spanning step, because its change cannot be cut.
 	/// </para>
 	/// <para>
-	/// A call from inside a run that holds this history, or whose next step spans a history that such a run holds,
-	/// is refused at once, before the token is looked at, as <see cref="UndoAsync(CancellationToken)"/> describes.
+	/// A call from inside a run that holds this history, or a history that the step spans, is refused at once, before the
+	/// token is looked at, as <see cref="UndoAsync(CancellationToken)"/> describes.
 	/// </para>
 	/// </remarks>
-	public ValueTask<UndoResult> UndoHereOnlyAsync(CancellationToken cancellationToken = default) =>
-		Tracker.RunAsync(new UndoRunRequest(this, IsRedo: false) { IsHereOnly = true }, cancellationToken);
+	public ValueTask<UndoResult> UndoHereOnlyAsync(UndoStep step, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(step);
+		CheckIsOwn(step);
+
+		return Tracker.RunAsync(new UndoRunRequest(this, IsRedo: false) { Step = step, IsHereOnly = true }, cancellationToken);
+	}
 
 	/// <summary>
-	/// Drops the newest step from every history it spans without running it, and records a described barrier
-	/// in each of them.
+	/// Drops a step from every history it spans without running it, so the document keeps what it changed, and describes the
+	/// loss where the lists then end.
 	/// </summary>
-	/// <param name="description">What the host did, which the lists show when they end there.</param>
+	/// <param name="step">
+	/// A step of <see cref="UndoSteps"/> of this history, such as <see cref="UndoResult.Step"/> of an undo that was refused.
+	/// </param>
+	/// <param name="description">What the host did, which <see cref="BarrierDescription"/> then answers.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="step"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// <paramref name="step"/> belongs to another history, or <paramref name="description"/> is <see langword="null"/>, empty
+	/// or whitespace-only.
 	/// </exception>
 	/// <remarks>
 	/// The older steps that it lies over leave too, because they were made for the state it changed: every older step when
-	/// no step names its places. The steps above it stay, and the redo list stays. The call does nothing when the undo list
-	/// is empty.
+	/// no step names its places. The steps above it stay, and the redo list stays. The call does nothing when the step is
+	/// undone already, left the history or is still in progress.
 	/// </remarks>
-	public void DiscardNewest(string description)
+	public void Discard(UndoStep step, string description)
 	{
+		ArgumentNullException.ThrowIfNull(step);
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
-		Tracker.DiscardNewest(this, description);
+		CheckIsOwn(step);
+
+		Tracker.Discard(step, description);
 	}
 
 	internal void SetKeyLocked(object key) => Volatile.Write(ref _key, key);
@@ -621,19 +659,11 @@ public sealed class UndoHistory
 	// handler. A history has no reporter of its own, so the fault goes to the one of its tracker.
 	internal void RaiseChanged()
 	{
-		if (Changed is { } subscribers)
-		{
-			foreach (EventHandler handler in subscribers.GetInvocationList().Cast<EventHandler>())
-				_ = CallbackContainment.TryRun(() => handler(this, EventArgs.Empty), Tracker.ReportFault);
-		}
+		if (Changed is not { } subscribers)
+			return;
 
-		UndoAuthorHistory[] authors;
-
-		lock (Gate)
-			authors = [.. _authors.Values];
-
-		foreach (UndoAuthorHistory author in authors)
-			author.RaiseChanged();
+		foreach (EventHandler handler in subscribers.GetInvocationList().Cast<EventHandler>())
+			_ = CallbackContainment.TryRun(() => handler(this, EventArgs.Empty), Tracker.ReportFault);
 	}
 
 	internal void RaiseStepChanged(StepChangedEventArgs args)

@@ -35,7 +35,8 @@ public sealed class StepChangedEventArgs : EventArgs
 	/// </summary>
 	/// <remarks>
 	/// It tells who took a step back, as <see cref="UndoStep.Authors"/> tells who made it. A call of
-	/// <see cref="UndoHistory.UndoAsync(CancellationToken)"/> names no author.
+	/// <see cref="UndoHistory.UndoAsync(CancellationToken)"/> names no author, and neither does one for the author that has
+	/// no name, so a host that tells the two apart gives that author a name.
 	/// </remarks>
 	public string? RequestedBy { get; init; }
 }

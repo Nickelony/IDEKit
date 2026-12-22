@@ -47,8 +47,8 @@ internal sealed class FakeTwoListHistories(int maxDepth)
 			case ScriptedCallKind.Redo or ScriptedCallKind.RedoOwn:
 				return Run(own.Undone, lists => (lists.Undone, lists.Done), redo: true);
 
-			case ScriptedCallKind.Discard when own.Done is [.., PlainStep newest]:
-				Drop(newest);
+			case ScriptedCallKind.Discard when own.Done is { Count: > 0 } steps:
+				Drop(steps[^(1 + (call.StepIndex % steps.Count))]);
 				return null;
 
 			case ScriptedCallKind.Save:

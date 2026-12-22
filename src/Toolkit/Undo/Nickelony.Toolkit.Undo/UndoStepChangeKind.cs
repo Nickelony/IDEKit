@@ -7,24 +7,28 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 public enum UndoStepChangeKind
 {
-	/// <summary>
-	/// The step entered the undo list, or a later entry merged into it, which reports the same step again.
-	/// </summary>
+	/// <summary>The step entered the undo list.</summary>
 	Recorded = 0,
 
+	/// <summary>
+	/// The step, which stays the same object, took in a later change: an entry merged into it, or
+	/// <see cref="UndoHistory.TryAmendNewest"/> extended it.
+	/// </summary>
+	Extended = 1,
+
 	/// <summary>An undo ran the step, which moved to the redo list.</summary>
-	Undone = 1,
+	Undone = 2,
 
 	/// <summary>A redo ran the step, which moved back to the undo list.</summary>
-	Redone = 2,
+	Redone = 3,
 
 	/// <summary>
 	/// The step became a part of a joined step, which the next <see cref="Recorded"/> reports.
 	/// </summary>
-	Joined = 3,
+	Joined = 4,
 
 	/// <summary>
 	/// The step left the history without a run, and <see cref="StepChangedEventArgs.DropKind"/> says why.
 	/// </summary>
-	Dropped = 4,
+	Dropped = 5,
 }

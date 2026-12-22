@@ -12,6 +12,13 @@ public sealed class UndoChangeInProgressTests
 
 	private UndoHistory Level => _host.Level;
 
+	/// <summary>Asks for a place from a flow of its own, as another author does.</summary>
+	private (UndoGroup? Group, UndoStep? Holder) Take(string author, string place) => _host.InOwnFlow(() =>
+	{
+		_ = Level.TryBeginGroup("work", UndoPlaces.Of(place), out UndoGroup? group, out UndoStep? holder, author);
+		return (group, holder);
+	});
+
 	[TestMethod]
 	public async Task AnUndo_IsRefusedWhileAnOpenGroupChangedThePlace_AlsoForTheAuthorOfTheGroup()
 	{
@@ -25,7 +32,7 @@ public sealed class UndoChangeInProgressTests
 		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
 		Assert.AreEqual("batch", refused.BlockingStep?.Description);
 		Assert.IsTrue(refused.BlockingStep?.IsInProgress);
-		Assert.Contains("still in progress", refused.Message ?? string.Empty);
+		Assert.Contains("still going on", refused.Message ?? string.Empty);
 		Assert.AreEqual("2 - -", _host.Values);
 
 		group.Dispose();
@@ -262,25 +269,16 @@ public sealed class UndoChangeInProgressTests
 		ValueTask<UndoResult> running = Level.UndoAsync(TestContext.CancellationToken);
 		await gated.UndoStarted;
 
-		UndoGroup? taken = _host.InOwnFlow(() => Level.BeginGroup("batch", "ada", UndoPlaces.Of("r1"), out UndoStep? holder) ?? Explain(holder));
-		UndoGroup? free = _host.InOwnFlow(() => Level.BeginGroup("batch", "ada", UndoPlaces.Of("r1/b"), out _));
-
-		Assert.IsNull(taken);
-		Assert.IsNotNull(free);
+		Assert.AreEqual("walls", Take("ada", "r1").Holder?.Description);
+		Assert.IsNotNull(Take("ada", "r1/b").Group);
 
 		gated.ReleaseUndo();
 		Assert.AreEqual(UndoOutcome.Applied, (await running).Outcome);
-
-		static UndoGroup? Explain(UndoStep? holder)
-		{
-			Assert.AreEqual("walls", holder?.Description);
-			return null;
-		}
 	}
 
 	// Taking places at the start.
 	[TestMethod]
-	public async Task BeginGroup_WithPlaces_TakesThemBeforeAnyChange_AndNamesTheHolderToTheNext()
+	public async Task TryBeginGroup_TakesThePlacesBeforeAnyChange_AndNamesTheHolderToTheNext()
 	{
 		_ = _host.Write("grace", "r1/a", "0");
 
@@ -299,40 +297,58 @@ public sealed class UndoChangeInProgressTests
 
 		Assert.IsNotNull(Take("linus", "r1/a").Group);
 		Assert.AreEqual("0", UndoTestHost.Show(Level.UndoSteps), "A group that changed nothing leaves no step.");
-
-		(UndoGroup? Group, UndoStep? Holder) Take(string author, string place) => _host.InOwnFlow(() =>
-		{
-			UndoGroup? group = Level.BeginGroup("work", author, UndoPlaces.Of(place), out UndoStep? found);
-			return (group, found);
-		});
 	}
 
 	[TestMethod]
-	public void BeginGroup_WithPlaces_InsideAnOpenGroup_JoinsItAndTakesThemForIt()
+	public void TryBeginGroup_InsideAnOpenGroup_JoinsItAndTakesThePlacesForIt()
 	{
 		using UndoGroup outer = _host.Tracker.BeginGroup("outer", "ada");
-		using UndoGroup? inner = Level.BeginGroup("inner", "ada", UndoPlaces.Of("r1/a"), out UndoStep? holder);
 
+		Assert.IsTrue(Level.TryBeginGroup("inner", UndoPlaces.Of("r1/a"), out UndoGroup? inner, out UndoStep? holder, "linus"));
 		Assert.IsNull(holder);
-		Assert.IsTrue(inner?.IsNested);
+		Assert.IsTrue(inner.IsNested);
+		Assert.AreEqual("ada", inner.Author, "The outer call named the author of the step.");
 
-		inner?.Dispose();
+		inner.Dispose();
 
-		UndoStep? held = _host.InOwnFlow(() => Level.BeginGroup("other", "grace", UndoPlaces.Of("r1"), out UndoStep? found) is null ? found : null);
-
-		Assert.AreEqual("outer", held?.Description, "The place stays with the outer group until it ends.");
+		Assert.AreEqual("outer", Take("grace", "r1").Holder?.Description, "The place stays with the outer group until it ends.");
 	}
 
 	[TestMethod]
-	public void BeginCapture_WithAHolder_BeginsOnlyWhereNoOtherChangeIsInProgress()
+	public void TryBeginCapture_BeginsOnlyWhereNoOtherChangeIsInProgress()
 	{
-		using UndoCaptureHandle<string[]>? first = Level.BeginCapture(_host.CreateRequest("drag", "ada", "r1/a"), out UndoStep? none);
-		UndoCaptureHandle<string[]>? second = Level.BeginCapture(_host.CreateRequest("drag", "grace", "r1"), out UndoStep? holder);
-
-		Assert.IsNotNull(first);
+		Assert.IsTrue(Level.TryBeginCapture(_host.CreateRequest("drag", "ada", "r1/a"), out UndoCaptureHandle<string[]>? first, out UndoStep? none));
 		Assert.IsNull(none);
+
+		Assert.IsFalse(Level.TryBeginCapture(_host.CreateRequest("drag", "grace", "r1"), out UndoCaptureHandle<string[]>? second, out UndoStep? holder));
 		Assert.IsNull(second);
-		Assert.AreSequenceEqual(["ada"], holder?.Authors ?? []);
+		Assert.AreSequenceEqual(["ada"], holder.Authors);
+
+		first.Dispose();
+
+		Assert.IsTrue(Level.TryBeginCapture(_host.CreateRequest("drag", "grace", "r1"), out second, out _));
+		second.Dispose();
+	}
+
+	[TestMethod]
+	public async Task AChangeThatLetsGoOfItsPlacesWithoutAStep_RaisesChanged()
+	{
+		int changedCount = 0;
+		Level.Changed += (_, _) => changedCount++;
+
+		Take("ada", "r1").Group?.Dispose();
+		Assert.AreEqual(1, changedCount, "Whoever waits for the place can ask again.");
+
+		if (Take("ada", "r1").Group is { } reverted)
+			_ = await reverted.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(2, changedCount);
+
+		Level.BeginCapture(_host.CreateRequest("drag", "ada", "r1/a")).Dispose();
+		Assert.AreEqual(3, changedCount);
+
+		_host.Open("batch", "ada").Dispose();
+		Assert.AreEqual(3, changedCount, "A group that held no place freed none.");
 	}
 
 	[TestMethod]

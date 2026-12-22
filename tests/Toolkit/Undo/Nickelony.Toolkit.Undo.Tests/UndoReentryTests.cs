@@ -101,7 +101,7 @@ public sealed class UndoReentryTests
 
 				async cancellationToken =>
 				{
-					nested = await AnswerOrNullAsync(history.UndoHereOnlyAsync(cancellationToken));
+					nested = await AnswerOrNullAsync(history.UndoHereOnlyAsync(history.UndoSteps[0], cancellationToken));
 				},
 
 				_ => ValueTask.CompletedTask
@@ -288,7 +288,7 @@ public sealed class UndoReentryTests
 					call switch
 					{
 						"undo" => second.UndoAsync(cancellationToken),
-						"undo here only" => second.UndoHereOnlyAsync(cancellationToken),
+						"undo here only" => second.UndoHereOnlyAsync(second.UndoSteps[0], cancellationToken),
 						_ => second.RedoAsync(cancellationToken),
 					}
 				);

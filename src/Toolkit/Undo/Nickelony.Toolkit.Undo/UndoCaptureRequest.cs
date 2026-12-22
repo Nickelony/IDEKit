@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <typeparam name="TState">The state that the change replaces, held as a copy that the entry owns.</typeparam>
 /// <remarks>
 /// <para>
-/// <see cref="UndoHistory.BeginCapture{TState}(UndoCaptureRequest{TState})"/> reads
+/// <see cref="UndoHistory.BeginCapture"/> reads
 /// the state before the change, and <see cref="UndoCaptureHandle{TState}.Commit"/> records one entry. An undo captures
 /// the state now, applies the held state and holds the captured one, and a redo does the same, so one entry
 /// serves both directions and the redo state is whatever the state was when the undo ran. A change that touches a part

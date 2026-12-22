@@ -341,7 +341,7 @@ public sealed class UndoRuleTests
 		Level.MarkSaved();
 		_host.Tree.MarkSaved();
 
-		_ = await Level.UndoHereOnlyAsync(TestContext.CancellationToken);
+		_ = await Level.UndoHereOnlyAsync(Level.UndoSteps[0], TestContext.CancellationToken);
 
 		Assert.IsTrue(Level.IsDirty);
 		Assert.IsFalse(_host.Tree.IsDirty, "The part that stayed is what the file holds.");

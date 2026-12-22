@@ -57,7 +57,7 @@ public sealed class UndoStepChangedTests
 
 		_ = _host.Write("ada", "r1/a", "6");
 		_log.Clear();
-		Level.DiscardNewest("a skipped step");
+		Level.Discard(Level.UndoSteps[0], "a skipped step");
 		AssertLog("Dropped 6 (Discarded)");
 
 		_ = _host.Write("ada", "r1/a", "7");
@@ -96,17 +96,24 @@ public sealed class UndoStepChangedTests
 	}
 
 	[TestMethod]
-	public void AnEntryThatMerged_IsReportedAsARecordOfTheStepThatTookIt()
+	public void AnEntryThatMerged_AndOneThatWasAmended_ExtendTheStepThatTookThem()
 	{
 		_ = _host.Write("ada", "r1/a", "1", key: "drag");
 		UndoStep step = Level.UndoSteps[0];
 		_log.Clear();
 
 		_ = _host.Write("ada", "r1/b", "2", key: "drag");
+		AssertLog("Extended 1");
 
-		AssertLog("Recorded 1");
 		Assert.AreSame(step, Level.NextUndo);
 		Assert.AreEqual("r1/a, r1/b", step.Places.ToString());
+
+		RecordingUndoEntry typing = new("typing");
+		Level.Record(typing);
+		_log.Clear();
+
+		Assert.IsTrue(Level.TryAmendNewest(typing));
+		AssertLog("Extended typing");
 	}
 
 	[TestMethod]

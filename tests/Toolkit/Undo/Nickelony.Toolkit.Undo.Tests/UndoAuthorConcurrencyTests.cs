@@ -75,11 +75,10 @@ public sealed class UndoAuthorConcurrencyTests
 
 	private async Task ChangeAsync(UndoHistory history, string author, string place, bool isReverted)
 	{
-		using UndoGroup? group = history.BeginGroup("work", author, UndoPlaces.Of(place), out _);
-
-		if (group is null)
+		if (!history.TryBeginGroup("work", UndoPlaces.Of(place), out UndoGroup? group, out _, author))
 			return;
 
+		using UndoGroup open = group;
 		CellEntry entry = new(this, place, Interlocked.Increment(ref _value));
 
 		_entries.Enqueue(entry);

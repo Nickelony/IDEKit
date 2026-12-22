@@ -58,7 +58,7 @@ public sealed class UndoGroupSpanningTests
 		a.Record(new RecordingUndoEntry("Typing", log));
 		log.Clear();
 
-		UndoResult result = await c.UndoHereOnlyAsync(TestContext.CancellationToken);
+		UndoResult result = await c.UndoHereOnlyAsync(c.UndoSteps[0], TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 
@@ -92,7 +92,7 @@ public sealed class UndoGroupSpanningTests
 		b.Record(new RecordingUndoEntry("Typing", log));
 		log.Clear();
 
-		UndoResult result = await a.UndoHereOnlyAsync(TestContext.CancellationToken);
+		UndoResult result = await a.UndoHereOnlyAsync(a.UndoSteps[0], TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
 		Assert.AreSequenceEqual(["check-undo change a", "undo change a"], log);

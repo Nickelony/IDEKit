@@ -113,8 +113,18 @@ internal sealed class UndoTimeline(Action<Exception> reportFault)
 
 	internal void Open(UndoOpenChange open) => _open.Add(open);
 
-	/// <summary>Frees the places of a change that ended.</summary>
-	internal void Close(UndoOpenChange open) => _open.Remove(open);
+	/// <summary>
+	/// Frees the places of a change that ended, and tells the histories that it took them in, so a caller that waits for a
+	/// place asks again.
+	/// </summary>
+	internal void Close(UndoOpenChange open, UndoChangeSet changes)
+	{
+		if (!_open.Remove(open))
+			return;
+
+		foreach ((UndoStepList list, _) in open.Taken)
+			changes.MarkChanged(list);
+	}
 
 	internal void BeginRun(UndoNode node) => _running.Add(node);
 
@@ -181,8 +191,9 @@ internal sealed class UndoTimeline(Action<Exception> reportFault)
 	/// <param name="changes">The changes that the caller completes.</param>
 	internal void Record(UndoChange change, UndoOpenChange? group, UndoOpenChange? capture, UndoChangeSet changes)
 	{
+		// The change takes the places over, as a step or in its group, so there is nothing to tell.
 		if (capture is not null)
-			Close(capture);
+			_ = _open.Remove(capture);
 
 		if (change.WhereTaken() is not { } taken)
 		{
@@ -295,7 +306,7 @@ internal sealed class UndoTimeline(Action<Exception> reportFault)
 	/// </summary>
 	internal void Revert(UndoOpenChange group, UndoNode node, UndoChangeSet changes)
 	{
-		Close(group);
+		Close(group, changes);
 
 		node.IsDone = false;
 		TurnChanges(node, changes);
@@ -492,7 +503,7 @@ internal sealed class UndoTimeline(Action<Exception> reportFault)
 			changes.MarkChanged(list);
 		}
 
-		changes.Report(node, UndoStepChangeKind.Recorded);
+		changes.Report(node, UndoStepChangeKind.Extended);
 
 		foreach (UndoStepList list in node.Lists)
 			KeepLimits(list, node.Authors, changes);

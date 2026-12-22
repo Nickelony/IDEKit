@@ -145,7 +145,7 @@ public sealed class UndoMergeTests
 		_ = await host.Level.UndoAsync(drag);
 		_ = await host.Level.RedoAsync(drag);
 
-		host.Level.DiscardNewest("the step that was discarded");
+		host.Level.Discard(host.Level.UndoSteps[0], "the step that was discarded");
 		_ = host.Write("ada", "r1/a", "3", key: "drag");
 
 		Assert.AreEqual("3 | 1", UndoTestHost.Show(host.Level.UndoSteps), "The redo ended what the author did in one go.");

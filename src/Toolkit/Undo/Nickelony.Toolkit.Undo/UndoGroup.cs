@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.Undo;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="UndoTracker.BeginGroup(string)"/> opens a group for the async flow of the caller,
+/// <see cref="UndoTracker.BeginGroup"/> opens a group for the async flow of the caller,
 /// and every entry recorded in that flow joins it. A nested <c>BeginGroup</c> joins the open group and returns a handle
 /// whose disposal does nothing, so only the outermost call names the step.
 /// </para>
@@ -18,9 +18,9 @@ namespace Nickelony.Toolkit.Undo;
 /// </para>
 /// <para>
 /// An open group holds the places that its entries changed, and those that
-/// <see cref="UndoHistory.BeginGroup(string, string, UndoPlaces, out UndoStep)"/> took for it. An undo or a redo there from
-/// outside the group is refused until the group closes. A change of others that was recorded there all the same joins
-/// the step when the two came in turn, because neither can then be undone without the other.
+/// <see cref="UndoHistory.TryBeginGroup"/> took for it. An undo or a redo there from outside the group is refused until
+/// the group closes. A change of others that was recorded there all the same joins the step when the two came in turn,
+/// because neither can then be undone without the other.
 /// </para>
 /// <para>
 /// A save recorded while the group held entries of a history wrote those entries to the file. The history has no unsaved
@@ -44,13 +44,13 @@ public sealed class UndoGroup : IDisposable
 		: this(outer.Tracker, outer.Content, outer.IsBoundToRun) => _outer = outer;
 
 	/// <summary>
-	/// The name of the step, which the outermost <see cref="UndoTracker.BeginGroup(string)"/> call gave.
+	/// The name of the step, which the outermost <see cref="UndoTracker.BeginGroup"/> call gave.
 	/// </summary>
 	public string Description => Content.Description;
 
 	/// <summary>
-	/// Who makes the step, which the outermost <see cref="UndoTracker.BeginGroup(string, string)"/> call gave, or
-	/// <see langword="null"/> for the author that has no name.
+	/// Who makes the step, which the outermost <see cref="UndoTracker.BeginGroup"/> call gave, or <see langword="null"/> for
+	/// the author that has no name.
 	/// </summary>
 	public string? Author => Content.Author;
 
@@ -58,7 +58,7 @@ public sealed class UndoGroup : IDisposable
 	public bool IsClosed => Root._isClosed;
 
 	/// <summary>
-	/// Whether a nested <see cref="UndoTracker.BeginGroup(string)"/> returned the handle, which joined a group that
+	/// Whether a nested <see cref="UndoTracker.BeginGroup"/> returned the handle, which joined a group that
 	/// an outer call opened.
 	/// </summary>
 	/// <remarks>
@@ -79,7 +79,7 @@ public sealed class UndoGroup : IDisposable
 
 	/// <summary>Commits the group as one step of every history that its entries touch.</summary>
 	/// <remarks>
-	/// The disposal of a handle that a nested <see cref="UndoTracker.BeginGroup(string)"/> returned does nothing.
+	/// The disposal of a handle that a nested <see cref="UndoTracker.BeginGroup"/> returned does nothing.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -147,6 +147,18 @@ public sealed class UndoGroup : IDisposable
 
 	internal void MarkClosed() => _isClosed = true;
 
+	/// <summary>Creates the result of a revert that found no entry in the group.</summary>
+	internal UndoResult Empty()
+	{
+		// What a playback records belongs to the running entry, so the group of a run takes back nothing of its own.
+		if (IsBoundToRun)
+			return new UndoResult(UndoOutcome.Refused, Description, "The group opened inside an undo or a redo, whose entry owns what it recorded.");
+
+		return Content.DropCause is null
+			? new UndoResult(UndoOutcome.NothingToApply, Description, "The group collected no entry.")
+			: Incomplete(anyTakenBack: false);
+	}
+
 	/// <summary>
 	/// Creates the result of a revert that a barrier or a clear kept from taking back every change of the group.
 	/// </summary>
@@ -158,7 +170,7 @@ public sealed class UndoGroup : IDisposable
 				+ "The rest was taken back."
 			: $"\"{Description}\" could not be taken back, because {Content.DropCause}, so the document still holds its changes.";
 
-		return new UndoResult(UndoOutcome.Incomplete, Description, message) { Authors = [Author] };
+		return new UndoResult(UndoOutcome.Incomplete, Description, message);
 	}
 
 	internal UndoGroup Join() => new(this);

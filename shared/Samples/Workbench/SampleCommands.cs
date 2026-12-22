@@ -241,10 +241,10 @@ internal sealed partial class SampleCommands : IDisposable
 			Runner.RaiseCommandStateChanged(SampleCommandIds.GoToNextEdit);
 		};
 
-		// The two ways around a covered step are enabled only while a step of another file covers it, so the menus ask again after each undo and with
-		// each history that gets the focus.
-		documents.Undo.UndoTracker.RunCompleted += (_, _) => RefreshCoveredStepCommands();
-		documents.Undo.UndoTracker.ActiveHistoryChanged += (_, _) => RefreshCoveredStepCommands();
+		// The two ways around a blocked step are enabled only while a step of another file is in its way, so the menus ask again after each undo and
+		// with each history that gets the focus.
+		documents.Undo.UndoTracker.RunCompleted += (_, _) => RefreshBlockedStepCommands();
+		documents.Undo.UndoTracker.ActiveHistoryChanged += (_, _) => RefreshBlockedStepCommands();
 
 		// No window listens yet, so the notice waits in the status bar.
 		if (KeyBindings.RejectionNotice is { } rejection)
@@ -585,27 +585,30 @@ internal sealed partial class SampleCommands : IDisposable
 			);
 	}
 
-	private void RefreshCoveredStepCommands()
+	private void RefreshBlockedStepCommands()
 	{
 		Runner.RaiseCommandStateChanged(SampleCommandIds.UndoHereOnly);
 		Runner.RaiseCommandStateChanged(SampleCommandIds.DiscardStep);
 	}
 
-	// The two ways around a covered step, cutting it and discarding it, apply only while something lies over it.
-	private string? FindNotCoveredReason()
+	// The two ways around a blocked step, cutting it and discarding it, apply only while something is in its way.
+	private string? FindNotBlockedReason()
 	{
 		if (_documents.Undo.UndoTracker.ActiveHistory?.NextUndo is not { } newest)
 			return "There is no step to undo";
 
-		return newest.FindBlockingStep() is null ? "No newer step of another file covers the newest step" : null;
+		return newest.FindBlockingStep() is null ? "No step of another file is in the way of the newest step" : null;
 	}
+
+	private UndoStep RequireNewestStep() =>
+		_documents.Undo.UndoTracker.ActiveHistory?.NextUndo ?? throw new CommandUnavailableException("There is no step to undo.");
 
 	// The command that the rename window runs once it has collected the new name. The command that opens the window is Interactive, and this
 	// one is an Action that a script or a replay can run, because a command never opens a window itself.
 	private async Task UndoHereOnlyAsync()
 	{
-		UndoHistory history = _documents.Undo.UndoTracker.ActiveHistory ?? throw new CommandUnavailableException("There is no step to undo.");
-		UndoResult result = await history.UndoHereOnlyAsync();
+		UndoStep newest = RequireNewestStep();
+		UndoResult result = await newest.History.UndoHereOnlyAsync(newest);
 
 		if (result.Outcome != UndoOutcome.Applied)
 			throw new CommandUnavailableException(result.Message ?? "The step cannot be cut.");
@@ -613,9 +616,9 @@ internal sealed partial class SampleCommands : IDisposable
 
 	private void DiscardStep()
 	{
-		UndoHistory history = _documents.Undo.UndoTracker.ActiveHistory ?? throw new CommandUnavailableException("There is no step to discard.");
+		UndoStep newest = RequireNewestStep();
 
-		history.DiscardNewest("the step that was discarded");
+		newest.History.Discard(newest, "the step that was discarded");
 		_statusBar.Report("Discarded the newest step without running it");
 	}
 
@@ -955,15 +958,15 @@ internal sealed partial class SampleCommands : IDisposable
 				runAsync: UndoHereOnlyAsync,
 				runsAnywhere: true,
 
-				description: "Undoes the part of the newest step that belongs to the history that has the focus, when newer steps of another file cover the step and "
-					+ "each of its changes touches one file. The rest of the step stays below the steps that cover it.",
+				description: "Undoes the part of the newest step that belongs to the history that has the focus, when newer steps of another file are in its way and "
+					+ "each of its changes touches one file. The rest of the step stays below those steps.",
 
-				getUnavailableReason: FindNotCoveredReason
+				getUnavailableReason: FindNotBlockedReason
 			),
 
 			Command(
 				id: SampleCommandIds.DiscardStep,
-				caption: "Discard the _covered step",
+				caption: "Discard the _blocked step",
 				menu: "_Edit",
 
 				runAsync: () =>
@@ -977,7 +980,7 @@ internal sealed partial class SampleCommands : IDisposable
 				description: "Drops the newest step of the history that has the focus without running it, and ends the steps before it, because they were made for the "
 					+ "state that the step changed. The steps above it stay.",
 
-				getUnavailableReason: FindNotCoveredReason
+				getUnavailableReason: FindNotBlockedReason
 			),
 
 			Command(
