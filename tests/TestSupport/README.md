@@ -260,6 +260,13 @@ category, so the default run and CI select it. It logs its seed, and each task d
 its index. Set `NICKELONY_SOAK_SEED` to the logged value to repeat the operations of a failed run; the interleaving of the
 tasks still varies, so rerun it more than once.
 
+## Random sessions
+
+`UndoSessionTests` of `Nickelony.Toolkit.Undo.Tests` plays random sessions from fixed seeds and compares each with a
+plain model. The default run plays 10,000 sessions of each kind in a few seconds. Set `NICKELONY_UNDO_SESSIONS` to
+play another number, such as 300,000 after a change of the rules. A failure prints the shortest session that still
+breaks, with its seed.
+
 ## Where a test helper lives
 
 A helper lives in the nearest `TestSupport/` folder that every project compiling it shares:

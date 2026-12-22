@@ -1,0 +1,123 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+/// <summary>
+/// The entry of a random session, which holds the values before and after its change, as an entry of a host does.
+/// </summary>
+internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call, FakeWrite write, Dictionary<FakeCell, long> before) : IUndoEntry, IDisposable
+{
+	private readonly Dictionary<FakeCell, long> _before = before;
+	private readonly Dictionary<FakeCell, long> _after = world.Document.Read(write.Cells);
+	private readonly List<FakeWrite> _writes = [write];
+
+	public string Description { get; } = $"#{write.Number}";
+
+	public string? Author => call.Author;
+
+	public UndoPlaces Places => call.Places;
+
+	public long EstimatedBytes => 1;
+
+	public bool CanRedo => call.Fault != ScriptedFault.HasNoRedo;
+
+	/// <summary>Whether something outside the history took the change back, so the entry has nothing to undo.</summary>
+	public bool IsOutdated { get; private set; }
+
+	public int DisposeCount { get; private set; }
+
+	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Check(_after));
+
+	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(Check(_before));
+
+	public ValueTask UndoAsync(CancellationToken cancellationToken)
+	{
+		if (call.Fault == ScriptedFault.RefusesUndo)
+		{
+			world.AcceptFailure(this, isRefusal: true);
+			throw new UndoRefusedException(UndoReadiness.Blocked("The entry refuses."));
+		}
+
+		Run(undo: true, isFailing: call.Fault == ScriptedFault.FailsUndo);
+		return ValueTask.CompletedTask;
+	}
+
+	public ValueTask RedoAsync(CancellationToken cancellationToken)
+	{
+		Run(undo: false, isFailing: call.Fault == ScriptedFault.FailsRedo);
+		return ValueTask.CompletedTask;
+	}
+
+	public bool TryMerge(IUndoEntry newer)
+	{
+		if (call.MergeKey is null || newer is not ScriptedUndoEntry other || other.MergeKeyOfCall != call.MergeKey)
+			return false;
+
+		foreach ((FakeCell cell, long value) in other._before)
+			_ = _before.TryAdd(cell, value);
+
+		foreach ((FakeCell cell, long value) in other._after)
+			_after[cell] = value;
+
+		_writes.AddRange(other._writes);
+		return true;
+	}
+
+	private string? MergeKeyOfCall => call.MergeKey;
+
+	/// <summary>Takes in a change that the history let the entry go on with.</summary>
+	public void Extend(FakeWrite further)
+	{
+		foreach (FakeCell cell in further.Cells)
+			_after[cell] = world.Document[cell];
+
+		_writes.Add(further);
+	}
+
+	/// <summary>
+	/// Takes the change back as something outside the history does, such as another program, unless the document moved on.
+	/// </summary>
+	public bool TryTakeBackOutside()
+	{
+		if (IsOutdated || !Fits(_after))
+			return false;
+
+		world.Document.Restore(_before);
+		_writes.ForEach(one => one.IsDone = false);
+
+		return IsOutdated = true;
+	}
+
+	public void Dispose() => DisposeCount++;
+
+	private UndoReadiness Check(Dictionary<FakeCell, long> expected)
+	{
+		if (IsOutdated)
+			return UndoReadiness.Obsolete("Something else took the change back.");
+
+		// The rules have to hold without the help of the entries, so these look at the document only once something outside the rules touched it.
+		return !world.AreEntriesChecking || Fits(expected) ? UndoReadiness.Ready : UndoReadiness.Blocked("The document moved on.");
+	}
+
+	private bool Fits(Dictionary<FakeCell, long> expected) => expected.All(cell => world.Document[cell.Key] == cell.Value);
+
+	private void Run(bool undo, bool isFailing)
+	{
+		if (DisposeCount > 0)
+			world.Report($"{Description} ran after its disposal");
+
+		if (isFailing)
+		{
+			FakeWrite damage = world.Document.Write([.. _before.Keys]);
+			damage.IsDone = false;
+
+			world.Document.Accept(damage.Cells);
+			world.AcceptFailure(this, isRefusal: false);
+
+			throw new IOException($"{Description} failed.");
+		}
+
+		world.Document.Restore(undo ? _before : _after);
+		_writes.ForEach(one => one.IsDone = !undo);
+
+		world.NoteRun();
+	}
+}

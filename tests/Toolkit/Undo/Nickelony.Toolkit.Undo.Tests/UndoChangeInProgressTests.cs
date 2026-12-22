@@ -1,0 +1,321 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+/// <summary>
+/// Covers the places that an open group, an open capture and a run hold while other authors work beside them.
+/// </summary>
+[TestClass]
+public sealed class UndoChangeInProgressTests
+{
+	private readonly UndoTestHost _host = new();
+
+	public required TestContext TestContext { get; set; }
+
+	private UndoHistory Level => _host.Level;
+
+	[TestMethod]
+	public async Task AnUndo_IsRefusedWhileAnOpenGroupChangedThePlace_AlsoForTheAuthorOfTheGroup()
+	{
+		UndoGroup group = _host.Open("batch", "linus");
+
+		_ = _host.Write("linus", "r1/a", "1");
+		_ = _host.Write("linus", "r1/a", "2", group);
+
+		UndoResult refused = await Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("batch", refused.BlockingStep?.Description);
+		Assert.IsTrue(refused.BlockingStep?.IsInProgress);
+		Assert.Contains("still in progress", refused.Message ?? string.Empty);
+		Assert.AreEqual("2 - -", _host.Values);
+
+		group.Dispose();
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("1 - -", _host.Values);
+	}
+
+	[TestMethod]
+	public async Task ARedo_IsRefusedWhileAnOpenGroupChangedThePlace()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+
+		UndoGroup group = _host.Open("batch", "grace");
+		_ = _host.Write("grace", "r1/a", "2", group);
+
+		UndoResult refused = await Level.ForAuthor("ada").RedoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("2 - -", _host.Values);
+
+		_ = await group.RevertAsync(TestContext.CancellationToken);
+		UndoResult redone = await Level.ForAuthor("ada").RedoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, "The group took its change back, so the redo of ada came back too.");
+		Assert.AreEqual("1 - -", _host.Values);
+	}
+
+	[TestMethod]
+	public async Task AStepThatLeavesOverAnOpenGroup_TakesTheChangeOfTheGroupAlong()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
+		UndoGroup group = host.Open("batch", "linus");
+
+		_ = host.Write("linus", "r1/a", "1", group);
+		_ = host.Write("grace", "r1/a", "2");
+		_ = host.Write("grace", "r1/b", "3");
+		group.Dispose();
+
+		Assert.AreEqual("3", UndoTestHost.Show(host.Level.UndoSteps), "The change of the group is under a step that stays for good.");
+
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("2 - -", host.Values);
+	}
+
+	[TestMethod]
+	public void AChangeOfAnOpenGroup_MakesTheHistoryDirtyAtOnce()
+	{
+		Level.MarkSaved();
+
+		int changedCount = 0;
+		Level.Changed += (_, _) => changedCount++;
+
+		using UndoGroup group = _host.Open("batch", "linus");
+
+		Assert.IsFalse(Level.IsDirty);
+
+		_ = _host.Write("linus", "r1/a", "1", group);
+
+		Assert.IsTrue(Level.IsDirty);
+		Assert.AreEqual(1, changedCount);
+	}
+
+	[TestMethod]
+	public void AClear_WhileAGroupIsOpen_KeepsTheHistoryDirty()
+	{
+		Level.MarkSaved();
+
+		UndoGroup group = _host.Open("batch", "linus");
+		_ = _host.Write("linus", "r1/a", "1", group);
+
+		Level.Clear();
+		group.Dispose();
+
+		Assert.IsEmpty(Level.UndoSteps);
+		Assert.IsTrue(Level.IsDirty, "The level still holds the change that nobody can undo.");
+	}
+
+	[TestMethod]
+	public async Task ABarrierOnOnePlace_TakesWhatTheOpenGroupChangedThereAndWhatLiesUnderIt()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+		_ = _host.Write("grace", "r2/a", "2");
+
+		UndoGroup group = _host.Open("batch", "linus");
+		_ = _host.Write("linus", "r1", "3", group);
+
+		Level.RecordBarrier("a purge of b", UndoPlaces.Of("r1/b"));
+
+		Assert.AreEqual("2", UndoTestHost.Show(Level.UndoSteps), "Nobody can undo the step of ada under a change that stays.");
+		Assert.AreEqual(UndoOutcome.Incomplete, (await group.RevertAsync(TestContext.CancellationToken)).Outcome);
+	}
+
+	[TestMethod]
+	public async Task ACapture_HoldsItsPlacesFromItsBeginToItsCommit()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+
+		using UndoCaptureHandle<string[]> drag = _host.Capture("drag", "linus", "r1");
+
+		UndoResult refused = await Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("drag", refused.BlockingStep?.Description);
+
+		_host.Set("r1/a", "2");
+		_ = drag.Commit();
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("1 - -", _host.Values);
+	}
+
+	[TestMethod]
+	public async Task ARecordInsideACaptureOfItsPlace_IsUndoneWithIt_AndCannotBeDoneAgain()
+	{
+		using UndoCaptureHandle<string[]> drag = _host.Capture("drag", "linus", "r1");
+
+		_host.Set("r1/a", "1");
+		_ = _host.Write("ada", "r1/a", "2");
+		_host.Set("r1/a", "3");
+		_ = drag.Commit();
+
+		Assert.AreSequenceEqual(["linus", "ada"], Level.UndoSteps.Single().Authors);
+
+		UndoResult undone = await Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual("- - -", _host.Values, "The undo ends where the capture began.");
+		Assert.IsEmpty(Level.RedoSteps, "Neither of the two knows the state between them.");
+	}
+
+	[TestMethod]
+	public void ABarrierInsideACapture_LeavesNoStepForIt()
+	{
+		using UndoCaptureHandle<string[]> drag = _host.Capture("drag", "linus", "r1/a");
+
+		Level.RecordBarrier("a purge of a", UndoPlaces.Of("r1/a"));
+		_host.Set("r1/a", "1");
+		_ = drag.Commit();
+
+		Assert.IsEmpty(Level.UndoSteps, "The old state of the capture is older than the barrier.");
+		Assert.IsTrue(Level.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task ARun_HoldsThePlacesOfItsStep()
+	{
+		GatedUndoEntry gated = new("walls") { Places = UndoPlaces.Of("r1/a") };
+		Level.Record(gated);
+
+		ValueTask<UndoResult> running = Level.UndoAsync(TestContext.CancellationToken);
+		await gated.UndoStarted;
+
+		UndoGroup? taken = _host.InOwnFlow(() => Level.BeginGroup("batch", "ada", UndoPlaces.Of("r1"), out UndoStep? holder) ?? Explain(holder));
+		UndoGroup? free = _host.InOwnFlow(() => Level.BeginGroup("batch", "ada", UndoPlaces.Of("r1/b"), out _));
+
+		Assert.IsNull(taken);
+		Assert.IsNotNull(free);
+
+		gated.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await running).Outcome);
+
+		static UndoGroup? Explain(UndoStep? holder)
+		{
+			Assert.AreEqual("walls", holder?.Description);
+			return null;
+		}
+	}
+
+	// Taking places at the start.
+	[TestMethod]
+	public async Task BeginGroup_WithPlaces_TakesThemBeforeAnyChange_AndNamesTheHolderToTheNext()
+	{
+		_ = _host.Write("grace", "r1/a", "0");
+
+		(UndoGroup? first, _) = Take("ada", "r1");
+		(UndoGroup? second, UndoStep? holder) = Take("linus", "r1/a");
+
+		Assert.IsNotNull(first);
+		Assert.IsNull(second);
+		Assert.AreSequenceEqual(["ada"], holder?.Authors ?? []);
+		Assert.AreEqual("r1", holder?.Places.ToString());
+		Assert.IsNotNull(Take("linus", "r2").Group);
+
+		Assert.AreEqual(UndoOutcome.Refused, (await Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		first.Dispose();
+
+		Assert.IsNotNull(Take("linus", "r1/a").Group);
+		Assert.AreEqual("0", UndoTestHost.Show(Level.UndoSteps), "A group that changed nothing leaves no step.");
+
+		(UndoGroup? Group, UndoStep? Holder) Take(string author, string place) => _host.InOwnFlow(() =>
+		{
+			UndoGroup? group = Level.BeginGroup("work", author, UndoPlaces.Of(place), out UndoStep? found);
+			return (group, found);
+		});
+	}
+
+	[TestMethod]
+	public void BeginGroup_WithPlaces_InsideAnOpenGroup_JoinsItAndTakesThemForIt()
+	{
+		using UndoGroup outer = _host.Tracker.BeginGroup("outer", "ada");
+		using UndoGroup? inner = Level.BeginGroup("inner", "ada", UndoPlaces.Of("r1/a"), out UndoStep? holder);
+
+		Assert.IsNull(holder);
+		Assert.IsTrue(inner?.IsNested);
+
+		inner?.Dispose();
+
+		UndoStep? held = _host.InOwnFlow(() => Level.BeginGroup("other", "grace", UndoPlaces.Of("r1"), out UndoStep? found) is null ? found : null);
+
+		Assert.AreEqual("outer", held?.Description, "The place stays with the outer group until it ends.");
+	}
+
+	[TestMethod]
+	public void BeginCapture_WithAHolder_BeginsOnlyWhereNoOtherChangeIsInProgress()
+	{
+		using UndoCaptureHandle<string[]>? first = Level.BeginCapture(_host.CreateRequest("drag", "ada", "r1/a"), out UndoStep? none);
+		UndoCaptureHandle<string[]>? second = Level.BeginCapture(_host.CreateRequest("drag", "grace", "r1"), out UndoStep? holder);
+
+		Assert.IsNotNull(first);
+		Assert.IsNull(none);
+		Assert.IsNull(second);
+		Assert.AreSequenceEqual(["ada"], holder?.Authors ?? []);
+	}
+
+	[TestMethod]
+	public async Task ACallFromInsideTheGroup_IsFreeToUndo_UnlessTheGroupChangedThePlaceSince()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+		_ = _host.Write("ada", "r1/b", "2");
+
+		using UndoGroup group = _host.Tracker.BeginGroup("batch", "ada");
+		_ = _host.Write("ada", "r1/a", "3");
+
+		UndoResult undone = await Level.UndoAsync(TestContext.CancellationToken);
+		UndoResult refused = await Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("2", undone.Description);
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("3 - -", _host.Values);
+	}
+
+	// Taking a group back.
+	[TestMethod]
+	public async Task ARevert_IsRefusedByAnotherOpenGroupOverThePlace()
+	{
+		UndoGroup first = _host.Open("first", "ada");
+		UndoGroup second = _host.Open("second", "grace");
+
+		_ = _host.Write("ada", "r2/a", "1", first);
+		_ = _host.Write("grace", "r2/a", "2", second);
+
+		UndoResult refused = await first.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("- - 2", _host.Values);
+		Assert.AreEqual("first", UndoTestHost.Show(Level.UndoSteps), "A refused revert keeps the step of the group.");
+	}
+
+	[TestMethod]
+	public async Task ARevert_GoesPastTheRecordsOfOthersInOtherPlaces()
+	{
+		UndoGroup group = _host.Open("batch", "ada");
+
+		_ = _host.Write("ada", "r1/a", "1", group);
+		_ = _host.Write("grace", "r2/a", "2");
+
+		UndoResult reverted = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, reverted.Outcome, reverted.Message);
+		Assert.AreEqual("- - 2", _host.Values);
+	}
+
+	[TestMethod]
+	public async Task ARevert_EndsTheUndoneStepsThatWereMadeOverTheGroup()
+	{
+		UndoGroup group = _host.Tracker.BeginGroup("batch", "grace");
+
+		_ = _host.Write("grace", "r1/a", "1");
+		_ = _host.InOwnFlow(() => _host.Write("ada", "r1/a", "2"));
+		UndoResult undone = await Level.UndoAsync(TestContext.CancellationToken);
+		UndoResult reverted = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual(UndoOutcome.Applied, reverted.Outcome, reverted.Message);
+		Assert.IsEmpty(Level.RedoSteps, "The step of ada was made for what the group had changed.");
+		Assert.AreEqual("- - -", _host.Values);
+	}
+}

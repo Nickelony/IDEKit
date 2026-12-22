@@ -1,0 +1,100 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+/// <summary>What one call of a random session does.</summary>
+internal enum ScriptedCallKind
+{
+	Record,
+	RecordSpanning,
+	Amend,
+	Barrier,
+	Undo,
+	Redo,
+	UndoOwn,
+	RedoOwn,
+	UndoStep,
+	RedoStep,
+	UndoHereOnly,
+	Discard,
+	Save,
+	Clear,
+	ClearOwnEntries,
+	ChangeOutside,
+	BeginGroup,
+	CloseGroup,
+	RevertGroup,
+	BeginCapture,
+	CommitCapture,
+	DropCapture,
+}
+
+/// <summary>What an entry of a random session does in place of a plain undo and redo.</summary>
+internal enum ScriptedFault
+{
+	None,
+	FailsUndo,
+	FailsRedo,
+	RefusesUndo,
+	HasNoRedo,
+}
+
+/// <summary>One call of a random session, which prints as a line that a person can follow.</summary>
+internal sealed record ScriptedCall(ScriptedCallKind Kind)
+{
+	public string? Author { get; init; } = "ada";
+
+	/// <summary>The index of the history that receives the call.</summary>
+	public int History { get; init; }
+
+	public UndoPlaces Places { get; init; } = UndoPlaces.Everything;
+
+	/// <summary>
+	/// The name of the group or the capture that the call opens, ends or records into, or <see langword="null"/> for a call
+	/// outside them.
+	/// </summary>
+	public string? Slot { get; init; }
+
+	/// <summary>The name of the group that a capture commits into, or <see langword="null"/> for a step of its own.</summary>
+	public string? Group { get; init; }
+
+	/// <summary>The key by which a record merges into the step before it.</summary>
+	public string? MergeKey { get; init; }
+
+	public ScriptedFault Fault { get; init; }
+
+	/// <summary>Whether a group asks who holds its places before it opens, or an undo comes from inside the group.</summary>
+	public bool IsAlternative { get; init; }
+
+	/// <summary>Chooses the step of a call that hands one over, counted from the newest.</summary>
+	public int StepIndex { get; init; }
+
+	/// <summary>A call that another flow makes while the entries of this one run.</summary>
+	public ScriptedCall? During { get; init; }
+
+	public override string ToString()
+	{
+		string where = $"in {"xy"[History]}";
+		string who = Author ?? "somebody";
+		string into = Slot is null ? string.Empty : $" into {Slot}";
+		string extra = (MergeKey is null ? string.Empty : $" with the key {MergeKey}") + (Fault == ScriptedFault.None ? string.Empty : $" ({Fault})");
+		string during = During is null ? string.Empty : $", and while it runs: {During}";
+
+		return Kind switch
+		{
+			ScriptedCallKind.Record => $"{who} records {Places} {where}{into}{extra}",
+			ScriptedCallKind.RecordSpanning => $"{who} records {Places} in x and y{into}{extra}",
+			ScriptedCallKind.Amend => $"{who} goes on with the newest entry {where}{into}",
+			ScriptedCallKind.Barrier => $"a barrier at {Places} {where}",
+			ScriptedCallKind.Undo => $"undo {where}{(IsAlternative ? $" from inside {Slot}" : string.Empty)}{during}",
+			ScriptedCallKind.Redo => $"redo {where}{(IsAlternative ? $" from inside {Slot}" : string.Empty)}{during}",
+			ScriptedCallKind.UndoOwn => $"{who} undoes the own newest step {where}{during}",
+			ScriptedCallKind.RedoOwn => $"{who} redoes the own last step {where}{during}",
+			ScriptedCallKind.UndoStep => $"undo of step {StepIndex} {where}{during}",
+			ScriptedCallKind.RedoStep => $"redo of step {StepIndex} {where}{during}",
+			ScriptedCallKind.UndoHereOnly => $"undo here only {where}{during}",
+			ScriptedCallKind.BeginGroup => $"{who} opens the group {Slot}{(IsAlternative ? $" at {Places} {where}" : string.Empty)}",
+			ScriptedCallKind.BeginCapture => $"{who} begins the capture {Slot} at {Places} {where}{(Group is null ? string.Empty : $" for {Group}")}",
+			ScriptedCallKind.CloseGroup or ScriptedCallKind.RevertGroup or ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture => $"{Kind} {Slot}{during}",
+			_ => $"{Kind} {where}",
+		};
+	}
+}

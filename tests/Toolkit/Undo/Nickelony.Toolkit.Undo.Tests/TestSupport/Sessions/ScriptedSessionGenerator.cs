@@ -1,0 +1,240 @@
+using System.Globalization;
+
+namespace Nickelony.Toolkit.Undo.Tests;
+
+/// <summary>Makes random sessions, and shrinks one that breaks a property to the shortest that still does.</summary>
+internal static class ScriptedSessionGenerator
+{
+	private static readonly string?[] s_authors = ["ada", "grace", "linus", null];
+
+	private static readonly UndoPlaces[] s_places =
+	[
+		UndoPlaces.Of("r1/a"),
+		UndoPlaces.Of("r1/b"),
+		UndoPlaces.Of("r2/a"),
+		UndoPlaces.Of("r1"),
+		UndoPlaces.Of("r1/a", "r2/a"),
+		UndoPlaces.Everything,
+	];
+
+	private static readonly ScriptedCallKind[] s_common =
+	[
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Undo,
+		ScriptedCallKind.Redo,
+		ScriptedCallKind.UndoOwn,
+		ScriptedCallKind.UndoOwn,
+		ScriptedCallKind.RedoOwn,
+		ScriptedCallKind.UndoStep,
+		ScriptedCallKind.RedoStep,
+		ScriptedCallKind.Save,
+	];
+
+	// Each kind of session mixes the common calls with others, because a session with every kind of call reaches few long chains of one kind.
+	private static readonly ScriptedCallKind[][] s_themes =
+	[
+		[ScriptedCallKind.Record, ScriptedCallKind.Amend, ScriptedCallKind.Barrier],
+		[ScriptedCallKind.BeginGroup, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup, ScriptedCallKind.RevertGroup, ScriptedCallKind.Barrier],
+		[ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup, ScriptedCallKind.Record, ScriptedCallKind.Amend, ScriptedCallKind.Amend],
+		[ScriptedCallKind.BeginCapture, ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.DropCapture],
+		[ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup, ScriptedCallKind.RevertGroup],
+		[ScriptedCallKind.RecordSpanning, ScriptedCallKind.RecordSpanning, ScriptedCallKind.UndoHereOnly, ScriptedCallKind.Discard, ScriptedCallKind.Clear, ScriptedCallKind.Barrier],
+		[ScriptedCallKind.RecordSpanning, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup, ScriptedCallKind.UndoHereOnly, ScriptedCallKind.Clear],
+		[ScriptedCallKind.ClearOwnEntries, ScriptedCallKind.ChangeOutside, ScriptedCallKind.RecordSpanning, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup],
+		[.. Enum.GetValues<ScriptedCallKind>()],
+	];
+
+	/// <summary>Makes the session of a seed.</summary>
+	public static ScriptedSession Create(int seed)
+	{
+		Random random = new(seed);
+		ScriptedCallKind[] kinds = [.. s_common, .. Pick(random, s_themes)];
+
+		return new ScriptedSession(
+			new UndoHistoryOptions { MaxDepth = Pick(random, 2, 3, 50, 50), MaxEstimatedBytes = Pick<long?>(random, null, null, 4) },
+			[.. Enumerable.Range(0, random.Next(4, 26)).Select(_ => CreateCall(random, kinds, isNested: false))]
+		);
+	}
+
+	/// <summary>
+	/// Makes the session of a seed for one author who names no places, records into a group while one is open, and shares
+	/// steps of two histories only where no limit drops one.
+	/// </summary>
+	public static ScriptedSession CreateForOneAuthor(int seed)
+	{
+		Random random = new(seed);
+		bool isSpanning = random.Next(2) == 0;
+
+		ScriptedCallKind[] kinds =
+		[
+			ScriptedCallKind.Record,
+			ScriptedCallKind.Record,
+			isSpanning ? ScriptedCallKind.RecordSpanning : ScriptedCallKind.Record,
+			ScriptedCallKind.Undo,
+			ScriptedCallKind.UndoOwn,
+			ScriptedCallKind.Redo,
+			ScriptedCallKind.RedoOwn,
+			.. Pick<ScriptedCallKind[]>(random, [], [ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup]),
+			.. Pick<ScriptedCallKind[]>(random, [], [ScriptedCallKind.Save, ScriptedCallKind.Discard], [ScriptedCallKind.Save, ScriptedCallKind.Barrier, ScriptedCallKind.Clear]),
+		];
+
+		return new ScriptedSession(
+			new UndoHistoryOptions { MaxDepth = Pick(random, 1, 2, 3, 50) },
+			[
+				.. Enumerable
+					.Range(0, random.Next(4, 26))
+					.Select(_ => CreateCall(random, kinds, isNested: true))
+					.Select(call => call with { Author = null, Places = UndoPlaces.Everything, Slot = "G", IsAlternative = false }),
+			]
+		)
+		{
+			IsByOneAuthor = true,
+		};
+	}
+
+	/// <summary>Shortens a session as long as it breaks the same property.</summary>
+	/// <param name="session">A session that breaks the property.</param>
+	/// <param name="broken">The property, as <see cref="ScriptedSession.PlayAsync"/> reports it.</param>
+	public static async Task<ScriptedSession> ShrinkAsync(ScriptedSession session, string broken)
+	{
+		bool isShorter = true;
+
+		while (isShorter)
+		{
+			isShorter = false;
+
+			foreach (int length in (int[])[8, 4, 2, 1])
+			{
+				for (int start = 0; start < session.Calls.Count; )
+				{
+					ScriptedSession shorter = session with { Calls = [.. session.Calls.Take(start), .. session.Calls.Skip(start + length)] };
+
+					if (await shorter.PlayAsync().ConfigureAwait(false) == broken)
+						(session, isShorter) = (shorter, true);
+					else
+						start++;
+				}
+			}
+
+			for (int index = 0; index < session.Calls.Count; index++)
+			{
+				foreach (ScriptedCall simpler in Simplify(session.Calls[index], session.IsByOneAuthor))
+				{
+					ScriptedSession changed = session with { Calls = [.. session.Calls.Take(index), simpler, .. session.Calls.Skip(index + 1)] };
+
+					if (await changed.PlayAsync().ConfigureAwait(false) == broken)
+					{
+						(session, isShorter) = (changed, true);
+						break;
+					}
+				}
+			}
+		}
+
+		return session;
+	}
+
+	private static ScriptedCall CreateCall(Random random, ScriptedCallKind[] kinds, bool isNested)
+	{
+		ScriptedCallKind kind = Pick(random, kinds);
+		bool isRecord = kind is ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning or ScriptedCallKind.Amend;
+		bool isGroup = kind is ScriptedCallKind.BeginGroup or ScriptedCallKind.CloseGroup or ScriptedCallKind.RevertGroup;
+		bool isCapture = kind is ScriptedCallKind.BeginCapture or ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture;
+		bool isRun = kind is >= ScriptedCallKind.Undo and <= ScriptedCallKind.UndoHereOnly or ScriptedCallKind.RevertGroup;
+
+		return new ScriptedCall(kind)
+		{
+			Author = Pick(random, s_authors),
+			History = random.Next(5) == 0 ? 1 : 0,
+			Places = Pick(random, s_places),
+			Slot = isCapture ? Pick(random, "C", "D") : isGroup || (isRecord && random.Next(3) == 0) || (isRun && random.Next(8) == 0) ? Pick(random, "G", "H", "K") : null,
+			Group = isCapture && random.Next(3) == 0 ? Pick(random, "G", "H") : null,
+			MergeKey = isRecord && random.Next(3) == 0 ? "k" : null,
+			Fault = isRecord && random.Next(5) == 0 ? (ScriptedFault)random.Next(1, 5) : ScriptedFault.None,
+			IsAlternative = random.Next(2) == 0,
+			StepIndex = random.Next(4),
+			During = isRun && !isNested && random.Next(6) == 0 ? CreateCall(random, kinds, isNested: true) : null,
+		};
+	}
+
+	private static IEnumerable<ScriptedCall> Simplify(ScriptedCall call, bool isByOneAuthor)
+	{
+		if (call.During is not null)
+			yield return call with { During = null };
+
+		if (call.Fault != ScriptedFault.None)
+			yield return call with { Fault = ScriptedFault.None };
+
+		if (call.MergeKey is not null)
+			yield return call with { MergeKey = null };
+
+		if (call.Kind == ScriptedCallKind.RecordSpanning)
+			yield return call with { Kind = ScriptedCallKind.Record };
+
+		if (call.Slot is not null && call.Kind is ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning)
+			yield return call with { Slot = null };
+
+		if (call.Group is not null)
+			yield return call with { Group = null };
+
+		if (call.IsAlternative)
+			yield return call with { IsAlternative = false };
+
+		if (call.History != 0)
+			yield return call with { History = 0 };
+
+		if (call.StepIndex != 0)
+			yield return call with { StepIndex = 0 };
+
+		if (isByOneAuthor)
+			yield break;
+
+		foreach (UndoPlaces places in s_places.TakeWhile(places => places != call.Places))
+			yield return call with { Places = places };
+
+		foreach (string? author in s_authors.TakeWhile(author => author != call.Author))
+			yield return call with { Author = author };
+	}
+
+	private static T Pick<T>(Random random, params T[] choices) => choices[random.Next(choices.Length)];
+}
+
+/// <summary>The calls of a random session with the limits of its histories.</summary>
+internal sealed record ScriptedSession(UndoHistoryOptions Options, IReadOnlyList<ScriptedCall> Calls)
+{
+	/// <summary>Whether one author who names no places makes the calls, so two plain lists show the same.</summary>
+	public bool IsByOneAuthor { get; init; }
+
+	/// <summary>Plays the session, and returns the property that broke, or <see langword="null"/> when all held.</summary>
+	public async Task<string?> PlayAsync()
+	{
+		SessionTestHost world = new(Options);
+		FakeTwoListHistories model = new(Options.MaxDepth);
+		string? difference = null;
+
+		string? broken = await world.PlayAsync(Calls, afterEach: IsByOneAuthor ? Compare : null).ConfigureAwait(false) ?? difference;
+
+		// The numbers of the entries change while a session shrinks, so the property reads the same without them.
+		return broken is null ? null : string.Concat(broken.Where(character => !char.IsAsciiDigit(character)));
+
+		void Compare(ScriptedCall call, UndoResult? result)
+		{
+			UndoOutcome? expected = model.Make(call);
+
+			if (expected != result?.Outcome)
+				difference ??= $"{call.Kind} answers {result?.Outcome} and not {expected}";
+
+			for (int index = 0; index < world.Histories.Count; index++)
+			{
+				if (FakeTwoListHistories.Show(world.Histories[index]) is { } shown && shown != model.Show(index))
+					difference ??= $"{call.Kind} leaves other lists: {shown} and not {model.Show(index)}";
+			}
+		}
+	}
+
+	public override string ToString() =>
+		$"depth {Options.MaxDepth}, budget {Options.MaxEstimatedBytes?.ToString(CultureInfo.InvariantCulture) ?? "none"}\n"
+		+ string.Join('\n', Calls.Select((call, index) => $"{index + 1, 3}. {call}"));
+}

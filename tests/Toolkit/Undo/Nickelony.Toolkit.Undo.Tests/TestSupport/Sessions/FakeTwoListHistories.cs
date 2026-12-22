@@ -1,0 +1,289 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+/// <summary>
+/// The undo and the redo that one author knows from any editor: two plain lists for each history, where a new step empties
+/// the redo list and only the newest step runs.
+/// </summary>
+/// <remarks>
+/// It knows no places and no authors, so it says what a session of one author that names no places has to look like.
+/// </remarks>
+internal sealed class FakeTwoListHistories(int maxDepth)
+{
+	private readonly PlainLists[] _histories = [new(), new()];
+	private readonly List<PlainStep> _collected = [];
+
+	private string? _openGroup;
+
+	// The number that the next change of the document receives, by which the entries of a session are named.
+	private int _number = 1;
+
+	/// <summary>Makes a call, and returns the outcome that an undo or a redo has.</summary>
+	public UndoOutcome? Make(ScriptedCall call)
+	{
+		PlainLists own = _histories[call.History];
+
+		switch (call.Kind)
+		{
+			case ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning:
+				PlainStep step = new($"#{_number++}", call.Kind == ScriptedCallKind.Record ? [own] : _histories) { Call = call };
+
+				if (_openGroup is null)
+					Record(step);
+				else
+					_collected.Add(step);
+
+				Turn(step);
+				return null;
+
+			case ScriptedCallKind.Barrier:
+				_number++;
+				End([own]);
+
+				return null;
+
+			case ScriptedCallKind.Undo or ScriptedCallKind.UndoOwn:
+				return Run(own.Done, lists => (lists.Done, lists.Undone), redo: false);
+
+			case ScriptedCallKind.Redo or ScriptedCallKind.RedoOwn:
+				return Run(own.Undone, lists => (lists.Undone, lists.Done), redo: true);
+
+			case ScriptedCallKind.Discard when own.Done is [.., PlainStep newest]:
+				Drop(newest);
+				return null;
+
+			case ScriptedCallKind.Save:
+				own.Save();
+				return null;
+
+			case ScriptedCallKind.Clear:
+				Forget([own]);
+				return null;
+
+			case ScriptedCallKind.BeginGroup:
+				_openGroup = call.Slot;
+				return null;
+
+			case ScriptedCallKind.CloseGroup when _openGroup is { } name:
+				PlainStep[] collected = [.. _collected];
+				_collected.Clear();
+				_openGroup = null;
+
+				if (collected.Length > 0)
+					Record(new PlainStep(name, [.. collected.SelectMany(one => one.Histories).Distinct()]) { Parts = collected });
+
+				return null;
+
+			default:
+				return null;
+		}
+	}
+
+	/// <summary>Prints the lists of a history, for the comparison with the real one.</summary>
+	public string Show(int history) => Show(
+		_histories[history].Done.AsEnumerable().Reverse().Select(step => step.Name),
+		_histories[history].Undone.AsEnumerable().Reverse().Select(step => step.Name),
+		_histories[history].IsDirty
+	);
+
+	/// <summary>Prints the lists of a real history in the form of <see cref="Show(int)"/>.</summary>
+	public static string Show(UndoHistory history) =>
+		Show(history.UndoSteps.Select(step => step.Description), history.RedoSteps.Select(step => step.Description), history.IsDirty);
+
+	private static string Show(IEnumerable<string> undo, IEnumerable<string> redo, bool isDirty) =>
+		$"undo [{string.Join(' ', undo)}], redo [{string.Join(' ', redo)}]{(isDirty ? ", dirty" : string.Empty)}";
+
+	private void Record(PlainStep step)
+	{
+		foreach (PlainLists lists in step.Histories)
+		{
+			foreach (PlainStep undone in lists.Undone.ToArray())
+				Drop(undone);
+		}
+
+		if (step.Histories is [PlainLists only] && only.Done is [.., PlainStep newest] && newest.TakesIn(step))
+		{
+			newest.Merged.Add(step);
+			return;
+		}
+
+		foreach (PlainLists lists in step.Histories)
+			lists.Done.Add(step);
+
+		foreach (PlainLists lists in step.Histories.Where(lists => lists.Done.Count > maxDepth))
+			Drop(lists.Done[0]);
+	}
+
+	private UndoOutcome Run(List<PlainStep> steps, Func<PlainLists, (List<PlainStep> From, List<PlainStep> To)> choose, bool redo)
+	{
+		if (steps is not [.., PlainStep step])
+			return UndoOutcome.NothingToApply;
+
+		bool isHeld = _collected.Exists(one => one.Histories.Intersect(step.Histories).Any());
+
+		if (isHeld || step.Histories.Any(lists => choose(lists).From[^1] != step))
+			return UndoOutcome.Refused;
+
+		// The entries of a step run one after another, the newest first in an undo, up to the first that ends the run.
+		IReadOnlyList<PlainStep> parts = redo ? step.Parts : [.. step.Parts.Reverse()];
+
+		foreach (PlainStep part in parts)
+		{
+			if (!redo && part.Call?.Fault == ScriptedFault.RefusesUndo && part == parts[0])
+				return UndoOutcome.Refused;
+
+			bool isFailing = part.Call?.Fault == (redo ? ScriptedFault.FailsRedo : ScriptedFault.FailsUndo);
+
+			if (!isFailing && (redo || part.Call?.Fault != ScriptedFault.RefusesUndo))
+				continue;
+
+			// The damage and the acceptance of it are two changes of the document.
+			_number += isFailing ? 2 : 0;
+			End(step.Histories);
+
+			return UndoOutcome.Failed;
+		}
+
+		foreach (PlainLists lists in step.Histories)
+		{
+			(List<PlainStep> from, List<PlainStep> to) = choose(lists);
+
+			from.RemoveAt(from.Count - 1);
+			to.Add(step);
+
+			lists.Seal();
+		}
+
+		Turn(step);
+
+		if (!redo && step.Parts.Any(part => part.Call?.Fault == ScriptedFault.HasNoRedo))
+			Drop(step);
+
+		return UndoOutcome.Applied;
+	}
+
+	/// <summary>Ends histories at a change without a way back.</summary>
+	private void End(IReadOnlyList<PlainLists> histories)
+	{
+		Forget(histories);
+
+		foreach (PlainLists lists in histories)
+			lists.LoseSaved();
+	}
+
+	private void Forget(IReadOnlyList<PlainLists> histories)
+	{
+		foreach (PlainLists lists in histories)
+		{
+			foreach (PlainStep step in (PlainStep[])[.. lists.Done, .. lists.Undone, .. _collected.Where(one => one.Histories.Contains(lists))])
+				Drop(step);
+		}
+	}
+
+	/// <summary>
+	/// Drops a step with every step that no call reaches without it: the older done ones, and the ones that were undone before
+	/// it.
+	/// </summary>
+	private void Drop(PlainStep step)
+	{
+		if (step.IsDropped)
+			return;
+
+		step.IsDropped = true;
+
+		foreach (PlainLists lists in step.Histories)
+		{
+			foreach (PlainStep part in step.Parts.SelectMany(part => part.Merged.Prepend(part)).Where(part => part.Histories.Contains(lists)))
+				lists.Leave(part);
+
+			int collected = _collected.IndexOf(step);
+
+			PlainStep[] others = collected < 0
+				? [.. lists.Done.TakeWhile(other => lists.Done.Contains(step) && other != step), .. lists.Undone.TakeWhile(other => lists.Undone.Contains(step) && other != step)]
+				: [.. lists.Done, .. lists.Undone, .. _collected.Take(collected).Where(other => other.Histories.Contains(lists))];
+
+			_ = lists.Done.Remove(step);
+			_ = lists.Undone.Remove(step);
+
+			foreach (PlainStep other in others)
+				Drop(other);
+		}
+
+		_ = _collected.Remove(step);
+	}
+
+	private static void Turn(PlainStep step)
+	{
+		foreach (PlainStep part in step.Parts.SelectMany(part => part.Merged.Prepend(part)))
+		{
+			foreach (PlainLists lists in part.Histories)
+				lists.Turn(part);
+		}
+	}
+
+	/// <summary>One step, or one entry of a group.</summary>
+	private sealed class PlainStep
+	{
+		public PlainStep(string name, IReadOnlyList<PlainLists> histories)
+		{
+			Name = name;
+			Histories = histories;
+			Parts = [this];
+		}
+
+		public string Name { get; }
+
+		public IReadOnlyList<PlainLists> Histories { get; }
+
+		public ScriptedCall? Call { get; init; }
+
+		public IReadOnlyList<PlainStep> Parts { get; init; }
+
+		/// <summary>The entries that the entry of the step took in.</summary>
+		public List<PlainStep> Merged { get; } = [];
+
+		public bool IsSealed { get; set; }
+
+		public bool IsDropped { get; set; }
+
+		public bool TakesIn(PlainStep newer) => !IsSealed && Histories.Count == 1 && Call?.MergeKey is { } key && key == newer.Call?.MergeKey;
+	}
+
+	/// <summary>The two lists of one history, with the newest done step and the step that was undone last at their ends.</summary>
+	private sealed class PlainLists
+	{
+		// The changes that the document and the file do not agree on.
+		private readonly HashSet<PlainStep> _unsaved = [];
+		private bool _isSavedStateLost;
+
+		public List<PlainStep> Done { get; } = [];
+
+		public List<PlainStep> Undone { get; } = [];
+
+		public bool IsDirty => _isSavedStateLost || _unsaved.Count > 0;
+
+		public void Turn(PlainStep change)
+		{
+			if (!_unsaved.Remove(change))
+				_ = _unsaved.Add(change);
+		}
+
+		public void Save()
+		{
+			_unsaved.Clear();
+			_isSavedStateLost = false;
+
+			Seal();
+		}
+
+		/// <summary>Ends what the author did in one go, so the next entry starts a step of its own.</summary>
+		public void Seal()
+		{
+			if (Done is [.., PlainStep newest])
+				newest.IsSealed = true;
+		}
+
+		public void LoseSaved() => _isSavedStateLost = true;
+
+		public void Leave(PlainStep change) => _isSavedStateLost |= _unsaved.Remove(change);
+	}
+}
