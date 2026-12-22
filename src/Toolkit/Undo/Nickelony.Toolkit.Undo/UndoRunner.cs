@@ -510,8 +510,10 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 	/// <summary>Ends what a failed step may have damaged, in each of its histories.</summary>
 	private void BarLocked(UndoNode node, string direction)
 	{
+		string description = $"the failed {direction} of \"{node.Description}\"";
+
 		foreach (UndoStepList list in node.Lists)
-			Timeline.Bar(list, node.StepIn(list).Places, $"the failed {direction} of \"{node.Description}\"", UndoDropKind.Failed, changes);
+			Timeline.Bar(list, node.StepIn(list).Places, description, UndoDropKind.Failed, Timeline.NextNumber(), changes);
 	}
 
 	private static UndoResult Refused(UndoNode node, string? message) =>

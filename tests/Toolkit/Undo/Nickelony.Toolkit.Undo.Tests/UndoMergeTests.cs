@@ -108,6 +108,87 @@ public sealed class UndoMergeTests
 	}
 
 	[TestMethod]
+	public void RecordSpanning_OverOneHistory_IsNeverMergedIntoOrFrom()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("before") { MergesWith = _ => true });
+		tracker.RecordSpanning(new RecordingUndoEntry("spanning") { MergesWith = _ => true }, [history]);
+		history.Record(new RecordingUndoEntry("after"));
+
+		Assert.AreEqual("after | spanning | before", UndoTestHost.Show(history.UndoSteps));
+	}
+
+	[TestMethod]
+	public async Task Record_AfterAnObsoleteStepLeft_DoesNotMergeUnderTheChangeThatStays()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(new RecordingUndoEntry("typing") { MergesWith = newer => newer.Description == "more typing" });
+		history.Record(new RecordingUndoEntry("obsolete") { UndoReadiness = UndoReadiness.Obsolete("The item is gone.") });
+		_ = await history.UndoAsync();
+		history.Record(new RecordingUndoEntry("more typing"));
+
+		Assert.AreEqual("more typing | typing", UndoTestHost.Show(history.UndoSteps));
+	}
+
+	[TestMethod]
+	public async Task Record_AfterAnUndoAndARedoOfAnOlderStep_DoesNotMergeIntoItOnceTheLaterStepLeft()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("ada", "r1/a", "1", key: "drag");
+		_ = host.Write("ada", "r1/b", "2");
+
+		UndoStep drag = host.Level.UndoSteps[1];
+		_ = await host.Level.UndoAsync(drag);
+		_ = await host.Level.RedoAsync(drag);
+
+		host.Level.DiscardNewest("the step that was discarded");
+		_ = host.Write("ada", "r1/a", "3", key: "drag");
+
+		Assert.AreEqual("3 | 1", UndoTestHost.Show(host.Level.UndoSteps), "The redo ended what the author did in one go.");
+	}
+
+	[TestMethod]
+	public void Record_InsideACaptureOfItsPlace_DoesNotMergeUnderTheCapture()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("ada", "r1/a", "1", key: "drag");
+		using UndoCaptureHandle<string[]> capture = host.Capture("resize", "grace", "r1/a");
+		_ = host.Write("ada", "r1/a", "2", key: "drag");
+
+		Assert.AreEqual("2 | 1", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
+	[TestMethod]
+	public async Task Commit_OfTheOuterOfTwoCapturesWithOneKey_UndoesToItsOwnBegin()
+	{
+		UndoTestHost host = new();
+		UndoCaptureRequest<string[]> request = host.CreateRequest("drag", "ada", "r1/a") with { MergeKey = "drag" };
+
+		using UndoCaptureHandle<string[]> outer = host.Level.BeginCapture(request);
+		host.Set("r1/a", "1");
+
+		using (UndoCaptureHandle<string[]> inner = host.Level.BeginCapture(request))
+		{
+			host.Set("r1/a", "2");
+			_ = inner.Commit();
+		}
+
+		host.Set("r1/a", "3");
+		_ = outer.Commit();
+
+		Assert.HasCount(1, host.Level.UndoSteps);
+
+		_ = await host.Level.UndoAsync();
+
+		Assert.AreEqual("- - -", host.Values);
+	}
+
+	[TestMethod]
 	public void Record_OfAMergedEntry_MovesTheRevisionOfTheHistory()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");

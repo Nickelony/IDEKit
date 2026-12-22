@@ -18,6 +18,12 @@ internal sealed class UndoChange(IUndoEntry entry, UndoStepList[] lists, UndoPla
 	/// <summary>Whether a capture made the change, whose entry knows only the states at its begin and at its end.</summary>
 	internal bool IsCapture { get; init; }
 
+	/// <summary>
+	/// Whether the change can become one step with another one, as a plain record of one history does and an entry that the
+	/// host recorded over a set of histories does not.
+	/// </summary>
+	internal bool CanMerge { get; init; }
+
 	internal long First { get; } = first;
 
 	internal long Last { get; set; } = last;
@@ -35,7 +41,9 @@ internal sealed class UndoChange(IUndoEntry entry, UndoStepList[] lists, UndoPla
 			return this;
 
 		UndoStepList[] taking = [.. Lists.Where(list => list.TakesSteps)];
-		return taking.Length > 0 ? new UndoChange(Entry, taking, Places, First, Last) { IsCapture = IsCapture } : null;
+		return taking.Length > 0
+			? new UndoChange(Entry, taking, Places, First, Last) { IsCapture = IsCapture, CanMerge = CanMerge }
+			: null;
 	}
 
 	internal bool IsOn(UndoStepList list) => Array.IndexOf(Lists, list) >= 0;

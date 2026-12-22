@@ -16,6 +16,8 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	// The changes that the document and the file do not agree on: done after the save, or saved as done and undone since.
 	private readonly HashSet<UndoChange> _unsaved = [];
 
+	private readonly Dictionary<UndoAuthorKey, int> _depths = [];
+
 	private bool _isSavedStateLost;
 	private long _savedAt;
 	private string? _barrierDescription;
@@ -59,16 +61,23 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		Bytes += node.Bytes;
 	}
 
+	/// <summary>Takes a step off the list, which another one can replace.</summary>
 	internal void Remove(UndoNode node)
+	{
+		if (!TakeDone(node))
+			_ = _undone.Remove(node);
+
+		Bytes -= node.Bytes;
+	}
+
+	/// <summary>Takes a step off the list for good.</summary>
+	internal void Drop(UndoNode node)
 	{
 		// A step that leaves the oldest end without running ends the list at a loss that the barrier did not cause.
 		if (_done.Count > 0 && _done[0] == node)
 			_barrierDescription = null;
 
-		if (!_done.Remove(node))
-			_ = _undone.Remove(node);
-
-		Bytes -= node.Bytes;
+		Remove(node);
 	}
 
 	/// <summary>Moves a step that ran to the steps of its new state.</summary>
@@ -81,7 +90,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		}
 		else
 		{
-			_ = _done.Remove(node);
+			_ = TakeDone(node);
 			_undone.Add(node);
 		}
 	}
@@ -89,7 +98,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>Puts the part of a step that belongs to this list in the place of the whole.</summary>
 	internal void Replace(UndoNode whole, UndoNode part)
 	{
-		_ = _done.Remove(whole);
+		_ = TakeDone(whole);
 		Insert(part);
 		Bytes += part.Bytes - whole.Bytes;
 	}
@@ -127,6 +136,9 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>The done steps of one author, the oldest first.</summary>
 	internal IEnumerable<UndoNode> DoneBy(string? author) => _done.Where(node => node.Authors.Contains(author));
 
+	/// <summary>The number of done steps that an author made, alone or with others.</summary>
+	internal int DepthOf(string? author) => _depths.GetValueOrDefault(new UndoAuthorKey(author));
+
 	/// <summary>Notes that the document took in a change.</summary>
 	internal void Enter(UndoChange change)
 	{
@@ -154,10 +166,16 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>Whether the file holds the change as it is now, so extending its entry would lose that state.</summary>
 	internal bool IsSaved(UndoChange change) => !_isSavedStateLost && !_unsaved.Contains(change);
 
+	/// <summary>Notes that the file holds the document as it was at a number.</summary>
+	/// <remarks>
+	/// The number can be older than the newest change, because a save waits for a run while an open group goes on.
+	/// </remarks>
 	internal void Save(long number)
 	{
-		_unsaved.Clear();
-		_isSavedStateLost = false;
+		_ = _unsaved.RemoveWhere(change => change.Last < number);
+
+		// The file holds a part of a change that went on after the save, which no step reaches again.
+		_isSavedStateLost = _unsaved.Any(change => change.First < number);
 		_savedAt = number;
 	}
 
@@ -166,7 +184,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>Puts an extended step in its new place and counts its bytes again.</summary>
 	internal void Update(UndoNode node, long bytesBefore)
 	{
-		_ = _done.Remove(node);
+		_ = TakeDone(node);
 		Insert(node);
 		Bytes += node.Bytes - bytesBefore;
 	}
@@ -179,6 +197,22 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 			index--;
 
 		_done.Insert(index, node);
+		Count(node, 1);
+	}
+
+	private bool TakeDone(UndoNode node)
+	{
+		if (!_done.Remove(node))
+			return false;
+
+		Count(node, -1);
+		return true;
+	}
+
+	private void Count(UndoNode node, int steps)
+	{
+		foreach (string? author in node.Authors)
+			_depths[new UndoAuthorKey(author)] = DepthOf(author) + steps;
 	}
 
 	private static IEnumerable<UndoNode> ListDone(List<UndoNode> rest)

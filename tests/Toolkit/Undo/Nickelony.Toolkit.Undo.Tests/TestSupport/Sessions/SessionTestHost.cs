@@ -86,7 +86,7 @@ internal sealed class SessionTestHost
 			_broken ??= broken;
 	}
 
-	/// <summary>Makes the call that waits for a run, once the last entry of the step changed the document.</summary>
+	/// <summary>Makes the calls that wait for a run, once the last entry of the step changed the document.</summary>
 	public void NoteRun()
 	{
 		ScriptedCall? during;
@@ -100,11 +100,14 @@ internal sealed class SessionTestHost
 			_during = null;
 		}
 
-		// A run that the call starts waits for this one, so the world awaits it once this one ended.
-		Task made = MakeAsync(during);
+		for (ScriptedCall? call = during; call is not null; call = call.Next)
+		{
+			// A run that the call starts waits for this one, so the world awaits it once this one ended.
+			Task made = MakeAsync(call);
 
-		lock (_sync)
-			_pending.Add(made);
+			lock (_sync)
+				_pending.Add(made);
+		}
 	}
 
 	/// <summary>
@@ -362,10 +365,7 @@ internal sealed class SessionTestHost
 
 	private void Save(UndoHistory history, int index)
 	{
-		// A save that waits for a run writes the document of the moment, so the file holds it whatever the run does next.
-		if (history.RunCount > 0)
-			return;
-
+		// The file holds the document of the call, also when the history learns of the save only after the run on it.
 		_saved[index] = ReadHistory(index);
 		_isOutsideUnsaved[index] = false;
 
@@ -494,7 +494,8 @@ internal sealed class SessionTestHost
 		if (bytes != history.List.Bytes)
 			Report("the history counts other bytes than its steps hold");
 
-		if (bytes > _options.MaxEstimatedBytes && history.UndoSteps.Count + history.RedoSteps.Count > 1)
+		// A step can grow over the budget while the oldest one runs, and only the next record then drops that one.
+		if (bytes > _options.MaxEstimatedBytes && history.UndoSteps.Count + history.RedoSteps.Count > 1 && !_hasQueuedRuns)
 			Report("the history holds more bytes than its budget allows");
 	}
 

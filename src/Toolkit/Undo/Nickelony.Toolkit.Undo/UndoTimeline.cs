@@ -386,10 +386,12 @@ internal sealed class UndoTimeline(Action<Exception> reportFault)
 	/// <param name="places">What it changed.</param>
 	/// <param name="description">What happened, which the history shows once its undo list is empty.</param>
 	/// <param name="kind">What the event of the history reports for the steps that leave.</param>
+	/// <param name="now">
+	/// The number of the moment at which it happened, after which a change can have come before the lists take it in.
+	/// </param>
 	/// <param name="changes">The changes that the caller completes.</param>
-	internal void Bar(UndoStepList list, UndoPlaces places, string description, UndoDropKind kind, UndoChangeSet changes)
+	internal void Bar(UndoStepList list, UndoPlaces places, string description, UndoDropKind kind, long now, UndoChangeSet changes)
 	{
-		long now = NextNumber();
 		IUndoEntry entry = UndoEntryFactory.CreateWithoutRedo(description, () => { });
 
 		UndoNode barrier = new(description, [null], [new UndoChange(entry, [list], places, now, now)], isGroup: false);
@@ -435,15 +437,21 @@ internal sealed class UndoTimeline(Action<Exception> reportFault)
 	/// </summary>
 	private bool TryMerge(UndoChange newer, UndoChangeSet changes)
 	{
-		if (newer.Lists is not [UndoStepList list])
+		if (!newer.CanMerge)
 			return false;
 
+		UndoStepList list = newer.Lists[0];
 		UndoAuthorKey author = new(NameOf(newer.Entry.Author));
 
-		if (list.Choose(redo: false, author) is not { IsGroup: false, IsSealed: false, IsSpanning: false } newest)
+		if (list.Choose(redo: false, author) is not { IsGroup: false, IsSealed: false } newest)
 			return false;
 
 		UndoChange older = newest.Changes[0];
+
+		// A capture that began before the older entry holds the older state of the two, which the merge would throw away.
+		if (!older.CanMerge || newer.First < older.Last)
+			return false;
+
 		UndoPlaces places = UndoPlaces.Union([older.Places, newer.Places]);
 
 		if (list.IsSaved(older) || IsFollowed(older, places, list))
@@ -556,21 +564,22 @@ internal sealed class UndoTimeline(Action<Exception> reportFault)
 	{
 		UndoLoss loss = new(UndoDropKind.LimitReached, "a later step over it left the history");
 
-		if (list.Done.Count > list.Options.MaxDepth)
+		// A new step adds one to the depth of each of its authors, so one step each brings the depth back.
+		foreach (string? author in authors)
 		{
-			// A new step adds one to the depth of each of its authors, so one step each brings the depth back.
-			foreach (string? author in authors)
-			{
-				if (list.DoneBy(author).Count() > list.Options.MaxDepth)
-					Leave([list.DoneBy(author).First()], loss, changes);
-			}
+			if (list.DepthOf(author) > list.Options.MaxDepth)
+				Leave([list.DoneBy(author).First()], loss, changes);
 		}
 
 		while (list.Bytes > list.Options.MaxEstimatedBytes && Oldest() is { } oldest)
 			Leave([oldest], loss, changes);
 
-		// The step with the last change stays even when it alone is larger than the budget.
-		UndoNode? Oldest() => list.Done.SkipLast(1).Take(1).Concat(list.Undone).MinBy(node => node.Last);
+		// The step with the last change stays even when it alone is larger than the budget. A step that runs leaves only when
+		// its run ends, so the next record brings the budget back.
+		UndoNode? Oldest() =>
+			list.Done.SkipLast(1).Where(IsIdle).Take(1).Concat(list.Undone.Where(IsIdle)).MinBy(node => node.Last);
+
+		bool IsIdle(UndoNode node) => !_running.Contains(node);
 	}
 
 	private static void TurnChanges(UndoNode node, UndoChangeSet changes)
@@ -593,7 +602,7 @@ internal sealed class UndoTimeline(Action<Exception> reportFault)
 			node.WasListed = true;
 
 			foreach (UndoStepList list in node.Lists)
-				list.Remove(node);
+				list.Drop(node);
 
 			changes.Report(node, UndoStepChangeKind.Dropped, kind);
 		}
@@ -630,11 +639,14 @@ internal sealed class UndoTimeline(Action<Exception> reportFault)
 		}
 	}
 
-	/// <summary>Takes changes out of an open group, with the changes of the group that they lie over.</summary>
-	/// <returns>The changes as a step that leaves at once, or <see langword="null"/> when the group keeps all.</returns>
+	/// <summary>Takes changes out of an open group.</summary>
+	/// <returns>
+	/// The changes as a step that leaves at once, which then takes the changes along that it lies over, or
+	/// <see langword="null"/> when the group keeps all.
+	/// </returns>
 	private static UndoNode? TakeOut(UndoOpenChange open, Func<UndoChange, bool> isLost, UndoLoss loss)
 	{
-		List<UndoChange> lost = [.. open.Changes.Where(isLost)];
+		HashSet<UndoChange> lost = [.. open.Changes.Where(isLost)];
 
 		if (lost.Count == 0)
 			return null;
@@ -645,9 +657,6 @@ internal sealed class UndoTimeline(Action<Exception> reportFault)
 			open.TakenBy ??= loss;
 			return null;
 		}
-
-		for (int index = 0; index < lost.Count; index++)
-			lost.AddRange([.. open.Changes.Where(change => !lost.Contains(change) && lost[index].LiesOver(change))]);
 
 		_ = open.Changes.RemoveAll(lost.Contains);
 		open.DropCause ??= loss.Cause;

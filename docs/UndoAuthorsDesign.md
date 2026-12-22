@@ -130,9 +130,11 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **`UndoHistory.BeginGroup` and `BeginCapture` can take their places at the start** and answer who holds them. One
   call takes a place, so two authors cannot both hear that it is free. A host that starts a command for an author opens
   its group this way, and waits or refuses while the place is taken.
-- **A record and a barrier are never refused,** because the change has already happened. Both wait for the end of a run
-  on their history. A barrier drops what an open group changed at its places, and a revert of that group then
-  answers `Incomplete`.
+- **A record and a barrier are never refused,** because the change has already happened. A barrier drops what an open
+  group changed at its places, and a revert of that group then answers `Incomplete`.
+- **A record, a barrier and a save wait for the end of a run on their history,** and each counts from its call. What an
+  open group changes or a capture begins after the call came later, so a save does not claim to hold it and a barrier
+  does not end it.
 - **A capture over which something ended adds no step.** A barrier, or a step that is dropped, can leave a change for
   good at a place of an open capture. The old state of the capture is older than that change, so an undo to it would
   take the change back.
@@ -150,11 +152,13 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many. The steps
   of others stay unless the dropped step lies over them.
 - **The byte budget counts the whole history, done and undone,** because memory has one owner. It drops the oldest
-  step of all, and it keeps the step with the last change even when that one alone is larger.
+  step of all, and it keeps the step with the last change even when that one alone is larger. A step that runs is
+  passed over, because its entries are in use, and the next record brings the budget back.
 - **The saved point is a set of done changes.** Independent steps can be undone in any order, so a history is at its
   saved point when the same changes are done as when it was saved. The point is lost when a change leaves the list in
-  another state than the one that was saved. A group that was saved while it was open is clean until it goes on, and
-  its later undo makes the history dirty.
+  another state than the one that was saved, as an unsaved step does that is dropped as obsolete. A group that was saved
+  while it was open is clean until it goes on, and its later undo makes the history dirty. A capture that was open at the
+  save loses the point when it ends, because the file can hold a half of its change that no step reaches.
 - **A spanning step follows the rules in each history it is on.** It runs when nothing lies over it in any of them.
   Its histories hold it as one step, so it leaves all of them together, and rule 4 goes on in each.
 - **An undo in one history only cuts the step.** `UndoHereOnlyAsync` runs the changes of a group in one history, and
@@ -162,6 +166,8 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **A merge reaches past the steps of others.** A drag records many entries, and another author can record between
   two of them. The entry merges into the newest step of its own author when no later step overlaps the old or the
   new entry, so the drag stays one step, whose places are those of both. A save seals the newest step of every author.
+  A capture never merges into an entry that was recorded while it was open, because the older state is its own, and an
+  entry that the host recorded over a set of histories stays a step of its own.
 - **One run at a time for each history.** An undo of one author waits for the undo of another to end, as two
   calls of one author do, and a record from outside waits for the run.
 - **A barrier can name places.** It ends the steps that overlap it, and without places it ends the history. A failure

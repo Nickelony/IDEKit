@@ -70,7 +70,12 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 	/// <summary>A call that another flow makes while the entries of this one run.</summary>
 	public ScriptedCall? During { get; init; }
 
-	public override string ToString()
+	/// <summary>A call that follows this one while the same run goes on.</summary>
+	public ScriptedCall? Next { get; init; }
+
+	public override string ToString() => Next is null ? Describe() : $"{Describe()}, then {Next}";
+
+	private string Describe()
 	{
 		string where = $"in {"xy"[History]}";
 		string who = Author ?? "somebody";

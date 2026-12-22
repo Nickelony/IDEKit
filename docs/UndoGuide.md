@@ -279,15 +279,17 @@ file yet.
 A barrier loses the point, and so do a record that ends the redo of a saved step and a
 [revert](#taking-a-group-back) of a group that was saved while it was open. `IsDirty` then stays `true` until the next
 `MarkSaved`. `ClearOwnEntries` keeps the point while the steps that it drops are those the file holds, because it
-changes no text. A save seals the newest step of every author, so nothing merges into a step that the file holds.
+changes no text. A save seals the newest step of every author, so nothing merges into a step that the file holds. A save
+that arrives while an undo or a redo runs applies when the run ends and counts from its call, so what an open group
+changes in between is unsaved.
 
 ## Barriers and failures
 
 `RecordBarrier` is for an operation that cannot be reverted, such as a permanent delete. It empties both
 lists, and the description is what the host shows when the list ends there: `NothingToApply` carries "Nothing
 to undo after" and the description. A barrier that names its places drops only the steps that overlap them, with the
-older ones that those were made over. `Clear` forgets every entry and any barrier, as a host does when it closes the
-folder.
+older ones that those were made over. One that arrives during a run waits for its end and leaves what was changed after
+the call. `Clear` forgets every entry and any barrier, as a host does when it closes the folder.
 
 `UndoHistory.BarrierDescription` is that description for a host that shows why Undo is disabled, such as a tooltip
 "Nothing to undo after permanent delete", without running an undo. It names the barrier that bounds an empty undo list,

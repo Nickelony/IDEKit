@@ -88,6 +88,24 @@ public sealed class UndoHistoryTests
 	}
 
 	[TestMethod]
+	public async Task Clear_DisposesTheEntryThatARunWouldReachLastFirst()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		List<string> log = [];
+
+		foreach (string description in new[] { "1", "2", "3", "4" })
+			history.Record(new RecordingUndoEntry(description, log));
+
+		_ = await history.UndoAsync();
+		_ = await history.UndoAsync();
+		log.Clear();
+
+		history.Clear();
+
+		Assert.AreSequenceEqual(["dispose 4", "dispose 3", "dispose 1", "dispose 2"], log);
+	}
+
+	[TestMethod]
 	public async Task Changed_IsRaisedByEveryChangeOfTheLists()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");

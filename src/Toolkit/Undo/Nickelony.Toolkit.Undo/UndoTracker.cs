@@ -332,8 +332,8 @@ public sealed class UndoTracker
 	/// A group that touches several histories makes the same entry from its children, and an entry recorded
 	/// here while a group is open in the flow joins that group as one child over these histories, which the group keeps
 	/// together when it is cut. A history with a <see cref="UndoHistoryOptions.MaxDepth"/> of zero takes no part in it.
-	/// A recorder that the ambient group does not reach passes its group to
-	/// <see cref="RecordSpanning(IUndoEntry, IReadOnlyList{UndoHistory}, UndoGroup)"/>.
+	/// The entry never merges, also when it names one history only. A recorder that the ambient group does not reach passes
+	/// its group to <see cref="RecordSpanning(IUndoEntry, IReadOnlyList{UndoHistory}, UndoGroup)"/>.
 	/// </remarks>
 	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories)
 	{
@@ -439,7 +439,14 @@ public sealed class UndoTracker
 	/// The capture that the entry commits, which holds its places until the lists take the entry, or
 	/// <see langword="null"/> for an entry that no capture made.
 	/// </param>
-	internal void Record(IReadOnlyList<UndoHistory> histories, IUndoEntry entry, UndoGroup? group, UndoOpenChange? capture = null)
+	/// <param name="canMerge">Whether the entry can become one step with the one before it.</param>
+	internal void Record(
+		IReadOnlyList<UndoHistory> histories,
+		IUndoEntry entry,
+		UndoGroup? group,
+		UndoOpenChange? capture = null,
+		bool canMerge = true
+	)
 	{
 		if (group is not null && group.Tracker != this)
 			throw new ArgumentException("The group belongs to another tracker.", nameof(group));
@@ -455,6 +462,7 @@ public sealed class UndoTracker
 			UndoChange change = new(entry, [.. histories.Select(history => history.List)], places, first: capture?.Began ?? now, last: now)
 			{
 				IsCapture = capture is not null,
+				CanMerge = canMerge,
 			};
 
 			UndoGroup? open = OpenLocked(group);
@@ -651,15 +659,24 @@ public sealed class UndoTracker
 
 	/// <summary>Applies a change of all places of some histories, now or when the runs on them have ended.</summary>
 	internal void Submit(IReadOnlyList<UndoHistory> histories, Action<UndoChangeSet> operation) =>
-		Submit(histories, UndoPlaces.Everything, operation);
+		Submit(histories, UndoPlaces.Everything, (_, changes) => operation(changes));
 
 	/// <summary>Applies a change of the lists now, or when the runs on the histories it touches have ended.</summary>
-	internal void Submit(IReadOnlyList<UndoHistory> histories, UndoPlaces places, Action<UndoChangeSet> operation)
+	/// <param name="histories">The histories that the change touches.</param>
+	/// <param name="places">What it touches in them.</param>
+	/// <param name="operation">
+	/// Changes the lists. It receives the number of the call and not of the moment at which it runs, because a change that
+	/// an open group takes in meanwhile came later.
+	/// </param>
+	internal void Submit(IReadOnlyList<UndoHistory> histories, UndoPlaces places, Action<long, UndoChangeSet> operation)
 	{
 		UndoChangeSet changes = new();
 
 		lock (Gate)
-			SubmitLocked(histories, places, operation, changes);
+		{
+			long now = Timeline.NextNumber();
+			SubmitLocked(histories, places, waiting => operation(now, waiting), changes);
+		}
 
 		changes.Complete(this);
 	}
@@ -786,7 +803,7 @@ public sealed class UndoTracker
 		if (histories.Any(history => history.Tracker != this))
 			throw new ArgumentException("A history belongs to another tracker.", historiesName);
 
-		Record([.. histories.Distinct().OrderBy(history => history.List.Sequence)], entry, group);
+		Record([.. histories.Distinct().OrderBy(history => history.List.Sequence)], entry, group, canMerge: false);
 	}
 
 	private void CommitGroup(UndoGroup group, UndoHistory[] histories)

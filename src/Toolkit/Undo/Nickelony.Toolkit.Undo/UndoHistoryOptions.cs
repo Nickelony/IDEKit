@@ -16,9 +16,19 @@ public sealed record UndoHistoryOptions
 	/// <summary>The largest number of steps the undo list keeps for each author; a group counts as one.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	/// <remarks>
+	/// <para>
 	/// The history drops the oldest step of the author who has too many, with the older steps that it lies over, whoever made
-	/// them. A step that several authors made counts for each. Zero keeps nothing: every record is disposed at once and <see cref="UndoHistory.CanUndo"/> stays <see langword="false"/>, which turns the history
-	/// of one context off. A history with zero takes no part in a spanning entry.
+	/// them. A step that several authors made counts for each.
+	/// </para>
+	/// <para>
+	/// Nothing bounds the steps of all authors together, and the steps of an author who left stay. A history with many
+	/// authors sets <see cref="MaxEstimatedBytes"/>, or gives an author who returns the same name.
+	/// </para>
+	/// <para>
+	/// Zero keeps nothing: every record is disposed at once and <see cref="UndoHistory.CanUndo"/> stays
+	/// <see langword="false"/>, which turns the history of one context off. A history with zero takes no part in a spanning
+	/// entry.
+	/// </para>
 	/// </remarks>
 	public int MaxDepth
 	{
@@ -37,7 +47,8 @@ public sealed record UndoHistoryOptions
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
 	/// <remarks>
 	/// The history drops the oldest steps beyond the budget, whoever made them, and it keeps the newest step even when that
-	/// step alone is larger. The estimates are read at the record.
+	/// step alone is larger. A step that an undo or a redo runs at that moment stays, and the next record brings the budget
+	/// back. The estimates are read at the record.
 	/// </remarks>
 	public long? MaxEstimatedBytes
 	{

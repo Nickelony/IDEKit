@@ -54,7 +54,7 @@ internal static class ScriptedSessionGenerator
 
 		return new ScriptedSession(
 			new UndoHistoryOptions { MaxDepth = Pick(random, 2, 3, 50, 50), MaxEstimatedBytes = Pick<long?>(random, null, null, 4) },
-			[.. Enumerable.Range(0, random.Next(4, 26)).Select(_ => CreateCall(random, kinds, isNested: false))]
+			[.. Enumerable.Range(0, random.Next(4, 26)).Select(_ => CreateCallWithOthers(random, kinds))]
 		);
 	}
 
@@ -85,7 +85,7 @@ internal static class ScriptedSessionGenerator
 			[
 				.. Enumerable
 					.Range(0, random.Next(4, 26))
-					.Select(_ => CreateCall(random, kinds, isNested: true))
+					.Select(_ => CreateCall(random, kinds))
 					.Select(call => call with { Author = null, Places = UndoPlaces.Everything, Slot = "G", IsAlternative = false }),
 			]
 		)
@@ -136,33 +136,61 @@ internal static class ScriptedSessionGenerator
 		return session;
 	}
 
-	private static ScriptedCall CreateCall(Random random, ScriptedCallKind[] kinds, bool isNested)
+	/// <summary>Makes a call and, for some runs, the calls that other flows make while it runs.</summary>
+	private static ScriptedCall CreateCallWithOthers(Random random, ScriptedCallKind[] kinds)
+	{
+		ScriptedCall call = CreateCall(random, kinds);
+		return IsRun(call.Kind) && random.Next(6) == 0 ? call with { During = CreateChain(random, kinds) } : call;
+	}
+
+	private static ScriptedCall CreateChain(Random random, ScriptedCallKind[] kinds)
+	{
+		ScriptedCall call = CreateCall(random, kinds);
+		return random.Next(2) == 0 ? call with { Next = CreateChain(random, kinds) } : call;
+	}
+
+	private static bool IsRun(ScriptedCallKind kind) =>
+		kind is (>= ScriptedCallKind.Undo and <= ScriptedCallKind.UndoHereOnly) or ScriptedCallKind.RevertGroup;
+
+	private static ScriptedCall CreateCall(Random random, ScriptedCallKind[] kinds)
 	{
 		ScriptedCallKind kind = Pick(random, kinds);
 		bool isRecord = kind is ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning or ScriptedCallKind.Amend;
 		bool isGroup = kind is ScriptedCallKind.BeginGroup or ScriptedCallKind.CloseGroup or ScriptedCallKind.RevertGroup;
 		bool isCapture = kind is ScriptedCallKind.BeginCapture or ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture;
-		bool isRun = kind is >= ScriptedCallKind.Undo and <= ScriptedCallKind.UndoHereOnly or ScriptedCallKind.RevertGroup;
 
 		return new ScriptedCall(kind)
 		{
 			Author = Pick(random, s_authors),
 			History = random.Next(5) == 0 ? 1 : 0,
 			Places = Pick(random, s_places),
-			Slot = isCapture ? Pick(random, "C", "D") : isGroup || (isRecord && random.Next(3) == 0) || (isRun && random.Next(8) == 0) ? Pick(random, "G", "H", "K") : null,
+			Slot = isCapture ? Pick(random, "C", "D") : isGroup || (isRecord && random.Next(3) == 0) || (IsRun(kind) && random.Next(8) == 0) ? Pick(random, "G", "H", "K") : null,
 			Group = isCapture && random.Next(3) == 0 ? Pick(random, "G", "H") : null,
 			MergeKey = isRecord && random.Next(3) == 0 ? "k" : null,
 			Fault = isRecord && random.Next(5) == 0 ? (ScriptedFault)random.Next(1, 5) : ScriptedFault.None,
 			IsAlternative = random.Next(2) == 0,
 			StepIndex = random.Next(4),
-			During = isRun && !isNested && random.Next(6) == 0 ? CreateCall(random, kinds, isNested: true) : null,
 		};
 	}
 
 	private static IEnumerable<ScriptedCall> Simplify(ScriptedCall call, bool isByOneAuthor)
 	{
-		if (call.During is not null)
+		if (call.During is { } during)
+		{
 			yield return call with { During = null };
+
+			foreach (ScriptedCall simpler in Simplify(during, isByOneAuthor))
+				yield return call with { During = simpler };
+		}
+
+		if (call.Next is { } next)
+		{
+			yield return next;
+			yield return call with { Next = null };
+
+			foreach (ScriptedCall simpler in Simplify(next, isByOneAuthor))
+				yield return call with { Next = simpler };
+		}
 
 		if (call.Fault != ScriptedFault.None)
 			yield return call with { Fault = ScriptedFault.None };

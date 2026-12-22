@@ -390,6 +390,17 @@ public sealed class UndoRuleTests
 	}
 
 	[TestMethod]
+	public async Task AnAmend_EndsTheRedoOfItsAuthor()
+	{
+		IUndoEntry drag = _host.Write("ada", "r1/a", "1");
+		_ = _host.Write("ada", "r2/a", "2");
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.IsTrue(Level.TryAmendNewest(drag));
+		Assert.IsEmpty(Level.RedoSteps);
+	}
+
+	[TestMethod]
 	public async Task AnAmend_GoesOnWhileTheRedoListHoldsTheStepsOfOthers()
 	{
 		IUndoEntry drag = _host.Write("ada", "r1/a", "1");
@@ -404,7 +415,48 @@ public sealed class UndoRuleTests
 		Assert.IsFalse(Level.TryAmendNewest(drag), "A later step changed the place.");
 	}
 
-	// The byte budget.
+	// The limits.
+	[TestMethod]
+	public void TheDepth_CountsAJoinedStepForEachOfItsAuthors()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 2 });
+
+		foreach (string author in new[] { "ada", "grace", "ada", "grace" })
+			_ = host.Write(author, author == "ada" ? "r1/a" : "r1/b", author);
+
+		UndoGroup first = host.Open("first", "ada");
+		UndoGroup second = host.Open("second", "grace");
+
+		_ = host.Write("ada", "r2/a", "1", first);
+		_ = host.Write("grace", "r2/a", "2", second);
+		_ = host.Write("ada", "r2/a", "3", first);
+		first.Dispose();
+		second.Dispose();
+
+		Assert.HasCount(2, host.Level.ForAuthor("ada").UndoSteps);
+		Assert.HasCount(2, host.Level.ForAuthor("grace").UndoSteps);
+	}
+
+	[TestMethod]
+	[DataRow(true, DisplayName = "An amendment")]
+	[DataRow(false, DisplayName = "A merge")]
+	public void AnEntryThatGrew_BringsTheByteBudgetBack(bool isAmended)
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level", new UndoHistoryOptions { MaxEstimatedBytes = 5 });
+		RecordingUndoEntry growing = new("growing") { Places = UndoPlaces.Of("r1/b"), EstimatedBytes = 1, MergesWith = _ => true };
+
+		history.Record(new RecordingUndoEntry("old") { Places = UndoPlaces.Of("r1/a"), EstimatedBytes = 3 });
+		history.Record(growing);
+		growing.EstimatedBytes = 9;
+
+		if (isAmended)
+			Assert.IsTrue(history.TryAmendNewest(growing));
+		else
+			history.Record(new RecordingUndoEntry("more") { Places = UndoPlaces.Of("r1/b") });
+
+		Assert.AreEqual("growing", UndoTestHost.Show(history.UndoSteps));
+	}
+
 	[TestMethod]
 	public async Task TheByteBudget_CountsTheUndoneSteps_AndDropsTheOldestOfAll()
 	{

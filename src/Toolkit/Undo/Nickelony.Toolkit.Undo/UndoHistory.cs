@@ -271,8 +271,9 @@ public sealed class UndoHistory
 	/// </exception>
 	/// <remarks>
 	/// The capture holds its places until it is committed or disposed, because its old state is already taken: an undo or a
-	/// redo there is refused meanwhile. A host with several authors asks who holds the places first, with
-	/// <see cref="BeginCapture{TState}(UndoCaptureRequest{TState}, out UndoStep)"/>.
+	/// redo there is refused meanwhile. The call asks nobody, so one that comes while an undo or a redo changes the same
+	/// places reads a state that the run has not finished. A host with several flows or authors asks who holds the places
+	/// first, with <see cref="BeginCapture{TState}(UndoCaptureRequest{TState}, out UndoStep)"/>.
 	/// </remarks>
 	public UndoCaptureHandle<TState> BeginCapture<TState>(UndoCaptureRequest<TState> request)
 	{
@@ -352,14 +353,15 @@ public sealed class UndoHistory
 	/// <exception cref="ArgumentNullException"><paramref name="places"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The steps that a dropped step lies over leave with it, and so does what an open group or an open capture holds of
-	/// the places. The saved point is lost. As every record, it is never refused.
+	/// the places. The saved point is lost. As every record, it is never refused. A call while an undo or a redo runs on the
+	/// history applies when that run ends, and leaves what was changed after the call.
 	/// </remarks>
 	public void RecordBarrier(string description, UndoPlaces places)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
 		ArgumentNullException.ThrowIfNull(places);
 
-		Tracker.Submit([this], places, changes => Timeline.Bar(List, places, description, UndoDropKind.Barrier, changes));
+		Tracker.Submit([this], places, (now, changes) => Timeline.Bar(List, places, description, UndoDropKind.Barrier, now, changes));
 	}
 
 	/// <summary>
@@ -383,16 +385,24 @@ public sealed class UndoHistory
 
 	/// <summary>Records the current state as the one that the file holds.</summary>
 	/// <remarks>
+	/// <para>
 	/// Nothing merges into a step that the file holds, so the saved state stays one undo away for every author.
+	/// </para>
+	/// <para>
+	/// A call while an undo or a redo runs on the history applies when that run ends, and what an open group changes in the
+	/// meantime is unsaved. The step that runs counts as the run leaves it, because the history cannot know how far its
+	/// entry has come, so a host that writes the file during a run waits for the run first.
+	/// </para>
 	/// </remarks>
 	public void MarkSaved()
 	{
 		Tracker.Submit(
 			[this],
+			UndoPlaces.Everything,
 
-			changes =>
+			(now, changes) =>
 			{
-				List.Save(Timeline.NextNumber());
+				List.Save(now);
 				changes.MarkChanged(List);
 			}
 		);

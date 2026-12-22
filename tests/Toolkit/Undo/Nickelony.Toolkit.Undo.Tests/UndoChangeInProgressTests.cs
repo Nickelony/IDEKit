@@ -122,6 +122,20 @@ public sealed class UndoChangeInProgressTests
 	}
 
 	[TestMethod]
+	public void ABarrierOnOnePlace_TakesTheOlderChangesOfTheGroupThatLieUnderTheLostOne()
+	{
+		UndoGroup group = _host.Open("batch", "linus");
+		_ = _host.Write("linus", "r1/a", "1", group);
+		_ = _host.Write("linus", "r1", "2", group);
+		_ = _host.Write("linus", "r2/a", "3", group);
+
+		Level.RecordBarrier("a purge of b", UndoPlaces.Of("r1/b"));
+		group.Dispose();
+
+		Assert.AreEqual("r2/a", Level.UndoSteps.Single().Places.ToString());
+	}
+
+	[TestMethod]
 	public async Task ACapture_HoldsItsPlacesFromItsBeginToItsCommit()
 	{
 		_ = _host.Write("ada", "r1/a", "1");
@@ -170,6 +184,73 @@ public sealed class UndoChangeInProgressTests
 
 		Assert.IsEmpty(Level.UndoSteps, "The old state of the capture is older than the barrier.");
 		Assert.IsTrue(Level.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task ACaptureThatABarrierCovered_EndsTheRedoOfItsAuthorLikeEveryRecord()
+	{
+		_ = _host.Write("ada", "r2/a", "0");
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+
+		using UndoCaptureHandle<string[]> drag = _host.Capture("drag", "ada", "r1/a");
+
+		Level.RecordBarrier("a purge of a", UndoPlaces.Of("r1/a"));
+
+		Assert.AreEqual("0", UndoTestHost.Show(Level.RedoSteps));
+
+		_host.Set("r1/a", "1");
+		_ = drag.Commit();
+
+		Assert.IsEmpty(Level.RedoSteps);
+	}
+
+	[TestMethod]
+	public async Task ACaptureOfAGroup_ThatABarrierCovered_MakesTheRevertIncomplete()
+	{
+		using UndoGroup group = _host.Tracker.BeginGroup("batch", "ada");
+		using UndoCaptureHandle<string[]> drag = _host.Capture("drag", "ada", "r1/a");
+
+		Level.RecordBarrier("a purge of a", UndoPlaces.Of("r1/a"));
+		_host.Set("r1/a", "1");
+		_ = drag.Commit();
+
+		UndoResult reverted = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, reverted.Outcome, "The level keeps what the capture did.");
+	}
+
+	[TestMethod]
+	public async Task ACaptureThatBeganAfterAStep_KeepsItsOwnStepWhenThatOneLeaves()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
+		_ = host.Write("ada", "r1/a", "1");
+
+		using UndoCaptureHandle<string[]> drag = host.Capture("drag", "grace", "r1/a");
+
+		_ = host.Write("ada", "r2/a", "2");
+		host.Set("r1/a", "3");
+		_ = drag.Commit();
+
+		Assert.AreEqual("drag | 2", UndoTestHost.Show(host.Level.UndoSteps));
+
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("1 - 2", host.Values, "The old state of the capture holds the step that left.");
+	}
+
+	[TestMethod]
+	public async Task ABarrierUnderACaptureThatJoins_StillNamesItselfWhereTheListEnds()
+	{
+		Level.RecordBarrier("permanent delete");
+
+		using UndoCaptureHandle<string[]> drag = _host.Capture("drag", "linus", "r1/a");
+		_ = _host.Write("ada", "r1/a", "1");
+		_host.Set("r1/a", "2");
+		_ = drag.Commit();
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("permanent delete", Level.BarrierDescription);
 	}
 
 	[TestMethod]

@@ -57,7 +57,8 @@ public sealed record UndoCaptureRequest<TState>
 	/// </summary>
 	/// <remarks>
 	/// The older entry keeps its held state and the newer one is discarded, so a drag that records a capture
-	/// for each move is one step, and the state to return to is the state before the drag.
+	/// for each move is one step, and the state to return to is the state before the drag. A capture never merges into an
+	/// entry that was recorded while it was open, because the older state is then its own.
 	/// </remarks>
 	public object? MergeKey { get; init; }
 
