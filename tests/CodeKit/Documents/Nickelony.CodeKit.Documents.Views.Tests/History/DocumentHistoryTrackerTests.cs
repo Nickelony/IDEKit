@@ -399,6 +399,59 @@ public sealed class DocumentHistoryTrackerTests
 	}
 
 	[TestMethod]
+	public async Task PublishAsync_LetsTheViewsOfTheDocumentPublish_AndThrowsForItsToken()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+		using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+
+		var view = new FakePublishingView("editor");
+
+		DocumentSnapshot opened = (
+			await host.Coordinator.OpenWithViewAsync(host.DocumentPath, view, cancellationToken: TestContext.CancellationToken)
+		).Snapshot!;
+
+		UndoHistory ofDocument = histories.GetOrCreateHistory(opened.DocumentUri);
+		UndoHistory ofExplorer = histories.UndoTracker.CreateHistory("explorer");
+
+		int publications = 0;
+
+		view.OnPublish = () => publications++;
+
+		await histories.PublishAsync(ofExplorer, TestContext.CancellationToken);
+
+		Assert.AreEqual(0, publications);
+
+		await histories.PublishAsync(ofDocument, TestContext.CancellationToken);
+
+		Assert.AreEqual(1, publications);
+
+		view.OnPublish = cancellation.Cancel;
+
+		_ = await Assert.ThrowsExactlyAsync<OperationCanceledException>(async () => await histories.PublishAsync(ofDocument, cancellation.Token));
+	}
+
+	[TestMethod]
+	public async Task PublishAsync_ReportsAFaultOfThePublication_AndTheUndoGoesOn()
+	{
+		List<Exception> faults = [];
+
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator, reportFault: faults.Add);
+
+		UndoHistory history = histories.GetOrCreateHistory(DocumentUri.FromLocalPath(host.DocumentPath));
+
+		history.Record(UndoEntryFactory.Create("Edit", () => { }, () => { }));
+
+		await host.Coordinator.DisposeAsync();
+		await histories.PublishAsync(history, TestContext.CancellationToken);
+
+		Assert.HasCount(1, faults);
+		Assert.AreEqual(UndoOutcome.Applied, (await histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.HasCount(2, faults);
+	}
+
+	[TestMethod]
 	public async Task PublishAndReadTextAsync_ATokenCanceledWhileTheViewsPublish_ThrowsWithTheToken()
 	{
 		await using var host = new CoordinatorTestHost();

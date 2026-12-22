@@ -33,10 +33,12 @@ command runner can use the undo package alone:
 - **It can follow one author.** `UndoCommandOptions.ResolveAuthor` names whoever runs a command, and the undo, the
   redo, their titles and the group of a run then belong to that author.
 - **The commands answer in data.** `Applied`, `Refused` and `NothingToApply` come back as the
-  `UndoCommandResult` of the command, which names the blocking step of a refusal. `Canceled` ends the run as
+  `UndoCommandResult` of the command. It names what blocks a refused step, with its authors and places, and says
+  whether that is still in progress, so an agent knows whether to wait. `Canceled` ends the run as
   `Canceled`, and `Failed` throws, so the run ends as `Failed` and `CommandRunCompleted` reports it.
-- **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the
-  history, such as one that first has the views of a document publish the typing they hold back.
+- **A host can prepare the run, and the set chooses the step.** `UndoCommandOptions.PrepareAsync` runs before an undo or
+  a redo, such as `DocumentHistoryTracker.PublishAsync`, which has the views of a document publish the typing they hold
+  back. A function that replaced the whole run could undo another step than the title of the command names.
 - **The escapes of a refusal belong to the host.** The set answers a refusal as data and offers no command
   that cuts the step. A host that wants "undo in this file only" or "discard the blocked step" calls
   `UndoHereOnlyAsync` and `Discard` from commands of its own, because it decides whether the choice is a menu item, a

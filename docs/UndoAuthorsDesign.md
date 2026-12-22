@@ -152,8 +152,8 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **The saved point is a set of done changes.** Independent steps can be undone in any order, so a history is at its
   saved point when the same changes are done as when it was saved. The point is lost when a change leaves the list in
   another state than the one that was saved, as an unsaved step does that is dropped as obsolete. A group that was saved
-  while it was open is clean until it goes on, and its later undo makes the history dirty. A capture that was open at the
-  save loses the point when it ends, because the file can hold a half of its change that no step reaches.
+  while it was open is clean until it goes on, and its later undo makes the history dirty. A capture that was open at
+  the save loses the point when it ends, because the file can hold a half of its change that no step reaches.
 - **A spanning step follows the rules in each history it is on.** It runs when nothing lies over it in any of them.
   Its histories hold it as one step, so it leaves all of them together, and rule 4 goes on in each.
 - **An undo in one history only cuts the step.** `UndoHereOnlyAsync` runs the changes of a group in one history, and
@@ -189,14 +189,15 @@ A group, a capture and a run take time, and other authors work during it. Each o
   so `UndoStep.FindBlockingStep` answers it, and a menu can stay enabled and explain the refusal.
 - **`StepChanged`** reports each step that was recorded, extended, undone, redone, joined or dropped, who asked for it
   when the call names an author, and why a step was dropped. A journal, a list of activity and a program that shares the
-  document all follow it. A merge extends a step and records none, so a drag is one line of a journal. `UndoTracker.RunCompleted` stays beside it, because it reports a call and its answer,
-  also when no step moved.
+  document all follow it. A merge extends a step and records none, so a drag is one line of a journal.
+  `UndoTracker.RunCompleted` stays beside it, because it reports a call and its answer, also when no step moved.
 - **`UndoResult.Step`** is the step that the call concerned, and `UndoResult.BlockingStep` the one in its way, or the
   change in progress that holds the place. The message says the same without the word "place", which a host with one
   author never meets.
 - **The command set takes an author.** Undo and redo of `UndoCommandSet` act on the whole history or, with
   `UndoCommandOptions.ResolveAuthor`, which names whoever runs the command, on the steps of that author. The titles, the
-  availability and the group of a command follow the same function.
+  availability and the group of a command follow the same function, and it is the only one, so a title never names
+  another step than the command undoes.
 
 Two who share a name are one author, and one of them can take back the work of the other, so a host gives each a name of
 their own.

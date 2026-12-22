@@ -4,7 +4,8 @@ using Nickelony.Toolkit.Commands;
 namespace Nickelony.Toolkit.Undo.Commands;
 
 /// <summary>
-/// Chooses the thread of the notifications, the author and the run of an undo for an <see cref="UndoCommandSet"/>.
+/// Chooses the thread of the notifications, the author and what runs before an undo or a redo for an
+/// <see cref="UndoCommandSet"/>.
 /// </summary>
 public sealed record UndoCommandOptions
 {
@@ -26,39 +27,34 @@ public sealed record UndoCommandOptions
 	/// <remarks>
 	/// <para>
 	/// A host with several authors sets it. The undo, the redo, their titles and their availability then follow
-	/// <see cref="UndoHistory.ForAuthor"/>, and <see cref="UndoCommandSet.BeginGroup(CommandDescriptor)"/> and
-	/// <see cref="UndoCommandSet.BeginBatch(string)"/> make the steps of that author. A function that returns
-	/// <see langword="null"/> names the author that has no name.
+	/// <see cref="UndoHistory.ForAuthor"/>, and <see cref="UndoCommandSet.BeginGroup"/> and
+	/// <see cref="UndoCommandSet.BeginBatch"/> make the steps of that author. A function that returns
+	/// <see langword="null"/> names the author that has no name, and a blank name ends the run as failed.
 	/// </para>
 	/// <para>
 	/// It is called in the flow of the command that runs and on each thread that reads a title or the availability, so it
-	/// answers at once. When the author changes with no change of the history, the host tells its surfaces.
+	/// answers at once. A host that learns the author with the call sets an <see cref="AsyncLocal{T}"/> before it runs the
+	/// command and reads it here. When the author changes with no change of the history, the host tells its surfaces.
 	/// </para>
 	/// </remarks>
 	public Func<string?>? ResolveAuthor { get; init; }
 
 	/// <summary>
-	/// The run of an undo, or <see langword="null"/> to call <see cref="UndoHistory.UndoAsync(CancellationToken)"/> or, with
-	/// <see cref="ResolveAuthor"/>, the undo of the author.
+	/// Runs before an undo or a redo in the history that it receives, or <see langword="null"/> when nothing has to.
 	/// </summary>
 	/// <remarks>
-	/// A host sets it when the history needs a step before the undo, such as publishing what an editor holds back. It stands
-	/// for the whole run, so a host that sets <see cref="ResolveAuthor"/> too undoes the step of the author here itself.
-	/// It is called on the thread that runs the handlers of the runner (its dispatcher thread when it has one),
-	/// before the first await of the command.
+	/// <para>
+	/// A host sets it when the history lacks something until then, such as the typing that an editor holds back. The set
+	/// chooses the step afterwards, so what the function records is the newest step.
+	/// </para>
+	/// <para>
+	/// It is called on the thread that runs the handlers of the runner (its dispatcher thread when it has one), before the
+	/// first await of the command. An exception that it throws ends the run of the command as failed, and a cancellation ends
+	/// it as canceled, with no step undone.
+	/// </para>
 	/// </remarks>
-	public Func<UndoHistory, CancellationToken, ValueTask<UndoResult>>? UndoAsync { get; init; }
+	public Func<UndoHistory, CancellationToken, ValueTask>? PrepareAsync { get; init; }
 
-	/// <summary>
-	/// The run of a redo, or <see langword="null"/> to call <see cref="UndoHistory.RedoAsync(CancellationToken)"/> or, with
-	/// <see cref="ResolveAuthor"/>, the redo of the author.
-	/// </summary>
-	/// <remarks>
-	/// It stands for the whole run, as <see cref="UndoAsync"/> does, and it is called on the thread that runs the handlers
-	/// of the runner (its dispatcher thread when it has one), before the first await of the command.
-	/// </remarks>
-	public Func<UndoHistory, CancellationToken, ValueTask<UndoResult>>? RedoAsync { get; init; }
-
-	/// <summary>The options with no dispatcher, no author and the run of the history itself.</summary>
+	/// <summary>The options with no dispatcher, no author and nothing to run before an undo.</summary>
 	public static UndoCommandOptions Default { get; } = new();
 }

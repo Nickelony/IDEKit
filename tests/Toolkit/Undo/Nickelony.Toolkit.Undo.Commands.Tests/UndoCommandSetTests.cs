@@ -27,6 +27,14 @@ public sealed class UndoCommandSetTests
 	private static CommandDescriptor Command(string id, string title) =>
 		CommandDescriptor.CreateWithoutResult(id, CommandKind.Action, (_, _) => Task.CompletedTask).WithTitle(title);
 
+	private async Task<UndoCommandResult?> RunUndoAsync(CommandRunner runner)
+	{
+		CommandRunResult ran = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
+		return ran.Value?.Deserialize<UndoCommandResult>(s_json);
+	}
+
 	private static CommandRunner CreateRunner(UndoCommandSet undoCommands, IEnumerable<CommandDescriptor>? extra = null)
 	{
 		var runner = new CommandRunner(
@@ -257,28 +265,31 @@ public sealed class UndoCommandSetTests
 			)
 			.WithTitle("Mute");
 
-		using var undoCommands = new UndoCommandSet(tracker);
+		var caller = new AsyncLocal<string?>();
 
-		var runner = new CommandRunner(
-			new CommandCatalog([mute, .. undoCommands.Commands]),
-			new CommandRunnerOptions { BeginUndoGroup = descriptor => undoCommands.BeginGroup(descriptor, "assistant") }
-		);
+		using var undoCommands = new UndoCommandSet(tracker, new UndoCommandOptions { ResolveAuthor = () => caller.Value });
+		CommandRunner runner = CreateRunner(undoCommands, [mute]);
 
-		undoCommands.Attach(runner);
+		async Task<CommandRunResult> RunForAsync(string author, string commandId)
+		{
+			caller.Value = author;
+			return await runner.RunAsync(new CommandRunRequest(commandId), TestContext.CancellationToken);
+		}
+
 		tracker.ActiveHistory = history;
 
-		CommandRunResult ran = await runner.RunAsync(new CommandRunRequest("audio.mute"), TestContext.CancellationToken);
+		CommandRunResult ran = await RunForAsync("assistant", "audio.mute");
 
 		Assert.AreEqual(CommandRunOutcome.Completed, ran.Outcome, ran.Message);
 		Assert.AreSequenceEqual(["assistant"], history.NextUndo?.Authors ?? []);
+		Assert.AreEqual("Nothing to undo", undoCommands.Commands[0].GetUnavailableReason(), "The one without a name made no step.");
 
-		CommandRunResult undone = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+		CommandRunResult undone = await RunForAsync("assistant", UndoCommandSet.UndoCommandId);
 		UndoCommandResult? answer = undone.Value?.Deserialize<UndoCommandResult>(s_json);
 
 		Assert.AreEqual(UndoOutcome.Applied, answer?.Outcome);
 		Assert.AreEqual("Mute", answer?.Description);
 		Assert.AreSequenceEqual(["assistant"], answer?.Authors ?? []);
-		Assert.IsNull(undoCommands.BeginGroup(undoCommands.Commands[0], "assistant"));
 	}
 
 	[TestMethod]
@@ -347,7 +358,64 @@ public sealed class UndoCommandSetTests
 		Assert.AreEqual(UndoOutcome.Refused, answer?.Outcome);
 		Assert.AreEqual("Paint", answer?.BlockingDescription);
 		Assert.AreSequenceEqual(["grace"], answer?.BlockingAuthors ?? []);
+		Assert.AreEqual("floor", answer?.BlockingPlaces);
+		Assert.IsFalse(answer?.IsBlockingInProgress);
 		Assert.IsEmpty(log);
+	}
+
+	[TestMethod]
+	public async Task AnUndoThatAChangeInProgressBlocks_SaysThatItIsStillGoingOn()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		using var undoCommands = new UndoCommandSet(tracker, new UndoCommandOptions { ResolveAuthor = () => "ada" });
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		using (tracker.BeginGroup("Raise", "ada"))
+			history.Record(Entry("raise", log, "floor"));
+
+		tracker.ActiveHistory = history;
+
+		UndoCaptureHandle<int> drag = history.BeginCapture(
+			new UndoCaptureRequest<int>
+			{
+				Description = "Drag",
+				Author = "grace",
+				Places = UndoPlaces.Of("floor", "walls"),
+				CaptureState = () => 0,
+				ApplyState = _ => { },
+			}
+		);
+
+		UndoCommandResult? refused = await RunUndoAsync(runner);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused?.Outcome);
+		Assert.AreEqual("Drag", refused?.BlockingDescription);
+		Assert.AreEqual("floor, walls", refused?.BlockingPlaces);
+		Assert.IsTrue(refused?.IsBlockingInProgress);
+
+		drag.Dispose();
+
+		UndoCommandResult? applied = await RunUndoAsync(runner);
+
+		Assert.AreEqual(UndoOutcome.Applied, applied?.Outcome, applied?.Message);
+		Assert.IsNull(applied?.BlockingPlaces);
+		Assert.IsFalse(applied?.IsBlockingInProgress);
+	}
+
+	[TestMethod]
+	public void TheDescriptions_SayWhoseStepTheCommandsTake()
+	{
+		using var ofAll = new UndoCommandSet(new UndoTracker());
+		using var ofOne = new UndoCommandSet(new UndoTracker(), new UndoCommandOptions { ResolveAuthor = () => "ada" });
+
+		Assert.StartsWith("Undoes the newest step", ofAll.Commands[0].Description);
+		Assert.StartsWith("Redoes the newest step", ofAll.Commands[1].Description);
+
+		Assert.StartsWith("Undoes your newest step", ofOne.Commands[0].Description);
+		Assert.StartsWith("Redoes your newest step", ofOne.Commands[1].Description);
 	}
 
 	[TestMethod]
@@ -401,7 +469,7 @@ public sealed class UndoCommandSetTests
 	}
 
 	[TestMethod]
-	public async Task AnUndoOptionOfTheHost_RunsInsteadOfTheHistory()
+	public async Task ThePreparationOfTheHost_RunsBeforeAnUndoAndARedo_AndTheNewestStepIsChosenAfterIt()
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("level");
@@ -409,15 +477,20 @@ public sealed class UndoCommandSetTests
 
 		history.Record(Entry("Mute", log));
 
+		string? held = "Typing";
+
 		using var undoCommands = new UndoCommandSet(
 			tracker,
 
 			new UndoCommandOptions
 			{
-				UndoAsync = async (target, cancellationToken) =>
+				PrepareAsync = async (target, _) =>
 				{
+					await Task.Yield();
 					log.Add("prepare");
-					return await target.UndoAsync(cancellationToken);
+
+					if (Interlocked.Exchange(ref held, null) is { } typed)
+						target.Record(Entry(typed, log));
 				},
 			}
 		);
@@ -426,9 +499,101 @@ public sealed class UndoCommandSetTests
 
 		tracker.ActiveHistory = history;
 
-		_ = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+		UndoCommandResult? undone = await RunUndoAsync(runner);
 
-		Assert.AreSequenceEqual(["prepare", "undo Mute"], log);
+		_ = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.RedoCommandId), TestContext.CancellationToken);
+
+		Assert.AreEqual("Typing", undone?.Description);
+		Assert.AreSequenceEqual(["prepare", "undo Typing", "prepare", "redo Typing"], log);
+	}
+
+	[TestMethod]
+	public async Task ThePreparationOfTheHost_KeepsTheAuthorOfTheCall()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+		string author = "ada";
+
+		using (tracker.BeginGroup("Raise", "ada"))
+			history.Record(Entry("raise", log, "floor"));
+
+		using (tracker.BeginGroup("Paint", "grace"))
+			history.Record(Entry("paint", log, "walls"));
+
+		using var undoCommands = new UndoCommandSet(
+			tracker,
+
+			new UndoCommandOptions
+			{
+				ResolveAuthor = () => author,
+
+				PrepareAsync = (_, _) =>
+				{
+					author = "grace";
+					return ValueTask.CompletedTask;
+				},
+			}
+		);
+
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		tracker.ActiveHistory = history;
+
+		Assert.AreEqual("Undo Raise", undoCommands.Commands[0].GetContextTitle());
+
+		UndoCommandResult? undone = await RunUndoAsync(runner);
+
+		Assert.AreEqual("Raise", undone?.Description, "The command undoes the step that its title named.");
+		Assert.AreSequenceEqual(["undo raise"], log);
+	}
+
+	[TestMethod]
+	public async Task APreparationThatThrowsOrIsCanceled_EndsTheRunWithNoStepUndone()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		history.Record(Entry("Mute", log));
+
+		using var canceling = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+		bool cancels = false;
+
+		using var undoCommands = new UndoCommandSet(
+			tracker,
+
+			new UndoCommandOptions
+			{
+				PrepareAsync = async (_, cancellationToken) =>
+				{
+					await Task.Yield();
+
+					if (!cancels)
+						throw new InvalidOperationException("The editor is gone.");
+
+					await canceling.CancelAsync();
+					cancellationToken.ThrowIfCancellationRequested();
+				},
+			}
+		);
+
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		tracker.ActiveHistory = history;
+
+		CommandRunResult failed = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), TestContext.CancellationToken);
+
+		Assert.AreEqual(CommandRunOutcome.Failed, failed.Outcome);
+		Assert.Contains("The editor is gone.", failed.Message!);
+
+		cancels = true;
+
+		CommandRunResult canceled = await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId), canceling.Token);
+
+		Assert.AreEqual(CommandRunOutcome.Canceled, canceled.Outcome);
+		Assert.IsEmpty(log);
+		Assert.IsTrue(history.CanUndo);
 	}
 
 	[TestMethod]

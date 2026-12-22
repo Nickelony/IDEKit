@@ -186,10 +186,10 @@ that command.
   delete into the trash as an entry of its history.
 - **An entry names its paths.** They are the [places](UndoGuide.md#several-authors) of the step, and a folder covers
   what it holds, so an author can undo a rename while a later operation of another author touched other paths.
-- **An operation can name its author.** `CreateAsync`, `RenameAsync`, `TransferAsync` and `DeleteAsync` take an `author`,
-  and the entry belongs to that one: `service.RenameAsync(path, "b.txt", author: "ada")`. A call without it, such as one
-  of a file tree, belongs to the author that has no name. Inside an open group, the entry belongs to the author of the
-  group.
+- **An operation can name its author.** `CreateAsync`, `RenameAsync`, `TransferAsync` and `DeleteAsync` take an
+  `author`, and the entry belongs to that one: `service.RenameAsync(path, "b.txt", author: "ada")`. A call without it,
+  such as one of a file tree, belongs to the author that has no name. Inside an open group, the entry belongs to the
+  author of the group.
 - **A barrier replaces an entry that cannot revert.** A permanent delete and a move that overwrites record a barrier for
   their paths, because an undo of an older entry there would act on a state that is gone. The entries of other paths
   stay.

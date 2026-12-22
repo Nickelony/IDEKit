@@ -22,6 +22,10 @@ var recorder = new EditorUndoRecorder(view, histories);
 UndoResult undone = await histories.UndoAsync(recorder.History);
 ```
 
+An undo in another way publishes first too: `PublishAsync(history)` has the views publish what they hold back, and
+`history.ForAuthor(author).UndoAsync()` then finds all typing. The undo commands of
+[`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) take it as `UndoCommandOptions.PrepareAsync`.
+
 - **The engine keeps recording.** It restores the caret and the selection, and the recorder pushes a marker
   into the group of every update and records one entry for it. An undo or a redo of the entry plays the engine
   groups that hold the markers, then waits until the store and the other views hold the new text.

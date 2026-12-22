@@ -272,9 +272,9 @@ using (group)
     LightRoom(3);
 ```
 
-The group holds the places until it closes, also those that it has not changed yet. `TryBeginCapture` does so for a drag.
-A record of someone else is not refused there, because it says what already happened. An author who wants to wait asks
-again after `UndoHistory.Changed`, which is also raised when a holder ends without a step.
+The group holds the places until it closes, also those that it has not changed yet. `TryBeginCapture` does so for a
+drag. A record of someone else is not refused there, because it says what already happened. An author who wants to wait
+asks again after `UndoHistory.Changed`, which is also raised when a holder ends without a step.
 
 ### Following the steps
 
@@ -290,8 +290,8 @@ only when nothing lies in its way in any history it spans. Otherwise, the `UndoR
 `BlockingStep` names the step in the way and the history it is on, so a host can say "Undo 'Typing' in b.lua first".
 The history never undoes that step on its own.
 
-A step that is refused this way offers three ways out, and the host chooses. The last two take `UndoResult.Step`, which is
-the refused step:
+A step that is refused this way offers three ways out, and the host chooses. The last two take `UndoResult.Step`, which
+is the refused step:
 
 - **Undo the step in the way,** and try again until the result names no other one.
 - **`UndoHereOnlyAsync(step)`** undoes the part that belongs to this history. It is available for a group in which no
@@ -432,18 +432,18 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
   of the command without a trailing ellipsis, and it opens none for the undo and redo commands, so they record nothing. A query opens none either, as the
   runner decides.
 - **The commands can follow one author.** `UndoCommandOptions.ResolveAuthor` answers who runs a command. The undo, the
-  redo, their titles and their availability then follow the steps of that author, and so does the group of a run. A host
-  that learns the author only with the command passes `descriptor => commands.BeginGroup(descriptor, author)` as the
-  `BeginUndoGroup`.
-- **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, which names the
-  step in the way of a refusal and its authors. A canceled run ends as canceled, and a failed run throws, so
-  `CommandRunCompleted` reports it.
+  redo, their titles and their availability then follow the steps of that author, and so does the group of a run.
+- **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`. After a
+  refusal it names what lies in the way, its authors and its places, and `IsBlockingInProgress` tells a change that is
+  still going on, for which a caller waits, from a finished step. A canceled run ends as canceled, and a failed run
+  throws, so `CommandRunCompleted` reports it.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the runner once for
   each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles again. A set that no
   `Attach` connected to a runner tells nobody, so the titles and the availability never refresh.
-- **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the history, such as one
-  that first has the views of a document publish what they hold back. They are called on the thread that runs the
-  handlers of the runner, before the first await of the command.
+- **A host can prepare the run.** `UndoCommandOptions.PrepareAsync` runs before an undo and a redo, such as
+  `DocumentHistoryTracker.PublishAsync`, which has the views of a document publish what they hold back. The set chooses
+  the step afterwards. The function is called on the thread that runs the handlers of the runner, before the first await
+  of the command.
 - **A batch is one step.** `BeginBatch` is the `BeginBatchUndo` of the runner: the runs of a batch join its group, the
   runner disposes it to keep the batch and reverts it to take the batch back, and it returns `null` inside a group that is
   open already, so the runner refuses the batch. An undo or a redo command opts out of the group of its run, so a batch
@@ -451,6 +451,39 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 - **A command can return its inverse.** `UndoableCommandFactory.Create` takes a handler that answers an `UndoableAnswer` with
   the result and the entry that takes the change back, records the entry in the group of the run, and answers the caller
   with the result alone.
+
+A person and several agents can run the same commands. The host knows who calls, so it notes the author in the flow of
+the call, and `ResolveAuthor` reads it there:
+
+```csharp
+var caller = new AsyncLocal<string?>();
+
+using var authorCommands = new UndoCommandSet(
+    tracker,
+    new UndoCommandOptions { Dispatcher = dispatcher, ResolveAuthor = () => caller.Value }
+);
+
+var authorRunner = new CommandRunner(
+    new CommandCatalog([.. yourCommands, .. authorCommands.Commands]),
+    new CommandRunnerOptions { Dispatcher = dispatcher, BeginUndoGroup = authorCommands.BeginGroup }
+);
+
+authorCommands.Attach(authorRunner);
+
+async Task<CommandRunResult> RunForAsync(string author, CommandRunRequest request)
+{
+    caller.Value = author; // ends with this method, so the caller of it keeps its own
+    return await authorRunner.RunAsync(request);
+}
+
+await RunForAsync("assistant", new CommandRunRequest(UndoCommandSet.UndoCommandId)); // the newest step of the assistant
+```
+
+A menu that the person opens runs outside such a call, so it reads the author that has no name and shows the steps of
+the person. The dispatchers of WPF and Avalonia run a handler in the flow of its caller. A host with a pump of its own
+checks that its pump does too, or the handler reads no author. The [agent bridge](CommandsAgentBridgeGuide.md) runs the
+commands of its clients itself and names no client to them, so a host that tells agents from the person gives the bridge
+a runner and an `UndoCommandSet` of its own.
 
 A host that finds a refusal can offer the escapes of the [spanning entry](#several-histories) on its own commands, such as
 `UndoHereOnlyAsync` and `Discard`, because the choice is the host's.

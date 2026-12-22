@@ -55,7 +55,8 @@ await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId)); // U
 - **A run is one step.** `BeginGroup` opens a group named by the title of the command without a trailing ellipsis, so every entry recorded in the run joins one step, and it opens none for the undo and redo commands.
 - **A batch is one step.** Pass `BeginBatch` as `CommandRunnerOptions.BeginBatchUndo`, and the runs of a batch join one group that the runner keeps or takes back.
 - **A host with several authors names who runs a command.** `UndoCommandOptions.ResolveAuthor` answers with the author, and the commands, their titles and the groups then follow the steps of that author.
-- **The answer is data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, a canceled one ends the run as canceled, and a failed one ends it as failed.
+- **A host can prepare the run.** `UndoCommandOptions.PrepareAsync` runs before an undo and a redo, such as a call that publishes what an editor holds back.
+- **The answer is data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, which names what lies in the way of a refusal and whether it is still in progress, a canceled one ends the run as canceled, and a failed one ends it as failed.
 - **A command can return its inverse.** `UndoableCommandFactory` records the entry that the handler answers with, and the caller sees only the typed answer.
 - **Notifications are coalesced.** A history raises `Changed` for every keystroke, and the set tells the runner once for each turn of the dispatcher in `UndoCommandOptions`.
 - **Attach the runner.** Pass `BeginGroup` as `CommandRunnerOptions.BeginUndoGroup`, then `Attach` the runner once it exists, or the titles and the availability never refresh.

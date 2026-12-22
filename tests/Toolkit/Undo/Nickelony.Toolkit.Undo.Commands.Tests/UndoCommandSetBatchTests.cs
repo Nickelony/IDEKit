@@ -96,20 +96,13 @@ public sealed class UndoCommandSetBatchTests
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("level");
 		var level = new Level(history);
-		var undoCommands = new UndoCommandSet(tracker);
+		var undoCommands = new UndoCommandSet(tracker, new UndoCommandOptions { ResolveAuthor = author is null ? null : () => author });
 
 		tracker.ActiveHistory = history;
 
 		var runner = new CommandRunner(
 			new CommandCatalog([level.CreateSet(), level.CreateRead(), level.CreateWait(), .. undoCommands.Commands]),
-
-			author is null
-				? new CommandRunnerOptions { BeginUndoGroup = undoCommands.BeginGroup, BeginBatchUndo = undoCommands.BeginBatch }
-				: new CommandRunnerOptions
-				{
-					BeginUndoGroup = descriptor => undoCommands.BeginGroup(descriptor, author),
-					BeginBatchUndo = title => undoCommands.BeginBatch(title, author),
-				}
+			new CommandRunnerOptions { BeginUndoGroup = undoCommands.BeginGroup, BeginBatchUndo = undoCommands.BeginBatch }
 		);
 
 		undoCommands.Attach(runner);
@@ -233,9 +226,10 @@ public sealed class UndoCommandSetBatchTests
 	public void BeginBatch_RefusesAnEmptyTitleOrAuthor()
 	{
 		using var undoCommands = new UndoCommandSet(new UndoTracker());
+		using var ofABlankAuthor = new UndoCommandSet(new UndoTracker(), new UndoCommandOptions { ResolveAuthor = () => " " });
 
 		Assert.ThrowsExactly<ArgumentException>(() => undoCommands.BeginBatch(" "));
-		Assert.ThrowsExactly<ArgumentException>(() => undoCommands.BeginBatch("Step", " "));
+		Assert.ThrowsExactly<ArgumentException>(() => ofABlankAuthor.BeginBatch("Step"));
 	}
 
 	[TestMethod]

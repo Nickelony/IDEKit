@@ -155,10 +155,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	public async ValueTask<UndoResult> UndoAsync(UndoHistory history, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(history);
-
-		return await PublishAsync(history, cancellationToken).ConfigureAwait(false) is { } canceled
-			? canceled
-			: await history.UndoAsync(cancellationToken).ConfigureAwait(false);
+		return await RunAfterPublicationAsync(history, history.UndoAsync, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -171,10 +168,43 @@ public sealed class DocumentHistoryTracker : IDisposable
 	public async ValueTask<UndoResult> RedoAsync(UndoHistory history, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(history);
+		return await RunAfterPublicationAsync(history, history.RedoAsync, cancellationToken).ConfigureAwait(false);
+	}
 
-		return await PublishAsync(history, cancellationToken).ConfigureAwait(false) is { } canceled
-			? canceled
-			: await history.RedoAsync(cancellationToken).ConfigureAwait(false);
+	/// <summary>
+	/// Publishes what the views of the document of a history hold back, so the history knows all typing before a step of it
+	/// is undone or redone.
+	/// </summary>
+	/// <param name="history">The history; one that belongs to no document has nothing to publish.</param>
+	/// <param name="cancellationToken">A token that can cancel the publication.</param>
+	/// <returns>A task that completes when the views published.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="history"/> is <see langword="null"/>.</exception>
+	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+	/// <remarks>
+	/// <see cref="UndoAsync"/> and <see cref="RedoAsync"/> call it themselves. A host calls it before it undoes in another way,
+	/// such as for one author through <see cref="UndoHistory.ForAuthor"/>, and passes it to the undo commands of
+	/// <c>Nickelony.Toolkit.Undo.Commands</c> as <c>UndoCommandOptions.PrepareAsync</c>. A fault of the publication is
+	/// reported and not thrown, so the undo goes on.
+	/// </remarks>
+	public async ValueTask PublishAsync(UndoHistory history, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(history);
+
+		if (history.Key is not DocumentUri documentUri)
+			return;
+
+		try
+		{
+			_ = await PublishAndReadTextAsync(documentUri, cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			throw;
+		}
+		catch (Exception exception) when (exception is not OutOfMemoryException)
+		{
+			_reportFault?.Invoke(exception);
+		}
 	}
 
 	/// <summary>Puts a recorder of an editor in the line of the recorders of a document.</summary>
@@ -393,25 +423,22 @@ public sealed class DocumentHistoryTracker : IDisposable
 		_coordinator.AttachedDocumentChanged -= HandleAttachedDocumentChanged;
 	}
 
-	private async ValueTask<UndoResult?> PublishAsync(UndoHistory history, CancellationToken cancellationToken)
+	private async ValueTask<UndoResult> RunAfterPublicationAsync(
+		UndoHistory history,
+		Func<CancellationToken, ValueTask<UndoResult>> runAsync,
+		CancellationToken cancellationToken
+	)
 	{
-		if (history.Key is not DocumentUri documentUri)
-			return null;
-
 		try
 		{
-			_ = await PublishAndReadTextAsync(documentUri, cancellationToken).ConfigureAwait(false);
+			await PublishAsync(history, cancellationToken).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
 			return new UndoResult(UndoOutcome.Canceled, Description: null, "The operation was canceled.");
 		}
-		catch (Exception exception) when (exception is not OutOfMemoryException)
-		{
-			_reportFault?.Invoke(exception);
-		}
 
-		return null;
+		return await runAsync(cancellationToken).ConfigureAwait(false);
 	}
 
 	private void HandleAttachedDocumentChanged(object? sender, AttachedDocumentChangedEventArgs e)

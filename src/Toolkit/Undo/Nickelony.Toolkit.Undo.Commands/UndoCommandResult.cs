@@ -28,4 +28,16 @@ public sealed record UndoCommandResult(UndoOutcome Outcome, string? Description,
 	/// when nothing lies in the way.
 	/// </summary>
 	public IReadOnlyList<string?> BlockingAuthors { get; init; } = [];
+
+	/// <summary>
+	/// The places of what <see cref="BlockingDescription"/> names, with a comma between them or <c>Everything</c>, or
+	/// <see langword="null"/> when nothing lies in the way.
+	/// </summary>
+	public string? BlockingPlaces { get; init; }
+
+	/// <summary>
+	/// Whether what <see cref="BlockingDescription"/> names is still going on, so the same command can succeed once it
+	/// ended. A finished step in the way has to be undone or redone first instead.
+	/// </summary>
+	public bool IsBlockingInProgress { get; init; }
 }

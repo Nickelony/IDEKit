@@ -148,8 +148,7 @@ internal sealed partial class SampleCommands : IDisposable
 			new UndoCommandOptions
 			{
 				Dispatcher = dispatcher,
-				UndoAsync = documents.Undo.UndoAsync,
-				RedoAsync = documents.Undo.RedoAsync,
+				PrepareAsync = documents.Undo.PublishAsync,
 			}
 		);
 

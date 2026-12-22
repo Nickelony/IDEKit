@@ -1037,6 +1037,18 @@ Done when a client that asks for the tools list reads an `outputSchema`, a succe
 carries `structuredContent` that validates against the schema of the command, and a client that ignores it still
 reads the text.
 
+### MCP-2 - Tell a command which agent runs it
+**Value 45 · S · feature · Nickelony.Toolkit.Commands.Mcp**
+
+The bridge knows the name that a client gave itself, and only `CommandMcpApprovalRequest.ClientName` carries it to the
+host. A command that an agent runs cannot read who runs it, so `UndoCommandOptions.ResolveAuthor` has no answer, and the
+steps of a person and of every agent on one server belong to one author. The bridge notes the session and the name of
+the client in the flow of a run, and a member of the server reads both there, so a host answers `ResolveAuthor` from it.
+Two clients can give the same name, so the session tells them apart.
+
+Done when two clients of one server change a history through commands, each step names the client that made it, and an
+undo of one client leaves the step of the other.
+
 ### EDITOR-300 - Set up the common editor features in one call
 **Value 40 · M · design, feature · Nickelony.CodeKit.Editor.Wpf/Avalonia, Nickelony.CodeKit.LanguageFeatures.Wpf/Avalonia**
 

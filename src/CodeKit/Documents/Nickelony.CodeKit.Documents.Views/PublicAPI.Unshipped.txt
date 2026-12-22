@@ -759,6 +759,7 @@ Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Dispose() -> vo
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.IsRecording.get -> bool
 Nickelony.CodeKit.Documents.Views.History.DocumentRecordingLease.Release(string? expectedText = null) -> void
+Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.PublishAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.UndoAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
 Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker.RedoAsync(Nickelony.Toolkit.Undo.UndoHistory! history, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.Histories.get -> Nickelony.CodeKit.Documents.Views.History.DocumentHistoryTracker?
