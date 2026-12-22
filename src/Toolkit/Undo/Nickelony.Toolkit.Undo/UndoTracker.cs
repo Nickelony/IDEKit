@@ -20,9 +20,8 @@ namespace Nickelony.Toolkit.Undo;
 public sealed class UndoTracker
 {
 	private readonly Dictionary<object, UndoHistory> _histories;
-	private readonly List<UndoDeferredOperation> _deferred = [];
 	private readonly AsyncLocal<UndoGroup?> _ambientGroup = new();
-	private readonly AsyncLocal<UndoRunner?> _currentRun = new();
+	private readonly AsyncLocal<UndoRun?> _currentRun = new();
 	private readonly Action<Exception>? _reportFault;
 
 	private UndoHistory? _active;
@@ -45,6 +44,7 @@ public sealed class UndoTracker
 		_reportFault = reportFault;
 
 		Timeline = new UndoTimeline(ReportFault);
+		Operations = new UndoOperationScheduler(ReportFault);
 	}
 
 	/// <summary>
@@ -110,7 +110,18 @@ public sealed class UndoTracker
 	/// <summary>The rules of the lists of every history, which <see cref="Gate"/> guards.</summary>
 	internal UndoTimeline Timeline { get; }
 
-	internal UndoRunner? CurrentRun => ActiveRun;
+	/// <summary>Holds back the changes that wait for a run to end, which <see cref="Gate"/> guards.</summary>
+	internal UndoOperationScheduler Operations { get; }
+
+	/// <summary>
+	/// The run that this async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
+	/// </summary>
+	internal UndoRun? ActiveRun => RawRun is { IsEnded: false } run ? run : null;
+
+	/// <summary>
+	/// The marker of the run of this async flow, which a flow forked inside the run keeps after the run ended.
+	/// </summary>
+	internal UndoRun? RawRun => _currentRun.Value;
 
 	/// <summary>Creates the history of one context.</summary>
 	/// <param name="key">What the host knows the context by, compared with the comparer of the options.</param>
@@ -458,7 +469,7 @@ public sealed class UndoTracker
 			else if (open is not null)
 				Timeline.Record(change, open.Content, capture, changes);
 			else
-				SubmitLocked(histories, places, waiting => Timeline.Record(change, group: null, capture, waiting), changes);
+				Operations.Submit(histories, places, waiting => Timeline.Record(change, group: null, capture, waiting), changes);
 		}
 
 		changes.Complete(this);
@@ -482,7 +493,7 @@ public sealed class UndoTracker
 				return ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, history.List);
 
 			// A removed history and a history with no depth hold no step, so the amend finds nothing to extend there.
-			if (IsHeldLocked([history]) || !Timeline.TryAmend(history.List, entry, changes))
+			if (Operations.IsHeld([history]) || !Timeline.TryAmend(history.List, entry, changes))
 				return false;
 		}
 
@@ -547,82 +558,45 @@ public sealed class UndoTracker
 		CommitGroup(group, touched);
 	}
 
-	internal async ValueTask<UndoResult> RevertGroupAsync(UndoGroup group, CancellationToken cancellationToken)
+	/// <summary>
+	/// Makes a closed group one step of the histories that it touched, now or when the runs on them have ended.
+	/// </summary>
+	internal void CommitGroup(UndoGroup group, UndoHistory[] histories)
 	{
-		UndoHistory[] touched;
 		UndoChangeSet changes = new();
 
 		lock (Gate)
+			Operations.Submit(histories, group.Content.Places, CommitLocked, changes);
+
+		changes.Complete(this);
+
+		void CommitLocked(UndoChangeSet received)
 		{
-			if (group.IsClosed)
-				throw new InvalidOperationException($"The group '{group.Description}' was committed or reverted already.");
+			Timeline.Close(group.Content, received);
 
-			// The group stays open for the rules until the revert holds its histories, so a barrier that lands meanwhile still drops its
-			// entries; this copy only chooses the lanes, and a closed group never grows past it.
-			touched = CloseLocked(group);
-
-			if (touched.Length == 0)
-				Timeline.Close(group.Content, changes);
+			if (group.Content.Changes.Count > 0)
+				Timeline.Enter(group.Content.ToNode(), received);
 		}
-
-		if (touched.Length == 0)
-		{
-			changes.Complete(this);
-			return group.Empty();
-		}
-
-		UndoResult result;
-
-		if (cancellationToken.IsCancellationRequested)
-		{
-			result = KeepGroup(group, touched, UndoOutcome.Canceled, "The operation was canceled.");
-		}
-		else
-		{
-			UndoRunner runner = new(tracker: this, new UndoRunRequest(touched[0], IsRedo: false), changes, outer: RawRun?.FirstLiveRun());
-
-			result = await runner.RevertAsync(group, touched).ConfigureAwait(true);
-			changes.Complete(this);
-		}
-
-		if (result.Outcome is not (UndoOutcome.Refused or UndoOutcome.Canceled))
-			return result;
-
-		string? cause;
-
-		lock (Gate)
-			cause = group.Content.DropCause;
-
-		// The group keeps what it still holds, but a barrier or a clear already dropped the rest, which no step can undo. A drop that the run
-		// flushed as it ended can have taken every entry, so the message claims no part that stays undoable.
-		if (cause is null)
-			return result;
-
-		string dropped = $"Some or all of \"{group.Description}\" stays in the document with no step to undo, because {cause}.";
-		return result with { Message = result.Message is { } message ? $"{message} {dropped}" : dropped };
 	}
 
-	/// <summary>
-	/// Commits a group that a revert closed without running its entries, as its disposal would, so the user can still
-	/// undo what it holds.
-	/// </summary>
-	/// <remarks>
-	/// The commit waits for the runs on the histories, a revert that holds them included, and the group stays open for the
-	/// rules until then, so a barrier that lands first drops its entries as it drops those of an open group.
-	/// </remarks>
-	internal UndoResult KeepGroup(UndoGroup group, UndoHistory[] histories, UndoOutcome outcome, string? message)
+	/// <summary>Ends the recording into a group, which keeps its places until it is committed or taken back.</summary>
+	/// <returns>The histories that the group touched, in the order of their creation.</returns>
+	internal UndoHistory[] CloseLocked(UndoGroup group)
 	{
-		CommitGroup(group, histories);
-		return new UndoResult(outcome, group.Description, message);
-	}
+		group.MarkClosed();
 
-	/// <summary>Whether a change that waits for a run touches a place of a step, so it lands on it later.</summary>
-	internal bool HasDeferredLocked(UndoNode node) =>
-		_deferred.Exists(operation =>
-			operation.Histories.Any(history =>
-				node.Lists.Contains(history.List) && node.StepIn(history.List).Places.Overlaps(operation.Places)
-			)
-		);
+		if (ReferenceEquals(_ambientGroup.Value, group))
+			_ambientGroup.Value = null;
+
+		return
+		[
+			.. group
+				.Content.Changes.SelectMany(change => change.Lists)
+				.Distinct()
+				.OrderBy(list => list.Sequence)
+				.Select(list => list.History),
+		];
+	}
 
 	/// <summary>Applies a change of all places of some histories, now or when the runs on them have ended.</summary>
 	internal void Submit(IReadOnlyList<UndoHistory> histories, Action<UndoChangeSet> operation) =>
@@ -642,44 +616,13 @@ public sealed class UndoTracker
 		lock (Gate)
 		{
 			long now = Timeline.NextNumber();
-			SubmitLocked(histories, places, waiting => operation(now, waiting), changes);
+			Operations.Submit(histories, places, waiting => operation(now, waiting), changes);
 		}
 
 		changes.Complete(this);
 	}
 
-	/// <summary>
-	/// Applies the changes that waited for runs, in the order they arrived, once the histories they touch are free.
-	/// </summary>
-	internal void FlushDeferredLocked(UndoChangeSet changes)
-	{
-		HashSet<UndoHistory> held = [];
-
-		for (int index = 0; index < _deferred.Count; )
-		{
-			UndoDeferredOperation operation = _deferred[index];
-
-			if (operation.Histories.Any(history => history.RunCount > 0 || held.Contains(history)))
-			{
-				held.UnionWith(operation.Histories);
-				index++;
-
-				continue;
-			}
-
-			_deferred.RemoveAt(index);
-
-			// A change that faults belongs to the entry that caused it, so the others still apply and the run that flushes ends normally.
-			_ = CallbackContainment.TryRun(() => operation.Apply(changes), ReportFault);
-		}
-	}
-
-	/// <summary>
-	/// The marker of the run of this async flow, which a flow forked inside the run keeps after the run ended.
-	/// </summary>
-	internal UndoRunner? RawRun => _currentRun.Value;
-
-	internal void MarkRun(UndoRunner? run) => _currentRun.Value = run;
+	internal void MarkRun(UndoRun? run) => _currentRun.Value = run;
 
 	/// <summary>
 	/// Disposes an entry on its dispatcher, containing a fault so that one entry never keeps
@@ -701,17 +644,17 @@ public sealed class UndoTracker
 		_ = CallbackContainment.TryRun(() => dispatcher.Post(() => CallbackContainment.TryRun(disposable.Dispose, ReportFault)), ReportFault);
 	}
 
+	internal void ReportFault(Exception exception) => _reportFault?.Invoke(exception);
+
 	internal async ValueTask<UndoResult> RunAsync(UndoRunRequest request, CancellationToken cancellationToken)
 	{
 		UndoChangeSet changes = new() { RequestedBy = request.Author?.Name };
-
-		// A flow that an inner run left behind carries the marker of that run, so the run that started the inner one is the outer run while it lasts.
-		UndoRunner runner = new(tracker: this, request, changes, outer: RawRun?.FirstLiveRun());
+		UndoRunner runner = new(tracker: this, request, changes);
 
 		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
 		changes.Complete(this);
-		RaiseRunCompleted(new RunCompletedEventArgs(request.History, request.IsRedo, result));
+		UndoEventContainment.Raise(RunCompleted, sender: this, new RunCompletedEventArgs(request.History, request.IsRedo, result), ReportFault);
 
 		return result;
 	}
@@ -739,28 +682,12 @@ public sealed class UndoTracker
 		return group;
 	}
 
-	/// <summary>
-	/// The run that this async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
-	/// </summary>
-	private UndoRunner? ActiveRun => _currentRun.Value is { IsEnded: false } run ? run : null;
-
 	private UndoGroup? OpenAmbientLocked() => _ambientGroup.Value is { IsClosed: false } open && open.Tracker == this ? open : null;
 
 	/// <summary>
 	/// The group that a call records into: the one that it names, or else the one of the flow, while it is open.
 	/// </summary>
 	private UndoGroup? OpenLocked(UndoGroup? named) => named is null ? OpenAmbientLocked() : named is { IsClosed: false } ? named.Root : null;
-
-	private bool IsHeldLocked(IReadOnlyList<UndoHistory> histories) =>
-		histories.Any(history => history.RunCount > 0) || _deferred.Exists(operation => operation.Histories.Any(histories.Contains));
-
-	private void SubmitLocked(IReadOnlyList<UndoHistory> histories, UndoPlaces places, Action<UndoChangeSet> operation, UndoChangeSet changes)
-	{
-		if (IsHeldLocked(histories))
-			_deferred.Add(new UndoDeferredOperation(histories, places, operation));
-		else
-			operation(changes);
-	}
 
 	private void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup? group, string historiesName)
 	{
@@ -773,68 +700,5 @@ public sealed class UndoTracker
 		Record([.. histories.Distinct().OrderBy(history => history.List.Sequence)], entry, group, canMerge: false);
 	}
 
-	private void CommitGroup(UndoGroup group, UndoHistory[] histories)
-	{
-		UndoChangeSet changes = new();
-
-		lock (Gate)
-			SubmitLocked(histories, group.Content.Places, CommitLocked, changes);
-
-		changes.Complete(this);
-
-		void CommitLocked(UndoChangeSet received)
-		{
-			Timeline.Close(group.Content, received);
-
-			if (group.Content.Changes.Count > 0)
-				Timeline.Enter(group.Content.ToNode(), received);
-		}
-	}
-
-	/// <summary>Ends the recording into a group, which keeps its places until it is committed or taken back.</summary>
-	/// <returns>The histories that the group touched, in the order of their creation.</returns>
-	private UndoHistory[] CloseLocked(UndoGroup group)
-	{
-		group.MarkClosed();
-
-		if (ReferenceEquals(_ambientGroup.Value, group))
-			_ambientGroup.Value = null;
-
-		return
-		[
-			.. group
-				.Content.Changes.SelectMany(change => change.Lists)
-				.Distinct()
-				.OrderBy(list => list.Sequence)
-				.Select(list => list.History),
-		];
-	}
-
-	internal void ReportFault(Exception exception) => _reportFault?.Invoke(exception);
-
-	// Each handler is contained on its own, so one that throws neither reaches the caller of the operation, which changed its state before the
-	// event, nor hides the event from the handlers after it.
-	private void RaiseActiveHistoryChanged()
-	{
-		if (ActiveHistoryChanged is not { } subscribers)
-			return;
-
-		foreach (Delegate subscriber in subscribers.GetInvocationList())
-		{
-			var handler = (EventHandler)subscriber;
-			_ = CallbackContainment.TryRun(() => handler(this, EventArgs.Empty), ReportFault);
-		}
-	}
-
-	private void RaiseRunCompleted(RunCompletedEventArgs args)
-	{
-		if (RunCompleted is not { } subscribers)
-			return;
-
-		foreach (Delegate subscriber in subscribers.GetInvocationList())
-		{
-			var handler = (EventHandler<RunCompletedEventArgs>)subscriber;
-			_ = CallbackContainment.TryRun(() => handler(this, args), ReportFault);
-		}
-	}
+	private void RaiseActiveHistoryChanged() => UndoEventContainment.Raise(ActiveHistoryChanged, sender: this, ReportFault);
 }

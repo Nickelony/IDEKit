@@ -142,36 +142,10 @@ public sealed class UndoGroup : IDisposable
 		if (_outer is not null)
 			throw new InvalidOperationException($"The handle joined the group '{Description}' that an outer call opened, so only that call can revert it.");
 
-		return Tracker.RevertGroupAsync(this, cancellationToken);
+		return new UndoGroupRevertRunner(Tracker, this).RevertAsync(cancellationToken);
 	}
 
 	internal void MarkClosed() => _isClosed = true;
-
-	/// <summary>Creates the result of a revert that found no entry in the group.</summary>
-	internal UndoResult Empty()
-	{
-		// What a playback records belongs to the running entry, so the group of a run takes back nothing of its own.
-		if (IsBoundToRun)
-			return new UndoResult(UndoOutcome.Refused, Description, "The group opened inside an undo or a redo, whose entry owns what it recorded.");
-
-		return Content.DropCause is null
-			? new UndoResult(UndoOutcome.NothingToApply, Description, "The group collected no entry.")
-			: Incomplete(anyTakenBack: false);
-	}
-
-	/// <summary>
-	/// Creates the result of a revert that a barrier or a clear kept from taking back every change of the group.
-	/// </summary>
-	/// <param name="anyTakenBack">Whether the revert took back the entries that remained.</param>
-	internal UndoResult Incomplete(bool anyTakenBack)
-	{
-		string message = anyTakenBack
-			? $"Part of \"{Description}\" could not be taken back, because {Content.DropCause}, so the document still holds that part. "
-				+ "The rest was taken back."
-			: $"\"{Description}\" could not be taken back, because {Content.DropCause}, so the document still holds its changes.";
-
-		return new UndoResult(UndoOutcome.Incomplete, Description, message);
-	}
 
 	internal UndoGroup Join() => new(this);
 }

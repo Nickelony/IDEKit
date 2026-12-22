@@ -52,14 +52,14 @@ internal static class UndoEntryInvoker
 		if (dispatcher is null || dispatcher.CheckAccess())
 			return await operationAsync().ConfigureAwait(true);
 
-		UndoRunner? run = tracker.CurrentRun;
+		UndoRun? run = tracker.ActiveRun;
 		Task<TResult>? started = null;
 		ExceptionDispatchInfo? thrown = null;
 
 		await dispatcher
 			.InvokeAsync(() =>
 			{
-				UndoRunner? before = tracker.RawRun;
+				UndoRun? before = tracker.RawRun;
 				tracker.MarkRun(run);
 
 				try

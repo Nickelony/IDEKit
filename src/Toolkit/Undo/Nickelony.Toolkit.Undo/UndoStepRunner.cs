@@ -18,7 +18,7 @@ internal sealed class UndoStepRunner(UndoTracker tracker, UndoNode node, bool re
 
 		foreach (UndoChange change in _changes)
 		{
-			tracker.CurrentRun?.Enter(change.Entry);
+			tracker.ActiveRun?.Enter(change.Entry);
 
 			UndoReadiness readiness = await UndoEntryInvoker.CheckAsync(tracker, change, redo, cancellationToken).ConfigureAwait(true);
 
@@ -38,7 +38,7 @@ internal sealed class UndoStepRunner(UndoTracker tracker, UndoNode node, bool re
 
 		foreach (UndoChange change in _changes)
 		{
-			tracker.CurrentRun?.Enter(change.Entry);
+			tracker.ActiveRun?.Enter(change.Entry);
 
 			try
 			{

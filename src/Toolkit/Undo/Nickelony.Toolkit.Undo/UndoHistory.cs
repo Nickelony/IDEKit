@@ -657,23 +657,9 @@ public sealed class UndoHistory
 
 	// Each handler is contained on its own, so one that throws neither reaches the caller whose change raised the event nor hides it from the next
 	// handler. A history has no reporter of its own, so the fault goes to the one of its tracker.
-	internal void RaiseChanged()
-	{
-		if (Changed is not { } subscribers)
-			return;
+	internal void RaiseChanged() => UndoEventContainment.Raise(Changed, sender: this, Tracker.ReportFault);
 
-		foreach (EventHandler handler in subscribers.GetInvocationList().Cast<EventHandler>())
-			_ = CallbackContainment.TryRun(() => handler(this, EventArgs.Empty), Tracker.ReportFault);
-	}
-
-	internal void RaiseStepChanged(StepChangedEventArgs args)
-	{
-		if (StepChanged is not { } subscribers)
-			return;
-
-		foreach (EventHandler<StepChangedEventArgs> handler in subscribers.GetInvocationList().Cast<EventHandler<StepChangedEventArgs>>())
-			_ = CallbackContainment.TryRun(() => handler(this, args), Tracker.ReportFault);
-	}
+	internal void RaiseStepChanged(StepChangedEventArgs args) => UndoEventContainment.Raise(StepChanged, sender: this, args, Tracker.ReportFault);
 
 	private void CheckIsOwn(UndoStep step)
 	{
