@@ -3,6 +3,9 @@ Nickelony.Toolkit.AsyncCoordination.Callbacks.ActionSubscription
 Nickelony.Toolkit.AsyncCoordination.Callbacks.ActionSubscription.ActionSubscription(System.Action! unsubscribe) -> void
 Nickelony.Toolkit.AsyncCoordination.Callbacks.ActionSubscription.Dispose() -> void
 Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment
+Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContext
+Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContext.Run(System.Action! callback) -> void
+Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContext.Run<TResult>(System.Func<TResult>! callback) -> TResult
 Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry
 Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.<Clone>$() -> Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry!
 Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.Count.get -> int
@@ -145,6 +148,7 @@ static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.RunOrDe
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryCancel(System.Threading.CancellationTokenSource! source, System.Action<System.Exception!>! reportFault) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun(System.Action! callback, System.Action<System.Exception!>! reportFault) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContainment.TryRun<TResult>(System.Func<TResult>! callback, System.Action<System.Exception!>! reportFault, out TResult result) -> bool
+static Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContext.Capture() -> Nickelony.Toolkit.AsyncCoordination.Callbacks.CallbackContext!
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.operator !=(Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry? left, Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry? right) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry.operator ==(Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry? left, Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorEntry? right) -> bool
 static Nickelony.Toolkit.AsyncCoordination.Callbacks.ErrorTracker.DefaultMaxEntries.get -> int
