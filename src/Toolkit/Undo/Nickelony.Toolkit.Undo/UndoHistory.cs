@@ -570,8 +570,8 @@ public sealed class UndoHistory
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// A later change overlaps the places of the entry, whether its step is done or undone, or an open capture holds one of
-	/// them, so the entry is not the newest there.
+	/// A later change overlaps the places of the entry, whether its step is done, undone or dropped alone, or an open capture
+	/// holds one of them, so the entry is not the newest there.
 	/// </description>
 	/// </item>
 	/// <item>
