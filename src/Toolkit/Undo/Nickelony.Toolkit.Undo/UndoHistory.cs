@@ -476,7 +476,8 @@ public sealed class UndoHistory
 	/// <summary>Records the current state as the one that the file holds.</summary>
 	/// <remarks>
 	/// <para>
-	/// Nothing merges into a step that the file holds, so the saved state stays one undo away for every author.
+	/// Nothing merges into a step that the file holds, so the saved state stays one undo away for every author. That
+	/// stays so when the history loses the saved point later.
 	/// </para>
 	/// <para>
 	/// The call is for a host that wrote the file and knows that nothing changed the document since it read it, such as
@@ -579,7 +580,8 @@ public sealed class UndoHistory
 	/// </item>
 	/// <item>
 	/// <description>
-	/// The file holds the entry as it is, so the saved state stays one undo away.
+	/// The last save holds the entry as it is, so the saved state stays one undo away. A save that failed or lost its
+	/// point counts too.
 	/// </description>
 	/// </item>
 	/// <item>

@@ -197,13 +197,13 @@ A group, a capture and a run take time, and other authors work during it. Each o
   `Discard`, because the refused step of an author need not be the newest one of the history. The step is cut when the
   first entry starts, and the parts are one step again when no entry changed anything and no other flow used the rest
   meanwhile. Every part names all authors of the whole.
-- **A merge reaches past the steps of others.** A drag records many entries, and another author can record between
-  two of them. The entry merges into the newest step of its own author when no later step overlaps the old or the
-  new entry, so the drag stays one step, whose places are those of both. Nothing merges into a step that the file holds
-  or that was there before a barrier, wherever it is. A run ends the merges into its step and into the newest step of
-  each of its authors, and the steps of others go on.
-  A capture never merges into an entry that was recorded while it was open, because the older state is its own, and an
-  entry that the host recorded over a set of histories stays a step of its own.
+- **A merge reaches past the steps of others.** A drag records many entries, and another author can record
+  between two of them. The entry merges into the newest step of its own author when no later step overlaps the
+  old or the new entry, so the drag stays one step, whose places are those of both. Nothing merges into a step
+  that the last save holds, whatever became of the saved point, or that was there before a barrier, wherever
+  it is. A run ends the merges into its step and into the newest step of each of its authors, and the steps of
+  others go on. A capture never merges into an entry that was recorded while it was open, because the older
+  state is its own, and an entry that the host recorded over a set of histories stays a step of its own.
 - **One run at a time for each history.** An undo of one author waits for the undo of another to end, as two
   calls of one author do. Two runs never wait for each other: a call from inside a run waits only for a history that was
   created after every history that the runs around it hold, and any other one that is busy refuses the call.
