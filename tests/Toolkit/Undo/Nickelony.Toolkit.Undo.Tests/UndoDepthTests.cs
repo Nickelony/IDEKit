@@ -276,6 +276,34 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("undone", UndoTestHost.Show(host.Level.RedoSteps));
 	}
 
+	// A record at a full limit asks every step whether it lies over the oldest one, so the question itself makes no garbage.
+	[TestMethod]
+	public void ARecordAtAFullLimit_TakesTheSameMemoryAtEveryDepth()
+	{
+		long small = MeasureRecordAtTheLimit(depth: 100);
+		long large = MeasureRecordAtTheLimit(depth: 2_000);
+
+		Assert.IsLessThan(small + 2_000, large, $"A record allocated {small:N0} bytes at a depth of 100 and {large:N0} bytes at 2,000.");
+	}
+
+	private static long MeasureRecordAtTheLimit(int depth)
+	{
+		const int Records = 20;
+
+		UndoHistory history = new UndoTracker().CreateHistory("document", new UndoHistoryOptions { MaxDepth = depth });
+		RecordingUndoEntry[] entries = [.. Enumerable.Range(0, depth + (2 * Records)).Select(index => new RecordingUndoEntry("e") { Places = UndoPlaces.Of($"p{index}") })];
+
+		foreach (RecordingUndoEntry entry in entries.AsSpan(..^Records))
+			history.Record(entry);
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		foreach (RecordingUndoEntry entry in entries.AsSpan(^Records..))
+			history.Record(entry);
+
+		return (GC.GetAllocatedBytesForCurrentThread() - before) / Records;
+	}
+
 	[TestMethod]
 	public void Options_RejectInvalidValues()
 	{

@@ -91,25 +91,41 @@ internal sealed class UndoNode
 	/// <summary>
 	/// Whether, in one history, a change of the step came later than a change of the other one and their places overlap.
 	/// </summary>
-	internal bool LiesOver(UndoNode other, UndoStepList list)
-	{
-		if (Last <= other.First || !Overlaps(other, list))
-			return false;
-
-		return First > other.Last
-			|| Changes.Where(change => change.IsOn(list)).Any(change => other.Changes.Any(below => below.IsOn(list) && change.LiesOver(below)));
-	}
+	internal bool LiesOver(UndoNode other, UndoStepList list) =>
+		Last > other.First && Overlaps(other, list) && (First > other.Last || HasChangeOver(other, list));
 
 	/// <summary>Whether the step lies over the other one in any history that holds both.</summary>
-	internal bool LiesOver(UndoNode other) => Last > other.First && Lists.Any(list => other.IsOn(list) && LiesOver(other, list));
+	internal bool LiesOver(UndoNode other)
+	{
+		foreach (UndoStepList list in Lists)
+		{
+			if (other.IsOn(list) && LiesOver(other, list))
+				return true;
+		}
 
-	internal bool LiesOver(UndoChange change) => Last > change.First && Changes.Any(above => above.LiesOver(change));
+		return false;
+	}
+
+	internal bool LiesOver(UndoChange change)
+	{
+		foreach (UndoChange above in Changes)
+		{
+			if (above.LiesOver(change))
+				return true;
+		}
+
+		return false;
+	}
 
 	/// <summary>Whether a change of one history came later than a change of the step there and touched the same place.</summary>
 	internal bool LiesUnder(UndoChange change, UndoStepList list) =>
 		change.IsOn(list) && Changes.Any(below => below.IsOn(list) && change.LiesOver(below));
 
 	internal bool Overlaps(UndoNode other, UndoStepList list) => StepIn(list).Places.Overlaps(other.StepIn(list).Places);
+
+	// Apart from the question above, which every rule asks for every step of a list and which so makes no garbage.
+	private bool HasChangeOver(UndoNode other, UndoStepList list) =>
+		Changes.Where(change => change.IsOn(list)).Any(change => other.Changes.Any(below => below.IsOn(list) && change.LiesOver(below)));
 
 	/// <summary>Takes in what an entry of the step was extended over.</summary>
 	internal void Extend(UndoChange change, UndoPlaces places, long last, UndoEntryDescriptor descriptor)
