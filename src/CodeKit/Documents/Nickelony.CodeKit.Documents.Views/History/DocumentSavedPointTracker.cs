@@ -93,8 +93,8 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 		bool HoldsFileText() => IsClean(documentUri) && !views.Any(HasPendingEdits);
 	}
 
-	// One save after the other, because a history keeps a second save out. The awaits come back to the dispatcher of the coordinator, which raises the
-	// events of the history as it does for every other mark.
+	// One save after the other, because a history keeps a second save out. The awaits come back to the dispatcher of the
+	// coordinator, which raises the events of the history as it does for every other mark.
 	private async Task MarkAcrossWindowsAsync(Task previous, UndoHistory history, DocumentUri documentUri, IReadOnlyList<IDocumentView> views)
 	{
 		await previous.ConfigureAwait(true);

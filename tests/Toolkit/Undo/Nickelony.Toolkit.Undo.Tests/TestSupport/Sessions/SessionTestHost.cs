@@ -44,9 +44,10 @@ internal sealed class SessionTestHost
 	private readonly Dictionary<UndoStep, bool> _stepsOfEvents = [];
 	private readonly Dictionary<(UndoHistory History, string? Limit), long> _excesses = [];
 
-	// Why steps left during the call, and the last change that each history had to keep at its begin.
+	// Why steps left during the call, and the last change that each history had to keep at its begin: the one of its steps, which
+	// can lie in the other history, and the one that lies in this history.
 	private readonly HashSet<(UndoHistory History, UndoDropKind? Kind)> _drops = [];
-	private readonly long[] _lastChanges = new long[HistoryCount];
+	private readonly (long OfSteps, long Here)[] _lastChanges = new (long, long)[HistoryCount];
 	private readonly List<Task> _pending = [];
 	private readonly List<UndoChange[]> _reverted = [];
 
@@ -623,7 +624,8 @@ internal sealed class SessionTestHost
 			foreach (UndoStepList list in change.Lists)
 			{
 				int history = Array.IndexOf(_histories, list.History);
-				_lastChanges[history] = Math.Max(_lastChanges[history], group.Content.Changes.Max(other => other.Last));
+				(long ofSteps, long here) = _lastChanges[history];
+				_lastChanges[history] = (Math.Max(ofSteps, group.Content.Changes.Max(other => other.Last)), Math.Max(here, change.Last));
 			}
 		}
 
@@ -829,13 +831,18 @@ internal sealed class SessionTestHost
 	{
 		UndoStepList list = _histories[index].List;
 
-		long last = list.Done.Concat(list.Undone).Select(node => node.Last).DefaultIfEmpty().Max();
+		UndoNode[] steps = [.. list.Done, .. list.Undone];
+		long last = steps.Select(node => node.Last).DefaultIfEmpty().Max();
+		long lastHere = steps.SelectMany(node => node.Changes).Where(change => change.IsOn(list)).Select(change => change.Last).DefaultIfEmpty().Max();
+
+		// A step can owe its last change to the other history. Once a run cuts that change off, the rest is as old as its own.
+		bool isNewestGone = last < _lastChanges[index].OfSteps && lastHere < _lastChanges[index].Here;
 
 		// A step of both histories leaves them together, so the limit of one can take the last step of the other.
-		if (list.KeepsSteps && last < _lastChanges[index] && _drops.SetEquals([(_histories[index], UndoDropKind.LimitReached)]))
+		if (list.KeepsSteps && isNewestGone && _drops.SetEquals([(_histories[index], UndoDropKind.LimitReached)]))
 			Report("a limit took the step with the last change");
 
-		_lastChanges[index] = last;
+		_lastChanges[index] = (last, lastHere);
 	}
 
 	/// <summary>
