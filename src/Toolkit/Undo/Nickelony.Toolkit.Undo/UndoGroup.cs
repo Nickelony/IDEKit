@@ -16,7 +16,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <para>
 /// Disposal commits the group, whatever happened inside, because the changes that were made are made.
 /// A group with no entry adds nothing, and a group with one entry is that entry under the name of the group.
-/// A closed group collects nothing: a recorder that arrives after the disposal records an entry of its own.
+/// A closed group collects nothing: a recorder that arrives after the disposal records into the group that the closed one
+/// had joined, as long as that one is open, and otherwise an entry of its own.
 /// <see cref="RevertAsync"/> undoes what the group collected instead of committing it, so an action that
 /// must apply whole or not at all can take back its first changes when a later one fails.
 /// </para>

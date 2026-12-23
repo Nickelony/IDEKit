@@ -66,7 +66,9 @@ a further run.
   changes everything and belongs to the one author that has no name.
 
 An entry that finds its precondition missing before it changed anything throws `UndoRefusedException`. The run
-ends as a refusal and sets no barrier.
+ends as a refusal and sets no barrier. An entry that gives up at a time limit of its own does the same, because an
+`OperationCanceledException` counts as a cancellation only when the token of the call was canceled, and as a failure
+otherwise.
 
 ## Groups
 
@@ -82,7 +84,8 @@ group, so a command that calls another command makes one step, and only the oute
   a blocked one.
 - **A group that touches several histories** is one step on the lists of all of them.
 - **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own. When the
-  outer group ends before a nested one, what comes later goes to the nested one, as a step of its own.
+  closed group had joined an outer one that is still open, the entry goes to that one. When the outer group ends before a
+  nested one, what comes later goes to the nested one, as a step of its own.
 - **Every handle is disposed,** also a nested one, because each holds what it took until its own end.
 - **An open group holds what it changed.** An undo or a redo from outside the group that would touch it is refused
   until the group closes. The history is dirty as soon as an open group changed it.
@@ -411,7 +414,7 @@ using (save)
 - **A save counts as failed unless `Complete` is called,** so an exception of any kind leaves the history dirty. It also
   loses the point, because the file can hold a part of what was written.
 - **The save holds the whole history until `EndReading`,** so nothing is halfway in what the host reads. A change in
-  progress keeps the save out, except a group that is open in the flow of the caller.
+  progress keeps the save out, except the groups that are open in the flow of the caller, whoever opened them.
 - **The saved point is the state at `EndReading`.** Others can work on while the file is written, and what they change
   is unsaved. A change that is recorded before it, while the host reads, loses the point.
 - **`IsDirty` is `true` while the save is on its way,** and a second save is kept out until the first one ended.
@@ -466,8 +469,9 @@ steps, done and undone, beyond a budget that the entries estimate, and it keeps 
 when that step alone is larger. No depth counts all authors together, so a history that many authors pass through, such
 as an agent with a new name for each task, sets `MaxEstimatedBytes` or gives an author who returns the same name.
 
-A limit takes no newest step along. The oldest step can lie over the newest one, when an author began a group before it
-and ended the group after it. The history then holds more than its limit until a later step lets the oldest one go.
+A limit never takes the step that the undo key would take next, nor the one that changed last. The oldest step can be tied
+to one of these when an author began a group before it and ended the group after it. The history then holds more than
+its limit until a later step lets the oldest one go.
 
 A step over several histories that includes one with a `MaxDepth` of zero shows in the other ones. A later record in the
 history without depth cannot be taken back, so it ends such a step where it changed the same place.

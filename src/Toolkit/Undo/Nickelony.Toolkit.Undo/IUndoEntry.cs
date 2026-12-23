@@ -9,9 +9,11 @@ namespace Nickelony.Toolkit.Undo;
 /// was made over it and stays in the document, absorbed by a merge, or left behind by the removal of its history.
 /// </para>
 /// <para>
-/// An entry that throws <see cref="UndoRefusedException"/> or <see cref="OperationCanceledException"/> before its first
-/// change leaves the history as it was. Any other exception ends the run as a failure with a barrier, because the entry
-/// may have changed part of the state.
+/// An entry that throws <see cref="UndoRefusedException"/> before its first change leaves the history as it was, and so
+/// does one that throws <see cref="OperationCanceledException"/> there because the token of the call was canceled. Any
+/// other exception ends the run as a failure with a barrier, because the entry may have changed part of the state. A
+/// cancellation that the caller did not ask for is one of them, such as the end of a time limit that the entry has
+/// itself, so an entry that gives up before its first change refuses.
 /// </para>
 /// <para>
 /// Members added after 1.0 arrive as default interface members, so an entry that the host wrote keeps compiling.

@@ -50,8 +50,11 @@ internal sealed class SessionTestHost
 	private readonly HashSet<(UndoHistory History, UndoDropKind? Kind)> _drops = [];
 	private readonly (long OfSteps, long Here)[] _lastChanges = new (long, long)[HistoryCount];
 
-	// The last change of the step that an undo of each history would have taken at the begin of the call, and the done steps then.
-	private readonly (UndoChange? Next, HashSet<(UndoNode Step, long Last)> Done)[] _nextSteps = [(null, []), (null, [])];
+	// The done steps that a limit took during the call.
+	private readonly HashSet<UndoStep> _taken = [];
+
+	// The step that an undo of each history would have taken at the begin of the call, and the done steps of that moment.
+	private readonly (UndoStep? Next, HashSet<(UndoNode Step, long Last)> Done)[] _nextSteps = [(null, []), (null, [])];
 	private readonly List<Task> _pending = [];
 	private readonly List<UndoChange[]> _reverted = [];
 
@@ -796,6 +799,7 @@ internal sealed class SessionTestHost
 		}
 
 		_drops.Clear();
+		_taken.Clear();
 		CheckEntries();
 
 		if (_hasQueuedRuns)
@@ -867,18 +871,15 @@ internal sealed class SessionTestHost
 	private void CheckNextStep(int index)
 	{
 		UndoHistory history = _histories[index];
-		(UndoChange? next, HashSet<(UndoNode Step, long Last)> done) = _nextSteps[index];
+		(UndoStep? next, HashSet<(UndoNode Step, long Last)> done) = _nextSteps[index];
 
-		// A step that became one with others is still there.
-		bool isGone = next is not null && !history.List.Done.Concat(history.List.Undone).Any(node => node.Changes.Contains(next));
-
-		// Only a step that the call made or changed can take the place of the next one, so the limit takes nothing that no step replaced.
+		// Only a step that the call made or changed can take the place of the next one.
 		bool isReplaced = history.NextUndo?.Node is { } now && !done.Contains((now, now.Last));
 
-		if (isGone && !isReplaced && _drops.SetEquals([(history, UndoDropKind.LimitReached)]))
+		if (next is not null && !isReplaced && _taken.Contains(next) && _drops.SetEquals([(history, UndoDropKind.LimitReached)]))
 			Report("a limit took the step that an undo would have taken next");
 
-		_nextSteps[index] = (history.NextUndo?.Node?.Changes[^1], [.. history.List.Done.Select(node => (node, node.Last))]);
+		_nextSteps[index] = (history.NextUndo, [.. history.List.Done.Select(node => (node, node.Last))]);
 	}
 
 	/// <summary>
@@ -1041,6 +1042,9 @@ internal sealed class SessionTestHost
 
 		if (!isExpected || (args.Kind == UndoStepChangeKind.Dropped) != args.DropKind is not null)
 			Report($"the event {args.Kind} of {args.Step.Description} does not follow from the events before it");
+
+		if (args.DropKind == UndoDropKind.LimitReached && wasDone)
+			_ = _taken.Add(args.Step);
 
 		if (args.Kind is UndoStepChangeKind.Joined or UndoStepChangeKind.Dropped)
 			_ = _stepsOfEvents.Remove(args.Step);

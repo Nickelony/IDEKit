@@ -34,7 +34,7 @@ internal static class UndoEntryInvoker
 			}
 			catch (Exception exception) when (started is null && thrown is null)
 			{
-				throw NotTaken(exception.Message);
+				throw NotTaken(tracker.Host.ReadMessage(exception));
 			}
 		}
 

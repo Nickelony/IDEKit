@@ -225,6 +225,38 @@ public sealed class UndoChangeInProgressTests
 		Assert.IsEmpty(Level.RedoSteps);
 	}
 
+	// The change of the group stays under the undone step, as the dropped step does, so the redo still finds the state it was made on.
+	[TestMethod]
+	[DataRow("discard")]
+	[DataRow("barrier")]
+	[DataRow("limit")]
+	public async Task AChangeOfAGroup_ThatLeavesWithTheStepOverIt_KeepsTheRedoAboveIt(string cause)
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = cause == "limit" ? 1 : 10 });
+		using UndoGroup group = host.Open("batch", "grace");
+
+		_ = host.Write("grace", "r1/a", "1", group);
+		_ = host.Write("ada", "r1", "2");
+		_ = host.Write("linus", "r1/a", "3");
+
+		// Only the flow of the group is free to undo at its places.
+		using (group.Enter())
+			Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		if (cause == "discard")
+			host.Level.Discard(host.Level.UndoSteps[0], "a discard");
+		else if (cause == "barrier")
+			host.Level.RecordBarrier("a barrier", UndoPlaces.Of("r1/b"));
+		else
+			_ = host.Write("ada", "r2/a", "4");
+
+		Assert.IsEmpty(group.Content.Changes, "The change left with the step that was made over it.");
+		Assert.AreEqual("3", UndoTestHost.Show(host.Level.RedoSteps));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.ForAuthor("linus").RedoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("3", host["r1/a"]);
+	}
+
 	[TestMethod]
 	public async Task ACaptureOfAGroup_ThatABarrierCovered_MakesTheRevertIncomplete()
 	{

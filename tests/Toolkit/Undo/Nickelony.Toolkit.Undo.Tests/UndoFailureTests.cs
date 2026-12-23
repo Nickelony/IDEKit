@@ -151,6 +151,79 @@ public sealed class UndoFailureTests
 		Assert.AreSequenceEqual(["move", "older"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
+	// The message of an exception is code of the host like the entry that threw it.
+	[TestMethod]
+	public async Task AnExceptionWhoseMessageThrows_EndsTheRunAsAnyOther()
+	{
+		List<Exception> faults = [];
+
+		UndoTracker tracker = new(reportFault: faults.Add);
+		UndoHistory history = tracker.CreateHistory("document");
+		SilentException silent = new();
+
+		history.Record(new RecordingUndoEntry("move") { UndoFailure = silent });
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.AreEqual(nameof(SilentException), result.Message);
+		Assert.AreSame(silent, result.Exception);
+		Assert.HasCount(1, faults);
+		Assert.IsEmpty(history.UndoSteps);
+
+		Assert.IsTrue(history.TryBeginGroup("next", UndoPlaces.Everything, out UndoGroup? group, out _, "bob"), "The run left its places.");
+		group.Dispose();
+	}
+
+	[TestMethod]
+	public async Task ADispatcherThatThrowsAnExceptionWhoseMessageThrows_TookNoCall()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		RecordingUndoEntry entry = new("move") { Dispatcher = new ThrowingDispatcher(new SilentException()) };
+
+		history.Record(entry);
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("The dispatcher of 'move' did not take the call: SilentException", result.Message);
+		Assert.IsTrue(history.CanUndo, "No entry ran, so nothing is damaged.");
+	}
+
+	// An entry that gives up on its own can have changed something, and only a refusal says that it did not.
+	[TestMethod]
+	[DataRow("undo")]
+	[DataRow("check")]
+	[DataRow("redo")]
+	public async Task ACancellationThatTheCallerDidNotAskFor_IsAFailure(string call)
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		OperationCanceledException timeout = new("The share did not answer.");
+
+		history.Record(new RecordingUndoEntry("older"));
+
+		history.Record(
+			new RecordingUndoEntry("move")
+			{
+				UndoFailure = call == "undo" ? timeout : null,
+				CheckFailure = call == "check" ? timeout : null,
+				RedoFailure = call == "redo" ? timeout : null,
+			}
+		);
+
+		if (call == "redo")
+			Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome);
+
+		using CancellationTokenSource source = new();
+		UndoResult result = await (call == "redo" ? history.RedoAsync(source.Token) : history.UndoAsync(source.Token));
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.AreEqual("The share did not answer.", result.Message);
+		Assert.AreSame(timeout, result.Exception);
+		Assert.IsNotNull(history.BarrierDescription);
+		Assert.IsEmpty(history.UndoSteps);
+	}
+
 	[TestMethod]
 	public async Task UndoAsync_WithATokenCanceledBeforeTheCall_ReportsCanceledAndTouchesNothing()
 	{
@@ -539,5 +612,28 @@ public sealed class UndoFailureTests
 		Assert.AreSame(history, raised[0].History);
 		Assert.AreEqual(UndoOutcome.NothingToApply, raised[1].Result.Outcome);
 		Assert.IsTrue(raised[1].IsRedo);
+	}
+
+	private sealed class SilentException : Exception
+	{
+		public override string Message => throw new InvalidOperationException("The resources are gone.");
+	}
+
+	/// <summary>A dispatcher of another thread that refuses each call with an exception.</summary>
+	private sealed class ThrowingDispatcher(Exception failure) : IUiDispatcher
+	{
+		public bool CheckAccess() => false;
+
+		public void VerifyAccess() => throw failure;
+
+		public void Invoke(Action callback) => throw failure;
+
+		public TResult Invoke<TResult>(Func<TResult> callback) => throw failure;
+
+		public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default) => throw failure;
+
+		public void Post(Action callback, UiDispatcherPriority priority = UiDispatcherPriority.Normal) => throw failure;
+
+		public IDisposable Schedule(TimeSpan delay, Action callback) => throw failure;
 	}
 }

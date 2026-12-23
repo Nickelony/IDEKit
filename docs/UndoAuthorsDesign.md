@@ -71,8 +71,9 @@ their places overlap. Six rules run the list:
 3. **A record ends the redo that it contradicts.** The undone steps of the same author leave the list, and so do
    the undone steps of others that the new step overlaps, in the histories it is on.
 4. **A step that leaves takes its dependents along.** When a done step leaves the list, it stays done for good, so
-   the done steps that it lies over can never be undone and leave with it, and so does what an open group changed
-   below it. When an undone step leaves, the undone steps that lie over it leave with it.
+   the steps that it lies over can never run again and leave with it, and so does what an open group changed below it.
+   The undone steps that were made over it stay, because the document still holds what they were made on. When an
+   undone step leaves, the undone steps that lie over it leave with it.
 5. **Steps that lie over each other become one step.** Two flows that change one place in turn cannot be separated
    afterward. When the last of them enters the list, they join, and the joined step names all of its authors. This
    goes over any number of steps: three that lie over each other in a circle join as well.
@@ -171,15 +172,17 @@ A group, a capture and a run take time, and other authors work during it. Each o
 
 - **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many. The steps
   of others stay unless the dropped step lies over them.
-- **A limit never takes a newest step along.** A group that began before a step and ended after it can lie under the
-  step and be the newest one, so the oldest step cannot leave without it. The change of a group that is still open can
-  tie the two together as well, because it leaves with the step over it. The history then stays above the limit until
-  the oldest step can go. The depth keeps the newest step of the history and of the author this way, and the budget the
-  newest done step and the one with the last change. A step of several histories leaves all of them by the limit of one,
-  which asks for its own newest steps only, because a history that nobody works in would hold up the others for good.
+- **A limit never takes a newest step,** which is the one that an undo takes next or the one that changed last. They are
+  two steps where a group began before a step and ended after it: the group changed last, and it waits for the step over
+  it. The oldest step stays while it is one of the newest or would take one of them along by rule 4. The change of a
+  group that is still open can tie the two together as well, because it leaves with the step over it. The history then
+  stays above the limit until a later step lets the oldest one go. The depth keeps the newest steps of the history and
+  those of the author, and the budget keeps those of the history. For the budget, an undone step can be the one that
+  changed last. A step of several histories leaves all of them by the limit of one, which asks for its own newest steps
+  only, because a history that nobody works in would hold up the others for good.
 - **The byte budget counts the whole history, done and undone,** because memory has one owner. It drops the oldest
-  step of all, and it keeps the step with the last change, done or undone, even when that one alone is larger. While a
-  run uses a step, all steps stay, and the end of the run brings the budget back.
+  step of all, and a newest step stays even when that one alone is larger. While a run uses a step, all steps stay, and
+  the end of the run brings the budget back.
 - **The saved point is a set of done changes.** Independent steps can be undone in any order, so a history is at its
   saved point when the same changes are done as when it was saved. The point is lost when a change leaves the list in
   another state than the one that was saved, as an unsaved step does that is dropped as obsolete. A group that was saved
@@ -246,8 +249,10 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
 - A call that names another author opens a group of that author. Work that a command of one author starts for another
   one runs in the flow of the command, so the flow does not say whose work it is, and the name does. The flow is back in
   the outer group when the inner one ends.
-- The places that the flow holds with groups of the same author are free to a nested call. Those of a group of another
-  author are not, and neither are those of a nested group in a flow beside this one.
+- The places that the flow holds with groups of the same author are free to a nested call, also when a group of another
+  author lies between them. Those of a group of another author are not free, and neither are those of a nested group in
+  a flow beside this one. A save changes nothing and the flow stands still around it, so no group of the flow keeps it
+  out, whoever opened the group.
 - A call from inside a run asks and holds like any other. Only the places of the runs that it comes from are free to it.
   What its group records while the run lasts belongs to the running entry.
 - A single record joins the group of its flow whoever its entry names, because a step has the author of its group. An
@@ -304,8 +309,9 @@ done. From that moment to the end of the run, or while a capture is open in the 
 - The state of the save is the one at the end of the reading. A record that comes while the document is read can be in
   the file or not, so the save has no point then. The same holds for a capture that was put back meanwhile, because the
   file can hold a half of it. What comes later is an ordinary change after it.
-- A `Clear` leaves the point where it was, for a host that closes a document. While a save or a change is in progress it
-  loses the point, because the file then holds the document before.
+- A `Clear` leaves the point where it was, for a host that closes a document. It loses the point where `MarkSaved`
+  would: from the first entry of a run to its end, while a capture is open and while a save is on its way. An open group
+  is none of these, because its changes are whole.
 - A history is dirty while a save is on its way, and one save at a time is on its way, because two writes can reach the
   file in any order.
 

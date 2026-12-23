@@ -109,8 +109,9 @@ design](UndoHistoryIntegrationDesign.md#5-undoing-a-deletion-in-an-object-graph)
 Entries that leave together are disposed from the far end of their list, the oldest done one first. An entry that
 mirrors a stack of its own then never finds one below it that is about to leave as well. A fault of a disposal or of a
 merge is contained and reaches the `reportFault` that the host gave the tracker, and so does the fault of a handler of
-`Changed`, `StepChanged`, `ActiveHistoryChanged` or `RunCompleted`. What `reportFault` throws itself is dropped, because
-the call would otherwise end between the change of the document and the change of the lists.
+`Changed`, `StepChanged`, `ActiveHistoryChanged` or `RunCompleted`. The message of an exception is code of the host too,
+so the result of a failed run names the type of an exception whose message throws. What `reportFault` throws itself is
+dropped, because the call would otherwise end between the change of the document and the change of the lists.
 
 An entry is reusable: the same object undoes, redoes and undoes again. Tomb Editor builds a twin entry for the
 opposite direction before it runs the undo, which costs an allocation and splits one change over two types.
@@ -156,8 +157,8 @@ step:
   canceled still leaves the step that undoes what it changed.
 - **A group with no entry adds nothing**, and a group with one entry is that entry under the name of the
   group.
-- **A closed group collects nothing.** A recorder that arrives after the group was disposed records an entry
-  of its own.
+- **A closed group collects nothing.** A recorder that arrives after the group was disposed records into the outer group
+  that it had joined, as long as that one is open, and otherwise an entry of its own.
 - **Children undo in reverse order and redo in recorded order**, so that a child that needs what an earlier
   child made finds it.
 - **A group that touches several histories is a spanning step** (section 2.6), and a group in one history is
@@ -376,7 +377,7 @@ never throws for it.
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited; after a barrier, the message names it. | Unchanged. |
 | `Refused` | A check said `Blocked` or `Obsolete`, an entry threw `UndoRefusedException` before it changed anything, a step or a change in progress is in the way, one author asked for the joint step of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an `Obsolete` one, which is dropped from every history that holds it. A call from inside a run changes nothing. |
-| `Failed` | An entry or a check threw an exception other than `UndoRefusedException` or a cancellation, or a child of a group refused or was canceled after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
+| `Failed` | An entry or a check threw an exception other than `UndoRefusedException` or the cancellation that the token asked for, or a child of a group refused or was canceled after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
 | `Incomplete` | Only a revert of a group answers it: a barrier or a clear dropped entries of the group, a history of it keeps no steps, a capture in it could not be recorded, or its own flow recorded a barrier, and the revert ran the rest. | The document keeps what no entry takes back. |
 
@@ -404,7 +405,9 @@ never throws for it.
   again when the first child starts, on the dispatcher of that child and with nothing in between.
 - **An entry can fail and change nothing.** It throws `UndoRefusedException` when it refused before it changed
   anything, or `OperationCanceledException` when its token was canceled before the first change. The history
-  maps them to `Refused` and `Canceled`, with no barrier.
+  maps them to `Refused` and `Canceled`, with no barrier. A cancellation that the caller did not ask for, such as a time
+  limit of the entry, is a failure, as it is for a command and for a view: the history cannot tell whether the entry
+  had changed something, and an entry that knows refuses.
 - **A run that changed state is never canceled halfway.** After a child of a group completes, the later
   children receive a token that is never canceled, because a group half applied is worse than one applied. The
   caller's token reaches the checks and the first child only.
@@ -429,8 +432,9 @@ never throws for it.
   The runner's message reads the same field, so "Nothing to undo after" never names a barrier that the list has
   moved past.
 - **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
-  level that the history belongs to. It leaves the saved point where it was, unless a change or a save is in
-  progress. An open capture leaves no step then. `UndoTracker.Clear()` does it for every history.
+  level that the history belongs to. It leaves the saved point where it was, unless the document is halfway in a change
+  or a save is on its way (section 2.7). An open capture leaves no step then. `UndoTracker.Clear()` does it for every
+  history.
 - **A dropped step takes the older steps along that it lies over**, by [rule
   4](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes). Only an obsolete step and `ClearOwnEntries` leave
   them, and those entries check themselves.
@@ -451,8 +455,8 @@ budget. The budget counts the done and the undone steps, because both hold memor
 stays even when it alone is larger. The entries of a dropped step are disposed, and a spanning step leaves every
 history (section 2.6).
 
-No limit takes a newest step along. While the oldest step lies over the newest one, which a long group can bring about,
-the history holds more than its options say ([section 5 of the undo for several
+No limit takes the step that an undo would run next or the one that changed last. A long group can tie the oldest step to
+one of these, and the history then holds more than its options say ([section 5 of the undo for several
 authors](UndoAuthorsDesign.md#5-what-the-rules-mean-for-the-rest-of-the-package)).
 
 A host that shows a drop-down of steps reads `UndoSteps` and `RedoSteps`, in the order in which repeated calls take

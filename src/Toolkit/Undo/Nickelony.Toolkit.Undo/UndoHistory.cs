@@ -216,10 +216,10 @@ public sealed class UndoHistory
 	/// <exception cref="ArgumentException"><paramref name="group"/> belongs to another tracker.</exception>
 	/// <remarks>
 	/// A recorder that the ambient group does not reach, such as a timer that started before the group opened,
-	/// passes the group it took from the code that started the work. A closed group collects nothing, so the entry
-	/// is then recorded on its own. A call made while an undo or a redo runs in the same async
-	/// flow records nothing, because what the playback of an entry does belongs to that entry. No record is ever refused,
-	/// because the change was made.
+	/// passes the group it took from the code that started the work. A closed group collects nothing, so the entry then goes
+	/// to the group that the closed one had joined, or is recorded on its own when that one is closed too. A call made while
+	/// an undo or a redo runs in the same async flow records nothing, because what the playback of an entry does belongs to
+	/// that entry. No record is ever refused, because the change was made.
 	/// </remarks>
 	public void Record(IUndoEntry entry, UndoGroup? group = null)
 	{
@@ -261,8 +261,9 @@ public sealed class UndoHistory
 	/// <para>
 	/// A nested call joins the open group, or opens one of its own, as a nested <see cref="UndoTracker.BeginGroup"/>
 	/// does. It holds its places until its own group is disposed, whatever becomes of the outer one, so an action takes
-	/// places in several histories with a call for each. The places of the outer group are free to it when it joins,
-	/// and those of another nested group are not.
+	/// places in several histories with a call for each. The places that the flow holds with groups of the same author are
+	/// free to it. Those of a group of another author around it are not, and neither are those of a nested group in another
+	/// flow.
 	/// </para>
 	/// <para>
 	/// An <c>async</c> method that opens the group and returns it leaves its caller outside, so the caller enters it with
@@ -453,9 +454,9 @@ public sealed class UndoHistory
 	/// </summary>
 	/// <remarks>
 	/// The saved point stays where it was, so a host that shows another document marks it with <see cref="MarkSaved"/>
-	/// or <see cref="MarkUnsaved"/>. The point is lost when a change or a save is in progress, because the file can
-	/// then hold a part of the document before. A capture that is open leaves no step, because its old state belongs to
-	/// that document.
+	/// or <see cref="MarkUnsaved"/>. The point is lost where <see cref="MarkSaved"/> would lose it: while an entry of an
+	/// undo or a redo works on the history, while a capture is open there and while a save is on its way. A capture that is
+	/// open leaves no step, because its old state belongs to the document before.
 	/// </remarks>
 	public void Clear() => Tracker.Change(changes => Timeline.Clear(List, changes));
 
@@ -511,9 +512,9 @@ public sealed class UndoHistory
 	/// </exception>
 	/// <remarks>
 	/// The save holds everything in the history until <see cref="UndoSaveHandle.EndReading"/>, as a group of
-	/// <see cref="TryBeginGroup"/> over <see cref="UndoPlaces.Everything"/> does, so the host reads no half of a change. A
-	/// group that is open in the flow of the caller does not keep it out. A caller that was kept out asks again after
-	/// <see cref="Changed"/>.
+	/// <see cref="TryBeginGroup"/> over <see cref="UndoPlaces.Everything"/> does, so the host reads no half of a change. The
+	/// groups that are open in the flow of the caller do not keep it out, whoever opened them. A caller that was kept out
+	/// asks again after <see cref="Changed"/>.
 	/// </remarks>
 	public bool TryBeginSave(
 		string description,
@@ -548,7 +549,8 @@ public sealed class UndoHistory
 	/// </param>
 	/// <param name="group">
 	/// The group that the change is recorded into, as for <see cref="Record"/>, or <see langword="null"/> for the group
-	/// that the calling flow has open. A closed group holds nothing, so the call then looks at the steps of the history.
+	/// that the calling flow has open. The call looks at the steps of the history when no group would receive the change, as
+	/// for a closed group.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the entry now covers the change; <see langword="false"/> when the history left

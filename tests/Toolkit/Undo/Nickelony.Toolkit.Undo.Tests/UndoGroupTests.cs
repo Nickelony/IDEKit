@@ -143,6 +143,37 @@ public sealed class UndoGroupTests
 	}
 
 	[TestMethod]
+	public void Record_IntoAClosedNestedGroup_JoinsTheOuterOneWhileItIsOpen()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		RecordingUndoEntry late = new("late");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			UndoGroup nested = tracker.BeginGroup("Nested");
+			nested.Dispose();
+
+			// A recorder that the ambient group does not reach names the one that it was given.
+			using (ExecutionContext.SuppressFlow())
+			{
+				Task.Run(() =>
+					{
+						history.Record(new RecordingUndoEntry("first"), nested);
+						tracker.RecordSpanning(late, [history], nested);
+
+						Assert.IsTrue(history.TryAmendNewest(late, nested), "The entry is the last one of the outer group.");
+					})
+					.Wait();
+			}
+
+			Assert.IsEmpty(history.UndoSteps);
+		}
+
+		Assert.AreSequenceEqual(["Step"], [.. history.UndoSteps.Select(step => step.Description)]);
+	}
+
+	[TestMethod]
 	public async Task Group_Disposed_CommitsWhateverHappenedInside()
 	{
 		UndoTracker tracker = new();
