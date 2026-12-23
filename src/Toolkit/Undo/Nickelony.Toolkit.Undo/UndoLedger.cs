@@ -81,6 +81,10 @@ internal sealed class UndoLedger(UndoActivity activity)
 		if (own is null)
 			changes.RequestedBy = null;
 
+		// The use says why the step leaves, and what ended it meanwhile still says where its histories end.
+		if (own is not null && meanwhile is not null)
+			own = own with { BarrierDescriptions = meanwhile.Then(own).BarrierDescriptions };
+
 		if ((own ?? meanwhile) is { } loss)
 			Leave([node], loss, changes);
 

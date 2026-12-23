@@ -295,8 +295,9 @@ them can be undone alone.
   its places. A `Clear` covers every capture of the history, because the document can be another one from then on.
 - A covered capture ends the history at its places, and so does one whose state cannot be read at its end,
   because the document can hold a change that no step knows. The steps that leave there report `Barrier`, and
-  the history names what ended over the capture, or else the capture. It ends what a barrier at its places
-  ends, so a redo of its author at another place stays. One whose host changed nothing ends without a loss.
+  the history names what ended over the capture last, or else the capture. A run ends there when its entry
+  does. It ends what a barrier at its places ends, so a redo of its author at another place stays. One whose
+  host changed nothing ends without a loss.
 - A capture reads its old state while others go on. What came to its places meanwhile, a capture that was put back
   included, can be half in that state, so the capture is covered then.
 - A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no

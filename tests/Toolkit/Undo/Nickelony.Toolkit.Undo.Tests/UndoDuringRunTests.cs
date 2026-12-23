@@ -343,6 +343,23 @@ public sealed class UndoDuringRunTests
 	}
 
 	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task AStepThatWroteOverARecord_IsNamedByEachOfItsHistories_AlsoWhenItHasNoRedo(bool hasRedo)
+	{
+		using (_host.Tracker.BeginGroup("two", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "first", hasRedo: hasRedo);
+			_ = _host.Write("ada", "r1/b", "second", history: _host.Tree, onUndo: () => _host.InOwnFlow(() => _host.Write("grace", "r1/a", "typed")));
+		}
+
+		Assert.AreEqual(UndoOutcome.Applied, (await Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		Assert.AreEqual("the undo of \"two\"", Level.BarrierDescription);
+		Assert.AreEqual("the undo of \"two\"", _host.Tree.BarrierDescription);
+	}
+
+	[TestMethod]
 	public async Task AChangeOfAnOpenGroupBetweenTwoEntriesOfAStep_LeavesTheGroup()
 	{
 		GatedUndoEntry second = new("second") { Places = UndoPlaces.Of("r1/b") };
