@@ -151,6 +151,40 @@ public sealed class UndoFailureTests
 		Assert.AreSequenceEqual(["move", "older"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
+	// An entry that gives up on its own can have changed something, and only a refusal says that it did not.
+	[TestMethod]
+	[DataRow("undo")]
+	[DataRow("check")]
+	[DataRow("redo")]
+	public async Task ACancellationThatTheCallerDidNotAskFor_IsAFailure(string call)
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		OperationCanceledException timeout = new("The share did not answer.");
+
+		history.Record(new RecordingUndoEntry("older"));
+
+		history.Record(
+			new RecordingUndoEntry("move")
+			{
+				UndoFailure = call == "undo" ? timeout : null,
+				CheckFailure = call == "check" ? timeout : null,
+				RedoFailure = call == "redo" ? timeout : null,
+			}
+		);
+
+		if (call == "redo")
+			Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome);
+
+		using CancellationTokenSource source = new();
+		UndoResult result = await (call == "redo" ? history.RedoAsync(source.Token) : history.UndoAsync(source.Token));
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.AreEqual("The share did not answer.", result.Message);
+		Assert.AreSame(timeout, result.Exception);
+		Assert.IsNotNull(history.BarrierDescription);
+		Assert.IsEmpty(history.UndoSteps);
+	}
+
 	[TestMethod]
 	public async Task UndoAsync_WithATokenCanceledBeforeTheCall_ReportsCanceledAndTouchesNothing()
 	{

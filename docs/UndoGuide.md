@@ -66,7 +66,9 @@ a further run.
   changes everything and belongs to the one author that has no name.
 
 An entry that finds its precondition missing before it changed anything throws `UndoRefusedException`. The run
-ends as a refusal and sets no barrier.
+ends as a refusal and sets no barrier. An entry that gives up at a time limit of its own does the same, because an
+`OperationCanceledException` counts as a cancellation only when the token of the call was canceled, and as a failure
+otherwise.
 
 ## Groups
 
