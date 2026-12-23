@@ -18,20 +18,20 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// points and the places must agree, and everything can be undone and redone.
 /// </para>
 /// </remarks>
-internal sealed class StressWorld : IDisposable
+internal sealed class StressTestHost : IDisposable
 {
 	private const int PhaseCount = 3;
 	private const int CallCount = 25;
 
 	// Entries call into the last history from inside their run, so no spanning step touches it.
-	private const int InnerHistory = StressDocument.HistoryCount - 1;
+	private const int InnerHistory = FakeStressDocument.HistoryCount - 1;
 
 	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(60);
 
 	private readonly DedicatedThreadDispatcher _dispatcher = new();
 	private readonly DedicatedThreadDispatcher _otherDispatcher = new();
 
-	private readonly ConcurrentBag<StressUndoEntry> _entries = [];
+	private readonly ConcurrentBag<FakeStressUndoEntry> _entries = [];
 	private readonly ConcurrentQueue<Task> _tails = [];
 	private readonly ConcurrentQueue<string> _broken = [];
 
@@ -48,7 +48,7 @@ internal sealed class StressWorld : IDisposable
 	private int _callCount;
 	private int _completedCount;
 
-	public StressWorld(int seed)
+	public StressTestHost(int seed)
 	{
 		_random = seed * 7919;
 
@@ -65,7 +65,7 @@ internal sealed class StressWorld : IDisposable
 
 		Histories =
 		[
-			.. Enumerable.Range(0, StressDocument.HistoryCount).Select(index => Tracker.CreateHistory(
+			.. Enumerable.Range(0, FakeStressDocument.HistoryCount).Select(index => Tracker.CreateHistory(
 				$"history {index}",
 				new UndoHistoryOptions
 				{
@@ -94,7 +94,7 @@ internal sealed class StressWorld : IDisposable
 
 	public UndoHistory[] Histories { get; }
 
-	public StressDocument Document { get; } = new();
+	public FakeStressDocument Document { get; } = new();
 
 	/// <summary>Whether nothing goes wrong on purpose, as in the part of a phase that checks what the workers left.</summary>
 	public bool IsCalm { get; private set; }
@@ -244,7 +244,7 @@ internal sealed class StressWorld : IDisposable
 		_holdsPlaces.Value = true;
 
 		int history = random.Next(Histories.Length);
-		int cell = random.Next(StressDocument.CellCount);
+		int cell = random.Next(FakeStressDocument.CellCount);
 		string name = CreateName("typing");
 
 		if (!Histories[history].TryBeginGroup(name, PlaceOf(cell), out UndoGroup? holder, out _, author))
@@ -273,8 +273,8 @@ internal sealed class StressWorld : IDisposable
 
 		foreach (int history in ChooseHistories(random))
 		{
-			int[] cells = [.. Enumerable.Range(0, StressDocument.CellCount).OrderBy(_ => random.Next()).Take(random.Next(12) == 0 ? StressDocument.CellCount : 1 + random.Next(2))];
-			UndoPlaces places = cells.Length == StressDocument.CellCount ? UndoPlaces.Everything : UndoPlaces.Union([.. cells.Select(PlaceOf)]);
+			int[] cells = [.. Enumerable.Range(0, FakeStressDocument.CellCount).OrderBy(_ => random.Next()).Take(random.Next(12) == 0 ? FakeStressDocument.CellCount : 1 + random.Next(2))];
+			UndoPlaces places = cells.Length == FakeStressDocument.CellCount ? UndoPlaces.Everything : UndoPlaces.Union([.. cells.Select(PlaceOf)]);
 
 			if (!Histories[history].TryBeginGroup(name, places, out UndoGroup? group, out UndoStep? holder, author))
 			{
@@ -296,7 +296,7 @@ internal sealed class StressWorld : IDisposable
 
 		if (held.Count > 1 && random.Next(3) == 0)
 		{
-			StressWrite[] writes = [.. held.Select(part => Document.Write(part.History, part.Cells[0]))];
+			FakeStressWrite[] writes = [.. held.Select(part => Document.Write(part.History, part.Cells[0]))];
 			Tracker.RecordSpanning(CreateEntry(name, author, writes), [.. held.Select(part => Histories[part.History])], outer);
 		}
 
@@ -317,18 +317,18 @@ internal sealed class StressWorld : IDisposable
 
 	private async Task RecordCellsAsync(Random random, string? author, string name, int history, int[] cells, UndoGroup? group)
 	{
-		StressUndoEntry? last = null;
+		FakeStressUndoEntry? last = null;
 
 		foreach (int cell in cells)
 		{
 			for (int count = random.Next(3); count >= 0; count--)
 			{
-				StressWrite write = Document.Write(history, cell);
+				FakeStressWrite write = Document.Write(history, cell);
 
 				if (random.Next(3) == 0 && last is { } amended && amended.TryExtend(write, () => Histories[history].TryAmendNewest(amended, group)))
 					continue;
 
-				StressUndoEntry entry = CreateEntry(name, author, [write]);
+				FakeStressUndoEntry entry = CreateEntry(name, author, [write]);
 
 				if (group is null)
 					Histories[history].Record(entry);
@@ -343,7 +343,7 @@ internal sealed class StressWorld : IDisposable
 	private async Task CaptureAsync(Random random, string? author)
 	{
 		int history = random.Next(Histories.Length);
-		int cell = random.Next(StressDocument.CellCount);
+		int cell = random.Next(FakeStressDocument.CellCount);
 
 		UndoCaptureRequest<int> request = new()
 		{
@@ -450,7 +450,7 @@ internal sealed class StressWorld : IDisposable
 		_holdsPlaces.Value = true;
 
 		int history = random.Next(Histories.Length);
-		int cell = random.Next(StressDocument.CellCount);
+		int cell = random.Next(FakeStressDocument.CellCount);
 		UndoPlaces places = random.Next(4) == 0 ? UndoPlaces.Everything : PlaceOf(cell);
 
 		if (!Histories[history].TryBeginGroup("barrier", places, out UndoGroup? holder, out _))
@@ -498,7 +498,7 @@ internal sealed class StressWorld : IDisposable
 			CheckEvents(_stepsOfEvents[index], history);
 		}
 
-		foreach (StressUndoEntry entry in _entries)
+		foreach (FakeStressUndoEntry entry in _entries)
 			Expect(entry.IsDisposed != listed.Contains(entry), $"{entry.Description} is {(entry.IsDisposed ? "disposed on a list" : "neither on a list nor disposed")}.");
 	}
 
@@ -591,11 +591,11 @@ internal sealed class StressWorld : IDisposable
 		return await callAsync();
 	}
 
-	private StressUndoEntry CreateEntry(string name, string? author, IReadOnlyList<StressWrite> writes)
+	private FakeStressUndoEntry CreateEntry(string name, string? author, IReadOnlyList<FakeStressWrite> writes)
 	{
 		UndoPlaces places = UndoPlaces.Union([.. writes.Select(write => PlaceOf(write.Cell))]);
 
-		StressUndoEntry entry = new(this, CreateName(name), author, places, writes)
+		FakeStressUndoEntry entry = new(this, CreateName(name), author, places, writes)
 		{
 			CanRedo = !Happens(one: 40),
 			Dispatcher = Happens(one: 5) ? _otherDispatcher : null,
@@ -607,7 +607,7 @@ internal sealed class StressWorld : IDisposable
 
 	private static int[] ChooseHistories(Random random)
 	{
-		int first = random.Next(StressDocument.HistoryCount);
+		int first = random.Next(FakeStressDocument.HistoryCount);
 		int second = random.Next(InnerHistory);
 
 		return first == InnerHistory || first == second || random.Next(3) > 0 ? [first] : [first, second];

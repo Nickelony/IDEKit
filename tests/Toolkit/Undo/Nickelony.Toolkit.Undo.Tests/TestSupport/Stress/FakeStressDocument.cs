@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// tells whether it went back to a state before another one. A cell takes one writer at a time: a second one means that the
 /// history let two changes of one place run at once.
 /// </remarks>
-internal sealed class StressDocument
+internal sealed class FakeStressDocument
 {
 	public const int HistoryCount = 4;
 	public const int CellCount = 5;
@@ -26,7 +26,7 @@ internal sealed class StressDocument
 
 	/// <summary>Writes a value that no cell held before.</summary>
 	/// <returns>The value before and the new one.</returns>
-	public StressWrite Write(int history, int cell)
+	public FakeStressWrite Write(int history, int cell)
 	{
 		int before = _values[history][cell];
 		int after = Interlocked.Increment(ref _lastValue);
@@ -34,7 +34,7 @@ internal sealed class StressDocument
 		_replaced[after] = before;
 		Set(history, cell, after);
 
-		return new StressWrite(history, cell, before, after);
+		return new FakeStressWrite(history, cell, before, after);
 	}
 
 	/// <summary>Restores a value, as an undo and a redo do.</summary>
@@ -68,7 +68,7 @@ internal sealed class StressDocument
 }
 
 /// <summary>One write of a cell, with the values that an entry needs to take it back and to do it again.</summary>
-internal readonly record struct StressWrite(int History, int Cell, int Before, int After);
+internal readonly record struct FakeStressWrite(int History, int Cell, int Before, int After);
 
 /// <summary>Tells what went wrong in a stress run, from the place at which it shows.</summary>
 internal sealed class StressFaultException(string message) : Exception(message);

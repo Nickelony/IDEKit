@@ -347,6 +347,30 @@ public sealed class UndoConcurrencyTests
 		Assert.AreEqual("typing", opened.NextUndo?.Description, "The document that was opened again has a history of its own.");
 	}
 
+	// A document that takes the name of another one removes the history of that one first.
+	[TestMethod]
+	public async Task Rekey_OntoAKeyThatWasFreedDuringAnUndo_MovesTheHistory()
+	{
+		UndoTracker tracker = new();
+		UndoHistory overwritten = tracker.CreateHistory("new.lua");
+		UndoHistory renamed = tracker.CreateHistory("old.lua");
+		GatedUndoEntry gated = new("gated");
+
+		overwritten.Record(gated);
+
+		Task<UndoResult> run = overwritten.UndoAsync().AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout);
+
+		tracker.RemoveHistory("new.lua");
+		tracker.Rekey("old.lua", "new.lua");
+
+		gated.ReleaseUndo();
+		_ = await run.WaitAsync(s_timeout);
+
+		Assert.IsTrue(tracker.TryGetHistory("new.lua", out UndoHistory? found));
+		Assert.AreSame(renamed, found);
+	}
+
 	private static void RecordSpanningRename(UndoTracker tracker, UndoHistory a, UndoHistory b, List<string> log, string name)
 	{
 		using (tracker.BeginGroup(name))

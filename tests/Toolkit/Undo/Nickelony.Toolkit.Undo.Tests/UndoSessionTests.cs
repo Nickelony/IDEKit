@@ -37,18 +37,18 @@ public sealed class UndoSessionTests
 		PlayAsync(Read(CountVariable, DefaultCount), ScriptedSessionGenerator.CreateForOneAuthor);
 
 	[TestMethod]
-	public Task EveryShortSession_OfTwoAuthors() => PlayAllAsync(ShortSessionSet.Authors);
+	public Task EveryShortSession_OfTwoAuthors() => PlayAllAsync(ScriptedSessionSet.Authors);
 
 	[TestMethod]
-	public Task EveryShortSession_WithChangesInProgress() => PlayAllAsync(ShortSessionSet.ChangesInProgress);
+	public Task EveryShortSession_WithChangesInProgress() => PlayAllAsync(ScriptedSessionSet.ChangesInProgress);
 
 	[TestMethod]
-	public Task EveryShortSession_OfTwoHistories() => PlayAllAsync(ShortSessionSet.TwoHistories);
+	public Task EveryShortSession_OfTwoHistories() => PlayAllAsync(ScriptedSessionSet.TwoHistories);
 
 	[TestMethod]
-	public Task EveryShortSession_WithCallsDuringARun() => PlayAllAsync(ShortSessionSet.DuringARun, shorterBy: 2);
+	public Task EveryShortSession_WithCallsDuringARun() => PlayAllAsync(ScriptedSessionSet.DuringARun, shorterBy: 2);
 
-	private Task PlayAllAsync(ShortSessionSet set, int shorterBy = 0)
+	private Task PlayAllAsync(ScriptedSessionSet set, int shorterBy = 0)
 	{
 		int length = Read(LengthVariable, DefaultLength) - shorterBy;
 		return PlayAsync(set.CountOf(length), index => set.Create(index, length));

@@ -196,7 +196,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <returns>The joined step, which is on no list yet, or the step itself when it joins none.</returns>
 	private static UndoNode Join(UndoNode node, UndoChangeSet changes)
 	{
-		HashSet<UndoNode> circle = UndoCircle.Find(node);
+		HashSet<UndoNode> circle = UndoCircleDetector.Find(node);
 
 		if (circle.Count == 0)
 			return node;

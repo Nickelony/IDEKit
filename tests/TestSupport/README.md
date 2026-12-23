@@ -267,6 +267,13 @@ plain model. The default run plays 10,000 sessions of each kind in a few seconds
 play another number, such as 300,000 after a change of the rules. A failure prints the shortest session that still
 breaks, with its seed.
 
+Four tests of the same class play every session of four calls over a small set of calls. Set
+`NICKELONY_UNDO_SESSION_LENGTH` to 5 after a change of the rules, which takes minutes and not seconds.
+
+`UndoStressTests` lets many threads work on the same histories, which finds what depends on the order of the threads. The
+default run takes a few seconds. Set `NICKELONY_UNDO_STRESS_MINUTES` to let it run for that many minutes after a change of
+a lock or of a run.
+
 ## Where a test helper lives
 
 A helper lives in the nearest `TestSupport/` folder that every project compiling it shares:

@@ -4,7 +4,7 @@ using System.Globalization;
 namespace Nickelony.Toolkit.Undo.Tests;
 
 /// <summary>
-/// Lets many threads work on a few histories at once, as <see cref="StressWorld"/> describes, for what the sessions of
+/// Lets many threads work on a few histories at once, as <see cref="StressTestHost"/> describes, for what the sessions of
 /// <see cref="UndoSessionTests"/> cannot reach, whose calls come one after the other.
 /// </summary>
 /// <remarks>
@@ -31,7 +31,7 @@ public sealed class UndoStressTests
 		{
 			seed++;
 
-			using StressWorld world = new(seed);
+			using StressTestHost world = new(seed);
 			IReadOnlyCollection<string> broken = await world.PlayAsync();
 
 			Assert.IsEmpty(broken, $"Seed {seed}: {string.Join(Environment.NewLine, broken.Distinct().Take(5))}");

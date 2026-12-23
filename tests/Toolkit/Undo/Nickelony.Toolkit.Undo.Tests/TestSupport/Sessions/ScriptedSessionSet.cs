@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// </summary>
 /// <param name="Start">The calls that come first in each session.</param>
 /// <param name="Calls">The calls of which each step takes one.</param>
-internal sealed record ShortSessionSet(IReadOnlyList<ScriptedCall> Start, IReadOnlyList<ScriptedCall> Calls)
+internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IReadOnlyList<ScriptedCall> Calls)
 {
 	private static readonly UndoPlaces s_wall = UndoPlaces.Of("r1/a");
 	private static readonly UndoPlaces s_floor = UndoPlaces.Of("r1/b");
@@ -17,7 +17,7 @@ internal sealed record ShortSessionSet(IReadOnlyList<ScriptedCall> Start, IReadO
 	private static readonly ScriptedCall s_save = new(ScriptedCallKind.Save);
 
 	/// <summary>Two authors on two places, with merges, a barrier and a discard.</summary>
-	public static ShortSessionSet Authors { get; } = new(
+	public static ScriptedSessionSet Authors { get; } = new(
 		[],
 		[
 			Record("ada", s_wall),
@@ -36,7 +36,7 @@ internal sealed record ShortSessionSet(IReadOnlyList<ScriptedCall> Start, IReadO
 	);
 
 	/// <summary>A group and a capture that are open while others record.</summary>
-	public static ShortSessionSet ChangesInProgress { get; } = new(
+	public static ScriptedSessionSet ChangesInProgress { get; } = new(
 		[],
 		[
 			Record("ada", s_wall),
@@ -55,7 +55,7 @@ internal sealed record ShortSessionSet(IReadOnlyList<ScriptedCall> Start, IReadO
 	);
 
 	/// <summary>Steps of two histories and of each of them.</summary>
-	public static ShortSessionSet TwoHistories { get; } = new(
+	public static ScriptedSessionSet TwoHistories { get; } = new(
 		[],
 		[
 			Record("ada", s_wall),
@@ -74,7 +74,7 @@ internal sealed record ShortSessionSet(IReadOnlyList<ScriptedCall> Start, IReadO
 	);
 
 	/// <summary>What another flow does at each moment of the undo and the redo of a step with two changes.</summary>
-	public static ShortSessionSet DuringARun { get; } = new(
+	public static ScriptedSessionSet DuringARun { get; } = new(
 		[
 			new(ScriptedCallKind.BeginGroup) { Slot = "G" },
 			Record("ada", s_wall) with { Slot = "G" },

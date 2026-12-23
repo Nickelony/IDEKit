@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace Nickelony.Toolkit.Undo.Tests;
 
 /// <summary>
@@ -36,13 +38,14 @@ internal sealed class SessionTestHost
 	private readonly List<Task> _pending = [];
 	private readonly List<UndoChange[]> _reverted = [];
 
-	// The calls that other flows make while the run of the call goes on, and what they wrote after its first entry was called.
-	private readonly List<FakeWrite> _raced = [];
+	// The calls that other flows make while the run of the call goes on.
 	private ScriptedCall? _during;
 	private int _momentsUntilDuring;
 	private bool _isRunning;
-	private bool _isTurning;
 	private bool _isPassing;
+
+	// How far the document was when the first entry of the run of a flow was called.
+	private readonly AsyncLocal<StrongBox<int?>?> _start = new();
 
 	private bool _hasQueuedRuns;
 	private string? _broken;
@@ -97,6 +100,9 @@ internal sealed class SessionTestHost
 	/// <summary>Makes the calls of other flows for which a moment of the run came.</summary>
 	public void Pass(ScriptedMoment moment)
 	{
+		if (moment != ScriptedMoment.Check && _start.Value is { } start)
+			start.Value ??= Document.LastNumber;
+
 		lock (_sync)
 		{
 			// The entries of a run that such a call starts tell nothing about how far the first run is.
@@ -105,7 +111,6 @@ internal sealed class SessionTestHost
 
 			_isPassing = true;
 			_isRunning = true;
-			_isTurning |= moment != ScriptedMoment.Check;
 		}
 
 		while (TakeDuring(moment) is { } call)
@@ -125,24 +130,16 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>
-	/// Accepts that an entry wrote over what another flow changed after the run began. The history cannot refuse the run any
-	/// more then, so it has to drop every step that would build on the lost change.
+	/// Accepts that an entry wrote over what another flow changed after the first entry of the run was called. The history
+	/// cannot refuse the run any more then, so it has to drop every step that would build on the lost change.
 	/// </summary>
 	/// <param name="writes">The writes of the entry that ran.</param>
 	public void AcceptOverwritten(IReadOnlyList<FakeWrite> writes)
 	{
-		FakeCell[] cells;
+		if (_start.Value?.Value is not { } start)
+			return;
 
-		lock (_sync)
-		{
-			cells =
-			[
-				.. _raced
-					.Where(raced => raced.IsDone && raced.Number > writes[0].Number && !writes.Contains(raced))
-					.SelectMany(raced => raced.Cells)
-					.Intersect(writes.SelectMany(write => write.Cells)),
-			];
-		}
+		FakeCell[] cells = [.. Document.CellsChangedSince(start, except: writes).Intersect(writes.SelectMany(write => write.Cells))];
 
 		if (cells.Length > 0)
 			Document.Accept(cells);
@@ -179,9 +176,7 @@ internal sealed class SessionTestHost
 			_during = call;
 			_momentsUntilDuring = call?.Delay ?? 0;
 
-			_raced.Clear();
 			_isRunning = false;
-			_isTurning = false;
 		}
 	}
 
@@ -199,20 +194,6 @@ internal sealed class SessionTestHost
 
 			return call;
 		}
-	}
-
-	/// <summary>Makes a change of the document, and notes it when an entry of a run was called before.</summary>
-	private FakeWrite Write(IReadOnlyList<FakeCell> cells)
-	{
-		FakeWrite write = Document.Write(cells);
-
-		lock (_sync)
-		{
-			if (_isTurning)
-				_raced.Add(write);
-		}
-
-		return write;
 	}
 
 	private Task? TakePending()
@@ -241,6 +222,7 @@ internal sealed class SessionTestHost
 	private async Task<UndoResult?> MakeInFlowAsync(ScriptedCall call)
 	{
 		UndoHistory history = _histories[call.History];
+		_start.Value = new StrongBox<int?>();
 
 		switch (call.Kind)
 		{
@@ -254,7 +236,7 @@ internal sealed class SessionTestHost
 				return null;
 
 			case ScriptedCallKind.Barrier:
-				_ = Write(FakeCellDocument.CellsOf(call.History, call.Places));
+				_ = Document.Write(FakeCellDocument.CellsOf(call.History, call.Places));
 				history.RecordBarrier("a change without a way back", call.Places);
 
 				return null;
@@ -324,7 +306,7 @@ internal sealed class SessionTestHost
 				return null;
 
 			case ScriptedCallKind.CommitCapture when call.Slot is { } slot && _captures.Remove(slot, out var capture):
-				capture.Log.Add(Write(FakeCellDocument.CellsOf(capture.Call.History, capture.Call.Places)));
+				capture.Log.Add(Document.Write(FakeCellDocument.CellsOf(capture.Call.History, capture.Call.Places)));
 				_ = capture.Handle.Commit();
 
 				return null;
@@ -345,7 +327,7 @@ internal sealed class SessionTestHost
 		UndoGroup? group = FindGroup(call.Slot);
 		FakeCell[] cells = CellsOf(call);
 		Dictionary<FakeCell, long> before = Document.Read(cells);
-		ScriptedUndoEntry entry = new(this, call, Write(cells), before);
+		ScriptedUndoEntry entry = new(this, call, Document.Write(cells), before);
 
 		lock (_sync)
 			_entries.Add(entry);
@@ -374,7 +356,7 @@ internal sealed class SessionTestHost
 		// The change comes first and the history then says whether the entry may cover it, as for a view that goes on typing.
 		FakeCell[] cells = FakeCellDocument.CellsOf(call.History, newest.Places);
 		Dictionary<FakeCell, long> before = Document.Read(cells);
-		FakeWrite write = Write(cells);
+		FakeWrite write = Document.Write(cells);
 
 		if (history.TryAmendNewest(newest, group))
 		{
@@ -515,7 +497,7 @@ internal sealed class SessionTestHost
 
 		// A drag changes the document all the time and not only when it ends.
 		if (call.StepIndex % 2 == 0)
-			log.Add(Write(cells));
+			log.Add(Document.Write(cells));
 	}
 
 	/// <summary>

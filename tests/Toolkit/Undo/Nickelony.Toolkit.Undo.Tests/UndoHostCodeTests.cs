@@ -201,6 +201,20 @@ public sealed class UndoHostCodeTests
 		Assert.HasCount(1, _faults);
 	}
 
+	[TestMethod]
+	public void ADispatcherThatCannotBeRead_KeepsNoOtherEntryFromItsDisposal()
+	{
+		UndoHistory history = new UndoTracker(reportFault: _faults.Add).CreateHistory("document");
+		RecordingUndoEntry other = new("other");
+
+		history.Record(new ProbingEntry(_ => { }) { Text = "typing", FailsToDispatch = true });
+		history.Record(other);
+		history.Clear();
+
+		Assert.AreEqual(1, other.DisposeCount);
+		Assert.HasCount(1, _faults);
+	}
+
 	// A reporter that shows a message waits for the UI thread, which can wait for the lock.
 	[TestMethod]
 	public async Task AReporterThatCallsTheUiThread_DoesNotWaitForAThreadThatReadsTheHistory()
@@ -246,13 +260,15 @@ public sealed class UndoHostCodeTests
 
 		public bool FailsToTellRedo { get; init; }
 
+		public bool FailsToDispatch { get; init; }
+
 		public string Description => Tell(Text);
 
 		public string? Author => Tell<string?>("ada");
 
 		public UndoPlaces Places => Tell(UndoPlaces.Of("r1"));
 
-		public IUiDispatcher? Dispatcher => Tell<IUiDispatcher?>(null);
+		public IUiDispatcher? Dispatcher => Tell<IUiDispatcher?>(FailsToDispatch ? throw new InvalidOperationException("The dispatcher is gone.") : null);
 
 		public bool CanRedo => Tell(FailsToTellRedo ? throw new InvalidOperationException("The redo is unknown.") : true);
 

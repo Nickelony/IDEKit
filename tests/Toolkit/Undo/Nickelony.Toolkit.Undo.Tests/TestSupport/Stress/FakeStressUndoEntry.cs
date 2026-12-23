@@ -9,10 +9,10 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// <param name="author">Who made the change.</param>
 /// <param name="places">What it touched.</param>
 /// <param name="writes">What it changed.</param>
-internal sealed class StressUndoEntry(StressWorld world, string description, string? author, UndoPlaces places, IEnumerable<StressWrite> writes)
+internal sealed class FakeStressUndoEntry(StressTestHost world, string description, string? author, UndoPlaces places, IEnumerable<FakeStressWrite> writes)
 	: IUndoEntry, IDisposable
 {
-	private readonly List<StressWrite> _writes = [.. writes];
+	private readonly List<FakeStressWrite> _writes = [.. writes];
 
 	private int _disposeCount;
 	private int _isRunning;
@@ -42,7 +42,7 @@ internal sealed class StressUndoEntry(StressWorld world, string description, str
 
 	public bool TryMerge(IUndoEntry newer)
 	{
-		if (newer is not StressUndoEntry { _writes: [var next] } other || _writes is not [var last] || other.Author != Author)
+		if (newer is not FakeStressUndoEntry { _writes: [var next] } other || _writes is not [var last] || other.Author != Author)
 			return false;
 
 		if ((last.History, last.Cell) != (next.History, next.Cell))
@@ -56,7 +56,7 @@ internal sealed class StressUndoEntry(StressWorld world, string description, str
 	}
 
 	/// <summary>Takes in a write that the history let the entry go on with.</summary>
-	public bool TryExtend(StressWrite write, Func<bool> tryAmend)
+	public bool TryExtend(FakeStressWrite write, Func<bool> tryAmend)
 	{
 		if (_writes is not [var last] || (last.History, last.Cell) != (write.History, write.Cell) || !tryAmend())
 			return false;
@@ -107,11 +107,11 @@ internal sealed class StressUndoEntry(StressWorld world, string description, str
 			await world.CallFromEntryAsync(_writes[0].History);
 
 			// What a playback records belongs to the entry, so it must leave no step.
-			world.Histories[_writes[0].History].Record(new StressUndoEntry(world, "a record of a playback", Author, Places, []));
+			world.Histories[_writes[0].History].Record(new FakeStressUndoEntry(world, "a record of a playback", Author, Places, []));
 
 			bool isFailing = !world.IsCalm && world.Happens(one: 60);
 
-			foreach (StressWrite write in isUndo ? _writes.AsEnumerable().Reverse() : _writes)
+			foreach (FakeStressWrite write in isUndo ? _writes.AsEnumerable().Reverse() : _writes)
 			{
 				(int found, int next) = isUndo ? (write.After, write.Before) : (write.Before, write.After);
 

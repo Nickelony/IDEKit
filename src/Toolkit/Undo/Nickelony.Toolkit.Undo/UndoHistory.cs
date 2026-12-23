@@ -419,7 +419,7 @@ public sealed class UndoHistory
 	/// Nothing merges into a step that the file holds, so the saved state stays one undo away for every author.
 	/// </para>
 	/// <para>
-	/// A file that was written in the middle of a change can hold a half of it. So a call while an entry of an undo or a redo
+	/// A document that is read in the middle of a change can hold a half of it. So a call while an entry of an undo or a redo
 	/// works on the history, or while a capture is open there, loses the saved point, and <see cref="IsDirty"/> stays
 	/// <see langword="true"/> until the next call. A host whose flows work at the same time opens a group over
 	/// <see cref="UndoPlaces.Everything"/> with <see cref="TryBeginGroup"/> before it reads the document, and closes it after

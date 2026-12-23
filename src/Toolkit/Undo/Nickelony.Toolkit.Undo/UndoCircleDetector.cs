@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>Finds the steps that cannot be undone without each other, because they lie over each other in a circle.</summary>
-internal static class UndoCircle
+internal static class UndoCircleDetector
 {
 	/// <summary>Finds the done steps that lie over a step and under it at once, over any number of steps.</summary>
 	/// <remarks>

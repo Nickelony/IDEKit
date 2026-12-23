@@ -127,17 +127,19 @@ A group, a capture and a run take time, and other authors work during it. Each o
   places without a step too, so a caller that waits asks again then.
 - **A record and a barrier are never refused,** because the change has already happened. A barrier drops what an open
   group changed at its places, and a revert of that group then answers `Incomplete`.
-- **A record, a barrier and a save wait for the end of a run on their history,** and each counts from its call. What an
-  open group changes or a capture begins after the call came later, so a save does not claim to hold it and a barrier
-  does not end it.
-- **A capture over which something ended adds no step.** A barrier, or a step that is dropped, can leave a change for
-  good at a place of an open capture. The old state of the capture is older than that change, so an undo to it would
-  take the change back.
+- **Nothing waits for the end of a run.** A record, a barrier and a save count from their call, also while a run changes
+  their history. Section 6 says what that means for the step that runs.
+- **A capture over which something ended adds no step.** A barrier, a step that is dropped or an undo of another flow
+  can change a place of an open capture for good. The old state of the capture is older than that change, so an undo to
+  it would take the change back. The history ends at the places of the capture instead, when the host commits it and
+  when it gives it up, and `UndoCaptureOutcome.NoStep` says so.
 - **A record inside an open capture joins it.** When another author records at a place of the capture, the two are one
   step by rule 5. The undo ends at the state in which the capture began. It has no redo, because the capture
   knows the states at its two ends only and the entry between them knows neither.
 - **A history with a change in progress is dirty** when a child of a group changed it after the save. A capture says
   what it changed only when it ends, so an open one does not count yet.
+- **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry of a run
+  works or a capture is open, so the history then loses the saved point and stays dirty until the next save.
 - **A revert of a group needs nothing of others in its way.** Records in other places do not refuse it, and a refused
   revert keeps the step of the group in the order of its changes, below the later steps of others. A revert ends the
   undone steps that were made over the group, by rule 4.
@@ -147,32 +149,87 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many. The steps
   of others stay unless the dropped step lies over them.
 - **The byte budget counts the whole history, done and undone,** because memory has one owner. It drops the oldest
-  step of all, and it keeps the step with the last change even when that one alone is larger. A step that runs is
-  passed over, because its entries are in use, and the next record brings the budget back.
+  step of all, and it keeps the step with the last change, done or undone, even when that one alone is larger. While a
+  run uses a step, all steps stay, and the end of the run brings the budget back.
 - **The saved point is a set of done changes.** Independent steps can be undone in any order, so a history is at its
   saved point when the same changes are done as when it was saved. The point is lost when a change leaves the list in
   another state than the one that was saved, as an unsaved step does that is dropped as obsolete. A group that was saved
-  while it was open is clean until it goes on, and its later undo makes the history dirty. A capture that was open at
-  the save loses the point when it ends, because the file can hold a half of its change that no step reaches.
+  while it was open is clean until it goes on, and its later undo makes the history dirty.
 - **A spanning step follows the rules in each history it is on.** It runs when nothing lies over it in any of them.
   Its histories hold it as one step, so it leaves all of them together, and rule 4 goes on in each.
 - **An undo in one history only cuts the step.** `UndoHereOnlyAsync` runs the changes of a group in one history, and
   the rest stays a step of the other histories at its place in the order. The host hands the step over, as it does to
-  `Discard`, because the refused step of an author need not be the newest one of the history.
+  `Discard`, because the refused step of an author need not be the newest one of the history. The step is cut when the
+  first entry starts, and the parts are one step again when no entry changed anything and no other flow used the rest
+  meanwhile.
 - **A merge reaches past the steps of others.** A drag records many entries, and another author can record between
   two of them. The entry merges into the newest step of its own author when no later step overlaps the old or the
-  new entry, so the drag stays one step, whose places are those of both. A save seals the newest step of every author.
+  new entry, so the drag stays one step, whose places are those of both. A save, a barrier and a run seal the steps
+  before them, wherever they are, so nothing merges across one.
   A capture never merges into an entry that was recorded while it was open, because the older state is its own, and an
   entry that the host recorded over a set of histories stays a step of its own.
 - **One run at a time for each history.** An undo of one author waits for the undo of another to end, as two
-  calls of one author do, and a record from outside waits for the run.
+  calls of one author do. Two runs never wait for each other: a call from inside a run waits only for a history that was
+  created after every history that the runs around it hold, and any other one that is busy refuses the call.
 - **A barrier can name places.** It ends the steps that overlap it, and without places it ends the history. A failure
   is a barrier at the places of the failed step, in each of its histories.
 - **A file operation names its paths.** The steps of a tree overlap where their paths do, compared as the file system
   of the tree compares them. A permanent delete then ends the steps of what it deleted, and not those of other
   folders. A copy names its source too, because its redo reads it.
 
-## 6. The public surface
+## 6. How the engine keeps the order
+
+Hosts call from any thread, their entries take time, and their code can call the history again. These rules hold at
+every moment, and each answer of the package follows from them. A change of the engine keeps them, or changes this
+section.
+
+**One order in time.**
+
+- Whatever a history is told takes effect in the call, under the one lock of the tracker. No list of waiting calls
+  exists, so nothing arrives late, and whoever asks sees all that was told before.
+- A change gets its number in the same moment in which the lists take it in. What the rules need from the host, such
+  as the places, the author and the size of an entry, is read before the lock, so no code of the host can come between
+  the number and the effect.
+- What takes time is an interval and no point. A capture lasts from the moment in which its state was read to its
+  end, and the *turn* of an entry from its call to its end. When the order inside an interval is not known, the
+  answer is the one that cannot damage the document or claim a save: one step less, or a mark "changed" too much.
+
+**No code of the host under a lock.** The members of an entry, `TryMerge`, the comparer and the text of a key, the
+reporter of faults, the events and the disposals run outside it.
+
+**What is in use stays.** A run and a question to `TryMerge` use the entries of a step outside the lock, so they pin it.
+A pinned step does not leave, join, merge or grow, and no limit drops it. What the rules decide about it meanwhile is
+noted in the pin and done when the use ends.
+
+**A run gets its place in time when its first entry starts,** and not at its call.
+
+- The rules and the token are asked right before that entry, on its own thread and in one step with the start. A step
+  that came to lie over the run while its entries were checked refuses it, and so does a capture that began there.
+- An entry that answers "obsolete" is dropped alone only when the rules still allow the run. When a step came over it
+  meanwhile, the run is refused and names that step, because the answer may be about the new state.
+- A change that is recorded at the places of an entry in its turn counts as made after the turn. No history can tell
+  which of the two came first, so a host whose flows work at the same time takes the places before it changes them.
+- A step can have several entries, and what other flows recorded over a later one while the first ones worked is written
+  over by it. That change leaves for good, and the step with it, so no step is left that would take the change back
+  wrongly.
+- An `UndoHereOnlyAsync` cuts its step at this moment, so a refusal before it leaves the step whole.
+
+**What a loss covers.**
+
+- A capture is covered when something ended over it, when the turn of a run changed its places, or when a capture
+  around it was given up. A covered capture ends the history at its places in whatever way it ends.
+- A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no step to move
+  when it ends, and a merge that was asked there keeps nothing.
+- A step that left holds nothing. `UndoStep`, `StepChanged` and an execution context that a flow kept reach no entry of
+  it.
+
+**The saved point is exact or lost.** A save before the first entry of a run starts holds exactly the steps that are
+done. From that moment to the end of the run, or while a capture is open in the history, it loses the point at once.
+
+In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps on the lists and takes them off, and
+`UndoActivity` knows the open changes, the runs and the pins.
+
+## 7. The public surface
 
 - **`UndoHistory`** keeps `Record`, `UndoAsync`, `RedoAsync`, `CanUndo` and `CanRedo`. `NextUndo`, `NextRedo`,
   `UndoSteps` and `RedoSteps` give `UndoStep` objects, which hold the description, the authors and the places. They
@@ -185,6 +242,9 @@ A group, a capture and a run take time, and other authors work during it. Each o
   name.
 - **An author is optional in every call that takes one,** and `null` is the author that has no name. A blank name is a
   mistake of the caller, so a call throws for it. A record is never refused, so there it counts as none.
+- **A message names a history by `UndoHistory.DisplayName`,** which the host sets, and only when it is another one than
+  the history of the call. The key is often an object that says nothing to a person. The document history uses the name of
+  the file.
 - **`CanUndo` says that a step exists.** Whether something lies in its way can change from one moment to the next,
   so `UndoStep.FindBlockingStep` answers it, and a menu can stay enabled and explain the refusal.
 - **`StepChanged`** reports each step that was recorded, extended, undone, redone, joined or dropped, who asked for it
@@ -202,7 +262,7 @@ A group, a capture and a run take time, and other authors work during it. Each o
 Two who share a name are one author, and one of them can take back the work of the other, so a host gives each a name of
 their own.
 
-## 7. How it is tested
+## 8. How it is tested
 
 The rules are checked against a replay. A test makes random sessions of several authors who record, undo, redo,
 save, group, capture, revert, merge, fail and overflow the depth, over places that nest, overlap or name everything.
@@ -216,7 +276,16 @@ left. The history must answer as the model does.
 The normal run takes some thousand sessions from fixed seeds. `NICKELONY_UNDO_SESSIONS` sets another number, and a
 session that fails is shortened to the calls that matter before the test prints it.
 
-## 8. Editing one document from several computers
+Four more tests play every session of a few calls: two authors at nested places, changes in progress, two histories, and
+calls that other flows make at each moment of a run. The normal run takes all sessions of four calls, and
+`NICKELONY_UNDO_SESSION_LENGTH` sets another length.
+
+The sessions play in one thread. A stress test runs several threads on several histories, with nested runs, spanning
+steps, saves, barriers and clears. It checks that no call hangs, that every entry is disposed once, that the events and
+the lists agree, and that everything can be undone and redone in the end. `NICKELONY_UNDO_STRESS_MINUTES` lets it run
+for longer than its fixed seeds.
+
+## 9. Editing one document from several computers
 
 This page is the part of shared editing that decides whose change an undo takes back. It leaves out how a change
 reaches another computer, and keeps three doors open for it:
@@ -229,7 +298,7 @@ A program that shares a document adds the rest: one computer that puts the chang
 that can be sent, a way to join and to catch up, and what the others see of each person. An entry cannot be sent,
 because it holds code and objects of its own process. What can be sent is the new state of its places.
 
-## 9. Rejected alternatives
+## 10. Rejected alternatives
 
 - **A history for each author.** Two lists do not say which of two changes of one place came first, and that is
   the one thing an undo must know.
@@ -241,6 +310,8 @@ because it holds code and objects of its own process. What can be sent is the ne
 - **Undoing the steps in the way as well.** It takes back work that the author did not make.
 - **An undo that runs only while the newest step belongs to the author.** It needs no places, and it refuses as soon
   as another author records anything anywhere.
+- **A list of calls that wait for the end of a run.** Two orders then exist, the one of the calls and the one in which
+  the lists hear of them, and a rule that asks only one of them is wrong. A step in use that is pinned needs one order.
 - **A mode for several authors.** Two sets of rules would have to agree, and a host with one author is already the
   simple case of the one set.
 - **Places that are read as well as changed.** Two steps that only refer to the same object would no longer overlap.
