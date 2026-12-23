@@ -56,6 +56,9 @@ internal sealed class UndoTestHost
 	/// <param name="key">The key by which the entry merges.</param>
 	/// <param name="fails">Whether the undo throws after it changed something.</param>
 	/// <param name="hasRedo">Whether the entry can be done again.</param>
+	/// <param name="bytes">What the entry says that it holds.</param>
+	/// <param name="onCheck">Runs whenever the entry is asked whether it can run.</param>
+	/// <param name="onUndo">Runs at the start of the undo of the entry.</param>
 	public IUndoEntry Write(
 		string? author,
 		string? place,
@@ -64,11 +67,21 @@ internal sealed class UndoTestHost
 		UndoHistory? history = null,
 		string? key = null,
 		bool fails = false,
-		bool hasRedo = true
+		bool hasRedo = true,
+		long bytes = 0,
+		Action? onCheck = null,
+		Action? onUndo = null
 	)
 	{
 		UndoPlaces places = place is null ? UndoPlaces.Everything : UndoPlaces.Of(place);
-		BoardEntry entry = new(this, value, author, places, key) { CanRedo = hasRedo, Fails = fails };
+		BoardEntry entry = new(this, value, author, places, key)
+		{
+			CanRedo = hasRedo,
+			Fails = fails,
+			EstimatedBytes = bytes,
+			OnCheck = onCheck,
+			OnUndo = onUndo,
+		};
 
 		(history ?? Level).Record(entry, group);
 		return entry;
@@ -156,8 +169,20 @@ internal sealed class UndoTestHost
 
 		public bool Fails { get; init; }
 
+		public long EstimatedBytes { get; init; }
+
+		public Action? OnCheck { get; init; }
+
+		public Action? OnUndo { get; init; }
+
+		public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => Check();
+
+		public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => Check();
+
 		public ValueTask UndoAsync(CancellationToken cancellationToken)
 		{
+			OnUndo?.Invoke();
+
 			if (Fails)
 			{
 				Restore(_before.ToDictionary(cell => cell.Key, _ => "broken"));
@@ -186,6 +211,12 @@ internal sealed class UndoTestHost
 				_after[cell] = value;
 
 			return true;
+		}
+
+		private ValueTask<UndoReadiness> Check()
+		{
+			OnCheck?.Invoke();
+			return new ValueTask<UndoReadiness>(UndoReadiness.Ready);
 		}
 
 		private void Restore(Dictionary<string, string> values)
