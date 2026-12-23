@@ -158,7 +158,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 					continue;
 				}
 
-				Remove(step, loss.Kind, changes);
+				Remove(step, loss, changes);
 				leaving.Enqueue(step);
 			}
 		}
@@ -183,7 +183,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 		activity.EndAt(list, description);
 	}
 
-	private void Remove(UndoNode node, UndoDropKind kind, UndoChangeSet changes)
+	private void Remove(UndoNode node, UndoLoss loss, UndoChangeSet changes)
 	{
 		if (node.IsListed)
 		{
@@ -191,14 +191,15 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 			foreach (UndoStepList list in node.Lists)
 			{
-				// A step that leaves the oldest end without running ends the list at a loss that the barrier did not cause.
+				// The list ends at this loss once its oldest step leaves, and no longer at the last barrier. A loss that did not
+				// happen in this history has no text for it.
 				if (list.Done is [{ } oldest, ..] && oldest == node)
-					EndAt(list, description: null);
+					EndAt(list, loss.BarrierDescriptions.GetValueOrDefault(list));
 
 				list.Remove(node);
 			}
 
-			changes.Report(node, UndoStepChangeKind.Dropped, kind);
+			changes.Report(node, UndoStepChangeKind.Dropped, loss.Kind);
 		}
 
 		foreach (UndoChange change in node.Changes)

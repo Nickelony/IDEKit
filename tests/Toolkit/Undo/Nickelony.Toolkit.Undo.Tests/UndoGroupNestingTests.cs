@@ -265,6 +265,32 @@ public sealed class UndoGroupNestingTests
 	}
 
 	[TestMethod]
+	public void ACaptureForANamedGroup_IsFreeToUseThePlacesOfThatGroup_InAFlowOutsideIt()
+	{
+		UndoGroup batch = _host.Open("batch", "ada");
+		_ = _host.Write("ada", "r1/a", "1", batch);
+
+		using UndoGroup nested = _host.InOwnFlow(() =>
+		{
+			using IDisposable entered = batch.Enter();
+			return _host.Tracker.BeginGroup("nested", "ada");
+		});
+
+		Assert.IsFalse(Level.TryBeginCapture(_host.CreateRequest("drag", "ada", "r1/a"), out _, out UndoStep? holder));
+		Assert.AreEqual("batch", holder.Description);
+
+		foreach (UndoGroup named in (UndoGroup[])[batch, nested])
+		{
+			UndoCaptureRequest<string[]> request = _host.CreateRequest("drag", "ada", "r1/a") with { Group = named };
+
+			Assert.IsTrue(Level.TryBeginCapture(request, out UndoCaptureHandle<string[]>? capture, out _), named.Description);
+			capture.EndUnchanged();
+		}
+
+		batch.Dispose();
+	}
+
+	[TestMethod]
 	public void ACaptureForANamedGroup_IsKeptOutByANestedGroupOfAFlowBeside_AndByAGroupOfAnotherAuthor()
 	{
 		using UndoGroup outer = _host.Tracker.BeginGroup("outer", "ada");

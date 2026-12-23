@@ -681,6 +681,40 @@ public sealed class UndoFailureTests
 		Assert.AreEqual("first", host.Tree.BarrierDescription);
 	}
 
+	// The older step lies under the failed one in a single history, and is the oldest of the other one as well.
+	[TestMethod]
+	[DataRow(false, false)]
+	[DataRow(false, true)]
+	[DataRow(true, false)]
+	[DataRow(true, true)]
+	public async Task BarrierDescription_AfterAFailedRunThatTookAnOlderSharedStepAlong_NamesTheRunInBothHistories(bool isRevert, bool isBetweenInTree)
+	{
+		UndoTestHost host = new();
+		UndoHistory[] both = [host.Level, host.Tree];
+
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("older") { Places = UndoPlaces.Of("r1") }, both);
+		(isBetweenInTree ? host.Tree : host.Level).Record(new RecordingUndoEntry("between") { Places = UndoPlaces.Of("r1", "r2") });
+
+		UndoGroup move = host.Open("move", "ada");
+		RecordingUndoEntry failing = new("move") { Places = UndoPlaces.Of("r2"), UndoFailure = new IOException("The disk is full.") };
+		host.Tracker.RecordSpanning(failing, both, move);
+
+		if (isRevert)
+			_ = await move.RevertAsync();
+
+		move.Dispose();
+
+		if (!isRevert)
+			_ = await host.Level.UndoAsync();
+
+		Assert.IsEmpty(host.Level.UndoSteps);
+		Assert.IsEmpty(host.Tree.UndoSteps);
+
+		string expected = isRevert ? "the failed revert of \"move\"" : "the failed undo of \"move\"";
+		Assert.AreEqual(expected, host.Level.BarrierDescription);
+		Assert.AreEqual(expected, host.Tree.BarrierDescription);
+	}
+
 	// The list ends at the older step, which no barrier took.
 	[TestMethod]
 	public async Task BarrierDescription_OfABarrierBeforeAnOlderStepLeft_DoesNotComeBackWithTheEndOfARun()
