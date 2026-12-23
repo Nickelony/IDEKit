@@ -164,8 +164,8 @@ if (!TryRaiseEveryFloor())
   - A barrier that the flow of the group recorded itself, such as one for a permanent delete.
 
   The revert then takes back the entries that remain and answers `Incomplete`, never `Applied` or
-  `NothingToApply`, and the message says what became of the rest: the document still holds it, or a run wrote
-  over it. One that is refused or fails answers `Refused` or `Failed`.
+  `NothingToApply`, and the message says what became of the rest: a run wrote over all of it, or the document
+  still holds some of it. One that is refused or fails answers `Refused` or `Failed`.
 - **A capture belongs to the group once it ended.** One that is still open makes a step of its own later, so end it
   before the revert.
 - **Only the outermost group reverts.** One that joined another (`UndoGroup.IsNested`) throws, because an
