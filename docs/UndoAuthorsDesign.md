@@ -69,7 +69,8 @@ their places overlap. Six rules run the list:
 2. **A redo needs the state it was made for.** An undone step can be redone when it lies over no other undone step
    and no done step lies over it.
 3. **A record ends the redo that it contradicts.** The undone steps of the same author leave the list, and so do
-   the undone steps of others that the new step overlaps, in the histories it is on.
+   the undone steps of others that the new step overlaps, in the histories it is on. When an entry of a step takes in a
+   later change, only the places of that entry count.
 4. **A step that leaves takes its dependents along.** When a done step leaves the list, it stays done for good, so
    the steps that it lies over can never run again and leave with it, and so does what an open group changed below it.
    The undone steps that were made over it stay, because the document still holds what they were made on. When an
