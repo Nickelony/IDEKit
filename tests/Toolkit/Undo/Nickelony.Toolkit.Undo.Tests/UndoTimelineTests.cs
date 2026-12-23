@@ -56,9 +56,9 @@ public sealed class UndoTimelineTests
 		Record("room", "linus", "r1");
 		Record("other room", "linus", "r2");
 
-		Assert.IsNull(_timeline.FindBlockingStep(_list.Done[3], UndoCaller.Outsider));
-		Assert.AreEqual("room", _timeline.FindBlockingStep(_list.Done[1], UndoCaller.Outsider)?.Description);
-		Assert.IsNull(_timeline.FindBlockingStep(_list.Done[2], UndoCaller.Outsider));
+		Assert.IsNull(_timeline.FindBlockingStep(_list.Done[3], UndoCallContext.Outsider));
+		Assert.AreEqual("room", _timeline.FindBlockingStep(_list.Done[1], UndoCallContext.Outsider)?.Description);
+		Assert.IsNull(_timeline.FindBlockingStep(_list.Done[2], UndoCallContext.Outsider));
 	}
 
 	// A record ends every undone step that it overlaps, so only a list that another rule left like this holds one under a done step.
@@ -72,7 +72,7 @@ public sealed class UndoTimelineTests
 		over.First = over.Last = 100;
 		_list.Add(new UndoNode(over));
 
-		Assert.AreEqual("over", _timeline.FindBlockingStep(_list.Undone[0], UndoCaller.Outsider)?.Description);
+		Assert.AreEqual("over", _timeline.FindBlockingStep(_list.Undone[0], UndoCallContext.Outsider)?.Description);
 	}
 
 	[TestMethod]
@@ -84,8 +84,8 @@ public sealed class UndoTimelineTests
 		Undo("ada");
 
 		Assert.AreEqual("over | under", Show(_list.Undone));
-		Assert.AreEqual("under", _timeline.FindBlockingStep(_list.Undone[0], UndoCaller.Outsider)?.Description);
-		Assert.IsNull(_timeline.FindBlockingStep(_list.Undone[1], UndoCaller.Outsider));
+		Assert.AreEqual("under", _timeline.FindBlockingStep(_list.Undone[0], UndoCallContext.Outsider)?.Description);
+		Assert.IsNull(_timeline.FindBlockingStep(_list.Undone[1], UndoCallContext.Outsider));
 	}
 
 	[TestMethod]

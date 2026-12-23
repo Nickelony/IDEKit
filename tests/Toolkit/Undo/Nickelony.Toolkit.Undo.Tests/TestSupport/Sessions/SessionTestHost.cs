@@ -38,7 +38,7 @@ internal sealed class SessionTestHost
 
 	// What the file holds of each history, or null while nobody can say.
 	private readonly Dictionary<FakeCell, long>?[] _saved;
-	private readonly (UndoSave Save, Dictionary<FakeCell, long> Content, bool IsRead)?[] _saves = new (UndoSave, Dictionary<FakeCell, long>, bool)?[HistoryCount];
+	private readonly (UndoSaveHandle Save, Dictionary<FakeCell, long> Content, bool IsRead)?[] _saves = new (UndoSaveHandle, Dictionary<FakeCell, long>, bool)?[HistoryCount];
 
 	private readonly bool[] _isOutsideUnsaved = new bool[HistoryCount];
 	private readonly Dictionary<UndoStep, bool> _stepsOfEvents = [];
@@ -325,7 +325,7 @@ internal sealed class SessionTestHost
 				Save(history, call.History);
 				return null;
 
-			case ScriptedCallKind.BeginSave when _saves[call.History] is null && history.TryBeginSave("save", out UndoSave? save, out _):
+			case ScriptedCallKind.BeginSave when _saves[call.History] is null && history.TryBeginSave("save", out UndoSaveHandle? save, out _):
 				Hold($"save {call.History}", call with { Places = UndoPlaces.Everything, Group = null }, author: null, asks: true);
 				_saves[call.History] = (save, ReadHistory(call.History), IsRead: false);
 

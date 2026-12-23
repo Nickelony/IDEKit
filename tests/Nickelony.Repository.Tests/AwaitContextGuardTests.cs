@@ -125,6 +125,11 @@ public sealed partial class AwaitContextGuardTests
 		),
 
 		(
+			"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/History/DocumentSavedPointTracker.cs: DocumentSavedPointTracker.MarkAcrossWindowsAsync",
+			"The mark follows the answers of the views in other windows on the dispatcher of the coordinator, where typing cannot land between the look and the mark, and it raises the events of the history there."
+		),
+
+		(
 			"shared/Editor.Documents.Views/ChangeReviewPanel.Common.cs: ChangeReviewPanel.RunAsync",
 			"The panel is a control of the editor bindings, which a shared home compiles, and it shows the result of each action in its own controls after the await."
 		),

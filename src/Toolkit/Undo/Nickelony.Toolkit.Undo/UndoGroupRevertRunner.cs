@@ -18,7 +18,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 {
 	private readonly UndoChangeSet _changes = new();
 
-	private UndoCaller _caller = UndoCaller.Outsider;
+	private UndoCallContext _caller = UndoCallContext.Outsider;
 
 	private UndoTimeline Timeline => tracker.Timeline;
 

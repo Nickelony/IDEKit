@@ -112,15 +112,15 @@ internal sealed class UndoNode
 	internal bool Overlaps(UndoNode other, UndoStepList list) => StepIn(list).Places.Overlaps(other.StepIn(list).Places);
 
 	/// <summary>Takes in what an entry of the step was extended over.</summary>
-	internal void Extend(UndoChange change, UndoPlaces places, long last, UndoEntryFacts facts)
+	internal void Extend(UndoChange change, UndoPlaces places, long last, UndoEntryDescriptor descriptor)
 	{
 		change.Places = places;
 		change.Last = last;
-		(change.Description, change.Bytes) = facts;
+		(change.Description, change.Bytes) = descriptor;
 
 		// A group keeps the name that it was opened with, whatever its last change became.
 		if (!IsGroup)
-			Description = facts.Description;
+			Description = descriptor.Description;
 
 		Last = Math.Max(Last, last);
 		Bytes = Changes.Sum(one => one.Bytes);

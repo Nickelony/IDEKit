@@ -14,7 +14,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 	private readonly UndoRun _run = new(tracker);
 
 	// Read here, because the thread of an entry does not see the groups of the caller.
-	private readonly UndoCaller _caller = tracker.FindCaller();
+	private readonly UndoCallContext _caller = tracker.FindCaller();
 
 	private UndoPlayback? _playback;
 

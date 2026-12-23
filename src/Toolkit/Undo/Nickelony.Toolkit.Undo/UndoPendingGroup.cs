@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="caller">What the waiting flow has open itself.</param>
 /// <remarks>The caller of its members holds the lock of the tracker, except the one that awaits
 /// <see cref="Opened"/>.</remarks>
-internal sealed class UndoPendingGroup(UndoGroup group, UndoStepList list, UndoPlaces places, UndoCaller caller)
+internal sealed class UndoPendingGroup(UndoGroup group, UndoStepList list, UndoPlaces places, UndoCallContext caller)
 {
 	// The one who waits goes on elsewhere, because the grant comes under the lock.
 	private readonly TaskCompletionSource<UndoGroup> _opened = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -18,7 +18,7 @@ internal sealed class UndoPendingGroup(UndoGroup group, UndoStepList list, UndoP
 
 	internal UndoPlaces Places => places;
 
-	internal UndoCaller Caller => caller;
+	internal UndoCallContext Caller => caller;
 
 	internal Task<UndoGroup> Opened => _opened.Task;
 

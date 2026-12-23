@@ -326,7 +326,7 @@ public sealed class UndoHistory
 		ArgumentNullException.ThrowIfNull(places);
 		UndoAuthorKey.ThrowIfBlank(author);
 
-		return Tracker.AwaitGroup(this, description, author, places, cancellationToken);
+		return Tracker.AwaitGroupAsync(this, description, author, places, cancellationToken);
 	}
 
 	/// <summary>Reads the state before a change, so the change can record one entry that swaps the states.</summary>
@@ -491,7 +491,7 @@ public sealed class UndoHistory
 
 	/// <summary>
 	/// Begins to save the document, unless a change or another save is in progress. The save counts as failed until
-	/// <see cref="UndoSave.Complete"/> says that the file was written.
+	/// <see cref="UndoSaveHandle.Complete"/> says that the file was written.
 	/// </summary>
 	/// <param name="description">What another caller hears who is kept out meanwhile, such as "Save".</param>
 	/// <param name="save">The save, or <see langword="null"/> when nothing began.</param>
@@ -509,14 +509,14 @@ public sealed class UndoHistory
 	/// empty or whitespace-only.
 	/// </exception>
 	/// <remarks>
-	/// The save holds everything in the history until <see cref="UndoSave.EndReading"/>, as a group of
+	/// The save holds everything in the history until <see cref="UndoSaveHandle.EndReading"/>, as a group of
 	/// <see cref="TryBeginGroup"/> over <see cref="UndoPlaces.Everything"/> does, so the host reads no half of a change. A
 	/// group that is open in the flow of the caller does not keep it out. A caller that was kept out asks again after
 	/// <see cref="Changed"/>.
 	/// </remarks>
 	public bool TryBeginSave(
 		string description,
-		[NotNullWhen(true)] out UndoSave? save,
+		[NotNullWhen(true)] out UndoSaveHandle? save,
 		[NotNullWhen(false)] out UndoStep? holder,
 		string? author = null
 	)

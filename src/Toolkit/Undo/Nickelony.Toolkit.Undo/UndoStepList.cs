@@ -51,7 +51,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	internal bool IsDirty => PendingSave is not null || _isSavedStateLost || _unsaved.Count > 0;
 
 	/// <summary>The save that is in progress, or <see langword="null"/> for none.</summary>
-	internal UndoPendingSave? PendingSave { get; set; }
+	internal UndoSaveState? PendingSave { get; set; }
 
 	/// <summary>Counts what changed the document, so a save sees that something came while the host read it.</summary>
 	internal long Revision { get; private set; }
@@ -238,7 +238,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 
 	/// <summary>Whether a step is none of the newest ones and takes none of them along when it leaves.</summary>
 	private static bool IsApart(UndoNode oldest, params UndoNode?[] newest) =>
-		newest.OfType<UndoNode>().All(node => node != oldest && !UndoStepGraph.FindHolders(node).Contains(oldest));
+		newest.OfType<UndoNode>().All(node => node != oldest && !UndoStepWalker.FindHolders(node).Contains(oldest));
 
 	private void Insert(UndoNode node)
 	{

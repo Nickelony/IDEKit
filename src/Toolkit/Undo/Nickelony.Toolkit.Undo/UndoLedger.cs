@@ -28,11 +28,11 @@ internal sealed class UndoLedger(UndoActivity activity)
 	}
 
 	/// <summary>Makes a change of a step stand for a later one as well.</summary>
-	internal void Extend(UndoNode node, UndoChange change, UndoPlaces places, long last, UndoEntryFacts facts, UndoChangeSet changes)
+	internal void Extend(UndoNode node, UndoChange change, UndoPlaces places, long last, UndoEntryDescriptor descriptor, UndoChangeSet changes)
 	{
 		long bytesBefore = node.Bytes;
 
-		node.Extend(change, places, last, facts);
+		node.Extend(change, places, last, descriptor);
 		EndRedo(node, changes);
 
 		foreach (UndoStepList list in node.Lists)
@@ -212,7 +212,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <returns>The joined step, which is on no list yet, or the step itself when it joins none.</returns>
 	private static UndoNode Join(UndoNode node, UndoChangeSet changes)
 	{
-		HashSet<UndoNode> circle = UndoStepGraph.FindCircle(node);
+		HashSet<UndoNode> circle = UndoStepWalker.FindCircle(node);
 
 		if (circle.Count == 0)
 			return node;
