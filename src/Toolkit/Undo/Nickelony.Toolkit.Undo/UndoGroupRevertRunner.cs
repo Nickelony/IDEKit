@@ -19,6 +19,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 	private readonly UndoChangeSet _changes = new();
 
 	private UndoCallContext _caller = UndoCallContext.Outsider;
+	private UndoPlayback? _playback;
 
 	private UndoTimeline Timeline => tracker.Timeline;
 
@@ -62,28 +63,12 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			if (!await run.TakeLanesAsync(histories, cancellationToken).ConfigureAwait(true))
 				return Commit(UndoOutcome.Refused, UndoRun.BusyMessage);
 
-			UndoPlayback playback;
+			if (tracker.Change(() => BeginLocked(run)) is { } early)
+				return early;
 
-			lock (tracker.Gate)
-			{
-				if (Content.Changes.Count == 0)
-				{
-					Timeline.Commit(Content, _changes);
-					return Empty();
-				}
-
-				playback = new UndoPlayback(run, Content.ToNode(), isRedo: false) { Group = Content };
-
-				if (RefuseLocked(playback) is { } refusal)
-				{
-					Timeline.Commit(Content, _changes);
-					return NameDropped(refusal);
-				}
-
-				Timeline.Begin(playback);
-			}
-
-			return await PlayAsync(run, playback, cancellationToken).ConfigureAwait(true);
+			return _playback is { } playback
+				? await PlayAsync(run, playback, cancellationToken).ConfigureAwait(true)
+				: throw new InvalidOperationException("The revert holds its histories without a playback.");
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -95,14 +80,37 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 		}
 	}
 
+	/// <summary>Marks the entries of the group as running, or commits the group when they may not run.</summary>
+	/// <returns>Why nothing runs, or <see langword="null"/> when the entries are ready for their checks.</returns>
+	private UndoResult? BeginLocked(UndoRun run)
+	{
+		if (Content.Changes.Count == 0)
+		{
+			Timeline.Commit(Content, _changes);
+			return Empty();
+		}
+
+		UndoPlayback playback = new(run, Content.ToNode(), isRedo: false) { Group = Content };
+
+		if (RefuseLocked(playback) is { } refusal)
+		{
+			Timeline.Commit(Content, _changes);
+			return NameDropped(refusal);
+		}
+
+		_playback = playback;
+		Timeline.Begin(playback);
+
+		return null;
+	}
+
 	private async ValueTask<UndoResult> PlayAsync(UndoRun run, UndoPlayback playback, CancellationToken cancellationToken)
 	{
 		UndoResult result = await new UndoStepRunner(tracker, run, playback, () => RefuseLocked(playback), _changes)
 			.RunAsync(cancellationToken)
 			.ConfigureAwait(true);
 
-		lock (tracker.Gate)
-			Timeline.EndRevert(playback, result.Outcome, _changes);
+		tracker.Change(() => Timeline.EndRevert(playback, result.Outcome, _changes));
 
 		return result.Outcome switch
 		{
@@ -136,9 +144,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 	/// </summary>
 	private UndoResult Commit(UndoOutcome outcome, string message)
 	{
-		lock (tracker.Gate)
-			Timeline.Commit(Content, _changes);
-
+		tracker.Change(() => Timeline.Commit(Content, _changes));
 		return NameDropped(new UndoResult(outcome, group.Description, message));
 	}
 

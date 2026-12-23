@@ -411,17 +411,17 @@ public sealed class UndoTracker
 		if (cancellationToken.IsCancellationRequested)
 			return Task.FromCanceled<UndoGroup>(cancellationToken);
 
-		UndoPendingGroup pending;
-
-		lock (Gate)
+		UndoPendingGroup pending = Change(() =>
 		{
 			UndoGroup group = CreateGroup(description, author);
-			pending = new UndoPendingGroup(group, history.List, places, FindCallerFor(group));
+			UndoPendingGroup waiting = new(group, history.List, places, FindCallerFor(group));
 
 			group.MarkPending();
 			EnterFlow(group);
-			Timeline.Await(pending);
-		}
+			Timeline.Await(waiting);
+
+			return waiting;
+		});
 
 		return pending.Opened.IsCompleted ? pending.Opened : WaitAsync();
 
@@ -569,25 +569,8 @@ public sealed class UndoTracker
 		};
 
 		UndoChangeSet changes = new();
-		UndoMergeQuestion? question = null;
 
-		lock (Gate)
-		{
-			UndoGroup? open = ResolveGroup(group);
-
-			// What a playback records belongs to the running entry, and so does what reaches the group that a playback opened.
-			if (ActiveRun is not null || open is { ActiveRun: not null })
-			{
-				if (capture is not null)
-					Timeline.Close(capture, changes);
-
-				changes.Dispose(change);
-			}
-			else
-				question = Timeline.Record(change, open?.Content, capture, changes);
-		}
-
-		if (question is not null)
+		if (Change(() => RecordLocked(change, group, capture, changes)) is { } question)
 			change = Answer(question, changes);
 
 		bool isHeld = !changes.Disposes(change);
@@ -605,21 +588,17 @@ public sealed class UndoTracker
 			return false;
 
 		UndoEntryDescriptor descriptor = new(entry.Description, UndoChange.EstimateBytes(entry, fallback: 0, Host.ReportFault));
-		UndoChangeSet changes = new();
+		bool isAmended = false;
 
-		lock (Gate)
-		{
+		Change(changes =>
 			// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change.
-			if (ResolveGroup(group)?.Content.Changes.FindLast(change => change.IsOn(history.List)) is { } last)
-				return ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, history.List, descriptor);
-
 			// A removed history and a history with no depth hold no step, so the amend finds nothing to extend there.
-			if (!Timeline.TryAmend(history.List, entry, descriptor, changes))
-				return false;
-		}
+			isAmended = ResolveGroup(group)?.Content.Changes.FindLast(change => change.IsOn(history.List)) is { } last
+				? ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, history.List, descriptor)
+				: Timeline.TryAmend(history.List, entry, descriptor, changes)
+		);
 
-		changes.Complete(this);
-		return true;
+		return isAmended;
 	}
 
 	/// <summary>Drops a done step with the steps it lies over, and says so where the lists end.</summary>
@@ -667,10 +646,33 @@ public sealed class UndoTracker
 	{
 		UndoChangeSet changes = new();
 
-		lock (Gate)
-			change(changes);
-
+		Change(() => change(changes));
 		changes.Complete(this);
+	}
+
+	/// <summary>
+	/// Makes one whole change under the lock, after which the waiting groups open whose places it left free.
+	/// </summary>
+	/// <remarks>Whatever can free a place goes through here, so no group opens in the middle of a change.</remarks>
+	internal void Change(Action change)
+	{
+		lock (Gate)
+		{
+			change();
+			Timeline.OpenPending();
+		}
+	}
+
+	/// <summary>Makes one whole change as the overload without an answer does, and returns what it answers.</summary>
+	internal TAnswer Change<TAnswer>(Func<TAnswer> change)
+	{
+		lock (Gate)
+		{
+			TAnswer answer = change();
+			Timeline.OpenPending();
+
+			return answer;
+		}
 	}
 
 	internal void MarkRun(UndoRun? run) => _currentRun.Value = run;
@@ -718,7 +720,7 @@ public sealed class UndoTracker
 	/// <param name="changeLocked">What changes together with the set.</param>
 	private bool TryReplace(ImmutableDictionary<object, UndoHistory> before, ImmutableDictionary<object, UndoHistory> after, Action changeLocked)
 	{
-		lock (Gate)
+		return Change(() =>
 		{
 			if (!ReferenceEquals(_histories, before))
 				return false;
@@ -727,7 +729,7 @@ public sealed class UndoTracker
 			changeLocked();
 
 			return true;
-		}
+		});
 	}
 
 	/// <summary>
@@ -750,9 +752,24 @@ public sealed class UndoTracker
 	private UndoChange Answer(UndoMergeQuestion question, UndoChangeSet changes)
 	{
 		UndoEntryDescriptor? merged = Host.AskToMerge(question.Older, question.Newer);
+		return Change(() => Timeline.Answer(question, merged, changes));
+	}
 
-		lock (Gate)
-			return Timeline.Answer(question, merged, changes);
+	/// <summary>Takes a change into the group that it belongs to, or onto the lists.</summary>
+	/// <returns>What the older entry has to answer first, or <see langword="null"/> for nothing.</returns>
+	private UndoMergeQuestion? RecordLocked(UndoChange change, UndoGroup? named, UndoOpenChange? capture, UndoChangeSet changes)
+	{
+		UndoGroup? open = ResolveGroup(named);
+
+		if (ActiveRun is null && open is not { ActiveRun: not null })
+			return Timeline.Record(change, open?.Content, capture, changes);
+
+		// What a playback records belongs to the running entry, and so does what reaches the group that a playback opened.
+		if (capture is not null)
+			Timeline.Close(capture, changes);
+
+		changes.Dispose(change);
+		return null;
 	}
 
 	private void CheckIsOwn(UndoGroup? group)

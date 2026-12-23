@@ -139,22 +139,26 @@ internal sealed class UndoStepRunner(
 
 	private UndoResult? BeginTurn(UndoChange change, CancellationToken cancellationToken)
 	{
-		lock (tracker.Gate)
-		{
-			if (!playback.HasTurned)
-			{
-				if (cancellationToken.IsCancellationRequested)
-					return Cancel();
-
-				if (refuseLocked() is { } refusal)
-					return refusal;
-			}
-
-			tracker.Timeline.BeginTurn(playback, change, changes);
-		}
+		if (tracker.Change(() => BeginTurnLocked(change, cancellationToken)) is { } refusal)
+			return refusal;
 
 		// A part that was cut off its step leaves the lanes of the other histories to them.
 		run.ReleaseLanes(except: playback.Part.Histories);
+		return null;
+	}
+
+	private UndoResult? BeginTurnLocked(UndoChange change, CancellationToken cancellationToken)
+	{
+		if (!playback.HasTurned)
+		{
+			if (cancellationToken.IsCancellationRequested)
+				return Cancel();
+
+			if (refuseLocked() is { } refusal)
+				return refusal;
+		}
+
+		tracker.Timeline.BeginTurn(playback, change, changes);
 		return null;
 	}
 
