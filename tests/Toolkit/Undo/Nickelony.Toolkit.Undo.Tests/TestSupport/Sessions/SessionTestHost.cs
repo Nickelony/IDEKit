@@ -352,12 +352,15 @@ internal sealed class SessionTestHost
 
 	private UndoGroup? FindGroup(string? slot) => slot is not null && _groups.TryGetValue(slot, out var open) ? open.Group : null;
 
+	private string? FindAuthor(ScriptedCall call) =>
+		call.Slot is { } slot && _groups.ContainsKey(slot) && _held.TryGetValue(slot, out HeldPlaces? held) ? held.Author : call.Author;
+
 	private void Record(ScriptedCall call)
 	{
 		UndoGroup? group = FindGroup(call.Slot);
 		FakeCell[] cells = CellsOf(call);
 		Dictionary<FakeCell, long> before = Document.Read(cells);
-		ScriptedUndoEntry entry = new(this, call, Document.Write(cells), before);
+		ScriptedUndoEntry entry = new(this, call, Document.Write(cells), before) { StepAuthor = FindAuthor(call) };
 
 		lock (_sync)
 			_entries.Add(entry);
@@ -394,7 +397,10 @@ internal sealed class SessionTestHost
 			return;
 		}
 
-		ScriptedUndoEntry own = new(this, call with { Kind = ScriptedCallKind.Record, Places = newest.Places, MergeKey = null }, write, before);
+		ScriptedUndoEntry own = new(this, call with { Kind = ScriptedCallKind.Record, Places = newest.Places, MergeKey = null }, write, before)
+		{
+			StepAuthor = FindAuthor(call),
+		};
 
 		lock (_sync)
 			_entries.Add(own);
@@ -505,7 +511,10 @@ internal sealed class SessionTestHost
 		if (group is null)
 			return;
 
-		Hold(slot, call, group.Author, asks: call.IsAlternative);
+		// A call that names nobody works for the author of the group around it.
+		string? author = call.Author ?? (call.Group is { } outer ? _held.GetValueOrDefault(outer)?.Author : null);
+
+		Hold(slot, call, author, asks: call.IsAlternative);
 		_groups[slot] = (group, ExecutionContext.Capture() ?? _flow);
 	}
 
@@ -628,7 +637,10 @@ internal sealed class SessionTestHost
 		if (_hasQueuedRuns)
 			return;
 
-		HashSet<(UndoStep, bool)> listed = [.. _histories.SelectMany(history => history.UndoSteps.Select(step => (step, true)).Concat(history.RedoSteps.Select(step => (step, false))))];
+		HashSet<(UndoStep Step, bool IsDone)> listed = [.. _histories.SelectMany(history => history.UndoSteps.Select(step => (step, true)).Concat(history.RedoSteps.Select(step => (step, false))))];
+
+		foreach ((UndoStep step, _) in listed)
+			CheckAuthors(step);
 
 		if (!listed.SetEquals(_stepsOfEvents.Select(step => (step.Key, step.Value))))
 			Report("the events of the steps and the lists do not agree");
@@ -652,6 +664,18 @@ internal sealed class SessionTestHost
 
 		if (bytes > options.MaxEstimatedBytes && history.UndoSteps.Count + history.RedoSteps.Count > 1)
 			Report("the history holds more bytes than its budget allows");
+	}
+
+	/// <summary>Compares the authors of a step with those that the world noted when they made the changes of it.</summary>
+	private void CheckAuthors(UndoStep step)
+	{
+		ScriptedUndoEntry[] entries = [.. step.Node?.Changes.Select(change => change.Entry).OfType<ScriptedUndoEntry>() ?? []];
+
+		if (entries.Select(entry => entry.StepAuthor).Except(step.Authors).Any())
+			Report($"{step.Description} does not name everybody who made it");
+
+		if (entries.Length == step.Node?.Changes.Count && step.Authors.Except(entries.Select(entry => entry.StepAuthor)).Any())
+			Report($"{step.Description} names somebody who made nothing of it");
 	}
 
 	private void CheckEntries()

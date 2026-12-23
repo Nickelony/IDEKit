@@ -125,6 +125,16 @@ public sealed class UndoGroupNestingTests
 	}
 
 	[TestMethod]
+	public void AGroupInsideTheOneOfAnotherAuthor_FindsThePlacesOfThatAuthorTaken()
+	{
+		using UndoGroup outer = Take("r1", "ada", "outer");
+		using UndoGroup inner = _host.Tracker.BeginGroup("inner", "linus");
+
+		Assert.IsFalse(Level.TryBeginGroup("more", UndoPlaces.Of("r1/a"), out _, out UndoStep? holder));
+		Assert.AreEqual("outer", holder.Description);
+	}
+
+	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
 	public async Task APlaceOfANestedGroup_StaysTakenUntilItsOwnEnd_WhateverBecomesOfTheOuterOne(bool isReverted)
@@ -208,6 +218,46 @@ public sealed class UndoGroupNestingTests
 		_ = _host.Write("ada", "r2/a", "4", inner);
 
 		Assert.AreEqual("4 | inner | middle | outer", UndoTestHost.Show(Level.UndoSteps));
+	}
+
+	[TestMethod]
+	public async Task APlaceThatAnotherRunChanges_IsTakenForACallInsideARun()
+	{
+		GatedUndoEntry other = new("other") { Places = UndoPlaces.Of("r1") };
+		UndoStep? holder = null;
+
+		_host.Tree.Record(other);
+		Level.Record(UndoEntryFactory.Create("step", undo: Ask, redo: () => { }));
+
+		Task<UndoResult> run = _host.Tree.UndoAsync(TestContext.CancellationToken).AsTask();
+		await other.UndoStarted.WaitAsync(s_timeout, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("other", holder?.Description);
+
+		other.ReleaseUndo();
+		_ = await run.WaitAsync(s_timeout, TestContext.CancellationToken);
+
+		void Ask() => _ = _host.Tree.TryBeginGroup("work", UndoPlaces.Of("r1/a"), out _, out holder);
+	}
+
+	[TestMethod]
+	public async Task AGroupThatARunOpens_DoesNotJoinTheGroupAroundTheRun()
+	{
+		Level.Record(UndoEntryFactory.Create("step", undo: Change, redo: () => { }, UndoPlaces.Of("r1"), "ada"));
+
+		using (_host.Tracker.BeginGroup("outer", "ada"))
+			Assert.AreEqual(UndoOutcome.Applied, (await Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		Assert.IsEmpty(Level.UndoSteps, "What the entry changed belongs to the undo.");
+
+		void Change()
+		{
+			using UndoGroup group = _host.Tracker.BeginGroup("change", "ada");
+
+			// Work that does not know the run names the group that it was given.
+			_ = _host.InOwnFlow(() => _host.Write("ada", "r1/a", "1", group));
+		}
 	}
 
 	[TestMethod]

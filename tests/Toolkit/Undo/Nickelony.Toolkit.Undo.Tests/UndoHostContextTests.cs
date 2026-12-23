@@ -31,7 +31,11 @@ public sealed class UndoHostContextTests
 	[TestMethod]
 	public async Task WhatTheHostIsCalledFor_SeesNeitherTheAuthorNorTheGroupOfTheFlowThatCausedIt()
 	{
+		// The thread keeps the flow that made it, so a call that brings no flow of its own runs in that one.
+		_caller.Value = "window";
 		using FakeThreadDispatcher other = new();
+		_caller.Value = "person";
+
 		using FakeThreadDispatcher carrying = new() { RunsInCallerContext = true };
 
 		_tracker.ActiveHistoryChanged += (_, _) => Note("ActiveHistoryChanged");
