@@ -388,7 +388,7 @@ public sealed class UndoTracker
 		lock (Gate)
 		{
 			UndoGroup opened = CreateGroup(description, author);
-			UndoStep? holder = Timeline.Take(opened.Content, history.List, places, FindCallerFor(opened));
+			UndoStep? holder = Timeline.Take(opened.Content, history.List, places, FindCallerBy(opened.Author));
 
 			group = holder is null ? opened : null;
 
@@ -414,7 +414,7 @@ public sealed class UndoTracker
 		UndoPendingGroup pending = Change(() =>
 		{
 			UndoGroup group = CreateGroup(description, author);
-			UndoPendingGroup waiting = new(group, history.List, places, FindCallerFor(group));
+			UndoPendingGroup waiting = new(group, history.List, places, FindCallerBy(group.Author));
 
 			group.MarkPending();
 			EnterFlow(group);
@@ -451,7 +451,7 @@ public sealed class UndoTracker
 		Change(changes =>
 		{
 			UndoSaveState pending = new(history.List, new UndoOpenChange(description, author));
-			holder = Timeline.BeginSave(pending, FindCaller(), changes);
+			holder = Timeline.BeginSave(pending, new UndoCallContext(_frames.Value?.OpenContents(author: null) ?? [], ActiveRun), changes);
 
 			if (holder is null)
 				begun = new UndoSaveHandle(tracker: this, pending);
@@ -475,7 +475,8 @@ public sealed class UndoTracker
 
 	/// <summary>Finds what the calling flow has open, whose places are free to it.</summary>
 	/// <param name="named">The group that the call names, or <see langword="null"/> for the one of the flow.</param>
-	internal UndoCallContext FindCaller(UndoGroup? named = null) => new(named?.OpenContents() ?? _frames.Value?.OpenContents() ?? [], ActiveRun);
+	internal UndoCallContext FindCaller(UndoGroup? named = null) =>
+		named is null ? FindCallerBy(OpenAmbient()?.Author) : new UndoCallContext(named.OpenContents(), ActiveRun);
 
 	/// <summary>Holds the places of a capture that begins, whoever else holds them.</summary>
 	internal UndoOpenChange BeginCapture<TState>(UndoHistory history, UndoCaptureRequest<TState> request)
@@ -799,10 +800,9 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>
-	/// Finds what is free to a group that opens, which is nothing when the group around it has another author.
+	/// Finds what the calling flow has open with the groups of an author, whose places are free to the work of that author.
 	/// </summary>
-	private UndoCallContext FindCallerFor(UndoGroup opened) =>
-		OpenAmbient() is { } outer && outer.Author != opened.Author ? new UndoCallContext([], ActiveRun) : FindCaller();
+	private UndoCallContext FindCallerBy(string? author) => new(_frames.Value?.OpenContents(new UndoAuthorKey(author)) ?? [], ActiveRun);
 
 	private UndoGroupFrame EnterFlow(UndoGroup group) => _frames.Value = new UndoGroupFrame(group, _frames.Value?.SkipClosed());
 

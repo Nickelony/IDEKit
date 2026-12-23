@@ -137,6 +137,32 @@ public sealed class UndoSaveTests
 		Assert.IsFalse(Level.IsDirty);
 	}
 
+	// The flow stands still in the groups around the save, whoever they belong to, so nothing of them is halfway.
+	[TestMethod]
+	[DataRow("ada")]
+	[DataRow("linus")]
+	[DataRow(null)]
+	public void ASave_IsNotKeptOutByTheGroupOfAnotherAuthorAroundIt(string? author)
+	{
+		using (_host.Tracker.BeginGroup("command", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "1");
+
+			using (_host.Tracker.BeginGroup("work", "linus"))
+			{
+				_ = _host.Write("linus", "r1/b", "2");
+
+				using UndoSaveHandle save = Begin(author);
+				save.Complete();
+			}
+
+			Assert.IsFalse(Level.IsDirty);
+			_ = _host.Write("ada", "r1/a", "3");
+		}
+
+		Assert.IsTrue(Level.IsDirty, "The group went on after the save.");
+	}
+
 	[TestMethod]
 	[DataRow("record")]
 	[DataRow("group")]

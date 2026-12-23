@@ -248,8 +248,10 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
 - A call that names another author opens a group of that author. Work that a command of one author starts for another
   one runs in the flow of the command, so the flow does not say whose work it is, and the name does. The flow is back in
   the outer group when the inner one ends.
-- The places that the flow holds with groups of the same author are free to a nested call. Those of a group of another
-  author are not, and neither are those of a nested group in a flow beside this one.
+- The places that the flow holds with groups of the same author are free to a nested call, also when a group of another
+  author lies between them. Those of a group of another author are not free, and neither are those of a nested group in
+  a flow beside this one. A save changes nothing and the flow stands still around it, so no group of the flow keeps it
+  out, whoever opened the group.
 - A call from inside a run asks and holds like any other. Only the places of the runs that it comes from are free to it.
   What its group records while the run lasts belongs to the running entry.
 - A single record joins the group of its flow whoever its entry names, because a step has the author of its group. An

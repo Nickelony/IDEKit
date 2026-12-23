@@ -411,7 +411,7 @@ using (save)
 - **A save counts as failed unless `Complete` is called,** so an exception of any kind leaves the history dirty. It also
   loses the point, because the file can hold a part of what was written.
 - **The save holds the whole history until `EndReading`,** so nothing is halfway in what the host reads. A change in
-  progress keeps the save out, except a group that is open in the flow of the caller.
+  progress keeps the save out, except the groups that are open in the flow of the caller, whoever opened them.
 - **The saved point is the state at `EndReading`.** Others can work on while the file is written, and what they change
   is unsaved. A change that is recorded before it, while the host reads, loses the point.
 - **`IsDirty` is `true` while the save is on its way,** and a second save is kept out until the first one ended.

@@ -261,8 +261,9 @@ public sealed class UndoHistory
 	/// <para>
 	/// A nested call joins the open group, or opens one of its own, as a nested <see cref="UndoTracker.BeginGroup"/>
 	/// does. It holds its places until its own group is disposed, whatever becomes of the outer one, so an action takes
-	/// places in several histories with a call for each. The places of the outer group are free to it when it joins,
-	/// and those of another nested group are not.
+	/// places in several histories with a call for each. The places that the flow holds with groups of the same author are
+	/// free to it. Those of a group of another author around it are not, and neither are those of a nested group in another
+	/// flow.
 	/// </para>
 	/// <para>
 	/// An <c>async</c> method that opens the group and returns it leaves its caller outside, so the caller enters it with
@@ -511,9 +512,9 @@ public sealed class UndoHistory
 	/// </exception>
 	/// <remarks>
 	/// The save holds everything in the history until <see cref="UndoSaveHandle.EndReading"/>, as a group of
-	/// <see cref="TryBeginGroup"/> over <see cref="UndoPlaces.Everything"/> does, so the host reads no half of a change. A
-	/// group that is open in the flow of the caller does not keep it out. A caller that was kept out asks again after
-	/// <see cref="Changed"/>.
+	/// <see cref="TryBeginGroup"/> over <see cref="UndoPlaces.Everything"/> does, so the host reads no half of a change. The
+	/// groups that are open in the flow of the caller do not keep it out, whoever opened them. A caller that was kept out
+	/// asks again after <see cref="Changed"/>.
 	/// </remarks>
 	public bool TryBeginSave(
 		string description,
