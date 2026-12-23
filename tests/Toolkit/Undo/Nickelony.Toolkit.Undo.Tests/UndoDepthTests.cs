@@ -3,6 +3,8 @@ namespace Nickelony.Toolkit.Undo.Tests;
 [TestClass]
 public sealed class UndoDepthTests
 {
+	public required TestContext TestContext { get; set; }
+
 	[TestMethod]
 	public void Record_BeyondTheMaxDepth_DropsTheOldestEntriesAndDisposesThem()
 	{
@@ -95,6 +97,18 @@ public sealed class UndoDepthTests
 		history.Record(new RecordingUndoEntry("huge") { EstimatedBytes = 5_000 });
 
 		Assert.AreSequenceEqual(["huge"], [.. history.UndoSteps.Select(step => step.Description)]);
+	}
+
+	[TestMethod]
+	public async Task MaxEstimatedBytes_KeepsTheNewestEntryWhileItIsUndone()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level", new UndoHistoryOptions { MaxEstimatedBytes = 100 });
+
+		history.Record(new RecordingUndoEntry("huge") { EstimatedBytes = 5_000 });
+
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreSequenceEqual(["huge"], [.. history.RedoSteps.Select(step => step.Description)]);
+		Assert.AreEqual(UndoOutcome.Applied, (await history.RedoAsync(TestContext.CancellationToken)).Outcome);
 	}
 
 	[TestMethod]

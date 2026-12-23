@@ -190,11 +190,17 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 
 		lock (tracker.Gate)
 		{
+			bool isObsolete = runner.IsObsolete;
+
+			// What came over the step meanwhile can be the reason, and its undo then brings back what the entry needs.
+			if (isObsolete && RefuseLocked(node, playback.Part) is { } covered)
+				(result, isObsolete) = (covered with { Message = $"{result.Message} {covered.Message}" }, false);
+
 			if (result.Outcome == UndoOutcome.Applied)
 				Timeline.Move(playback, runner.CanRedo, changes);
 			else if (result.Outcome == UndoOutcome.Failed)
 				Timeline.Fail(playback, changes);
-			else if (runner.IsObsolete)
+			else if (isObsolete)
 				Timeline.Forget(playback, changes);
 			else
 				Timeline.Abandon(playback, changes);

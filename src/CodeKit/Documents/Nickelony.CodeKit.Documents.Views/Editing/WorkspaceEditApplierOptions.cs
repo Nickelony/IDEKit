@@ -137,6 +137,17 @@ public sealed record WorkspaceEditApplierOptions
 	}
 
 	/// <summary>
+	/// Names whoever makes the edit of an apply that no group of the calling flow holds, or <see langword="null"/> for the
+	/// author that has no name.
+	/// </summary>
+	/// <remarks>
+	/// A host with several authors passes the function that it gives its undo commands. The apply asks it once, in the flow of
+	/// the caller, before it opens or changes anything. A blank name is a defect of the host, which ends the apply with an
+	/// <see cref="ArgumentException"/>.
+	/// </remarks>
+	public Func<string?>? ResolveAuthor { get; init; }
+
+	/// <summary>
 	/// The largest text, in bytes of UTF-8, of a deleted file that the undo step keeps so the undo can write
 	/// the file again; one megabyte by default.
 	/// </summary>

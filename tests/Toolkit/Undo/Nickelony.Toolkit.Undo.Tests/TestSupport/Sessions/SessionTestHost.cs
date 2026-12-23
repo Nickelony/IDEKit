@@ -138,7 +138,7 @@ internal sealed class SessionTestHost
 			cells =
 			[
 				.. _raced
-					.Where(raced => raced.IsDone && raced.Number > writes[0].Number)
+					.Where(raced => raced.IsDone && raced.Number > writes[0].Number && !writes.Contains(raced))
 					.SelectMany(raced => raced.Cells)
 					.Intersect(writes.SelectMany(write => write.Cells)),
 			];

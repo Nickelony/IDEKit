@@ -105,10 +105,11 @@ public interface IUndoEntry
 	/// for both and <paramref name="newer"/> is disposed; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// The history calls it under its lock, so it reads its two
-	/// entries and calls nothing else. Only a plain entry merges: a group never merges into or from another entry,
-	/// and nothing merges across an undo or a redo of the author, a barrier or the saved point. Steps of other authors
-	/// between the two do not matter when they changed other places than both entries.
+	/// The history calls it on the thread of the record. It keeps both entries and their places until the answer, so an undo
+	/// there is refused meanwhile, and an exception is reported and counts as <see langword="false"/>. Only a plain entry
+	/// merges: a group never merges into or from another entry, and nothing merges across an undo or a redo of the author, a
+	/// barrier or the saved point. Steps of other authors between the two do not matter when they changed other places than
+	/// both entries. The step then holds the places of both.
 	/// </remarks>
 	bool TryMerge(IUndoEntry newer) => false;
 }

@@ -5,8 +5,9 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The check answers <see cref="UndoReadiness.Obsolete"/> for an item that is gone, and <see cref="UndoReadiness.Blocked"/>
-/// for a path that exists or a copy that changed, because the user can still put that right.
+/// The check answers <see cref="UndoReadiness.Obsolete"/> for an item that is gone while no operation runs, and
+/// <see cref="UndoReadiness.Blocked"/> for a path that exists or a copy that changed, because the user can still put that
+/// right.
 /// <list type="bullet">
 /// <item>
 /// <description>
@@ -78,7 +79,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 
 	public UndoPlaces Places { get; }
 
-	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckUndo, cancellationToken));
+	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckUndoBesideRuns, cancellationToken));
 
 	public async ValueTask UndoAsync(CancellationToken cancellationToken)
 	{
@@ -102,8 +103,19 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 			throw new UndoRefusedException(UndoReadiness.Blocked(FileOperationRunner.ReentryMessage));
 	}
 
+	// An item that is gone while an operation runs can be gone because of it, and the undo of that operation brings the item back. The history
+	// learns of the operation before the run ends, so once no run is in progress, it knows whether a change lies over this one.
+	private UndoReadiness CheckUndoBesideRuns()
+	{
+		UndoReadiness readiness = CheckUndo();
+
+		return _runner.IsRunning && readiness is { Kind: UndoReadinessKind.Obsolete, Reason: { } reason }
+			? UndoReadiness.Blocked(reason)
+			: readiness;
+	}
+
 	// The history checked the undo before it waited for the run in front of it, and that run may have changed what the check read, such as
-	// a file that it moved into a copy. The check is made again once the run is held, and the undo stays in the history when it refuses.
+	// a file that it moved into a copy. The check is made again once the run is held, and the history keeps the undo when that run lies over it.
 	private void CheckUndoAgain()
 	{
 		UndoReadiness readiness = CheckUndo();

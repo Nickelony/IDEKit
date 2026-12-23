@@ -346,6 +346,61 @@ public sealed class EditorUndoRecorderTests
 		Assert.AreEqual("Edit", pane.History.NextRedo?.Description);
 	}
 
+	// A key in the editor does the same as a menu item of the undo commands, for whoever the host names.
+	[TestMethod]
+	public async Task TheEngineGestureOfAnAuthor_TakesBackOnlyTheStepsOfThatAuthor()
+	{
+		string? author = "ada";
+
+		await using EditorUndoTestHost host = new("one");
+		EditorUndoTestHost.Pane pane = await host.OpenAsync(new EditorUndoRecorderOptions { ResolveAuthor = () => author });
+
+		pane.Editor.Document.Replace(0, 3, "two");
+		author = "grace";
+		pane.Editor.Document.Replace(0, 3, "three");
+
+		Assert.AreSequenceEqual(["grace", "ada"], [.. pane.History.UndoSteps.Select(step => step.Authors.Single())]);
+
+		author = "linus";
+		Assert.IsFalse(pane.Editor.CanUndo, "An author without a step has nothing to undo.");
+
+		author = "ada";
+		Assert.IsTrue(pane.Editor.CanUndo);
+		_ = pane.Editor.Undo();
+		Assert.AreEqual("three", pane.Editor.Text, "The step of the other author lies over the own one.");
+
+		author = "grace";
+		_ = pane.Editor.Undo();
+		Assert.AreEqual("two", pane.Editor.Text);
+
+		author = "ada";
+		_ = pane.Editor.Undo();
+		Assert.AreEqual("one", pane.Editor.Text);
+		Assert.IsTrue(pane.Editor.CanRedo);
+		_ = pane.Editor.Redo();
+		Assert.AreEqual("two", pane.Editor.Text);
+	}
+
+	// The store reports a clean document in the middle of the undo.
+	[TestMethod]
+	public async Task AnUndoToTheSavedText_ReadsAsSavedEachTime()
+	{
+		await using EditorUndoTestHost host = new("one");
+		EditorUndoTestHost.Pane pane = await host.OpenAsync();
+
+		pane.History.MarkSaved();
+		pane.Editor.Document.Replace(0, 3, "two");
+
+		_ = await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
+		Assert.IsFalse(pane.History.IsDirty);
+
+		_ = await host.Histories.RedoAsync(pane.History, TestContext.CancellationToken);
+		Assert.IsTrue(pane.History.IsDirty);
+
+		_ = await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
+		Assert.IsFalse(pane.History.IsDirty);
+	}
+
 	[TestMethod]
 	public async Task TheLastViewThatCloses_DropsTheTypingOfTheDocument()
 	{

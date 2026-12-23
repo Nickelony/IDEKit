@@ -46,9 +46,9 @@ public sealed record UndoHistoryOptions
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
 	/// <remarks>
-	/// The history drops the oldest steps beyond the budget, whoever made them, and it keeps the newest step even when that
-	/// step alone is larger. A step that an undo or a redo runs at that moment stays, and the next record brings the budget
-	/// back. The estimates are read at the record.
+	/// The history drops the oldest steps beyond the budget, whoever made them, and it keeps the newest step, done or
+	/// undone, even when that step alone is larger. While an undo or a redo runs, all steps stay, and the end of the run
+	/// brings the budget back. The estimates are read at the record.
 	/// </remarks>
 	public long? MaxEstimatedBytes
 	{

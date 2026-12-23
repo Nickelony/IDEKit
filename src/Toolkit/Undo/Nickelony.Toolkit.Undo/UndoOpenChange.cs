@@ -72,6 +72,32 @@ internal sealed class UndoOpenChange(string description, string? author)
 		return new UndoStep(list, node: null, Description, [Author], UndoPlaces.Union([.. held]));
 	}
 
+	/// <summary>
+	/// Takes changes out of a group, because they stay in the document for good. While a revert or a merge uses the entries,
+	/// the group keeps them and notes the loss.
+	/// </summary>
+	/// <returns>
+	/// The changes as a step that leaves at once, or <see langword="null"/> when the group keeps all.
+	/// </returns>
+	internal UndoNode? TakeOut(Func<UndoChange, bool> isLost, UndoLoss loss)
+	{
+		HashSet<UndoChange> lost = [.. Changes.Where(isLost)];
+
+		if (lost.Count == 0)
+			return null;
+
+		if (Pin is { } pin)
+		{
+			pin.Lose(loss);
+			return null;
+		}
+
+		_ = Changes.RemoveAll(lost.Contains);
+		DropCause ??= loss.Cause;
+
+		return new UndoNode(Description, [Author], lost, isGroup: true);
+	}
+
 	/// <summary>Makes the step of the changes that a group holds.</summary>
 	internal UndoNode ToNode() => new(Description, [Author], Changes, isGroup: true);
 

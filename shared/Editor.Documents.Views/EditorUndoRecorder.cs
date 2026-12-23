@@ -291,7 +291,7 @@ public sealed class EditorUndoRecorder : IDisposable
 		// The view held typing that it had not published when the recording came to it, and the engine groups of that typing carry no marker,
 		// so a text entry records the difference and takes it back through the store.
 		if (expectedText is not null && _document is { } document && !string.Equals(expectedText, document.Text, StringComparison.Ordinal))
-			History.Record(_histories.CreateTextEntry(documentUri: Uri, description: "Edit", beforeText: expectedText, afterText: document.Text));
+			History.Record(CreateTextEntry(beforeText: expectedText, afterText: document.Text));
 	}
 
 	private void StopRecording()
@@ -441,7 +441,8 @@ public sealed class EditorUndoRecorder : IDisposable
 			after,
 			typing: FindTypingChange(),
 			timestamp: _clock.GetTimestamp(),
-			dispatcher: _view.Dispatcher
+			dispatcher: _view.Dispatcher,
+			author: _options.ResolveAuthor?.Invoke()
 		);
 
 		_ = _mirrors.Add(entry);
@@ -450,6 +451,9 @@ public sealed class EditorUndoRecorder : IDisposable
 		History.Record(entry);
 		UpdateSizeLimit();
 	}
+
+	private IUndoEntry CreateTextEntry(string beforeText, string afterText) =>
+		_histories.CreateTextEntry(documentUri: Uri, description: "Edit", beforeText, afterText, author: _options.ResolveAuthor?.Invoke());
 
 	// A continued update puts its marker into the engine group before it, so one playback plays both and only the entry that owns that group can own the marker.
 	private void RecordContinuation(EditorUndoMirrorEntry? owner, EditorUndoStep marker, ITextSource before, ITextSource after)
@@ -468,7 +472,7 @@ public sealed class EditorUndoRecorder : IDisposable
 
 		_topOwner = null;
 
-		History.Record(_histories.CreateTextEntry(documentUri: Uri, description: "Edit", beforeText: before.Text, afterText: after.Text));
+		History.Record(CreateTextEntry(beforeText: before.Text, afterText: after.Text));
 	}
 
 	/// <summary>
@@ -631,7 +635,7 @@ public sealed class EditorUndoRecorder : IDisposable
 
 	private void CanExecuteGesture(bool redo, CanExecuteRoutedEventArgs e)
 	{
-		e.CanExecute = !IsDisposed && (redo ? History.CanRedo : History.CanUndo);
+		e.CanExecute = !IsDisposed && CanRunNext(redo);
 		e.Handled = true;
 	}
 
@@ -644,6 +648,30 @@ public sealed class EditorUndoRecorder : IDisposable
 	}
 
 	// The history reports its result through the RunCompleted event of the tracker, so a gesture that nothing awaits loses nothing.
-	private async Task RunGestureAsync(bool redo) =>
-		_ = redo ? await _histories.RedoAsync(History).ConfigureAwait(false) : await _histories.UndoAsync(History).ConfigureAwait(false);
+	private async Task RunGestureAsync(bool redo)
+	{
+		// The author is the one of the gesture, whoever is the current one once the views published.
+		Func<CancellationToken, ValueTask<UndoResult>> runNextAsync = ChooseRun(redo);
+
+		await _histories.PublishAsync(History).ConfigureAwait(false);
+		_ = await runNextAsync(CancellationToken.None).ConfigureAwait(false);
+	}
+
+	private bool CanRunNext(bool redo)
+	{
+		if (_options.ResolveAuthor is not { } resolveAuthor)
+			return redo ? History.CanRedo : History.CanUndo;
+
+		UndoAuthorHistory own = History.ForAuthor(resolveAuthor());
+		return redo ? own.CanRedo : own.CanUndo;
+	}
+
+	private Func<CancellationToken, ValueTask<UndoResult>> ChooseRun(bool redo)
+	{
+		if (_options.ResolveAuthor is not { } resolveAuthor)
+			return redo ? History.RedoAsync : History.UndoAsync;
+
+		UndoAuthorHistory own = History.ForAuthor(resolveAuthor());
+		return redo ? own.RedoAsync : own.UndoAsync;
+	}
 }

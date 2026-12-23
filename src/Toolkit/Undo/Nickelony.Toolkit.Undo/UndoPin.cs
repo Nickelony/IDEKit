@@ -5,8 +5,7 @@ namespace Nickelony.Toolkit.Undo;
 /// </summary>
 /// <remarks>
 /// A run and a merge use entries outside the lock, so a step they use can neither leave nor join before they are done. A
-/// rule that ends the step meanwhile notes its loss here, and <see cref="UndoTimeline"/> acts on it as soon as the use
-/// ends.
+/// rule that ends the step meanwhile notes its loss here, and <see cref="UndoLedger"/> acts on it as soon as the use ends.
 /// </remarks>
 internal sealed class UndoPin
 {

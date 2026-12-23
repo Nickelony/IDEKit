@@ -193,6 +193,46 @@ public sealed class FileOperationServiceSerializationTests
 		Assert.IsTrue(service.History.CanUndo, "A refused undo keeps its entry.");
 	}
 
+	// The undo of the running operation brings the file back, so the step of the other author must outlive its refusal.
+	[TestMethod]
+	[DataRow(false, DisplayName = "The operation has not moved the file yet")]
+	[DataRow(true, DisplayName = "The operation has moved the file")]
+	public async Task AnUndoOfAFileThatTheRunningOperationMovesAway_StaysInTheHistory(bool isMoved)
+	{
+		FileOperationService service = CreateService();
+
+		string original = _tree.AddFile("a.txt");
+		string folder = _tree.AddFolder("sub");
+
+		_ = await service.RenameAsync(original, "b.txt", author: "ada", TestContext.CancellationToken);
+
+		_participant.ForgetEntered();
+		_participant.Hold(afterTheStep: isMoved);
+
+		Task<FileOperationResult> move = service.TransferAsync(
+			sourcePaths: [_tree.PathOf("b.txt")],
+			destinationFolderPath: folder,
+			mode: FileTransferMode.Move,
+			author: "grace",
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		await TestPolling.UntilAsync(() => _participant.IsWaiting, TestPolling.DefaultTimeout);
+
+		Task<UndoResult> undo = service.History.ForAuthor("ada").UndoAsync(TestContext.CancellationToken).AsTask();
+
+		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
+
+		_participant.Release();
+
+		Assert.IsTrue((await move).Succeeded);
+		Assert.AreEqual(UndoOutcome.Refused, (await undo).Outcome);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.ForAuthor("grace").UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await service.History.ForAuthor("ada").UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.Contains("a.txt", _tree.Paths());
+	}
+
 	[TestMethod]
 	public async Task AnOperationThatWaits_EndsAsCanceledWhenItsTokenIsCanceledAndNeverReachesTheParticipants()
 	{
@@ -251,6 +291,8 @@ public sealed class FileOperationServiceSerializationTests
 		private readonly TaskCompletionSource _release = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		private volatile bool _isHeld;
+		private volatile bool _isHeldAfterTheStep;
+		private volatile bool _isWaiting;
 		private int _active;
 		private int _maxActive;
 
@@ -272,7 +314,13 @@ public sealed class FileOperationServiceSerializationTests
 			}
 		}
 
-		public void Hold() => _isHeld = true;
+		public bool IsWaiting => _isWaiting;
+
+		public void Hold(bool afterTheStep = false)
+		{
+			_isHeld = !afterTheStep;
+			_isHeldAfterTheStep = afterTheStep;
+		}
 
 		public void Release() => _ = _release.TrySetResult();
 
@@ -293,21 +341,29 @@ public sealed class FileOperationServiceSerializationTests
 			}
 
 			if (_isHeld)
-				await _release.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+				await WaitAsync(cancellationToken).ConfigureAwait(false);
 
 			return null;
 		}
 
-		public ValueTask CompleteAsync(FileOperationStep operationStep, CancellationToken cancellationToken)
+		public async ValueTask CompleteAsync(FileOperationStep operationStep, CancellationToken cancellationToken)
 		{
+			if (_isHeldAfterTheStep)
+				await WaitAsync(cancellationToken).ConfigureAwait(false);
+
 			Leave();
-			return ValueTask.CompletedTask;
 		}
 
 		public ValueTask RollbackAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken)
 		{
 			Leave();
 			return ValueTask.CompletedTask;
+		}
+
+		private async Task WaitAsync(CancellationToken cancellationToken)
+		{
+			_isWaiting = true;
+			await _release.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
 		}
 
 		private void Leave()

@@ -1,0 +1,253 @@
+namespace Nickelony.Toolkit.Undo;
+
+/// <summary>
+/// Puts steps on the lists and takes them off: what a new step ends, what becomes one step with it, and what leaves together
+/// with a step.
+/// </summary>
+/// <remarks>
+/// A step that is in use stays where it is, and what happened to it takes effect at the end of the use. The caller holds the
+/// lock of the tracker, and the change set collects what is to dispose, to announce and to report once it is released.
+/// </remarks>
+/// <param name="activity">What is in progress, which holds steps in use and changes that no list holds yet.</param>
+internal sealed class UndoLedger(UndoActivity activity)
+{
+	/// <summary>Puts a new step on its lists.</summary>
+	internal void Enter(UndoNode node, UndoChangeSet changes)
+	{
+		EndRedo(node, changes);
+		Put(Join(node, changes), changes);
+	}
+
+	/// <summary>
+	/// Drops a change of an author that leaves no step, which ends the redo of the author as every record does.
+	/// </summary>
+	internal void DropAtOnce(UndoNode node, UndoLoss loss, UndoChangeSet changes)
+	{
+		EndRedo(node, changes);
+		Leave([node], loss, changes);
+	}
+
+	/// <summary>Makes a change of a step stand for a later one as well.</summary>
+	internal void Extend(UndoNode node, UndoChange change, UndoPlaces places, long last, long bytes, UndoChangeSet changes)
+	{
+		long bytesBefore = node.Bytes;
+
+		node.Extend(change, places, last, bytes);
+		EndRedo(node, changes);
+
+		foreach (UndoStepList list in node.Lists)
+		{
+			list.Update(node, bytesBefore);
+			changes.MarkChanged(list);
+		}
+
+		changes.Report(node, UndoStepChangeKind.Extended);
+		KeepLimits(node.Lists, changes);
+	}
+
+	/// <summary>Puts steps in the place of others that hold the same changes, for which hosts keep the same steps.</summary>
+	/// <remarks>The first step of each side is the one in use.</remarks>
+	internal void Exchange(UndoNode[] before, UndoNode[] after, UndoChangeSet changes)
+	{
+		foreach (UndoNode old in before)
+			TakeOff(old, changes);
+
+		foreach (UndoNode node in after)
+		{
+			foreach (UndoNode old in before)
+				node.Adopt(old);
+
+			foreach (UndoStepList list in node.Lists)
+				list.Add(node);
+
+			node.IsListed = true;
+		}
+
+		activity.MovePin(from: before[0], to: after[0]);
+	}
+
+	/// <summary>
+	/// Ends the use of a step by a run or a merge, and does what the rules decided for the step meanwhile: it leaves, or it
+	/// joins the steps that came to lie over it and under it.
+	/// </summary>
+	/// <param name="node">The step.</param>
+	/// <param name="changes">The changes that the caller completes.</param>
+	/// <param name="own">Why the use itself ends the step, or <see langword="null"/> when it does not.</param>
+	internal void EndUse(UndoNode node, UndoChangeSet changes, UndoLoss? own = null)
+	{
+		UndoLoss? meanwhile = activity.Unpin(node);
+
+		// What other flows decided was not asked for by the call that used the step.
+		if (own is null)
+			changes.RequestedBy = null;
+
+		if ((own ?? meanwhile) is { } loss)
+			Leave([node], loss, changes);
+		else if (node.IsDone && Join(node, changes) is { } joined && joined != node)
+			Put(joined, changes);
+
+		KeepLimits(node.Lists, changes);
+	}
+
+	/// <summary>
+	/// Drops steps with everything that depends on them, and lets the histories of the steps say what ended there when the
+	/// loss has a text for it.
+	/// </summary>
+	internal void Leave(IReadOnlyCollection<UndoNode> nodes, UndoLoss loss, UndoChangeSet changes)
+	{
+		Queue<(UndoNode Node, bool WasListed)> leaving = new();
+
+		Drop(nodes);
+
+		while (leaving.TryDequeue(out (UndoNode Node, bool WasListed) next))
+		{
+			(UndoNode node, bool wasListed) = next;
+
+			foreach (UndoStepList list in node.Lists)
+			{
+				if (node.IsDone)
+					activity.Cover(list, node.StepIn(list).Places, before: node.Last, loss);
+
+				if (loss.IsAlone)
+				{
+					list.Seal();
+					continue;
+				}
+
+				Drop(node.IsDone ? list.Done.Where(other => node.LiesOver(other, list)) : list.Undone.Where(other => other.LiesOver(node, list)));
+
+				// A change that no list held came and left at once, so it also ends the redo that it contradicts.
+				if (node.IsDone && !wasListed)
+					Drop(list.Undone.Where(other => other.Overlaps(node, list)));
+			}
+
+			if (!node.IsDone)
+				continue;
+
+			activity.EndUsesUnder(node, loss);
+
+			if (!loss.IsAlone)
+				Drop(activity.TakeOut(node.LiesOver, loss));
+		}
+
+		if (loss.BarrierDescription is { } description)
+		{
+			foreach (UndoStepList list in nodes.Where(node => node.Pin is null).SelectMany(node => node.Lists))
+				list.BarrierDescription = description;
+		}
+
+		void Drop(IEnumerable<UndoNode> steps)
+		{
+			foreach (UndoNode step in steps.Distinct().ToArray())
+			{
+				if (step.Pin is { } pin)
+				{
+					pin.Lose(loss);
+					continue;
+				}
+
+				bool wasListed = step.IsListed;
+
+				Remove(step, loss.Kind, changes);
+				leaving.Enqueue((step, wasListed));
+			}
+		}
+	}
+
+	private static void Remove(UndoNode node, UndoDropKind kind, UndoChangeSet changes)
+	{
+		if (node.IsListed)
+		{
+			node.IsListed = false;
+
+			foreach (UndoStepList list in node.Lists)
+				list.Drop(node);
+
+			changes.Report(node, UndoStepChangeKind.Dropped, kind);
+		}
+
+		foreach (UndoChange change in node.Changes)
+		{
+			foreach (UndoStepList list in change.Lists)
+			{
+				list.Leave(change);
+				changes.MarkChanged(list);
+			}
+
+			changes.Dispose(change, node.IsDone);
+		}
+
+		node.Release();
+	}
+
+	/// <summary>Takes a step off its lists, where another one replaces it.</summary>
+	private static void TakeOff(UndoNode node, UndoChangeSet changes)
+	{
+		foreach (UndoStepList list in node.Lists)
+		{
+			list.Remove(node);
+			changes.MarkChanged(list);
+		}
+
+		node.IsListed = false;
+	}
+
+	/// <summary>Makes one step of a step and every done step that lies over it and under it at once.</summary>
+	/// <returns>The joined step, which is on no list yet, or the step itself when it joins none.</returns>
+	private static UndoNode Join(UndoNode node, UndoChangeSet changes)
+	{
+		HashSet<UndoNode> circle = UndoCircle.Find(node);
+
+		if (circle.Count == 0)
+			return node;
+
+		UndoNode[] members = [.. circle, node];
+
+		foreach (UndoNode member in members.Where(member => member.IsListed))
+		{
+			TakeOff(member, changes);
+			changes.Report(member, UndoStepChangeKind.Joined);
+			member.Release();
+		}
+
+		return UndoNode.Join(members);
+	}
+
+	private void Put(UndoNode node, UndoChangeSet changes)
+	{
+		foreach (UndoStepList list in node.Lists)
+		{
+			list.Add(node);
+			changes.MarkChanged(list);
+		}
+
+		node.IsListed = true;
+
+		changes.Report(node, UndoStepChangeKind.Recorded);
+		KeepLimits(node.Lists, changes);
+	}
+
+	private void EndRedo(UndoNode node, UndoChangeSet changes)
+	{
+		IEnumerable<UndoNode> ended = node.Lists.SelectMany(list =>
+			list.Undone.Concat(activity.UndoneNow(list)).Where(undone => undone.Authors.Any(node.Authors.Contains) || undone.Overlaps(node, list))
+		);
+
+		Leave([.. ended], new UndoLoss(UndoDropKind.RedoEnded, "a new step ended the redo under it"), changes);
+	}
+
+	/// <summary>
+	/// Drops the oldest steps of each author who has too many, and the oldest ones beyond the byte budget, once no run or
+	/// merge uses a step of the history.
+	/// </summary>
+	private void KeepLimits(IEnumerable<UndoStepList> lists, UndoChangeSet changes)
+	{
+		UndoLoss loss = new(UndoDropKind.LimitReached, "a later step over it left the history");
+
+		foreach (UndoStepList list in lists)
+		{
+			while (!activity.UsesStepOf(list) && list.FindStepBeyondLimits() is { } oldest)
+				Leave([oldest], loss, changes);
+		}
+	}
+}

@@ -120,6 +120,24 @@ public sealed class UndoDuringRunTests
 		Assert.IsEmpty(Level.UndoSteps, "The step lies under a change that stays for good.");
 	}
 
+	// The other author moved the file while the entry was asked, so the undo of the move brings back what the entry needs.
+	[TestMethod]
+	public async Task AnObsoleteAnswerUnderAChangeThatCameMeanwhile_KeepsTheStep()
+	{
+		(GatedUndoCheck gate, RecordingUndoEntry entry, ValueTask<UndoResult> run) = await StartCheckAsync("r1/a");
+
+		_ = _host.Write("grace", "r1/a", "moved");
+		gate.Release(UndoReadiness.Obsolete("a.txt is gone."));
+
+		UndoResult result = await run;
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("moved", result.BlockingStep?.Description);
+		Assert.AreEqual("a.txt is gone. Undo 'moved' by 'grace' first; it came after 'checked'.", result.Message);
+		Assert.AreEqual("moved | checked", UndoTestHost.Show(Level.UndoSteps));
+		Assert.AreEqual(0, entry.DisposeCount);
+	}
+
 	// The step that is over the running one leaves alone, and the entries were asked before it came.
 	[TestMethod]
 	[DataRow(false)]

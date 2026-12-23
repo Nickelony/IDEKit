@@ -19,7 +19,8 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// <item>
 /// <description>
 /// The class listens to the coordinator. A history follows the rename of its document, and it marks its saved point
-/// when the document is saved, saved as, reloaded from disk or discarded.
+/// when the document is saved, saved as, reloaded from disk or discarded. A text that an undo or a redo puts back marks
+/// none, because the history knows whether that state is the saved one.
 /// </description>
 /// </item>
 /// <item>
@@ -109,7 +110,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <exception cref="ObjectDisposedException">The instance is disposed.</exception>
 	/// <remarks>
 	/// The history of a document that has no file starts with no saved point, so it reports unsaved changes
-	/// until the document is saved.
+	/// until the document is saved. Its <see cref="UndoHistory.DisplayName"/> is the name of the file or of the untitled
+	/// document, which follows a rename unless the host chose another one.
 	/// </remarks>
 	public UndoHistory GetOrCreateHistory(DocumentUri documentUri)
 	{
@@ -119,9 +121,14 @@ public sealed class DocumentHistoryTracker : IDisposable
 		bool exists = UndoTracker.TryGetHistory(documentUri, out _);
 		UndoHistory history = UndoTracker.GetOrCreateHistory(documentUri, _historyOptions);
 
-		// A document with no file has no saved state to return to, so its history starts with no saved point.
-		if (!exists && documentUri.LocalPath is null)
-			history.MarkUnsaved();
+		if (!exists)
+		{
+			history.DisplayName = NameOf(documentUri);
+
+			// A document with no file has no saved state to return to, so its history starts with no saved point.
+			if (documentUri.LocalPath is null)
+				history.MarkUnsaved();
+		}
 
 		lock (_syncRoot)
 			_ = _known.Add(history);
@@ -252,8 +259,17 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <param name="description">The text of the change, such as "Rename symbol".</param>
 	/// <param name="beforeText">The text of the document before the change.</param>
 	/// <param name="afterText">The text of the document after the change.</param>
+	/// <param name="author">
+	/// Who made the change, or <see langword="null"/> for the author that has no name. An entry of a group belongs to the
+	/// author of the group.
+	/// </param>
 	/// <returns>The entry, which the caller records in the history of the document or in a group.</returns>
-	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// An argument other than <paramref name="author"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> or <paramref name="author"/> is empty or whitespace-only.
+	/// </exception>
 	/// <remarks>
 	/// The entry checks that the text of the document
 	/// is what the change left and answers blocked otherwise, and it restores no caret. A host uses it for a document
@@ -262,7 +278,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// written and saved, and closed again, as the entry of a workspace edit does for the files
 	/// that no view shows.
 	/// </remarks>
-	public IUndoEntry CreateTextEntry(DocumentUri documentUri, string description, string beforeText, string afterText)
+	public IUndoEntry CreateTextEntry(DocumentUri documentUri, string description, string beforeText, string afterText, string? author = null)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
@@ -270,7 +286,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 		ArgumentNullException.ThrowIfNull(beforeText);
 		ArgumentNullException.ThrowIfNull(afterText);
 
-		return new DocumentTextUndoEntry(histories: this, documentUri, description, beforeText, afterText);
+		if (author is not null)
+			ArgumentException.ThrowIfNullOrWhiteSpace(author);
+
+		return new DocumentTextUndoEntry(histories: this, documentUri, description, beforeText, afterText, author);
 	}
 
 	/// <summary>Publishes what every view of the document holds back, then reads its text.</summary>
@@ -480,9 +499,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 	// A document history follows the store, whose content comparison is the authority for a document: a clean snapshot after a change of the text or the
 	// id holds the text of the file, whichever way it got there, such as a save-as, a reload from disk or a discard, so that state is the saved one.
+	// In the flow of an undo or a redo the step is halfway, and a mark there would cost the history the saved point that it returns to.
 	private void FollowStore(DocumentUri documentUri, DocumentSnapshot snapshot)
 	{
-		if (!snapshot.IsDirty && UndoTracker.TryGetHistory(documentUri, out UndoHistory? history))
+		if (!snapshot.IsDirty && UndoTracker.RunningEntry is null && UndoTracker.TryGetHistory(documentUri, out UndoHistory? history))
 			history.MarkSaved();
 	}
 
@@ -525,7 +545,13 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 		if (!UndoTracker.TryGetHistory(newDocumentUri, out UndoHistory? current) || !ReferenceEquals(current, history))
 			UndoTracker.Rekey(history.Key, newDocumentUri);
+
+		if (history.DisplayName == NameOf(oldDocumentUri))
+			history.DisplayName = NameOf(newDocumentUri);
 	}
+
+	private static string NameOf(DocumentUri documentUri) =>
+		documentUri.LocalPath is { } path ? Path.GetFileName(path) : Uri.UnescapeDataString(documentUri.ToString()[(documentUri.Scheme.Length + 1)..]);
 
 	private void FollowClose(DocumentUri documentUri, string content)
 	{

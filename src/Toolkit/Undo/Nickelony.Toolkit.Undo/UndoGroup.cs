@@ -106,9 +106,9 @@ public sealed class UndoGroup : IDisposable
 	/// </item>
 	/// <item>
 	/// <description>
-	/// <see cref="UndoOutcome.Incomplete"/> means a barrier, such as a failed undo of another flow, or a clear dropped
-	/// some or all of the entries before the revert held their histories, and the revert ran the rest. The document
-	/// still holds what the dropped entries did, which the message says. A drop followed by a refusal or a failure
+	/// <see cref="UndoOutcome.Incomplete"/> means some or all of the entries were not in the group any more, and the revert
+	/// ran the rest: a barrier, such as a failed undo of another flow, or a clear dropped them, or their history keeps no
+	/// steps. The document still holds what they did, which the message says. A drop followed by a refusal or a failure
 	/// answers <see cref="UndoOutcome.Refused"/> or <see cref="UndoOutcome.Failed"/> instead.
 	/// </description>
 	/// </item>
@@ -117,8 +117,8 @@ public sealed class UndoGroup : IDisposable
 	/// <see cref="UndoOutcome.Refused"/> means no entry ran, because a check answered blocked or obsolete, an undo
 	/// or a redo opened the group, the call came from inside a run that holds a history of the group, or another flow
 	/// changed a place of the group after the group did, such as a step of the user that an undo of the group would
-	/// overwrite. A change that holds such a place or waits there for a run to end refuses the revert too, and
-	/// <see cref="UndoResult.BlockingStep"/> names a step or a change in progress that is in the way.
+	/// overwrite. A change in progress that holds such a place refuses the revert too, and
+	/// <see cref="UndoResult.BlockingStep"/> names what is in the way.
 	/// <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry ran. In both cases nothing was
 	/// taken back, and the group commits what it holds as its disposal would, so a barrier or a clear that lands before
 	/// the commit still drops entries. When a barrier or a clear dropped entries before the call returned, the message

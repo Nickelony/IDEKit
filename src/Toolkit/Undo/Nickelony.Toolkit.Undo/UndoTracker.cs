@@ -564,18 +564,16 @@ public sealed class UndoTracker
 	/// </summary>
 	internal void DisposeEntry(IUndoEntry entry, IUiDispatcher? fallback)
 	{
-		if (entry is not IDisposable disposable)
-			return;
+		if (entry is IDisposable disposable)
+			_ = CallbackContainment.TryRun(() => DisposeOn(entry.Dispatcher ?? fallback, disposable), ReportFault);
 
-		IUiDispatcher? dispatcher = entry.Dispatcher ?? fallback;
-
-		if (dispatcher is null || dispatcher.CheckAccess())
+		void DisposeOn(IUiDispatcher? dispatcher, IDisposable disposable)
 		{
-			_ = CallbackContainment.TryRun(disposable.Dispose, ReportFault);
-			return;
+			if (dispatcher is null || dispatcher.CheckAccess())
+				disposable.Dispose();
+			else
+				dispatcher.Post(() => CallbackContainment.TryRun(disposable.Dispose, ReportFault));
 		}
-
-		_ = CallbackContainment.TryRun(() => dispatcher.Post(() => CallbackContainment.TryRun(disposable.Dispose, ReportFault)), ReportFault);
 	}
 
 	internal void ReportFault(Exception exception) => _reportFault?.Invoke(exception);

@@ -46,6 +46,10 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 	/// <see cref="UndoHistory.BarrierDescription"/> says what came in between. A host asks who holds the places before the
 	/// change, with <see cref="UndoHistory.TryBeginCapture"/>, and never gets there through its own changes.
 	/// </para>
+	/// <para>
+	/// An exception of a function of the request ends the capture and comes to the caller. The history then ends at the places
+	/// too, because the change was made and nothing can take it back.
+	/// </para>
 	/// </remarks>
 	public UndoCaptureOutcome Commit()
 	{
@@ -75,8 +79,9 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 
 	/// <summary>Ends the capture without recording an entry when <see cref="Commit"/> did not run.</summary>
 	/// <remarks>
-	/// The host puts the state from before the capture back first. When that state no longer leads anywhere, the history
-	/// ends at the places, as it does at <see cref="Commit"/>.
+	/// The host puts the state from before the capture back first, and one that cannot, because others changed the places
+	/// meanwhile, commits instead. When that state no longer leads anywhere, the history ends at the places, as it does at
+	/// <see cref="Commit"/>.
 	/// </remarks>
 	public void Dispose()
 	{

@@ -465,6 +465,27 @@ public sealed class UndoCaptureTests
 		Assert.IsTrue(host.Level.IsDirty);
 	}
 
+	// The step over the capture leaves alone, and the capture stays in the document for good, over the step under it.
+	[TestMethod]
+	public void ACaptureUnderAStepThatAHistoryForgot_TakesTheStepUnderItAlong()
+	{
+		UndoTestHost host = new();
+
+		using UndoCaptureHandle<string[]> wall = host.Capture("wall", "ada", "r1/a");
+		using UndoCaptureHandle<string[]> room = host.Capture("room", "grace", "r1");
+
+		_ = host.Write("linus", "r1/b", "1");
+		host.Level.ClearOwnEntries();
+		_ = host.Write("linus", "r2/a", "3");
+
+		host.Set("r1/a", "2");
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, wall.Commit());
+
+		host.Set("r1/a", "4");
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, room.Commit());
+		Assert.AreEqual("3", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
 	// The inner capture read a state that holds a half of the outer change, which the host then took back.
 	[TestMethod]
 	public void ACaptureInsideOneThatIsGivenUp_LeavesNoStep()

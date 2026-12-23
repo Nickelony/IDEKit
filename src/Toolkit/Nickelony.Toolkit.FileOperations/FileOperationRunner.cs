@@ -41,6 +41,9 @@ internal sealed class FileOperationRunner
 	/// </remarks>
 	internal bool IsInsideRun => _currentRun.Value is { IsEnded: false };
 
+	/// <summary>Whether a run is in progress, whose changes no history knows before it ends.</summary>
+	internal bool IsRunning => Gate.CurrentCount == 0;
+
 	/// <summary>Creates a runner.</summary>
 	/// <param name="fileSystem">The file system to change.</param>
 	/// <param name="participants">The participants, or <see langword="null"/> for none.</param>

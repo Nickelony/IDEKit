@@ -124,8 +124,32 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 			yield return _done[index];
 	}
 
-	/// <summary>The done steps of one author, the oldest first.</summary>
-	internal IEnumerable<UndoNode> DoneBy(UndoAuthorKey author) => _done.Where(node => node.IsBy(author));
+	/// <summary>
+	/// Finds the oldest step of an author who has too many, or the oldest step of all beyond the byte budget.
+	/// </summary>
+	/// <returns>The step that leaves next, or <see langword="null"/> while the list keeps to its options.</returns>
+	internal UndoNode? FindStepBeyondLimits()
+	{
+		foreach (UndoAuthorKey author in Authors)
+		{
+			if (DepthOf(author) > Options.MaxDepth)
+				return _done.Find(node => node.IsBy(author));
+		}
+
+		// The step with the last change stays, done or undone, even when it alone is larger than the budget.
+		return Bytes > Options.MaxEstimatedBytes && _done.Count + _undone.Count > 1
+			? _done.Take(1).Concat(_undone).MinBy(node => node.Last)
+			: null;
+	}
+
+	/// <summary>
+	/// Ends the merges into the steps of the list, because an entry merged now would reach under a change that stays.
+	/// </summary>
+	internal void Seal()
+	{
+		foreach (UndoNode node in _done)
+			node.IsSealed = true;
+	}
 
 	/// <summary>The number of done steps that an author made, alone or with others.</summary>
 	internal int DepthOf(UndoAuthorKey author) => _depths.GetValueOrDefault(author);

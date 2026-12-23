@@ -6,7 +6,9 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 
 #endif // AVALONIA
 
-/// <summary>Chooses how an <see cref="EditorUndoRecorder"/> joins the changes of an editor into steps.</summary>
+/// <summary>
+/// Chooses how an <see cref="EditorUndoRecorder"/> joins the changes of an editor into steps, and whose steps they are.
+/// </summary>
 public sealed record EditorUndoRecorderOptions
 {
 	private readonly TimeSpan _typingMergeWindow = TimeSpan.FromSeconds(1);
@@ -35,6 +37,23 @@ public sealed record EditorUndoRecorderOptions
 	/// </summary>
 	public TimeProvider? TimeProvider { get; init; }
 
-	/// <summary>The options with the default merge window and the system clock.</summary>
+	/// <summary>
+	/// Names whoever works in the editor, or <see langword="null"/> for an editor whose undo and redo act on the whole history
+	/// and whose changes belong to the author that has no name.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host with several authors passes the function that it gives its undo commands, so a key in the editor and a menu item
+	/// act on the same step. The recorder asks it in the flow of each gesture and of each update that it records. A change
+	/// inside an open group belongs to the author of the group.
+	/// </para>
+	/// <para>
+	/// A function that returns <see langword="null"/> names the author that has no name. It answers at once, and a blank name is
+	/// a defect of the host, which throws an <see cref="ArgumentException"/> where it is asked.
+	/// </para>
+	/// </remarks>
+	public Func<string?>? ResolveAuthor { get; init; }
+
+	/// <summary>The options with the default merge window, the system clock and no author.</summary>
 	public static EditorUndoRecorderOptions Default { get; } = new();
 }

@@ -102,6 +102,10 @@ internal sealed class UndoNode
 
 	internal bool LiesOver(UndoChange change) => Last > change.First && Changes.Any(above => above.LiesOver(change));
 
+	/// <summary>Whether a change of one history came later than a change of the step there and touched the same place.</summary>
+	internal bool LiesUnder(UndoChange change, UndoStepList list) =>
+		change.IsOn(list) && Changes.Any(below => below.IsOn(list) && change.LiesOver(below));
+
 	internal bool Overlaps(UndoNode other, UndoStepList list) => StepIn(list).Places.Overlaps(other.StepIn(list).Places);
 
 	/// <summary>Takes in what an entry of the step was extended over.</summary>

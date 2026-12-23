@@ -50,7 +50,7 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// The merge runs under the lock of the tracker, so it reads its two entries and calls nothing else.
+/// The merge runs on the thread of a record and a playback on the thread of the editor, so the state that both use has a lock.
 /// </description>
 /// </item>
 /// </list>
@@ -81,7 +81,8 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 		ITextSource after,
 		EditorTypingChange? typing,
 		long timestamp,
-		IUiDispatcher dispatcher
+		IUiDispatcher dispatcher,
+		string? author
 	)
 	{
 		_recorder = recorder;
@@ -95,10 +96,13 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 		_markers = [marker];
 
 		Dispatcher = dispatcher;
+		Author = author;
 		Description = typing is null ? "Edit" : "Typing";
 	}
 
 	public string Description { get; }
+
+	public string? Author { get; }
 
 	public IUiDispatcher? Dispatcher { get; }
 
@@ -271,7 +275,7 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 			afterText: AfterText
 		);
 
-	// A merge that runs on the thread of a record that waited for a run changes the text after the entry, so the text is read under the lock.
+	// The run of a step can read it on another thread than the merge that changed it last.
 	private string AfterText
 	{
 		get
