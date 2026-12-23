@@ -61,7 +61,7 @@ internal sealed class UndoTimeline
 	{
 		foreach (UndoStepList list in node.Lists)
 		{
-			UndoNode? blocking = list.Done.LastOrDefault(other => other != node && other != whole && other.LiesOver(node, list));
+			UndoNode? blocking = list.DoneSince(node.First).FirstOrDefault(other => other != node && other != whole && other.LiesOver(node, list));
 
 			if (!node.IsDone)
 				blocking ??= list.Undone.LastOrDefault(other => other != node && node.LiesOver(other, list));
