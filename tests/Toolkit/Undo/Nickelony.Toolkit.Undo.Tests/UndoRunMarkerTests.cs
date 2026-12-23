@@ -95,8 +95,52 @@ public sealed class UndoRunMarkerTests
 		Assert.IsNull(dispatcher.Invoke(() => tracker.RunningEntry), "The thread of the dispatcher keeps no marker after the call that set it.");
 	}
 
+	// A caller that suppressed the flow of its context gets a run that knows its own entries all the same.
 	[TestMethod]
-	public async Task AFaultWhileTheWaitingRecordsApply_EndsTheRunAndLeavesTheHistoryFree()
+	public async Task ARunThatWaitedWithoutAFlow_KnowsItsEntries()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		GatedUndoEntry first = new("first");
+		IUndoEntry? running = null;
+		UndoResult? nested = null;
+
+		history.Record(new RecordingUndoEntry("older"));
+
+		history.Record(
+			UndoEntryFactory.Create(
+				"second",
+				async cancellationToken =>
+				{
+					running = tracker.RunningEntry;
+					history.Record(new RecordingUndoEntry("made by the undo"));
+					nested = await history.UndoAsync(cancellationToken);
+				},
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		history.Record(first);
+
+		Task<UndoResult> run = history.UndoAsync(TestContext.CancellationToken).AsTask();
+		await first.UndoStarted;
+
+		Task<UndoResult> waiting;
+
+		using (ExecutionContext.SuppressFlow())
+			waiting = history.UndoAsync(TestContext.CancellationToken).AsTask();
+
+		first.ReleaseUndo();
+		_ = await run;
+
+		Assert.AreEqual(UndoOutcome.Applied, (await waiting.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("second", running?.Description);
+		Assert.AreEqual(UndoOutcome.Refused, nested?.Outcome, "The run would wait for itself.");
+		Assert.AreEqual("older", UndoTestHost.Show(history.UndoSteps));
+	}
+
+	[TestMethod]
+	public async Task ARecordWhoseSizeThrowsDuringARun_IsReportedAndLeavesTheHistoryFree()
 	{
 		List<Exception> faults = [];
 		UndoTracker tracker = new(reportFault: faults.Add);
@@ -124,6 +168,6 @@ public sealed class UndoRunMarkerTests
 			"The lane of the history was released."
 		);
 
-		Assert.AreSequenceEqual(["after the fault"], [.. history.UndoSteps.Select(step => step.Description)]);
+		Assert.AreSequenceEqual(["after the fault", "bytes"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 }

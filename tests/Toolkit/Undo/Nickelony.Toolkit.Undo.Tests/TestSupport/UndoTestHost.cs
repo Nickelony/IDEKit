@@ -91,6 +91,7 @@ internal sealed class UndoTestHost
 			Description = description,
 			Author = author,
 			Places = places,
+			Comparer = EqualityComparer<string[]>.Create((x, y) => x.AsSpan().SequenceEqual(y)),
 			CaptureState = () => [.. cells.Select(cell => _values[cell])],
 
 			ApplyState = state =>

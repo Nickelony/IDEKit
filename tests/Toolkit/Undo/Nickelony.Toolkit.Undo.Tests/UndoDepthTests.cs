@@ -46,7 +46,9 @@ public sealed class UndoDepthTests
 
 		Assert.IsFalse(history.CanUndo);
 		Assert.AreEqual(1, entry.DisposeCount);
-		Assert.AreEqual(0, raised);
+
+		Assert.IsTrue(history.IsDirty, "The document has a change that the file does not have.");
+		Assert.AreEqual(1, raised);
 	}
 
 	[TestMethod]

@@ -1,0 +1,121 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+/// <summary>
+/// Every session that a few calls can make in a given number of steps, so no short order of these calls stays untried.
+/// </summary>
+/// <param name="Start">The calls that come first in each session.</param>
+/// <param name="Calls">The calls of which each step takes one.</param>
+internal sealed record ShortSessionSet(IReadOnlyList<ScriptedCall> Start, IReadOnlyList<ScriptedCall> Calls)
+{
+	private static readonly UndoPlaces s_wall = UndoPlaces.Of("r1/a");
+	private static readonly UndoPlaces s_floor = UndoPlaces.Of("r1/b");
+
+	private static readonly UndoHistoryOptions s_options = new();
+
+	private static readonly ScriptedCall s_undo = new(ScriptedCallKind.Undo);
+	private static readonly ScriptedCall s_redo = new(ScriptedCallKind.Redo);
+	private static readonly ScriptedCall s_save = new(ScriptedCallKind.Save);
+
+	/// <summary>Two authors on two places, with merges, a barrier and a discard.</summary>
+	public static ShortSessionSet Authors { get; } = new(
+		[],
+		[
+			Record("ada", s_wall),
+			Record("grace", s_wall),
+			Record("ada", s_floor) with { MergeKey = "k" },
+			Record("ada", UndoPlaces.Everything) with { MergeKey = "k" },
+			s_undo,
+			s_redo,
+			new(ScriptedCallKind.UndoOwn),
+			new(ScriptedCallKind.RedoOwn),
+			new(ScriptedCallKind.UndoOwn) { Author = "grace" },
+			s_save,
+			new(ScriptedCallKind.Barrier) { Places = s_wall },
+			new(ScriptedCallKind.Discard) { StepIndex = 1 },
+		]
+	);
+
+	/// <summary>A group and a capture that are open while others record.</summary>
+	public static ShortSessionSet ChangesInProgress { get; } = new(
+		[],
+		[
+			Record("ada", s_wall),
+			Record("grace", s_wall),
+			new(ScriptedCallKind.BeginGroup) { Slot = "G" },
+			Record("ada", s_wall) with { Slot = "G" },
+			new(ScriptedCallKind.CloseGroup) { Slot = "G" },
+			new(ScriptedCallKind.RevertGroup) { Slot = "G" },
+			new(ScriptedCallKind.BeginCapture) { Author = "grace", Places = s_wall, Slot = "C" },
+			new(ScriptedCallKind.CommitCapture) { Slot = "C" },
+			new(ScriptedCallKind.DropCapture) { Slot = "C" },
+			s_undo,
+			s_save,
+			new(ScriptedCallKind.Barrier) { Places = s_wall },
+		]
+	);
+
+	/// <summary>Steps of two histories and of each of them.</summary>
+	public static ShortSessionSet TwoHistories { get; } = new(
+		[],
+		[
+			Record("ada", s_wall),
+			Record("ada", s_wall) with { History = 1 },
+			new(ScriptedCallKind.RecordSpanning) { Places = s_wall },
+			new(ScriptedCallKind.BeginGroup) { Slot = "G" },
+			Record("grace", s_wall) with { Slot = "G" },
+			Record("grace", s_wall) with { Slot = "G", History = 1 },
+			new(ScriptedCallKind.CloseGroup) { Slot = "G" },
+			s_undo,
+			s_redo,
+			new(ScriptedCallKind.UndoHereOnly),
+			s_save with { History = 1 },
+			new(ScriptedCallKind.Clear) { History = 1 },
+		]
+	);
+
+	/// <summary>What another flow does at each moment of the undo and the redo of a step with two changes.</summary>
+	public static ShortSessionSet DuringARun { get; } = new(
+		[
+			new(ScriptedCallKind.BeginGroup) { Slot = "G" },
+			Record("ada", s_wall) with { Slot = "G" },
+			Record("ada", s_floor) with { Slot = "G" },
+			new(ScriptedCallKind.CloseGroup) { Slot = "G" },
+		],
+		[
+			s_undo,
+			s_redo,
+			Record("grace", s_wall),
+			.. DuringCalls().SelectMany(call => Enumerable.Range(0, 5).SelectMany(delay => new[] { s_undo, s_redo }.Select(run => run with { During = call with { Delay = delay } }))),
+		]
+	);
+
+	public int CountOf(int length) => (int)Math.Pow(Calls.Count, length);
+
+	/// <summary>Makes one session of the set.</summary>
+	/// <param name="index">The number of the session, whose digits choose the call of each step.</param>
+	/// <param name="length">The number of steps after the start.</param>
+	public ScriptedSession Create(int index, int length)
+	{
+		List<ScriptedCall> calls = [.. Start];
+
+		for (int step = 0; step < length; step++)
+		{
+			calls.Add(Calls[index % Calls.Count]);
+			index /= Calls.Count;
+		}
+
+		return new ScriptedSession(s_options, calls);
+	}
+
+	private static IEnumerable<ScriptedCall> DuringCalls() =>
+	[
+		Record("grace", s_wall),
+		Record("ada", s_floor),
+		s_save,
+		new(ScriptedCallKind.Barrier) { Places = s_wall },
+		new(ScriptedCallKind.Discard),
+		new(ScriptedCallKind.BeginCapture) { Author = "grace", Places = s_floor, Slot = "C" },
+	];
+
+	private static ScriptedCall Record(string author, UndoPlaces places) => new(ScriptedCallKind.Record) { Author = author, Places = places };
+}

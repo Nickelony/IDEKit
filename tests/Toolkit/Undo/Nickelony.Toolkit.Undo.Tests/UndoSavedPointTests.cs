@@ -280,6 +280,46 @@ public sealed class UndoSavedPointTests
 		Assert.IsFalse(b.IsDirty, "The undo took the second history back to the state it opened in.");
 	}
 
+	// The file holds a half of the drag, which neither end of the capture shows.
+	[TestMethod]
+	[DataRow("commit")]
+	[DataRow("commit unchanged")]
+	[DataRow("dispose")]
+	public async Task ASaveDuringACapture_LosesThePoint_HoweverTheCaptureEnds(string end)
+	{
+		UndoTestHost host = new();
+		UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
+
+		host.Set("r1/a", "5");
+		host.Level.MarkSaved();
+		host.Set("r1/a", end == "commit" ? "7" : "-");
+
+		if (end != "dispose")
+			Assert.AreEqual(end == "commit" ? UndoCaptureOutcome.Recorded : UndoCaptureOutcome.Unchanged, drag.Commit());
+
+		drag.Dispose();
+
+		Assert.IsTrue(host.Level.IsDirty);
+
+		_ = await host.Level.UndoAsync();
+		Assert.IsTrue(host.Level.IsDirty);
+
+		host.Level.MarkSaved();
+		Assert.IsFalse(host.Level.IsDirty);
+	}
+
+	[TestMethod]
+	public void ACapture_BeforeAndAfterASave_KeepsThePoint()
+	{
+		UndoTestHost host = new();
+
+		host.Capture("given up", "ada", "r1/a").Dispose();
+		host.Level.MarkSaved();
+		host.Capture("given up", "ada", "r1/a").Dispose();
+
+		Assert.IsFalse(host.Level.IsDirty);
+	}
+
 	[TestMethod]
 	public async Task GroupCommit_AfterASaveWhileTheGroupHeldEntries_KeepsThatSavedPoint()
 	{

@@ -202,7 +202,8 @@ public sealed class UndoAuthorTests
 		UndoTracker tracker = new();
 
 		UndoHistory a = tracker.CreateHistory("a.lua");
-		UndoHistory b = tracker.CreateHistory("b.lua");
+		UndoHistory b = tracker.CreateHistory("file:///scripts/b.lua");
+		b.DisplayName = "b.lua";
 
 		List<UndoResult> completed = [];
 		tracker.RunCompleted += (_, args) => completed.Add(args.Result);
@@ -222,5 +223,34 @@ public sealed class UndoAuthorTests
 		Assert.AreEqual("Undo 'Typing' by 'ada' in 'b.lua' first; it came after 'Rename symbol'.", refused.Message);
 
 		Assert.AreSequenceEqual([refused], completed);
+	}
+
+	[TestMethod]
+	public async Task ARefusal_NamesAnotherHistoryByItsDisplayName_AndNeverShowsAKey()
+	{
+		UndoTracker tracker = new();
+		UndoHistory a = tracker.CreateHistory("file:///scripts/a.lua");
+		UndoHistory b = tracker.CreateHistory("file:///scripts/b.lua");
+
+		tracker.RecordSpanning(new RecordingUndoEntry("Rename symbol"), [a, b]);
+		b.Record(new RecordingUndoEntry("Typing"));
+
+		Assert.AreEqual(
+			"Undo 'Typing' in another history first; it came after 'Rename symbol'.",
+			(await a.UndoAsync(TestContext.CancellationToken)).Message
+		);
+
+		b.DisplayName = "b.lua";
+
+		Assert.AreEqual(
+			"Undo 'Typing' in 'b.lua' first; it came after 'Rename symbol'.",
+			(await a.UndoAsync(TestContext.CancellationToken)).Message
+		);
+
+		Assert.AreEqual(
+			"Undo 'Typing' first; it came after 'Rename symbol'.",
+			(await b.UndoAsync(b.UndoSteps[1], TestContext.CancellationToken)).Message,
+			"The step lies in the history that the user is in."
+		);
 	}
 }

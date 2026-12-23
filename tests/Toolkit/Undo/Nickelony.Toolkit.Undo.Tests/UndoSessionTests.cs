@@ -6,18 +6,22 @@ using System.Text;
 namespace Nickelony.Toolkit.Undo.Tests;
 
 /// <summary>
-/// Plays random sessions of several authors and compares the document with a replay of the changes that are done, as
-/// <see cref="SessionTestHost"/> describes, and random sessions of one author beside two plain lists.
+/// Plays random sessions of several authors and every short one, and compares the document with a replay of the changes
+/// that are done, as <see cref="SessionTestHost"/> describes, and plays random sessions of one author beside two plain
+/// lists.
 /// </summary>
 /// <remarks>
-/// The seeds are fixed, so every run plays the same sessions. The environment variable <c>NICKELONY_UNDO_SESSIONS</c>
-/// sets another number of them.
+/// The seeds are fixed, so every run plays the same sessions. The environment variables <c>NICKELONY_UNDO_SESSIONS</c>
+/// and <c>NICKELONY_UNDO_SESSION_LENGTH</c> set another number of random sessions and another length of the short ones.
 /// </remarks>
 [TestClass]
 public sealed class UndoSessionTests
 {
 	private const string CountVariable = "NICKELONY_UNDO_SESSIONS";
 	private const int DefaultCount = 10_000;
+
+	private const string LengthVariable = "NICKELONY_UNDO_SESSION_LENGTH";
+	private const int DefaultLength = 4;
 
 	// One defect often breaks several properties, and the shortest sessions of the first few seeds show it.
 	private const int ReportedCount = 5;
@@ -26,16 +30,35 @@ public sealed class UndoSessionTests
 
 	[TestMethod]
 	public Task SessionsOfSeveralAuthors_KeepTheDocumentThatTheDoneChangesLeave() =>
-		PlayAsync(ScriptedSessionGenerator.Create);
+		PlayAsync(Read(CountVariable, DefaultCount), ScriptedSessionGenerator.Create);
 
 	[TestMethod]
 	public Task SessionsOfOneAuthorWithoutPlaces_SeeTwoPlainLists() =>
-		PlayAsync(ScriptedSessionGenerator.CreateForOneAuthor);
+		PlayAsync(Read(CountVariable, DefaultCount), ScriptedSessionGenerator.CreateForOneAuthor);
 
-	private async Task PlayAsync(Func<int, ScriptedSession> create)
+	[TestMethod]
+	public Task EveryShortSession_OfTwoAuthors() => PlayAllAsync(ShortSessionSet.Authors);
+
+	[TestMethod]
+	public Task EveryShortSession_WithChangesInProgress() => PlayAllAsync(ShortSessionSet.ChangesInProgress);
+
+	[TestMethod]
+	public Task EveryShortSession_OfTwoHistories() => PlayAllAsync(ShortSessionSet.TwoHistories);
+
+	[TestMethod]
+	public Task EveryShortSession_WithCallsDuringARun() => PlayAllAsync(ShortSessionSet.DuringARun, shorterBy: 2);
+
+	private Task PlayAllAsync(ShortSessionSet set, int shorterBy = 0)
 	{
-		int count = int.TryParse(Environment.GetEnvironmentVariable(CountVariable), out int set) ? set : DefaultCount;
+		int length = Read(LengthVariable, DefaultLength) - shorterBy;
+		return PlayAsync(set.CountOf(length), index => set.Create(index, length));
+	}
 
+	private static int Read(string variable, int fallback) =>
+		int.TryParse(Environment.GetEnvironmentVariable(variable), out int set) ? set : fallback;
+
+	private async Task PlayAsync(int count, Func<int, ScriptedSession> create)
+	{
 		Stopwatch clock = Stopwatch.StartNew();
 		ConcurrentDictionary<string, int> brokenSeeds = new(StringComparer.Ordinal);
 

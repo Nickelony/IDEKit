@@ -20,6 +20,114 @@ public sealed class UndoReentryTests
 		return await Task.WhenAny(task, Task.Delay(s_timeout)) == task ? await task : null;
 	}
 
+	// Each run holds its history and asks for the one of the other, so at most one of them may wait.
+	[TestMethod]
+	public async Task TwoRunsWhoseEntriesUndoTheHistoryOfEachOther_BothEnd()
+	{
+		UndoTracker tracker = new();
+		UndoHistory a = tracker.CreateHistory("a");
+		UndoHistory b = tracker.CreateHistory("b");
+		using Barrier bothRun = new(participantCount: 2);
+		UndoResult? inA = null;
+		UndoResult? inB = null;
+
+		a.Record(new RecordingUndoEntry("older"));
+		b.Record(new RecordingUndoEntry("older"));
+
+		a.Record(
+			UndoEntryFactory.Create(
+				"first",
+				async cancellationToken =>
+				{
+					_ = bothRun.SignalAndWait(s_timeout, cancellationToken);
+					inB = await b.UndoAsync(cancellationToken);
+				},
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		b.Record(
+			UndoEntryFactory.Create(
+				"second",
+				async cancellationToken =>
+				{
+					_ = bothRun.SignalAndWait(s_timeout, cancellationToken);
+					inA = await a.UndoAsync(cancellationToken);
+				},
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		UndoResult[] results = await Task
+			.WhenAll(Task.Run(async () => await a.UndoAsync(Token), Token), Task.Run(async () => await b.UndoAsync(Token), Token))
+			.WaitAsync(s_timeout, Token);
+
+		Assert.IsTrue(results.All(result => result.Outcome == UndoOutcome.Applied));
+		Assert.AreEqual(UndoOutcome.Refused, inA?.Outcome, "The history is older than the one that the run holds, so the call does not wait for it.");
+		Assert.AreEqual(UndoOutcome.Applied, inB?.Outcome, "The other call waits for the run, which waits for nobody.");
+	}
+
+	// The spanning undo holds the first history and waits for the second one, whose entry asks for the first.
+	[TestMethod]
+	public async Task AnEntryThatUndoesAnotherHistory_NextToASpanningUndoOfBoth_IsRefusedAndBothEnd()
+	{
+		UndoTracker tracker = new();
+		UndoHistory tree = tracker.CreateHistory("tree");
+		UndoHistory document = tracker.CreateHistory("document");
+		TaskCompletionSource started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		UndoResult? nested = null;
+
+		tracker.RecordSpanning(new RecordingUndoEntry("rename"), [tree, document]);
+
+		document.Record(
+			UndoEntryFactory.Create(
+				"paste",
+				async cancellationToken =>
+				{
+					started.SetResult();
+					await gate.Task;
+					nested = await tree.UndoAsync(cancellationToken);
+				},
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		Task<UndoResult> paste = document.UndoAsync(Token).AsTask();
+		await started.Task;
+
+		Task<UndoResult> rename = Task.Run(async () => await tree.UndoAsync(Token), Token);
+
+		await Task.Delay(TestPolling.AbsenceWindow, Token);
+		Assert.IsFalse(rename.IsCompleted, "The spanning undo waits for the document.");
+
+		gate.SetResult();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await paste.WaitAsync(s_timeout, Token)).Outcome);
+		Assert.AreEqual(UndoOutcome.Refused, nested?.Outcome);
+		Assert.AreEqual("rename", nested?.Description);
+		Assert.AreEqual(UndoOutcome.Applied, (await rename.WaitAsync(s_timeout, Token)).Outcome);
+	}
+
+	// A history that nobody holds is free to a run inside a run, whatever the order.
+	[TestMethod]
+	public async Task AnEntryThatUndoesAFreeHistory_IsNotRefused()
+	{
+		UndoTracker tracker = new();
+		UndoHistory tree = tracker.CreateHistory("tree");
+		UndoHistory document = tracker.CreateHistory("document");
+		UndoResult? nested = null;
+
+		tree.Record(new RecordingUndoEntry("move"));
+
+		document.Record(
+			UndoEntryFactory.Create("paste", async cancellationToken => nested = await tree.UndoAsync(cancellationToken), _ => ValueTask.CompletedTask)
+		);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await document.UndoAsync(Token)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, nested?.Outcome);
+	}
+
 	[TestMethod]
 	[DataRow(false, false, "running", DisplayName = "an undo inside an undo")]
 	[DataRow(true, true, "running", DisplayName = "a redo inside a redo")]

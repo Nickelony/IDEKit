@@ -290,6 +290,106 @@ public sealed class UndoSpanningTests
 		Assert.Contains("undo change b", log);
 	}
 
+	// The first entry of the part ends the run without a change, so the step is whole again.
+	[TestMethod]
+	[DataRow("refused")]
+	[DataRow("canceled")]
+	public async Task UndoHereOnlyAsync_WhoseEntryChangesNothing_LeavesTheStepWhole(string end)
+	{
+		UndoTracker tracker = new();
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+		using CancellationTokenSource source = new();
+
+		RecordingUndoEntry changeA = new("change a")
+		{
+			UndoFailure = end == "refused" ? new UndoRefusedException(UndoReadiness.Blocked("The file is in use.")) : new OperationCanceledException(source.Token),
+			OnUndo = source.Cancel,
+		};
+
+		using (tracker.BeginGroup("Rename symbol"))
+		{
+			a.Record(changeA);
+			b.Record(new RecordingUndoEntry("change b"));
+		}
+
+		UndoStep inA = a.UndoSteps[0];
+		UndoStep inB = b.UndoSteps[0];
+
+		UndoResult result = await a.UndoHereOnlyAsync(inA, source.Token);
+
+		Assert.AreEqual(end == "refused" ? UndoOutcome.Refused : UndoOutcome.Canceled, result.Outcome);
+		Assert.AreSame(inA, a.UndoSteps[0], "A host that holds the step can go on with it.");
+		Assert.AreSame(inB, b.UndoSteps[0]);
+
+		Assert.AreSame(inA.Node, inB.Node, "The undo in the other history takes back both parts.");
+	}
+
+	[TestMethod]
+	public async Task UndoHereOnlyAsync_WhoseEntryChangesNothing_LeavesTheRestAlone_WhenAnotherFlowTookItBack()
+	{
+		UndoTracker tracker = new();
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+		TaskCompletionSource started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		using (tracker.BeginGroup("Rename symbol"))
+		{
+			a.Record(
+				UndoEntryFactory.Create(
+					"change a",
+					async _ =>
+					{
+						started.SetResult();
+						await gate.Task;
+						throw new UndoRefusedException(UndoReadiness.Blocked("The file is in use."));
+					},
+					_ => ValueTask.CompletedTask
+				)
+			);
+
+			b.Record(new RecordingUndoEntry("change b"));
+		}
+
+		ValueTask<UndoResult> part = a.UndoHereOnlyAsync(a.UndoSteps[0]);
+		await started.Task;
+
+		Assert.AreEqual(UndoOutcome.Applied, (await b.UndoAsync()).Outcome);
+
+		gate.SetResult();
+
+		Assert.AreEqual(UndoOutcome.Refused, (await part).Outcome);
+		Assert.AreEqual("Rename symbol", UndoTestHost.Show(a.UndoSteps));
+		Assert.AreEqual("Rename symbol", UndoTestHost.Show(b.RedoSteps));
+	}
+
+	[TestMethod]
+	public async Task UndoHereOnlyAsync_LetsTheOtherHistoryRecordAndUndoWhileThePartRuns()
+	{
+		UndoTracker tracker = new();
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+		GatedUndoEntry gated = new("change a");
+
+		using (tracker.BeginGroup("Rename symbol"))
+		{
+			a.Record(gated);
+			b.Record(new RecordingUndoEntry("change b"));
+		}
+
+		ValueTask<UndoResult> part = a.UndoHereOnlyAsync(a.UndoSteps[0]);
+		await gated.UndoStarted;
+
+		b.Record(new RecordingUndoEntry("typed"));
+
+		Assert.AreEqual("typed | Rename symbol", UndoTestHost.Show(b.UndoSteps));
+		Assert.AreEqual(UndoOutcome.Applied, (await b.UndoAsync()).Outcome);
+
+		gated.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await part).Outcome);
+	}
+
 	[TestMethod]
 	public async Task UndoHereOnlyAsync_OfAnEntryThatIsNoGroup_IsRefused()
 	{

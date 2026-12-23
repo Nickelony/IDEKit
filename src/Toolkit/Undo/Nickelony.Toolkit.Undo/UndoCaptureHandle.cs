@@ -68,12 +68,16 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 		}
 		catch
 		{
-			_history.Tracker.EndCapture(_open);
+			_history.Tracker.EndCapture(_open, failure: "a change of it could not be recorded");
 			throw;
 		}
 	}
 
 	/// <summary>Ends the capture without recording an entry when <see cref="Commit"/> did not run.</summary>
+	/// <remarks>
+	/// The host puts the state from before the capture back first. When that state no longer leads anywhere, the history
+	/// ends at the places, as it does at <see cref="Commit"/>.
+	/// </remarks>
 	public void Dispose()
 	{
 		if (Interlocked.Exchange(ref _isFinished, 1) == 0)

@@ -382,7 +382,7 @@ public sealed class UndoTracker
 	{
 		lock (Gate)
 		{
-			UndoOpenChange open = OpenCaptureLocked(request);
+			UndoOpenChange open = OpenCaptureLocked(history, request);
 
 			if (open.CoveredBy is null)
 				Timeline.Hold(open, history.List, request.Places);
@@ -397,7 +397,7 @@ public sealed class UndoTracker
 	{
 		lock (Gate)
 		{
-			open = OpenCaptureLocked(request);
+			open = OpenCaptureLocked(history, request);
 			return open.CoveredBy is null ? Timeline.Take(open, history.List, request.Places, own: ResolveGroup(request.Group)?.Content) : null;
 		}
 	}
@@ -410,7 +410,24 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>Frees the places of a capture that records nothing.</summary>
-	internal void EndCapture(UndoOpenChange capture) => Change(changes => Timeline.Close(capture, changes));
+	/// <param name="capture">The capture.</param>
+	/// <param name="failure">
+	/// Why the document can hold a change that the capture could not record, or <see langword="null"/> when it holds none.
+	/// </param>
+	internal void EndCapture(UndoOpenChange capture, string? failure = null)
+	{
+		Change(changes =>
+		{
+			if (failure is not null)
+				capture.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, failure);
+
+			// What a playback changes belongs to the running step.
+			if (ActiveRun is null)
+				Timeline.GiveUp(capture, changes);
+			else
+				Timeline.Close(capture, changes);
+		});
+	}
 
 	/// <summary>Records one change into the open group of the flow, or as a step of its own.</summary>
 	/// <param name="histories">The histories that the change touched, in the order of their creation.</param>
@@ -622,13 +639,17 @@ public sealed class UndoTracker
 	/// Begins a capture, which leaves no step when it begins in the flow of a run, because what a playback changes belongs to
 	/// the running step.
 	/// </summary>
-	private UndoOpenChange OpenCaptureLocked<TState>(UndoCaptureRequest<TState> request)
+	private UndoOpenChange OpenCaptureLocked<TState>(UndoHistory history, UndoCaptureRequest<TState> request)
 	{
 		UndoOpenChange open = new(request.Description, request.Author);
 		Timeline.BeginCapture(open);
 
+		// The run holds the places already, so the capture only notes where it was, for the case that it outlives the run.
 		if (ActiveRun is not null)
-			open.CoveredBy = new UndoLoss(UndoDropKind.Barrier, "it began inside an undo or a redo");
+		{
+			open.CoveredBy = new UndoLoss(UndoDropKind.Barrier, "a change of it began inside an undo or a redo");
+			open.Taken.Add((history.List, request.Places));
+		}
 
 		return open;
 	}

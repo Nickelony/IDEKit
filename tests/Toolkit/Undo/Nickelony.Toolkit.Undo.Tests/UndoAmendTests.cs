@@ -293,7 +293,7 @@ public sealed class UndoAmendTests
 	}
 
 	[TestMethod]
-	public async Task TryAmendNewest_WhileARecordThatSpansTheHistoryWaitsForARun_AnswersFalse()
+	public async Task TryAmendNewest_UnderARecordThatSpansTheHistoryAndARunningOne_AnswersFalse()
 	{
 		UndoTracker tracker = new();
 
@@ -310,7 +310,6 @@ public sealed class UndoAmendTests
 
 		await gated.UndoStarted;
 
-		// The run holds a alone, and the spanning record waits for it, so it holds b as well.
 		tracker.RecordSpanning(new RecordingUndoEntry("rename"), [a, b]);
 
 		Assert.IsFalse(b.TryAmendNewest(newest));

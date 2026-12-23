@@ -97,7 +97,7 @@ internal sealed class UndoTimeline
 		if (_open.Find(other => other != open && other != own && other.Holds(list, places)) is { } holder)
 			return holder.StepIn(list);
 
-		if (_running.Find(run => run.Part.Lists.Contains(list) && run.Part.StepIn(list).Places.Overlaps(places)) is { } run)
+		if (_running.Find(run => run.Part.IsOn(list) && run.Part.StepIn(list).Places.Overlaps(places)) is { } run)
 			return (run.Step ?? run.Part).StepIn(list);
 
 		Hold(open, list, places);
@@ -118,7 +118,11 @@ internal sealed class UndoTimeline
 	internal void Open(UndoOpenChange open) => _open.Add(open);
 
 	/// <summary>Begins a capture, whose old state is read next.</summary>
-	internal void BeginCapture(UndoOpenChange capture) => capture.Began = NextNumber();
+	internal void BeginCapture(UndoOpenChange capture)
+	{
+		capture.Began = NextNumber();
+		capture.IsReading = true;
+	}
 
 	/// <summary>Notes that a capture has read the old state, so what was recorded until now lies under it.</summary>
 	internal void EndReading(UndoOpenChange capture)
@@ -142,12 +146,30 @@ internal sealed class UndoTimeline
 		open.Taken.Clear();
 	}
 
+	/// <summary>Ends a capture that has nothing to record.</summary>
+	/// <remarks>
+	/// The host that gives a capture up puts the old state back. When the document changed under that state meanwhile,
+	/// nothing tells which of the two it holds now, so the history ends at the places. A capture that began inside this one
+	/// can hold a half of the change that the host took back.
+	/// </remarks>
+	internal void GiveUp(UndoOpenChange capture, UndoChangeSet changes)
+	{
+		foreach ((UndoStepList list, UndoPlaces places) in capture.Taken)
+		{
+			if (capture.CoveredBy is { } loss)
+				Bar(list, places, capture.Description, loss, changes);
+
+			foreach (UndoOpenChange inner in _open.Where(open => open.Began > capture.Began && open.Holds(list, places)))
+				inner.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, $"\"{capture.Description}\", which it began inside of, was given up");
+		}
+
+		Close(capture, changes);
+	}
+
 	/// <summary>Makes a group that closed one step of the histories that it touched.</summary>
 	internal void Commit(UndoOpenChange group, UndoChangeSet changes)
 	{
 		Close(group, changes);
-
-		_ = group.Changes.RemoveAll(change => !LeaveListsWithoutSteps(change, changes));
 
 		if (group.Changes.Count > 0)
 			Enter(group.ToNode(), changes);
@@ -181,22 +203,23 @@ internal sealed class UndoTimeline
 		CoverReaders(change);
 		Note(change, changes);
 
-		if (loss is not null)
-		{
-			if (group is not null)
-				group.DropCause ??= loss.Cause;
+		bool isTaken = LeaveListsWithoutSteps(change, changes);
 
+		// The document keeps such a change for good, so a revert of the group cannot take all of it back.
+		if (group is not null && (loss is not null || !isTaken))
+			group.DropCause ??= loss?.Cause ?? "a history of it keeps no steps";
+
+		if (!isTaken)
+			return null;
+
+		if (loss is not null)
 			DropAtOnce(new UndoNode(change), loss, changes);
-		}
 		else if (group is not null)
 			group.Changes.Add(change);
-		else if (LeaveListsWithoutSteps(change, changes))
-		{
-			if (FindMergeTarget(change, out UndoPlaces? places) is { } target)
-				return Ask(target, change, places);
-
+		else if (FindMergeTarget(change, out UndoPlaces? places) is { } target)
+			return Ask(target, change, places);
+		else
 			Enter(new UndoNode(change), changes);
-		}
 
 		return null;
 	}
@@ -466,14 +489,7 @@ internal sealed class UndoTimeline
 	/// <param name="changes">The changes that the caller completes.</param>
 	internal void Bar(UndoStepList list, UndoPlaces places, string description, UndoDropKind kind, UndoChangeSet changes)
 	{
-		UndoLoss loss = new(kind, $"a history ended at {description}") { BarrierDescription = description };
-		UndoNode barrier = new(UndoChange.CreateBarrier(list, places, description, NextNumber()));
-
-		Leave([barrier], loss, changes);
-		Seal(list);
-
-		list.LoseSavedState();
-		changes.MarkChanged(list);
+		Bar(list, places, description, new UndoLoss(kind, $"a history ended at {description}") { BarrierDescription = description }, changes);
 	}
 
 	/// <summary>Drops every step of a history and what open groups hold of it.</summary>
@@ -490,12 +506,14 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>
-	/// Notes that the file holds the document as it is now, which says nothing while a run or a capture changes the document,
-	/// because the file can then hold a half of the change.
+	/// Notes that the file holds the document as it is now, which says nothing while the entries of a run or a capture change
+	/// the document, because the file can then hold a half of the change.
 	/// </summary>
 	internal void Save(UndoStepList list, UndoChangeSet changes)
 	{
-		list.Save(isExact: !_running.Exists(run => run.Part.Lists.Contains(list)) && !_open.Exists(open => open.IsCapture && open.Holds(list, UndoPlaces.Everything)));
+		bool isChanging = _running.Exists(run => run.HasTurned && run.Part.IsOn(list)) || _open.Exists(open => open.IsCapture && open.Taken.Exists(taken => taken.List == list));
+
+		list.Save(isExact: !isChanging);
 		changes.MarkChanged(list);
 	}
 
@@ -696,7 +714,7 @@ internal sealed class UndoTimeline
 
 		// A step whose undo runs is undone for the rule already, although the list holds it as done until the run ended.
 		IEnumerable<UndoNode> UndoneNow(UndoStepList list) =>
-			_running.Where(run => !run.IsRedo && run.Part.Lists.Contains(list)).Select(run => run.Step).OfType<UndoNode>();
+			_running.Where(run => !run.IsRedo && run.Part.IsOn(list)).Select(run => run.Step).OfType<UndoNode>();
 	}
 
 	/// <summary>
@@ -826,7 +844,12 @@ internal sealed class UndoTimeline
 					Drop(list.Undone.Where(other => other.Overlaps(node, list)));
 			}
 
-			if (node.IsDone && !loss.IsAlone)
+			if (!node.IsDone)
+				continue;
+
+			EndUses(node, loss);
+
+			if (!loss.IsAlone)
 				Drop(TakeOutUnder(node, loss));
 		}
 
@@ -854,6 +877,15 @@ internal sealed class UndoTimeline
 		}
 	}
 
+	private void Bar(UndoStepList list, UndoPlaces places, string description, UndoLoss loss, UndoChangeSet changes)
+	{
+		Leave([new UndoNode(UndoChange.CreateBarrier(list, places, description, NextNumber()))], loss, changes);
+		Seal(list);
+
+		list.LoseSavedState();
+		changes.MarkChanged(list);
+	}
+
 	/// <summary>
 	/// Drops a change of an author that leaves no step, which ends the redo of the author as every record does.
 	/// </summary>
@@ -861,6 +893,23 @@ internal sealed class UndoTimeline
 	{
 		EndRedo(node, changes);
 		Leave([node], loss, changes);
+	}
+
+	/// <summary>Notes that a step left for good in what runs and merges use of the changes under it.</summary>
+	/// <remarks>
+	/// The list holds a step as undone while its redo runs, although the document holds it already. Under a step that left
+	/// alone only the entries can tell what still holds, and a run asked them before.
+	/// </remarks>
+	private void EndUses(UndoNode node, UndoLoss loss)
+	{
+		IEnumerable<UndoPin?> pins =
+		[
+			.. _pinned.Where(node.LiesOver).Select(under => under.Pin),
+			.. _open.Where(open => open.Changes.Exists(node.LiesOver)).Select(open => open.Pin),
+		];
+
+		foreach (UndoPin? pin in pins)
+			pin?.Lose(loss);
 	}
 
 	/// <summary>
