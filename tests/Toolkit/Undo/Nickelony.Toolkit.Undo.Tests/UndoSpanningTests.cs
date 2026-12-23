@@ -595,6 +595,42 @@ public sealed class UndoSpanningTests
 	}
 
 	[TestMethod]
+	public void AHistoryThatKeepsNoSteps_LeavesTheStepsThatItSharesToTheLimitsOfTheOthers()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		UndoHistory a = tracker.CreateHistory("a.lua", new UndoHistoryOptions { MaxDepth = 2 });
+
+		foreach (string description in (string[])["first", "second", "third"])
+			tracker.RecordSpanning(new RecordingUndoEntry(description), [off, a]);
+
+		Assert.AreEqual("third | second", UndoTestHost.Show(a.UndoSteps));
+	}
+
+	[TestMethod]
+	public async Task AStepThatRuns_IsNamedAsTheHolder_AsAHistoryShowsItThatKeepsSteps()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		GatedUndoEntry gated = new("One change");
+
+		tracker.RecordSpanning(gated, [off, a]);
+		UndoStep step = a.UndoSteps[0];
+
+		ValueTask<UndoResult> running = a.UndoAsync();
+		await gated.UndoStarted;
+
+		Assert.IsFalse(off.TryBeginGroup("Typing", UndoPlaces.Everything, out _, out UndoStep? holder));
+		Assert.AreSame(step, holder, "The history without steps shows none that a host could name.");
+
+		gated.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await running).Outcome);
+	}
+
+	[TestMethod]
 	public async Task UndoHereOnlyAsync_OfAGroupOverThreeHistories_LeavesAnEntryInEachOtherHistory()
 	{
 		UndoTracker tracker = new();

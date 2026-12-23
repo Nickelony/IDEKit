@@ -46,6 +46,18 @@ public sealed class UndoSaveTests
 	}
 
 	[TestMethod]
+	public void ASaveOfASavedDocument_SaysWhenTheDoubtBegins_AndWhenItEnds()
+	{
+		List<bool> told = [];
+		Level.Changed += (_, _) => told.Add(Level.IsDirty);
+
+		using (UndoSave save = Begin())
+			save.Complete();
+
+		Assert.AreSequenceEqual([true, false], told);
+	}
+
+	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
 	public async Task AnException_OfAnyKind_LeavesTheHistoryDirty(bool isWriting)
@@ -177,6 +189,28 @@ public sealed class UndoSaveTests
 			using (open.Enter())
 				return Begin();
 		}
+	}
+
+	// The save can have read what the drag put back since.
+	[TestMethod]
+	public void ACaptureThatWasPutBackWhileTheDocumentIsRead_LosesTheSavedPoint()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+
+		using (UndoSave save = Begin())
+		{
+			using (_host.Capture("drag", "ada", "r1/a"))
+			{
+				_host.Set("r1/a", "half");
+				_host.Set("r1/a", "1");
+			}
+
+			save.EndReading();
+			save.Complete();
+		}
+
+		Assert.HasCount(1, Level.UndoSteps);
+		Assert.IsTrue(Level.IsDirty);
 	}
 
 	[TestMethod]

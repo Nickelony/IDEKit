@@ -47,6 +47,24 @@ public sealed class UndoGroupWaitTests
 	}
 
 	[TestMethod]
+	public async Task TheOneWhoWaited_GoesOnOutsideTheLockOfTheTracker()
+	{
+		UndoGroup holder = _host.Open("holder", "grace");
+		_ = _host.Write("grace", "r1/a", "0", holder);
+
+		Task<bool> isUnderTheLock = _host.InOwnFlow(() => Level.BeginGroupAsync("work", UndoPlaces.Of("r1"), "ada", TestContext.CancellationToken).ContinueWith(
+			_ => Monitor.IsEntered(Level.Tracker.Gate),
+			TestContext.CancellationToken,
+			TaskContinuationOptions.ExecuteSynchronously,
+			TaskScheduler.Default
+		));
+
+		holder.Dispose();
+
+		Assert.IsFalse(await isUnderTheLock.WaitAsync(s_timeout, TestContext.CancellationToken), "Its code would hold up every other author.");
+	}
+
+	[TestMethod]
 	public async Task ThoseWhoWaitForAPlace_GetItInTheirOrder_BeforeOneWhoAsksOnceItIsFree()
 	{
 		TaskCompletionSource firstMayEnd = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -140,6 +158,25 @@ public sealed class UndoGroupWaitTests
 	}
 
 	[TestMethod]
+	public async Task WhatAFlowRecordsWhileItsGroupWaits_IsNoPartOfTheGroup()
+	{
+		UndoGroup holder = _host.Open("holder", "grace");
+		_ = _host.Write("grace", "r1/a", "0", holder);
+
+		Task<UndoGroup> waiting = Level.BeginGroupAsync("work", UndoPlaces.Of("r1"), "ada", TestContext.CancellationToken);
+		_ = _host.Write("ada", "r2/a", "1");
+
+		Assert.AreEqual("1", UndoTestHost.Show(Level.UndoSteps));
+
+		holder.Dispose();
+
+		using (await waiting.WaitAsync(s_timeout, TestContext.CancellationToken))
+			_ = _host.Write("ada", "r1/a", "2");
+
+		Assert.AreEqual("work | 1 | holder", UndoTestHost.Show(Level.UndoSteps));
+	}
+
+	[TestMethod]
 	public async Task ANestedGroupThatWaited_CollectsForTheOuterOne_WhileThatIsOpen()
 	{
 		UndoGroup holder = _host.Open("holder", "grace");
@@ -212,5 +249,45 @@ public sealed class UndoGroupWaitTests
 
 		other.Dispose();
 		Assert.AreEqual("own | other", UndoTestHost.Show(Level.UndoSteps));
+	}
+
+	[TestMethod]
+	public void AFlowThatEntersANestedGroup_IsFreeToUseThePlacesOfTheOuterOneToo()
+	{
+		using UndoGroup outer = _host.Tracker.BeginGroup("outer", "ada");
+		_ = _host.Write("ada", "r1/a", "1");
+
+		using UndoGroup inner = _host.Tracker.BeginGroup("inner", "ada");
+
+		bool isFree = _host.InOwnFlow(() =>
+		{
+			using (inner.Enter())
+			{
+				if (!Level.TryBeginGroup("more", UndoPlaces.Of("r1"), out UndoGroup? more, out _, "ada"))
+					return false;
+
+				more.Dispose();
+				return true;
+			}
+		});
+
+		Assert.IsTrue(isFree);
+		Assert.IsFalse(IsFree("r1"), "A flow in none of the groups is another one.");
+	}
+
+	[TestMethod]
+	public void AFlowThatLeavesAGroup_StaysInTheOneThatItOpenedSince()
+	{
+		UndoGroup entered = _host.Open("entered", "linus");
+		IDisposable entry = entered.Enter();
+
+		using (_host.Tracker.BeginGroup("since", "ada"))
+		{
+			entry.Dispose();
+			_ = _host.Write("ada", "r2/a", "1");
+		}
+
+		entered.Dispose();
+		Assert.AreEqual("since", UndoTestHost.Show(Level.UndoSteps));
 	}
 }
