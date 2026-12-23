@@ -470,10 +470,12 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>Finds what the calling flow has open, whose places are free to it.</summary>
-	/// <param name="named">The group that the call names, or <see langword="null"/> for the one of the flow.</param>
+	/// <param name="named">
+	/// The group that the call names, or <see langword="null"/> for the one of the flow, as for a group that has ended.
+	/// </param>
 	internal UndoCallContext FindCaller(UndoGroup? named = null)
 	{
-		UndoCallContext caller = FindCallerBy((named ?? OpenAmbient())?.Author);
+		UndoCallContext caller = FindCallerBy((named?.FindOpen() ?? OpenAmbient())?.Author);
 		return named is null ? caller : caller with { Open = [.. caller.Open, .. named.OpenContents()] };
 	}
 

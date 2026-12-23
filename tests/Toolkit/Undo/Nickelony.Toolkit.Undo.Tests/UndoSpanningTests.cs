@@ -617,6 +617,24 @@ public sealed class UndoSpanningTests
 		Assert.AreSame(a.UndoSteps[0], result.BlockingStep);
 	}
 
+	// The author of the group decides, as for every change of a group.
+	[TestMethod]
+	public async Task ARecordOfAGroupInAHistoryThatKeepsNoSteps_LeavesTheRedoOfOthersElsewhere()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		UndoHistory level = tracker.CreateHistory("level");
+
+		tracker.RecordSpanning(new RecordingUndoEntry("rename") { Places = UndoPlaces.Of("lights") }, [off, level]);
+		_ = await level.UndoAsync();
+
+		using (tracker.BeginGroup("batch", "ada"))
+			off.Record(new RecordingUndoEntry("child") { Places = UndoPlaces.Of("walls") });
+
+		Assert.AreEqual("rename", UndoTestHost.Show(level.RedoSteps));
+	}
+
 	[TestMethod]
 	public void AHistoryThatKeepsNoSteps_LeavesTheStepsThatItSharesToTheLimitsOfTheOthers()
 	{

@@ -159,7 +159,7 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>
-	/// Ends the history at the places of a capture whose change is in the document and could not be recorded.
+	/// Ends the history at the places of a capture whose change is in the document and leaves no step, as a barrier does.
 	/// </summary>
 	/// <param name="capture">The capture.</param>
 	/// <param name="group">The group that the change belongs to, or <see langword="null"/> for none.</param>
@@ -210,16 +210,19 @@ internal sealed class UndoTimeline
 	/// </returns>
 	internal UndoMergeQuestion? Record(UndoChange change, UndoOpenChange? group, UndoOpenChange? capture, UndoChangeSet changes)
 	{
+		if (capture is not null && FindLoss(capture) is not null)
+		{
+			EndFailed(capture, group, changes);
+			changes.Dispose(change);
+
+			return null;
+		}
+
 		change.Last = NextNumber();
 		change.First = capture?.Began ?? change.Last;
 
-		UndoLoss? loss = null;
-
 		if (capture is not null)
-		{
-			loss = FindLoss(capture) is { } covering ? EndAt(capture, covering) : null;
 			Close(capture, changes);
-		}
 
 		// A removed history takes no part any more, so the others say what becomes of the change.
 		UndoStepList[] lists = [.. change.Lists.Where(list => !list.IsRemoved)];
@@ -227,16 +230,15 @@ internal sealed class UndoTimeline
 		if (lists.Length > 0)
 			change.Lists = lists;
 
-		if (!lists.Any(list => list.KeepsSteps))
-			loss ??= new UndoLoss(UndoDropKind.Barrier, "a history of it keeps no steps");
-
 		_activity.CoverReaders(change);
 		Note(change, changes);
 
-		if (loss is not null)
+		if (!lists.Any(list => list.KeepsSteps))
 		{
+			UndoLoss loss = new(UndoDropKind.Barrier, "a history of it keeps no steps");
+
 			group?.Lose(loss);
-			_ledger.DropAtOnce(new UndoNode(change), loss, changes);
+			_ledger.DropAtOnce(new UndoNode(change.Description, [group is null ? change.Author : group.Author], [change], isGroup: false), loss, changes);
 		}
 		else if (group is not null)
 			group.Changes.Add(change);
