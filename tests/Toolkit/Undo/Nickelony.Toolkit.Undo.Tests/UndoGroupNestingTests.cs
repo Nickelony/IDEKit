@@ -251,6 +251,39 @@ public sealed class UndoGroupNestingTests
 		await beside.WaitAsync(s_timeout, TestContext.CancellationToken);
 	}
 
+	// Which group the capture goes to does not change whose places the flow holds itself.
+	[TestMethod]
+	public void ACaptureForANamedGroup_IsFreeToUseThePlacesOfTheNestedGroupAroundIt()
+	{
+		using UndoGroup outer = _host.Tracker.BeginGroup("outer", "ada");
+		using UndoGroup inner = Take("r1/a", "ada", "inner");
+
+		UndoCaptureRequest<string[]> request = _host.CreateRequest("drag", "ada", "r1/a") with { Group = outer };
+
+		Assert.IsTrue(Level.TryBeginCapture(request, out UndoCaptureHandle<string[]>? capture, out _));
+		capture.EndUnchanged();
+	}
+
+	[TestMethod]
+	public void ACaptureForANamedGroup_IsKeptOutByANestedGroupOfAFlowBeside_AndByAGroupOfAnotherAuthor()
+	{
+		using UndoGroup outer = _host.Tracker.BeginGroup("outer", "ada");
+
+		using UndoGroup beside = _host.InOwnFlow(() =>
+		{
+			using IDisposable entered = outer.Enter();
+			return Take("r1", "ada", "beside");
+		});
+
+		using UndoGroup other = Take("r2", "linus", "other");
+
+		Assert.IsFalse(Level.TryBeginCapture(_host.CreateRequest("drag", "ada", "r1/a") with { Group = outer }, out _, out UndoStep? holder));
+		Assert.AreEqual("beside", holder.Description);
+
+		Assert.IsFalse(Level.TryBeginCapture(_host.CreateRequest("drag", "ada", "r2/a") with { Group = outer }, out _, out holder));
+		Assert.AreEqual("other", holder.Description);
+	}
+
 	[TestMethod]
 	public void ANestedGroup_ThatOutlivesTwoOuterOnes_CollectsForTheOutermostOneThatIsOpen()
 	{
