@@ -60,7 +60,7 @@ public sealed class UndoHostCodeTests
 		ProbingEntry typing = Entry("typing", "k");
 		level.Record(typing);
 		level.Record(Entry("typed on", "k"));
-		_ = level.TryAmendNewest(typing);
+		_ = level.TryAmendNewest(typing, static () => { });
 		level.Record(Entry("throws", "throws"));
 		level.Record(Entry("over"));
 

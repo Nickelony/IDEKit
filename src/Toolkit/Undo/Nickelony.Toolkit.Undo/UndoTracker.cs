@@ -592,26 +592,28 @@ public sealed class UndoTracker
 		return isHeld;
 	}
 
-	internal bool TryAmend(UndoHistory history, IUndoEntry entry, UndoGroup? group)
+	/// <summary>Extends an entry over a change that continued it, which the caller does outside the lock.</summary>
+	/// <returns>Whether the caller extended the entry.</returns>
+	internal bool TryAmend(UndoHistory history, IUndoEntry entry, Action extend, UndoGroup? group)
 	{
 		CheckIsOwn(group);
 
 		// A change that a run of this flow makes belongs to the running entry, so it extends nothing.
-		if (ActiveRun is not null)
+		if (ActiveRun is not null || Change(() => Timeline.BeginAmend(history.List, ResolveGroup(group)?.Content, entry)) is not { } amendment)
 			return false;
 
-		UndoEntryDescriptor descriptor = new(entry.Description, UndoChange.EstimateBytes(entry, fallback: 0, Host.ReportFault));
-		bool isAmended = false;
+		try
+		{
+			extend();
+		}
+		finally
+		{
+			// The change is in the document, whatever became of the entry, so the step stands for it.
+			UndoEntryDescriptor descriptor = Host.Describe(amendment.Change);
+			Change(changes => Timeline.EndAmend(amendment, descriptor, changes));
+		}
 
-		Change(changes =>
-			// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change.
-			// A removed history and a history with no depth hold no step, so the amend finds nothing to extend there.
-			isAmended = ResolveGroup(group)?.Content.Changes.FindLast(change => change.IsOn(history.List)) is { } last
-				? ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, descriptor)
-				: Timeline.TryAmend(history.List, entry, descriptor, changes)
-		);
-
-		return isAmended;
+		return true;
 	}
 
 	/// <summary>Drops a done step with the steps it lies over, and says so where the lists end.</summary>

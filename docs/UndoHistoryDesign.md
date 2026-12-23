@@ -274,11 +274,13 @@ An editor adapter merges only a run of typing through this call, because the eng
 the adapter joins them by its own rule ([section 3.2 of the editor
 adapters](UndoHistoryAdaptersDesign.md#32-the-recorder)).
 
-A change that continues the newest entry adds no step through `TryAmendNewest(entry, group)`. The recorder
-asks the history first and extends the entry only when the call returns `true`, because an entry that the
-history declined must stay as it was. The step of the entry then counts as changed now, as after a merge, and the
-saved point stays where it was. The change has to stay at the places of the entry. `group` is the optional group
-of `Record`.
+A change that continues the newest entry adds no step through `TryAmendNewest(entry, extend, group)`. The
+history decides first and calls `extend` only when it agrees, because an entry that it declined must stay as
+it was. It then reads the text and the size of the entry again, so a step never shows the text of one change
+before. `extend` is code of the host and runs outside the lock, while the step is in use and its places are
+held, as for `TryMerge`. The step of the entry then counts as changed now, as after a merge, and the saved
+point stays where it was. The change has to stay at the places of the entry. `group` is the optional group of
+`Record`.
 
 A call made while an undo or a redo runs in the calling flow returns `false`, because the change belongs to
 the running entry. Otherwise, the explicit `group`, or the group that the calling flow has open, answers

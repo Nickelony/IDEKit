@@ -647,7 +647,7 @@ public sealed class UndoDuringRunTests
 		IUndoEntry typing = _host.Write("linus", "r1/a", "1", group);
 
 		Level.MarkSaved();
-		Assert.IsFalse(Level.TryAmendNewest(typing, group), "The file holds the entry as it is.");
+		Assert.IsFalse(Level.TryAmendNewest(typing, static () => { }, group), "The file holds the entry as it is.");
 
 		_ = _host.Write("linus", "r1/a", "2", group);
 		group.Dispose();

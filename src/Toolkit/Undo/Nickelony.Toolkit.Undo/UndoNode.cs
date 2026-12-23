@@ -141,9 +141,7 @@ internal sealed class UndoNode
 	/// <summary>Takes in what an entry of the step was extended over.</summary>
 	internal void Extend(UndoChange change, UndoPlaces places, long last, UndoEntryDescriptor descriptor)
 	{
-		change.Places = places;
-		change.Last = last;
-		(change.Description, change.Bytes) = descriptor;
+		change.Extend(places, last, descriptor);
 
 		// A group keeps the name that it was opened with, whatever its last change became.
 		if (!IsGroup)

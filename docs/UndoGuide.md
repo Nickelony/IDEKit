@@ -61,8 +61,9 @@ a further run.
   merges across an undo, a redo, a barrier or a save, and a group never merges. The step then takes the
   `Description` that the entry has after the merge, so it can say "Move 3 objects".
 - **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so
-  the change adds no step. It returns `false` for an entry that the last save holds, because a save seals the
-  newest entry.
+  the change adds no step. The recorder passes the action that extends the entry. The history calls it only
+  when it agrees, and reads the `Description` and the size of the entry again afterwards. The call returns
+  `false` for an entry that the last save holds, because a save seals the newest entry.
 - **`Places` and `Author`** matter to a history with [several authors](#several-authors). An entry that names neither
   changes everything and belongs to the one author that has no name.
 

@@ -164,7 +164,7 @@ public sealed class UndoGroupTests
 					history.Record(new RecordingUndoEntry("first"), nested);
 					tracker.RecordSpanning(late, [history], nested);
 
-					Assert.IsTrue(history.TryAmendNewest(late, nested), "The entry is the last one of the outer group.");
+					Assert.IsTrue(history.TryAmendNewest(late, static () => { }, nested), "The entry is the last one of the outer group.");
 				});
 			}
 

@@ -559,7 +559,7 @@ public sealed class UndoSpanningTests
 		tracker.RecordSpanning(rename, [a, removed]);
 
 		Assert.IsEmpty(removed.UndoSteps);
-		Assert.IsTrue(a.TryAmendNewest(rename), "The step is on one history alone.");
+		Assert.IsTrue(a.TryAmendNewest(rename, static () => { }), "The step is on one history alone.");
 
 		Assert.AreEqual(UndoOutcome.Applied, (await a.UndoAsync()).Outcome);
 		Assert.IsEmpty(removed.RedoSteps);

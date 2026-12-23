@@ -47,17 +47,20 @@ internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 
 		Run(() =>
 		{
-			if (!older.Entry.TryMerge(newer.Entry))
-				return;
-
-			descriptor = new UndoEntryDescriptor(
-				CallbackContainment.RunOrDefault(() => older.Entry.Description, older.Description, ReportFault),
-				UndoChange.EstimateBytes(older.Entry, older.Bytes, ReportFault)
-			);
+			if (older.Entry.TryMerge(newer.Entry))
+				descriptor = Describe(older);
 		});
 
 		return descriptor;
 	}
+
+	/// <summary>
+	/// Reads again what the entry of a change says about itself, where what it said before stays when it throws.
+	/// </summary>
+	internal UndoEntryDescriptor Describe(UndoChange change) => new(
+		CallbackContainment.RunOrDefault(() => change.Entry.Description, change.Description, ReportFault),
+		UndoChange.EstimateBytes(change.Entry, change.Bytes, ReportFault)
+	);
 
 	/// <summary>Disposes an entry on its dispatcher.</summary>
 	/// <param name="entry">The entry, which left the history.</param>
