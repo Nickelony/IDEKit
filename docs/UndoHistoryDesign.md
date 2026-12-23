@@ -255,9 +255,10 @@ the links that it cut.
 when the newest absorbed it, in which case nothing is pushed and the absorbed entry is disposed:
 
 - **Only a plain entry merges.** A group is never merged into or from, because its children are one decision.
-- **Nothing merges across an undo, a redo, a barrier or the saved point.** An undo or a redo ends the run, and
-  a merge into the entry that the file holds would make the saved state unreachable, so a save seals the
-  newest entry.
+- **Nothing merges across an undo, a redo, a barrier or a save.** An undo or a redo ends the run, and a merge
+  into the entry that the file holds would make the saved state unreachable, so a save seals the newest entry.
+  The entry stays sealed when the save failed or its point is lost later, so what one undo takes back does not
+  depend on that.
 - **Nothing merges past a change of the same place,** by whoever made it. A step of another author in another place
   does not end the run.
 - **A swap entry merges by key.** A capture request takes an optional merge key, and entries with equal keys
@@ -279,14 +280,14 @@ of `Record`.
 A call made while an undo or a redo runs in the calling flow returns `false`, because the change belongs to
 the running entry. Otherwise, the explicit `group`, or the group that the calling flow has open, answers
 before every other check when it holds a child for this history. The answer is `true` when the entry is the
-last child for this history, because the group commits the entry with the state after the change. It is `false` for
-another child, for one that the file holds and for one whose places a later change touched. A child of several
-histories stands for its places in all of them, so each is asked.
+last child for this history, because the group commits the entry with the state after the change. It is
+`false` for another child, for one that the last save holds and for one whose places a later change touched. A
+child of several histories stands for its places in all of them, so each is asked.
 
 Without such a group, the call succeeds when a step of this history alone ends with the entry. It returns `false` and
 changes nothing in these cases:
 
-- The file holds the entry, because a save seals the newest entry.
+- The last save holds the entry, because a save seals the newest entry.
 - A later change touched a place of the entry, also one of a group that is open or one whose step was dropped alone, or an
   open capture holds a place.
 - The history is removed, or its `MaxDepth` is zero.

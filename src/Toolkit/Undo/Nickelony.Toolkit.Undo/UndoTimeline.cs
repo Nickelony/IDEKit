@@ -266,7 +266,7 @@ internal sealed class UndoTimeline
 		if (merged is not null)
 		{
 			foreach (UndoStepList list in newer.Lists)
-				list.Fold(newer, question.Older);
+				list.Fold(newer);
 
 			// The entry holds both changes, so what ended one of them ends the other.
 			if (loss is not null)
@@ -285,8 +285,8 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>
-	/// Extends the last change of a step over a change that continued it, unless the file holds the step or a later change
-	/// overlaps it.
+	/// Extends the last change of a step over a change that continued it, unless the last save holds the step or a later
+	/// change overlaps it.
 	/// </summary>
 	/// <returns>Whether a step ended with the entry and now covers the change.</returns>
 	internal bool TryAmend(UndoStepList list, IUndoEntry entry, UndoEntryDescriptor descriptor, UndoChangeSet changes)

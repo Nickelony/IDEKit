@@ -58,10 +58,11 @@ a further run.
   the disposal there. An entry that names none uses the dispatcher of its history, and an entry of a history
   without one runs on the caller.
 - **`TryMerge`** lets the newest entry absorb the entry recorded next, so a run of typing is one step. Nothing
-  merges across an undo, a redo, a barrier or the saved point, and a group never merges. The step then takes the
+  merges across an undo, a redo, a barrier or a save, and a group never merges. The step then takes the
   `Description` that the entry has after the merge, so it can say "Move 3 objects".
-- **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so the
-  change adds no step. It returns `false` at the saved point, because a save seals the newest entry.
+- **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so
+  the change adds no step. It returns `false` for an entry that the last save holds, because a save seals the
+  newest entry.
 - **`Places` and `Author`** matter to a history with [several authors](#several-authors). An entry that names neither
   changes everything and belongs to the one author that has no name.
 
@@ -391,11 +392,12 @@ saved point is the set of the steps that are done, so an undo back to the saved 
 redo past it reports some. A new history starts at its saved point, and `MarkUnsaved` is for a document that has no
 file yet.
 
-A barrier loses the point, and so do a record that ends the redo of a saved step and a [revert](#taking-a-group-back) of
-a group that was saved while it was open. `IsDirty` then stays `true` until the next save. `ClearOwnEntries`
-keeps the point while the steps that it drops are those the file holds, because it changes no text. A save seals the
-newest step of every author, so nothing merges into a step that the file holds. A history with a `MaxDepth` of zero is
-dirty after a record of its own, and an undo cannot bring it back.
+A barrier loses the point, and so do a record that ends the redo of a saved step and a
+[revert](#taking-a-group-back) of a group that was saved while it was open. `IsDirty` then stays `true` until
+the next save. `ClearOwnEntries` keeps the point while the steps that it drops are those the file holds,
+because it changes no text. A save seals the newest step of every author, so nothing merges into a step that
+the file holds. The step stays sealed when that save failed or its point is lost. A history with a `MaxDepth`
+of zero is dirty after a record of its own, and an undo cannot bring it back.
 
 `TryBeginSave` is the call for a host that writes the file itself:
 
