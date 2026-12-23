@@ -147,7 +147,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.UserPipes", []),
 		("Toolkit.SingleInstance", ["Toolkit.AsyncCoordination", "Toolkit.UserPipes"]),
 		("Toolkit.FileEnumeration", ["Toolkit.LocalPaths"]),
-		("Toolkit.FileOperations", ["Toolkit.FileEnumeration", "Toolkit.Localization", "Toolkit.LocalPaths", "Toolkit.Undo"]),
+		("Toolkit.FileOperations", ["Toolkit.AsyncCoordination", "Toolkit.FileEnumeration", "Toolkit.Localization", "Toolkit.LocalPaths", "Toolkit.Undo"]),
 		("Toolkit.ArchiveExtraction", ["Toolkit.AtomicFiles", "Toolkit.LocalPaths"]),
 		("Toolkit.RecycleBin", []),
 		("Toolkit.FileSearch", ["Toolkit.FileEnumeration", "Toolkit.LocalPaths", "Toolkit.TextFiles", "Toolkit.FindPattern"]),
