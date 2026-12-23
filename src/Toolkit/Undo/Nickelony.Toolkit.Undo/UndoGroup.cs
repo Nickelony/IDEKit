@@ -129,9 +129,10 @@ public sealed class UndoGroup : IDisposable
 	/// <description>
 	/// <see cref="UndoOutcome.Incomplete"/> means the document keeps a part of the group for good, which the message says,
 	/// and the revert ran the entries that remained. A barrier, such as a failed undo of another flow, or a clear dropped
-	/// an entry, a history of it keeps no steps, a capture could not be recorded, or the flow of the group recorded a
-	/// barrier itself. When the revert is then refused or fails, it answers <see cref="UndoOutcome.Refused"/> or
-	/// <see cref="UndoOutcome.Failed"/> instead.
+	/// an entry. A step over an entry left for good, by <see cref="UndoHistory.Discard"/> or beyond a limit, or a run of
+	/// another flow wrote over the place. A history of the group keeps no steps, a capture could not be recorded, or the
+	/// flow of the group recorded a barrier itself. When the revert is then refused or fails, it answers
+	/// <see cref="UndoOutcome.Refused"/> or <see cref="UndoOutcome.Failed"/> instead.
 	/// </description>
 	/// </item>
 	/// <item>
