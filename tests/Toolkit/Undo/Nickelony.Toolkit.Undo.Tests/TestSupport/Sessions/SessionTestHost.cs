@@ -14,6 +14,10 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// steps tell the same story as the lists.</description></item> <item><description>What asks for places gets none that
 /// something else holds that began earlier and has not ended.</description></item> <item><description>An undo that
 /// names no author is not refused for a step of one history while nothing is in progress.</description></item>
+/// <item><description>What a refusal names can run at once, or is in progress, and a host that hands it over comes to the
+/// step that it asked for.</description></item> <item><description>A history shows every step that it holds, and it holds
+/// more than its limits allow only while the oldest step would take a newest one along. A limit of a history never takes
+/// the step with its last change.</description></item>
 /// <item><description>Every step can be undone at the end, and every undone step can be redone.</description></item>
 /// </list>
 /// </remarks>
@@ -60,6 +64,7 @@ internal sealed class SessionTestHost
 	private readonly AsyncLocal<StrongBox<int?>?> _start = new();
 
 	private bool _hasQueuedRuns;
+	private bool _hasCut;
 	private string? _broken;
 
 	public SessionTestHost(UndoHistoryOptions options, UndoHistoryOptions? otherOptions = null)
@@ -303,7 +308,13 @@ internal sealed class SessionTestHost
 
 			case ScriptedCallKind.UndoHereOnly when history.UndoSteps is { Count: > 0 } steps:
 				UndoStep cut = steps[call.StepIndex % steps.Count];
+				_hasCut = true;
+
 				return await RunAsync(call, step: null, token => history.UndoHereOnlyAsync(cut, token)).ConfigureAwait(false);
+
+			case ScriptedCallKind.FollowRefusals when (call.IsAlternative ? history.RedoSteps : history.UndoSteps) is { Count: > 0 } steps:
+				await FollowRefusalsAsync(steps[call.StepIndex % steps.Count], call.IsAlternative).ConfigureAwait(false);
+				return null;
 
 			case ScriptedCallKind.Discard when history.UndoSteps is { Count: > 0 } steps:
 				history.Discard(steps[call.StepIndex % steps.Count], "a discarded step");
@@ -469,6 +480,38 @@ internal sealed class SessionTestHost
 
 		return result;
 	}
+
+	/// <summary>Asks for a step again and again, and runs what each refusal names, as a host does for its user.</summary>
+	private async Task FollowRefusalsAsync(UndoStep step, bool redo)
+	{
+		for (int refusals = 0; ; refusals++)
+		{
+			UndoResult result = await RunStepAsync(step, redo).ConfigureAwait(false);
+
+			if (result.BlockingStep is not { IsInProgress: false } blocking)
+				return;
+
+			result = await RunStepAsync(blocking, redo: blocking.Node?.IsDone == false).ConfigureAwait(false);
+
+			if (_hasQueuedRuns)
+				return;
+
+			if (result.BlockingStep is not null)
+				Report("what a refusal names was refused for another step");
+
+			// An entry that refuses is no matter of the order.
+			if (result.Outcome != UndoOutcome.Applied)
+				return;
+
+			if (refusals > _entries.Count * 2)
+			{
+				Report("the refusals lead around and never to the step");
+				return;
+			}
+		}
+	}
+
+	private static ValueTask<UndoResult> RunStepAsync(UndoStep step, bool redo) => redo ? step.History.RedoAsync(step) : step.History.UndoAsync(step);
 
 	/// <summary>
 	/// Forgets the steps, as a host does that closes the document or loads another one, which it can mark as saved.
@@ -740,7 +783,15 @@ internal sealed class SessionTestHost
 		HashSet<(UndoStep Step, bool IsDone)> listed = [.. _histories.SelectMany(history => history.UndoSteps.Select(step => (step, true)).Concat(history.RedoSteps.Select(step => (step, false))))];
 
 		foreach ((UndoStep step, _) in listed)
+		{
 			CheckAuthors(step);
+
+			if (step.FindBlockingStep() is { IsInProgress: false } first && first.FindBlockingStep() is not null)
+				Report("a step waits for another one that cannot run either");
+		}
+
+		if (_histories.Any(history => history.List.KeepsSteps && (history.UndoSteps.Count != history.List.Done.Count || history.RedoSteps.Count != history.List.Undone.Count)))
+			Report("a history holds a step that it does not show");
 
 		if (!listed.SetEquals(_stepsOfEvents.Select(step => (step.Key, step.Value))))
 			Report("the events of the steps and the lists do not agree");
@@ -828,7 +879,8 @@ internal sealed class SessionTestHost
 		if (entries.Select(entry => entry.StepAuthor).Except(step.Authors).Any())
 			Report($"{step.Description} does not name everybody who made it");
 
-		if (entries.Length == step.Node?.Changes.Count && step.Authors.Except(entries.Select(entry => entry.StepAuthor)).Any())
+		// The parts of a step that was cut are still the work of everybody who made the whole.
+		if (!_hasCut && entries.Length == step.Node?.Changes.Count && step.Authors.Except(entries.Select(entry => entry.StepAuthor)).Any())
 			Report($"{step.Description} names somebody who made nothing of it");
 	}
 
@@ -891,16 +943,25 @@ internal sealed class SessionTestHost
 				UndoResult result = redo ? await history.RedoAsync().ConfigureAwait(false) : await history.UndoAsync().ConfigureAwait(false);
 				Check();
 
+				if (result.BlockingStep is { } blocking)
+				{
+					result = await RunStepAsync(blocking, redo: blocking.Node?.IsDone == false).ConfigureAwait(false);
+					Check();
+				}
+
 				isStuck &= result.BlockingStep is not null;
 
 				// An entry that refuses keeps its step, so the host drops it, or gives the redo up.
 				if (result.Outcome != UndoOutcome.Refused || result.BlockingStep is not null)
 					continue;
 
+				if (result.Step is not { } refused)
+					continue;
+
 				if (redo)
-					history.Clear();
-				else if (result.Step is { } refused)
-					history.Discard(refused, "a refused step");
+					refused.History.Clear();
+				else
+					refused.History.Discard(refused, "a refused step");
 
 				Check();
 			}
