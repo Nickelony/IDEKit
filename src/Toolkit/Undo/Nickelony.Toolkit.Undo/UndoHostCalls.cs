@@ -81,7 +81,7 @@ internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 			}
 
 			// No run waits for a posted call, and a dispatcher that carries the context would take the mark along.
-			UndoRun.OfFlow = null;
+			UndoRun.OfFlow.Value = null;
 			dispatcher.Post(() => Run(disposable.Dispose));
 		});
 	}

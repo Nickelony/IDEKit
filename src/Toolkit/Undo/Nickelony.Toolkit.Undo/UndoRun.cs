@@ -31,8 +31,6 @@ internal sealed class UndoRun(UndoTracker tracker)
 	internal const string BusyMessage =
 		"Another undo or redo runs on the history, and a call from inside a run does not wait for it, because the two could wait for each other.";
 
-	private static readonly ReentryMark<UndoRun> s_mark = new();
-
 	private UndoHistory[] _held = [];
 	private IUndoEntry? _currentEntry;
 	private bool _isEnded;
@@ -41,11 +39,7 @@ internal sealed class UndoRun(UndoTracker tracker)
 	/// The run that the calling flow belongs to, whichever tracker it is of, or <see langword="null"/> for none. A flow that
 	/// was started inside a run keeps the run after its end.
 	/// </summary>
-	internal static UndoRun? OfFlow
-	{
-		get => s_mark.Value;
-		set => s_mark.Value = value;
-	}
+	internal static ReentryMark<UndoRun> OfFlow { get; } = new();
 
 	/// <summary>
 	/// The run whose flow started this one, which keeps its histories until this run ends, or <see langword="null"/> for none.
@@ -54,7 +48,7 @@ internal sealed class UndoRun(UndoTracker tracker)
 	/// A flow that an inner run left behind carries the mark of that run, so the run that started the inner one is the outer
 	/// run while it lasts.
 	/// </remarks>
-	internal UndoRun? Outer { get; } = OfFlow?.FirstLiveRun();
+	internal UndoRun? Outer { get; } = OfFlow.Value?.FirstLiveRun();
 
 	/// <summary>The entry that is checked or runs now, which for a group is one of its children.</summary>
 	internal IUndoEntry? CurrentEntry => Volatile.Read(ref _currentEntry);

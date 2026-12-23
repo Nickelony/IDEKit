@@ -11,21 +11,21 @@ namespace Nickelony.Toolkit.Undo;
 /// </para>
 /// <para>
 /// The caller holds the lock of the tracker. Which histories a call needs depends on the step that is the next one by then,
-/// so the queue asks again after every change.
+/// so the gate asks again after every change.
 /// </para>
 /// </remarks>
-internal sealed class UndoLaneQueue
+internal sealed class UndoLaneGate
 {
 	private readonly List<UndoLaneRequest> _waiting = [];
 
-	/// <summary>Puts a call at the end of the queue, which answers it at once when nothing is in its way.</summary>
+	/// <summary>Puts a call behind those that wait, which is answered at once when nothing is in its way.</summary>
 	internal void Enter(UndoLaneRequest request)
 	{
 		_waiting.Add(request);
 		Advance();
 	}
 
-	/// <summary>Takes a call out of the queue that no longer waits.</summary>
+	/// <summary>Takes out a call that no longer waits.</summary>
 	/// <returns>Whether the call was still waiting.</returns>
 	internal bool Leave(UndoLaneRequest request)
 	{

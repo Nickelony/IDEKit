@@ -118,12 +118,12 @@ public sealed class UndoTracker
 	internal UndoTimeline Timeline { get; } = new();
 
 	/// <summary>The calls that wait for a history, which <see cref="Gate"/> guards.</summary>
-	internal UndoLaneQueue Lanes { get; } = new();
+	internal UndoLaneGate Lanes { get; } = new();
 
 	/// <summary>
 	/// The run of this tracker that the async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
 	/// </summary>
-	internal UndoRun? ActiveRun => UndoRun.OfFlow?.FindOf(this) is { IsEnded: false } run ? run : null;
+	internal UndoRun? ActiveRun => UndoRun.OfFlow.Value?.FindOf(this) is { IsEnded: false } run ? run : null;
 
 	/// <summary>Creates the history of one context.</summary>
 	/// <param name="key">What the host knows the context by, compared with the comparer of the options.</param>

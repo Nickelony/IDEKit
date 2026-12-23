@@ -196,17 +196,17 @@ internal sealed class UndoActivity
 	/// </remarks>
 	internal UndoPin[] FindPinsBeside(UndoNode node, UndoStepList list)
 	{
-		(UndoPin Pin, IReadOnlyList<UndoChange> Changes)[] naming =
+		(UndoPin? Pin, IReadOnlyList<UndoChange> Changes)[] naming =
 		[
-			.. _pinned.Where(used => used.Pin?.Names(list) == true).Select(used => (used.Pin!, used.Changes)),
-			.. _open.Where(open => open.Pin?.Names(list) == true).Select(open => (open.Pin!, (IReadOnlyList<UndoChange>)open.Changes)),
+			.. _pinned.Where(used => used.Pin?.Names(list) == true).Select(used => (used.Pin, used.Changes)),
+			.. _open.Where(open => open.Pin?.Names(list) == true).Select(open => (open.Pin, (IReadOnlyList<UndoChange>)open.Changes)),
 		];
 
 		if (naming.Length == 0)
 			return [];
 
 		HashSet<UndoChange> over = [.. UndoStepWalker.FindHolders(node, OpenChanges).SelectMany(holder => holder.Changes)];
-		return [.. naming.Where(used => !used.Changes.Any(over.Contains)).Select(used => used.Pin)];
+		return [.. naming.Where(used => !used.Changes.Any(over.Contains)).Select(used => used.Pin).OfType<UndoPin>()];
 	}
 
 	/// <summary>Takes changes out of the open groups, because they stay in the document for good.</summary>

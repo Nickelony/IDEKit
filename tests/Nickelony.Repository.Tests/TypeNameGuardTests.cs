@@ -86,6 +86,8 @@ public sealed class TypeNameGuardTests
 
 		("KeyedTurnGate", "Admits one caller at a time on a key and holds the others back in the order they arrived."),
 
+		("UndoLaneGate", "Gives each history to one undo or redo at a time and holds the other calls back in the order they came."),
+
 		("CrossProcessGate", "Admits one process at a time through a section by a named mutex and holds the others back."),
 
 		("WindowCloseGate", "Holds a window open for an asynchronous question and stop, and closes it again once they ran."),
