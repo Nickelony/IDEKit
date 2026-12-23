@@ -451,7 +451,7 @@ public sealed class UndoTracker
 		Change(changes =>
 		{
 			UndoSaveState pending = new(history.List, new UndoOpenChange(description, author));
-			holder = Timeline.BeginSave(pending, new UndoCallContext(_frames.Value?.OpenContents(author: null) ?? [], ActiveRun), changes);
+			holder = Timeline.BeginSave(pending, FindFlow(), changes);
 
 			if (holder is null)
 				begun = new UndoSaveHandle(tracker: this, pending);
@@ -477,6 +477,12 @@ public sealed class UndoTracker
 	/// <param name="named">The group that the call names, or <see langword="null"/> for the one of the flow.</param>
 	internal UndoCallContext FindCaller(UndoGroup? named = null) =>
 		named is null ? FindCallerBy(OpenAmbient()?.Author) : new UndoCallContext(named.OpenContents(), ActiveRun);
+
+	/// <summary>
+	/// Finds everything that the calling flow has open, whoever opened it, for a save and a revert. The flow stands
+	/// still in these groups meanwhile, and neither call changes what they did.
+	/// </summary>
+	internal UndoCallContext FindFlow() => new(_frames.Value?.OpenContents(author: null) ?? [], ActiveRun);
 
 	/// <summary>Holds the places of a capture that begins, whoever else holds them.</summary>
 	internal UndoOpenChange BeginCapture<TState>(UndoHistory history, UndoCaptureRequest<TState> request)
