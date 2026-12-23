@@ -399,7 +399,9 @@ never throws for it.
   histories cannot wait for each other so. What comes later to one of these histories waits behind the call,
   so other runs cannot pass it forever.
 - **The step begins in the moment in which its run gets the histories,** under the lock, so nothing comes
-  between the choice of the step and its start.
+  between the choice of the step and its start. When the first entry starts, the run gives back the histories
+  that none of its entries belongs to, such as those of the rest of a step that `UndoHereOnlyAsync` cut, or
+  one in which a group lost everything before its revert.
 - **A run inside another run waits only for a newer history,** one that was created after every history that
   the runs around it hold. It takes any other one that is free, and a busy one refuses the call. It passes the
   calls that wait, because they can wait for the run around it.
