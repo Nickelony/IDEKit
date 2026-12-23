@@ -64,6 +64,36 @@ public sealed class UndoCaptureEndTests
 		Assert.IsTrue(history.TryBeginGroup("next", UndoPlaces.Everything, out _, out _));
 	}
 
+	// The step that runs takes the change back as a whole, so nothing is lost with the state.
+	[TestMethod]
+	public async Task Dispose_WhoseStateThrows_InsideAnUndo_LeavesTheHistoryAsItIs()
+	{
+		List<Exception> faults = [];
+		UndoHistory history = new UndoTracker(reportFault: faults.Add).CreateHistory("level");
+
+		history.Record(new RecordingUndoEntry("before"));
+		history.Record(UndoEntryFactory.Create("work", Work, () => { }));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome);
+
+		Assert.IsInstanceOfType<IOException>(faults.Single());
+		Assert.AreEqual("before", UndoTestHost.Show(history.UndoSteps));
+		Assert.AreEqual("work", UndoTestHost.Show(history.RedoSteps));
+		Assert.IsNull(history.BarrierDescription);
+
+		void Work()
+		{
+			int readCount = 0;
+
+			using UndoCaptureHandle<int> drag = history.BeginCapture(new UndoCaptureRequest<int>
+			{
+				Description = "drag",
+				CaptureState = () => readCount++ == 0 ? 1 : throw new IOException("The view is gone."),
+				ApplyState = _ => { },
+			});
+		}
+	}
+
 	// ---- Something that ended over it.
 
 	[TestMethod]
@@ -420,6 +450,54 @@ public sealed class UndoCaptureEndTests
 
 		_ = await host.Level.UndoAsync();
 		Assert.AreEqual("- - -", host.Values);
+		Assert.IsFalse(host.Level.CanUndo);
+	}
+
+	// The later one can hold the half, and nobody knows it yet when the drag ends.
+	[TestMethod]
+	public async Task ACaptureThatWasPutBackWhileAnotherOneReads_LeavesNoStepThatLeadsToItsHalf()
+	{
+		UndoTestHost host = new();
+		UndoCaptureRequest<string[]> request = host.CreateRequest("paint", "grace", "r1/a");
+
+		using SemaphoreSlim hasArrived = new(0);
+		using SemaphoreSlim mayGoOn = new(0);
+
+		string[] ReadSlowly()
+		{
+			Pause();
+			string[] state = request.CaptureState();
+			Pause();
+
+			return state;
+		}
+
+		void Pause()
+		{
+			_ = hasArrived.Release();
+			Assert.IsTrue(mayGoOn.Wait(TimeSpan.FromSeconds(10)));
+		}
+
+		Task<UndoCaptureHandle<string[]>> begin = Task.Run(() => host.Level.BeginCapture(request with { CaptureState = ReadSlowly }));
+		await hasArrived.WaitAsync();
+
+		UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
+		host.Set("r1/a", "half");
+
+		_ = mayGoOn.Release();
+		await hasArrived.WaitAsync();
+
+		host.Set("r1/a", "-");
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, drag.Commit());
+
+		_ = mayGoOn.Release();
+		UndoCaptureHandle<string[]> paint = await begin;
+
+		// The end of this one reads once more, and nothing waits for that.
+		_ = mayGoOn.Release(2);
+		host.Set("r1/a", "2");
+
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, paint.Commit());
 		Assert.IsFalse(host.Level.CanUndo);
 	}
 
