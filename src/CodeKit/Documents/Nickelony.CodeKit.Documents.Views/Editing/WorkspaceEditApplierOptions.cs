@@ -2,6 +2,7 @@ using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.CodeKit.LanguageFeatures.Editing;
+using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.CodeKit.Documents.Views.Editing;
 
@@ -137,13 +138,14 @@ public sealed record WorkspaceEditApplierOptions
 	}
 
 	/// <summary>
-	/// Names whoever makes the edit of an apply that no group of the calling flow holds, or <see langword="null"/> for the
-	/// author that has no name.
+	/// Names whoever makes the edit of an apply, or <see langword="null"/> for the author of the group that the calling
+	/// flow has open, or else for the author that has no name.
 	/// </summary>
 	/// <remarks>
-	/// A host with several authors passes the function that it gives its undo commands. The apply asks it once, in the flow of
-	/// the caller, before it opens or changes anything. A blank name is a defect of the host, which ends the apply with an
-	/// <see cref="ArgumentException"/>.
+	/// An apply inside a group of the same author joins that group, and one inside the group of another author is a
+	/// step of its own, as <see cref="UndoTracker.BeginGroup"/> describes. A host with several authors passes the function
+	/// that it gives its undo commands. The apply asks it once, in the flow of the caller, before it opens or changes
+	/// anything. A blank name is a defect of the host, which ends the apply with an <see cref="ArgumentException"/>.
 	/// </remarks>
 	public Func<string?>? ResolveAuthor { get; init; }
 
