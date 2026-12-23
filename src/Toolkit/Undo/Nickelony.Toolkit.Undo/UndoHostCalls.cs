@@ -1,0 +1,93 @@
+namespace Nickelony.Toolkit.Undo;
+
+/// <summary>
+/// Calls the code of the host that nobody asked for by calling the history: the handlers of the events, the questions to an
+/// older entry, the disposals and the reporter of the faults.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Each of them runs in the execution context that the tracker was made in. In the flow of the record or the undo that caused
+/// it, a handler would read the author of that flow as its own, record into the group of that flow, and leave there what it
+/// opens itself.
+/// </para>
+/// <para>
+/// The mark of the run goes along, as every <see cref="ReentryMark{TOperation}"/> does: it says where the call stands and not
+/// who made it, and the history has to refuse a call that waits for the run that waits for it.
+/// </para>
+/// <para>
+/// Each call is contained on its own. One that throws neither reaches the caller of the operation, which changed the lists
+/// before it, nor keeps the ones after it from running.
+/// </para>
+/// </remarks>
+internal sealed class UndoHostCalls(UndoTracker tracker, Action<Exception>? reportFault)
+{
+	private readonly CallbackContext _context = CallbackContext.Capture();
+
+	internal void Raise(EventHandler? handlers, object sender)
+	{
+		foreach (EventHandler handler in handlers?.GetInvocationList().Cast<EventHandler>() ?? [])
+			Run(() => handler(sender, EventArgs.Empty));
+	}
+
+	internal void Raise<TArgs>(EventHandler<TArgs>? handlers, object sender, TArgs args)
+	{
+		foreach (EventHandler<TArgs> handler in handlers?.GetInvocationList().Cast<EventHandler<TArgs>>() ?? [])
+			Run(() => handler(sender, args));
+	}
+
+	/// <summary>Asks an entry whether it takes in a newer one, where an entry that throws takes in nothing.</summary>
+	/// <param name="older">The change of the entry that is asked.</param>
+	/// <param name="newer">The change of the record.</param>
+	/// <returns>
+	/// What the entry says about itself once it stands for both, or <see langword="null"/> when it does not.
+	/// </returns>
+	internal UndoEntryFacts? AskToMerge(UndoChange older, UndoChange newer)
+	{
+		UndoEntryFacts? facts = null;
+
+		Run(() =>
+		{
+			if (!older.Entry.TryMerge(newer.Entry))
+				return;
+
+			facts = new UndoEntryFacts(
+				CallbackContainment.RunOrDefault(() => older.Entry.Description, older.Description, ReportFault),
+				UndoChange.EstimateBytes(older.Entry, older.Bytes, ReportFault)
+			);
+		});
+
+		return facts;
+	}
+
+	/// <summary>Disposes an entry on its dispatcher.</summary>
+	/// <param name="entry">The entry, which left the history.</param>
+	/// <param name="fallback">The dispatcher of an entry that names none, or <see langword="null"/> for none.</param>
+	internal void Dispose(IUndoEntry entry, IUiDispatcher? fallback)
+	{
+		if (entry is not IDisposable disposable)
+			return;
+
+		Run(() =>
+		{
+			IUiDispatcher? dispatcher = entry.Dispatcher ?? fallback;
+
+			if (dispatcher is null || dispatcher.CheckAccess())
+			{
+				disposable.Dispose();
+				return;
+			}
+
+			// No run waits for a posted call, and a dispatcher that carries the context would take the mark along.
+			tracker.MarkRun(null);
+			dispatcher.Post(() => Run(disposable.Dispose));
+		});
+	}
+
+	internal void ReportFault(Exception exception)
+	{
+		if (reportFault is not null)
+			_context.Run(() => reportFault(exception));
+	}
+
+	private void Run(Action callback) => _ = CallbackContainment.TryRun(() => _context.Run(callback), ReportFault);
+}

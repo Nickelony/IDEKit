@@ -51,8 +51,9 @@ public sealed class UndoHistory
 	/// A caller that a change in progress kept out asks again when it is raised.
 	/// </para>
 	/// <para>
-	/// It is raised on the thread that changed the lists, outside the lock. A handler that throws is contained and reported
-	/// to <c>reportFault</c> of the tracker that created the history, and the handlers after it still run.
+	/// It is raised on the thread that changed the lists, outside the lock and in the execution context that the tracker
+	/// was made in. A handler that throws is contained and reported to <c>reportFault</c> of the tracker that created the
+	/// history, and the handlers after it still run.
 	/// </para>
 	/// </remarks>
 	public event EventHandler? Changed;
@@ -63,7 +64,7 @@ public sealed class UndoHistory
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// It is raised before <see cref="Changed"/>, on the same thread and outside the lock, and a handler that throws is
+	/// It is raised before <see cref="Changed"/>, on the same thread and in the same context, and a handler that throws is
 	/// contained in the same way. The events of one call come in the order in which the steps changed. Two threads that
 	/// change the history raise it at the same time and in any order, and the lists can already show a later state than the
 	/// event tells about, so a journal says what happened and <see cref="UndoSteps"/> says what is so now.
@@ -664,11 +665,9 @@ public sealed class UndoHistory
 			return [.. List.List(redo, author).Select(node => node.StepIn(List))];
 	}
 
-	// Each handler is contained on its own, so one that throws neither reaches the caller whose change raised the event nor hides it from the next
-	// handler. A history has no reporter of its own, so the fault goes to the one of its tracker.
-	internal void RaiseChanged() => UndoEventContainment.Raise(Changed, sender: this, Tracker.ReportFault);
+	internal void RaiseChanged() => Tracker.Host.Raise(Changed, sender: this);
 
-	internal void RaiseStepChanged(StepChangedEventArgs args) => UndoEventContainment.Raise(StepChanged, sender: this, args, Tracker.ReportFault);
+	internal void RaiseStepChanged(StepChangedEventArgs args) => Tracker.Host.Raise(StepChanged, sender: this, args);
 
 	private void CheckIsOwn(UndoStep step)
 	{

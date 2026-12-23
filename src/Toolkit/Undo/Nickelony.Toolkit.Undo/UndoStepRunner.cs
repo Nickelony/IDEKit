@@ -130,7 +130,7 @@ internal sealed class UndoStepRunner(
 
 				// An entry that cannot answer has no way back that anybody could rely on.
 				if (!playback.IsRedo)
-					CanRedo &= CallbackContainment.RunOrDefault(() => change.Entry.CanRedo, fallbackValue: false, tracker.ReportFault);
+					CanRedo &= CallbackContainment.RunOrDefault(() => change.Entry.CanRedo, fallbackValue: false, tracker.Host.ReportFault);
 
 				return null;
 			}

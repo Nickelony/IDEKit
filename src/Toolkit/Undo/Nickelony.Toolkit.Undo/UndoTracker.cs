@@ -17,12 +17,15 @@ namespace Nickelony.Toolkit.Undo;
 /// Groups are ambient: a group covers the entries recorded in the async flow of the caller
 /// that opened it, as <see cref="BeginGroup"/> describes.
 /// </para>
+/// <para>
+/// The handlers of its events run in the execution context that the tracker was made in, and so do the merges, the
+/// disposals and <c>reportFault</c>. A host makes the tracker as it starts, so they never run as an author.
+/// </para>
 /// </remarks>
 public sealed class UndoTracker
 {
 	private readonly AsyncLocal<UndoGroup?> _ambientGroup = new();
-	private readonly AsyncLocal<UndoRun?> _currentRun = new();
-	private readonly Action<Exception>? _reportFault;
+	private readonly ReentryMark<UndoRun> _currentRun = new();
 
 	// A value that is replaced and never changed, because a lookup calls the comparer of the host, which must not run under the lock.
 	private ImmutableDictionary<object, UndoHistory> _histories;
@@ -43,15 +46,16 @@ public sealed class UndoTracker
 	public UndoTracker(UndoTrackerOptions? options = null, Action<Exception>? reportFault = null)
 	{
 		_histories = ImmutableDictionary.Create<object, UndoHistory>((options ?? UndoTrackerOptions.Default).KeyComparer);
-		_reportFault = reportFault;
+		Host = new UndoHostCalls(tracker: this, reportFault);
 	}
 
 	/// <summary>
 	/// Raised after the history that has the focus changed, which includes the removal of that history.
 	/// </summary>
 	/// <remarks>
-	/// It is raised on the thread that set <see cref="ActiveHistory"/> or called <see cref="RemoveHistory"/>. A handler that
-	/// throws is contained and reported to <c>reportFault</c> of the constructor, and the handlers after it still run.
+	/// It is raised on the thread that set <see cref="ActiveHistory"/> or called <see cref="RemoveHistory"/>, in the
+	/// execution context that the tracker was made in. A handler that throws is contained and reported to
+	/// <c>reportFault</c> of the constructor, and the handlers after it still run.
 	/// </remarks>
 	public event EventHandler? ActiveHistoryChanged;
 
@@ -60,10 +64,10 @@ public sealed class UndoTracker
 	/// run reports.
 	/// </summary>
 	/// <remarks>
-	/// It is raised on the thread that finished the run, after the lists changed and the lock was released. A handler
-	/// that throws is contained and reported to <c>reportFault</c> of the constructor, so it neither reaches the caller of
-	/// the undo or the redo nor keeps the handlers after it from running. It tells about calls, and
-	/// <see cref="UndoHistory.StepChanged"/> tells about steps.
+	/// It is raised on the thread that finished the run, after the lists changed and the lock was released, in the
+	/// execution context that the tracker was made in. A handler that throws is contained and reported to
+	/// <c>reportFault</c> of the constructor, so it neither reaches the caller of the undo or the redo nor keeps the
+	/// handlers after it from running. It tells about calls, and <see cref="UndoHistory.StepChanged"/> tells about steps.
 	/// </remarks>
 	public event EventHandler<RunCompletedEventArgs>? RunCompleted;
 
@@ -104,6 +108,9 @@ public sealed class UndoTracker
 	public IUndoEntry? RunningEntry => ActiveRun?.CurrentEntry;
 
 	internal object Gate { get; } = new();
+
+	/// <summary>Calls the handlers, the entries that nobody runs and the reporter of the faults.</summary>
+	internal UndoHostCalls Host { get; }
 
 	/// <summary>The rules of the lists of every history, which <see cref="Gate"/> guards.</summary>
 	internal UndoTimeline Timeline { get; } = new();
@@ -475,7 +482,7 @@ public sealed class UndoTracker
 	{
 		CheckIsOwn(group);
 
-		UndoChange change = new(entry, [.. histories.Select(history => history.List)], ReportFault)
+		UndoChange change = new(entry, [.. histories.Select(history => history.List)], Host.ReportFault)
 		{
 			IsCapture = capture is not null,
 			CanMerge = canMerge,
@@ -514,17 +521,17 @@ public sealed class UndoTracker
 		if (ActiveRun is not null)
 			return false;
 
-		long bytes = UndoChange.EstimateBytes(entry, fallback: 0, ReportFault);
+		UndoEntryFacts facts = new(entry.Description, UndoChange.EstimateBytes(entry, fallback: 0, Host.ReportFault));
 		UndoChangeSet changes = new();
 
 		lock (Gate)
 		{
 			// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change.
 			if (ResolveGroup(group)?.Content.Changes.FindLast(change => change.IsOn(history.List)) is { } last)
-				return ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, history.List, bytes);
+				return ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, history.List, facts);
 
 			// A removed history and a history with no depth hold no step, so the amend finds nothing to extend there.
-			if (!Timeline.TryAmend(history.List, entry, bytes, changes))
+			if (!Timeline.TryAmend(history.List, entry, facts, changes))
 				return false;
 		}
 
@@ -585,26 +592,6 @@ public sealed class UndoTracker
 
 	internal void MarkRun(UndoRun? run) => _currentRun.Value = run;
 
-	/// <summary>
-	/// Disposes an entry on its dispatcher, containing a fault so that one entry never keeps
-	/// the others from being disposed.
-	/// </summary>
-	internal void DisposeEntry(IUndoEntry entry, IUiDispatcher? fallback)
-	{
-		if (entry is IDisposable disposable)
-			_ = CallbackContainment.TryRun(() => DisposeOn(entry.Dispatcher ?? fallback, disposable), ReportFault);
-
-		void DisposeOn(IUiDispatcher? dispatcher, IDisposable disposable)
-		{
-			if (dispatcher is null || dispatcher.CheckAccess())
-				disposable.Dispose();
-			else
-				dispatcher.Post(() => CallbackContainment.TryRun(disposable.Dispose, ReportFault));
-		}
-	}
-
-	internal void ReportFault(Exception exception) => _reportFault?.Invoke(exception);
-
 	internal async ValueTask<UndoResult> RunAsync(UndoRunRequest request, CancellationToken cancellationToken)
 	{
 		UndoChangeSet changes = new() { RequestedBy = request.Author?.Name };
@@ -613,7 +600,7 @@ public sealed class UndoTracker
 		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
 		changes.Complete(this);
-		UndoEventContainment.Raise(RunCompleted, sender: this, new RunCompletedEventArgs(request.History, request.IsRedo, result), ReportFault);
+		Host.Raise(RunCompleted, sender: this, new RunCompletedEventArgs(request.History, request.IsRedo, result));
 
 		return result;
 	}
@@ -683,16 +670,12 @@ public sealed class UndoTracker
 	/// <returns>Whether the older entry stands for both changes now.</returns>
 	private bool Answer(UndoMergeQuestion question, UndoChangeSet changes)
 	{
-		IUndoEntry older = question.Older.Entry;
-
-		// An entry that throws absorbed nothing.
-		bool isMerged = CallbackContainment.RunOrDefault(() => older.TryMerge(question.Newer.Entry), fallbackValue: false, ReportFault);
-		long bytes = isMerged ? UndoChange.EstimateBytes(older, question.Older.Bytes, ReportFault) : 0;
+		UndoEntryFacts? merged = Host.AskToMerge(question.Older, question.Newer);
 
 		lock (Gate)
-			Timeline.Answer(question, isMerged, bytes, changes);
+			Timeline.Answer(question, merged, changes);
 
-		return isMerged;
+		return merged is not null;
 	}
 
 	private void CheckIsOwn(UndoGroup? group)
@@ -734,5 +717,5 @@ public sealed class UndoTracker
 		Record([.. histories.Distinct().OrderBy(history => history.List.Sequence)], entry, group, canMerge: false);
 	}
 
-	private void RaiseActiveHistoryChanged() => UndoEventContainment.Raise(ActiveHistoryChanged, sender: this, ReportFault);
+	private void RaiseActiveHistoryChanged() => Host.Raise(ActiveHistoryChanged, sender: this);
 }

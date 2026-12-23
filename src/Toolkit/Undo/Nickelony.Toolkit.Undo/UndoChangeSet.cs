@@ -46,7 +46,7 @@ internal sealed class UndoChangeSet
 	internal void Complete(UndoTracker tracker)
 	{
 		foreach ((IUndoEntry entry, IUiDispatcher? fallback, _) in _disposals.OrderBy(disposal => disposal.Order))
-			tracker.DisposeEntry(entry, fallback);
+			tracker.Host.Dispose(entry, fallback);
 
 		_disposals.Clear();
 

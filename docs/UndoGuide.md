@@ -58,7 +58,8 @@ a further run.
   the disposal there. An entry that names none uses the dispatcher of its history, and an entry of a history
   without one runs on the caller.
 - **`TryMerge`** lets the newest entry absorb the entry recorded next, so a run of typing is one step. Nothing
-  merges across an undo, a redo, a barrier or the saved point, and a group never merges.
+  merges across an undo, a redo, a barrier or the saved point, and a group never merges. The step then takes the
+  `Description` that the entry has after the merge, so it can say "Move 3 objects".
 - **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so the
   change adds no step. It returns `false` at the saved point, because a save seals the newest entry.
 - **`Places` and `Author`** matter to a history with [several authors](#several-authors). An entry that names neither
@@ -443,6 +444,10 @@ history without depth cannot be taken back, so it ends such a step where it chan
 - **`Changed` is raised on the thread that changed the lists**, outside the lock, so a handler that touches
   the UI marshals. `ActiveHistoryChanged` is raised on the thread that set `ActiveHistory` or removed the history,
   and `RunCompleted` on the thread that finished the run.
+- **A handler runs for itself.** The events, the disposals, the questions to `TryMerge` and the `reportFault` of the
+  tracker run in the execution context that the tracker was made in. They read no `AsyncLocal` of the flow that changed
+  the history, such as the name of its author, they join no group of it, and what they open stays out of it. The checks,
+  the undo and the redo of an entry run in the flow of the call that asked for them.
 - **A handler that throws is contained.** The events raise each handler on its own, so a handler that throws
   reaches the `reportFault` of the tracker and neither the caller of the undo, the redo or the record nor the
   handlers after it.
@@ -536,10 +541,12 @@ await RunForAsync("assistant", new CommandRunRequest(UndoCommandSet.UndoCommandI
 ```
 
 A menu that the person opens runs outside such a call, so it reads the author that has no name and shows the steps of
-the person. The dispatchers of WPF and Avalonia run a handler in the flow of its caller. A host with a pump of its own
-checks that its pump does too, or the handler reads no author. The [agent bridge](CommandsAgentBridgeGuide.md) runs the
-commands of its clients itself and names no client to them, so a host that tells agents from the person gives the bridge
-a runner and an `UndoCommandSet` of its own.
+the person. So does a menu that the command set or the runner tells about a change, whoever made the change: make the
+tracker, the set and the runner as the application starts, and not inside a call for an author. The dispatchers of WPF
+and Avalonia run a handler in the flow of its caller. A host with a pump of its own checks that its pump does too, or
+the handler reads no author. The [agent bridge](CommandsAgentBridgeGuide.md) runs the commands of its clients itself and
+names no client to them, so a host that tells agents from the person gives the bridge a runner and an `UndoCommandSet`
+of its own.
 
 A host that finds a refusal can offer the escapes of the [spanning entry](#several-histories) on its own commands, such as
 `UndoHereOnlyAsync` and `Discard`, because the choice is the host's.

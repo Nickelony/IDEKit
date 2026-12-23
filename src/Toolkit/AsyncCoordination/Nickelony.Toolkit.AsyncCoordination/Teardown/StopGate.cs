@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.Toolkit.AsyncCoordination.Teardown;
 
 /// <summary>
@@ -27,7 +29,7 @@ public sealed class StopGate<TOperation>
 	private readonly object _syncRoot;
 	private readonly object _owner;
 	private readonly HashSet<TOperation> _operations = new(ReferenceEqualityComparer.Instance);
-	private readonly AsyncLocal<OperationScope?> _scope = new();
+	private readonly ReentryMark<OperationScope> _scope = new();
 
 	private Task? _stopTask;
 	private bool _stopping;

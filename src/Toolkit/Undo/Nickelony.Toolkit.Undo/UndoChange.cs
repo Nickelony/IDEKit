@@ -32,7 +32,8 @@ internal sealed class UndoChange
 
 	internal IUndoEntry Entry { get; }
 
-	internal string Description { get; }
+	/// <summary>The text that the entry had when the history last read it.</summary>
+	internal string Description { get; set; }
 
 	/// <summary>Who made the change, where a blank name says no more than none.</summary>
 	internal string? Author { get; }

@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>
@@ -5,13 +7,13 @@ namespace Nickelony.Lsp.Provider;
 /// against its own lane.
 /// </summary>
 /// <remarks>
-/// The gate publishes the active operation in an <see cref="AsyncLocal{T}"/> for the duration of a queued delegate,
-/// so the check follows the flow of the delegate through its awaits. Work that must outlive the operation
+/// The gate publishes the active operation in a <see cref="ReentryMark{TOperation}"/> for the duration of a queued
+/// delegate, so the check follows the flow of the delegate through its awaits. Work that must outlive the operation
 /// starts inside <see cref="RunDetached"/>, which hides the operation from it.
 /// </remarks>
 internal sealed class OperationReentrancyGate
 {
-	private readonly AsyncLocal<ActiveDocumentContext?> _activeDocumentContext = new();
+	private readonly ReentryMark<ActiveDocumentContext> _activeDocumentContext = new();
 
 	/// <summary>
 	/// Runs an operation while publishing the active-operation context so nested scheduler calls are rejected.

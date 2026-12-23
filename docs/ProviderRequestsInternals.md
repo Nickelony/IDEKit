@@ -187,10 +187,10 @@ Two kinds of gate admit work until they close. They differ in what a close does 
 all. A component that needs both holds one of each. The latest-wins gate supersedes and cancels the request,
 and the stop gate refuses a request once its owner stops.
 
-`StopGate` and `DocumentOperationScheduler` each keep a flow-local mark (an `AsyncLocal`) of the operation
+`StopGate` and `DocumentOperationScheduler` each keep a flow-local mark (a `ReentryMark`) of the operation
 that the current call runs inside. Each uses the mark to refuse, with an `InvalidOperationException`, a call
 that would wait on its own flow. Such a call is a stop requested from inside an operation, or an enqueue from
-inside a queued delegate. The two share the idea and no code, because one guards a drain and the other an
+inside a queued delegate. The two share the mark and nothing else, because one guards a drain and the other an
 ordered lane.
 
 ## `RequestRunner`

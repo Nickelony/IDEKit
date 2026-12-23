@@ -53,6 +53,8 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
   resume on the thread pool.
 - **`KeyedSingleFlightGate` runs the work of a key once.** Callers that ask while it runs share one result, and the work is canceled only when the last of them leaves.
 - **`ErrorTracker` counts the repeats of an unhandled error as one entry.** `Report` fits the `reportFault` of `CallbackContainment` and `TaskFaultObserver`.
+- **`CallbackContext` runs a callback in the execution context of its owner.** A handler then reads no `AsyncLocal` of
+  whoever caused the event, such as the name of a caller, and leaves nothing in that flow.
 - **`RequestLifetime` gives one owner a gate and a disposal flag.** A request that starts after disposal
   reports `Canceled` and runs no delegate. `KeyedLatestRequestGate<TKey>` applies the same rule per key.
 - **`SynchronizationContextDispatcher` is the `IUiDispatcher` of a thread that has a synchronization

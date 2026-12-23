@@ -13,7 +13,7 @@ internal sealed class RecordingUndoEntry(string description, List<string>? log =
 	/// <summary>The log of the test, or a log of this entry alone.</summary>
 	public List<string> Log { get; } = log ?? [];
 
-	public string Description { get; } = description;
+	public string Description { get; set; } = description;
 
 	public string? Author { get; init; }
 

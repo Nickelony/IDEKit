@@ -12,6 +12,7 @@ namespace Nickelony.Toolkit.Commands;
 public sealed class CommandRunner
 {
 	private readonly CommandRunnerOptions _options;
+	private readonly CallbackContext _context = CallbackContext.Capture();
 	private readonly HashSet<string> _singleRunsUnderWay = new(StringComparer.Ordinal);
 
 	/// <summary>Creates a runner for the commands of a catalog.</summary>
@@ -128,8 +129,9 @@ public sealed class CommandRunner
 	/// A surface reads the availability and the checked state again. With a dispatcher the event is raised on its
 	/// thread, and without one on the thread of the caller of <see cref="RaiseCommandStateChanged"/> or, for a
 	/// single-run command (<see cref="CommandDescriptor.IsSingleRun"/>), on the thread of the run when it starts or
-	/// ends. A subscriber that throws changes nothing, and its exception goes to
-	/// <see cref="CommandRunnerOptions.ReportFault"/>.
+	/// ends. It runs in the execution context that the runner was made in, so the checks that a surface asks read no
+	/// <see cref="AsyncLocal{T}"/> of the run or the caller that changed the state. A subscriber that throws changes
+	/// nothing, and its exception goes to <see cref="CommandRunnerOptions.ReportFault"/>.
 	/// </remarks>
 	public event EventHandler<CommandStateChangedEventArgs>? CommandStateChanged;
 
@@ -747,6 +749,7 @@ public sealed class CommandRunner
 		}
 	}
 
+	// A surface asks for whoever looks at it. In the flow of the run that changed the state, a check would answer for the caller of that run.
 	private void InvokeCommandStateChanged(CommandStateChangedEventArgs args)
 	{
 		if (CommandStateChanged is not { } subscribers)
@@ -755,7 +758,7 @@ public sealed class CommandRunner
 		foreach (Delegate subscriber in subscribers.GetInvocationList())
 		{
 			var handler = (EventHandler<CommandStateChangedEventArgs>)subscriber;
-			CallbackContainment.TryRun(() => handler(this, args), ReportSubscriberFault);
+			CallbackContainment.TryRun(() => _context.Run(() => handler(this, args)), ReportSubscriberFault);
 		}
 	}
 

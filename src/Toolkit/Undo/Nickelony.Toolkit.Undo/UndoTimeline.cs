@@ -215,17 +215,19 @@ internal sealed class UndoTimeline
 
 	/// <summary>Ends a record with the answer of the older entry.</summary>
 	/// <param name="question">The question that the record asked.</param>
-	/// <param name="isMerged">Whether the older entry stands for both changes now.</param>
-	/// <param name="bytes">What the older entry says that it holds now.</param>
+	/// <param name="merged">
+	/// What the older entry says about itself now that it stands for both changes, or <see langword="null"/> when it
+	/// does not.
+	/// </param>
 	/// <param name="changes">The changes that the caller completes.</param>
-	internal void Answer(UndoMergeQuestion question, bool isMerged, long bytes, UndoChangeSet changes)
+	internal void Answer(UndoMergeQuestion question, UndoEntryFacts? merged, UndoChangeSet changes)
 	{
 		(UndoNode step, UndoChange newer, UndoPlaces places, UndoOpenChange open) = question;
 		UndoLoss? loss = open.Pin?.IfDone;
 
 		_ = _activity.Close(open);
 
-		if (isMerged)
+		if (merged is not null)
 		{
 			foreach (UndoStepList list in newer.Lists)
 				list.Fold(newer, question.Older);
@@ -234,7 +236,7 @@ internal sealed class UndoTimeline
 			if (loss is not null)
 				step.Pin?.Lose(loss);
 
-			_ledger.Extend(step, question.Older, places, newer.Last, bytes, changes);
+			_ledger.Extend(step, question.Older, places, newer.Last, merged, changes);
 			changes.Dispose(newer);
 		}
 		else if (loss is not null)
@@ -250,7 +252,7 @@ internal sealed class UndoTimeline
 	/// overlaps it.
 	/// </summary>
 	/// <returns>Whether a step ended with the entry and now covers the change.</returns>
-	internal bool TryAmend(UndoStepList list, IUndoEntry entry, long bytes, UndoChangeSet changes)
+	internal bool TryAmend(UndoStepList list, IUndoEntry entry, UndoEntryFacts facts, UndoChangeSet changes)
 	{
 		if (list.Done.LastOrDefault(node => !node.IsSpanning && ReferenceEquals(node.Changes[^1].Entry, entry)) is not { Pin: null } step)
 			return false;
@@ -260,18 +262,18 @@ internal sealed class UndoTimeline
 		if (list.IsSaved(change) || IsFollowed(change, change.Places, list))
 			return false;
 
-		_ledger.Extend(step, change, change.Places, NextNumber(), bytes, changes);
+		_ledger.Extend(step, change, change.Places, NextNumber(), facts, changes);
 		return true;
 	}
 
 	/// <summary>Extends the last change that an open group holds for a history, under the terms of a step.</summary>
-	internal bool TryAmend(UndoChange change, UndoStepList list, long bytes)
+	internal bool TryAmend(UndoChange change, UndoStepList list, UndoEntryFacts facts)
 	{
 		if (list.IsSaved(change) || IsFollowed(change, change.Places, list))
 			return false;
 
 		change.Last = NextNumber();
-		change.Bytes = bytes;
+		(change.Description, change.Bytes) = facts;
 
 		return true;
 	}

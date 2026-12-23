@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>
@@ -25,7 +27,7 @@ internal sealed class FileOperationRunner
 	private readonly IReadOnlyList<IFileOperationParticipant> _participants;
 	private readonly IFileTrash? _trash;
 	private readonly FileOperationMessages _messages;
-	private readonly AsyncLocal<RunSession?> _currentRun = new();
+	private readonly ReentryMark<RunSession> _currentRun = new();
 
 	// A semaphore that no wait handle exposes needs no disposal, so the runner, which nothing disposes, holds it as a property.
 	private SemaphoreSlim Gate { get; } = new(1, 1);
