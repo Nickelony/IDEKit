@@ -217,6 +217,34 @@ public sealed class UndoSaveTests
 		}
 	}
 
+	// The change went on in the documents of both histories, whichever of them the call names.
+	[TestMethod]
+	[DataRow(false, false)]
+	[DataRow(false, true)]
+	[DataRow(true, false)]
+	[DataRow(true, true)]
+	public void AnAmendOfAnEntryOfTwoHistories_WhileOneDocumentIsRead_LosesItsSavedPoint(bool isTreeSaved, bool isTreeNamed)
+	{
+		UndoHistory saved = isTreeSaved ? _host.Tree : Level;
+
+		using UndoGroup group = _host.Tracker.BeginGroup("rename");
+		RecordingUndoEntry rename = new("rename");
+
+		_host.Tracker.RecordSpanning(rename, [Level, _host.Tree]);
+
+		Assert.IsTrue(saved.TryBeginSave("save", out UndoSaveHandle? save, out _));
+
+		using (save)
+		{
+			Assert.IsTrue((isTreeNamed ? _host.Tree : Level).TryAmendNewest(rename));
+
+			save.EndReading();
+			save.Complete();
+		}
+
+		Assert.IsTrue(saved.IsDirty);
+	}
+
 	// The save can have read what the drag put back since.
 	[TestMethod]
 	public void ACaptureThatWasPutBackWhileTheDocumentIsRead_LosesTheSavedPoint()
