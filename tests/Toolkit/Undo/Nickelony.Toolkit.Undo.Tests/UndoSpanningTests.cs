@@ -636,6 +636,21 @@ public sealed class UndoSpanningTests
 	}
 
 	[TestMethod]
+	public void BarrierDescription_OfAHistoryThatKeepsNoSteps_ShowsOverAStepThatItShares()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		UndoHistory level = tracker.CreateHistory("level");
+
+		tracker.RecordSpanning(new RecordingUndoEntry("rename") { Places = UndoPlaces.Of("lights") }, [off, level]);
+		off.RecordBarrier("Reload", UndoPlaces.Of("walls"));
+
+		Assert.IsEmpty(off.UndoSteps);
+		Assert.AreEqual("Reload", off.BarrierDescription);
+	}
+
+	[TestMethod]
 	public void AHistoryThatKeepsNoSteps_LeavesTheStepsThatItSharesToTheLimitsOfTheOthers()
 	{
 		UndoTracker tracker = new();

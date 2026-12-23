@@ -56,10 +56,12 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>Counts what changed the document, so a save sees that something came while the host read it.</summary>
 	internal long Revision { get; private set; }
 
-	/// <summary>The text of the barrier that bounds an empty undo list.</summary>
+	/// <summary>
+	/// The text of the barrier that bounds an empty undo list, which one without depth always is; a removed history has none.
+	/// </summary>
 	internal string? BarrierDescription
 	{
-		get => _done.Count == 0 ? _barrierDescription : null;
+		get => !IsRemoved && (_done.Count == 0 || !KeepsSteps) ? _barrierDescription : null;
 		set => _barrierDescription = value;
 	}
 

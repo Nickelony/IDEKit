@@ -107,6 +107,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	internal void Leave(IReadOnlyCollection<UndoNode> nodes, UndoLoss loss, UndoChangeSet changes)
 	{
 		Queue<UndoNode> leaving = new();
+		Dictionary<UndoStepList, (UndoNode? Oldest, UndoPin[] Beside)> ends = [];
 
 		Drop(nodes, loss);
 
@@ -159,11 +160,45 @@ internal sealed class UndoLedger(UndoActivity activity)
 					continue;
 				}
 
+				if (step is { IsListed: true, IsDone: true })
+					EndLists(step);
+
 				Remove(step, cause, changes);
 				leaving.Enqueue(step);
 			}
 		}
+
+		// A list ends at this loss once its oldest step leaves, and no longer at the last barrier. A loss that did not happen in
+		// this history has no text for it. Which step is the oldest one is asked before the first of them leaves.
+		void EndLists(UndoNode step)
+		{
+			foreach (UndoStepList list in step.Lists.Where(list => list.KeepsSteps))
+			{
+				if (!ends.TryGetValue(list, out (UndoNode? Oldest, UndoPin[] Beside) end))
+					ends.Add(list, end = FindEnd(list));
+
+				if (end.Oldest != step)
+					continue;
+
+				if (loss.BarrierDescriptions.TryGetValue(list, out string? description))
+				{
+					EndAt(list, description);
+					continue;
+				}
+
+				list.BarrierDescription = null;
+
+				foreach (UndoPin pin in end.Beside)
+					pin.EndAt(list, description: null);
+			}
+		}
 	}
+
+	/// <summary>
+	/// Finds the oldest step of a history and, among what is in use, everything that would not take the step along.
+	/// </summary>
+	private (UndoNode? Oldest, UndoPin[] Beside) FindEnd(UndoStepList list) =>
+		list.List(redo: false, author: null).LastOrDefault() is { } oldest ? (oldest, activity.FindPinsBeside(oldest, list)) : (null, []);
 
 	/// <summary>
 	/// Notes in a history that the changes of a step stay in the document without the step: no entry under them can cover
@@ -184,21 +219,14 @@ internal sealed class UndoLedger(UndoActivity activity)
 		activity.EndAt(list, description);
 	}
 
-	private void Remove(UndoNode node, UndoLoss loss, UndoChangeSet changes)
+	private static void Remove(UndoNode node, UndoLoss loss, UndoChangeSet changes)
 	{
 		if (node.IsListed)
 		{
 			node.IsListed = false;
 
 			foreach (UndoStepList list in node.Lists)
-			{
-				// The list ends at this loss once its oldest step leaves, and no longer at the last barrier. A loss that did not
-				// happen in this history has no text for it.
-				if (list.Done is [{ } oldest, ..] && oldest == node)
-					EndAt(list, loss.BarrierDescriptions.GetValueOrDefault(list));
-
 				list.Remove(node);
-			}
 
 			changes.Report(node, UndoStepChangeKind.Dropped, loss.Kind);
 		}
