@@ -127,7 +127,6 @@ internal sealed class UndoLedger(UndoActivity activity)
 						under.IsCovered = true;
 
 					list.Seal();
-
 					continue;
 				}
 

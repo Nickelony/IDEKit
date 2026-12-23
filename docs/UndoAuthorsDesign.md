@@ -99,9 +99,14 @@ The call chooses the step, and the rules only allow or refuse it:
 | `history.UndoAsync(step)`, `history.RedoAsync(step)` | The step that the host hands over |
 
 Within one history, no finished step lies in the way of the two calls without an author. An author can be refused, and
-the result names the step in the way and its author, so a host can say "Grace changed the floor of room 3 after
+the result names the step to undo first and its author, so a host can say "Grace changed the floor of room 3 after
 you". The history never undoes that step on its own, and it never skips to an older step of the author, because the
 person would not know what the key takes back. A host that shows the list can hand over an older step that is free.
+
+A step in the way can wait for another one itself, also in another history, so a refusal goes on to the end of that way.
+It names a step that nothing keeps from running, or a change in progress. A host that hands over whatever the refusals
+name therefore always comes to the step that it asked for. The undo key alone does not have to: it takes the newest step
+of its history, and each of two histories can have a newest step that waits for the other one.
 
 A joined step belongs to several people. It is in the lists of each of them, and it counts for the depth of each. The
 calls without an author run it, and the call of one author is refused and names the others.
@@ -160,6 +165,11 @@ A group, a capture and a run take time, and other authors work during it. Each o
 
 - **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many. The steps
   of others stay unless the dropped step lies over them.
+- **A limit never takes a newest step along.** A group that began before a step and ended after it can lie under the
+  step and be the newest one, so the oldest step cannot leave without it. The history then stays above the limit until it
+  can. The depth keeps the newest step of the history and of the author this way, and the budget the newest done step and
+  the one with the last change. A step of several histories leaves all of them by the limit of one, which asks for its
+  own newest steps only, because a history that nobody works in would hold up the others for good.
 - **The byte budget counts the whole history, done and undone,** because memory has one owner. It drops the oldest
   step of all, and it keeps the step with the last change, done or undone, even when that one alone is larger. While a
   run uses a step, all steps stay, and the end of the run brings the budget back.
@@ -173,11 +183,12 @@ A group, a capture and a run take time, and other authors work during it. Each o
   the rest stays a step of the other histories at its place in the order. The host hands the step over, as it does to
   `Discard`, because the refused step of an author need not be the newest one of the history. The step is cut when the
   first entry starts, and the parts are one step again when no entry changed anything and no other flow used the rest
-  meanwhile.
+  meanwhile. Every part names all authors of the whole.
 - **A merge reaches past the steps of others.** A drag records many entries, and another author can record between
   two of them. The entry merges into the newest step of its own author when no later step overlaps the old or the
-  new entry, so the drag stays one step, whose places are those of both. A save, a barrier and a run seal the steps
-  before them, wherever they are, so nothing merges across one.
+  new entry, so the drag stays one step, whose places are those of both. Nothing merges into a step that the file holds
+  or that was there before a barrier, wherever it is. A run ends the merges into its step and into the newest step of
+  each of its authors, and the steps of others go on.
   A capture never merges into an entry that was recorded while it was open, because the older state is its own, and an
   entry that the host recorded over a set of histories stays a step of its own.
 - **One run at a time for each history.** An undo of one author waits for the undo of another to end, as two
@@ -236,8 +247,9 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
   a moment later finds them taken, so one who takes the same place again and again does not pass the one who waits.
 
 **What is in use stays.** A run and a question to `TryMerge` use the entries of a step outside the lock, so they pin it.
-A pinned step does not leave, join, merge or grow, and no limit drops it. What the rules decide about it meanwhile is
-noted in the pin and done when the use ends.
+A pinned step does not leave, join, merge or grow, and no limit drops a step of its histories. What the rules decide about
+it meanwhile is noted in the pin and done when the use ends. The step then comes under every rule again, and so does what
+the run cut off it: it joins the steps that lie over it and under it by now, and its histories keep their limits.
 
 **A run gets its place in time when its first entry starts,** and not at its call.
 
@@ -263,6 +275,10 @@ noted in the pin and done when the use ends.
   included, can be half in that state, so the capture is covered then.
 - A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no step to move
   when it ends, and a merge that was asked there keeps nothing.
+- A step that is dropped alone stays in the document. The entries under it can cover no more, neither by a merge nor by an
+  amend, because their undo would take the change over them back.
+- A limit drops the oldest step with what it lies over, and drops nothing while a newest step is among them. The history
+  asks again with the next step that is recorded, extended or run there.
 - A step that left holds nothing. `UndoStep`, `StepChanged` and an execution context that a flow kept reach no entry of
   it.
 
@@ -307,8 +323,8 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
   when the call names an author, and why a step was dropped. A journal, a list of activity and a program that shares the
   document all follow it. A merge extends a step and records none, so a drag is one line of a journal.
   `UndoTracker.RunCompleted` stays beside it, because it reports a call and its answer, also when no step moved.
-- **`UndoResult.Step`** is the step that the call concerned, and `UndoResult.BlockingStep` the one in its way, or the
-  change in progress that holds the place. The message says the same without the word "place", which a host with one
+- **`UndoResult.Step`** is the step that the call concerned, and `UndoResult.BlockingStep` the one to run first, or the
+  change in progress to wait for. The message says the same without the word "place", which a host with one
   author never meets.
 - **The command set takes an author.** Undo and redo of `UndoCommandSet` act on the whole history or, with
   `UndoCommandOptions.ResolveAuthor`, which names whoever runs the command, on the steps of that author. The titles, the

@@ -109,7 +109,8 @@ design](UndoHistoryIntegrationDesign.md#5-undoing-a-deletion-in-an-object-graph)
 Entries that leave together are disposed from the far end of their list, the oldest done one first. An entry that
 mirrors a stack of its own then never finds one below it that is about to leave as well. A fault of a disposal or of a
 merge is contained and reaches the `reportFault` that the host gave the tracker, and so does the fault of a handler of
-`Changed`, `StepChanged`, `ActiveHistoryChanged` or `RunCompleted`.
+`Changed`, `StepChanged`, `ActiveHistoryChanged` or `RunCompleted`. What `reportFault` throws itself is dropped, because
+the call would otherwise end between the change of the document and the change of the lists.
 
 An entry is reusable: the same object undoes, redoes and undoes again. Tomb Editor builds a twin entry for the
 opposite direction before it runs the undo, which costs an allocation and splits one change over two types.
@@ -284,7 +285,8 @@ Without such a group, the call succeeds when a step of this history alone ends w
 changes nothing in these cases:
 
 - The file holds the entry, because a save seals the newest entry.
-- A later change touched a place of the entry, also one of a group that is open, or an open capture holds one.
+- A later change touched a place of the entry, also one of a group that is open or one whose step was dropped alone, or an
+  open capture holds a place.
 - The history is removed, or its `MaxDepth` is zero.
 - A run or a merge of another flow uses the entry.
 - The step of the entry spans several histories, or no step ends with it.
@@ -303,8 +305,9 @@ history a.lua     history b.lua     history explorer
 The two `Rename symbol` rows are one step. The rules follow from that:
 
 - **A spanning step runs only when nothing lies over it in any history it spans.** Without places, this makes it the
-  newest step of each. Otherwise the call is `Refused`, and `UndoResult.BlockingStep` names the step in the way
-  and its history. A host can then say "Undo 'Typing' in b.lua first".
+  newest step of each. Otherwise the call is `Refused`, and `UndoResult.BlockingStep` names the step to undo first
+  and its history. A host can then say "Undo 'Typing' in b.lua first". Nothing lies in the way of that step, because the
+  search goes on through the histories until it finds one that can run.
 - **The history never undoes the step in the way on its own**, because the user asked for one step.
 - **Redo mirrors undo.** A spanning step redoes only when it was made over no other undone step in any history it
   spans.
@@ -323,7 +326,7 @@ The two `Rename symbol` rows are one step. The rules follow from that:
     the description when its list ends there. The older steps that it was made over are dropped too, because the
     change under which they lie stays. The later steps stay.
 
-  The host can also undo the step in the way itself and try again, until the result names no other one. The part that
+  The host can also undo the step that the result names and try again, until the result names no other one. The part that
   `UndoHereOnlyAsync` cuts is checked first, and the cut comes with the start of its first entry, so a part that is
   blocked, canceled or refused before leaves the step whole. When that entry then refuses, the parts are one step again,
   unless another flow used the rest meanwhile. An obsolete part is cut and dropped, as any obsolete step is. The rest of
@@ -447,6 +450,10 @@ state estimates its bytes, and a history with `MaxEstimatedBytes` also drops the
 budget. The budget counts the done and the undone steps, because both hold memory, and the step with the last change
 stays even when it alone is larger. The entries of a dropped step are disposed, and a spanning step leaves every
 history (section 2.6).
+
+No limit takes a newest step along. While the oldest step lies over the newest one, which a long group can bring about,
+the history holds more than its options say ([section 5 of the undo for several
+authors](UndoAuthorsDesign.md#5-what-the-rules-mean-for-the-rest-of-the-package)).
 
 A host that shows a drop-down of steps reads `UndoSteps` and `RedoSteps`, in the order in which repeated calls take
 them, and undoes as many as the user picked. `NextUndo` and `NextRedo` serve a menu item.

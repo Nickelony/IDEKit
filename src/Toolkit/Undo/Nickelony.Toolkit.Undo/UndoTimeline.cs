@@ -64,9 +64,9 @@ internal sealed class UndoTimeline
 	internal UndoStep? FindBlockingStep(UndoNode node, UndoCaller caller, object? whole = null)
 	{
 		UndoStep? blocking = FindNextBlockingStep(node, caller, whole);
-		HashSet<object> passed = [node, whole ?? node];
+		HashSet<UndoNode> passed = [node];
 
-		while (blocking?.Node is { } next && passed.Add(next) && FindNextBlockingStep(next, caller) is { } further)
+		while (blocking?.Node is { } next && passed.Add(next) && FindNextBlockingStep(next, caller, whole) is { } further)
 		{
 			// Two steps can lie over each other while the entries of one are in use, so the way can come around.
 			if (further.Node is { } reached && passed.Contains(reached))
@@ -79,7 +79,7 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>Finds what lies directly in the way of a step.</summary>
-	private UndoStep? FindNextBlockingStep(UndoNode node, UndoCaller caller, object? whole = null)
+	private UndoStep? FindNextBlockingStep(UndoNode node, UndoCaller caller, object? whole)
 	{
 		foreach (UndoStepList list in node.Lists)
 		{

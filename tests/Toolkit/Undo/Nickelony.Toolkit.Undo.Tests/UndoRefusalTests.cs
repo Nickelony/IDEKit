@@ -24,7 +24,7 @@ public sealed class UndoRefusalTests
 		_ = _host.Write("linus", "r1/a", "in the tree", history: Tree);
 		_ = _host.Write("linus", "r2/a", "in the level");
 		_ = _host.Write("ada", "r1/b", "3", rename);
-		_ = _host.Write("grace", "r1/b", "4", format, Tree);
+		Tree.Record(new RecordingUndoEntry("4") { Author = "grace", Places = UndoPlaces.Of("r2/a") }, format);
 
 		rename.Dispose();
 		format.Dispose();

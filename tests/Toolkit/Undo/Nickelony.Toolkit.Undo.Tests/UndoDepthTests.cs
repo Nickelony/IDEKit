@@ -111,7 +111,7 @@ public sealed class UndoDepthTests
 		Assert.AreEqual(UndoOutcome.Applied, (await history.RedoAsync(TestContext.CancellationToken)).Outcome);
 	}
 
-	// A step that another one of the same place lies over cannot leave without it, so the oldest step can hold on to the newest one.
+	// A step leaves with what it lies over, so the oldest step can hold on to the newest one.
 	[TestMethod]
 	public void ALimit_StaysExceeded_WhileTheOldestStepCannotLeaveWithoutTheNewestOne()
 	{
@@ -148,22 +148,36 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("newer", UndoTestHost.Show(host.Level.ForAuthor("ada").UndoSteps));
 	}
 
+	// While an entry is asked to merge, the steps of the history stay, so the budget counts only at the end of that.
 	[TestMethod]
-	public async Task MaxEstimatedBytes_DropsNoUndoneStep_ThatTheRedoOfTheNewestOneNeeds()
+	public void MaxEstimatedBytes_KeepsTheRedoOfTheNewestStep_WithTheStepsThatItNeeds()
 	{
 		UndoTestHost host = new(new UndoHistoryOptions { MaxEstimatedBytes = 100 });
-		RecordingUndoEntry first = new("first") { Author = "ada", Places = UndoPlaces.Of("r1/a"), EstimatedBytes = 10 };
 
-		host.Level.Record(first);
-		_ = host.Write("ada", "r1", "second", bytes: 90);
-		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
-		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+		_ = host.Write("grace", "r1/a", "first", bytes: 50);
 
-		IUndoEntry beside = host.Write("grace", "r2/a", "beside");
-		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+		host.Level.Record(
+			new RecordingUndoEntry("older")
+			{
+				Author = "ada",
+				Places = UndoPlaces.Of("r2/a"),
 
-		Assert.AreEqual("beside | first | second", UndoTestHost.Show(host.Level.RedoSteps));
-		Assert.IsNotNull(beside);
+				MergesWith = _ => host.InOwnFlow(() =>
+				{
+					_ = host.Write("grace", "r1/a", "second", bytes: 60);
+
+					Assert.IsTrue(host.Level.ForAuthor("grace").UndoAsync().IsCompleted);
+					Assert.IsTrue(host.Level.ForAuthor("grace").UndoAsync().IsCompleted);
+
+					return false;
+				}),
+			}
+		);
+
+		host.Level.Record(new RecordingUndoEntry("newer") { Author = "ada", Places = UndoPlaces.Of("r2/a") });
+
+		Assert.AreEqual("newer | older", UndoTestHost.Show(host.Level.UndoSteps));
+		Assert.AreEqual("first | second", UndoTestHost.Show(host.Level.RedoSteps));
 	}
 
 	[TestMethod]

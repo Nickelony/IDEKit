@@ -46,6 +46,18 @@ public sealed class UndoSaveTests
 	}
 
 	[TestMethod]
+	public void ASaveOfASavedDocument_SaysWhenTheDoubtBegins_AndWhenItEnds()
+	{
+		List<bool> told = [];
+		Level.Changed += (_, _) => told.Add(Level.IsDirty);
+
+		using (UndoSave save = Begin())
+			save.Complete();
+
+		Assert.AreSequenceEqual([true, false], told);
+	}
+
+	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
 	public async Task AnException_OfAnyKind_LeavesTheHistoryDirty(bool isWriting)

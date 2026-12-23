@@ -29,6 +29,7 @@ internal enum ScriptedCallKind
 	CopySave,
 	ReadSave,
 	EndSave,
+	FollowRefusals,
 }
 
 /// <summary>What an entry of a random session does in place of a plain undo and redo.</summary>
@@ -89,8 +90,8 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 
 	/// <summary>
 	/// Whether a group or a capture asks who holds its places before it opens, an undo comes from inside the group, a
-	/// capture ends without a commit in the middle of its change, a save read the document earlier, or failed, or a
-	/// history is cleared while the document stays.
+	/// capture ends without a commit in the middle of its change, a save read the document earlier, or failed, a
+	/// history is cleared while the document stays, or the refusals of a redo are followed.
 	/// </summary>
 	public bool IsAlternative { get; init; }
 
@@ -140,6 +141,7 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 			ScriptedCallKind.RedoStep => $"redo of step {StepIndex} {where}{during}",
 			ScriptedCallKind.UndoHereOnly => $"undo of step {StepIndex} here only {where}{during}",
 			ScriptedCallKind.Discard => $"step {StepIndex} is discarded {where}",
+			ScriptedCallKind.FollowRefusals => $"{(IsAlternative ? "redo" : "undo")} of step {StepIndex} {where} with whatever each refusal names",
 			ScriptedCallKind.BeginGroup => $"{who} opens the group {Slot}{(IsAlternative ? $" at {Places} {where}" : string.Empty)}{(Group is null ? string.Empty : $" inside {Group}")}",
 			ScriptedCallKind.BeginCapture => $"{who} begins the capture {Slot} at {Places} {where}{(Group is null ? string.Empty : $" for {Group}")}{during}",
 			ScriptedCallKind.CloseGroup or ScriptedCallKind.RevertGroup or ScriptedCallKind.CommitCapture => $"{Kind} {Slot}{during}",

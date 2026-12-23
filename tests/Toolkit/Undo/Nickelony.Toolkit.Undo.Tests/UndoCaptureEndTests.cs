@@ -64,6 +64,36 @@ public sealed class UndoCaptureEndTests
 		Assert.IsTrue(history.TryBeginGroup("next", UndoPlaces.Everything, out _, out _));
 	}
 
+	// The step that runs takes the change back as a whole, so nothing is lost with the state.
+	[TestMethod]
+	public async Task Dispose_WhoseStateThrows_InsideAnUndo_LeavesTheHistoryAsItIs()
+	{
+		List<Exception> faults = [];
+		UndoHistory history = new UndoTracker(reportFault: faults.Add).CreateHistory("level");
+
+		history.Record(new RecordingUndoEntry("before"));
+		history.Record(UndoEntryFactory.Create("work", Work, () => { }));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome);
+
+		Assert.IsInstanceOfType<IOException>(faults.Single());
+		Assert.AreEqual("before", UndoTestHost.Show(history.UndoSteps));
+		Assert.AreEqual("work", UndoTestHost.Show(history.RedoSteps));
+		Assert.IsNull(history.BarrierDescription);
+
+		void Work()
+		{
+			int readCount = 0;
+
+			using UndoCaptureHandle<int> drag = history.BeginCapture(new UndoCaptureRequest<int>
+			{
+				Description = "drag",
+				CaptureState = () => readCount++ == 0 ? 1 : throw new IOException("The view is gone."),
+				ApplyState = _ => { },
+			});
+		}
+	}
+
 	// ---- Something that ended over it.
 
 	[TestMethod]
