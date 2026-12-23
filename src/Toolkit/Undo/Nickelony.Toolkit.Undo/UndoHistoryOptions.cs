@@ -30,6 +30,12 @@ public sealed record UndoHistoryOptions
 	/// authors sets <see cref="MaxEstimatedBytes"/>, or gives an author who returns the same name.
 	/// </para>
 	/// <para>
+	/// A record and the choice of the next undo take a few milliseconds at most in a history of 10,000 steps. A chain of
+	/// steps, where each overlaps only the one after it, costs more: <see cref="UndoStep.FindBlockingStep"/> of its oldest
+	/// step and a barrier at its newest place take a time that grows with the square of its length. That is less than 1 ms
+	/// at 100 steps, about 25 ms at 1,000 and several seconds at 10,000, and every other call of the tracker waits meanwhile.
+	/// </para>
+	/// <para>
 	/// Zero keeps nothing: every record is disposed at once and <see cref="UndoHistory.CanUndo"/> stays
 	/// <see langword="false"/>, which turns the history of one context off. An entry over this and other histories is a step
 	/// of the others. It leaves them when a record here changes its places, because nothing takes that change back.

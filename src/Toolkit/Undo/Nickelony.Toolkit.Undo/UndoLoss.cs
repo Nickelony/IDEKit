@@ -16,18 +16,18 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	internal bool IsAlone { get; init; }
 
 	/// <summary>
-	/// What each history in which the loss happened says where its list then ends. A history that only shares a step with
-	/// one of them says nothing.
+	/// What each history in which the loss happened says where its list then ends, or <see langword="null"/> when it forgot
+	/// its barriers there. A history that only shares a step with one of them is not here, because it says nothing.
 	/// </summary>
-	internal ImmutableDictionary<UndoStepList, string> BarrierDescriptions { get; init; } = ImmutableDictionary<UndoStepList, string>.Empty;
+	internal ImmutableDictionary<UndoStepList, string?> BarrierDescriptions { get; init; } = ImmutableDictionary<UndoStepList, string?>.Empty;
 
 	/// <summary>Adds what some histories say where their lists then end.</summary>
-	internal UndoLoss At(IEnumerable<UndoStepList> lists, string description) =>
+	internal UndoLoss At(IEnumerable<UndoStepList> lists, string? description) =>
 		this with { BarrierDescriptions = BarrierDescriptions.SetItems(lists.Select(list => KeyValuePair.Create(list, description))) };
 
 	/// <summary>
 	/// The loss of what this one ended already and a later one ends as well: it left for the first cause, and each history
-	/// names its last barrier.
+	/// says what ended it last.
 	/// </summary>
 	internal UndoLoss Then(UndoLoss later) => this with { BarrierDescriptions = BarrierDescriptions.SetItems(later.BarrierDescriptions) };
 

@@ -374,11 +374,15 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.SubscribeEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		fixture.View.SubscribeGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		Task<DocumentViewCoordinatorOpenResult> open = fixture.Coordinator.OpenWithViewAsync(
-			filePath: fixture.DocumentPath,
-			view: fixture.View,
-			options: s_openOptions,
-			cancellationToken: TestContext.CancellationToken
+		// The open can reach the subscription without a wait, so it runs on the pool, where the parked add cannot block the
+		// test thread that opens the gate.
+		Task<DocumentViewCoordinatorOpenResult> open = Task.Run(() =>
+			fixture.Coordinator.OpenWithViewAsync(
+				filePath: fixture.DocumentPath,
+				view: fixture.View,
+				options: s_openOptions,
+				cancellationToken: TestContext.CancellationToken
+			)
 		);
 
 		// The registration is published before the subscription add runs; park inside the add so the
