@@ -157,8 +157,8 @@ step:
   canceled still leaves the step that undoes what it changed.
 - **A group with no entry adds nothing**, and a group with one entry is that entry under the name of the
   group.
-- **A closed group collects nothing.** A recorder that arrives after the group was disposed records an entry
-  of its own.
+- **A closed group collects nothing.** A recorder that arrives after the group was disposed records into the outer group
+  that it had joined, as long as that one is open, and otherwise an entry of its own.
 - **Children undo in reverse order and redo in recorded order**, so that a child that needs what an earlier
   child made finds it.
 - **A group that touches several histories is a spanning step** (section 2.6), and a group in one history is

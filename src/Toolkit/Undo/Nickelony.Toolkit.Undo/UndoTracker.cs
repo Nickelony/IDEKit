@@ -369,9 +369,8 @@ public sealed class UndoTracker
 	/// </exception>
 	/// <remarks>
 	/// A recorder that the ambient group does not reach, such as a timer that started before the group opened,
-	/// names the group here, as it does for <see cref="UndoHistory.Record"/>. A closed group collects nothing, so the
-	/// entry is then recorded on its own, and a call made while an undo or a redo runs in the same async flow records
-	/// nothing.
+	/// names the group here. A closed group and a call made while an undo or a redo runs in the same async flow count as they
+	/// do for <see cref="UndoHistory.Record"/>.
 	/// </remarks>
 	public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup group)
 	{

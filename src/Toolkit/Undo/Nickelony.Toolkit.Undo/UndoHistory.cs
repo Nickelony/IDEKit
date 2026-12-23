@@ -216,10 +216,10 @@ public sealed class UndoHistory
 	/// <exception cref="ArgumentException"><paramref name="group"/> belongs to another tracker.</exception>
 	/// <remarks>
 	/// A recorder that the ambient group does not reach, such as a timer that started before the group opened,
-	/// passes the group it took from the code that started the work. A closed group collects nothing, so the entry
-	/// is then recorded on its own. A call made while an undo or a redo runs in the same async
-	/// flow records nothing, because what the playback of an entry does belongs to that entry. No record is ever refused,
-	/// because the change was made.
+	/// passes the group it took from the code that started the work. A closed group collects nothing, so the entry then goes
+	/// to the group that the closed one had joined, or is recorded on its own when that one is closed too. A call made while
+	/// an undo or a redo runs in the same async flow records nothing, because what the playback of an entry does belongs to
+	/// that entry. No record is ever refused, because the change was made.
 	/// </remarks>
 	public void Record(IUndoEntry entry, UndoGroup? group = null)
 	{
@@ -549,7 +549,8 @@ public sealed class UndoHistory
 	/// </param>
 	/// <param name="group">
 	/// The group that the change is recorded into, as for <see cref="Record"/>, or <see langword="null"/> for the group
-	/// that the calling flow has open. A closed group holds nothing, so the call then looks at the steps of the history.
+	/// that the calling flow has open. The call looks at the steps of the history when no group would receive the change, as
+	/// for a closed group.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the entry now covers the change; <see langword="false"/> when the history left
