@@ -148,6 +148,22 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("newer", UndoTestHost.Show(host.Level.ForAuthor("ada").UndoSteps));
 	}
 
+	[TestMethod]
+	public void MaxDepth_DropsTheOldestStep_WhenOnlyAnotherOneLiesOverTheNewest()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 2 });
+		_ = host.Write("ada", "r1/b", "oldest");
+
+		UndoGroup batch = host.Open("batch", "ada");
+
+		_ = host.Write("ada", "r1/a", "begun", batch);
+		_ = host.Write("ada", "r1/a", "typed");
+		_ = host.Write("ada", "r2/a", "ended", batch);
+		batch.Dispose();
+
+		Assert.AreEqual("typed | batch", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
 	// While an entry is asked to merge, the steps of the history stay, so the budget counts only at the end of that.
 	[TestMethod]
 	public void MaxEstimatedBytes_KeepsTheRedoOfTheNewestStep_WithTheStepsThatItNeeds()

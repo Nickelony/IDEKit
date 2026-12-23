@@ -423,9 +423,9 @@ internal sealed class UndoTimeline
 		{
 			run.Step = UndoNode.Whole([step, .. run.Rest]);
 			_ledger.Exchange([step, .. run.Rest], [run.Step], changes);
-			run.Rest = [];
 		}
 
+		run.Rest = [];
 		End(run, changes);
 	}
 

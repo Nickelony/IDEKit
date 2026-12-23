@@ -51,7 +51,9 @@ public sealed class UndoCutTests
 	}
 
 	[TestMethod]
-	public async Task TheRest_KeepsTheLimitsOfItsHistory()
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task TheRest_KeepsTheLimitsOfItsHistory(bool isApplied)
 	{
 		UndoHistory limited = _host.Tracker.CreateHistory("limited", new UndoHistoryOptions { MaxDepth = 2 });
 		UndoGroup move = _host.Open("move", "ada");
@@ -69,15 +71,64 @@ public sealed class UndoCutTests
 						_ = _host.Write("grace", "r1/a", $"typed {number}", history: limited);
 
 					return true;
-				})
+				}),
+
+			onUndo: () =>
+			{
+				if (isApplied)
+					return;
+
+				// The step cannot be whole again once another flow took a part of it back.
+				Assert.IsTrue(_host.InOwnFlow(() => Tree.UndoAsync(TestContext.CancellationToken)).IsCompletedSuccessfully);
+				throw new UndoRefusedException(UndoReadiness.Blocked("The view is busy."));
+			}
 		);
 
 		_ = _host.Write("ada", "r1/b", "2", move, limited);
+		Tree.Record(new RecordingUndoEntry("node") { Author = "ada" }, move);
 		move.Dispose();
 
-		_ = await Level.UndoHereOnlyAsync(Level.UndoSteps[0], TestContext.CancellationToken);
+		UndoResult here = await Level.UndoHereOnlyAsync(Level.UndoSteps[0], TestContext.CancellationToken);
 
+		Assert.AreEqual(isApplied ? UndoOutcome.Applied : UndoOutcome.Refused, here.Outcome);
 		Assert.AreEqual("typed 4 | typed 3 | move", UndoTestHost.Show(limited.UndoSteps));
+	}
+
+	[TestMethod]
+	public async Task TheRest_JoinsNothingWhileAnotherUndoUsesIt()
+	{
+		UndoGroup move = _host.Open("move", "ada");
+		UndoGroup batch = _host.Open("batch", "grace");
+
+		GatedUndoEntry slow = new("slow") { Places = UndoPlaces.Of("r2") };
+		Task<UndoResult>? here = null;
+		string? meanwhile = null;
+
+		void EndBatchAndThePart()
+		{
+			_ = _host.InOwnFlow(() => _host.Write("grace", "r1/a", "4", batch, Tree));
+			batch.Dispose();
+
+			slow.ReleaseUndo();
+			Assert.IsTrue(here?.Wait(TimeSpan.FromSeconds(10), TestContext.CancellationToken));
+
+			meanwhile = UndoTestHost.Show(Tree.UndoSteps);
+		}
+
+		Level.Record(slow, move);
+		_ = _host.Write("ada", "r1/a", "1", move, Tree, onCheck: EndBatchAndThePart);
+		_ = _host.Write("grace", "r1/b", "2", batch, Tree);
+		_ = _host.Write("ada", "r1/b", "3", move, Tree);
+		move.Dispose();
+
+		here = _host.InOwnFlow(() => Level.UndoHereOnlyAsync(Level.UndoSteps[0], TestContext.CancellationToken).AsTask());
+		await slow.UndoStarted;
+
+		using (batch.Enter())
+			Assert.AreEqual(UndoOutcome.Refused, (await Tree.UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		Assert.AreEqual(string.Empty, meanwhile, "None of the two can be undone without the other, and one of them was in use.");
+		Assert.AreEqual("move, batch", UndoTestHost.Show(Tree.UndoSteps));
 	}
 
 	[TestMethod]

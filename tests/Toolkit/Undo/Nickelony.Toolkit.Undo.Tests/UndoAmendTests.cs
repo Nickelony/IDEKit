@@ -340,9 +340,13 @@ public sealed class UndoAmendTests
 			}
 		);
 
-		_ = await host.Level.UndoAsync();
+		// The places of the group are free to a flow that is in it.
+		using (batch?.Enter())
+			Assert.AreEqual("Its file is gone.", (await host.Level.UndoAsync()).Message);
 
+		Assert.DoesNotContain("over", host.Level.UndoSteps.Select(step => step.Description));
 		Assert.IsFalse(host.Level.TryAmendNewest(older, batch));
+
 		batch?.Dispose();
 	}
 

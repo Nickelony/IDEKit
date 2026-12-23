@@ -191,6 +191,28 @@ public sealed class UndoSaveTests
 		}
 	}
 
+	// The save can have read what the drag put back since.
+	[TestMethod]
+	public void ACaptureThatWasPutBackWhileTheDocumentIsRead_LosesTheSavedPoint()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+
+		using (UndoSave save = Begin())
+		{
+			using (_host.Capture("drag", "ada", "r1/a"))
+			{
+				_host.Set("r1/a", "half");
+				_host.Set("r1/a", "1");
+			}
+
+			save.EndReading();
+			save.Complete();
+		}
+
+		Assert.HasCount(1, Level.UndoSteps);
+		Assert.IsTrue(Level.IsDirty);
+	}
+
 	[TestMethod]
 	public void ASecondSave_IsKeptOutUntilTheFirstOneEnded_AndMarkSavedMeanwhileSaysNothing()
 	{

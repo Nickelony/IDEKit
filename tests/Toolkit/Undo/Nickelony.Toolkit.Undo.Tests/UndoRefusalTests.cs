@@ -51,6 +51,21 @@ public sealed class UndoRefusalTests
 	}
 
 	[TestMethod]
+	public async Task ARefusal_SaysWhetherTheStepThatItNamesLiesOverTheOtherOne()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+		_ = _host.Write("ada", "r1", "2");
+
+		UndoResult direct = await Level.UndoAsync(Level.UndoSteps[1], TestContext.CancellationToken);
+		Assert.AreEqual("Undo '2' by 'ada' first; it came after '1'.", direct.Message);
+
+		_ = _host.Write("ada", "r1/b", "3");
+
+		UndoResult indirect = await Level.UndoAsync(Level.UndoSteps[2], TestContext.CancellationToken);
+		Assert.AreEqual("Undo '3' by 'ada' first; it came after others that came after '1'.", indirect.Message);
+	}
+
+	[TestMethod]
 	public async Task ARefusalOfARedo_NamesTheFirstStepOfTheWay()
 	{
 		_ = _host.Write("ada", "r1/a", "1");

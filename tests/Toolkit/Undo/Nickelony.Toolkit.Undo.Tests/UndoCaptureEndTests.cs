@@ -453,6 +453,54 @@ public sealed class UndoCaptureEndTests
 		Assert.IsFalse(host.Level.CanUndo);
 	}
 
+	// The later one can hold the half, and nobody knows it yet when the drag ends.
+	[TestMethod]
+	public async Task ACaptureThatWasPutBackWhileAnotherOneReads_LeavesNoStepThatLeadsToItsHalf()
+	{
+		UndoTestHost host = new();
+		UndoCaptureRequest<string[]> request = host.CreateRequest("paint", "grace", "r1/a");
+
+		using SemaphoreSlim hasArrived = new(0);
+		using SemaphoreSlim mayGoOn = new(0);
+
+		string[] ReadSlowly()
+		{
+			Pause();
+			string[] state = request.CaptureState();
+			Pause();
+
+			return state;
+		}
+
+		void Pause()
+		{
+			_ = hasArrived.Release();
+			Assert.IsTrue(mayGoOn.Wait(TimeSpan.FromSeconds(10)));
+		}
+
+		Task<UndoCaptureHandle<string[]>> begin = Task.Run(() => host.Level.BeginCapture(request with { CaptureState = ReadSlowly }));
+		await hasArrived.WaitAsync();
+
+		UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
+		host.Set("r1/a", "half");
+
+		_ = mayGoOn.Release();
+		await hasArrived.WaitAsync();
+
+		host.Set("r1/a", "-");
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, drag.Commit());
+
+		_ = mayGoOn.Release();
+		UndoCaptureHandle<string[]> paint = await begin;
+
+		// The end of this one reads once more, and nothing waits for that.
+		_ = mayGoOn.Release(2);
+		host.Set("r1/a", "2");
+
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, paint.Commit());
+		Assert.IsFalse(host.Level.CanUndo);
+	}
+
 	[TestMethod]
 	public void EndUnchanged_OfTheOuterOrTheInnerCapture_LeavesTheOtherOneItsStep()
 	{
