@@ -101,10 +101,20 @@ public sealed class UndoGroup : IDisposable
 	/// </summary>
 	/// <returns>The handle, which leaves the group open.</returns>
 	/// <remarks>
+	/// <para>
 	/// The flow that opened the group is in it already. A flow that the group does not reach enters it: the caller of
 	/// an <c>async</c> method that opened the group and returned it, a handler of an event, and work that was queued
 	/// before. Once the group ended, the flow is in the outer group that it had joined while that one is open, and
 	/// otherwise where it was before.
+	/// </para>
+	/// <para>
+	/// The disposal of the handle takes the flow out of the group, whatever the flow opened, ended or left open since. It
+	/// also leaves the groups that it opened inside and that joined this one, because what they collect goes to this one.
+	/// Such a group stays open until its own end, and a call that names it still records into it. A group inside that is a
+	/// step of its own, as one of another author is, stays the group of the flow. Work that the flow started meanwhile
+	/// stays in the groups that it began in, as it does with <see cref="UndoTracker.BeginGroup"/>, and a disposal in a flow
+	/// that never came from this call does nothing.
+	/// </para>
 	/// </remarks>
 	public IDisposable Enter() => Tracker.EnterGroup(this);
 
@@ -190,6 +200,11 @@ public sealed class UndoGroup : IDisposable
 	/// </summary>
 	/// <returns>The group, or <see langword="null"/> when all of them ended.</returns>
 	internal UndoGroup? FindOpen() => Chain().FirstOrDefault(group => group.IsOpen);
+
+	/// <summary>
+	/// Whether the group and another one are the same or joined the same one, so what they collect can go to one step.
+	/// </summary>
+	internal bool IsJoinedWith(UndoGroup other) => Chain().Intersect(other.Chain()).Any();
 
 	/// <summary>What the group and the ones that it joined hold, as far as they are open.</summary>
 	internal UndoOpenChange[] OpenContents() => [.. Chain().Where(group => group.IsOpen).Select(group => group.Content)];

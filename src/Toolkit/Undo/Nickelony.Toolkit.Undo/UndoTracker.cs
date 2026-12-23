@@ -464,13 +464,10 @@ public sealed class UndoTracker
 	/// <summary>Puts the calling flow into a group until the handle is disposed.</summary>
 	internal IDisposable EnterGroup(UndoGroup group)
 	{
-		UndoGroupFrame frame = EnterFlow(group);
+		object entry = new();
+		_ = EnterFlow(group, entry);
 
-		return new ActionSubscription(() =>
-		{
-			if (ReferenceEquals(_frames.Value, frame))
-				_frames.Value = frame.Outer;
-		});
+		return new ActionSubscription(() => _frames.Value = _frames.Value?.Leave(entry)?.SkipClosed());
 	}
 
 	/// <summary>Finds what the calling flow has open, whose places are free to it.</summary>
@@ -813,7 +810,8 @@ public sealed class UndoTracker
 	/// </summary>
 	private UndoCallContext FindCallerBy(string? author) => new(_frames.Value?.OpenContents(new UndoAuthorKey(author)) ?? [], ActiveRun);
 
-	private UndoGroupFrame EnterFlow(UndoGroup group) => _frames.Value = new UndoGroupFrame(group, _frames.Value?.SkipClosed());
+	private UndoGroupFrame EnterFlow(UndoGroup group, object? entry = null) =>
+		_frames.Value = new UndoGroupFrame(group, _frames.Value?.SkipClosed(), entry);
 
 	private UndoGroup? OpenAmbient() => _frames.Value?.FindOpen();
 

@@ -109,6 +109,11 @@ using (group.Enter())
     ImportRooms();
 ```
 
+The end of the handle takes the flow out of the group, whatever was opened, ended or left open inside. A group
+that was opened inside and joined this one is left with it: it stays open until its own disposal, and only a
+call that names it records into it. One that is a step of its own, as that of another author is, stays the
+group of the flow.
+
 ### Taking a group back
 
 `UndoGroup.RevertAsync` undoes what the group collected, newest first, and closes it without adding a step, so an

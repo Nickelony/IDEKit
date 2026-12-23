@@ -297,10 +297,10 @@ them can be undone alone.
   ended over the capture, or else the capture. One whose host changed nothing ends without a loss.
 - A capture reads its old state while others go on. What came to its places meanwhile, a capture that was put back
   included, can be half in that state, so the capture is covered then.
-- A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no step to move
-  when it ends, and a merge that was asked there keeps nothing. That holds for an undo and a redo alike, because a redo
-  would write over the change that stays. Only a step that the host discards during its own undo can still be done
-  again, because the undo took its change back.
+- A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no
+  step to move when it ends, and a merge that was asked there keeps nothing. That holds for an undo and a redo
+  alike, because a redo would write over the change that stays. Only a step that the host discards during its
+  own undo can still be done again, because the undo took its change back.
 - A step that is dropped alone stays in the document. The entries under it can cover no more, neither by a merge nor by
   an amend, because their undo would take the change over them back.
 - A limit drops the oldest step with what it lies over, and drops nothing while a newest step is among them. The history

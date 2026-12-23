@@ -194,6 +194,9 @@ disposes its group in another execution context:
   timer that started earlier, and code that suppressed the flow of the execution context.
 - **An `async` method keeps its slot to itself.** What it opens does not reach its caller, so `BeginGroupAsync` sets the
   slot before it waits, and `UndoGroup.Enter` puts a flow into a group that another method opened.
+- **A handle of `Enter` finds its own place in the slot.** It takes the group out also when others were opened
+  over it, and with it the closed ones that lie there and the open ones that joined the group. What a flow
+  records after the handle so never goes into a group that it left, where a revert would take it back.
 - **A nested dispatcher frame is a miss too.** Input that a nested dispatcher frame handles, such as a modal
   dialog opened inside the run, inherits the group of the code that opened the frame.
 
