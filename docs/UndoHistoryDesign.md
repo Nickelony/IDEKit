@@ -223,10 +223,9 @@ room.Raise(selection, 1);
 capture.Commit();
 ```
 
-- **The capture takes the state before the change** when it begins, and `Commit` records one entry. A capture
-  disposed without `Commit` records nothing, so a change that failed and was put back leaves no entry. When another
-  change was recorded in the same places meanwhile, the history ends there, because that change was made on a state that
-  is gone. `EndUnchanged` says that the host changed nothing, and then the history stays as it is.
+- **The capture takes the state before the change** when it begins, and `Commit` records one entry. The disposal does
+  the same when no commit came before it, so a change that failed halfway is a step that takes it back, and one that was
+  put back leaves no entry. `EndUnchanged` says that the host changed nothing, and then the history stays as it is.
 - **The entry swaps.** An undo captures the state now, applies the held state and holds the captured one. A
   redo does the same, so one entry serves both directions, and the redo state is whatever the state was when
   the undo ran.
@@ -238,8 +237,9 @@ capture.Commit();
 - **The state is a copy that the entry owns.** Each step costs the size of the state, so a change that touches
   a part captures that part, as `ChangeObjectPropertyUndoInstance` of Tomb Editor does for one object. The
   entry never disposes a state.
-- **A request can name its group and its dispatcher.** The group joins the entry to a group that the ambient
-  value does not reach (section 2.3), and the dispatcher is the one of the thread that the object belongs to.
+- **A request can name its group and its dispatcher.** The group joins the entry to a group that the ambient value does
+  not reach (section 2.3), and the dispatcher runs the undo and the redo on the thread that the object belongs to. The
+  begin and the end of the capture read the state on the thread of the caller, where the change is made.
 
 An add or a remove is no swap, because removing an object and adding it again are different operations. Such
 an entry holds two delegates, which `UndoEntryFactory` makes from synchronous or asynchronous code, and an

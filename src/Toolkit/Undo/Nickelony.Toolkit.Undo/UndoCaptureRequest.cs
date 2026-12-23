@@ -11,6 +11,11 @@ namespace Nickelony.Toolkit.Undo;
 /// captures that part, because every step costs the size of its state.
 /// </para>
 /// <para>
+/// The begin and the end of the capture call the functions on the thread that begins and ends it, because the change comes
+/// between the two. A host whose object belongs to another thread makes the whole capture there. Only an undo and a redo
+/// of the entry go to the <see cref="Dispatcher"/>.
+/// </para>
+/// <para>
 /// An add or a remove is no swap, because removing an object and adding it again are different operations.
 /// Such a change implements <see cref="IUndoEntry"/> or takes <see cref="UndoEntryFactory"/>.
 /// </para>
@@ -34,8 +39,8 @@ public sealed record UndoCaptureRequest<TState>
 
 	/// <summary>Copies the state of the object as it is now.</summary>
 	/// <remarks>
-	/// It runs when the capture begins, when the change commits and each time the entry swaps, on the thread
-	/// of the caller or of the dispatcher.
+	/// It runs on the thread of the caller when the capture begins and when it ends, and on the thread of the
+	/// <see cref="Dispatcher"/> each time the entry swaps.
 	/// </remarks>
 	public required Func<TState> CaptureState { get; init; }
 
@@ -68,7 +73,8 @@ public sealed record UndoCaptureRequest<TState>
 	/// </summary>
 	/// <remarks>
 	/// An unchanged state records nothing, so a drag that ends where it started leaves no entry.
-	/// <see cref="UndoCaptureHandle{TState}.Commit"/> names the exception.
+	/// <see cref="UndoCaptureHandle{TState}.Commit"/> names the exception. A type that compares its objects by
+	/// reference, such as an array, needs a comparer, because two copies of it never equal each other.
 	/// </remarks>
 	public IEqualityComparer<TState>? Comparer { get; init; }
 
@@ -82,9 +88,11 @@ public sealed record UndoCaptureRequest<TState>
 	public UndoGroup? Group { get; init; }
 
 	/// <summary>
-	/// The dispatcher of the thread that the object belongs to, or <see langword="null"/> to use
-	/// the one of the history.
+	/// The dispatcher that runs an undo and a redo of the entry on the thread of the object, or <see langword="null"/>
+	/// to use the one of the history.
 	/// </summary>
+	/// <remarks>The begin and the end of the capture do not use it, because they run where the host makes the
+	/// change.</remarks>
 	public IUiDispatcher? Dispatcher { get; init; }
 
 	/// <summary>

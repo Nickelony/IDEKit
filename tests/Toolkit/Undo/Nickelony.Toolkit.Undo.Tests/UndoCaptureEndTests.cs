@@ -2,17 +2,77 @@ namespace Nickelony.Toolkit.Undo.Tests;
 
 /// <summary>What the history keeps when a capture ends without a commit, or with a state that equals the old one.</summary>
 [TestClass]
-public sealed class UndoCaptureGivenUpTests
+public sealed class UndoCaptureEndTests
 {
+	// ---- No commit.
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task Dispose_AfterAnExceptionOfTheChange_LeavesAStepThatTakesItBack(bool isInGroup)
+	{
+		UndoTestHost host = new();
+		_ = host.Write("ada", "r1/a", "1");
+		host.Level.MarkSaved();
+
+		_ = Assert.ThrowsExactly<IOException>(() =>
+		{
+			using UndoGroup? group = isInGroup ? host.Tracker.BeginGroup("drag", "ada") : null;
+			using UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
+
+			host.Set("r1/a", "half");
+			throw new IOException("The view is gone.");
+		});
+
+		Assert.IsTrue(host.Level.IsDirty, "The level holds a change that the file does not.");
+		Assert.AreEqual("drag | 1", UndoTestHost.Show(host.Level.UndoSteps));
+
+		_ = await host.Level.UndoAsync();
+		Assert.AreEqual("1 - -", host.Values);
+		Assert.IsFalse(host.Level.IsDirty);
+
+		_ = await host.Level.RedoAsync();
+		Assert.AreEqual("half - -", host.Values);
+	}
+
+	[TestMethod]
+	public void Dispose_WhoseStateThrows_EndsTheHistoryAtItsPlaces_AndReportsTheFault()
+	{
+		List<Exception> faults = [];
+		UndoHistory history = new UndoTracker(reportFault: faults.Add).CreateHistory("level");
+		history.Record(new RecordingUndoEntry("before"));
+
+		int readCount = 0;
+
+		UndoCaptureRequest<int> request = new()
+		{
+			Description = "drag",
+			CaptureState = () => readCount++ == 0 ? 1 : throw new IOException("The view is gone."),
+			ApplyState = _ => { },
+		};
+
+		_ = Assert.ThrowsExactly<InvalidOperationException>(() =>
+		{
+			using UndoCaptureHandle<int> drag = history.BeginCapture(request);
+			throw new InvalidOperationException("The change failed.");
+		});
+
+		Assert.IsInstanceOfType<IOException>(faults.Single());
+		Assert.IsFalse(history.CanUndo);
+		Assert.AreEqual("\"drag\", which could not be recorded", history.BarrierDescription);
+		Assert.IsTrue(history.IsDirty);
+		Assert.IsTrue(history.TryBeginGroup("next", UndoPlaces.Everything, out _, out _));
+	}
+
 	// ---- A change that was recorded inside.
 
 	[TestMethod]
-	[DataRow("ada", "ada", "r1/a", "2")]
-	[DataRow("ada", "grace", "r1/a", "2")]
-	[DataRow("grace", "ada", "r1", "2")]
-	[DataRow(null, null, null, "")]
-	[DataRow("ada", "grace", null, "")]
-	public async Task Dispose_AfterAChangeInside_EndsTheHistoryThere(string? author, string? other, string? place, string left)
+	[DataRow("ada", "ada", "r1/a")]
+	[DataRow("ada", "grace", "r1/a")]
+	[DataRow("grace", "ada", "r1")]
+	[DataRow(null, null, null)]
+	[DataRow("ada", "grace", null)]
+	public async Task Dispose_OfAnEqualState_AfterAChangeInside_IsOneStepWithIt(string? author, string? other, string? place)
 	{
 		UndoTestHost host = new();
 		_ = host.Write(author, "r1/a", "1");
@@ -27,22 +87,24 @@ public sealed class UndoCaptureGivenUpTests
 		List<string> dropped = CollectDropped(host.Level);
 		drag.Dispose();
 
-		Assert.AreEqual(left, UndoTestHost.Show(host.Level.UndoSteps));
-		Assert.AreEqual(left.Length > 0 ? "1 Barrier, 3 Barrier" : "1 Barrier, 2 Barrier, 3 Barrier", string.Join(", ", dropped.Order(StringComparer.Ordinal)));
+		Assert.AreEqual("drag, 3 | 2 | 1", UndoTestHost.Show(host.Level.UndoSteps));
+		Assert.IsEmpty(dropped);
 		Assert.IsTrue(host.Level.IsDirty);
 
-		while (host.Level.CanUndo)
-			Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync()).Outcome);
+		_ = await host.Level.UndoAsync();
+		Assert.AreEqual("1 - 2", host.Values, "No undo leads to the half of the drag.");
+		Assert.IsFalse(host.Level.CanRedo);
 
-		Assert.AreEqual(left.Length > 0 ? "1 - -" : "1 - 2", host.Values, "No undo leads to the half of the drag.");
-		Assert.AreEqual("Nothing to undo after \"drag\", which was given up.", (await host.Level.UndoAsync()).Message);
+		_ = await host.Level.UndoAsync();
+		_ = await host.Level.UndoAsync();
+		Assert.AreEqual("- - -", host.Values);
 	}
 
 	[TestMethod]
-	public async Task Dispose_AfterAChangeOfAnOpenGroupInside_TakesItOutOfTheGroup()
+	public async Task Dispose_AfterAChangeOfAnOpenGroupInside_IsOneStepWithTheGroup()
 	{
 		UndoTestHost host = new();
-		using UndoGroup batch = host.Open("batch", "grace");
+		UndoGroup batch = host.Open("batch", "grace");
 		_ = host.Write("grace", "r2/a", "2", batch);
 
 		UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
@@ -51,10 +113,10 @@ public sealed class UndoCaptureGivenUpTests
 		host.Set("r1/a", "-");
 		drag.Dispose();
 
-		UndoResult reverted = await batch.RevertAsync();
+		Assert.AreEqual(UndoOutcome.Refused, (await batch.RevertAsync()).Outcome, "The drag lies over the group.");
+		Assert.HasCount(1, host.Level.UndoSteps);
 
-		Assert.AreEqual(UndoOutcome.Incomplete, reverted.Outcome);
-		StringAssert.Contains(reverted.Message, "because \"drag\" was given up after another change of the same place");
+		_ = await host.Level.UndoAsync();
 		Assert.AreEqual("- - -", host.Values);
 	}
 
@@ -149,7 +211,7 @@ public sealed class UndoCaptureGivenUpTests
 	[TestMethod]
 	[DataRow("dispose")]
 	[DataRow("commit")]
-	public async Task GivingUp_WithoutAChangeInside_LosesNothing(string end)
+	public async Task AnEqualState_WithoutAChangeInside_LosesNothing(string end)
 	{
 		UndoTestHost host = new();
 		_ = host.Write("ada", "r1/a", "1");
@@ -174,7 +236,7 @@ public sealed class UndoCaptureGivenUpTests
 	[TestMethod]
 	[DataRow("dispose")]
 	[DataRow("commit")]
-	public void GivingUp_AfterAChangeAtAnotherPlace_LosesNothing(string end)
+	public void AnEqualState_AfterAChangeAtAnotherPlace_LosesNothing(string end)
 	{
 		UndoTestHost host = new();
 		_ = host.Write("ada", "r1/a", "1");
@@ -203,7 +265,7 @@ public sealed class UndoCaptureGivenUpTests
 	[TestMethod]
 	[DataRow("ada")]
 	[DataRow("grace")]
-	public void Dispose_AfterACaptureInsideThatWasCommitted_EndsTheHistoryThere(string other)
+	public async Task Dispose_AfterACaptureInsideThatWasCommitted_IsOneStepWithIt(string other)
 	{
 		UndoTestHost host = new();
 		_ = host.Write("ada", "r1/a", "1");
@@ -219,7 +281,9 @@ public sealed class UndoCaptureGivenUpTests
 		host.Set("r1/a", "1");
 		outer.Dispose();
 
-		Assert.IsFalse(host.Level.CanUndo);
+		_ = await host.Level.UndoAsync();
+		Assert.AreEqual("1 - -", host.Values, "No undo leads to the half of the outer capture.");
+		Assert.AreEqual("1", UndoTestHost.Show(host.Level.UndoSteps));
 	}
 
 	[TestMethod]
@@ -248,14 +312,14 @@ public sealed class UndoCaptureGivenUpTests
 	}
 
 	[TestMethod]
-	public async Task NoUndoTakesAChangeInsideBack_SoItCountsWhenTheCaptureIsGivenUp()
+	public async Task NoUndoTakesAChangeInsideBack_SoItCountsWhenTheCaptureEnds()
 	{
 		UndoTestHost host = new();
 		_ = host.Write("ada", "r1/a", "1");
 		UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
 		host.Set("r1/a", "half");
 
-		using UndoGroup batch = host.Open("batch", "grace");
+		UndoGroup batch = host.Open("batch", "grace");
 		_ = host.Write("grace", "r1/a", "3", batch);
 
 		Assert.AreEqual(UndoOutcome.Refused, (await batch.RevertAsync()).Outcome);
@@ -266,13 +330,14 @@ public sealed class UndoCaptureGivenUpTests
 		host.Set("r1/a", "1");
 		drag.Dispose();
 
-		Assert.IsFalse(host.Level.CanUndo);
+		_ = await host.Level.UndoAsync();
+		Assert.AreEqual("1 - -", host.Values);
 	}
 
 	[TestMethod]
 	[DataRow("dispose")]
 	[DataRow("commit")]
-	public async Task ACaptureInsideOneThatIsGivenUp_LeavesNoStep(string end)
+	public async Task ACaptureInsideOneThatWasPutBack_IsOneStepWithIt(string end)
 	{
 		UndoTestHost host = new();
 		UndoCaptureHandle<string[]> outer = host.Capture("outer", "ada", "r1/a");
@@ -283,14 +348,17 @@ public sealed class UndoCaptureGivenUpTests
 		host.Set("r1/a", "-");
 
 		if (end == "commit")
-			Assert.AreEqual(UndoCaptureOutcome.Unchanged, outer.Commit());
+			Assert.AreEqual(UndoCaptureOutcome.Recorded, outer.Commit(), "The inner capture began with the half of the outer one.");
 
 		outer.Dispose();
 		host.Set("r1/a", "2");
 
-		Assert.AreEqual(UndoCaptureOutcome.NoStep, inner.Commit());
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, inner.Commit());
+		Assert.HasCount(1, host.Level.UndoSteps);
+
+		_ = await host.Level.UndoAsync();
+		Assert.AreEqual("- - -", host.Values);
 		Assert.IsFalse(host.Level.CanUndo);
-		Assert.AreEqual("Nothing to undo after \"outer\", which was given up.", (await host.Level.UndoAsync()).Message);
 	}
 
 	[TestMethod]
@@ -305,8 +373,8 @@ public sealed class UndoCaptureGivenUpTests
 
 		outer = host.Capture("outer", "ada", "r1/a");
 		inner = host.Capture("inner", "grace", "r1/a");
-		outer.Dispose();
 		inner.EndUnchanged();
+		outer.Dispose();
 
 		Assert.AreEqual("inner", UndoTestHost.Show(host.Level.UndoSteps));
 	}
@@ -337,17 +405,17 @@ public sealed class UndoCaptureGivenUpTests
 	[DataRow("dispose")]
 	[DataRow("commit")]
 	[DataRow("end unchanged")]
-	public async Task ACaptureThatAnEntryBeginsAndGivesUp_BelongsToTheRunningStep(string end)
+	public async Task ACaptureThatAnEntryBeginsAndEnds_BelongsToTheRunningStep(string end)
 	{
 		UndoTestHost host = new();
 		_ = host.Write("ada", "r1/a", "1");
-		host.Level.Record(UndoEntryFactory.Create("rename", BeginAndGiveUp, () => { }));
+		host.Level.Record(UndoEntryFactory.Create("rename", BeginAndEnd, () => { }));
 
 		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync()).Outcome);
 		Assert.AreEqual("1", UndoTestHost.Show(host.Level.UndoSteps));
 		Assert.AreEqual("rename", UndoTestHost.Show(host.Level.RedoSteps));
 
-		void BeginAndGiveUp()
+		void BeginAndEnd()
 		{
 			using UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
 

@@ -82,7 +82,7 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 
 	/// <summary>
 	/// Whether a group or a capture asks who holds its places before it opens, an undo comes from inside the group, a
-	/// capture is committed after the old state was put back, or a save read the document as it began, or failed.
+	/// capture ends without a commit in the middle of its change, or a save read the document as it began, or failed.
 	/// </summary>
 	public bool IsAlternative { get; init; }
 
@@ -134,7 +134,7 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 			ScriptedCallKind.BeginGroup => $"{who} opens the group {Slot}{(IsAlternative ? $" at {Places} {where}" : string.Empty)}{(Group is null ? string.Empty : $" inside {Group}")}",
 			ScriptedCallKind.BeginCapture => $"{who} begins the capture {Slot} at {Places} {where}{(Group is null ? string.Empty : $" for {Group}")}",
 			ScriptedCallKind.CloseGroup or ScriptedCallKind.RevertGroup or ScriptedCallKind.CommitCapture => $"{Kind} {Slot}{during}",
-			ScriptedCallKind.DropCapture => $"the capture {Slot} is given up{(IsAlternative ? " and committed" : string.Empty)}",
+			ScriptedCallKind.DropCapture => $"the capture {Slot} ends without a commit{(IsAlternative ? string.Empty : " after its change was put back")}",
 			ScriptedCallKind.ReadSave or ScriptedCallKind.EndSave => $"{Kind} {where}{(IsAlternative ? " (alternative)" : string.Empty)}",
 			_ => $"{Kind} {where}",
 		};

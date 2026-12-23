@@ -403,6 +403,8 @@ internal sealed class StressTestHost : IDisposable
 
 			if (random.Next(6) == 0)
 				Document.Set(history, cell, start);
+			else if (random.Next(6) == 0)
+				return;
 			else if (random.Next(4) == 0)
 				_ = await Task.Run(capture.Commit);
 			else

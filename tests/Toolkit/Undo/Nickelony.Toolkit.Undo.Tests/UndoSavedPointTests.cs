@@ -327,9 +327,9 @@ public sealed class UndoSavedPointTests
 	{
 		UndoTestHost host = new();
 
-		host.Capture("given up", "ada", "r1/a").Dispose();
+		host.Capture("drag", "ada", "r1/a").Dispose();
 		host.Level.MarkSaved();
-		host.Capture("given up", "ada", "r1/a").Dispose();
+		host.Capture("drag", "ada", "r1/a").Dispose();
 
 		Assert.IsFalse(host.Level.IsDirty);
 	}

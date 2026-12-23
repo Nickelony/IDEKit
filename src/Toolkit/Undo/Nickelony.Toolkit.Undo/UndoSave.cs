@@ -36,9 +36,9 @@ public sealed class UndoSave : IDisposable
 	/// <summary>Says that the file holds what was read.</summary>
 	public void Complete() => _tracker.Change(changes => _tracker.Timeline.EndSave(_pending, isWritten: true, changes));
 
-	/// <summary>
-	/// Ends a save that was not completed. The history forgets the saved point then, because the file can hold a part of what
-	/// was written.
-	/// </summary>
+	/// <summary>Ends a save that was not completed.</summary>
+	/// <remarks>
+	/// The history forgets the saved point then, because the file can hold a part of what was written.
+	/// </remarks>
 	public void Dispose() => _tracker.Change(changes => _tracker.Timeline.EndSave(_pending, isWritten: false, changes));
 }

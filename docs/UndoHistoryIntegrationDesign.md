@@ -363,9 +363,9 @@ public enum UndoDropKind { LimitReached = 0, RedoEnded = 1, Obsolete = 2, Failed
 
 An `UndoCaptureHandle<TState>` is the value the caller holds while a capture is open: `Commit()` records the entry and
 answers with an `UndoCaptureOutcome` whether a step holds the change, `EndUnchanged()` says that the host changed
-nothing, and disposal without either gives the change up. A spanning entry is recorded by a group that touches several
-histories, or directly with `UndoTracker.RecordSpanning`, which joins the group that is open in the flow, or the group
-that the caller passes.
+nothing, and disposal without either ends it as a commit does. A spanning entry is recorded by a group that touches
+several histories, or directly with `UndoTracker.RecordSpanning`, which joins the group that is open in the flow, or the
+group that the caller passes.
 
 Names follow the vocabulary of the conventions, and four need a row where they first appear:
 

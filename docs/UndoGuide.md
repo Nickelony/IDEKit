@@ -113,13 +113,9 @@ redo list that a commit would have ended, except the steps that were undone whil
 were made over its changes.
 
 ```csharp
-UndoGroup group = tracker.BeginGroup("Raise floors");
+using UndoGroup group = tracker.BeginGroup("Raise floors");
 
-if (TryRaiseEveryFloor())
-{
-    group.Dispose();
-}
-else
+if (!TryRaiseEveryFloor())
 {
     UndoResult result = await group.RevertAsync();
 
@@ -130,7 +126,8 @@ else
 }
 ```
 
-- **The group is closed once the call returns,** whatever the outcome, so a later disposal does nothing.
+- **The `using` stays,** because a body that throws must end the group as well, which then commits what was changed. The
+  group is closed once `RevertAsync` returns, whatever the outcome, so the disposal does nothing after it.
 - **A refusal takes nothing back.** These cases run no entry, and the group commits what it holds as its disposal
   would:
   - A check answers blocked or obsolete, or the token was canceled before any entry ran.
@@ -170,9 +167,8 @@ slider.Value = 8;
 capture.Commit();
 ```
 
-- **A capture disposed without `Commit` is given up,** and records nothing. The host puts the old state back first. When
-  another change was recorded at the places since the capture began, the state that comes back can take a part of it
-  away, so the history ends there as after a barrier. A host that wants to keep the steps commits instead.
+- **A capture disposed without `Commit` records what the document holds by then.** So a change that threw halfway is a
+  step that can be undone. A host that cancels a drag puts the old state back first, and nothing is recorded.
 - **`EndUnchanged` is for a host that changed nothing,** such as a text box that got the focus and lost it. It records
   nothing and costs no step, whatever others did meanwhile.
 - **`Commit` of a state that equals the state before records nothing,** unless another change was recorded at the places
@@ -184,8 +180,11 @@ capture.Commit();
 - **`CheckState` receives the held state**, so the entry refuses a state that does not fit the object now.
 - **Equal `MergeKey` values merge** by keeping the older held state, so a drag that records a capture for each
   move is one step that returns to the state before the drag.
-- **`UndoCaptureRequest<TState>` takes a `Dispatcher`, a `Group` and an `EstimateBytes` function** for a
-  thread-affine object, a flow that the ambient group does not reach and a state that costs memory.
+- **The capture reads the state on the thread that begins and ends it,** where the host makes the change, and an undo
+  and a redo run on the `Dispatcher` of the request. A host whose object belongs to one thread makes the whole capture
+  there.
+- **`UndoCaptureRequest<TState>` takes a `Comparer`, a `Group` and an `EstimateBytes` function** for a state without an
+  equality of its own, such as an array, a flow that the ambient group does not reach and a state that costs memory.
 - **An open capture refuses an undo at its `Places`,** which are everything by default, because its old state is
   already taken. A record there is not refused, and it becomes one step with the capture, which can be undone and not
   done again.
@@ -347,7 +346,9 @@ one, it says "in another history". The history never undoes that step on its own
 A step that is refused this way offers three ways out, and the host chooses. The last two take `UndoResult.Step`, which
 is the refused step:
 
-- **Undo the step in the way,** and try again until the result names no other one.
+- **Undo the step in the way** on its own history, with `await blocking.History.UndoAsync(blocking)`, and try again
+  until the result names no other one. The undo key in the other history is no way out, because it takes the newest step
+  there, and a step of this history can lie in the way of that one.
 - **`UndoHereOnlyAsync(step)`** undoes the part that belongs to this history. It is available for a group in which no
   child ties this history to another history. The rest of the children stay as a step of each other history, at the
   place in the order that the whole had, and a child that touches several histories keeps them together. A group that
@@ -422,15 +423,15 @@ leaves when the run ends. `Clear` forgets every entry and any barrier, as a host
 "Nothing to undo after permanent delete", without running an undo. It names the barrier that bounds an empty undo list,
 or `null`, so a host needs no `CanUndo` guard: the value is `null` while the list holds an entry, and on a new history.
 `RecordBarrier` sets it, and so does a failed run, which names itself (`the failed undo of "Rename symbol"`) on every
-history of the entry, and so does `Discard` when it drops a step, on every history of that step. A capture that ends the
-history when it is given up names itself too (`"Move slider", which was given up`). A later barrier replaces it, and
-`Clear` and `RemoveHistory` reset it. So does an entry that leaves the oldest end of the undo list without running,
-because the list then ends at a loss that the barrier did not cause: a step beyond a limit, a spanning step that another
-history dropped, `ClearOwnEntries` and an obsolete entry that was dropped. The runner's "Nothing to undo after" message
-follows the same value. A record, an undo, a redo and a save leave it, so a barrier that newer entries sit above shows
-again once an undo has taken them back. The read takes the lock of the tracker like `CanUndo`, so any thread may read
-it, and every change of it raises `UndoHistory.Changed` after the value is set, which is the event that a tooltip
-refreshes on.
+history of the entry, and so does `Discard` when it drops a step, on every history of that step. A capture whose state
+could not be read at its end names itself too (`"Move slider", which could not be recorded`). A later barrier replaces
+it, and `Clear` and `RemoveHistory` reset it. So does an entry that leaves the oldest end of the undo list without
+running, because the list then ends at a loss that the barrier did not cause: a step beyond a limit, a spanning step
+that another history dropped, `ClearOwnEntries` and an obsolete entry that was dropped. The runner's "Nothing to undo
+after" message follows the same value. A record, an undo, a redo and a save leave it, so a barrier that newer entries
+sit above shows again once an undo has taken them back. The read takes the lock of the tracker like `CanUndo`, so any
+thread may read it, and every change of it raises `UndoHistory.Changed` after the value is set, which is the event that
+a tooltip refreshes on.
 
 An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 

@@ -94,6 +94,9 @@ internal sealed class UndoActivity
 	/// <summary>Whether an open capture holds one of the places.</summary>
 	internal bool IsCaptured(UndoStepList list, UndoPlaces places) => _open.Exists(open => open.IsCapture && open.Holds(list, places));
 
+	/// <summary>Whether an open capture holds one of the places that began after a number.</summary>
+	internal bool HasCaptureSince(UndoStepList list, UndoPlaces places, long number) => _open.Exists(open => open.Began > number && open.Holds(list, places));
+
 	// ---- Runs.
 
 	internal void Begin(UndoPlayback run) => _runs.Add(run);
@@ -198,21 +201,6 @@ internal sealed class UndoActivity
 		{
 			if (open.Began < before && open.Holds(list, places))
 				open.CoveredBy ??= loss.ForOthers();
-		}
-	}
-
-	/// <summary>
-	/// Marks the captures that began at some places inside a capture that was given up, because their old state can hold a half
-	/// of the change that the host took back.
-	/// </summary>
-	internal void CoverInner(UndoOpenChange outer, UndoStepList list, UndoPlaces places)
-	{
-		foreach (UndoOpenChange inner in _open.Where(open => open.Began > outer.Began && open.Holds(list, places)))
-		{
-			inner.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, $"\"{outer.Description}\", which it began inside of, was given up")
-			{
-				BarrierDescription = $"\"{outer.Description}\", which was given up",
-			};
 		}
 	}
 

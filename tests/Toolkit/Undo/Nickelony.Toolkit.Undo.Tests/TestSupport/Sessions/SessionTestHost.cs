@@ -581,9 +581,8 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>
-	/// Gives a capture up as a host does that puts the old state back without a look at what others changed meanwhile.
-	/// It then disposes the capture, or commits it as a host does that leaves the question to the history. A host that
-	/// changed nothing says so.
+	/// Ends a capture as a host does that puts the old state back without a look at what others changed meanwhile, or
+	/// as one that an exception ended in the middle. A host that changed nothing says so.
 	/// </summary>
 	private void GiveUp(ScriptedCall call, UndoCaptureHandle<long[]> handle, List<FakeWrite> log, Dictionary<FakeCell, long> before)
 	{
@@ -593,19 +592,19 @@ internal sealed class SessionTestHost
 			return;
 		}
 
-		Document.Restore(before);
+		if (!call.IsAlternative)
+		{
+			Document.Restore(before);
 
-		log.ForEach(write => write.IsDone = false);
-		log.Clear();
+			log.ForEach(write => write.IsDone = false);
+			log.Clear();
 
-		// What others changed meanwhile is gone there, so the state that the host put back is a change as well.
-		if (Document.FindDifferences(before.Keys) is { Length: > 0 } cells)
-			log.Add(Document.Accept(cells));
+			// What others changed meanwhile is gone there, so the state that the host put back is a change as well.
+			if (Document.FindDifferences(before.Keys) is { Length: > 0 } cells)
+				log.Add(Document.Accept(cells));
+		}
 
-		if (call.IsAlternative)
-			_ = handle.Commit();
-		else
-			handle.Dispose();
+		handle.Dispose();
 	}
 
 	private void Check()

@@ -154,12 +154,11 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// <para>
 	/// A host shows it as "Nothing to undo after" and this text when <see cref="CanUndo"/> is <see langword="false"/>,
-	/// and needs no <see cref="CanUndo"/> guard, because the value is <see langword="null"/> while the undo
-	/// list holds a step. A new history has none. <see cref="RecordBarrier(string)"/> sets it, and so does a run that
-	/// failed, as the failed undo or redo of its step (<c>the failed undo of "Rename symbol"</c>), on every history
-	/// that the step was on, and so does <see cref="Discard"/> when it drops a step, on every history
-	/// of that step. A capture that ends the history when it is given up names itself, as
-	/// <see cref="UndoCaptureHandle{TState}.Dispose"/> says. A later barrier replaces it. A barrier that named its places
+	/// and needs no <see cref="CanUndo"/> guard, because the value is <see langword="null"/> while the undo list holds
+	/// a step. A new history has none. <see cref="RecordBarrier(string)"/> sets it, and so does a run that failed, as
+	/// the failed undo or redo of its step (<c>the failed undo of "Rename symbol"</c>), on every history that the step
+	/// was on, and so does <see cref="Discard"/> when it drops a step, on every history of that step. A capture whose
+	/// state could not be read at its end names itself. A later barrier replaces it. A barrier that named its places
 	/// can leave steps of other places, and the text then shows once those are undone too.
 	/// </para>
 	/// <para>

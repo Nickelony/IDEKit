@@ -515,37 +515,29 @@ public sealed class UndoTracker
 	/// step has to take back with it.
 	/// </summary>
 	/// <returns>Whether the capture ended.</returns>
-	internal bool TryGiveUp(UndoOpenChange capture)
+	internal bool TryEndEqual(UndoOpenChange capture)
 	{
-		bool isEnded = true;
+		bool isEnded = false;
 
+		// What a playback changes belongs to the running step, so nothing that came over it needs a step.
 		Change(changes =>
 		{
-			if (ActiveRun is null)
-				isEnded = Timeline.TryGiveUp(capture, changes);
-			else
+			isEnded = ActiveRun is not null || !Timeline.IsTouched(capture);
+
+			if (isEnded)
 				Timeline.Close(capture, changes);
 		});
 
 		return isEnded;
 	}
 
-	/// <summary>Ends a capture that records nothing although the host may have changed the document.</summary>
-	/// <param name="capture">The capture.</param>
-	/// <param name="failure">
-	/// Why the document can hold a change that the capture could not record, or <see langword="null"/> when the host
-	/// gave the capture up.
-	/// </param>
-	internal void GiveUp(UndoOpenChange capture, string? failure = null)
+	/// <summary>Ends a capture whose change is in the document and could not be recorded.</summary>
+	internal void EndFailed(UndoOpenChange capture)
 	{
 		Change(changes =>
 		{
-			if (failure is not null)
-				capture.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, failure);
-
-			// What a playback changes belongs to the running step.
 			if (ActiveRun is null)
-				Timeline.GiveUp(capture, changes);
+				Timeline.EndFailed(capture, changes);
 			else
 				Timeline.Close(capture, changes);
 		});
