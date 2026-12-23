@@ -559,7 +559,7 @@ public sealed class UndoSpanningTests
 		tracker.RecordSpanning(rename, [a, removed]);
 
 		Assert.IsEmpty(removed.UndoSteps);
-		Assert.IsTrue(a.TryAmendNewest(rename), "The step is on one history alone.");
+		Assert.IsTrue(a.TryAmendNewest(rename, static () => { }), "The step is on one history alone.");
 
 		Assert.AreEqual(UndoOutcome.Applied, (await a.UndoAsync()).Outcome);
 		Assert.IsEmpty(removed.RedoSteps);
@@ -615,6 +615,39 @@ public sealed class UndoSpanningTests
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreSame(a.UndoSteps[0], result.BlockingStep);
+	}
+
+	// The author of the group decides, as for every change of a group.
+	[TestMethod]
+	public async Task ARecordOfAGroupInAHistoryThatKeepsNoSteps_LeavesTheRedoOfOthersElsewhere()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		UndoHistory level = tracker.CreateHistory("level");
+
+		tracker.RecordSpanning(new RecordingUndoEntry("rename") { Places = UndoPlaces.Of("lights") }, [off, level]);
+		_ = await level.UndoAsync();
+
+		using (tracker.BeginGroup("batch", "ada"))
+			off.Record(new RecordingUndoEntry("child") { Places = UndoPlaces.Of("walls") });
+
+		Assert.AreEqual("rename", UndoTestHost.Show(level.RedoSteps));
+	}
+
+	[TestMethod]
+	public void BarrierDescription_OfAHistoryThatKeepsNoSteps_ShowsOverAStepThatItShares()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		UndoHistory level = tracker.CreateHistory("level");
+
+		tracker.RecordSpanning(new RecordingUndoEntry("rename") { Places = UndoPlaces.Of("lights") }, [off, level]);
+		off.RecordBarrier("Reload", UndoPlaces.Of("walls"));
+
+		Assert.IsEmpty(off.UndoSteps);
+		Assert.AreEqual("Reload", off.BarrierDescription);
 	}
 
 	[TestMethod]

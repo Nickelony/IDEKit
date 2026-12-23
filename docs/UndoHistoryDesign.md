@@ -129,8 +129,8 @@ level. The tracker holds the histories, so a spanning entry can find its members
 - **A history can change its key.** `Rekey` moves it, as a document does when it is renamed. A rekey onto a
   key in use throws, so a host that overwrote a file records a barrier on the history of the overwritten file and
   removes that history first.
-- **A history has a creation sequence number** that the tracker assigns. The order of the numbers is the order
-  in which a run takes the lanes of several histories (section 2.8).
+- **A history has a creation sequence number,** counted over the trackers of the process. The numbers say
+  which history a run inside another run may wait for (section 2.8).
 - **Removing a history disposes its entries**, and a spanning entry leaves every history it was on, because it
   cannot undo as a whole.
 - **`ActiveHistory` is the one that the focus selects.** The host sets it, and the tracker raises
@@ -194,6 +194,9 @@ disposes its group in another execution context:
   timer that started earlier, and code that suppressed the flow of the execution context.
 - **An `async` method keeps its slot to itself.** What it opens does not reach its caller, so `BeginGroupAsync` sets the
   slot before it waits, and `UndoGroup.Enter` puts a flow into a group that another method opened.
+- **A handle of `Enter` finds its own place in the slot.** It takes the group out also when others were opened
+  over it, and with it the closed ones that lie there and the open ones that joined the group. What a flow
+  records after the handle so never goes into a group that it left, where a revert would take it back.
 - **A nested dispatcher frame is a miss too.** Input that a nested dispatcher frame handles, such as a modal
   dialog opened inside the run, inherits the group of the code that opened the frame.
 
@@ -262,8 +265,9 @@ when the newest absorbed it, in which case nothing is pushed and the absorbed en
 - **Nothing merges past a change of the same place,** by whoever made it. A step of another author in another place
   does not end the run.
 - **A swap entry merges by key.** A capture request takes an optional merge key, and entries with equal keys
-  merge by keeping the older held state and discarding the newer one. A drag that records a capture for each
-  move is one step, because the state to return to is the state before the drag.
+  merge by keeping the older held state and discarding the newer one. The places of the older entry have to
+  cover those of the newer one, because the older state brings back nothing else. A drag that records a
+  capture for each move is one step, because the state to return to is the state before the drag.
 - **`TryMerge` runs outside the lock,** as all code of a host does. The history keeps both entries and their places
   until the answer, so no undo and no other record comes between the two.
 
@@ -271,11 +275,13 @@ An editor adapter merges only a run of typing through this call, because the eng
 the adapter joins them by its own rule ([section 3.2 of the editor
 adapters](UndoHistoryAdaptersDesign.md#32-the-recorder)).
 
-A change that continues the newest entry adds no step through `TryAmendNewest(entry, group)`. The recorder
-asks the history first and extends the entry only when the call returns `true`, because an entry that the
-history declined must stay as it was. The step of the entry then counts as changed now, as after a merge, and the
-saved point stays where it was. The change has to stay at the places of the entry. `group` is the optional group
-of `Record`.
+A change that continues the newest entry adds no step through `TryAmendNewest(entry, extend, group)`. The
+history decides first and calls `extend` only when it agrees, because an entry that it declined must stay as
+it was. It then reads the text and the size of the entry again, so a step never shows the text of one change
+before. `extend` is code of the host and runs outside the lock, while the step is in use and its places are
+held, as for `TryMerge`. The step of the entry then counts as changed now, as after a merge, and the saved
+point stays where it was. The change has to stay at the places of the entry. `group` is the optional group of
+`Record`.
 
 A call made while an undo or a redo runs in the calling flow returns `false`, because the change belongs to
 the running entry. Otherwise, the explicit `group`, or the group that the calling flow has open, answers
@@ -385,22 +391,35 @@ never throws for it.
 
 - **One run lane per history.** A run waits for the run before it on the same history, so a slow explorer undo
   does not hold back the typing undo of a document.
-- **A spanning entry takes its lanes in order.** It takes the lanes of its histories in the order of their creation
-  sequence numbers, so two spanning runs over the same histories cannot wait for each other. A run that starts inside
-  another one waits only for a history that comes after every history that the runs around it hold. Any other lane it
-  takes when it is free, and a busy one refuses the call.
-- **A run never waits for itself.** A call of `UndoAsync`, `RedoAsync` or `UndoHereOnlyAsync` from the flow of a run,
-  for a history that the run holds, would wait for the lane of the run that waits for it. The run marks its flow, as
-  it does for the running entry, and a call that finds the mark of a run that holds its history answers `Refused`
-  before it takes a lane. A run holds the histories of its entry, so a spanning entry covers all of them. A call for a
-  free history whose next entry spans a held history is refused as well, once the call has read that entry and put its
-  own lane back, because the entry would wait for the held lane. A history that no run of the flow holds and whose
-  next entry spans none that a run holds is not refused. A run remembers the run whose flow started it, so an undo
-  that an entry starts on another history cannot call back into the history of the first run, also from a flow that the
-  inner run left behind and that calls after the inner run ended, as long as the first run lasts. The refusal comes
-  before the token is looked at, as it does in the file-operations service. The mark ends with the run, and a flow
-  that suppressed the capture of the execution context carries none, so those queue behind the run as any other
-  call does. A call that the run starts and does not await is inside the run too, so it is refused and not queued.
+- **The runs of a history keep the order of their calls,** also when the next step spans several histories.
+  Undo, undo, redo and redo in a row therefore end where they began, whichever steps they meet.
+- **A run takes all its histories in one moment.** A call first waits for its own history, because only then
+  it is known which step is the next one. It then waits until every history of that step is free, holds none
+  of them meanwhile, and asks for the step again after each change. Two calls whose steps span the same
+  histories cannot wait for each other so. What comes later to one of these histories waits behind the call,
+  so other runs cannot pass it forever.
+- **The step begins in the moment in which its run gets the histories,** under the lock, so nothing comes
+  between the choice of the step and its start. When the first entry starts, the run gives back the histories
+  that none of its entries belongs to, such as those of the rest of a step that `UndoHereOnlyAsync` cut, or
+  one in which a group lost everything before its revert.
+- **A run inside another run waits only for a newer history,** one that was created after every history that
+  the runs around it hold. It takes any other one that is free, and a busy one refuses the call. It passes the
+  calls that wait, because they can wait for the run around it.
+- **Two trackers share these rules.** An entry of one tracker can undo in another one, whose entry can come
+  back, so the mark of a run and the order of the histories count for the trackers of the process together.
+- **A run never waits for itself.** A call of `UndoAsync`, `RedoAsync` or `UndoHereOnlyAsync` from the flow of
+  a run, for a history that the run holds, would wait for the lane of the run that waits for it. The run marks
+  its flow, as it does for the running entry, and a call that finds the mark of a run that holds its history
+  answers `Refused` before it takes a lane. A run holds the histories of its entry, so a spanning entry covers
+  all of them. A call for a free history whose next entry spans a held history is refused as well, because the
+  entry would wait for the held lane. A history that no run of the flow holds and whose next entry spans none
+  that a run holds is not refused. A run remembers the run whose flow started it, so an undo that an entry
+  starts on another history cannot call back into the history of the first run, also from a flow that the
+  inner run left behind and that calls after the inner run ended, as long as the first run lasts. The refusal
+  comes before the token is looked at, as it does in the file-operations service. The mark ends with the run,
+  and a flow that suppressed the capture of the execution context carries none, so those queue behind the run
+  as any other call does. A call that the run starts and does not await is inside the run too, so it is
+  refused and not queued.
 - **The run is check, then change.** It takes the lanes, confirms that nothing lies in the way of the step in any
   history, and checks each child on its dispatcher before it runs the children in order. A spanning step that is
   `Blocked` or `Obsolete` is judged by its group check (section 2.3). A check takes time, so the history asks the rules
@@ -426,13 +445,14 @@ never throws for it.
 - **`BarrierDescription` is public and read under the gate.** A host that shows why Undo is disabled needs the text
   that a refused run carries in its message, without running anything. The getter locks like `CanUndo`, and every
   change of it marks the history changed, so `Changed` is the refresh signal and the tracker gets no event of its own.
-- **The text names the barrier that bounds an empty undo list, or it is `null`.** A record leaves the text, so a
-  barrier that entries sit above shows again after an undo takes them back. An entry that leaves the oldest end of
-  the undo list without running clears it, as a step beyond a limit, a spanning step that another history dropped,
-  `ClearOwnEntries` and an obsolete drop do, because the list then ends at a loss that the barrier did not cause.
-  The getter returns `null` while the list holds an entry, so a host reads the value without a `CanUndo` guard.
-  The runner's message reads the same field, so "Nothing to undo after" never names a barrier that the list has
-  moved past.
+- **The text names the barrier that bounds an empty undo list, or it is `null`.** A record leaves the text, so
+  a barrier that entries sit above shows again after an undo takes them back. An entry that leaves the oldest
+  end of the undo list without running clears it, as a step beyond a limit, a spanning step that another
+  history dropped, `ClearOwnEntries` and an obsolete drop do, because the list then ends at a loss that the
+  barrier did not cause. The oldest end is the last step of `UndoSteps`. A history without depth shows no
+  steps, so its text stays until the next barrier, and a removed history has none. The getter returns `null`
+  while the list holds an entry, so a host reads the value without a `CanUndo` guard. The runner's message
+  reads the same field, so "Nothing to undo after" never names a barrier that the list has moved past.
 - **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
   level that the history belongs to. It leaves the saved point where it was, unless the document is halfway in a change
   or a save is on its way (section 2.7). An open capture leaves no step then. `UndoTracker.Clear()` does it for every

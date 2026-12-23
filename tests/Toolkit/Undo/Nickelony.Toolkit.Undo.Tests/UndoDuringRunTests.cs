@@ -80,7 +80,7 @@ public sealed class UndoDuringRunTests
 				{
 					isBusy.Set();
 					goOn.Wait();
-					_ = _host.Write("grace", "r1/a", "typed");
+					_ = _host.InOwnFlow(() => _host.Write("grace", "r1/a", "typed"));
 				});
 
 				return Task.FromResult(UndoReadiness.Ready);
@@ -274,6 +274,31 @@ public sealed class UndoDuringRunTests
 		Assert.AreEqual("a reload", Level.BarrierDescription);
 	}
 
+	// The discard drops another step than the one that is checked, and the change of the group between the two stays with it.
+	[TestMethod]
+	public async Task ARedoUnderAChangeThatADiscardKeeps_IsRefused_WhileItsEntriesAreChecked()
+	{
+		bool isArmed = false;
+		_ = _host.Write("ada", "r1/a", "painted", onCheck: () => _ = isArmed && _host.InOwnFlow(ChangeAndDiscard));
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		isArmed = true;
+
+		UndoResult redo = await Level.RedoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, redo.Outcome);
+		Assert.AreEqual("imported imported -", _host.Values, "The document keeps the change of the group.");
+		Assert.IsEmpty(Level.RedoSteps);
+
+		bool ChangeAndDiscard()
+		{
+			_ = _host.Write("linus", "r1", "imported", _host.Open("batch", "linus"));
+			_ = _host.Write("grace", "r1/b", "imported");
+			Level.Discard(Level.UndoSteps[0], "a reload");
+			return true;
+		}
+	}
+
 	// ---- While an entry runs.
 
 	// A record that comes while an entry runs counts as made after it, so it stays and ends the redo of what it overlaps.
@@ -318,6 +343,23 @@ public sealed class UndoDuringRunTests
 	}
 
 	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task AStepThatWroteOverARecord_IsNamedByEachOfItsHistories_AlsoWhenItHasNoRedo(bool hasRedo)
+	{
+		using (_host.Tracker.BeginGroup("two", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "first", hasRedo: hasRedo);
+			_ = _host.Write("ada", "r1/b", "second", history: _host.Tree, onUndo: () => _host.InOwnFlow(() => _host.Write("grace", "r1/a", "typed")));
+		}
+
+		Assert.AreEqual(UndoOutcome.Applied, (await Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		Assert.AreEqual("the undo of \"two\"", Level.BarrierDescription);
+		Assert.AreEqual("the undo of \"two\"", _host.Tree.BarrierDescription);
+	}
+
+	[TestMethod]
 	public async Task AChangeOfAnOpenGroupBetweenTwoEntriesOfAStep_LeavesTheGroup()
 	{
 		GatedUndoEntry second = new("second") { Places = UndoPlaces.Of("r1/b") };
@@ -355,6 +397,24 @@ public sealed class UndoDuringRunTests
 		Assert.AreEqual(UndoOutcome.Applied, (await run).Outcome);
 		Assert.AreEqual("running", UndoTestHost.Show(Level.RedoSteps));
 		Assert.IsNull(Level.BarrierDescription);
+	}
+
+	// The change over the place of the undo stays with the discarded step, and a redo would write over it.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ADiscardOfAStepOverAChangeAtThePlaceOfARunningUndo_EndsItsRedo(bool isInGroup)
+	{
+		(GatedUndoEntry running, ValueTask<UndoResult> run) = await StartUndoAsync("r1/a");
+
+		_ = _host.Write("linus", "r1", "imported", isInGroup ? _host.Open("batch", "linus") : null);
+		_ = _host.Write("grace", "r1/b", "over");
+		Level.Discard(Level.UndoSteps[0], "a reload");
+
+		running.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await run).Outcome);
+		Assert.IsEmpty(Level.RedoSteps);
 	}
 
 	[TestMethod]
@@ -604,7 +664,7 @@ public sealed class UndoDuringRunTests
 		IUndoEntry typing = _host.Write("linus", "r1/a", "1", group);
 
 		Level.MarkSaved();
-		Assert.IsFalse(Level.TryAmendNewest(typing, group), "The file holds the entry as it is.");
+		Assert.IsFalse(Level.TryAmendNewest(typing, static () => { }, group), "The file holds the entry as it is.");
 
 		_ = _host.Write("linus", "r1/a", "2", group);
 		group.Dispose();

@@ -56,13 +56,11 @@ internal sealed class FakeStressUndoEntry(StressTestHost world, string descripti
 	}
 
 	/// <summary>Takes in a write that the history let the entry go on with.</summary>
-	public bool TryExtend(FakeStressWrite write, Func<bool> tryAmend)
+	public bool TryExtend(FakeStressWrite write, Func<Action, bool> tryAmend)
 	{
-		if (_writes is not [var last] || (last.History, last.Cell) != (write.History, write.Cell) || !tryAmend())
-			return false;
-
-		_writes[0] = last with { After = write.After };
-		return true;
+		return _writes is [var last]
+			&& (last.History, last.Cell) == (write.History, write.Cell)
+			&& tryAmend(() => _writes[0] = last with { After = write.After });
 	}
 
 	public void Dispose()

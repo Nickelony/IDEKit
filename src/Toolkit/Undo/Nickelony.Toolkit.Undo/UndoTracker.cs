@@ -24,14 +24,15 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 public sealed class UndoTracker
 {
+	// The histories of all trackers have one order, because a run in one of them can start a run in another one.
+	private static long s_sequence;
+
 	private readonly AsyncLocal<UndoGroupFrame?> _frames = new();
-	private readonly ReentryMark<UndoRun> _currentRun = new();
 
 	// A value that is replaced and never changed, because a lookup calls the comparer of the host, which must not run under the lock.
 	private ImmutableDictionary<object, UndoHistory> _histories;
 
 	private UndoHistory? _active;
-	private long _sequence;
 
 	/// <param name="options">
 	/// The comparer of the history keys; <see cref="UndoTrackerOptions.Default"/> when <see langword="null"/>.
@@ -47,7 +48,7 @@ public sealed class UndoTracker
 	public UndoTracker(UndoTrackerOptions? options = null, Action<Exception>? reportFault = null)
 	{
 		_histories = ImmutableDictionary.Create<object, UndoHistory>((options ?? UndoTrackerOptions.Default).KeyComparer);
-		Host = new UndoHostCalls(tracker: this, reportFault);
+		Host = new UndoHostCalls(reportFault);
 	}
 
 	/// <summary>
@@ -116,15 +117,13 @@ public sealed class UndoTracker
 	/// <summary>The rules of the lists of every history, which <see cref="Gate"/> guards.</summary>
 	internal UndoTimeline Timeline { get; } = new();
 
-	/// <summary>
-	/// The run that this async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
-	/// </summary>
-	internal UndoRun? ActiveRun => RawRun is { IsEnded: false } run ? run : null;
+	/// <summary>The calls that wait for a history, which <see cref="Gate"/> guards.</summary>
+	internal UndoLaneGate Lanes { get; } = new();
 
 	/// <summary>
-	/// The marker of the run of this async flow, which a flow forked inside the run keeps after the run ended.
+	/// The run of this tracker that the async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
 	/// </summary>
-	internal UndoRun? RawRun => _currentRun.Value;
+	internal UndoRun? ActiveRun => UndoRun.OfFlow.Value?.FindOf(this) is { IsEnded: false } run ? run : null;
 
 	/// <summary>Creates the history of one context.</summary>
 	/// <param name="key">What the host knows the context by, compared with the comparer of the options.</param>
@@ -464,20 +463,19 @@ public sealed class UndoTracker
 	/// <summary>Puts the calling flow into a group until the handle is disposed.</summary>
 	internal IDisposable EnterGroup(UndoGroup group)
 	{
-		UndoGroupFrame frame = EnterFlow(group);
+		object entry = new();
+		_ = EnterFlow(group, entry);
 
-		return new ActionSubscription(() =>
-		{
-			if (ReferenceEquals(_frames.Value, frame))
-				_frames.Value = frame.Outer;
-		});
+		return new ActionSubscription(() => _frames.Value = _frames.Value?.Leave(entry)?.SkipClosed());
 	}
 
 	/// <summary>Finds what the calling flow has open, whose places are free to it.</summary>
-	/// <param name="named">The group that the call names, or <see langword="null"/> for the one of the flow.</param>
+	/// <param name="named">
+	/// The group that the call names, or <see langword="null"/> for the one of the flow, as for a group that has ended.
+	/// </param>
 	internal UndoCallContext FindCaller(UndoGroup? named = null)
 	{
-		UndoCallContext caller = FindCallerBy((named ?? OpenAmbient())?.Author);
+		UndoCallContext caller = FindCallerBy((named?.FindOpen() ?? OpenAmbient())?.Author);
 		return named is null ? caller : caller with { Open = [.. caller.Open, .. named.OpenContents()] };
 	}
 
@@ -596,26 +594,28 @@ public sealed class UndoTracker
 		return isHeld;
 	}
 
-	internal bool TryAmend(UndoHistory history, IUndoEntry entry, UndoGroup? group)
+	/// <summary>Extends an entry over a change that continued it, which the caller does outside the lock.</summary>
+	/// <returns>Whether the caller extended the entry.</returns>
+	internal bool TryAmend(UndoHistory history, IUndoEntry entry, Action extend, UndoGroup? group)
 	{
 		CheckIsOwn(group);
 
 		// A change that a run of this flow makes belongs to the running entry, so it extends nothing.
-		if (ActiveRun is not null)
+		if (ActiveRun is not null || Change(() => Timeline.BeginAmend(history.List, ResolveGroup(group)?.Content, entry)) is not { } amendment)
 			return false;
 
-		UndoEntryDescriptor descriptor = new(entry.Description, UndoChange.EstimateBytes(entry, fallback: 0, Host.ReportFault));
-		bool isAmended = false;
+		try
+		{
+			extend();
+		}
+		finally
+		{
+			// The change is in the document, whatever became of the entry, so the step stands for it.
+			UndoEntryDescriptor descriptor = Host.Describe(amendment.Change);
+			Change(changes => Timeline.EndAmend(amendment, descriptor, changes));
+		}
 
-		Change(changes =>
-			// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change.
-			// A removed history and a history with no depth hold no step, so the amend finds nothing to extend there.
-			isAmended = ResolveGroup(group)?.Content.Changes.FindLast(change => change.IsOn(history.List)) is { } last
-				? ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, descriptor)
-				: Timeline.TryAmend(history.List, entry, descriptor, changes)
-		);
-
-		return isAmended;
+		return true;
 	}
 
 	/// <summary>Drops a done step with the steps it lies over, and says so where the lists end.</summary>
@@ -668,16 +668,19 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>
-	/// Makes one whole change under the lock, after which the waiting groups open whose places it left free.
+	/// Makes one whole change under the lock, after which the waiting groups open whose places it left free, and the waiting
+	/// runs start whose next step can have changed.
 	/// </summary>
-	/// <remarks>Whatever can free a place goes through here, so no group opens in the middle of a change.</remarks>
+	/// <remarks>
+	/// Whatever can free a place goes through here, so neither a group nor a run begins in the middle of a change.
+	/// </remarks>
 	internal void Change(Action change)
 	{
-		lock (Gate)
+		_ = Change<object?>(() =>
 		{
 			change();
-			Timeline.OpenPending();
-		}
+			return null;
+		});
 	}
 
 	/// <summary>Makes one whole change as the overload without an answer does, and returns what it answers.</summary>
@@ -686,13 +689,13 @@ public sealed class UndoTracker
 		lock (Gate)
 		{
 			TAnswer answer = change();
+
 			Timeline.OpenPending();
+			Lanes.Advance();
 
 			return answer;
 		}
 	}
-
-	internal void MarkRun(UndoRun? run) => _currentRun.Value = run;
 
 	internal async ValueTask<UndoResult> RunAsync(UndoRunRequest request, CancellationToken cancellationToken)
 	{
@@ -719,7 +722,7 @@ public sealed class UndoTracker
 				return existing;
 			}
 
-			UndoHistory history = new(tracker: this, key, options ?? UndoHistoryOptions.Default, sequence: Interlocked.Increment(ref _sequence));
+			UndoHistory history = new(tracker: this, key, options ?? UndoHistoryOptions.Default, sequence: Interlocked.Increment(ref s_sequence));
 
 			if (TryReplace(before, before.Add(key, history), static () => { }))
 			{
@@ -813,7 +816,8 @@ public sealed class UndoTracker
 	/// </summary>
 	private UndoCallContext FindCallerBy(string? author) => new(_frames.Value?.OpenContents(new UndoAuthorKey(author)) ?? [], ActiveRun);
 
-	private UndoGroupFrame EnterFlow(UndoGroup group) => _frames.Value = new UndoGroupFrame(group, _frames.Value?.SkipClosed());
+	private UndoGroupFrame EnterFlow(UndoGroup group, object? entry = null) =>
+		_frames.Value = new UndoGroupFrame(group, _frames.Value?.SkipClosed(), entry);
 
 	private UndoGroup? OpenAmbient() => _frames.Value?.FindOpen();
 

@@ -109,8 +109,9 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
-				"What goes on in an undo history at one moment: everything in progress, one undo or redo that plays its entries back, the use that keeps a step in its place and the question to an entry whether it takes in a newer one, which no table word names.",
+				"What goes on in an undo history at one moment: everything in progress, one undo or redo that plays its entries back, the use that keeps a step in its place, the question to an entry whether it takes in a newer one and the entry that takes in another change, which no table word names.",
 				"Activity",
+				"Amendment",
 				"Pin",
 				"Playback",
 				"Question"

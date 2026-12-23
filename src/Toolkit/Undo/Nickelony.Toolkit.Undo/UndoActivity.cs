@@ -187,6 +187,28 @@ internal sealed class UndoActivity
 			pin?.EndAt(list, description);
 	}
 
+	/// <summary>
+	/// Finds the uses that name the end of a history and whose step or group would not take a step along if it left.
+	/// </summary>
+	/// <remarks>
+	/// What a barrier decided for a step in use is older than the end of the other one, which it left alone, so its text is no
+	/// longer the last one. A step under the one in use would have left at the barrier, so its end changes nothing.
+	/// </remarks>
+	internal UndoPin[] FindPinsBeside(UndoNode node, UndoStepList list)
+	{
+		(UndoPin? Pin, IReadOnlyList<UndoChange> Changes)[] naming =
+		[
+			.. _pinned.Where(used => used.Pin?.Names(list) == true).Select(used => (used.Pin, used.Changes)),
+			.. _open.Where(open => open.Pin?.Names(list) == true).Select(open => (open.Pin, (IReadOnlyList<UndoChange>)open.Changes)),
+		];
+
+		if (naming.Length == 0)
+			return [];
+
+		HashSet<UndoChange> over = [.. UndoStepWalker.FindHolders(node, OpenChanges).SelectMany(holder => holder.Changes)];
+		return [.. naming.Where(used => !used.Changes.Any(over.Contains)).Select(used => used.Pin).OfType<UndoPin>()];
+	}
+
 	/// <summary>Takes changes out of the open groups, because they stay in the document for good.</summary>
 	/// <param name="isLost">Which changes the groups lose.</param>
 	/// <param name="loss">Why.</param>

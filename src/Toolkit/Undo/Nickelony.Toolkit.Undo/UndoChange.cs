@@ -26,14 +26,16 @@ internal sealed class UndoChange
 
 		Description = entry.Description;
 		Author = string.IsNullOrWhiteSpace(entry.Author) ? null : entry.Author;
-		Places = entry.Places;
+
+		// A record is never refused, so an entry of code without nullable annotations that names no places changes everything.
+		Places = entry.Places ?? UndoPlaces.Everything;
 		Bytes = EstimateBytes(entry, fallback: 0, reportFault);
 	}
 
 	internal IUndoEntry Entry { get; }
 
 	/// <summary>The text that the entry had when the history last read it.</summary>
-	internal string Description { get; set; }
+	internal string Description { get; private set; }
 
 	/// <summary>Who made the change, where a blank name says no more than none.</summary>
 	internal string? Author { get; }
@@ -44,7 +46,7 @@ internal sealed class UndoChange
 	internal UndoPlaces Places { get; set; }
 
 	/// <summary>What the entry said that it holds when the history last read it.</summary>
-	internal long Bytes { get; set; }
+	internal long Bytes { get; private set; }
 
 	/// <summary>Whether a capture made the change, whose entry knows only the states at its begin and at its end.</summary>
 	internal bool IsCapture { get; init; }
@@ -84,6 +86,14 @@ internal sealed class UndoChange
 		CallbackContainment.RunOrDefault(() => entry.EstimatedBytes, fallback, reportFault);
 
 	internal bool IsOn(UndoStepList list) => Array.IndexOf(Lists, list) >= 0;
+
+	/// <summary>Takes in a later change that the entry stands for as well.</summary>
+	internal void Extend(UndoPlaces places, long last, UndoEntryDescriptor descriptor)
+	{
+		Places = places;
+		Last = last;
+		(Description, Bytes) = descriptor;
+	}
 
 	/// <summary>Whether the change came later than another one that touched the same place in the same history.</summary>
 	internal bool LiesOver(UndoChange other) => Last > other.First && Lists.Any(other.IsOn) && Places.Overlaps(other.Places);

@@ -95,6 +95,11 @@ public sealed class TestSeamGuardTests
 		(
 			"src/Toolkit/Theming/Nickelony.Toolkit.Theming.Avalonia/MotionPreference.cs: MotionPreference.s_override",
 			"The backing field of AreAnimationsEnabledOverride, which holds the host's answer."
+		),
+
+		(
+			"src/Toolkit/Undo/Nickelony.Toolkit.Undo/UndoTracker.cs: UndoTracker.s_sequence",
+			"A counter that only goes up and numbers the histories of all trackers in the order of their creation, so a run that starts one in another tracker knows which of them it may wait for. No test reads or sets it."
 		)
 	);
 

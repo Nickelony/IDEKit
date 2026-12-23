@@ -310,6 +310,7 @@ public sealed class UndoFailureTests
 		UndoResult result = await history.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Failed, result.Outcome, "The refusal came after the first child changed state.");
+		Assert.AreEqual("An entry stopped after an earlier child of 'Step' had changed state: busy", result.Message);
 		Assert.IsFalse(history.CanUndo);
 	}
 
@@ -734,6 +735,63 @@ public sealed class UndoFailureTests
 			host.Level.ClearOwnEntries();
 			return true;
 		}
+	}
+
+	// The older step lies under the discarded one, so it was the discard that ended the list there.
+	[TestMethod]
+	public async Task BarrierDescription_OfADiscardDuringARun_StaysWhenAnotherHistoryDropsTheStepUnderIt()
+	{
+		UndoTestHost host = new();
+
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("older") { Places = UndoPlaces.Of("r1/a") }, [host.Level, host.Tree]);
+		_ = host.Write("ada", "r1/a", "1", onCheck: () => _ = host.InOwnFlow(EndBoth));
+		_ = await host.Level.UndoAsync();
+
+		Assert.IsEmpty(host.Level.UndoSteps);
+		Assert.AreEqual("Reload", host.Level.BarrierDescription);
+
+		bool EndBoth()
+		{
+			host.Level.Discard(host.Level.UndoSteps[0], "Reload");
+			host.Tree.RecordBarrier("Import", UndoPlaces.Of("r1/a"));
+			return true;
+		}
+	}
+
+	// The group is the oldest step of the undo list, although its last change is the newest.
+	[TestMethod]
+	public async Task BarrierDescription_AfterTheStepAtTheEndOfTheUndoListLeft_NamesNoOlderDiscard()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("ada", "r1/a", "old");
+		host.Level.Discard(host.Level.UndoSteps[0], "Reload");
+
+		UndoGroup batch = host.Open("batch", "ada");
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("first") { Places = UndoPlaces.Of("r1/a") }, [host.Level, host.Tree], batch);
+		_ = host.Write("grace", "r1/a", "over");
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("last") { Places = UndoPlaces.Of("r2/a") }, [host.Level, host.Tree], batch);
+		batch.Dispose();
+
+		Assert.AreEqual("over | batch", UndoTestHost.Show(host.Level.UndoSteps));
+		host.Tree.Clear();
+		_ = await host.Level.UndoAsync();
+
+		Assert.IsEmpty(host.Level.UndoSteps);
+		Assert.IsNull(host.Level.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_OfAHistoryRemovedDuringARunThatFails_IsNull()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+
+		history.Record(new RecordingUndoEntry("move") { UndoFailure = new IOException("gone"), OnUndo = () => tracker.RemoveHistory("level") });
+
+		Assert.AreEqual(UndoOutcome.Failed, (await history.UndoAsync()).Outcome);
+		Assert.IsNull(history.BarrierDescription);
+		Assert.AreEqual("Nothing to undo.", (await history.UndoAsync()).Message);
 	}
 
 	[TestMethod]

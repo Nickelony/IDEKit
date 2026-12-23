@@ -350,7 +350,7 @@ internal sealed class StressTestHost : IDisposable
 			{
 				FakeStressWrite write = Document.Write(history, cell);
 
-				if (random.Next(3) == 0 && last is { } amended && amended.TryExtend(write, () => Histories[history].TryAmendNewest(amended, group)))
+				if (random.Next(3) == 0 && last is { } amended && amended.TryExtend(write, extend => Histories[history].TryAmendNewest(amended, extend, group)))
 					continue;
 
 				FakeStressUndoEntry entry = CreateEntry(name, author, [write]);

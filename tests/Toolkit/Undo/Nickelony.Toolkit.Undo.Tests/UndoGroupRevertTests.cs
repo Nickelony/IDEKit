@@ -300,7 +300,7 @@ public sealed class UndoGroupRevertTests
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual(
 			"Another change reached the history after \"Batch\" began, so taking it back would undo over that change. "
-				+ "Nothing was taken back, and the group commits as its disposal would.",
+				+ "Undo 'User edit' first; it came after 'Batch'. Nothing was taken back, and the group commits as its disposal would.",
 			result.Message
 		);
 
@@ -602,7 +602,7 @@ public sealed class UndoGroupRevertTests
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual(
 			"Another change reached the history after \"Batch\" began, so taking it back would undo over that change. "
-				+ "Nothing was taken back, and the group commits as its disposal would. "
+				+ "Undo 'User edit' first; it came after 'Batch'. Nothing was taken back, and the group commits as its disposal would. "
 				+ "Some or all of \"Batch\" stays in the document with no step to undo, because a history ended at the failed undo of \"Move\".",
 			result.Message
 		);
@@ -908,7 +908,21 @@ public sealed class UndoGroupRevertTests
 		}
 
 		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, result.Message);
-		Assert.Contains("so the document still holds", result.Message!);
+		Assert.Contains(change.EndsWith("writes over", StringComparison.Ordinal) ? "which wrote over" : "so the document still holds", result.Message!);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_ThatIsRefused_NamesTheStepItsAuthorAndItsHistory()
+	{
+		UndoTestHost host = new();
+		using UndoGroup group = host.Tracker.BeginGroup("Batch", "ada");
+
+		host.Tree.DisplayName = "Files";
+		_ = host.Write("ada", "r1/a", "1");
+		host.Tree.Record(new RecordingUndoEntry("Rename") { Places = UndoPlaces.Of("r1/a") });
+		_ = host.InOwnFlow(() => host.Write("grace", "r1/a", "Type", history: host.Tree));
+
+		Assert.Contains("Undo 'Type' by 'grace' in 'Files' first; it came after 'Batch'.", (await group.RevertAsync(TestContext.CancellationToken)).Message!);
 	}
 
 	/// <summary>Changes <c>r1/b</c> in the group of the flow, and then in another flow over it.</summary>
