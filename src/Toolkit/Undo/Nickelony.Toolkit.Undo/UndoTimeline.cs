@@ -225,7 +225,8 @@ internal sealed class UndoTimeline
 	/// does not.
 	/// </param>
 	/// <param name="changes">The changes that the caller completes.</param>
-	internal void Answer(UndoMergeQuestion question, UndoEntryFacts? merged, UndoChangeSet changes)
+	/// <returns>The change that stands for the record now, which can have left with its step.</returns>
+	internal UndoChange Answer(UndoMergeQuestion question, UndoEntryFacts? merged, UndoChangeSet changes)
 	{
 		(UndoNode step, UndoChange newer, UndoPlaces places, UndoOpenChange open) = question;
 		UndoLoss? loss = open.Pin?.IfDone;
@@ -250,6 +251,7 @@ internal sealed class UndoTimeline
 			_ledger.Enter(new UndoNode(newer), changes);
 
 		_ledger.EndUse(step, changes);
+		return merged is null ? newer : question.Older;
 	}
 
 	/// <summary>
