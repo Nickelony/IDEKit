@@ -171,7 +171,9 @@ A group, a capture and a run take time, and other authors work during it. Each o
 ## 5. What the rules mean for the rest of the package
 
 - **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many. The steps
-  of others stay unless the dropped step lies over them.
+  of others stay unless the dropped step lies over them. A joined step can put all of its authors above the limit at
+  once. The newest of their oldest steps then leaves first, because it can be the joined one, and the others are back at
+  the limit without it.
 - **A limit never takes a newest step,** which is the one that an undo takes next or the one that changed last. They are
   two steps where a group began before a step and ended after it: the group changed last, and it waits for the step over
   it. The oldest step stays while it is one of the newest or would take one of them along by rule 4. The change of a
