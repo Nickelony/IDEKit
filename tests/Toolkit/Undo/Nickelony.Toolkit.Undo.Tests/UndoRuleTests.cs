@@ -41,6 +41,24 @@ public sealed class UndoRuleTests
 		Assert.AreEqual("2 2 -", _host.Values);
 	}
 
+	// The group went on elsewhere, so its last change is newer than the step that lies over its first one.
+	[TestMethod]
+	public async Task AnUndoOfAGroup_IsRefusedByAStepThatCameBetweenItsChanges()
+	{
+		UndoGroup group = _host.Open("batch", "linus");
+
+		_ = _host.Write("linus", "r1/a", "1", group);
+		_ = _host.Write("ada", "r1/a", "2");
+		_ = _host.Write("linus", "r2/a", "3", group);
+		group.Dispose();
+
+		UndoResult refused = await Level.ForAuthor("linus").UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.AreEqual("2", refused.BlockingStep?.Description);
+		Assert.AreEqual("2 - 3", _host.Values);
+	}
+
 	[TestMethod]
 	public async Task TheUndoOfAll_TakesTheStepWithTheLastChangeAndNotTheOneThatClosedLast()
 	{

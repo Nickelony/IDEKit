@@ -141,14 +141,11 @@ internal sealed class UndoActivity
 	/// </remarks>
 	internal void EndUsesUnder(UndoNode node, UndoLoss loss)
 	{
-		IEnumerable<UndoPin?> pins =
-		[
-			.. _pinned.Where(node.LiesOver).Select(under => under.Pin),
-			.. _open.Where(open => open.Changes.Exists(node.LiesOver)).Select(open => open.Pin),
-		];
+		foreach (UndoNode under in _pinned.Where(node.LiesOver))
+			under.Pin?.Lose(loss.ForOthers());
 
-		foreach (UndoPin? pin in pins)
-			pin?.Lose(loss.ForOthers());
+		foreach (UndoOpenChange open in _open.Where(open => open.Pin is not null && open.Changes.Exists(node.LiesOver)))
+			open.Pin?.Lose(loss.ForOthers());
 	}
 
 	/// <summary>Takes changes out of the open groups, because they stay in the document for good.</summary>
