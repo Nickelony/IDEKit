@@ -24,6 +24,7 @@ namespace Nickelony.Toolkit.Undo.Tests;
 internal sealed class SessionTestHost
 {
 	private const int HistoryCount = 2;
+	private const int MaxRounds = 200;
 
 	private readonly object _sync = new();
 	private readonly ExecutionContext _flow = ExecutionContext.Capture() ?? throw new InvalidOperationException("The flow of the test is suppressed.");
@@ -34,7 +35,7 @@ internal sealed class SessionTestHost
 	private readonly List<ScriptedUndoEntry> _entries = [];
 	private readonly Dictionary<string, (UndoGroup Group, ExecutionContext Flow)> _groups = [];
 	private readonly Dictionary<string, HeldPlaces> _held = [];
-	private readonly Dictionary<string, (UndoCaptureHandle<long[]> Handle, ScriptedCall Call, List<FakeWrite> Log, Dictionary<FakeCell, long> Before)> _captures = [];
+	private readonly Dictionary<string, OpenCaptureState> _captures = [];
 
 	// What the file holds of each history, or null while nobody can say.
 	private readonly Dictionary<FakeCell, long>?[] _saved;
@@ -51,8 +52,8 @@ internal sealed class SessionTestHost
 	private readonly List<Task> _pending = [];
 	private readonly List<UndoChange[]> _reverted = [];
 
-	// The capture that reads its state, and what the last one read.
-	private string? _reading;
+	// The captures that read their state, each inside the one before it, and what the last one read.
+	private readonly HashSet<string> _reading = [];
 	private Dictionary<FakeCell, long> _lastRead = [];
 
 	// The calls that other flows make while the call goes on.
@@ -376,7 +377,7 @@ internal sealed class SessionTestHost
 
 				return await reverted.Group.RevertAsync().ConfigureAwait(false);
 
-			case ScriptedCallKind.BeginCapture when call.Slot is { } slot && !_captures.ContainsKey(slot) && _reading != slot:
+			case ScriptedCallKind.BeginCapture when call.Slot is { } slot && !_captures.ContainsKey(slot) && !_reading.Contains(slot):
 				BeginCapture(call, history, slot);
 				return null;
 
@@ -389,7 +390,7 @@ internal sealed class SessionTestHost
 
 			case ScriptedCallKind.DropCapture when call.Slot is { } slot && _captures.Remove(slot, out var dropped):
 				LetGo(slot);
-				GiveUp(call, dropped.Handle, dropped.Log, dropped.Before);
+				GiveUp(call, dropped);
 
 				return null;
 
@@ -633,12 +634,14 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>Notes the places that a group or a capture took, and checks that nothing else holds one of them.</summary>
-	private void Hold(string slot, ScriptedCall call, string? author, bool asks, HeldPlaces[]? heldBefore = null)
+	private void Hold(string slot, ScriptedCall call, string? author, bool asks, Dictionary<string, HeldPlaces>? heldBefore = null)
 	{
-		HeldPlaces? outer = call.Group is { } group ? _held.GetValueOrDefault(group) : null;
+		heldBefore ??= _held;
+
+		HeldPlaces? outer = call.Group is { } group ? heldBefore.GetValueOrDefault(group) : null;
 		HeldPlaces held = new(call.History, asks || call.Kind == ScriptedCallKind.BeginCapture ? call.Places : null, author, outer);
 
-		if (asks && (heldBefore ?? [.. _held.Values]).Any(other => other.Overlaps(held) && !held.IsInside(other)))
+		if (asks && heldBefore.Values.Any(other => other.Overlaps(held) && !held.IsInside(other)))
 			Report("a place was given away while something else held it");
 
 		_held[slot] = held;
@@ -650,6 +653,7 @@ internal sealed class SessionTestHost
 	{
 		FakeCell[] cells = FakeCellDocument.CellsOf(call.History, call.Places);
 		List<FakeWrite> log = [];
+		bool isRecorded = false;
 
 		UndoCaptureRequest<long[]> request = new()
 		{
@@ -659,6 +663,13 @@ internal sealed class SessionTestHost
 			Group = FindGroup(call.Group),
 			Comparer = EqualityComparer<long[]>.Create((left, right) => left.AsSpan().SequenceEqual(right)),
 			CaptureState = () => ReadSlowly(cells),
+
+			// The history asks for the size of a change that it takes in, and only of such a one.
+			EstimateBytes = _ =>
+			{
+				isRecorded = true;
+				return 0;
+			},
 
 			ApplyState = state =>
 			{
@@ -678,11 +689,11 @@ internal sealed class SessionTestHost
 			},
 		};
 
-		// What others take while the capture reads comes after it.
-		HeldPlaces[] heldBefore = [.. _held.Values];
+		// What others take or let go while the capture reads comes after it.
+		Dictionary<string, HeldPlaces> heldBefore = new(_held);
 		UndoCaptureHandle<long[]>? handle;
 
-		_reading = slot;
+		_ = _reading.Add(slot);
 
 		if (call.IsAlternative)
 		{
@@ -694,7 +705,7 @@ internal sealed class SessionTestHost
 		else
 			handle = history.BeginCapture(request);
 
-		_reading = null;
+		_ = _reading.Remove(slot);
 
 		if (handle is null)
 			return;
@@ -704,7 +715,7 @@ internal sealed class SessionTestHost
 
 		// A capture belongs to the group that it commits into, whoever makes it.
 		Hold(slot, call, request.Group is { } group ? group.Author : call.Author, asks: call.IsAlternative, heldBefore);
-		_captures[slot] = (handle, call, log, before);
+		_captures[slot] = new OpenCaptureState(handle, call, cells, log, before, () => isRecorded);
 
 		// A drag changes the document all the time and not only when it ends.
 		if (call.StepIndex % 2 == 0)
@@ -736,27 +747,31 @@ internal sealed class SessionTestHost
 	/// Ends a capture as a host does that puts the old state back without a look at what others changed meanwhile, or
 	/// as one that an exception ended in the middle. A host that changed nothing says so.
 	/// </summary>
-	private void GiveUp(ScriptedCall call, UndoCaptureHandle<long[]> handle, List<FakeWrite> log, Dictionary<FakeCell, long> before)
+	private void GiveUp(ScriptedCall call, OpenCaptureState capture)
 	{
-		if (log.Count == 0 && !call.IsAlternative)
+		if (capture.Log.Count == 0 && !call.IsAlternative)
 		{
-			handle.EndUnchanged();
+			capture.Handle.EndUnchanged();
 			return;
 		}
 
 		if (!call.IsAlternative)
 		{
-			Document.Restore(before);
+			Document.Restore(capture.Before);
 
-			log.ForEach(write => write.IsDone = false);
-			log.Clear();
+			capture.Log.ForEach(write => write.IsDone = false);
+			capture.Log.Clear();
 
 			// What others changed meanwhile is gone there, so the state that the host put back is a change as well.
-			if (Document.FindDifferences(before.Keys) is { Length: > 0 } cells)
-				log.Add(Document.Accept(cells));
+			if (Document.FindDifferences(capture.Before.Keys) is { Length: > 0 } cells)
+				capture.Log.Add(Document.Accept(cells));
 		}
 
-		handle.Dispose();
+		capture.Handle.Dispose();
+
+		// A capture that is open around this one covers what this one leaves without a step.
+		if (!capture.IsRecorded && _captures.Values.FirstOrDefault(around => capture.Log.TrueForAll(around.Covers)) is { } outer)
+			outer.Log.AddRange(capture.Log);
 	}
 
 	private void Check()
@@ -938,8 +953,12 @@ internal sealed class SessionTestHost
 
 	private async Task ExhaustAsync(bool redo)
 	{
-		while (_broken is null)
+		for (int round = 0; _broken is null; round++)
 		{
+			// Each round runs or drops a step of a history, so a session never needs as many rounds as this.
+			if (round == MaxRounds)
+				Report(redo ? "the redo of everything goes round in a circle" : "the undo of everything goes round in a circle");
+
 			UndoHistory[] waiting = [.. _histories.Where(history => redo ? history.CanRedo : history.CanUndo)];
 
 			if (waiting.Length == 0)
@@ -1014,6 +1033,27 @@ internal sealed class SessionTestHost
 	{
 		FakeCell[] cells = FakeCellDocument.CellsOf(call.History, call.Places);
 		return call.Kind == ScriptedCallKind.RecordSpanning ? [.. cells, .. FakeCellDocument.CellsOf(1 - call.History, call.Places)] : cells;
+	}
+
+	/// <summary>A capture of the session that did not end yet.</summary>
+	/// <param name="Handle">What ends it.</param>
+	/// <param name="Call">The call that began it.</param>
+	/// <param name="Cells">The cells whose state it holds.</param>
+	/// <param name="Log">What it wrote until now.</param>
+	/// <param name="Before">The state that it read at its begin.</param>
+	/// <param name="AskWhetherRecorded">Tells whether the history took the change in at the end.</param>
+	private sealed record OpenCaptureState(
+		UndoCaptureHandle<long[]> Handle,
+		ScriptedCall Call,
+		FakeCell[] Cells,
+		List<FakeWrite> Log,
+		Dictionary<FakeCell, long> Before,
+		Func<bool> AskWhetherRecorded
+	)
+	{
+		public bool IsRecorded => AskWhetherRecorded();
+
+		public bool Covers(FakeWrite write) => write.Cells.All(Cells.Contains);
 	}
 
 	/// <summary>The places that a group or a capture asked for.</summary>
