@@ -198,6 +198,8 @@ that command.
   front of the undo put into the copy blocks the undo too, and the entry stays.
 - **The undo of a trashed delete can be blocked.** It waits while the name or the folder above it is taken or gone, and
   it is obsolete, so the history drops the entry, once the trash lost the item.
+- **An operation that is still running decides nothing for good.** An item can be gone because the operation in front of
+  the undo moved it, and the undo of that operation brings it back. The undo is then refused and the entry stays.
 
 An undo or a redo of an operation ends in one of three ways that the [undo guide](UndoGuide.md#barriers-and-failures)
 describes: a run that was canceled before its first step is `Canceled`, one whose first step was refused or failed is
