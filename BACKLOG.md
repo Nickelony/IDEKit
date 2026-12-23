@@ -2196,6 +2196,25 @@ Linux or macOS and needs the output of the run at once.
 Done when a grandchild started by a run with the option set ends with that run on Linux and macOS, covered by a test
 on each.
 
+### UNDO-16 - Follow a long chain of steps in one walk
+**Value 20 · M · perf · trigger-gated · Nickelony.Toolkit.Undo**
+
+Trigger: a host that sets a `MaxDepth` far above the default, or a profile that shows a wait at the lock of the tracker.
+
+In a chain each step overlaps only the one after it, as edits do that each touch two neighboring places.
+`UndoTimeline.FindBlockingStep` and `UndoLedger.Leave` look through the whole list again for each step of the chain, so
+their time grows with the square of its length. A question to the oldest step takes 0.3 ms at 100 steps, about 25 ms at
+1,000 and 3 to 5 seconds at 10,000, and a barrier at the newest place takes as long. A history panel that asks every
+step multiplies that by the depth. Steps that are all apart, or that all change everything, need no such search.
+
+One walk from the newest to the oldest step, with the places of what left so far, answers most lists. It misses a long
+group: the group stands where its last change is, and an earlier change of it can lie under a step that stands below it.
+So the walk has to go by the changes and not by the steps, and to follow a step over several histories into each of
+them.
+
+Done when both calls stay below 50 ms at 10,000 steps in a chain, the random sessions of the undo tests pass with long
+groups and spanning steps, and the text of `MaxDepth` no longer names the chain.
+
 ### CLIENT-50 - One coalescing stage for published diagnostics
 **Value 15 · M · refactor · trigger-gated · Nickelony.Lsp.Client**
 
