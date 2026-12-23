@@ -46,6 +46,19 @@ public sealed class UndoDuringRunTests
 		Assert.AreEqual("checked", UndoTestHost.Show(Level.RedoSteps));
 	}
 
+	// The record comes before the undo begins in time, so the redo that the undo makes is newer than the record.
+	[TestMethod]
+	public async Task ARecordOfTheAuthorWhileTheEntriesAreChecked_KeepsTheRedoOfTheRun()
+	{
+		(GatedUndoCheck gate, _, ValueTask<UndoResult> run) = await StartCheckAsync("r1/a");
+
+		_ = _host.Write("ada", "r2/a", "typed");
+		gate.Release();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await run).Outcome);
+		Assert.AreEqual("checked", UndoTestHost.Show(Level.RedoSteps));
+	}
+
 	// The dispatcher takes the call later than the check ended, so only a question on its thread sees everything.
 	[TestMethod]
 	public async Task ARecordThatComesBeforeTheDispatcherRunsTheEntry_RefusesTheRun()
@@ -172,6 +185,26 @@ public sealed class UndoDuringRunTests
 		Assert.AreEqual("typed - -", _host.Values);
 	}
 
+	// The step was asked before the change over it came, and that change stays for good, so nothing under the step can run.
+	[TestMethod]
+	public async Task AStepUnderAChangeThatAHistoryForgotDuringTheCheck_TakesTheStepsUnderItAlong()
+	{
+		GatedUndoCheck gate = new();
+		_host.Tracker.RecordSpanning(new RecordingUndoEntry("under") { Places = UndoPlaces.Of("r1/a") }, [Level, Tree]);
+		_host.Tracker.RecordSpanning(new RecordingUndoEntry("checked") { Places = UndoPlaces.Of("r1/a"), UndoCheck = gate.CheckAsync }, [Level, Tree]);
+
+		ValueTask<UndoResult> run = Level.UndoAsync(TestContext.CancellationToken);
+		await gate.Started;
+
+		_ = _host.Write("grace", "r1/a", "typed");
+		Level.ClearOwnEntries();
+		gate.Release();
+
+		Assert.AreEqual(UndoOutcome.Refused, (await run).Outcome);
+		Assert.IsEmpty(Level.UndoSteps);
+		Assert.IsEmpty(Tree.UndoSteps);
+	}
+
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
@@ -282,6 +315,46 @@ public sealed class UndoDuringRunTests
 		Assert.AreEqual("- - beside", _host.Values);
 		Assert.AreEqual("beside", UndoTestHost.Show(Level.UndoSteps), "The entry wrote over what was typed, so no undo can bring back the state before it.");
 		Assert.IsEmpty(Level.RedoSteps);
+	}
+
+	[TestMethod]
+	public async Task AChangeOfAnOpenGroupBetweenTwoEntriesOfAStep_LeavesTheGroup()
+	{
+		GatedUndoEntry second = new("second") { Places = UndoPlaces.Of("r1/b") };
+		UndoGroup group = _host.Open("batch", "linus");
+
+		using (_host.Tracker.BeginGroup("two", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "first");
+			Level.Record(second);
+		}
+
+		ValueTask<UndoResult> run = Level.UndoAsync(TestContext.CancellationToken);
+		await second.UndoStarted;
+
+		_ = _host.Write("linus", "r1/a", "typed", group);
+		_ = _host.Write("linus", "r2/a", "beside", group);
+
+		second.ReleaseUndo();
+		_ = await run;
+		group.Dispose();
+
+		Assert.AreEqual("- - beside", _host.Values);
+		Assert.AreEqual("r2/a", Level.NextUndo?.Places.ToString(), "The entry wrote over the other change, so the step holds it no more.");
+	}
+
+	// The step is undone when the run ends, and what is undone has nothing left to discard.
+	[TestMethod]
+	public async Task ADiscardOfAStepWhoseUndoRuns_LeavesItsRedo()
+	{
+		(GatedUndoEntry running, ValueTask<UndoResult> run) = await StartUndoAsync("r1/a");
+
+		Level.Discard(Level.UndoSteps[0], "a reload");
+		running.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await run).Outcome);
+		Assert.AreEqual("running", UndoTestHost.Show(Level.RedoSteps));
+		Assert.IsNull(Level.BarrierDescription);
 	}
 
 	[TestMethod]
@@ -425,6 +498,25 @@ public sealed class UndoDuringRunTests
 		Assert.AreEqual(1, old.DisposeCount);
 		Assert.IsEmpty(small.RedoSteps);
 		Assert.AreEqual("next", UndoTestHost.Show(small.UndoSteps));
+	}
+
+	// ---- Which step a run takes that had to wait.
+
+	[TestMethod]
+	public async Task AnUndoThatWaitedForAnotherHistory_TakesTheStepThatIsTheNewestByThen()
+	{
+		_host.Tracker.RecordSpanning(new RecordingUndoEntry("spanning") { Places = UndoPlaces.Of("r1") }, [Level, Tree]);
+		(GatedUndoEntry running, ValueTask<UndoResult> first) = await StartUndoAsync("r2/a", Tree);
+
+		ValueTask<UndoResult> waiting = Level.UndoAsync(TestContext.CancellationToken);
+		_ = _host.Write("grace", "r1/a", "typed");
+
+		running.ReleaseUndo();
+		_ = await first;
+		UndoResult result = await waiting;
+
+		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
+		Assert.AreEqual("typed", result.Description);
 	}
 
 	// ---- Saves.

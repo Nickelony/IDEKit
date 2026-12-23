@@ -55,7 +55,10 @@ internal static class ScriptedSessionGenerator
 		return new ScriptedSession(
 			new UndoHistoryOptions { MaxDepth = Pick(random, 2, 3, 50, 50), MaxEstimatedBytes = Pick<long?>(random, null, null, 4) },
 			[.. Enumerable.Range(0, random.Next(4, 26)).Select(_ => CreateCallWithOthers(random, kinds))]
-		);
+		)
+		{
+			IsOtherOff = random.Next(8) == 0,
+		};
 	}
 
 	/// <summary>
@@ -238,10 +241,13 @@ internal sealed record ScriptedSession(UndoHistoryOptions Options, IReadOnlyList
 	/// <summary>Whether one author who names no places makes the calls, so two plain lists show the same.</summary>
 	public bool IsByOneAuthor { get; init; }
 
+	/// <summary>Whether the second history keeps no steps.</summary>
+	public bool IsOtherOff { get; init; }
+
 	/// <summary>Plays the session, and returns the property that broke, or <see langword="null"/> when all held.</summary>
 	public async Task<string?> PlayAsync()
 	{
-		SessionTestHost world = new(Options);
+		SessionTestHost world = new(Options, otherOptions: IsOtherOff ? Options with { MaxDepth = 0 } : null);
 		FakeTwoListHistories model = new(Options.MaxDepth);
 		string? difference = null;
 
@@ -266,6 +272,6 @@ internal sealed record ScriptedSession(UndoHistoryOptions Options, IReadOnlyList
 	}
 
 	public override string ToString() =>
-		$"depth {Options.MaxDepth}, budget {Options.MaxEstimatedBytes?.ToString(CultureInfo.InvariantCulture) ?? "none"}\n"
+		$"depth {Options.MaxDepth}, budget {Options.MaxEstimatedBytes?.ToString(CultureInfo.InvariantCulture) ?? "none"}{(IsOtherOff ? ", y keeps no steps" : string.Empty)}\n"
 		+ string.Join('\n', Calls.Select((call, index) => $"{index + 1, 3}. {call}"));
 }

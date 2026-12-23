@@ -49,7 +49,7 @@ internal sealed class UndoActivity
 			return holder.StepIn(list);
 
 		if (_runs.Find(run => run.Part.IsOn(list) && run.Part.StepIn(list).Places.Overlaps(places)) is { } run)
-			return (run.Step ?? run.Part).StepIn(list);
+			return (run.Step ?? run.Part).ShownNear(list);
 
 		Hold(open, list, places);
 		return null;
@@ -90,10 +90,11 @@ internal sealed class UndoActivity
 		_runs.Exists(run => run.HasTurned && run.Part.IsOn(list)) || _open.Exists(open => open.IsCapture && open.Taken.Exists(taken => taken.List == list));
 
 	/// <summary>
-	/// The steps whose undo runs, which the rules see as undone although the list holds them as done until the run ended.
+	/// The steps whose entries are being undone, which the rules see as undone although the list holds them as done until the
+	/// run ended.
 	/// </summary>
 	internal IEnumerable<UndoNode> UndoneNow(UndoStepList list) =>
-		_runs.Where(run => !run.IsRedo && run.Part.IsOn(list)).Select(run => run.Step).OfType<UndoNode>();
+		_runs.Where(run => run.HasTurned && !run.IsRedo && run.Part.IsOn(list)).Select(run => run.Step).OfType<UndoNode>();
 
 	/// <summary>Finds the run whose entry changes a place of a capture at this moment.</summary>
 	internal UndoPlayback? FindTurn(UndoOpenChange capture) =>

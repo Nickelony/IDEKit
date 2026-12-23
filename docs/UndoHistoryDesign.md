@@ -348,7 +348,7 @@ which two authors who undo beside each other do not have.
 - **A save in the middle of a change loses the point.** While an entry of a run works, or a capture is open, the file
   can hold a half of the change, and nothing tells the history which half. [Section 6 of the design for several
   authors](UndoAuthorsDesign.md#6-how-the-engine-keeps-the-order) has the rule.
-- **A history that keeps no steps** is dirty after a record, although no step can say so.
+- **A history that keeps no steps** is dirty after a record of its own, although no step can say so.
 - **A document history follows the store.** `IsDirty` of the document store compares content and stays the authority for
   a document, because typed text that equals the saved text is clean whichever steps led there. The document history
   marks nothing in the flow of an undo, because the set of the done steps answers there already. The saved point serves
@@ -428,8 +428,11 @@ never throws for it.
 
 Each history keeps at most `MaxDepth` steps of each author and drops the oldest first. A group counts as one. The
 default is 100, and a negative value throws. Zero keeps nothing: every record is disposed at once and `CanUndo` stays
-`false`, which is how a host turns off the history of one context. A history with `MaxDepth` zero takes no
-part in a spanning step.
+`false`, which is how a host turns off the history of one context.
+
+A spanning step over a history with `MaxDepth` zero is a step of the others. The history without depth shows none and
+raises no `StepChanged`. It still knows the order of these steps, because their undo changes its document: its saved
+point follows them, and a record or a barrier there ends the ones that it lies over.
 
 The unit is the step and not the byte, because the step is what the user counts. An entry that holds a large
 state estimates its bytes, and a history with `MaxEstimatedBytes` also drops the oldest steps beyond that

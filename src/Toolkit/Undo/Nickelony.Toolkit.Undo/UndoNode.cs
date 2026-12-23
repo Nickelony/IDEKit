@@ -82,6 +82,9 @@ internal sealed class UndoNode
 	/// <summary>The step as one of its histories shows it.</summary>
 	internal UndoStep StepIn(UndoStepList list) => _steps[list];
 
+	/// <summary>The step as a history shows it, or as another one of its histories does when this one shows none.</summary>
+	internal UndoStep ShownNear(UndoStepList list) => StepIn(list.KeepsSteps ? list : Lists.FirstOrDefault(other => other.KeepsSteps) ?? list);
+
 	/// <summary>Whether one author made the step alone or with others; every step answers an open question.</summary>
 	internal bool IsBy(UndoAuthorKey? author) => author is not { } one || Authors.Contains(one.Name);
 

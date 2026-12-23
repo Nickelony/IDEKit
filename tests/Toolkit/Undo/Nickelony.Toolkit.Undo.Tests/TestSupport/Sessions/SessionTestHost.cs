@@ -26,7 +26,6 @@ internal sealed class SessionTestHost
 
 	private readonly UndoTracker _tracker;
 	private readonly UndoHistory[] _histories;
-	private readonly UndoHistoryOptions _options;
 
 	private readonly List<ScriptedUndoEntry> _entries = [];
 	private readonly Dictionary<string, (UndoGroup Group, ExecutionContext Flow)> _groups = [];
@@ -50,11 +49,10 @@ internal sealed class SessionTestHost
 	private bool _hasQueuedRuns;
 	private string? _broken;
 
-	public SessionTestHost(UndoHistoryOptions options)
+	public SessionTestHost(UndoHistoryOptions options, UndoHistoryOptions? otherOptions = null)
 	{
-		_options = options;
 		_tracker = new UndoTracker(reportFault: exception => Report($"a fault was contained: {exception.Message}"));
-		_histories = [_tracker.CreateHistory("x", options), _tracker.CreateHistory("y", options)];
+		_histories = [_tracker.CreateHistory("x", options), _tracker.CreateHistory("y", otherOptions ?? options)];
 		_saved = [ReadHistory(0), ReadHistory(1)];
 
 		foreach (UndoHistory history in _histories)
@@ -548,15 +546,21 @@ internal sealed class SessionTestHost
 
 	private void CheckLimits(UndoHistory history)
 	{
-		if (history.UndoSteps.SelectMany(step => step.Authors).GroupBy(author => author ?? string.Empty).Any(steps => steps.Count() > _options.MaxDepth))
+		UndoHistoryOptions options = history.List.Options;
+
+		if (history.UndoSteps.SelectMany(step => step.Authors).GroupBy(author => author ?? string.Empty).Any(steps => steps.Count() > options.MaxDepth))
 			Report("an author has more steps than the depth allows");
+
+		// A history without depth shows none of the steps that it shares with the other one, whose limits count them.
+		if (options.MaxDepth == 0)
+			return;
 
 		long bytes = history.UndoSteps.Concat(history.RedoSteps).Sum(step => step.Node?.Changes.Sum(change => change.Entry.EstimatedBytes) ?? 0);
 
 		if (bytes != history.List.Bytes)
 			Report("the history counts other bytes than its steps hold");
 
-		if (bytes > _options.MaxEstimatedBytes && history.UndoSteps.Count + history.RedoSteps.Count > 1)
+		if (bytes > options.MaxEstimatedBytes && history.UndoSteps.Count + history.RedoSteps.Count > 1)
 			Report("the history holds more bytes than its budget allows");
 	}
 

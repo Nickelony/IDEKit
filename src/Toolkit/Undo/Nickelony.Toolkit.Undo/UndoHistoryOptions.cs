@@ -26,8 +26,8 @@ public sealed record UndoHistoryOptions
 	/// </para>
 	/// <para>
 	/// Zero keeps nothing: every record is disposed at once and <see cref="UndoHistory.CanUndo"/> stays
-	/// <see langword="false"/>, which turns the history of one context off. A history with zero takes no part in a spanning
-	/// entry.
+	/// <see langword="false"/>, which turns the history of one context off. An entry over this and other histories is a step
+	/// of the others. It leaves them when a record here changes its places, because nothing takes that change back.
 	/// </para>
 	/// </remarks>
 	public int MaxDepth

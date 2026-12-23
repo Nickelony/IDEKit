@@ -30,8 +30,11 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 
 	internal bool IsRemoved { get; set; }
 
-	/// <summary>Whether the history takes steps; one that was removed or keeps none disposes what it receives.</summary>
-	internal bool TakesSteps => !IsRemoved && Options.MaxDepth > 0;
+	/// <summary>
+	/// Whether the history keeps steps. One without depth keeps none of its own and shows none, and it still orders the
+	/// steps that it shares with a history that keeps them, because a later change here lies over them as well.
+	/// </summary>
+	internal bool KeepsSteps => Options.MaxDepth > 0;
 
 	/// <summary>The done steps, sorted by their last change.</summary>
 	internal IReadOnlyList<UndoNode> Done => _done;
@@ -102,12 +105,20 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <param name="author">
 	/// The author whose steps the call chooses from, or <see langword="null"/> for the steps of all.
 	/// </param>
-	internal UndoNode? Choose(bool redo, UndoAuthorKey? author) =>
-		redo ? _undone.FindLast(node => node.IsBy(author)) : ChooseDone(_done, author);
+	internal UndoNode? Choose(bool redo, UndoAuthorKey? author)
+	{
+		if (!KeepsSteps)
+			return null;
+
+		return redo ? _undone.FindLast(node => node.IsBy(author)) : ChooseDone(_done, author);
+	}
 
 	/// <summary>Lists the steps in the order in which repeated undo calls, or redo calls, take them.</summary>
 	internal IEnumerable<UndoNode> List(bool redo, UndoAuthorKey? author)
 	{
+		if (!KeepsSteps)
+			return [];
+
 		if (redo)
 			return _undone.AsEnumerable().Reverse().Where(node => node.IsBy(author));
 
@@ -130,6 +141,10 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <returns>The step that leaves next, or <see langword="null"/> while the list keeps to its options.</returns>
 	internal UndoNode? FindStepBeyondLimits()
 	{
+		// The steps here are those of another history, whose limits count them.
+		if (!KeepsSteps)
+			return null;
+
 		foreach (UndoAuthorKey author in Authors)
 		{
 			if (DepthOf(author) > Options.MaxDepth)

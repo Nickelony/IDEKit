@@ -243,8 +243,8 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
 - **An author is optional in every call that takes one,** and `null` is the author that has no name. A blank name is a
   mistake of the caller, so a call throws for it. A record is never refused, so there it counts as none.
 - **A message names a history by `UndoHistory.DisplayName`,** which the host sets, and only when it is another one than
-  the history of the call. The key is often an object that says nothing to a person. The document history uses the name of
-  the file.
+  the history of the call. The key is often an object that says nothing to a person. The document history uses the name
+  of the file.
 - **`CanUndo` says that a step exists.** Whether something lies in its way can change from one moment to the next,
   so `UndoStep.FindBlockingStep` answers it, and a menu can stay enabled and explain the refusal.
 - **`StepChanged`** reports each step that was recorded, extended, undone, redone, joined or dropped, who asked for it
@@ -276,9 +276,9 @@ left. The history must answer as the model does.
 The normal run takes some thousand sessions from fixed seeds. `NICKELONY_UNDO_SESSIONS` sets another number, and a
 session that fails is shortened to the calls that matter before the test prints it.
 
-Four more tests play every session of a few calls: two authors at nested places, changes in progress, two histories, and
-calls that other flows make at each moment of a run. The normal run takes all sessions of four calls, and
-`NICKELONY_UNDO_SESSION_LENGTH` sets another length.
+Five more tests play every session of a few calls: two authors at nested places, changes in progress, two histories, a
+history beside one that keeps no steps, and calls that other flows make at each moment of a run. The normal run takes
+all sessions of four calls, and `NICKELONY_UNDO_SESSION_LENGTH` sets another length.
 
 The sessions play in one thread. A stress test runs several threads on several histories, with nested runs, spanning
 steps, saves, barriers and clears. It checks that no call hangs, that every entry is disposed once, that the events and

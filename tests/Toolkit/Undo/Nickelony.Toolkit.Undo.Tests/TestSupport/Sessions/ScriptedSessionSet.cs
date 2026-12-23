@@ -73,6 +73,27 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 		]
 	);
 
+	/// <summary>Steps of a history and of another one that keeps none, which others change under them.</summary>
+	public static ScriptedSessionSet OneHistoryWithoutSteps { get; } = new(
+		[],
+		[
+			Record("ada", s_wall) with { History = 1 },
+			new(ScriptedCallKind.RecordSpanning) { Places = s_wall },
+			new(ScriptedCallKind.RecordSpanning) { Places = s_floor, Author = "grace" },
+			new(ScriptedCallKind.BeginGroup) { Slot = "G" },
+			Record("ada", s_wall) with { Slot = "G", History = 1 },
+			new(ScriptedCallKind.RecordSpanning) { Places = s_wall, Slot = "G" },
+			new(ScriptedCallKind.RevertGroup) { Slot = "G" },
+			s_undo,
+			s_redo,
+			s_save with { History = 1 },
+			new(ScriptedCallKind.Barrier) { Places = s_wall, History = 1 },
+		]
+	)
+	{
+		IsOtherOff = true,
+	};
+
 	/// <summary>What another flow does at each moment of the undo and the redo of a step with two changes.</summary>
 	public static ScriptedSessionSet DuringARun { get; } = new(
 		[
@@ -89,6 +110,9 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 		]
 	);
 
+	/// <summary>Whether the second history keeps no steps.</summary>
+	private bool IsOtherOff { get; init; }
+
 	public int CountOf(int length) => (int)Math.Pow(Calls.Count, length);
 
 	/// <summary>Makes one session of the set.</summary>
@@ -104,7 +128,7 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 			index /= Calls.Count;
 		}
 
-		return new ScriptedSession(s_options, calls);
+		return new ScriptedSession(s_options, calls) { IsOtherOff = IsOtherOff };
 	}
 
 	private static IEnumerable<ScriptedCall> DuringCalls() =>

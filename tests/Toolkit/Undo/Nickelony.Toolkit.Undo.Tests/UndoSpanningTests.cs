@@ -520,7 +520,31 @@ public sealed class UndoSpanningTests
 	}
 
 	[TestMethod]
-	public void RecordSpanning_LeavesOutAHistoryThatKeepsNothing()
+	public async Task RecordSpanning_OverAHistoryThatKeepsNoSteps_ShowsTheStepInTheOtherOneOnly()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		int eventCount = 0;
+
+		off.StepChanged += (_, _) => eventCount++;
+		tracker.RecordSpanning(new RecordingUndoEntry("One change"), [a, off]);
+
+		Assert.IsTrue(a.CanUndo);
+		Assert.IsFalse(off.CanUndo);
+		Assert.IsEmpty(off.UndoSteps);
+
+		Assert.AreEqual(UndoOutcome.NothingToApply, (await off.UndoAsync()).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await a.UndoAsync()).Outcome);
+
+		Assert.IsTrue(a.CanRedo);
+		Assert.IsFalse(off.CanRedo);
+		Assert.AreEqual(0, eventCount, "The history shows no step, so it tells of none.");
+	}
+
+	[TestMethod]
+	public async Task TheUndoOfAStep_ChangesTheSavedStateOfAHistoryThatKeepsNoSteps()
 	{
 		UndoTracker tracker = new();
 
@@ -528,9 +552,46 @@ public sealed class UndoSpanningTests
 		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
 
 		tracker.RecordSpanning(new RecordingUndoEntry("One change"), [a, off]);
+		off.MarkSaved();
 
-		Assert.IsTrue(a.CanUndo);
-		Assert.IsFalse(off.CanUndo);
+		Assert.AreEqual(UndoOutcome.Applied, (await a.UndoAsync()).Outcome);
+		Assert.IsTrue(off.IsDirty, "The undo changed both documents.");
+
+		Assert.AreEqual(UndoOutcome.Applied, (await a.RedoAsync()).Outcome);
+		Assert.IsFalse(off.IsDirty);
+	}
+
+	[TestMethod]
+	[DataRow("r1", false, DisplayName = "at the place of the step")]
+	[DataRow("r2", true, DisplayName = "at another place")]
+	public void ARecordInAHistoryThatKeepsNoSteps_EndsTheStepsThatItLiesOver(string place, bool isKept)
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+
+		tracker.RecordSpanning(new RecordingUndoEntry("One change") { Places = UndoPlaces.Of("r1") }, [a, off]);
+		off.Record(new RecordingUndoEntry("Typing") { Places = UndoPlaces.Of(place) });
+
+		Assert.AreEqual(isKept, a.CanUndo, "An undo of the step would write over a change that no list holds.");
+	}
+
+	[TestMethod]
+	public async Task AStepInTheWay_IsShownInAHistoryThatKeepsSteps()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		UndoHistory a = tracker.CreateHistory("a.lua");
+
+		tracker.RecordSpanning(new RecordingUndoEntry("first") { Author = "ada" }, [off, a]);
+		tracker.RecordSpanning(new RecordingUndoEntry("second") { Author = "grace" }, [off, a]);
+
+		UndoResult result = await a.ForAuthor("ada").UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreSame(a.UndoSteps[0], result.BlockingStep);
 	}
 
 	[TestMethod]
