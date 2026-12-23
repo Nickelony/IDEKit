@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Globalization;
 
 namespace Nickelony.Toolkit.AsyncCoordination.Callbacks;
@@ -56,14 +55,14 @@ public sealed class CallbackContext
 
 		CultureInfo culture = CultureInfo.CurrentCulture;
 		CultureInfo uiCulture = CultureInfo.CurrentUICulture;
-		ImmutableDictionary<object, object>? marks = ReentryMarks.Current;
+		ReentryMarkSet marks = ReentryMarkSet.OfFlow();
 
 		ExecutionContext.Run(
 			_context,
 
 			_ =>
 			{
-				ReentryMarks.Current = marks;
+				marks.PutOnFlow();
 				KeepCultures(culture, uiCulture);
 				callback();
 			},
@@ -84,10 +83,10 @@ public sealed class CallbackContext
 	{
 		ArgumentNullException.ThrowIfNull(callback);
 
-		TResult result = default!;
-		Run(() => { result = callback(); });
+		TResult[] result = [];
+		Run(() => { result = [callback()]; });
 
-		return result;
+		return result[0];
 	}
 
 	// The execution context carries the cultures too, and the ones of a language that the user chose later are those of the thread.

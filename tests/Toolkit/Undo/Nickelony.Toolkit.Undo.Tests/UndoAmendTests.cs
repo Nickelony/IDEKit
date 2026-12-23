@@ -351,6 +351,28 @@ public sealed class UndoAmendTests
 	}
 
 	[TestMethod]
+	public async Task TryAmendNewest_UnderAnUndoneStepThatLeftAlone_ExtendsTheEntry()
+	{
+		UndoTestHost host = new();
+		IUndoEntry older = host.Write("ada", "r1/a", "older");
+
+		host.Level.Record(
+			new RecordingUndoEntry("over")
+			{
+				Author = "grace",
+				Places = UndoPlaces.Of("r1/a"),
+				RedoReadiness = UndoReadiness.Obsolete("Its file is gone."),
+			}
+		);
+
+		_ = await host.Level.UndoAsync();
+		_ = await host.Level.RedoAsync();
+
+		Assert.IsFalse(host.Level.CanRedo);
+		Assert.IsTrue(host.Level.TryAmendNewest(older), "The document does not hold the step that left.");
+	}
+
+	[TestMethod]
 	public void TryAmendNewest_ForAnEntryThatIsNull_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => new UndoTracker().CreateHistory("document").TryAmendNewest(null!));
 

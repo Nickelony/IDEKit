@@ -67,7 +67,7 @@ signature, so the summary does not repeat them.
 | Event | "Raised when ..." or "Raised after ..." | "Raised after the lists or the saved point changed." (`UndoHistory.Changed`) |
 | Protected hook | "Invoked when ..." or "Invoked after ..." | |
 | Dependency or styled property field | "Identifies the <see cref="..."/> dependency property." | `SpacedGrid.RowSpacingProperty` |
-| `Dispose` | What it releases or cancels | "Ends a save that was not completed." (`UndoSave`) |
+| `Dispose` | What it releases or cancels | "Ends a save that was not completed." (`UndoSaveHandle`) |
 
 ```csharp
 // Before (src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderCapabilities.cs)

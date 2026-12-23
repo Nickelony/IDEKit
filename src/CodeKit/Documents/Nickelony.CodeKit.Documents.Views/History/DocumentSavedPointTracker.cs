@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// <param name="reportFault">
 /// Receives the exception of a view that could not be asked, or <see langword="null"/> to ignore it.
 /// </param>
-internal sealed class DocumentSavedPoints(IDocumentViewCoordinator coordinator, Action<Exception>? reportFault)
+internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordinator, Action<Exception>? reportFault)
 {
 	private readonly ConcurrentDictionary<UndoHistory, (DocumentKey Document, long SavedVersion)> _files = [];
 	private Task _askingWindows = Task.CompletedTask;
@@ -32,7 +32,7 @@ internal sealed class DocumentSavedPoints(IDocumentViewCoordinator coordinator, 
 	/// <param name="history">The history of the document.</param>
 	/// <param name="snapshot">The snapshot that the view shows.</param>
 	/// <param name="isRunning">Whether an undo or a redo opened it.</param>
-	public void FollowOpen(UndoHistory history, DocumentSnapshot snapshot, bool isRunning)
+	internal void FollowOpen(UndoHistory history, DocumentSnapshot snapshot, bool isRunning)
 	{
 		if (!_files.TryAdd(history, FileOf(snapshot)))
 			Follow(history, snapshot, isRunning);
@@ -49,7 +49,7 @@ internal sealed class DocumentSavedPoints(IDocumentViewCoordinator coordinator, 
 	/// <param name="isRunning">
 	/// Whether an undo or a redo made the change, so the step is halfway and the state of the history is no point.
 	/// </param>
-	public void Follow(UndoHistory history, DocumentSnapshot snapshot, bool isRunning)
+	internal void Follow(UndoHistory history, DocumentSnapshot snapshot, bool isRunning)
 	{
 		(DocumentKey Document, long SavedVersion) file = FileOf(snapshot);
 		bool isOtherFile = _files.TryGetValue(history, out (DocumentKey, long) known) && known != file;
@@ -63,7 +63,7 @@ internal sealed class DocumentSavedPoints(IDocumentViewCoordinator coordinator, 
 	}
 
 	/// <summary>Forgets a history that the tracker removed.</summary>
-	public void Forget(UndoHistory history) => _files.TryRemove(history, out _);
+	internal void Forget(UndoHistory history) => _files.TryRemove(history, out _);
 
 	private static (DocumentKey Document, long SavedVersion) FileOf(DocumentSnapshot snapshot) => (snapshot.DocumentKey, snapshot.SavedVersion);
 
@@ -101,7 +101,7 @@ internal sealed class DocumentSavedPoints(IDocumentViewCoordinator coordinator, 
 
 		try
 		{
-			if (!history.TryBeginSave("Save", out UndoSave? save, out _))
+			if (!history.TryBeginSave("Save", out UndoSaveHandle? save, out _))
 			{
 				history.MarkUnsaved();
 				return;
@@ -135,7 +135,7 @@ internal sealed class DocumentSavedPoints(IDocumentViewCoordinator coordinator, 
 
 		try
 		{
-			return await ((IDocumentDispatcherView)view).Dispatcher.InvokeAsync(() => HasPendingEdits(view)).ConfigureAwait(true);
+			return await ((IDocumentDispatcherView)view).Dispatcher.InvokeAsync(() => HasPendingEdits(view)).ConfigureAwait(false);
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{

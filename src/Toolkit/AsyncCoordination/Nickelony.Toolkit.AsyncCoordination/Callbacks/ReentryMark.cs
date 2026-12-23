@@ -1,5 +1,3 @@
-using System.Collections.Immutable;
-
 namespace Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
 /// <summary>
@@ -25,21 +23,7 @@ public sealed class ReentryMark<TOperation>
 	/// </summary>
 	public TOperation? Value
 	{
-		get => (TOperation?)ReentryMarks.Current?.GetValueOrDefault(this);
-		set => ReentryMarks.Current = value is null ? ReentryMarks.Current?.Remove(this) : (ReentryMarks.Current ?? ReentryMarks.None).SetItem(this, value);
-	}
-}
-
-/// <summary>The marks of every owner on the calling flow, which move into a callback together.</summary>
-internal static class ReentryMarks
-{
-	internal static readonly ImmutableDictionary<object, object> None = ImmutableDictionary.Create<object, object>(ReferenceEqualityComparer.Instance);
-
-	private static readonly AsyncLocal<ImmutableDictionary<object, object>?> s_current = new();
-
-	internal static ImmutableDictionary<object, object>? Current
-	{
-		get => s_current.Value;
-		set => s_current.Value = value;
+		get => (TOperation?)ReentryMarkSet.OfFlow().Find(this);
+		set => ReentryMarkSet.OfFlow().With(this, value).PutOnFlow();
 	}
 }

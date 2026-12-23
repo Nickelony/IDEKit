@@ -1,5 +1,3 @@
-using Nickelony.Toolkit.AsyncCoordination.Callbacks;
-
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>

@@ -16,12 +16,12 @@ namespace Nickelony.Toolkit.Undo;
 /// half of it. The history then stays dirty until the next save.
 /// </para>
 /// </remarks>
-public sealed class UndoSave : IDisposable
+public sealed class UndoSaveHandle : IDisposable
 {
 	private readonly UndoTracker _tracker;
-	private readonly UndoPendingSave _pending;
+	private readonly UndoSaveState _pending;
 
-	internal UndoSave(UndoTracker tracker, UndoPendingSave pending)
+	internal UndoSaveHandle(UndoTracker tracker, UndoSaveState pending)
 	{
 		_tracker = tracker;
 		_pending = pending;

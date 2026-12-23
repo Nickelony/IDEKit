@@ -461,7 +461,7 @@ internal sealed class StressTestHost : IDisposable
 		_holdsPlaces.Value = true;
 		int history = random.Next(Histories.Length);
 
-		if (!Histories[history].TryBeginSave("save", out UndoSave? save, out _))
+		if (!Histories[history].TryBeginSave("save", out UndoSaveHandle? save, out _))
 			return;
 
 		using (save)

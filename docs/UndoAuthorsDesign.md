@@ -248,9 +248,9 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
 
 **What is in use stays.** A run and a question to `TryMerge` use the entries of a step outside the lock, so they pin it.
 A pinned step does not leave, join, merge or grow, and no limit drops a step of its histories. What the rules decide about
-it meanwhile is noted in the pin and done when the use ends. The step then comes under every rule again, and so does what
-the run cut off it: it joins the steps that lie over it and under it by now, and its histories keep their limits. Until
-then the lists of a history leave out two steps that lie over each other, because none of them can be undone alone.
+it meanwhile is noted in the pin and done when the use ends. The rules then count again for the step and for what the run
+cut off it: each joins the steps that lie over it and under it by now, and its histories keep their limits. Until then the
+lists of a history leave out two steps that lie over each other, because none of them can be undone alone.
 
 **A run gets its place in time when its first entry starts,** and not at its call.
 
@@ -311,7 +311,7 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
   menu that shows "my steps" reads it in place of the history. It is a view that holds nothing and has no event of its
   own, because any change of the history can come in the way of a step here. `ForAuthor(null)` is the author that has no
   name.
-- **`TryBeginSave` gives an `UndoSave`,** which the host completes once the file is written. `MarkSaved` and
+- **`TryBeginSave` gives an `UndoSaveHandle`,** which the host completes once the file is written. `MarkSaved` and
   `MarkUnsaved` stay for a history that follows a document store, which saves and tells the result.
 - **An author is optional in every call that takes one,** and `null` is the author that has no name. A blank name is a
   mistake of the caller, so a call throws for it. A record is never refused, so there it counts as none.

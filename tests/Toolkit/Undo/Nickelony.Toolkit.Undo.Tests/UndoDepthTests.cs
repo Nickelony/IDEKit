@@ -144,8 +144,38 @@ public sealed class UndoDepthTests
 
 		Assert.AreEqual("typed | batch", UndoTestHost.Show(host.Level.ForAuthor("ada").UndoSteps));
 
+		_ = host.Write("grace", "r1/b", "again");
+		Assert.AreEqual("again", UndoTestHost.Show(host.Level.ForAuthor("grace").UndoSteps), "The other author keeps to the limit.");
+
 		_ = host.Write("ada", "r1/b", "newer");
 		Assert.AreEqual("newer", UndoTestHost.Show(host.Level.ForAuthor("ada").UndoSteps));
+	}
+
+	// No limit counts while an undo runs, so the author can have too many steps under the newest one of another author.
+	[TestMethod]
+	public void MaxDepth_KeepsTheNewestStepOfAnotherAuthor_WhenAnOlderOneLiesOverIt()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
+		UndoGroup batch = host.Open("batch", "grace");
+
+		_ = host.Write("grace", "r1/a", "begun", batch);
+		_ = host.Write("ada", "r1/a", "over");
+		_ = host.Write("linus", "r1/b", "undone", onCheck: () => host.InOwnFlow(WriteOnAndEndTheBatch));
+
+		Assert.IsTrue(host.Level.ForAuthor("linus").UndoAsync(TestContext.CancellationToken).IsCompletedSuccessfully);
+		Assert.AreEqual("typed | over | batch", UndoTestHost.Show(host.Level.UndoSteps));
+
+		_ = host.Write("linus", "r1/b", "newest");
+		Assert.AreEqual("newest | typed", UndoTestHost.Show(host.Level.UndoSteps));
+
+		bool WriteOnAndEndTheBatch()
+		{
+			_ = host.Write("ada", "r2/a", "typed");
+			host.Level.Record(new RecordingUndoEntry("ended") { Author = "grace", Places = UndoPlaces.Of("r3") }, batch);
+			batch.Dispose();
+
+			return true;
+		}
 	}
 
 	[TestMethod]
@@ -194,6 +224,33 @@ public sealed class UndoDepthTests
 
 		Assert.AreEqual("newer | older", UndoTestHost.Show(host.Level.UndoSteps));
 		Assert.AreEqual("first | second", UndoTestHost.Show(host.Level.RedoSteps));
+	}
+
+	[TestMethod]
+	public void MaxEstimatedBytes_KeepsTheNewestDoneStep_BesideANewerOneThatIsUndone()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxEstimatedBytes = 100 });
+
+		host.Level.Record(
+			new RecordingUndoEntry("older")
+			{
+				Author = "ada",
+				Places = UndoPlaces.Of("r2/a"),
+
+				MergesWith = _ => host.InOwnFlow(() =>
+				{
+					_ = host.Write("grace", "r1/a", "undone", bytes: 60);
+					Assert.IsTrue(host.Level.ForAuthor("grace").UndoAsync().IsCompleted);
+
+					return false;
+				}),
+			}
+		);
+
+		host.Level.Record(new RecordingUndoEntry("newer") { Author = "ada", Places = UndoPlaces.Of("r2/a"), EstimatedBytes = 50 });
+
+		Assert.AreEqual("newer", UndoTestHost.Show(host.Level.UndoSteps));
+		Assert.AreEqual("undone", UndoTestHost.Show(host.Level.RedoSteps));
 	}
 
 	[TestMethod]

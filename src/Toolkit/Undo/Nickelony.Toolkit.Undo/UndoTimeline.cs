@@ -61,7 +61,7 @@ internal sealed class UndoTimeline
 	/// The step or the group that <paramref name="node"/> is a part of, which is not in its own way, or
 	/// <see langword="null"/> for none.
 	/// </param>
-	internal UndoStep? FindBlockingStep(UndoNode node, UndoCaller caller, object? whole = null)
+	internal UndoStep? FindBlockingStep(UndoNode node, UndoCallContext caller, object? whole = null)
 	{
 		UndoStep? blocking = FindNextBlockingStep(node, caller, whole);
 		HashSet<UndoNode> passed = [node];
@@ -79,7 +79,7 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>Finds what lies directly in the way of a step.</summary>
-	private UndoStep? FindNextBlockingStep(UndoNode node, UndoCaller caller, object? whole)
+	private UndoStep? FindNextBlockingStep(UndoNode node, UndoCallContext caller, object? whole)
 	{
 		foreach (UndoStepList list in node.Lists)
 		{
@@ -101,7 +101,7 @@ internal sealed class UndoTimeline
 	// ---- Changes in progress.
 
 	/// <inheritdoc cref="UndoActivity.Take"/>
-	internal UndoStep? Take(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoCaller caller) => _activity.Take(open, list, places, caller);
+	internal UndoStep? Take(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoCallContext caller) => _activity.Take(open, list, places, caller);
 
 	/// <inheritdoc cref="UndoActivity.Await"/>
 	internal void Await(UndoPendingGroup pending) => _activity.Await(pending);
@@ -250,7 +250,7 @@ internal sealed class UndoTimeline
 	/// </param>
 	/// <param name="changes">The changes that the caller completes.</param>
 	/// <returns>The change that stands for the record now, which can have left with its step.</returns>
-	internal UndoChange Answer(UndoMergeQuestion question, UndoEntryFacts? merged, UndoChangeSet changes)
+	internal UndoChange Answer(UndoMergeQuestion question, UndoEntryDescriptor? merged, UndoChangeSet changes)
 	{
 		(UndoNode step, UndoChange newer, UndoPlaces places, UndoOpenChange open) = question;
 		UndoLoss? loss = open.Pin?.IfDone;
@@ -283,7 +283,7 @@ internal sealed class UndoTimeline
 	/// overlaps it.
 	/// </summary>
 	/// <returns>Whether a step ended with the entry and now covers the change.</returns>
-	internal bool TryAmend(UndoStepList list, IUndoEntry entry, UndoEntryFacts facts, UndoChangeSet changes)
+	internal bool TryAmend(UndoStepList list, IUndoEntry entry, UndoEntryDescriptor descriptor, UndoChangeSet changes)
 	{
 		if (list.Done.LastOrDefault(node => !node.IsSpanning && ReferenceEquals(node.Changes[^1].Entry, entry)) is not { Pin: null } step)
 			return false;
@@ -293,20 +293,20 @@ internal sealed class UndoTimeline
 		if (!CanGrow(change, list))
 			return false;
 
-		_ledger.Extend(step, change, change.Places, NextNumber(), facts, changes);
+		_ledger.Extend(step, change, change.Places, NextNumber(), descriptor, changes);
 		list.Touch();
 
 		return true;
 	}
 
 	/// <summary>Extends the last change that an open group holds for a history, under the terms of a step.</summary>
-	internal bool TryAmend(UndoChange change, UndoStepList list, UndoEntryFacts facts)
+	internal bool TryAmend(UndoChange change, UndoStepList list, UndoEntryDescriptor descriptor)
 	{
 		if (!CanGrow(change, list))
 			return false;
 
 		change.Last = NextNumber();
-		(change.Description, change.Bytes) = facts;
+		(change.Description, change.Bytes) = descriptor;
 		list.Touch();
 
 		return true;
@@ -423,9 +423,9 @@ internal sealed class UndoTimeline
 		{
 			run.Step = UndoNode.Whole([step, .. run.Rest]);
 			_ledger.Exchange([step, .. run.Rest], [run.Step], changes);
+			run.Rest = [];
 		}
 
-		run.Rest = [];
 		End(run, changes);
 	}
 
@@ -527,7 +527,7 @@ internal sealed class UndoTimeline
 
 	/// <summary>Begins a save, which holds everything while the host reads the document.</summary>
 	/// <returns>What is in progress in the history, or <see langword="null"/> when the save began.</returns>
-	internal UndoStep? BeginSave(UndoPendingSave save, UndoCaller caller, UndoChangeSet changes)
+	internal UndoStep? BeginSave(UndoSaveState save, UndoCallContext caller, UndoChangeSet changes)
 	{
 		UndoStepList list = save.List;
 
@@ -548,7 +548,7 @@ internal sealed class UndoTimeline
 	/// Takes the state that the host has read as the saved one, unless something changed the document meanwhile, and
 	/// frees the history.
 	/// </summary>
-	internal void EndReading(UndoPendingSave save, UndoChangeSet changes)
+	internal void EndReading(UndoSaveState save, UndoChangeSet changes)
 	{
 		if (!save.IsReading)
 			return;
@@ -560,7 +560,7 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>Ends a save, whose state is only the saved one when the file was written.</summary>
-	internal void EndSave(UndoPendingSave save, bool isWritten, UndoChangeSet changes)
+	internal void EndSave(UndoSaveState save, bool isWritten, UndoChangeSet changes)
 	{
 		UndoStepList list = save.List;
 

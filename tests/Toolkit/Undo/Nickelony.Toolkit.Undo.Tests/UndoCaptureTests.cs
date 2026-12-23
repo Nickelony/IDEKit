@@ -157,7 +157,7 @@ public sealed class UndoCaptureTests
 			using UndoCaptureHandle<int> capture = history.BeginCapture(slider.Request("Drag") with { MergeKey = "slider drag" });
 
 			slider.Value = value;
-			_ = capture.Commit();
+			Assert.AreEqual(UndoCaptureOutcome.Recorded, capture.Commit());
 		}
 
 		Assert.HasCount(1, history.UndoSteps.Select(step => step.Description));

@@ -66,6 +66,16 @@ public sealed class UndoRefusalTests
 	}
 
 	[TestMethod]
+	public async Task ARefusal_FollowsTheWayOverAnyNumberOfSteps()
+	{
+		for (int number = 1; number <= 5; number++)
+			Level.Record(new RecordingUndoEntry($"{number}") { Places = UndoPlaces.Of($"p{number}", $"p{number + 1}") });
+
+		UndoResult refused = await Level.UndoAsync(Level.UndoSteps[4], TestContext.CancellationToken);
+		Assert.AreEqual("5", refused.BlockingStep?.Description);
+	}
+
+	[TestMethod]
 	public async Task ARefusalOfARedo_NamesTheFirstStepOfTheWay()
 	{
 		_ = _host.Write("ada", "r1/a", "1");

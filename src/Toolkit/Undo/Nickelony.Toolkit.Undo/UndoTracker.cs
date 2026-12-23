@@ -406,7 +406,7 @@ public sealed class UndoTracker
 	/// The flow of the caller is in the group when this returns, also while the group waits, because nothing that is
 	/// set after the first wait reaches the caller. The group collects nothing before it is open.
 	/// </remarks>
-	internal Task<UndoGroup> AwaitGroup(UndoHistory history, string description, string? author, UndoPlaces places, CancellationToken cancellationToken)
+	internal Task<UndoGroup> AwaitGroupAsync(UndoHistory history, string description, string? author, UndoPlaces places, CancellationToken cancellationToken)
 	{
 		if (cancellationToken.IsCancellationRequested)
 			return Task.FromCanceled<UndoGroup>(cancellationToken);
@@ -428,7 +428,7 @@ public sealed class UndoTracker
 		async Task<UndoGroup> WaitAsync()
 		{
 			using (cancellationToken.UnsafeRegister(_ => StopWaiting(), state: null))
-				return await pending.Opened.ConfigureAwait(false);
+				return await pending.Opened.ConfigureAwait(true);
 		}
 
 		void StopWaiting()
@@ -443,18 +443,18 @@ public sealed class UndoTracker
 
 	/// <summary>Begins a save, unless a change or another save is in progress in the history.</summary>
 	/// <returns>What is in progress, or <see langword="null"/> when the save began.</returns>
-	internal UndoStep? BeginSave(UndoHistory history, string description, string? author, out UndoSave? save)
+	internal UndoStep? BeginSave(UndoHistory history, string description, string? author, out UndoSaveHandle? save)
 	{
 		UndoStep? holder = null;
-		UndoSave? begun = null;
+		UndoSaveHandle? begun = null;
 
 		Change(changes =>
 		{
-			UndoPendingSave pending = new(history.List, new UndoOpenChange(description, author));
+			UndoSaveState pending = new(history.List, new UndoOpenChange(description, author));
 			holder = Timeline.BeginSave(pending, FindCaller(), changes);
 
 			if (holder is null)
-				begun = new UndoSave(tracker: this, pending);
+				begun = new UndoSaveHandle(tracker: this, pending);
 		});
 
 		save = begun;
@@ -475,7 +475,7 @@ public sealed class UndoTracker
 
 	/// <summary>Finds what the calling flow has open, whose places are free to it.</summary>
 	/// <param name="named">The group that the call names, or <see langword="null"/> for the one of the flow.</param>
-	internal UndoCaller FindCaller(UndoGroup? named = null) => new(named?.OpenContents() ?? _frames.Value?.OpenContents() ?? [], ActiveRun);
+	internal UndoCallContext FindCaller(UndoGroup? named = null) => new(named?.OpenContents() ?? _frames.Value?.OpenContents() ?? [], ActiveRun);
 
 	/// <summary>Holds the places of a capture that begins, whoever else holds them.</summary>
 	internal UndoOpenChange BeginCapture<TState>(UndoHistory history, UndoCaptureRequest<TState> request)
@@ -604,17 +604,17 @@ public sealed class UndoTracker
 		if (ActiveRun is not null)
 			return false;
 
-		UndoEntryFacts facts = new(entry.Description, UndoChange.EstimateBytes(entry, fallback: 0, Host.ReportFault));
+		UndoEntryDescriptor descriptor = new(entry.Description, UndoChange.EstimateBytes(entry, fallback: 0, Host.ReportFault));
 		UndoChangeSet changes = new();
 
 		lock (Gate)
 		{
 			// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change.
 			if (ResolveGroup(group)?.Content.Changes.FindLast(change => change.IsOn(history.List)) is { } last)
-				return ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, history.List, facts);
+				return ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, history.List, descriptor);
 
 			// A removed history and a history with no depth hold no step, so the amend finds nothing to extend there.
-			if (!Timeline.TryAmend(history.List, entry, facts, changes))
+			if (!Timeline.TryAmend(history.List, entry, descriptor, changes))
 				return false;
 		}
 
@@ -749,7 +749,7 @@ public sealed class UndoTracker
 	/// <returns>Whether the older entry stands for both changes now.</returns>
 	private UndoChange Answer(UndoMergeQuestion question, UndoChangeSet changes)
 	{
-		UndoEntryFacts? merged = Host.AskToMerge(question.Older, question.Newer);
+		UndoEntryDescriptor? merged = Host.AskToMerge(question.Older, question.Newer);
 
 		lock (Gate)
 			return Timeline.Answer(question, merged, changes);
@@ -777,8 +777,8 @@ public sealed class UndoTracker
 	/// <summary>
 	/// Finds what is free to a group that opens, which is nothing when the group around it has another author.
 	/// </summary>
-	private UndoCaller FindCallerFor(UndoGroup opened) =>
-		OpenAmbient() is { } outer && outer.Author != opened.Author ? new UndoCaller([], ActiveRun) : FindCaller();
+	private UndoCallContext FindCallerFor(UndoGroup opened) =>
+		OpenAmbient() is { } outer && outer.Author != opened.Author ? new UndoCallContext([], ActiveRun) : FindCaller();
 
 	private UndoGroupFrame EnterFlow(UndoGroup group) => _frames.Value = new UndoGroupFrame(group, _frames.Value?.SkipClosed());
 

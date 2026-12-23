@@ -55,7 +55,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	private readonly Dictionary<UndoHistory, string> _lastTexts = [];
 	private readonly Dictionary<UndoHistory, List<DocumentRecordingLease>> _recordings = [];
 	private readonly HashSet<UndoHistory> _known = [];
-	private readonly DocumentSavedPoints _savedPoints;
+	private readonly DocumentSavedPointTracker _savedPoints;
 
 	private bool _isDisposed;
 
@@ -88,7 +88,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		_historyOptions = historyOptions;
 		_openOptions = openOptions;
 		_reportFault = reportFault;
-		_savedPoints = new DocumentSavedPoints(coordinator, reportFault);
+		_savedPoints = new DocumentSavedPointTracker(coordinator, reportFault);
 
 		UndoTracker = new UndoTracker(
 			new UndoTrackerOptions { KeyComparer = new DocumentKeyComparer(coordinator.Documents.Options.IdentityPolicy.Comparer) },
