@@ -1,23 +1,34 @@
 namespace Nickelony.Toolkit.Undo;
 
-/// <summary>Finds the steps that cannot be undone without each other, because they lie over each other in a circle.</summary>
-internal static class UndoCircleDetector
+/// <summary>Follows which step lies over which one over any number of steps and histories.</summary>
+internal static class UndoStepGraph
 {
-	/// <summary>Finds the done steps that lie over a step and under it at once, over any number of steps.</summary>
+	/// <summary>
+	/// Finds the done steps that lie over a step and under it at once, so none of them can be undone without the others.
+	/// </summary>
 	/// <remarks>
 	/// A step that a run or a merge uses is passed over, because its entries cannot move to another step now. It is asked
 	/// itself when that use ends.
 	/// </remarks>
-	internal static HashSet<UndoNode> Find(UndoNode node)
+	internal static HashSet<UndoNode> FindCircle(UndoNode node)
 	{
-		HashSet<UndoNode> over = Reach(
-			node,
-			(reached, list) => list.DoneSince(reached.First).Where(other => other.Pin is null && other.LiesOver(reached, list))
-		);
+		HashSet<UndoNode> over = Reach(node, (reached, list) => FindOver(reached, list).Where(other => other.Pin is null));
 
 		// Whatever lies between this step and one of these lies over this one too, so no other step needs the question.
 		return over.Count == 0 ? over : Reach(node, (reached, list) => over.Where(other => other.IsOn(list) && reached.LiesOver(other, list)));
 	}
+
+	/// <summary>
+	/// Finds the steps that would take a step along if they left: the done ones over a done step, and the undone ones
+	/// under an undone one.
+	/// </summary>
+	internal static HashSet<UndoNode> FindHolders(UndoNode node) => Reach(
+		node,
+		(reached, list) => node.IsDone ? FindOver(reached, list) : list.Undone.Where(other => reached.LiesOver(other, list))
+	);
+
+	private static IEnumerable<UndoNode> FindOver(UndoNode node, UndoStepList list) =>
+		list.DoneSince(node.First).Where(other => other.LiesOver(node, list));
 
 	/// <summary>Finds the steps that a relation connects to a step, one after the other.</summary>
 	private static HashSet<UndoNode> Reach(UndoNode node, Func<UndoNode, UndoStepList, IEnumerable<UndoNode>> connected)

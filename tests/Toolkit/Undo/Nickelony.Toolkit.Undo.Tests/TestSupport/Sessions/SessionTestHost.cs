@@ -38,6 +38,11 @@ internal sealed class SessionTestHost
 
 	private readonly bool[] _isOutsideUnsaved = new bool[HistoryCount];
 	private readonly Dictionary<UndoStep, bool> _stepsOfEvents = [];
+	private readonly Dictionary<(UndoHistory History, string? Limit), long> _excesses = [];
+
+	// Why steps left during the call, and the last change that each history had to keep at its begin.
+	private readonly HashSet<(UndoHistory History, UndoDropKind? Kind)> _drops = [];
+	private readonly long[] _lastChanges = new long[HistoryCount];
 	private readonly List<Task> _pending = [];
 	private readonly List<UndoChange[]> _reverted = [];
 
@@ -349,7 +354,7 @@ internal sealed class SessionTestHost
 			case ScriptedCallKind.CloseGroup when call.Slot is { } slot && _groups.Remove(slot, out var closed):
 			case ScriptedCallKind.RevertGroup when call.Slot is { } nested && _groups.TryGetValue(nested, out closed) && closed.Group.IsNested && _groups.Remove(nested):
 				LetGo(closed.Group.Content.Description);
-				closed.Group.Dispose();
+				Close(closed.Group);
 
 				return null;
 
@@ -568,6 +573,20 @@ internal sealed class SessionTestHost
 		_groups[slot] = (group, ExecutionContext.Capture() ?? _flow);
 	}
 
+	private void Close(UndoGroup group)
+	{
+		foreach (UndoChange change in group.Content.Changes)
+		{
+			foreach (UndoStepList list in change.Lists)
+			{
+				int history = Array.IndexOf(_histories, list.History);
+				_lastChanges[history] = Math.Max(_lastChanges[history], group.Content.Changes.Max(other => other.Last));
+			}
+		}
+
+		group.Dispose();
+	}
+
 	/// <summary>Notes the places that a group or a capture took, and checks that nothing else holds one of them.</summary>
 	private void Hold(string slot, ScriptedCall call, string? author, bool asks, HeldPlaces[]? heldBefore = null)
 	{
@@ -709,8 +728,10 @@ internal sealed class SessionTestHost
 				Report($"{"xy"[index]} reports no unsaved changes and does not show what was saved");
 
 			CheckLimits(_histories[index]);
+			CheckLastChange(index);
 		}
 
+		_drops.Clear();
 		CheckEntries();
 
 		if (_hasQueuedRuns)
@@ -728,9 +749,15 @@ internal sealed class SessionTestHost
 	private void CheckLimits(UndoHistory history)
 	{
 		UndoHistoryOptions options = history.List.Options;
+		IReadOnlyList<UndoNode> done = history.List.Done;
 
-		if (history.UndoSteps.SelectMany(step => step.Authors).GroupBy(author => author ?? string.Empty).Any(steps => steps.Count() > options.MaxDepth))
-			Report("an author has more steps than the depth allows");
+		foreach (string? author in done.SelectMany(node => node.Authors).Distinct().Where(_ => options.MaxDepth > 0))
+		{
+			UndoNode[] own = [.. done.Where(node => node.Authors.Contains(author))];
+
+			if (IsBeyond(history, $"depth of {author}", own.Length, options.MaxDepth, own[0], [own[^1], done[^1]]))
+				Report("an author has more steps than the depth allows");
+		}
 
 		// A history without depth shows none of the steps that it shares with the other one, whose limits count them.
 		if (options.MaxDepth == 0)
@@ -741,8 +768,56 @@ internal sealed class SessionTestHost
 		if (bytes != history.List.Bytes)
 			Report("the history counts other bytes than its steps hold");
 
-		if (bytes > options.MaxEstimatedBytes && history.UndoSteps.Count + history.RedoSteps.Count > 1)
+		UndoNode[] all = [.. done.Concat(history.List.Undone).OrderBy(node => node.Last)];
+
+		if (all.Length > 0 && IsBeyond(history, "budget", bytes, options.MaxEstimatedBytes ?? long.MaxValue, all[0], [.. done.TakeLast(1), all[^1]]))
 			Report("the history holds more bytes than its budget allows");
+	}
+
+	private void CheckLastChange(int index)
+	{
+		UndoStepList list = _histories[index].List;
+
+		long last = list.Done.Concat(list.Undone).Select(node => node.Last).DefaultIfEmpty().Max();
+
+		// A step of both histories leaves them together, so the limit of one can take the last step of the other.
+		if (list.KeepsSteps && last < _lastChanges[index] && _drops.SetEquals([(_histories[index], UndoDropKind.LimitReached)]))
+			Report("a limit took the step with the last change");
+
+		_lastChanges[index] = last;
+	}
+
+	/// <summary>
+	/// Whether a history holds more than a limit allows although the oldest step could leave. A history that was above the
+	/// limit for a reason can stay there until the next record, and it does not grow meanwhile.
+	/// </summary>
+	private bool IsBeyond(UndoHistory history, string limit, long size, long allowed, UndoNode oldest, UndoNode[] newest)
+	{
+		long before = _excesses.GetValueOrDefault((history, limit), allowed);
+		_excesses[(history, limit)] = size;
+
+		return size > allowed && size > before && !newest.Any(LeavingWith(oldest).Contains);
+	}
+
+	/// <summary>
+	/// Finds what leaves with a step: the done steps under a done one, and the undone ones over an undone one.
+	/// </summary>
+	private static HashSet<UndoNode> LeavingWith(UndoNode node)
+	{
+		HashSet<UndoNode> leaving = [node];
+		Queue<UndoNode> open = new([node]);
+
+		while (open.TryDequeue(out UndoNode? next))
+		{
+			IEnumerable<UndoNode> others = next.Lists.SelectMany(list =>
+				next.IsDone ? list.Done.Where(other => next.LiesOver(other, list)) : list.Undone.Where(other => other.LiesOver(next, list))
+			);
+
+			foreach (UndoNode other in others.Where(leaving.Add).ToArray())
+				open.Enqueue(other);
+		}
+
+		return leaving;
 	}
 
 	/// <summary>Compares the authors of a step with those that the world noted when they made the changes of it.</summary>
@@ -779,7 +854,7 @@ internal sealed class SessionTestHost
 	private async Task EndAsync()
 	{
 		foreach ((UndoGroup group, _) in _groups.Values)
-			group.Dispose();
+			Close(group);
 
 		_groups.Clear();
 
@@ -837,6 +912,9 @@ internal sealed class SessionTestHost
 
 	private void Follow(StepChangedEventArgs args)
 	{
+		if (args.Kind == UndoStepChangeKind.Dropped)
+			_ = _drops.Add((args.Step.History, args.DropKind));
+
 		if (_hasQueuedRuns)
 			return;
 

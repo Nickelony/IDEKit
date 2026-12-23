@@ -212,7 +212,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <returns>The joined step, which is on no list yet, or the step itself when it joins none.</returns>
 	private static UndoNode Join(UndoNode node, UndoChangeSet changes)
 	{
-		HashSet<UndoNode> circle = UndoCircleDetector.Find(node);
+		HashSet<UndoNode> circle = UndoStepGraph.FindCircle(node);
 
 		if (circle.Count == 0)
 			return node;
@@ -254,7 +254,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 	/// <summary>
 	/// Drops the oldest steps of each author who has too many, and the oldest ones beyond the byte budget, once no run or
-	/// merge uses a step of the history.
+	/// merge uses a step of the history and as long as the newest steps stay.
 	/// </summary>
 	private void KeepLimits(IEnumerable<UndoStepList> lists, UndoChangeSet changes)
 	{
