@@ -372,7 +372,7 @@ internal sealed record ScriptedSession(UndoHistoryOptions Options, IReadOnlyList
 		SessionTestHost world = new(Options, otherOptions: IsOtherOff ? Options with { MaxDepth = 0 } : null);
 		string? difference = null;
 
-		IFakeHistories? model =
+		FakeHistories? model =
 			IsByOneAuthor ? new FakeTwoListHistories(Options.MaxDepth)
 			: IsKnownToRules ? new FakeRuleHistories(Options.MaxDepth)
 			: null;

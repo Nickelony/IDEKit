@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// <remarks>
 /// It knows no places and no authors, so it says what a session of one author that names no places has to look like.
 /// </remarks>
-internal sealed class FakeTwoListHistories(int maxDepth) : IFakeHistories
+internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 {
 	private readonly PlainLists[] _histories = [new(), new()];
 	private readonly List<PlainStep> _collected = [];
@@ -16,7 +16,7 @@ internal sealed class FakeTwoListHistories(int maxDepth) : IFakeHistories
 
 	private int _entryCount;
 
-	public Task<string?> CompareAsync(SessionTestHost world, ScriptedCall call, UndoResult? result)
+	public override Task<string?> CompareAsync(SessionTestHost world, ScriptedCall call, UndoResult? result)
 	{
 		UndoOutcome? expected = Make(call);
 
