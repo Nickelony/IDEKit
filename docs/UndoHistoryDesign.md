@@ -470,8 +470,9 @@ them, and undoes as many as the user picked. `NextUndo` and `NextRedo` serve a m
 - **A record during a run ends the redo that it contradicts.** An undo that moves a step to the redo list drops that
   step at its end when the record had the same author or overlapped its places, because the step would sit above a state
   that came after it. A redo leaves the redone step below the record.
-- **No code of the host runs under the lock,** neither an entry, a comparer or a merge nor a handler, a disposal or the
-  reporter of faults. A host can take its own locks in all of them.
+- **No code of the host runs under the lock,** neither an entry, a comparer or a merge nor a handler, a disposal, the
+  reporter of faults or the synchronization context that a wait goes back to. A host can take its own locks in all of
+  them.
 - **A change that the run makes is no step of its own.** The run marks its async flow with the entry it moves,
   so a group that a recorder creates in that flow, such as the engine group of a replacement, belongs to that
   entry and records no new step.

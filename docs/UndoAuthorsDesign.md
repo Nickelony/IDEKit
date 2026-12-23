@@ -219,7 +219,9 @@ section.
   answer is the one that cannot damage the document or claim a save: one step less, or a mark "changed" too much.
 
 **No code of the host under a lock.** The members of an entry, `TryMerge`, the comparer and the text of a key, the
-reporter of faults, the events and the disposals run outside it.
+reporter of faults, the events and the disposals run outside it. So does the synchronization context of the host, to
+which an `await` posts when it goes on: whoever waits for a place or behind a run first leaves the lock under which the
+wait ended.
 
 **The code of the host runs for itself.** Handlers, `TryMerge` and what is read after it, disposals and the reporter of
 faults run in the execution context that the tracker was made in, also when a dispatcher runs them later. In the flow of

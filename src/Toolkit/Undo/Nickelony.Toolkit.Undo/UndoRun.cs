@@ -57,7 +57,7 @@ internal sealed class UndoRun(UndoTracker tracker)
 		foreach (UndoHistory history in histories)
 		{
 			if (OuterRuns().All(outer => outer.IsBefore(history)))
-				await history.Lane.WaitAsync(cancellationToken).ConfigureAwait(true);
+				_ = await UndoHostCalls.LeaveLockAsync(history.Lane.WaitAsync(Timeout.Infinite, cancellationToken)).ConfigureAwait(true);
 			else if (!history.Lane.Wait(millisecondsTimeout: 0, CancellationToken.None))
 			{
 				ReleaseLanes(except: []);

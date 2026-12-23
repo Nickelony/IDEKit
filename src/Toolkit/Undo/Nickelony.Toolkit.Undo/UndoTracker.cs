@@ -428,7 +428,7 @@ public sealed class UndoTracker
 		async Task<UndoGroup> WaitAsync()
 		{
 			using (cancellationToken.UnsafeRegister(_ => StopWaiting(), state: null))
-				return await pending.Opened.ConfigureAwait(true);
+				return await UndoHostCalls.LeaveLockAsync(pending.Opened).ConfigureAwait(true);
 		}
 
 		void StopWaiting()

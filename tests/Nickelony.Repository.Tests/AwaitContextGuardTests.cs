@@ -97,7 +97,14 @@ public sealed partial class AwaitContextGuardTests
 	);
 
 	// An await in a binding that does not end in ConfigureAwait(true), keyed "{path}: {type}.{member}".
-	private static readonly AllowList s_unmarkedBindingAwaits = new("binding awaits without ConfigureAwait(true)");
+	private static readonly AllowList s_unmarkedBindingAwaits = new(
+		"binding awaits without ConfigureAwait(true)",
+
+		(
+			"src/Toolkit/Undo/Nickelony.Toolkit.Undo/UndoHostCalls.cs: UndoHostCalls.LeaveLockAsync",
+			"The task completes under a lock, and an await on the captured context would post to the host there, so this one goes on in the thread pool and its caller returns to the context."
+		)
+	);
 
 	// An await in a mixed project that states no ConfigureAwait, keyed "{path}: {type}.{member}".
 	private static readonly AllowList s_bareAwaits = new(

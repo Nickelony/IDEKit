@@ -5,11 +5,12 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="list">The history that the places count for.</param>
 /// <param name="places">The places.</param>
 /// <param name="caller">What the waiting flow has open itself.</param>
-/// <remarks>The caller of its members holds the lock of the tracker, except the one that awaits
-/// <see cref="Opened"/>.</remarks>
+/// <remarks>
+/// The caller of its members holds the lock of the tracker, except the one that awaits <see cref="Opened"/>, which goes on
+/// through <see cref="UndoHostCalls.LeaveLockAsync{TResult}"/>.
+/// </remarks>
 internal sealed class UndoPendingGroup(UndoGroup group, UndoStepList list, UndoPlaces places, UndoCallContext caller)
 {
-	// The one who waits goes on elsewhere, because the grant comes under the lock.
 	private readonly TaskCompletionSource<UndoGroup> _opened = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 	internal UndoOpenChange Content => group.Content;

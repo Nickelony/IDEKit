@@ -125,6 +125,85 @@ public sealed class UndoHostCodeTests
 		Assert.AreEqual(string.Empty, string.Join(", ", _calls.Where(call => !call.Value).Select(call => call.Key)));
 	}
 
+	/// <summary>What a flow awaits, and what another thread does that ends the wait.</summary>
+	private static readonly Dictionary<string, Func<UndoHistory, (Func<Task> WaitAsync, Action End)>> s_waits = new()
+	{
+		["end of a group"] = history => WaitForGroup(history, Take(history, "others", "grace").Dispose),
+		["end of a capture"] = history => WaitForGroup(history, history.BeginCapture(Slider(() => 1, _ => { })).EndUnchanged),
+		["end of a save"] = history =>
+		{
+			Assert.IsTrue(history.TryBeginSave("save", out UndoSaveHandle? save, out _));
+			return WaitForGroup(history, save.EndReading);
+		},
+		["end of an undo"] = history =>
+		{
+			GatedUndoEntry entry = new("slow");
+			history.Record(entry);
+			_ = history.UndoAsync().AsTask();
+
+			return WaitForGroup(history, entry.ReleaseUndo);
+		},
+		["clear"] = history =>
+		{
+			history.Record(new RecordingUndoEntry("1"), history.Tracker.BeginGroup("others", "grace"));
+			return WaitForGroup(history, history.Clear);
+		},
+		["cancellation"] = history =>
+		{
+			CancellationTokenSource source = new();
+			_ = Take(history, "others", "grace");
+
+			return (() => Assert.ThrowsAsync<OperationCanceledException>(() => history.BeginGroupAsync("work", UndoPlaces.Everything, "ada", source.Token)), source.Cancel);
+		},
+		["undo behind another one"] = history =>
+		{
+			GatedUndoEntry entry = new("slow");
+			history.Record(entry);
+			_ = history.UndoAsync().AsTask();
+
+			return (() => history.UndoAsync().AsTask(), entry.ReleaseUndo);
+		},
+	};
+
+	public static IEnumerable<object[]> Waits => s_waits.Keys.Select(wait => new object[] { wait });
+
+	// A thread that paints holds the lock of the queue while it reads the history, so a post that comes under a lock of the package never ends.
+	[TestMethod]
+	[DynamicData(nameof(Waits))]
+	public async Task AHostThatGuardsItsQueueWithALock_GetsNoPostUnderALockOfThePackage(string wait)
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		LockedQueueContext context = new(Paint);
+
+		(Func<Task> waitAsync, Action end) = s_waits[wait](history);
+		Task waiting = context.Run(waitAsync);
+		Assert.IsFalse(waiting.IsCompleted);
+
+		await Task.Run(end, Token).WaitAsync(TestPolling.DefaultTimeout, Token);
+		await waiting.WaitAsync(TestPolling.DefaultTimeout, Token);
+
+		Assert.IsGreaterThan(0, context.PostCount);
+		Assert.IsFalse(context.IsStuck, "The post waits for the lock of the queue, and its owner waits for the package.");
+
+		void Paint()
+		{
+			using CancellationTokenSource source = new();
+
+			_ = history.CanUndo;
+			_ = history.UndoAsync(source.Token).AsTask();
+			source.Cancel();
+		}
+	}
+
+	private static (Func<Task> WaitAsync, Action End) WaitForGroup(UndoHistory history, Action end) =>
+		(async () => (await history.BeginGroupAsync("work", UndoPlaces.Everything, "ada")).Dispose(), end);
+
+	private static UndoGroup Take(UndoHistory history, string description, string author)
+	{
+		Assert.IsTrue(history.TryBeginGroup(description, UndoPlaces.Everything, out UndoGroup? group, out _, author));
+		return group;
+	}
+
 	// ---- What the host throws.
 
 	[TestMethod]
@@ -245,6 +324,66 @@ public sealed class UndoHostCodeTests
 
 	private static UndoCaptureRequest<int> Slider(Func<int> read, Action<int> write) =>
 		new() { Description = "drag", CaptureState = read, ApplyState = write };
+
+	/// <summary>
+	/// The context of a host that guards its queue with a lock, which another thread of the host holds whenever a post comes.
+	/// </summary>
+	/// <param name="paint">What that thread does while it holds the lock.</param>
+	private sealed class LockedQueueContext(Action paint) : SynchronizationContext
+	{
+		private readonly object _queue = new();
+		private int _postCount;
+
+		public int PostCount => Volatile.Read(ref _postCount);
+
+		/// <summary>Whether a post and the painting thread waited for each other.</summary>
+		public bool IsStuck { get; private set; }
+
+		/// <summary>Starts work on the calling thread, whose awaits come back through this context.</summary>
+		public Task Run(Func<Task> work)
+		{
+			SynchronizationContext? before = Current;
+			SetSynchronizationContext(this);
+
+			try
+			{
+				return work();
+			}
+			finally
+			{
+				SetSynchronizationContext(before);
+			}
+		}
+
+		public override void Post(SendOrPostCallback d, object? state)
+		{
+			using ManualResetEventSlim isPainting = new();
+
+			Task painting = Task.Run(() =>
+			{
+				lock (_queue)
+				{
+					isPainting.Set();
+					paint();
+				}
+			});
+
+			isPainting.Wait();
+			_ = Interlocked.Increment(ref _postCount);
+
+			// A host waits here for good, and the test goes on to say so.
+			IsStuck |= !Monitor.TryEnter(_queue, s_timeout);
+
+			if (Monitor.IsEntered(_queue))
+				Monitor.Exit(_queue);
+
+			_ = ThreadPool.QueueUserWorkItem(_ => Run(() =>
+			{
+				d(state);
+				return painting;
+			}));
+		}
+	}
 
 	/// <summary>An entry that tells about each of its members that is called.</summary>
 	private sealed class ProbingEntry(Action<string> note) : IUndoEntry, IDisposable
