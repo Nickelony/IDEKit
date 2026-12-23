@@ -2,7 +2,7 @@ namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
 /// Calls the code of the host that nobody asked for by calling the history: the handlers of the events, the questions to an
-/// older entry, the disposals and the reporter of the faults.
+/// older entry, the disposals, the messages of the exceptions and the reporter of the faults.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -81,6 +81,17 @@ internal sealed class UndoHostCalls(UndoTracker tracker, Action<Exception>? repo
 			tracker.MarkRun(null);
 			dispatcher.Post(() => Run(disposable.Dispose));
 		});
+	}
+
+	/// <summary>
+	/// Reads the message of an exception that code of the host threw, or the name of its type when it has none to give.
+	/// </summary>
+	internal string ReadMessage(Exception exception)
+	{
+		string message = exception.GetType().Name;
+		Run(() => message = exception.Message);
+
+		return message;
 	}
 
 	/// <summary>Waits for a task that another thread completes under a lock, and goes on without that lock.</summary>

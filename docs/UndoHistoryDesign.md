@@ -109,8 +109,9 @@ design](UndoHistoryIntegrationDesign.md#5-undoing-a-deletion-in-an-object-graph)
 Entries that leave together are disposed from the far end of their list, the oldest done one first. An entry that
 mirrors a stack of its own then never finds one below it that is about to leave as well. A fault of a disposal or of a
 merge is contained and reaches the `reportFault` that the host gave the tracker, and so does the fault of a handler of
-`Changed`, `StepChanged`, `ActiveHistoryChanged` or `RunCompleted`. What `reportFault` throws itself is dropped, because
-the call would otherwise end between the change of the document and the change of the lists.
+`Changed`, `StepChanged`, `ActiveHistoryChanged` or `RunCompleted`. The message of an exception is code of the host too,
+so the result of a failed run names the type of an exception whose message throws. What `reportFault` throws itself is
+dropped, because the call would otherwise end between the change of the document and the change of the lists.
 
 An entry is reusable: the same object undoes, redoes and undoes again. Tomb Editor builds a twin entry for the
 opposite direction before it runs the undo, which costs an allocation and splits one change over two types.

@@ -75,7 +75,7 @@ internal sealed class UndoStepRunner(
 				? new InvalidOperationException($"An entry stopped after an earlier child of '{Description}' had changed state.", exception)
 				: exception;
 
-			return new UndoResult(UndoOutcome.Failed, Description, cause.Message) { Exception = cause };
+			return new UndoResult(UndoOutcome.Failed, Description, tracker.Host.ReadMessage(cause)) { Exception = cause };
 		}
 	}
 

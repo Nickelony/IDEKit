@@ -37,7 +37,8 @@ public sealed class UndoTracker
 	/// The comparer of the history keys; <see cref="UndoTrackerOptions.Default"/> when <see langword="null"/>.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives the exception of an entry whose disposal or merge threw, and of a handler of
+	/// Receives the exception of an entry whose disposal, merge, <see cref="IUndoEntry.CanRedo"/> or
+	/// <see cref="IUndoEntry.EstimatedBytes"/> threw, of an exception whose message threw, and of a handler of
 	/// <see cref="RunCompleted"/>, <see cref="ActiveHistoryChanged"/>, <see cref="UndoHistory.Changed"/> or
 	/// <see cref="UndoHistory.StepChanged"/> that threw, on the thread that ran it; the tracker contains the fault and goes
 	/// on. A <see langword="null"/> action drops the fault. What the action throws itself is dropped as well, because nobody
