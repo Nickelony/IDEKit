@@ -48,7 +48,13 @@ internal sealed class UndoTimeline
 
 	// ---- What lies in the way.
 
-	/// <summary>Finds the step or the change in progress that keeps a step from being undone or redone.</summary>
+	/// <summary>
+	/// Finds the step to undo or to redo first before a step can be undone or redone, or the change in progress to wait for.
+	/// </summary>
+	/// <remarks>
+	/// What lies in the way can wait for another step itself, also in another history, so the answer is the end of that way:
+	/// a step that nothing keeps from running, or something in progress.
+	/// </remarks>
 	/// <param name="node">The step, which is on the lists or stands for changes that no list holds yet.</param>
 	/// <param name="caller">What the call has open itself, whose places are free to it.</param>
 	/// <param name="whole">
@@ -56,6 +62,24 @@ internal sealed class UndoTimeline
 	/// <see langword="null"/> for none.
 	/// </param>
 	internal UndoStep? FindBlockingStep(UndoNode node, UndoCaller caller, object? whole = null)
+	{
+		UndoStep? blocking = FindNextBlockingStep(node, caller, whole);
+		HashSet<UndoNode> passed = [node];
+
+		while (blocking?.Node is { } next && passed.Add(next) && FindNextBlockingStep(next, caller, whole) is { } further)
+		{
+			// Two steps can lie over each other while the entries of one are in use, so the way can come around.
+			if (further.Node is { } reached && passed.Contains(reached))
+				break;
+
+			blocking = further;
+		}
+
+		return blocking;
+	}
+
+	/// <summary>Finds what lies directly in the way of a step.</summary>
+	private UndoStep? FindNextBlockingStep(UndoNode node, UndoCaller caller, object? whole)
 	{
 		foreach (UndoStepList list in node.Lists)
 		{

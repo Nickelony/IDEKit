@@ -81,11 +81,12 @@ public sealed class UndoStep
 	internal UndoNode? Node { get; set; }
 
 	/// <summary>
-	/// Finds what lies in the way of the step now: of its undo while it is done, and of its redo while it is undone.
+	/// Finds what has to happen first now: before an undo of the step while it is done, and before its redo while it is
+	/// undone.
 	/// </summary>
 	/// <returns>
-	/// The newest step in the way or a change in progress that holds a place of the step, whose <see cref="History"/> says
-	/// where; <see langword="null"/> when nothing is in the way or the step left its history.
+	/// The step to undo or to redo first, in whose way nothing lies itself, or a change in progress to wait for, whose
+	/// <see cref="History"/> says where; <see langword="null"/> when nothing is in the way or the step left its history.
 	/// </returns>
 	/// <remarks>
 	/// The answer can change with the next record, so a menu stays enabled and explains the refusal when it comes.

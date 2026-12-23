@@ -154,9 +154,12 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 		if (blocking.IsInProgress)
 			return $"{step} is still going on, so '{node.Description}' cannot be {(IsRedo ? "redone" : "undone")} yet.";
 
-		return blocking.Node is { IsDone: false }
-			? $"Redo {step} first; '{node.Description}' was made after it."
-			: $"Undo {step} first; it came after '{node.Description}'.";
+		return blocking.Node switch
+		{
+			{ IsDone: false } => $"Redo {step} first; '{node.Description}' was made after it.",
+			{ } over when !over.LiesOver(node) => $"Undo {step} first; it came after others that came after '{node.Description}'.",
+			_ => $"Undo {step} first; it came after '{node.Description}'.",
+		};
 	}
 
 	private static string NamesOf(IEnumerable<string?> authors) =>
