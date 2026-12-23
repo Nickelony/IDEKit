@@ -587,7 +587,10 @@ public sealed class UndoTracker
 				question = Timeline.Record(change, open?.Content, capture, changes);
 		}
 
-		bool isHeld = (question is not null && Answer(question, changes)) || !changes.Disposes(change);
+		if (question is not null)
+			change = Answer(question, changes);
+
+		bool isHeld = !changes.Disposes(change);
 
 		changes.Complete(this);
 		return isHeld;
@@ -744,14 +747,12 @@ public sealed class UndoTracker
 
 	/// <summary>Asks the older entry whether it takes in a record, which is code of the host and runs outside the lock.</summary>
 	/// <returns>Whether the older entry stands for both changes now.</returns>
-	private bool Answer(UndoMergeQuestion question, UndoChangeSet changes)
+	private UndoChange Answer(UndoMergeQuestion question, UndoChangeSet changes)
 	{
 		UndoEntryFacts? merged = Host.AskToMerge(question.Older, question.Newer);
 
 		lock (Gate)
-			Timeline.Answer(question, merged, changes);
-
-		return merged is not null;
+			return Timeline.Answer(question, merged, changes);
 	}
 
 	private void CheckIsOwn(UndoGroup? group)

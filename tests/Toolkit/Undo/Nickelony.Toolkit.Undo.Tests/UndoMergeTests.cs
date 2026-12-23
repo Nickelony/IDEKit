@@ -291,6 +291,26 @@ public sealed class UndoMergeTests
 		Assert.AreEqual("newest", result.BlockingStep?.Description);
 	}
 
+	[TestMethod]
+	public void ACaptureThatMergesIntoAStepWhichABarrierEndsMeanwhile_LeavesNoStep()
+	{
+		UndoTestHost host = new();
+		EndingKey key = new(() => InAnotherFlow(() => host.Level.RecordBarrier("purge")));
+		UndoCaptureRequest<string[]> request = host.CreateRequest("drag", "ada", "r1/a") with { MergeKey = key };
+
+		using (UndoCaptureHandle<string[]> first = host.Level.BeginCapture(request))
+		{
+			host.Set("r1/a", "1");
+			Assert.AreEqual(UndoCaptureOutcome.Recorded, first.Commit());
+		}
+
+		using UndoCaptureHandle<string[]> second = host.Level.BeginCapture(request);
+		host.Set("r1/a", "2");
+
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, second.Commit());
+		Assert.IsFalse(host.Level.CanUndo);
+	}
+
 	// The group changed the place before and after the step, so neither can be undone without the other.
 	[TestMethod]
 	[DataRow(true)]
@@ -509,5 +529,17 @@ public sealed class UndoMergeTests
 		public ValueTask RedoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
 
 		public bool TryMerge(IUndoEntry newer) => merge();
+	}
+
+	/// <summary>A key that equals itself, and lets something happen each time that it is compared.</summary>
+	private sealed class EndingKey(Action compared)
+	{
+		public override bool Equals(object? obj)
+		{
+			compared();
+			return ReferenceEquals(this, obj);
+		}
+
+		public override int GetHashCode() => 1;
 	}
 }
