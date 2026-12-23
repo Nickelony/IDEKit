@@ -24,14 +24,15 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 public sealed class UndoTracker
 {
+	// The histories of all trackers have one order, because a run in one of them can start a run in another one.
+	private static long s_sequence;
+
 	private readonly AsyncLocal<UndoGroupFrame?> _frames = new();
-	private readonly ReentryMark<UndoRun> _currentRun = new();
 
 	// A value that is replaced and never changed, because a lookup calls the comparer of the host, which must not run under the lock.
 	private ImmutableDictionary<object, UndoHistory> _histories;
 
 	private UndoHistory? _active;
-	private long _sequence;
 
 	/// <param name="options">
 	/// The comparer of the history keys; <see cref="UndoTrackerOptions.Default"/> when <see langword="null"/>.
@@ -47,7 +48,7 @@ public sealed class UndoTracker
 	public UndoTracker(UndoTrackerOptions? options = null, Action<Exception>? reportFault = null)
 	{
 		_histories = ImmutableDictionary.Create<object, UndoHistory>((options ?? UndoTrackerOptions.Default).KeyComparer);
-		Host = new UndoHostCalls(tracker: this, reportFault);
+		Host = new UndoHostCalls(reportFault);
 	}
 
 	/// <summary>
@@ -116,15 +117,13 @@ public sealed class UndoTracker
 	/// <summary>The rules of the lists of every history, which <see cref="Gate"/> guards.</summary>
 	internal UndoTimeline Timeline { get; } = new();
 
-	/// <summary>
-	/// The run that this async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
-	/// </summary>
-	internal UndoRun? ActiveRun => RawRun is { IsEnded: false } run ? run : null;
+	/// <summary>The calls that wait for a history, which <see cref="Gate"/> guards.</summary>
+	internal UndoLaneQueue Lanes { get; } = new();
 
 	/// <summary>
-	/// The marker of the run of this async flow, which a flow forked inside the run keeps after the run ended.
+	/// The run of this tracker that the async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
 	/// </summary>
-	internal UndoRun? RawRun => _currentRun.Value;
+	internal UndoRun? ActiveRun => UndoRun.OfFlow?.FindOf(this) is { IsEnded: false } run ? run : null;
 
 	/// <summary>Creates the history of one context.</summary>
 	/// <param name="key">What the host knows the context by, compared with the comparer of the options.</param>
@@ -665,16 +664,19 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>
-	/// Makes one whole change under the lock, after which the waiting groups open whose places it left free.
+	/// Makes one whole change under the lock, after which the waiting groups open whose places it left free, and the waiting
+	/// runs start whose next step can have changed.
 	/// </summary>
-	/// <remarks>Whatever can free a place goes through here, so no group opens in the middle of a change.</remarks>
+	/// <remarks>
+	/// Whatever can free a place goes through here, so neither a group nor a run begins in the middle of a change.
+	/// </remarks>
 	internal void Change(Action change)
 	{
-		lock (Gate)
+		_ = Change<object?>(() =>
 		{
 			change();
-			Timeline.OpenPending();
-		}
+			return null;
+		});
 	}
 
 	/// <summary>Makes one whole change as the overload without an answer does, and returns what it answers.</summary>
@@ -683,13 +685,13 @@ public sealed class UndoTracker
 		lock (Gate)
 		{
 			TAnswer answer = change();
+
 			Timeline.OpenPending();
+			Lanes.Advance();
 
 			return answer;
 		}
 	}
-
-	internal void MarkRun(UndoRun? run) => _currentRun.Value = run;
 
 	internal async ValueTask<UndoResult> RunAsync(UndoRunRequest request, CancellationToken cancellationToken)
 	{
@@ -716,7 +718,7 @@ public sealed class UndoTracker
 				return existing;
 			}
 
-			UndoHistory history = new(tracker: this, key, options ?? UndoHistoryOptions.Default, sequence: Interlocked.Increment(ref _sequence));
+			UndoHistory history = new(tracker: this, key, options ?? UndoHistoryOptions.Default, sequence: Interlocked.Increment(ref s_sequence));
 
 			if (TryReplace(before, before.Add(key, history), static () => { }))
 			{

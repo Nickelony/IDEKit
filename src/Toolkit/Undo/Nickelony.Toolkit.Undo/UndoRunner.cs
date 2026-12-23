@@ -1,10 +1,11 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
-/// Runs one undo or redo of a history: it takes the lanes, asks the rules, runs the step and moves it to the opposite
-/// list.
+/// Runs one undo or redo of a history: it waits for its histories, asks the rules, runs the step and moves it to the
+/// opposite list.
 /// </summary>
 /// <remarks>
+/// The step is the one that is next when the run gets its histories, and that moment is also the one in which it begins.
 /// The rules are asked twice, before the entries are checked and right before the first of them runs, because the checks
 /// take time in which others record. An entry that fails after it changed state, a check that throws, and a child that
 /// throws after an earlier child changed state each end the run as a failure with a barrier.
@@ -18,21 +19,23 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 
 	private UndoPlayback? _playback;
 
+	// Why nothing runs, once the run has its histories.
+	private UndoResult? _early;
+
 	private bool IsRedo => request.IsRedo;
 
 	private UndoTimeline Timeline => tracker.Timeline;
 
 	internal async ValueTask<UndoResult> RunAsync(CancellationToken cancellationToken)
 	{
-		// The flow of a run that holds the history is the flow of its entries, so the call would wait for the lane of a run that waits for it.
-		if (_run.WouldWaitForItself([request.History]))
-			return Reentry();
-
 		try
 		{
-			cancellationToken.ThrowIfCancellationRequested();
+			UndoLaneRequest lanes = new(_run, [request.History], () => request.ChooseLocked()?.Histories ?? [request.History], BeginLocked);
 
-			if (await AcquireAsync(cancellationToken).ConfigureAwait(true) is { } early)
+			if (await _run.TakeLanesAsync(lanes, cancellationToken).ConfigureAwait(true) is { } refusal)
+				return Reentry(refusal);
+
+			if (_early is { } early)
 				return early;
 
 			return _playback is { Step: { } node } playback
@@ -49,62 +52,23 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 		}
 	}
 
-	/// <summary>Takes the lanes of the step that the call chooses, and marks the step as running.</summary>
-	/// <returns>Why the step does not run, or <see langword="null"/> when it is ready for its checks.</returns>
-	private async ValueTask<UndoResult?> AcquireAsync(CancellationToken cancellationToken)
+	/// <summary>Chooses the step in the moment in which the run gets its histories, and marks the step as running.</summary>
+	private void BeginLocked()
 	{
-		while (true)
+		if (request.ChooseLocked() is not { } node)
 		{
-			UndoNode? node;
-
-			if (!await _run.TakeLanesAsync([request.History], cancellationToken).ConfigureAwait(true))
-				return Reentry(UndoRun.BusyMessage);
-
-			lock (tracker.Gate)
-			{
-				node = request.ChooseLocked();
-
-				if (node is null)
-					return NothingToApplyLocked();
-
-				if (!node.IsSpanning)
-					return StartLocked(node);
-			}
-
-			// The lanes of a spanning step are taken in the order of the sequence numbers, so the lane of this history goes back first.
-			_run.ReleaseLanes(except: []);
-
-			// A step that covers a history of a run of this flow would wait for the lane of that run, which waits for this call.
-			if (_run.WouldWaitForItself(node.Histories))
-				return Reentry();
-
-			if (!await _run.TakeLanesAsync(node.Histories, cancellationToken).ConfigureAwait(true))
-				return Reentry(UndoRun.BusyMessage);
-
-			lock (tracker.Gate)
-			{
-				if (request.ChooseLocked() == node)
-					return StartLocked(node);
-			}
-
-			_run.ReleaseLanes(except: []);
+			_early = NothingToApplyLocked();
+			return;
 		}
-	}
-
-	private UndoResult? StartLocked(UndoNode node)
-	{
-		if (RefuseCall(node) is { } refusal)
-			return refusal;
 
 		UndoNode part = request.IsHereOnly && node.IsSpanning ? node.PartOn([request.History.List]) : node;
+		_early = RefuseCall(node) ?? RefuseLocked(node, part);
 
-		if (RefuseLocked(node, part) is { } blocked)
-			return blocked;
+		if (_early is not null)
+			return;
 
 		_playback = new UndoPlayback(_run, part, IsRedo) { Step = node };
 		Timeline.Begin(_playback);
-
-		return null;
 	}
 
 	/// <summary>Refuses a call that asks for something that the step does not allow, whatever others do.</summary>
@@ -166,7 +130,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 		string.Join(" and ", authors.Select(author => author is null ? "the author without a name" : $"'{author}'"));
 
 	/// <summary>Refuses a call from inside a run that would wait for a lane, which names the step that it would move.</summary>
-	private UndoResult Reentry(string message = UndoRun.ReentryMessage)
+	private UndoResult Reentry(string message)
 	{
 		UndoNode? node;
 

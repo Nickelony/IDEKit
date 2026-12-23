@@ -487,14 +487,19 @@ history without depth cannot be taken back, so it ends such a step where it chan
 
 - **Recording and reading are thread-safe.** A file operation records on a pool thread, and the UI reads.
 - **Runs continue on the context of the caller**, so an entry that touches an editor resumes where it started.
-- **A run waits for the run before it on the same history**, and runs on other histories do not wait.
-- **A run never waits for itself.** An entry, a check, or a handler of an event that the entry raised can ask for an
-  undo or a redo of a history that the run holds. The history refuses that call at once, whether or not the entry waits
-  for it, because the call and the run would wait for each other. A task started under
-  `ExecutionContext.SuppressFlow()` is not inside the run and queues behind it, which is how a host asks for an undo to
-  follow the current one. An undo that a handler of `Changed` starts is a run of its own. A call from inside a run for
-  another history, where another run is in flight, is refused too when the two could wait for each other. The
-  [design page](UndoHistoryDesign.md#28-running-an-entry) lists the cases with several histories.
+- **A run waits for the run before it on the same history**, and runs on other histories do not wait. The runs
+  of a history keep the order of their calls. One whose step spans several histories waits until all of them
+  are free, and later calls on these histories wait behind it.
+- **A run never waits for itself.** An entry, a check, or a handler of an event that the entry raised can ask
+  for an undo or a redo of a history that the run holds. The history refuses that call at once, whether or not
+  the entry waits for it, because the call and the run would wait for each other. A task started under
+  `ExecutionContext.SuppressFlow()` is not inside the run and queues behind it, which is how a host asks for
+  an undo to follow the current one. An undo that a handler of `Changed` starts is a run of its own. A call
+  from inside a run for another history, where another run is in flight, is refused too when the two could
+  wait for each other, also when that history belongs to another tracker. Nothing finds a circle through a
+  flow that does not carry the run: an entry that awaits such a flow, which undoes in a history that the run
+  holds, waits forever. The [design page](UndoHistoryDesign.md#28-running-an-entry) lists the cases with
+  several histories.
 - **A record from outside takes effect at once,** also while a run is in flight on its history. While the entries of a
   step are checked, a record over the step refuses the run, and `BlockingStep` names it. A record made in the async flow
   of the run belongs to the running entry and adds no step, and `UndoTracker.RunningEntry` names that entry. Once the

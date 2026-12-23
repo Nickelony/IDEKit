@@ -22,11 +22,13 @@ public sealed class UndoReentryTests
 
 	// Each run holds its history and asks for the one of the other, so at most one of them may wait.
 	[TestMethod]
-	public async Task TwoRunsWhoseEntriesUndoTheHistoryOfEachOther_BothEnd()
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task TwoRunsWhoseEntriesUndoTheHistoryOfEachOther_BothEnd(bool isInAnotherTracker)
 	{
 		UndoTracker tracker = new();
 		UndoHistory a = tracker.CreateHistory("a");
-		UndoHistory b = tracker.CreateHistory("b");
+		UndoHistory b = (isInAnotherTracker ? new UndoTracker() : tracker).CreateHistory("b");
 		using Barrier bothRun = new(participantCount: 2);
 		UndoResult? inA = null;
 		UndoResult? inB = null;
@@ -65,6 +67,39 @@ public sealed class UndoReentryTests
 		Assert.IsTrue(results.All(result => result.Outcome == UndoOutcome.Applied));
 		Assert.AreEqual(UndoOutcome.Refused, inA?.Outcome, "The history is older than the one that the run holds, so the call does not wait for it.");
 		Assert.AreEqual(UndoOutcome.Applied, inB?.Outcome, "The other call waits for the run, which waits for nobody.");
+	}
+
+	[TestMethod]
+	public async Task ACallThatComesBackThroughAnotherTracker_IsRefusedAtOnce()
+	{
+		UndoHistory level = new UndoTracker().CreateHistory("level");
+		UndoHistory text = new UndoTracker().CreateHistory("text");
+		UndoResult? nested = null;
+		(IUndoEntry?, IUndoEntry?) running = default;
+
+		IUndoEntry typing = UndoEntryFactory.Create(
+			"typing",
+			async cancellationToken =>
+			{
+				running = (level.Tracker.RunningEntry, text.Tracker.RunningEntry);
+				nested = await AnswerOrNullAsync(level.UndoAsync(cancellationToken));
+			},
+			_ => ValueTask.CompletedTask
+		);
+
+		IUndoEntry rename = UndoEntryFactory.Create(
+			"rename",
+			async cancellationToken => _ = await text.UndoAsync(cancellationToken),
+			_ => ValueTask.CompletedTask
+		);
+
+		text.Record(typing);
+		level.Record(new RecordingUndoEntry("older"));
+		level.Record(rename);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await level.UndoAsync(Token)).Outcome);
+		Assert.AreEqual(UndoOutcome.Refused, nested?.Outcome);
+		Assert.AreEqual((rename, typing), running, "Each tracker knows the entry that runs in it.");
 	}
 
 	// The spanning undo holds the first history and waits for the second one, whose entry asks for the first.

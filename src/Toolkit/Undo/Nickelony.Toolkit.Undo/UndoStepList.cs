@@ -23,7 +23,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 
 	internal UndoHistoryOptions Options { get; } = options;
 
-	/// <summary>The number that the tracker gave the history, which orders the histories of a step.</summary>
+	/// <summary>The place of the history in the order of the creation, which also orders the histories of a step.</summary>
 	internal long Sequence { get; } = sequence;
 
 	internal UndoHistory History => history ?? throw new InvalidOperationException("The list belongs to no history.");

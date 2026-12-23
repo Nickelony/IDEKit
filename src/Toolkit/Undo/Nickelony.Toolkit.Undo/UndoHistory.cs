@@ -188,7 +188,10 @@ public sealed class UndoHistory
 	/// <summary>The steps of the history and what the file holds of them, which the lock of the tracker guards.</summary>
 	internal UndoStepList List { get; }
 
-	internal SemaphoreSlim Lane { get; } = new(1, 1);
+	/// <summary>
+	/// The run that has the history to itself, which the lock of the tracker guards, or <see langword="null"/> for none.
+	/// </summary>
+	internal UndoRun? Holder { get; set; }
 
 	private object Gate => Tracker.Gate;
 
@@ -625,7 +628,12 @@ public sealed class UndoHistory
 	/// <see cref="UndoOutcome.Canceled"/>. A call that the run starts and does not await is refused too, and is not
 	/// queued: a flow that does not carry the run, such as one that started under
 	/// <see cref="ExecutionContext.SuppressFlow"/>, queues behind the run instead. A call from inside a run for another
-	/// history, which another run holds, is refused as well when the two runs could wait for each other.
+	/// history, which another run holds, is refused as well when the two runs could wait for each other, whichever tracker
+	/// the history belongs to.
+	/// </para>
+	/// <para>
+	/// The calls on one history run in their order. A call whose step spans several histories waits until all of them are
+	/// free, and what is asked of these histories later waits behind it.
 	/// </para>
 	/// </remarks>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]

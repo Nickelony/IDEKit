@@ -19,7 +19,7 @@ namespace Nickelony.Toolkit.Undo;
 /// before it, nor keeps the ones after it from running.
 /// </para>
 /// </remarks>
-internal sealed class UndoHostCalls(UndoTracker tracker, Action<Exception>? reportFault)
+internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 {
 	private readonly CallbackContext _context = CallbackContext.Capture();
 
@@ -78,7 +78,7 @@ internal sealed class UndoHostCalls(UndoTracker tracker, Action<Exception>? repo
 			}
 
 			// No run waits for a posted call, and a dispatcher that carries the context would take the mark along.
-			tracker.MarkRun(null);
+			UndoRun.OfFlow = null;
 			dispatcher.Post(() => Run(disposable.Dispose));
 		});
 	}

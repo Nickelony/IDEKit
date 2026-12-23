@@ -204,9 +204,10 @@ A group, a capture and a run take time, and other authors work during it. Each o
   it is. A run ends the merges into its step and into the newest step of each of its authors, and the steps of
   others go on. A capture never merges into an entry that was recorded while it was open, because the older
   state is its own, and an entry that the host recorded over a set of histories stays a step of its own.
-- **One run at a time for each history.** An undo of one author waits for the undo of another to end, as two
-  calls of one author do. Two runs never wait for each other: a call from inside a run waits only for a history that was
-  created after every history that the runs around it hold, and any other one that is busy refuses the call.
+- **One run at a time for each history,** in the order of the calls. An undo of one author waits for the undo
+  of another to end, as two calls of one author do. Two runs never wait for each other: a call holds nothing
+  while it waits, and a call from inside a run waits only for a history that was created after every history
+  that the runs around it hold. Any other one that is busy refuses that call.
 - **A barrier can name places.** It ends the steps that overlap it, and without places it ends the history. A failure
   is a barrier at the places of the failed step, in each of its histories.
 - **A file operation names its paths.** The steps of a tree overlap where their paths do, compared as the file system
@@ -221,8 +222,8 @@ section.
 
 **One order in time.**
 
-- Whatever a history is told takes effect in the call, under the one lock of the tracker. No list of waiting calls
-  exists, so nothing arrives late, and whoever asks sees all that was told before.
+- Whatever a history is told takes effect in the call, under the one lock of the tracker. No list of waiting
+  records exists, so nothing arrives late, and whoever asks sees all that was told before.
 - A change gets its number in the same moment in which the lists take it in. What the rules need from the host, such
   as the places, the author and the size of an entry, is read before the lock, so no code of the host can come between
   the number and the effect.
@@ -422,7 +423,7 @@ because it holds code and objects of its own process. What can be sent is the ne
 - **Undoing the steps in the way as well.** It takes back work that the author did not make.
 - **An undo that runs only while the newest step belongs to the author.** It needs no places, and it refuses as soon
   as another author records anything anywhere.
-- **A list of calls that wait for the end of a run.** Two orders then exist, the one of the calls and the one in which
+- **A list of records that wait for the end of a run.** Two orders then exist, the one of the calls and the one in which
   the lists hear of them, and a rule that asks only one of them is wrong. A step in use that is pinned needs one order.
 - **A mode for several authors.** Two sets of rules would have to agree, and a host with one author is already the
   simple case of the one set.
