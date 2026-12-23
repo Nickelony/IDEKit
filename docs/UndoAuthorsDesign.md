@@ -280,6 +280,11 @@ Four more tests play every session of a few calls: two authors at nested places,
 calls that other flows make at each moment of a run. The normal run takes all sessions of four calls, and
 `NICKELONY_UNDO_SESSION_LENGTH` sets another length.
 
+The sessions play in one thread. A stress test runs several threads on several histories, with nested runs, spanning
+steps, saves, barriers and clears. It checks that no call hangs, that every entry is disposed once, that the events and
+the lists agree, and that everything can be undone and redone in the end. `NICKELONY_UNDO_STRESS_MINUTES` lets it run
+for longer than its fixed seeds.
+
 ## 9. Editing one document from several computers
 
 This page is the part of shared editing that decides whose change an undo takes back. It leaves out how a change
