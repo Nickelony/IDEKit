@@ -204,7 +204,9 @@ public sealed class UndoTracker
 	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The call does nothing when no history exists under the key. The key is free when the call returns, also while a run is
-	/// in flight on the history: the step that it runs then leaves when the run ends.
+	/// in flight on the history: the step that it runs then leaves when the run ends. A host stops recording first, because a
+	/// removed history takes in nothing more: a later entry of its own is disposed at once, and a later spanning entry is a
+	/// step of its other histories, which know nothing of what happens here.
 	/// </remarks>
 	public void RemoveHistory(object key)
 	{
