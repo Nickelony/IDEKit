@@ -310,6 +310,7 @@ public sealed class UndoFailureTests
 		UndoResult result = await history.UndoAsync();
 
 		Assert.AreEqual(UndoOutcome.Failed, result.Outcome, "The refusal came after the first child changed state.");
+		Assert.AreEqual("An entry stopped after an earlier child of 'Step' had changed state: busy", result.Message);
 		Assert.IsFalse(history.CanUndo);
 	}
 

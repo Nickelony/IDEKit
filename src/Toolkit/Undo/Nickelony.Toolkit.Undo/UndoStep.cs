@@ -92,4 +92,37 @@ public sealed class UndoStep
 	/// The answer can change with the next record, so a menu stays enabled and explains the refusal when it comes.
 	/// </remarks>
 	public UndoStep? FindBlockingStep() => History.Tracker.FindBlockingStep(this);
+
+	/// <summary>Says what a user does first about this step, which lies in the way of another one.</summary>
+	/// <param name="node">The step that is to run.</param>
+	/// <param name="from">
+	/// The history that the user looks at, whose name says nothing new, or <see langword="null"/> when nobody knows it.
+	/// </param>
+	internal string ExplainWay(UndoNode node, UndoHistory? from)
+	{
+		// A host with one author names none, so its message has none either.
+		string by = Authors is [null] ? string.Empty : $" by {NameAuthors(Authors)}";
+
+		string there =
+			History == from ? string.Empty
+			: History.DisplayName is { } name ? $" in '{name}'"
+			: from is null ? string.Empty
+			: " in another history";
+
+		string step = $"'{Description}'{by}{there}";
+
+		if (IsInProgress)
+			return $"{step} is still going on, so '{node.Description}' cannot be {(node.IsDone ? "undone" : "redone")} yet.";
+
+		return Node switch
+		{
+			{ IsDone: false } => $"Redo {step} first; '{node.Description}' was made after it.",
+			{ } over when !over.LiesOver(node) => $"Undo {step} first; it came after others that came after '{node.Description}'.",
+			_ => $"Undo {step} first; it came after '{node.Description}'.",
+		};
+	}
+
+	/// <summary>Names authors for a message, also the one who has no name.</summary>
+	internal static string NameAuthors(IEnumerable<string?> authors) =>
+		string.Join(" and ", authors.Select(author => author is null ? "the author without a name" : $"'{author}'"));
 }

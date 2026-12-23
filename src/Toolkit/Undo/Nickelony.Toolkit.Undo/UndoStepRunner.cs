@@ -72,7 +72,10 @@ internal sealed class UndoStepRunner(
 		{
 			// A refusal or a cancellation after an earlier entry changed state leaves the step half applied, which only a failure reports.
 			Exception cause = isChanged && exception is UndoRefusedException or OperationCanceledException
-				? new InvalidOperationException($"An entry stopped after an earlier child of '{Description}' had changed state.", exception)
+				? new InvalidOperationException(
+					$"An entry stopped after an earlier child of '{Description}' had changed state: {tracker.Host.ReadMessage(exception)}",
+					exception
+				)
 				: exception;
 
 			return new UndoResult(UndoOutcome.Failed, Description, tracker.Host.ReadMessage(cause)) { Exception = cause };

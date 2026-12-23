@@ -21,6 +21,11 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	internal bool IsOwn { get; init; } = true;
 
 	/// <summary>
+	/// Whether a run wrote over the changes, so the document holds neither them nor what was there before them.
+	/// </summary>
+	internal bool IsWrittenOver { get; init; }
+
+	/// <summary>
 	/// What each history in which the loss happened says where its list then ends, or <see langword="null"/> when it forgot
 	/// its barriers there. A history that only shares a step with one of them is not here, because it says nothing.
 	/// </summary>

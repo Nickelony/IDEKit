@@ -142,15 +142,16 @@ if (!TryRaiseEveryFloor())
   would:
   - A check answers blocked or obsolete, or the token was canceled before any entry ran.
   - The call comes from inside a run that holds a history of the group, or an undo opened the group.
-  - Another flow changed a place of the group after the group did, such as an edit of the user. A step in another place
-    does not refuse the revert.
+  - Another flow changed a place of the group after the group did, such as an edit of the user. A step in
+    another place does not refuse the revert. The message says which step to undo first, who made it and in
+    which history.
 - **A drop before the commit still counts.** A barrier or a clear that lands before the call returns drops entries, and
   the message names it.
 - **A save inside the group writes what the group did so far.** The history is clean until the group goes on. The commit
   keeps that saved point, and a revert that ran the entries loses it, because the file holds a state that is gone.
 - **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier at their places
   in every history they touch, as a failed undo does.
-- **What the document keeps makes the revert `Incomplete`.** These changes of a group stay for good:
+- **What left the group for good makes the revert `Incomplete`.** No revert takes these changes back:
   - An entry that a barrier, such as a failed undo of another flow, or a clear dropped at its places.
   - An entry under a later step that left the history for good, by `Discard` or beyond a limit.
   - An entry whose place an undo or a redo of another flow wrote over.
@@ -158,9 +159,9 @@ if (!TryRaiseEveryFloor())
   - A change in a capture that could not be recorded.
   - A barrier that the flow of the group recorded itself, such as one for a permanent delete.
 
-  The revert then takes back the entries that remain and answers `Incomplete`, never `Applied` or `NothingToApply`, and
-  the message says that the document still holds part of the change. One that is refused or fails answers `Refused` or
-  `Failed`.
+  The revert then takes back the entries that remain and answers `Incomplete`, never `Applied` or
+  `NothingToApply`, and the message says what became of the rest: the document still holds it, or a run wrote
+  over it. One that is refused or fails answers `Refused` or `Failed`.
 - **A capture belongs to the group once it ended.** One that is still open makes a step of its own later, so end it
   before the revert.
 - **Only the outermost group reverts.** One that joined another (`UndoGroup.IsNested`) throws, because an outer call
