@@ -217,8 +217,10 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		_isSavedStateLost = true;
 	}
 
-	/// <summary>Notes that a change grew that the document holds already and the file does not.</summary>
-	internal void Grow() => Revision++;
+	/// <summary>
+	/// Notes that the document changed while the same changes are done, so what a save has read until now can be gone.
+	/// </summary>
+	internal void Touch() => Revision++;
 
 	/// <summary>Puts an extended step in its new place and counts its bytes again.</summary>
 	internal void Update(UndoNode node, long bytesBefore)

@@ -64,6 +64,68 @@ public sealed class UndoCaptureEndTests
 		Assert.IsTrue(history.TryBeginGroup("next", UndoPlaces.Everything, out _, out _));
 	}
 
+	// ---- Something that ended over it.
+
+	[TestMethod]
+	[DataRow("clear", "\"drag\", which could not be recorded")]
+	[DataRow("barrier", "purge")]
+	public async Task Commit_OverALoss_EndsTheHistoryThere_AndSaysSo(string loss, string text)
+	{
+		UndoTestHost host = new();
+		UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
+
+		if (loss == "clear")
+			host.Level.Clear();
+		else
+			host.Level.RecordBarrier("purge", UndoPlaces.Of("r1"));
+
+		_ = host.Write("grace", "r1/a", "1");
+		List<UndoDropKind?> drops = [];
+		host.Level.StepChanged += (_, args) => drops.Add(args.DropKind);
+
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, drag.Commit());
+		Assert.AreSequenceEqual([UndoDropKind.Barrier], drops);
+		Assert.AreEqual($"Nothing to undo after {text}.", (await host.Level.UndoAsync()).Message);
+	}
+
+	[TestMethod]
+	public void ACaptureThatBeganBetweenTwoChangesOfAGroup_LeavesNoStepWhenTheGroupIsLost()
+	{
+		UndoTestHost host = new();
+		UndoGroup batch = host.Open("batch", "grace");
+		_ = host.Write("grace", "r2/a", "1", batch);
+
+		UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
+		_ = host.Write("grace", "r1/a", "2", batch);
+		batch.Dispose();
+
+		host.Level.RecordBarrier("purge", UndoPlaces.Of("r2"));
+		host.Set("r1/a", "3");
+
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, drag.Commit(), "Nothing takes the change of the group back any more.");
+		Assert.IsFalse(host.Level.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task ACaptureThatBeganAfterTheChangeOfItsPlace_IsAStep_WhateverTheGroupChangedLater()
+	{
+		UndoTestHost host = new();
+		UndoGroup batch = host.Open("batch", "grace");
+		_ = host.Write("grace", "r1/a", "1", batch);
+
+		UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
+		_ = host.Write("grace", "r2/a", "2", batch);
+		batch.Dispose();
+
+		host.Level.RecordBarrier("purge", UndoPlaces.Of("r2"));
+		host.Set("r1/a", "3");
+
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, drag.Commit());
+
+		_ = await host.Level.UndoAsync();
+		Assert.AreEqual("1 - 2", host.Values);
+	}
+
 	// ---- A change that was recorded inside.
 
 	[TestMethod]

@@ -41,7 +41,11 @@ internal sealed class SessionTestHost
 	private readonly List<Task> _pending = [];
 	private readonly List<UndoChange[]> _reverted = [];
 
-	// The calls that other flows make while the run of the call goes on.
+	// The capture that reads its state, and what the last one read.
+	private string? _reading;
+	private Dictionary<FakeCell, long> _lastRead = [];
+
+	// The calls that other flows make while the call goes on.
 	private ScriptedCall? _during;
 	private int _momentsUntilDuring;
 	private bool _isRunning;
@@ -99,10 +103,10 @@ internal sealed class SessionTestHost
 			_broken ??= broken;
 	}
 
-	/// <summary>Makes the calls of other flows for which a moment of the run came.</summary>
+	/// <summary>Makes the calls of other flows for which a moment of the call came.</summary>
 	public void Pass(ScriptedMoment moment)
 	{
-		if (moment != ScriptedMoment.Check && _start.Value is { } start)
+		if (moment is ScriptedMoment.BeforeChange or ScriptedMoment.AfterChange && _start.Value is { } start)
 			start.Value ??= Document.LastNumber;
 
 		lock (_sync)
@@ -118,7 +122,7 @@ internal sealed class SessionTestHost
 		while (TakeDuring(moment) is { } call)
 		{
 			// A run that the call starts waits for this one, so the world awaits it once this one ended.
-			Task made = MakeAsync(call);
+			Task made = moment == ScriptedMoment.Read ? OnAnotherThread(() => MakeAsync(call)) : MakeAsync(call);
 
 			lock (_sync)
 			{
@@ -129,6 +133,29 @@ internal sealed class SessionTestHost
 
 		lock (_sync)
 			_isPassing = false;
+	}
+
+	/// <summary>
+	/// Makes a call on another thread and waits for it, because a call that a capture makes from its own reading is a
+	/// part of the capture.
+	/// </summary>
+	private static T OnAnotherThread<T>(Func<T> call)
+	{
+		TaskCompletionSource<T> made = new();
+
+		new Thread(() =>
+		{
+			try
+			{
+				made.SetResult(call());
+			}
+			catch (Exception exception)
+			{
+				made.SetException(exception);
+			}
+		}).Start();
+
+		return made.Task.GetAwaiter().GetResult();
 	}
 
 	/// <summary>
@@ -287,6 +314,10 @@ internal sealed class SessionTestHost
 
 				return null;
 
+			case ScriptedCallKind.CopySave when _saves[call.History] is { IsRead: false } copying:
+				_saves[call.History] = copying with { Content = ReadHistory(call.History) };
+				return null;
+
 			case ScriptedCallKind.ReadSave when _saves[call.History] is { } read:
 				EndReading(call.History, isLate: !call.IsAlternative);
 				read.Save.EndReading();
@@ -298,7 +329,7 @@ internal sealed class SessionTestHost
 				return null;
 
 			case ScriptedCallKind.Clear:
-				history.Clear();
+				Clear(call, history);
 				return null;
 
 			case ScriptedCallKind.ClearOwnEntries when !HasCapture(isSpanning: true):
@@ -328,7 +359,7 @@ internal sealed class SessionTestHost
 
 				return await reverted.Group.RevertAsync().ConfigureAwait(false);
 
-			case ScriptedCallKind.BeginCapture when call.Slot is { } slot && !_captures.ContainsKey(slot):
+			case ScriptedCallKind.BeginCapture when call.Slot is { } slot && !_captures.ContainsKey(slot) && _reading != slot:
 				BeginCapture(call, history, slot);
 				return null;
 
@@ -434,6 +465,25 @@ internal sealed class SessionTestHost
 		return result;
 	}
 
+	/// <summary>
+	/// Forgets the steps, as a host does that closes the document or loads another one, which it can mark as saved.
+	/// </summary>
+	private void Clear(ScriptedCall call, UndoHistory history)
+	{
+		if (!call.IsAlternative)
+			_ = Document.Write(FakeCellDocument.CellsOf(call.History, UndoPlaces.Everything));
+
+		history.Clear();
+
+		if (call.IsAlternative)
+			return;
+
+		_isOutsideUnsaved[call.History] = true;
+
+		if (call.StepIndex % 2 == 0)
+			Save(history, call.History);
+	}
+
 	private void Save(UndoHistory history, int index)
 	{
 		_saved[index] = ReadHistory(index);
@@ -519,12 +569,12 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>Notes the places that a group or a capture took, and checks that nothing else holds one of them.</summary>
-	private void Hold(string slot, ScriptedCall call, string? author, bool asks)
+	private void Hold(string slot, ScriptedCall call, string? author, bool asks, HeldPlaces[]? heldBefore = null)
 	{
 		HeldPlaces? outer = call.Group is { } group ? _held.GetValueOrDefault(group) : null;
 		HeldPlaces held = new(call.History, asks || call.Kind == ScriptedCallKind.BeginCapture ? call.Places : null, author, outer);
 
-		if (asks && _held.Any(other => other.Value.Overlaps(held) && !held.IsInside(other.Value)))
+		if (asks && (heldBefore ?? [.. _held.Values]).Any(other => other.Overlaps(held) && !held.IsInside(other)))
 			Report("a place was given away while something else held it");
 
 		_held[slot] = held;
@@ -544,7 +594,7 @@ internal sealed class SessionTestHost
 			Places = call.Places,
 			Group = FindGroup(call.Group),
 			Comparer = EqualityComparer<long[]>.Create((left, right) => left.AsSpan().SequenceEqual(right)),
-			CaptureState = () => [.. cells.Select(cell => Document[cell])],
+			CaptureState = () => ReadSlowly(cells),
 
 			ApplyState = state =>
 			{
@@ -564,8 +614,11 @@ internal sealed class SessionTestHost
 			},
 		};
 
-		Dictionary<FakeCell, long> before = Document.Read(cells);
+		// What others take while the capture reads comes after it.
+		HeldPlaces[] heldBefore = [.. _held.Values];
 		UndoCaptureHandle<long[]>? handle;
+
+		_reading = slot;
 
 		if (call.IsAlternative)
 		{
@@ -577,16 +630,42 @@ internal sealed class SessionTestHost
 		else
 			handle = history.BeginCapture(request);
 
+		_reading = null;
+
 		if (handle is null)
 			return;
 
+		// The host knows the state from before its change as the capture read it.
+		Dictionary<FakeCell, long> before = _lastRead;
+
 		// A capture belongs to the group that it commits into, whoever makes it.
-		Hold(slot, call, request.Group is { } group ? group.Author : call.Author, asks: call.IsAlternative);
+		Hold(slot, call, request.Group is { } group ? group.Author : call.Author, asks: call.IsAlternative, heldBefore);
 		_captures[slot] = (handle, call, log, before);
 
 		// A drag changes the document all the time and not only when it ends.
 		if (call.StepIndex % 2 == 0)
 			log.Add(Document.Write(cells));
+	}
+
+	/// <summary>Reads cells one after the other, while other flows go on.</summary>
+	private long[] ReadSlowly(FakeCell[] cells)
+	{
+		// What an undo or a redo reads belongs to its turn, and nothing knows an order inside that one.
+		if (_tracker.RunningEntry is not null)
+			return [.. cells.Select(cell => Document[cell])];
+
+		Dictionary<FakeCell, long> read = [];
+
+		foreach (FakeCell cell in cells)
+		{
+			Pass(ScriptedMoment.Read);
+			read[cell] = Document[cell];
+		}
+
+		Pass(ScriptedMoment.Read);
+
+		_lastRead = read;
+		return [.. read.Values];
 	}
 
 	/// <summary>

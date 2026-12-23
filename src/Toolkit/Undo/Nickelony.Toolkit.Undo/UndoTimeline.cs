@@ -120,17 +120,24 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>
+	/// Ends a capture whose old state is in the document again. A save that read the document meanwhile can hold a half
+	/// of it.
+	/// </summary>
+	internal void EndEqual(UndoOpenChange capture, UndoChangeSet changes)
+	{
+		foreach ((UndoStepList list, _) in capture.Taken)
+			list.Touch();
+
+		Close(capture, changes);
+	}
+
+	/// <summary>
 	/// Ends the history at the places of a capture whose change is in the document and could not be recorded.
 	/// </summary>
 	internal void EndFailed(UndoOpenChange capture, UndoChangeSet changes)
 	{
-		UndoLoss loss = FindLoss(capture) ?? new UndoLoss(UndoDropKind.Barrier, $"\"{capture.Description}\" could not be recorded")
-		{
-			BarrierDescription = $"\"{capture.Description}\", which could not be recorded",
-		};
-
 		foreach ((UndoStepList list, UndoPlaces places) in capture.Taken)
-			Bar(list, places, capture.Description, loss, changes);
+			Bar(list, places, capture.Description, EndAt(capture, FindLoss(capture)), changes);
 
 		Close(capture, changes);
 	}
@@ -177,7 +184,7 @@ internal sealed class UndoTimeline
 
 		if (capture is not null)
 		{
-			loss = FindLoss(capture);
+			loss = FindLoss(capture) is { } covering ? EndAt(capture, covering) : null;
 			Close(capture, changes);
 		}
 
@@ -261,7 +268,7 @@ internal sealed class UndoTimeline
 			return false;
 
 		_ledger.Extend(step, change, change.Places, NextNumber(), facts, changes);
-		list.Grow();
+		list.Touch();
 
 		return true;
 	}
@@ -274,7 +281,7 @@ internal sealed class UndoTimeline
 
 		change.Last = NextNumber();
 		(change.Description, change.Bytes) = facts;
-		list.Grow();
+		list.Touch();
 
 		return true;
 	}
@@ -479,12 +486,19 @@ internal sealed class UndoTimeline
 		Bar(list, places, description, new UndoLoss(kind, $"a history ended at {description}") { BarrierDescription = description }, changes);
 	}
 
-	/// <summary>Drops every step of a history and what open groups hold of it.</summary>
+	/// <summary>
+	/// Drops every step of a history and what open groups hold of it. The document can be another one from now on, so no
+	/// open capture leads back, and a save that is on its way holds the old one.
+	/// </summary>
 	internal void Clear(UndoStepList list, UndoChangeSet changes)
 	{
 		UndoLoss loss = new(UndoDropKind.Cleared, "a history was cleared");
 
 		_ledger.Leave([.. list.Done, .. list.Undone, .. _activity.TakeOut(change => change.IsOn(list), loss)], loss, changes);
+		_activity.Cover(list, UndoPlaces.Everything, before: long.MaxValue, loss);
+
+		if (list.PendingSave is not null || _activity.IsChanging(list))
+			list.LoseSavedState();
 
 		list.BarrierDescription = null;
 		changes.MarkChanged(list);
@@ -552,6 +566,16 @@ internal sealed class UndoTimeline
 		list.PendingSave = null;
 		changes.MarkChanged(list);
 	}
+
+	/// <summary>
+	/// The loss of the steps that a capture lies over which leaves no step. It is the capture that ends the history there,
+	/// whatever ended over the capture before.
+	/// </summary>
+	private static UndoLoss EndAt(UndoOpenChange capture, UndoLoss? covering) =>
+		new(UndoDropKind.Barrier, covering?.Cause ?? $"\"{capture.Description}\" could not be recorded")
+		{
+			BarrierDescription = covering?.BarrierDescription ?? $"\"{capture.Description}\", which could not be recorded",
+		};
 
 	private static UndoLoss TurnLoss(UndoPlayback run) =>
 		new(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime") { BarrierDescription = $"the {run.Name}" };

@@ -525,7 +525,7 @@ public sealed class UndoTracker
 			isEnded = ActiveRun is not null || !Timeline.IsTouched(capture);
 
 			if (isEnded)
-				Timeline.Close(capture, changes);
+				Timeline.EndEqual(capture, changes);
 		});
 
 		return isEnded;

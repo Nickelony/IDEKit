@@ -57,6 +57,8 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 		if (call.MergeKey is null || newer is not ScriptedUndoEntry other || other.MergeKeyOfCall != call.MergeKey)
 			return false;
 
+		world.Pass(ScriptedMoment.Merge);
+
 		foreach ((FakeCell cell, long value) in other._before)
 			_ = _before.TryAdd(cell, value);
 

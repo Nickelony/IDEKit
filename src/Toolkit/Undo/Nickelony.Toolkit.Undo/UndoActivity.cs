@@ -94,8 +94,11 @@ internal sealed class UndoActivity
 	/// <summary>Whether an open capture holds one of the places.</summary>
 	internal bool IsCaptured(UndoStepList list, UndoPlaces places) => _open.Exists(open => open.IsCapture && open.Holds(list, places));
 
-	/// <summary>Whether an open capture holds one of the places that began after a number.</summary>
-	internal bool HasCaptureSince(UndoStepList list, UndoPlaces places, long number) => _open.Exists(open => open.Began > number && open.Holds(list, places));
+	/// <summary>
+	/// Whether an open capture holds one of the places that read its old state after a number, or reads it at this moment.
+	/// </summary>
+	internal bool HasCaptureSince(UndoStepList list, UndoPlaces places, long number) =>
+		_open.Exists(open => (open.Began > number || IsReadBeside(open)) && open.Holds(list, places));
 
 	// ---- Runs.
 
@@ -212,10 +215,16 @@ internal sealed class UndoActivity
 	{
 		foreach (UndoOpenChange open in _open)
 		{
-			if (open.IsReading && open.ReadingThread != Environment.CurrentManagedThreadId && change.Lists.Any(list => open.Holds(list, change.Places)))
+			if (IsReadBeside(open) && change.Lists.Any(list => open.Holds(list, change.Places)))
 				open.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, "another change of the same place came while it began");
 		}
 	}
+
+	/// <summary>
+	/// Whether a capture reads its old state at this moment on another thread, so nothing tells what of this call the
+	/// state holds. A call on the same thread is a part of the reading.
+	/// </summary>
+	private static bool IsReadBeside(UndoOpenChange capture) => capture.IsReading && capture.ReadingThread != Environment.CurrentManagedThreadId;
 
 	/// <summary>
 	/// Opens the waiting groups whose places are free, in the order in which they came, so who takes a place again at

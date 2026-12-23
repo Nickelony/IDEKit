@@ -426,8 +426,8 @@ never throws for it.
   The runner's message reads the same field, so "Nothing to undo after" never names a barrier that the list has
   moved past.
 - **`Clear()` forgets every entry and any barrier**, as a host does when it closes the folder or replaces the
-  level that the history belongs to. It leaves the saved point where it was. `UndoTracker.Clear()` does it for
-  every history.
+  level that the history belongs to. It leaves the saved point where it was, unless a change or a save is in
+  progress. An open capture leaves no step then. `UndoTracker.Clear()` does it for every history.
 - **A dropped step takes the older steps along that it lies over**, by [rule
   4](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes). Only an obsolete step and `ClearOwnEntries` leave
   them, and those entries check themselves.
