@@ -544,6 +544,29 @@ public sealed class UndoSpanningTests
 	}
 
 	[TestMethod]
+	public async Task RecordSpanning_OverARemovedHistory_IsAStepOfTheOthersAlone()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory removed = tracker.CreateHistory("b.lua");
+		int eventCount = 0;
+
+		removed.StepChanged += (_, _) => eventCount++;
+		tracker.RemoveHistory("b.lua");
+
+		RecordingUndoEntry rename = new("rename");
+		tracker.RecordSpanning(rename, [a, removed]);
+
+		Assert.IsEmpty(removed.UndoSteps);
+		Assert.IsTrue(a.TryAmendNewest(rename), "The step is on one history alone.");
+
+		Assert.AreEqual(UndoOutcome.Applied, (await a.UndoAsync()).Outcome);
+		Assert.IsEmpty(removed.RedoSteps);
+		Assert.AreEqual(0, eventCount);
+	}
+
+	[TestMethod]
 	public async Task TheUndoOfAStep_ChangesTheSavedStateOfAHistoryThatKeepsNoSteps()
 	{
 		UndoTracker tracker = new();

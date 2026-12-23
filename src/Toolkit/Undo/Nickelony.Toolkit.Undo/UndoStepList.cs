@@ -69,23 +69,13 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		Bytes += node.Bytes;
 	}
 
-	/// <summary>Takes a step off the list, which another one can replace.</summary>
+	/// <summary>Takes a step off the list.</summary>
 	internal void Remove(UndoNode node)
 	{
 		if (!TakeDone(node))
 			_ = _undone.Remove(node);
 
 		Bytes -= node.Bytes;
-	}
-
-	/// <summary>Takes a step off the list for good.</summary>
-	internal void Drop(UndoNode node)
-	{
-		// A step that leaves the oldest end without running ends the list at a loss that the barrier did not cause.
-		if (_done.Count > 0 && _done[0] == node)
-			_barrierDescription = null;
-
-		Remove(node);
 	}
 
 	/// <summary>Moves a step that ran to the steps of its new state.</summary>
@@ -190,15 +180,14 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 			_isSavedStateLost = true;
 	}
 
-	/// <summary>Whether the file holds the change as it is now, so extending its entry would lose that state.</summary>
-	internal bool IsSaved(UndoChange change) => !_isSavedStateLost && !_unsaved.Contains(change);
+	/// <summary>
+	/// Whether the last save found the change as it is now, so its entry takes in nothing more. A save that failed or
+	/// lost its point counts, so what one undo takes back does not depend on what became of the file.
+	/// </summary>
+	internal bool IsSaved(UndoChange change) => !_unsaved.Contains(change);
 
-	/// <summary>Notes that a change became one with an older one, which the file holds as it is when it holds both.</summary>
-	internal void Fold(UndoChange newer, UndoChange older)
-	{
-		if (_unsaved.Remove(newer))
-			_ = _unsaved.Add(older);
-	}
+	/// <summary>Notes that a change became one with an older one, which every save finds in the same state.</summary>
+	internal void Fold(UndoChange newer) => _ = _unsaved.Remove(newer);
 
 	/// <summary>Notes that the file holds the document as it is now.</summary>
 	/// <param name="isExact">

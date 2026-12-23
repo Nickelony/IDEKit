@@ -135,6 +135,40 @@ public sealed class UndoCutTests
 		Assert.AreEqual("move, batch", UndoTestHost.Show(Tree.UndoSteps));
 	}
 
+	// A part that changed nothing is one step with the rest again, but not while the entries of the rest are in use.
+	[TestMethod]
+	public async Task TheRest_StaysAStepOfItsOwn_WhenAnotherUndoUsesItAtTheRefusalOfThePart()
+	{
+		GatedUndoCheck check = new();
+		Task<UndoResult>? rest = null;
+
+		using (_host.Tracker.BeginGroup("move", "ada"))
+		{
+			Level.Record(
+				new RecordingUndoEntry("part")
+				{
+					OnUndo = () => rest = _host.InOwnFlow(() => Tree.UndoAsync(TestContext.CancellationToken).AsTask()),
+					UndoFailure = new UndoRefusedException(UndoReadiness.Blocked("The view is busy.")),
+				}
+			);
+
+			Tree.Record(new RecordingUndoEntry("rest") { UndoCheck = check.CheckAsync });
+		}
+
+		UndoResult here = await Level.UndoHereOnlyAsync(Level.UndoSteps[0], TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, here.Outcome);
+		Assert.IsTrue(check.Started.IsCompleted);
+		Assert.IsNotNull(rest);
+
+		check.Release();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await rest).Outcome);
+		Assert.AreEqual("move", UndoTestHost.Show(Level.UndoSteps));
+		Assert.AreEqual("move", UndoTestHost.Show(Tree.RedoSteps));
+		Assert.IsEmpty(Tree.UndoSteps);
+	}
+
 	[TestMethod]
 	public async Task APartThatABarrierEndsInItsTurn_TakesTheStepsUnderItAlong_WhenItsEntryCannotRunAgain()
 	{

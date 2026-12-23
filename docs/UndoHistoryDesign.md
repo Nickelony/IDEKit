@@ -255,9 +255,10 @@ the links that it cut.
 when the newest absorbed it, in which case nothing is pushed and the absorbed entry is disposed:
 
 - **Only a plain entry merges.** A group is never merged into or from, because its children are one decision.
-- **Nothing merges across an undo, a redo, a barrier or the saved point.** An undo or a redo ends the run, and
-  a merge into the entry that the file holds would make the saved state unreachable, so a save seals the
-  newest entry.
+- **Nothing merges across an undo, a redo, a barrier or a save.** An undo or a redo ends the run, and a merge
+  into the entry that the file holds would make the saved state unreachable, so a save seals the newest entry.
+  The entry stays sealed when the save failed or its point is lost later, so what one undo takes back does not
+  depend on that.
 - **Nothing merges past a change of the same place,** by whoever made it. A step of another author in another place
   does not end the run.
 - **A swap entry merges by key.** A capture request takes an optional merge key, and entries with equal keys
@@ -279,14 +280,14 @@ of `Record`.
 A call made while an undo or a redo runs in the calling flow returns `false`, because the change belongs to
 the running entry. Otherwise, the explicit `group`, or the group that the calling flow has open, answers
 before every other check when it holds a child for this history. The answer is `true` when the entry is the
-last child for this history, because the group commits the entry with the state after the change. It is `false` for
-another child, for one that the file holds and for one whose places a later change touched. A child of several
-histories stands for its places in all of them, so each is asked.
+last child for this history, because the group commits the entry with the state after the change. It is
+`false` for another child, for one that the last save holds and for one whose places a later change touched. A
+child of several histories stands for its places in all of them, so each is asked.
 
 Without such a group, the call succeeds when a step of this history alone ends with the entry. It returns `false` and
 changes nothing in these cases:
 
-- The file holds the entry, because a save seals the newest entry.
+- The last save holds the entry, because a save seals the newest entry.
 - A later change touched a place of the entry, also one of a group that is open or one whose step was dropped alone, or an
   open capture holds a place.
 - The history is removed, or its `MaxDepth` is zero.
@@ -380,7 +381,7 @@ never throws for it.
 | `Refused` | A check said `Blocked` or `Obsolete`, an entry threw `UndoRefusedException` before it changed anything, a step or a change in progress is in the way, one author asked for the joint step of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an `Obsolete` one, which is dropped from every history that holds it. A call from inside a run changes nothing. |
 | `Failed` | An entry or a check threw an exception other than `UndoRefusedException` or the cancellation that the token asked for, or a child of a group refused or was canceled after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
-| `Incomplete` | Only a revert of a group answers it: a barrier or a clear dropped entries of the group, a history of it keeps no steps, a capture in it could not be recorded, or its own flow recorded a barrier, and the revert ran the rest. | The document keeps what no entry takes back. |
+| `Incomplete` | Only a revert of a group answers it: a barrier or a clear dropped entries of the group, a step over them left for good, a run of another flow wrote over them, a history of it keeps no steps, a capture in it could not be recorded, or its own flow recorded a barrier, and the revert ran the rest. | The document keeps what no entry takes back. |
 
 - **One run lane per history.** A run waits for the run before it on the same history, so a slow explorer undo
   does not hold back the typing undo of a document.

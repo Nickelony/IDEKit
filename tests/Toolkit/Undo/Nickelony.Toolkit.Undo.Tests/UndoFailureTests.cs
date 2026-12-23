@@ -623,6 +623,105 @@ public sealed class UndoFailureTests
 		Assert.AreEqual("\"drag\", which could not be recorded", history.BarrierDescription);
 	}
 
+	// The step in use is on the list until the run ends, and nothing that ended it before comes back over the last barrier.
+	[TestMethod]
+	[DataRow("barrier", false)]
+	[DataRow("barrier", true)]
+	[DataRow("clear", false)]
+	[DataRow("clear", true)]
+	[DataRow("discard", true)]
+	public async Task BarrierDescription_OfTheLastBarrierDuringARun_StaysWhateverEndedTheStepBefore(string end, bool isInCheck)
+	{
+		UndoTestHost host = new();
+		Action work = () => _ = host.InOwnFlow(EndTwice);
+
+		_ = host.Write("ada", "r1/a", "1", onCheck: isInCheck ? work : null, onUndo: isInCheck ? null : work);
+		_ = await host.Level.UndoAsync();
+
+		Assert.IsEmpty(host.Level.UndoSteps);
+		Assert.AreEqual("last", host.Level.BarrierDescription);
+
+		bool EndTwice()
+		{
+			if (end == "clear")
+				host.Level.Clear();
+			else if (end == "discard")
+				host.Level.Discard(host.Level.UndoSteps[0], "first");
+			else
+				host.Level.RecordBarrier("first", UndoPlaces.Of("r1"));
+
+			host.Level.RecordBarrier("last", UndoPlaces.Of("r2"));
+			return true;
+		}
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_OfABarrierAfterAnotherHistoryEndedTheStepOfTheRun_Stays()
+	{
+		UndoTestHost host = new();
+
+		RecordingUndoEntry move = new("move")
+		{
+			Places = UndoPlaces.Of("r1"),
+
+			OnUndo = () =>
+			{
+				host.Tree.RecordBarrier("first");
+				host.Level.RecordBarrier("last", UndoPlaces.Of("r2"));
+			},
+
+			UndoFailure = new UndoRefusedException(UndoReadiness.Blocked("busy")),
+		};
+
+		host.Tracker.RecordSpanning(move, [host.Level, host.Tree]);
+		_ = await host.Level.UndoAsync();
+
+		Assert.IsEmpty(host.Level.UndoSteps);
+		Assert.AreEqual("last", host.Level.BarrierDescription);
+		Assert.AreEqual("first", host.Tree.BarrierDescription);
+	}
+
+	// The list ends at the older step, which no barrier took.
+	[TestMethod]
+	public async Task BarrierDescription_OfABarrierBeforeAnOlderStepLeft_DoesNotComeBackWithTheEndOfARun()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("grace", "r2/a", "older");
+		_ = host.Write("ada", "r1/a", "1", onCheck: () => _ = host.InOwnFlow(EndBoth));
+		_ = await host.Level.ForAuthor("ada").UndoAsync();
+
+		Assert.IsEmpty(host.Level.UndoSteps);
+		Assert.IsNull(host.Level.BarrierDescription);
+
+		bool EndBoth()
+		{
+			host.Level.RecordBarrier("first", UndoPlaces.Of("r1"));
+			host.Level.ClearOwnEntries();
+			return true;
+		}
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_OfTheLastBarrierDuringARevert_StaysWhateverEndedTheGroupBefore()
+	{
+		UndoTestHost host = new();
+		using UndoGroup group = host.Tracker.BeginGroup("batch", "ada");
+
+		_ = host.Write("ada", "r1/a", "1", onCheck: () => _ = host.InOwnFlow(EndTwice));
+
+		Assert.AreEqual(UndoOutcome.Refused, (await group.RevertAsync()).Outcome);
+		Assert.IsEmpty(host.Level.UndoSteps);
+		Assert.AreEqual("last", host.Level.BarrierDescription);
+
+		bool EndTwice()
+		{
+			host.Level.RecordBarrier("first", UndoPlaces.Of("r1"));
+			host.Level.RecordBarrier("last", UndoPlaces.Of("r2"));
+			return true;
+		}
+	}
+
 	[TestMethod]
 	public async Task BarrierDescription_OfABarrierDuringARevertThatFails_NamesTheRevertOnEveryHistory()
 	{

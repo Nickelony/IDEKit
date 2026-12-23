@@ -612,6 +612,52 @@ public sealed class UndoGroupRevertTests
 	}
 
 	[TestMethod]
+	public async Task RevertAsync_AfterTwoBarriersDroppedPartsOfTheGroup_NamesTheFirst()
+	{
+		UndoTestHost host = new();
+		using UndoGroup group = host.Tracker.BeginGroup("Batch");
+
+		_ = host.Write(author: null, "r1/a", "1");
+		_ = host.Write(author: null, "r2/a", "2");
+		_ = host.InOwnFlow(RecordBoth);
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.Contains("because a history ended at the first purge,", result.Message!);
+
+		bool RecordBoth()
+		{
+			host.Level.RecordBarrier("the first purge", UndoPlaces.Of("r1"));
+			host.Level.RecordBarrier("the second purge", UndoPlaces.Of("r2"));
+			return true;
+		}
+	}
+
+	// Nothing of the group is on a list after a failure, so the message has no part to set apart.
+	[TestMethod]
+	public async Task RevertAsync_ThatFailsAfterABarrierDroppedPartOfTheGroup_SaysWhatFailedAndNoMore()
+	{
+		UndoTestHost host = new();
+		using UndoGroup group = host.Tracker.BeginGroup("Batch");
+
+		_ = host.Write(author: null, "r1/a", "1");
+		_ = host.Write(author: null, "r2/a", "2", fails: true);
+
+		_ = host.InOwnFlow(() =>
+		{
+			host.Level.RecordBarrier("a purge", UndoPlaces.Of("r1"));
+			return true;
+		});
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.AreEqual("The disk is full.", result.Message);
+		Assert.IsEmpty(host.Level.UndoSteps);
+	}
+
+	[TestMethod]
 	public async Task RevertAsync_AfterAClearDuringARunOnAnotherHistory_AnswersIncomplete()
 	{
 		UndoTracker tracker = new();
@@ -800,6 +846,35 @@ public sealed class UndoGroupRevertTests
 			_ = host.Write(author: null, "r1/b", "2", group, host.Tree);
 			host.Tree.Clear();
 		},
+		["a change of a history that is removed"] = (host, group) =>
+		{
+			_ = host.Write(author: null, "r1/b", "2", group, host.Tree);
+			host.Tracker.RemoveHistory(host.Tree.Key);
+		},
+		["a change under a step that is discarded"] = (host, _) =>
+		{
+			WriteBothOver(host);
+			host.Level.Discard(host.Level.UndoSteps[0], "a reload");
+		},
+		["a change under a step beyond a limit"] = (host, group) =>
+		{
+			WriteBothOver(host);
+
+			for (int count = 0; count < UndoHistoryOptions.Default.MaxDepth; count++)
+				_ = host.InOwnFlow(() => host.Write("linus", "r2/a", "4"));
+		},
+		["a change that the undo of another flow writes over"] = (host, group) => host.InOwnFlow(() =>
+		{
+			_ = host.Write("linus", "r1/b", "0");
+
+			using (host.Tracker.BeginGroup("work", "linus"))
+			{
+				_ = host.Write("linus", "r1/b", "1");
+				_ = host.Write("linus", "r2/a", "1", onUndo: () => host.InOwnFlow(() => host.Write(author: null, "r1/b", "2", group)));
+			}
+
+			return host.Level.ForAuthor("linus").UndoAsync().AsTask();
+		}),
 		["a capture that ended unchanged"] = (host, _) => host.Capture("drag", author: null, "r1/b").EndUnchanged(),
 		["a barrier of another flow elsewhere"] = (host, _) => host.InOwnFlow(() =>
 		{
@@ -834,6 +909,13 @@ public sealed class UndoGroupRevertTests
 
 		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, result.Message);
 		Assert.Contains("so the document still holds", result.Message!);
+	}
+
+	/// <summary>Changes <c>r1/b</c> in the group of the flow, and then in another flow over it.</summary>
+	private static void WriteBothOver(UndoTestHost host)
+	{
+		_ = host.Write(author: null, "r1/b", "2");
+		_ = host.InOwnFlow(() => host.Write("linus", "r1/b", "3"));
 	}
 
 	/// <summary>Changes <c>r1/b</c> in a capture whose state cannot be read at the end.</summary>

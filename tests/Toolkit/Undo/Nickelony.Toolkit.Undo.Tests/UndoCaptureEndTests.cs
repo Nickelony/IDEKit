@@ -566,6 +566,23 @@ public sealed class UndoCaptureEndTests
 		}
 	}
 
+	// The run took back or did again a part of what the capture holds, and nothing tells which part.
+	[TestMethod]
+	public async Task ACaptureThatAnEntryBegins_LeavesNoStep_WhenItEndsAfterTheRun()
+	{
+		UndoTestHost host = new();
+		UndoCaptureHandle<string[]>? drag = null;
+
+		_ = host.Write("ada", "r1/a", "1", onUndo: () => drag = host.Capture("drag", "ada", "r2/a"));
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync()).Outcome);
+
+		host.Set("r2/a", "2");
+
+		Assert.IsNotNull(drag);
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, drag.Commit());
+		Assert.IsEmpty(host.Level.UndoSteps);
+	}
+
 	private static List<string> CollectDropped(UndoHistory history)
 	{
 		List<string> dropped = [];

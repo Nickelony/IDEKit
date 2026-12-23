@@ -153,6 +153,40 @@ public sealed class UndoGroupNestingTests
 		Assert.AreEqual("waited", waited.Description);
 	}
 
+	// The flow stands still in the groups around the revert, which takes back only what its own group did.
+	[TestMethod]
+	[DataRow("ada")]
+	[DataRow("grace")]
+	public async Task ARevert_IsNotKeptOutByTheGroupsAroundIt(string author)
+	{
+		using UndoGroup outer = Take("r1", "ada", "outer");
+		using UndoGroup between = _host.Tracker.BeginGroup("between", "linus");
+		using UndoGroup inner = _host.Tracker.BeginGroup("inner", author);
+
+		_ = _host.Write(author, "r1/a", "1");
+		UndoResult revert = await inner.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, revert.Outcome, $"In the way: {revert.BlockingStep?.Description}");
+		Assert.AreEqual("- - -", _host.Values);
+	}
+
+	[TestMethod]
+	public async Task ARevert_IsKeptOutByAGroupAroundIt_ThatChangedThePlaceSince()
+	{
+		using UndoGroup outer = _host.Tracker.BeginGroup("outer", "ada");
+		using UndoGroup between = _host.Tracker.BeginGroup("between", "linus");
+		using UndoGroup inner = _host.Tracker.BeginGroup("inner", "grace");
+
+		_ = _host.Write("grace", "r1/a", "1");
+		_ = _host.Write("ada", "r1/a", "2", outer);
+
+		UndoResult revert = await inner.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, revert.Outcome);
+		Assert.AreEqual("outer", revert.BlockingStep?.Description);
+		Assert.AreEqual("2 - -", _host.Values);
+	}
+
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
@@ -215,6 +249,39 @@ public sealed class UndoGroupNestingTests
 
 		mayEnd.SetResult();
 		await beside.WaitAsync(s_timeout, TestContext.CancellationToken);
+	}
+
+	// Which group the capture goes to does not change whose places the flow holds itself.
+	[TestMethod]
+	public void ACaptureForANamedGroup_IsFreeToUseThePlacesOfTheNestedGroupAroundIt()
+	{
+		using UndoGroup outer = _host.Tracker.BeginGroup("outer", "ada");
+		using UndoGroup inner = Take("r1/a", "ada", "inner");
+
+		UndoCaptureRequest<string[]> request = _host.CreateRequest("drag", "ada", "r1/a") with { Group = outer };
+
+		Assert.IsTrue(Level.TryBeginCapture(request, out UndoCaptureHandle<string[]>? capture, out _));
+		capture.EndUnchanged();
+	}
+
+	[TestMethod]
+	public void ACaptureForANamedGroup_IsKeptOutByANestedGroupOfAFlowBeside_AndByAGroupOfAnotherAuthor()
+	{
+		using UndoGroup outer = _host.Tracker.BeginGroup("outer", "ada");
+
+		using UndoGroup beside = _host.InOwnFlow(() =>
+		{
+			using IDisposable entered = outer.Enter();
+			return Take("r1", "ada", "beside");
+		});
+
+		using UndoGroup other = Take("r2", "linus", "other");
+
+		Assert.IsFalse(Level.TryBeginCapture(_host.CreateRequest("drag", "ada", "r1/a") with { Group = outer }, out _, out UndoStep? holder));
+		Assert.AreEqual("beside", holder.Description);
+
+		Assert.IsFalse(Level.TryBeginCapture(_host.CreateRequest("drag", "ada", "r2/a") with { Group = outer }, out _, out holder));
+		Assert.AreEqual("other", holder.Description);
 	}
 
 	[TestMethod]

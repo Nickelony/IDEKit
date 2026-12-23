@@ -197,13 +197,13 @@ A group, a capture and a run take time, and other authors work during it. Each o
   `Discard`, because the refused step of an author need not be the newest one of the history. The step is cut when the
   first entry starts, and the parts are one step again when no entry changed anything and no other flow used the rest
   meanwhile. Every part names all authors of the whole.
-- **A merge reaches past the steps of others.** A drag records many entries, and another author can record between
-  two of them. The entry merges into the newest step of its own author when no later step overlaps the old or the
-  new entry, so the drag stays one step, whose places are those of both. Nothing merges into a step that the file holds
-  or that was there before a barrier, wherever it is. A run ends the merges into its step and into the newest step of
-  each of its authors, and the steps of others go on.
-  A capture never merges into an entry that was recorded while it was open, because the older state is its own, and an
-  entry that the host recorded over a set of histories stays a step of its own.
+- **A merge reaches past the steps of others.** A drag records many entries, and another author can record
+  between two of them. The entry merges into the newest step of its own author when no later step overlaps the
+  old or the new entry, so the drag stays one step, whose places are those of both. Nothing merges into a step
+  that the last save holds, whatever became of the saved point, or that was there before a barrier, wherever
+  it is. A run ends the merges into its step and into the newest step of each of its authors, and the steps of
+  others go on. A capture never merges into an entry that was recorded while it was open, because the older
+  state is its own, and an entry that the host recorded over a set of histories stays a step of its own.
 - **One run at a time for each history.** An undo of one author waits for the undo of another to end, as two
   calls of one author do. Two runs never wait for each other: a call from inside a run waits only for a history that was
   created after every history that the runs around it hold, and any other one that is busy refuses the call.
@@ -252,10 +252,12 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
 - A call that names another author opens a group of that author. Work that a command of one author starts for another
   one runs in the flow of the command, so the flow does not say whose work it is, and the name does. The flow is back in
   the outer group when the inner one ends.
-- The places that the flow holds with groups of the same author are free to a nested call, also when a group of another
-  author lies between them. Those of a group of another author are not free, and neither are those of a nested group in
-  a flow beside this one. A save changes nothing and the flow stands still around it, so no group of the flow keeps it
-  out, whoever opened the group.
+- The places that the flow holds with groups of the same author are free to a nested call, also when a group
+  of another author lies between them and when the call names one of the groups. Those of a group of another
+  author are not free, and neither are those of a nested group in a flow beside this one. A save changes
+  nothing and the flow stands still around it, so no group of the flow keeps it out, whoever opened the group.
+  A revert takes back only what its own group did, so a group around it keeps it out only where that one
+  changed the place since.
 - A call from inside a run asks and holds like any other. Only the places of the runs that it comes from are free to it.
   What its group records while the run lasts belongs to the running entry.
 - A single record joins the group of its flow whoever its entry names, because a step has the author of its group. An
@@ -265,12 +267,13 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
 - One call can hand a place from one holder to the next, as the end of a capture hands it to the group that takes the
   change. The place is free for nobody in between, so the waiting groups are looked at once, at the end of the call.
 
-**What is in use stays.** A run and a question to `TryMerge` use the entries of a step outside the lock, so they pin it.
-A pinned step does not leave, join, merge or grow, and no limit drops a step of its histories. What the rules decide
-about it meanwhile is noted in the pin and done when the use ends. The rules then count again for the step and for what
-the run cut off it: each joins the steps that lie over it and under it by now, and its histories keep their limits.
-Until then the lists of a history leave out two steps that lie over each other, because none of them can be undone
-alone.
+**What is in use stays.** A run and a question to `TryMerge` use the entries of a step outside the lock, so
+they pin it. A pinned step does not leave, join, merge or grow, and no limit drops a step of its histories.
+What the rules decide about it meanwhile is noted in the pin and done when the use ends. Where a later barrier
+ended the history since, the history keeps the name of that one. The rules then count again for the step and
+for what the run cut off it: each joins the steps that lie over it and under it by now, and its histories keep
+their limits. Until then the lists of a history leave out two steps that lie over each other, because none of
+them can be undone alone.
 
 **A run gets its place in time when its first entry starts,** and not at its call.
 

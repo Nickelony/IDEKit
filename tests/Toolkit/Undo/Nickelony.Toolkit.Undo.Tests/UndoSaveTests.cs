@@ -217,6 +217,28 @@ public sealed class UndoSaveTests
 		}
 	}
 
+	// The change went on in the documents of both histories, whichever of them the call names.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void AnAmendOfAnEntryOfTwoHistories_WhileOneDocumentIsRead_LosesItsSavedPoint(bool isNamed)
+	{
+		using UndoGroup group = _host.Tracker.BeginGroup("rename");
+		RecordingUndoEntry rename = new("rename");
+
+		_host.Tracker.RecordSpanning(rename, [Level, _host.Tree]);
+
+		using (UndoSaveHandle save = Begin())
+		{
+			Assert.IsTrue((isNamed ? Level : _host.Tree).TryAmendNewest(rename));
+
+			save.EndReading();
+			save.Complete();
+		}
+
+		Assert.IsTrue(Level.IsDirty);
+	}
+
 	// The save can have read what the drag put back since.
 	[TestMethod]
 	public void ACaptureThatWasPutBackWhileTheDocumentIsRead_LosesTheSavedPoint()
@@ -272,5 +294,56 @@ public sealed class UndoSaveTests
 
 		probe.Dispose();
 		return null;
+	}
+
+	// The step ends at the save, whether the file then has a point that a history can return to or not.
+	[TestMethod]
+	[DataRow("a save", false)]
+	[DataRow("a save that the host forgets", true)]
+	[DataRow("a save before one that failed", true)]
+	[DataRow("a save before a barrier elsewhere", true)]
+	[DataRow("a save that failed", true)]
+	[DataRow("a save in the middle of a change", true)]
+	public void ASave_EndsTheNewestStep_WhateverBecomesOfTheSavedPoint(string kind, bool isLost)
+	{
+		IUndoEntry before = _host.Write("ada", "r1/a", "1", key: "typing");
+
+		using (UndoCaptureHandle<string[]>? drag = kind == "a save in the middle of a change" ? _host.Capture("drag", "grace", "r1/b") : null)
+		{
+			if (kind == "a save that failed")
+				Begin().Dispose();
+			else
+				Level.MarkSaved();
+
+			drag?.EndUnchanged();
+		}
+
+		if (kind == "a save that the host forgets")
+			Level.MarkUnsaved();
+		else if (kind == "a save before one that failed")
+			Begin().Dispose();
+		else if (kind == "a save before a barrier elsewhere")
+			Level.RecordBarrier("a reload", UndoPlaces.Of("r2"));
+
+		Assert.AreEqual(isLost, Level.IsDirty);
+		Assert.IsFalse(Level.TryAmendNewest(before));
+
+		IUndoEntry since = _host.Write("ada", "r1/a", "2", key: "typing");
+		_ = _host.Write("ada", "r1/a", "3", key: "typing");
+
+		Assert.AreEqual("2 | 1", UndoTestHost.Show(Level.UndoSteps), "What was typed since the save is one step.");
+		Assert.IsTrue(Level.TryAmendNewest(since));
+	}
+
+	[TestMethod]
+	public void ADocumentWithoutAFile_KeepsTheTypingOneStep()
+	{
+		Level.MarkUnsaved();
+
+		IUndoEntry typing = _host.Write("ada", "r1/a", "1", key: "typing");
+		_ = _host.Write("ada", "r1/a", "2", key: "typing");
+
+		Assert.AreEqual("1", UndoTestHost.Show(Level.UndoSteps));
+		Assert.IsTrue(Level.TryAmendNewest(typing));
 	}
 }

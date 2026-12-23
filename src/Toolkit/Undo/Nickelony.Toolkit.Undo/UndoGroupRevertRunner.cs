@@ -36,7 +36,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			// The group stays open for the rules until the revert holds its histories, so a barrier that lands meanwhile still drops its
 			// entries; this copy only chooses the lanes, and a closed group never grows past it.
 			tracker.CloseLocked(group);
-			_caller = tracker.FindCaller();
+			_caller = tracker.FindFlow();
 
 			touched =
 			[

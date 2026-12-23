@@ -180,6 +180,13 @@ internal sealed class UndoActivity
 			open.Pin?.Lose(loss.ForOthers());
 	}
 
+	/// <summary>Notes what a history names where its list ends, for the steps and groups in use that leave later.</summary>
+	internal void EndAt(UndoStepList list, string? description)
+	{
+		foreach (UndoPin? pin in _pinned.Select(node => node.Pin).Concat(_open.Select(open => open.Pin)))
+			pin?.EndAt(list, description);
+	}
+
 	/// <summary>Takes changes out of the open groups, because they stay in the document for good.</summary>
 	/// <param name="isLost">Which changes the groups lose.</param>
 	/// <param name="loss">Why.</param>

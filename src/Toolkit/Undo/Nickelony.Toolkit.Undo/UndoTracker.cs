@@ -451,7 +451,7 @@ public sealed class UndoTracker
 		Change(changes =>
 		{
 			UndoSaveState pending = new(history.List, new UndoOpenChange(description, author));
-			holder = Timeline.BeginSave(pending, new UndoCallContext(_frames.Value?.OpenContents(author: null) ?? [], ActiveRun), changes);
+			holder = Timeline.BeginSave(pending, FindFlow(), changes);
 
 			if (holder is null)
 				begun = new UndoSaveHandle(tracker: this, pending);
@@ -475,8 +475,17 @@ public sealed class UndoTracker
 
 	/// <summary>Finds what the calling flow has open, whose places are free to it.</summary>
 	/// <param name="named">The group that the call names, or <see langword="null"/> for the one of the flow.</param>
-	internal UndoCallContext FindCaller(UndoGroup? named = null) =>
-		named is null ? FindCallerBy(OpenAmbient()?.Author) : new UndoCallContext(named.OpenContents(), ActiveRun);
+	internal UndoCallContext FindCaller(UndoGroup? named = null)
+	{
+		UndoCallContext caller = FindCallerBy((named ?? OpenAmbient())?.Author);
+		return named is null ? caller : caller with { Open = [.. caller.Open, .. named.OpenContents()] };
+	}
+
+	/// <summary>
+	/// Finds everything that the calling flow has open, whoever opened it, for a save and a revert. The flow stands
+	/// still in these groups meanwhile, and neither call changes what they did.
+	/// </summary>
+	internal UndoCallContext FindFlow() => new(_frames.Value?.OpenContents(author: null) ?? [], ActiveRun);
 
 	/// <summary>Holds the places of a capture that begins, whoever else holds them.</summary>
 	internal UndoOpenChange BeginCapture<TState>(UndoHistory history, UndoCaptureRequest<TState> request)
@@ -602,7 +611,7 @@ public sealed class UndoTracker
 			// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change.
 			// A removed history and a history with no depth hold no step, so the amend finds nothing to extend there.
 			isAmended = ResolveGroup(group)?.Content.Changes.FindLast(change => change.IsOn(history.List)) is { } last
-				? ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, history.List, descriptor)
+				? ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, descriptor)
 				: Timeline.TryAmend(history.List, entry, descriptor, changes)
 		);
 
@@ -646,7 +655,7 @@ public sealed class UndoTracker
 		group.MarkClosed();
 
 		if (_frames.Value is { } frame && frame.Group == group)
-			_frames.Value = frame.Outer;
+			_frames.Value = frame.SkipClosed();
 	}
 
 	/// <summary>Changes the lists under the lock, and does what that owes once the lock is free.</summary>

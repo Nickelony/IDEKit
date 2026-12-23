@@ -103,6 +103,25 @@ public sealed class UndoAuthorHistoryTests
 		Assert.AreEqual("2", refused.BlockingStep?.Description);
 	}
 
+	// Both groups changed something under the last step, so neither of them can be undone before it.
+	[TestMethod]
+	public void TwoStepsThatOneStepLiesOver_FollowIt_TheNewestFirst()
+	{
+		UndoGroup floors = _host.Open("floors", "ada");
+		UndoGroup walls = _host.Open("walls", "grace");
+
+		_ = _host.Write("ada", "r1/a", "1", floors);
+		_ = _host.Write("grace", "r1/b", "2", walls);
+		_ = _host.Write("linus", "r1", "3");
+		_ = _host.Write("ada", "r2/a", "4", floors);
+		_ = _host.Write("grace", "r3", "5", walls);
+
+		floors.Dispose();
+		walls.Dispose();
+
+		Assert.AreEqual("3 | walls | floors", UndoTestHost.Show(Level.UndoSteps));
+	}
+
 	[TestMethod]
 	public async Task TheStepOfARefusal_IsTheOneThatIsCut_UnderALaterStepOfAnotherAuthor()
 	{

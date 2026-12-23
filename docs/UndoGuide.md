@@ -58,10 +58,11 @@ a further run.
   the disposal there. An entry that names none uses the dispatcher of its history, and an entry of a history
   without one runs on the caller.
 - **`TryMerge`** lets the newest entry absorb the entry recorded next, so a run of typing is one step. Nothing
-  merges across an undo, a redo, a barrier or the saved point, and a group never merges. The step then takes the
+  merges across an undo, a redo, a barrier or a save, and a group never merges. The step then takes the
   `Description` that the entry has after the merge, so it can say "Move 3 objects".
-- **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so the
-  change adds no step. It returns `false` at the saved point, because a save seals the newest entry.
+- **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so
+  the change adds no step. It returns `false` for an entry that the last save holds, because a save seals the
+  newest entry.
 - **`Places` and `Author`** matter to a history with [several authors](#several-authors). An entry that names neither
   changes everything and belongs to the one author that has no name.
 
@@ -143,8 +144,10 @@ if (!TryRaiseEveryFloor())
   keeps that saved point, and a revert that ran the entries loses it, because the file holds a state that is gone.
 - **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier at their places
   in every history they touch, as a failed undo does.
-- **What the document keeps makes the revert `Incomplete`.** Four things done in a group stay for good:
+- **What the document keeps makes the revert `Incomplete`.** These changes of a group stay for good:
   - An entry that a barrier, such as a failed undo of another flow, or a clear dropped at its places.
+  - An entry under a later step that left the history for good, by `Discard` or beyond a limit.
+  - An entry whose place an undo or a redo of another flow wrote over.
   - A change of a history with a `MaxDepth` of zero, which keeps no entry.
   - A change in a capture that could not be recorded.
   - A barrier that the flow of the group recorded itself, such as one for a permanent delete.
@@ -389,11 +392,12 @@ saved point is the set of the steps that are done, so an undo back to the saved 
 redo past it reports some. A new history starts at its saved point, and `MarkUnsaved` is for a document that has no
 file yet.
 
-A barrier loses the point, and so do a record that ends the redo of a saved step and a [revert](#taking-a-group-back) of
-a group that was saved while it was open. `IsDirty` then stays `true` until the next save. `ClearOwnEntries`
-keeps the point while the steps that it drops are those the file holds, because it changes no text. A save seals the
-newest step of every author, so nothing merges into a step that the file holds. A history with a `MaxDepth` of zero is
-dirty after a record of its own, and an undo cannot bring it back.
+A barrier loses the point, and so do a record that ends the redo of a saved step and a
+[revert](#taking-a-group-back) of a group that was saved while it was open. `IsDirty` then stays `true` until
+the next save. `ClearOwnEntries` keeps the point while the steps that it drops are those the file holds,
+because it changes no text. A save seals the newest step of every author, so nothing merges into a step that
+the file holds. The step stays sealed when that save failed or its point is lost. A history with a `MaxDepth`
+of zero is dirty after a record of its own, and an undo cannot bring it back.
 
 `TryBeginSave` is the call for a host that writes the file itself:
 
