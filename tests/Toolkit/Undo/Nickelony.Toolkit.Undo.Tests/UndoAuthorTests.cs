@@ -113,6 +113,7 @@ public sealed class UndoAuthorTests
 			() => tracker.BeginGroup("Raise sectors", " "),
 			() => history.TryBeginGroup("Raise sectors", UndoPlaces.Everything, out _, out _, " "),
 			() => _ = history.BeginGroupAsync("Raise sectors", UndoPlaces.Everything, " "),
+			() => history.TryBeginSave("Save", out _, out _, " "),
 			() => history.ForAuthor(""),
 			() => history.BeginCapture(request),
 			() => history.TryBeginCapture(request, out _, out _),

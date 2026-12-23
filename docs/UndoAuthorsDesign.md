@@ -123,33 +123,35 @@ A group, a capture and a run take time, and other authors work during it. Each o
   too, because a change under its old state would be lost.
 - **`UndoHistory.TryBeginGroup` and `TryBeginCapture` take their places at the start,** or answer who holds them. One
   call takes a place, so two authors cannot both hear that it is free. A host that starts a command for an author opens
-  its group this way, and waits or refuses while the place is taken. `Changed` is raised when a holder lets go of its
-  places without a step too, so a caller that waits asks again then.
+  its group this way, and refuses while the place is taken. `BeginGroupAsync` waits for the place instead. `Changed` is
+  raised when a holder lets go of its places without a step too, so a host that shows who works where reads it again.
+- **What was taken stays taken until the end of the one who took it,** whatever happens to a group around it. Section 6
+  has the rule for groups inside groups.
 - **A record and a barrier are never refused,** because the change has already happened. A barrier drops what an open
   group changed at its places, and a revert of that group then answers `Incomplete`.
 - **Nothing waits for the end of a run.** A record, a barrier and a save count from their call, also while a run changes
   their history. Section 6 says what that means for the step that runs.
 - **A capture over which something ended adds no step.** A barrier, a step that is dropped or an undo of another flow
   can change a place of an open capture for good. The old state of the capture is older than that change, so an undo to
-  it would take the change back. The history ends at the places of the capture instead, when the host commits it and
-  when it gives it up, and `UndoCaptureOutcome.NoStep` says so.
-- **A capture that is given up after another change was recorded inside it ends the history at its places.** The host
-  puts the old state back, and the other change was made on a state that the host took away with it. An undo of that
-  change would bring a half of the capture back, which is a wrong document, so its step leaves with those under it, and
-  the cause names the capture. A change at another place or in another history does not count, and neither does an inner
-  capture that was given up. No undo inside takes a counted change back, because the open capture refuses each one at
-  its places.
-- **A host that changed nothing says so with `EndUnchanged`,** and then nothing is lost, whatever others did meanwhile.
-  Equal states do not say it: the host can have put back a value on which a change of another author was built. `Commit`
-  takes equal states for "nothing changed" only when nothing came over the places, and records the capture as one step
-  with the other change otherwise.
+  it would take the change back. The history ends at the places of the capture instead, and `UndoCaptureOutcome.NoStep`
+  says so.
 - **A record inside an open capture joins it.** When another author records at a place of the capture, the two are one
   step by rule 5. The undo ends at the state in which the capture began. It has no redo, because the capture
   knows the states at its two ends only and the entry between them knows neither.
+- **A capture that ends without a commit counts as one,** as a group does. An exception in the middle of a change leaves
+  a step that takes the change back, and not a changed document that nobody can tell from the saved one.
+- **Equal states say that nothing changed only when nothing came over the places.** The host can have put back a value
+  on which a change of another author was built, and an undo of that change alone would bring a half of the capture
+  back. So the capture is recorded with equal states then, and the two are one step. Another capture that began inside
+  and is still open counts as well, because its old state can hold that half. An inner capture that ended without a step
+  does not count.
+- **A host that changed nothing says so with `EndUnchanged`,** and then nothing is recorded, whatever others did
+  meanwhile.
 - **A history with a change in progress is dirty** when a child of a group changed it after the save. A capture says
   what it changed only when it ends, so an open one does not count yet.
 - **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry of a run
-  works or a capture is open, so the history then loses the saved point and stays dirty until the next save.
+  works or a capture is open, so `MarkSaved` then loses the saved point, and the history stays dirty until the next
+  save. `TryBeginSave` holds everything while the host reads the document, and answers who keeps it out.
 - **A revert of a group needs nothing of others in its way.** Records in other places do not refuse it, and a refused
   revert keeps the step of the group in the order of its changes, below the later steps of others. A revert ends the
   undone steps that were made over the group, by rule 4.
@@ -215,6 +217,24 @@ whoever subscribed is no better one, because an author can open the view that su
 along, so a handler that asks for an undo that would wait for itself is refused. What the caller asked for by the call
 runs in its own flow: the members that a record reads, and the checks, the undo and the redo of an entry.
 
+**A group ends with its own handle.** Every call that opens a group holds the places that it took until its own handle
+is disposed or reverted, so nobody loses a place in the middle of the work.
+
+- A nested call joins the group of its flow unless it names another author. What the nested group records goes to the
+  outermost group that is still open of those that it joined. Once they have ended, the nested one goes on as a group of
+  its own.
+- A call that names another author opens a group of that author. Work that a command of one author starts for another
+  one runs in the flow of the command, so the flow does not say whose work it is, and the name does. The flow is back in
+  the outer group when the inner one ends.
+- The places that the flow holds with groups of the same author are free to a nested call. Those of a group of another
+  author are not, and neither are those of a nested group in a flow beside this one.
+- A call from inside a run asks and holds like any other. Only the places of the runs that it comes from are free to it.
+  What its group records while the run lasts belongs to the running entry.
+- A single record joins the group of its flow whoever its entry names, because a step has the author of its group. An
+  author whose work starts inside the group of another one therefore opens a group.
+- A group that waits gets its places in the moment in which the last of them becomes free, under the lock. Whoever asks
+  a moment later finds them taken, so one who takes the same place again and again does not pass the one who waits.
+
 **What is in use stays.** A run and a question to `TryMerge` use the entries of a step outside the lock, so they pin it.
 A pinned step does not leave, join, merge or grow, and no limit drops it. What the rules decide about it meanwhile is
 noted in the pin and done when the use ends.
@@ -234,11 +254,9 @@ noted in the pin and done when the use ends.
 
 **What a loss covers.**
 
-- A capture is covered when something ended over it, when the turn of a run changed its places, or when a capture
-  around it was given up. A covered capture ends the history at its places when it is committed and when it is given up.
-  One whose host changed nothing ends without a loss.
-- What was recorded inside a capture that is given up leaves for good, with the steps that it lies over and with what
-  open groups hold of the places. The saved point is lost, and the event of each step says `Barrier`.
+- A capture is covered when something ended over it, or when the turn of a run changed its places. A covered capture
+  ends the history at its places, and so does one whose state cannot be read at its end, because the document can hold a
+  change that no step knows. One whose host changed nothing ends without a loss.
 - A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no step to move
   when it ends, and a merge that was asked there keeps nothing.
 - A step that left holds nothing. `UndoStep`, `StepChanged` and an execution context that a flow kept reach no entry of
@@ -246,6 +264,14 @@ noted in the pin and done when the use ends.
 
 **The saved point is exact or lost.** A save before the first entry of a run starts holds exactly the steps that are
 done. From that moment to the end of the run, or while a capture is open in the history, it loses the point at once.
+
+- A save that the host has begun is a failed one until the host says that the file was written. Whatever else ends it
+  loses the point, because the file can hold a part of it. A host that forgets a call, or an exception that it did not
+  think of, so makes a history dirty and never clean.
+- The state of the save is the one at the end of the reading. A record that comes while the document is read can be in
+  the file or not, so the save has no point then. What comes later is an ordinary change after it.
+- A history is dirty while a save is on its way, and one save at a time is on its way, because two writes can reach the
+  file in any order.
 
 In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps on the lists and takes them off, and
 `UndoActivity` knows the open changes, the runs and the pins.
@@ -261,6 +287,8 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
   menu that shows "my steps" reads it in place of the history. It is a view that holds nothing and has no event of its
   own, because any change of the history can come in the way of a step here. `ForAuthor(null)` is the author that has no
   name.
+- **`TryBeginSave` gives an `UndoSave`,** which the host completes once the file is written. `MarkSaved` and
+  `MarkUnsaved` stay for a history that follows a document store, which saves and tells the result.
 - **An author is optional in every call that takes one,** and `null` is the author that has no name. A blank name is a
   mistake of the caller, so a call throws for it. A record is never refused, so there it counts as none.
 - **A message names a history by `UndoHistory.DisplayName`,** which the host sets, and only when it is another one than
@@ -297,14 +325,15 @@ left. The history must answer as the model does.
 The normal run takes some thousand sessions from fixed seeds. `NICKELONY_UNDO_SESSIONS` sets another number, and a
 session that fails is shortened to the calls that matter before the test prints it.
 
-Five more tests play every session of a few calls: two authors at nested places, changes in progress, two histories, a
-history beside one that keeps no steps, and calls that other flows make at each moment of a run. The normal run takes
-all sessions of four calls, and `NICKELONY_UNDO_SESSION_LENGTH` sets another length.
+Seven more tests play every session of a few calls: two authors at nested places, changes in progress, groups inside
+groups, a save on its way, two histories, a history beside one that keeps no steps, and calls that other flows make at
+each moment of a run. The sessions also check that nobody gets a place that a group or a capture still holds. The normal
+run takes all sessions of four calls, and `NICKELONY_UNDO_SESSION_LENGTH` sets another length.
 
 The sessions play in one thread. A stress test runs several threads on several histories, with nested runs, spanning
-steps, saves, barriers and clears. It checks that no call hangs, that every entry is disposed once, that the events and
-the lists agree, and that everything can be undone and redone in the end. `NICKELONY_UNDO_STRESS_MINUTES` lets it run
-for longer than its fixed seeds.
+steps, saves, barriers and clears, whose authors wait for places and start each other's work. It checks that no call
+hangs, that every entry is disposed once, that the events and the lists agree, and that everything can be undone and
+redone in the end. `NICKELONY_UNDO_STRESS_MINUTES` lets it run for longer than its fixed seeds.
 
 ## 9. Editing one document from several computers
 

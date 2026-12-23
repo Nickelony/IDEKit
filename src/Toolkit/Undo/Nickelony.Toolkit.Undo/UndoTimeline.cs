@@ -120,38 +120,32 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>
-	/// Ends a capture whose host put the old state back, unless the history has to end at its places for that.
+	/// Ends the history at the places of a capture whose change is in the document and could not be recorded.
 	/// </summary>
-	/// <returns>Whether the capture ended.</returns>
-	internal bool TryGiveUp(UndoOpenChange capture, UndoChangeSet changes)
+	internal void EndFailed(UndoOpenChange capture, UndoChangeSet changes)
 	{
-		if (FindGiveUpLoss(capture) is not null)
-			return false;
-
-		GiveUp(capture, changes);
-		return true;
-	}
-
-	/// <summary>Ends a capture that records nothing although the host may have changed the document.</summary>
-	/// <remarks>
-	/// The host puts the old state back or leaves its change where it is. When the places changed under it meanwhile,
-	/// neither is what the steps there were made for, so the history ends at the places. A capture that began inside
-	/// this one can hold a half of the change that the host took back.
-	/// </remarks>
-	internal void GiveUp(UndoOpenChange capture, UndoChangeSet changes)
-	{
-		UndoLoss? loss = FindGiveUpLoss(capture);
+		UndoLoss loss = FindLoss(capture) ?? new UndoLoss(UndoDropKind.Barrier, $"\"{capture.Description}\" could not be recorded")
+		{
+			BarrierDescription = $"\"{capture.Description}\", which could not be recorded",
+		};
 
 		foreach ((UndoStepList list, UndoPlaces places) in capture.Taken)
-		{
-			if (loss is not null)
-				Bar(list, places, capture.Description, loss, changes);
-
-			_activity.CoverInner(capture, list, places);
-		}
+			Bar(list, places, capture.Description, loss, changes);
 
 		Close(capture, changes);
 	}
+
+	/// <summary>
+	/// Whether something else came over the places of a capture since it began, so its old state in the document does
+	/// not show that the capture changed nothing. A capture that began inside and is still open counts, because its old
+	/// state can hold a half of this change.
+	/// </summary>
+	internal bool IsTouched(UndoOpenChange capture) =>
+		FindLoss(capture) is not null
+		|| capture is not { Began: { } began }
+		|| capture.Taken.Exists(taken =>
+			ChangesSince(taken.List.DoneSince(began), taken.List, taken.Places, began).Any() || _activity.HasCaptureSince(taken.List, taken.Places, began)
+		);
 
 	/// <summary>Makes a group that closed one step of the histories that it touched.</summary>
 	internal void Commit(UndoOpenChange group, UndoChangeSet changes)
@@ -267,6 +261,8 @@ internal sealed class UndoTimeline
 			return false;
 
 		_ledger.Extend(step, change, change.Places, NextNumber(), facts, changes);
+		list.Grow();
+
 		return true;
 	}
 
@@ -278,6 +274,7 @@ internal sealed class UndoTimeline
 
 		change.Last = NextNumber();
 		(change.Description, change.Bytes) = facts;
+		list.Grow();
 
 		return true;
 	}
@@ -493,13 +490,66 @@ internal sealed class UndoTimeline
 		changes.MarkChanged(list);
 	}
 
+	// ---- What the file holds.
+
 	/// <summary>
 	/// Notes that the file holds the document as it is now, which says nothing while the entries of a run or a capture change
-	/// the document, because the file can then hold a half of the change.
+	/// the document, because the file can then hold a half of the change, and nothing while another save writes the file.
 	/// </summary>
 	internal void Save(UndoStepList list, UndoChangeSet changes)
 	{
-		list.Save(isExact: !_activity.IsChanging(list));
+		list.Save(isExact: list.PendingSave is null && !_activity.IsChanging(list));
+		changes.MarkChanged(list);
+	}
+
+	/// <summary>Begins a save, which holds everything while the host reads the document.</summary>
+	/// <returns>What is in progress in the history, or <see langword="null"/> when the save began.</returns>
+	internal UndoStep? BeginSave(UndoPendingSave save, UndoCaller caller, UndoChangeSet changes)
+	{
+		UndoStepList list = save.List;
+
+		if (list.PendingSave is { } other)
+			return other.ToStep();
+
+		if (Take(save.Content, list, UndoPlaces.Everything, caller) is { } holder)
+			return holder;
+
+		if (!list.IsDirty)
+			changes.MarkChanged(list);
+
+		list.PendingSave = save;
+		return null;
+	}
+
+	/// <summary>
+	/// Takes the state that the host has read as the saved one, unless something changed the document meanwhile, and
+	/// frees the history.
+	/// </summary>
+	internal void EndReading(UndoPendingSave save, UndoChangeSet changes)
+	{
+		if (!save.IsReading)
+			return;
+
+		save.IsReading = false;
+
+		save.List.Save(isExact: save.List.Revision == save.Revision && !_activity.IsChanging(save.List));
+		Close(save.Content, changes);
+	}
+
+	/// <summary>Ends a save, whose state is only the saved one when the file was written.</summary>
+	internal void EndSave(UndoPendingSave save, bool isWritten, UndoChangeSet changes)
+	{
+		UndoStepList list = save.List;
+
+		if (list.PendingSave != save)
+			return;
+
+		EndReading(save, changes);
+
+		if (!isWritten)
+			list.LoseSavedState();
+
+		list.PendingSave = null;
 		changes.MarkChanged(list);
 	}
 
@@ -537,23 +587,6 @@ internal sealed class UndoTimeline
 	/// Finds why the old state of a capture leads nowhere, or <see langword="null"/> while it leads back.
 	/// </summary>
 	private UndoLoss? FindLoss(UndoOpenChange capture) => capture.CoveredBy ?? (_activity.FindTurn(capture) is { } run ? TurnLoss(run) : null);
-
-	/// <summary>
-	/// Finds why the history ends where a capture is given up, or <see langword="null"/> when nothing came over its
-	/// places since it began.
-	/// </summary>
-	private UndoLoss? FindGiveUpLoss(UndoOpenChange capture)
-	{
-		if (FindLoss(capture) is { } loss)
-			return loss;
-
-		return capture is { Began: { } began } && capture.Taken.Exists(taken => ChangesSince(taken.List.DoneSince(began), taken.List, taken.Places, began).Any())
-			? new UndoLoss(UndoDropKind.Barrier, $"\"{capture.Description}\" was given up after another change of the same place")
-			{
-				BarrierDescription = $"\"{capture.Description}\", which was given up",
-			}
-			: null;
-	}
 
 	/// <summary>
 	/// Finds the changes of some places that came after a number, in the given steps and in the open groups.

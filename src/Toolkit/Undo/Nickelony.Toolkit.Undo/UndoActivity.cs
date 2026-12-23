@@ -21,8 +21,8 @@ internal sealed class UndoActivity
 	/// <param name="node">The step.</param>
 	/// <param name="list">The history.</param>
 	/// <param name="caller">
-	/// What the call has open itself. It does not wait for its own groups, but what they changed over the step lies in the way
-	/// like a step.
+	/// What the call has open itself. It does not wait for its own groups, but what they changed over the step lies in
+	/// the way like a step.
 	/// </param>
 	/// <param name="whole">The group that the step stands for, or anything else for none.</param>
 	internal UndoOpenChange? FindHolder(UndoNode node, UndoStepList list, UndoCaller caller, object? whole)
@@ -40,7 +40,8 @@ internal sealed class UndoActivity
 	/// <param name="open">The change, which is open already or opens with this call.</param>
 	/// <param name="list">The history that the places count for.</param>
 	/// <param name="places">The places to hold.</param>
-	/// <param name="caller">What the call has open itself and the run that it comes from, whose places are free to it.</param>
+	/// <param name="caller">What the call has open itself and the run that it comes from, whose places are free to
+	/// it.</param>
 	/// <returns>What holds a place already, or <see langword="null"/> when the change holds the places now.</returns>
 	internal UndoStep? Take(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoCaller caller)
 	{
@@ -92,6 +93,9 @@ internal sealed class UndoActivity
 
 	/// <summary>Whether an open capture holds one of the places.</summary>
 	internal bool IsCaptured(UndoStepList list, UndoPlaces places) => _open.Exists(open => open.IsCapture && open.Holds(list, places));
+
+	/// <summary>Whether an open capture holds one of the places that began after a number.</summary>
+	internal bool HasCaptureSince(UndoStepList list, UndoPlaces places, long number) => _open.Exists(open => open.Began > number && open.Holds(list, places));
 
 	// ---- Runs.
 
@@ -201,21 +205,6 @@ internal sealed class UndoActivity
 	}
 
 	/// <summary>
-	/// Marks the captures that began at some places inside a capture that was given up, because their old state can hold a half
-	/// of the change that the host took back.
-	/// </summary>
-	internal void CoverInner(UndoOpenChange outer, UndoStepList list, UndoPlaces places)
-	{
-		foreach (UndoOpenChange inner in _open.Where(open => open.Began > outer.Began && open.Holds(list, places)))
-		{
-			inner.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, $"\"{outer.Description}\", which it began inside of, was given up")
-			{
-				BarrierDescription = $"\"{outer.Description}\", which was given up",
-			};
-		}
-	}
-
-	/// <summary>
 	/// Marks the captures that read their old state at this moment on another thread, because nothing tells whether the state
 	/// holds a change that was recorded meanwhile.
 	/// </summary>
@@ -229,8 +218,8 @@ internal sealed class UndoActivity
 	}
 
 	/// <summary>
-	/// Opens the waiting groups whose places are free, in the order in which they came, so who takes a place again at once does
-	/// not pass the one who waits for it.
+	/// Opens the waiting groups whose places are free, in the order in which they came, so who takes a place again at
+	/// once does not pass the one who waits for it.
 	/// </summary>
 	private void GrantPending()
 	{

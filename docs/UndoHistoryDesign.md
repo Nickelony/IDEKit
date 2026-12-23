@@ -147,8 +147,9 @@ step:
 
 - **A group is ambient.** `BeginGroup(description)` opens it for the async flow of the caller, and every entry
   recorded in that flow joins it.
-- **A nested `BeginGroup` joins the open group.** It returns a handle whose disposal does nothing, so a
-  command that calls another command makes one step, and only the outermost call names it.
+- **A nested `BeginGroup` joins the open group,** so a command that calls another command makes one step, and only the
+  outermost call names it. A nested group that outlives the outer one goes on alone, and one that names another author
+  joins nothing ([section 6 of the design for several authors](UndoAuthorsDesign.md#6-how-the-engine-keeps-the-order)).
 - **A group commits when it is disposed**, whatever happened inside, because the changes that were made are
   made. The command runner disposes the group it opened once the handler ends, so a handler that failed or was
   canceled still leaves the step that undoes what it changed.
@@ -179,9 +180,9 @@ edit are ([section 6 of the integration design](UndoHistoryIntegrationDesign.md#
 These rules govern the ambient value, because the command runner starts a run in one synchronous call and
 disposes its group in another execution context:
 
-- **The slot holds the group object.** The runner calls the group factory and then starts the handler in one
-  synchronous method, so the handler inherits the slot.
-- **A closed group in the slot counts as none.** The disposal runs in the context that finished the run, where
+- **The slot holds the groups of the flow, the inner one first.** The runner calls the group factory and then starts the
+  handler in one synchronous method, so the handler inherits the slot.
+- **A closed group in the slot is passed over.** The disposal runs in the context that finished the run, where
   clearing the slot has no effect on the context that started it, so nothing relies on the disposal restoring
   the slot.
 - **The ambient value does reach work that a dispatcher runs after a post.** Both the WPF and the Avalonia
@@ -189,12 +190,14 @@ disposes its group in another execution context:
   the group.
 - **The ambient value misses some cases.** It misses work queued before the group opened, such as a debounce
   timer that started earlier, and code that suppressed the flow of the execution context.
+- **An `async` method keeps its slot to itself.** What it opens does not reach its caller, so `BeginGroupAsync` sets the
+  slot before it waits, and `UndoGroup.Enter` puts a flow into a group that another method opened.
 - **A nested dispatcher frame is a miss too.** Input that a nested dispatcher frame handles, such as a modal
   dialog opened inside the run, inherits the group of the code that opened the frame.
 
-A recorder that can be in one of these cases takes the group from the code that started the work and passes it
-to `Record`, as in `history.Record(entry, group)`. The capture request of section 2.4 carries the group the
-same way.
+A recorder that can be in one of these cases takes the group from the code that started the work and passes it to
+`Record`, as in `history.Record(entry, group)`, or enters the group. The capture request of section 2.4 carries the
+group the same way.
 
 ### 2.4 Capture and the swap entry
 
@@ -220,10 +223,9 @@ room.Raise(selection, 1);
 capture.Commit();
 ```
 
-- **The capture takes the state before the change** when it begins, and `Commit` records one entry. A capture
-  disposed without `Commit` records nothing, so a change that failed and was put back leaves no entry. When another
-  change was recorded in the same places meanwhile, the history ends there, because that change was made on a state that
-  is gone. `EndUnchanged` says that the host changed nothing, and then the history stays as it is.
+- **The capture takes the state before the change** when it begins, and `Commit` records one entry. The disposal does
+  the same when no commit came before it, so a change that failed halfway is a step that takes it back, and one that was
+  put back leaves no entry. `EndUnchanged` says that the host changed nothing, and then the history stays as it is.
 - **The entry swaps.** An undo captures the state now, applies the held state and holds the captured one. A
   redo does the same, so one entry serves both directions, and the redo state is whatever the state was when
   the undo ran.
@@ -235,8 +237,9 @@ capture.Commit();
 - **The state is a copy that the entry owns.** Each step costs the size of the state, so a change that touches
   a part captures that part, as `ChangeObjectPropertyUndoInstance` of Tomb Editor does for one object. The
   entry never disposes a state.
-- **A request can name its group and its dispatcher.** The group joins the entry to a group that the ambient
-  value does not reach (section 2.3), and the dispatcher is the one of the thread that the object belongs to.
+- **A request can name its group and its dispatcher.** The group joins the entry to a group that the ambient value does
+  not reach (section 2.3), and the dispatcher runs the undo and the redo on the thread that the object belongs to. The
+  begin and the end of the capture read the state on the thread of the caller, where the change is made.
 
 An add or a remove is no swap, because removing an object and adding it again are different operations. Such
 an entry holds two delegates, which `UndoEntryFactory` makes from synchronous or asynchronous code, and an
@@ -328,20 +331,23 @@ The two `Rename symbol` rows are one step. The rules follow from that:
 
 ### 2.7 The saved point
 
-`MarkSaved()` records which changes are done as the state that the file holds, and `IsDirty` tells whether other
+A save records which changes are done as the state that the file holds, and `IsDirty` tells whether other
 changes are done now. An undo back to the saved step therefore reports no unsaved changes, and a set needs no order,
 which two authors who undo beside each other do not have.
 
 - **A new history starts at its saved point**, because the host opens a document in the state it read. A host
   whose document has no file yet calls `MarkUnsaved()`, and the document history tracker does it for a
   document that has no file.
+- **A save has a begin and an end.** `TryBeginSave()` gives a handle, and the save counts as failed until the host says
+  that the file was written, so no exception leaves a clean history beside a broken file. `MarkSaved()` is for a history
+  that follows a document store, which saves on its own.
 - **Clearing the entries of one history keeps the point where the file holds them.** `ClearOwnEntries()` changes no
   text, so dropping steps that are in the state of the file changes nothing. The point is lost when a dropped step
   is in another state than in the file.
 - **A barrier loses the point,** because the document holds a change that no step describes.
 - **A change can leave the saved state without a path.** A step that is dropped while it is done and the file does
   not hold it, or a record that ends the redo of a step that the file holds, leaves the state unreachable, so `IsDirty`
-  stays `true` until the next `MarkSaved`.
+  stays `true` until the next save.
 - **A user who saves, undoes and types loses the saved state.** The undo moved a saved step to the redo list, and the
   typing ends its redo.
 - **A limit that drops a step of the file keeps the point,** because the undo of the later steps returns to that state.

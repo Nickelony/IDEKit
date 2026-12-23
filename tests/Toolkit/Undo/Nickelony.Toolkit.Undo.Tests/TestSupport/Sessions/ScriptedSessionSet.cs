@@ -55,7 +55,9 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 		]
 	);
 
-	/// <summary>Groups that open inside another one, for its author and for another author, and end before it or after it.</summary>
+	/// <summary>
+	/// Groups that open inside another one, for its author and for another author, and end before it or after it.
+	/// </summary>
 	public static ScriptedSessionSet NestedGroups { get; } = new(
 		[new(ScriptedCallKind.BeginGroup) { Slot = "G" }],
 		[
@@ -70,6 +72,53 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 			new(ScriptedCallKind.RevertGroup) { Slot = "H" },
 			s_undo,
 			s_save,
+		]
+	);
+
+	/// <summary>A save that is on its way while others change the document.</summary>
+	public static ScriptedSessionSet Saves { get; } = new(
+		[Record("ada", s_wall)],
+		[
+			new(ScriptedCallKind.BeginSave),
+			new(ScriptedCallKind.ReadSave),
+			new(ScriptedCallKind.ReadSave) { IsAlternative = true },
+			new(ScriptedCallKind.EndSave),
+			new(ScriptedCallKind.EndSave) { IsAlternative = true },
+			Record("ada", s_wall) with { MergeKey = "k" },
+			new(ScriptedCallKind.Amend),
+			new(ScriptedCallKind.Barrier) { Places = s_floor },
+			s_undo,
+			s_redo,
+			s_save,
+		]
+	);
+
+	/// <summary>Captures that begin and end while a save copies the document, and a document that is replaced meanwhile.</summary>
+	public static ScriptedSessionSet SavesBesideCaptures { get; } = new(
+		[new(ScriptedCallKind.BeginSave)],
+		[
+			new(ScriptedCallKind.CopySave),
+			new(ScriptedCallKind.ReadSave) { IsAlternative = true },
+			new(ScriptedCallKind.EndSave),
+			new(ScriptedCallKind.BeginCapture) { Author = "grace", Places = s_wall, Slot = "C" },
+			new(ScriptedCallKind.DropCapture) { Slot = "C" },
+			new(ScriptedCallKind.Clear),
+			new(ScriptedCallKind.Clear) { StepIndex = 1 },
+			new(ScriptedCallKind.Clear) { IsAlternative = true },
+			new(ScriptedCallKind.BeginSave),
+		]
+	);
+
+	/// <summary>What another flow does while a capture reads its state.</summary>
+	public static ScriptedSessionSet WhileACaptureReads { get; } = new(
+		[],
+		[
+			Record("ada", s_wall),
+			new(ScriptedCallKind.CommitCapture) { Slot = "C" },
+			new(ScriptedCallKind.DropCapture) { Slot = "C" },
+			new(ScriptedCallKind.DropCapture) { Slot = "D" },
+			s_undo,
+			.. WhileReadingCalls().Select(call => new ScriptedCall(ScriptedCallKind.BeginCapture) { Places = s_wall, Slot = "C", During = call }),
 		]
 	);
 
@@ -159,6 +208,24 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 		new(ScriptedCallKind.Discard),
 		new(ScriptedCallKind.BeginCapture) { Author = "grace", Places = s_floor, Slot = "C" },
 	];
+
+	private static IEnumerable<ScriptedCall> WhileReadingCalls()
+	{
+		ScriptedCall begin = new(ScriptedCallKind.BeginCapture) { Author = "grace", Places = s_wall, Slot = "D" };
+
+		return
+		[
+			Record("grace", s_wall),
+			Record("grace", s_wall) with { Delay = 1 },
+			new(ScriptedCallKind.Clear) { Delay = 1 },
+			new(ScriptedCallKind.Barrier) { Places = s_wall, Delay = 1 },
+			s_undo with { Delay = 1 },
+			begin,
+			begin with { Next = new(ScriptedCallKind.DropCapture) { Slot = "D", Delay = 1 } },
+			begin with { Next = new(ScriptedCallKind.DropCapture) { Slot = "D", IsAlternative = true, Delay = 1 } },
+			begin with { Next = new(ScriptedCallKind.CommitCapture) { Slot = "D", Delay = 1 } },
+		];
+	}
 
 	private static ScriptedCall Record(string author, UndoPlaces places) => new(ScriptedCallKind.Record) { Author = author, Places = places };
 }

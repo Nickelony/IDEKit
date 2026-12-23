@@ -43,6 +43,10 @@ internal static class ScriptedSessionGenerator
 		[ScriptedCallKind.RecordSpanning, ScriptedCallKind.RecordSpanning, ScriptedCallKind.UndoHereOnly, ScriptedCallKind.Discard, ScriptedCallKind.Clear, ScriptedCallKind.Barrier],
 		[ScriptedCallKind.RecordSpanning, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup, ScriptedCallKind.UndoHereOnly, ScriptedCallKind.Clear],
 		[ScriptedCallKind.ClearOwnEntries, ScriptedCallKind.ChangeOutside, ScriptedCallKind.RecordSpanning, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup],
+		[ScriptedCallKind.ChangeOutside, ScriptedCallKind.Amend, ScriptedCallKind.Amend, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup],
+		[ScriptedCallKind.Clear, ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.DropCapture, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup],
+		[ScriptedCallKind.BeginSave, ScriptedCallKind.ReadSave, ScriptedCallKind.EndSave, ScriptedCallKind.Amend, ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture],
+		[ScriptedCallKind.BeginSave, ScriptedCallKind.CopySave, ScriptedCallKind.ReadSave, ScriptedCallKind.EndSave, ScriptedCallKind.BeginCapture, ScriptedCallKind.DropCapture, ScriptedCallKind.Clear],
 		[.. Enum.GetValues<ScriptedCallKind>()],
 	];
 
@@ -143,7 +147,7 @@ internal static class ScriptedSessionGenerator
 	private static ScriptedCall CreateCallWithOthers(Random random, ScriptedCallKind[] kinds)
 	{
 		ScriptedCall call = CreateCall(random, kinds);
-		return IsRun(call.Kind) && random.Next(4) == 0 ? call with { During = CreateChain(random, kinds) } : call;
+		return (IsRun(call.Kind) || IsAsking(call)) && random.Next(4) == 0 ? call with { During = CreateChain(random, kinds) } : call;
 	}
 
 	private static ScriptedCall CreateChain(Random random, ScriptedCallKind[] kinds)
@@ -151,6 +155,11 @@ internal static class ScriptedSessionGenerator
 		ScriptedCall call = CreateCall(random, kinds) with { Delay = random.Next(4) };
 		return random.Next(2) == 0 ? call with { Next = CreateChain(random, kinds) } : call;
 	}
+
+	/// <summary>Whether the call runs code of the host while others go on: a capture that reads, or an entry that merges.</summary>
+	private static bool IsAsking(ScriptedCall call) =>
+		call.Kind is ScriptedCallKind.BeginCapture or ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture
+		|| (call.Kind == ScriptedCallKind.Record && call.MergeKey is not null);
 
 	private static bool IsRun(ScriptedCallKind kind) =>
 		kind is (>= ScriptedCallKind.Undo and <= ScriptedCallKind.UndoHereOnly) or ScriptedCallKind.RevertGroup;

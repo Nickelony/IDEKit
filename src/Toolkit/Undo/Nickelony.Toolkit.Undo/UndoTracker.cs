@@ -277,27 +277,27 @@ public sealed class UndoTracker
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// A nested call joins the open group, which keeps its description and its author. When the outer group ends first, what
-	/// is recorded later goes to the nested one, as a step of its own.
+	/// A nested call joins the open group, which keeps its description and its author. When the outer group ends first,
+	/// what is recorded later goes to the nested one, as a step of its own.
 	/// </para>
 	/// <para>
-	/// A nested call that names another author than the open group opens a group of that author, which is a step of its own,
-	/// so an author whose work a command of another one started works as itself. A nested call without an author joins,
-	/// because a helper need not know who calls it.
+	/// A nested call that names another author than the open group opens a group of that author, which is a step of its
+	/// own, so an author whose work a command of another one started works as itself. A nested call without an author
+	/// joins, because a helper need not know who calls it.
 	/// </para>
 	/// <para>
 	/// A group that opens while an undo or a redo runs in the same flow adds no step while the run lasts, because what a
 	/// playback records belongs to the running entry.
 	/// </para>
 	/// <para>
-	/// The group is ambient: it joins the entries recorded in the async flow of the caller. That value reaches
-	/// work that a dispatcher runs after a post, and it misses work that was queued before the group opened,
-	/// code that suppressed the flow of the execution context, and input that a nested dispatcher frame handles.
-	/// A recorder that can be in one of these cases takes the group from the code that started the work and passes
-	/// it to <see cref="UndoHistory.Record"/> or, for an entry over several histories, to
+	/// The group is ambient: it joins the entries recorded in the async flow of the caller. That value reaches work
+	/// that a dispatcher runs after a post, and it misses work that was queued before the group opened, code that
+	/// suppressed the flow of the execution context, and input that a nested dispatcher frame handles. A recorder that
+	/// can be in one of these cases takes the group from the code that started the work and passes it to
+	/// <see cref="UndoHistory.Record"/> or, for an entry over several histories, to
 	/// <see cref="RecordSpanning(IUndoEntry, IReadOnlyList{UndoHistory}, UndoGroup)"/>, or it enters the group with
-	/// <see cref="UndoGroup.Enter"/>. An <c>async</c> method that opens a group and returns it leaves its caller outside, so
-	/// the caller enters the group too.
+	/// <see cref="UndoGroup.Enter"/>. An <c>async</c> method that opens a group and returns it leaves its caller
+	/// outside, so the caller enters the group too.
 	/// </para>
 	/// <para>
 	/// An open group holds the places that its entries changed: an undo or a redo there from outside the group is refused
@@ -399,10 +399,12 @@ public sealed class UndoTracker
 		}
 	}
 
-	/// <summary>Opens a group that takes places of a history as soon as nothing else in progress holds one of them.</summary>
+	/// <summary>
+	/// Opens a group that takes places of a history as soon as nothing else in progress holds one of them.
+	/// </summary>
 	/// <remarks>
-	/// The flow of the caller is in the group when this returns, also while the group waits, because nothing that is set after
-	/// the first wait reaches the caller. The group collects nothing before it is open.
+	/// The flow of the caller is in the group when this returns, also while the group waits, because nothing that is
+	/// set after the first wait reaches the caller. The group collects nothing before it is open.
 	/// </remarks>
 	internal Task<UndoGroup> AwaitGroup(UndoHistory history, string description, string? author, UndoPlaces places, CancellationToken cancellationToken)
 	{
@@ -437,6 +439,26 @@ public sealed class UndoTracker
 					pending.Cancel(cancellationToken);
 			}
 		}
+	}
+
+	/// <summary>Begins a save, unless a change or another save is in progress in the history.</summary>
+	/// <returns>What is in progress, or <see langword="null"/> when the save began.</returns>
+	internal UndoStep? BeginSave(UndoHistory history, string description, string? author, out UndoSave? save)
+	{
+		UndoStep? holder = null;
+		UndoSave? begun = null;
+
+		Change(changes =>
+		{
+			UndoPendingSave pending = new(history.List, new UndoOpenChange(description, author));
+			holder = Timeline.BeginSave(pending, FindCaller(), changes);
+
+			if (holder is null)
+				begun = new UndoSave(tracker: this, pending);
+		});
+
+		save = begun;
+		return holder;
 	}
 
 	/// <summary>Puts the calling flow into a group until the handle is disposed.</summary>
@@ -493,37 +515,29 @@ public sealed class UndoTracker
 	/// step has to take back with it.
 	/// </summary>
 	/// <returns>Whether the capture ended.</returns>
-	internal bool TryGiveUp(UndoOpenChange capture)
+	internal bool TryEndEqual(UndoOpenChange capture)
 	{
-		bool isEnded = true;
+		bool isEnded = false;
 
+		// What a playback changes belongs to the running step, so nothing that came over it needs a step.
 		Change(changes =>
 		{
-			if (ActiveRun is null)
-				isEnded = Timeline.TryGiveUp(capture, changes);
-			else
+			isEnded = ActiveRun is not null || !Timeline.IsTouched(capture);
+
+			if (isEnded)
 				Timeline.Close(capture, changes);
 		});
 
 		return isEnded;
 	}
 
-	/// <summary>Ends a capture that records nothing although the host may have changed the document.</summary>
-	/// <param name="capture">The capture.</param>
-	/// <param name="failure">
-	/// Why the document can hold a change that the capture could not record, or <see langword="null"/> when the host
-	/// gave the capture up.
-	/// </param>
-	internal void GiveUp(UndoOpenChange capture, string? failure = null)
+	/// <summary>Ends a capture whose change is in the document and could not be recorded.</summary>
+	internal void EndFailed(UndoOpenChange capture)
 	{
 		Change(changes =>
 		{
-			if (failure is not null)
-				capture.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, failure);
-
-			// What a playback changes belongs to the running step.
 			if (ActiveRun is null)
-				Timeline.GiveUp(capture, changes);
+				Timeline.EndFailed(capture, changes);
 			else
 				Timeline.Close(capture, changes);
 		});
@@ -747,8 +761,8 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>
-	/// Creates the group of a call, which joins the open one of the flow unless the call names another author or comes from
-	/// another run than that group.
+	/// Creates the group of a call, which joins the open one of the flow unless the call names another author or comes
+	/// from another run than that group.
 	/// </summary>
 	private UndoGroup CreateGroup(string description, string? author)
 	{
@@ -759,7 +773,9 @@ public sealed class UndoTracker
 		return new UndoGroup(this, content, outer?.Author == content.Author && outer?.ActiveRun == run ? outer : null, run);
 	}
 
-	/// <summary>Finds what is free to a group that opens, which is nothing when the group around it has another author.</summary>
+	/// <summary>
+	/// Finds what is free to a group that opens, which is nothing when the group around it has another author.
+	/// </summary>
 	private UndoCaller FindCallerFor(UndoGroup opened) =>
 		OpenAmbient() is { } outer && outer.Author != opened.Author ? new UndoCaller([], ActiveRun) : FindCaller();
 

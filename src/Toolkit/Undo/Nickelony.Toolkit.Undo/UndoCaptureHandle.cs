@@ -2,7 +2,7 @@ namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
 /// The value a caller holds while a capture is open: <see cref="Commit"/> records the entry, <see cref="EndUnchanged"/>
-/// says that there is none, and disposal without either gives the change up.
+/// says that there is none, and disposal without either records what the document holds by then.
 /// </summary>
 /// <typeparam name="TState">The state that the change replaces.</typeparam>
 /// <remarks>
@@ -62,22 +62,7 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 		if (Interlocked.Exchange(ref _isFinished, 1) != 0)
 			throw new InvalidOperationException("The capture ended already.");
 
-		try
-		{
-			TState after = _request.CaptureState();
-			IEqualityComparer<TState> comparer = _request.Comparer ?? EqualityComparer<TState>.Default;
-
-			if (comparer.Equals(_before, after) && _history.Tracker.TryGiveUp(_open))
-				return UndoCaptureOutcome.Unchanged;
-
-			bool isHeld = _history.Tracker.Record([_history], new UndoSwapEntry<TState>(_request, _before), _request.Group, _open);
-			return isHeld ? UndoCaptureOutcome.Recorded : UndoCaptureOutcome.NoStep;
-		}
-		catch
-		{
-			_history.Tracker.GiveUp(_open, failure: "a change of it could not be recorded");
-			throw;
-		}
+		return Record();
 	}
 
 	/// <summary>
@@ -86,8 +71,7 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 	/// <exception cref="InvalidOperationException">The capture ended already.</exception>
 	/// <remarks>
 	/// Nothing is recorded and no history loses a step, whatever others did in the places meanwhile. It reads no state and
-	/// takes the word of the host, so a host that changed something and put it back calls <see cref="Commit"/> or
-	/// <see cref="Dispose"/>.
+	/// takes the word of the host, so a host that changed something and put it back calls <see cref="Commit"/>.
 	/// </remarks>
 	public void EndUnchanged()
 	{
@@ -98,24 +82,52 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 	}
 
 	/// <summary>
-	/// Gives the change up when neither <see cref="Commit"/> nor <see cref="EndUnchanged"/> ended the capture, and records
-	/// nothing.
+	/// Ends the capture as <see cref="Commit"/> does when neither that call nor <see cref="EndUnchanged"/> ended it.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The host puts the state from before the capture back first. While nothing else changed the places since the capture
-	/// began, the history stays as it is.
+	/// So a change that threw halfway is a step that can be undone, and one that the host put back before the disposal
+	/// records nothing. The two states tell which it is, so a state without an equality of its own needs a
+	/// <see cref="UndoCaptureRequest{TState}.Comparer"/>, or a change that was put back leaves a step that changes
+	/// nothing.
 	/// </para>
 	/// <para>
-	/// The history ends at the places, as a barrier ends it, when another change was recorded there meanwhile, and when
-	/// the old state leads nowhere for a reason that <see cref="Commit"/> names. What the host put back can then have
-	/// taken a part of the other change with it, so an undo could lead to a document that never was. A host that wants
-	/// to keep the steps commits the capture as it is, and one that changed nothing calls <see cref="EndUnchanged"/>.
+	/// An exception of a function of the request ends the history at the places, as for <see cref="Commit"/>. It goes
+	/// to the <c>reportFault</c> of the tracker, because one that ended the change can be on its way to the caller.
 	/// </para>
 	/// </remarks>
 	public void Dispose()
 	{
-		if (Interlocked.Exchange(ref _isFinished, 1) == 0)
-			_history.Tracker.GiveUp(_open);
+		if (Interlocked.Exchange(ref _isFinished, 1) != 0)
+			return;
+
+		try
+		{
+			_ = Record();
+		}
+		catch (Exception exception)
+		{
+			_history.Tracker.Host.ReportFault(exception);
+		}
+	}
+
+	private UndoCaptureOutcome Record()
+	{
+		try
+		{
+			TState after = _request.CaptureState();
+			IEqualityComparer<TState> comparer = _request.Comparer ?? EqualityComparer<TState>.Default;
+
+			if (comparer.Equals(_before, after) && _history.Tracker.TryEndEqual(_open))
+				return UndoCaptureOutcome.Unchanged;
+
+			bool isHeld = _history.Tracker.Record([_history], new UndoSwapEntry<TState>(_request, _before), _request.Group, _open);
+			return isHeld ? UndoCaptureOutcome.Recorded : UndoCaptureOutcome.NoStep;
+		}
+		catch
+		{
+			_history.Tracker.EndFailed(_open);
+			throw;
+		}
 	}
 }

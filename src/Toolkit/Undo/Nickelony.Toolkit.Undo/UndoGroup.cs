@@ -21,10 +21,10 @@ namespace Nickelony.Toolkit.Undo;
 /// must apply whole or not at all can take back its first changes when a later one fails.
 /// </para>
 /// <para>
-/// An open group holds the places that its entries changed, and those that
-/// <see cref="UndoHistory.TryBeginGroup"/> or <see cref="UndoHistory.BeginGroupAsync"/> took for it. An undo or a redo there from outside the group is refused until
-/// the group closes. A change of others that was recorded there all the same joins the step when the two came in turn,
-/// because neither can then be undone without the other.
+/// An open group holds the places that its entries changed, and those that <see cref="UndoHistory.TryBeginGroup"/> or
+/// <see cref="UndoHistory.BeginGroupAsync"/> took for it. An undo or a redo there from outside the group is refused
+/// until the group closes. A change of others that was recorded there all the same joins the step when the two came in
+/// turn, because neither can then be undone without the other.
 /// </para>
 /// <para>
 /// A save recorded while the group held entries of a history wrote those entries to the file. The history has no unsaved
@@ -53,7 +53,8 @@ public sealed class UndoGroup : IDisposable
 	}
 
 	/// <summary>
-	/// The name of the step that the entries go to, which the outermost open <see cref="UndoTracker.BeginGroup"/> call gave.
+	/// The name of the step that the entries go to, which the outermost open <see cref="UndoTracker.BeginGroup"/> call
+	/// gave.
 	/// </summary>
 	public string Description => (FindCollector() ?? this).Content.Description;
 
@@ -82,7 +83,9 @@ public sealed class UndoGroup : IDisposable
 	/// <summary>Whether the group has its places and has not ended.</summary>
 	internal bool IsOpen => !_isPending && !_isClosed;
 
-	/// <summary>The run whose entry opened the group and that still lasts, so what the group collects adds no step.</summary>
+	/// <summary>
+	/// The run whose entry opened the group and that still lasts, so what the group collects adds no step.
+	/// </summary>
 	internal UndoRun? ActiveRun => _run is { IsEnded: false } ? _run : null;
 
 	/// <summary>Commits the group as one step of every history that its entries touch.</summary>
@@ -92,12 +95,14 @@ public sealed class UndoGroup : IDisposable
 	/// </remarks>
 	public void Dispose() => Tracker.CloseGroup(this);
 
-	/// <summary>Makes the group the one that the calling flow records into, until the returned handle is disposed.</summary>
+	/// <summary>
+	/// Makes the group the one that the calling flow records into, until the returned handle is disposed.
+	/// </summary>
 	/// <returns>The handle, which leaves the group open.</returns>
 	/// <remarks>
-	/// The flow that opened the group is in it already. A flow that the group does not reach enters it: the caller of an
-	/// <c>async</c> method that opened the group and returned it, a handler of an event, and work that was queued before. The
-	/// call changes nothing once the group ended.
+	/// The flow that opened the group is in it already. A flow that the group does not reach enters it: the caller of
+	/// an <c>async</c> method that opened the group and returned it, a handler of an event, and work that was queued
+	/// before. The call changes nothing once the group ended.
 	/// </remarks>
 	public IDisposable Enter() => Tracker.EnterGroup(this);
 

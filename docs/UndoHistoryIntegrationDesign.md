@@ -175,6 +175,7 @@ public sealed class UndoGroup : IDisposable
     public string? Author { get; }
     public bool IsClosed { get; }
     public bool IsNested { get; }
+    public IDisposable Enter();
     public ValueTask<UndoResult> RevertAsync(CancellationToken cancellationToken = default);
 }
 
@@ -202,10 +203,14 @@ public sealed class UndoHistory
     public bool TryBeginGroup(string description, UndoPlaces places, out UndoGroup? group, out UndoStep? holder, string? author = null);
     public bool TryBeginCapture<TState>(UndoCaptureRequest<TState> request, out UndoCaptureHandle<TState>? capture, out UndoStep? holder);
 
+    // Waits until nothing holds one of the places. public Task<UndoGroup> BeginGroupAsync(string description,
+    UndoPlaces places, string? author = null, CancellationToken cancellationToken = default);
+
     public void RecordBarrier(string description);
     public void RecordBarrier(string description, UndoPlaces places);
     public void Clear();
     public void ClearOwnEntries();
+    public bool TryBeginSave(string description, out UndoSave? save, out UndoStep? holder, string? author = null);
     public void MarkSaved();
     public void MarkUnsaved();
 
@@ -216,6 +221,13 @@ public sealed class UndoHistory
     public ValueTask<UndoResult> UndoHereOnlyAsync(UndoStep step, CancellationToken cancellationToken = default);
     public void Discard(UndoStep step, string description);
     public bool TryAmendNewest(IUndoEntry entry, UndoGroup? group = null);
+}
+
+// Counts as failed unless it is completed.
+public sealed class UndoSave : IDisposable
+{
+    public void EndReading();
+    public void Complete();
 }
 
 public sealed class UndoAuthorHistory
@@ -351,9 +363,9 @@ public enum UndoDropKind { LimitReached = 0, RedoEnded = 1, Obsolete = 2, Failed
 
 An `UndoCaptureHandle<TState>` is the value the caller holds while a capture is open: `Commit()` records the entry and
 answers with an `UndoCaptureOutcome` whether a step holds the change, `EndUnchanged()` says that the host changed
-nothing, and disposal without either gives the change up. A spanning entry is recorded by a group that touches several
-histories, or directly with `UndoTracker.RecordSpanning`, which joins the group that is open in the flow, or the group
-that the caller passes.
+nothing, and disposal without either ends it as a commit does. A spanning entry is recorded by a group that touches
+several histories, or directly with `UndoTracker.RecordSpanning`, which joins the group that is open in the flow, or the
+group that the caller passes.
 
 Names follow the vocabulary of the conventions, and four need a row where they first appear:
 

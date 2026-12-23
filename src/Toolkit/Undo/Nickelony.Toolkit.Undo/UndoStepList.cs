@@ -48,7 +48,13 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>What the done and the undone steps hold together, as their entries estimate it.</summary>
 	internal long Bytes { get; private set; }
 
-	internal bool IsDirty => _isSavedStateLost || _unsaved.Count > 0;
+	internal bool IsDirty => PendingSave is not null || _isSavedStateLost || _unsaved.Count > 0;
+
+	/// <summary>The save that is in progress, or <see langword="null"/> for none.</summary>
+	internal UndoPendingSave? PendingSave { get; set; }
+
+	/// <summary>Counts what changed the document, so a save sees that something came while the host read it.</summary>
+	internal long Revision { get; private set; }
 
 	/// <summary>The text of the barrier that bounds an empty undo list.</summary>
 	internal string? BarrierDescription
@@ -172,6 +178,8 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>Notes that the document took in a change, or that a run turned one from done to undone or back.</summary>
 	internal void Turn(UndoChange change)
 	{
+		Revision++;
+
 		if (!_unsaved.Remove(change))
 			_ = _unsaved.Add(change);
 	}
@@ -203,7 +211,14 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		_isSavedStateLost = !isExact;
 	}
 
-	internal void LoseSavedState() => _isSavedStateLost = true;
+	internal void LoseSavedState()
+	{
+		Revision++;
+		_isSavedStateLost = true;
+	}
+
+	/// <summary>Notes that a change grew that the document holds already and the file does not.</summary>
+	internal void Grow() => Revision++;
 
 	/// <summary>Puts an extended step in its new place and counts its bytes again.</summary>
 	internal void Update(UndoNode node, long bytesBefore)

@@ -46,6 +46,15 @@ public sealed class UndoSessionTests
 	public Task EveryShortSession_WithNestedGroups() => PlayAllAsync(ScriptedSessionSet.NestedGroups);
 
 	[TestMethod]
+	public Task EveryShortSession_WithASaveOnItsWay() => PlayAllAsync(ScriptedSessionSet.Saves);
+
+	[TestMethod]
+	public Task EveryShortSession_WithCapturesBesideASave() => PlayAllAsync(ScriptedSessionSet.SavesBesideCaptures);
+
+	[TestMethod]
+	public Task EveryShortSession_WithCallsWhileACaptureReads() => PlayAllAsync(ScriptedSessionSet.WhileACaptureReads);
+
+	[TestMethod]
 	public Task EveryShortSession_OfTwoHistories() => PlayAllAsync(ScriptedSessionSet.TwoHistories);
 
 	[TestMethod]

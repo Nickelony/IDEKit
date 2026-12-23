@@ -121,16 +121,17 @@ public sealed class UndoHistory
 	public bool CanRedo => NextRedo is not null;
 
 	/// <summary>
-	/// Whether the history has unsaved changes: other steps are done than at the last <see cref="MarkSaved"/>.
+	/// Whether the history has unsaved changes: other steps are done than at the last save.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The saved point is a set of done steps, so an undo back to it reports no unsaved changes and a redo past it reports
-	/// some, whatever the order. A change of an open group counts as soon as it is recorded. A barrier loses the point, and
-	/// so does a step that leaves the lists in another state than the saved one, such as a saved step whose redo a record
-	/// ended, and a save in the middle of a change, as <see cref="MarkSaved"/> describes. This stays <see langword="true"/>
-	/// until the next <see cref="MarkSaved"/>. A document history follows the store, whose content comparison stays the
-	/// authority for a document.
+	/// The saved point is a set of done steps, so an undo back to it reports no unsaved changes and a redo past it
+	/// reports some, whatever the order. A change of an open group counts as soon as it is recorded. A barrier loses
+	/// the point, and so does a step that leaves the lists in another state than the saved one, such as a saved step
+	/// whose redo a record ended, a save that failed and one in the middle of a change. This stays
+	/// <see langword="true"/> until the next save, and it is <see langword="true"/> while a save of
+	/// <see cref="TryBeginSave"/> is on its way. A document history follows the store, whose content comparison stays
+	/// the authority for a document.
 	/// </para>
 	/// <para>
 	/// A history that keeps no steps (<see cref="UndoHistoryOptions.MaxDepth"/> of zero) has unsaved changes from the first
@@ -153,12 +154,11 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// <para>
 	/// A host shows it as "Nothing to undo after" and this text when <see cref="CanUndo"/> is <see langword="false"/>,
-	/// and needs no <see cref="CanUndo"/> guard, because the value is <see langword="null"/> while the undo
-	/// list holds a step. A new history has none. <see cref="RecordBarrier(string)"/> sets it, and so does a run that
-	/// failed, as the failed undo or redo of its step (<c>the failed undo of "Rename symbol"</c>), on every history
-	/// that the step was on, and so does <see cref="Discard"/> when it drops a step, on every history
-	/// of that step. A capture that ends the history when it is given up names itself, as
-	/// <see cref="UndoCaptureHandle{TState}.Dispose"/> says. A later barrier replaces it. A barrier that named its places
+	/// and needs no <see cref="CanUndo"/> guard, because the value is <see langword="null"/> while the undo list holds
+	/// a step. A new history has none. <see cref="RecordBarrier(string)"/> sets it, and so does a run that failed, as
+	/// the failed undo or redo of its step (<c>the failed undo of "Rename symbol"</c>), on every history that the step
+	/// was on, and so does <see cref="Discard"/> when it drops a step, on every history of that step. A capture whose
+	/// state could not be read at its end names itself. A later barrier replaces it. A barrier that named its places
 	/// can leave steps of other places, and the text then shows once those are undone too.
 	/// </para>
 	/// <para>
@@ -259,10 +259,10 @@ public sealed class UndoHistory
 	/// <see cref="Changed"/>.
 	/// </para>
 	/// <para>
-	/// A nested call joins the open group, or opens one of its own, as a nested <see cref="UndoTracker.BeginGroup"/> does. It
-	/// holds its places until its own group is disposed, whatever becomes of the outer one, so an action takes places in
-	/// several histories with a call for each. The places of the outer group are free to it when it joins, and those of
-	/// another nested group are not.
+	/// A nested call joins the open group, or opens one of its own, as a nested <see cref="UndoTracker.BeginGroup"/>
+	/// does. It holds its places until its own group is disposed, whatever becomes of the outer one, so an action takes
+	/// places in several histories with a call for each. The places of the outer group are free to it when it joins,
+	/// and those of another nested group are not.
 	/// </para>
 	/// <para>
 	/// An <c>async</c> method that opens the group and returns it leaves its caller outside, so the caller enters it with
@@ -286,8 +286,8 @@ public sealed class UndoHistory
 	}
 
 	/// <summary>
-	/// Opens a group that takes the places it is about to change, as <see cref="TryBeginGroup"/> does, once no other change in
-	/// progress holds one of them.
+	/// Opens a group that takes the places it is about to change, as <see cref="TryBeginGroup"/> does, once no other
+	/// change in progress holds one of them.
 	/// </summary>
 	/// <param name="description">The name of the step, such as "Light room 3".</param>
 	/// <param name="places">What the group is about to change in this history.</param>
@@ -306,14 +306,14 @@ public sealed class UndoHistory
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The group takes all of its places at once, in the moment in which the last of them becomes free, and the first of those
-	/// who wait for the same places gets them first. A caller that gives up cancels the token and does not drop the task,
-	/// because a group that nobody disposes keeps its places.
+	/// The group takes all of its places at once, in the moment in which the last of them becomes free, and the first
+	/// of those who wait for the same places gets them first. A caller that gives up cancels the token and does not
+	/// drop the task, because a group that nobody disposes keeps its places.
 	/// </para>
 	/// <para>
-	/// Two callers can wait for each other for good when each of them holds a place already, and so can a group and the work
-	/// that it waits for when another author does that work. An action therefore names all of its places in one call, or it
-	/// passes a token with a time limit.
+	/// Two callers can wait for each other for good when each of them holds a place already, and so can a group and the
+	/// work that it waits for when another author does that work. An action therefore names all of its places in one
+	/// call, or it passes a token with a time limit.
 	/// </para>
 	/// <para>
 	/// A method of the host that passes the call on returns the task and is not <c>async</c> itself. The caller of an
@@ -471,14 +471,56 @@ public sealed class UndoHistory
 	/// Nothing merges into a step that the file holds, so the saved state stays one undo away for every author.
 	/// </para>
 	/// <para>
+	/// The call is for a host that wrote the file and knows that nothing changed the document since it read it, such as
+	/// one whose document store saves. Any other host saves with <see cref="TryBeginSave"/>, which keeps the history in
+	/// step with a write that takes time or fails.
+	/// </para>
+	/// <para>
 	/// A document that is read in the middle of a change can hold a half of it. So a call while an entry of an undo or a redo
-	/// works on the history, or while a capture is open there, loses the saved point, and <see cref="IsDirty"/> stays
-	/// <see langword="true"/> until the next call. A host whose flows work at the same time opens a group over
-	/// <see cref="UndoPlaces.Everything"/> with <see cref="TryBeginGroup"/> before it reads the document, and closes it after
-	/// this call, so nothing is halfway in the file and no undo comes in between.
+	/// works on the history, while a capture is open there or while another save is on its way loses the saved point, and
+	/// <see cref="IsDirty"/> stays <see langword="true"/> until the next save.
 	/// </para>
 	/// </remarks>
 	public void MarkSaved() => Tracker.Change(changes => Timeline.Save(List, changes));
+
+	/// <summary>
+	/// Begins to save the document, unless a change or another save is in progress. The save counts as failed until
+	/// <see cref="UndoSave.Complete"/> says that the file was written.
+	/// </summary>
+	/// <param name="description">What another caller hears who is kept out meanwhile, such as "Save".</param>
+	/// <param name="save">The save, or <see langword="null"/> when nothing began.</param>
+	/// <param name="holder">
+	/// The change, the run or the save that is in progress, or <see langword="null"/> when the save began.
+	/// </param>
+	/// <param name="author">
+	/// Who saves, as <see cref="IUndoEntry.Author"/> describes, or <see langword="null"/> for the author that has no name.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the save began; <see langword="false"/> when <paramref name="holder"/> is in progress.
+	/// </returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="author"/> is
+	/// empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// The save holds everything in the history until <see cref="UndoSave.EndReading"/>, as a group of
+	/// <see cref="TryBeginGroup"/> over <see cref="UndoPlaces.Everything"/> does, so the host reads no half of a change. A
+	/// group that is open in the flow of the caller does not keep it out. A caller that was kept out asks again after
+	/// <see cref="Changed"/>.
+	/// </remarks>
+	public bool TryBeginSave(
+		string description,
+		[NotNullWhen(true)] out UndoSave? save,
+		[NotNullWhen(false)] out UndoStep? holder,
+		string? author = null
+	)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+		UndoAuthorKey.ThrowIfBlank(author);
+
+		holder = Tracker.BeginSave(this, description, author, out save);
+		return save is not null;
+	}
 
 	/// <summary>Forgets the saved point, as a host does for a document that has no file yet.</summary>
 	public void MarkUnsaved()

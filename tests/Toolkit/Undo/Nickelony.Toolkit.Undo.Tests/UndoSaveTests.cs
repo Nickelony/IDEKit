@@ -1,0 +1,216 @@
+namespace Nickelony.Toolkit.Undo.Tests;
+
+/// <summary>Covers the save that is on its way: what it holds, and when its state is the saved one.</summary>
+[TestClass]
+public sealed class UndoSaveTests
+{
+	private readonly UndoTestHost _host = new();
+
+	public required TestContext TestContext { get; set; }
+
+	private UndoHistory Level => _host.Level;
+
+	private UndoSave Begin(string? author = null)
+	{
+		Assert.IsTrue(Level.TryBeginSave("save", out UndoSave? save, out UndoStep? holder, author));
+		Assert.IsNull(holder);
+
+		return save;
+	}
+
+	[TestMethod]
+	public async Task ASaveThatWasCompleted_IsTheSavedPoint()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+		int changedCount = 0;
+
+		using (UndoSave save = Begin())
+		{
+			save.EndReading();
+			Assert.IsTrue(Level.IsDirty, "The file is not written yet.");
+
+			Level.Changed += (_, _) => changedCount++;
+
+			save.Complete();
+			Assert.IsFalse(Level.IsDirty);
+		}
+
+		Assert.IsFalse(Level.IsDirty);
+		Assert.AreEqual(1, changedCount);
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		Assert.IsTrue(Level.IsDirty);
+
+		_ = await Level.RedoAsync(TestContext.CancellationToken);
+		Assert.IsFalse(Level.IsDirty);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AnException_OfAnyKind_LeavesTheHistoryDirty(bool isWriting)
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+
+		_ = Assert.ThrowsExactly<UnauthorizedAccessException>(() =>
+		{
+			using UndoSave save = Begin();
+
+			if (isWriting)
+				save.EndReading();
+
+			throw new UnauthorizedAccessException("The file is read-only.");
+		});
+
+		Assert.IsTrue(Level.IsDirty);
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		Assert.IsTrue(Level.IsDirty, "The file can hold a part of the change.");
+
+		Begin().Complete();
+		Assert.IsFalse(Level.IsDirty, "The next save begins and ends the doubt.");
+	}
+
+	[TestMethod]
+	public void ASaveThatNeverEndedItsReading_IsExactWhenItIsCompleted()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+
+		using (UndoSave save = Begin())
+			save.Complete();
+
+		Assert.IsFalse(Level.IsDirty);
+		Assert.IsNull(_host.InOwnFlow(FindHolder));
+	}
+
+	[TestMethod]
+	public async Task ASave_KeepsOthersOutWhileTheDocumentIsRead_AndNotWhileTheFileIsWritten()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+		using UndoSave save = Begin("ada");
+
+		Assert.AreEqual("save", _host.InOwnFlow(FindHolder));
+		Assert.AreEqual(UndoOutcome.Refused, (await Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		save.EndReading();
+		Assert.AreEqual(UndoOutcome.Applied, (await Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		save.Complete();
+		Assert.IsTrue(Level.IsDirty, "The file holds the step that was undone since.");
+
+		_ = await Level.RedoAsync(TestContext.CancellationToken);
+		Assert.IsFalse(Level.IsDirty);
+	}
+
+	[TestMethod]
+	public void ASave_IsKeptOutByAChangeInProgress_AndNotByTheGroupAroundIt()
+	{
+		UndoGroup other = _host.Open("other", "grace");
+		_ = _host.Write("grace", "r1/a", "1", other);
+
+		Assert.IsFalse(Level.TryBeginSave("save", out _, out UndoStep? holder));
+		Assert.AreEqual("other", holder.Description);
+		Assert.IsTrue(Level.IsDirty);
+
+		other.Dispose();
+
+		using (_host.Tracker.BeginGroup("own", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "2");
+
+			using UndoSave save = Begin("ada");
+			save.Complete();
+		}
+
+		Assert.IsFalse(Level.IsDirty);
+	}
+
+	[TestMethod]
+	[DataRow("record")]
+	[DataRow("group")]
+	[DataRow("amend")]
+	[DataRow("barrier")]
+	[DataRow("capture")]
+	public void AChangeWhileTheDocumentIsRead_LosesTheSavedPoint(string kind)
+	{
+		IUndoEntry typing = _host.Write("ada", "r1/a", "1");
+		UndoGroup group = _host.Open("group", "grace");
+
+		if (kind != "group")
+			group.Dispose();
+
+		using (UndoSave save = _host.InOwnFlow(() => group.IsClosed ? Begin() : BeginInside(group)))
+		{
+			switch (kind)
+			{
+				case "record":
+					_ = _host.Write("ada", "r1/a", "2");
+					break;
+
+				case "group":
+					_ = _host.Write("grace", "r1/a", "2", group);
+					break;
+
+				case "amend":
+					Assert.IsTrue(Level.TryAmendNewest(typing));
+					break;
+
+				case "barrier":
+					Level.RecordBarrier("a reload", UndoPlaces.Of("r2"));
+					break;
+
+				default:
+					_ = _host.Capture("drag", "ada", "r1/a");
+					break;
+			}
+
+			save.EndReading();
+			save.Complete();
+		}
+
+		Assert.IsTrue(Level.IsDirty);
+		Level.Clear();
+		Assert.IsTrue(Level.IsDirty, "No undo and no loss of a step leads back to what the file holds.");
+
+		UndoSave BeginInside(UndoGroup open)
+		{
+			using (open.Enter())
+				return Begin();
+		}
+	}
+
+	[TestMethod]
+	public void ASecondSave_IsKeptOutUntilTheFirstOneEnded_AndMarkSavedMeanwhileSaysNothing()
+	{
+		_ = _host.Write("ada", "r1/a", "1");
+
+		UndoSave first = Begin("ada");
+		first.EndReading();
+
+		Assert.IsFalse(Level.TryBeginSave("save again", out _, out UndoStep? holder));
+		Assert.AreEqual("save", holder.Description);
+		Assert.IsTrue(holder.IsInProgress);
+		Assert.AreSequenceEqual(["ada"], holder.Authors);
+
+		_ = _host.Write("ada", "r1/a", "2");
+		Level.MarkSaved();
+		first.Complete();
+
+		Assert.IsTrue(Level.IsDirty, "Nobody knows which of the two states the file holds.");
+
+		UndoSave second = Begin();
+		first.Dispose();
+		second.Complete();
+
+		Assert.IsFalse(Level.IsDirty, "A save that ended says nothing about the next one.");
+	}
+
+	private string? FindHolder()
+	{
+		if (!Level.TryBeginGroup("probe", UndoPlaces.Of("r1/a"), out UndoGroup? probe, out UndoStep? holder, "probe"))
+			return holder.Description;
+
+		probe.Dispose();
+		return null;
+	}
+}

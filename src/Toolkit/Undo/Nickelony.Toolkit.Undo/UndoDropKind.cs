@@ -26,8 +26,8 @@ public enum UndoDropKind
 	Failed = 3,
 
 	/// <summary>
-	/// A change that cannot be reverted touched the places of the step, or a capture was given up there after another
-	/// change.
+	/// A change that cannot be reverted touched the places of the step, or one that no step could take in, such as a
+	/// capture whose state could not be read.
 	/// </summary>
 	Barrier = 4,
 

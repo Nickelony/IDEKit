@@ -25,6 +25,10 @@ internal enum ScriptedCallKind
 	BeginCapture,
 	CommitCapture,
 	DropCapture,
+	BeginSave,
+	CopySave,
+	ReadSave,
+	EndSave,
 }
 
 /// <summary>What an entry of a random session does in place of a plain undo and redo.</summary>
@@ -37,7 +41,7 @@ internal enum ScriptedFault
 	HasNoRedo,
 }
 
-/// <summary>A moment of a run at which other flows make their calls.</summary>
+/// <summary>A moment of a call at which other flows make their calls.</summary>
 internal enum ScriptedMoment
 {
 	/// <summary>An entry is asked whether it can run.</summary>
@@ -48,6 +52,12 @@ internal enum ScriptedMoment
 
 	/// <summary>An entry changed the document.</summary>
 	AfterChange,
+
+	/// <summary>A capture reads the document, before each cell and after the last one.</summary>
+	Read,
+
+	/// <summary>An older entry is asked whether it takes in a newer one.</summary>
+	Merge,
 }
 
 /// <summary>One call of a random session, which prints as a line that a person can follow.</summary>
@@ -67,7 +77,8 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 	public string? Slot { get; init; }
 
 	/// <summary>
-	/// The name of the group that a capture commits into or that a group opens inside of, or <see langword="null"/> for none.
+	/// The name of the group that a capture commits into or that a group opens inside of, or <see langword="null"/> for
+	/// none.
 	/// </summary>
 	public string? Group { get; init; }
 
@@ -77,15 +88,16 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 	public ScriptedFault Fault { get; init; }
 
 	/// <summary>
-	/// Whether a group or a capture asks who holds its places before it opens, an undo comes from inside the group, or
-	/// a capture is committed after the old state was put back.
+	/// Whether a group or a capture asks who holds its places before it opens, an undo comes from inside the group, a
+	/// capture ends without a commit in the middle of its change, a save read the document earlier, or failed, or a history
+	/// is cleared while the document stays.
 	/// </summary>
 	public bool IsAlternative { get; init; }
 
 	/// <summary>Chooses the step of a call that hands one over, counted from the newest.</summary>
 	public int StepIndex { get; init; }
 
-	/// <summary>A call that another flow makes while the run of this one goes on.</summary>
+	/// <summary>A call that another flow makes while this one goes on.</summary>
 	public ScriptedCall? During { get; init; }
 
 	/// <summary>How many moments of the run pass before the call of the other flow.</summary>
@@ -101,7 +113,8 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 			or ScriptedCallKind.Amend
 			or ScriptedCallKind.Barrier
 			or ScriptedCallKind.CommitCapture
-			or ScriptedCallKind.DropCapture;
+			or ScriptedCallKind.DropCapture
+		|| (Kind == ScriptedCallKind.Clear && !IsAlternative);
 
 	public override string ToString() => Next is null ? Describe() : $"{Describe()}, then after {Next.Delay} {Next}";
 
@@ -115,7 +128,7 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 
 		return Kind switch
 		{
-			ScriptedCallKind.Record => $"{who} records {Places} {where}{into}{extra}",
+			ScriptedCallKind.Record => $"{who} records {Places} {where}{into}{extra}{during}",
 			ScriptedCallKind.RecordSpanning => $"{who} records {Places} in x and y{into}{extra}",
 			ScriptedCallKind.Amend => $"{who} goes on with the newest entry {where}{into}",
 			ScriptedCallKind.Barrier => $"a barrier at {Places} {where}",
@@ -128,9 +141,11 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 			ScriptedCallKind.UndoHereOnly => $"undo of step {StepIndex} here only {where}{during}",
 			ScriptedCallKind.Discard => $"step {StepIndex} is discarded {where}",
 			ScriptedCallKind.BeginGroup => $"{who} opens the group {Slot}{(IsAlternative ? $" at {Places} {where}" : string.Empty)}{(Group is null ? string.Empty : $" inside {Group}")}",
-			ScriptedCallKind.BeginCapture => $"{who} begins the capture {Slot} at {Places} {where}{(Group is null ? string.Empty : $" for {Group}")}",
+			ScriptedCallKind.BeginCapture => $"{who} begins the capture {Slot} at {Places} {where}{(Group is null ? string.Empty : $" for {Group}")}{during}",
 			ScriptedCallKind.CloseGroup or ScriptedCallKind.RevertGroup or ScriptedCallKind.CommitCapture => $"{Kind} {Slot}{during}",
-			ScriptedCallKind.DropCapture => $"the capture {Slot} is given up{(IsAlternative ? " and committed" : string.Empty)}",
+			ScriptedCallKind.DropCapture => $"the capture {Slot} ends without a commit{(IsAlternative ? string.Empty : " after its change was put back")}",
+			ScriptedCallKind.Clear => $"{Kind} {where}{(IsAlternative ? string.Empty : " for another document")}",
+			ScriptedCallKind.ReadSave or ScriptedCallKind.EndSave => $"{Kind} {where}{(IsAlternative ? " (alternative)" : string.Empty)}",
 			_ => $"{Kind} {where}",
 		};
 	}

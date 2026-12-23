@@ -49,15 +49,24 @@ public sealed class UndoCaptureTests
 	}
 
 	[TestMethod]
-	public void Dispose_WithoutCommit_RecordsNothing()
+	public async Task Dispose_WithoutCommit_RecordsWhatChanged_AndNothingWhenTheHostPutItBack()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("level");
 		Slider slider = new() { Value = 1 };
 
 		using (history.BeginCapture(slider.Request("Move")))
+		{
 			slider.Value = 2;
+			slider.Value = 1;
+		}
 
 		Assert.IsFalse(history.CanUndo);
+
+		using (history.BeginCapture(slider.Request("Move")))
+			slider.Value = 2;
+
+		_ = await history.UndoAsync();
+		Assert.AreEqual(1, slider.Value);
 	}
 
 	[TestMethod]
