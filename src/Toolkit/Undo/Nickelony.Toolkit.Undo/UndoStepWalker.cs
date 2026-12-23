@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>Follows which step lies over which one over any number of steps and histories.</summary>
-internal static class UndoStepGraph
+internal static class UndoStepWalker
 {
 	/// <summary>
 	/// Finds the done steps that lie over a step and under it at once, so none of them can be undone without the others.

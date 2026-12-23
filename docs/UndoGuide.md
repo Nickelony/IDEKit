@@ -389,7 +389,7 @@ dirty after a record of its own, and an undo cannot bring it back.
 `TryBeginSave` is the call for a host that writes the file itself:
 
 ```csharp
-if (!level.TryBeginSave("Save", out UndoSave? save, out UndoStep? holder))
+if (!level.TryBeginSave("Save", out UndoSaveHandle? save, out UndoStep? holder))
     return $"'{holder.Description}' is still going on.";
 
 using (save)

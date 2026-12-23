@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <summary>A save that the host has begun and not ended.</summary>
 /// <param name="list">The history of the document.</param>
 /// <param name="content">What the save holds while the host reads the document.</param>
-internal sealed class UndoPendingSave(UndoStepList list, UndoOpenChange content)
+internal sealed class UndoSaveState(UndoStepList list, UndoOpenChange content)
 {
 	internal UndoStepList List => list;
 

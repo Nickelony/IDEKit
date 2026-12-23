@@ -41,22 +41,22 @@ internal sealed class UndoHostCalls(UndoTracker tracker, Action<Exception>? repo
 	/// <returns>
 	/// What the entry says about itself once it stands for both, or <see langword="null"/> when it does not.
 	/// </returns>
-	internal UndoEntryFacts? AskToMerge(UndoChange older, UndoChange newer)
+	internal UndoEntryDescriptor? AskToMerge(UndoChange older, UndoChange newer)
 	{
-		UndoEntryFacts? facts = null;
+		UndoEntryDescriptor? descriptor = null;
 
 		Run(() =>
 		{
 			if (!older.Entry.TryMerge(newer.Entry))
 				return;
 
-			facts = new UndoEntryFacts(
+			descriptor = new UndoEntryDescriptor(
 				CallbackContainment.RunOrDefault(() => older.Entry.Description, older.Description, ReportFault),
 				UndoChange.EstimateBytes(older.Entry, older.Bytes, ReportFault)
 			);
 		});
 
-		return facts;
+		return descriptor;
 	}
 
 	/// <summary>Disposes an entry on its dispatcher.</summary>

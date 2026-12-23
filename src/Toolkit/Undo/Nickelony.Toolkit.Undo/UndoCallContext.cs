@@ -6,10 +6,10 @@ namespace Nickelony.Toolkit.Undo;
 /// places against the call as that of any other flow does.
 /// </param>
 /// <param name="Run">The run whose entry made the call, or <see langword="null"/> outside a run.</param>
-internal sealed record UndoCaller(IReadOnlyCollection<UndoOpenChange> Open, UndoRun? Run)
+internal sealed record UndoCallContext(IReadOnlyCollection<UndoOpenChange> Open, UndoRun? Run)
 {
 	/// <summary>A caller that has nothing open.</summary>
-	internal static UndoCaller Outsider { get; } = new([], Run: null);
+	internal static UndoCallContext Outsider { get; } = new([], Run: null);
 
 	internal bool Owns(UndoOpenChange open) => Open.Contains(open);
 

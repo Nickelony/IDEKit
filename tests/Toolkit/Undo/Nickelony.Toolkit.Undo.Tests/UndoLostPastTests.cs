@@ -277,7 +277,7 @@ public sealed class UndoLostPastTests
 
 	private static async Task SaveAsync(UndoTestHost host, Func<Func<Task>> prepare, bool isReading)
 	{
-		Assert.IsTrue(host.Level.TryBeginSave("save", out UndoSave? save, out _));
+		Assert.IsTrue(host.Level.TryBeginSave("save", out UndoSaveHandle? save, out _));
 
 		using (save)
 		{

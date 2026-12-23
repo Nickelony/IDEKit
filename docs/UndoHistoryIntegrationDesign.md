@@ -210,7 +210,7 @@ public sealed class UndoHistory
     public void RecordBarrier(string description, UndoPlaces places);
     public void Clear();
     public void ClearOwnEntries();
-    public bool TryBeginSave(string description, out UndoSave? save, out UndoStep? holder, string? author = null);
+    public bool TryBeginSave(string description, out UndoSaveHandle? save, out UndoStep? holder, string? author = null);
     public void MarkSaved();
     public void MarkUnsaved();
 
@@ -224,7 +224,7 @@ public sealed class UndoHistory
 }
 
 // Counts as failed unless it is completed.
-public sealed class UndoSave : IDisposable
+public sealed class UndoSaveHandle : IDisposable
 {
     public void EndReading();
     public void Complete();

@@ -25,7 +25,7 @@ internal sealed class UndoActivity
 	/// the way like a step.
 	/// </param>
 	/// <param name="whole">The group that the step stands for, or anything else for none.</param>
-	internal UndoOpenChange? FindHolder(UndoNode node, UndoStepList list, UndoCaller caller, object? whole)
+	internal UndoOpenChange? FindHolder(UndoNode node, UndoStepList list, UndoCallContext caller, object? whole)
 	{
 		UndoPlaces places = node.StepIn(list).Places;
 
@@ -43,7 +43,7 @@ internal sealed class UndoActivity
 	/// <param name="caller">What the call has open itself and the run that it comes from, whose places are free to
 	/// it.</param>
 	/// <returns>What holds a place already, or <see langword="null"/> when the change holds the places now.</returns>
-	internal UndoStep? Take(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoCaller caller)
+	internal UndoStep? Take(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoCallContext caller)
 	{
 		if (_open.Find(other => other != open && !caller.Owns(other) && other.Holds(list, places)) is { } holder)
 			return holder.StepIn(list);

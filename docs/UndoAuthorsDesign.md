@@ -166,10 +166,10 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many. The steps
   of others stay unless the dropped step lies over them.
 - **A limit never takes a newest step along.** A group that began before a step and ended after it can lie under the
-  step and be the newest one, so the oldest step cannot leave without it. The history then stays above the limit until it
-  can. The depth keeps the newest step of the history and of the author this way, and the budget the newest done step and
-  the one with the last change. A step of several histories leaves all of them by the limit of one, which asks for its
-  own newest steps only, because a history that nobody works in would hold up the others for good.
+  step and be the newest one, so the oldest step cannot leave without it. The history then stays above the limit until
+  it can. The depth keeps the newest step of the history and of the author this way, and the budget the newest done step
+  and the one with the last change. A step of several histories leaves all of them by the limit of one, which asks for
+  its own newest steps only, because a history that nobody works in would hold up the others for good.
 - **The byte budget counts the whole history, done and undone,** because memory has one owner. It drops the oldest
   step of all, and it keeps the step with the last change, done or undone, even when that one alone is larger. While a
   run uses a step, all steps stay, and the end of the run brings the budget back.
@@ -247,10 +247,11 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
   a moment later finds them taken, so one who takes the same place again and again does not pass the one who waits.
 
 **What is in use stays.** A run and a question to `TryMerge` use the entries of a step outside the lock, so they pin it.
-A pinned step does not leave, join, merge or grow, and no limit drops a step of its histories. What the rules decide about
-it meanwhile is noted in the pin and done when the use ends. The step then comes under every rule again, and so does what
-the run cut off it: it joins the steps that lie over it and under it by now, and its histories keep their limits. Until
-then the lists of a history leave out two steps that lie over each other, because none of them can be undone alone.
+A pinned step does not leave, join, merge or grow, and no limit drops a step of its histories. What the rules decide
+about it meanwhile is noted in the pin and done when the use ends. The rules then count again for the step and for what
+the run cut off it: each joins the steps that lie over it and under it by now, and its histories keep their limits.
+Until then the lists of a history leave out two steps that lie over each other, because none of them can be undone
+alone.
 
 **A run gets its place in time when its first entry starts,** and not at its call.
 
@@ -276,8 +277,8 @@ then the lists of a history leave out two steps that lie over each other, becaus
   included, can be half in that state, so the capture is covered then.
 - A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no step to move
   when it ends, and a merge that was asked there keeps nothing.
-- A step that is dropped alone stays in the document. The entries under it can cover no more, neither by a merge nor by an
-  amend, because their undo would take the change over them back.
+- A step that is dropped alone stays in the document. The entries under it can cover no more, neither by a merge nor by
+  an amend, because their undo would take the change over them back.
 - A limit drops the oldest step with what it lies over, and drops nothing while a newest step is among them. The history
   asks again with the next step that is recorded, extended or run there.
 - A step that left holds nothing. `UndoStep`, `StepChanged` and an execution context that a flow kept reach no entry of
@@ -311,7 +312,7 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
   menu that shows "my steps" reads it in place of the history. It is a view that holds nothing and has no event of its
   own, because any change of the history can come in the way of a step here. `ForAuthor(null)` is the author that has no
   name.
-- **`TryBeginSave` gives an `UndoSave`,** which the host completes once the file is written. `MarkSaved` and
+- **`TryBeginSave` gives an `UndoSaveHandle`,** which the host completes once the file is written. `MarkSaved` and
   `MarkUnsaved` stay for a history that follows a document store, which saves and tells the result.
 - **An author is optional in every call that takes one,** and `null` is the author that has no name. A blank name is a
   mistake of the caller, so a call throws for it. A record is never refused, so there it counts as none.

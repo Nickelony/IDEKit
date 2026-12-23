@@ -10,9 +10,9 @@ public sealed class UndoSaveTests
 
 	private UndoHistory Level => _host.Level;
 
-	private UndoSave Begin(string? author = null)
+	private UndoSaveHandle Begin(string? author = null)
 	{
-		Assert.IsTrue(Level.TryBeginSave("save", out UndoSave? save, out UndoStep? holder, author));
+		Assert.IsTrue(Level.TryBeginSave("save", out UndoSaveHandle? save, out UndoStep? holder, author));
 		Assert.IsNull(holder);
 
 		return save;
@@ -24,7 +24,7 @@ public sealed class UndoSaveTests
 		_ = _host.Write("ada", "r1/a", "1");
 		int changedCount = 0;
 
-		using (UndoSave save = Begin())
+		using (UndoSaveHandle save = Begin())
 		{
 			save.EndReading();
 			Assert.IsTrue(Level.IsDirty, "The file is not written yet.");
@@ -51,7 +51,7 @@ public sealed class UndoSaveTests
 		List<bool> told = [];
 		Level.Changed += (_, _) => told.Add(Level.IsDirty);
 
-		using (UndoSave save = Begin())
+		using (UndoSaveHandle save = Begin())
 			save.Complete();
 
 		Assert.AreSequenceEqual([true, false], told);
@@ -66,7 +66,7 @@ public sealed class UndoSaveTests
 
 		_ = Assert.ThrowsExactly<UnauthorizedAccessException>(() =>
 		{
-			using UndoSave save = Begin();
+			using UndoSaveHandle save = Begin();
 
 			if (isWriting)
 				save.EndReading();
@@ -88,7 +88,7 @@ public sealed class UndoSaveTests
 	{
 		_ = _host.Write("ada", "r1/a", "1");
 
-		using (UndoSave save = Begin())
+		using (UndoSaveHandle save = Begin())
 			save.Complete();
 
 		Assert.IsFalse(Level.IsDirty);
@@ -99,7 +99,7 @@ public sealed class UndoSaveTests
 	public async Task ASave_KeepsOthersOutWhileTheDocumentIsRead_AndNotWhileTheFileIsWritten()
 	{
 		_ = _host.Write("ada", "r1/a", "1");
-		using UndoSave save = Begin("ada");
+		using UndoSaveHandle save = Begin("ada");
 
 		Assert.AreEqual("save", _host.InOwnFlow(FindHolder));
 		Assert.AreEqual(UndoOutcome.Refused, (await Level.UndoAsync(TestContext.CancellationToken)).Outcome);
@@ -130,7 +130,7 @@ public sealed class UndoSaveTests
 		{
 			_ = _host.Write("ada", "r1/a", "2");
 
-			using UndoSave save = Begin("ada");
+			using UndoSaveHandle save = Begin("ada");
 			save.Complete();
 		}
 
@@ -151,7 +151,7 @@ public sealed class UndoSaveTests
 		if (kind != "group")
 			group.Dispose();
 
-		using (UndoSave save = _host.InOwnFlow(() => group.IsClosed ? Begin() : BeginInside(group)))
+		using (UndoSaveHandle save = _host.InOwnFlow(() => group.IsClosed ? Begin() : BeginInside(group)))
 		{
 			switch (kind)
 			{
@@ -184,7 +184,7 @@ public sealed class UndoSaveTests
 		Level.Clear();
 		Assert.IsTrue(Level.IsDirty, "No undo and no loss of a step leads back to what the file holds.");
 
-		UndoSave BeginInside(UndoGroup open)
+		UndoSaveHandle BeginInside(UndoGroup open)
 		{
 			using (open.Enter())
 				return Begin();
@@ -197,7 +197,7 @@ public sealed class UndoSaveTests
 	{
 		_ = _host.Write("ada", "r1/a", "1");
 
-		using (UndoSave save = Begin())
+		using (UndoSaveHandle save = Begin())
 		{
 			using (_host.Capture("drag", "ada", "r1/a"))
 			{
@@ -218,7 +218,7 @@ public sealed class UndoSaveTests
 	{
 		_ = _host.Write("ada", "r1/a", "1");
 
-		UndoSave first = Begin("ada");
+		UndoSaveHandle first = Begin("ada");
 		first.EndReading();
 
 		Assert.IsFalse(Level.TryBeginSave("save again", out _, out UndoStep? holder));
@@ -232,7 +232,7 @@ public sealed class UndoSaveTests
 
 		Assert.IsTrue(Level.IsDirty, "Nobody knows which of the two states the file holds.");
 
-		UndoSave second = Begin();
+		UndoSaveHandle second = Begin();
 		first.Dispose();
 		second.Complete();
 
