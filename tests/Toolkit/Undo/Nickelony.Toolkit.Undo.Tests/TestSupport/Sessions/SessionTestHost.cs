@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// <item><description>What a refusal names can run at once, or is in progress, and a host that hands it over comes to the
 /// step that it asked for.</description></item> <item><description>A history shows every step that it holds, and it holds
 /// more than its limits allow only while the oldest step would take a newest one along. A limit of a history never takes
-/// the step with its last change.</description></item>
+/// the step with its last change, nor the one that an undo takes next.</description></item>
 /// <item><description>Every step can be undone at the end, and every undone step can be redone.</description></item>
 /// </list>
 /// </remarks>
@@ -49,6 +49,12 @@ internal sealed class SessionTestHost
 	// can lie in the other history, and the one that lies in this history.
 	private readonly HashSet<(UndoHistory History, UndoDropKind? Kind)> _drops = [];
 	private readonly (long OfSteps, long Here)[] _lastChanges = new (long, long)[HistoryCount];
+
+	// The done steps that a limit took during the call.
+	private readonly HashSet<UndoStep> _taken = [];
+
+	// The step that an undo of each history would have taken at the begin of the call, and the done steps of that moment.
+	private readonly (UndoStep? Next, HashSet<(UndoNode Step, long Last)> Done)[] _nextSteps = [(null, []), (null, [])];
 	private readonly List<Task> _pending = [];
 	private readonly List<UndoChange[]> _reverted = [];
 
@@ -789,9 +795,11 @@ internal sealed class SessionTestHost
 
 			CheckLimits(_histories[index]);
 			CheckLastChange(index);
+			CheckNextStep(index);
 		}
 
 		_drops.Clear();
+		_taken.Clear();
 		CheckEntries();
 
 		if (_hasQueuedRuns)
@@ -823,7 +831,7 @@ internal sealed class SessionTestHost
 		{
 			UndoNode[] own = [.. done.Where(node => node.Authors.Contains(author))];
 
-			if (IsBeyond(history, $"depth of {author}", own.Length, options.MaxDepth, own[0], [own[^1], done[^1]]))
+			if (IsBeyond(history, $"depth of {author}", own.Length, options.MaxDepth, own[0], [own[^1], done[^1], history.NextUndo?.Node, history.ForAuthor(author).NextUndo?.Node]))
 				Report("an author has more steps than the depth allows");
 		}
 
@@ -838,7 +846,7 @@ internal sealed class SessionTestHost
 
 		UndoNode[] all = [.. done.Concat(history.List.Undone).OrderBy(node => node.Last)];
 
-		if (all.Length > 0 && IsBeyond(history, "budget", bytes, options.MaxEstimatedBytes ?? long.MaxValue, all[0], [.. done.TakeLast(1), all[^1]]))
+		if (all.Length > 0 && IsBeyond(history, "budget", bytes, options.MaxEstimatedBytes ?? long.MaxValue, all[0], [.. done.TakeLast(1), all[^1], history.NextUndo?.Node]))
 			Report("the history holds more bytes than its budget allows");
 	}
 
@@ -860,16 +868,30 @@ internal sealed class SessionTestHost
 		_lastChanges[index] = (last, lastHere);
 	}
 
+	private void CheckNextStep(int index)
+	{
+		UndoHistory history = _histories[index];
+		(UndoStep? next, HashSet<(UndoNode Step, long Last)> done) = _nextSteps[index];
+
+		// Only a step that the call made or changed can take the place of the next one.
+		bool isReplaced = history.NextUndo?.Node is { } now && !done.Contains((now, now.Last));
+
+		if (next is not null && !isReplaced && _taken.Contains(next) && _drops.SetEquals([(history, UndoDropKind.LimitReached)]))
+			Report("a limit took the step that an undo would have taken next");
+
+		_nextSteps[index] = (history.NextUndo, [.. history.List.Done.Select(node => (node, node.Last))]);
+	}
+
 	/// <summary>
 	/// Whether a history holds more than a limit allows although the oldest step could leave. A history that was above the
 	/// limit for a reason can stay there until the next record, and it does not grow meanwhile.
 	/// </summary>
-	private bool IsBeyond(UndoHistory history, string limit, long size, long allowed, UndoNode oldest, UndoNode[] newest)
+	private bool IsBeyond(UndoHistory history, string limit, long size, long allowed, UndoNode oldest, UndoNode?[] newest)
 	{
 		long before = _excesses.GetValueOrDefault((history, limit), allowed);
 		_excesses[(history, limit)] = size;
 
-		return size > allowed && size > before && !newest.Any(LeavingWith(oldest).Contains);
+		return size > allowed && size > before && !newest.OfType<UndoNode>().Any(LeavingWith(oldest).Contains);
 	}
 
 	/// <summary>
@@ -1020,6 +1042,9 @@ internal sealed class SessionTestHost
 
 		if (!isExpected || (args.Kind == UndoStepChangeKind.Dropped) != args.DropKind is not null)
 			Report($"the event {args.Kind} of {args.Step.Description} does not follow from the events before it");
+
+		if (args.DropKind == UndoDropKind.LimitReached && wasDone)
+			_ = _taken.Add(args.Step);
 
 		if (args.Kind is UndoStepChangeKind.Joined or UndoStepChangeKind.Dropped)
 			_ = _stepsOfEvents.Remove(args.Step);

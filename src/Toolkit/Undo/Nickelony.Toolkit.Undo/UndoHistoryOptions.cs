@@ -21,8 +21,9 @@ public sealed record UndoHistoryOptions
 	/// them. A step that several authors made counts for each.
 	/// </para>
 	/// <para>
-	/// A long group can end after the oldest step and lie under it, so the oldest step cannot leave without the newest one of
-	/// the history or of the author. The history then keeps more steps, until a later one lets the oldest step go.
+	/// The step that an undo would take next and the one that changed last always stay, those of the history and those of the
+	/// author. A long group can end after the oldest step and lie under it, so the oldest step cannot leave without one of
+	/// these. The history then keeps more steps, until a later one lets the oldest step go.
 	/// </para>
 	/// <para>
 	/// Nothing bounds the steps of all authors together, and the steps of an author who left stay. A history with many
@@ -50,10 +51,11 @@ public sealed record UndoHistoryOptions
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
 	/// <remarks>
-	/// The history drops the oldest steps beyond the budget, whoever made them, and it keeps the newest step, done or
-	/// undone, even when that step alone is larger. While an undo or a redo runs, all steps stay, and the end of the run
-	/// brings the budget back. While the oldest step cannot leave without the newest one, as <see cref="MaxDepth"/>
-	/// describes, the history stays above the budget. The estimates are read at the record.
+	/// The history drops the oldest steps beyond the budget, whoever made them. It keeps the step that an undo would take next
+	/// and the one that changed last, done or undone, even when that step alone is larger. While an undo or a redo runs, all
+	/// steps stay, and the end of the run brings the budget back. While the oldest step cannot leave without one of the
+	/// steps that stay, as <see cref="MaxDepth"/> describes, the history is above the budget. The estimates are read at the
+	/// record.
 	/// </remarks>
 	public long? MaxEstimatedBytes
 	{

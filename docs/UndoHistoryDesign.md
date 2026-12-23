@@ -451,8 +451,8 @@ budget. The budget counts the done and the undone steps, because both hold memor
 stays even when it alone is larger. The entries of a dropped step are disposed, and a spanning step leaves every
 history (section 2.6).
 
-No limit takes a newest step along. While the oldest step lies over the newest one, which a long group can bring about,
-the history holds more than its options say ([section 5 of the undo for several
+No limit takes the step that an undo would run next or the one that changed last. A long group can tie the oldest step to
+one of these, and the history then holds more than its options say ([section 5 of the undo for several
 authors](UndoAuthorsDesign.md#5-what-the-rules-mean-for-the-rest-of-the-package)).
 
 A host that shows a drop-down of steps reads `UndoSteps` and `RedoSteps`, in the order in which repeated calls take

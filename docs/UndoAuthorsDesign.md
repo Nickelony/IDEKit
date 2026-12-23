@@ -171,15 +171,17 @@ A group, a capture and a run take time, and other authors work during it. Each o
 
 - **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many. The steps
   of others stay unless the dropped step lies over them.
-- **A limit never takes a newest step along.** A group that began before a step and ended after it can lie under the
-  step and be the newest one, so the oldest step cannot leave without it. The change of a group that is still open can
-  tie the two together as well, because it leaves with the step over it. The history then stays above the limit until
-  the oldest step can go. The depth keeps the newest step of the history and of the author this way, and the budget the
-  newest done step and the one with the last change. A step of several histories leaves all of them by the limit of one,
-  which asks for its own newest steps only, because a history that nobody works in would hold up the others for good.
+- **A limit never takes a newest step,** which is the one that an undo takes next or the one that changed last. They are
+  two steps where a group began before a step and ended after it: the group changed last, and it waits for the step over
+  it. The oldest step stays while it is one of the newest or would take one of them along by rule 4. The change of a
+  group that is still open can tie the two together as well, because it leaves with the step over it. The history then
+  stays above the limit until a later step lets the oldest one go. The depth keeps the newest steps of the history and
+  those of the author, and the budget keeps those of the history. For the budget, an undone step can be the one that
+  changed last. A step of several histories leaves all of them by the limit of one, which asks for its own newest steps
+  only, because a history that nobody works in would hold up the others for good.
 - **The byte budget counts the whole history, done and undone,** because memory has one owner. It drops the oldest
-  step of all, and it keeps the step with the last change, done or undone, even when that one alone is larger. While a
-  run uses a step, all steps stay, and the end of the run brings the budget back.
+  step of all, and a newest step stays even when that one alone is larger. While a run uses a step, all steps stay, and
+  the end of the run brings the budget back.
 - **The saved point is a set of done changes.** Independent steps can be undone in any order, so a history is at its
   saved point when the same changes are done as when it was saved. The point is lost when a change leaves the list in
   another state than the one that was saved, as an unsaved step does that is dropped as obsolete. A group that was saved

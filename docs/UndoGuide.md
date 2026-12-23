@@ -466,8 +466,9 @@ steps, done and undone, beyond a budget that the entries estimate, and it keeps 
 when that step alone is larger. No depth counts all authors together, so a history that many authors pass through, such
 as an agent with a new name for each task, sets `MaxEstimatedBytes` or gives an author who returns the same name.
 
-A limit takes no newest step along. The oldest step can lie over the newest one, when an author began a group before it
-and ended the group after it. The history then holds more than its limit until a later step lets the oldest one go.
+A limit never takes the step that the undo key would take next, nor the one that changed last. The oldest step can be tied
+to one of these when an author began a group before it and ended the group after it. The history then holds more than
+its limit until a later step lets the oldest one go.
 
 A step over several histories that includes one with a `MaxDepth` of zero shows in the other ones. A later record in the
 history without depth cannot be taken back, so it ends such a step where it changed the same place.

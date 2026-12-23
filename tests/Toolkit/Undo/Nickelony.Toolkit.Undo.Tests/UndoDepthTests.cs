@@ -201,6 +201,54 @@ public sealed class UndoDepthTests
 		}
 	}
 
+	// The long groups changed last, and later steps keep both from being undone, so the undo takes an older step next.
+	[TestMethod]
+	public async Task MaxDepth_KeepsTheStepThatAnUndoTakesNext_WhenLongGroupsEndedAfterIt()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 2 });
+		(UndoGroup first, UndoGroup second) = (host.Open("first", "ada"), host.Open("second", "ada"));
+
+		_ = host.Write("ada", "r1/a", "begun", first);
+		_ = host.Write("ada", "r1/b", "begun", second);
+		_ = host.Write("grace", "r1/a", "over");
+		_ = host.Write("grace", "r1/b", "over");
+		_ = host.Write("ada", "r2/a", "next");
+
+		_ = host.Write("ada", "r3/a", "ended", first);
+		first.Dispose();
+
+		UndoStep? next = host.Level.NextUndo;
+		_ = host.Write("ada", "r4/a", "ended", second);
+		second.Dispose();
+
+		Assert.AreEqual("next", next?.Description);
+		Assert.AreSame(next, host.Level.NextUndo);
+		Assert.AreSame(next, host.Level.ForAuthor("ada").NextUndo);
+		Assert.HasCount(3, host.Level.ForAuthor("ada").UndoSteps, "The oldest step is the one that the undo takes next.");
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+		_ = host.Write("ada", "r2/a", "newer");
+
+		Assert.AreEqual("newer", host.Level.NextUndo?.Description);
+	}
+
+	// The same for the undo of one author, beside a later step of another one that the undo of the history takes next.
+	[TestMethod]
+	public void MaxDepth_KeepsTheStepThatTheUndoOfTheAuthorTakesNext()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
+		UndoGroup batch = host.Open("batch", "ada");
+
+		_ = host.Write("ada", "r1/a", "begun", batch);
+		_ = host.Write("grace", "r1/a", "over");
+		_ = host.Write("ada", "r2/a", "next");
+		_ = host.Write("linus", "r1/b", "beside");
+		_ = host.Write("ada", "r3/a", "ended", batch);
+		batch.Dispose();
+
+		Assert.AreEqual("next | batch", UndoTestHost.Show(host.Level.ForAuthor("ada").UndoSteps));
+	}
+
 	[TestMethod]
 	public void MaxDepth_DropsTheOldestStep_WhenOnlyAnotherOneLiesOverTheNewest()
 	{
