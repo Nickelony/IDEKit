@@ -231,7 +231,10 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 
 	/// <summary>Finds the oldest done step of an author, unless one of the newest steps would leave with it.</summary>
 	private UndoNode? FindOldest(UndoAuthorKey author, IEnumerable<UndoChange> openChanges) =>
-		_done.Find(node => node.IsBy(author)) is { } oldest && IsApart(oldest, [.. ListNewest(author: null), .. ListNewest(author)], openChanges) ? oldest : null;
+		_done.Find(node => node.IsBy(author)) is { } oldest
+		&& IsApart(oldest, [.. ListNewest(author: null), .. ListNewest(author)], openChanges)
+			? oldest
+			: null;
 
 	/// <summary>Finds the oldest step of all, done or undone, unless one of the newest steps would leave with it.</summary>
 	private UndoNode? FindOldest(IEnumerable<UndoChange> openChanges) =>

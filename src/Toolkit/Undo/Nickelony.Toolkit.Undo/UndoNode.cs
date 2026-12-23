@@ -118,8 +118,19 @@ internal sealed class UndoNode
 	}
 
 	/// <summary>Whether a change of one history came later than a change of the step there and touched the same place.</summary>
-	internal bool LiesUnder(UndoChange change, UndoStepList list) =>
-		change.IsOn(list) && Changes.Any(below => below.IsOn(list) && change.LiesOver(below));
+	internal bool LiesUnder(UndoChange change, UndoStepList list)
+	{
+		if (change.Last <= First || !change.IsOn(list))
+			return false;
+
+		foreach (UndoChange below in Changes)
+		{
+			if (below.IsOn(list) && change.LiesOver(below))
+				return true;
+		}
+
+		return false;
+	}
 
 	internal bool Overlaps(UndoNode other, UndoStepList list) => StepIn(list).Places.Overlaps(other.StepIn(list).Places);
 

@@ -1,13 +1,13 @@
 namespace Nickelony.Toolkit.Undo.Tests;
 
 /// <summary>
-/// The rules of the documents in their plainest form: every change with the time at which it was made, and each answer worked
-/// out from all of them.
+/// The rules of the documents in their plainest form: every change with the time at which it was made, and each answer
+/// worked out from all of them.
 /// </summary>
 /// <remarks>
-/// The document of a session shows whether the right changes are done. This says the rest: which steps the lists show and in
-/// which order, what a refusal may name, who gets places and when, what leaves with a step, where a list says that it ends,
-/// and whether anything is unsaved. It knows no merges, no bytes and no calls that come while another one runs.
+/// The document of a session shows whether the right changes are done. This says the rest: which steps the lists show and
+/// in which order, what a refusal may name, who gets places and when, what leaves with a step, where a list says that it
+/// ends, and whether anything is unsaved. It knows no merges, no bytes and no calls that come while another one runs.
 /// </remarks>
 internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 {
@@ -32,14 +32,25 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 	/// <summary>Whether the rules here cover a call.</summary>
 	public static bool Knows(ScriptedCall call) =>
 		call is { During: null, MergeKey: null }
-		&& call.Kind is not (ScriptedCallKind.Amend or ScriptedCallKind.ClearOwnEntries or ScriptedCallKind.ChangeOutside or ScriptedCallKind.FollowRefusals);
+		&& call.Kind
+			is not (
+				ScriptedCallKind.Amend
+				or ScriptedCallKind.ClearOwnEntries
+				or ScriptedCallKind.ChangeOutside
+				or ScriptedCallKind.FollowRefusals
+			);
 
 	public async Task<string?> CompareAsync(SessionTestHost world, ScriptedCall call, UndoResult? result)
 	{
 		(_inTheWay, _captureOutcome) = ([], null);
 
 		UndoOutcome? outcome = Make(call, world.CaptureEnd);
-		string? named = (result?.BlockingStep ?? world.Holder) is { } step ? step.IsInProgress ? InProgress(step.Description) : step.Description : null;
+		string? named = (result?.BlockingStep ?? world.Holder) switch
+		{
+			null => null,
+			{ IsInProgress: true, Description: string name } => InProgress(name),
+			{ Description: string name } => name,
+		};
 
 		if (outcome != result?.Outcome)
 			return $"{call.Kind} answers {result?.Outcome} and not {outcome}";
@@ -102,19 +113,27 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		{
 			UndoAuthorHistory own = history.ForAuthor(author);
 
-			if (!own.UndoSteps.SequenceEqual(history.UndoSteps.Where(step => step.Authors.Contains(author))) || !own.RedoSteps.SequenceEqual(history.RedoSteps.Where(step => step.Authors.Contains(author))))
+			if (!own.UndoSteps.SequenceEqual(OwnOf(history.UndoSteps)) || !own.RedoSteps.SequenceEqual(OwnOf(history.RedoSteps)))
 				shown += $", other steps for {author ?? "nobody"}";
+
+			IEnumerable<UndoStep> OwnOf(IReadOnlyList<UndoStep> steps) => steps.Where(step => step.Authors.Contains(author));
 		}
 
 		return shown;
 	}
 
-	private static string Show(IEnumerable<(string Name, IEnumerable<string?> Authors)> undo, IEnumerable<(string Name, IEnumerable<string?> Authors)> redo, bool isDirty, string? barrier)
+	private static string Show(
+		IEnumerable<(string Name, IEnumerable<string?> Authors)> undo,
+		IEnumerable<(string Name, IEnumerable<string?> Authors)> redo,
+		bool isDirty,
+		string? barrier
+	)
 	{
-		return $"undo [{Join(undo)}], redo [{Join(redo)}]{(isDirty ? ", dirty" : string.Empty)}{(barrier is null ? string.Empty : $", ends at {barrier}")}";
+		string end = barrier is null ? string.Empty : $", ends at {barrier}";
+		return $"undo [{Join(undo)}], redo [{Join(redo)}]{(isDirty ? ", dirty" : string.Empty)}{end}";
 
 		static string Join(IEnumerable<(string Name, IEnumerable<string?> Authors)> steps) =>
-			string.Join("; ", steps.Select(step => $"{step.Name} by {string.Join(" and ", step.Authors.Select(author => author ?? "nobody").Order(StringComparer.Ordinal))}"));
+			string.Join("; ", steps.Select(step => $"{step.Name} by {string.Join(" and ", step.Authors.Order(StringComparer.Ordinal))}"));
 	}
 
 	private static string InProgress(string name) => $"{name} in progress";
@@ -221,13 +240,17 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 				if (call.IsAlternative)
 					_inTheWay = FindHolders(call, call.Places, target?.WithJoined.Where(IsOpen) ?? []);
 
+				RuleChange begun = new(slot, call.Author, [call.History], call.Places, ++_time) { IsCapture = true };
+
 				if (_inTheWay.Count == 0)
-					_captures.Add(slot, new RuleCapture(new RuleChange(slot, call.Author, [call.History], call.Places, ++_time) { IsCapture = true }, target));
+					_captures.Add(slot, new RuleCapture(begun, target));
 
 				return null;
 
-			case ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture when captureEnd is not null && call.Slot is { } slot && _captures.Remove(slot, out RuleCapture? capture):
-				_captureOutcome = End(capture, captureEnd);
+			case ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture when captureEnd is not null && call.Slot is { } slot:
+				if (_captures.Remove(slot, out RuleCapture? capture))
+					_captureOutcome = End(capture, captureEnd);
+
 				return null;
 
 			default:
@@ -239,13 +262,16 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 
 	private bool IsOpen(RuleGroup group) => _groups.ContainsValue(group);
 
-	/// <summary>Finds the group that takes in what a group is given: the outermost of those that joined it and are open.</summary>
+	/// <summary>
+	/// Finds the group that takes in what a group is given: the outermost open one of those that it joined, or itself.
+	/// </summary>
 	private RuleGroup? FindCollector(RuleGroup? group) => group?.WithJoined.LastOrDefault(IsOpen);
 
 	// ---- The lists.
 
 	/// <summary>
-	/// Orders the done steps from the newest, which is one that no other step lies over; of several, the one that changed last.
+	/// Orders the done steps from the newest, which is one that no other step lies over; of several, the one that changed
+	/// last.
 	/// </summary>
 	private List<RuleStep> DoneOf(int history)
 	{
@@ -289,12 +315,15 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		EndRedo(step.Histories, step.Changes, step.Authors);
 		_steps.Add(step);
 
-		RuleStep[] circle = [.. Reach(step, (from, to) => from.LiesOver(to)).Intersect(Reach(step, (from, to) => to.LiesOver(from))).OrderBy(member => member.First)];
+		HashSet<RuleStep> circle = Reach(step, (from, to) => from.LiesOver(to));
+		circle.IntersectWith(Reach(step, (from, to) => to.LiesOver(from)));
 
-		if (circle.Length > 1)
+		if (circle.Count > 1)
 		{
+			string name = string.Join(", ", circle.OrderBy(member => member.First).Select(member => member.Name).Distinct());
+			step = new RuleStep(name, circle.SelectMany(member => member.Authors), circle.SelectMany(member => member.Changes));
+
 			_ = _steps.RemoveAll(circle.Contains);
-			step = new RuleStep(string.Join(", ", circle.Select(member => member.Name).Distinct()), circle.SelectMany(member => member.Authors), circle.SelectMany(member => member.Changes));
 			_steps.Add(step);
 		}
 
@@ -312,8 +341,11 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 	}
 
 	/// <summary>Ends the undone steps of some authors, and those of others that some changes overlap.</summary>
-	private void EndRedo(IEnumerable<int> histories, IReadOnlyList<RuleChange> changes, IReadOnlySet<string?> authors) =>
-		Leave([.. _steps.Where(step => !step.IsDone && step.Histories.Intersect(histories).Any() && (step.Authors.Overlaps(authors) || step.Changes.Any(undone => changes.Any(undone.Overlaps))))], []);
+	private void EndRedo(IEnumerable<int> histories, IReadOnlyList<RuleChange> changes, IReadOnlySet<string?> authors)
+	{
+		IEnumerable<RuleStep> undone = _steps.Where(step => !step.IsDone && step.Histories.Intersect(histories).Any());
+		Leave([.. undone.Where(step => step.Authors.Overlaps(authors) || step.Changes.Any(change => changes.Any(change.Overlaps)))], []);
+	}
 
 	private void KeepDepth(IEnumerable<int> histories, IReadOnlySet<string?> authors)
 	{
@@ -324,7 +356,9 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		}
 	}
 
-	/// <summary>Finds the oldest step of an author who has too many, unless one of the newest steps would leave with it.</summary>
+	/// <summary>
+	/// Finds the oldest step of an author who has too many, unless one of the newest steps would leave with it.
+	/// </summary>
 	private RuleStep? FindBeyondDepth(int history, string? author)
 	{
 		List<RuleStep> all = DoneOf(history);
@@ -336,7 +370,8 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		RuleStep oldest = own.MinBy(step => step.Last)!;
 
 		// The step that an undo takes next stays, and so does the one that changed last.
-		return FindLeaving([oldest], []).Steps.Overlaps([all[0], own[0], all.MaxBy(step => step.Last)!, own.MaxBy(step => step.Last)!]) ? null : oldest;
+		RuleStep[] newest = [all[0], own[0], all.MaxBy(step => step.Last)!, own.MaxBy(step => step.Last)!];
+		return FindLeaving([oldest], []).Steps.Overlaps(newest) ? null : oldest;
 	}
 
 	// ---- What leaves.
@@ -352,7 +387,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		{
 			count = leaving.Count + taken.Count;
 
-			// What is done for good keeps the changes below it from being taken back, and nothing is redone over a change that is gone.
+			// What stays for good keeps the changes below it from being taken back, and nothing is redone over what is gone.
 			RuleChange[] kept = [.. leaving.Where(step => step.IsDone).SelectMany(step => step.Changes), .. taken];
 			RuleChange[] gone = [.. leaving.Where(step => !step.IsDone).SelectMany(step => step.Changes)];
 
@@ -385,7 +420,9 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 				_histories[index].Barrier = null;
 		}
 
-		foreach ((RuleChange change, bool isDone) in leaving.SelectMany(step => step.Changes.Select(change => (change, step.IsDone))).Concat(taken.Select(change => (change, true))))
+		IEnumerable<(RuleChange Change, bool IsDone)> changes = leaving.SelectMany(step => step.Changes.Select(change => (change, step.IsDone)));
+
+		foreach ((RuleChange change, bool isDone) in changes.Concat(taken.Select(change => (change, true))))
 		{
 			foreach (int history in change.Histories)
 				_histories[history].Forget(change, isDone);
@@ -401,18 +438,22 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 			group.HasLost |= group.Changes.RemoveAll(taken.Contains) > 0;
 	}
 
-	/// <summary>Ends everything at the places of some changes, as a barrier, a failed run and a cleared history do.</summary>
+	/// <summary>
+	/// Ends everything at the places of some changes, as a barrier, a failed run and a cleared history do.
+	/// </summary>
 	private void EndAt(IReadOnlyList<RuleChange> changes, string? text, bool isSavedStateLost = true)
 	{
 		int[] histories = [.. changes.SelectMany(change => change.Histories).Distinct()];
 
-		foreach (RuleCapture capture in _captures.Values.Where(capture => changes.Any(capture.Change.Overlaps)))
+		foreach (RuleCapture capture in _captures.Values.Where(capture => IsHit(capture.Change)))
 			capture.Cover(text);
 
-		Leave([.. _steps.Where(step => step.Changes.Any(change => changes.Any(change.Overlaps)))], [.. Collected.Where(change => changes.Any(change.Overlaps))], text, histories);
+		Leave([.. _steps.Where(step => step.Changes.Any(IsHit))], [.. Collected.Where(IsHit)], text, histories);
 
 		foreach (RuleHistory history in histories.Where(_ => isSavedStateLost).Select(index => _histories[index]))
 			history.LoseSaved();
+
+		bool IsHit(RuleChange change) => changes.Any(change.Overlaps);
 	}
 
 	private void Clear(int history)
@@ -429,11 +470,12 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		if (step is null)
 			return UndoOutcome.NothingToApply;
 
+		bool isOwnOnly = call.Kind is ScriptedCallKind.UndoOwn or ScriptedCallKind.RedoOwn;
 		bool isHereOnly = call.Kind == ScriptedCallKind.UndoHereOnly;
 		RuleChange[] changes = [.. step.Changes.Where(change => !isHereOnly || change.Histories.Contains(call.History))];
 
-		// Several authors made the step together, or the change is one across the histories, so no wait and no other step helps.
-		if ((call.Kind is ScriptedCallKind.UndoOwn or ScriptedCallKind.RedoOwn && step.Authors.Count > 1) || (isHereOnly && changes.Any(change => change.Histories.Count > 1)))
+		// No wait and no other step helps one author with a step of several, or one history with a change across several.
+		if ((isOwnOnly && step.Authors.Count > 1) || (isHereOnly && changes.Any(change => change.Histories.Count > 1)))
 			return UndoOutcome.Refused;
 
 		_inTheWay = FindWay(changes, step, FindOwn(call.IsAlternative ? FindGroup(call.Slot) : null));
@@ -475,7 +517,8 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 	private static UndoOutcome Play(IEnumerable<RuleChange> changes, bool redo)
 	{
 		RuleChange[] ordered = [.. redo ? changes.OrderBy(change => change.First) : changes.OrderByDescending(change => change.First)];
-		RuleChange? ending = ordered.FirstOrDefault(change => redo ? change.Fault == ScriptedFault.FailsRedo : change.Fault is ScriptedFault.FailsUndo or ScriptedFault.RefusesUndo);
+		ScriptedFault[] faults = redo ? [ScriptedFault.FailsRedo] : [ScriptedFault.FailsUndo, ScriptedFault.RefusesUndo];
+		RuleChange? ending = ordered.FirstOrDefault(change => faults.Contains(change.Fault));
 
 		return ending is null ? UndoOutcome.Applied
 			: ending.Fault == ScriptedFault.RefusesUndo && ending == ordered[0] ? UndoOutcome.Refused
@@ -483,8 +526,8 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 	}
 
 	/// <summary>
-	/// Finds everything that a refusal of some changes may name: each change in progress that has to end first, and each step
-	/// that can run at once and has to.
+	/// Finds everything that a refusal of some changes may name: each change in progress that has to end first, and each
+	/// step that can run at once and has to.
 	/// </summary>
 	/// <param name="changes">The changes to undo or to redo.</param>
 	/// <param name="step">The step that they are of, or <see langword="null"/> for those of an open group.</param>
@@ -521,12 +564,18 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 
 	/// <summary>Finds what is in progress at the places of some changes.</summary>
 	/// <param name="changes">The changes that are to run, or one that is to begin.</param>
-	/// <param name="own">The groups whose places are free to the call, so only what they changed over a change counts.</param>
+	/// <param name="own">
+	/// The groups whose places are free to the call, so only what they changed over a change counts.
+	/// </param>
 	/// <param name="reverted">A group that does not count, or <see langword="null"/> for none.</param>
 	private IEnumerable<string> FindHolders(IReadOnlyList<RuleChange> changes, IReadOnlyList<RuleGroup> own, RuleGroup? reverted = null)
 	{
 		IEnumerable<string> captures = _captures.Values.Where(capture => changes.Any(capture.Change.Overlaps)).Select(capture => capture.Change.Name);
-		IEnumerable<string> saves = _histories.Where((history, index) => history.Save?.IsReading == true && changes.Any(change => change.Histories.Contains(index))).Select(_ => "save");
+
+		IEnumerable<string> saves = changes
+			.SelectMany(change => change.Histories)
+			.Where(history => _histories[history].Save?.IsReading == true)
+			.Select(_ => "save");
 
 		IEnumerable<string> groups = _groups.Values
 			.Where(group => group != reverted)
@@ -569,7 +618,8 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		};
 	}
 
-	private bool IsFree(RuleGroup waiting) => waiting.Claim is { } claim && !FindHolders([claim with { First = long.MaxValue }], waiting.FreeGroups).Any();
+	private bool IsFree(RuleGroup waiting) =>
+		waiting.Claim is { } claim && !FindHolders([claim with { First = long.MaxValue }], waiting.FreeGroups).Any();
 
 	private void Close(RuleGroup group)
 	{
@@ -594,10 +644,13 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		if (outcome != UndoOutcome.Refused)
 		{
 			RuleStep taken = new(group.Name, [group.Author], group.Changes) { UndoneAt = ++_time };
-			outcome = group.HasLost && outcome == UndoOutcome.Applied ? UndoOutcome.Incomplete : taken.Changes.Count == 0 ? UndoOutcome.NothingToApply : outcome;
 
 			if (outcome == UndoOutcome.Failed)
 				EndAt(taken.Changes, $"the failed revert of \"{group.Name}\"");
+			else if (group.HasLost)
+				outcome = UndoOutcome.Incomplete;
+			else if (group.Changes.Count == 0)
+				outcome = UndoOutcome.NothingToApply;
 
 			group.Changes.Clear();
 
@@ -670,7 +723,10 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		_histories[history].Saved = null;
 	}
 
-	/// <summary>Finds the changes that a file holds which is written now, unless a capture is in the middle of its change.</summary>
+	/// <summary>
+	/// Finds the changes that a file holds which is written now, or <see langword="null"/> while a capture is in the middle
+	/// of its change.
+	/// </summary>
 	private HashSet<RuleChange>? FindSaved(int history) =>
 		_captures.Values.Any(capture => capture.History == history) ? null : [.. DoneChangesOf(history)];
 
@@ -714,10 +770,15 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		public bool IsDone => UndoneAt is null;
 
 		/// <summary>
-		/// Whether an order exists in which the changes can be made again, which is none for a change in the middle of a capture.
+		/// Whether the changes can be made again, for which no order exists when one came in the middle of a capture.
 		/// </summary>
 		public bool HasRedo =>
-			!Changes.Any(change => change.Fault == ScriptedFault.HasNoRedo || (change.IsCapture && Changes.Any(other => !other.IsCapture && other.LiesOver(change) && change.LiesOver(other))));
+			!Changes.Any(change =>
+				change.Fault == ScriptedFault.HasNoRedo || (change.IsCapture && Changes.Any(other => IsInMiddleOf(other, change)))
+			);
+
+		private static bool IsInMiddleOf(RuleChange other, RuleChange capture) =>
+			!other.IsCapture && other.LiesOver(capture) && capture.LiesOver(other);
 
 		public bool LiesOver(RuleStep other) => this != other && Changes.Any(change => other.Changes.Any(change.LiesOver));
 	}
@@ -766,7 +827,9 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		/// <summary>Whether somebody recorded at the places of the capture since it began.</summary>
 		public bool IsTouched { get; set; }
 
-		/// <summary>Whether something at the places of the capture has no way back, so the capture has none either.</summary>
+		/// <summary>
+		/// Whether something at the places of the capture has no way back, so the capture has none either.
+		/// </summary>
 		public bool IsCovered { get; private set; }
 
 		public string? CoveringText { get; private set; }

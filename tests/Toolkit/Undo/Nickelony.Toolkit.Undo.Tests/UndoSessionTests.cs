@@ -6,9 +6,9 @@ using System.Text;
 namespace Nickelony.Toolkit.Undo.Tests;
 
 /// <summary>
-/// Plays random sessions of several authors and every short one, and compares the document with a replay of the changes
-/// that are done, as <see cref="SessionTestHost"/> describes, and plays random sessions of one author beside two plain
-/// lists.
+/// Plays random sessions and every short one, and compares the document with a replay of the changes that are done, as
+/// <see cref="SessionTestHost"/> describes, and the answers with a model of the rules or, for one author without places,
+/// of two plain lists.
 /// </summary>
 /// <remarks>
 /// The seeds are fixed, so every run plays the same sessions. The environment variables <c>NICKELONY_UNDO_SESSIONS</c>

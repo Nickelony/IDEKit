@@ -32,8 +32,20 @@ internal static class UndoStepWalker
 		if (!node.IsDone)
 			return Reach(node, (reached, list) => list.Undone.Where(other => reached.LiesOver(other, list)));
 
-		UndoNode[] open = [.. openChanges.Where(change => change.Last > node.First).Select(change => new UndoNode(change))];
-		return Reach(node, (reached, list) => FindOver(reached, list).Concat(open.Where(other => other.IsOn(list) && other.LiesOver(reached, list))));
+		// Each change becomes a step once something reaches it, because a long group can hold thousands that nothing reaches.
+		Dictionary<UndoChange, UndoNode> open = [];
+
+		return Reach(node, (reached, list) =>
+			FindOver(reached, list).Concat(openChanges.Where(change => reached.LiesUnder(change, list)).Select(AsNode))
+		);
+
+		UndoNode AsNode(UndoChange change)
+		{
+			if (!open.TryGetValue(change, out UndoNode? known))
+				open.Add(change, known = new UndoNode(change));
+
+			return known;
+		}
 	}
 
 	private static IEnumerable<UndoNode> FindOver(UndoNode node, UndoStepList list) =>

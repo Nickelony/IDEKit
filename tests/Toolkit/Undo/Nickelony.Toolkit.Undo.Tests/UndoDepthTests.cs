@@ -153,6 +153,29 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("newer | beside", UndoTestHost.Show(host.Level.UndoSteps), "The two can leave now.");
 	}
 
+	// The capture of an open group began before everything else, so what came before the newest step lies over it too.
+	[TestMethod]
+	public void ALimit_StaysExceeded_WhileALongCaptureTiesTheOldestStepToTheNewestOne()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
+		UndoGroup batch = host.Open("batch", "grace");
+
+		using UndoCaptureHandle<string[]> slow = host.Level.BeginCapture(host.CreateRequest("slow", "grace", "r1/a") with { Group = batch });
+
+		_ = host.Write("grace", "r1", "between", batch);
+		_ = host.Write("ada", "r1/b", "old");
+
+		using UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
+
+		host.Set("r1/a", "moved");
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, slow.Commit());
+
+		host.Set("r1/a", "dropped");
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, drag.Commit());
+
+		Assert.AreEqual("drag | old", UndoTestHost.Show(host.Level.UndoSteps), "\"old\" would take \"between\", \"slow\" and \"drag\" along.");
+	}
+
 	[TestMethod]
 	public void MaxDepth_KeepsTheNewestStepOfTheAuthor_WhenAnOlderOneLiesOverIt()
 	{

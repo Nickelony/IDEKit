@@ -57,6 +57,27 @@ public sealed class UndoAmendTests
 		Assert.IsFalse(history.IsDirty);
 	}
 
+	// Another author took back a change beside the entry, at a place that only the first entry of the group touched.
+	[TestMethod]
+	public async Task TryAmendNewest_OfAnEntryOfAGroup_KeepsTheRedoOfOthersBesideTheEntry()
+	{
+		UndoTestHost host = new();
+		UndoGroup batch = host.Open("batch", "ada");
+
+		_ = host.Write("ada", "r1", "wide", batch);
+		IUndoEntry last = host.Write("ada", "r1/a", "last", batch);
+		batch.Dispose();
+
+		_ = host.Write("grace", "r1/b", "beside");
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync()).Outcome);
+
+		Assert.IsTrue(host.Level.TryAmendNewest(last));
+		Assert.AreEqual("beside", UndoTestHost.Show(host.Level.RedoSteps));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.RedoAsync()).Outcome);
+		Assert.AreEqual("beside | batch", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
 	[TestMethod]
 	public void TryAmendNewest_OfTheNewestChildOfAnOpenGroup_AnswersTrueAndLeavesTheListsAlone()
 	{

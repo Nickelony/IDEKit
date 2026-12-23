@@ -69,7 +69,8 @@ their places overlap. Six rules run the list:
 2. **A redo needs the state it was made for.** An undone step can be redone when it lies over no other undone step
    and no done step lies over it.
 3. **A record ends the redo that it contradicts.** The undone steps of the same author leave the list, and so do
-   the undone steps of others that the new step overlaps, in the histories it is on.
+   the undone steps of others that the new step overlaps, in the histories it is on. When an entry of a step takes in a
+   later change, only the places of that entry count.
 4. **A step that leaves takes its dependents along.** When a done step leaves the list, it stays done for good, so
    the steps that it lies over can never run again and leave with it, and so does what an open group changed below it.
    The undone steps that were made over it stay, because the document still holds what they were made on. When an
@@ -362,12 +363,12 @@ save, group, capture, revert, merge, fail and overflow the depth, over places th
 After each call, the document must equal the one that results from making only the done steps, in order, from the
 start.
 
-A document can be right while an undo is refused without need, so a second test plays sessions beside the rules of this
-page. A model keeps every change with the time at which it was made. From all of them it works out what the lists show
-and in which order, what a refusal may name, who gets a place and when, where a list says that it ends, and whether
-anything is unsaved. The history must say the same after each call. The sessions have two authors and few places, so
-the calls meet each other all the time. Who changes a rule changes the model with it, which knows no merges, no bytes and
-no calls during a run.
+A document can be right while an undo is refused without need, so a second test plays sessions beside the rules of
+this page. A model keeps every change with the time at which it was made. From all of them it works out what the lists
+show and in which order, what a refusal may name, who gets a place and when, where a list says that it ends, and
+whether anything is unsaved. The history must say the same after each call. The sessions have two authors and few
+places, so the calls meet each other all the time. The model knows no merges, no bytes and no calls during a run, and
+who changes a rule changes the model with it.
 
 A third test plays sessions of one author without places beside a model of two plain lists. The model runs only the
 newest step, empties the redo list at each record, and drops the steps that no call can reach once a spanning step has

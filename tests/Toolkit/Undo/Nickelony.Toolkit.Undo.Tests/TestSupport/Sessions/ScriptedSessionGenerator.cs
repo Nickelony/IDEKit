@@ -157,13 +157,14 @@ internal static class ScriptedSessionGenerator
 		ScriptedCall CreateKnownCall()
 		{
 			ScriptedCall call = CreateCall(random, kinds);
-			bool isInGroup = call.Kind is ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning or ScriptedCallKind.BeginSave || IsRun(call.Kind);
+			bool isRecord = call.Kind is ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning;
+			bool canBeInGroup = isRecord || IsRun(call.Kind) || call.Kind == ScriptedCallKind.BeginSave;
 
 			return call with
 			{
 				Author = Pick(random, "ada", "grace"),
 				Places = Pick(random, places),
-				Slot = isInGroup && random.Next(2) == 0 ? Pick(random, "G", "H") : call.Slot,
+				Slot = canBeInGroup && random.Next(2) == 0 ? Pick(random, "G", "H") : call.Slot,
 				Group = random.Next(2) == 0 ? Pick(random, "G", "H") : null,
 				MergeKey = null,
 				Fault = random.Next(3) == 0 ? call.Fault : ScriptedFault.None,
@@ -278,6 +279,7 @@ internal static class ScriptedSessionGenerator
 		bool isRecord = kind is ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning or ScriptedCallKind.Amend;
 		bool isGroup = kind is >= ScriptedCallKind.BeginGroup and <= ScriptedCallKind.RevertGroup;
 		bool isCapture = kind is ScriptedCallKind.BeginCapture or ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture;
+		bool canBeInside = isCapture || kind is ScriptedCallKind.BeginGroup or ScriptedCallKind.WaitForGroup;
 
 		return new ScriptedCall(kind)
 		{
@@ -285,7 +287,7 @@ internal static class ScriptedSessionGenerator
 			History = random.Next(5) == 0 ? 1 : 0,
 			Places = Pick(random, s_places),
 			Slot = isCapture ? Pick(random, "C", "D") : isGroup || (isRecord && random.Next(3) == 0) || (IsRun(kind) && random.Next(8) == 0) ? Pick(random, "G", "H", "K") : null,
-			Group = (isCapture || kind is ScriptedCallKind.BeginGroup or ScriptedCallKind.WaitForGroup) && random.Next(3) == 0 ? Pick(random, "G", "H") : null,
+			Group = canBeInside && random.Next(3) == 0 ? Pick(random, "G", "H") : null,
 			MergeKey = isRecord && random.Next(3) == 0 ? "k" : null,
 			Fault = isRecord && random.Next(5) == 0 ? (ScriptedFault)random.Next(1, 5) : ScriptedFault.None,
 			IsAlternative = random.Next(2) == 0,
@@ -370,7 +372,11 @@ internal sealed record ScriptedSession(UndoHistoryOptions Options, IReadOnlyList
 		SessionTestHost world = new(Options, otherOptions: IsOtherOff ? Options with { MaxDepth = 0 } : null);
 		string? difference = null;
 
-		IFakeHistories? model = IsByOneAuthor ? new FakeTwoListHistories(Options.MaxDepth) : IsKnownToRules ? new FakeRuleHistories(Options.MaxDepth) : null;
+		IFakeHistories? model =
+			IsByOneAuthor ? new FakeTwoListHistories(Options.MaxDepth)
+			: IsKnownToRules ? new FakeRuleHistories(Options.MaxDepth)
+			: null;
+
 		string? broken = await world.PlayAsync(Calls, model is null ? null : CompareAsync).ConfigureAwait(false) ?? difference;
 
 		// The numbers of the entries change while a session shrinks, so the property reads the same without them.
