@@ -49,7 +49,7 @@ internal sealed class UndoActivity
 			return holder.StepIn(list);
 
 		if (_runs.Find(run => run.Part.IsOn(list) && run.Part.StepIn(list).Places.Overlaps(places)) is { } run)
-			return (run.Step ?? run.Part).StepIn(list);
+			return (run.Step ?? run.Part).ShownNear(list);
 
 		Hold(open, list, places);
 		return null;

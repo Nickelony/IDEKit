@@ -46,6 +46,9 @@ public sealed class UndoSessionTests
 	public Task EveryShortSession_OfTwoHistories() => PlayAllAsync(ScriptedSessionSet.TwoHistories);
 
 	[TestMethod]
+	public Task EveryShortSession_OverAHistoryWithoutSteps() => PlayAllAsync(ScriptedSessionSet.OneHistoryWithoutSteps);
+
+	[TestMethod]
 	public Task EveryShortSession_WithCallsDuringARun() => PlayAllAsync(ScriptedSessionSet.DuringARun, shorterBy: 2);
 
 	private Task PlayAllAsync(ScriptedSessionSet set, int shorterBy = 0)

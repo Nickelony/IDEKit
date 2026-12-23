@@ -340,7 +340,7 @@ A barrier loses the point, and so do a record that ends the redo of a saved step
 a group that was saved while it was open. `IsDirty` then stays `true` until the next `MarkSaved`. `ClearOwnEntries`
 keeps the point while the steps that it drops are those the file holds, because it changes no text. A save seals the
 newest step of every author, so nothing merges into a step that the file holds. A history with a `MaxDepth` of zero is
-dirty after a record, and an undo cannot bring it back.
+dirty after a record of its own, and an undo cannot bring it back.
 
 `MarkSaved` says that the file holds the document as it is at the call. A document that is read while an entry of an undo
 works, or while a capture is open, can hold a half of the change, so a call at that moment loses the point, and the
@@ -414,6 +414,9 @@ counts as one, and zero keeps nothing, which turns the history of one context of
 steps, done and undone, beyond a budget that the entries estimate, and it keeps the newest step, done or undone, even
 when that step alone is larger. No depth counts all authors together, so a history that many authors pass through, such
 as an agent with a new name for each task, sets `MaxEstimatedBytes` or gives an author who returns the same name.
+
+A step over several histories that includes one with a `MaxDepth` of zero shows in the other ones. A later record in the
+history without depth cannot be taken back, so it ends such a step where it changed the same place.
 
 - **Recording and reading are thread-safe.** A file operation records on a pool thread, and the UI reads.
 - **Runs continue on the context of the caller**, so an entry that touches an editor resumes where it started.

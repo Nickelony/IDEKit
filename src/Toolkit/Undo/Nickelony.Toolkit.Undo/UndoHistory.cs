@@ -133,7 +133,7 @@ public sealed class UndoHistory
 	/// </para>
 	/// <para>
 	/// A history that keeps no steps (<see cref="UndoHistoryOptions.MaxDepth"/> of zero) has unsaved changes from the first
-	/// record after a save until the next one.
+	/// record of its own after a save until the next save.
 	/// </para>
 	/// </remarks>
 	public bool IsDirty

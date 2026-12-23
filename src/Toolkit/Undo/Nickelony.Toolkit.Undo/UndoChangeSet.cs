@@ -18,10 +18,10 @@ internal sealed class UndoChangeSet
 
 	internal void MarkChanged(UndoStepList list) => _changed.Add(list);
 
-	/// <summary>Queues what happened to a step, for each history that the step is on.</summary>
+	/// <summary>Queues what happened to a step, for each history that shows it.</summary>
 	internal void Report(UndoNode node, UndoStepChangeKind kind, UndoDropKind? dropKind = null)
 	{
-		foreach (UndoStepList list in node.Lists)
+		foreach (UndoStepList list in node.Lists.Where(list => list.KeepsSteps))
 			_steps.Add((list, new StepChangedEventArgs(node.StepIn(list), kind) { DropKind = dropKind, RequestedBy = RequestedBy }));
 	}
 

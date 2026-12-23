@@ -67,7 +67,7 @@ internal sealed class UndoTimeline
 				blocking ??= list.Undone.LastOrDefault(other => other != node && node.LiesOver(other, list));
 
 			if (blocking is not null)
-				return blocking.StepIn(list);
+				return blocking.ShownNear(list);
 
 			if (_activity.FindHolder(node, list, own, whole) is { } holder)
 				return holder.StepIn(list);
@@ -168,20 +168,26 @@ internal sealed class UndoTimeline
 			Close(capture, changes);
 		}
 
+		// A removed history takes no part any more, so the others say what becomes of the change.
+		UndoStepList[] lists = [.. change.Lists.Where(list => !list.IsRemoved)];
+
+		if (lists.Length > 0)
+			change.Lists = lists;
+
+		if (!lists.Any(list => list.KeepsSteps))
+			loss ??= new UndoLoss(UndoDropKind.Barrier, "a history of it keeps no steps");
+
 		_activity.CoverReaders(change);
 		Note(change, changes);
 
-		bool isTaken = LeaveListsWithoutSteps(change, changes);
-
-		// The document keeps such a change for good, so a revert of the group cannot take all of it back.
-		if (group is not null && (loss is not null || !isTaken))
-			group.DropCause ??= loss?.Cause ?? "a history of it keeps no steps";
-
-		if (!isTaken)
-			return null;
-
 		if (loss is not null)
+		{
+			// The document keeps the change for good, so a revert of the group cannot take all of it back.
+			if (group is not null)
+				group.DropCause ??= loss.Cause;
+
 			_ledger.DropAtOnce(new UndoNode(change), loss, changes);
+		}
 		else if (group is not null)
 			group.Changes.Add(change);
 		else if (FindMergeTarget(change, out UndoPlaces? places) is { } target)
@@ -483,30 +489,6 @@ internal sealed class UndoTimeline
 
 	private static UndoLoss TurnLoss(UndoPlayback run) =>
 		new(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime") { BarrierDescription = $"the {run.Name}" };
-
-	/// <summary>
-	/// Takes a change off the histories that keep no steps, where the document holds it for good.
-	/// </summary>
-	/// <returns>
-	/// Whether a history is left that keeps the change; without one, the entry of the change is to dispose.
-	/// </returns>
-	private static bool LeaveListsWithoutSteps(UndoChange change, UndoChangeSet changes)
-	{
-		foreach (UndoStepList list in change.Lists.Where(list => !list.TakesSteps))
-		{
-			list.Leave(change);
-			changes.MarkChanged(list);
-		}
-
-		UndoStepList[] left = [.. change.Lists.Where(list => list.TakesSteps)];
-
-		if (left.Length > 0)
-			change.Lists = left;
-		else
-			changes.Dispose(change);
-
-		return left.Length > 0;
-	}
 
 	/// <summary>Notes in the histories of a change that the document holds it now.</summary>
 	private static void Note(UndoChange change, UndoChangeSet changes)
