@@ -655,7 +655,7 @@ public sealed class UndoTracker
 		group.MarkClosed();
 
 		if (_frames.Value is { } frame && frame.Group == group)
-			_frames.Value = frame.Outer;
+			_frames.Value = frame.SkipClosed();
 	}
 
 	/// <summary>Changes the lists under the lock, and does what that owes once the lock is free.</summary>

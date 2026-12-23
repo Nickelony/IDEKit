@@ -275,6 +275,55 @@ public sealed class UndoGroupWaitTests
 		Assert.IsFalse(IsFree("r1"), "A flow in none of the groups is another one.");
 	}
 
+	// The nested group can end where it was entered or anywhere else, and before the flow enters it.
+	[TestMethod]
+	[DataRow("inside")]
+	[DataRow("beside")]
+	[DataRow("before")]
+	public void AFlowThatEntersANestedGroup_RecordsIntoTheOuterOne_OnceTheNestedOneEnded(string end)
+	{
+		UndoGroup outer = _host.Open("outer", "ada");
+
+		UndoGroup inner = _host.InOwnFlow(() =>
+		{
+			using IDisposable entered = outer.Enter();
+			return _host.Tracker.BeginGroup("inner", "ada");
+		});
+
+		using (_host.Tracker.BeginGroup("own", "linus"))
+		{
+			if (end == "before")
+				inner.Dispose();
+
+			using (inner.Enter())
+			{
+				if (end == "inside")
+					inner.Dispose();
+				else if (end == "beside")
+					_ = _host.InOwnFlow(EndInner);
+
+				_ = _host.Write("ada", "r1/a", "1");
+				Assert.IsTrue(Level.TryBeginGroup("more", UndoPlaces.Of("r1"), out UndoGroup? more, out _), "The place is that of the outer group.");
+
+				_ = _host.Write("ada", "r1/b", "2");
+				more.Dispose();
+			}
+
+			_ = _host.Write("linus", "r2/a", "3");
+		}
+
+		_ = _host.Write("ada", "r2/a", "4");
+		outer.Dispose();
+
+		Assert.AreEqual("4 | own | outer", UndoTestHost.Show(Level.UndoSteps));
+
+		bool EndInner()
+		{
+			inner.Dispose();
+			return true;
+		}
+	}
+
 	[TestMethod]
 	public void AFlowThatLeavesAGroup_StaysInTheOneThatItOpenedSince()
 	{
