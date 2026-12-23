@@ -24,8 +24,8 @@ namespace Nickelony.Toolkit.Undo;
 /// </item>
 /// <item>
 /// <description>
-/// A done step that leaves takes the done steps along that it lies over, and an undone step that leaves takes the undone
-/// steps along that lie over it.
+/// A done step that leaves takes the steps along that it lies over, done or undone, because the document keeps its change.
+/// An undone step that leaves takes the undone steps along that lie over it.
 /// </description>
 /// </item>
 /// <item><description>Steps that lie over each other in a circle become one step.</description></item>

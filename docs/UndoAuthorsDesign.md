@@ -71,8 +71,9 @@ their places overlap. Six rules run the list:
 3. **A record ends the redo that it contradicts.** The undone steps of the same author leave the list, and so do
    the undone steps of others that the new step overlaps, in the histories it is on.
 4. **A step that leaves takes its dependents along.** When a done step leaves the list, it stays done for good, so
-   the done steps that it lies over can never be undone and leave with it, and so does what an open group changed
-   below it. When an undone step leaves, the undone steps that lie over it leave with it.
+   the steps that it lies over can never run again and leave with it, and so does what an open group changed below it.
+   The undone steps that were made over it stay, because the document still holds what they were made on. When an
+   undone step leaves, the undone steps that lie over it leave with it.
 5. **Steps that lie over each other become one step.** Two flows that change one place in turn cannot be separated
    afterward. When the last of them enters the list, they join, and the joined step names all of its authors. This
    goes over any number of steps: three that lie over each other in a circle join as well.

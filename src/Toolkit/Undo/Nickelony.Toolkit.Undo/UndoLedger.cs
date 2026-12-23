@@ -106,14 +106,12 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// </summary>
 	internal void Leave(IReadOnlyCollection<UndoNode> nodes, UndoLoss loss, UndoChangeSet changes)
 	{
-		Queue<(UndoNode Node, bool WasListed)> leaving = new();
+		Queue<UndoNode> leaving = new();
 
 		Drop(nodes);
 
-		while (leaving.TryDequeue(out (UndoNode Node, bool WasListed) next))
+		while (leaving.TryDequeue(out UndoNode? node))
 		{
-			(UndoNode node, bool wasListed) = next;
-
 			foreach (UndoStepList list in node.Lists)
 			{
 				foreach (UndoChange change in node.Changes.Where(change => node.IsDone && change.IsOn(list)))
@@ -130,11 +128,11 @@ internal sealed class UndoLedger(UndoActivity activity)
 					continue;
 				}
 
-				Drop(node.IsDone ? list.Done.Where(other => node.LiesOver(other, list)) : list.Undone.Where(other => other.LiesOver(node, list)));
-
-				// A change that no list held came and left at once, so it also ends the redo that it contradicts.
-				if (node.IsDone && !wasListed)
-					Drop(list.Undone.Where(other => other.Overlaps(node, list)));
+				Drop(
+					node.IsDone
+						? list.Done.Concat(list.Undone).Where(other => node.LiesOver(other, list))
+						: list.Undone.Where(other => other.LiesOver(node, list))
+				);
 			}
 
 			if (!node.IsDone)
@@ -162,10 +160,8 @@ internal sealed class UndoLedger(UndoActivity activity)
 					continue;
 				}
 
-				bool wasListed = step.IsListed;
-
 				Remove(step, loss.Kind, changes);
-				leaving.Enqueue((step, wasListed));
+				leaving.Enqueue(step);
 			}
 		}
 	}
