@@ -161,11 +161,17 @@ internal sealed class UndoTimeline
 	/// <summary>
 	/// Ends the history at the places of a capture whose change is in the document and could not be recorded.
 	/// </summary>
-	internal void EndFailed(UndoOpenChange capture, UndoChangeSet changes)
+	/// <param name="capture">The capture.</param>
+	/// <param name="group">The group that the change belongs to, or <see langword="null"/> for none.</param>
+	/// <param name="changes">The changes that the caller completes.</param>
+	internal void EndFailed(UndoOpenChange capture, UndoOpenChange? group, UndoChangeSet changes)
 	{
-		foreach ((UndoStepList list, UndoPlaces places) in capture.Taken)
-			Bar(list, places, capture.Description, EndAt(capture, FindLoss(capture)), changes);
+		UndoLoss loss = EndAt(capture, FindLoss(capture));
 
+		foreach ((UndoStepList list, UndoPlaces places) in capture.Taken)
+			Bar(list, places, capture.Description, loss, changes);
+
+		group?.Lose(loss);
 		Close(capture, changes);
 	}
 
@@ -229,10 +235,7 @@ internal sealed class UndoTimeline
 
 		if (loss is not null)
 		{
-			// The document keeps the change for good, so a revert of the group cannot take all of it back.
-			if (group is not null)
-				group.DropCause ??= loss.Cause;
-
+			group?.Lose(loss);
 			_ledger.DropAtOnce(new UndoNode(change), loss, changes);
 		}
 		else if (group is not null)
@@ -407,8 +410,11 @@ internal sealed class UndoTimeline
 	{
 		Cut(run, changes);
 
+		string description = $"the failed {run.Name}";
+		UndoLoss loss = new(UndoDropKind.Failed, $"a history ended at {description}") { BarrierDescription = description };
+
 		foreach (UndoStepList list in run.Part.Lists)
-			Bar(list, run.Part.StepIn(list).Places, $"the failed {run.Name}", UndoDropKind.Failed, changes);
+			Bar(list, run.Part.StepIn(list).Places, description, loss, changes);
 
 		End(run, changes, own: run.Step?.Pin?.IfDone);
 	}
@@ -460,7 +466,7 @@ internal sealed class UndoTimeline
 			TurnChanges(run.Part, changes);
 		}
 		else
-			group.DropCause ??= loss.Cause;
+			group.Lose(loss);
 
 		_ledger.Leave([run.Part], loss, changes);
 		group.Release();
@@ -486,16 +492,19 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>
-	/// Ends the steps that a change without a way back overlaps, and what open groups hold of its places.
+	/// Takes in a change without a way back, which ends the steps that it overlaps and what open groups hold of its places.
 	/// </summary>
 	/// <param name="list">The history that the change was made in.</param>
 	/// <param name="places">What it changed.</param>
 	/// <param name="description">What happened, which the history shows once its undo list is empty.</param>
-	/// <param name="kind">What the event of the history reports for the steps that leave.</param>
+	/// <param name="group">The group that the change belongs to, or <see langword="null"/> for none.</param>
 	/// <param name="changes">The changes that the caller completes.</param>
-	internal void Bar(UndoStepList list, UndoPlaces places, string description, UndoDropKind kind, UndoChangeSet changes)
+	internal void Bar(UndoStepList list, UndoPlaces places, string description, UndoOpenChange? group, UndoChangeSet changes)
 	{
-		Bar(list, places, description, new UndoLoss(kind, $"a history ended at {description}") { BarrierDescription = description }, changes);
+		UndoLoss loss = new(UndoDropKind.Barrier, $"a history ended at {description}") { BarrierDescription = description };
+
+		Bar(list, places, description, loss, changes);
+		group?.Lose(loss);
 	}
 
 	/// <summary>

@@ -436,14 +436,15 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// The steps that a dropped step lies over leave with it, and so does what an open group or an open capture holds of
 	/// the places. The saved point is lost, and nothing merges into a step from before the barrier, whatever its places. As
-	/// every record, it is never refused. A step that an undo or a redo runs at that moment leaves when the run ends.
+	/// every record, it is never refused. A step that an undo or a redo runs at that moment leaves when the run ends. A
+	/// group that is open in the flow of the caller counts the change as its own, which no revert of the group takes back.
 	/// </remarks>
 	public void RecordBarrier(string description, UndoPlaces places)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
 		ArgumentNullException.ThrowIfNull(places);
 
-		Tracker.Change(changes => Timeline.Bar(List, places, description, UndoDropKind.Barrier, changes));
+		Tracker.RecordBarrier(history: this, description, places);
 	}
 
 	/// <summary>

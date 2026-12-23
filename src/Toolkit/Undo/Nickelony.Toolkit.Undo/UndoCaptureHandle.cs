@@ -127,7 +127,7 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 		}
 		catch
 		{
-			_history.Tracker.EndFailed(_open);
+			_history.Tracker.EndFailed(_open, _request.Group);
 			throw;
 		}
 	}

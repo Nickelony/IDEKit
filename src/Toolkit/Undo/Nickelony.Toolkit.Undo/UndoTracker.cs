@@ -532,16 +532,23 @@ public sealed class UndoTracker
 	}
 
 	/// <summary>Ends a capture whose change is in the document and could not be recorded.</summary>
-	internal void EndFailed(UndoOpenChange capture)
+	/// <param name="capture">The capture.</param>
+	/// <param name="named">The group that its request names, or <see langword="null"/> for the ambient one.</param>
+	internal void EndFailed(UndoOpenChange capture, UndoGroup? named)
 	{
 		Change(changes =>
 		{
+			// A group of another tracker, which can be what failed, takes no part here.
 			if (ActiveRun is null)
-				Timeline.EndFailed(capture, changes);
+				Timeline.EndFailed(capture, ResolveGroup(named?.Tracker == this ? named : null)?.Content, changes);
 			else
 				Timeline.Close(capture, changes);
 		});
 	}
+
+	/// <summary>Records a change without a way back, which the open group of the flow can then not take back either.</summary>
+	internal void RecordBarrier(UndoHistory history, string description, UndoPlaces places) =>
+		Change(changes => Timeline.Bar(history.List, places, description, ResolveGroup(named: null)?.Content, changes));
 
 	/// <summary>Records one change into the open group of the flow, or as a step of its own.</summary>
 	/// <param name="histories">The histories that the change touched, in the order of their creation.</param>

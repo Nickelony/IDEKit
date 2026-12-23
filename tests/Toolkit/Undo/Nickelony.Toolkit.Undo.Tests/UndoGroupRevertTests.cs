@@ -771,6 +771,92 @@ public sealed class UndoGroupRevertTests
 		Assert.IsFalse(on.CanUndo);
 	}
 
+	// Everything that an action can do at r1/b so that no entry of its group takes it back. Only the last two leave nothing.
+	private static readonly Dictionary<string, Action<UndoTestHost, UndoGroup>> s_changes = new()
+	{
+		["a capture whose state cannot be read"] = (host, _) => Fail(host, group: null),
+		["the same with the group by name"] = (host, group) => host.InOwnFlow(() =>
+		{
+			Fail(host, group);
+			return true;
+		}),
+		["the same in a nested group"] = (host, _) =>
+		{
+			using (host.Tracker.BeginGroup("nested"))
+				Fail(host, group: null);
+		},
+		["a barrier"] = (host, _) =>
+		{
+			host.Set("r1/b", "2");
+			host.Level.RecordBarrier("a permanent delete", UndoPlaces.Of("r1/b"));
+		},
+		["a barrier in another history"] = (host, _) =>
+		{
+			host.Set("r1/b", "2");
+			host.Tree.RecordBarrier("a permanent delete");
+		},
+		["a change that is cleared"] = (host, group) =>
+		{
+			_ = host.Write(author: null, "r1/b", "2", group, host.Tree);
+			host.Tree.Clear();
+		},
+		["a capture that ended unchanged"] = (host, _) => host.Capture("drag", author: null, "r1/b").EndUnchanged(),
+		["a barrier of another flow elsewhere"] = (host, _) => host.InOwnFlow(() =>
+		{
+			host.Tree.RecordBarrier("a permanent delete");
+			return true;
+		}),
+	};
+
+	public static IEnumerable<object[]> Changes => s_changes.Keys.SelectMany(name => new object[][] { [name, false], [name, true] });
+
+	[TestMethod]
+	[DynamicData(nameof(Changes))]
+	public async Task RevertAsync_SaysThatTheActionIsGone_OnlyWhenTheDocumentHoldsNothingOfIt(string change, bool hasOtherEntry)
+	{
+		UndoTestHost host = new();
+		using UndoGroup group = host.Tracker.BeginGroup("Batch");
+
+		if (hasOtherEntry)
+			_ = host.Write(author: null, "r1/a", "1");
+
+		s_changes[change](host, group);
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("-", host["r1/a"], "The revert takes back what it can.");
+
+		if (host["r1/b"] == "-")
+		{
+			Assert.AreEqual(hasOtherEntry ? UndoOutcome.Applied : UndoOutcome.NothingToApply, result.Outcome, result.Message);
+			return;
+		}
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, result.Message);
+		Assert.Contains("so the document still holds", result.Message!);
+	}
+
+	/// <summary>Changes <c>r1/b</c> in a capture whose state cannot be read at the end.</summary>
+	private static void Fail(UndoTestHost host, UndoGroup? group)
+	{
+		bool canRead = true;
+		UndoCaptureRequest<string[]> request = host.CreateRequest("drag", author: null, "r1/b");
+
+		using (
+			host.Level.BeginCapture(
+				request with
+				{
+					Group = group,
+					CaptureState = () => canRead ? request.CaptureState() : throw new IOException("The level cannot be read."),
+				}
+			)
+		)
+		{
+			host.Set("r1/b", "2");
+			canRead = false;
+		}
+	}
+
 	// The flow of the group is not copied, so the work does not see the ambient group, as an edit of the user does not.
 	private static Task InAnotherFlowAsync(Action action)
 	{

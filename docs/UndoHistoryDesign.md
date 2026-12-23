@@ -378,7 +378,7 @@ never throws for it.
 | `Refused` | A check said `Blocked` or `Obsolete`, an entry threw `UndoRefusedException` before it changed anything, a step or a change in progress is in the way, one author asked for the joint step of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an `Obsolete` one, which is dropped from every history that holds it. A call from inside a run changes nothing. |
 | `Failed` | An entry or a check threw an exception other than `UndoRefusedException` or a cancellation, or a child of a group refused or was canceled after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
-| `Incomplete` | Only a revert of a group answers it: a barrier or a clear dropped entries of the group, or a history of it keeps no steps, and the revert ran the rest. | The document keeps what the dropped entries did. |
+| `Incomplete` | Only a revert of a group answers it: a barrier or a clear dropped entries of the group, a history of it keeps no steps, a capture in it could not be recorded, or its own flow recorded a barrier, and the revert ran the rest. | The document keeps what no entry takes back. |
 
 - **One run lane per history.** A run waits for the run before it on the same history, so a slow explorer undo
   does not hold back the typing undo of a document.

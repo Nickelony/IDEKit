@@ -118,17 +118,18 @@ public sealed class UndoGroup : IDisposable
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// <see cref="UndoOutcome.Applied"/> means every entry ran its undo and was disposed. The histories keep their
-	/// steps, except the undone ones that were made over a change of the group.
-	/// <see cref="UndoOutcome.NothingToApply"/> means the group collected no entry.
+	/// <see cref="UndoOutcome.Applied"/> means every entry ran its undo and was disposed, and the document holds nothing of
+	/// the group. The histories keep their steps, except the undone ones that were made over a change of the group.
+	/// <see cref="UndoOutcome.NothingToApply"/> means nothing was recorded in the group.
 	/// </description>
 	/// </item>
 	/// <item>
 	/// <description>
-	/// <see cref="UndoOutcome.Incomplete"/> means some or all of the entries were not in the group any more, and the revert
-	/// ran the rest: a barrier, such as a failed undo of another flow, or a clear dropped them, or their history keeps no
-	/// steps. The document still holds what they did, which the message says. A drop followed by a refusal or a failure
-	/// answers <see cref="UndoOutcome.Refused"/> or <see cref="UndoOutcome.Failed"/> instead.
+	/// <see cref="UndoOutcome.Incomplete"/> means the document keeps a part of the group for good, which the message says,
+	/// and the revert ran the entries that remained. A barrier, such as a failed undo of another flow, or a clear dropped
+	/// an entry, a history of it keeps no steps, a capture could not be recorded, or the flow of the group recorded a
+	/// barrier itself. When the revert is then refused or fails, it answers <see cref="UndoOutcome.Refused"/> or
+	/// <see cref="UndoOutcome.Failed"/> instead.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -154,6 +155,10 @@ public sealed class UndoGroup : IDisposable
 	/// <para>
 	/// The revert holds the histories while it runs, as an undo does, and raises no
 	/// <see cref="UndoTracker.RunCompleted"/>, because no step of a history moved.
+	/// </para>
+	/// <para>
+	/// A capture belongs to the group once it ended. One that is still open at the call makes a step of its own later, so a
+	/// host ends its captures first.
 	/// </para>
 	/// </remarks>
 	public ValueTask<UndoResult> RevertAsync(CancellationToken cancellationToken = default)

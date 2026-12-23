@@ -138,7 +138,8 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **What was taken stays taken until the end of the one who took it,** whatever happens to a group around it. Section 6
   has the rule for groups inside groups.
 - **A record and a barrier are never refused,** because the change has already happened. A barrier drops what an open
-  group changed at its places, and a revert of that group then answers `Incomplete`.
+  group changed at its places, and a revert of that group then answers `Incomplete`. So does the revert of a group in
+  which the barrier was recorded, because "reverted" says that nothing of the action is left.
 - **Nothing waits for the end of a run.** A record, a barrier and a save count from their call, also while a run changes
   their history. Section 6 says what that means for the step that runs.
 - **A capture over which something ended adds no step.** A barrier, a `Clear`, a step that is dropped or an undo of

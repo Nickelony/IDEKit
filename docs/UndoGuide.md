@@ -140,11 +140,17 @@ if (!TryRaiseEveryFloor())
   keeps that saved point, and a revert that ran the entries loses it, because the file holds a state that is gone.
 - **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier at their places
   in every history they touch, as a failed undo does.
-- **A dropped entry makes the revert `Incomplete`.** A barrier, such as a failed undo of another flow, or a clear drops
-  the entries that an open group holds at its places, and a history with a `MaxDepth` of zero never kept them. The
-  document keeps what they did. When it runs the entries, the revert takes back those that remain and answers
-  `Incomplete`, never `Applied` or `NothingToApply`, and the message says that the document still holds part of the
-  change. A drop followed by a refusal or a failure answers `Refused` or `Failed`.
+- **What the document keeps makes the revert `Incomplete`.** Four things done in a group stay for good:
+  - An entry that a barrier, such as a failed undo of another flow, or a clear dropped at its places.
+  - A change of a history with a `MaxDepth` of zero, which keeps no entry.
+  - A change in a capture that could not be recorded.
+  - A barrier that the flow of the group recorded itself, such as one for a permanent delete.
+
+  The revert then takes back the entries that remain and answers `Incomplete`, never `Applied` or `NothingToApply`, and
+  the message says that the document still holds part of the change. One that is refused or fails answers `Refused` or
+  `Failed`.
+- **A capture belongs to the group once it ended.** One that is still open makes a step of its own later, so end it
+  before the revert.
 - **Only the outermost group reverts.** One that joined another (`UndoGroup.IsNested`) throws, because an outer call
   owns the step.
 
@@ -445,7 +451,7 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, a later step or a change in progress is in the way, one author asked for a step that is the work of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an obsolete one, which is dropped. A call from inside a run changes nothing. |
 | `Failed` | An entry threw, a check threw, or a child threw after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
-| `Incomplete` | Only a group revert answers it: a barrier or a clear dropped some or all of the entries of the group, or a history of it keeps no steps, and the revert ran the rest. | The entries that remained are undone, and the document keeps what the dropped ones did. |
+| `Incomplete` | Only a group revert answers it: a part of what was done in the group [stays for good](#taking-a-group-back), and the revert ran the rest. | The entries that remained are undone, and the document keeps the part that stays. |
 
 A run that changed state is never canceled halfway: once a child of a group has completed, the later children
 receive a token that is never canceled. `UndoTracker.RunCompleted` reports every result as a

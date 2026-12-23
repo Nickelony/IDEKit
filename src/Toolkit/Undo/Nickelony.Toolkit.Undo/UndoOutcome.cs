@@ -37,12 +37,11 @@ public enum UndoOutcome
 	Canceled = 5,
 
 	/// <summary>
-	/// A group revert took back only the entries that a barrier or a clear left it, or none, because the barrier or the
-	/// clear dropped the others while the group collected them.
+	/// A group revert took back only a part of what was done in the group, or nothing, and the document keeps the rest.
 	/// </summary>
 	/// <remarks>
-	/// Only <see cref="UndoGroup.RevertAsync"/> returns it. The document still holds what the dropped entries did, with no
-	/// step to undo it, and the message says whether the revert took back the rest.
+	/// Only <see cref="UndoGroup.RevertAsync"/> returns it, and its remarks say what the document can keep. No step undoes
+	/// that part, and the message says whether the revert took back the others.
 	/// </remarks>
 	Incomplete = 6,
 }
