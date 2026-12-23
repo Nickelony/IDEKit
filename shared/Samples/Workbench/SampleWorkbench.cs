@@ -103,6 +103,10 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		Format = new SampleDocumentFormat(Tabs, documents, StatusBar, operations: Persister);
 		DragHub = new DragHub();
 
+		// A refused undo in a document names the explorer when a step there lies in the way.
+		UndoHistory explorerHistory = documents.Undo.UndoTracker.CreateHistory(SampleExplorer.HistoryKey);
+		explorerHistory.DisplayName = "Explorer";
+
 		var explorerHooks = new SampleExplorerHooks(dispatcher, Tabs, documents, bookmarks, StatusBar);
 
 		Explorer = new SampleExplorer(
@@ -111,7 +115,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			fileSystem: new DocumentWritableFileTreeFileSystem(documents.Coordinator),
 			participants: [new DocumentFileOperationParticipant(documents.Coordinator, explorerHooks.Hooks)],
 			trash: new SampleExplorerTrash(documents),
-			history: documents.Undo.UndoTracker.CreateHistory(SampleExplorer.HistoryKey),
+			history: explorerHistory,
 			hub: DragHub,
 			dispatcher,
 			reportFault: exception => StatusBar.Report($"Failed: {exception.Message}")

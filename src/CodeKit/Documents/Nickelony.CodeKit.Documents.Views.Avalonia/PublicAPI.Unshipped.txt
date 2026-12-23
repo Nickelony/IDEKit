@@ -61,6 +61,8 @@ Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.TypingMerge
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.TypingMergeWindow.init -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.TimeProvider.get -> System.TimeProvider?
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.TimeProvider.init -> void
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.ResolveAuthor.get -> System.Func<string?>?
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.ResolveAuthor.init -> void
 static Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorderOptions!
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorUndoRecorder.IsRecording.get -> bool

@@ -304,7 +304,46 @@ public sealed class DocumentHistoryTrackerTests
 
 		Assert.IsTrue(histories.TryGetHistory(DocumentUri.FromLocalPath(renamedPath), out UndoHistory? found));
 		Assert.AreSame(history, found);
+		Assert.AreEqual("renamed.txt", history.DisplayName);
 		Assert.IsFalse(histories.TryGetHistory(opened.DocumentUri, out _));
+	}
+
+	// The message of a refusal names the document, and not the key of its history.
+	[TestMethod]
+	public async Task ARefusalOverSeveralDocuments_NamesTheDocumentThatHoldsTheStepInTheWay()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		UndoHistory first = histories.GetOrCreateHistory(DocumentUri.FromLocalPath(Path.Combine(host.FolderPath, "first.txt")));
+		UndoHistory second = histories.GetOrCreateHistory(DocumentUri.Untitled("New script"));
+
+		using (histories.UndoTracker.BeginGroup("Rename"))
+		{
+			first.Record(Entry("Rename here"));
+			second.Record(Entry("Rename there"));
+		}
+
+		second.Record(Entry("Typing"));
+
+		UndoResult refused = await histories.UndoAsync(first, TestContext.CancellationToken);
+
+		Assert.AreEqual("Undo 'Typing' in 'New script' first; it came after 'Rename'.", refused.Message);
+	}
+
+	[TestMethod]
+	public async Task ATextEntry_BelongsToTheAuthorThatTheHostNames()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+
+		Assert.AreEqual("ada", Create("ada").Author);
+		Assert.IsNull(Create(author: null).Author);
+		_ = Assert.ThrowsExactly<ArgumentException>(() => Create(" "));
+
+		IUndoEntry Create(string? author) => histories.CreateTextEntry(opened.DocumentUri, "Edit", beforeText: "a", afterText: "b", author);
 	}
 
 	[TestMethod]

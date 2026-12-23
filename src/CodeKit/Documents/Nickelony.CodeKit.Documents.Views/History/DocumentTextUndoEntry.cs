@@ -23,13 +23,17 @@ internal sealed class DocumentTextUndoEntry(
 	DocumentUri documentUri,
 	string description,
 	string beforeText,
-	string afterText
+	string afterText,
+	string? author
 ) : IUndoEntry
 {
 	private IUndoEntry? _fileEntry;
 
 	/// <inheritdoc/>
 	public string Description { get; } = description;
+
+	/// <inheritdoc/>
+	public string? Author { get; } = author;
 
 	/// <inheritdoc/>
 	public async ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)

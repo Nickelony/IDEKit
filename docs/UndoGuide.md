@@ -477,7 +477,9 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
   of the command without a trailing ellipsis, and it opens none for the undo and redo commands, so they record nothing. A query opens none either, as the
   runner decides.
 - **The commands can follow one author.** `UndoCommandOptions.ResolveAuthor` answers who runs a command. The undo, the
-  redo, their titles and their availability then follow the steps of that author, and so does the group of a run.
+  redo, their titles and their availability then follow the steps of that author, and so does the group of a run. The
+  adapters of the text editors and the applier of workspace edits take the same function, so a key, a menu item and an
+  edit across files name the same author.
 - **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`. After a
   refusal it names what lies in the way, its authors and its places, and `IsBlockingInProgress` tells a change that is
   still going on, for which a caller waits, from a finished step. A canceled run ends as canceled, and a failed run

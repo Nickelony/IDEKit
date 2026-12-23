@@ -63,6 +63,20 @@ public sealed class WorkspaceEditRecordingTests
 	}
 
 	[TestMethod]
+	public async Task AnEdit_BelongsToTheAuthorThatTheHostNames_AndInsideAGroupToTheAuthorOfTheGroup()
+	{
+		using var host = new TestHost(resolveAuthor: () => "ada");
+
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
+
+		using (host.Histories.UndoTracker.BeginGroup("Clean up", "grace"))
+			await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.Second, "-- b\n")]), TestContext.CancellationToken);
+
+		Assert.AreSequenceEqual(["ada"], host.HistoryOf(host.First).UndoSteps.Single().Authors);
+		Assert.AreSequenceEqual(["grace"], host.HistoryOf(host.Second).UndoSteps.Single().Authors);
+	}
+
+	[TestMethod]
 	public async Task ARenameFollowedByAnEditOfTheNewName_MovesTheFileBackAndRestoresItsText()
 	{
 		using var host = new TestHost();
@@ -404,7 +418,12 @@ public sealed class WorkspaceEditRecordingTests
 		private readonly TemporaryFolder _directory = new();
 		private readonly WorkspaceEditApplier _applier;
 
-		internal TestHost(bool saveUnattachedDocuments = true, long maxKeptContentBytes = 1024 * 1024, IDocumentFileSystem? fileSystem = null)
+		internal TestHost(
+			bool saveUnattachedDocuments = true,
+			long maxKeptContentBytes = 1024 * 1024,
+			IDocumentFileSystem? fileSystem = null,
+			Func<string?>? resolveAuthor = null
+		)
 		{
 			First = PathOf("first.lua");
 			Second = PathOf("second.lua");
@@ -436,6 +455,7 @@ public sealed class WorkspaceEditRecordingTests
 					Histories = Histories,
 					UndoDescription = "Rename symbol",
 					MaxKeptContentBytes = maxKeptContentBytes,
+					ResolveAuthor = resolveAuthor,
 				}
 			);
 		}

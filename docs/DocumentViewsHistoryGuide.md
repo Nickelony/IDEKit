@@ -36,6 +36,10 @@ An undo in another way publishes first too: `PublishAsync(history)` has the view
 - **The gesture goes to the history.** The recorder replaces the undo and redo bindings of the editor, so a
   key, a menu item and `TextEditor.Undo()` reach `DocumentHistoryTracker.UndoAsync`. The routed command
   returns before the run ends, and the result reaches the host through `UndoTracker.RunCompleted`.
+- **The recorder can follow one author.** `EditorUndoRecorderOptions.ResolveAuthor` names whoever works in the editor.
+  The changes of the editor then belong to that author, and the gesture undoes and redoes the steps of that author. A
+  host with [several authors](UndoGuide.md#several-authors) passes the function that it gives to `UndoCommandOptions`,
+  so a key and a menu item act on the same step.
 - **One recorder records a document.** The first recorder of a document holds the recording, and the typing in
   another view of the document is recorded when the store refreshes the recording view with it. The other
   recorders only route the gestures, and the next in line takes the recording over when the first is disposed.
@@ -61,11 +65,12 @@ An undo in another way publishes first too: `PublishAsync(history)` has the view
   matches. When the engine replaces the undo stack, the entries of the recorder become text entries without a
   barrier, because the engine clears the old stack when it replaces it, so the entries cannot play their
   groups.
-- **The history follows the document.** A rename moves it to the new URI. A save, a save-as, a reload from
-  disk or a discard marks its saved point, because the store reports the document clean with the text of its
-  file. The last view that closes drops the entries that sit on it alone. An entry that spans several
-  histories stays, as a text entry, with its history. A document that opens again with other text than it
-  closed with gets a barrier in its history.
+- **The history follows the document.** A rename moves it to the new URI. A save, a save-as, a reload from disk or a
+  discard marks its saved point, because the store reports the document clean with the text of its file. A text that an
+  undo puts back marks none, because the history knows whether that state is the saved one. The
+  `UndoHistory.DisplayName` is the name of the file, which the message of a refused undo then shows. The last view that
+  closes drops the entries that sit on it alone. An entry that spans several histories stays, as a text entry, with its
+  history. A document that opens again with other text than it closed with gets a barrier in its history.
 
 ## Reviewing a change
 

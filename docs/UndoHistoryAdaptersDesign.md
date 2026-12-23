@@ -137,8 +137,10 @@ list later reaches no text area.
 
 A host that routes Ctrl+Z through the key binding service never reaches the engine at all. AvaloniaEdit
 gestures redo with Ctrl or Cmd plus Y only, so a host that wants Ctrl+Shift+Z binds it. The binding publishes
-what the views hold back, then calls `UndoAsync` of the history, and reports the result through
-`RunCompleted`, because the routed command handler cannot await.
+what the views hold back, then calls `UndoAsync` of the history, or of the author that
+`EditorUndoRecorderOptions.ResolveAuthor` names, and reports the result through `RunCompleted`, because the routed
+command handler cannot await. The option has the name and the shape of the one of the command set, so a host gives both
+the same function and a key never takes back another step than the menu item beside it.
 
 ### 3.4 Views of one document
 

@@ -105,7 +105,7 @@ public sealed class WorkspaceEditApplier
 		CancellationToken cancellationToken
 	)
 	{
-		using UndoGroup group = histories.UndoTracker.BeginGroup(_options.UndoDescription);
+		using UndoGroup group = histories.UndoTracker.BeginGroup(_options.UndoDescription, _options.ResolveAuthor?.Invoke());
 
 		var recorder = new WorkspaceEditRecorder(histories, _coordinator, _options);
 

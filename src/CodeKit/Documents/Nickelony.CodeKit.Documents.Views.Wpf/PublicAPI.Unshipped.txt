@@ -63,6 +63,8 @@ Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.TypingMergeWindo
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.TypingMergeWindow.get -> System.TimeSpan
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.TimeProvider.get -> System.TimeProvider?
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.TimeProvider.init -> void
+Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.ResolveAuthor.get -> System.Func<string?>?
+Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.ResolveAuthor.init -> void
 static Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder.IsRecording.get -> bool
