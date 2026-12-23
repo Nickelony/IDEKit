@@ -35,7 +35,7 @@ internal sealed class SessionTestHost
 	private readonly List<ScriptedUndoEntry> _entries = [];
 	private readonly Dictionary<string, (UndoGroup Group, ExecutionContext Flow)> _groups = [];
 	private readonly Dictionary<string, HeldPlaces> _held = [];
-	private readonly Dictionary<string, OpenCapture> _captures = [];
+	private readonly Dictionary<string, OpenCaptureState> _captures = [];
 
 	// What the file holds of each history, or null while nobody can say.
 	private readonly Dictionary<FakeCell, long>?[] _saved;
@@ -715,7 +715,7 @@ internal sealed class SessionTestHost
 
 		// A capture belongs to the group that it commits into, whoever makes it.
 		Hold(slot, call, request.Group is { } group ? group.Author : call.Author, asks: call.IsAlternative, heldBefore);
-		_captures[slot] = new OpenCapture(handle, call, cells, log, before, () => isRecorded);
+		_captures[slot] = new OpenCaptureState(handle, call, cells, log, before, () => isRecorded);
 
 		// A drag changes the document all the time and not only when it ends.
 		if (call.StepIndex % 2 == 0)
@@ -747,7 +747,7 @@ internal sealed class SessionTestHost
 	/// Ends a capture as a host does that puts the old state back without a look at what others changed meanwhile, or
 	/// as one that an exception ended in the middle. A host that changed nothing says so.
 	/// </summary>
-	private void GiveUp(ScriptedCall call, OpenCapture capture)
+	private void GiveUp(ScriptedCall call, OpenCaptureState capture)
 	{
 		if (capture.Log.Count == 0 && !call.IsAlternative)
 		{
@@ -1042,7 +1042,7 @@ internal sealed class SessionTestHost
 	/// <param name="Log">What it wrote until now.</param>
 	/// <param name="Before">The state that it read at its begin.</param>
 	/// <param name="AskWhetherRecorded">Tells whether the history took the change in at the end.</param>
-	private sealed record OpenCapture(
+	private sealed record OpenCaptureState(
 		UndoCaptureHandle<long[]> Handle,
 		ScriptedCall Call,
 		FakeCell[] Cells,
