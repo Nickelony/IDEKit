@@ -858,21 +858,23 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>
-	/// Finds what leaves with a step: the done steps under a done one, and the undone ones over an undone one.
+	/// Finds what leaves with a step: the done steps and the changes of open groups under a done one, and the undone steps
+	/// over an undone one.
 	/// </summary>
-	private static HashSet<UndoNode> LeavingWith(UndoNode node)
+	private HashSet<UndoNode> LeavingWith(UndoNode node)
 	{
 		HashSet<UndoNode> leaving = [node];
-		Queue<UndoNode> open = new([node]);
+		Queue<UndoNode> queue = new([node]);
+		UndoNode[] open = [.. _groups.Values.SelectMany(group => group.Group.Content.Changes).Select(change => new UndoNode(change))];
 
-		while (open.TryDequeue(out UndoNode? next))
+		while (queue.TryDequeue(out UndoNode? next))
 		{
-			IEnumerable<UndoNode> others = next.Lists.SelectMany(list =>
-				next.IsDone ? list.Done.Where(other => next.LiesOver(other, list)) : list.Undone.Where(other => other.LiesOver(next, list))
-			);
+			IEnumerable<UndoNode> others = next.IsDone
+				? next.Lists.SelectMany(list => list.Done).Concat(open).Where(next.LiesOver)
+				: next.Lists.SelectMany(list => list.Undone.Where(other => other.LiesOver(next, list)));
 
 			foreach (UndoNode other in others.Where(leaving.Add).ToArray())
-				open.Enqueue(other);
+				queue.Enqueue(other);
 		}
 
 		return leaving;

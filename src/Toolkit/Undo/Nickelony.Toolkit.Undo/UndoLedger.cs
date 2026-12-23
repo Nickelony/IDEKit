@@ -262,7 +262,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		foreach (UndoStepList list in lists)
 		{
-			while (!activity.UsesStepOf(list) && list.FindStepBeyondLimits() is { } oldest)
+			while (!activity.UsesStepOf(list) && list.FindStepBeyondLimits(activity.OpenChanges) is { } oldest)
 				Leave([oldest], loss, changes);
 		}
 	}

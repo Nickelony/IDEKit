@@ -22,10 +22,19 @@ internal static class UndoStepWalker
 	/// Finds the steps that would take a step along if they left: the done ones over a done step, and the undone ones
 	/// under an undone one.
 	/// </summary>
-	internal static HashSet<UndoNode> FindHolders(UndoNode node) => Reach(
-		node,
-		(reached, list) => node.IsDone ? FindOver(reached, list) : list.Undone.Where(other => reached.LiesOver(other, list))
-	);
+	/// <param name="node">The step.</param>
+	/// <param name="openChanges">
+	/// The changes of the open groups. The ones under a done step leave with it and take the steps under them along, so a
+	/// step holds another one through them too.
+	/// </param>
+	internal static HashSet<UndoNode> FindHolders(UndoNode node, IEnumerable<UndoChange> openChanges)
+	{
+		if (!node.IsDone)
+			return Reach(node, (reached, list) => list.Undone.Where(other => reached.LiesOver(other, list)));
+
+		UndoNode[] open = [.. openChanges.Where(change => change.Last > node.First).Select(change => new UndoNode(change))];
+		return Reach(node, (reached, list) => FindOver(reached, list).Concat(open.Where(other => other.IsOn(list) && other.LiesOver(reached, list))));
+	}
 
 	private static IEnumerable<UndoNode> FindOver(UndoNode node, UndoStepList list) =>
 		list.DoneSince(node.First).Where(other => other.LiesOver(node, list));
