@@ -342,8 +342,8 @@ keeps the point while the steps that it drops are those the file holds, because 
 newest step of every author, so nothing merges into a step that the file holds. A history with a `MaxDepth` of zero is
 dirty after a record of its own, and an undo cannot bring it back.
 
-`MarkSaved` says that the file holds the document as it is at the call. A document that is read while an entry of an undo
-works, or while a capture is open, can hold a half of the change, so a call at that moment loses the point, and the
+`MarkSaved` says that the file holds the document as it is at the call. A document that is read while an entry of an
+undo works, or while a capture is open, can hold a half of the change, so a call at that moment loses the point, and the
 history stays dirty until the next save. A host whose flows work while it saves takes everything while it reads the
 document, so nothing is halfway and no undo comes in between, and marks the state that it read before it writes:
 

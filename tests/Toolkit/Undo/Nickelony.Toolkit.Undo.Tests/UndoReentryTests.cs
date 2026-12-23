@@ -305,6 +305,7 @@ public sealed class UndoReentryTests
 
 		Assert.IsNotNull(nested, "The nested call waited for the lane of the first run, which waits for the second run.");
 		Assert.AreEqual(UndoOutcome.Refused, nested.Outcome);
+		Assert.StartsWith("An undo or a redo cannot start from inside a run", nested.Message);
 
 		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
 		Assert.AreSequenceEqual(["older"], [.. first.UndoSteps.Select(step => step.Description)]);
@@ -464,6 +465,50 @@ public sealed class UndoReentryTests
 		Assert.IsNotNull(nested);
 		Assert.AreEqual(UndoOutcome.Applied, nested.Outcome, nested.Message);
 		Assert.IsFalse(explorer.CanUndo);
+	}
+
+	// The history is newer than the one that the run holds, so the run of the other flow cannot wait for this one.
+	[TestMethod]
+	public async Task AnUndoFromInsideARun_WaitsForANewerHistoryThatAnotherFlowUses()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory document = tracker.CreateHistory("document");
+		UndoHistory explorer = tracker.CreateHistory("explorer");
+
+		TaskCompletionSource asked = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		GatedUndoEntry rename = new("rename");
+		UndoResult? nested = null;
+
+		explorer.Record(new RecordingUndoEntry("move"));
+		explorer.Record(rename);
+
+		document.Record(
+			UndoEntryFactory.Create(
+				"typing",
+
+				async cancellationToken =>
+				{
+					ValueTask<UndoResult> call = explorer.UndoAsync(cancellationToken);
+					asked.SetResult();
+					nested = await AnswerOrNullAsync(call);
+				},
+
+				_ => ValueTask.CompletedTask
+			)
+		);
+
+		ValueTask<UndoResult> other = explorer.UndoAsync(Token);
+		await rename.UndoStarted;
+
+		ValueTask<UndoResult> outer = document.UndoAsync(Token);
+		await asked.Task;
+		rename.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await other).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await outer).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, nested?.Outcome, nested?.Message);
+		Assert.AreEqual("move", nested?.Description);
 	}
 
 	[TestMethod]

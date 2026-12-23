@@ -50,6 +50,32 @@ public sealed class UndoMergeTests
 	}
 
 	[TestMethod]
+	public async Task Record_AfterAnUndoAtAnotherPlace_DoesNotMergeIntoTheOlderEntry()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("ada", "r1/a", "older", key: "drag");
+		_ = host.Write("ada", "r1/b", "newest");
+		_ = await host.Level.UndoAsync();
+		_ = host.Write("ada", "r1/a", "typing", key: "drag");
+
+		Assert.AreEqual("typing | older", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
+	[TestMethod]
+	public void Record_AfterAChangeOfAnOpenGroup_DoesNotMergeUnderIt()
+	{
+		UndoTestHost host = new();
+		using UndoGroup group = host.Open("batch", "grace");
+
+		_ = host.Write("ada", "r1/a", "older", key: "drag");
+		_ = host.Write("grace", "r1/a", "between", group);
+		_ = host.Write("ada", "r1/a", "newer", key: "drag");
+
+		Assert.AreEqual("newer | older", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
+	[TestMethod]
 	public async Task Record_AfterARedo_DoesNotMergeIntoTheRedoneEntry()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");
@@ -194,6 +220,41 @@ public sealed class UndoMergeTests
 
 		UndoResult result = await host.Level.UndoAsync(host.Level.UndoSteps[2]);
 		Assert.AreEqual("newest", result.BlockingStep?.Description);
+	}
+
+	// The group changed the place before and after the step, so neither can be undone without the other.
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void AGroupThatEndsAroundTheOlderEntryWhileItIsAsked_BecomesOneStepWithIt(bool isMerged)
+	{
+		UndoTestHost host = new();
+		UndoGroup group = host.Open("batch", "linus");
+
+		_ = host.Write("linus", "r1/a", "1", group);
+
+		host.Level.Record(
+			new RecordingUndoEntry("older")
+			{
+				Author = "ada",
+				Places = UndoPlaces.Of("r1/a"),
+				MergesWith = _ =>
+				{
+					InAnotherFlow(() =>
+					{
+						_ = host.Write("linus", "r1/a", "2", group);
+						group.Dispose();
+					});
+
+					return isMerged;
+				},
+			}
+		);
+
+		host.Level.Record(new RecordingUndoEntry("newer") { Author = "ada", Places = UndoPlaces.Of("r1/a") });
+
+		Assert.HasCount(1, host.Level.UndoSteps);
+		Assert.AreSequenceEqual(["linus", "ada"], host.Level.UndoSteps[0].Authors);
 	}
 
 	[TestMethod]

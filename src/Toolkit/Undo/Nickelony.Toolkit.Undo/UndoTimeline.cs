@@ -288,12 +288,7 @@ internal sealed class UndoTimeline
 		if (run.HasTurned)
 			Overrun(run, change, changes);
 		else
-		{
 			Cut(run, changes);
-
-			if (!run.IsRedo)
-				run.Step?.Pin?.ForgetRedo();
-		}
 
 		run.HasTurned = true;
 		run.Turning = change;
@@ -584,7 +579,8 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>
-	/// Ends what was recorded over a change that an entry of a run is about to change, because the entry writes over it.
+	/// Ends what was recorded over a change that an entry of a run is about to change, because the entry writes over it. The
+	/// step of the run lies under that, so it leaves with it.
 	/// </summary>
 	private void Overrun(UndoPlayback run, UndoChange change, UndoChangeSet changes)
 	{
@@ -596,7 +592,6 @@ internal sealed class UndoTimeline
 			.. _activity.TakeOut(other => other.LiesOver(change), loss, except: run.Group),
 		];
 
-		if (over.Length > 0)
-			_ledger.Leave([.. over, .. run.Step is { } step ? [step] : Array.Empty<UndoNode>()], loss, changes);
+		_ledger.Leave(over, loss, changes);
 	}
 }

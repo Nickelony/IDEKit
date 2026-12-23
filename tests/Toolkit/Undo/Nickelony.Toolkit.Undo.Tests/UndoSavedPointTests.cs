@@ -102,6 +102,20 @@ public sealed class UndoSavedPointTests
 	}
 
 	[TestMethod]
+	public async Task UndoOfAMergedStep_ReturnsToTheSavedState()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("ada", "r1/a", "1", key: "drag");
+		_ = host.Write("ada", "r1/a", "2", key: "drag");
+
+		_ = await host.Level.UndoAsync();
+
+		Assert.AreEqual("- - -", host.Values);
+		Assert.IsFalse(host.Level.IsDirty);
+	}
+
+	[TestMethod]
 	public async Task RedoBackToTheSavedEntry_ReportsNoUnsavedChanges()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");

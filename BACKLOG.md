@@ -1043,7 +1043,8 @@ undo of one client leaves the step of the other.
 
 `UndoHistoryOptions` is fixed when a history is created, so a host that wants another depth, as Tomb Editor does, moves
 the entries into a new history and loses the redo list. The history takes a new depth and a new budget while it lives: a
-smaller one drops the oldest steps at once, as a record does that goes beyond the limit, and a larger one keeps everything.
+smaller one drops the oldest steps at once, as a record does that goes beyond the limit, and a larger one keeps
+everything.
 
 Done when a history with undone steps and a saved point takes a smaller depth and keeps the newest steps of each author,
 the redo list and the saved point where the rules allow it, and a run in progress keeps its step until it ends.
@@ -1071,8 +1072,8 @@ the call, disposing its result removes every part it added, and a test of each b
 **Value 40 · S · feature · Nickelony.Toolkit.Undo**
 
 A host that wants to end the redo without a new step has no call for it: `Clear` forgets both lists, and a record that
-ends the redo adds a step. Tomb Editor moves the entries into a new history instead. A call drops the undone steps of the
-whole history or of one author, with the undone steps that lie over them, and raises `StepChanged` with
+ends the redo adds a step. Tomb Editor moves the entries into a new history instead. A call drops the undone steps of
+the whole history or of one author, with the undone steps that lie over them, and raises `StepChanged` with
 `UndoDropKind.Cleared`.
 
 Done when the call leaves the undo list as it was, a spanning step leaves the redo lists of all its histories, and the

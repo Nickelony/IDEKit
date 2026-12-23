@@ -417,6 +417,53 @@ public sealed class UndoCaptureTests
 	}
 
 	[TestMethod]
+	public async Task ACaptureThatBeginsAndEndsWhileAnEntryChangesItsPlace_LeavesNoStep()
+	{
+		UndoTestHost host = new();
+		GatedUndoEntry running = new("rename") { Places = UndoPlaces.Of("r1/a") };
+		host.Level.Record(running);
+
+		ValueTask<UndoResult> run = host.Level.UndoAsync();
+		await running.UndoStarted;
+
+		using UndoCaptureHandle<string[]> drag = host.Capture("drag", "grace", "r1/a");
+		host.Set("r1/a", "3");
+
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, drag.Commit(), "Both states of the capture can hold a half of the undo.");
+
+		running.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await run).Outcome);
+
+		Assert.IsEmpty(host.Level.UndoSteps);
+		Assert.IsEmpty(host.Level.RedoSteps);
+	}
+
+	// The history asks the entry for its redo once the entry is done, so the document is whole by then.
+	[TestMethod]
+	public async Task ACaptureAfterTheEntryOfARunEnded_IsRecorded()
+	{
+		UndoTestHost host = new();
+		UndoCaptureOutcome outcome = default;
+
+		host.Level.Record(
+			new CallingUndoEntry(() =>
+				host.InOwnFlow(() =>
+				{
+					using UndoCaptureHandle<string[]> drag = host.Capture("drag", "grace", "r1/a");
+					host.Set("r1/a", "3");
+
+					return outcome = drag.Commit();
+				})
+			)
+		);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync()).Outcome);
+
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, outcome);
+		Assert.AreEqual("drag", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
+	[TestMethod]
 	public async Task ACaptureBesideThePlaceOfARun_IsRecorded()
 	{
 		UndoTestHost host = new();
@@ -564,5 +611,24 @@ public sealed class UndoCaptureTests
 	{
 		public bool Equals(int x, int y) => x / 10 == y / 10;
 		public int GetHashCode(int obj) => obj / 10;
+	}
+
+	/// <summary>An entry that makes a call of the test when the history asks it for its redo.</summary>
+	private sealed class CallingUndoEntry(Action call) : IUndoEntry
+	{
+		public string Description => "calling";
+
+		public bool CanRedo
+		{
+			get
+			{
+				call();
+				return true;
+			}
+		}
+
+		public ValueTask UndoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+
+		public ValueTask RedoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
 	}
 }

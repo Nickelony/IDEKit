@@ -431,8 +431,8 @@ default is 100, and a negative value throws. Zero keeps nothing: every record is
 `false`, which is how a host turns off the history of one context.
 
 A spanning step over a history with `MaxDepth` zero is a step of the others. The history without depth shows none and
-raises no `StepChanged`. It still knows the order of these steps, because their undo changes its document: its saved point
-follows them, and a record or a barrier there ends the ones that it lies over.
+raises no `StepChanged`. It still knows the order of these steps, because their undo changes its document: its saved
+point follows them, and a record or a barrier there ends the ones that it lies over.
 
 The unit is the step and not the byte, because the step is what the user counts. An entry that holds a large
 state estimates its bytes, and a history with `MaxEstimatedBytes` also drops the oldest steps beyond that

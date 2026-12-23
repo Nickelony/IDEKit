@@ -27,7 +27,4 @@ internal sealed class UndoPin
 		if (loss.Kind != UndoDropKind.Discarded)
 			IfUndone ??= loss;
 	}
-
-	/// <summary>Forgets what ended the redo before the undo itself began, because the redo starts with that undo.</summary>
-	internal void ForgetRedo() => IfUndone = null;
 }

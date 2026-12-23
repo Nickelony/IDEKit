@@ -192,7 +192,9 @@ public sealed class UndoGroupRevertTests
 	}
 
 	[TestMethod]
-	public async Task RevertAsync_WhenAnEntryThrows_DropsTheEntriesAndSetsABarrier()
+	[DataRow(false, DisplayName = "the first one that runs")]
+	[DataRow(true, DisplayName = "the last one that runs")]
+	public async Task RevertAsync_WhenAnEntryThrows_DropsTheEntriesAndSetsABarrier(bool isLast)
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("document");
@@ -202,8 +204,8 @@ public sealed class UndoGroupRevertTests
 
 		UndoGroup group = tracker.BeginGroup("Step");
 
-		RecordingUndoEntry first = new("first");
-		RecordingUndoEntry second = new("second") { UndoFailure = failure };
+		RecordingUndoEntry first = new("first") { UndoFailure = isLast ? failure : null };
+		RecordingUndoEntry second = new("second") { UndoFailure = isLast ? null : failure };
 
 		history.Record(first);
 		history.Record(second);

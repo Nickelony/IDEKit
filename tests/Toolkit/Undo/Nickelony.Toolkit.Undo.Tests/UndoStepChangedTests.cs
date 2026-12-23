@@ -54,6 +54,23 @@ public sealed class UndoStepChangedTests
 	}
 
 	[TestMethod]
+	public async Task AStepThatARecordEndsDuringItsUndo_IsNotReportedAsDroppedForTheAuthorOfTheUndo()
+	{
+		GatedUndoEntry gated = new("walls") { Author = "ada", Places = UndoPlaces.Of("r1/a") };
+		Level.Record(gated);
+		_log.Clear();
+
+		ValueTask<UndoResult> running = Level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken);
+		await gated.UndoStarted;
+
+		_ = _host.Write("grace", "r1/a", "1");
+		gated.ReleaseUndo();
+		_ = await running;
+
+		AssertLog("Recorded 1", "Undone walls for ada", "Dropped walls (RedoEnded)");
+	}
+
+	[TestMethod]
 	public async Task ADroppedStep_IsReportedWithItsCause()
 	{
 		_ = _host.Write("ada", "r1/a", "1");
