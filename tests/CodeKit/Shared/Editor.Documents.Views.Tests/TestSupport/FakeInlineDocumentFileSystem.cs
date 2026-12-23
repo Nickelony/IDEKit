@@ -15,6 +15,11 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf.Tests;
 /// </summary>
 internal sealed class FakeInlineDocumentFileSystem(IDocumentFileSystem inner) : IDocumentFileSystem
 {
+	/// <summary>
+	/// Runs once in the middle of the next write, as a person goes on typing while the file is written.
+	/// </summary>
+	public Action? DuringWrite { get; set; }
+
 	public Task<FileReadResult> ReadAsync(string path, CancellationToken cancellationToken = default) =>
 		Complete(inner.ReadAsync(path, cancellationToken));
 
@@ -28,6 +33,9 @@ internal sealed class FakeInlineDocumentFileSystem(IDocumentFileSystem inner) : 
 		CancellationToken cancellationToken = default
 	)
 	{
+		(Action? duringWrite, DuringWrite) = (DuringWrite, null);
+		duringWrite?.Invoke();
+
 		return Complete(inner.WriteAsync(path, content, expectedStamp, cancellationToken));
 	}
 

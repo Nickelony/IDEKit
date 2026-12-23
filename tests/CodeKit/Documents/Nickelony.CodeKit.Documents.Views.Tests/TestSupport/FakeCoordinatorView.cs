@@ -123,7 +123,11 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 
 	public bool HasPendingEdits
 	{
-		get => ThrowOnStateProbe ? throw new InvalidOperationException("The view cannot report its pending-edit state.") : _hasPendingEdits;
+		get
+		{
+			OnStateProbe?.Invoke();
+			return ThrowOnStateProbe ? throw new InvalidOperationException("The view cannot report its pending-edit state.") : _hasPendingEdits;
+		}
 		set => _hasPendingEdits = value;
 	}
 
@@ -182,6 +186,12 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	/// blocks an operation.
 	/// </summary>
 	public bool ThrowOnStateProbe { get; set; }
+
+	/// <summary>
+	/// Runs when the pending-edit state is read, so a test lets another flow change the document in the middle of a
+	/// look at the store and its views.
+	/// </summary>
+	public Action? OnStateProbe { get; set; }
 
 	/// <summary>
 	/// Whether the view throws while acknowledging an applied mutation, so tests can pin the synthesized

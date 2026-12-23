@@ -19,8 +19,9 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// <item>
 /// <description>
 /// The class listens to the coordinator. A history follows the rename of its document, and it marks its saved point
-/// when the document is saved, saved as, reloaded from disk or discarded. A text that an undo or a redo puts back marks
-/// none, because the history knows whether that state is the saved one.
+/// when the document is saved, saved as, reloaded from disk or discarded. It has no saved point after a save during
+/// which a person typed on, until the next save. A text that an undo or a redo puts back marks none, because the history
+/// knows whether that state is the saved one.
 /// </description>
 /// </item>
 /// <item>
@@ -54,6 +55,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	private readonly Dictionary<UndoHistory, string> _lastTexts = [];
 	private readonly Dictionary<UndoHistory, List<DocumentRecordingLease>> _recordings = [];
 	private readonly HashSet<UndoHistory> _known = [];
+	private readonly DocumentSavedPoints _savedPoints;
 
 	private bool _isDisposed;
 
@@ -86,6 +88,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		_historyOptions = historyOptions;
 		_openOptions = openOptions;
 		_reportFault = reportFault;
+		_savedPoints = new DocumentSavedPoints(coordinator, reportFault);
 
 		UndoTracker = new UndoTracker(
 			new UndoTrackerOptions { KeyComparer = new DocumentKeyComparer(coordinator.Documents.Options.IdentityPolicy.Comparer) },
@@ -95,7 +98,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		coordinator.AttachedDocumentChanged += HandleAttachedDocumentChanged;
 
 		foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments)
-			_ = GetOrCreateHistory(snapshot.DocumentUri);
+			_savedPoints.FollowOpen(GetOrCreateHistory(snapshot.DocumentUri), snapshot, isRunning: false);
 	}
 
 	/// <summary>The tracker that holds the histories of the documents and of the other contexts of the host.</summary>
@@ -470,20 +473,13 @@ public sealed class DocumentHistoryTracker : IDisposable
 		switch (e.Kind)
 		{
 			case AttachedDocumentChangeKind.Opened:
-				FollowOpen(documentUri, e.Snapshot.Content);
+				FollowOpen(documentUri, e.Snapshot);
 				break;
 
 			case AttachedDocumentChangeKind.ContentChanged:
-				Remember(documentUri, e.Snapshot.Content);
-				FollowStore(documentUri, e.Snapshot);
-				break;
-
 			case AttachedDocumentChangeKind.Saved:
 				Remember(documentUri, e.Snapshot.Content);
-
-				if (UndoTracker.TryGetHistory(documentUri, out UndoHistory? saved))
-					saved.MarkSaved();
-
+				FollowStore(documentUri, e.Snapshot);
 				break;
 
 			case AttachedDocumentChangeKind.Renamed when e.OldDocumentUri is { } oldDocumentUri:
@@ -497,18 +493,18 @@ public sealed class DocumentHistoryTracker : IDisposable
 		}
 	}
 
-	// A document history follows the store, whose content comparison is the authority for a document: a clean snapshot after a change of the text or the
-	// id holds the text of the file, whichever way it got there, such as a save-as, a reload from disk or a discard, so that state is the saved one.
-	// In the flow of an undo or a redo the step is halfway, and a mark there would cost the history the saved point that it returns to.
+	// A document history follows the store, whose content comparison is the authority for a document: a clean snapshot holds the text
+	// of the file, whichever way it got there, such as a save-as, a reload from disk or a discard.
 	private void FollowStore(DocumentUri documentUri, DocumentSnapshot snapshot)
 	{
-		if (!snapshot.IsDirty && UndoTracker.RunningEntry is null && UndoTracker.TryGetHistory(documentUri, out UndoHistory? history))
-			history.MarkSaved();
+		if (UndoTracker.TryGetHistory(documentUri, out UndoHistory? history))
+			_savedPoints.Follow(history, snapshot, isRunning: UndoTracker.RunningEntry is not null);
 	}
 
-	private void FollowOpen(DocumentUri documentUri, string content)
+	private void FollowOpen(DocumentUri documentUri, DocumentSnapshot snapshot)
 	{
 		UndoHistory history = GetOrCreateHistory(documentUri);
+		string content = snapshot.Content;
 		string? expected;
 
 		lock (_syncRoot)
@@ -520,6 +516,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 		// A history that outlived the last view holds only spanning entries, and they restore text that the file does not hold.
 		if (expected is not null && !string.Equals(expected, content, StringComparison.Ordinal) && (history.CanUndo || history.CanRedo))
 			history.RecordBarrier("the file changed while it was closed");
+
+		_savedPoints.FollowOpen(history, snapshot, isRunning: UndoTracker.RunningEntry is not null);
 	}
 
 	private void Remember(DocumentUri documentUri, string content)
@@ -540,6 +538,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		if (UndoTracker.TryGetHistory(newDocumentUri, out UndoHistory? overwritten) && !ReferenceEquals(overwritten, history))
 		{
 			overwritten.RecordBarrier("the file was overwritten");
+			_savedPoints.Forget(overwritten);
 			UndoTracker.RemoveHistory(newDocumentUri);
 		}
 
@@ -573,6 +572,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 			_ = _known.Remove(history);
 		}
 
+		_savedPoints.Forget(history);
 		UndoTracker.RemoveHistory(documentUri);
 	}
 
