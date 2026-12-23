@@ -320,6 +320,58 @@ public sealed class UndoAmendTests
 		Assert.AreSequenceEqual(["rename", "newest"], [.. b.UndoSteps.Select(step => step.Description)]);
 	}
 
+	// The change of the step that left stays in the document, and an undo of the longer entry would take it back.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task TryAmendNewest_UnderAStepThatLeftAlone_AnswersFalse(bool isInGroup)
+	{
+		UndoTestHost host = new();
+		UndoGroup? batch = isInGroup ? host.Open("batch", "ada") : null;
+
+		IUndoEntry older = host.Write("ada", "r1/a", "older", batch);
+
+		host.Level.Record(
+			new RecordingUndoEntry("over")
+			{
+				Author = "grace",
+				Places = UndoPlaces.Of("r1/a"),
+				UndoReadiness = UndoReadiness.Obsolete("Its file is gone."),
+			}
+		);
+
+		// The places of the group are free to a flow that is in it.
+		using (batch?.Enter())
+			Assert.AreEqual("Its file is gone.", (await host.Level.UndoAsync()).Message);
+
+		Assert.DoesNotContain("over", host.Level.UndoSteps.Select(step => step.Description));
+		Assert.IsFalse(host.Level.TryAmendNewest(older, batch));
+
+		batch?.Dispose();
+	}
+
+	[TestMethod]
+	public async Task TryAmendNewest_UnderAnUndoneStepThatLeftAlone_ExtendsTheEntry()
+	{
+		UndoTestHost host = new();
+		IUndoEntry older = host.Write("ada", "r1/a", "older");
+
+		host.Level.Record(
+			new RecordingUndoEntry("over")
+			{
+				Author = "grace",
+				Places = UndoPlaces.Of("r1/a"),
+				RedoReadiness = UndoReadiness.Obsolete("Its file is gone."),
+			}
+		);
+
+		_ = await host.Level.UndoAsync();
+		_ = await host.Level.RedoAsync();
+
+		Assert.IsFalse(host.Level.CanRedo);
+		Assert.IsTrue(host.Level.TryAmendNewest(older), "The document does not hold the step that left.");
+	}
+
 	[TestMethod]
 	public void TryAmendNewest_ForAnEntryThatIsNull_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => new UndoTracker().CreateHistory("document").TryAmendNewest(null!));

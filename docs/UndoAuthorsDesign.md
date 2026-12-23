@@ -263,6 +263,10 @@ noted in the pin and done when the use ends.
   included, can be half in that state, so the capture is covered then.
 - A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no step to move
   when it ends, and a merge that was asked there keeps nothing.
+- A step that is dropped alone stays in the document. The entries under it can cover no more, neither by a merge nor by an
+  amend, because their undo would take the change over them back.
+- A limit drops the oldest step with what it lies over, and drops nothing while a newest step is among them. The history
+  asks again with the next step that is recorded, extended or run there.
 - A step that left holds nothing. `UndoStep`, `StepChanged` and an execution context that a flow kept reach no entry of
   it.
 

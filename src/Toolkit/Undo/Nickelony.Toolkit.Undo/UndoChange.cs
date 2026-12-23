@@ -55,6 +55,12 @@ internal sealed class UndoChange
 	/// </summary>
 	internal bool CanMerge { get; init; }
 
+	/// <summary>
+	/// Whether a later change of the same place left its history and stays in the document for good, so the entry of this one
+	/// can cover no more.
+	/// </summary>
+	internal bool IsCovered { get; set; }
+
 	internal long First { get; set; }
 
 	internal long Last { get; set; }
