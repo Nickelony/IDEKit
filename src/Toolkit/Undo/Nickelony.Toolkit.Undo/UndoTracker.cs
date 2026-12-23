@@ -602,7 +602,7 @@ public sealed class UndoTracker
 			// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change.
 			// A removed history and a history with no depth hold no step, so the amend finds nothing to extend there.
 			isAmended = ResolveGroup(group)?.Content.Changes.FindLast(change => change.IsOn(history.List)) is { } last
-				? ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, history.List, descriptor)
+				? ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, descriptor)
 				: Timeline.TryAmend(history.List, entry, descriptor, changes)
 		);
 

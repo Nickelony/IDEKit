@@ -300,20 +300,20 @@ internal sealed class UndoTimeline
 			return false;
 
 		_ledger.Extend(step, change, change.Places, NextNumber(), descriptor, changes);
-		list.Touch();
+		Touch(change);
 
 		return true;
 	}
 
 	/// <summary>Extends the last change that an open group holds for a history, under the terms of a step.</summary>
-	internal bool TryAmend(UndoChange change, UndoStepList list, UndoEntryDescriptor descriptor)
+	internal bool TryAmend(UndoChange change, UndoEntryDescriptor descriptor)
 	{
 		if (!CanGrow(change))
 			return false;
 
 		change.Last = NextNumber();
 		(change.Description, change.Bytes) = descriptor;
-		list.Touch();
+		Touch(change);
 
 		return true;
 	}
@@ -620,6 +620,13 @@ internal sealed class UndoTimeline
 			if (list.IsDirty != wasDirty)
 				changes.MarkChanged(list);
 		}
+	}
+
+	/// <summary>Notes that a change went on in the document of each of its histories.</summary>
+	private static void Touch(UndoChange change)
+	{
+		foreach (UndoStepList list in change.Lists)
+			list.Touch();
 	}
 
 	private static void TurnChanges(UndoNode node, UndoChangeSet changes)
