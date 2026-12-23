@@ -83,10 +83,14 @@ internal sealed class UndoHostCalls(UndoTracker tracker, Action<Exception>? repo
 		});
 	}
 
+	/// <summary>
+	/// Reports a fault to the host. What the reporter throws itself is dropped, because it would end the operation halfway,
+	/// after the document changed and before the lists did.
+	/// </summary>
 	internal void ReportFault(Exception exception)
 	{
 		if (reportFault is not null)
-			_context.Run(() => reportFault(exception));
+			_ = CallbackContainment.TryRun(() => _context.Run(() => reportFault(exception)), static _ => { });
 	}
 
 	private void Run(Action callback) => _ = CallbackContainment.TryRun(() => _context.Run(callback), ReportFault);
