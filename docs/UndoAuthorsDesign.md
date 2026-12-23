@@ -186,8 +186,9 @@ A group, a capture and a run take time, and other authors work during it. Each o
   meanwhile. Every part names all authors of the whole.
 - **A merge reaches past the steps of others.** A drag records many entries, and another author can record between
   two of them. The entry merges into the newest step of its own author when no later step overlaps the old or the
-  new entry, so the drag stays one step, whose places are those of both. A save, a barrier and a run seal the steps
-  before them, wherever they are, so nothing merges across one.
+  new entry, so the drag stays one step, whose places are those of both. Nothing merges into a step that the file holds
+  or that was there before a barrier, wherever it is. A run ends the merges into its step and into the newest step of
+  each of its authors, and the steps of others go on.
   A capture never merges into an entry that was recorded while it was open, because the older state is its own, and an
   entry that the host recorded over a set of histories stays a step of its own.
 - **One run at a time for each history.** An undo of one author waits for the undo of another to end, as two

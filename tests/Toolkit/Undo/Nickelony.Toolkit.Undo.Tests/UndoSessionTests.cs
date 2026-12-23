@@ -33,6 +33,10 @@ public sealed class UndoSessionTests
 		PlayAsync(Read(CountVariable, DefaultCount), ScriptedSessionGenerator.Create);
 
 	[TestMethod]
+	public Task SessionsOfGroupsOverTwoHistories_KeepTheDocumentThatTheDoneChangesLeave() =>
+		PlayAsync(Read(CountVariable, DefaultCount), ScriptedSessionGenerator.CreateAcrossHistories);
+
+	[TestMethod]
 	public Task SessionsOfOneAuthorWithoutPlaces_SeeTwoPlainLists() =>
 		PlayAsync(Read(CountVariable, DefaultCount), ScriptedSessionGenerator.CreateForOneAuthor);
 
@@ -59,6 +63,9 @@ public sealed class UndoSessionTests
 
 	[TestMethod]
 	public Task EveryShortSession_OverAHistoryWithoutSteps() => PlayAllAsync(ScriptedSessionSet.OneHistoryWithoutSteps);
+
+	[TestMethod]
+	public Task EveryShortSession_WithAStepThatIsCut() => PlayAllAsync(ScriptedSessionSet.CutSteps, shorterBy: 1);
 
 	[TestMethod]
 	public Task EveryShortSession_WithCallsDuringARun() => PlayAllAsync(ScriptedSessionSet.DuringARun, shorterBy: 2);
