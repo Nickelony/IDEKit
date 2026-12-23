@@ -272,6 +272,26 @@ public sealed class StopGateTests
 	}
 
 	[TestMethod]
+	public void TryStop_FromACallbackThatTheOperationRunsInTheContextOfItsOwner_Throws()
+	{
+		var gate = new StopGate<Task>(_syncRoot, owner: this);
+		CallbackContext context = CallbackContext.Capture();
+		InvalidOperationException? thrown = null;
+
+		Task.Run(() =>
+			{
+				lock (_syncRoot)
+					gate.Admit(NewOperation());
+
+				context.Run(() => { thrown = TryStopFromThisFlow(gate); });
+			})
+			.GetAwaiter()
+			.GetResult();
+
+		Assert.IsNotNull(thrown);
+	}
+
+	[TestMethod]
 	public void TryStop_FromTheFlowOfAnOperationInFlightAfterTheStopBegan_StillThrows()
 	{
 		var gate = new StopGate<Task>(_syncRoot, owner: this);

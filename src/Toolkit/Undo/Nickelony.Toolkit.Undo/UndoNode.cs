@@ -32,7 +32,7 @@ internal sealed class UndoNode
 		Lists = [.. _steps.Keys.OrderBy(list => list.Sequence)];
 	}
 
-	internal string Description { get; }
+	internal string Description { get; private set; }
 
 	internal IReadOnlyList<string?> Authors { get; }
 
@@ -112,17 +112,26 @@ internal sealed class UndoNode
 	internal bool Overlaps(UndoNode other, UndoStepList list) => StepIn(list).Places.Overlaps(other.StepIn(list).Places);
 
 	/// <summary>Takes in what an entry of the step was extended over.</summary>
-	internal void Extend(UndoChange change, UndoPlaces places, long last, long bytes)
+	internal void Extend(UndoChange change, UndoPlaces places, long last, UndoEntryFacts facts)
 	{
 		change.Places = places;
 		change.Last = last;
-		change.Bytes = bytes;
+		(change.Description, change.Bytes) = facts;
+
+		// A group keeps the name that it was opened with, whatever its last change became.
+		if (!IsGroup)
+			Description = facts.Description;
 
 		Last = Math.Max(Last, last);
 		Bytes = Changes.Sum(one => one.Bytes);
 
 		foreach (UndoStepList list in change.Lists)
-			StepIn(list).Places = UndoPlaces.Union([StepIn(list).Places, places]);
+		{
+			UndoStep step = StepIn(list);
+
+			step.Description = Description;
+			step.Places = UndoPlaces.Union([step.Places, places]);
+		}
 	}
 
 	/// <summary>

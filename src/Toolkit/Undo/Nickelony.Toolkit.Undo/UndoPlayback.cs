@@ -8,8 +8,11 @@ namespace Nickelony.Toolkit.Undo;
 /// An entry changes the document at some moment between its call and its end, which is its <em>turn</em>. Nothing tells the
 /// moment, so whatever another flow does in a turn counts as the safe side of the two.
 /// </remarks>
-internal sealed class UndoPlayback(UndoNode part, bool isRedo)
+internal sealed class UndoPlayback(UndoRun run, UndoNode part, bool isRedo)
 {
+	/// <summary>What the run holds, which marks the flow of its entries.</summary>
+	internal UndoRun Run { get; } = run;
+
 	/// <summary>
 	/// The changes that run: those of a whole step, those of it in one history, or those of a group that is taken back.
 	/// </summary>

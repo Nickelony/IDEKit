@@ -24,6 +24,75 @@ public sealed class UndoMergeTests
 	}
 
 	[TestMethod]
+	public async Task AnEntryThatNamesWhatItTookIn_NamesItsStep()
+	{
+		List<string> told = [];
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		RecordingUndoEntry? move = null;
+
+		move = new RecordingUndoEntry("Move 1 object")
+		{
+			MergesWith = _ =>
+			{
+				move!.Description = "Move 2 objects";
+				return true;
+			},
+		};
+
+		history.StepChanged += (_, args) => told.Add($"{args.Kind} {args.Step.Description}");
+
+		history.Record(move);
+		UndoStep step = history.UndoSteps[0];
+
+		history.Record(new RecordingUndoEntry("Move 1 object"));
+
+		Assert.AreEqual("Move 2 objects", step.Description);
+		Assert.AreSame(step, history.NextUndo);
+		Assert.AreSequenceEqual(["Recorded Move 1 object", "Extended Move 2 objects"], told);
+
+		move.Description = "Move 3 objects";
+
+		Assert.AreEqual("Move 2 objects", step.Description, "Nobody told the history.");
+		Assert.IsTrue(history.TryAmendNewest(move));
+		Assert.AreEqual("Move 3 objects", step.Description);
+		Assert.AreEqual("Move 3 objects", (await history.UndoAsync()).Description);
+	}
+
+	[TestMethod]
+	public void AnAmendedEntryOfAGroup_LeavesTheGroupItsName()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		RecordingUndoEntry move = new("Move 1 object");
+
+		using (tracker.BeginGroup("Tidy up"))
+		{
+			history.Record(move);
+			move.Description = "Move 2 objects";
+			Assert.IsTrue(history.TryAmendNewest(move));
+		}
+
+		move.Description = "Move 3 objects";
+
+		Assert.IsTrue(history.TryAmendNewest(move));
+		Assert.AreEqual("Tidy up", UndoTestHost.Show(history.UndoSteps));
+	}
+
+	[TestMethod]
+	public void ADescriptionThatThrowsAfterAMerge_LeavesTheOneBefore()
+	{
+		List<Exception> faults = [];
+		UndoHistory history = new UndoTracker(reportFault: faults.Add).CreateHistory("level");
+		bool isMerged = false;
+
+		history.Record(new NamingEntry(() => isMerged ? throw new InvalidOperationException("The name is gone.") : "Move", () => isMerged = true));
+		history.Record(new RecordingUndoEntry("Move again"));
+
+		Assert.AreEqual("Move", UndoTestHost.Show(history.UndoSteps));
+		Assert.HasCount(1, faults);
+	}
+
+	[TestMethod]
 	public void Record_OfAnEntryThatTheNewestRefuses_PushesIt()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");
@@ -429,5 +498,16 @@ public sealed class UndoMergeTests
 		public ValueTask RedoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
 
 		public bool TryMerge(IUndoEntry newer) => throw new InvalidOperationException("The merge failed.");
+	}
+
+	private sealed class NamingEntry(Func<string> describe, Func<bool> merge) : IUndoEntry
+	{
+		public string Description => describe();
+
+		public ValueTask UndoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+
+		public ValueTask RedoAsync(CancellationToken cancellationToken) => ValueTask.CompletedTask;
+
+		public bool TryMerge(IUndoEntry newer) => merge();
 	}
 }

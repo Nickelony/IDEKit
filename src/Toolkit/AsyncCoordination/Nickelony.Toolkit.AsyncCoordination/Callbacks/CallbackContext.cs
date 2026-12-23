@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 
 namespace Nickelony.Toolkit.AsyncCoordination.Callbacks;
@@ -14,7 +15,8 @@ namespace Nickelony.Toolkit.AsyncCoordination.Callbacks;
 /// captures its context once and runs its callbacks there has neither fault.
 /// </para>
 /// <para>
-/// The callback still runs on the calling thread, with the synchronization context and the cultures of that thread.
+/// The callback still runs on the calling thread, with the synchronization context and the cultures of that thread, and
+/// with every <see cref="ReentryMark{TOperation}"/> of the caller, because the caller waits for it.
 /// </para>
 /// </remarks>
 public sealed class CallbackContext
@@ -54,8 +56,20 @@ public sealed class CallbackContext
 
 		CultureInfo culture = CultureInfo.CurrentCulture;
 		CultureInfo uiCulture = CultureInfo.CurrentUICulture;
+		ImmutableDictionary<object, object>? marks = ReentryMarks.Current;
 
-		ExecutionContext.Run(_context, _ => RunWith(culture, uiCulture, callback), state: null);
+		ExecutionContext.Run(
+			_context,
+
+			_ =>
+			{
+				ReentryMarks.Current = marks;
+				KeepCultures(culture, uiCulture);
+				callback();
+			},
+
+			state: null
+		);
 	}
 
 	/// <summary>Runs a callback that produces a result in the context, on the calling thread.</summary>
@@ -77,14 +91,12 @@ public sealed class CallbackContext
 	}
 
 	// The execution context carries the cultures too, and the ones of a language that the user chose later are those of the thread.
-	private static void RunWith(CultureInfo culture, CultureInfo uiCulture, Action callback)
+	private static void KeepCultures(CultureInfo culture, CultureInfo uiCulture)
 	{
 		if (!ReferenceEquals(CultureInfo.CurrentCulture, culture))
 			CultureInfo.CurrentCulture = culture;
 
 		if (!ReferenceEquals(CultureInfo.CurrentUICulture, uiCulture))
 			CultureInfo.CurrentUICulture = uiCulture;
-
-		callback();
 	}
 }

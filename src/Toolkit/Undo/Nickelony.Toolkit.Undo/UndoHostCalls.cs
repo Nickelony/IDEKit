@@ -11,8 +11,8 @@ namespace Nickelony.Toolkit.Undo;
 /// opens itself.
 /// </para>
 /// <para>
-/// The mark of the run goes along, because it says where the call stands and not who made it: a call to the history from here
-/// waits for the run that waits for it, so the history has to refuse it.
+/// The mark of the run goes along, as every <see cref="ReentryMark{TOperation}"/> does: it says where the call stands and not
+/// who made it, and the history has to refuse a call that waits for the run that waits for it.
 /// </para>
 /// <para>
 /// Each call is contained on its own. One that throws neither reaches the caller of the operation, which changed the lists
@@ -41,22 +41,22 @@ internal sealed class UndoHostCalls(UndoTracker tracker, Action<Exception>? repo
 	/// <returns>
 	/// What the entry says about itself once it stands for both, or <see langword="null"/> when it does not.
 	/// </returns>
-	internal UndoMergeAnswer? AskToMerge(UndoChange older, UndoChange newer)
+	internal UndoEntryFacts? AskToMerge(UndoChange older, UndoChange newer)
 	{
-		UndoMergeAnswer? answer = null;
+		UndoEntryFacts? facts = null;
 
 		Run(() =>
 		{
 			if (!older.Entry.TryMerge(newer.Entry))
 				return;
 
-			answer = new UndoMergeAnswer(
+			facts = new UndoEntryFacts(
 				CallbackContainment.RunOrDefault(() => older.Entry.Description, older.Description, ReportFault),
 				UndoChange.EstimateBytes(older.Entry, older.Bytes, ReportFault)
 			);
 		});
 
-		return answer;
+		return facts;
 	}
 
 	/// <summary>Disposes an entry on its dispatcher.</summary>
@@ -72,9 +72,14 @@ internal sealed class UndoHostCalls(UndoTracker tracker, Action<Exception>? repo
 			IUiDispatcher? dispatcher = entry.Dispatcher ?? fallback;
 
 			if (dispatcher is null || dispatcher.CheckAccess())
+			{
 				disposable.Dispose();
-			else
-				dispatcher.Post(() => Run(disposable.Dispose));
+				return;
+			}
+
+			// No run waits for a posted call, and a dispatcher that carries the context would take the mark along.
+			tracker.MarkRun(null);
+			dispatcher.Post(() => Run(disposable.Dispose));
 		});
 	}
 
@@ -84,17 +89,5 @@ internal sealed class UndoHostCalls(UndoTracker tracker, Action<Exception>? repo
 			_context.Run(() => reportFault(exception));
 	}
 
-	private void Run(Action callback)
-	{
-		UndoRun? run = tracker.RawRun;
-
-		_ = CallbackContainment.TryRun(
-			() => _context.Run(() =>
-			{
-				tracker.MarkRun(run);
-				callback();
-			}),
-			ReportFault
-		);
-	}
+	private void Run(Action callback) => _ = CallbackContainment.TryRun(() => _context.Run(callback), ReportFault);
 }

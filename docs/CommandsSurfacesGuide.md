@@ -195,7 +195,8 @@ Console.WriteLine(item.IsChecked); // True
 - **The checked state, availability and support are polled.** `WithChecked`, `WithAvailability` and `WithSupport` are
   host functions, so nothing tells a menu that they changed. The host calls `CommandRunner.RaiseCommandStateChanged`
   with a command id, or without one when any may have changed. `CommandStateChanged` is raised on the dispatcher
-  thread when the runner has one.
+  thread when the runner has one, and always in the execution context that the runner was made in. The checks then
+  answer for the person who sees the menu, also when the run of a script or an agent changed the state.
 - **The emitters refresh when a menu opens.** The WPF and Avalonia emitters refresh the surface when a menu
   opens, so a state the host changed without a notice is read.
 - **The shortcut and the translated title are hooks.** `CommandSurfaceHooks.GetShortcutText` returns a

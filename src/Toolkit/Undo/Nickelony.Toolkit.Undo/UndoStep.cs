@@ -18,17 +18,18 @@ namespace Nickelony.Toolkit.Undo;
 public sealed class UndoStep
 {
 	private readonly UndoStepList _list;
+	private string _description;
 	private UndoPlaces _places;
 
 	internal UndoStep(UndoStepList list, UndoNode? node, string description, IReadOnlyList<string?> authors, UndoPlaces places)
 	{
 		_list = list;
+		_description = description;
 		_places = places;
 
 		Node = node;
 		IsInProgress = node is null;
 
-		Description = description;
 		Authors = authors;
 	}
 
@@ -39,7 +40,12 @@ public sealed class UndoStep
 	/// The text of the step, such as "Rename symbol", which a host shows as "Undo Rename symbol"; for steps that joined,
 	/// their texts with a comma between them.
 	/// </summary>
-	public string Description { get; }
+	/// <remarks>An entry that merges into the step can change the text of the older one.</remarks>
+	public string Description
+	{
+		get => Volatile.Read(ref _description);
+		internal set => Volatile.Write(ref _description, value);
+	}
 
 	/// <summary>
 	/// Who made the step: one author, or several when their steps joined, with <see langword="null"/> for the author that

@@ -207,6 +207,14 @@ section.
 **No code of the host under a lock.** The members of an entry, `TryMerge`, the comparer and the text of a key, the
 reporter of faults, the events and the disposals run outside it.
 
+**The code of the host runs for itself.** Handlers, `TryMerge` and what is read after it, disposals and the reporter of
+faults run in the execution context that the tracker was made in, also when a dispatcher runs them later. In the flow of
+the author who caused them, a menu would show the steps of that author to somebody else, a record of a handler would
+join the group of that author, and a group that a handler opens would collect what the author does next. The context of
+whoever subscribed is no better one, because an author can open the view that subscribes. Only the mark of the run goes
+along, so a handler that asks for an undo that would wait for itself is refused. What the caller asked for by the call
+runs in its own flow: the members that a record reads, and the checks, the undo and the redo of an entry.
+
 **What is in use stays.** A run and a question to `TryMerge` use the entries of a step outside the lock, so they pin it.
 A pinned step does not leave, join, merge or grow, and no limit drops it. What the rules decide about it meanwhile is
 noted in the pin and done when the use ends.

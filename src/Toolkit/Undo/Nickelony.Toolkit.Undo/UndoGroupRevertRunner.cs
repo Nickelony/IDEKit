@@ -18,6 +18,8 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 {
 	private readonly UndoChangeSet _changes = new();
 
+	private UndoCaller _caller = UndoCaller.Outsider;
+
 	private UndoTimeline Timeline => tracker.Timeline;
 
 	private UndoOpenChange Content => group.Content;
@@ -34,6 +36,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			// The group stays open for the rules until the revert holds its histories, so a barrier that lands meanwhile still drops its
 			// entries; this copy only chooses the lanes, and a closed group never grows past it.
 			tracker.CloseLocked(group);
+			_caller = tracker.FindCaller();
 
 			touched =
 			[
@@ -69,7 +72,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 					return Empty();
 				}
 
-				playback = new UndoPlayback(Content.ToNode(), isRedo: false) { Group = Content };
+				playback = new UndoPlayback(run, Content.ToNode(), isRedo: false) { Group = Content };
 
 				if (RefuseLocked(playback) is { } refusal)
 				{
@@ -112,7 +115,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 
 	private UndoResult? RefuseLocked(UndoPlayback playback)
 	{
-		UndoStep? blocking = Timeline.FindBlockingStep(playback.Part, own: null, whole: Content);
+		UndoStep? blocking = Timeline.FindBlockingStep(playback.Part, _caller, whole: Content);
 
 		if (blocking is null && Content.Pin?.IfDone is null)
 			return null;
@@ -143,7 +146,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 	private UndoResult Empty()
 	{
 		// What a playback records belongs to the running entry, so the group of a run takes back nothing of its own.
-		if (group.IsBoundToRun)
+		if (group.ActiveRun is not null)
 			return new UndoResult(UndoOutcome.Refused, group.Description, "The group opened inside an undo or a redo, whose entry owns what it recorded.");
 
 		return Content.DropCause is null

@@ -71,17 +71,17 @@ public sealed class UndoAuthorTests
 	}
 
 	[TestMethod]
-	public void AGroupStep_TakesTheAuthorOfTheOutermostGroupAndNotThoseOfItsChildren()
+	public void AGroupStep_TakesTheAuthorOfTheGroupAndNotThoseOfItsChildren()
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("level");
 
 		using (UndoGroup outer = tracker.BeginGroup("Raise sectors", "linus"))
 		{
-			using UndoGroup inner = tracker.BeginGroup("Move", "ada");
+			using UndoGroup inner = tracker.BeginGroup("Move");
 
 			Assert.AreEqual("linus", outer.Author);
-			Assert.AreEqual("linus", inner.Author, "A nested group joins the open one, so it keeps its author.");
+			Assert.AreEqual("linus", inner.Author, "A call that names nobody works for the author of the open group.");
 
 			history.Record(new RecordingUndoEntry("first") { Author = "script" });
 			history.Record(new RecordingUndoEntry("second"));
@@ -112,6 +112,7 @@ public sealed class UndoAuthorTests
 		{
 			() => tracker.BeginGroup("Raise sectors", " "),
 			() => history.TryBeginGroup("Raise sectors", UndoPlaces.Everything, out _, out _, " "),
+			() => _ = history.BeginGroupAsync("Raise sectors", UndoPlaces.Everything, " "),
 			() => history.ForAuthor(""),
 			() => history.BeginCapture(request),
 			() => history.TryBeginCapture(request, out _, out _),

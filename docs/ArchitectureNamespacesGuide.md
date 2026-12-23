@@ -106,7 +106,8 @@ package concept. The root namespace of `Nickelony.CodeKit.Text` is the exception
 itself, and the features built on it sit in their own namespaces.
 
 `Nickelony.Toolkit.AsyncCoordination.Callbacks` holds the plumbing around a delegate or a task that nobody
-awaits. `CallbackContainment` contains a host callback's fault, `TaskFaultObserver` hands the fault of a task
+awaits. `CallbackContainment` contains a host callback's fault, `CallbackContext` runs the callback apart from the
+flow that caused it, `ReentryMark` tells its owner where a call stands, `TaskFaultObserver` hands the fault of a task
 nobody awaits to a delegate, and `ActionSubscription` detaches a handler on dispose. None concerns request
 ordering (`Requests`) or dispatcher marshaling (`Threading`), so a package that runs a host's callback or task
 takes them from here.

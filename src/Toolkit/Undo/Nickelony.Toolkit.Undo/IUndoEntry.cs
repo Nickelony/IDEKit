@@ -20,6 +20,10 @@ namespace Nickelony.Toolkit.Undo;
 public interface IUndoEntry
 {
 	/// <summary>The text of the change, such as "Rename symbol", which a host shows as "Undo Rename symbol".</summary>
+	/// <remarks>
+	/// The history reads it at the record, and again after the entry took in a newer one or was amended, so an entry
+	/// can say "Move 3 objects" once it stands for more. An answer that changes at another time reaches no step.
+	/// </remarks>
 	string Description { get; }
 
 	/// <summary>
@@ -105,11 +109,12 @@ public interface IUndoEntry
 	/// for both and <paramref name="newer"/> is disposed; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// The history calls it on the thread of the record. It keeps both entries and their places until the answer, so an undo
-	/// there is refused meanwhile, and an exception is reported and counts as <see langword="false"/>. Only a plain entry
-	/// merges: a group never merges into or from another entry, and nothing merges across an undo or a redo of the author, a
-	/// barrier or the saved point. Steps of other authors between the two do not matter when they changed other places than
-	/// both entries. The step then holds the places of both.
+	/// The history calls it on the thread of the record and in the execution context that the tracker was made in, so
+	/// it reads no <see cref="AsyncLocal{T}"/> of the recorder. The history keeps both entries and their places until
+	/// the answer, so an undo there is refused meanwhile, and an exception is reported and counts as
+	/// <see langword="false"/>. Only a plain entry merges: a group never merges into or from another entry, and nothing
+	/// merges across an undo or a redo of the author, a barrier or the saved point. Steps of other authors between the
+	/// two do not matter when they changed other places than both entries. The step then holds the places of both.
 	/// </remarks>
 	bool TryMerge(IUndoEntry newer) => false;
 }

@@ -16,6 +16,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\..\Commands\TestSupport\FakeThreadDispatcher.cs" Link="TestSupport\FakeThreadDispatcher.cs" />
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
 		<Compile Include="..\..\..\TestSupport\TestPolling.cs" Link="TestSupport\TestPolling.cs" />
 	</ItemGroup>
@@ -24,5 +25,6 @@
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
 		<Using Include="Nickelony.Toolkit.AsyncCoordination.Threading" />
+		<Using Include="Nickelony.Toolkit.Commands.Testing" />
 	</ItemGroup>
 </Project>

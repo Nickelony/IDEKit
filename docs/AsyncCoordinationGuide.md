@@ -1,9 +1,9 @@
 # Async coordination guide
 
-`Nickelony.Toolkit.AsyncCoordination` keeps asynchronous work consistent for any application, with no editor and
-no other package. This guide covers the rules of the latest-request gates, the single-flight gate, the stop gate, the containment of host
-callbacks, the observation of a task nobody awaits and the list of the errors nobody handled. The debouncer and the members of the UI-dispatcher contract
-document themselves.
+`Nickelony.Toolkit.AsyncCoordination` keeps asynchronous work consistent for any application, with no editor and no
+other package. This guide covers the rules of the latest-request gates, the single-flight gate, the stop gate, the
+containment and the context of host callbacks, the observation of a task nobody awaits and the list of the errors nobody
+handled. The debouncer and the members of the UI-dispatcher contract document themselves.
 
 The package adapts no UI toolkit. `Nickelony.Toolkit.AsyncCoordination.Wpf` and `Nickelony.Toolkit.AsyncCoordination.Avalonia`
 each hold one `UiDispatcher`, which wraps the `Dispatcher` of its toolkit as an `IUiDispatcher`: `FromCurrent()` for the
@@ -224,6 +224,28 @@ bool completed = CallbackContainment.TryRun(
   nothing again.
 - **A callback registered on the token can run inline on the calling thread**, so a caller that holds a lock a
   callback may need cancels after it releases the lock.
+
+### The context of a callback
+
+An event runs its handlers in the flow of the call that raised it. A handler then reads every `AsyncLocal` of that call,
+such as the name of a caller, and what the handler sets stays in the flow after it returned. A post to a WPF or an
+Avalonia dispatcher takes the same values to the UI thread. `CallbackContext` runs a callback in the execution context
+that its owner was made in:
+
+```csharp
+private readonly CallbackContext _context = CallbackContext.Capture();
+
+private void RaiseChanged() => _context.Run(() => Changed?.Invoke(this, EventArgs.Empty));
+```
+
+- **The owner captures the context once,** as a field of a component that lives as long as the host does. A context that
+  a handler brings along would be the one of whoever opened the view that subscribed, which can be a script.
+- **The callback runs at once, on the calling thread.** It keeps the synchronization context and the cultures of that
+  thread. Its exception reaches the caller, so an owner that must not fail puts the call into
+  `CallbackContainment.TryRun`.
+- **A `ReentryMark` goes along.** It is an `AsyncLocal` for one purpose: it says which operation a call stands in, so
+  the owner of the operation refuses a call that would wait for itself. The caller waits for the callback, so the mark
+  of the caller holds in it. The stop gate and the runs of the undo history keep their marks this way.
 
 ### Observing a task
 

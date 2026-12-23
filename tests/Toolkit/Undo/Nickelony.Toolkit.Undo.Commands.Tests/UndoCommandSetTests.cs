@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Nickelony.Toolkit.Commands;
@@ -439,6 +440,72 @@ public sealed class UndoCommandSetTests
 			history.Record(Entry("child", []));
 
 		Assert.AreSequenceEqual(["edit.untitled", "Rename symbol"], [.. history.UndoSteps.Select(step => step.Description)]);
+	}
+
+	// A menu reads the title as it is told that it changed, and it stands for the person whoever changed the history.
+	[TestMethod]
+	[DataRow(null, null)]
+	[DataRow(false, null)]
+	[DataRow(true, null)]
+	[DataRow(false, false)]
+	[DataRow(true, true)]
+	public async Task AStepOfAnotherAuthor_LeavesTheMenuOfThePersonWithTheStepOfThePerson(bool? setCarriesTheContext, bool? runnerCarriesTheContext)
+	{
+		using FakeThreadDispatcher? ofTheSet = CreateDispatcher(setCarriesTheContext);
+		using FakeThreadDispatcher? ofTheRunner = CreateDispatcher(runnerCarriesTheContext);
+
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		AsyncLocal<string?> caller = new() { Value = "person" };
+
+		using var undoCommands = new UndoCommandSet(tracker, new UndoCommandOptions { Dispatcher = ofTheSet, ResolveAuthor = () => caller.Value });
+
+		CommandRunner runner = new(
+			new CommandCatalog([Command("walls.paint", "Paint"), .. undoCommands.Commands]),
+			new CommandRunnerOptions { Dispatcher = ofTheRunner, BeginUndoGroup = undoCommands.BeginGroup }
+		);
+
+		ConcurrentQueue<string?> titles = [];
+
+		undoCommands.Attach(runner);
+		runner.CommandStateChanged += (_, _) => titles.Enqueue(undoCommands.Commands[0].GetContextTitle());
+		tracker.ActiveHistory = history;
+
+		using (undoCommands.BeginGroup(Command("walls.paint", "Paint")))
+			history.Record(Entry("paint", [], "walls"));
+
+		await SettleAsync();
+		titles.Clear();
+
+		async Task RunAssistantAsync()
+		{
+			caller.Value = "assistant";
+
+			using (undoCommands.BeginGroup(Command("audio.mute", "Mute")))
+			{
+				history.Record(Entry("volume", [], "audio"));
+				runner.RaiseCommandStateChanged();
+				await Task.Yield();
+			}
+
+			Assert.AreEqual("Undo Mute", undoCommands.Commands[0].GetContextTitle());
+			runner.RaiseCommandStateChanged();
+		}
+
+		await RunAssistantAsync();
+		await SettleAsync();
+
+		Assert.IsNotEmpty(titles);
+		Assert.AreSequenceEqual(["Undo Paint"], [.. titles.Distinct()]);
+
+		async Task SettleAsync()
+		{
+			foreach (FakeThreadDispatcher? dispatcher in (FakeThreadDispatcher?[])[ofTheSet, ofTheRunner])
+				await (dispatcher?.InvokeAsync(() => { }, TestContext.CancellationToken) ?? Task.CompletedTask);
+		}
+
+		static FakeThreadDispatcher? CreateDispatcher(bool? carriesTheContext) =>
+			carriesTheContext is { } carries ? new FakeThreadDispatcher { RunsInCallerContext = carries } : null;
 	}
 
 	[TestMethod]

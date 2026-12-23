@@ -16,7 +16,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\..\Commands\TestSupport\FakeThreadDispatcher.cs" Link="TestSupport\FakeThreadDispatcher.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Toolkit.AsyncCoordination.Threading" />
+		<Using Include="Nickelony.Toolkit.Commands.Testing" />
 	</ItemGroup>
 </Project>

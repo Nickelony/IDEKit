@@ -42,6 +42,34 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
+	[DataRow(null)]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void RaiseCommandStateChanged_InTheFlowOfAnotherCaller_LetsTheSubscriberReadTheOneOfTheRunner(bool? carriesTheContext)
+	{
+		using FakeThreadDispatcher? dispatcher = carriesTheContext is { } carries ? new FakeThreadDispatcher { RunsInCallerContext = carries } : null;
+		using ManualResetEventSlim raised = new();
+
+		AsyncLocal<string?> caller = new() { Value = "person" };
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
+		string? seen = null;
+
+		runner.CommandStateChanged += (_, _) =>
+		{
+			seen = caller.Value;
+			caller.Value = "surface";
+			raised.Set();
+		};
+
+		caller.Value = "assistant";
+		runner.RaiseCommandStateChanged();
+
+		Assert.IsTrue(raised.Wait(TimeSpan.FromSeconds(5.0)));
+		Assert.AreEqual("person", seen);
+		Assert.AreEqual("assistant", caller.Value);
+	}
+
+	[TestMethod]
 	public void RaiseCommandStateChanged_ASubscriberThatThrows_ReachesTheFaultReporterAndSkipsNoOtherSubscriber()
 	{
 		List<Exception> faults = [];

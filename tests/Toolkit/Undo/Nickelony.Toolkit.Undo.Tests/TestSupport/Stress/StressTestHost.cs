@@ -269,7 +269,7 @@ internal sealed class StressTestHost : IDisposable
 
 		string name = CreateName("batch");
 		List<(int History, int[] Cells)> held = [];
-		UndoGroup? outer = null;
+		List<UndoGroup> groups = [];
 
 		foreach (int history in ChooseHistories(random))
 		{
@@ -282,11 +282,11 @@ internal sealed class StressTestHost : IDisposable
 				continue;
 			}
 
-			outer ??= group;
+			groups.Add(group);
 			held.Add((history, cells));
 		}
 
-		if (outer is null)
+		if (groups is not [UndoGroup outer, ..])
 			return;
 
 		bool isNamed = random.Next(2) == 0;
@@ -312,7 +312,8 @@ internal sealed class StressTestHost : IDisposable
 		else if (random.Next(7) == 0)
 			await Task.Run(outer.Dispose);
 
-		outer.Dispose();
+		foreach (UndoGroup group in random.Next(2) == 0 ? groups : Enumerable.Reverse(groups))
+			group.Dispose();
 	}
 
 	private async Task RecordCellsAsync(Random random, string? author, string name, int history, int[] cells, UndoGroup? group)

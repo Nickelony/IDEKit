@@ -28,11 +28,11 @@ internal sealed class UndoLedger(UndoActivity activity)
 	}
 
 	/// <summary>Makes a change of a step stand for a later one as well.</summary>
-	internal void Extend(UndoNode node, UndoChange change, UndoPlaces places, long last, long bytes, UndoChangeSet changes)
+	internal void Extend(UndoNode node, UndoChange change, UndoPlaces places, long last, UndoEntryFacts facts, UndoChangeSet changes)
 	{
 		long bytesBefore = node.Bytes;
 
-		node.Extend(change, places, last, bytes);
+		node.Extend(change, places, last, facts);
 		EndRedo(node, changes);
 
 		foreach (UndoStepList list in node.Lists)

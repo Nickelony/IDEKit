@@ -89,6 +89,33 @@ public sealed class CallbackContextTests
 		}
 	}
 
+	// The caller waits for the callback, so the owner of the operation has to know a call that would wait for the caller.
+	[TestMethod]
+	public void Run_TakesTheReentryMarksOfTheCallerAlong_AndLeavesTheOnesOfTheCallback()
+	{
+		ReentryMark<string> file = new();
+		ReentryMark<string> undo = new();
+
+		file.Value = "of the capture";
+
+		CallbackContext context = CallbackContext.Capture();
+
+		file.Value = null;
+		undo.Value = "undo";
+
+		context.Run(() =>
+		{
+			Assert.IsNull(file.Value);
+			Assert.AreEqual("undo", undo.Value);
+
+			file.Value = "of the callback";
+			undo.Value = null;
+		});
+
+		Assert.IsNull(file.Value);
+		Assert.AreEqual("undo", undo.Value);
+	}
+
 	[TestMethod]
 	public void Run_LetsAnExceptionReachTheCaller()
 	{

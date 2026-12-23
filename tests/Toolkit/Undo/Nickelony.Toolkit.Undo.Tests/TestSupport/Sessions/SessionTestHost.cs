@@ -13,6 +13,7 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// <item><description>A history without unsaved changes shows what the last save wrote.</description></item>
 /// <item><description>An entry is disposed once, when no list and no open group holds it any more.</description></item>
 /// <item><description>The events of the steps tell the same story as the lists.</description></item>
+/// <item><description>What asks for places gets none that something else holds that began earlier and has not ended.</description></item>
 /// <item><description>An undo that names no author is not refused for a step of one history while nothing is in progress.</description></item>
 /// <item><description>Every step can be undone at the end, and every undone step can be redone.</description></item>
 /// </list>
@@ -29,6 +30,7 @@ internal sealed class SessionTestHost
 
 	private readonly List<ScriptedUndoEntry> _entries = [];
 	private readonly Dictionary<string, (UndoGroup Group, ExecutionContext Flow)> _groups = [];
+	private readonly Dictionary<string, HeldPlaces> _held = [];
 	private readonly Dictionary<string, (UndoCaptureHandle<long[]> Handle, ScriptedCall Call, List<FakeWrite> Log, Dictionary<FakeCell, long> Before)> _captures = [];
 
 	private readonly Dictionary<FakeCell, long>[] _saved;
@@ -212,7 +214,10 @@ internal sealed class SessionTestHost
 	private Task<UndoResult?> MakeAsync(ScriptedCall call)
 	{
 		Task<UndoResult?>? made = null;
-		ExecutionContext flow = call.IsAlternative && call.Slot is not null && _groups.TryGetValue(call.Slot, out var group) ? group.Flow : _flow;
+
+		// A group opens inside the group that it names, and an undo comes from inside its own one.
+		string? inside = call.Kind == ScriptedCallKind.BeginGroup ? call.Group : call.IsAlternative ? call.Slot : null;
+		ExecutionContext flow = inside is not null && _groups.TryGetValue(inside, out var group) ? group.Flow : _flow;
 
 		ExecutionContext.Run(flow, _ => made = MakeInFlowAsync(call), state: null);
 		return made ?? throw new InvalidOperationException("The call did not start.");
@@ -293,11 +298,16 @@ internal sealed class SessionTestHost
 				return null;
 
 			case ScriptedCallKind.CloseGroup when call.Slot is { } slot && _groups.Remove(slot, out var closed):
+			case ScriptedCallKind.RevertGroup when call.Slot is { } nested && _groups.TryGetValue(nested, out closed) && closed.Group.IsNested && _groups.Remove(nested):
+				LetGo(closed.Group.Content.Description);
 				closed.Group.Dispose();
+
 				return null;
 
 			case ScriptedCallKind.RevertGroup when call.Slot is { } slot && _groups.Remove(slot, out var reverted):
+				LetGo(slot);
 				_reverted.Add([.. reverted.Group.Content.Changes]);
+
 				return await reverted.Group.RevertAsync().ConfigureAwait(false);
 
 			case ScriptedCallKind.BeginCapture when call.Slot is { } slot && !_captures.ContainsKey(slot):
@@ -305,13 +315,16 @@ internal sealed class SessionTestHost
 				return null;
 
 			case ScriptedCallKind.CommitCapture when call.Slot is { } slot && _captures.Remove(slot, out var capture):
+				LetGo(slot);
 				capture.Log.Add(Document.Write(FakeCellDocument.CellsOf(capture.Call.History, capture.Call.Places)));
 				_ = capture.Handle.Commit();
 
 				return null;
 
 			case ScriptedCallKind.DropCapture when call.Slot is { } slot && _captures.Remove(slot, out var dropped):
+				LetGo(slot);
 				GiveUp(call, dropped.Handle, dropped.Log, dropped.Before);
+
 				return null;
 
 			default:
@@ -346,7 +359,7 @@ internal sealed class SessionTestHost
 	{
 		UndoGroup? group = FindGroup(call.Slot);
 
-		ScriptedUndoEntry? newest = group?.Content.Changes.LastOrDefault()?.Entry as ScriptedUndoEntry
+		ScriptedUndoEntry? newest = group?.FindCollector()?.Content.Changes.LastOrDefault()?.Entry as ScriptedUndoEntry
 			?? (history.ForAuthor(call.Author).NextUndo?.Node?.Changes[^1].Entry as ScriptedUndoEntry);
 
 		if (newest is null)
@@ -440,9 +453,26 @@ internal sealed class SessionTestHost
 		else
 			group = _tracker.BeginGroup(slot, call.Author);
 
-		if (group is not null)
-			_groups[slot] = (group, ExecutionContext.Capture() ?? _flow);
+		if (group is null)
+			return;
+
+		Hold(slot, call, group.Author, asks: call.IsAlternative);
+		_groups[slot] = (group, ExecutionContext.Capture() ?? _flow);
 	}
+
+	/// <summary>Notes the places that a group or a capture took, and checks that nothing else holds one of them.</summary>
+	private void Hold(string slot, ScriptedCall call, string? author, bool asks)
+	{
+		HeldPlaces? outer = call.Group is { } group && call.Kind == ScriptedCallKind.BeginGroup ? _held.GetValueOrDefault(group) : null;
+		HeldPlaces held = new(call.History, asks || call.Kind == ScriptedCallKind.BeginCapture ? call.Places : null, author, outer);
+
+		if (asks && _held.Any(other => other.Value.Overlaps(held) && !held.IsInside(other.Value)))
+			Report("a place was given away while something else held it");
+
+		_held[slot] = held;
+	}
+
+	private void LetGo(string slot) => _held.Remove(slot);
 
 	private void BeginCapture(ScriptedCall call, UndoHistory history, string slot)
 	{
@@ -492,6 +522,7 @@ internal sealed class SessionTestHost
 		if (handle is null)
 			return;
 
+		Hold(slot, call, call.Author, asks: call.IsAlternative);
 		_captures[slot] = (handle, call, log, before);
 
 		// A drag changes the document all the time and not only when it ends.
@@ -680,5 +711,20 @@ internal sealed class SessionTestHost
 	{
 		FakeCell[] cells = FakeCellDocument.CellsOf(call.History, call.Places);
 		return call.Kind == ScriptedCallKind.RecordSpanning ? [.. cells, .. FakeCellDocument.CellsOf(1 - call.History, call.Places)] : cells;
+	}
+
+	/// <summary>The places that a group or a capture asked for.</summary>
+	/// <param name="History">The index of the history.</param>
+	/// <param name="Places">The places, or <see langword="null"/> for a group that named none.</param>
+	/// <param name="Author">Who makes the change.</param>
+	/// <param name="Outer">What the group opened inside of.</param>
+	private sealed record HeldPlaces(int History, UndoPlaces? Places, string? Author, HeldPlaces? Outer)
+	{
+		public bool Overlaps(HeldPlaces other) =>
+			History == other.History && Places is { } places && other.Places is { } others && places.Overlaps(others);
+
+		/// <summary>Whether the change belongs to a group of the same author.</summary>
+		public bool IsInside(HeldPlaces group) =>
+			Outer is { } outer && outer.Author == Author && (ReferenceEquals(outer, group) || outer.IsInside(group));
 	}
 }

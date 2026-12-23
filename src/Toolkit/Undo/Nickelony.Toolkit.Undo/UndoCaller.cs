@@ -1,0 +1,18 @@
+namespace Nickelony.Toolkit.Undo;
+
+/// <summary>What the flow of a call has open itself, which holds no place against the call.</summary>
+/// <param name="Open">
+/// The groups that the flow works in, as far as one author opened them. The group of another author around them holds its
+/// places against the call as that of any other flow does.
+/// </param>
+/// <param name="Run">The run whose entry made the call, or <see langword="null"/> outside a run.</param>
+internal sealed record UndoCaller(IReadOnlyCollection<UndoOpenChange> Open, UndoRun? Run)
+{
+	/// <summary>A caller that has nothing open.</summary>
+	internal static UndoCaller Outsider { get; } = new([], Run: null);
+
+	internal bool Owns(UndoOpenChange open) => Open.Contains(open);
+
+	/// <summary>Whether an entry of a run made the call, so the run waits for it.</summary>
+	internal bool IsInside(UndoPlayback playback) => Run?.IsInside(playback.Run) == true;
+}

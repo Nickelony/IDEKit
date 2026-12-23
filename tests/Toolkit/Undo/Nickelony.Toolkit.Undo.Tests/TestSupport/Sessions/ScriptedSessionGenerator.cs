@@ -89,7 +89,7 @@ internal static class ScriptedSessionGenerator
 				.. Enumerable
 					.Range(0, random.Next(4, 26))
 					.Select(_ => CreateCall(random, kinds))
-					.Select(call => call with { Author = null, Places = UndoPlaces.Everything, Slot = "G", IsAlternative = false }),
+					.Select(call => call with { Author = null, Places = UndoPlaces.Everything, Slot = "G", Group = null, IsAlternative = false }),
 			]
 		)
 		{
@@ -168,7 +168,7 @@ internal static class ScriptedSessionGenerator
 			History = random.Next(5) == 0 ? 1 : 0,
 			Places = Pick(random, s_places),
 			Slot = isCapture ? Pick(random, "C", "D") : isGroup || (isRecord && random.Next(3) == 0) || (IsRun(kind) && random.Next(8) == 0) ? Pick(random, "G", "H", "K") : null,
-			Group = isCapture && random.Next(3) == 0 ? Pick(random, "G", "H") : null,
+			Group = (isCapture || kind == ScriptedCallKind.BeginGroup) && random.Next(3) == 0 ? Pick(random, "G", "H") : null,
 			MergeKey = isRecord && random.Next(3) == 0 ? "k" : null,
 			Fault = isRecord && random.Next(5) == 0 ? (ScriptedFault)random.Next(1, 5) : ScriptedFault.None,
 			IsAlternative = random.Next(2) == 0,
