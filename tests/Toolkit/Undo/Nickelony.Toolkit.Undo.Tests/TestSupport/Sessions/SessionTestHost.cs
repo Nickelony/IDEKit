@@ -37,6 +37,8 @@ internal sealed class SessionTestHost
 	private readonly Dictionary<string, HeldPlaces> _held = [];
 	private readonly Dictionary<string, OpenCaptureState> _captures = [];
 
+	private readonly Dictionary<string, WaitingGroup> _waiting = [];
+
 	// What the file holds of each history, or null while nobody can say.
 	private readonly Dictionary<FakeCell, long>?[] _saved;
 	private readonly (UndoSaveHandle Save, Dictionary<FakeCell, long> Content, bool IsRead)?[] _saves = new (UndoSaveHandle, Dictionary<FakeCell, long>, bool)?[HistoryCount];
@@ -53,8 +55,8 @@ internal sealed class SessionTestHost
 	// The done steps that a limit took during the call.
 	private readonly HashSet<UndoStep> _taken = [];
 
-	// The step that an undo of each history would have taken at the begin of the call, and the done steps of that moment.
-	private readonly (UndoStep? Next, HashSet<(UndoNode Step, long Last)> Done)[] _nextSteps = [(null, []), (null, [])];
+	// The step that an undo of each history would have taken at the begin of the call.
+	private readonly (UndoStep? Next, UndoNode? Node)[] _nextSteps = new (UndoStep?, UndoNode?)[HistoryCount];
 	private readonly List<Task> _pending = [];
 	private readonly List<UndoChange[]> _reverted = [];
 
@@ -73,6 +75,7 @@ internal sealed class SessionTestHost
 
 	private bool _hasQueuedRuns;
 	private bool _hasCut;
+	private int _entryCount;
 	private string? _broken;
 
 	public SessionTestHost(UndoHistoryOptions options, UndoHistoryOptions? otherOptions = null)
@@ -92,11 +95,29 @@ internal sealed class SessionTestHost
 
 	public IReadOnlyList<UndoHistory> Histories => _histories;
 
-	/// <summary>Plays the calls, and returns the first property that broke, or <see langword="null"/> when all held.</summary>
-	public async Task<string?> PlayAsync(IReadOnlyList<ScriptedCall> calls, Action<ScriptedCall, UndoResult?>? afterEach = null)
+	/// <summary>What the last call was told to wait for when it asked for places, or <see langword="null"/>.</summary>
+	public UndoStep? Holder { get; private set; }
+
+	/// <summary>How the last call ended a capture, or <see langword="null"/> when it ended none.</summary>
+	public FakeCaptureEnd? CaptureEnd { get; private set; }
+
+	/// <summary>The names of the groups, the captures and the reading saves that are open.</summary>
+	public IEnumerable<string> InProgress => _held.Keys;
+
+	/// <summary>The names of the groups that opened, while nobody expected it, after a wait.</summary>
+	public IEnumerable<string> OpenedUnexpectedly => _waiting.Where(wait => wait.Value.Opened.IsCompletedSuccessfully).Select(wait => wait.Key);
+
+	/// <summary>
+	/// Plays the calls, and returns the first property that broke, or <see langword="null"/> when all held.
+	/// </summary>
+	/// <param name="calls">The calls.</param>
+	/// <param name="afterEach">Looks at the histories after each call and at the answer that it had.</param>
+	public async Task<string?> PlayAsync(IReadOnlyList<ScriptedCall> calls, Func<ScriptedCall, UndoResult?, Task>? afterEach = null)
 	{
 		foreach (ScriptedCall call in calls)
 		{
+			(Holder, CaptureEnd) = (null, null);
+
 			ExpectDuring(call.During);
 			UndoResult? result = await MakeAsync(call).ConfigureAwait(false);
 			ExpectDuring(null);
@@ -105,7 +126,9 @@ internal sealed class SessionTestHost
 				await pending.WaitAsync(TimeSpan.FromSeconds(10.0)).ConfigureAwait(false);
 
 			Check();
-			afterEach?.Invoke(call, result);
+
+			if (afterEach is not null)
+				await afterEach(call, result).ConfigureAwait(false);
 
 			if (_broken is not null)
 				return _broken;
@@ -113,6 +136,25 @@ internal sealed class SessionTestHost
 
 		await EndAsync().ConfigureAwait(false);
 		return _broken;
+	}
+
+	/// <summary>Goes on in the flow of a waiting group, whose places the last call set free.</summary>
+	public async Task OpenAsync(string slot)
+	{
+		if (!_waiting.Remove(slot, out WaitingGroup? wait))
+			return;
+
+		try
+		{
+			UndoGroup group = await wait.Opened.WaitAsync(TimeSpan.FromSeconds(10.0)).ConfigureAwait(false);
+			_groups[slot] = (group, wait.Flow);
+
+			Hold(slot, wait.Call, group.Author, asks: true);
+		}
+		catch (TimeoutException)
+		{
+			Report("a group whose places are free goes on waiting");
+		}
 	}
 
 	public void Report(string broken)
@@ -263,7 +305,11 @@ internal sealed class SessionTestHost
 		Task<UndoResult?>? made = null;
 
 		// A group opens inside the group that it names, and an undo comes from inside its own one.
-		string? inside = call.Kind == ScriptedCallKind.BeginGroup ? call.Group : call.IsAlternative ? call.Slot : null;
+		string? inside =
+			call.Kind is ScriptedCallKind.BeginGroup or ScriptedCallKind.WaitForGroup ? call.Group
+			: call.IsAlternative ? call.Slot
+			: null;
+
 		ExecutionContext flow = inside is not null && _groups.TryGetValue(inside, out var group) ? group.Flow : _flow;
 
 		ExecutionContext.Run(flow, _ => made = MakeInFlowAsync(call), state: null);
@@ -332,10 +378,8 @@ internal sealed class SessionTestHost
 				Save(history, call.History);
 				return null;
 
-			case ScriptedCallKind.BeginSave when _saves[call.History] is null && history.TryBeginSave("save", out UndoSaveHandle? save, out _):
-				Hold($"save {call.History}", call with { Places = UndoPlaces.Everything, Group = null }, author: null, asks: true);
-				_saves[call.History] = (save, ReadHistory(call.History), IsRead: false);
-
+			case ScriptedCallKind.BeginSave when _saves[call.History] is null:
+				BeginSave(call, history);
 				return null;
 
 			case ScriptedCallKind.CopySave when _saves[call.History] is { IsRead: false } copying:
@@ -366,8 +410,19 @@ internal sealed class SessionTestHost
 				ChangeOutside(history);
 				return null;
 
-			case ScriptedCallKind.BeginGroup when call.Slot is { } slot && !_groups.ContainsKey(slot):
+			case ScriptedCallKind.BeginGroup when call.Slot is { } slot && !_groups.ContainsKey(slot) && !_waiting.ContainsKey(slot):
 				BeginGroup(call, history, slot);
+				return null;
+
+			case ScriptedCallKind.WaitForGroup when call.Slot is { } slot && !_groups.ContainsKey(slot) && !_waiting.ContainsKey(slot):
+				CancellationTokenSource stop = new();
+				Task<UndoGroup> opened = history.BeginGroupAsync(slot, call.Places, call.Author, stop.Token);
+				_waiting[slot] = new WaitingGroup(opened, stop, call, ExecutionContext.Capture() ?? _flow);
+
+				return null;
+
+			case ScriptedCallKind.StopWaiting when call.Slot is { } slot:
+				StopWaiting(slot);
 				return null;
 
 			case ScriptedCallKind.CloseGroup when call.Slot is { } slot && _groups.Remove(slot, out var closed):
@@ -390,7 +445,7 @@ internal sealed class SessionTestHost
 			case ScriptedCallKind.CommitCapture when call.Slot is { } slot && _captures.Remove(slot, out var capture):
 				LetGo(slot);
 				capture.Log.Add(Document.Write(FakeCellDocument.CellsOf(capture.Call.History, capture.Call.Places)));
-				_ = capture.Handle.Commit();
+				CaptureEnd = new FakeCaptureEnd(IsSaidUnchanged: false, IsEqual: false) { Outcome = capture.Handle.Commit() };
 
 				return null;
 
@@ -415,7 +470,7 @@ internal sealed class SessionTestHost
 		UndoGroup? group = FindGroup(call.Slot);
 		FakeCell[] cells = CellsOf(call);
 		Dictionary<FakeCell, long> before = Document.Read(cells);
-		ScriptedUndoEntry entry = new(this, call, Document.Write(cells), before) { StepAuthor = FindAuthor(call) };
+		ScriptedUndoEntry entry = new(this, call, Document.Write(cells), before) { Description = NameNextEntry(), StepAuthor = FindAuthor(call) };
 
 		lock (_sync)
 			_entries.Add(entry);
@@ -430,6 +485,8 @@ internal sealed class SessionTestHost
 		else
 			_histories[call.History].Record(entry, group);
 	}
+
+	private string NameNextEntry() => $"#{Interlocked.Increment(ref _entryCount)}";
 
 	private void Amend(ScriptedCall call, UndoHistory history)
 	{
@@ -454,6 +511,7 @@ internal sealed class SessionTestHost
 
 		ScriptedUndoEntry own = new(this, call with { Kind = ScriptedCallKind.Record, Places = newest.Places, MergeKey = null }, write, before)
 		{
+			Description = NameNextEntry(),
 			StepAuthor = FindAuthor(call),
 		};
 
@@ -548,6 +606,24 @@ internal sealed class SessionTestHost
 		history.MarkSaved();
 	}
 
+	private void BeginSave(ScriptedCall call, UndoHistory history)
+	{
+		bool isBegun = history.TryBeginSave("save", out UndoSaveHandle? save, out UndoStep? holder);
+		Holder = holder;
+
+		if (isBegun != save is not null || isBegun != holder is null)
+			Report("TryBeginSave gave neither a save nor a holder, or both");
+
+		if (save is null)
+			return;
+
+		// The flow stands still in the groups that it is in, whoever opened them, so a save goes past all of them.
+		ScriptedCall held = call with { Places = UndoPlaces.Everything, Group = call.IsAlternative ? call.Slot : null };
+		Hold($"save {call.History}", held, author: null, asks: true);
+
+		_saves[call.History] = (save, ReadHistory(call.History), IsRead: false);
+	}
+
 	/// <summary>
 	/// Notes what a save read: the document as it is when the reading ends, or as it was when the save began.
 	/// </summary>
@@ -607,6 +683,7 @@ internal sealed class SessionTestHost
 		if (call.IsAlternative)
 		{
 			bool isOpen = history.TryBeginGroup(slot, call.Places, out group, out UndoStep? holder, call.Author);
+			Holder = holder;
 
 			if (isOpen != group is not null || isOpen != holder is null)
 				Report("TryBeginGroup gave neither a group nor a holder, or both");
@@ -622,6 +699,15 @@ internal sealed class SessionTestHost
 
 		Hold(slot, call, author, asks: call.IsAlternative);
 		_groups[slot] = (group, ExecutionContext.Capture() ?? _flow);
+	}
+
+	private void StopWaiting(string slot)
+	{
+		if (!_waiting.Remove(slot, out WaitingGroup? wait))
+			return;
+
+		wait.Stop.Cancel();
+		wait.Stop.Dispose();
 	}
 
 	private void Close(UndoGroup group)
@@ -645,7 +731,8 @@ internal sealed class SessionTestHost
 		heldBefore ??= _held;
 
 		HeldPlaces? outer = call.Group is { } group ? heldBefore.GetValueOrDefault(group) : null;
-		HeldPlaces held = new(call.History, asks || call.Kind == ScriptedCallKind.BeginCapture ? call.Places : null, author, outer);
+		UndoPlaces? places = asks || call.Kind == ScriptedCallKind.BeginCapture ? call.Places : null;
+		HeldPlaces held = new(call.History, places, author, outer) { IsSave = call.Kind == ScriptedCallKind.BeginSave };
 
 		if (asks && heldBefore.Values.Any(other => other.Overlaps(held) && !held.IsInside(other)))
 			Report("a place was given away while something else held it");
@@ -704,6 +791,7 @@ internal sealed class SessionTestHost
 		if (call.IsAlternative)
 		{
 			bool isOpen = history.TryBeginCapture(request, out handle, out UndoStep? holder);
+			Holder = holder;
 
 			if (isOpen != handle is not null || isOpen != holder is null)
 				Report("TryBeginCapture gave neither a capture nor a holder, or both");
@@ -758,6 +846,8 @@ internal sealed class SessionTestHost
 		if (capture.Log.Count == 0 && !call.IsAlternative)
 		{
 			capture.Handle.EndUnchanged();
+			CaptureEnd = new FakeCaptureEnd(IsSaidUnchanged: true, IsEqual: true);
+
 			return;
 		}
 
@@ -773,6 +863,7 @@ internal sealed class SessionTestHost
 				capture.Log.Add(Document.Accept(cells));
 		}
 
+		CaptureEnd = new FakeCaptureEnd(IsSaidUnchanged: false, IsEqual: capture.Before.All(cell => Document[cell.Key] == cell.Value));
 		capture.Handle.Dispose();
 
 		// A capture that is open around this one covers what this one leaves without a step.
@@ -871,15 +962,18 @@ internal sealed class SessionTestHost
 	private void CheckNextStep(int index)
 	{
 		UndoHistory history = _histories[index];
-		(UndoStep? next, HashSet<(UndoNode Step, long Last)> done) = _nextSteps[index];
+		(UndoStep? next, UndoNode? node) = _nextSteps[index];
 
-		// Only a step that the call made or changed can take the place of the next one.
-		bool isReplaced = history.NextUndo?.Node is { } now && !done.Contains((now, now.Last));
+		if (node is not null && next is not null && _taken.Contains(next) && _drops.SetEquals([(history, UndoDropKind.LimitReached)]))
+		{
+			// The call can have made a step that an undo takes before that one, or taken back what lay over such a step.
+			UndoNode[] steps = [.. history.List.Done.Append(node).OrderByDescending(step => step.Last)];
 
-		if (next is not null && !isReplaced && _taken.Contains(next) && _drops.SetEquals([(history, UndoDropKind.LimitReached)]))
-			Report("a limit took the step that an undo would have taken next");
+			if (steps.First(step => !steps.Any(other => other != step && other.LiesOver(step))) == node)
+				Report("a limit took the step that an undo takes next");
+		}
 
-		_nextSteps[index] = (history.NextUndo, [.. history.List.Done.Select(node => (node, node.Last))]);
+		_nextSteps[index] = (history.NextUndo, history.NextUndo?.Node);
 	}
 
 	/// <summary>
@@ -951,6 +1045,9 @@ internal sealed class SessionTestHost
 	/// <summary>Closes what is open, undoes everything, does it again, and forgets it.</summary>
 	private async Task EndAsync()
 	{
+		foreach (string slot in _waiting.Keys.ToArray())
+			StopWaiting(slot);
+
 		foreach ((UndoGroup group, _) in _groups.Values)
 			Close(group);
 
@@ -1081,6 +1178,13 @@ internal sealed class SessionTestHost
 		public bool Covers(FakeWrite write) => write.Cells.All(Cells.Contains);
 	}
 
+	/// <summary>A group that waits for its places.</summary>
+	/// <param name="Opened">Ends when the group opens.</param>
+	/// <param name="Stop">Ends the wait.</param>
+	/// <param name="Call">The call that asked for the group.</param>
+	/// <param name="Flow">The flow that the group belongs to.</param>
+	private sealed record WaitingGroup(Task<UndoGroup> Opened, CancellationTokenSource Stop, ScriptedCall Call, ExecutionContext Flow);
+
 	/// <summary>The places that a group or a capture asked for.</summary>
 	/// <param name="History">The index of the history.</param>
 	/// <param name="Places">The places, or <see langword="null"/> for a group that named none.</param>
@@ -1088,11 +1192,29 @@ internal sealed class SessionTestHost
 	/// <param name="Outer">The group that the change is inside of.</param>
 	private sealed record HeldPlaces(int History, UndoPlaces? Places, string? Author, HeldPlaces? Outer)
 	{
+		public bool IsSave { get; init; }
+
 		public bool Overlaps(HeldPlaces other) =>
 			History == other.History && Places is { } places && other.Places is { } others && places.Overlaps(others);
 
-		/// <summary>Whether the change belongs to a group of the same author.</summary>
-		public bool IsInside(HeldPlaces group) =>
-			Outer is { } outer && outer.Author == Author && (ReferenceEquals(outer, group) || outer.IsInside(group));
+		/// <summary>Whether a save, or a change of the same author, came from inside a group.</summary>
+		public bool IsInside(HeldPlaces group)
+		{
+			HeldPlaces? around = Outer;
+
+			while (around is not null && !ReferenceEquals(around, group))
+				around = around.Outer;
+
+			return around is not null && (IsSave || group.Author == Author);
+		}
 	}
+}
+
+/// <summary>How a host ended a capture, as far as only the host can know it.</summary>
+/// <param name="IsSaidUnchanged">Whether the host said that it changed nothing.</param>
+/// <param name="IsEqual">Whether the state at the end is the one that the capture read at its begin.</param>
+internal sealed record FakeCaptureEnd(bool IsSaidUnchanged, bool IsEqual)
+{
+	/// <summary>What the capture answered, or <see langword="null"/> when its end gives no answer.</summary>
+	public UndoCaptureOutcome? Outcome { get; init; }
 }

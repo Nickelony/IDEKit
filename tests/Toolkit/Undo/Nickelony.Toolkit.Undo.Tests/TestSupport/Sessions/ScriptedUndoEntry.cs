@@ -9,7 +9,8 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 	private readonly Dictionary<FakeCell, long> _after = world.Document.Read(write.Cells);
 	private readonly List<FakeWrite> _writes = [write];
 
-	public string Description { get; } = $"#{write.Number}";
+	/// <summary>The name of the entry, which counts the entries of the session.</summary>
+	public required string Description { get; init; }
 
 	public string? Author => call.Author;
 

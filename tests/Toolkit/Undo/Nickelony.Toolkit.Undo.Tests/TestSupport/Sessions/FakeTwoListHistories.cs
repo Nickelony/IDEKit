@@ -7,25 +7,39 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// <remarks>
 /// It knows no places and no authors, so it says what a session of one author that names no places has to look like.
 /// </remarks>
-internal sealed class FakeTwoListHistories(int maxDepth)
+internal sealed class FakeTwoListHistories(int maxDepth) : IFakeHistories
 {
 	private readonly PlainLists[] _histories = [new(), new()];
 	private readonly List<PlainStep> _collected = [];
 
 	private string? _openGroup;
 
-	// The number that the next change of the document receives, by which the entries of a session are named.
-	private int _number = 1;
+	private int _entryCount;
+
+	public Task<string?> CompareAsync(SessionTestHost world, ScriptedCall call, UndoResult? result)
+	{
+		UndoOutcome? expected = Make(call);
+
+		string? difference = expected != result?.Outcome
+			? $"{call.Kind} answers {result?.Outcome} and not {expected}"
+			: world.Histories
+				.Select((history, index) => (Shown: Show(history), Expected: Show(index)))
+				.Where(pair => pair.Shown != pair.Expected)
+				.Select(pair => $"{call.Kind} leaves other lists: {pair.Shown} and not {pair.Expected}")
+				.FirstOrDefault();
+
+		return Task.FromResult(difference);
+	}
 
 	/// <summary>Makes a call, and returns the outcome that an undo or a redo has.</summary>
-	public UndoOutcome? Make(ScriptedCall call)
+	private UndoOutcome? Make(ScriptedCall call)
 	{
 		PlainLists own = _histories[call.History];
 
 		switch (call.Kind)
 		{
 			case ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning:
-				PlainStep step = new($"#{_number++}", call.Kind == ScriptedCallKind.Record ? [own] : _histories) { Call = call };
+				PlainStep step = new($"#{++_entryCount}", call.Kind == ScriptedCallKind.Record ? [own] : _histories) { Call = call };
 
 				if (_openGroup is null)
 					Record(step);
@@ -36,9 +50,7 @@ internal sealed class FakeTwoListHistories(int maxDepth)
 				return null;
 
 			case ScriptedCallKind.Barrier:
-				_number++;
 				End([own]);
-
 				return null;
 
 			case ScriptedCallKind.Undo or ScriptedCallKind.UndoOwn:
@@ -56,7 +68,6 @@ internal sealed class FakeTwoListHistories(int maxDepth)
 				return null;
 
 			case ScriptedCallKind.Clear:
-				_number++;
 				Forget([own]);
 
 				if (call.StepIndex % 2 == 0)
@@ -84,14 +95,14 @@ internal sealed class FakeTwoListHistories(int maxDepth)
 	}
 
 	/// <summary>Prints the lists of a history, for the comparison with the real one.</summary>
-	public string Show(int history) => Show(
+	private string Show(int history) => Show(
 		_histories[history].Done.AsEnumerable().Reverse().Select(step => step.Name),
 		_histories[history].Undone.AsEnumerable().Reverse().Select(step => step.Name),
 		_histories[history].IsDirty
 	);
 
 	/// <summary>Prints the lists of a real history in the form of <see cref="Show(int)"/>.</summary>
-	public static string Show(UndoHistory history) =>
+	private static string Show(UndoHistory history) =>
 		Show(history.UndoSteps.Select(step => step.Description), history.RedoSteps.Select(step => step.Description), history.IsDirty);
 
 	private static string Show(IEnumerable<string> undo, IEnumerable<string> redo, bool isDirty) =>
@@ -141,10 +152,7 @@ internal sealed class FakeTwoListHistories(int maxDepth)
 			if (!isFailing && (redo || part.Call?.Fault != ScriptedFault.RefusesUndo))
 				continue;
 
-			// The damage and the acceptance of it are two changes of the document.
-			_number += isFailing ? 2 : 0;
 			End(step.Histories);
-
 			return UndoOutcome.Failed;
 		}
 

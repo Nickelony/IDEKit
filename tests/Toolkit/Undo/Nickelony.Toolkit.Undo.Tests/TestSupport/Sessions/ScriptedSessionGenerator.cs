@@ -17,6 +17,14 @@ internal static class ScriptedSessionGenerator
 		UndoPlaces.Everything,
 	];
 
+	// Two places that do not touch, and one that holds both.
+	private static readonly UndoPlaces[][] s_partsAndWholes =
+	[
+		[UndoPlaces.Of("r1/a"), UndoPlaces.Of("r1/b"), UndoPlaces.Of("r1")],
+		[UndoPlaces.Of("r1/a"), UndoPlaces.Of("r2/a"), UndoPlaces.Of("r1/a", "r2/a")],
+		[UndoPlaces.Of("r1"), UndoPlaces.Of("r2/a"), UndoPlaces.Everything],
+	];
+
 	private static readonly ScriptedCallKind[] s_common =
 	[
 		ScriptedCallKind.Record,
@@ -31,6 +39,9 @@ internal static class ScriptedSessionGenerator
 		ScriptedCallKind.RedoStep,
 		ScriptedCallKind.Save,
 	];
+
+	// Only the rules can say when the wait of a group ends.
+	private static readonly ScriptedCallKind[] s_waiting = [ScriptedCallKind.WaitForGroup, ScriptedCallKind.StopWaiting];
 
 	// Each kind of session mixes the common calls with others, because a session with every kind of call reaches few long chains of one kind.
 	private static readonly ScriptedCallKind[][] s_themes =
@@ -47,7 +58,36 @@ internal static class ScriptedSessionGenerator
 		[ScriptedCallKind.Clear, ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.DropCapture, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup],
 		[ScriptedCallKind.BeginSave, ScriptedCallKind.ReadSave, ScriptedCallKind.EndSave, ScriptedCallKind.Amend, ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture],
 		[ScriptedCallKind.BeginSave, ScriptedCallKind.CopySave, ScriptedCallKind.ReadSave, ScriptedCallKind.EndSave, ScriptedCallKind.BeginCapture, ScriptedCallKind.DropCapture, ScriptedCallKind.Clear],
-		[.. Enum.GetValues<ScriptedCallKind>()],
+		[.. Enum.GetValues<ScriptedCallKind>().Except(s_waiting)],
+	];
+
+	private static readonly ScriptedCallKind[] s_groupsAmongSteps =
+	[
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Undo,
+		ScriptedCallKind.Redo,
+		ScriptedCallKind.UndoOwn,
+		ScriptedCallKind.RedoOwn,
+		ScriptedCallKind.UndoStep,
+		ScriptedCallKind.BeginGroup,
+		ScriptedCallKind.BeginGroup,
+		ScriptedCallKind.CloseGroup,
+		ScriptedCallKind.RevertGroup,
+	];
+
+	private static readonly ScriptedCallKind[][] s_besideGroups =
+	[
+		[],
+		[ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.DropCapture, ScriptedCallKind.Barrier],
+		[ScriptedCallKind.WaitForGroup, ScriptedCallKind.StopWaiting],
+		[ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.WaitForGroup, ScriptedCallKind.WaitForGroup],
+		[ScriptedCallKind.RecordSpanning, ScriptedCallKind.RecordSpanning, ScriptedCallKind.UndoHereOnly, ScriptedCallKind.RedoStep],
+		[ScriptedCallKind.Barrier, ScriptedCallKind.Discard, ScriptedCallKind.Clear],
+		[ScriptedCallKind.Save, ScriptedCallKind.BeginSave, ScriptedCallKind.ReadSave, ScriptedCallKind.EndSave],
 	];
 
 	private static readonly ScriptedCallKind[] s_acrossHistories =
@@ -97,6 +137,39 @@ internal static class ScriptedSessionGenerator
 					.Select(call => call with { History = random.Next(2), Slot = call.Slot ?? (random.Next(2) == 0 ? Pick(random, "G", "H", "K") : null) }),
 			]
 		);
+	}
+
+	/// <summary>
+	/// Makes the session of a seed out of the calls that <see cref="FakeRuleHistories"/> knows. It has few authors, places and
+	/// names of groups, so the calls meet each other all the time.
+	/// </summary>
+	public static ScriptedSession CreateForRules(int seed)
+	{
+		Random random = new(seed);
+		ScriptedCallKind[] kinds = [.. s_groupsAmongSteps, .. Pick(random, s_besideGroups)];
+		UndoPlaces[] places = Pick(random, s_partsAndWholes);
+
+		return new ScriptedSession(
+			new UndoHistoryOptions { MaxDepth = Pick(random, 1, 2, 50, 50) },
+			[.. Enumerable.Range(0, random.Next(8, 26)).Select(_ => CreateKnownCall())]
+		);
+
+		ScriptedCall CreateKnownCall()
+		{
+			ScriptedCall call = CreateCall(random, kinds);
+			bool isRecord = call.Kind is ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning;
+			bool canBeInGroup = isRecord || IsRun(call.Kind) || call.Kind == ScriptedCallKind.BeginSave;
+
+			return call with
+			{
+				Author = Pick(random, "ada", "grace"),
+				Places = Pick(random, places),
+				Slot = canBeInGroup && random.Next(2) == 0 ? Pick(random, "G", "H") : call.Slot,
+				Group = random.Next(2) == 0 ? Pick(random, "G", "H") : null,
+				MergeKey = null,
+				Fault = random.Next(3) == 0 ? call.Fault : ScriptedFault.None,
+			};
+		}
 	}
 
 	/// <summary>
@@ -204,8 +277,9 @@ internal static class ScriptedSessionGenerator
 	{
 		ScriptedCallKind kind = Pick(random, kinds);
 		bool isRecord = kind is ScriptedCallKind.Record or ScriptedCallKind.RecordSpanning or ScriptedCallKind.Amend;
-		bool isGroup = kind is ScriptedCallKind.BeginGroup or ScriptedCallKind.CloseGroup or ScriptedCallKind.RevertGroup;
+		bool isGroup = kind is >= ScriptedCallKind.BeginGroup and <= ScriptedCallKind.RevertGroup;
 		bool isCapture = kind is ScriptedCallKind.BeginCapture or ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture;
+		bool canBeInside = isCapture || kind is ScriptedCallKind.BeginGroup or ScriptedCallKind.WaitForGroup;
 
 		return new ScriptedCall(kind)
 		{
@@ -213,7 +287,7 @@ internal static class ScriptedSessionGenerator
 			History = random.Next(5) == 0 ? 1 : 0,
 			Places = Pick(random, s_places),
 			Slot = isCapture ? Pick(random, "C", "D") : isGroup || (isRecord && random.Next(3) == 0) || (IsRun(kind) && random.Next(8) == 0) ? Pick(random, "G", "H", "K") : null,
-			Group = (isCapture || kind == ScriptedCallKind.BeginGroup) && random.Next(3) == 0 ? Pick(random, "G", "H") : null,
+			Group = canBeInside && random.Next(3) == 0 ? Pick(random, "G", "H") : null,
 			MergeKey = isRecord && random.Next(3) == 0 ? "k" : null,
 			Fault = isRecord && random.Next(5) == 0 ? (ScriptedFault)random.Next(1, 5) : ScriptedFault.None,
 			IsAlternative = random.Next(2) == 0,
@@ -289,31 +363,27 @@ internal sealed record ScriptedSession(UndoHistoryOptions Options, IReadOnlyList
 	/// <summary>Whether the second history keeps no steps.</summary>
 	public bool IsOtherOff { get; init; }
 
+	/// <summary>Whether <see cref="FakeRuleHistories"/> can play the session as well.</summary>
+	private bool IsKnownToRules => !IsOtherOff && Options.MaxEstimatedBytes is null && Calls.All(FakeRuleHistories.Knows);
+
 	/// <summary>Plays the session, and returns the property that broke, or <see langword="null"/> when all held.</summary>
 	public async Task<string?> PlayAsync()
 	{
 		SessionTestHost world = new(Options, otherOptions: IsOtherOff ? Options with { MaxDepth = 0 } : null);
-		FakeTwoListHistories model = new(Options.MaxDepth);
 		string? difference = null;
 
-		string? broken = await world.PlayAsync(Calls, afterEach: IsByOneAuthor ? Compare : null).ConfigureAwait(false) ?? difference;
+		IFakeHistories? model =
+			IsByOneAuthor ? new FakeTwoListHistories(Options.MaxDepth)
+			: IsKnownToRules ? new FakeRuleHistories(Options.MaxDepth)
+			: null;
+
+		string? broken = await world.PlayAsync(Calls, model is null ? null : CompareAsync).ConfigureAwait(false) ?? difference;
 
 		// The numbers of the entries change while a session shrinks, so the property reads the same without them.
 		return broken is null ? null : string.Concat(broken.Where(character => !char.IsAsciiDigit(character)));
 
-		void Compare(ScriptedCall call, UndoResult? result)
-		{
-			UndoOutcome? expected = model.Make(call);
-
-			if (expected != result?.Outcome)
-				difference ??= $"{call.Kind} answers {result?.Outcome} and not {expected}";
-
-			for (int index = 0; index < world.Histories.Count; index++)
-			{
-				if (FakeTwoListHistories.Show(world.Histories[index]) is { } shown && shown != model.Show(index))
-					difference ??= $"{call.Kind} leaves other lists: {shown} and not {model.Show(index)}";
-			}
-		}
+		async Task CompareAsync(ScriptedCall call, UndoResult? result) =>
+			difference ??= await model.CompareAsync(world, call, result).ConfigureAwait(false);
 	}
 
 	public override string ToString() =>
