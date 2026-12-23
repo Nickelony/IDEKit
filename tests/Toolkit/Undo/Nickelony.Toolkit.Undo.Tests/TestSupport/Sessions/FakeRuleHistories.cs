@@ -7,7 +7,8 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// <remarks>
 /// The document of a session shows whether the right changes are done. This says the rest: which steps the lists show and
 /// in which order, what a refusal may name, who gets places and when, what leaves with a step, where a list says that it
-/// ends, and whether anything is unsaved. It knows no merges, no bytes and no calls that come while another one runs.
+/// ends, and whether anything is unsaved. It leaves out merges, amends, bytes, changes outside the history and calls that
+/// come while another one runs.
 /// </remarks>
 internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 {
