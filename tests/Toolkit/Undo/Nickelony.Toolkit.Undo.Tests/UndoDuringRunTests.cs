@@ -80,7 +80,7 @@ public sealed class UndoDuringRunTests
 				{
 					isBusy.Set();
 					goOn.Wait();
-					_ = _host.Write("grace", "r1/a", "typed");
+					_ = _host.InOwnFlow(() => _host.Write("grace", "r1/a", "typed"));
 				});
 
 				return Task.FromResult(UndoReadiness.Ready);

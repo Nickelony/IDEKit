@@ -716,8 +716,11 @@ public sealed class UndoReentryTests
 		Assert.AreSequenceEqual(["older"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
+	// A pump of a host need not carry the flow of its caller, as a call whose flow is suppressed shows.
 	[TestMethod]
-	public async Task ACallFromAnEntryOnADispatcherThread_IsRefusedAtOnceBecauseTheRunMarksThatThread()
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ACallFromAnEntryOnADispatcherThread_IsRefusedAtOnceBecauseTheRunMarksThatThread(bool isFlowSuppressed)
 	{
 		using DedicatedThreadDispatcher dispatcher = new("undo reentry thread");
 
@@ -740,7 +743,17 @@ public sealed class UndoReentryTests
 			}
 		);
 
-		UndoResult outer = await history.UndoAsync(Token).AsTask().WaitAsync(s_timeout, Token);
+		Task<UndoResult> run;
+
+		if (isFlowSuppressed)
+		{
+			using (ExecutionContext.SuppressFlow())
+				run = history.UndoAsync(Token).AsTask();
+		}
+		else
+			run = history.UndoAsync(Token).AsTask();
+
+		UndoResult outer = await run.WaitAsync(s_timeout, Token);
 
 		Assert.AreEqual(UndoOutcome.Applied, outer.Outcome, outer.Message);
 		Assert.AreEqual(UndoOutcome.Refused, nestedOutcome);

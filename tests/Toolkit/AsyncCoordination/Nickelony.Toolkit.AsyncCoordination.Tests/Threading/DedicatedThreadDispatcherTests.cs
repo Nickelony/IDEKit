@@ -10,6 +10,8 @@ public sealed class DedicatedThreadDispatcherTests
 {
 	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10.0);
 
+	public required TestContext TestContext { get; set; }
+
 	[TestMethod]
 	public async Task Post_RunsTheCallbackOnTheDispatcherThread()
 	{
@@ -41,6 +43,34 @@ public sealed class DedicatedThreadDispatcherTests
 		await done.Task.WaitAsync(s_timeout);
 
 		Assert.AreSequenceEqual([.. Enumerable.Range(0, 20)], [.. order]);
+	}
+
+	[TestMethod]
+	public async Task QueuedWork_RunsInTheFlowOfItsCallerAndLeavesNothingBehind()
+	{
+		using var owner = new DedicatedThreadDispatcher();
+		IUiDispatcher dispatcher = owner;
+		var flowing = new AsyncLocal<string?> { Value = "first" };
+		var posted = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		dispatcher.Post(() =>
+		{
+			posted.SetResult(flowing.Value);
+			flowing.Value = "set by the work";
+		});
+
+		Assert.AreEqual("first", await posted.Task.WaitAsync(TestContext.CancellationToken));
+
+		flowing.Value = "second";
+		Assert.AreEqual("second", dispatcher.Invoke(() => flowing.Value));
+		Assert.AreEqual("second", await dispatcher.InvokeAsync(() => flowing.Value, TestContext.CancellationToken));
+
+		Task<string?> suppressed;
+
+		using (ExecutionContext.SuppressFlow())
+			suppressed = dispatcher.InvokeAsync(() => flowing.Value, TestContext.CancellationToken);
+
+		Assert.IsNull(await suppressed, "Code that suppressed its flow brings nothing along.");
 	}
 
 	[TestMethod]

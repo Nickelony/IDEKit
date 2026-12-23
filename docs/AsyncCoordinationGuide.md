@@ -29,12 +29,15 @@ with the call of their framework. A token that is canceled before the callback r
 queue. A queued call ends at once, without waiting for a busy thread, and a callback that already started runs to its
 end. A host that implements `IUiDispatcher` implements the void overload with the token.
 
-A console host or a test with no thread that pumps takes `DedicatedThreadDispatcher` instead: `new DedicatedThreadDispatcher()`
-starts a background thread that runs the queued work one item at a time in order, and an `await` that resumes there
-returns to that thread. `Dispose` runs the work queued before the call, ends the thread and waits for it for up to five
-seconds; called from a callback on the thread, it ends the thread without waiting for itself. An `await` that completes
-after `Dispose` drops its continuation, so the rest of that method never runs. A `Post` or `Schedule` callback that throws
-ends the thread and the process, as on a UI thread; an `Invoke` callback's exception reaches its caller instead.
+A console host or a test with no thread that pumps takes `DedicatedThreadDispatcher` instead:
+`new DedicatedThreadDispatcher()` starts a background thread that runs the queued work one item at a time in
+order, and an `await` that resumes there returns to that thread. The work runs in the execution context of the
+code that queued it, as on a WPF or an Avalonia dispatcher, so it reads every `AsyncLocal` of that code, and
+what it sets ends with it. `Dispose` runs the work queued before the call, ends the thread and waits for it
+for up to five seconds; called from a callback on the thread, it ends the thread without waiting for itself.
+An `await` that completes after `Dispose` drops its continuation, so the rest of that method never runs. A
+`Post` or `Schedule` callback that throws ends the thread and the process, as on a UI thread; an `Invoke`
+callback's exception reaches its caller instead.
 
 `SynchronizationContextDispatcher` and `DedicatedThreadDispatcher` follow the shutdown rule of
 [`IUiDispatcher`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Threading/IUiDispatcher.cs).
@@ -227,10 +230,10 @@ bool completed = CallbackContainment.TryRun(
 
 ### The context of a callback
 
-An event runs its handlers in the flow of the call that raised it. A handler then reads every `AsyncLocal` of that call,
-such as the name of a caller, and what the handler sets stays in the flow after it returned. A post to a WPF or an
-Avalonia dispatcher takes the same values to the UI thread. `CallbackContext` runs a callback in the execution context
-that its owner was made in:
+An event runs its handlers in the flow of the call that raised it. A handler then reads every `AsyncLocal` of
+that call, such as the name of a caller, and what the handler sets stays in the flow after it returned. A post
+to a WPF or an Avalonia dispatcher or to a `DedicatedThreadDispatcher` takes the same values to the UI thread.
+`CallbackContext` runs a callback in the execution context that its owner was made in:
 
 ```csharp
 private readonly CallbackContext _context = CallbackContext.Capture();

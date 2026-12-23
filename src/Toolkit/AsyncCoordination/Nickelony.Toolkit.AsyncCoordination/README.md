@@ -64,7 +64,7 @@ debouncer.Arm(() => _ = SearchAsync(box.Text)); // arming again within 200 ms re
   `SynchronizationContext` type, which posts to the thread pool.
 - **`DedicatedThreadDispatcher` owns a thread for a host that has none to marshal to.** A console host or a test
   creates it, passes it to the component that wants an `IUiDispatcher`, and disposes it to stop the thread after the
-  work queued before the call runs.
+  work queued before the call runs. The work runs in the execution context of the code that queued it.
 - **`ImmediateProgress<T>` reports on the calling thread.** `Progress<T>` posts each report, so reports can reorder and
   arrive after the operation ends; this type calls its handler before `Report` returns, in order.
 - **`DispatchedProgress<T>` reports on the UI thread.** It posts each report to an `IUiDispatcher`, so the handler runs on the dispatcher thread after `Report` returns, in the order of the reports.
