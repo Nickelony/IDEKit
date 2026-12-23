@@ -83,6 +83,13 @@ internal sealed class UndoHostCalls(UndoTracker tracker, Action<Exception>? repo
 		});
 	}
 
+	/// <summary>Waits for a task that another thread completes under a lock, and goes on without that lock.</summary>
+	/// <remarks>
+	/// An await that returns to the context of the host posts to it on the thread that completes the task, and a post is code
+	/// of the host. Here the wait ends in the thread pool, so what awaits this method posts from there.
+	/// </remarks>
+	internal static async Task<TResult> LeaveLockAsync<TResult>(Task<TResult> task) => await task.ConfigureAwait(true);
+
 	/// <summary>
 	/// Reports a fault to the host. What the reporter throws itself is dropped, because it would end the operation halfway,
 	/// after the document changed and before the lists did.

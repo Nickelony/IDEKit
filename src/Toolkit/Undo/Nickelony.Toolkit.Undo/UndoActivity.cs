@@ -68,25 +68,34 @@ internal sealed class UndoActivity
 
 	/// <summary>Frees the places of a change that ended.</summary>
 	/// <returns>Whether the change was open until now.</returns>
-	internal bool Close(UndoOpenChange open)
-	{
-		if (!_open.Remove(open))
-			return false;
+	internal bool Close(UndoOpenChange open) => _open.Remove(open);
 
-		GrantPending();
-		return true;
-	}
-
-	/// <summary>Opens a group once its places are free, which can be now.</summary>
-	internal void Await(UndoPendingGroup pending)
-	{
-		_pending.Add(pending);
-		GrantPending();
-	}
+	/// <summary>Lets a group wait for its places, which <see cref="OpenPending"/> gives it.</summary>
+	internal void Await(UndoPendingGroup pending) => _pending.Add(pending);
 
 	/// <summary>Ends the wait of a group.</summary>
 	/// <returns>Whether the group was still waiting.</returns>
 	internal bool StopWaiting(UndoPendingGroup pending) => _pending.Remove(pending);
+
+	/// <summary>
+	/// Opens the waiting groups whose places are free, in the order in which they came, so who takes a place again at
+	/// once does not pass the one who waits for it.
+	/// </summary>
+	/// <remarks>
+	/// Only the end of a whole change asks it. Within one change, a place can go from one holder to the next, as from a capture
+	/// to the group that takes its entry, and it is free for nobody in between.
+	/// </remarks>
+	internal void OpenPending()
+	{
+		foreach (UndoPendingGroup pending in _pending.ToArray())
+		{
+			if (Take(pending.Content, pending.List, pending.Places, pending.Caller) is not null)
+				continue;
+
+			_ = _pending.Remove(pending);
+			pending.Grant();
+		}
+	}
 
 	/// <summary>The changes that open groups and undecided merges hold, which no list holds yet.</summary>
 	internal IEnumerable<UndoChange> OpenChanges => _open.SelectMany(open => open.Changes);
@@ -104,11 +113,7 @@ internal sealed class UndoActivity
 
 	internal void Begin(UndoPlayback run) => _runs.Add(run);
 
-	internal void End(UndoPlayback run)
-	{
-		_ = _runs.Remove(run);
-		GrantPending();
-	}
+	internal void End(UndoPlayback run) => _ = _runs.Remove(run);
 
 	/// <summary>
 	/// Whether the entries of a run or a capture change the document of a history, which can then hold a half of a change.
@@ -180,16 +185,8 @@ internal sealed class UndoActivity
 	/// <param name="loss">Why.</param>
 	/// <param name="except">A group that keeps its changes, or <see langword="null"/> for none.</param>
 	/// <returns>What each group lost, as a step that leaves at once.</returns>
-	internal UndoNode[] TakeOut(Func<UndoChange, bool> isLost, UndoLoss loss, UndoOpenChange? except = null)
-	{
-		UndoNode[] lost = [.. _open.Where(open => open != except).Select(open => open.TakeOut(isLost, loss)).OfType<UndoNode>()];
-
-		// A change that left its group holds no place any more.
-		if (lost.Length > 0)
-			GrantPending();
-
-		return lost;
-	}
+	internal UndoNode[] TakeOut(Func<UndoChange, bool> isLost, UndoLoss loss, UndoOpenChange? except = null) =>
+		[.. _open.Where(open => open != except).Select(open => open.TakeOut(isLost, loss)).OfType<UndoNode>()];
 
 	/// <summary>
 	/// Marks the open captures at some places whose old state is older than a change that stays there for good.
@@ -225,20 +222,4 @@ internal sealed class UndoActivity
 	/// state holds. A call on the same thread is a part of the reading.
 	/// </summary>
 	private static bool IsReadBeside(UndoOpenChange capture) => capture.IsReading && capture.ReadingThread != Environment.CurrentManagedThreadId;
-
-	/// <summary>
-	/// Opens the waiting groups whose places are free, in the order in which they came, so who takes a place again at
-	/// once does not pass the one who waits for it.
-	/// </summary>
-	private void GrantPending()
-	{
-		foreach (UndoPendingGroup pending in _pending.ToArray())
-		{
-			if (Take(pending.Content, pending.List, pending.Places, pending.Caller) is not null)
-				continue;
-
-			_ = _pending.Remove(pending);
-			pending.Grant();
-		}
-	}
 }

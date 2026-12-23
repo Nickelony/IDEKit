@@ -109,6 +109,9 @@ internal sealed class UndoTimeline
 	/// <inheritdoc cref="UndoActivity.StopWaiting"/>
 	internal bool StopWaiting(UndoPendingGroup pending) => _activity.StopWaiting(pending);
 
+	/// <inheritdoc cref="UndoActivity.OpenPending"/>
+	internal void OpenPending() => _activity.OpenPending();
+
 	/// <inheritdoc cref="UndoActivity.Hold"/>
 	internal void Hold(UndoOpenChange open, UndoStepList list, UndoPlaces places) => _activity.Hold(open, list, places);
 

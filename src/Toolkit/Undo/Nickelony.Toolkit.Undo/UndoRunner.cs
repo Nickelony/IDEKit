@@ -187,32 +187,36 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 		return new UndoResult(UndoOutcome.NothingToApply, Description: null, message);
 	}
 
-	/// <summary>Runs the entries, and does to the lists what they came to.</summary>
+	/// <summary>Runs the entries, and brings the lists to what they came to.</summary>
 	private async ValueTask<UndoResult> PlayAsync(UndoNode node, UndoPlayback playback, CancellationToken cancellationToken)
 	{
 		UndoStep? step = StepOf(node);
 		UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback), changes);
 		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
-		lock (tracker.Gate)
-		{
-			bool isObsolete = runner.IsObsolete;
+		return tracker.Change(() => EndLocked(runner, playback, result)) with { Step = step };
+	}
 
-			// What came over the step meanwhile can be the reason, and its undo then brings back what the entry needs.
-			if (isObsolete && RefuseLocked(playback) is { } covered)
-				(result, isObsolete) = (covered with { Message = $"{result.Message} {covered.Message}" }, false);
+	/// <summary>Does to the lists what the entries of a run came to.</summary>
+	/// <returns>The result of the run.</returns>
+	private UndoResult EndLocked(UndoStepRunner runner, UndoPlayback playback, UndoResult result)
+	{
+		bool isObsolete = runner.IsObsolete;
 
-			if (result.Outcome == UndoOutcome.Applied)
-				Timeline.Move(playback, runner.CanRedo, changes);
-			else if (result.Outcome == UndoOutcome.Failed)
-				Timeline.Fail(playback, changes);
-			else if (isObsolete)
-				Timeline.Forget(playback, changes);
-			else
-				Timeline.Abandon(playback, changes);
-		}
+		// What came over the step meanwhile can be the reason, and its undo then brings back what the entry needs.
+		if (isObsolete && RefuseLocked(playback) is { } covered)
+			(result, isObsolete) = (covered with { Message = $"{result.Message} {covered.Message}" }, false);
 
-		return result with { Step = step };
+		if (result.Outcome == UndoOutcome.Applied)
+			Timeline.Move(playback, runner.CanRedo, changes);
+		else if (result.Outcome == UndoOutcome.Failed)
+			Timeline.Fail(playback, changes);
+		else if (isObsolete)
+			Timeline.Forget(playback, changes);
+		else
+			Timeline.Abandon(playback, changes);
+
+		return result;
 	}
 
 	/// <summary>The step as the history that received the call shows it.</summary>
