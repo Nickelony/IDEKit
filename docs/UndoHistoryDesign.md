@@ -285,7 +285,8 @@ Without such a group, the call succeeds when a step of this history alone ends w
 changes nothing in these cases:
 
 - The file holds the entry, because a save seals the newest entry.
-- A later change touched a place of the entry, also one of a group that is open, or an open capture holds one.
+- A later change touched a place of the entry, also one of a group that is open or one whose step was dropped alone, or an
+  open capture holds a place.
 - The history is removed, or its `MaxDepth` is zero.
 - A run or a merge of another flow uses the entry.
 - The step of the entry spans several histories, or no step ends with it.

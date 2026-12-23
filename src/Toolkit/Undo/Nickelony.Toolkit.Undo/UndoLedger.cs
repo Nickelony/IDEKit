@@ -110,6 +110,11 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 				if (loss.IsAlone)
 				{
+					IEnumerable<UndoChange> held = list.Done.SelectMany(other => other.Changes).Concat(activity.OpenChanges);
+
+					foreach (UndoChange under in held.Where(change => node.IsDone && node.LiesOver(change)))
+						under.IsCovered = true;
+
 					list.Seal();
 					continue;
 				}
