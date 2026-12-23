@@ -120,6 +120,11 @@ public sealed partial class AwaitContextGuardTests
 		("src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/WindowCloseGate.cs: WindowCloseGate.StopAsync", "The stop of the host touches what the window hosts, so it resumes on the UI thread of the window."),
 
 		(
+			"src/Toolkit/Undo/Nickelony.Toolkit.Undo.Commands/UndoCommandSet.cs: UndoCommandSet.RunAsync",
+			"The command prepares and runs the undo on the thread of the runner's handlers, and an entry without a dispatcher touches what belongs to that thread after the preparation."
+		),
+
+		(
 			"shared/Editor.Documents.Views/ChangeReviewPanel.Common.cs: ChangeReviewPanel.RunAsync",
 			"The panel is a control of the editor bindings, which a shared home compiles, and it shows the result of each action in its own controls after the await."
 		),

@@ -54,7 +54,7 @@ public sealed class UndoCommandSet : IDisposable
 		Commands = [CreateCommand(redo: false), CreateCommand(redo: true)];
 
 		_tracker.ActiveHistoryChanged += HandleActiveHistoryChanged;
-		Watch(_tracker.ActiveHistory);
+		WatchActiveHistory();
 	}
 
 	/// <summary>The id of the undo command, which is <c>edit.undo</c>.</summary>
@@ -139,7 +139,7 @@ public sealed class UndoCommandSet : IDisposable
 		}
 
 		_tracker.ActiveHistoryChanged -= HandleActiveHistoryChanged;
-		Watch(history: null);
+		WatchActiveHistory();
 	}
 
 	// A nested handle cannot take back its part of the step that an outer call keeps, so the batch does not start.
@@ -201,8 +201,9 @@ public sealed class UndoCommandSet : IDisposable
 		// The author is the one of the call, whoever is the current one once the preparation ended.
 		Func<CancellationToken, ValueTask<UndoResult>> runNextAsync = ChooseRun(history, redo);
 
+		// The entries of a history with no dispatcher run on the thread of the command, so the wait comes back to it.
 		if (_options.PrepareAsync is { } prepareAsync)
-			await prepareAsync(history, cancellationToken).ConfigureAwait(false);
+			await prepareAsync(history, cancellationToken).ConfigureAwait(true);
 
 		UndoResult result = await runNextAsync(cancellationToken).ConfigureAwait(false);
 
@@ -233,27 +234,25 @@ public sealed class UndoCommandSet : IDisposable
 
 	private void HandleActiveHistoryChanged(object? sender, EventArgs e)
 	{
-		Watch(_tracker.ActiveHistory);
+		WatchActiveHistory();
 		ScheduleNotification();
 	}
 
 	private void HandleHistoryChanged(object? sender, EventArgs e) => ScheduleNotification();
 
-	private void Watch(UndoHistory? history)
+	// The active history can change on two threads at once, so it is read under the lock, and the last one to come watches the current one.
+	private void WatchActiveHistory()
 	{
-		UndoHistory? previous;
-
 		lock (_syncRoot)
 		{
-			previous = _watched;
-			_watched = history;
+			if (_watched is not null)
+				_watched.Changed -= HandleHistoryChanged;
+
+			_watched = _isDisposed ? null : _tracker.ActiveHistory;
+
+			if (_watched is not null)
+				_watched.Changed += HandleHistoryChanged;
 		}
-
-		if (previous is not null)
-			previous.Changed -= HandleHistoryChanged;
-
-		if (history is not null)
-			history.Changed += HandleHistoryChanged;
 	}
 
 	// One notification for each turn of the dispatcher: the titles and the availability are read again from the history when it runs.

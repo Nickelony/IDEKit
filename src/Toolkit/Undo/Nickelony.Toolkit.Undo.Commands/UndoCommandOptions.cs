@@ -29,7 +29,8 @@ public sealed record UndoCommandOptions
 	/// A host with several authors sets it. The undo, the redo, their titles and their availability then follow
 	/// <see cref="UndoHistory.ForAuthor"/>, and <see cref="UndoCommandSet.BeginGroup"/> and
 	/// <see cref="UndoCommandSet.BeginBatch"/> make the steps of that author. A function that returns
-	/// <see langword="null"/> names the author that has no name, and a blank name ends the run as failed.
+	/// <see langword="null"/> names the author that has no name. A blank name is a defect of the host: a run ends as failed,
+	/// and reading a title or the availability throws an <see cref="ArgumentException"/>.
 	/// </para>
 	/// <para>
 	/// It is called in the flow of the command that runs and on each thread that reads a title or the availability, so it
@@ -45,7 +46,8 @@ public sealed record UndoCommandOptions
 	/// <remarks>
 	/// <para>
 	/// A host sets it when the history lacks something until then, such as the typing that an editor holds back. The set
-	/// chooses the step afterwards, so what the function records is the newest step.
+	/// chooses the step afterwards, so what the function records is the newest step. The undo then goes on in the
+	/// synchronization context of the command, such as the window thread.
 	/// </para>
 	/// <para>
 	/// It is called on the thread that runs the handlers of the runner (its dispatcher thread when it has one), before the

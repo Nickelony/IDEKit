@@ -548,6 +548,101 @@ public sealed class UndoCommandSetTests
 		Assert.AreSequenceEqual(["undo raise"], log);
 	}
 
+	// An entry of a history with no dispatcher runs where the command runs, which is the window thread of the host.
+	[TestMethod]
+	public async Task ThePreparationOfTheHost_ThatWaits_ComesBackToTheThreadOfTheCommand()
+	{
+		using DedicatedThreadDispatcher window = new();
+
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		bool? isOnWindowThread = null;
+
+		history.Record(UndoEntryFactory.Create("Raise", undo: () => isOnWindowThread = window.CheckAccess(), redo: () => { }));
+
+		using var undoCommands = new UndoCommandSet(
+			tracker,
+			new UndoCommandOptions { PrepareAsync = async (_, cancellationToken) => await Task.Delay(TimeSpan.FromMilliseconds(1), cancellationToken) }
+		);
+
+		CommandRunner runner = new(
+			new CommandCatalog([.. undoCommands.Commands]),
+			new CommandRunnerOptions { Dispatcher = window, BeginUndoGroup = undoCommands.BeginGroup }
+		);
+
+		tracker.ActiveHistory = history;
+
+		_ = await RunUndoAsync(runner);
+
+		Assert.IsTrue(isOnWindowThread);
+	}
+
+	[TestMethod]
+	public void ABlankNameOfTheAuthor_ThrowsWhereASurfaceReadsTheTitle()
+	{
+		UndoTracker tracker = new();
+		tracker.ActiveHistory = tracker.CreateHistory("level");
+
+		using var undoCommands = new UndoCommandSet(tracker, new UndoCommandOptions { ResolveAuthor = () => " " });
+
+		_ = Assert.ThrowsExactly<ArgumentException>(() => undoCommands.Commands[0].GetContextTitle());
+	}
+
+	// The focus and a removal change the active history on two threads, and the set follows whatever is active in the end.
+	[TestMethod]
+	public void TheActiveHistoryThatTwoThreadsChange_IsTheOneThatTheCommandsFollow()
+	{
+		UndoTracker tracker = new();
+		UndoHistory level = tracker.CreateHistory("level");
+		UndoHistory script = tracker.CreateHistory("script");
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands);
+		List<int> strayRounds = [];
+		int notificationCount = 0;
+
+		runner.CommandStateChanged += (_, _) => notificationCount++;
+
+		using Barrier start = new(participantCount: 2);
+		using CancellationTokenSource end = new();
+
+		// The set is busy at all times, so a thread waits for it between two of its steps and the other one can overtake it.
+		Thread attaching = new(() =>
+		{
+			while (!end.IsCancellationRequested)
+				undoCommands.Attach(runner);
+		});
+
+		attaching.Start();
+
+		for (int round = 0; round < 1_000; round++)
+		{
+			tracker.ActiveHistory = null;
+
+			Thread other = new(() => Activate(script));
+			other.Start();
+			Activate(level);
+			other.Join();
+
+			notificationCount = 0;
+			tracker.ActiveHistory!.Record(UndoEntryFactory.Create("Raise", undo: () => { }, redo: () => { }));
+
+			if (notificationCount == 0)
+				strayRounds.Add(round);
+		}
+
+		end.Cancel();
+		attaching.Join();
+
+		Assert.IsEmpty(strayRounds, "The commands follow a history that is not active.");
+
+		void Activate(UndoHistory history)
+		{
+			start.SignalAndWait();
+			tracker.ActiveHistory = history;
+		}
+	}
+
 	[TestMethod]
 	public async Task APreparationThatThrowsOrIsCanceled_EndsTheRunWithNoStepUndone()
 	{
