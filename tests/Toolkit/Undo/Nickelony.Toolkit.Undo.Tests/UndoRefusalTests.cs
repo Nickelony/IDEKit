@@ -108,4 +108,40 @@ public sealed class UndoRefusalTests
 		Assert.AreEqual("batch", refused.BlockingStep?.Description, "\"2\" lies over \"1\" and waits for the group itself.");
 		Assert.IsTrue(refused.BlockingStep?.IsInProgress);
 	}
+
+	// The step in the way holds both places in both histories, and came later than the group in only one of them.
+	[TestMethod]
+	public async Task ARefusedRevert_NamesTheHistoryInWhichTheStepLiesOverTheGroup()
+	{
+		using UndoGroup batch = _host.Open("batch", "ada");
+
+		_ = _host.Write("ada", "r1/a", "1", batch, Tree);
+		_host.Tracker.RecordSpanning(new RecordingUndoEntry("rename") { Places = UndoPlaces.Of("r1") }, [Level, Tree]);
+		_ = _host.Write("ada", "r1/b", "2", batch);
+
+		UndoResult revert = await batch.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, revert.Outcome);
+		Assert.AreEqual("rename", revert.BlockingStep?.Description);
+		Assert.AreSame(Tree, revert.BlockingStep?.History);
+	}
+
+	[TestMethod]
+	public async Task ARefusalInsideAGroup_NamesTheHistoryInWhichTheGroupLiesOverTheStep()
+	{
+		using (_host.Tracker.BeginGroup("move", "ada"))
+		{
+			_ = _host.Write("ada", "r2/a", "1");
+			_ = _host.Write("ada", "r1/a", "2", history: Tree);
+		}
+
+		using UndoGroup batch = _host.Tracker.BeginGroup("batch", "ada");
+		_host.Tracker.RecordSpanning(new RecordingUndoEntry("rename") { Places = UndoPlaces.Of("r1") }, [Level, Tree]);
+
+		UndoResult undo = await Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, undo.Outcome);
+		Assert.AreEqual("batch", undo.BlockingStep?.Description);
+		Assert.AreSame(Tree, undo.BlockingStep?.History);
+	}
 }

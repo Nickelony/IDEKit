@@ -70,6 +70,24 @@ public sealed class UndoStepChangedTests
 		AssertLog("Recorded 1", "Undone walls for ada", "Dropped walls (RedoEnded)");
 	}
 
+	// The barrier would end the step only once the undo is through, and the undo itself ended it by then.
+	[TestMethod]
+	public async Task AStepThatCannotBeDoneAgain_IsReportedAsDroppedByItsUndo_AlsoAfterABarrierMeanwhile()
+	{
+		_ = _host.Write("ada", "r1/a", "1", hasRedo: false, onUndo: () => _ = _host.InOwnFlow(RecordBarrier));
+		_log.Clear();
+
+		_ = await Level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken);
+
+		AssertLog("Undone 1 for ada", "Dropped 1 (RedoEnded) for ada");
+
+		bool RecordBarrier()
+		{
+			Level.RecordBarrier("a purge", UndoPlaces.Of("r1"));
+			return true;
+		}
+	}
+
 	[TestMethod]
 	public async Task ADroppedStep_IsReportedWithItsCause()
 	{
