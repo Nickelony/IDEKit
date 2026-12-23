@@ -1,12 +1,12 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
-/// The value a caller holds while a capture is open: <see cref="Commit"/> records the entry,
-/// and disposal without it records nothing.
+/// The value a caller holds while a capture is open: <see cref="Commit"/> records the entry, <see cref="EndUnchanged"/>
+/// says that there is none, and disposal without either gives the change up.
 /// </summary>
 /// <typeparam name="TState">The state that the change replaces.</typeparam>
 /// <remarks>
-/// The capture holds the places of its request until one of the two ends it, so a caller that never ends it keeps every
+/// The capture holds the places of its request until one of the three ends it, so a caller that never ends it keeps every
 /// undo there refused.
 /// </remarks>
 public sealed class UndoCaptureHandle<TState> : IDisposable
@@ -28,16 +28,22 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 
 	/// <summary>Records one entry for the change that was made since the capture began.</summary>
 	/// <returns>Whether a step holds the change now, or why none does.</returns>
-	/// <exception cref="InvalidOperationException">The capture was committed or disposed already.</exception>
+	/// <exception cref="InvalidOperationException">The capture ended already.</exception>
 	/// <exception cref="ArgumentException">
-	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker and the state changed. Nothing is
-	/// recorded, and the capture is finished.
+	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker and there is an entry to record.
+	/// Nothing is recorded, and the capture is finished.
 	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// The history takes the entry as <see cref="UndoHistory.Record"/> does, so a commit made while an undo or a redo
-	/// runs in the same async flow records nothing. A change of others that was recorded in the same places since the
-	/// capture began joins the step, because neither can be undone without the other.
+	/// runs in the same async flow records nothing. A change that was recorded in the same places since the capture began
+	/// joins the step, because neither can be undone without the other.
+	/// </para>
+	/// <para>
+	/// A state that equals the one before the change records nothing, and the history stays as it is. When another
+	/// change was recorded in the places meanwhile, equal states do not show that the host changed nothing: it can have
+	/// put a value back that the other change was built on. The two then become one step all the same. A host that
+	/// changed nothing calls <see cref="EndUnchanged"/> instead.
 	/// </para>
 	/// <para>
 	/// The state from before the capture leads nowhere when it does not hold what the document held there since: when such a
@@ -54,38 +60,62 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 	public UndoCaptureOutcome Commit()
 	{
 		if (Interlocked.Exchange(ref _isFinished, 1) != 0)
-			throw new InvalidOperationException("The capture was committed or disposed already.");
+			throw new InvalidOperationException("The capture ended already.");
 
 		try
 		{
 			TState after = _request.CaptureState();
 			IEqualityComparer<TState> comparer = _request.Comparer ?? EqualityComparer<TState>.Default;
 
-			if (comparer.Equals(_before, after))
-			{
-				_history.Tracker.EndCapture(_open);
+			if (comparer.Equals(_before, after) && _history.Tracker.TryGiveUp(_open))
 				return UndoCaptureOutcome.Unchanged;
-			}
 
 			bool isHeld = _history.Tracker.Record([_history], new UndoSwapEntry<TState>(_request, _before), _request.Group, _open);
 			return isHeld ? UndoCaptureOutcome.Recorded : UndoCaptureOutcome.NoStep;
 		}
 		catch
 		{
-			_history.Tracker.EndCapture(_open, failure: "a change of it could not be recorded");
+			_history.Tracker.GiveUp(_open, failure: "a change of it could not be recorded");
 			throw;
 		}
 	}
 
-	/// <summary>Ends the capture without recording an entry when <see cref="Commit"/> did not run.</summary>
+	/// <summary>
+	/// Ends the capture of a host that changed nothing, such as an editor that lost the focus without an input.
+	/// </summary>
+	/// <exception cref="InvalidOperationException">The capture ended already.</exception>
 	/// <remarks>
-	/// The host puts the state from before the capture back first, and one that cannot, because others changed the places
-	/// meanwhile, commits instead. When that state no longer leads anywhere, the history ends at the places, as it does at
-	/// <see cref="Commit"/>.
+	/// Nothing is recorded and no history loses a step, whatever others did in the places meanwhile. It reads no state and
+	/// takes the word of the host, so a host that changed something and put it back calls <see cref="Commit"/> or
+	/// <see cref="Dispose"/>.
+	/// </remarks>
+	public void EndUnchanged()
+	{
+		if (Interlocked.Exchange(ref _isFinished, 1) != 0)
+			throw new InvalidOperationException("The capture ended already.");
+
+		_history.Tracker.EndUnchanged(_open);
+	}
+
+	/// <summary>
+	/// Gives the change up when neither <see cref="Commit"/> nor <see cref="EndUnchanged"/> ended the capture, and records
+	/// nothing.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The host puts the state from before the capture back first. While nothing else changed the places since the capture
+	/// began, the history stays as it is.
+	/// </para>
+	/// <para>
+	/// The history ends at the places, as a barrier ends it, when another change was recorded there meanwhile, and when
+	/// the old state leads nowhere for a reason that <see cref="Commit"/> names. What the host put back can then have
+	/// taken a part of the other change with it, so an undo could lead to a document that never was. A host that wants
+	/// to keep the steps commits the capture as it is, and one that changed nothing calls <see cref="EndUnchanged"/>.
+	/// </para>
 	/// </remarks>
 	public void Dispose()
 	{
 		if (Interlocked.Exchange(ref _isFinished, 1) == 0)
-			_history.Tracker.EndCapture(_open);
+			_history.Tracker.GiveUp(_open);
 	}
 }

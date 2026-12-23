@@ -12,6 +12,9 @@ internal sealed class FakeCellDocument
 	/// <summary>The places that a change can touch in one history.</summary>
 	public static readonly string[] Cells = ["r1/a", "r1/b", "r2/a"];
 
+	/// <summary>The cells of both histories.</summary>
+	public static readonly FakeCell[] AllCells = [.. Enumerable.Range(0, 2).SelectMany(history => CellsOf(history, UndoPlaces.Everything))];
+
 	private readonly Dictionary<FakeCell, long> _values = [];
 	private readonly List<FakeWrite> _writes = [];
 
@@ -43,27 +46,32 @@ internal sealed class FakeCellDocument
 		return write;
 	}
 
-	/// <summary>Leaves some cells in the state in which a failed run left them, whatever was done there before.</summary>
-	public void Accept(IReadOnlyList<FakeCell> cells) => _writes.Add(new FakeWrite(_writes.Count + 1, cells) { Fixed = Read(cells) });
+	/// <summary>
+	/// Leaves some cells in the state in which a failed run or a host left them, whatever was done there before.
+	/// </summary>
+	public FakeWrite Accept(IReadOnlyList<FakeCell> cells)
+	{
+		FakeWrite write = new(_writes.Count + 1, cells) { Fixed = Read(cells) };
+		_writes.Add(write);
+
+		return write;
+	}
 
 	/// <summary>Finds the cells that writes after a number changed, of those writes that are done and are none of the given ones.</summary>
 	public IEnumerable<FakeCell> CellsChangedSince(int number, IReadOnlyList<FakeWrite> except) =>
 		_writes.Skip(number).Where(write => write.IsDone && !except.Contains(write)).SelectMany(write => write.Cells);
 
-	/// <summary>Whether nothing that is done came over some writes at their cells.</summary>
-	public bool AreNewest(IReadOnlyList<FakeWrite> writes) => writes
-		.SelectMany(write => write.Cells)
-		.All(cell => writes.Contains(_writes.FindLast(write => write.IsDone && write.Cells.Contains(cell))));
-
-	/// <summary>Finds a cell whose value is not the one that the writes that are done leave, when they run in order.</summary>
-	public string? FindDifference()
+	/// <summary>
+	/// Finds those of some cells whose value is not the one that the writes that are done leave, when they run in order.
+	/// </summary>
+	public FakeCell[] FindDifferences(IEnumerable<FakeCell> cells)
 	{
 		Dictionary<FakeCell, long> replay = [];
 
 		foreach (FakeWrite write in _writes.Where(write => write.IsDone))
 			write.ApplyTo(replay);
 
-		return _values.Keys.Where(cell => this[cell] != replay.GetValueOrDefault(cell)).Select(cell => $"{cell.Name} of {"xy"[cell.History]}").FirstOrDefault();
+		return [.. cells.Where(cell => this[cell] != replay.GetValueOrDefault(cell))];
 	}
 }
 

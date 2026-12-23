@@ -115,17 +115,32 @@ internal sealed class UndoTimeline
 		open.Taken.Clear();
 	}
 
-	/// <summary>Ends a capture that has nothing to record.</summary>
+	/// <summary>
+	/// Ends a capture whose host put the old state back, unless the history has to end at its places for that.
+	/// </summary>
+	/// <returns>Whether the capture ended.</returns>
+	internal bool TryGiveUp(UndoOpenChange capture, UndoChangeSet changes)
+	{
+		if (FindGiveUpLoss(capture) is not null)
+			return false;
+
+		GiveUp(capture, changes);
+		return true;
+	}
+
+	/// <summary>Ends a capture that records nothing although the host may have changed the document.</summary>
 	/// <remarks>
-	/// The host that gives a capture up puts the old state back. When the document changed under that state meanwhile,
-	/// nothing tells which of the two it holds now, so the history ends at the places. A capture that began inside this one
-	/// can hold a half of the change that the host took back.
+	/// The host puts the old state back or leaves its change where it is. When the places changed under it meanwhile,
+	/// neither is what the steps there were made for, so the history ends at the places. A capture that began inside
+	/// this one can hold a half of the change that the host took back.
 	/// </remarks>
 	internal void GiveUp(UndoOpenChange capture, UndoChangeSet changes)
 	{
+		UndoLoss? loss = FindGiveUpLoss(capture);
+
 		foreach ((UndoStepList list, UndoPlaces places) in capture.Taken)
 		{
-			if (capture.CoveredBy is { } loss)
+			if (loss is not null)
 				Bar(list, places, capture.Description, loss, changes);
 
 			_activity.CoverInner(capture, list, places);
@@ -164,7 +179,7 @@ internal sealed class UndoTimeline
 
 		if (capture is not null)
 		{
-			loss = capture.CoveredBy ?? (_activity.FindTurn(capture) is { } run ? TurnLoss(run) : null);
+			loss = FindLoss(capture);
 			Close(capture, changes);
 		}
 
@@ -512,6 +527,36 @@ internal sealed class UndoTimeline
 
 	private long NextNumber() => ++_number;
 
+	/// <summary>
+	/// Finds why the old state of a capture leads nowhere, or <see langword="null"/> while it leads back.
+	/// </summary>
+	private UndoLoss? FindLoss(UndoOpenChange capture) => capture.CoveredBy ?? (_activity.FindTurn(capture) is { } run ? TurnLoss(run) : null);
+
+	/// <summary>
+	/// Finds why the history ends where a capture is given up, or <see langword="null"/> when nothing came over its
+	/// places since it began.
+	/// </summary>
+	private UndoLoss? FindGiveUpLoss(UndoOpenChange capture)
+	{
+		if (FindLoss(capture) is { } loss)
+			return loss;
+
+		return capture is { Began: { } began } && capture.Taken.Exists(taken => ChangesSince(taken.List.DoneSince(began), taken.List, taken.Places, began).Any())
+			? new UndoLoss(UndoDropKind.Barrier, $"\"{capture.Description}\" was given up after another change of the same place")
+			{
+				BarrierDescription = $"\"{capture.Description}\", which was given up",
+			}
+			: null;
+	}
+
+	/// <summary>
+	/// Finds the changes of some places that came after a number, in the given steps and in the open groups.
+	/// </summary>
+	private IEnumerable<UndoChange> ChangesSince(IEnumerable<UndoNode> steps, UndoStepList list, UndoPlaces places, long number) => steps
+		.SelectMany(node => node.Changes)
+		.Concat(_activity.OpenChanges)
+		.Where(change => change.Last > number && change.IsOn(list) && change.Places.Overlaps(places));
+
 	/// <summary>Cuts the part of a run off its step, which leaves the rest as a step of the other histories.</summary>
 	private void Cut(UndoPlayback run, UndoChangeSet changes)
 	{
@@ -562,12 +607,8 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>Whether another change of the places came after a change began, so the change can take in no more.</summary>
-	private bool IsFollowed(UndoChange change, UndoPlaces places, UndoStepList list)
-	{
-		return list.Since(change.First).SelectMany(node => node.Changes).Any(Follows) || _activity.IsFollowed(list, places, Follows);
-
-		bool Follows(UndoChange other) => other != change && other.Last > change.First && other.IsOn(list) && other.Places.Overlaps(places);
-	}
+	private bool IsFollowed(UndoChange change, UndoPlaces places, UndoStepList list) =>
+		_activity.IsCaptured(list, places) || ChangesSince(list.Since(change.First), list, places, change.First).Any(other => other != change);
 
 	private void Bar(UndoStepList list, UndoPlaces places, string description, UndoLoss loss, UndoChangeSet changes)
 	{

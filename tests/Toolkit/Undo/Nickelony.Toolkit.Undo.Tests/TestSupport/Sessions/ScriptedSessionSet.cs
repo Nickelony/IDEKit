@@ -48,6 +48,7 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 			new(ScriptedCallKind.BeginCapture) { Author = "grace", Places = s_wall, Slot = "C" },
 			new(ScriptedCallKind.CommitCapture) { Slot = "C" },
 			new(ScriptedCallKind.DropCapture) { Slot = "C" },
+			new(ScriptedCallKind.DropCapture) { Slot = "C", IsAlternative = true },
 			s_undo,
 			s_save,
 			new(ScriptedCallKind.Barrier) { Places = s_wall },

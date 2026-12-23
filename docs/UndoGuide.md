@@ -157,10 +157,15 @@ slider.Value = 8;
 capture.Commit();
 ```
 
-- **A capture disposed without `Commit` records nothing**, and a state that equals the state before records
-  nothing. The host puts the old state back before it disposes one. When others changed the places meanwhile, it cannot
-  do that without taking their change back, so it commits.
-- **`Commit` answers an `UndoCaptureOutcome`.** `NoStep` says that the document changed and no step takes that back.
+- **A capture disposed without `Commit` is given up,** and records nothing. The host puts the old state back first. When
+  another change was recorded at the places since the capture began, the state that comes back can take a part of it
+  away, so the history ends there as after a barrier. A host that wants to keep the steps commits instead.
+- **`EndUnchanged` is for a host that changed nothing,** such as a text box that got the focus and lost it. It records
+  nothing and costs no step, whatever others did meanwhile.
+- **`Commit` of a state that equals the state before records nothing,** unless another change was recorded at the places
+  meanwhile. Equal states do not show then that the host changed nothing, so the two become one step.
+- **`Commit` answers an `UndoCaptureOutcome`.** `NoStep` says that no step takes the change back, which the document can
+  hold.
 - **The redo state is the state when the undo ran**, because an undo captures the state now before it applies
   the held one.
 - **`CheckState` receives the held state**, so the entry refuses a state that does not fit the object now.
@@ -382,14 +387,15 @@ leaves when the run ends. `Clear` forgets every entry and any barrier, as a host
 "Nothing to undo after permanent delete", without running an undo. It names the barrier that bounds an empty undo list,
 or `null`, so a host needs no `CanUndo` guard: the value is `null` while the list holds an entry, and on a new history.
 `RecordBarrier` sets it, and so does a failed run, which names itself (`the failed undo of "Rename symbol"`) on every
-history of the entry, and so does `Discard` when it drops a step, on every history of that step. A later
-barrier replaces it, and `Clear` and `RemoveHistory` reset it. So does an entry that leaves the oldest end of the undo
-list without running, because the list then ends at a loss that the barrier did not cause: a step beyond a limit, a
-spanning step that another history dropped, `ClearOwnEntries` and an obsolete entry that was dropped. The runner's
-"Nothing to undo after" message follows the same value. A record, an undo, a redo and a save leave it, so a barrier that newer
-entries sit above shows again once an undo has taken them back. The read takes the lock of the tracker like `CanUndo`,
-so any thread may read it, and every change of it raises `UndoHistory.Changed` after the value is set, which is the
-event that a tooltip refreshes on.
+history of the entry, and so does `Discard` when it drops a step, on every history of that step. A capture that ends the
+history when it is given up names itself too (`"Move slider", which was given up`). A later barrier replaces it, and
+`Clear` and `RemoveHistory` reset it. So does an entry that leaves the oldest end of the undo list without running,
+because the list then ends at a loss that the barrier did not cause: a step beyond a limit, a spanning step that another
+history dropped, `ClearOwnEntries` and an obsolete entry that was dropped. The runner's "Nothing to undo after" message
+follows the same value. A record, an undo, a redo and a save leave it, so a barrier that newer entries sit above shows
+again once an undo has taken them back. The read takes the lock of the tracker like `CanUndo`, so any thread may read
+it, and every change of it raises `UndoHistory.Changed` after the value is set, which is the event that a tooltip
+refreshes on.
 
 An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 

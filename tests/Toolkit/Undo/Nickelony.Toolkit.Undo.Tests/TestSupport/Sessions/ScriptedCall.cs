@@ -74,7 +74,10 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 
 	public ScriptedFault Fault { get; init; }
 
-	/// <summary>Whether a group asks who holds its places before it opens, or an undo comes from inside the group.</summary>
+	/// <summary>
+	/// Whether a group or a capture asks who holds its places before it opens, an undo comes from inside the group, or
+	/// a capture is committed after the old state was put back.
+	/// </summary>
 	public bool IsAlternative { get; init; }
 
 	/// <summary>Chooses the step of a call that hands one over, counted from the newest.</summary>
@@ -124,7 +127,8 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 			ScriptedCallKind.Discard => $"step {StepIndex} is discarded {where}",
 			ScriptedCallKind.BeginGroup => $"{who} opens the group {Slot}{(IsAlternative ? $" at {Places} {where}" : string.Empty)}",
 			ScriptedCallKind.BeginCapture => $"{who} begins the capture {Slot} at {Places} {where}{(Group is null ? string.Empty : $" for {Group}")}",
-			ScriptedCallKind.CloseGroup or ScriptedCallKind.RevertGroup or ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture => $"{Kind} {Slot}{during}",
+			ScriptedCallKind.CloseGroup or ScriptedCallKind.RevertGroup or ScriptedCallKind.CommitCapture => $"{Kind} {Slot}{during}",
+			ScriptedCallKind.DropCapture => $"the capture {Slot} is given up{(IsAlternative ? " and committed" : string.Empty)}",
 			_ => $"{Kind} {where}",
 		};
 	}

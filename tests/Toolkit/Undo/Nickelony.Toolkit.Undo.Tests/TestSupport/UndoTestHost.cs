@@ -76,14 +76,14 @@ internal sealed class UndoTestHost
 		return result!;
 	}
 
-	/// <summary>Begins a capture of a place, which holds its values of now.</summary>
-	public UndoCaptureHandle<string[]> Capture(string description, string author, string place) =>
+	/// <summary>Begins a capture of a place, or of the whole level, which holds its values of now.</summary>
+	public UndoCaptureHandle<string[]> Capture(string description, string? author, string? place) =>
 		Level.BeginCapture(CreateRequest(description, author, place));
 
-	/// <summary>Creates the request of a capture of a place.</summary>
-	public UndoCaptureRequest<string[]> CreateRequest(string description, string author, string place)
+	/// <summary>Creates the request of a capture of a place, or of the whole level.</summary>
+	public UndoCaptureRequest<string[]> CreateRequest(string description, string? author, string? place)
 	{
-		UndoPlaces places = UndoPlaces.Of(place);
+		UndoPlaces places = place is null ? UndoPlaces.Everything : UndoPlaces.Of(place);
 		string[] cells = [.. s_cells.Where(cell => places.Overlaps(UndoPlaces.Of(cell)))];
 
 		return new UndoCaptureRequest<string[]>

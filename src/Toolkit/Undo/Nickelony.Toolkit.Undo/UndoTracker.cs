@@ -412,12 +412,36 @@ public sealed class UndoTracker
 			Timeline.EndReading(capture);
 	}
 
-	/// <summary>Frees the places of a capture that records nothing.</summary>
+	/// <summary>Frees the places of a capture whose host changed nothing.</summary>
+	internal void EndUnchanged(UndoOpenChange capture) => Change(changes => Timeline.Close(capture, changes));
+
+	/// <summary>
+	/// Ends a capture whose old state is in the document again, unless something else came over its places, which a
+	/// step has to take back with it.
+	/// </summary>
+	/// <returns>Whether the capture ended.</returns>
+	internal bool TryGiveUp(UndoOpenChange capture)
+	{
+		bool isEnded = true;
+
+		Change(changes =>
+		{
+			if (ActiveRun is null)
+				isEnded = Timeline.TryGiveUp(capture, changes);
+			else
+				Timeline.Close(capture, changes);
+		});
+
+		return isEnded;
+	}
+
+	/// <summary>Ends a capture that records nothing although the host may have changed the document.</summary>
 	/// <param name="capture">The capture.</param>
 	/// <param name="failure">
-	/// Why the document can hold a change that the capture could not record, or <see langword="null"/> when it holds none.
+	/// Why the document can hold a change that the capture could not record, or <see langword="null"/> when the host
+	/// gave the capture up.
 	/// </param>
-	internal void EndCapture(UndoOpenChange capture, string? failure = null)
+	internal void GiveUp(UndoOpenChange capture, string? failure = null)
 	{
 		Change(changes =>
 		{
