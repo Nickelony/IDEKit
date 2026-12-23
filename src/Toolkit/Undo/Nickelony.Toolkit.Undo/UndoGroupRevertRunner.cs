@@ -10,8 +10,7 @@ namespace Nickelony.Toolkit.Undo;
 /// </para>
 /// <para>
 /// The group keeps its places until the revert ends, so a barrier or a clear can drop entries of it until the run holds the
-/// histories. A revert that runs the rest answers <see cref="UndoOutcome.Incomplete"/>, because the document keeps what the
-/// dropped entries did.
+/// histories.
 /// </para>
 /// </remarks>
 internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group)
@@ -48,7 +47,40 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 		UndoResult result = await RunAsync(touched, cancellationToken).ConfigureAwait(true);
 		_changes.Complete(tracker);
 
-		return result;
+		return Answer(result);
+	}
+
+	/// <summary>
+	/// Says what the revert did, once nothing can leave the group any more. Only this method knows of the changes that the
+	/// document keeps, so no way through the revert reports an action as gone that left something.
+	/// </summary>
+	private UndoResult Answer(UndoResult result)
+	{
+		if (Content.DropCause is not { } cause)
+			return result;
+
+		return result.Outcome switch
+		{
+			UndoOutcome.Applied => new UndoResult(
+				UndoOutcome.Incomplete,
+				group.Description,
+				$"Part of \"{group.Description}\" could not be taken back, because {cause}, so the document still holds that part. "
+					+ "The rest was taken back."
+			),
+			UndoOutcome.NothingToApply => new UndoResult(
+				UndoOutcome.Incomplete,
+				group.Description,
+				$"\"{group.Description}\" could not be taken back, because {cause}, so the document still holds its changes."
+			),
+			UndoOutcome.Failed => result,
+
+			// The group commits what it still holds, which a drop during the run can have emptied, so the message claims no part that stays
+			// undoable.
+			_ => result with
+			{
+				Message = $"{result.Message} Some or all of \"{group.Description}\" stays in the document with no step to undo, because {cause}.",
+			},
+		};
 	}
 
 	private async ValueTask<UndoResult> RunAsync(UndoHistory[] histories, CancellationToken cancellationToken)
@@ -95,7 +127,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 		if (RefuseLocked(playback) is { } refusal)
 		{
 			Timeline.Commit(Content, _changes);
-			return NameDropped(refusal);
+			return refusal;
 		}
 
 		_playback = playback;
@@ -112,13 +144,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 
 		tracker.Change(() => Timeline.EndRevert(playback, result.Outcome, _changes));
 
-		return result.Outcome switch
-		{
-			UndoOutcome.Applied when Content.DropCause is null => result,
-			UndoOutcome.Applied => Incomplete(anyTakenBack: true),
-			UndoOutcome.Failed => result,
-			_ => NameDropped(result),
-		};
+		return result;
 	}
 
 	private UndoResult? RefuseLocked(UndoPlayback playback)
@@ -145,42 +171,12 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 	private UndoResult Commit(UndoOutcome outcome, string message)
 	{
 		tracker.Change(() => Timeline.Commit(Content, _changes));
-		return NameDropped(new UndoResult(outcome, group.Description, message));
+		return new UndoResult(outcome, group.Description, message);
 	}
 
 	/// <summary>Creates the result of a revert that found no entry in the group.</summary>
-	private UndoResult Empty()
-	{
-		// What a playback records belongs to the running entry, so the group of a run takes back nothing of its own.
-		if (group.ActiveRun is not null)
-			return new UndoResult(UndoOutcome.Refused, group.Description, "The group opened inside an undo or a redo, whose entry owns what it recorded.");
-
-		return Content.DropCause is null
-			? new UndoResult(UndoOutcome.NothingToApply, group.Description, "The group collected no entry.")
-			: Incomplete(anyTakenBack: false);
-	}
-
-	/// <summary>
-	/// Creates the result of a revert that a barrier or a clear kept from taking back every change of the group.
-	/// </summary>
-	/// <param name="anyTakenBack">Whether the revert took back the entries that remained.</param>
-	private UndoResult Incomplete(bool anyTakenBack)
-	{
-		string message = anyTakenBack
-			? $"Part of \"{group.Description}\" could not be taken back, because {Content.DropCause}, so the document still holds that part. "
-				+ "The rest was taken back."
-			: $"\"{group.Description}\" could not be taken back, because {Content.DropCause}, so the document still holds its changes.";
-
-		return new UndoResult(UndoOutcome.Incomplete, group.Description, message);
-	}
-
-	/// <summary>Adds to the answer of a group that commits what a barrier or a clear dropped from it.</summary>
-	private UndoResult NameDropped(UndoResult result)
-	{
-		// The group keeps what it still holds, but a barrier or a clear already dropped the rest, which no step can undo. A drop during the run
-		// can have taken every entry, so the message claims no part that stays undoable.
-		return Content.DropCause is { } cause
-			? result with { Message = $"{result.Message} Some or all of \"{group.Description}\" stays in the document with no step to undo, because {cause}." }
-			: result;
-	}
+	/// <remarks>What a playback records belongs to the running entry, so the group of a run takes back nothing of its own.</remarks>
+	private UndoResult Empty() => group.ActiveRun is null
+		? new UndoResult(UndoOutcome.NothingToApply, group.Description, "The group collected no entry.")
+		: new UndoResult(UndoOutcome.Refused, group.Description, "The group opened inside an undo or a redo, whose entry owns what it recorded.");
 }

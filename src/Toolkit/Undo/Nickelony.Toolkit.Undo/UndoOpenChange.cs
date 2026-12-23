@@ -36,14 +36,14 @@ internal sealed class UndoOpenChange(string description, string? author)
 	internal List<UndoChange> Changes { get; } = [];
 
 	/// <summary>
-	/// Why a change that the group collected left it, such as "a history was cleared", or <see langword="null"/> while the
-	/// group holds everything it collected.
+	/// Why the document keeps a part of the group for good, such as "a history was cleared", or <see langword="null"/>
+	/// while the group holds everything that was done in it.
 	/// </summary>
 	/// <remarks>
-	/// The document keeps what a dropped change did, so a revert of the group cannot take all of it back. The first cause
-	/// stays.
+	/// A revert of the group cannot take that part back, and it only answers that the action is gone while this is
+	/// <see langword="null"/>. So whatever ends a change of a group tells it with <see cref="Lose"/>.
 	/// </remarks>
-	internal string? DropCause { get; set; }
+	internal string? DropCause { get; private set; }
 
 	/// <summary>
 	/// Why the old state of a capture does not lead back to anything, so the capture leaves no step to undo, or
@@ -72,6 +72,9 @@ internal sealed class UndoOpenChange(string description, string? author)
 		return new UndoStep(list, node: null, Description, [Author], UndoPlaces.Union([.. held]));
 	}
 
+	/// <summary>Notes that a change of the group stays in the document for good, of which the first cause stays.</summary>
+	internal void Lose(UndoLoss loss) => DropCause ??= loss.Cause;
+
 	/// <summary>
 	/// Takes changes out of a group, because they stay in the document for good. While a revert or a merge uses the entries,
 	/// the group keeps them and notes the loss.
@@ -93,7 +96,7 @@ internal sealed class UndoOpenChange(string description, string? author)
 		}
 
 		_ = Changes.RemoveAll(lost.Contains);
-		DropCause ??= loss.Cause;
+		Lose(loss);
 
 		return new UndoNode(Description, [Author], lost, isGroup: true);
 	}

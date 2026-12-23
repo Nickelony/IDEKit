@@ -94,9 +94,14 @@ The call chooses the step, and the rules only allow or refuse it:
 | --- | --- |
 | `history.UndoAsync()` | The newest done step, which is one that no done step lies over |
 | `history.RedoAsync()` | The step that was undone last |
-| `history.ForAuthor(author).UndoAsync()` | The newest done step of the author |
+| `history.ForAuthor(author).UndoAsync()` | The newest done step of the author, the first one of the author in `UndoSteps` |
 | `history.ForAuthor(author).RedoAsync()` | The step of the author that was undone last |
 | `history.UndoAsync(step)`, `history.RedoAsync(step)` | The step that the host hands over |
+
+`UndoSteps` has the order in which repeated calls of `history.UndoAsync()` take the steps, and the list of an author is
+that list without the steps of the others. A step can wait for another one of the same author by way of a step of
+somebody else, so the order comes first and the author second. The call of an author is therefore never refused for a
+free step of the same author.
 
 Within one history, no finished step lies in the way of the two calls without an author. An author can be refused, and
 the result names the step to undo first and its author, so a host can say "Grace changed the floor of room 3 after
@@ -133,7 +138,8 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **What was taken stays taken until the end of the one who took it,** whatever happens to a group around it. Section 6
   has the rule for groups inside groups.
 - **A record and a barrier are never refused,** because the change has already happened. A barrier drops what an open
-  group changed at its places, and a revert of that group then answers `Incomplete`.
+  group changed at its places, and a revert of that group then answers `Incomplete`. So does the revert of a group in
+  which the barrier was recorded, because "reverted" says that nothing of the action is left.
 - **Nothing waits for the end of a run.** A record, a barrier and a save count from their call, also while a run changes
   their history. Section 6 says what that means for the step that runs.
 - **A capture over which something ended adds no step.** A barrier, a `Clear`, a step that is dropped or an undo of
@@ -219,7 +225,9 @@ section.
   answer is the one that cannot damage the document or claim a save: one step less, or a mark "changed" too much.
 
 **No code of the host under a lock.** The members of an entry, `TryMerge`, the comparer and the text of a key, the
-reporter of faults, the events and the disposals run outside it.
+reporter of faults, the events and the disposals run outside it. So does the synchronization context of the host, to
+which an `await` posts when it goes on: whoever waits for a place or behind a run first leaves the lock under which the
+wait ended.
 
 **The code of the host runs for itself.** Handlers, `TryMerge` and what is read after it, disposals and the reporter of
 faults run in the execution context that the tracker was made in, also when a dispatcher runs them later. In the flow of
@@ -246,6 +254,8 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
   author whose work starts inside the group of another one therefore opens a group.
 - A group that waits gets its places in the moment in which the last of them becomes free, under the lock. Whoever asks
   a moment later finds them taken, so one who takes the same place again and again does not pass the one who waits.
+- One call can hand a place from one holder to the next, as the end of a capture hands it to the group that takes the
+  change. The place is free for nobody in between, so the waiting groups are looked at once, at the end of the call.
 
 **What is in use stays.** A run and a question to `TryMerge` use the entries of a step outside the lock, so they pin it.
 A pinned step does not leave, join, merge or grow, and no limit drops a step of its histories. What the rules decide

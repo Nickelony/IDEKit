@@ -372,7 +372,7 @@ public sealed class UndoHostCodeTests
 			_ = Interlocked.Increment(ref _postCount);
 
 			// A host waits here for good, and the test goes on to say so.
-			IsStuck |= !Monitor.TryEnter(_queue, TestPolling.DefaultTimeout);
+			IsStuck |= !Monitor.TryEnter(_queue, s_timeout);
 
 			if (Monitor.IsEntered(_queue))
 				Monitor.Exit(_queue);

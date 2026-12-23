@@ -201,6 +201,54 @@ public sealed class UndoDepthTests
 		}
 	}
 
+	// The long groups changed last, and later steps keep both from being undone, so the undo takes an older step next.
+	[TestMethod]
+	public async Task MaxDepth_KeepsTheStepThatAnUndoTakesNext_WhenLongGroupsEndedAfterIt()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 2 });
+		(UndoGroup first, UndoGroup second) = (host.Open("first", "ada"), host.Open("second", "ada"));
+
+		_ = host.Write("ada", "r1/a", "begun", first);
+		_ = host.Write("ada", "r1/b", "begun", second);
+		_ = host.Write("grace", "r1/a", "over");
+		_ = host.Write("grace", "r1/b", "over");
+		_ = host.Write("ada", "r2/a", "next");
+
+		_ = host.Write("ada", "r3/a", "ended", first);
+		first.Dispose();
+
+		UndoStep? next = host.Level.NextUndo;
+		_ = host.Write("ada", "r4/a", "ended", second);
+		second.Dispose();
+
+		Assert.AreEqual("next", next?.Description);
+		Assert.AreSame(next, host.Level.NextUndo);
+		Assert.AreSame(next, host.Level.ForAuthor("ada").NextUndo);
+		Assert.HasCount(3, host.Level.ForAuthor("ada").UndoSteps, "The oldest step is the one that the undo takes next.");
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync(TestContext.CancellationToken)).Outcome);
+		_ = host.Write("ada", "r2/a", "newer");
+
+		Assert.AreEqual("newer", host.Level.NextUndo?.Description);
+	}
+
+	// The same for the undo of one author, beside a later step of another one that the undo of the history takes next.
+	[TestMethod]
+	public void MaxDepth_KeepsTheStepThatTheUndoOfTheAuthorTakesNext()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
+		UndoGroup batch = host.Open("batch", "ada");
+
+		_ = host.Write("ada", "r1/a", "begun", batch);
+		_ = host.Write("grace", "r1/a", "over");
+		_ = host.Write("ada", "r2/a", "next");
+		_ = host.Write("linus", "r1/b", "beside");
+		_ = host.Write("ada", "r3/a", "ended", batch);
+		batch.Dispose();
+
+		Assert.AreEqual("next | batch", UndoTestHost.Show(host.Level.ForAuthor("ada").UndoSteps));
+	}
+
 	[TestMethod]
 	public void MaxDepth_DropsTheOldestStep_WhenOnlyAnotherOneLiesOverTheNewest()
 	{
@@ -274,6 +322,34 @@ public sealed class UndoDepthTests
 
 		Assert.AreEqual("newer", UndoTestHost.Show(host.Level.UndoSteps));
 		Assert.AreEqual("undone", UndoTestHost.Show(host.Level.RedoSteps));
+	}
+
+	// A record at a full limit asks every step whether it lies over the oldest one, so the question itself makes no garbage.
+	[TestMethod]
+	public void ARecordAtAFullLimit_TakesTheSameMemoryAtEveryDepth()
+	{
+		long small = MeasureRecordAtTheLimit(depth: 100);
+		long large = MeasureRecordAtTheLimit(depth: 2_000);
+
+		Assert.IsLessThan(small + 2_000, large, $"A record allocated {small:N0} bytes at a depth of 100 and {large:N0} bytes at 2,000.");
+	}
+
+	private static long MeasureRecordAtTheLimit(int depth)
+	{
+		const int Records = 20;
+
+		UndoHistory history = new UndoTracker().CreateHistory("document", new UndoHistoryOptions { MaxDepth = depth });
+		RecordingUndoEntry[] entries = [.. Enumerable.Range(0, depth + (2 * Records)).Select(index => new RecordingUndoEntry("e") { Places = UndoPlaces.Of($"p{index}") })];
+
+		foreach (RecordingUndoEntry entry in entries.AsSpan(..^Records))
+			history.Record(entry);
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		foreach (RecordingUndoEntry entry in entries.AsSpan(^Records..))
+			history.Record(entry);
+
+		return (GC.GetAllocatedBytesForCurrentThread() - before) / Records;
 	}
 
 	[TestMethod]
