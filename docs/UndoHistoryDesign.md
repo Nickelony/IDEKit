@@ -265,8 +265,9 @@ when the newest absorbed it, in which case nothing is pushed and the absorbed en
 - **Nothing merges past a change of the same place,** by whoever made it. A step of another author in another place
   does not end the run.
 - **A swap entry merges by key.** A capture request takes an optional merge key, and entries with equal keys
-  merge by keeping the older held state and discarding the newer one. A drag that records a capture for each
-  move is one step, because the state to return to is the state before the drag.
+  merge by keeping the older held state and discarding the newer one. The places of the older entry have to
+  cover those of the newer one, because the older state brings back nothing else. A drag that records a
+  capture for each move is one step, because the state to return to is the state before the drag.
 - **`TryMerge` runs outside the lock,** as all code of a host does. The history keeps both entries and their places
   until the answer, so no undo and no other record comes between the two.
 

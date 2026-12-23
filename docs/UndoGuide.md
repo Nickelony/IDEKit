@@ -51,6 +51,10 @@ a further run.
   `Obsolete`. `Blocked` says the entry cannot run now and may later, as a path that another program occupies
   does, so the history keeps it. `Obsolete` says it can never run, as an item that the trash lost does, so the
   history drops it.
+- **The checks of a group all run before its first child does,** so a check sees what the siblings left and
+  not what their undo will bring back. An entry that compares an exact position, such as a line that a later
+  sibling moved, would answer `Obsolete` and lose the whole step. Compare only what no sibling changes, or
+  leave the check out.
 - **`CanRedo` is `false`** for a change that cannot be done again, such as the creation of an object that its
   undo deletes. The undo drops such an entry and every undone step that was made over it, because the undo changed
   the state for them without a way back.
@@ -164,8 +168,9 @@ if (!TryRaiseEveryFloor())
   over it. One that is refused or fails answers `Refused` or `Failed`.
 - **A capture belongs to the group once it ended.** One that is still open makes a step of its own later, so end it
   before the revert.
-- **Only the outermost group reverts.** One that joined another (`UndoGroup.IsNested`) throws, because an outer call
-  owns the step.
+- **Only the outermost group reverts.** One that joined another (`UndoGroup.IsNested`) throws, because an
+  outer call owns the step. That stays so when the outer group closes first and what the inner one records
+  then makes a step of its own.
 
 ## Capture
 
@@ -199,7 +204,9 @@ capture.Commit();
   the held one.
 - **`CheckState` receives the held state**, so the entry refuses a state that does not fit the object now.
 - **Equal `MergeKey` values merge** by keeping the older held state, so a drag that records a capture for each
-  move is one step that returns to the state before the drag.
+  move is one step that returns to the state before the drag. The places of the older entry have to cover
+  those of the newer one, because its state brings back nothing else. A drag whose captures name different
+  places makes a step for each of them, so name the places of the whole drag in every request.
 - **The capture reads the state on the thread that begins and ends it,** where the host makes the change, and an undo
   and a redo run on the `Dispatcher` of the request. A host whose object belongs to one thread makes the whole capture
   there, the disposal included.
@@ -465,12 +472,31 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, a later step or a change in progress is in the way, one author asked for a step that is the work of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an obsolete one, which is dropped. A call from inside a run changes nothing. |
 | `Failed` | An entry threw, a check threw, or a child threw after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
-| `Incomplete` | Only a group revert answers it: a part of what was done in the group [stays for good](#taking-a-group-back), and the revert ran the rest. | The entries that remained are undone, and the document keeps the part that stays. |
+| `Incomplete` | Only a group revert answers it: a part of what was done in the group [left it for good](#taking-a-group-back), and the revert ran the rest. | The entries that remained are undone, and no step takes back the other part. |
 
 A run that changed state is never canceled halfway: once a child of a group has completed, the later children
 receive a token that is never canceled. `UndoTracker.RunCompleted` reports every result as a
 `RunCompletedEventArgs`, so a key press that reaches a history without a command run still tells the host
 about a refusal.
+
+### What ends a step and what holds it up
+
+A step that is dropped is gone for good, and a step that is held up runs once nothing is in its way. *Over*
+means that the later step changed a place of the earlier one:
+
+| What happens | What it drops | What stays |
+| --- | --- | --- |
+| A record | The undone steps of the same author, the undone steps of others that it overlaps, and the undone steps over any of these | The undone steps of others in other places |
+| A step beyond `MaxDepth` or the byte budget, or a `Discard` | That step, and the older steps that it lies over | The steps over it, done and undone |
+| An undo whose entry has `CanRedo` `false` | That step, and the undone steps over it | Every done step |
+| A barrier, a failed run or a capture that could not be recorded | The steps that overlap its places, the older steps that a dropped done step lies over, and the undone steps over a dropped undone one | The steps in other places, and those that came after it |
+| An entry that answers `Obsolete`, or `ClearOwnEntries` | Those steps alone | The steps over and under them, which their own checks answer for |
+
+- **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step
+  with all of its children, and a spanning step leaves every history that it is on.
+- **A done step lies in the way of an undo,** and so do an open group, a capture and a run that hold one of
+  the places. A step of several authors is held up for the calls of one author, as [several
+  authors](#several-authors) describes. An entry that answers `Blocked` holds up its step alone.
 
 ## Depth and threads
 
