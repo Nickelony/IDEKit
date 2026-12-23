@@ -37,6 +37,10 @@ public sealed class UndoSessionTests
 		PlayAsync(Read(CountVariable, DefaultCount), ScriptedSessionGenerator.CreateAcrossHistories);
 
 	[TestMethod]
+	public Task SessionsOfSeveralAuthors_AnswerAsTheRulesSay() =>
+		PlayAsync(Read(CountVariable, DefaultCount), ScriptedSessionGenerator.CreateForRules);
+
+	[TestMethod]
 	public Task SessionsOfOneAuthorWithoutPlaces_SeeTwoPlainLists() =>
 		PlayAsync(Read(CountVariable, DefaultCount), ScriptedSessionGenerator.CreateForOneAuthor);
 
