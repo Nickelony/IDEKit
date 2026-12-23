@@ -511,7 +511,7 @@ internal sealed class UndoTimeline
 	/// </summary>
 	internal void Clear(UndoStepList list, UndoChangeSet changes)
 	{
-		UndoLoss loss = new(UndoDropKind.Cleared, "a history was cleared");
+		UndoLoss loss = new UndoLoss(UndoDropKind.Cleared, "a history was cleared").At([list], description: null);
 
 		_ledger.Leave([.. list.Done, .. list.Undone, .. _activity.TakeOut(change => change.IsOn(list), loss)], loss, changes);
 		_activity.Cover(list, UndoPlaces.Everything, before: long.MaxValue, loss);
@@ -596,14 +596,14 @@ internal sealed class UndoTimeline
 	/// </summary>
 	private static UndoLoss EndAt(UndoOpenChange capture, UndoLoss? covering)
 	{
+		IEnumerable<UndoStepList> lists = capture.Taken.Select(taken => taken.List);
+		string? barrier = lists.Select(list => covering?.BarrierDescriptions.GetValueOrDefault(list)).FirstOrDefault(text => text is not null);
 		string failed = $"\"{capture.Description}\"";
 
-		UndoLoss own = new UndoLoss(UndoDropKind.Barrier, covering?.Cause ?? $"{failed} could not be recorded").At(
-			capture.Taken.Select(taken => taken.List),
-			$"{failed}, which could not be recorded"
+		return new UndoLoss(UndoDropKind.Barrier, covering?.Cause ?? $"{failed} could not be recorded").At(
+			lists,
+			barrier ?? $"{failed}, which could not be recorded"
 		);
-
-		return covering is null ? own : own.Then(covering);
 	}
 
 	private static UndoLoss TurnLoss(UndoPlayback run) =>

@@ -586,6 +586,44 @@ public sealed class UndoFailureTests
 	}
 
 	[TestMethod]
+	public async Task BarrierDescription_OfABarrierThatAClearForgot_DoesNotComeBackWithTheEndOfARunOrACapture()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry move = new("move")
+		{
+			OnUndo = () =>
+			{
+				history.RecordBarrier("permanent delete");
+				history.Clear();
+			},
+		};
+
+		history.Record(move);
+		_ = await history.UndoAsync();
+
+		Assert.IsNull(history.BarrierDescription, "The end of the run says nothing about a barrier that is forgotten.");
+
+		int value = 0;
+
+		using UndoCaptureHandle<int> capture = history.BeginCapture(
+			new UndoCaptureRequest<int>
+			{
+				Description = "drag",
+				CaptureState = () => value,
+				ApplyState = state => value = state,
+			}
+		);
+
+		history.RecordBarrier("permanent delete");
+		history.Clear();
+		value = 1;
+
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, capture.Commit());
+		Assert.AreEqual("\"drag\", which could not be recorded", history.BarrierDescription);
+	}
+
+	[TestMethod]
 	public async Task BarrierDescription_OfABarrierDuringARevertThatFails_NamesTheRevertOnEveryHistory()
 	{
 		UndoTracker tracker = new();
