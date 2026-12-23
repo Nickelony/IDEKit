@@ -173,7 +173,7 @@ A group, a capture and a run take time, and other authors work during it. Each o
   the rest stays a step of the other histories at its place in the order. The host hands the step over, as it does to
   `Discard`, because the refused step of an author need not be the newest one of the history. The step is cut when the
   first entry starts, and the parts are one step again when no entry changed anything and no other flow used the rest
-  meanwhile.
+  meanwhile. Every part names all authors of the whole.
 - **A merge reaches past the steps of others.** A drag records many entries, and another author can record between
   two of them. The entry merges into the newest step of its own author when no later step overlaps the old or the
   new entry, so the drag stays one step, whose places are those of both. A save, a barrier and a run seal the steps
@@ -236,8 +236,9 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
   a moment later finds them taken, so one who takes the same place again and again does not pass the one who waits.
 
 **What is in use stays.** A run and a question to `TryMerge` use the entries of a step outside the lock, so they pin it.
-A pinned step does not leave, join, merge or grow, and no limit drops it. What the rules decide about it meanwhile is
-noted in the pin and done when the use ends.
+A pinned step does not leave, join, merge or grow, and no limit drops a step of its histories. What the rules decide about
+it meanwhile is noted in the pin and done when the use ends. The step then comes under every rule again, and so does what
+the run cut off it: it joins the steps that lie over it and under it by now, and its histories keep their limits.
 
 **A run gets its place in time when its first entry starts,** and not at its call.
 

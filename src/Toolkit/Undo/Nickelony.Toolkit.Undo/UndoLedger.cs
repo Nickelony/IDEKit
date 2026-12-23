@@ -42,7 +42,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 		}
 
 		changes.Report(node, UndoStepChangeKind.Extended);
-		KeepLimits(node.Lists, changes);
+		Settle(node, changes);
 	}
 
 	/// <summary>Puts steps in the place of others that hold the same changes, for which hosts keep the same steps.</summary>
@@ -68,7 +68,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 	/// <summary>
 	/// Ends the use of a step by a run or a merge, and does what the rules decided for the step meanwhile: it leaves, or it
-	/// joins the steps that came to lie over it and under it.
+	/// takes its place among the others.
 	/// </summary>
 	/// <param name="node">The step.</param>
 	/// <param name="changes">The changes that the caller completes.</param>
@@ -83,7 +83,18 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		if ((own ?? meanwhile) is { } loss)
 			Leave([node], loss, changes);
-		else if (node.IsDone && Join(node, changes) is { } joined && joined != node)
+
+		Settle(node, changes);
+	}
+
+	/// <summary>
+	/// Brings a step under the rules of the lists again, whatever changed it where it is: it joins the steps that lie over
+	/// it and under it by now, and its histories keep their limits.
+	/// </summary>
+	/// <remarks>Nothing happens to a step in use, which comes here at the end of the use.</remarks>
+	internal void Settle(UndoNode node, UndoChangeSet changes)
+	{
+		if (node is { IsListed: true, IsDone: true, Pin: null } && Join(node, changes) is { } joined && joined != node)
 			Put(joined, changes);
 
 		KeepLimits(node.Lists, changes);
