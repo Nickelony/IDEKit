@@ -41,7 +41,8 @@ internal sealed class EditorUndoTestHost : IAsyncDisposable
 	/// <param name="historyOptions">The options of every history, or <see langword="null"/> for the defaults.</param>
 	internal EditorUndoTestHost(string? text = null, UndoHistoryOptions? historyOptions = null)
 	{
-		Store = new DocumentStore(new FakeInlineDocumentFileSystem(new LocalDocumentFileSystem()));
+		Files = new FakeInlineDocumentFileSystem(new LocalDocumentFileSystem());
+		Store = new DocumentStore(Files);
 		Coordinator = new DocumentViewCoordinator(Store, UiDispatcher.FromCurrent());
 		Histories = new DocumentHistoryTracker(Coordinator, historyOptions);
 		Clock = new FakeTimeProvider();
@@ -49,6 +50,8 @@ internal sealed class EditorUndoTestHost : IAsyncDisposable
 		if (text is not null)
 			_uri = NewDocument(text);
 	}
+
+	internal FakeInlineDocumentFileSystem Files { get; }
 
 	internal DocumentStore Store { get; }
 
@@ -104,15 +107,25 @@ internal sealed class EditorUndoTestHost : IAsyncDisposable
 		Coordinator.DetachView(pane.View);
 	}
 
+	/// <summary>Publishes the typing of a pane and saves its document.</summary>
+	internal async Task SaveAsync(Pane pane)
+	{
+		_ = await Coordinator.PublishPendingEditsAsync(pane.Uri);
+		Assert.IsTrue(Store.TryGetSnapshot(pane.Uri, out DocumentSnapshot? current));
+
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await Coordinator.SaveAsync(
+			new DocumentSaveRequest(current.Identity, current.OnDiskStamp)
+		);
+
+		Assert.IsTrue(saved.StoreResult?.Succeeded, "The document is saved.");
+	}
+
 	/// <summary>
 	/// Saves a document, closes its pane and has the store stop tracking it, as a host does that keeps no closed file.
 	/// </summary>
 	internal async Task SaveCloseAndReleaseAsync(Pane pane)
 	{
-		Assert.IsTrue(Store.TryGetSnapshot(pane.Uri, out DocumentSnapshot? saved));
-
-		_ = await Coordinator.SaveAsync(new DocumentSaveRequest(saved.Identity, saved.OnDiskStamp));
-
+		await SaveAsync(pane);
 		Close(pane);
 
 		Assert.IsTrue(Store.TryGetSnapshot(pane.Uri, out DocumentSnapshot? closed));
