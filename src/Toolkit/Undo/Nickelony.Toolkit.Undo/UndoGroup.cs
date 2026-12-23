@@ -103,7 +103,8 @@ public sealed class UndoGroup : IDisposable
 	/// <remarks>
 	/// The flow that opened the group is in it already. A flow that the group does not reach enters it: the caller of
 	/// an <c>async</c> method that opened the group and returned it, a handler of an event, and work that was queued
-	/// before. The call changes nothing once the group ended.
+	/// before. Once the group ended, the flow is in the outer group that it had joined while that one is open, and
+	/// otherwise where it was before.
 	/// </remarks>
 	public IDisposable Enter() => Tracker.EnterGroup(this);
 
@@ -182,6 +183,12 @@ public sealed class UndoGroup : IDisposable
 	/// </summary>
 	/// <returns>The group, or <see langword="null"/> when all of them ended.</returns>
 	internal UndoGroup? FindCollector() => Chain().LastOrDefault(group => group.IsOpen);
+
+	/// <summary>
+	/// Finds the group that a flow in this one works in: itself, or else the innermost open one of those that it joined.
+	/// </summary>
+	/// <returns>The group, or <see langword="null"/> when all of them ended.</returns>
+	internal UndoGroup? FindOpen() => Chain().FirstOrDefault(group => group.IsOpen);
 
 	/// <summary>What the group and the ones that it joined hold, as far as they are open.</summary>
 	internal UndoOpenChange[] OpenContents() => [.. Chain().Where(group => group.IsOpen).Select(group => group.Content)];
