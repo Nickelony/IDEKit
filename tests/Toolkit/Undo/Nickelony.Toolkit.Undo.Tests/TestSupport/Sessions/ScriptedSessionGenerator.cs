@@ -50,6 +50,21 @@ internal static class ScriptedSessionGenerator
 		[.. Enum.GetValues<ScriptedCallKind>()],
 	];
 
+	private static readonly ScriptedCallKind[] s_acrossHistories =
+	[
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Record,
+		ScriptedCallKind.BeginGroup,
+		ScriptedCallKind.BeginGroup,
+		ScriptedCallKind.CloseGroup,
+		ScriptedCallKind.UndoHereOnly,
+		ScriptedCallKind.FollowRefusals,
+		ScriptedCallKind.Undo,
+		ScriptedCallKind.Redo,
+	];
+
 	/// <summary>Makes the session of a seed.</summary>
 	public static ScriptedSession Create(int seed)
 	{
@@ -63,6 +78,25 @@ internal static class ScriptedSessionGenerator
 		{
 			IsOtherOff = random.Next(8) == 0,
 		};
+	}
+
+	/// <summary>
+	/// Makes the session of a seed in which groups of several authors go over two histories, where each history sees only a
+	/// part of what lies in the way.
+	/// </summary>
+	public static ScriptedSession CreateAcrossHistories(int seed)
+	{
+		Random random = new(seed);
+
+		return new ScriptedSession(
+			new UndoHistoryOptions { MaxDepth = Pick(random, 1, 2, 50, 50), MaxEstimatedBytes = Pick<long?>(random, null, null, 4) },
+			[
+				.. Enumerable
+					.Range(0, random.Next(8, 26))
+					.Select(_ => CreateCallWithOthers(random, s_acrossHistories))
+					.Select(call => call with { History = random.Next(2), Slot = call.Slot ?? (random.Next(2) == 0 ? Pick(random, "G", "H", "K") : null) }),
+			]
+		);
 	}
 
 	/// <summary>

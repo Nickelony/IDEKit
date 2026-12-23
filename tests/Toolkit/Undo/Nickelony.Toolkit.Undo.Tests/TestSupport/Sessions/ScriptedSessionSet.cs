@@ -10,8 +10,6 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 	private static readonly UndoPlaces s_wall = UndoPlaces.Of("r1/a");
 	private static readonly UndoPlaces s_floor = UndoPlaces.Of("r1/b");
 
-	private static readonly UndoHistoryOptions s_options = new();
-
 	private static readonly ScriptedCall s_undo = new(ScriptedCallKind.Undo);
 	private static readonly ScriptedCall s_redo = new(ScriptedCallKind.Redo);
 	private static readonly ScriptedCall s_save = new(ScriptedCallKind.Save);
@@ -164,6 +162,37 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 		IsOtherOff = true,
 	};
 
+	/// <summary>
+	/// What becomes of a step of two histories that is undone in one of them, while the changes of an open group lie over the
+	/// rest and under it, and each author keeps one step.
+	/// </summary>
+	public static ScriptedSessionSet CutSteps { get; } = new(
+		[
+			new(ScriptedCallKind.BeginGroup) { Slot = "G" },
+			new(ScriptedCallKind.BeginGroup) { Slot = "H", Author = "grace" },
+			Record("ada", s_wall) with { Slot = "G" },
+			Record("ada", s_wall) with { Slot = "G", History = 1 },
+			Record("grace", s_floor) with { Slot = "H", History = 1 },
+			Record("ada", s_floor) with { Slot = "G", History = 1 },
+			Record("grace", s_wall) with { Slot = "H", History = 1 },
+			new(ScriptedCallKind.CloseGroup) { Slot = "G" },
+		],
+		[
+			new(ScriptedCallKind.UndoHereOnly),
+			new(ScriptedCallKind.UndoHereOnly) { History = 1 },
+			new(ScriptedCallKind.CloseGroup) { Slot = "H" },
+			Record("ada", s_wall) with { History = 1 },
+			s_undo,
+			s_undo with { History = 1 },
+			s_redo,
+			s_redo with { History = 1 },
+			.. DuringACutCalls().SelectMany(call => Enumerable.Range(0, 3).Select(delay => new ScriptedCall(ScriptedCallKind.UndoHereOnly) { During = call with { Delay = delay } })),
+		]
+	)
+	{
+		Options = new UndoHistoryOptions { MaxDepth = 1 },
+	};
+
 	/// <summary>What another flow does at each moment of the undo and the redo of a step with two changes.</summary>
 	public static ScriptedSessionSet DuringARun { get; } = new(
 		[
@@ -179,6 +208,8 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 			.. DuringCalls().SelectMany(call => Enumerable.Range(0, 5).SelectMany(delay => new[] { s_undo, s_redo }.Select(run => run with { During = call with { Delay = delay } }))),
 		]
 	);
+
+	private UndoHistoryOptions Options { get; init; } = UndoHistoryOptions.Default;
 
 	/// <summary>Whether the second history keeps no steps.</summary>
 	private bool IsOtherOff { get; init; }
@@ -198,7 +229,7 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 			index /= Calls.Count;
 		}
 
-		return new ScriptedSession(s_options, calls) { IsOtherOff = IsOtherOff };
+		return new ScriptedSession(Options, calls) { IsOtherOff = IsOtherOff };
 	}
 
 	private static IEnumerable<ScriptedCall> DuringCalls() =>
@@ -209,6 +240,15 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 		new(ScriptedCallKind.Barrier) { Places = s_wall },
 		new(ScriptedCallKind.Discard),
 		new(ScriptedCallKind.BeginCapture) { Author = "grace", Places = s_floor, Slot = "C" },
+	];
+
+	private static IEnumerable<ScriptedCall> DuringACutCalls() =>
+	[
+		new(ScriptedCallKind.CloseGroup) { Slot = "H" },
+		Record("ada", s_wall) with { History = 1 },
+		Record("linus", s_wall) with { History = 1, Next = Record("linus", s_wall) with { History = 1 } },
+		s_undo with { History = 1 },
+		new(ScriptedCallKind.Barrier) { Places = s_wall, History = 1 },
 	];
 
 	private static IEnumerable<ScriptedCall> WhileReadingCalls()
