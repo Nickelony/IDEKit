@@ -143,8 +143,10 @@ if (!TryRaiseEveryFloor())
   keeps that saved point, and a revert that ran the entries loses it, because the file holds a state that is gone.
 - **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier at their places
   in every history they touch, as a failed undo does.
-- **What the document keeps makes the revert `Incomplete`.** Four things done in a group stay for good:
+- **What the document keeps makes the revert `Incomplete`.** These changes of a group stay for good:
   - An entry that a barrier, such as a failed undo of another flow, or a clear dropped at its places.
+  - An entry under a later step that left the history for good, by `Discard` or beyond a limit.
+  - An entry whose place an undo or a redo of another flow wrote over.
   - A change of a history with a `MaxDepth` of zero, which keeps no entry.
   - A change in a capture that could not be recorded.
   - A barrier that the flow of the group recorded itself, such as one for a permanent delete.
