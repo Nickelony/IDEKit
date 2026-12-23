@@ -216,7 +216,7 @@ UndoResult undone = await ada.UndoAsync();       // the newest step of ada, what
 if (undone.BlockingStep is { } blocking)         // someone changed the same floor after ada
 {
     string names = string.Join(" and ", blocking.Authors.Select(author => author ?? "you"));
-    ShowStatus($"'{blocking.Description}' by {names} is in the way.");
+    ShowStatus($"Undo '{blocking.Description}' by {names} first.");
 }
 ```
 
@@ -231,8 +231,9 @@ if (undone.BlockingStep is { } blocking)         // someone changed the same flo
 
 `UndoHistory.UndoAsync` takes back the newest step of all, and `UndoAuthorHistory.UndoAsync` the newest step of
 one author. The history refuses a step while a later step or an open group changed one of its places, and it never
-undoes the step in the way on its own. `UndoStep.FindBlockingStep` answers the question without a run, and
-`UndoHistory.UndoAsync(step)` undoes an older step that the user picked from a list, when nothing lies in its way.
+undoes the step in the way on its own. The result names the step to undo first, in whose way nothing lies itself.
+`UndoStep.FindBlockingStep` answers the question without a run, and `UndoHistory.UndoAsync(step)` undoes an older step
+that the user picked from a list, when nothing lies in its way.
 
 A record ends the undone steps of its own author, and those of others that it overlaps. `MaxDepth` counts for each
 author. Two authors who change one place in turn, each with a group open, make one step that names both of them. Only
@@ -339,16 +340,17 @@ history raise theirs in any order, so a journal gives its lines a time of its ow
 
 A rename across `a.lua` and `b.lua` is one group that touches both histories, so one step sits on both lists. It runs
 only when nothing lies in its way in any history it spans. Otherwise, the `UndoResult` is `Refused`, and its
-`BlockingStep` names the step in the way and the history it is on, so a host can say "Undo 'Typing' in b.lua first". The
+`BlockingStep` names the step to undo first and the history it is on, so a host can say "Undo 'Typing' in b.lua first". The
 message of the result does so with `UndoHistory.DisplayName`, which the host sets, such as the name of the file. Without
 one, it says "in another history". The history never undoes that step on its own.
 
 A step that is refused this way offers three ways out, and the host chooses. The last two take `UndoResult.Step`, which
 is the refused step:
 
-- **Undo the step in the way** on its own history, with `await blocking.History.UndoAsync(blocking)`, and try again
-  until the result names no other one. The undo key in the other history is no way out, because it takes the newest step
-  there, and a step of this history can lie in the way of that one.
+- **Undo the step that the result names** on its own history, with `await blocking.History.UndoAsync(blocking)`, and try
+  again until the result names no other one. That always ends at the step, unless a change is in progress or an entry
+  refuses. The undo key in the other history is no way out, because it takes the newest step there, and a step of this
+  history can lie in the way of that one.
 - **`UndoHereOnlyAsync(step)`** undoes the part that belongs to this history. It is available for a group in which no
   child ties this history to another history. The rest of the children stay as a step of each other history, at the
   place in the order that the whole had, and a child that touches several histories keeps them together. A group that

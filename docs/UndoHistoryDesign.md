@@ -305,8 +305,9 @@ history a.lua     history b.lua     history explorer
 The two `Rename symbol` rows are one step. The rules follow from that:
 
 - **A spanning step runs only when nothing lies over it in any history it spans.** Without places, this makes it the
-  newest step of each. Otherwise the call is `Refused`, and `UndoResult.BlockingStep` names the step in the way
-  and its history. A host can then say "Undo 'Typing' in b.lua first".
+  newest step of each. Otherwise the call is `Refused`, and `UndoResult.BlockingStep` names the step to undo first
+  and its history. A host can then say "Undo 'Typing' in b.lua first". Nothing lies in the way of that step, because the
+  search goes on through the histories until it finds one that can run.
 - **The history never undoes the step in the way on its own**, because the user asked for one step.
 - **Redo mirrors undo.** A spanning step redoes only when it was made over no other undone step in any history it
   spans.
@@ -325,7 +326,7 @@ The two `Rename symbol` rows are one step. The rules follow from that:
     the description when its list ends there. The older steps that it was made over are dropped too, because the
     change under which they lie stays. The later steps stay.
 
-  The host can also undo the step in the way itself and try again, until the result names no other one. The part that
+  The host can also undo the step that the result names and try again, until the result names no other one. The part that
   `UndoHereOnlyAsync` cuts is checked first, and the cut comes with the start of its first entry, so a part that is
   blocked, canceled or refused before leaves the step whole. When that entry then refuses, the parts are one step again,
   unless another flow used the rest meanwhile. An obsolete part is cut and dropped, as any obsolete step is. The rest of
