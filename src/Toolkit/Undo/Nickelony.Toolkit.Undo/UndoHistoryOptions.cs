@@ -18,7 +18,7 @@ public sealed record UndoHistoryOptions
 	/// <remarks>
 	/// <para>
 	/// The history drops the oldest step of the author who has too many, with the older steps that it lies over, whoever made
-	/// them. A step that several authors made counts for each.
+	/// them. A step that several authors made counts for each, and leaves before an older step that one of them made alone.
 	/// </para>
 	/// <para>
 	/// The step that an undo would take next and the one that changed last always stay, those of the history and those of the

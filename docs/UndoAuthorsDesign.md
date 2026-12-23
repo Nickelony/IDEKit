@@ -171,7 +171,9 @@ A group, a capture and a run take time, and other authors work during it. Each o
 ## 5. What the rules mean for the rest of the package
 
 - **The depth counts for each author.** `MaxDepth` drops the oldest step of the author who has too many. The steps
-  of others stay unless the dropped step lies over them.
+  of others stay unless the dropped step lies over them. A joined step can put all of its authors above the limit at
+  once. The newest of their oldest steps then leaves first, because it can be the joined one, and the others are back at
+  the limit without it.
 - **A limit never takes a newest step,** which is the one that an undo takes next or the one that changed last. They are
   two steps where a group began before a step and ended after it: the group changed last, and it waits for the step over
   it. The oldest step stays while it is one of the newest or would take one of them along by rule 4. The change of a
@@ -360,17 +362,29 @@ save, group, capture, revert, merge, fail and overflow the depth, over places th
 After each call, the document must equal the one that results from making only the done steps, in order, from the
 start.
 
-A second test plays sessions of one author without places beside a model of two plain lists. The model runs only the
+A document can be right while an undo is refused without need, so a second test plays sessions beside the rules of this
+page. A model keeps every change with the time at which it was made. From all of them it works out what the lists show
+and in which order, what a refusal may name, who gets a place and when, where a list says that it ends, and whether
+anything is unsaved. The history must say the same after each call. The sessions have two authors and few places, so
+the calls meet each other all the time. Who changes a rule changes the model with it, which knows no merges, no bytes and
+no calls during a run.
+
+A third test plays sessions of one author without places beside a model of two plain lists. The model runs only the
 newest step, empties the redo list at each record, and drops the steps that no call can reach once a spanning step has
 left. The history must answer as the model does.
 
 The normal run takes some thousand sessions from fixed seeds. `NICKELONY_UNDO_SESSIONS` sets another number, and a
 session that fails is shortened to the calls that matter before the test prints it.
 
-Seven more tests play every session of a few calls: two authors at nested places, changes in progress, groups inside
-groups, a save on its way, two histories, a history beside one that keeps no steps, and calls that other flows make at
-each moment of a run. The sessions also check that nobody gets a place that a group or a capture still holds. The normal
-run takes all sessions of four calls, and `NICKELONY_UNDO_SESSION_LENGTH` sets another length.
+More tests play every session of a few calls: two authors at nested places, changes in progress, groups inside groups,
+a save on its way, two histories, a history beside one that keeps no steps, and calls that other flows make at each
+moment of a run. The rules answer for each of these sessions that they know. The sessions also check that nobody gets a
+place that a group or a capture still holds. The normal run takes all sessions of four calls, and
+`NICKELONY_UNDO_SESSION_LENGTH` sets another length.
+
+Two tables cover what a session reaches too seldom. One lists the ways in which a place goes from one holder to the next
+while a group of another author waits for it. The other lists the waits of the package, each beside a host that guards
+the queue of its UI thread with a lock, because a post under the lock of the package would stop both.
 
 The sessions play in one thread. A stress test runs several threads on several histories, with nested runs, spanning
 steps, saves, barriers and clears, whose authors wait for places and start each other's work. It checks that no call

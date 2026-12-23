@@ -17,6 +17,14 @@ internal static class ScriptedSessionGenerator
 		UndoPlaces.Everything,
 	];
 
+	// Two places that do not touch, and one that holds both.
+	private static readonly UndoPlaces[][] s_partsAndWholes =
+	[
+		[UndoPlaces.Of("r1/a"), UndoPlaces.Of("r1/b"), UndoPlaces.Of("r1")],
+		[UndoPlaces.Of("r1/a"), UndoPlaces.Of("r2/a"), UndoPlaces.Of("r1/a", "r2/a")],
+		[UndoPlaces.Of("r1"), UndoPlaces.Of("r2/a"), UndoPlaces.Everything],
+	];
+
 	private static readonly ScriptedCallKind[] s_common =
 	[
 		ScriptedCallKind.Record,
@@ -58,6 +66,8 @@ internal static class ScriptedSessionGenerator
 		ScriptedCallKind.Record,
 		ScriptedCallKind.Record,
 		ScriptedCallKind.Record,
+		ScriptedCallKind.Record,
+		ScriptedCallKind.Record,
 		ScriptedCallKind.Undo,
 		ScriptedCallKind.Redo,
 		ScriptedCallKind.UndoOwn,
@@ -72,8 +82,9 @@ internal static class ScriptedSessionGenerator
 	private static readonly ScriptedCallKind[][] s_besideGroups =
 	[
 		[],
-		[ScriptedCallKind.BeginCapture, ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.DropCapture],
-		[ScriptedCallKind.WaitForGroup, ScriptedCallKind.WaitForGroup, ScriptedCallKind.StopWaiting],
+		[ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.DropCapture, ScriptedCallKind.Barrier],
+		[ScriptedCallKind.WaitForGroup, ScriptedCallKind.StopWaiting],
+		[ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture, ScriptedCallKind.WaitForGroup, ScriptedCallKind.WaitForGroup],
 		[ScriptedCallKind.RecordSpanning, ScriptedCallKind.RecordSpanning, ScriptedCallKind.UndoHereOnly, ScriptedCallKind.RedoStep],
 		[ScriptedCallKind.Barrier, ScriptedCallKind.Discard, ScriptedCallKind.Clear],
 		[ScriptedCallKind.Save, ScriptedCallKind.BeginSave, ScriptedCallKind.ReadSave, ScriptedCallKind.EndSave],
@@ -135,8 +146,8 @@ internal static class ScriptedSessionGenerator
 	public static ScriptedSession CreateForRules(int seed)
 	{
 		Random random = new(seed);
-		ScriptedCallKind[] kinds = [.. s_groupsAmongSteps, .. Pick(random, s_besideGroups), .. Pick(random, s_besideGroups)];
-		UndoPlaces[] places = [Pick(random, s_places), Pick(random, s_places)];
+		ScriptedCallKind[] kinds = [.. s_groupsAmongSteps, .. Pick(random, s_besideGroups)];
+		UndoPlaces[] places = Pick(random, s_partsAndWholes);
 
 		return new ScriptedSession(
 			new UndoHistoryOptions { MaxDepth = Pick(random, 1, 2, 50, 50) },
@@ -152,8 +163,8 @@ internal static class ScriptedSessionGenerator
 			{
 				Author = Pick(random, "ada", "grace"),
 				Places = Pick(random, places),
-				Slot = isInGroup && random.Next(2) == 0 ? Pick(random, "G", "H", "K") : call.Slot,
-				Group = random.Next(2) == 0 ? Pick(random, "G", "H", "K") : null,
+				Slot = isInGroup && random.Next(2) == 0 ? Pick(random, "G", "H") : call.Slot,
+				Group = random.Next(2) == 0 ? Pick(random, "G", "H") : null,
 				MergeKey = null,
 				Fault = random.Next(3) == 0 ? call.Fault : ScriptedFault.None,
 			};

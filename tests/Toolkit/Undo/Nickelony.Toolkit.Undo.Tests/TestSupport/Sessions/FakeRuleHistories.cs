@@ -175,7 +175,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 				return null;
 
 			case ScriptedCallKind.BeginSave when own.Save is null:
-				_inTheWay = FindHolders(call.History, UndoPlaces.Everything, free: call.IsAlternative && group is not null ? group.Flow : []);
+				_inTheWay = FindHolders(call, UndoPlaces.Everything, free: call.IsAlternative && group is not null ? group.Flow : []);
 				own.Save = _inTheWay.Count == 0 ? new RuleSave() : null;
 
 				return null;
@@ -193,7 +193,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 
 			case ScriptedCallKind.BeginGroup when CreateGroup(call) is { } created:
 				if (call.IsAlternative)
-					_inTheWay = FindHolders(call.History, call.Places, created.FreeGroups);
+					_inTheWay = FindHolders(call, call.Places, created.FreeGroups);
 
 				if (_inTheWay.Count == 0)
 					_groups.Add(created.Name, created);
@@ -219,7 +219,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 				RuleGroup? target = FindGroup(call.Group);
 
 				if (call.IsAlternative)
-					_inTheWay = FindHolders(call.History, call.Places, target?.WithJoined.Where(IsOpen) ?? []);
+					_inTheWay = FindHolders(call, call.Places, target?.WithJoined.Where(IsOpen) ?? []);
 
 				if (_inTheWay.Count == 0)
 					_captures.Add(slot, new RuleCapture(new RuleChange(slot, call.Author, [call.History], call.Places, ++_time) { IsCapture = true }, target));
@@ -317,25 +317,26 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 
 	private void KeepDepth(IEnumerable<int> histories, IReadOnlySet<string?> authors)
 	{
-		foreach ((int history, string? author) in histories.SelectMany(history => authors.Select(author => (history, author))))
+		foreach (int history in histories)
 		{
-			while (true)
-			{
-				List<RuleStep> all = DoneOf(history);
-				RuleStep[] own = [.. all.Where(step => step.Authors.Contains(author))];
-
-				if (own.Length <= maxDepth)
-					break;
-
-				RuleStep oldest = own.MinBy(step => step.Last)!;
-
-				// The step that an undo takes next stays, and so does the one that changed last.
-				if (FindLeaving([oldest], []).Steps.Overlaps([all[0], own[0], all.MaxBy(step => step.Last)!, own.MaxBy(step => step.Last)!]))
-					break;
-
+			while (authors.Select(author => FindBeyondDepth(history, author)).MaxBy(step => step?.Last) is { } oldest)
 				Leave([oldest], []);
-			}
 		}
+	}
+
+	/// <summary>Finds the oldest step of an author who has too many, unless one of the newest steps would leave with it.</summary>
+	private RuleStep? FindBeyondDepth(int history, string? author)
+	{
+		List<RuleStep> all = DoneOf(history);
+		RuleStep[] own = [.. all.Where(step => step.Authors.Contains(author))];
+
+		if (own.Length <= maxDepth)
+			return null;
+
+		RuleStep oldest = own.MinBy(step => step.Last)!;
+
+		// The step that an undo takes next stays, and so does the one that changed last.
+		return FindLeaving([oldest], []).Steps.Overlaps([all[0], own[0], all.MaxBy(step => step.Last)!, own.MaxBy(step => step.Last)!]) ? null : oldest;
 	}
 
 	// ---- What leaves.
@@ -518,13 +519,15 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 			: !isUndo && run.Any(above => other.Changes.Any(above.LiesOver));
 	}
 
-	/// <summary>Finds what is in progress at the places of changes that are to run.</summary>
-	private IEnumerable<string> FindHolders(IReadOnlyList<RuleChange> changes, IReadOnlyList<RuleGroup> own, RuleGroup? reverted)
+	/// <summary>Finds what is in progress at the places of some changes.</summary>
+	/// <param name="changes">The changes that are to run, or one that is to begin.</param>
+	/// <param name="own">The groups whose places are free to the call, so only what they changed over a change counts.</param>
+	/// <param name="reverted">A group that does not count, or <see langword="null"/> for none.</param>
+	private IEnumerable<string> FindHolders(IReadOnlyList<RuleChange> changes, IReadOnlyList<RuleGroup> own, RuleGroup? reverted = null)
 	{
 		IEnumerable<string> captures = _captures.Values.Where(capture => changes.Any(capture.Change.Overlaps)).Select(capture => capture.Change.Name);
 		IEnumerable<string> saves = _histories.Where((history, index) => history.Save?.IsReading == true && changes.Any(change => change.Histories.Contains(index))).Select(_ => "save");
 
-		// The changes that the own group made before lie under the step, so only the later ones are in its way.
 		IEnumerable<string> groups = _groups.Values
 			.Where(group => group != reverted)
 			.Where(group => own.Contains(group)
@@ -537,9 +540,9 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 
 	// ---- Groups, captures and saves.
 
-	/// <summary>Finds what holds places that somebody asks for.</summary>
-	private HashSet<string> FindHolders(int history, UndoPlaces places, IEnumerable<RuleGroup> free) =>
-		[.. FindHolders([new RuleChange("asked", null, [history], places, long.MinValue)], own: [], reverted: null).Except(free.Select(group => InProgress(group.Name)))];
+	/// <summary>Finds what holds places that a call asks for, whose change is then the newest.</summary>
+	private HashSet<string> FindHolders(ScriptedCall call, UndoPlaces places, IEnumerable<RuleGroup> free) =>
+		[.. FindHolders([new RuleChange("asked", call.Author, [call.History], places, long.MaxValue)], [.. free])];
 
 	/// <summary>
 	/// Finds the groups that a call works in: those of its flow that the author of the innermost open one opened.
@@ -566,7 +569,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		};
 	}
 
-	private bool IsFree(RuleGroup waiting) => waiting.Claim is { } claim && FindHolders(claim.Histories[0], claim.Places, waiting.FreeGroups).Count == 0;
+	private bool IsFree(RuleGroup waiting) => waiting.Claim is { } claim && !FindHolders([claim with { First = long.MaxValue }], waiting.FreeGroups).Any();
 
 	private void Close(RuleGroup group)
 	{
@@ -698,7 +701,8 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 
 		public IReadOnlyList<RuleChange> Changes { get; } = [.. changes.OrderBy(change => change.First)];
 
-		public IEnumerable<int> Histories => Changes.SelectMany(change => change.Histories).Distinct();
+		/// <summary>The histories of the step, in the order in which their limits count.</summary>
+		public IEnumerable<int> Histories => Changes.SelectMany(change => change.Histories).Distinct().Order();
 
 		public long First => Changes[0].First;
 
