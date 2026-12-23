@@ -221,7 +221,9 @@ capture.Commit();
 ```
 
 - **The capture takes the state before the change** when it begins, and `Commit` records one entry. A capture
-  disposed without `Commit` records nothing, so a change that failed and was put back leaves no entry.
+  disposed without `Commit` records nothing, so a change that failed and was put back leaves no entry. When another
+  change was recorded in the same places meanwhile, the history ends there, because that change was made on a state that
+  is gone. `EndUnchanged` says that the host changed nothing, and then the history stays as it is.
 - **The entry swaps.** An undo captures the state now, applies the held state and holds the captured one. A
   redo does the same, so one entry serves both directions, and the redo state is whatever the state was when
   the undo ran.
@@ -229,7 +231,7 @@ capture.Commit();
   is now, as it does for the geometry of a room whose size changed. A request with no check is `Ready`.
 - **An unchanged state records nothing.** `Commit` compares the captured state with the state now, through the
   comparer of the request or, with none, the default equality of the state. A drag that ends where it started
-  leaves no entry.
+  leaves no entry, unless another change was recorded in the same places meanwhile and becomes one step with it.
 - **The state is a copy that the entry owns.** Each step costs the size of the state, so a change that touches
   a part captures that part, as `ChangeObjectPropertyUndoInstance` of Tomb Editor does for one object. The
   entry never disposes a state.

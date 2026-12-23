@@ -133,6 +133,16 @@ A group, a capture and a run take time, and other authors work during it. Each o
   can change a place of an open capture for good. The old state of the capture is older than that change, so an undo to
   it would take the change back. The history ends at the places of the capture instead, when the host commits it and
   when it gives it up, and `UndoCaptureOutcome.NoStep` says so.
+- **A capture that is given up after another change was recorded inside it ends the history at its places.** The host
+  puts the old state back, and the other change was made on a state that the host took away with it. An undo of that
+  change would bring a half of the capture back, which is a wrong document, so its step leaves with those under it, and
+  the cause names the capture. A change at another place or in another history does not count, and neither does an inner
+  capture that was given up. No undo inside takes a counted change back, because the open capture refuses each one at
+  its places.
+- **A host that changed nothing says so with `EndUnchanged`,** and then nothing is lost, whatever others did meanwhile.
+  Equal states do not say it: the host can have put back a value on which a change of another author was built. `Commit`
+  takes equal states for "nothing changed" only when nothing came over the places, and records the capture as one step
+  with the other change otherwise.
 - **A record inside an open capture joins it.** When another author records at a place of the capture, the two are one
   step by rule 5. The undo ends at the state in which the capture began. It has no redo, because the capture
   knows the states at its two ends only and the entry between them knows neither.
@@ -217,7 +227,10 @@ noted in the pin and done when the use ends.
 **What a loss covers.**
 
 - A capture is covered when something ended over it, when the turn of a run changed its places, or when a capture
-  around it was given up. A covered capture ends the history at its places in whatever way it ends.
+  around it was given up. A covered capture ends the history at its places when it is committed and when it is given up.
+  One whose host changed nothing ends without a loss.
+- What was recorded inside a capture that is given up leaves for good, with the steps that it lies over and with what
+  open groups hold of the places. The saved point is lost, and the event of each step says `Barrier`.
 - A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no step to move
   when it ends, and a merge that was asked there keeps nothing.
 - A step that left holds nothing. `UndoStep`, `StepChanged` and an execution context that a flow kept reach no entry of

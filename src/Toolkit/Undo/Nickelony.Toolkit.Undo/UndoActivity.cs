@@ -70,12 +70,11 @@ internal sealed class UndoActivity
 	/// <returns>Whether the change was open until now.</returns>
 	internal bool Close(UndoOpenChange open) => _open.Remove(open);
 
-	/// <summary>
-	/// Whether an open change came at the places after a change began, or a capture holds them, so the change can take in no
-	/// more.
-	/// </summary>
-	internal bool IsFollowed(UndoStepList list, UndoPlaces places, Func<UndoChange, bool> follows) =>
-		_open.Exists(open => open.Changes.Exists(change => follows(change)) || (open.IsCapture && open.Holds(list, places)));
+	/// <summary>The changes that open groups and undecided merges hold, which no list holds yet.</summary>
+	internal IEnumerable<UndoChange> OpenChanges => _open.SelectMany(open => open.Changes);
+
+	/// <summary>Whether an open capture holds one of the places.</summary>
+	internal bool IsCaptured(UndoStepList list, UndoPlaces places) => _open.Exists(open => open.IsCapture && open.Holds(list, places));
 
 	// ---- Runs.
 
@@ -179,7 +178,12 @@ internal sealed class UndoActivity
 	internal void CoverInner(UndoOpenChange outer, UndoStepList list, UndoPlaces places)
 	{
 		foreach (UndoOpenChange inner in _open.Where(open => open.Began > outer.Began && open.Holds(list, places)))
-			inner.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, $"\"{outer.Description}\", which it began inside of, was given up");
+		{
+			inner.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, $"\"{outer.Description}\", which it began inside of, was given up")
+			{
+				BarrierDescription = $"\"{outer.Description}\", which was given up",
+			};
+		}
 	}
 
 	/// <summary>

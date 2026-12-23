@@ -125,7 +125,7 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 		world.Document.Restore(undo ? _before : _after);
 		_writes.ForEach(one => one.IsDone = !undo);
 
-		world.AcceptOverwritten(_writes);
+		world.AcceptOverwritten(_writes, _writes.SelectMany(write => write.Cells));
 		world.Pass(ScriptedMoment.AfterChange);
 	}
 }

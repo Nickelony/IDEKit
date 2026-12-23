@@ -132,12 +132,13 @@ internal sealed class SessionTestHost
 	/// cannot refuse the run any more then, so it has to drop every step that would build on the lost change.
 	/// </summary>
 	/// <param name="writes">The writes of the entry that ran.</param>
-	public void AcceptOverwritten(IReadOnlyList<FakeWrite> writes)
+	/// <param name="written">The cells that the entry set.</param>
+	public void AcceptOverwritten(IReadOnlyList<FakeWrite> writes, IEnumerable<FakeCell> written)
 	{
 		if (_start.Value?.Value is not { } start)
 			return;
 
-		FakeCell[] cells = [.. Document.CellsChangedSince(start, except: writes).Intersect(writes.SelectMany(write => write.Cells))];
+		FakeCell[] cells = [.. Document.CellsChangedSince(start, except: writes).Intersect(written)];
 
 		if (cells.Length > 0)
 			Document.Accept(cells);
@@ -310,7 +311,7 @@ internal sealed class SessionTestHost
 				return null;
 
 			case ScriptedCallKind.DropCapture when call.Slot is { } slot && _captures.Remove(slot, out var dropped):
-				GiveUp(dropped.Handle, dropped.Log, dropped.Before);
+				GiveUp(call, dropped.Handle, dropped.Log, dropped.Before);
 				return null;
 
 			default:
@@ -464,7 +465,7 @@ internal sealed class SessionTestHost
 
 				log.ForEach(write => write.IsDone = !write.IsDone);
 
-				AcceptOverwritten(log);
+				AcceptOverwritten(log, cells);
 				Pass(ScriptedMoment.AfterChange);
 			},
 
@@ -499,28 +500,37 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>
-	/// Gives a capture up as a host does that puts the old state back. A host that cannot, because others built on its change,
-	/// commits it instead.
+	/// Gives a capture up as a host does that puts the old state back without a look at what others changed meanwhile.
+	/// It then disposes the capture, or commits it as a host does that leaves the question to the history. A host that
+	/// changed nothing says so.
 	/// </summary>
-	private void GiveUp(UndoCaptureHandle<long[]> handle, List<FakeWrite> log, Dictionary<FakeCell, long> before)
+	private void GiveUp(ScriptedCall call, UndoCaptureHandle<long[]> handle, List<FakeWrite> log, Dictionary<FakeCell, long> before)
 	{
-		if (!Document.AreNewest(log))
+		if (log.Count == 0 && !call.IsAlternative)
 		{
-			_ = handle.Commit();
+			handle.EndUnchanged();
 			return;
 		}
 
-		if (log.Count > 0)
-			Document.Restore(before);
+		Document.Restore(before);
 
 		log.ForEach(write => write.IsDone = false);
-		handle.Dispose();
+		log.Clear();
+
+		// What others changed meanwhile is gone there, so the state that the host put back is a change as well.
+		if (Document.FindDifferences(before.Keys) is { Length: > 0 } cells)
+			log.Add(Document.Accept(cells));
+
+		if (call.IsAlternative)
+			_ = handle.Commit();
+		else
+			handle.Dispose();
 	}
 
 	private void Check()
 	{
-		if (Document.FindDifference() is { } cell)
-			Report($"{cell} is not what the done changes leave");
+		if (Document.FindDifferences(FakeCellDocument.AllCells) is [var cell, ..])
+			Report($"{cell.Name} of {"xy"[cell.History]} is not what the done changes leave");
 
 		for (int index = 0; index < HistoryCount; index++)
 		{

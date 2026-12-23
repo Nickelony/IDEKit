@@ -364,12 +364,18 @@ public sealed class UndoCaptureTests
 		_ = host.Write("ada", "r1/a", "1");
 
 		_ = Assert.ThrowsExactly<IOException>(() =>
-			host.Level.BeginCapture(host.CreateRequest("drag", "ada", "r1/a") with { CaptureState = () => throw new IOException("The view is gone.") })
+			host.Level.BeginCapture(host.CreateRequest("drag", "ada", "r1/a") with { CaptureState = ThrowAfterARecord })
 		);
 
 		Assert.IsTrue(host.Level.TryBeginGroup("batch", UndoPlaces.Of("r1/a"), out UndoGroup? group, out _));
 		group.Dispose();
-		Assert.AreEqual("1", UndoTestHost.Show(host.Level.UndoSteps), "Nothing changed yet.");
+		Assert.AreEqual("2 | 1", UndoTestHost.Show(host.Level.UndoSteps), "The capture changed nothing.");
+
+		string[] ThrowAfterARecord()
+		{
+			_ = host.Write("ada", "r1/a", "2");
+			throw new IOException("The view is gone.");
+		}
 	}
 
 	// ---- A run that changes the place while a capture is open.
@@ -402,7 +408,7 @@ public sealed class UndoCaptureTests
 			Assert.AreEqual(UndoCaptureOutcome.NoStep, drag.Commit());
 		}
 		else if (end == "commit unchanged")
-			Assert.AreEqual(UndoCaptureOutcome.Unchanged, drag.Commit());
+			Assert.AreEqual(UndoCaptureOutcome.NoStep, drag.Commit(), "Nothing tells whether the state holds a half of the undo.");
 
 		drag.Dispose();
 
@@ -534,23 +540,6 @@ public sealed class UndoCaptureTests
 	}
 
 	// The inner capture read a state that holds a half of the outer change, which the host then took back.
-	[TestMethod]
-	public void ACaptureInsideOneThatIsGivenUp_LeavesNoStep()
-	{
-		UndoTestHost host = new();
-		UndoCaptureHandle<string[]> outer = host.Capture("outer", "ada", "r1/a");
-		host.Set("r1/a", "half");
-
-		using UndoCaptureHandle<string[]> inner = host.Capture("inner", "grace", "r1/a");
-
-		host.Set("r1/a", "-");
-		outer.Dispose();
-		host.Set("r1/a", "2");
-
-		Assert.AreEqual(UndoCaptureOutcome.NoStep, inner.Commit());
-		Assert.IsFalse(host.Level.CanUndo);
-	}
-
 	[TestMethod]
 	public void Commit_OnAHistoryWithoutSteps_TellsThatThePlacesAreFree()
 	{

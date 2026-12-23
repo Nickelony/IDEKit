@@ -25,7 +25,10 @@ public enum UndoDropKind
 	/// <summary>An undo or a redo failed after it may have changed the places of the step.</summary>
 	Failed = 3,
 
-	/// <summary>A change that cannot be reverted touched the places of the step.</summary>
+	/// <summary>
+	/// A change that cannot be reverted touched the places of the step, or a capture was given up there after another
+	/// change.
+	/// </summary>
 	Barrier = 4,
 
 	/// <summary>The host discarded the step.</summary>

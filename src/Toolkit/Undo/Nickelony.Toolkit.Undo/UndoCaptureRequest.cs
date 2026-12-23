@@ -68,6 +68,7 @@ public sealed record UndoCaptureRequest<TState>
 	/// </summary>
 	/// <remarks>
 	/// An unchanged state records nothing, so a drag that ends where it started leaves no entry.
+	/// <see cref="UndoCaptureHandle{TState}.Commit"/> names the exception.
 	/// </remarks>
 	public IEqualityComparer<TState>? Comparer { get; init; }
 

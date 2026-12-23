@@ -156,8 +156,9 @@ public sealed class UndoHistory
 	/// list holds a step. A new history has none. <see cref="RecordBarrier(string)"/> sets it, and so does a run that
 	/// failed, as the failed undo or redo of its step (<c>the failed undo of "Rename symbol"</c>), on every history
 	/// that the step was on, and so does <see cref="Discard"/> when it drops a step, on every history
-	/// of that step. A later barrier replaces it. A barrier that named its places can leave steps of other places, and
-	/// the text then shows once those are undone too.
+	/// of that step. A capture that ends the history when it is given up names itself, as
+	/// <see cref="UndoCaptureHandle{TState}.Dispose"/> says. A later barrier replaces it. A barrier that named its places
+	/// can leave steps of other places, and the text then shows once those are undone too.
 	/// </para>
 	/// <para>
 	/// <see cref="Clear"/>, <see cref="UndoTracker.Clear"/> and the removal of the history forget it. So does a step
@@ -687,7 +688,7 @@ public sealed class UndoHistory
 		}
 		catch
 		{
-			Tracker.EndCapture(open);
+			Tracker.EndUnchanged(open);
 			throw;
 		}
 	}
