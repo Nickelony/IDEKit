@@ -145,7 +145,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 		foreach (UndoStepList list in nodes.Where(node => node.Pin is null).SelectMany(node => node.Lists))
 		{
 			if (loss.BarrierDescriptions.TryGetValue(list, out string? description))
-				list.BarrierDescription = description;
+				EndAt(list, description);
 		}
 
 		void Drop(IEnumerable<UndoNode> steps)
@@ -158,7 +158,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 					continue;
 				}
 
-				Remove(step, loss.Kind, changes);
+				Remove(step, loss, changes);
 				leaving.Enqueue(step);
 			}
 		}
@@ -176,16 +176,30 @@ internal sealed class UndoLedger(UndoActivity activity)
 		list.Seal();
 	}
 
-	private static void Remove(UndoNode node, UndoDropKind kind, UndoChangeSet changes)
+	/// <summary>Lets a history name what its undo list ends at, whatever ended a step in use there before.</summary>
+	private void EndAt(UndoStepList list, string? description)
+	{
+		list.BarrierDescription = description;
+		activity.EndAt(list, description);
+	}
+
+	private void Remove(UndoNode node, UndoLoss loss, UndoChangeSet changes)
 	{
 		if (node.IsListed)
 		{
 			node.IsListed = false;
 
 			foreach (UndoStepList list in node.Lists)
-				list.Drop(node);
+			{
+				// The list ends at this loss once its oldest step leaves, and no longer at the last barrier. A loss that did not
+				// happen in this history has no text for it.
+				if (list.Done is [{ } oldest, ..] && oldest == node)
+					EndAt(list, loss.BarrierDescriptions.GetValueOrDefault(list));
 
-			changes.Report(node, UndoStepChangeKind.Dropped, kind);
+				list.Remove(node);
+			}
+
+			changes.Report(node, UndoStepChangeKind.Dropped, loss.Kind);
 		}
 
 		foreach (UndoChange change in node.Changes)
