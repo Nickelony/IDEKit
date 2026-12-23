@@ -49,7 +49,7 @@ internal sealed class UndoOpenChange(string description, string? author)
 	/// Why the old state of a capture does not lead back to anything, so the capture leaves no step to undo, or
 	/// <see langword="null"/> while it does.
 	/// </summary>
-	internal UndoLoss? CoveredBy { get; set; }
+	internal UndoLoss? CoveredBy { get; private set; }
 
 	/// <summary>
 	/// What was decided for the changes while a revert or a merge uses their entries, or <see langword="null"/> while
@@ -74,6 +74,9 @@ internal sealed class UndoOpenChange(string description, string? author)
 
 	/// <summary>Notes that a change of the group stays in the document for good, of which the first cause stays.</summary>
 	internal void Lose(UndoLoss loss) => DropCause ??= loss.Cause;
+
+	/// <summary>Notes that the old state of a capture does not lead back any more, of which the first cause stays.</summary>
+	internal void Cover(UndoLoss loss) => CoveredBy = CoveredBy?.Then(loss) ?? loss;
 
 	/// <summary>
 	/// Takes changes out of a group, because they stay in the document for good. While a revert or a merge uses the entries,

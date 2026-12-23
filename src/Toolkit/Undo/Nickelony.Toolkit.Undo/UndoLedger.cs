@@ -101,8 +101,8 @@ internal sealed class UndoLedger(UndoActivity activity)
 	}
 
 	/// <summary>
-	/// Drops steps with everything that depends on them, and lets the histories of the steps say what ended there when the
-	/// loss has a text for it.
+	/// Drops steps with everything that depends on them, and lets the histories in which the loss happened say what ended
+	/// there.
 	/// </summary>
 	internal void Leave(IReadOnlyCollection<UndoNode> nodes, UndoLoss loss, UndoChangeSet changes)
 	{
@@ -119,12 +119,10 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 				if (loss.IsAlone)
 				{
-					IEnumerable<UndoChange> held = list.Done.SelectMany(other => other.Changes).Concat(activity.OpenChanges);
+					// What an undone step changed is not in the document, so nothing stays there that a later merge would reach under.
+					if (node.IsDone)
+						StayAlone(node, list);
 
-					foreach (UndoChange under in held.Where(change => node.IsDone && node.LiesOver(change)))
-						under.IsCovered = true;
-
-					list.Seal();
 					continue;
 				}
 
@@ -144,9 +142,9 @@ internal sealed class UndoLedger(UndoActivity activity)
 				Drop(activity.TakeOut(node.LiesOver, loss));
 		}
 
-		if (loss.BarrierDescription is { } description)
+		foreach (UndoStepList list in nodes.Where(node => node.Pin is null).SelectMany(node => node.Lists))
 		{
-			foreach (UndoStepList list in nodes.Where(node => node.Pin is null).SelectMany(node => node.Lists))
+			if (loss.BarrierDescriptions.TryGetValue(list, out string? description))
 				list.BarrierDescription = description;
 		}
 
@@ -164,6 +162,18 @@ internal sealed class UndoLedger(UndoActivity activity)
 				leaving.Enqueue(step);
 			}
 		}
+	}
+
+	/// <summary>
+	/// Notes in a history that the changes of a step stay in the document without the step: no entry under them can cover
+	/// more, and none that is left takes in a newer one.
+	/// </summary>
+	private void StayAlone(UndoNode node, UndoStepList list)
+	{
+		foreach (UndoChange under in list.Done.SelectMany(other => other.Changes).Concat(activity.OpenChanges).Where(node.LiesOver))
+			under.IsCovered = true;
+
+		list.Seal();
 	}
 
 	private static void Remove(UndoNode node, UndoDropKind kind, UndoChangeSet changes)

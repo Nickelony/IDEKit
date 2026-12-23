@@ -750,7 +750,7 @@ public sealed class UndoTracker
 		Timeline.BeginCapture(open);
 
 		if (ActiveRun is not null)
-			open.CoveredBy = new UndoLoss(UndoDropKind.Barrier, "a change of it began inside an undo or a redo");
+			open.Cover(new UndoLoss(UndoDropKind.Barrier, "a change of it began inside an undo or a redo"));
 
 		return open;
 	}

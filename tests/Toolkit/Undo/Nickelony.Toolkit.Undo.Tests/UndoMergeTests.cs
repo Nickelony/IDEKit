@@ -415,6 +415,34 @@ public sealed class UndoMergeTests
 		Assert.AreEqual("more typing | typing", UndoTestHost.Show(history.UndoSteps));
 	}
 
+	// An undone step holds nothing in the document, so nothing stays there that the merged entry would reach under.
+	[TestMethod]
+	public async Task Record_AfterAnObsoleteStepLeftTheRedoList_StillMerges()
+	{
+		UndoTestHost host = new();
+
+		host.Level.Record(
+			new RecordingUndoEntry("obsolete")
+			{
+				Author = "grace",
+				Places = UndoPlaces.Of("r2/a"),
+				RedoReadiness = UndoReadiness.Obsolete("The item is gone."),
+			}
+		);
+
+		_ = await host.Level.UndoAsync();
+		_ = host.Write("ada", "r1/a", "1", key: "drag");
+
+		Assert.AreEqual(UndoOutcome.Refused, (await host.Level.RedoAsync()).Outcome);
+		Assert.IsEmpty(host.Level.RedoSteps);
+
+		_ = host.Write("ada", "r1/a", "2", key: "drag");
+
+		Assert.AreEqual("1", UndoTestHost.Show(host.Level.UndoSteps), "The drag is one step.");
+		_ = await host.Level.UndoAsync();
+		Assert.AreEqual("- - -", host.Values);
+	}
+
 	[TestMethod]
 	public async Task Record_AfterAnUndoAndARedoOfAnOlderStep_DoesNotMergeIntoItOnceTheLaterStepLeft()
 	{
