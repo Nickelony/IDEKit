@@ -50,26 +50,30 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 	}
 
 	/// <summary>
-	/// Says what the revert did, once nothing can leave the group any more. Only this method knows of the changes that the
-	/// document keeps, so no way through the revert reports an action as gone that left something.
+	/// Says what the revert did, once nothing can leave the group any more. Only this method knows of the changes that left it
+	/// for good, so no way through the revert reports an action as gone that left something.
 	/// </summary>
 	private UndoResult Answer(UndoResult result)
 	{
-		if (Content.DropCause is not { } cause)
+		if (Content.Loss is not { } loss)
 			return result;
+
+		string name = $"\"{group.Description}\"";
 
 		return result.Outcome switch
 		{
 			UndoOutcome.Applied => new UndoResult(
 				UndoOutcome.Incomplete,
 				group.Description,
-				$"Part of \"{group.Description}\" could not be taken back, because {cause}, so the document still holds that part. "
+				$"Part of {name} could not be taken back, because {loss.Cause}, "
+					+ (loss.IsWrittenOver ? "which wrote over that part. " : "so the document still holds that part. ")
 					+ "The rest was taken back."
 			),
 			UndoOutcome.NothingToApply => new UndoResult(
 				UndoOutcome.Incomplete,
 				group.Description,
-				$"\"{group.Description}\" could not be taken back, because {cause}, so the document still holds its changes."
+				$"{name} could not be taken back, because {loss.Cause}, "
+					+ (loss.IsWrittenOver ? "which wrote over its changes." : "so the document still holds its changes.")
 			),
 			UndoOutcome.Failed => result,
 
@@ -77,7 +81,9 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			// undoable.
 			_ => result with
 			{
-				Message = $"{result.Message} Some or all of \"{group.Description}\" stays in the document with no step to undo, because {cause}.",
+				Message = $"{result.Message} Some or all of {name} "
+					+ (loss.IsWrittenOver ? "was written over" : "stays in the document")
+					+ $" with no step to undo, because {loss.Cause}.",
 			},
 		};
 	}
@@ -154,6 +160,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			UndoOutcome.Refused,
 			group.Description,
 			$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. "
+				+ (blocking is null ? string.Empty : $"{blocking.ExplainWay(playback.Part, from: null)} ")
 				+ "Nothing was taken back, and the group commits as its disposal would."
 		)
 		{

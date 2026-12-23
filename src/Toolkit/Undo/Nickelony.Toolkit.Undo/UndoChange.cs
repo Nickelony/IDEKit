@@ -26,7 +26,9 @@ internal sealed class UndoChange
 
 		Description = entry.Description;
 		Author = string.IsNullOrWhiteSpace(entry.Author) ? null : entry.Author;
-		Places = entry.Places;
+
+		// A record is never refused, so an entry of code without nullable annotations that names no places changes everything.
+		Places = entry.Places ?? UndoPlaces.Everything;
 		Bytes = EstimateBytes(entry, fallback: 0, reportFault);
 	}
 

@@ -20,6 +20,20 @@ public sealed class UndoHostCodeTests
 
 	private CancellationToken Token => TestContext.CancellationToken;
 
+	// A host without nullable annotations can answer it, and the change is in the document already.
+	[TestMethod]
+	public async Task AnEntryThatAnswersNullForItsPlaces_ChangesEverything()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+
+		history.Record(new RecordingUndoEntry("first") { Places = null! });
+		history.Record(new RecordingUndoEntry("second") { Places = UndoPlaces.Of("r1") });
+
+		Assert.AreSame(UndoPlaces.Everything, history.UndoSteps[1].Places);
+		Assert.AreEqual("second", history.UndoSteps[1].FindBlockingStep()?.Description);
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome);
+	}
+
 	[TestMethod]
 	public async Task NoCodeOfTheHost_RunsUnderTheLock()
 	{

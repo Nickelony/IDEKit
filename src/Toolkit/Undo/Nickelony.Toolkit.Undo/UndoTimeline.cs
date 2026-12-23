@@ -625,7 +625,8 @@ internal sealed class UndoTimeline
 	}
 
 	private static UndoLoss TurnLoss(UndoPlayback run) =>
-		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime").At(run.Part.Lists, $"the {run.Name}");
+		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime") { IsWrittenOver = true }
+			.At(run.Part.Lists, $"the {run.Name}");
 
 	/// <summary>Notes in the histories of a change that the document holds it now.</summary>
 	private static void Note(UndoChange change, UndoChangeSet changes)

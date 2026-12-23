@@ -76,7 +76,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 	{
 		if (request.Author is { } author && node.Authors.Count > 1)
 		{
-			string others = NamesOf(node.Authors.Where(other => other != author.Name));
+			string others = UndoStep.NameAuthors(node.Authors.Where(other => other != author.Name));
 			return Refused(node, $"'{node.Description}' was made together with {others}, so only an undo or a redo for all authors runs it.");
 		}
 
@@ -93,7 +93,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 	private UndoResult? RefuseLocked(UndoNode node, UndoNode part)
 	{
 		if (Timeline.FindBlockingStep(part, _caller, whole: node) is { } blocking)
-			return Refused(node, Explain(node, blocking)) with { BlockingStep = blocking };
+			return Refused(node, blocking.ExplainWay(node, request.History)) with { BlockingStep = blocking };
 
 		return (node.IsDone ? node.Pin?.IfDone : node.Pin?.IfUndone) is null
 			? null
@@ -102,32 +102,6 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 
 	/// <summary>Asks the rules again for a run, whose step is the part alone once the part was cut off.</summary>
 	private UndoResult? RefuseLocked(UndoPlayback playback) => playback.Step is { } step ? RefuseLocked(step, playback.Part) : null;
-
-	private string Explain(UndoNode node, UndoStep blocking)
-	{
-		// A host with one author names none, so its message has none either.
-		string by = blocking.Authors is [null] ? string.Empty : $" by {NamesOf(blocking.Authors)}";
-
-		string there =
-			blocking.History == request.History ? string.Empty
-			: blocking.History.DisplayName is { } name ? $" in '{name}'"
-			: " in another history";
-
-		string step = $"'{blocking.Description}'{by}{there}";
-
-		if (blocking.IsInProgress)
-			return $"{step} is still going on, so '{node.Description}' cannot be {(IsRedo ? "redone" : "undone")} yet.";
-
-		return blocking.Node switch
-		{
-			{ IsDone: false } => $"Redo {step} first; '{node.Description}' was made after it.",
-			{ } over when !over.LiesOver(node) => $"Undo {step} first; it came after others that came after '{node.Description}'.",
-			_ => $"Undo {step} first; it came after '{node.Description}'.",
-		};
-	}
-
-	private static string NamesOf(IEnumerable<string?> authors) =>
-		string.Join(" and ", authors.Select(author => author is null ? "the author without a name" : $"'{author}'"));
 
 	/// <summary>Refuses a call from inside a run that would wait for a lane, which names the step that it would move.</summary>
 	private UndoResult Reentry(string message)
