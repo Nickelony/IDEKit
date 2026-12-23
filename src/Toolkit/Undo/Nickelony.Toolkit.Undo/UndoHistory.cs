@@ -454,9 +454,9 @@ public sealed class UndoHistory
 	/// </summary>
 	/// <remarks>
 	/// The saved point stays where it was, so a host that shows another document marks it with <see cref="MarkSaved"/>
-	/// or <see cref="MarkUnsaved"/>. The point is lost when a change or a save is in progress, because the file can
-	/// then hold a part of the document before. A capture that is open leaves no step, because its old state belongs to
-	/// that document.
+	/// or <see cref="MarkUnsaved"/>. The point is lost where <see cref="MarkSaved"/> would lose it: while an entry of an
+	/// undo or a redo works on the history, while a capture is open there and while a save is on its way. A capture that is
+	/// open leaves no step, because its old state belongs to the document before.
 	/// </remarks>
 	public void Clear() => Tracker.Change(changes => Timeline.Clear(List, changes));
 

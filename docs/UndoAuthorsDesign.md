@@ -308,8 +308,9 @@ done. From that moment to the end of the run, or while a capture is open in the 
 - The state of the save is the one at the end of the reading. A record that comes while the document is read can be in
   the file or not, so the save has no point then. The same holds for a capture that was put back meanwhile, because the
   file can hold a half of it. What comes later is an ordinary change after it.
-- A `Clear` leaves the point where it was, for a host that closes a document. While a save or a change is in progress it
-  loses the point, because the file then holds the document before.
+- A `Clear` leaves the point where it was, for a host that closes a document. It loses the point where `MarkSaved`
+  would: from the first entry of a run to its end, while a capture is open and while a save is on its way. An open group
+  is none of these, because its changes are whole.
 - A history is dirty while a save is on its way, and one save at a time is on its way, because two writes can reach the
   file in any order.
 

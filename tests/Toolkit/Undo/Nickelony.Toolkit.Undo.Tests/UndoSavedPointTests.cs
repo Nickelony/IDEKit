@@ -269,6 +269,69 @@ public sealed class UndoSavedPointTests
 		Assert.IsTrue(history.IsDirty);
 	}
 
+	// Both calls ask whether the document is halfway, so neither says "saved" where the other one would not.
+	[TestMethod]
+	[DataRow("nothing", false)]
+	[DataRow("a group that holds a place", false)]
+	[DataRow("a group with a saved change", false)]
+	[DataRow("a capture", true)]
+	[DataRow("an undo at work", true)]
+	[DataRow("a save", true)]
+	public async Task Clear_LosesTheSavedPoint_WhereMarkSavedLosesIt(string inProgress, bool isLost)
+	{
+		foreach (bool isClear in new[] { false, true })
+		{
+			UndoTestHost host = new();
+			Action? act = null;
+
+			_ = host.Write("ada", "r1/a", "1", onUndo: () => act?.Invoke());
+
+			using UndoGroup? group = inProgress.StartsWith("a group", StringComparison.Ordinal) ? host.Open("group", "grace") : null;
+
+			if (inProgress == "a group with a saved change")
+				_ = host.Write("grace", "r1/b", "2", group);
+			else if (group is not null)
+				Assert.IsTrue(host.InOwnFlow(() => host.Level.TryBeginGroup("place", UndoPlaces.Of("r1/b"), out _, out _, "grace")));
+
+			host.Save();
+			act = () => Act(host, isClear);
+
+			switch (inProgress)
+			{
+				case "a capture":
+					UndoCaptureHandle<string[]> capture = host.Capture("drag", "grace", "r1/b");
+					act();
+					capture.EndUnchanged();
+					break;
+
+				case "an undo at work":
+					_ = await host.Level.UndoAsync();
+					break;
+
+				case "a save":
+					Assert.IsTrue(host.Level.TryBeginSave("save", out UndoSaveHandle? save, out _));
+					save.EndReading();
+					act();
+					save.Complete();
+					break;
+
+				default:
+					act();
+					break;
+			}
+
+			Assert.AreEqual(isLost, host.Level.IsDirty, isClear ? "Clear" : "MarkSaved");
+		}
+
+		static void Act(UndoTestHost host, bool isClear)
+		{
+			if (isClear)
+				host.Level.Clear();
+			else
+				host.Level.MarkSaved();
+		}
+	}
+
 	[TestMethod]
 	public async Task SpanningEntry_MovesTheSavedPointOfEveryHistoryItSits()
 	{
