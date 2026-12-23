@@ -108,6 +108,14 @@ public sealed class VocabularyGuardTests
 				"Timeline"
 			),
 
+			.. Nouns(
+				"What goes on in an undo history at one moment: everything in progress, one undo or redo that plays its entries back, the use that keeps a step in its place and the question to an entry whether it takes in a newer one, which no table word names.",
+				"Activity",
+				"Pin",
+				"Playback",
+				"Question"
+			),
+
 			.. Nouns("Why steps left an undo history for good, as a kind for a program and a clause for a message, which no table word names.", "Loss"),
 
 			.. Nouns(

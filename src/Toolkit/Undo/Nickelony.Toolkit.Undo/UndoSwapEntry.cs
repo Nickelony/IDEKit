@@ -35,8 +35,12 @@ internal sealed class UndoSwapEntry<TState>(UndoCaptureRequest<TState> request, 
 		return ValueTask.CompletedTask;
 	}
 
+	// The entry reads and applies the state of its own request, so it stands for a newer change only where its places hold that change.
 	public bool TryMerge(IUndoEntry newer) =>
-		MergeKey is { } key && newer is UndoSwapEntry<TState> other && other.MergeKey is { } otherKey && key.Equals(otherKey);
+		MergeKey is { } key
+		&& newer is UndoSwapEntry<TState> { MergeKey: { } otherKey } other
+		&& Places.Covers(other.Places)
+		&& key.Equals(otherKey);
 
 	private UndoReadiness Check() => request.CheckState?.Invoke(_held) ?? UndoReadiness.Ready;
 

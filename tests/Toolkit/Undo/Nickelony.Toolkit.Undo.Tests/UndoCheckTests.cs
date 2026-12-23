@@ -220,7 +220,55 @@ public sealed class UndoCheckTests
 	}
 
 	[TestMethod]
-	public async Task UndoAsync_WhenTheDispatcherHasShutDown_FailsTheRunInsteadOfRunningOnTheCaller()
+	public async Task UndoAsync_CanceledDuringTheCheck_RunsNoEntry()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		using CancellationTokenSource source = new();
+		RecordingUndoEntry last = new("last");
+
+		using (tracker.BeginGroup("Step"))
+		{
+			history.Record(
+				new RecordingUndoEntry("first")
+				{
+					UndoCheck = async () =>
+					{
+						await source.CancelAsync();
+						return UndoReadiness.Ready;
+					},
+				}
+			);
+
+			history.Record(last);
+		}
+
+		Assert.AreEqual(UndoOutcome.Canceled, (await history.UndoAsync(source.Token)).Outcome);
+		Assert.DoesNotContain("undo last", last.Log);
+		Assert.IsTrue(history.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_WhenTheDispatcherShutsDownBetweenTwoEntries_FailsBecauseTheStepIsHalfDone()
+	{
+		DedicatedThreadDispatcher dispatcher = new();
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document", new UndoHistoryOptions { Dispatcher = dispatcher });
+
+		using (tracker.BeginGroup("Step"))
+		{
+			history.Record(new RecordingUndoEntry("first"));
+			history.Record(new RecordingUndoEntry("last") { OnUndo = dispatcher.Dispose });
+		}
+
+		UndoResult result = await history.UndoAsync();
+
+		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.IsFalse(history.CanUndo);
+	}
+
+	[TestMethod]
+	public async Task UndoAsync_WhenTheDispatcherHasShutDown_RefusesInsteadOfRunningOnTheCaller()
 	{
 		DedicatedThreadDispatcher dispatcher = new();
 		UndoHistory history = new UndoTracker().CreateHistory("document");
@@ -231,8 +279,10 @@ public sealed class UndoCheckTests
 
 		UndoResult result = await history.UndoAsync();
 
-		Assert.AreEqual(UndoOutcome.Failed, result.Outcome);
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.StartsWith("The dispatcher of 'entry' did not take the call: ", result.Message);
 		Assert.IsFalse(entry.Log.Contains("undo entry"));
+		Assert.IsTrue(history.CanUndo, "No entry ran, so nothing is damaged.");
 	}
 
 	private sealed class AwaitingCheckEntry : IUndoEntry

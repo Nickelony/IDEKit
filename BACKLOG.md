@@ -832,17 +832,6 @@ command runner of the host, as `CompletionItemAdapter` does for `CompletionItem.
 Done when an accepted inline completion whose item carries a command runs it through the runner of the host, an item
 without one runs nothing, and a test pins both.
 
-### UNDO-2 - Name a history for people in a refusal message
-**Value 55 · S · feature · Nickelony.Toolkit.Undo**
-
-A refusal names the history that blocks a step by its key, so a host that keys its histories by a document URI,
-a tree or a level shows `'file:///c:/work/a.lua'` or the type name of the key to the user. `UndoTrackerOptions`
-takes a formatter from a key to a display name, and the messages of `UndoResult` and the escapes of a refused step
-use it, so a host that has a title for each context gets the messages in those titles.
-
-Done when a refusal that names a history of the sample shows the file name, a test sets a formatter and reads the
-name in `Message`, and a tracker without a formatter keeps today's text.
-
 ### UNDO-3 - Say in an UndoResult whether the step was dropped
 **Value 50 · S · feature · Nickelony.Toolkit.Undo**
 
@@ -1049,6 +1038,16 @@ Two clients can give the same name, so the session tells them apart.
 Done when two clients of one server change a history through commands, each step names the client that made it, and an
 undo of one client leaves the step of the other.
 
+### UNDO-14 - Change the depth and the budget of a history that is in use
+**Value 45 · S · feature · Nickelony.Toolkit.Undo**
+
+`UndoHistoryOptions` is fixed when a history is created, so a host that wants another depth, as Tomb Editor does, moves
+the entries into a new history and loses the redo list. The history takes a new depth and a new budget while it lives: a
+smaller one drops the oldest steps at once, as a record does that goes beyond the limit, and a larger one keeps everything.
+
+Done when a history with undone steps and a saved point takes a smaller depth and keeps the newest steps of each author,
+the redo list and the saved point where the rules allow it, and a run in progress keeps its step until it ends.
+
 ### EDITOR-300 - Set up the common editor features in one call
 **Value 40 · M · design, feature · Nickelony.CodeKit.Editor.Wpf/Avalonia, Nickelony.CodeKit.LanguageFeatures.Wpf/Avalonia**
 
@@ -1067,6 +1066,17 @@ is host code, so that guide changes with it.
 
 Done when a design note in `docs/` names the parts and the defaults, the readme of each editor binding starts with
 the call, disposing its result removes every part it added, and a test of each binding checks the call.
+
+### UNDO-15 - Drop the redo list and keep the undo list
+**Value 40 · S · feature · Nickelony.Toolkit.Undo**
+
+A host that wants to end the redo without a new step has no call for it: `Clear` forgets both lists, and a record that
+ends the redo adds a step. Tomb Editor moves the entries into a new history instead. A call drops the undone steps of the
+whole history or of one author, with the undone steps that lie over them, and raises `StepChanged` with
+`UndoDropKind.Cleared`.
+
+Done when the call leaves the undo list as it was, a spanning step leaves the redo lists of all its histories, and the
+saved point is lost only when it was among the dropped steps.
 
 ### QUICKPICK-2 - Pick several rows of a quick pick
 **Value 35 · M · feature · Nickelony.Toolkit.QuickPick**
@@ -1089,20 +1099,6 @@ while its target runs.
 Done when a test starts the target and then its preset and reads `Unavailable` for the preset, and the same with the
 two swapped.
 
-### UNDO-12 - Record a save as of the moment the file was written
-**Value 35 · S · design · Nickelony.Toolkit.Undo**
-
-`UndoHistory.MarkSaved` counts from its call, and a call during an undo or a redo counts the step that runs as the run
-leaves it, because the history cannot know how far the entry has come. A host that wrote the file before the entry
-changed the document reads `IsDirty` as `false` after the run, although the file holds the state before the undo. The
-documentation of `MarkSaved` tells the host to wait for the run. An overload takes a mark that the host reads from the
-history before it writes the file. A mark from before the run counts the step as it was then, and a mark from the time
-of the run leaves the history dirty, because the file can hold a part of the change.
-
-Done when a save whose mark was read before an undo leaves the history dirty once the undo ends and clean after its
-redo, a save whose mark was read during the undo leaves it dirty in both states, and the call without a mark behaves as
-before.
-
 ### COMMANDS-2 - Split the tool set of the agent bridge and the interim list of the quick pick controller
 **Value 30 · S · design · Nickelony.Toolkit.Commands.Mcp, Nickelony.Toolkit.QuickPick**
 
@@ -1114,19 +1110,6 @@ surface.
 
 Done when each class keeps its public surface and its tests, and each of the three internal types has a test of its
 own.
-
-### UNDO-13 - Keep a capture that begins during a run from restoring a half-done state
-**Value 30 · S · design · Nickelony.Toolkit.Undo**
-
-`UndoHistory.BeginCapture` is never refused, so one that begins while another flow undoes a step at its places reads the
-state that the running entry has reached by then. The undo of the captured step brings that state back, which the
-document never had at rest, and the history can report it as saved. `TryBeginCapture` is refused there, and the guide
-names it for a host with several flows. The history can note which run was in flight when a capture read its state, and
-add no step for it after that run moved its own, as it does for a capture over which something ended. A host without
-places then loses the step of every drag that begins during a run, so the work decides which loss is the smaller one.
-
-Done when a capture that began in the middle of an undo by another flow no longer restores the half-done state, and one
-that began during an undo that was refused commits its step as before.
 
 ### QUICKPICK-3 - Take the palette icon from the icon id of a command first
 **Value 25 · S · feature · Nickelony.Toolkit.QuickPick.Commands**

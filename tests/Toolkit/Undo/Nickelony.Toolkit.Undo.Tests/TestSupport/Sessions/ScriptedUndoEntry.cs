@@ -30,6 +30,8 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 
 	public ValueTask UndoAsync(CancellationToken cancellationToken)
 	{
+		world.Pass(ScriptedMoment.BeforeChange);
+
 		if (call.Fault == ScriptedFault.RefusesUndo)
 		{
 			world.AcceptFailure(this, isRefusal: true);
@@ -42,6 +44,7 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 
 	public ValueTask RedoAsync(CancellationToken cancellationToken)
 	{
+		world.Pass(ScriptedMoment.BeforeChange);
 		Run(undo: false, isFailing: call.Fault == ScriptedFault.FailsRedo);
 		return ValueTask.CompletedTask;
 	}
@@ -90,11 +93,15 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 
 	private UndoReadiness Check(Dictionary<FakeCell, long> expected)
 	{
-		if (IsOutdated)
-			return UndoReadiness.Obsolete("Something else took the change back.");
-
 		// The rules have to hold without the help of the entries, so these look at the document only once something outside the rules touched it.
-		return !world.AreEntriesChecking || Fits(expected) ? UndoReadiness.Ready : UndoReadiness.Blocked("The document moved on.");
+		UndoReadiness readiness =
+			IsOutdated ? UndoReadiness.Obsolete("Something else took the change back.")
+			: !world.AreEntriesChecking || Fits(expected) ? UndoReadiness.Ready
+			: UndoReadiness.Blocked("The document moved on.");
+
+		// The answer is as old as it is when a check takes time.
+		world.Pass(ScriptedMoment.Check);
+		return readiness;
 	}
 
 	private bool Fits(Dictionary<FakeCell, long> expected) => expected.All(cell => world.Document[cell.Key] == cell.Value);
@@ -118,6 +125,7 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 		world.Document.Restore(undo ? _before : _after);
 		_writes.ForEach(one => one.IsDone = !undo);
 
-		world.NoteRun();
+		world.AcceptOverwritten(_writes);
+		world.Pass(ScriptedMoment.AfterChange);
 	}
 }

@@ -18,6 +18,9 @@ internal sealed class FakeCellDocument
 	public static FakeCell[] CellsOf(int history, UndoPlaces places) =>
 		[.. Cells.Where(cell => places.Overlaps(UndoPlaces.Of(cell))).Select(cell => new FakeCell(history, cell))];
 
+	/// <summary>The number of the last write.</summary>
+	public int LastNumber => _writes.Count;
+
 	public long this[FakeCell cell] => _values.GetValueOrDefault(cell);
 
 	public Dictionary<FakeCell, long> Read(IEnumerable<FakeCell> cells) => cells.ToDictionary(cell => cell, cell => this[cell]);
@@ -42,6 +45,15 @@ internal sealed class FakeCellDocument
 
 	/// <summary>Leaves some cells in the state in which a failed run left them, whatever was done there before.</summary>
 	public void Accept(IReadOnlyList<FakeCell> cells) => _writes.Add(new FakeWrite(_writes.Count + 1, cells) { Fixed = Read(cells) });
+
+	/// <summary>Finds the cells that writes after a number changed, of those writes that are done and are none of the given ones.</summary>
+	public IEnumerable<FakeCell> CellsChangedSince(int number, IReadOnlyList<FakeWrite> except) =>
+		_writes.Skip(number).Where(write => write.IsDone && !except.Contains(write)).SelectMany(write => write.Cells);
+
+	/// <summary>Whether nothing that is done came over some writes at their cells.</summary>
+	public bool AreNewest(IReadOnlyList<FakeWrite> writes) => writes
+		.SelectMany(write => write.Cells)
+		.All(cell => writes.Contains(_writes.FindLast(write => write.IsDone && write.Cells.Contains(cell))));
 
 	/// <summary>Finds a cell whose value is not the one that the writes that are done leave, when they run in order.</summary>
 	public string? FindDifference()

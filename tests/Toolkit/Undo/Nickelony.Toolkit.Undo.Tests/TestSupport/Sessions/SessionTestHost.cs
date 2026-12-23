@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace Nickelony.Toolkit.Undo.Tests;
 
 /// <summary>
@@ -28,7 +30,7 @@ internal sealed class SessionTestHost
 
 	private readonly List<ScriptedUndoEntry> _entries = [];
 	private readonly Dictionary<string, (UndoGroup Group, ExecutionContext Flow)> _groups = [];
-	private readonly Dictionary<string, (UndoCaptureHandle<long[]> Handle, ScriptedCall Call, List<FakeWrite> Log)> _captures = [];
+	private readonly Dictionary<string, (UndoCaptureHandle<long[]> Handle, ScriptedCall Call, List<FakeWrite> Log, Dictionary<FakeCell, long> Before)> _captures = [];
 
 	private readonly Dictionary<FakeCell, long>[] _saved;
 	private readonly bool[] _isOutsideUnsaved = new bool[HistoryCount];
@@ -36,8 +38,15 @@ internal sealed class SessionTestHost
 	private readonly List<Task> _pending = [];
 	private readonly List<UndoChange[]> _reverted = [];
 
+	// The calls that other flows make while the run of the call goes on.
 	private ScriptedCall? _during;
-	private int _runsUntilDuring;
+	private int _momentsUntilDuring;
+	private bool _isRunning;
+	private bool _isPassing;
+
+	// How far the document was when the first entry of the run of a flow was called.
+	private readonly AsyncLocal<StrongBox<int?>?> _start = new();
+
 	private bool _hasQueuedRuns;
 	private string? _broken;
 
@@ -64,7 +73,9 @@ internal sealed class SessionTestHost
 	{
 		foreach (ScriptedCall call in calls)
 		{
+			ExpectDuring(call.During);
 			UndoResult? result = await MakeAsync(call).ConfigureAwait(false);
+			ExpectDuring(null);
 
 			while (TakePending() is { } pending)
 				await pending.WaitAsync(TimeSpan.FromSeconds(10.0)).ConfigureAwait(false);
@@ -86,28 +97,52 @@ internal sealed class SessionTestHost
 			_broken ??= broken;
 	}
 
-	/// <summary>Makes the calls that wait for a run, once the last entry of the step changed the document.</summary>
-	public void NoteRun()
+	/// <summary>Makes the calls of other flows for which a moment of the run came.</summary>
+	public void Pass(ScriptedMoment moment)
 	{
-		ScriptedCall? during;
+		if (moment != ScriptedMoment.Check && _start.Value is { } start)
+			start.Value ??= Document.LastNumber;
 
 		lock (_sync)
 		{
-			if (_during is null || --_runsUntilDuring > 0)
+			// The entries of a run that such a call starts tell nothing about how far the first run is.
+			if (_isPassing)
 				return;
 
-			during = _during;
-			_during = null;
+			_isPassing = true;
+			_isRunning = true;
 		}
 
-		for (ScriptedCall? call = during; call is not null; call = call.Next)
+		while (TakeDuring(moment) is { } call)
 		{
 			// A run that the call starts waits for this one, so the world awaits it once this one ended.
 			Task made = MakeAsync(call);
 
 			lock (_sync)
+			{
 				_pending.Add(made);
+				_hasQueuedRuns |= !made.IsCompleted;
+			}
 		}
+
+		lock (_sync)
+			_isPassing = false;
+	}
+
+	/// <summary>
+	/// Accepts that an entry wrote over what another flow changed after the first entry of the run was called. The history
+	/// cannot refuse the run any more then, so it has to drop every step that would build on the lost change.
+	/// </summary>
+	/// <param name="writes">The writes of the entry that ran.</param>
+	public void AcceptOverwritten(IReadOnlyList<FakeWrite> writes)
+	{
+		if (_start.Value?.Value is not { } start)
+			return;
+
+		FakeCell[] cells = [.. Document.CellsChangedSince(start, except: writes).Intersect(writes.SelectMany(write => write.Cells))];
+
+		if (cells.Length > 0)
+			Document.Accept(cells);
 	}
 
 	/// <summary>
@@ -131,6 +166,33 @@ internal sealed class SessionTestHost
 		{
 			foreach (UndoStepList list in change.Lists)
 				Document.Accept(FakeCellDocument.CellsOf(Array.IndexOf(_histories, list.History), change.Places));
+		}
+	}
+
+	private void ExpectDuring(ScriptedCall? call)
+	{
+		lock (_sync)
+		{
+			_during = call;
+			_momentsUntilDuring = call?.Delay ?? 0;
+
+			_isRunning = false;
+		}
+	}
+
+	private ScriptedCall? TakeDuring(ScriptedMoment moment)
+	{
+		lock (_sync)
+		{
+			// What another flow writes while an entry is halfway can be under its change or over it, which no history can tell. A host that wants
+			// more takes the place first, so the calls that write wait for the end of the entry.
+			if (_during is not { } call || _momentsUntilDuring-- > 0 || (moment == ScriptedMoment.BeforeChange && call.IsWriting))
+				return null;
+
+			_during = call.Next;
+			_momentsUntilDuring = call.Next?.Delay ?? 0;
+
+			return call;
 		}
 	}
 
@@ -160,6 +222,7 @@ internal sealed class SessionTestHost
 	private async Task<UndoResult?> MakeInFlowAsync(ScriptedCall call)
 	{
 		UndoHistory history = _histories[call.History];
+		_start.Value = new StrongBox<int?>();
 
 		switch (call.Kind)
 		{
@@ -222,7 +285,7 @@ internal sealed class SessionTestHost
 
 				return null;
 
-			case ScriptedCallKind.ChangeOutside:
+			case ScriptedCallKind.ChangeOutside when !_isRunning:
 				ChangeOutside(history);
 				return null;
 
@@ -235,15 +298,8 @@ internal sealed class SessionTestHost
 				return null;
 
 			case ScriptedCallKind.RevertGroup when call.Slot is { } slot && _groups.Remove(slot, out var reverted):
-				UndoChange[] changes = [.. reverted.Group.Content.Changes];
-				_reverted.Add(changes);
-				Expect(call, changes.Length);
-
-				UndoResult revert = await reverted.Group.RevertAsync().ConfigureAwait(false);
-				lock (_sync)
-					_during = null;
-
-				return revert;
+				_reverted.Add([.. reverted.Group.Content.Changes]);
+				return await reverted.Group.RevertAsync().ConfigureAwait(false);
 
 			case ScriptedCallKind.BeginCapture when call.Slot is { } slot && !_captures.ContainsKey(slot):
 				BeginCapture(call, history, slot);
@@ -256,12 +312,7 @@ internal sealed class SessionTestHost
 				return null;
 
 			case ScriptedCallKind.DropCapture when call.Slot is { } slot && _captures.Remove(slot, out var dropped):
-				dropped.Handle.Dispose();
-
-				// What the capture changed before the host gave it up stays in the document without a step.
-				if (dropped.Log.Count > 0)
-					_histories[dropped.Call.History].RecordBarrier("a change that was given up", dropped.Call.Places);
-
+				GiveUp(dropped.Handle, dropped.Log, dropped.Before);
 				return null;
 
 			default:
@@ -326,15 +377,9 @@ internal sealed class SessionTestHost
 		UndoStep? expected = step?.FindBlockingStep();
 		bool isJoint = call.Kind is ScriptedCallKind.UndoOwn or ScriptedCallKind.RedoOwn && step?.Authors.Count > 1;
 		bool isFree = _groups.Count == 0 && _captures.Count == 0 && step?.Node?.IsSpanning == false;
-		bool isAlone = !_hasQueuedRuns && call.During is null;
-
-		if (step?.Node is { } node)
-			Expect(call, node.Changes.Count);
+		bool isAlone = !_hasQueuedRuns && !_isRunning && call.During is null;
 
 		UndoResult result = await runAsync(CancellationToken.None).ConfigureAwait(false);
-
-		lock (_sync)
-			_during = null;
 
 		if (!isAlone || step is null)
 			return result;
@@ -353,20 +398,8 @@ internal sealed class SessionTestHost
 		return result;
 	}
 
-	/// <summary>Lets another flow make a call when the last of some entries ran.</summary>
-	private void Expect(ScriptedCall call, int entryCount)
-	{
-		lock (_sync)
-		{
-			_during = call.During;
-			_runsUntilDuring = entryCount;
-			_hasQueuedRuns |= call.During is not null;
-		}
-	}
-
 	private void Save(UndoHistory history, int index)
 	{
-		// The file holds the document of the call, also when the history learns of the save only after the run on it.
 		_saved[index] = ReadHistory(index);
 		_isOutsideUnsaved[index] = false;
 
@@ -428,14 +461,23 @@ internal sealed class SessionTestHost
 
 			ApplyState = state =>
 			{
+				Pass(ScriptedMoment.BeforeChange);
 				Document.Restore(cells.Zip(state).ToDictionary(cell => cell.First, cell => cell.Second));
 
 				log.ForEach(write => write.IsDone = !write.IsDone);
 
-				NoteRun();
+				AcceptOverwritten(log);
+				Pass(ScriptedMoment.AfterChange);
+			},
+
+			CheckState = _ =>
+			{
+				Pass(ScriptedMoment.Check);
+				return UndoReadiness.Ready;
 			},
 		};
 
+		Dictionary<FakeCell, long> before = Document.Read(cells);
 		UndoCaptureHandle<long[]>? handle;
 
 		if (call.IsAlternative)
@@ -451,11 +493,30 @@ internal sealed class SessionTestHost
 		if (handle is null)
 			return;
 
-		_captures[slot] = (handle, call, log);
+		_captures[slot] = (handle, call, log, before);
 
 		// A drag changes the document all the time and not only when it ends.
 		if (call.StepIndex % 2 == 0)
 			log.Add(Document.Write(cells));
+	}
+
+	/// <summary>
+	/// Gives a capture up as a host does that puts the old state back. A host that cannot, because others built on its change,
+	/// commits it instead.
+	/// </summary>
+	private void GiveUp(UndoCaptureHandle<long[]> handle, List<FakeWrite> log, Dictionary<FakeCell, long> before)
+	{
+		if (!Document.AreNewest(log))
+		{
+			_ = handle.Commit();
+			return;
+		}
+
+		if (log.Count > 0)
+			Document.Restore(before);
+
+		log.ForEach(write => write.IsDone = false);
+		handle.Dispose();
 	}
 
 	private void Check()
@@ -466,7 +527,7 @@ internal sealed class SessionTestHost
 		for (int index = 0; index < HistoryCount; index++)
 		{
 			// A history learns what an open capture changed only when the capture ends.
-			bool isChanging = _isOutsideUnsaved[index] || _captures.Values.Any(capture => capture.Call.History == index);
+			bool isChanging = _isOutsideUnsaved[index] || _captures.Values.Any(capture => capture.Call.History == index && capture.Log.Count > 0);
 
 			if (!_histories[index].IsDirty && !isChanging && !ReadHistory(index).SequenceEqual(_saved[index]))
 				Report($"{"xy"[index]} reports no unsaved changes and does not show what was saved");
@@ -495,8 +556,7 @@ internal sealed class SessionTestHost
 		if (bytes != history.List.Bytes)
 			Report("the history counts other bytes than its steps hold");
 
-		// A step can grow over the budget while the oldest one runs, and only the next record then drops that one.
-		if (bytes > _options.MaxEstimatedBytes && history.UndoSteps.Count + history.RedoSteps.Count > 1 && !_hasQueuedRuns)
+		if (bytes > _options.MaxEstimatedBytes && history.UndoSteps.Count + history.RedoSteps.Count > 1)
 			Report("the history holds more bytes than its budget allows");
 	}
 

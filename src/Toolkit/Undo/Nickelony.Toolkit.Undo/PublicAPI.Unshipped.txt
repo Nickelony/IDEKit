@@ -16,8 +16,13 @@ Nickelony.Toolkit.Undo.RunCompletedEventArgs.IsRedo.get -> bool
 Nickelony.Toolkit.Undo.RunCompletedEventArgs.Result.get -> Nickelony.Toolkit.Undo.UndoResult!
 Nickelony.Toolkit.Undo.RunCompletedEventArgs.RunCompletedEventArgs(Nickelony.Toolkit.Undo.UndoHistory! history, bool isRedo, Nickelony.Toolkit.Undo.UndoResult! result) -> void
 Nickelony.Toolkit.Undo.UndoCaptureHandle<TState>
-Nickelony.Toolkit.Undo.UndoCaptureHandle<TState>.Commit() -> bool
+Nickelony.Toolkit.Undo.UndoCaptureHandle<TState>.Commit() -> Nickelony.Toolkit.Undo.UndoCaptureOutcome
 Nickelony.Toolkit.Undo.UndoCaptureHandle<TState>.Dispose() -> void
+Nickelony.Toolkit.Undo.UndoCaptureOutcome
+Nickelony.Toolkit.Undo.UndoCaptureOutcome.NoStep = 3 -> Nickelony.Toolkit.Undo.UndoCaptureOutcome
+Nickelony.Toolkit.Undo.UndoCaptureOutcome.Recorded = 2 -> Nickelony.Toolkit.Undo.UndoCaptureOutcome
+Nickelony.Toolkit.Undo.UndoCaptureOutcome.Unchanged = 1 -> Nickelony.Toolkit.Undo.UndoCaptureOutcome
+Nickelony.Toolkit.Undo.UndoCaptureOutcome.Unknown = 0 -> Nickelony.Toolkit.Undo.UndoCaptureOutcome
 Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>
 Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.<Clone>$() -> Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>!
 Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.ApplyState.get -> System.Action<TState>!
@@ -58,6 +63,8 @@ Nickelony.Toolkit.Undo.UndoHistory.Changed -> System.EventHandler?
 Nickelony.Toolkit.Undo.UndoHistory.Clear() -> void
 Nickelony.Toolkit.Undo.UndoHistory.ClearOwnEntries() -> void
 Nickelony.Toolkit.Undo.UndoHistory.Discard(Nickelony.Toolkit.Undo.UndoStep! step, string! description) -> void
+Nickelony.Toolkit.Undo.UndoHistory.DisplayName.get -> string?
+Nickelony.Toolkit.Undo.UndoHistory.DisplayName.set -> void
 Nickelony.Toolkit.Undo.UndoHistory.IsDirty.get -> bool
 Nickelony.Toolkit.Undo.UndoHistory.Key.get -> object!
 Nickelony.Toolkit.Undo.UndoHistory.MarkSaved() -> void

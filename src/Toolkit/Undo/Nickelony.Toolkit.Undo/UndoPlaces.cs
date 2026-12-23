@@ -103,6 +103,10 @@ public sealed class UndoPlaces
 		return false;
 	}
 
+	/// <summary>Whether these places hold all of the others.</summary>
+	internal bool Covers(UndoPlaces other) =>
+		IsEverything || (!other.IsEverything && other._paths.All(path => _paths.Any(mine => Covers(mine, path))));
+
 	private static UndoPlaces Normalize(IEnumerable<string> paths)
 	{
 		List<string> kept = [];

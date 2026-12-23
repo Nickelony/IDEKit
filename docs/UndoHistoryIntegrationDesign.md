@@ -181,6 +181,7 @@ public sealed class UndoGroup : IDisposable
 public sealed class UndoHistory
 {
     public object Key { get; }
+    public string? DisplayName { get; set; }
     public UndoStep? NextUndo { get; }
     public UndoStep? NextRedo { get; }
     public IReadOnlyList<UndoStep> UndoSteps { get; }
@@ -303,6 +304,8 @@ public sealed record UndoCaptureRequest<TState>
     public Func<TState, long>? EstimateBytes { get; init; }
 }
 
+public enum UndoCaptureOutcome { Unknown = 0, Unchanged = 1, Recorded = 2, NoStep = 3 }
+
 public sealed record UndoTrackerOptions
 {
     public IEqualityComparer<object>? KeyComparer { get; init; }
@@ -341,15 +344,15 @@ public sealed class StepChangedEventArgs : EventArgs
     public string? RequestedBy { get; init; }
 }
 
-public enum UndoStepChangeKind { Recorded = 0, Undone = 1, Redone = 2, Joined = 3, Dropped = 4 }
+public enum UndoStepChangeKind { Recorded = 0, Extended = 1, Undone = 2, Redone = 3, Joined = 4, Dropped = 5 }
 
 public enum UndoDropKind { LimitReached = 0, RedoEnded = 1, Obsolete = 2, Failed = 3, Barrier = 4, Discarded = 5, Cleared = 6 }
 ```
 
-An `UndoCaptureHandle<TState>` is the value the caller holds while a capture is open: `Commit()` records the
-entry and returns `false` for an unchanged state, and disposal without it records nothing. A spanning entry is
-recorded by a group that touches several histories, or directly with `UndoTracker.RecordSpanning`, which joins
-the group that is open in the flow, or the group that the caller passes.
+An `UndoCaptureHandle<TState>` is the value the caller holds while a capture is open: `Commit()` records the entry and
+answers with an `UndoCaptureOutcome` whether a step holds the change, and disposal without it records nothing. A
+spanning entry is recorded by a group that touches several histories, or directly with `UndoTracker.RecordSpanning`,
+which joins the group that is open in the flow, or the group that the caller passes.
 
 Names follow the vocabulary of the conventions, and four need a row where they first appear:
 

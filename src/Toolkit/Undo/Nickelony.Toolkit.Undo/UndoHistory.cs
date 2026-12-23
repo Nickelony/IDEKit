@@ -22,9 +22,9 @@ namespace Nickelony.Toolkit.Undo;
 /// is a plain undo list and redo list.
 /// </para>
 /// <para>
-/// The members are safe to call from any thread, because a file operation finishes on a pool
-/// thread and records there. A record that arrives while a run moves a step of this history is held and applied
-/// when the run ends, so the lists show the order of the changes.
+/// The members are safe to call from any thread, because a file operation finishes on a pool thread and records there.
+/// Whatever the history is told takes effect in the call, also while a run moves a step, so the lists show the order of the
+/// changes. The history calls no code of the host under its lock.
 /// </para>
 /// </remarks>
 public sealed class UndoHistory
@@ -51,9 +51,8 @@ public sealed class UndoHistory
 	/// A caller that a change in progress kept out asks again when it is raised.
 	/// </para>
 	/// <para>
-	/// It is raised on the thread that changed the lists, outside the lock; when a run on the history delays a change, that
-	/// is the thread that finishes the run. A handler that throws is contained and reported to <c>reportFault</c> of the
-	/// tracker that created the history, and the handlers after it still run.
+	/// It is raised on the thread that changed the lists, outside the lock. A handler that throws is contained and reported
+	/// to <c>reportFault</c> of the tracker that created the history, and the handlers after it still run.
 	/// </para>
 	/// </remarks>
 	public event EventHandler? Changed;
@@ -64,9 +63,13 @@ public sealed class UndoHistory
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// It is raised before <see cref="Changed"/>, on the same thread and outside the lock, in the order in which the
-	/// steps changed, and a handler that throws is contained in the same way. Two threads that change the history can raise
-	/// it at the same time. The lists can already show a later state than the event tells about.
+	/// It is raised before <see cref="Changed"/>, on the same thread and outside the lock, and a handler that throws is
+	/// contained in the same way. The events of one call come in the order in which the steps changed. Two threads that
+	/// change the history raise it at the same time and in any order, and the lists can already show a later state than the
+	/// event tells about, so a journal says what happened and <see cref="UndoSteps"/> says what is so now.
+	/// </para>
+	/// <para>
+	/// A step that left holds nothing of its entries any more, so a journal can keep it.
 	/// </para>
 	/// <para>
 	/// It tells about steps, and <see cref="UndoTracker.RunCompleted"/> tells about calls: a refused undo changes no step
@@ -77,6 +80,15 @@ public sealed class UndoHistory
 
 	/// <summary>The key that the tracker finds this history under.</summary>
 	public object Key => Volatile.Read(ref _key);
+
+	/// <summary>
+	/// What messages call the history, such as the name of its document, or <see langword="null"/> when they say "another
+	/// history".
+	/// </summary>
+	/// <remarks>
+	/// The message of a refused undo names a history only when the step in the way lies in another one than the call.
+	/// </remarks>
+	public string? DisplayName { get; set; }
 
 	/// <summary>
 	/// The step that <see cref="UndoAsync(CancellationToken)"/> takes back, or <see langword="null"/> when none waits.
@@ -111,11 +123,18 @@ public sealed class UndoHistory
 	/// Whether the history has unsaved changes: other steps are done than at the last <see cref="MarkSaved"/>.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// The saved point is a set of done steps, so an undo back to it reports no unsaved changes and a redo past it reports
 	/// some, whatever the order. A change of an open group counts as soon as it is recorded. A barrier loses the point, and
 	/// so does a step that leaves the lists in another state than the saved one, such as a saved step whose redo a record
-	/// ended. This stays <see langword="true"/> until the next <see cref="MarkSaved"/>. A document history follows the
-	/// store, whose content comparison stays the authority for a document.
+	/// ended, and a save in the middle of a change, as <see cref="MarkSaved"/> describes. This stays <see langword="true"/>
+	/// until the next <see cref="MarkSaved"/>. A document history follows the store, whose content comparison stays the
+	/// authority for a document.
+	/// </para>
+	/// <para>
+	/// A history that keeps no steps (<see cref="UndoHistoryOptions.MaxDepth"/> of zero) has unsaved changes from the first
+	/// record after a save until the next one.
+	/// </para>
 	/// </remarks>
 	public bool IsDirty
 	{
@@ -150,9 +169,7 @@ public sealed class UndoHistory
 	/// </para>
 	/// <para>
 	/// Every change of it comes with <see cref="Changed"/>, which is raised after the value is set,
-	/// so a host that shows a tooltip for a disabled undo refreshes it from the handler. A barrier recorded
-	/// while a run holds the history is held until the run ends, and this property then shows the earlier value
-	/// until <see cref="Changed"/> is raised. The read is safe from any thread.
+	/// so a host that shows a tooltip for a disabled undo refreshes it from the handler. The read is safe from any thread.
 	/// </para>
 	/// </remarks>
 	public string? BarrierDescription
@@ -170,9 +187,6 @@ public sealed class UndoHistory
 	internal UndoStepList List { get; }
 
 	internal SemaphoreSlim Lane { get; } = new(1, 1);
-
-	/// <summary>The number of runs that changed this history and have not ended; a record waits for them.</summary>
-	internal int RunCount { get; set; }
 
 	private object Gate => Tracker.Gate;
 
@@ -277,8 +291,8 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// The capture holds its places until it is committed or disposed, because its old state is already taken: an undo or a
 	/// redo there is refused meanwhile. The call asks nobody, so one that comes while an undo or a redo changes the same
-	/// places reads a state that the run has not finished. A host with several flows or authors asks who holds the places
-	/// first, with <see cref="TryBeginCapture"/>.
+	/// places reads a state that the run has not finished, and its commit then leaves no step. A host with several flows or
+	/// authors asks who holds the places first, with <see cref="TryBeginCapture"/>.
 	/// </remarks>
 	public UndoCaptureHandle<TState> BeginCapture<TState>(UndoCaptureRequest<TState> request)
 	{
@@ -369,22 +383,22 @@ public sealed class UndoHistory
 	/// <exception cref="ArgumentNullException"><paramref name="places"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The steps that a dropped step lies over leave with it, and so does what an open group or an open capture holds of
-	/// the places. The saved point is lost. As every record, it is never refused. A call while an undo or a redo runs on the
-	/// history applies when that run ends, and leaves what was changed after the call.
+	/// the places. The saved point is lost, and nothing merges into a step from before the barrier, whatever its places. As
+	/// every record, it is never refused. A step that an undo or a redo runs at that moment leaves when the run ends.
 	/// </remarks>
 	public void RecordBarrier(string description, UndoPlaces places)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(description);
 		ArgumentNullException.ThrowIfNull(places);
 
-		Tracker.Submit([this], places, (now, changes) => Timeline.Bar(List, places, description, UndoDropKind.Barrier, now, changes));
+		Tracker.Change(changes => Timeline.Bar(List, places, description, UndoDropKind.Barrier, changes));
 	}
 
 	/// <summary>
 	/// Forgets every step and any barrier, as a host does when it closes the folder or replaces the level
 	/// that the history belongs to.
 	/// </summary>
-	public void Clear() => Tracker.Submit([this], changes => Timeline.Clear(List, changes));
+	public void Clear() => Tracker.Change(changes => Timeline.Clear(List, changes));
 
 	/// <summary>
 	/// Forgets the steps that sit on this history alone and keeps the spanning ones, as a host does when the last
@@ -397,7 +411,7 @@ public sealed class UndoHistory
 	/// which the file does not hold loses the point. Nothing merges into a step that stays. A capture that is open over a
 	/// step that left commits no step, because its old state is older than that step.
 	/// </remarks>
-	public void ClearOwnEntries() => Tracker.Submit([this], changes => Timeline.ClearOwnEntries(List, changes));
+	public void ClearOwnEntries() => Tracker.Change(changes => Timeline.ClearOwnEntries(List, changes));
 
 	/// <summary>Records the current state as the one that the file holds.</summary>
 	/// <remarks>
@@ -405,37 +419,23 @@ public sealed class UndoHistory
 	/// Nothing merges into a step that the file holds, so the saved state stays one undo away for every author.
 	/// </para>
 	/// <para>
-	/// A call while an undo or a redo runs on the history applies when that run ends, and what an open group changes in the
-	/// meantime is unsaved. The step that runs counts as the run leaves it, because the history cannot know how far its
-	/// entry has come, so a host that writes the file during a run waits for the run first.
+	/// A document that is read in the middle of a change can hold a half of it. So a call while an entry of an undo or a redo
+	/// works on the history, or while a capture is open there, loses the saved point, and <see cref="IsDirty"/> stays
+	/// <see langword="true"/> until the next call. A host whose flows work at the same time opens a group over
+	/// <see cref="UndoPlaces.Everything"/> with <see cref="TryBeginGroup"/> before it reads the document, and closes it after
+	/// this call, so nothing is halfway in the file and no undo comes in between.
 	/// </para>
 	/// </remarks>
-	public void MarkSaved()
-	{
-		Tracker.Submit(
-			[this],
-			UndoPlaces.Everything,
-
-			(now, changes) =>
-			{
-				List.Save(now);
-				changes.MarkChanged(List);
-			}
-		);
-	}
+	public void MarkSaved() => Tracker.Change(changes => Timeline.Save(List, changes));
 
 	/// <summary>Forgets the saved point, as a host does for a document that has no file yet.</summary>
 	public void MarkUnsaved()
 	{
-		Tracker.Submit(
-			[this],
-
-			changes =>
-			{
-				List.LoseSavedState();
-				changes.MarkChanged(List);
-			}
-		);
+		Tracker.Change(changes =>
+		{
+			List.LoseSavedState();
+			changes.MarkChanged(List);
+		});
 	}
 
 	/// <summary>
@@ -470,8 +470,8 @@ public sealed class UndoHistory
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// A later change overlaps the places of the entry, whether its step is done or undone, so the entry is not the newest
-	/// there.
+	/// A later change overlaps the places of the entry, whether its step is done or undone, or an open capture holds one of
+	/// them, so the entry is not the newest there.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -482,7 +482,7 @@ public sealed class UndoHistory
 	/// <item>
 	/// <description>The history is removed, or its <see cref="UndoHistoryOptions.MaxDepth"/> is <c>0</c>.</description>
 	/// </item>
-	/// <item><description>A run holds the history, or a record that waits for a run does.</description></item>
+	/// <item><description>An undo or a merge of another flow uses the entry at this moment.</description></item>
 	/// <item>
 	/// <description>The step of the entry spans several histories, or no step ends with the entry.</description>
 	/// </item>
@@ -505,6 +505,13 @@ public sealed class UndoHistory
 	/// the host chooses between <see cref="UndoHereOnlyAsync"/>, <see cref="Discard"/> and undoing that step first.
 	/// </para>
 	/// <para>
+	/// What lies in the way is asked again when the first entry starts, so a step that another flow recorded while the
+	/// entries were checked refuses the call. A change that another flow records at the same places while an entry works
+	/// counts as made after it. One that it recorded between two entries of the step is written over by the next one, so it
+	/// leaves the history, and the step with it. A flow that takes its places with <see cref="TryBeginGroup"/> or
+	/// <see cref="TryBeginCapture"/> before it changes them never meets a run there.
+	/// </para>
+	/// <para>
 	/// A call from inside a run that holds this history, such as one that its entry or its check makes, or that a
 	/// handler of an event raised by the entry makes, is refused at once with <see cref="UndoOutcome.Refused"/> and no
 	/// entry runs, because it would wait for the run that waits for it. So is a call for a history whose
@@ -512,7 +519,8 @@ public sealed class UndoHistory
 	/// refusal comes before the token is looked at, so a canceled token does not turn it into
 	/// <see cref="UndoOutcome.Canceled"/>. A call that the run starts and does not await is refused too, and is not
 	/// queued: a flow that does not carry the run, such as one that started under
-	/// <see cref="ExecutionContext.SuppressFlow"/>, queues behind the run instead.
+	/// <see cref="ExecutionContext.SuppressFlow"/>, queues behind the run instead. A call from inside a run for another
+	/// history, which another run holds, is refused as well when the two runs could wait for each other.
 	/// </para>
 	/// </remarks>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
@@ -672,7 +680,10 @@ public sealed class UndoHistory
 	{
 		try
 		{
-			return new UndoCaptureHandle<TState>(this, request, open, request.CaptureState());
+			TState before = request.CaptureState();
+			Tracker.EndReading(open);
+
+			return new UndoCaptureHandle<TState>(this, request, open, before);
 		}
 		catch
 		{

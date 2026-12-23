@@ -107,7 +107,7 @@ public sealed class UndoConcurrencyTests
 	}
 
 	[TestMethod]
-	public async Task Record_DuringAnUndo_IsHeldAndAppliedWhenTheRunEnds_SoTheRecordClearsTheRedoList()
+	public async Task Record_DuringAnUndo_IsOnTheListAtOnce_AndClearsTheRedoListWhenTheRunEnds()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");
 		GatedUndoEntry gated = new("gated");
@@ -120,7 +120,7 @@ public sealed class UndoConcurrencyTests
 
 		history.Record(during);
 
-		Assert.AreSequenceEqual(["gated"], [.. history.UndoSteps.Select(step => step.Description)], "The list shows the change of the run first.");
+		Assert.AreSequenceEqual(["recorded during the run", "gated"], [.. history.UndoSteps.Select(step => step.Description)]);
 
 		gated.ReleaseUndo();
 		Assert.AreEqual(UndoOutcome.Applied, (await run.WaitAsync(s_timeout)).Outcome);
@@ -157,7 +157,7 @@ public sealed class UndoConcurrencyTests
 	}
 
 	[TestMethod]
-	public async Task RecordBarrier_DuringAnUndo_IsHeldUntilTheRunEnds()
+	public async Task RecordBarrier_DuringAnUndo_CountsAtOnce_AndTheRunningStepLeavesWhenTheRunEnds()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");
 		GatedUndoEntry gated = new("gated");
@@ -170,17 +170,17 @@ public sealed class UndoConcurrencyTests
 
 		history.RecordBarrier("a permanent delete");
 
-		Assert.IsTrue(history.CanUndo, "The barrier waits for the run, so the lists still show the older entry.");
+		Assert.AreSequenceEqual(["gated"], [.. history.UndoSteps.Select(step => step.Description)], "The run still uses its entry.");
 
 		gated.ReleaseUndo();
 		_ = await run.WaitAsync(s_timeout);
 
 		Assert.IsFalse(history.CanUndo);
-		Assert.IsFalse(history.CanRedo, "The barrier emptied the entry that the run moved.");
+		Assert.IsFalse(history.CanRedo, "The step of the run lies under the barrier.");
 	}
 
 	[TestMethod]
-	public async Task BarrierDescription_ReadFromAnotherThreadWhileARunHoldsTheHistory_ShowsTheBarrierOnlyAfterTheRunEnds()
+	public async Task BarrierDescription_ReadFromAnotherThreadDuringARun_ShowsTheBarrierOnceTheListIsEmpty()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");
 		GatedUndoEntry gated = new("gated");
@@ -193,7 +193,7 @@ public sealed class UndoConcurrencyTests
 
 		history.RecordBarrier("a permanent delete");
 
-		Assert.IsNull(await Task.Run(() => history.BarrierDescription).WaitAsync(s_timeout), "The barrier waits for the run.");
+		Assert.IsNull(await Task.Run(() => history.BarrierDescription).WaitAsync(s_timeout), "The step of the run is still on the list.");
 
 		gated.ReleaseUndo();
 		_ = await run.WaitAsync(s_timeout);
@@ -298,7 +298,7 @@ public sealed class UndoConcurrencyTests
 	}
 
 	[TestMethod]
-	public async Task Group_DisposedDuringARun_CommitsWhenTheRunEnds()
+	public async Task Group_DisposedDuringARun_CommitsAtOnce()
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("document");
@@ -312,7 +312,7 @@ public sealed class UndoConcurrencyTests
 		using (UndoGroup group = tracker.BeginGroup("Step"))
 			history.Record(new RecordingUndoEntry("child"), group);
 
-		Assert.AreSequenceEqual(["gated"], [.. history.UndoSteps.Select(step => step.Description)], "The commit of the group waits for the run on its history.");
+		Assert.AreSequenceEqual(["Step", "gated"], [.. history.UndoSteps.Select(step => step.Description)]);
 
 		gated.ReleaseUndo();
 		_ = await run.WaitAsync(s_timeout);
@@ -322,7 +322,7 @@ public sealed class UndoConcurrencyTests
 	}
 
 	[TestMethod]
-	public async Task RemoveHistory_DuringAnUndo_WaitsForTheRunAndThenDisposesTheMovedEntry()
+	public async Task RemoveHistory_DuringAnUndo_FreesTheKeyAtOnce()
 	{
 		UndoTracker tracker = new();
 		UndoHistory history = tracker.CreateHistory("document");
@@ -335,13 +335,40 @@ public sealed class UndoConcurrencyTests
 
 		tracker.RemoveHistory("document");
 
-		Assert.IsTrue(tracker.TryGetHistory("document", out _), "The removal waits for the run.");
+		Assert.IsFalse(tracker.TryGetHistory("document", out _));
+
+		UndoHistory opened = tracker.CreateHistory("document");
+		opened.Record(new RecordingUndoEntry("typing"));
 
 		gated.ReleaseUndo();
 		_ = await run.WaitAsync(s_timeout);
 
-		Assert.IsFalse(tracker.TryGetHistory("document", out _));
-		Assert.IsFalse(history.CanRedo);
+		Assert.IsFalse(history.CanRedo, "The step of the removed history left when its run ended.");
+		Assert.AreEqual("typing", opened.NextUndo?.Description, "The document that was opened again has a history of its own.");
+	}
+
+	// A document that takes the name of another one removes the history of that one first.
+	[TestMethod]
+	public async Task Rekey_OntoAKeyThatWasFreedDuringAnUndo_MovesTheHistory()
+	{
+		UndoTracker tracker = new();
+		UndoHistory overwritten = tracker.CreateHistory("new.lua");
+		UndoHistory renamed = tracker.CreateHistory("old.lua");
+		GatedUndoEntry gated = new("gated");
+
+		overwritten.Record(gated);
+
+		Task<UndoResult> run = overwritten.UndoAsync().AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout);
+
+		tracker.RemoveHistory("new.lua");
+		tracker.Rekey("old.lua", "new.lua");
+
+		gated.ReleaseUndo();
+		_ = await run.WaitAsync(s_timeout);
+
+		Assert.IsTrue(tracker.TryGetHistory("new.lua", out UndoHistory? found));
+		Assert.AreSame(renamed, found);
 	}
 
 	private static void RecordSpanningRename(UndoTracker tracker, UndoHistory a, UndoHistory b, List<string> log, string name)

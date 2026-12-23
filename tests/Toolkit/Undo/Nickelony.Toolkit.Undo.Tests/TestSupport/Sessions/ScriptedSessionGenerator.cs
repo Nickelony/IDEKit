@@ -140,12 +140,12 @@ internal static class ScriptedSessionGenerator
 	private static ScriptedCall CreateCallWithOthers(Random random, ScriptedCallKind[] kinds)
 	{
 		ScriptedCall call = CreateCall(random, kinds);
-		return IsRun(call.Kind) && random.Next(6) == 0 ? call with { During = CreateChain(random, kinds) } : call;
+		return IsRun(call.Kind) && random.Next(4) == 0 ? call with { During = CreateChain(random, kinds) } : call;
 	}
 
 	private static ScriptedCall CreateChain(Random random, ScriptedCallKind[] kinds)
 	{
-		ScriptedCall call = CreateCall(random, kinds);
+		ScriptedCall call = CreateCall(random, kinds) with { Delay = random.Next(4) };
 		return random.Next(2) == 0 ? call with { Next = CreateChain(random, kinds) } : call;
 	}
 
@@ -185,12 +185,15 @@ internal static class ScriptedSessionGenerator
 
 		if (call.Next is { } next)
 		{
-			yield return next;
+			yield return next with { Delay = call.Delay + next.Delay };
 			yield return call with { Next = null };
 
 			foreach (ScriptedCall simpler in Simplify(next, isByOneAuthor))
 				yield return call with { Next = simpler };
 		}
+
+		if (call.Delay > 0)
+			yield return call with { Delay = call.Delay - 1 };
 
 		if (call.Fault != ScriptedFault.None)
 			yield return call with { Fault = ScriptedFault.None };

@@ -62,8 +62,7 @@ public sealed class UndoGroupSpanningTests
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 
-		Assert.Contains("'b.lua'", result.Message!);
-		Assert.Contains("'c.lua'", result.Message!);
+		Assert.AreEqual("'Rename symbol' is one change across several histories, so it cannot be cut.", result.Message);
 
 		Assert.IsEmpty(log);
 

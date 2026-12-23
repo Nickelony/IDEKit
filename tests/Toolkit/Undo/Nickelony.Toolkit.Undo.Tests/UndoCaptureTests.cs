@@ -13,7 +13,7 @@ public sealed class UndoCaptureTests
 
 		slider.Value = 2;
 
-		Assert.IsTrue(capture.Commit());
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, capture.Commit());
 
 		Assert.AreEqual("Move slider", history.NextUndo?.Description);
 
@@ -71,7 +71,7 @@ public sealed class UndoCaptureTests
 		slider.Value = 9;
 		slider.Value = 3;
 
-		Assert.IsFalse(capture.Commit());
+		Assert.AreEqual(UndoCaptureOutcome.Unchanged, capture.Commit());
 		Assert.IsFalse(history.CanUndo, "A drag that ends where it started leaves no entry.");
 	}
 
@@ -87,7 +87,7 @@ public sealed class UndoCaptureTests
 
 		slider.Value = 12;
 
-		Assert.IsFalse(capture.Commit(), "The comparer treats 10 and 12 as one state.");
+		Assert.AreEqual(UndoCaptureOutcome.Unchanged, capture.Commit(), "The comparer treats 10 and 12 as one state.");
 	}
 
 	[TestMethod]
@@ -222,7 +222,7 @@ public sealed class UndoCaptureTests
 	}
 
 	[TestMethod]
-	public void Commit_WithAGroupOfAnotherTrackerAndAnUnchangedState_ReturnsFalseWithoutThrowing()
+	public void Commit_WithAGroupOfAnotherTrackerAndAnUnchangedState_DoesNotThrow()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("level");
 		using UndoGroup foreign = new UndoTracker().BeginGroup("Step");
@@ -230,7 +230,7 @@ public sealed class UndoCaptureTests
 
 		using UndoCaptureHandle<int> capture = history.BeginCapture(slider.Request("Move") with { Group = foreign });
 
-		Assert.IsFalse(capture.Commit());
+		Assert.AreEqual(UndoCaptureOutcome.Unchanged, capture.Commit());
 		Assert.IsFalse(history.CanUndo);
 	}
 
@@ -271,6 +271,276 @@ public sealed class UndoCaptureTests
 		};
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => history.BeginCapture(request));
+	}
+
+	// ---- What the old state holds.
+
+	// A view that publishes held typing when its state is read records inside the call that begins the capture.
+	[TestMethod]
+	public async Task BeginCapture_WhoseStateRecordsHeldTyping_LiesOverIt()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		string text = "a";
+		string held = "b";
+
+		using UndoCaptureHandle<string> capture = history.BeginCapture(
+			new UndoCaptureRequest<string>
+			{
+				Description = "cut",
+				ApplyState = state => text = state,
+
+				CaptureState = () =>
+				{
+					if (held.Length > 0)
+					{
+						string before = text;
+						string after = text + held;
+
+						text = after;
+						held = string.Empty;
+						history.Record(UndoEntryFactory.Create("type b", () => text = before, () => text = after));
+					}
+
+					return text;
+				},
+			}
+		);
+
+		text += "c";
+
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, capture.Commit());
+		Assert.AreEqual("cut | type b", UndoTestHost.Show(history.UndoSteps));
+
+		_ = await history.UndoAsync();
+		Assert.AreEqual("ab", text);
+
+		_ = await history.UndoAsync();
+		Assert.AreEqual("a", text);
+	}
+
+	// Another thread records while the state is read, and nothing tells whether the state holds that change.
+	[TestMethod]
+	public async Task BeginCapture_WhileAnotherThreadRecordsAtThePlace_LeavesNoStep()
+	{
+		UndoTestHost host = new();
+		UndoCaptureRequest<string[]> request = host.CreateRequest("drag", "ada", "r1/a");
+		bool isOpen = false;
+
+		using UndoCaptureHandle<string[]> capture = host.Level.BeginCapture(
+			request with
+			{
+				CaptureState = () =>
+				{
+					string[] state = request.CaptureState();
+
+					if (isOpen)
+						return state;
+
+					// The wait for a task can run it on this thread.
+					Thread other = new(() => host.Write("grace", "r1/a", "typed"));
+					other.Start();
+					other.Join();
+
+					return state;
+				},
+			}
+		);
+
+		host.Set("r1/a", "dragged");
+		isOpen = true;
+
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, capture.Commit());
+		Assert.IsFalse(host.Level.CanUndo, "The undo of the typing would throw away the drag, and the undo of the drag the typing.");
+		Assert.IsTrue(host.Level.IsDirty);
+
+		_ = await host.Level.UndoAsync();
+		Assert.AreEqual("dragged - -", host.Values);
+	}
+
+	[TestMethod]
+	public void BeginCapture_WhoseStateThrows_FreesThePlaces()
+	{
+		UndoTestHost host = new();
+		_ = host.Write("ada", "r1/a", "1");
+
+		_ = Assert.ThrowsExactly<IOException>(() =>
+			host.Level.BeginCapture(host.CreateRequest("drag", "ada", "r1/a") with { CaptureState = () => throw new IOException("The view is gone.") })
+		);
+
+		Assert.IsTrue(host.Level.TryBeginGroup("batch", UndoPlaces.Of("r1/a"), out UndoGroup? group, out _));
+		group.Dispose();
+		Assert.AreEqual("1", UndoTestHost.Show(host.Level.UndoSteps), "Nothing changed yet.");
+	}
+
+	// ---- A run that changes the place while a capture is open.
+
+	[TestMethod]
+	[DataRow("commit")]
+	[DataRow("commit unchanged")]
+	[DataRow("dispose")]
+	public async Task ACaptureWhosePlaceAnUndoChanged_LeavesNoStep_AndEndsTheHistoryThere(string end)
+	{
+		UndoTestHost host = new();
+		GatedUndoEntry running = new("rename") { Places = UndoPlaces.Of("r1/a") };
+
+		_ = host.Write("ada", "r1/a", "1");
+		_ = host.Write("ada", "r2/a", "2");
+		host.Level.Record(running);
+
+		ValueTask<UndoResult> run = host.Level.UndoAsync();
+		await running.UndoStarted;
+
+		// The capture reads the state from before the undo, or a half of it.
+		UndoCaptureHandle<string[]> drag = host.Capture("drag", "grace", "r1/a");
+
+		running.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await run).Outcome);
+
+		if (end == "commit")
+		{
+			host.Set("r1/a", "3");
+			Assert.AreEqual(UndoCaptureOutcome.NoStep, drag.Commit());
+		}
+		else if (end == "commit unchanged")
+			Assert.AreEqual(UndoCaptureOutcome.Unchanged, drag.Commit());
+
+		drag.Dispose();
+
+		Assert.AreEqual("2", UndoTestHost.Show(host.Level.UndoSteps), "The step under the capture ends with it.");
+		Assert.IsEmpty(host.Level.RedoSteps);
+		Assert.IsTrue(host.Level.IsDirty);
+
+		_ = await host.Level.UndoAsync();
+		UndoResult last = await host.Level.UndoAsync();
+
+		Assert.AreEqual("Nothing to undo after the undo of \"rename\".", last.Message);
+	}
+
+	[TestMethod]
+	public async Task ACaptureBesideThePlaceOfARun_IsRecorded()
+	{
+		UndoTestHost host = new();
+		GatedUndoEntry running = new("rename") { Places = UndoPlaces.Of("r1/a") };
+		host.Level.Record(running);
+
+		ValueTask<UndoResult> run = host.Level.UndoAsync();
+		await running.UndoStarted;
+
+		using UndoCaptureHandle<string[]> drag = host.Capture("drag", "grace", "r1/b");
+		host.Set("r1/b", "3");
+
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, drag.Commit());
+
+		running.ReleaseUndo();
+		_ = await run;
+
+		Assert.AreEqual("drag", UndoTestHost.Show(host.Level.UndoSteps));
+		Assert.AreEqual("rename", UndoTestHost.Show(host.Level.RedoSteps));
+	}
+
+	// ---- A capture that ends without its change.
+
+	[TestMethod]
+	public void Commit_ThatThrows_EndsTheHistoryAtItsPlaces()
+	{
+		UndoTestHost host = new();
+		bool isGone = false;
+
+		_ = host.Write("ada", "r1/a", "1");
+		_ = host.Write("ada", "r2/a", "2");
+		host.Level.MarkSaved();
+
+		UndoCaptureRequest<string[]> request = host.CreateRequest("drag", "ada", "r1/a");
+
+		using UndoCaptureHandle<string[]> drag = host.Level.BeginCapture(
+			request with { CaptureState = () => isGone ? throw new IOException("The view is gone.") : request.CaptureState() }
+		);
+
+		host.Set("r1/a", "3");
+		isGone = true;
+
+		_ = Assert.ThrowsExactly<IOException>(() => drag.Commit());
+
+		Assert.AreEqual("2", UndoTestHost.Show(host.Level.UndoSteps), "The document holds a change that no step knows.");
+		Assert.IsTrue(host.Level.IsDirty);
+	}
+
+	// The step over the capture leaves alone, and the capture stays in the document for good, over the step under it.
+	[TestMethod]
+	public void ACaptureUnderAStepThatAHistoryForgot_TakesTheStepUnderItAlong()
+	{
+		UndoTestHost host = new();
+
+		using UndoCaptureHandle<string[]> wall = host.Capture("wall", "ada", "r1/a");
+		using UndoCaptureHandle<string[]> room = host.Capture("room", "grace", "r1");
+
+		_ = host.Write("linus", "r1/b", "1");
+		host.Level.ClearOwnEntries();
+		_ = host.Write("linus", "r2/a", "3");
+
+		host.Set("r1/a", "2");
+		Assert.AreEqual(UndoCaptureOutcome.Recorded, wall.Commit());
+
+		host.Set("r1/a", "4");
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, room.Commit());
+		Assert.AreEqual("3", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
+	// The inner capture read a state that holds a half of the outer change, which the host then took back.
+	[TestMethod]
+	public void ACaptureInsideOneThatIsGivenUp_LeavesNoStep()
+	{
+		UndoTestHost host = new();
+		UndoCaptureHandle<string[]> outer = host.Capture("outer", "ada", "r1/a");
+		host.Set("r1/a", "half");
+
+		using UndoCaptureHandle<string[]> inner = host.Capture("inner", "grace", "r1/a");
+
+		host.Set("r1/a", "-");
+		outer.Dispose();
+		host.Set("r1/a", "2");
+
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, inner.Commit());
+		Assert.IsFalse(host.Level.CanUndo);
+	}
+
+	[TestMethod]
+	public void Commit_OnAHistoryWithoutSteps_TellsThatThePlacesAreFree()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 0 });
+		using UndoCaptureHandle<string[]> drag = host.Capture("drag", "ada", "r1/a");
+
+		Assert.IsFalse(host.Level.TryBeginGroup("batch", UndoPlaces.Of("r1/a"), out _, out _));
+
+		int changedCount = 0;
+		host.Level.Changed += (_, _) => changedCount++;
+		host.Set("r1/a", "1");
+
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, drag.Commit());
+		Assert.AreEqual(1, changedCount);
+		Assert.IsTrue(host.Level.IsDirty);
+	}
+
+	// ---- Merges.
+
+	// A brush that goes from one room to the next has one key, and the entry of the first room cannot take back the second.
+	[TestMethod]
+	public async Task MergeKey_OverOtherPlaces_KeepsTheStepsApart()
+	{
+		UndoTestHost host = new();
+
+		foreach (string place in (string[])["r1/a", "r2/a", "r2/a"])
+		{
+			using UndoCaptureHandle<string[]> stroke = host.Level.BeginCapture(host.CreateRequest(place, "ada", place) with { MergeKey = "stroke" });
+			host.Set(place, "painted");
+			_ = stroke.Commit();
+			host.Set(place, "painted twice");
+		}
+
+		Assert.AreEqual("r2/a | r1/a", UndoTestHost.Show(host.Level.UndoSteps));
+
+		_ = await host.Level.UndoAsync();
+		Assert.AreEqual("painted twice - -", host.Values);
 	}
 
 	private sealed class Slider

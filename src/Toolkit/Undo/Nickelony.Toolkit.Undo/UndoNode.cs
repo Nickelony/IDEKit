@@ -7,6 +7,10 @@ internal sealed class UndoNode
 {
 	private readonly Dictionary<UndoStepList, UndoStep> _steps;
 
+	/// <summary>Makes the step of a change that no group collected.</summary>
+	internal UndoNode(UndoChange change)
+		: this(change.Description, [change.Author], [change], isGroup: false) { }
+
 	internal UndoNode(string description, IReadOnlyList<string?> authors, IEnumerable<UndoChange> changes, bool isGroup)
 	{
 		Description = description;
@@ -15,7 +19,7 @@ internal sealed class UndoNode
 
 		Changes = [.. changes.OrderBy(change => change.First)];
 		Last = Changes.Max(change => change.Last);
-		Bytes = Changes.Sum(change => change.Entry.EstimatedBytes);
+		Bytes = Changes.Sum(change => change.Bytes);
 
 		_steps = Changes
 			.SelectMany(change => change.Lists.Select(list => (List: list, change.Places)))
@@ -51,14 +55,13 @@ internal sealed class UndoNode
 
 	internal bool IsSpanning => Lists.Length > 1;
 
-	/// <summary>Whether the step can be done again after an undo.</summary>
+	/// <summary>Whether the changes of the step have a way back after an undo, as far as their order tells.</summary>
 	/// <remarks>
 	/// An entry that was recorded inside an open capture of the same place holds the state of a moment that the capture
 	/// changed afterward. An undo still ends at the state in which the capture began, but nothing knows the way back.
 	/// </remarks>
-	internal bool CanRedo =>
-		Changes.All(change => change.Entry.CanRedo)
-		&& !Changes.Where(change => change.IsCapture).Any(capture => Changes.Any(inner => !inner.IsCapture && inner.LiesOver(capture) && capture.LiesOver(inner)));
+	internal bool HasWayBack =>
+		!Changes.Where(change => change.IsCapture).Any(capture => Changes.Any(inner => !inner.IsCapture && inner.LiesOver(capture) && capture.LiesOver(inner)));
 
 	/// <summary>Whether the document holds the changes of the step.</summary>
 	internal bool IsDone { get; set; } = true;
@@ -66,16 +69,15 @@ internal sealed class UndoNode
 	/// <summary>Whether the lists hold the step, which is not so before it enters them and after it left.</summary>
 	internal bool IsListed { get; set; }
 
-	/// <summary>Whether the lists held the step before it left them.</summary>
-	internal bool WasListed { get; set; }
-
 	/// <summary>
-	/// Why the step leaves once the run in flight on it ended, or <see langword="null"/> when nothing took it along.
+	/// What was decided for the step while a run or a merge uses its entries, or <see langword="null"/> while neither does.
 	/// </summary>
-	internal UndoLoss? TakenBy { get; set; }
+	internal UndoPin? Pin { get; set; }
 
 	/// <summary>Whether a run or a drop ended the merges into the step.</summary>
 	internal bool IsSealed { get; set; }
+
+	internal bool IsOn(UndoStepList list) => _steps.ContainsKey(list);
 
 	/// <summary>The step as one of its histories shows it.</summary>
 	internal UndoStep StepIn(UndoStepList list) => _steps[list];
@@ -96,20 +98,25 @@ internal sealed class UndoNode
 	}
 
 	/// <summary>Whether the step lies over the other one in any history that holds both.</summary>
-	internal bool LiesOver(UndoNode other) => Last > other.First && Lists.Any(list => other._steps.ContainsKey(list) && LiesOver(other, list));
+	internal bool LiesOver(UndoNode other) => Last > other.First && Lists.Any(list => other.IsOn(list) && LiesOver(other, list));
 
 	internal bool LiesOver(UndoChange change) => Last > change.First && Changes.Any(above => above.LiesOver(change));
+
+	/// <summary>Whether a change of one history came later than a change of the step there and touched the same place.</summary>
+	internal bool LiesUnder(UndoChange change, UndoStepList list) =>
+		change.IsOn(list) && Changes.Any(below => below.IsOn(list) && change.LiesOver(below));
 
 	internal bool Overlaps(UndoNode other, UndoStepList list) => StepIn(list).Places.Overlaps(other.StepIn(list).Places);
 
 	/// <summary>Takes in what an entry of the step was extended over.</summary>
-	internal void Extend(UndoChange change, UndoPlaces places, long last)
+	internal void Extend(UndoChange change, UndoPlaces places, long last, long bytes)
 	{
 		change.Places = places;
 		change.Last = last;
+		change.Bytes = bytes;
 
 		Last = Math.Max(Last, last);
-		Bytes = Changes.Sum(one => one.Entry.EstimatedBytes);
+		Bytes = Changes.Sum(one => one.Bytes);
 
 		foreach (UndoStepList list in change.Lists)
 			StepIn(list).Places = UndoPlaces.Union([StepIn(list).Places, places]);
@@ -131,24 +138,36 @@ internal sealed class UndoNode
 	}
 
 	/// <summary>Makes the part of the step that holds its changes of some of the lists.</summary>
-	internal UndoNode PartOn(IReadOnlyCollection<UndoStepList> lists)
+	internal UndoNode PartOn(IReadOnlyCollection<UndoStepList> lists) =>
+		new(Description, Authors, Changes.Where(change => change.Lists.Any(lists.Contains)), IsGroup) { IsDone = IsDone };
+
+	/// <summary>Makes the step whose parts were cut from it.</summary>
+	internal static UndoNode Whole(IReadOnlyList<UndoNode> parts)
 	{
-		return new UndoNode(Description, Authors, Changes.Where(change => change.Lists.Any(lists.Contains)), IsGroup)
-		{
-			IsDone = IsDone,
-			IsListed = IsListed,
-			TakenBy = TakenBy,
-		};
+		UndoNode first = parts[0];
+		return new UndoNode(first.Description, first.Authors, parts.SelectMany(part => part.Changes), first.IsGroup) { IsDone = first.IsDone };
 	}
 
-	/// <summary>Takes over the steps that hosts hold for the whole of which this is a part.</summary>
-	internal void Replace(UndoNode whole)
+	/// <summary>
+	/// Takes over the steps that hosts hold for another one, of which this is a part or which is a part of this.
+	/// </summary>
+	internal void Adopt(UndoNode other)
 	{
-		foreach (UndoStepList list in Lists)
+		foreach (UndoStepList list in Lists.Where(other.IsOn))
 		{
-			_steps[list] = whole.StepIn(list);
+			_steps[list] = other.StepIn(list);
 			_steps[list].Node = this;
 		}
+	}
+
+	/// <summary>
+	/// Lets go of the entries for the steps that hosts hold, once no list holds the step, because a host can keep a step for
+	/// a journal as long as it likes.
+	/// </summary>
+	internal void Release()
+	{
+		foreach (UndoStep step in _steps.Values)
+			step.Node = null;
 	}
 
 	/// <summary>

@@ -6,9 +6,9 @@ namespace Nickelony.Toolkit.Undo;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The lanes are taken in the order of the creation sequence numbers, so two runs over the same histories cannot wait for
-/// each other. From <see cref="BeginLocked"/> on, the histories count as running, so a record from outside waits until the
-/// run ends.
+/// A lane lets one run at a time into a history. A run waits only for a lane whose history was created after every history
+/// that it holds, or that a run around it holds, so no two runs can wait for each other. A run that starts inside another
+/// one and cannot keep that order takes a lane that is free and never waits.
 /// </para>
 /// <para>
 /// A recorder in the marked flow knows that a change belongs to the running entry. The same mark tells a call that an entry,
@@ -17,19 +17,20 @@ namespace Nickelony.Toolkit.Undo;
 /// waits for it.
 /// </para>
 /// </remarks>
-internal sealed class UndoRun(UndoTracker tracker, UndoChangeSet changes)
+internal sealed class UndoRun(UndoTracker tracker)
 {
 	// What a call made from inside a run is told, because the call would wait for the lane of the run that waits for it.
 	internal const string ReentryMessage =
 		"An undo or a redo cannot start from inside a run that holds the history: it would wait for that run to end.";
 
+	internal const string BusyMessage =
+		"Another undo or redo runs on the history, and a call from inside a run does not wait for it, because the two could wait for each other.";
+
 	// The run whose flow started this one, which keeps its histories until this run ends. A flow that an inner run left behind carries the
 	// marker of that run, so the run that started the inner one is the outer run while it lasts.
 	private readonly UndoRun? _outer = tracker.RawRun?.FirstLiveRun();
 
-	private readonly List<UndoHistory> _held = [];
-
-	private UndoHistory[] _busy = [];
+	private UndoHistory[] _held = [];
 	private IUndoEntry? _currentEntry;
 	private bool _isEnded;
 
@@ -44,101 +45,59 @@ internal sealed class UndoRun(UndoTracker tracker, UndoChangeSet changes)
 	/// <summary>
 	/// Whether the run started inside a run that holds one of the histories, so it would wait for the run that waits for it.
 	/// </summary>
-	internal bool WouldWaitForItself(IEnumerable<UndoHistory> histories) => _outer is { } outer && histories.Any(outer.Holds);
+	internal bool WouldWaitForItself(IEnumerable<UndoHistory> histories) => OuterRuns().Any(outer => histories.Any(outer.Holds));
 
 	/// <summary>Takes the lanes of histories, which are in the order of their creation.</summary>
-	internal async ValueTask TakeLanesAsync(IReadOnlyList<UndoHistory> histories, CancellationToken cancellationToken)
+	/// <returns>
+	/// <see langword="true"/> when the run holds them; <see langword="false"/> when another run holds one of them and
+	/// waiting for it could be a circle, after which this run holds none.
+	/// </returns>
+	internal async ValueTask<bool> TakeLanesAsync(IReadOnlyList<UndoHistory> histories, CancellationToken cancellationToken)
 	{
 		foreach (UndoHistory history in histories)
 		{
-			await history.Lane.WaitAsync(cancellationToken).ConfigureAwait(true);
-			_held.Add(history);
+			if (OuterRuns().All(outer => outer.IsBefore(history)))
+				await history.Lane.WaitAsync(cancellationToken).ConfigureAwait(true);
+			else if (!history.Lane.Wait(millisecondsTimeout: 0, CancellationToken.None))
+			{
+				ReleaseLanes(except: []);
+				return false;
+			}
+
+			Volatile.Write(ref _held, [.. _held, history]);
 		}
+
+		return true;
 	}
 
-	/// <summary>Marks histories as running, which holds back the records that arrive from outside.</summary>
-	internal void BeginLocked(IReadOnlyList<UndoHistory> histories)
+	/// <summary>Gives back the lanes of all histories but some.</summary>
+	internal void ReleaseLanes(IReadOnlyList<UndoHistory> except)
 	{
-		_busy = [.. histories];
+		UndoHistory[] released = [.. _held.Except(except)];
+		Volatile.Write(ref _held, [.. _held.Intersect(except)]);
 
-		foreach (UndoHistory busy in _busy)
-			busy.RunCount++;
-	}
-
-	/// <summary>Goes on with one of the histories, and the others no longer count as running.</summary>
-	internal void NarrowLocked(UndoHistory history)
-	{
-		foreach (UndoHistory other in _busy.Where(busy => busy != history))
-			other.RunCount--;
-
-		_busy = [history];
-	}
-
-	/// <summary>Ends the places of a step that failed in each of its histories, because it may have damaged them.</summary>
-	internal void BarLocked(UndoNode node, string direction)
-	{
-		UndoTimeline timeline = tracker.Timeline;
-		string description = $"the failed {direction} of \"{node.Description}\"";
-
-		foreach (UndoStepList list in node.Lists)
-			timeline.Bar(list, node.StepIn(list).Places, description, UndoDropKind.Failed, timeline.NextNumber(), changes);
-	}
-
-	/// <summary>Gives back the lanes of the histories that do not count as running.</summary>
-	internal void ReleaseLanes()
-	{
-		foreach (UndoHistory history in _held.Except(_busy))
+		foreach (UndoHistory history in released)
 			_ = history.Lane.Release();
-
-		_ = _held.RemoveAll(history => !_busy.Contains(history));
 	}
 
-	/// <summary>Ends the run, frees the histories, applies the records that waited and releases the lanes.</summary>
-	/// <param name="node">The step that ran, or <see langword="null"/> when no step of a list did.</param>
-	internal void End(UndoNode? node = null)
+	/// <summary>Ends the run, whose flow then belongs to no run, and frees its histories.</summary>
+	internal void End()
 	{
 		Volatile.Write(ref _isEnded, true);
+		Volatile.Write(ref _currentEntry, null);
 
-		try
-		{
-			lock (tracker.Gate)
-			{
-				foreach (UndoHistory busy in _busy)
-					busy.RunCount--;
-
-				_busy = [];
-
-				// What follows was not asked for by the call: other flows took the step along or recorded meanwhile.
-				changes.RequestedBy = null;
-
-				if (node is not null)
-				{
-					tracker.Timeline.EndRun(node);
-					tracker.Timeline.Settle(node, changes);
-				}
-
-				tracker.Operations.Flush(changes);
-			}
-		}
-		finally
-		{
-			ReleaseLanes();
-		}
+		ReleaseLanes(except: []);
 	}
 
-	/// <summary>Whether this run, or a run that it started inside of, keeps a history busy.</summary>
-	private bool Holds(UndoHistory candidate)
-	{
-		lock (tracker.Gate)
-		{
-			for (UndoRun? run = this; run is not null; run = run._outer)
-			{
-				if (run._busy.Contains(candidate))
-					return true;
-			}
-		}
+	private bool Holds(UndoHistory history) => Volatile.Read(ref _held).Contains(history);
 
-		return false;
+	private bool IsBefore(UndoHistory history) => Volatile.Read(ref _held).All(held => held.List.Sequence < history.List.Sequence);
+
+	/// <summary>The runs that wait for this one, from the inner to the outer one.</summary>
+	private IEnumerable<UndoRun> OuterRuns()
+	{
+		for (UndoRun? run = _outer; run is not null; run = run._outer)
+			yield return run;
 	}
 
 	/// <summary>Returns this run while it lasts, otherwise the first run that started it and has not ended.</summary>

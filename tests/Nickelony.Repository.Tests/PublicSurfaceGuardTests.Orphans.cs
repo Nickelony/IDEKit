@@ -1656,6 +1656,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Undo: UndoCaptureOutcome",
+			"scenario: A host whose flows change the same places tells the person that a change of a drag can no longer be undone (UndoGuide)."
+		),
+
+		(
 			"Toolkit.Docking.AvalonDock.Wpf: DockedPanelRelationKind",
 			"scenario: A host stacks one panel below another in the same column, or makes it a tab of the pane of another panel, without writing the layout text of AvalonDock (DockingGuide)."
 		),

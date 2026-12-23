@@ -2,83 +2,75 @@ using System.Runtime.ExceptionServices;
 
 namespace Nickelony.Toolkit.Undo;
 
-/// <summary>
-/// Calls the checks and the two directions of an entry on the dispatcher that the entry or its history names.
-/// </summary>
+/// <summary>Calls an entry on the dispatcher that the entry or its history names.</summary>
 /// <remarks>
-/// An entry that names a dispatcher starts on that thread and continues on the context
-/// of the caller, so the entry resumes after its own awaits wherever it chose. The marker of the run in flight is set
-/// again inside the dispatcher call, because a dispatcher need not carry the execution context of the caller.
+/// An entry that names a dispatcher starts on that thread and continues on the context of the caller, so the entry resumes
+/// after its own awaits wherever it chose.
 /// </remarks>
 internal static class UndoEntryInvoker
 {
-	internal static ValueTask<UndoReadiness> CheckAsync(UndoTracker tracker, UndoChange change, bool redo, CancellationToken cancellationToken)
-	{
-		IUndoEntry entry = change.Entry;
-		IUiDispatcher? dispatcher = entry.Dispatcher ?? change.FallbackDispatcher;
-
-		return redo
-			? InvokeOnDispatcherAsync(tracker, dispatcher, () => entry.CheckRedoAsync(cancellationToken))
-			: InvokeOnDispatcherAsync(tracker, dispatcher, () => entry.CheckUndoAsync(cancellationToken));
-	}
-
-	internal static async ValueTask RunAsync(UndoTracker tracker, UndoChange change, bool redo, CancellationToken cancellationToken)
-	{
-		IUndoEntry entry = change.Entry;
-
-		_ = await InvokeOnDispatcherAsync(
-				tracker,
-				entry.Dispatcher ?? change.FallbackDispatcher,
-
-				async () =>
-				{
-					if (redo)
-						await entry.RedoAsync(cancellationToken).ConfigureAwait(true);
-					else
-						await entry.UndoAsync(cancellationToken).ConfigureAwait(true);
-
-					return true;
-				}
-			)
-			.ConfigureAwait(true);
-	}
-
-	private static async ValueTask<TResult> InvokeOnDispatcherAsync<TResult>(
+	/// <summary>Runs an operation of an entry and marks its flow as that of the run.</summary>
+	/// <exception cref="UndoRefusedException">The dispatcher took no call, so the operation did not begin.</exception>
+	internal static async ValueTask<TResult> InvokeAsync<TResult>(
 		UndoTracker tracker,
-		IUiDispatcher? dispatcher,
+		UndoRun run,
+		UndoChange change,
 		Func<ValueTask<TResult>> operationAsync
 	)
 	{
-		if (dispatcher is null || dispatcher.CheckAccess())
-			return await operationAsync().ConfigureAwait(true);
+		run.Enter(change.Entry);
 
-		UndoRun? run = tracker.ActiveRun;
+		IUiDispatcher? dispatcher = change.Entry.Dispatcher ?? change.FallbackDispatcher;
 		Task<TResult>? started = null;
 		ExceptionDispatchInfo? thrown = null;
 
-		await dispatcher
-			.InvokeAsync(() =>
+		if (dispatcher is null || dispatcher.CheckAccess())
+			Start();
+		else
+		{
+			try
 			{
-				UndoRun? before = tracker.RawRun;
-				tracker.MarkRun(run);
-
-				try
-				{
-					started = operationAsync().AsTask();
-				}
-				catch (Exception exception)
-				{
-					thrown = ExceptionDispatchInfo.Capture(exception);
-				}
-				finally
-				{
-					// The flow of the operation keeps the marker it captured at its first await, and the thread of the dispatcher goes back to what it had.
-					tracker.MarkRun(before);
-				}
-			})
-			.ConfigureAwait(true);
+				await dispatcher.InvokeAsync(Start).ConfigureAwait(true);
+			}
+			catch (Exception exception) when (started is null && thrown is null)
+			{
+				throw NotTaken(exception.Message);
+			}
+		}
 
 		thrown?.Throw();
-		return await (started ?? throw new InvalidOperationException("The dispatcher completed the call without running it.")).ConfigureAwait(true);
+		return await (started ?? throw NotTaken("it completed the call without running it")).ConfigureAwait(true);
+
+		// The flow of the operation keeps the marker that it captures at its first await, so the marker is set for each call: a dispatcher need not
+		// carry the execution context of the caller, and a caller can have suppressed the flow of its own.
+		void Start()
+		{
+			UndoRun? before = tracker.RawRun;
+			bool isSuppressed = ExecutionContext.IsFlowSuppressed();
+
+			if (isSuppressed)
+				ExecutionContext.RestoreFlow();
+
+			tracker.MarkRun(run);
+
+			try
+			{
+				started = operationAsync().AsTask();
+			}
+			catch (Exception exception)
+			{
+				thrown = ExceptionDispatchInfo.Capture(exception);
+			}
+			finally
+			{
+				tracker.MarkRun(before);
+
+				if (isSuppressed)
+					_ = ExecutionContext.SuppressFlow();
+			}
+		}
+
+		UndoRefusedException NotTaken(string reason) =>
+			new(UndoReadiness.Blocked($"The dispatcher of '{change.Description}' did not take the call: {reason}"));
 	}
 }

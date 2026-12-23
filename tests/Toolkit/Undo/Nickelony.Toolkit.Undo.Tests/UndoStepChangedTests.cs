@@ -37,7 +37,7 @@ public sealed class UndoStepChangedTests
 	}
 
 	[TestMethod]
-	public async Task ARecordThatWaitsForTheUndoOfAnAuthor_IsNotReportedAsAskedForByThatAuthor()
+	public async Task ARecordDuringTheUndoOfAnAuthor_IsNotReportedAsAskedForByThatAuthor()
 	{
 		GatedUndoEntry gated = new("walls") { Author = "ada", Places = UndoPlaces.Of("r1/a") };
 		Level.Record(gated);
@@ -50,7 +50,7 @@ public sealed class UndoStepChangedTests
 		gated.ReleaseUndo();
 		_ = await running;
 
-		AssertLog("Undone walls for ada", "Recorded 1");
+		AssertLog("Recorded 1", "Undone walls for ada");
 	}
 
 	[TestMethod]

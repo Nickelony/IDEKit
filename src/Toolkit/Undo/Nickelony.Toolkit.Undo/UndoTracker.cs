@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Nickelony.Toolkit.Undo;
@@ -19,13 +20,14 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 public sealed class UndoTracker
 {
-	private readonly Dictionary<object, UndoHistory> _histories;
 	private readonly AsyncLocal<UndoGroup?> _ambientGroup = new();
 	private readonly AsyncLocal<UndoRun?> _currentRun = new();
 	private readonly Action<Exception>? _reportFault;
 
-	private UndoHistory? _active;
+	// A value that is replaced and never changed, because a lookup calls the comparer of the host, which must not run under the lock.
+	private ImmutableDictionary<object, UndoHistory> _histories;
 
+	private UndoHistory? _active;
 	private long _sequence;
 
 	/// <param name="options">
@@ -40,20 +42,16 @@ public sealed class UndoTracker
 	/// </param>
 	public UndoTracker(UndoTrackerOptions? options = null, Action<Exception>? reportFault = null)
 	{
-		_histories = new Dictionary<object, UndoHistory>((options ?? UndoTrackerOptions.Default).KeyComparer);
+		_histories = ImmutableDictionary.Create<object, UndoHistory>((options ?? UndoTrackerOptions.Default).KeyComparer);
 		_reportFault = reportFault;
-
-		Timeline = new UndoTimeline(ReportFault);
-		Operations = new UndoOperationScheduler(ReportFault);
 	}
 
 	/// <summary>
 	/// Raised after the history that has the focus changed, which includes the removal of that history.
 	/// </summary>
 	/// <remarks>
-	/// It is raised on the thread that set <see cref="ActiveHistory"/> or called <see cref="RemoveHistory"/>, and on the
-	/// thread that finishes the run when a run on the history delays the removal. A handler that throws is contained and
-	/// reported to <c>reportFault</c> of the constructor, and the handlers after it still run.
+	/// It is raised on the thread that set <see cref="ActiveHistory"/> or called <see cref="RemoveHistory"/>. A handler that
+	/// throws is contained and reported to <c>reportFault</c> of the constructor, and the handlers after it still run.
 	/// </remarks>
 	public event EventHandler? ActiveHistoryChanged;
 
@@ -108,10 +106,10 @@ public sealed class UndoTracker
 	internal object Gate { get; } = new();
 
 	/// <summary>The rules of the lists of every history, which <see cref="Gate"/> guards.</summary>
-	internal UndoTimeline Timeline { get; }
+	internal UndoTimeline Timeline { get; } = new();
 
-	/// <summary>Holds back the changes that wait for a run to end, which <see cref="Gate"/> guards.</summary>
-	internal UndoOperationScheduler Operations { get; }
+	/// <summary>What the open group of this async flow holds, or <see langword="null"/> when none is open.</summary>
+	internal UndoOpenChange? OpenGroupContent => OpenAmbient()?.Content;
 
 	/// <summary>
 	/// The run that this async flow belongs to while it is in flight, or <see langword="null"/> once it ended.
@@ -136,13 +134,9 @@ public sealed class UndoTracker
 	{
 		ArgumentNullException.ThrowIfNull(key);
 
-		lock (Gate)
-		{
-			if (_histories.ContainsKey(key))
-				throw new ArgumentException($"A history exists under the key '{key}'.", nameof(key));
-
-			return AddHistoryLocked(key, options);
-		}
+		return GetOrAdd(key, options, out bool isNew) is { } history && isNew
+			? history
+			: throw new ArgumentException($"A history exists under the key '{key}'.", nameof(key));
 	}
 
 	/// <summary>Finds the history under a key, or creates it.</summary>
@@ -152,9 +146,7 @@ public sealed class UndoTracker
 	public UndoHistory GetOrCreateHistory(object key, UndoHistoryOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(key);
-
-		lock (Gate)
-			return _histories.TryGetValue(key, out UndoHistory? existing) ? existing : AddHistoryLocked(key, options);
+		return GetOrAdd(key, options, out _);
 	}
 
 	/// <summary>Finds the history under a key.</summary>
@@ -167,9 +159,7 @@ public sealed class UndoTracker
 	public bool TryGetHistory(object key, [NotNullWhen(true)] out UndoHistory? history)
 	{
 		ArgumentNullException.ThrowIfNull(key);
-
-		lock (Gate)
-			return _histories.TryGetValue(key, out history);
+		return Volatile.Read(ref _histories).TryGetValue(key, out history);
 	}
 
 	/// <summary>Moves a history to a new key, as a document does when it is renamed.</summary>
@@ -189,18 +179,22 @@ public sealed class UndoTracker
 		ArgumentNullException.ThrowIfNull(oldKey);
 		ArgumentNullException.ThrowIfNull(newKey);
 
-		lock (Gate)
+		UndoHistory? history;
+		ImmutableDictionary<object, UndoHistory> before;
+		ImmutableDictionary<object, UndoHistory> after;
+
+		do
 		{
-			if (!_histories.TryGetValue(oldKey, out UndoHistory? history))
+			before = Volatile.Read(ref _histories);
+
+			if (!before.TryGetValue(oldKey, out history))
 				throw new ArgumentException($"No history exists under the key '{oldKey}'.", nameof(oldKey));
 
-			if (_histories.TryGetValue(newKey, out UndoHistory? other) && !ReferenceEquals(other, history))
+			if (before.TryGetValue(newKey, out UndoHistory? other) && !ReferenceEquals(other, history))
 				throw new ArgumentException($"A history exists under the key '{newKey}'.", nameof(newKey));
 
-			_ = _histories.Remove(oldKey);
-			_histories[newKey] = history;
-			history.SetKeyLocked(newKey);
-		}
+			after = before.Remove(oldKey).Add(newKey, history);
+		} while (!TryReplace(before, after, () => history.SetKeyLocked(newKey)));
 	}
 
 	/// <summary>
@@ -209,41 +203,41 @@ public sealed class UndoTracker
 	/// <param name="key">What the host knows the context by.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The call does nothing when no history exists under the key. A removal while a run is in flight on the history
-	/// happens when that run ends, and the call returns without waiting for it.
+	/// The call does nothing when no history exists under the key. The key is free when the call returns, also while a run is
+	/// in flight on the history: the step that it runs then leaves when the run ends.
 	/// </remarks>
 	public void RemoveHistory(object key)
 	{
 		ArgumentNullException.ThrowIfNull(key);
 
+		UndoChangeSet changes = new();
 		UndoHistory? history;
+		ImmutableDictionary<object, UndoHistory> before;
+		bool wasActive = false;
 
-		lock (Gate)
+		do
 		{
-			if (!_histories.TryGetValue(key, out history))
+			before = Volatile.Read(ref _histories);
+
+			if (!before.TryGetValue(key, out history))
 				return;
+		} while (!TryReplace(before, before.Remove(key), RemoveLocked));
+
+		changes.Complete(this);
+
+		if (wasActive)
+			RaiseActiveHistoryChanged();
+
+		void RemoveLocked()
+		{
+			history.List.IsRemoved = true;
+			Timeline.Clear(history.List, changes);
+
+			wasActive = ReferenceEquals(_active, history);
+
+			if (wasActive)
+				_active = null;
 		}
-
-		Submit(
-			[history],
-
-			changes =>
-			{
-				if (history.List.IsRemoved)
-					return;
-
-				history.List.IsRemoved = true;
-				_ = _histories.Remove(history.Key);
-
-				Timeline.Clear(history.List, changes);
-
-				if (ReferenceEquals(_active, history))
-				{
-					_active = null;
-					changes.After(RaiseActiveHistoryChanged);
-				}
-			}
-		);
 	}
 
 	/// <summary>
@@ -252,12 +246,11 @@ public sealed class UndoTracker
 	/// </summary>
 	public void Clear()
 	{
-		UndoHistory[] all;
-
-		lock (Gate)
-			all = [.. _histories.Values];
-
-		Submit(all, changes => Array.ForEach(all, history => Timeline.Clear(history.List, changes)));
+		Change(changes =>
+		{
+			foreach (UndoHistory history in _histories.Values)
+				Timeline.Clear(history.List, changes);
+		});
 	}
 
 	/// <summary>Opens a group for the async flow of the caller.</summary>
@@ -372,7 +365,7 @@ public sealed class UndoTracker
 	{
 		lock (Gate)
 		{
-			UndoOpenChange? own = OpenAmbientLocked()?.Content;
+			UndoOpenChange? own = OpenGroupContent;
 			UndoOpenChange open = own ?? new UndoOpenChange(description, author);
 
 			// What a playback changes belongs to the running step, which holds its places already.
@@ -389,10 +382,9 @@ public sealed class UndoTracker
 	{
 		lock (Gate)
 		{
-			UndoOpenChange open = new(request.Description, request.Author, Timeline.NextNumber());
+			UndoOpenChange open = OpenCaptureLocked(history, request);
 
-			// What a playback changes belongs to the running step, which holds its places already.
-			if (ActiveRun is null)
+			if (open.CoveredBy is null)
 				Timeline.Hold(open, history.List, request.Places);
 
 			return open;
@@ -405,21 +397,36 @@ public sealed class UndoTracker
 	{
 		lock (Gate)
 		{
-			open = new UndoOpenChange(request.Description, request.Author, Timeline.NextNumber());
-
-			return ActiveRun is null ? Timeline.Take(open, history.List, request.Places, own: OpenLocked(request.Group)?.Content) : null;
+			open = OpenCaptureLocked(history, request);
+			return open.CoveredBy is null ? Timeline.Take(open, history.List, request.Places, own: ResolveGroup(request.Group)?.Content) : null;
 		}
 	}
 
-	/// <summary>Frees the places of a capture that records nothing.</summary>
-	internal void EndCapture(UndoOpenChange capture)
+	/// <summary>Notes that a capture has read its old state.</summary>
+	internal void EndReading(UndoOpenChange capture)
 	{
-		UndoChangeSet changes = new();
-
 		lock (Gate)
-			Timeline.Close(capture, changes);
+			Timeline.EndReading(capture);
+	}
 
-		changes.Complete(this);
+	/// <summary>Frees the places of a capture that records nothing.</summary>
+	/// <param name="capture">The capture.</param>
+	/// <param name="failure">
+	/// Why the document can hold a change that the capture could not record, or <see langword="null"/> when it holds none.
+	/// </param>
+	internal void EndCapture(UndoOpenChange capture, string? failure = null)
+	{
+		Change(changes =>
+		{
+			if (failure is not null)
+				capture.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, failure);
+
+			// What a playback changes belongs to the running step.
+			if (ActiveRun is null)
+				Timeline.GiveUp(capture, changes);
+			else
+				Timeline.Close(capture, changes);
+		});
 	}
 
 	/// <summary>Records one change into the open group of the flow, or as a step of its own.</summary>
@@ -427,11 +434,11 @@ public sealed class UndoTracker
 	/// <param name="entry">The change.</param>
 	/// <param name="group">The group that the caller names, or <see langword="null"/> for the ambient one.</param>
 	/// <param name="capture">
-	/// The capture that the entry commits, which holds its places until the lists take the entry, or
-	/// <see langword="null"/> for an entry that no capture made.
+	/// The capture that the entry commits, or <see langword="null"/> for an entry that no capture made.
 	/// </param>
 	/// <param name="canMerge">Whether the entry can become one step with the one before it.</param>
-	internal void Record(
+	/// <returns>Whether a step or a group holds the change now.</returns>
+	internal bool Record(
 		IReadOnlyList<UndoHistory> histories,
 		IUndoEntry entry,
 		UndoGroup? group,
@@ -439,24 +446,20 @@ public sealed class UndoTracker
 		bool canMerge = true
 	)
 	{
-		if (group is not null && group.Tracker != this)
-			throw new ArgumentException("The group belongs to another tracker.", nameof(group));
+		CheckIsOwn(group);
 
-		UndoPlaces places = entry.Places;
+		UndoChange change = new(entry, [.. histories.Select(history => history.List)], ReportFault)
+		{
+			IsCapture = capture is not null,
+			CanMerge = canMerge,
+		};
+
 		UndoChangeSet changes = new();
+		UndoMergeQuestion? question = null;
 
 		lock (Gate)
 		{
-			// The number is that of the call and not of the moment at which a waiting record lands, because the change is made already.
-			long now = Timeline.NextNumber();
-
-			UndoChange change = new(entry, [.. histories.Select(history => history.List)], places, first: capture?.Began ?? now, last: now)
-			{
-				IsCapture = capture is not null,
-				CanMerge = canMerge,
-			};
-
-			UndoGroup? open = OpenLocked(group);
+			UndoGroup? open = ResolveGroup(group);
 
 			// What a playback records belongs to the running entry, and so does what reaches the group that a playback opened.
 			if (ActiveRun is not null || open is { IsBoundToRun: true })
@@ -466,34 +469,35 @@ public sealed class UndoTracker
 
 				changes.Dispose(change);
 			}
-			else if (open is not null)
-				Timeline.Record(change, open.Content, capture, changes);
 			else
-				Operations.Submit(histories, places, waiting => Timeline.Record(change, group: null, capture, waiting), changes);
+				question = Timeline.Record(change, open?.Content, capture, changes);
 		}
 
+		bool isHeld = (question is not null && Answer(question, changes)) || !changes.Disposes(change);
+
 		changes.Complete(this);
+		return isHeld;
 	}
 
 	internal bool TryAmend(UndoHistory history, IUndoEntry entry, UndoGroup? group)
 	{
-		if (group is not null && group.Tracker != this)
-			throw new ArgumentException("The group belongs to another tracker.", nameof(group));
+		CheckIsOwn(group);
 
 		// A change that a run of this flow makes belongs to the running entry, so it extends nothing.
 		if (ActiveRun is not null)
 			return false;
 
+		long bytes = UndoChange.EstimateBytes(entry, fallback: 0, ReportFault);
 		UndoChangeSet changes = new();
 
 		lock (Gate)
 		{
 			// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change.
-			if (OpenLocked(group)?.Content.Changes.FindLast(change => change.IsOn(history.List)) is { } last)
-				return ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, history.List);
+			if (ResolveGroup(group)?.Content.Changes.FindLast(change => change.IsOn(history.List)) is { } last)
+				return ReferenceEquals(last.Entry, entry) && Timeline.TryAmend(last, history.List, bytes);
 
 			// A removed history and a history with no depth hold no step, so the amend finds nothing to extend there.
-			if (Operations.IsHeld([history]) || !Timeline.TryAmend(history.List, entry, changes))
+			if (!Timeline.TryAmend(history.List, entry, bytes, changes))
 				return false;
 		}
 
@@ -504,120 +508,50 @@ public sealed class UndoTracker
 	/// <summary>Drops a done step with the steps it lies over, and says so where the lists end.</summary>
 	internal void Discard(UndoStep step, string description)
 	{
-		IReadOnlyList<UndoHistory> affected;
-
-		lock (Gate)
-			affected = step.Node?.Histories ?? [];
-
-		Submit(
-			affected,
-
-			changes =>
-			{
-				if (step.Node is not { IsListed: true, IsDone: true } node)
-					return;
-
-				Timeline.Leave([node], new UndoLoss(UndoDropKind.Discarded, $"a history ended at {description}"), changes);
-
-				foreach (UndoStepList list in node.Lists)
-				{
-					list.BarrierDescription = description;
-					changes.MarkChanged(list);
-				}
-			}
-		);
+		Change(changes =>
+		{
+			if (step.Node is { IsListed: true, IsDone: true } node)
+				Timeline.Discard(node, description, changes);
+		});
 	}
 
-	/// <summary>Finds what lies in the way of a step for a call from this flow.</summary>
+	/// <summary>
+	/// Finds what lies in the way of a step for a call from this flow, whose own group is free to it.
+	/// </summary>
 	internal UndoStep? FindBlockingStep(UndoStep step)
 	{
 		lock (Gate)
-			return step.Node is { IsListed: true } node ? FindBlockingStepLocked(node) : null;
+			return step.Node is { IsListed: true } node ? Timeline.FindBlockingStep(node, OpenGroupContent) : null;
 	}
-
-	/// <summary>Finds what lies in the way of a step for a call from this flow, whose own group is free to it.</summary>
-	/// <param name="node">The step, or the part of it that is to run.</param>
-	/// <param name="whole">
-	/// The step or the group that <paramref name="node"/> is a part of, or <see langword="null"/> when it is a step itself.
-	/// </param>
-	internal UndoStep? FindBlockingStepLocked(UndoNode node, object? whole = null) =>
-		Timeline.FindBlockingStep(node, own: OpenAmbientLocked()?.Content, whole);
 
 	internal void CloseGroup(UndoGroup group)
 	{
-		UndoHistory[] touched;
-
-		lock (Gate)
+		Change(changes =>
 		{
 			if (group.IsClosed)
 				return;
 
-			touched = CloseLocked(group);
-		}
-
-		CommitGroup(group, touched);
-	}
-
-	/// <summary>
-	/// Makes a closed group one step of the histories that it touched, now or when the runs on them have ended.
-	/// </summary>
-	internal void CommitGroup(UndoGroup group, UndoHistory[] histories)
-	{
-		UndoChangeSet changes = new();
-
-		lock (Gate)
-			Operations.Submit(histories, group.Content.Places, CommitLocked, changes);
-
-		changes.Complete(this);
-
-		void CommitLocked(UndoChangeSet received)
-		{
-			Timeline.Close(group.Content, received);
-
-			if (group.Content.Changes.Count > 0)
-				Timeline.Enter(group.Content.ToNode(), received);
-		}
+			CloseLocked(group);
+			Timeline.Commit(group.Content, changes);
+		});
 	}
 
 	/// <summary>Ends the recording into a group, which keeps its places until it is committed or taken back.</summary>
-	/// <returns>The histories that the group touched, in the order of their creation.</returns>
-	internal UndoHistory[] CloseLocked(UndoGroup group)
+	internal void CloseLocked(UndoGroup group)
 	{
 		group.MarkClosed();
 
 		if (ReferenceEquals(_ambientGroup.Value, group))
 			_ambientGroup.Value = null;
-
-		return
-		[
-			.. group
-				.Content.Changes.SelectMany(change => change.Lists)
-				.Distinct()
-				.OrderBy(list => list.Sequence)
-				.Select(list => list.History),
-		];
 	}
 
-	/// <summary>Applies a change of all places of some histories, now or when the runs on them have ended.</summary>
-	internal void Submit(IReadOnlyList<UndoHistory> histories, Action<UndoChangeSet> operation) =>
-		Submit(histories, UndoPlaces.Everything, (_, changes) => operation(changes));
-
-	/// <summary>Applies a change of the lists now, or when the runs on the histories it touches have ended.</summary>
-	/// <param name="histories">The histories that the change touches.</param>
-	/// <param name="places">What it touches in them.</param>
-	/// <param name="operation">
-	/// Changes the lists. It receives the number of the call and not of the moment at which it runs, because a change that
-	/// an open group takes in meanwhile came later.
-	/// </param>
-	internal void Submit(IReadOnlyList<UndoHistory> histories, UndoPlaces places, Action<long, UndoChangeSet> operation)
+	/// <summary>Changes the lists under the lock, and does what that owes once the lock is free.</summary>
+	internal void Change(Action<UndoChangeSet> change)
 	{
 		UndoChangeSet changes = new();
 
 		lock (Gate)
-		{
-			long now = Timeline.NextNumber();
-			Operations.Submit(histories, places, waiting => operation(now, waiting), changes);
-		}
+			change(changes);
 
 		changes.Complete(this);
 	}
@@ -630,18 +564,16 @@ public sealed class UndoTracker
 	/// </summary>
 	internal void DisposeEntry(IUndoEntry entry, IUiDispatcher? fallback)
 	{
-		if (entry is not IDisposable disposable)
-			return;
+		if (entry is IDisposable disposable)
+			_ = CallbackContainment.TryRun(() => DisposeOn(entry.Dispatcher ?? fallback, disposable), ReportFault);
 
-		IUiDispatcher? dispatcher = entry.Dispatcher ?? fallback;
-
-		if (dispatcher is null || dispatcher.CheckAccess())
+		void DisposeOn(IUiDispatcher? dispatcher, IDisposable disposable)
 		{
-			_ = CallbackContainment.TryRun(disposable.Dispose, ReportFault);
-			return;
+			if (dispatcher is null || dispatcher.CheckAccess())
+				disposable.Dispose();
+			else
+				dispatcher.Post(() => CallbackContainment.TryRun(disposable.Dispose, ReportFault));
 		}
-
-		_ = CallbackContainment.TryRun(() => dispatcher.Post(() => CallbackContainment.TryRun(disposable.Dispose, ReportFault)), ReportFault);
 	}
 
 	internal void ReportFault(Exception exception) => _reportFault?.Invoke(exception);
@@ -659,18 +591,93 @@ public sealed class UndoTracker
 		return result;
 	}
 
-	private UndoHistory AddHistoryLocked(object key, UndoHistoryOptions? options)
+	private UndoHistory GetOrAdd(object key, UndoHistoryOptions? options, out bool isNew)
 	{
-		UndoHistory history = new(tracker: this, key, options: options ?? UndoHistoryOptions.Default, sequence: ++_sequence);
+		while (true)
+		{
+			ImmutableDictionary<object, UndoHistory> before = Volatile.Read(ref _histories);
 
-		_histories[key] = history;
-		return history;
+			if (before.TryGetValue(key, out UndoHistory? existing))
+			{
+				isNew = false;
+				return existing;
+			}
+
+			UndoHistory history = new(tracker: this, key, options ?? UndoHistoryOptions.Default, sequence: Interlocked.Increment(ref _sequence));
+
+			if (TryReplace(before, before.Add(key, history), static () => { }))
+			{
+				isNew = true;
+				return history;
+			}
+		}
+	}
+
+	/// <summary>
+	/// Puts another set of histories in the place of the one that the caller read, unless another call came first.
+	/// </summary>
+	/// <param name="before">The set that the caller read.</param>
+	/// <param name="after">The set that takes its place.</param>
+	/// <param name="changeLocked">What changes together with the set.</param>
+	private bool TryReplace(ImmutableDictionary<object, UndoHistory> before, ImmutableDictionary<object, UndoHistory> after, Action changeLocked)
+	{
+		lock (Gate)
+		{
+			if (!ReferenceEquals(_histories, before))
+				return false;
+
+			Volatile.Write(ref _histories, after);
+			changeLocked();
+
+			return true;
+		}
+	}
+
+	/// <summary>
+	/// Begins a capture, which leaves no step when it begins in the flow of a run, because what a playback changes belongs to
+	/// the running step.
+	/// </summary>
+	private UndoOpenChange OpenCaptureLocked<TState>(UndoHistory history, UndoCaptureRequest<TState> request)
+	{
+		UndoOpenChange open = new(request.Description, request.Author);
+		Timeline.BeginCapture(open);
+
+		// The run holds the places already, so the capture only notes where it was, for the case that it outlives the run.
+		if (ActiveRun is not null)
+		{
+			open.CoveredBy = new UndoLoss(UndoDropKind.Barrier, "a change of it began inside an undo or a redo");
+			open.Taken.Add((history.List, request.Places));
+		}
+
+		return open;
+	}
+
+	/// <summary>Asks the older entry whether it takes in a record, which is code of the host and runs outside the lock.</summary>
+	/// <returns>Whether the older entry stands for both changes now.</returns>
+	private bool Answer(UndoMergeQuestion question, UndoChangeSet changes)
+	{
+		IUndoEntry older = question.Older.Entry;
+
+		// An entry that throws absorbed nothing.
+		bool isMerged = CallbackContainment.RunOrDefault(() => older.TryMerge(question.Newer.Entry), fallbackValue: false, ReportFault);
+		long bytes = isMerged ? UndoChange.EstimateBytes(older, question.Older.Bytes, ReportFault) : 0;
+
+		lock (Gate)
+			Timeline.Answer(question, isMerged, bytes, changes);
+
+		return isMerged;
+	}
+
+	private void CheckIsOwn(UndoGroup? group)
+	{
+		if (group is not null && group.Tracker != this)
+			throw new ArgumentException("The group belongs to another tracker.", nameof(group));
 	}
 
 	/// <summary>Joins the open group of the flow, or opens one over the changes that the caller holds places for.</summary>
 	private UndoGroup BeginGroupLocked(string description, string? author, UndoOpenChange? content = null)
 	{
-		if (OpenAmbientLocked() is { } outer)
+		if (OpenAmbient() is { } outer)
 			return outer.Join();
 
 		UndoGroup group = new(this, content ?? new UndoOpenChange(description, author), isBoundToRun: ActiveRun is not null);
@@ -682,12 +689,12 @@ public sealed class UndoTracker
 		return group;
 	}
 
-	private UndoGroup? OpenAmbientLocked() => _ambientGroup.Value is { IsClosed: false } open && open.Tracker == this ? open : null;
+	private UndoGroup? OpenAmbient() => _ambientGroup.Value is { IsClosed: false } open && open.Tracker == this ? open : null;
 
 	/// <summary>
 	/// The group that a call records into: the one that it names, or else the one of the flow, while it is open.
 	/// </summary>
-	private UndoGroup? OpenLocked(UndoGroup? named) => named is null ? OpenAmbientLocked() : named is { IsClosed: false } ? named.Root : null;
+	private UndoGroup? ResolveGroup(UndoGroup? named) => named is null ? OpenAmbient() : named is { IsClosed: false } ? named.Root : null;
 
 	private void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup? group, string historiesName)
 	{

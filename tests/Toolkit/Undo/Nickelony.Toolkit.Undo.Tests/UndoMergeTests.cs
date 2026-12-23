@@ -92,6 +92,138 @@ public sealed class UndoMergeTests
 	}
 
 	[TestMethod]
+	public void Record_AfterABarrierInAnotherPlace_StartsANewRunOfMerges()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("ada", "r1/a", "1", key: "typing");
+		host.Level.RecordBarrier("a permanent delete", UndoPlaces.Of("r2"));
+		_ = host.Write("ada", "r1/a", "2", key: "typing");
+
+		Assert.AreEqual("2 | 1", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
+	// ---- What other flows do while the older entry is asked.
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void ABarrierWhileTheOlderEntryIsAsked_DropsWhatItCoveredWithEitherAnswer(bool isMerged)
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		RecordingUndoEntry older = new("older")
+		{
+			Places = UndoPlaces.Of("r1/a"),
+			MergesWith = _ =>
+			{
+				InAnotherFlow(() => history.RecordBarrier("a permanent delete", UndoPlaces.Of("r1/b")));
+				return isMerged;
+			},
+		};
+
+		RecordingUndoEntry newer = new("newer") { Places = UndoPlaces.Of("r1/b") };
+
+		history.Record(older);
+		history.Record(newer);
+
+		Assert.AreEqual(isMerged ? string.Empty : "older", UndoTestHost.Show(history.UndoSteps));
+		Assert.AreEqual(1, newer.DisposeCount);
+		Assert.IsTrue(history.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task ACallWhileTheOlderEntryIsAsked_SeesTheRecordAsAChangeInProgress()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+		UndoStep? holder = null;
+		Task<UndoResult>? undo = null;
+
+		RecordingUndoEntry older = new("older")
+		{
+			Places = UndoPlaces.Of("r1/a"),
+			MergesWith = _ =>
+			{
+				InAnotherFlow(() =>
+				{
+					bool isOpen = history.TryBeginGroup("batch", UndoPlaces.Of("r1/a"), out UndoGroup? group, out holder);
+					Assert.IsFalse(isOpen || group is not null);
+
+					undo = history.UndoAsync().AsTask();
+				});
+
+				return true;
+			},
+		};
+
+		history.Record(older);
+		history.Record(new RecordingUndoEntry("newer") { Places = UndoPlaces.Of("r1/a") });
+
+		Assert.AreEqual("newer", holder?.Description);
+		Assert.IsTrue(holder?.IsInProgress);
+		Assert.IsNotNull(undo);
+		Assert.AreEqual(UndoOutcome.Refused, (await undo).Outcome);
+		Assert.AreEqual("older", UndoTestHost.Show(history.UndoSteps));
+	}
+
+	[TestMethod]
+	public async Task ARecordOverTheOlderEntryWhileItIsAsked_StaysOverTheMergedStep()
+	{
+		UndoTestHost host = new();
+		bool isAsked = false;
+
+		RecordingUndoEntry older = new("older")
+		{
+			Author = "ada",
+			Places = UndoPlaces.Of("r1/a"),
+			MergesWith = _ =>
+			{
+				if (!isAsked)
+					InAnotherFlow(() => host.Write("grace", "r1/a", "over"));
+
+				isAsked = true;
+				return true;
+			},
+		};
+
+		host.Level.Record(older);
+		host.Level.Record(new RecordingUndoEntry("newer") { Author = "ada", Places = UndoPlaces.Of("r1/a") });
+		host.Level.Record(new RecordingUndoEntry("newest") { Author = "ada", Places = UndoPlaces.Of("r1/a") });
+
+		Assert.AreEqual("newest | over | older", UndoTestHost.Show(host.Level.UndoSteps));
+
+		UndoResult result = await host.Level.UndoAsync(host.Level.UndoSteps[2]);
+		Assert.AreEqual("newest", result.BlockingStep?.Description);
+	}
+
+	[TestMethod]
+	public async Task ASaveWhileTheOlderEntryIsAsked_HoldsBothChanges()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		history.Record(
+			new RecordingUndoEntry("older")
+			{
+				MergesWith = _ =>
+				{
+					InAnotherFlow(history.MarkSaved);
+					return true;
+				},
+			}
+		);
+
+		history.Record(new RecordingUndoEntry("newer"));
+
+		Assert.IsFalse(history.IsDirty);
+
+		_ = await history.UndoAsync();
+		Assert.IsTrue(history.IsDirty);
+
+		_ = await history.RedoAsync();
+		Assert.IsFalse(history.IsDirty);
+	}
+
+	[TestMethod]
 	public void Group_IsNeverMergedIntoOrFrom()
 	{
 		UndoTracker tracker = new();
@@ -215,6 +347,16 @@ public sealed class UndoMergeTests
 		Assert.HasCount(2, history.UndoSteps.Select(step => step.Description));
 		Assert.HasCount(1, faults);
 		Assert.IsInstanceOfType<InvalidOperationException>(faults[0]);
+	}
+
+	private static void InAnotherFlow(Action action)
+	{
+		Task task;
+
+		using (ExecutionContext.SuppressFlow())
+			task = Task.Run(action);
+
+		task.Wait();
 	}
 
 	private sealed class ThrowingMergeEntry : IUndoEntry

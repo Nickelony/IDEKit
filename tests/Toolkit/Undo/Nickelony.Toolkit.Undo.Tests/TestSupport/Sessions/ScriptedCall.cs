@@ -37,6 +37,19 @@ internal enum ScriptedFault
 	HasNoRedo,
 }
 
+/// <summary>A moment of a run at which other flows make their calls.</summary>
+internal enum ScriptedMoment
+{
+	/// <summary>An entry is asked whether it can run.</summary>
+	Check,
+
+	/// <summary>An entry was called and changed nothing yet.</summary>
+	BeforeChange,
+
+	/// <summary>An entry changed the document.</summary>
+	AfterChange,
+}
+
 /// <summary>One call of a random session, which prints as a line that a person can follow.</summary>
 internal sealed record ScriptedCall(ScriptedCallKind Kind)
 {
@@ -67,13 +80,25 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 	/// <summary>Chooses the step of a call that hands one over, counted from the newest.</summary>
 	public int StepIndex { get; init; }
 
-	/// <summary>A call that another flow makes while the entries of this one run.</summary>
+	/// <summary>A call that another flow makes while the run of this one goes on.</summary>
 	public ScriptedCall? During { get; init; }
+
+	/// <summary>How many moments of the run pass before the call of the other flow.</summary>
+	public int Delay { get; init; }
 
 	/// <summary>A call that follows this one while the same run goes on.</summary>
 	public ScriptedCall? Next { get; init; }
 
-	public override string ToString() => Next is null ? Describe() : $"{Describe()}, then {Next}";
+	/// <summary>Whether the call itself changes the document.</summary>
+	public bool IsWriting => Kind
+		is ScriptedCallKind.Record
+			or ScriptedCallKind.RecordSpanning
+			or ScriptedCallKind.Amend
+			or ScriptedCallKind.Barrier
+			or ScriptedCallKind.CommitCapture
+			or ScriptedCallKind.DropCapture;
+
+	public override string ToString() => Next is null ? Describe() : $"{Describe()}, then after {Next.Delay} {Next}";
 
 	private string Describe()
 	{
@@ -81,7 +106,7 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 		string who = Author ?? "somebody";
 		string into = Slot is null ? string.Empty : $" into {Slot}";
 		string extra = (MergeKey is null ? string.Empty : $" with the key {MergeKey}") + (Fault == ScriptedFault.None ? string.Empty : $" ({Fault})");
-		string during = During is null ? string.Empty : $", and while it runs: {During}";
+		string during = During is null ? string.Empty : $", and while it runs after {During.Delay}: {During}";
 
 		return Kind switch
 		{
