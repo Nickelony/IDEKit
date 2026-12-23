@@ -204,9 +204,10 @@ A group, a capture and a run take time, and other authors work during it. Each o
   it is. A run ends the merges into its step and into the newest step of each of its authors, and the steps of
   others go on. A capture never merges into an entry that was recorded while it was open, because the older
   state is its own, and an entry that the host recorded over a set of histories stays a step of its own.
-- **One run at a time for each history.** An undo of one author waits for the undo of another to end, as two
-  calls of one author do. Two runs never wait for each other: a call from inside a run waits only for a history that was
-  created after every history that the runs around it hold, and any other one that is busy refuses the call.
+- **One run at a time for each history,** in the order of the calls. An undo of one author waits for the undo
+  of another to end, as two calls of one author do. Two runs never wait for each other: a call holds nothing
+  while it waits, and a call from inside a run waits only for a history that was created after every history
+  that the runs around it hold. Any other one that is busy refuses that call.
 - **A barrier can name places.** It ends the steps that overlap it, and without places it ends the history. A failure
   is a barrier at the places of the failed step, in each of its histories.
 - **A file operation names its paths.** The steps of a tree overlap where their paths do, compared as the file system
@@ -221,8 +222,8 @@ section.
 
 **One order in time.**
 
-- Whatever a history is told takes effect in the call, under the one lock of the tracker. No list of waiting calls
-  exists, so nothing arrives late, and whoever asks sees all that was told before.
+- Whatever a history is told takes effect in the call, under the one lock of the tracker. No list of waiting
+  records exists, so nothing arrives late, and whoever asks sees all that was told before.
 - A change gets its number in the same moment in which the lists take it in. What the rules need from the host, such
   as the places, the author and the size of an entry, is read before the lock, so no code of the host can come between
   the number and the effect.
@@ -292,13 +293,16 @@ them can be undone alone.
 
 - A capture is covered when a change that is newer than its old state left for good, or when the turn of a run changed
   its places. A `Clear` covers every capture of the history, because the document can be another one from then on.
-- A covered capture ends the history at its places, and so does one whose state cannot be read at its end, because the
-  document can hold a change that no step knows. The steps that leave there report `Barrier`, and the history names what
-  ended over the capture, or else the capture. One whose host changed nothing ends without a loss.
+- A covered capture ends the history at its places, and so does one whose state cannot be read at its end,
+  because the document can hold a change that no step knows. The steps that leave there report `Barrier`, and
+  the history names what ended over the capture, or else the capture. It ends what a barrier at its places
+  ends, so a redo of its author at another place stays. One whose host changed nothing ends without a loss.
 - A capture reads its old state while others go on. What came to its places meanwhile, a capture that was put back
   included, can be half in that state, so the capture is covered then.
-- A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no step to move
-  when it ends, and a merge that was asked there keeps nothing.
+- A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no
+  step to move when it ends, and a merge that was asked there keeps nothing. That holds for an undo and a redo
+  alike, because a redo would write over the change that stays. Only a step that the host discards during its
+  own undo can still be done again, because the undo took its change back.
 - A step that is dropped alone stays in the document. The entries under it can cover no more, neither by a merge nor by
   an amend, because their undo would take the change over them back.
 - A limit drops the oldest step with what it lies over, and drops nothing while a newest step is among them. The history
@@ -420,7 +424,7 @@ because it holds code and objects of its own process. What can be sent is the ne
 - **Undoing the steps in the way as well.** It takes back work that the author did not make.
 - **An undo that runs only while the newest step belongs to the author.** It needs no places, and it refuses as soon
   as another author records anything anywhere.
-- **A list of calls that wait for the end of a run.** Two orders then exist, the one of the calls and the one in which
+- **A list of records that wait for the end of a run.** Two orders then exist, the one of the calls and the one in which
   the lists hear of them, and a rule that asks only one of them is wrong. A step in use that is pinned needs one order.
 - **A mode for several authors.** Two sets of rules would have to agree, and a host with one author is already the
   simple case of the one set.

@@ -5,8 +5,7 @@ namespace Nickelony.Toolkit.Undo;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The run takes the lanes of the histories that the group touched when it closed, in the order of their creation, so the
-/// revert cannot wait for a run that waits for it.
+/// The run waits for the histories that the group touched when it closed, as the undo of a step that spans them does.
 /// </para>
 /// <para>
 /// The group keeps its places until the revert ends, so a barrier or a clear can drop entries of it until the run holds the
@@ -40,7 +39,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 
 			touched =
 			[
-				.. Content.Changes.SelectMany(change => change.Lists).Distinct().OrderBy(list => list.Sequence).Select(list => list.History),
+				.. Content.Changes.SelectMany(change => change.Lists).Distinct().Select(list => list.History),
 			];
 		}
 
@@ -89,11 +88,8 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 
 		try
 		{
-			if (run.WouldWaitForItself(histories))
-				return Commit(UndoOutcome.Refused, UndoRun.ReentryMessage);
-
-			if (!await run.TakeLanesAsync(histories, cancellationToken).ConfigureAwait(true))
-				return Commit(UndoOutcome.Refused, UndoRun.BusyMessage);
+			if (await run.TakeLanesAsync(new UndoLaneRequest(run, histories), cancellationToken).ConfigureAwait(true) is { } refusal)
+				return Commit(UndoOutcome.Refused, refusal);
 
 			if (tracker.Change(() => BeginLocked(run)) is { } early)
 				return early;

@@ -61,8 +61,9 @@ a further run.
   merges across an undo, a redo, a barrier or a save, and a group never merges. The step then takes the
   `Description` that the entry has after the merge, so it can say "Move 3 objects".
 - **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so
-  the change adds no step. It returns `false` for an entry that the last save holds, because a save seals the
-  newest entry.
+  the change adds no step. The recorder passes the action that extends the entry. The history calls it only
+  when it agrees, and reads the `Description` and the size of the entry again afterwards. The call returns
+  `false` for an entry that the last save holds, because a save seals the newest entry.
 - **`Places` and `Author`** matter to a history with [several authors](#several-authors). An entry that names neither
   changes everything and belongs to the one author that has no name.
 
@@ -108,6 +109,11 @@ using UndoGroup group = await OpenImportGroupAsync();
 using (group.Enter())
     ImportRooms();
 ```
+
+The end of the handle takes the flow out of the group, whatever was opened, ended or left open inside. A group
+that was opened inside and joined this one is left with it: it stays open until its own disposal, and only a
+call that names it records into it. One that is a step of its own, as that of another author is, stays the
+group of the flow.
 
 ### Taking a group back
 
@@ -482,14 +488,19 @@ history without depth cannot be taken back, so it ends such a step where it chan
 
 - **Recording and reading are thread-safe.** A file operation records on a pool thread, and the UI reads.
 - **Runs continue on the context of the caller**, so an entry that touches an editor resumes where it started.
-- **A run waits for the run before it on the same history**, and runs on other histories do not wait.
-- **A run never waits for itself.** An entry, a check, or a handler of an event that the entry raised can ask for an
-  undo or a redo of a history that the run holds. The history refuses that call at once, whether or not the entry waits
-  for it, because the call and the run would wait for each other. A task started under
-  `ExecutionContext.SuppressFlow()` is not inside the run and queues behind it, which is how a host asks for an undo to
-  follow the current one. An undo that a handler of `Changed` starts is a run of its own. A call from inside a run for
-  another history, where another run is in flight, is refused too when the two could wait for each other. The
-  [design page](UndoHistoryDesign.md#28-running-an-entry) lists the cases with several histories.
+- **A run waits for the run before it on the same history**, and runs on other histories do not wait. The runs
+  of a history keep the order of their calls. One whose step spans several histories waits until all of them
+  are free, and later calls on these histories wait behind it.
+- **A run never waits for itself.** An entry, a check, or a handler of an event that the entry raised can ask
+  for an undo or a redo of a history that the run holds. The history refuses that call at once, whether or not
+  the entry waits for it, because the call and the run would wait for each other. A task started under
+  `ExecutionContext.SuppressFlow()` is not inside the run and queues behind it, which is how a host asks for
+  an undo to follow the current one. An undo that a handler of `Changed` starts is a run of its own. A call
+  from inside a run for another history, where another run is in flight, is refused too when the two could
+  wait for each other, also when that history belongs to another tracker. Nothing finds a circle through a
+  flow that does not carry the run: an entry that awaits such a flow, which undoes in a history that the run
+  holds, waits forever. The [design page](UndoHistoryDesign.md#28-running-an-entry) lists the cases with
+  several histories.
 - **A record from outside takes effect at once,** also while a run is in flight on its history. While the entries of a
   step are checked, a record over the step refuses the run, and `BlockingStep` names it. A record made in the async flow
   of the run belongs to the running entry and adds no step, and `UndoTracker.RunningEntry` names that entry. Once the

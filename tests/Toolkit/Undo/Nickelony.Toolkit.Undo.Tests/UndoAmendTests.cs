@@ -14,7 +14,7 @@ public sealed class UndoAmendTests
 		history.Record(newest);
 		history.Changed += (_, _) => raised++;
 
-		Assert.IsTrue(history.TryAmendNewest(newest));
+		Assert.IsTrue(history.TryAmendNewest(newest, static () => { }));
 
 		Assert.AreSequenceEqual(["newest"], [.. history.UndoSteps.Select(step => step.Description)]);
 
@@ -46,8 +46,8 @@ public sealed class UndoAmendTests
 			history.Record(last);
 		}
 
-		Assert.IsFalse(history.TryAmendNewest(first), "Only the newest child holds the state that the change continued.");
-		Assert.IsTrue(history.TryAmendNewest(last));
+		Assert.IsFalse(history.TryAmendNewest(first, static () => { }), "Only the newest child holds the state that the change continued.");
+		Assert.IsTrue(history.TryAmendNewest(last, static () => { }));
 
 		Assert.AreSequenceEqual(["Paste"], [.. history.UndoSteps.Select(step => step.Description)]);
 		Assert.IsTrue(history.IsDirty);
@@ -71,7 +71,7 @@ public sealed class UndoAmendTests
 		_ = host.Write("grace", "r1/b", "beside");
 		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync()).Outcome);
 
-		Assert.IsTrue(host.Level.TryAmendNewest(last));
+		Assert.IsTrue(host.Level.TryAmendNewest(last, static () => { }));
 		Assert.AreEqual("beside", UndoTestHost.Show(host.Level.RedoSteps));
 
 		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.RedoAsync()).Outcome);
@@ -92,8 +92,8 @@ public sealed class UndoAmendTests
 			history.Record(first);
 			history.Record(last);
 
-			Assert.IsTrue(history.TryAmendNewest(last));
-			Assert.IsFalse(history.TryAmendNewest(first));
+			Assert.IsTrue(history.TryAmendNewest(last, static () => { }));
+			Assert.IsFalse(history.TryAmendNewest(first, static () => { }));
 			Assert.IsFalse(history.CanUndo, "The open group is no step yet.");
 		}
 
@@ -121,7 +121,7 @@ public sealed class UndoAmendTests
 		using (tracker.BeginGroup("Elsewhere"))
 		{
 			other.Record(new RecordingUndoEntry("child"));
-			Assert.IsTrue(history.TryAmendNewest(continued), "The open group holds no child for this history, so the committed step answers.");
+			Assert.IsTrue(history.TryAmendNewest(continued, static () => { }), "The open group holds no child for this history, so the committed step answers.");
 		}
 
 		Assert.AreSequenceEqual(["continued", "after the save", "newest"], [.. history.UndoSteps.Select(step => step.Description)]);
@@ -148,7 +148,7 @@ public sealed class UndoAmendTests
 		using (tracker.BeginGroup("Elsewhere"))
 		{
 			other.Record(new RecordingUndoEntry("child"));
-			Assert.IsFalse(history.TryAmendNewest(newest));
+			Assert.IsFalse(history.TryAmendNewest(newest, static () => { }));
 		}
 	}
 
@@ -185,7 +185,7 @@ public sealed class UndoAmendTests
 
 		using UndoGroup foreign = new UndoTracker().BeginGroup("Foreign");
 
-		_ = Assert.ThrowsExactly<ArgumentException>(() => history.TryAmendNewest(entry, foreign));
+		_ = Assert.ThrowsExactly<ArgumentException>(() => history.TryAmendNewest(entry, static () => { }, foreign));
 	}
 
 	[TestMethod]
@@ -200,7 +200,7 @@ public sealed class UndoAmendTests
 		using (group = tracker.BeginGroup("Paste"))
 			history.Record(only);
 
-		Assert.IsTrue(history.TryAmendNewest(only, group), "The closed group holds nothing and the committed group answers for its last child.");
+		Assert.IsTrue(history.TryAmendNewest(only, static () => { }, group), "The closed group holds nothing and the committed group answers for its last child.");
 	}
 
 	[TestMethod]
@@ -216,7 +216,7 @@ public sealed class UndoAmendTests
 
 		history.Changed += (_, _) => raised++;
 
-		Assert.IsFalse(history.TryAmendNewest(older));
+		Assert.IsFalse(history.TryAmendNewest(older, static () => { }));
 		Assert.AreEqual(0, raised);
 	}
 
@@ -232,7 +232,7 @@ public sealed class UndoAmendTests
 
 		_ = await history.UndoAsync();
 
-		Assert.IsFalse(history.TryAmendNewest(older));
+		Assert.IsFalse(history.TryAmendNewest(older, static () => { }));
 	}
 
 	[TestMethod]
@@ -247,8 +247,8 @@ public sealed class UndoAmendTests
 
 		tracker.RecordSpanning(spanning, [a, b]);
 
-		Assert.IsFalse(a.TryAmendNewest(spanning));
-		Assert.IsFalse(b.TryAmendNewest(spanning));
+		Assert.IsFalse(a.TryAmendNewest(spanning, static () => { }));
+		Assert.IsFalse(b.TryAmendNewest(spanning, static () => { }));
 	}
 
 	// The entry stands for its places in both histories, so it is not the newest there when somebody changed one of them.
@@ -263,10 +263,10 @@ public sealed class UndoAmendTests
 		RecordingUndoEntry spanning = new("rename") { Author = "ada", Places = UndoPlaces.Of("r1/a") };
 
 		host.Tracker.RecordSpanning(spanning, [host.Level, host.Tree], batch);
-		Assert.IsTrue(named.TryAmendNewest(spanning, batch));
+		Assert.IsTrue(named.TryAmendNewest(spanning, static () => { }, batch));
 
 		_ = host.Write("grace", "r1/a", "over", history: other);
-		Assert.IsFalse(named.TryAmendNewest(spanning, batch));
+		Assert.IsFalse(named.TryAmendNewest(spanning, static () => { }, batch));
 
 		batch.Dispose();
 		Assert.AreEqual("over | batch", UndoTestHost.Show(other.UndoSteps), "Two steps, which can be undone one after the other.");
@@ -282,7 +282,7 @@ public sealed class UndoAmendTests
 		history.Record(newest);
 		history.MarkSaved();
 
-		Assert.IsFalse(history.TryAmendNewest(newest));
+		Assert.IsFalse(history.TryAmendNewest(newest, static () => { }));
 		Assert.IsFalse(history.IsDirty);
 	}
 
@@ -297,7 +297,7 @@ public sealed class UndoAmendTests
 		history.Record(newest);
 		tracker.RemoveHistory("document");
 
-		Assert.IsFalse(history.TryAmendNewest(newest));
+		Assert.IsFalse(history.TryAmendNewest(newest, static () => { }));
 	}
 
 	[TestMethod]
@@ -314,7 +314,7 @@ public sealed class UndoAmendTests
 
 		await gated.UndoStarted;
 
-		Assert.IsFalse(history.TryAmendNewest(gated));
+		Assert.IsFalse(history.TryAmendNewest(gated, static () => { }));
 
 		gated.ReleaseUndo();
 
@@ -330,7 +330,7 @@ public sealed class UndoAmendTests
 
 		off.Record(entry);
 
-		Assert.IsFalse(off.TryAmendNewest(entry));
+		Assert.IsFalse(off.TryAmendNewest(entry, static () => { }));
 		Assert.IsFalse(off.CanUndo);
 	}
 
@@ -354,7 +354,7 @@ public sealed class UndoAmendTests
 
 		tracker.RecordSpanning(new RecordingUndoEntry("rename"), [a, b]);
 
-		Assert.IsFalse(b.TryAmendNewest(newest));
+		Assert.IsFalse(b.TryAmendNewest(newest, static () => { }));
 
 		gated.ReleaseUndo();
 
@@ -387,7 +387,7 @@ public sealed class UndoAmendTests
 			Assert.AreEqual("Its file is gone.", (await host.Level.UndoAsync()).Message);
 
 		Assert.DoesNotContain("over", host.Level.UndoSteps.Select(step => step.Description));
-		Assert.IsFalse(host.Level.TryAmendNewest(older, batch));
+		Assert.IsFalse(host.Level.TryAmendNewest(older, static () => { }, batch));
 
 		batch?.Dispose();
 	}
@@ -411,19 +411,120 @@ public sealed class UndoAmendTests
 		_ = await host.Level.RedoAsync();
 
 		Assert.IsFalse(host.Level.CanRedo);
-		Assert.IsTrue(host.Level.TryAmendNewest(older), "The document does not hold the step that left.");
+		Assert.IsTrue(host.Level.TryAmendNewest(older, static () => { }), "The document does not hold the step that left.");
 	}
 
 	[TestMethod]
-	public void TryAmendNewest_ForAnEntryThatIsNull_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new UndoTracker().CreateHistory("document").TryAmendNewest(null!));
+	[DataRow("step")]
+	[DataRow("child")]
+	[DataRow("child of a group that ends")]
+	public void TryAmendNewest_ShowsAndCountsTheEntryAsItIsAfterwards(string kind)
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level", new UndoHistoryOptions { MaxEstimatedBytes = 5 });
+		RecordingUndoEntry move = new("Move 1 object") { Places = UndoPlaces.Of("r1/b"), EstimatedBytes = 1 };
+
+		history.Record(new RecordingUndoEntry("old") { Places = UndoPlaces.Of("r1/a"), EstimatedBytes = 3 });
+		UndoGroup? group = kind == "step" ? null : tracker.BeginGroup("Tidy up");
+		history.Record(move);
+
+		Assert.IsTrue(history.TryAmendNewest(move, Extend));
+		group?.Dispose();
+
+		Assert.AreEqual(kind == "step" ? "Move 2 objects" : "Tidy up", UndoTestHost.Show(history.UndoSteps));
+
+		void Extend()
+		{
+			move.Description = "Move 2 objects";
+			move.EstimatedBytes = 4;
+
+			if (kind == "child of a group that ends")
+				group?.Dispose();
+		}
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_ThatDeclines_DoesNotExtendTheEntry()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		RecordingUndoEntry typing = new("typing");
+		int callCount = 0;
+
+		history.Record(typing);
+		history.MarkSaved();
+
+		Assert.IsFalse(history.TryAmendNewest(typing, () => callCount++));
+		Assert.AreEqual(0, callCount);
+	}
+
+	// The entry is half extended, so an undo between the two would restore neither state.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void TryAmendNewest_HoldsThePlacesWhileTheEntryIsExtended(bool isInGroup)
+	{
+		UndoTestHost host = new();
+		UndoGroup? batch = isInGroup ? host.Open("batch", "ada") : null;
+		IUndoEntry drag = host.Write("ada", "r1/a", "drag", batch);
+		bool isFree = true;
+
+		Assert.IsTrue(
+			host.Level.TryAmendNewest(
+				drag,
+				() =>
+				{
+					Assert.AreEqual(isInGroup ? null : "drag", host.Level.NextUndo?.FindBlockingStep()?.Description);
+					isFree = host.InOwnFlow(() => host.Level.TryBeginGroup("other", UndoPlaces.Of("r1/a"), out _, out _, "grace"));
+				},
+				batch
+			)
+		);
+
+		batch?.Dispose();
+
+		Assert.IsFalse(isFree);
+		Assert.IsNull(host.Level.NextUndo?.FindBlockingStep());
+	}
+
+	// The document holds the change by then, so the barrier came after it.
+	[TestMethod]
+	public void ABarrierWhileTheEntryIsExtended_TakesTheStep()
+	{
+		UndoTestHost host = new();
+		IUndoEntry drag = host.Write("ada", "r1/a", "drag");
+
+		Assert.IsTrue(host.Level.TryAmendNewest(drag, () => host.Level.RecordBarrier("Reload", UndoPlaces.Of("r1"))));
+		Assert.IsEmpty(host.Level.UndoSteps);
+		Assert.AreEqual("Reload", host.Level.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task AnExtensionThatThrows_ReachesTheCaller_AndLeavesTheStepUsable()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		RecordingUndoEntry typing = new("typing");
+
+		history.Record(typing);
+
+		_ = Assert.ThrowsExactly<InvalidOperationException>(() => history.TryAmendNewest(typing, static () => throw new InvalidOperationException("full")));
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome);
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_ForAnArgumentThatIsNull_Throws()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("document");
+
+		_ = Assert.ThrowsExactly<ArgumentNullException>(() => history.TryAmendNewest(null!, static () => { }));
+		_ = Assert.ThrowsExactly<ArgumentNullException>(() => history.TryAmendNewest(new RecordingUndoEntry("entry"), null!));
+	}
 
 	private static Task<bool> AmendWithoutTheContextAsync(UndoHistory history, IUndoEntry entry, UndoGroup? group)
 	{
 		Task<bool> amending;
 
 		using (ExecutionContext.SuppressFlow())
-			amending = Task.Run(() => history.TryAmendNewest(entry, group));
+			amending = Task.Run(() => history.TryAmendNewest(entry, static () => { }, group));
 
 		return amending;
 	}

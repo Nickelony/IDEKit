@@ -50,10 +50,7 @@ public sealed class UndoMergeTests
 		Assert.AreSame(step, history.NextUndo);
 		Assert.AreSequenceEqual(["Recorded Move 1 object", "Extended Move 2 objects"], told);
 
-		move.Description = "Move 3 objects";
-
-		Assert.AreEqual("Move 2 objects", step.Description, "Nobody told the history.");
-		Assert.IsTrue(history.TryAmendNewest(move));
+		Assert.IsTrue(history.TryAmendNewest(move, () => move.Description = "Move 3 objects"));
 		Assert.AreEqual("Move 3 objects", step.Description);
 		Assert.AreEqual("Move 3 objects", (await history.UndoAsync()).Description);
 	}
@@ -68,13 +65,10 @@ public sealed class UndoMergeTests
 		using (tracker.BeginGroup("Tidy up"))
 		{
 			history.Record(move);
-			move.Description = "Move 2 objects";
-			Assert.IsTrue(history.TryAmendNewest(move));
+			Assert.IsTrue(history.TryAmendNewest(move, () => move.Description = "Move 2 objects"));
 		}
 
-		move.Description = "Move 3 objects";
-
-		Assert.IsTrue(history.TryAmendNewest(move));
+		Assert.IsTrue(history.TryAmendNewest(move, () => move.Description = "Move 3 objects"));
 		Assert.AreEqual("Tidy up", UndoTestHost.Show(history.UndoSteps));
 	}
 

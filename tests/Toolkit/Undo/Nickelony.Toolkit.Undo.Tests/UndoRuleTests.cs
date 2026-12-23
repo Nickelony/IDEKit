@@ -414,7 +414,7 @@ public sealed class UndoRuleTests
 		_ = _host.Write("ada", "r2/a", "2");
 		_ = await Level.UndoAsync(TestContext.CancellationToken);
 
-		Assert.IsTrue(Level.TryAmendNewest(drag));
+		Assert.IsTrue(Level.TryAmendNewest(drag, static () => { }));
 		Assert.IsEmpty(Level.RedoSteps);
 	}
 
@@ -425,12 +425,12 @@ public sealed class UndoRuleTests
 		_ = _host.Write("grace", "r2/a", "2");
 		_ = await Level.ForAuthor("grace").UndoAsync(TestContext.CancellationToken);
 
-		Assert.IsTrue(Level.TryAmendNewest(drag));
+		Assert.IsTrue(Level.TryAmendNewest(drag, static () => { }));
 		Assert.HasCount(1, Level.RedoSteps);
 
 		_ = _host.Write("grace", "r1/a", "3");
 
-		Assert.IsFalse(Level.TryAmendNewest(drag), "A later step changed the place.");
+		Assert.IsFalse(Level.TryAmendNewest(drag, static () => { }), "A later step changed the place.");
 	}
 
 	// The limits.
@@ -465,12 +465,14 @@ public sealed class UndoRuleTests
 
 		history.Record(new RecordingUndoEntry("old") { Places = UndoPlaces.Of("r1/a"), EstimatedBytes = 3 });
 		history.Record(growing);
-		growing.EstimatedBytes = 9;
 
 		if (isAmended)
-			Assert.IsTrue(history.TryAmendNewest(growing));
+			Assert.IsTrue(history.TryAmendNewest(growing, () => growing.EstimatedBytes = 9));
 		else
+		{
+			growing.EstimatedBytes = 9;
 			history.Record(new RecordingUndoEntry("more") { Places = UndoPlaces.Of("r1/b") });
+		}
 
 		Assert.AreEqual("growing", UndoTestHost.Show(history.UndoSteps));
 	}

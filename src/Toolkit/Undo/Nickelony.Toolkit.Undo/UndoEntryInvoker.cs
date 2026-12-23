@@ -45,13 +45,13 @@ internal static class UndoEntryInvoker
 		// carry the execution context of the caller, and a caller can have suppressed the flow of its own.
 		void Start()
 		{
-			UndoRun? before = tracker.RawRun;
+			UndoRun? before = UndoRun.OfFlow;
 			bool isSuppressed = ExecutionContext.IsFlowSuppressed();
 
 			if (isSuppressed)
 				ExecutionContext.RestoreFlow();
 
-			tracker.MarkRun(run);
+			UndoRun.OfFlow = run;
 
 			try
 			{
@@ -63,7 +63,7 @@ internal static class UndoEntryInvoker
 			}
 			finally
 			{
-				tracker.MarkRun(before);
+				UndoRun.OfFlow = before;
 
 				if (isSuppressed)
 					_ = ExecutionContext.SuppressFlow();

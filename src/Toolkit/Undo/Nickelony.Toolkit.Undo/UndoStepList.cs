@@ -23,7 +23,7 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 
 	internal UndoHistoryOptions Options { get; } = options;
 
-	/// <summary>The number that the tracker gave the history, which orders the histories of a step.</summary>
+	/// <summary>The place of the history in the order of the creation, which also orders the histories of a step.</summary>
 	internal long Sequence { get; } = sequence;
 
 	internal UndoHistory History => history ?? throw new InvalidOperationException("The list belongs to no history.");
@@ -56,10 +56,12 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>Counts what changed the document, so a save sees that something came while the host read it.</summary>
 	internal long Revision { get; private set; }
 
-	/// <summary>The text of the barrier that bounds an empty undo list.</summary>
+	/// <summary>
+	/// The text of the barrier that bounds an empty undo list, which one without depth always is; a removed history has none.
+	/// </summary>
 	internal string? BarrierDescription
 	{
-		get => _done.Count == 0 ? _barrierDescription : null;
+		get => !IsRemoved && (_done.Count == 0 || !KeepsSteps) ? _barrierDescription : null;
 		set => _barrierDescription = value;
 	}
 

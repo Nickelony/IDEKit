@@ -207,22 +207,60 @@ public sealed class UndoChangeInProgressTests
 		Assert.IsTrue(Level.IsDirty);
 	}
 
+	// The capture leaves no step, so it ends what a barrier at its places ends, and no more.
 	[TestMethod]
-	public async Task ACaptureThatABarrierCovered_EndsTheRedoOfItsAuthorLikeEveryRecord()
+	[DataRow("r2/a", "0")]
+	[DataRow("r1/b", "")]
+	public async Task ACaptureThatABarrierCovered_EndsTheRedoAtItsPlacesOnly(string place, string redo)
 	{
-		_ = _host.Write("ada", "r2/a", "0");
-		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		List<UndoDropKind?> dropped = [];
 
+		_ = _host.Write("ada", place, "0");
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		using UndoCaptureHandle<string[]> drag = _host.Capture("drag", "ada", "r1");
+
+		Level.RecordBarrier("a purge of a", UndoPlaces.Of("r1/a"));
+		Level.StepChanged += (_, change) => dropped.Add(change.DropKind);
+		_host.Set("r1/a", "1");
+
+		Assert.AreEqual(UndoCaptureOutcome.NoStep, drag.Commit());
+		Assert.AreEqual(redo, UndoTestHost.Show(Level.RedoSteps));
+		Assert.AreSequenceEqual(redo.Length > 0 ? [] : [UndoDropKind.Barrier], dropped);
+	}
+
+	[TestMethod]
+	public void ACaptureThatABarrierCovered_EndsTheMergesOfTheHistoryAsABarrierDoes()
+	{
 		using UndoCaptureHandle<string[]> drag = _host.Capture("drag", "ada", "r1/a");
 
 		Level.RecordBarrier("a purge of a", UndoPlaces.Of("r1/a"));
-
-		Assert.AreEqual("0", UndoTestHost.Show(Level.RedoSteps));
-
-		_host.Set("r1/a", "1");
+		_ = _host.Write("grace", "r2/a", "1", key: "typing");
 		_ = drag.Commit();
+		_ = _host.Write("grace", "r2/a", "2", key: "typing");
 
-		Assert.IsEmpty(Level.RedoSteps);
+		Assert.AreEqual("2 | 1", UndoTestHost.Show(Level.UndoSteps));
+	}
+
+	[TestMethod]
+	public void ACaptureThatNamesAGroupThatEnded_IsJudgedByTheGroupOfItsFlow()
+	{
+		UndoGroup ended = _host.Tracker.BeginGroup("ended");
+		ended.Dispose();
+
+		using UndoGroup group = _host.Tracker.BeginGroup("batch", "ada");
+		_ = _host.Write("ada", "r1/a", "1");
+
+		UndoCaptureRequest<int> request = new()
+		{
+			Description = "drag",
+			CaptureState = static () => 0,
+			ApplyState = static _ => { },
+			Places = UndoPlaces.Of("r1/a"),
+			Group = ended,
+		};
+
+		Assert.IsTrue(Level.TryBeginCapture(request, out UndoCaptureHandle<int>? drag, out UndoStep? holder), holder?.Description);
+		drag.EndUnchanged();
 	}
 
 	// The change of the group stays under the undone step, as the dropped step does, so the redo still finds the state it was made on.

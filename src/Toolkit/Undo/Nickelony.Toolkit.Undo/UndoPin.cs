@@ -16,17 +16,22 @@ internal sealed class UndoPin
 	internal UndoLoss? IfUndone { get; private set; }
 
 	/// <summary>
-	/// Notes a loss, of which the first cause stays. The end of a redo says nothing about a step that is done, and a
-	/// discard says nothing about one that is undone.
+	/// Notes a loss, of which the first cause stays. The end of a redo says nothing about a step that is done. A discard says
+	/// nothing about the discarded step once it is undone, but it ends a step under that one either way: the document keeps
+	/// the change over it, so nobody may run it again.
 	/// </summary>
 	internal void Lose(UndoLoss loss)
 	{
 		if (loss.Kind != UndoDropKind.RedoEnded)
 			IfDone = IfDone?.Then(loss) ?? loss;
 
-		if (loss.Kind != UndoDropKind.Discarded)
+		if (loss.Kind != UndoDropKind.Discarded || !loss.IsOwn)
 			IfUndone = IfUndone?.Then(loss) ?? loss;
 	}
+
+	/// <summary>Whether a history will name what ended the step, once the use ends.</summary>
+	internal bool Names(UndoStepList list) =>
+		IfDone?.BarrierDescriptions.GetValueOrDefault(list) is not null || IfUndone?.BarrierDescriptions.GetValueOrDefault(list) is not null;
 
 	/// <summary>
 	/// Notes that something else ended a history since, so a loss from before does not bring its own text back.

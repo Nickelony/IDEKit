@@ -190,7 +190,7 @@ public sealed class UndoSaveTests
 					break;
 
 				case "amend":
-					Assert.IsTrue(Level.TryAmendNewest(typing));
+					Assert.IsTrue(Level.TryAmendNewest(typing, static () => { }));
 					break;
 
 				case "barrier":
@@ -236,7 +236,7 @@ public sealed class UndoSaveTests
 
 		using (save)
 		{
-			Assert.IsTrue((isTreeNamed ? _host.Tree : Level).TryAmendNewest(rename));
+			Assert.IsTrue((isTreeNamed ? _host.Tree : Level).TryAmendNewest(rename, static () => { }));
 
 			save.EndReading();
 			save.Complete();
@@ -332,13 +332,13 @@ public sealed class UndoSaveTests
 			Level.RecordBarrier("a reload", UndoPlaces.Of("r2"));
 
 		Assert.AreEqual(isLost, Level.IsDirty);
-		Assert.IsFalse(Level.TryAmendNewest(before));
+		Assert.IsFalse(Level.TryAmendNewest(before, static () => { }));
 
 		IUndoEntry since = _host.Write("ada", "r1/a", "2", key: "typing");
 		_ = _host.Write("ada", "r1/a", "3", key: "typing");
 
 		Assert.AreEqual("2 | 1", UndoTestHost.Show(Level.UndoSteps), "What was typed since the save is one step.");
-		Assert.IsTrue(Level.TryAmendNewest(since));
+		Assert.IsTrue(Level.TryAmendNewest(since, static () => { }));
 	}
 
 	[TestMethod]
@@ -350,6 +350,6 @@ public sealed class UndoSaveTests
 		_ = _host.Write("ada", "r1/a", "2", key: "typing");
 
 		Assert.AreEqual("1", UndoTestHost.Show(Level.UndoSteps));
-		Assert.IsTrue(Level.TryAmendNewest(typing));
+		Assert.IsTrue(Level.TryAmendNewest(typing, static () => { }));
 	}
 }
