@@ -16,16 +16,6 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	internal bool IsAlone { get; init; }
 
 	/// <summary>
-	/// Whether the loss is for the steps that something chose to end, and not for one that only goes along with them.
-	/// </summary>
-	internal bool IsOwn { get; init; } = true;
-
-	/// <summary>
-	/// Whether a run wrote over the changes, so the document holds neither them nor what was there before them.
-	/// </summary>
-	internal bool IsWrittenOver { get; init; }
-
-	/// <summary>
 	/// What each history in which the loss happened says where its list then ends, or <see langword="null"/> when it forgot
 	/// its barriers there. A history that only shares a step with one of them is not here, because it says nothing.
 	/// </summary>
@@ -42,8 +32,8 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	internal UndoLoss Then(UndoLoss later) => this with { BarrierDescriptions = BarrierDescriptions.SetItems(later.BarrierDescriptions) };
 
 	/// <summary>
-	/// The loss for a change that goes along with the step. It ends whatever becomes of that change later, and it takes along
-	/// what the change lies over, even when the step itself left alone.
+	/// The loss for a change that the step only touched. It stays in the document for good, so it takes along what it lies
+	/// over, even when the step itself left alone.
 	/// </summary>
-	internal UndoLoss ForOthers() => this with { IsAlone = false, IsOwn = false };
+	internal UndoLoss ForOthers() => this with { IsAlone = false };
 }

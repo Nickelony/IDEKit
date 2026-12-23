@@ -58,7 +58,7 @@ public sealed record UndoCaptureRequest<TState>
 
 	/// <summary>
 	/// The key for merging the entry with the entry before it, or <see langword="null"/> to never merge;
-	/// two entries merge when their keys are equal and the places of the older one cover those of the newer one.
+	/// two entries merge when their keys are equal.
 	/// </summary>
 	/// <remarks>
 	/// The older entry keeps its held state and the newer one is discarded, so a drag that records a capture

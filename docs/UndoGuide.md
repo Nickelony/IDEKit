@@ -51,10 +51,6 @@ a further run.
   `Obsolete`. `Blocked` says the entry cannot run now and may later, as a path that another program occupies
   does, so the history keeps it. `Obsolete` says it can never run, as an item that the trash lost does, so the
   history drops it.
-- **The checks of a group all run before its first child does,** so a check sees what the siblings left and
-  not what their undo will bring back. An entry that compares an exact position, such as a line that a later
-  sibling moved, would answer `Obsolete` and lose the whole step. Compare only what no sibling changes, or
-  leave the check out.
 - **`CanRedo` is `false`** for a change that cannot be done again, such as the creation of an object that its
   undo deletes. The undo drops such an entry and every undone step that was made over it, because the undo changed
   the state for them without a way back.
@@ -65,9 +61,8 @@ a further run.
   merges across an undo, a redo, a barrier or a save, and a group never merges. The step then takes the
   `Description` that the entry has after the merge, so it can say "Move 3 objects".
 - **`UndoHistory.TryAmendNewest`** lets a recorder extend the newest entry over a change that continued it, so
-  the change adds no step. The recorder passes the action that extends the entry. The history calls it only
-  when it agrees, and reads the `Description` and the size of the entry again afterwards. The call returns
-  `false` for an entry that the last save holds, because a save seals the newest entry.
+  the change adds no step. It returns `false` for an entry that the last save holds, because a save seals the
+  newest entry.
 - **`Places` and `Author`** matter to a history with [several authors](#several-authors). An entry that names neither
   changes everything and belongs to the one author that has no name.
 
@@ -114,11 +109,6 @@ using (group.Enter())
     ImportRooms();
 ```
 
-The end of the handle takes the flow out of the group, whatever was opened, ended or left open inside. A group
-that was opened inside and joined this one is left with it: it stays open until its own disposal, and only a
-call that names it records into it. One that is a step of its own, as that of another author is, stays the
-group of the flow.
-
 ### Taking a group back
 
 `UndoGroup.RevertAsync` undoes what the group collected, newest first, and closes it without adding a step, so an
@@ -146,16 +136,15 @@ if (!TryRaiseEveryFloor())
   would:
   - A check answers blocked or obsolete, or the token was canceled before any entry ran.
   - The call comes from inside a run that holds a history of the group, or an undo opened the group.
-  - Another flow changed a place of the group after the group did, such as an edit of the user. A step in
-    another place does not refuse the revert. The message says which step to undo first, who made it and in
-    which history.
+  - Another flow changed a place of the group after the group did, such as an edit of the user. A step in another place
+    does not refuse the revert.
 - **A drop before the commit still counts.** A barrier or a clear that lands before the call returns drops entries, and
   the message names it.
 - **A save inside the group writes what the group did so far.** The history is clean until the group goes on. The commit
   keeps that saved point, and a revert that ran the entries loses it, because the file holds a state that is gone.
 - **A failure sets a barrier.** A check or an entry that throws drops the entries and sets a barrier at their places
   in every history they touch, as a failed undo does.
-- **What left the group for good makes the revert `Incomplete`.** No revert takes these changes back:
+- **What the document keeps makes the revert `Incomplete`.** These changes of a group stay for good:
   - An entry that a barrier, such as a failed undo of another flow, or a clear dropped at its places.
   - An entry under a later step that left the history for good, by `Discard` or beyond a limit.
   - An entry whose place an undo or a redo of another flow wrote over.
@@ -163,14 +152,13 @@ if (!TryRaiseEveryFloor())
   - A change in a capture that could not be recorded.
   - A barrier that the flow of the group recorded itself, such as one for a permanent delete.
 
-  The revert then takes back the entries that remain and answers `Incomplete`, never `Applied` or
-  `NothingToApply`, and the message says what became of the rest: the document still holds it, or a run wrote
-  over it. One that is refused or fails answers `Refused` or `Failed`.
+  The revert then takes back the entries that remain and answers `Incomplete`, never `Applied` or `NothingToApply`, and
+  the message says that the document still holds part of the change. One that is refused or fails answers `Refused` or
+  `Failed`.
 - **A capture belongs to the group once it ended.** One that is still open makes a step of its own later, so end it
   before the revert.
-- **Only the outermost group reverts.** One that joined another (`UndoGroup.IsNested`) throws, because an
-  outer call owns the step. That stays so when the outer group closes first and what the inner one records
-  then makes a step of its own.
+- **Only the outermost group reverts.** One that joined another (`UndoGroup.IsNested`) throws, because an outer call
+  owns the step.
 
 ## Capture
 
@@ -204,9 +192,7 @@ capture.Commit();
   the held one.
 - **`CheckState` receives the held state**, so the entry refuses a state that does not fit the object now.
 - **Equal `MergeKey` values merge** by keeping the older held state, so a drag that records a capture for each
-  move is one step that returns to the state before the drag. The places of the older entry have to cover
-  those of the newer one, because its state brings back nothing else. A drag whose captures name different
-  places makes a step for each of them, so name the places of the whole drag in every request.
+  move is one step that returns to the state before the drag.
 - **The capture reads the state on the thread that begins and ends it,** where the host makes the change, and an undo
   and a redo run on the `Dispatcher` of the request. A host whose object belongs to one thread makes the whole capture
   there, the disposal included.
@@ -472,31 +458,12 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, a later step or a change in progress is in the way, one author asked for a step that is the work of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an obsolete one, which is dropped. A call from inside a run changes nothing. |
 | `Failed` | An entry threw, a check threw, or a child threw after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
-| `Incomplete` | Only a group revert answers it: a part of what was done in the group [left it for good](#taking-a-group-back), and the revert ran the rest. | The entries that remained are undone, and no step takes back the other part. |
+| `Incomplete` | Only a group revert answers it: a part of what was done in the group [stays for good](#taking-a-group-back), and the revert ran the rest. | The entries that remained are undone, and the document keeps the part that stays. |
 
 A run that changed state is never canceled halfway: once a child of a group has completed, the later children
 receive a token that is never canceled. `UndoTracker.RunCompleted` reports every result as a
 `RunCompletedEventArgs`, so a key press that reaches a history without a command run still tells the host
 about a refusal.
-
-### What ends a step and what holds it up
-
-A step that is dropped is gone for good, and a step that is held up runs once nothing is in its way. *Over*
-means that the later step changed a place of the earlier one:
-
-| What happens | What it drops | What stays |
-| --- | --- | --- |
-| A record | The undone steps of the same author, the undone steps of others that it overlaps, and the undone steps over any of these | The undone steps of others in other places |
-| A step beyond `MaxDepth` or the byte budget, or a `Discard` | That step, and the older steps that it lies over | The steps over it, done and undone |
-| An undo whose entry has `CanRedo` `false` | That step, and the undone steps over it | Every done step |
-| A barrier, a failed run or a capture that could not be recorded | The steps that overlap its places, the older steps that a dropped done step lies over, and the undone steps over a dropped undone one | The steps in other places, and those that came after it |
-| An entry that answers `Obsolete`, or `ClearOwnEntries` | Those steps alone | The steps over and under them, which their own checks answer for |
-
-- **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step
-  with all of its children, and a spanning step leaves every history that it is on.
-- **A done step lies in the way of an undo,** and so do an open group, a capture and a run that hold one of
-  the places. A step of several authors is held up for the calls of one author, as [several
-  authors](#several-authors) describes. An entry that answers `Blocked` holds up its step alone.
 
 ## Depth and threads
 
@@ -515,19 +482,14 @@ history without depth cannot be taken back, so it ends such a step where it chan
 
 - **Recording and reading are thread-safe.** A file operation records on a pool thread, and the UI reads.
 - **Runs continue on the context of the caller**, so an entry that touches an editor resumes where it started.
-- **A run waits for the run before it on the same history**, and runs on other histories do not wait. The runs
-  of a history keep the order of their calls. One whose step spans several histories waits until all of them
-  are free, and later calls on these histories wait behind it.
-- **A run never waits for itself.** An entry, a check, or a handler of an event that the entry raised can ask
-  for an undo or a redo of a history that the run holds. The history refuses that call at once, whether or not
-  the entry waits for it, because the call and the run would wait for each other. A task started under
-  `ExecutionContext.SuppressFlow()` is not inside the run and queues behind it, which is how a host asks for
-  an undo to follow the current one. An undo that a handler of `Changed` starts is a run of its own. A call
-  from inside a run for another history, where another run is in flight, is refused too when the two could
-  wait for each other, also when that history belongs to another tracker. Nothing finds a circle through a
-  flow that does not carry the run: an entry that awaits such a flow, which undoes in a history that the run
-  holds, waits forever. The [design page](UndoHistoryDesign.md#28-running-an-entry) lists the cases with
-  several histories.
+- **A run waits for the run before it on the same history**, and runs on other histories do not wait.
+- **A run never waits for itself.** An entry, a check, or a handler of an event that the entry raised can ask for an
+  undo or a redo of a history that the run holds. The history refuses that call at once, whether or not the entry waits
+  for it, because the call and the run would wait for each other. A task started under
+  `ExecutionContext.SuppressFlow()` is not inside the run and queues behind it, which is how a host asks for an undo to
+  follow the current one. An undo that a handler of `Changed` starts is a run of its own. A call from inside a run for
+  another history, where another run is in flight, is refused too when the two could wait for each other. The
+  [design page](UndoHistoryDesign.md#28-running-an-entry) lists the cases with several histories.
 - **A record from outside takes effect at once,** also while a run is in flight on its history. While the entries of a
   step are checked, a record over the step refuses the run, and `BlockingStep` names it. A record made in the async flow
   of the run belongs to the running entry and adds no step, and `UndoTracker.RunningEntry` names that entry. Once the
@@ -633,14 +595,13 @@ async Task<CommandRunResult> RunForAsync(string author, CommandRunRequest reques
 await RunForAsync("assistant", new CommandRunRequest(UndoCommandSet.UndoCommandId)); // the newest step of the assistant
 ```
 
-A menu that the person opens runs outside such a call, so it reads the author that has no name and shows the
-steps of the person. So does a menu that the command set or the runner tells about a change, whoever made the
-change: make the tracker, the set and the runner as the application starts, and not inside a call for an
-author. The dispatchers of WPF and Avalonia and the `DedicatedThreadDispatcher` run a handler in the flow of
-its caller. A host with a pump of its own checks that its pump does too, or the handler reads no author. The
-[agent bridge](CommandsAgentBridgeGuide.md) runs the commands of its clients itself and names no client to
-them, so a host that tells agents from the person gives the bridge a runner and an `UndoCommandSet` of its
-own.
+A menu that the person opens runs outside such a call, so it reads the author that has no name and shows the steps of
+the person. So does a menu that the command set or the runner tells about a change, whoever made the change: make the
+tracker, the set and the runner as the application starts, and not inside a call for an author. The dispatchers of WPF
+and Avalonia run a handler in the flow of its caller. A host with a pump of its own checks that its pump does too, or
+the handler reads no author. The [agent bridge](CommandsAgentBridgeGuide.md) runs the commands of its clients itself and
+names no client to them, so a host that tells agents from the person gives the bridge a runner and an `UndoCommandSet`
+of its own.
 
 A host that finds a refusal can offer the escapes of the [spanning entry](#several-histories) on its own commands, such as
 `UndoHereOnlyAsync` and `Discard`, because the choice is the host's.

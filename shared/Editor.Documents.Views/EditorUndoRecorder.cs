@@ -459,8 +459,11 @@ public sealed class EditorUndoRecorder : IDisposable
 	private void RecordContinuation(EditorUndoMirrorEntry? owner, EditorUndoStep marker, ITextSource before, ITextSource after)
 	{
 		// The history extends the step that holds the group, and the continuation adds none.
-		if (owner is not null && History.TryAmendNewest(owner, () => owner.Adopt(marker, after)))
+		if (owner is not null && History.TryAmendNewest(owner))
+		{
+			owner.Adopt(marker, after);
 			return;
+		}
 
 		// The engine cannot play a group in halves, so a save, a later step or a spanning step between the owner and the continuation degrades the owner,
 		// and the epoch degrades every earlier entry of this recorder with it. When no owner is left, its group is gone from the history and nothing degrades.

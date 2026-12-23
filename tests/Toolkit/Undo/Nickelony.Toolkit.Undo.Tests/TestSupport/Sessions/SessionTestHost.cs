@@ -503,8 +503,11 @@ internal sealed class SessionTestHost
 		Dictionary<FakeCell, long> before = Document.Read(cells);
 		FakeWrite write = Document.Write(cells);
 
-		if (history.TryAmendNewest(newest, () => newest.Extend(write), group))
+		if (history.TryAmendNewest(newest, group))
+		{
+			newest.Extend(write);
 			return;
+		}
 
 		ScriptedUndoEntry own = new(this, call with { Kind = ScriptedCallKind.Record, Places = newest.Places, MergeKey = null }, write, before)
 		{

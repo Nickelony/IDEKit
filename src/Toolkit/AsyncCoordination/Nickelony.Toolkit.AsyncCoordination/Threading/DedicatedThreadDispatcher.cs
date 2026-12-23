@@ -17,11 +17,6 @@ namespace Nickelony.Toolkit.AsyncCoordination.Threading;
 /// An exception of an <see cref="Invoke(Action)"/> callback reaches its caller instead.
 /// </para>
 /// <para>
-/// Queued work runs in the execution context of the code that queued it, as WPF and Avalonia run it, so it reads each
-/// <see cref="AsyncLocal{T}"/> of that code, and what it sets ends with it. Code that suppressed the flow of its execution
-/// context brings none along.
-/// </para>
-/// <para>
 /// After <see cref="Dispose"/>, the dispatcher refuses work as <see cref="Dispose"/> describes.
 /// </para>
 /// </remarks>
@@ -169,13 +164,13 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 		{
 			if (!dropsAfterDisposal)
 			{
-				owner._queue.Add(InFlowOfCaller(d, state));
+				owner._queue.Add(() => d(state));
 				return;
 			}
 
 			try
 			{
-				owner._queue.Add(InFlowOfCaller(d, state));
+				owner._queue.Add(() => d(state));
 			}
 			catch (InvalidOperationException)
 			{
@@ -194,13 +189,11 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 			using var done = new ManualResetEventSlim();
 			Exception? failure = null;
 
-			Action work = InFlowOfCaller(d, state);
-
 			owner._queue.Add(() =>
 			{
 				try
 				{
-					work();
+					d(state);
 				}
 				catch (Exception exception)
 				{
@@ -219,10 +212,5 @@ public sealed class DedicatedThreadDispatcher : IUiDispatcher, IDisposable
 		}
 
 		public override SynchronizationContext CreateCopy() => this;
-
-		// A caller that suppressed the flow has no context to give, so its work runs in the one of the thread.
-		private static Action InFlowOfCaller(SendOrPostCallback callback, object? state) => ExecutionContext.Capture() is { } context
-			? () => ExecutionContext.Run(context, new ContextCallback(callback), state)
-			: () => callback(state);
 	}
 }

@@ -164,8 +164,8 @@ public sealed class UndoStepChangedTests
 		Level.Record(typing);
 		_log.Clear();
 
-		Assert.IsTrue(Level.TryAmendNewest(typing, () => typing.Description = "typed on"));
-		AssertLog("Extended typed on");
+		Assert.IsTrue(Level.TryAmendNewest(typing));
+		AssertLog("Extended typing");
 	}
 
 	[TestMethod]

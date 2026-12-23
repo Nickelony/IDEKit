@@ -220,7 +220,7 @@ public sealed class UndoHistory
     public ValueTask<UndoResult> RedoAsync(UndoStep step, CancellationToken cancellationToken = default);
     public ValueTask<UndoResult> UndoHereOnlyAsync(UndoStep step, CancellationToken cancellationToken = default);
     public void Discard(UndoStep step, string description);
-    public bool TryAmendNewest(IUndoEntry entry, Action extend, UndoGroup? group = null);
+    public bool TryAmendNewest(IUndoEntry entry, UndoGroup? group = null);
 }
 
 // Counts as failed unless it is completed.

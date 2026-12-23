@@ -101,20 +101,10 @@ public sealed class UndoGroup : IDisposable
 	/// </summary>
 	/// <returns>The handle, which leaves the group open.</returns>
 	/// <remarks>
-	/// <para>
 	/// The flow that opened the group is in it already. A flow that the group does not reach enters it: the caller of
 	/// an <c>async</c> method that opened the group and returned it, a handler of an event, and work that was queued
 	/// before. Once the group ended, the flow is in the outer group that it had joined while that one is open, and
 	/// otherwise where it was before.
-	/// </para>
-	/// <para>
-	/// The disposal of the handle takes the flow out of the group, whatever the flow opened, ended or left open since. It
-	/// also leaves the groups that it opened inside and that joined this one, because what they collect goes to this one.
-	/// Such a group stays open until its own end, and a call that names it still records into it. A group inside that is a
-	/// step of its own, as one of another author is, stays the group of the flow. Work that the flow started meanwhile
-	/// stays in the groups that it began in, as it does with <see cref="UndoTracker.BeginGroup"/>, and a disposal in a flow
-	/// that never came from this call does nothing.
-	/// </para>
 	/// </remarks>
 	public IDisposable Enter() => Tracker.EnterGroup(this);
 
@@ -137,8 +127,8 @@ public sealed class UndoGroup : IDisposable
 	/// </item>
 	/// <item>
 	/// <description>
-	/// <see cref="UndoOutcome.Incomplete"/> means a part of the group left it for good, of which the message says why, and
-	/// the revert ran the entries that remained. A barrier, such as a failed undo of another flow, or a clear dropped
+	/// <see cref="UndoOutcome.Incomplete"/> means the document keeps a part of the group for good, which the message says,
+	/// and the revert ran the entries that remained. A barrier, such as a failed undo of another flow, or a clear dropped
 	/// an entry. A step over an entry left for good, by <see cref="UndoHistory.Discard"/> or beyond a limit, or a run of
 	/// another flow wrote over the place. A history of the group keeps no steps, a capture could not be recorded, or the
 	/// flow of the group recorded a barrier itself. When the revert is then refused or fails, it answers
@@ -151,8 +141,8 @@ public sealed class UndoGroup : IDisposable
 	/// or a redo opened the group, the call came from inside a run that holds a history of the group, or another flow
 	/// changed a place of the group after the group did, such as a step of the user that an undo of the group would
 	/// overwrite. A change in progress that holds such a place refuses the revert too, except a group around the call
-	/// that did not change the place since. <see cref="UndoResult.BlockingStep"/> names what is in the way,
-	/// and the message says so in words. <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry ran. In both cases nothing was
+	/// that did not change the place since. <see cref="UndoResult.BlockingStep"/> names what is in the way.
+	/// <see cref="UndoOutcome.Canceled"/> means the token was canceled before any entry ran. In both cases nothing was
 	/// taken back, and the group commits what it holds as its disposal would, so a barrier or a clear that lands before
 	/// the commit still drops entries. When a barrier or a clear dropped entries before the call returned, the message
 	/// adds that some or all of the group stays with no step to undo.
@@ -200,11 +190,6 @@ public sealed class UndoGroup : IDisposable
 	/// </summary>
 	/// <returns>The group, or <see langword="null"/> when all of them ended.</returns>
 	internal UndoGroup? FindOpen() => Chain().FirstOrDefault(group => group.IsOpen);
-
-	/// <summary>
-	/// Whether the group and another one are the same or joined the same one, so what they collect can go to one step.
-	/// </summary>
-	internal bool IsJoinedWith(UndoGroup other) => Chain().Intersect(other.Chain()).Any();
 
 	/// <summary>What the group and the ones that it joined hold, as far as they are open.</summary>
 	internal UndoOpenChange[] OpenContents() => [.. Chain().Where(group => group.IsOpen).Select(group => group.Content)];

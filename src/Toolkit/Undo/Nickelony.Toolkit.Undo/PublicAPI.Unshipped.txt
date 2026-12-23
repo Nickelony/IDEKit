@@ -75,7 +75,7 @@ Nickelony.Toolkit.Undo.UndoHistory.MarkUnsaved() -> void
 Nickelony.Toolkit.Undo.UndoHistory.Record(Nickelony.Toolkit.Undo.IUndoEntry! entry, Nickelony.Toolkit.Undo.UndoGroup? group = null) -> void
 Nickelony.Toolkit.Undo.UndoHistory.RecordBarrier(string! description) -> void
 Nickelony.Toolkit.Undo.UndoHistory.RedoAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
-Nickelony.Toolkit.Undo.UndoHistory.TryAmendNewest(Nickelony.Toolkit.Undo.IUndoEntry! entry, System.Action! extend, Nickelony.Toolkit.Undo.UndoGroup? group = null) -> bool
+Nickelony.Toolkit.Undo.UndoHistory.TryAmendNewest(Nickelony.Toolkit.Undo.IUndoEntry! entry, Nickelony.Toolkit.Undo.UndoGroup? group = null) -> bool
 Nickelony.Toolkit.Undo.UndoHistory.UndoAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
 Nickelony.Toolkit.Undo.UndoHistory.UndoHereOnlyAsync(Nickelony.Toolkit.Undo.UndoStep! step, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
 Nickelony.Toolkit.Undo.UndoHistoryOptions

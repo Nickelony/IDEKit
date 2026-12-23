@@ -19,7 +19,7 @@ namespace Nickelony.Toolkit.Undo;
 /// before it, nor keeps the ones after it from running.
 /// </para>
 /// </remarks>
-internal sealed class UndoHostCalls(Action<Exception>? reportFault)
+internal sealed class UndoHostCalls(UndoTracker tracker, Action<Exception>? reportFault)
 {
 	private readonly CallbackContext _context = CallbackContext.Capture();
 
@@ -47,20 +47,17 @@ internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 
 		Run(() =>
 		{
-			if (older.Entry.TryMerge(newer.Entry))
-				descriptor = Describe(older);
+			if (!older.Entry.TryMerge(newer.Entry))
+				return;
+
+			descriptor = new UndoEntryDescriptor(
+				CallbackContainment.RunOrDefault(() => older.Entry.Description, older.Description, ReportFault),
+				UndoChange.EstimateBytes(older.Entry, older.Bytes, ReportFault)
+			);
 		});
 
 		return descriptor;
 	}
-
-	/// <summary>
-	/// Reads again what the entry of a change says about itself, where what it said before stays when it throws.
-	/// </summary>
-	internal UndoEntryDescriptor Describe(UndoChange change) => new(
-		CallbackContainment.RunOrDefault(() => change.Entry.Description, change.Description, ReportFault),
-		UndoChange.EstimateBytes(change.Entry, change.Bytes, ReportFault)
-	);
 
 	/// <summary>Disposes an entry on its dispatcher.</summary>
 	/// <param name="entry">The entry, which left the history.</param>
@@ -81,7 +78,7 @@ internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 			}
 
 			// No run waits for a posted call, and a dispatcher that carries the context would take the mark along.
-			UndoRun.OfFlow = null;
+			tracker.MarkRun(null);
 			dispatcher.Post(() => Run(disposable.Dispose));
 		});
 	}

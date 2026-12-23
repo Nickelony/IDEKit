@@ -188,10 +188,7 @@ public sealed class UndoHistory
 	/// <summary>The steps of the history and what the file holds of them, which the lock of the tracker guards.</summary>
 	internal UndoStepList List { get; }
 
-	/// <summary>
-	/// The run that has the history to itself, which the lock of the tracker guards, or <see langword="null"/> for none.
-	/// </summary>
-	internal UndoRun? Holder { get; set; }
+	internal SemaphoreSlim Lane { get; } = new(1, 1);
 
 	private object Gate => Tracker.Gate;
 
@@ -551,10 +548,6 @@ public sealed class UndoHistory
 	/// The entry that the change continued: the entry of a step, the last child of a group that holds this history alone, or
 	/// the last child of the group that the change is recorded into.
 	/// </param>
-	/// <param name="extend">
-	/// Makes the entry stand for the change as well. It runs once, before the call returns, and only when the history agreed,
-	/// because a declined entry must stay as it was.
-	/// </param>
 	/// <param name="group">
 	/// The group that the change is recorded into, as for <see cref="Record"/>, or <see langword="null"/> for the group
 	/// that the calling flow has open. The call looks at the steps of the history when no group would receive the change, as
@@ -562,23 +555,16 @@ public sealed class UndoHistory
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the entry now covers the change; <see langword="false"/> when the history left
-	/// everything as it was, did not call <paramref name="extend"/>, and the caller records the change as an entry of its own.
+	/// everything as it was and the caller records the change as an entry of its own.
 	/// </returns>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="entry"/> or <paramref name="extend"/> is <see langword="null"/>.
-	/// </exception>
+	/// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="group"/> belongs to another tracker.</exception>
 	/// <remarks>
 	/// <para>
 	/// It is the amendment that <see cref="IUndoEntry.TryMerge"/> makes for a plain entry,
-	/// or for one that cannot merge because its group closed. The change stays inside the places that the history read from
-	/// the entry.
-	/// </para>
-	/// <para>
-	/// After <paramref name="extend"/>, the history reads the <see cref="IUndoEntry.Description"/> and the
-	/// <see cref="IUndoEntry.EstimatedBytes"/> of the entry again, so the step shows the new text and counts the new size. An
-	/// exception that <paramref name="extend"/> throws reaches the caller, and the step then counts as extended, because the
-	/// document holds the change. Until the end of the call, the places are held as those of a change in progress.
+	/// or for one that cannot merge because its group closed. The caller extends the entry over the change
+	/// only when the call returns <see langword="true"/>, because a declined entry must stay as it was. The change stays
+	/// inside the places that the history read from the entry.
 	/// </para>
 	/// <para>
 	/// A call made while an undo or a redo runs in the calling flow returns <see langword="false"/>,
@@ -607,12 +593,10 @@ public sealed class UndoHistory
 	/// </item>
 	/// </list>
 	/// </remarks>
-	public bool TryAmendNewest(IUndoEntry entry, Action extend, UndoGroup? group = null)
+	public bool TryAmendNewest(IUndoEntry entry, UndoGroup? group = null)
 	{
 		ArgumentNullException.ThrowIfNull(entry);
-		ArgumentNullException.ThrowIfNull(extend);
-
-		return Tracker.TryAmend(this, entry, extend, group);
+		return Tracker.TryAmend(this, entry, group);
 	}
 
 	/// <summary>Takes back the newest step, or the newest spanning step across every history it sits on.</summary>
@@ -641,12 +625,7 @@ public sealed class UndoHistory
 	/// <see cref="UndoOutcome.Canceled"/>. A call that the run starts and does not await is refused too, and is not
 	/// queued: a flow that does not carry the run, such as one that started under
 	/// <see cref="ExecutionContext.SuppressFlow"/>, queues behind the run instead. A call from inside a run for another
-	/// history, which another run holds, is refused as well when the two runs could wait for each other, whichever tracker
-	/// the history belongs to.
-	/// </para>
-	/// <para>
-	/// The calls on one history run in their order. A call whose step spans several histories waits until all of them are
-	/// free, and what is asked of these histories later waits behind it.
+	/// history, which another run holds, is refused as well when the two runs could wait for each other.
 	/// </para>
 	/// </remarks>
 	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]

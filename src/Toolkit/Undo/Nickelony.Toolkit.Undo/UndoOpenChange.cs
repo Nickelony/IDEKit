@@ -36,14 +36,14 @@ internal sealed class UndoOpenChange(string description, string? author)
 	internal List<UndoChange> Changes { get; } = [];
 
 	/// <summary>
-	/// Why a part of the group cannot be taken back any more, or <see langword="null"/> while the group holds everything that
-	/// was done in it.
+	/// Why the document keeps a part of the group for good, such as "a history was cleared", or <see langword="null"/>
+	/// while the group holds everything that was done in it.
 	/// </summary>
 	/// <remarks>
 	/// A revert of the group cannot take that part back, and it only answers that the action is gone while this is
 	/// <see langword="null"/>. So whatever ends a change of a group tells it with <see cref="Lose"/>.
 	/// </remarks>
-	internal UndoLoss? Loss { get; private set; }
+	internal string? DropCause { get; private set; }
 
 	/// <summary>
 	/// Why the old state of a capture does not lead back to anything, so the capture leaves no step to undo, or
@@ -72,8 +72,8 @@ internal sealed class UndoOpenChange(string description, string? author)
 		return new UndoStep(list, node: null, Description, [Author], UndoPlaces.Union([.. held]));
 	}
 
-	/// <summary>Notes that a change of the group left it for good, of which the first cause stays.</summary>
-	internal void Lose(UndoLoss loss) => Loss ??= loss;
+	/// <summary>Notes that a change of the group stays in the document for good, of which the first cause stays.</summary>
+	internal void Lose(UndoLoss loss) => DropCause ??= loss.Cause;
 
 	/// <summary>Notes that the old state of a capture does not lead back any more, of which the first cause stays.</summary>
 	internal void Cover(UndoLoss loss) => CoveredBy = CoveredBy?.Then(loss) ?? loss;

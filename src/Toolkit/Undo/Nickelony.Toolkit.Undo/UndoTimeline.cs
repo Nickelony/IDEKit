@@ -159,7 +159,7 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>
-	/// Ends the history at the places of a capture whose change is in the document and leaves no step, as a barrier does.
+	/// Ends the history at the places of a capture whose change is in the document and could not be recorded.
 	/// </summary>
 	/// <param name="capture">The capture.</param>
 	/// <param name="group">The group that the change belongs to, or <see langword="null"/> for none.</param>
@@ -210,19 +210,16 @@ internal sealed class UndoTimeline
 	/// </returns>
 	internal UndoMergeQuestion? Record(UndoChange change, UndoOpenChange? group, UndoOpenChange? capture, UndoChangeSet changes)
 	{
-		if (capture is not null && FindLoss(capture) is not null)
-		{
-			EndFailed(capture, group, changes);
-			changes.Dispose(change);
-
-			return null;
-		}
-
 		change.Last = NextNumber();
 		change.First = capture?.Began ?? change.Last;
 
+		UndoLoss? loss = null;
+
 		if (capture is not null)
+		{
+			loss = FindLoss(capture) is { } covering ? EndAt(capture, covering) : null;
 			Close(capture, changes);
+		}
 
 		// A removed history takes no part any more, so the others say what becomes of the change.
 		UndoStepList[] lists = [.. change.Lists.Where(list => !list.IsRemoved)];
@@ -230,15 +227,16 @@ internal sealed class UndoTimeline
 		if (lists.Length > 0)
 			change.Lists = lists;
 
+		if (!lists.Any(list => list.KeepsSteps))
+			loss ??= new UndoLoss(UndoDropKind.Barrier, "a history of it keeps no steps");
+
 		_activity.CoverReaders(change);
 		Note(change, changes);
 
-		if (!lists.Any(list => list.KeepsSteps))
+		if (loss is not null)
 		{
-			UndoLoss loss = new(UndoDropKind.Barrier, "a history of it keeps no steps");
-
 			group?.Lose(loss);
-			_ledger.DropAtOnce(new UndoNode(change.Description, [group is null ? change.Author : group.Author], [change], isGroup: false), loss, changes);
+			_ledger.DropAtOnce(new UndoNode(change), loss, changes);
 		}
 		else if (group is not null)
 			group.Changes.Add(change);
@@ -287,53 +285,37 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>
-	/// Lets the last change of a step or of an open group take in one that continued it, unless the last save holds the
-	/// change or a later one overlaps it.
+	/// Extends the last change of a step over a change that continued it, unless the last save holds the step or a later
+	/// change overlaps it.
 	/// </summary>
-	/// <param name="list">The history that the change went on in.</param>
-	/// <param name="group">The group that would collect it, or <see langword="null"/> for a step of its own.</param>
-	/// <param name="entry">The entry that takes it in.</param>
-	/// <returns>
-	/// The change in progress, which <see cref="EndAmend"/> ends, or <see langword="null"/> when everything stays as it was.
-	/// </returns>
-	internal UndoAmendment? BeginAmend(UndoStepList list, UndoOpenChange? group, IUndoEntry entry)
+	/// <returns>Whether a step ended with the entry and now covers the change.</returns>
+	internal bool TryAmend(UndoStepList list, IUndoEntry entry, UndoEntryDescriptor descriptor, UndoChangeSet changes)
 	{
-		// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change. A
-		// removed history and one with no depth hold no step, so nothing is found there.
-		UndoChange? change = group?.Changes.FindLast(one => one.IsOn(list));
-		UndoNode? step = change is null ? list.Done.LastOrDefault(node => !node.IsSpanning && ReferenceEquals(node.Changes[^1].Entry, entry)) : null;
+		if (list.Done.LastOrDefault(node => !node.IsSpanning && ReferenceEquals(node.Changes[^1].Entry, entry)) is not { Pin: null } step)
+			return false;
 
-		change ??= step?.Changes[^1];
+		UndoChange change = step.Changes[^1];
 
-		if (change is null || !ReferenceEquals(change.Entry, entry) || step?.Pin is not null || !CanGrow(change))
-			return null;
+		if (!CanGrow(change))
+			return false;
 
-		UndoOpenChange open = new(change.Description, change.Author);
-
-		foreach (UndoStepList one in change.Lists)
-			_activity.Hold(open, one, change.Places);
-
-		if (step is not null)
-			_activity.Pin(step);
-
+		_ledger.Extend(step, change, change.Places, NextNumber(), descriptor, changes);
 		Touch(change);
-		return new UndoAmendment(change, NextNumber(), step, open);
+
+		return true;
 	}
 
-	/// <summary>Ends an amendment with what the entry says about itself now that it stands for both changes.</summary>
-	internal void EndAmend(UndoAmendment amendment, UndoEntryDescriptor descriptor, UndoChangeSet changes)
+	/// <summary>Extends the last change that an open group holds for a history, under the terms of a step.</summary>
+	internal bool TryAmend(UndoChange change, UndoEntryDescriptor descriptor)
 	{
-		(UndoChange change, long last, UndoNode? step, UndoOpenChange open) = amendment;
-		_ = _activity.Close(open);
+		if (!CanGrow(change))
+			return false;
 
-		// The group of the change can have become a step meanwhile, and a barrier can have taken the change out of it.
-		if ((step ?? change.Lists.SelectMany(list => list.Done).FirstOrDefault(node => node.Changes.Contains(change))) is { } holder)
-			_ledger.Extend(holder, change, change.Places, last, descriptor, changes);
-		else
-			change.Extend(change.Places, last, descriptor);
+		change.Last = NextNumber();
+		(change.Description, change.Bytes) = descriptor;
+		Touch(change);
 
-		if (step is not null)
-			_ledger.EndUse(step, changes);
+		return true;
 	}
 
 	// ---- Runs.
@@ -625,8 +607,7 @@ internal sealed class UndoTimeline
 	}
 
 	private static UndoLoss TurnLoss(UndoPlayback run) =>
-		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime") { IsWrittenOver = true }
-			.At(run.Part.Lists, $"the {run.Name}");
+		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime").At(run.Part.Lists, $"the {run.Name}");
 
 	/// <summary>Notes in the histories of a change that the document holds it now.</summary>
 	private static void Note(UndoChange change, UndoChangeSet changes)
