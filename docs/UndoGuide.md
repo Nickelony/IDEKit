@@ -172,7 +172,8 @@ capture.Commit();
 - **`EndUnchanged` is for a host that changed nothing,** such as a text box that got the focus and lost it. It records
   nothing and costs no step, whatever others did meanwhile.
 - **`Commit` of a state that equals the state before records nothing,** unless another change was recorded at the places
-  meanwhile. Equal states do not show then that the host changed nothing, so the two become one step.
+  meanwhile, or another capture began there and is still open. Equal states do not show then that the host changed
+  nothing, so the change is recorded, and it becomes one step with the other one.
 - **`Commit` answers an `UndoCaptureOutcome`.** `NoStep` says that no step takes the change back, which the document can
   hold.
 - **The redo state is the state when the undo ran**, because an undo captures the state now before it applies
