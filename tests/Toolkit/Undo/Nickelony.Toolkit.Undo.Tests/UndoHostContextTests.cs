@@ -133,6 +133,29 @@ public sealed class UndoHostContextTests
 		Assert.AreEqual(UndoOutcome.Refused, answer?.Outcome, "The disposal waited for the run that waits for it.");
 	}
 
+	[TestMethod]
+	public async Task ACallFromADisposalOnAnotherThread_IsNoneOfTheRun_BecauseTheRunDoesNotWaitForIt()
+	{
+		using FakeThreadDispatcher carrying = new() { RunsInCallerContext = true };
+		TaskCompletionSource<Task<UndoResult>> asked = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		UndoHistory tree = _tracker.CreateHistory("tree");
+		tree.Record(new TellingEntry(_ => asked.SetResult(_level.UndoAsync(Token).AsTask())) { Text = "node", Dispatcher = carrying });
+
+		_level.Record(new RecordingUndoEntry("older"));
+		_level.Record(UndoEntryFactory.Create("newer", ClearTree, _ => ValueTask.CompletedTask));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _level.UndoAsync(Token)).Outcome);
+		Assert.AreEqual("older", (await (await asked.Task).WaitAsync(s_timeout, Token)).Step?.Description);
+		Assert.IsFalse(_level.CanUndo);
+
+		async ValueTask ClearTree(CancellationToken cancellationToken)
+		{
+			tree.Clear();
+			_ = await asked.Task.WaitAsync(s_timeout, Token);
+		}
+	}
+
 	private void Note(string call)
 	{
 		using UndoGroup probe = _tracker.BeginGroup("probe");
