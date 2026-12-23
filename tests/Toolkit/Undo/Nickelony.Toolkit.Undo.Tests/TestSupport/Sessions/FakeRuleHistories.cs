@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.Undo.Tests;
 /// ends, and whether anything is unsaved. It leaves out merges, amends, bytes, changes outside the history and calls that
 /// come while another one runs.
 /// </remarks>
-internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
+internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 {
 	private const string Barrier = "a change without a way back";
 
@@ -19,7 +19,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 
 	private readonly Dictionary<string, RuleGroup> _groups = [];
 	private readonly List<RuleGroup> _waiting = [];
-	private readonly Dictionary<string, RuleCapture> _captures = [];
+	private readonly Dictionary<string, RuleOpenChange> _captures = [];
 
 	private long _time;
 	private int _entryCount;
@@ -41,7 +41,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 				or ScriptedCallKind.FollowRefusals
 			);
 
-	public async Task<string?> CompareAsync(SessionTestHost world, ScriptedCall call, UndoResult? result)
+	public override async Task<string?> CompareAsync(SessionTestHost world, ScriptedCall call, UndoResult? result)
 	{
 		(_inTheWay, _captureOutcome) = ([], null);
 
@@ -244,12 +244,12 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 				RuleChange begun = new(slot, call.Author, [call.History], call.Places, ++_time) { IsCapture = true };
 
 				if (_inTheWay.Count == 0)
-					_captures.Add(slot, new RuleCapture(begun, target));
+					_captures.Add(slot, new RuleOpenChange(begun, target));
 
 				return null;
 
 			case ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture when captureEnd is not null && call.Slot is { } slot:
-				if (_captures.Remove(slot, out RuleCapture? capture))
+				if (_captures.Remove(slot, out RuleOpenChange? capture))
 					_captureOutcome = End(capture, captureEnd);
 
 				return null;
@@ -298,7 +298,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 
 	private void Record(RuleChange change, RuleGroup? group)
 	{
-		foreach (RuleCapture capture in _captures.Values.Where(capture => capture.Change.Overlaps(change)))
+		foreach (RuleOpenChange capture in _captures.Values.Where(capture => capture.Change.Overlaps(change)))
 			capture.IsTouched = true;
 
 		foreach (int history in change.Histories)
@@ -429,7 +429,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 				_histories[history].Forget(change, isDone);
 
 			// A change that stays for good belongs to no capture that began before it, which then has no way back either.
-			foreach (RuleCapture capture in _captures.Values.Where(capture => isDone && change.LiesOver(capture.Change)))
+			foreach (RuleOpenChange capture in _captures.Values.Where(capture => isDone && change.LiesOver(capture.Change)))
 				capture.Cover(named.Contains(capture.History) ? text : capture.CoveringText);
 		}
 
@@ -446,7 +446,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 	{
 		int[] histories = [.. changes.SelectMany(change => change.Histories).Distinct()];
 
-		foreach (RuleCapture capture in _captures.Values.Where(capture => IsHit(capture.Change)))
+		foreach (RuleOpenChange capture in _captures.Values.Where(capture => IsHit(capture.Change)))
 			capture.Cover(text);
 
 		Leave([.. _steps.Where(step => step.Changes.Any(IsHit))], [.. Collected.Where(IsHit)], text, histories);
@@ -667,7 +667,7 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		return outcome;
 	}
 
-	private UndoCaptureOutcome End(RuleCapture capture, FakeCaptureEnd end)
+	private UndoCaptureOutcome End(RuleOpenChange capture, FakeCaptureEnd end)
 	{
 		RuleSave? save = _histories[capture.History].Save;
 		RuleChange change = capture.Change with { Last = ++_time };
@@ -816,7 +816,8 @@ internal sealed class FakeRuleHistories(int maxDepth) : IFakeHistories
 		public bool HasLost { get; set; }
 	}
 
-	private sealed class RuleCapture(RuleChange change, RuleGroup? group)
+	/// <summary>The change of a capture that has not ended.</summary>
+	private sealed class RuleOpenChange(RuleChange change, RuleGroup? group)
 	{
 		public RuleChange Change => change;
 
