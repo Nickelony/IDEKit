@@ -459,14 +459,20 @@ internal sealed class StressTestHost : IDisposable
 		_holdsPlaces.Value = true;
 		int history = random.Next(Histories.Length);
 
-		if (!Histories[history].TryBeginGroup("save", UndoPlaces.Everything, out UndoGroup? holder, out _))
+		if (!Histories[history].TryBeginSave("save", out UndoSave? save, out _))
 			return;
 
-		using (holder)
+		using (save)
 		{
 			Document.Save(history);
 			await Task.Yield();
-			Histories[history].MarkSaved();
+
+			save.EndReading();
+			await Task.Yield();
+
+			// A save that fails loses the saved point, so nothing asks then what the file holds.
+			if (random.Next(4) > 0)
+				save.Complete();
 		}
 	}
 

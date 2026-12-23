@@ -121,16 +121,17 @@ public sealed class UndoHistory
 	public bool CanRedo => NextRedo is not null;
 
 	/// <summary>
-	/// Whether the history has unsaved changes: other steps are done than at the last <see cref="MarkSaved"/>.
+	/// Whether the history has unsaved changes: other steps are done than at the last save.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The saved point is a set of done steps, so an undo back to it reports no unsaved changes and a redo past it reports
-	/// some, whatever the order. A change of an open group counts as soon as it is recorded. A barrier loses the point, and
-	/// so does a step that leaves the lists in another state than the saved one, such as a saved step whose redo a record
-	/// ended, and a save in the middle of a change, as <see cref="MarkSaved"/> describes. This stays <see langword="true"/>
-	/// until the next <see cref="MarkSaved"/>. A document history follows the store, whose content comparison stays the
-	/// authority for a document.
+	/// The saved point is a set of done steps, so an undo back to it reports no unsaved changes and a redo past it
+	/// reports some, whatever the order. A change of an open group counts as soon as it is recorded. A barrier loses
+	/// the point, and so does a step that leaves the lists in another state than the saved one, such as a saved step
+	/// whose redo a record ended, a save that failed and one in the middle of a change. This stays
+	/// <see langword="true"/> until the next save, and it is <see langword="true"/> while a save of
+	/// <see cref="TryBeginSave"/> is on its way. A document history follows the store, whose content comparison stays
+	/// the authority for a document.
 	/// </para>
 	/// <para>
 	/// A history that keeps no steps (<see cref="UndoHistoryOptions.MaxDepth"/> of zero) has unsaved changes from the first
@@ -471,14 +472,56 @@ public sealed class UndoHistory
 	/// Nothing merges into a step that the file holds, so the saved state stays one undo away for every author.
 	/// </para>
 	/// <para>
+	/// The call is for a host that wrote the file and knows that nothing changed the document since it read it, such as
+	/// one whose document store saves. Any other host saves with <see cref="TryBeginSave"/>, which keeps the history in
+	/// step with a write that takes time or fails.
+	/// </para>
+	/// <para>
 	/// A document that is read in the middle of a change can hold a half of it. So a call while an entry of an undo or a redo
-	/// works on the history, or while a capture is open there, loses the saved point, and <see cref="IsDirty"/> stays
-	/// <see langword="true"/> until the next call. A host whose flows work at the same time opens a group over
-	/// <see cref="UndoPlaces.Everything"/> with <see cref="TryBeginGroup"/> before it reads the document, and closes it after
-	/// this call, so nothing is halfway in the file and no undo comes in between.
+	/// works on the history, while a capture is open there or while another save is on its way loses the saved point, and
+	/// <see cref="IsDirty"/> stays <see langword="true"/> until the next save.
 	/// </para>
 	/// </remarks>
 	public void MarkSaved() => Tracker.Change(changes => Timeline.Save(List, changes));
+
+	/// <summary>
+	/// Begins to save the document, unless a change or another save is in progress. The save counts as failed until
+	/// <see cref="UndoSave.Complete"/> says that the file was written.
+	/// </summary>
+	/// <param name="description">What another caller hears who is kept out meanwhile, such as "Save".</param>
+	/// <param name="save">The save, or <see langword="null"/> when nothing began.</param>
+	/// <param name="holder">
+	/// The change, the run or the save that is in progress, or <see langword="null"/> when the save began.
+	/// </param>
+	/// <param name="author">
+	/// Who saves, as <see cref="IUndoEntry.Author"/> describes, or <see langword="null"/> for the author that has no name.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the save began; <see langword="false"/> when <paramref name="holder"/> is in progress.
+	/// </returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="author"/> is
+	/// empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// The save holds everything in the history until <see cref="UndoSave.EndReading"/>, as a group of
+	/// <see cref="TryBeginGroup"/> over <see cref="UndoPlaces.Everything"/> does, so the host reads no half of a change. A
+	/// group that is open in the flow of the caller does not keep it out. A caller that was kept out asks again after
+	/// <see cref="Changed"/>.
+	/// </remarks>
+	public bool TryBeginSave(
+		string description,
+		[NotNullWhen(true)] out UndoSave? save,
+		[NotNullWhen(false)] out UndoStep? holder,
+		string? author = null
+	)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+		UndoAuthorKey.ThrowIfBlank(author);
+
+		holder = Tracker.BeginSave(this, description, author, out save);
+		return save is not null;
+	}
 
 	/// <summary>Forgets the saved point, as a host does for a document that has no file yet.</summary>
 	public void MarkUnsaved()

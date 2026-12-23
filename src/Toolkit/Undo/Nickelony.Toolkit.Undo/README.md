@@ -43,6 +43,8 @@ Console.WriteLine($"{undo.Outcome}: {level.NextRedo?.Description}");  // Applied
 - **A spanning entry sits on several histories** and runs only when no later step lies over it in any of them. A refusal names the step in the way, and the host undoes that one, undoes only the part of one history, or discards the entry.
 - **Several authors share one history.** A step names who made it and which places it changed, and `UndoHistory.ForAuthor` undoes the steps of one author past those of others in other places. A host with one author names neither.
 - **A group can be taken back.** `UndoGroup.RevertAsync` undoes what an open group collected and adds no step, so an action that fails halfway leaves nothing behind.
+- **A save counts as failed until the host completes it.** `UndoHistory.TryBeginSave` keeps changes out while the
+  document is read, and `IsDirty` stays true when the write throws.
 - **A failure sets a barrier** for the places of its step, because the other entries there were made for a state that is gone, and a run reports its result through `UndoTracker.RunCompleted`.
 - **Recording and reading are safe from any thread**, and an entry that touches a thread-affine object names its dispatcher.
 

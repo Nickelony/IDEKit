@@ -331,20 +331,23 @@ The two `Rename symbol` rows are one step. The rules follow from that:
 
 ### 2.7 The saved point
 
-`MarkSaved()` records which changes are done as the state that the file holds, and `IsDirty` tells whether other
+A save records which changes are done as the state that the file holds, and `IsDirty` tells whether other
 changes are done now. An undo back to the saved step therefore reports no unsaved changes, and a set needs no order,
 which two authors who undo beside each other do not have.
 
 - **A new history starts at its saved point**, because the host opens a document in the state it read. A host
   whose document has no file yet calls `MarkUnsaved()`, and the document history tracker does it for a
   document that has no file.
+- **A save has a begin and an end.** `TryBeginSave()` gives a handle, and the save counts as failed until the host says
+  that the file was written, so no exception leaves a clean history beside a broken file. `MarkSaved()` is for a history
+  that follows a document store, which saves on its own.
 - **Clearing the entries of one history keeps the point where the file holds them.** `ClearOwnEntries()` changes no
   text, so dropping steps that are in the state of the file changes nothing. The point is lost when a dropped step
   is in another state than in the file.
 - **A barrier loses the point,** because the document holds a change that no step describes.
 - **A change can leave the saved state without a path.** A step that is dropped while it is done and the file does
   not hold it, or a record that ends the redo of a step that the file holds, leaves the state unreachable, so `IsDirty`
-  stays `true` until the next `MarkSaved`.
+  stays `true` until the next save.
 - **A user who saves, undoes and types loses the saved state.** The undo moved a saved step to the redo list, and the
   typing ends its redo.
 - **A limit that drops a step of the file keeps the point,** because the undo of the later steps returns to that state.

@@ -43,6 +43,7 @@ internal static class ScriptedSessionGenerator
 		[ScriptedCallKind.RecordSpanning, ScriptedCallKind.RecordSpanning, ScriptedCallKind.UndoHereOnly, ScriptedCallKind.Discard, ScriptedCallKind.Clear, ScriptedCallKind.Barrier],
 		[ScriptedCallKind.RecordSpanning, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup, ScriptedCallKind.UndoHereOnly, ScriptedCallKind.Clear],
 		[ScriptedCallKind.ClearOwnEntries, ScriptedCallKind.ChangeOutside, ScriptedCallKind.RecordSpanning, ScriptedCallKind.BeginGroup, ScriptedCallKind.CloseGroup],
+		[ScriptedCallKind.BeginSave, ScriptedCallKind.ReadSave, ScriptedCallKind.EndSave, ScriptedCallKind.Amend, ScriptedCallKind.BeginCapture, ScriptedCallKind.CommitCapture],
 		[.. Enum.GetValues<ScriptedCallKind>()],
 	];
 

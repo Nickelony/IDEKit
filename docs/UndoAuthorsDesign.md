@@ -151,7 +151,8 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **A history with a change in progress is dirty** when a child of a group changed it after the save. A capture says
   what it changed only when it ends, so an open one does not count yet.
 - **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry of a run
-  works or a capture is open, so the history then loses the saved point and stays dirty until the next save.
+  works or a capture is open, so `MarkSaved` then loses the saved point, and the history stays dirty until the next
+  save. `TryBeginSave` holds everything while the host reads the document, and answers who keeps it out.
 - **A revert of a group needs nothing of others in its way.** Records in other places do not refuse it, and a refused
   revert keeps the step of the group in the order of its changes, below the later steps of others. A revert ends the
   undone steps that were made over the group, by rule 4.
@@ -267,6 +268,14 @@ noted in the pin and done when the use ends.
 **The saved point is exact or lost.** A save before the first entry of a run starts holds exactly the steps that are
 done. From that moment to the end of the run, or while a capture is open in the history, it loses the point at once.
 
+- A save that the host has begun is a failed one until the host says that the file was written. Whatever else ends it
+  loses the point, because the file can hold a part of it. A host that forgets a call, or an exception that it did not
+  think of, so makes a history dirty and never clean.
+- The state of the save is the one at the end of the reading. A record that comes while the document is read can be in
+  the file or not, so the save has no point then. What comes later is an ordinary change after it.
+- A history is dirty while a save is on its way, and one save at a time is on its way, because two writes can reach the
+  file in any order.
+
 In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps on the lists and takes them off, and
 `UndoActivity` knows the open changes, the runs and the pins.
 
@@ -281,6 +290,8 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
   menu that shows "my steps" reads it in place of the history. It is a view that holds nothing and has no event of its
   own, because any change of the history can come in the way of a step here. `ForAuthor(null)` is the author that has no
   name.
+- **`TryBeginSave` gives an `UndoSave`,** which the host completes once the file is written. `MarkSaved` and
+  `MarkUnsaved` stay for a history that follows a document store, which saves and tells the result.
 - **An author is optional in every call that takes one,** and `null` is the author that has no name. A blank name is a
   mistake of the caller, so a call throws for it. A record is never refused, so there it counts as none.
 - **A message names a history by `UndoHistory.DisplayName`,** which the host sets, and only when it is another one than
@@ -317,10 +328,10 @@ left. The history must answer as the model does.
 The normal run takes some thousand sessions from fixed seeds. `NICKELONY_UNDO_SESSIONS` sets another number, and a
 session that fails is shortened to the calls that matter before the test prints it.
 
-Six more tests play every session of a few calls: two authors at nested places, changes in progress, groups inside
-groups, two histories, a history beside one that keeps no steps, and calls that other flows make at each moment of a
-run. The sessions also check that nobody gets a place that a group or a capture still holds. The normal run takes
-all sessions of four calls, and `NICKELONY_UNDO_SESSION_LENGTH` sets another length.
+Seven more tests play every session of a few calls: two authors at nested places, changes in progress, groups inside
+groups, a save on its way, two histories, a history beside one that keeps no steps, and calls that other flows make at
+each moment of a run. The sessions also check that nobody gets a place that a group or a capture still holds. The normal
+run takes all sessions of four calls, and `NICKELONY_UNDO_SESSION_LENGTH` sets another length.
 
 The sessions play in one thread. A stress test runs several threads on several histories, with nested runs, spanning
 steps, saves, barriers and clears, whose authors wait for places and start each other's work. It checks that no call

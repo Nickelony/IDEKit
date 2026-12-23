@@ -216,6 +216,7 @@ Nickelony.Toolkit.Undo.UndoHistory.RedoSteps.get -> System.Collections.Generic.I
 Nickelony.Toolkit.Undo.UndoHistory.StepChanged -> System.EventHandler<Nickelony.Toolkit.Undo.StepChangedEventArgs!>?
 Nickelony.Toolkit.Undo.UndoHistory.TryBeginCapture<TState>(Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>! request, out Nickelony.Toolkit.Undo.UndoCaptureHandle<TState>? capture, out Nickelony.Toolkit.Undo.UndoStep? holder) -> bool
 Nickelony.Toolkit.Undo.UndoHistory.TryBeginGroup(string! description, Nickelony.Toolkit.Undo.UndoPlaces! places, out Nickelony.Toolkit.Undo.UndoGroup? group, out Nickelony.Toolkit.Undo.UndoStep? holder, string? author = null) -> bool
+Nickelony.Toolkit.Undo.UndoHistory.TryBeginSave(string! description, out Nickelony.Toolkit.Undo.UndoSave? save, out Nickelony.Toolkit.Undo.UndoStep? holder, string? author = null) -> bool
 Nickelony.Toolkit.Undo.UndoHistory.UndoAsync(Nickelony.Toolkit.Undo.UndoStep! step, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoResult!>
 Nickelony.Toolkit.Undo.UndoHistory.UndoSteps.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Undo.UndoStep!>!
 Nickelony.Toolkit.Undo.UndoOutcome.Incomplete = 6 -> Nickelony.Toolkit.Undo.UndoOutcome
@@ -226,6 +227,10 @@ Nickelony.Toolkit.Undo.UndoResult.BlockingStep.get -> Nickelony.Toolkit.Undo.Und
 Nickelony.Toolkit.Undo.UndoResult.BlockingStep.init -> void
 Nickelony.Toolkit.Undo.UndoResult.Step.get -> Nickelony.Toolkit.Undo.UndoStep?
 Nickelony.Toolkit.Undo.UndoResult.Step.init -> void
+Nickelony.Toolkit.Undo.UndoSave
+Nickelony.Toolkit.Undo.UndoSave.Complete() -> void
+Nickelony.Toolkit.Undo.UndoSave.Dispose() -> void
+Nickelony.Toolkit.Undo.UndoSave.EndReading() -> void
 Nickelony.Toolkit.Undo.UndoStep
 Nickelony.Toolkit.Undo.UndoStep.Authors.get -> System.Collections.Generic.IReadOnlyList<string?>!
 Nickelony.Toolkit.Undo.UndoStep.Description.get -> string!

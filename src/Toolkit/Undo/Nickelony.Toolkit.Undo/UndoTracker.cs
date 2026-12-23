@@ -441,6 +441,26 @@ public sealed class UndoTracker
 		}
 	}
 
+	/// <summary>Begins a save, unless a change or another save is in progress in the history.</summary>
+	/// <returns>What is in progress, or <see langword="null"/> when the save began.</returns>
+	internal UndoStep? BeginSave(UndoHistory history, string description, string? author, out UndoSave? save)
+	{
+		UndoStep? holder = null;
+		UndoSave? begun = null;
+
+		Change(changes =>
+		{
+			UndoPendingSave pending = new(history.List, new UndoOpenChange(description, author));
+			holder = Timeline.BeginSave(pending, FindCaller(), changes);
+
+			if (holder is null)
+				begun = new UndoSave(tracker: this, pending);
+		});
+
+		save = begun;
+		return holder;
+	}
+
 	/// <summary>Puts the calling flow into a group until the handle is disposed.</summary>
 	internal IDisposable EnterGroup(UndoGroup group)
 	{

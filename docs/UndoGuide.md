@@ -371,44 +371,44 @@ key. `ActiveHistory` is the history that the focus selects, which the host sets.
 
 ## The saved point
 
-`MarkSaved` records the state that the file holds, and `IsDirty` tells whether the history is anywhere else. The
+A save records the state that the file holds, and `IsDirty` tells whether the history is anywhere else. The
 saved point is the set of the steps that are done, so an undo back to the saved step reports no unsaved changes, and a
 redo past it reports some. A new history starts at its saved point, and `MarkUnsaved` is for a document that has no
 file yet.
 
 A barrier loses the point, and so do a record that ends the redo of a saved step and a [revert](#taking-a-group-back) of
-a group that was saved while it was open. `IsDirty` then stays `true` until the next `MarkSaved`. `ClearOwnEntries`
+a group that was saved while it was open. `IsDirty` then stays `true` until the next save. `ClearOwnEntries`
 keeps the point while the steps that it drops are those the file holds, because it changes no text. A save seals the
 newest step of every author, so nothing merges into a step that the file holds. A history with a `MaxDepth` of zero is
 dirty after a record of its own, and an undo cannot bring it back.
 
-`MarkSaved` says that the file holds the document as it is at the call. A document that is read while an entry of an
-undo works, or while a capture is open, can hold a half of the change, so a call at that moment loses the point, and the
-history stays dirty until the next save. A host whose flows work while it saves takes everything while it reads the
-document, so nothing is halfway and no undo comes in between, and marks the state that it read before it writes:
+`TryBeginSave` is the call for a host that writes the file itself:
 
 ```csharp
-if (!level.TryBeginGroup("Save", UndoPlaces.Everything, out UndoGroup? saving, out UndoStep? holder))
+if (!level.TryBeginSave("Save", out UndoSave? save, out UndoStep? holder))
     return $"'{holder.Description}' is still going on.";
 
-byte[] content;
-
-using (saving)
+using (save)
 {
-    content = SerializeLevel();
-    level.MarkSaved();
-}
+    byte[] content = SerializeLevel();
+    save.EndReading();
 
-try
-{
     await File.WriteAllBytesAsync(path, content);
-}
-catch (IOException)
-{
-    level.MarkUnsaved();
-    throw;
+    save.Complete();
 }
 ```
+
+- **A save counts as failed unless `Complete` is called,** so an exception of any kind leaves the history dirty. It also
+  loses the point, because the file can hold a part of what was written.
+- **The save holds the whole history until `EndReading`,** so nothing is halfway in what the host reads. A change in
+  progress keeps the save out, except a group that is open in the flow of the caller.
+- **The saved point is the state at `EndReading`.** Others can work on while the file is written, and what they change
+  is unsaved. A change that is recorded before it, while the host reads, loses the point.
+- **`IsDirty` is `true` while the save is on its way,** and a second save is kept out until the first one ended.
+
+`MarkSaved` is for a host that hears of a save from someone else, such as a document store that wrote the file. It says
+that the file holds the document as it is at the call. While an entry of an undo works, a capture is open or a save of
+`TryBeginSave` is on its way, nobody can say so, and the call loses the point.
 
 ## Barriers and failures
 

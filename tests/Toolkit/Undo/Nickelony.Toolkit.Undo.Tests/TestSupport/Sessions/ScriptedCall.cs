@@ -25,6 +25,9 @@ internal enum ScriptedCallKind
 	BeginCapture,
 	CommitCapture,
 	DropCapture,
+	BeginSave,
+	ReadSave,
+	EndSave,
 }
 
 /// <summary>What an entry of a random session does in place of a plain undo and redo.</summary>
@@ -78,8 +81,8 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 	public ScriptedFault Fault { get; init; }
 
 	/// <summary>
-	/// Whether a group or a capture asks who holds its places before it opens, an undo comes from inside the group, or
-	/// a capture is committed after the old state was put back.
+	/// Whether a group or a capture asks who holds its places before it opens, an undo comes from inside the group, a
+	/// capture is committed after the old state was put back, or a save read the document as it began, or failed.
 	/// </summary>
 	public bool IsAlternative { get; init; }
 
@@ -132,6 +135,7 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 			ScriptedCallKind.BeginCapture => $"{who} begins the capture {Slot} at {Places} {where}{(Group is null ? string.Empty : $" for {Group}")}",
 			ScriptedCallKind.CloseGroup or ScriptedCallKind.RevertGroup or ScriptedCallKind.CommitCapture => $"{Kind} {Slot}{during}",
 			ScriptedCallKind.DropCapture => $"the capture {Slot} is given up{(IsAlternative ? " and committed" : string.Empty)}",
+			ScriptedCallKind.ReadSave or ScriptedCallKind.EndSave => $"{Kind} {where}{(IsAlternative ? " (alternative)" : string.Empty)}",
 			_ => $"{Kind} {where}",
 		};
 	}

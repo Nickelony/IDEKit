@@ -32,7 +32,10 @@ internal sealed class SessionTestHost
 	private readonly Dictionary<string, HeldPlaces> _held = [];
 	private readonly Dictionary<string, (UndoCaptureHandle<long[]> Handle, ScriptedCall Call, List<FakeWrite> Log, Dictionary<FakeCell, long> Before)> _captures = [];
 
-	private readonly Dictionary<FakeCell, long>[] _saved;
+	// What the file holds of each history, or null while nobody can say.
+	private readonly Dictionary<FakeCell, long>?[] _saved;
+	private readonly (UndoSave Save, Dictionary<FakeCell, long> Content, bool IsRead)?[] _saves = new (UndoSave, Dictionary<FakeCell, long>, bool)?[HistoryCount];
+
 	private readonly bool[] _isOutsideUnsaved = new bool[HistoryCount];
 	private readonly Dictionary<UndoStep, bool> _stepsOfEvents = [];
 	private readonly List<Task> _pending = [];
@@ -278,6 +281,22 @@ internal sealed class SessionTestHost
 				Save(history, call.History);
 				return null;
 
+			case ScriptedCallKind.BeginSave when _saves[call.History] is null && history.TryBeginSave("save", out UndoSave? save, out _):
+				Hold($"save {call.History}", call with { Places = UndoPlaces.Everything, Group = null }, author: null, asks: true);
+				_saves[call.History] = (save, ReadHistory(call.History), IsRead: false);
+
+				return null;
+
+			case ScriptedCallKind.ReadSave when _saves[call.History] is { } read:
+				EndReading(call.History, isLate: !call.IsAlternative);
+				read.Save.EndReading();
+
+				return null;
+
+			case ScriptedCallKind.EndSave when _saves[call.History] is not null:
+				EndSave(call.History, isWritten: !call.IsAlternative);
+				return null;
+
 			case ScriptedCallKind.Clear:
 				history.Clear();
 				return null;
@@ -387,7 +406,7 @@ internal sealed class SessionTestHost
 	{
 		UndoStep? expected = step?.FindBlockingStep();
 		bool isJoint = call.Kind is ScriptedCallKind.UndoOwn or ScriptedCallKind.RedoOwn && step?.Authors.Count > 1;
-		bool isFree = _groups.Count == 0 && _captures.Count == 0 && step?.Node?.IsSpanning == false;
+		bool isFree = _groups.Count == 0 && _captures.Count == 0 && _saves.All(save => save is null) && step?.Node?.IsSpanning == false;
 		bool isAlone = !_hasQueuedRuns && !_isRunning && call.During is null;
 
 		UndoResult result = await runAsync(CancellationToken.None).ConfigureAwait(false);
@@ -418,6 +437,37 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>
+	/// Notes what a save read: the document as it is when the reading ends, or as it was when the save began.
+	/// </summary>
+	private void EndReading(int history, bool isLate)
+	{
+		if (_saves[history] is not { IsRead: false } save)
+			return;
+
+		_saves[history] = save with { Content = isLate ? ReadHistory(history) : save.Content, IsRead = true };
+		LetGo($"save {history}");
+	}
+
+	private void EndSave(int history, bool isWritten)
+	{
+		EndReading(history, isLate: true);
+
+		if (_saves[history] is not { } save)
+			return;
+
+		_saves[history] = null;
+		_saved[history] = isWritten ? save.Content : null;
+
+		if (isWritten)
+		{
+			_isOutsideUnsaved[history] = false;
+			save.Save.Complete();
+		}
+
+		save.Save.Dispose();
+	}
+
+	/// <summary>
 	/// Whether a step holds a capture, which has no check that could tell that the document changed outside the rules.
 	/// </summary>
 	private bool HasCapture(bool isSpanning) => _histories
@@ -426,7 +476,7 @@ internal sealed class SessionTestHost
 
 	private void ChangeOutside(UndoHistory history)
 	{
-		if (_groups.Count > 0 || _captures.Count > 0 || HasCapture(isSpanning: false) || history.NextUndo is not { Node: { } node } step || step.FindBlockingStep() is not null)
+		if (_groups.Count > 0 || _captures.Count > 0 || _saves.Any(save => save is not null) || HasCapture(isSpanning: false) || history.NextUndo is not { Node: { } node } step || step.FindBlockingStep() is not null)
 			return;
 
 		if (node.Changes is not [{ Entry: ScriptedUndoEntry entry }] || !entry.TryTakeBackOutside())
@@ -568,7 +618,7 @@ internal sealed class SessionTestHost
 			// A history learns what an open capture changed only when the capture ends.
 			bool isChanging = _isOutsideUnsaved[index] || _captures.Values.Any(capture => capture.Call.History == index && capture.Log.Count > 0);
 
-			if (!_histories[index].IsDirty && !isChanging && !ReadHistory(index).SequenceEqual(_saved[index]))
+			if (!_histories[index].IsDirty && !isChanging && (_saved[index] is not { } saved || !ReadHistory(index).SequenceEqual(saved)))
 				Report($"{"xy"[index]} reports no unsaved changes and does not show what was saved");
 
 			CheckLimits(_histories[index]);
@@ -630,6 +680,9 @@ internal sealed class SessionTestHost
 			group.Dispose();
 
 		_groups.Clear();
+
+		for (int index = 0; index < HistoryCount; index++)
+			EndSave(index, isWritten: false);
 
 		foreach (string slot in _captures.Keys.ToArray())
 			_ = await MakeAsync(new ScriptedCall(ScriptedCallKind.DropCapture) { Slot = slot }).ConfigureAwait(false);

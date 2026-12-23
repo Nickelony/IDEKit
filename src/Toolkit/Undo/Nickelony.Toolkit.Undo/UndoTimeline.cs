@@ -267,6 +267,8 @@ internal sealed class UndoTimeline
 			return false;
 
 		_ledger.Extend(step, change, change.Places, NextNumber(), facts, changes);
+		list.Grow();
+
 		return true;
 	}
 
@@ -278,6 +280,7 @@ internal sealed class UndoTimeline
 
 		change.Last = NextNumber();
 		(change.Description, change.Bytes) = facts;
+		list.Grow();
 
 		return true;
 	}
@@ -493,13 +496,66 @@ internal sealed class UndoTimeline
 		changes.MarkChanged(list);
 	}
 
+	// ---- What the file holds.
+
 	/// <summary>
 	/// Notes that the file holds the document as it is now, which says nothing while the entries of a run or a capture change
-	/// the document, because the file can then hold a half of the change.
+	/// the document, because the file can then hold a half of the change, and nothing while another save writes the file.
 	/// </summary>
 	internal void Save(UndoStepList list, UndoChangeSet changes)
 	{
-		list.Save(isExact: !_activity.IsChanging(list));
+		list.Save(isExact: list.PendingSave is null && !_activity.IsChanging(list));
+		changes.MarkChanged(list);
+	}
+
+	/// <summary>Begins a save, which holds everything while the host reads the document.</summary>
+	/// <returns>What is in progress in the history, or <see langword="null"/> when the save began.</returns>
+	internal UndoStep? BeginSave(UndoPendingSave save, UndoCaller caller, UndoChangeSet changes)
+	{
+		UndoStepList list = save.List;
+
+		if (list.PendingSave is { } other)
+			return other.ToStep();
+
+		if (Take(save.Content, list, UndoPlaces.Everything, caller) is { } holder)
+			return holder;
+
+		if (!list.IsDirty)
+			changes.MarkChanged(list);
+
+		list.PendingSave = save;
+		return null;
+	}
+
+	/// <summary>
+	/// Takes the state that the host has read as the saved one, unless something changed the document meanwhile, and
+	/// frees the history.
+	/// </summary>
+	internal void EndReading(UndoPendingSave save, UndoChangeSet changes)
+	{
+		if (!save.IsReading)
+			return;
+
+		save.IsReading = false;
+
+		save.List.Save(isExact: save.List.Revision == save.Revision && !_activity.IsChanging(save.List));
+		Close(save.Content, changes);
+	}
+
+	/// <summary>Ends a save, whose state is only the saved one when the file was written.</summary>
+	internal void EndSave(UndoPendingSave save, bool isWritten, UndoChangeSet changes)
+	{
+		UndoStepList list = save.List;
+
+		if (list.PendingSave != save)
+			return;
+
+		EndReading(save, changes);
+
+		if (!isWritten)
+			list.LoseSavedState();
+
+		list.PendingSave = null;
 		changes.MarkChanged(list);
 	}
 

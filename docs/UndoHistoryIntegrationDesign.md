@@ -210,6 +210,7 @@ public sealed class UndoHistory
     public void RecordBarrier(string description, UndoPlaces places);
     public void Clear();
     public void ClearOwnEntries();
+    public bool TryBeginSave(string description, out UndoSave? save, out UndoStep? holder, string? author = null);
     public void MarkSaved();
     public void MarkUnsaved();
 
@@ -220,6 +221,13 @@ public sealed class UndoHistory
     public ValueTask<UndoResult> UndoHereOnlyAsync(UndoStep step, CancellationToken cancellationToken = default);
     public void Discard(UndoStep step, string description);
     public bool TryAmendNewest(IUndoEntry entry, UndoGroup? group = null);
+}
+
+// Counts as failed unless it is completed.
+public sealed class UndoSave : IDisposable
+{
+    public void EndReading();
+    public void Complete();
 }
 
 public sealed class UndoAuthorHistory

@@ -75,6 +75,24 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 		]
 	);
 
+	/// <summary>A save that is on its way while others change the document.</summary>
+	public static ScriptedSessionSet Saves { get; } = new(
+		[Record("ada", s_wall)],
+		[
+			new(ScriptedCallKind.BeginSave),
+			new(ScriptedCallKind.ReadSave),
+			new(ScriptedCallKind.ReadSave) { IsAlternative = true },
+			new(ScriptedCallKind.EndSave),
+			new(ScriptedCallKind.EndSave) { IsAlternative = true },
+			Record("ada", s_wall) with { MergeKey = "k" },
+			new(ScriptedCallKind.Amend),
+			new(ScriptedCallKind.Barrier) { Places = s_floor },
+			s_undo,
+			s_redo,
+			s_save,
+		]
+	);
+
 	/// <summary>Steps of two histories and of each of them.</summary>
 	public static ScriptedSessionSet TwoHistories { get; } = new(
 		[],
