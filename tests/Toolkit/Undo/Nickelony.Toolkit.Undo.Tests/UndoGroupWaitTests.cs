@@ -47,6 +47,24 @@ public sealed class UndoGroupWaitTests
 	}
 
 	[TestMethod]
+	public async Task TheOneWhoWaited_GoesOnOutsideTheLockOfTheTracker()
+	{
+		UndoGroup holder = _host.Open("holder", "grace");
+		_ = _host.Write("grace", "r1/a", "0", holder);
+
+		Task<bool> isUnderTheLock = _host.InOwnFlow(() => Level.BeginGroupAsync("work", UndoPlaces.Of("r1"), "ada", TestContext.CancellationToken).ContinueWith(
+			_ => Monitor.IsEntered(Level.Tracker.Gate),
+			TestContext.CancellationToken,
+			TaskContinuationOptions.ExecuteSynchronously,
+			TaskScheduler.Default
+		));
+
+		holder.Dispose();
+
+		Assert.IsFalse(await isUnderTheLock.WaitAsync(s_timeout, TestContext.CancellationToken), "Its code would hold up every other author.");
+	}
+
+	[TestMethod]
 	public async Task ThoseWhoWaitForAPlace_GetItInTheirOrder_BeforeOneWhoAsksOnceItIsFree()
 	{
 		TaskCompletionSource firstMayEnd = new(TaskCreationOptions.RunContinuationsAsynchronously);

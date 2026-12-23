@@ -595,6 +595,20 @@ public sealed class UndoSpanningTests
 	}
 
 	[TestMethod]
+	public void AHistoryThatKeepsNoSteps_LeavesTheStepsThatItSharesToTheLimitsOfTheOthers()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory off = tracker.CreateHistory("off", new UndoHistoryOptions { MaxDepth = 0 });
+		UndoHistory a = tracker.CreateHistory("a.lua", new UndoHistoryOptions { MaxDepth = 2 });
+
+		foreach (string description in (string[])["first", "second", "third"])
+			tracker.RecordSpanning(new RecordingUndoEntry(description), [off, a]);
+
+		Assert.AreEqual("third | second", UndoTestHost.Show(a.UndoSteps));
+	}
+
+	[TestMethod]
 	public async Task AStepThatRuns_IsNamedAsTheHolder_AsAHistoryShowsItThatKeepsSteps()
 	{
 		UndoTracker tracker = new();

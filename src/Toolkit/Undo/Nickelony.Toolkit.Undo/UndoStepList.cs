@@ -145,11 +145,12 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// Finds the oldest step of an author who has too many, or the oldest step of all beyond the byte budget, as long as the
 	/// newest steps stay without it.
 	/// </summary>
+	/// <param name="openChanges">The changes of the open groups, through which a step can take another one along.</param>
 	/// <returns>
 	/// The step that leaves next, or <see langword="null"/> while the list keeps to its options and while the oldest step
 	/// would take one of the newest along.
 	/// </returns>
-	internal UndoNode? FindStepBeyondLimits()
+	internal UndoNode? FindStepBeyondLimits(IEnumerable<UndoChange> openChanges)
 	{
 		// The steps here are those of another history, whose limits count them.
 		if (!KeepsSteps)
@@ -157,14 +158,14 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 
 		foreach (UndoAuthorKey author in Authors.Where(author => DepthOf(author) > Options.MaxDepth))
 		{
-			if (_done.Find(node => node.IsBy(author)) is { } oldest && IsApart(oldest, _done[^1], _done.FindLast(node => node.IsBy(author))))
+			if (_done.Find(node => node.IsBy(author)) is { } oldest && IsApart(oldest, openChanges, _done[^1], _done.FindLast(node => node.IsBy(author))))
 				return oldest;
 		}
 
 		// The step with the last change stays, done or undone, even when it alone is larger than the budget.
 		return Bytes > Options.MaxEstimatedBytes
 			&& _done.Take(1).Concat(_undone).MinBy(node => node.Last) is { } first
-			&& IsApart(first, _done.LastOrDefault(), _done.TakeLast(1).Concat(_undone).MaxBy(node => node.Last))
+			&& IsApart(first, openChanges, _done.LastOrDefault(), _done.TakeLast(1).Concat(_undone).MaxBy(node => node.Last))
 				? first
 				: null;
 	}
@@ -237,8 +238,8 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	}
 
 	/// <summary>Whether a step is none of the newest ones and takes none of them along when it leaves.</summary>
-	private static bool IsApart(UndoNode oldest, params UndoNode?[] newest) =>
-		newest.OfType<UndoNode>().All(node => node != oldest && !UndoStepWalker.FindHolders(node).Contains(oldest));
+	private static bool IsApart(UndoNode oldest, IEnumerable<UndoChange> openChanges, params UndoNode?[] newest) =>
+		newest.OfType<UndoNode>().Distinct().All(node => node != oldest && !UndoStepWalker.FindHolders(node, openChanges).Contains(oldest));
 
 	private void Insert(UndoNode node)
 	{

@@ -130,6 +130,29 @@ public sealed class UndoDepthTests
 		Assert.AreEqual("newer | beside", UndoTestHost.Show(host.Level.UndoSteps), "The two can leave now.");
 	}
 
+	// A step that leaves takes the changes under it out of an open group, and these take the steps under them along.
+	[TestMethod]
+	public void ALimit_StaysExceeded_WhileAnOpenGroupTiesTheOldestStepToTheNewestOne()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxEstimatedBytes = 100 });
+		UndoGroup batch = host.Open("batch", "grace");
+		UndoGroup between = host.Open("between", "linus");
+
+		_ = host.Write("grace", "r1/a", "begun", batch, bytes: 10);
+		_ = host.Write("linus", "r1", "wide", between, bytes: 10);
+		_ = host.Write("ada", "r1/b", "beside", bytes: 10);
+		_ = host.Write("grace", "r2/a", "ended", batch, bytes: 90);
+		batch.Dispose();
+
+		Assert.AreEqual("batch | beside", UndoTestHost.Show(host.Level.UndoSteps), "\"wide\" lies under the one and over the other.");
+
+		between.Dispose();
+		Assert.AreEqual("beside | between | batch", UndoTestHost.Show(host.Level.UndoSteps));
+
+		_ = host.Write("ada", "r3/a", "newer", bytes: 10);
+		Assert.AreEqual("newer | beside", UndoTestHost.Show(host.Level.UndoSteps), "The two can leave now.");
+	}
+
 	[TestMethod]
 	public void MaxDepth_KeepsTheNewestStepOfTheAuthor_WhenAnOlderOneLiesOverIt()
 	{
