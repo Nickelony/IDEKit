@@ -94,9 +94,14 @@ The call chooses the step, and the rules only allow or refuse it:
 | --- | --- |
 | `history.UndoAsync()` | The newest done step, which is one that no done step lies over |
 | `history.RedoAsync()` | The step that was undone last |
-| `history.ForAuthor(author).UndoAsync()` | The newest done step of the author |
+| `history.ForAuthor(author).UndoAsync()` | The newest done step of the author, the first one of the author in `UndoSteps` |
 | `history.ForAuthor(author).RedoAsync()` | The step of the author that was undone last |
 | `history.UndoAsync(step)`, `history.RedoAsync(step)` | The step that the host hands over |
+
+`UndoSteps` has the order in which repeated calls of `history.UndoAsync()` take the steps, and the list of an author is
+that list without the steps of the others. A step can wait for another one of the same author by way of a step of
+somebody else, so the order comes first and the author second. The call of an author is therefore never refused for a
+free step of the same author.
 
 Within one history, no finished step lies in the way of the two calls without an author. An author can be refused, and
 the result names the step to undo first and its author, so a host can say "Grace changed the floor of room 3 after

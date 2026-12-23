@@ -79,6 +79,30 @@ public sealed class UndoAuthorHistoryTests
 		Assert.AreEqual("1 3 -", _host.Values);
 	}
 
+	// Only the step of grace ties the two steps of ada together, so a look at the steps of ada alone misses the order.
+	[TestMethod]
+	public async Task TheListOfAnAuthor_KeepsTheOrderThatTheStepsOfOthersMake()
+	{
+		UndoAuthorHistory ada = Level.ForAuthor("ada");
+		UndoGroup batch = _host.Open("batch", "ada");
+
+		_ = _host.Write("ada", "r1/a", "1", batch);
+		_ = _host.Write("grace", "r1", "2");
+		_ = _host.Write("ada", "r1/b", "3");
+		_ = _host.Write("ada", "r2/a", "4", batch);
+		batch.Dispose();
+
+		Assert.AreEqual("3 | 2 | batch", UndoTestHost.Show(Level.UndoSteps));
+		Assert.AreEqual("3 | batch", UndoTestHost.Show(ada.UndoSteps));
+		Assert.AreSame(ada.UndoSteps[0], ada.NextUndo);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await ada.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("2 2 4", _host.Values);
+
+		UndoResult refused = await ada.UndoAsync(TestContext.CancellationToken);
+		Assert.AreEqual("2", refused.BlockingStep?.Description);
+	}
+
 	[TestMethod]
 	public async Task TheStepOfARefusal_IsTheOneThatIsCut_UnderALaterStepOfAnotherAuthor()
 	{

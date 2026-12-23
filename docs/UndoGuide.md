@@ -481,7 +481,7 @@ history without depth cannot be taken back, so it ends such a step where it chan
   of the run belongs to the running entry and adds no step, and `UndoTracker.RunningEntry` names that entry. Once the
   run ended, no flow sees it, not even one that the run forked.
 - **The history calls your code outside its lock,** so an entry, a comparer or a handler can take a lock of the host, or
-  call the history again. So can the `Post` of a synchronization context, as in a loop that guards its queue with a lock.
+  call the history again. So can the `Post` of a synchronization context, as in a loop that guards its queue with one.
 - **`Changed` is raised on the thread that changed the lists**, outside the lock, so a handler that touches
   the UI marshals. `ActiveHistoryChanged` is raised on the thread that set `ActiveHistory` or removed the history,
   and `RunCompleted` on the thread that finished the run.
