@@ -104,6 +104,9 @@ public sealed class UndoCutTests
 		Task<UndoResult>? here = null;
 		string? meanwhile = null;
 
+		UndoStep? ended = null;
+		Tree.StepChanged += (_, args) => ended ??= args.Kind == UndoStepChangeKind.Recorded && args.Step.Description == "batch" ? args.Step : null;
+
 		void EndBatchAndThePart()
 		{
 			_ = _host.InOwnFlow(() => _host.Write("grace", "r1/a", "4", batch, Tree));
@@ -113,6 +116,7 @@ public sealed class UndoCutTests
 			Assert.IsTrue(here?.Wait(TimeSpan.FromSeconds(10), TestContext.CancellationToken));
 
 			meanwhile = UndoTestHost.Show(Tree.UndoSteps);
+			Assert.AreEqual("move", ended?.FindBlockingStep()?.Description, "The two lie over each other, and no step is in its own way.");
 		}
 
 		Level.Record(slow, move);

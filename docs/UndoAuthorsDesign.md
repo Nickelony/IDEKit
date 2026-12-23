@@ -99,9 +99,14 @@ The call chooses the step, and the rules only allow or refuse it:
 | `history.UndoAsync(step)`, `history.RedoAsync(step)` | The step that the host hands over |
 
 Within one history, no finished step lies in the way of the two calls without an author. An author can be refused, and
-the result names the step in the way and its author, so a host can say "Grace changed the floor of room 3 after
+the result names the step to undo first and its author, so a host can say "Grace changed the floor of room 3 after
 you". The history never undoes that step on its own, and it never skips to an older step of the author, because the
 person would not know what the key takes back. A host that shows the list can hand over an older step that is free.
+
+A step in the way can wait for another one itself, also in another history, so a refusal goes on to the end of that way.
+It names a step that nothing keeps from running, or a change in progress. A host that hands over whatever the refusals
+name therefore always comes to the step that it asked for. The undo key alone does not have to: it takes the newest step
+of its history, and each of two histories can have a newest step that waits for the other one.
 
 A joined step belongs to several people. It is in the lists of each of them, and it counts for the depth of each. The
 calls without an author run it, and the call of one author is refused and names the others.
@@ -318,8 +323,8 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
   when the call names an author, and why a step was dropped. A journal, a list of activity and a program that shares the
   document all follow it. A merge extends a step and records none, so a drag is one line of a journal.
   `UndoTracker.RunCompleted` stays beside it, because it reports a call and its answer, also when no step moved.
-- **`UndoResult.Step`** is the step that the call concerned, and `UndoResult.BlockingStep` the one in its way, or the
-  change in progress that holds the place. The message says the same without the word "place", which a host with one
+- **`UndoResult.Step`** is the step that the call concerned, and `UndoResult.BlockingStep` the one to run first, or the
+  change in progress to wait for. The message says the same without the word "place", which a host with one
   author never meets.
 - **The command set takes an author.** Undo and redo of `UndoCommandSet` act on the whole history or, with
   `UndoCommandOptions.ResolveAuthor`, which names whoever runs the command, on the steps of that author. The titles, the
