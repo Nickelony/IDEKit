@@ -136,6 +136,9 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 			: Refused(node, $"'{node.Description}' left the history while its entries were asked.");
 	}
 
+	/// <summary>Asks the rules again for a run, whose step is the part alone once the part was cut off.</summary>
+	private UndoResult? RefuseLocked(UndoPlayback playback) => playback.Step is { } step ? RefuseLocked(step, playback.Part) : null;
+
 	private string Explain(UndoNode node, UndoStep blocking)
 	{
 		// A host with one author names none, so its message has none either.
@@ -185,7 +188,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 	private async ValueTask<UndoResult> PlayAsync(UndoNode node, UndoPlayback playback, CancellationToken cancellationToken)
 	{
 		UndoStep? step = StepOf(node);
-		UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(node, playback.Part), changes);
+		UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback), changes);
 		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
 		lock (tracker.Gate)
@@ -193,7 +196,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 			bool isObsolete = runner.IsObsolete;
 
 			// What came over the step meanwhile can be the reason, and its undo then brings back what the entry needs.
-			if (isObsolete && RefuseLocked(node, playback.Part) is { } covered)
+			if (isObsolete && RefuseLocked(playback) is { } covered)
 				(result, isObsolete) = (covered with { Message = $"{result.Message} {covered.Message}" }, false);
 
 			if (result.Outcome == UndoOutcome.Applied)

@@ -365,23 +365,14 @@ internal sealed class UndoTimeline
 
 		changes.Report(step, run.IsRedo ? UndoStepChangeKind.Redone : UndoStepChangeKind.Undone);
 
-		_activity.End(run);
-
-		_ledger.EndUse(
-			step,
-			changes,
-			own: step.IsDone || (canRedo && step.HasWayBack) ? null : new UndoLoss(UndoDropKind.RedoEnded, "a step under it cannot be done again")
-		);
+		End(run, changes, own: step.IsDone || (canRedo && step.HasWayBack) ? null : new UndoLoss(UndoDropKind.RedoEnded, "a step under it cannot be done again"));
 	}
 
 	/// <summary>Drops the step of a run whose entry answered that it can never run again, and nothing with it.</summary>
 	internal void Forget(UndoPlayback run, UndoChangeSet changes)
 	{
 		Cut(run, changes);
-		_activity.End(run);
-
-		if (run.Step is { } step)
-			_ledger.EndUse(step, changes, own: new UndoLoss(UndoDropKind.Obsolete, "its entry cannot run again") { IsAlone = true });
+		End(run, changes, own: new UndoLoss(UndoDropKind.Obsolete, "its entry cannot run again") { IsAlone = true });
 	}
 
 	/// <summary>Ends the places of a run that failed in each of its histories, because it may have damaged them.</summary>
@@ -392,10 +383,7 @@ internal sealed class UndoTimeline
 		foreach (UndoStepList list in run.Part.Lists)
 			Bar(list, run.Part.StepIn(list).Places, $"the failed {run.Name}", UndoDropKind.Failed, changes);
 
-		_activity.End(run);
-
-		if (run.Step is { } step)
-			_ledger.EndUse(step, changes, own: step.Pin?.IfDone);
+		End(run, changes, own: run.Step?.Pin?.IfDone);
 	}
 
 	/// <summary>
@@ -403,23 +391,18 @@ internal sealed class UndoTimeline
 	/// </summary>
 	internal void Abandon(UndoPlayback run, UndoChangeSet changes)
 	{
-		_activity.End(run);
-
 		foreach (UndoStepList list in run.Part.Lists)
 			changes.MarkChanged(list);
 
-		if (run.Step is not { } step)
-			return;
-
 		// The rest is a step again with the part only while nobody touched it, because another flow can have taken it back meanwhile.
-		if (run.Rest.Length > 0 && run.Rest.All(part => part is { IsListed: true, IsDone: true, Pin: null }))
+		if (run is { Step: { } step, Rest.Length: > 0 } && run.Rest.All(part => part is { IsListed: true, IsDone: true, Pin: null }))
 		{
-			UndoNode whole = UndoNode.Whole([step, .. run.Rest]);
-			_ledger.Exchange([step, .. run.Rest], [whole], changes);
-			step = whole;
+			run.Step = UndoNode.Whole([step, .. run.Rest]);
+			_ledger.Exchange([step, .. run.Rest], [run.Step], changes);
+			run.Rest = [];
 		}
 
-		_ledger.EndUse(step, changes);
+		End(run, changes);
 	}
 
 	/// <summary>Ends a group whose entries were taken back, or were not and stay as the step that a commit makes.</summary>
@@ -678,6 +661,21 @@ internal sealed class UndoTimeline
 	/// <summary>Whether another change of the places came after a change began, so the change can take in no more.</summary>
 	private bool IsFollowed(UndoChange change, UndoPlaces places, UndoStepList list) =>
 		_activity.IsCaptured(list, places) || ChangesSince(list.Since(change.First), list, places, change.First).Any(other => other != change);
+
+	/// <summary>Ends a run, and brings its step and what it cut off it under the rules of the lists again.</summary>
+	/// <param name="run">The run.</param>
+	/// <param name="changes">The changes that the caller completes.</param>
+	/// <param name="own">Why the run itself ends its step, or <see langword="null"/> when it does not.</param>
+	private void End(UndoPlayback run, UndoChangeSet changes, UndoLoss? own = null)
+	{
+		_activity.End(run);
+
+		if (run.Step is { } step)
+			_ledger.EndUse(step, changes, own);
+
+		foreach (UndoNode rest in run.Rest)
+			_ledger.Settle(rest, changes);
+	}
 
 	private void Bar(UndoStepList list, UndoPlaces places, string description, UndoLoss loss, UndoChangeSet changes)
 	{
