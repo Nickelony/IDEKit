@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>Why steps leave the lists for good.</summary>
@@ -14,9 +16,20 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	internal bool IsAlone { get; init; }
 
 	/// <summary>
-	/// What the histories of the step say where their lists then end, or <see langword="null"/> when they say nothing.
+	/// What each history in which the loss happened says where its list then ends. A history that only shares a step with
+	/// one of them says nothing.
 	/// </summary>
-	internal string? BarrierDescription { get; init; }
+	internal ImmutableDictionary<UndoStepList, string> BarrierDescriptions { get; init; } = ImmutableDictionary<UndoStepList, string>.Empty;
+
+	/// <summary>Adds what some histories say where their lists then end.</summary>
+	internal UndoLoss At(IEnumerable<UndoStepList> lists, string description) =>
+		this with { BarrierDescriptions = BarrierDescriptions.SetItems(lists.Select(list => KeyValuePair.Create(list, description))) };
+
+	/// <summary>
+	/// The loss of what this one ended already and a later one ends as well: it left for the first cause, and each history
+	/// names its last barrier.
+	/// </summary>
+	internal UndoLoss Then(UndoLoss later) => this with { BarrierDescriptions = BarrierDescriptions.SetItems(later.BarrierDescriptions) };
 
 	/// <summary>
 	/// The loss for a change that the step only touched. It stays in the document for good, so it takes along what it lies

@@ -411,7 +411,7 @@ internal sealed class UndoTimeline
 		Cut(run, changes);
 
 		string description = $"the failed {run.Name}";
-		UndoLoss loss = new(UndoDropKind.Failed, $"a history ended at {description}") { BarrierDescription = description };
+		UndoLoss loss = EndAt(run.Part.Lists, description, UndoDropKind.Failed);
 
 		foreach (UndoStepList list in run.Part.Lists)
 			Bar(list, run.Part.StepIn(list).Places, description, loss, changes);
@@ -477,10 +477,8 @@ internal sealed class UndoTimeline
 	/// <summary>
 	/// Drops a step at the wish of the host, and lets its histories say so where their lists then end.
 	/// </summary>
-	internal void Discard(UndoNode node, string description, UndoChangeSet changes)
-	{
-		_ledger.Leave([node], new UndoLoss(UndoDropKind.Discarded, $"a history ended at {description}") { BarrierDescription = description }, changes);
-	}
+	internal void Discard(UndoNode node, string description, UndoChangeSet changes) =>
+		_ledger.Leave([node], EndAt(node.Lists, description, UndoDropKind.Discarded), changes);
 
 	/// <summary>Drops the steps that a history shares with no other, and nothing with them.</summary>
 	internal void ClearOwnEntries(UndoStepList list, UndoChangeSet changes)
@@ -501,7 +499,7 @@ internal sealed class UndoTimeline
 	/// <param name="changes">The changes that the caller completes.</param>
 	internal void Bar(UndoStepList list, UndoPlaces places, string description, UndoOpenChange? group, UndoChangeSet changes)
 	{
-		UndoLoss loss = new(UndoDropKind.Barrier, $"a history ended at {description}") { BarrierDescription = description };
+		UndoLoss loss = EndAt([list], description, UndoDropKind.Barrier);
 
 		Bar(list, places, description, loss, changes);
 		group?.Lose(loss);
@@ -588,18 +586,28 @@ internal sealed class UndoTimeline
 		changes.MarkChanged(list);
 	}
 
+	/// <summary>The loss of what leaves because its histories end at something, which they then name.</summary>
+	private static UndoLoss EndAt(IEnumerable<UndoStepList> lists, string description, UndoDropKind kind) =>
+		new UndoLoss(kind, $"a history ended at {description}").At(lists, description);
+
 	/// <summary>
-	/// The loss of the steps that a capture lies over which leaves no step. It is the capture that ends the history there,
-	/// whatever ended over the capture before.
+	/// The loss of the steps that a capture lies over which leaves no step. It is the capture that ends its histories there,
+	/// except where something that ended over the capture before has a text of its own.
 	/// </summary>
-	private static UndoLoss EndAt(UndoOpenChange capture, UndoLoss? covering) =>
-		new(UndoDropKind.Barrier, covering?.Cause ?? $"\"{capture.Description}\" could not be recorded")
-		{
-			BarrierDescription = covering?.BarrierDescription ?? $"\"{capture.Description}\", which could not be recorded",
-		};
+	private static UndoLoss EndAt(UndoOpenChange capture, UndoLoss? covering)
+	{
+		string failed = $"\"{capture.Description}\"";
+
+		UndoLoss own = new UndoLoss(UndoDropKind.Barrier, covering?.Cause ?? $"{failed} could not be recorded").At(
+			capture.Taken.Select(taken => taken.List),
+			$"{failed}, which could not be recorded"
+		);
+
+		return covering is null ? own : own.Then(covering);
+	}
 
 	private static UndoLoss TurnLoss(UndoPlayback run) =>
-		new(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime") { BarrierDescription = $"the {run.Name}" };
+		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime").At(run.Part.Lists, $"the {run.Name}");
 
 	/// <summary>Notes in the histories of a change that the document holds it now.</summary>
 	private static void Note(UndoChange change, UndoChangeSet changes)

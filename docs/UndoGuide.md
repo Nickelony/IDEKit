@@ -83,9 +83,9 @@ group, so a command that calls another command makes one step, and only the oute
   made finds it. A group asks each child for its check before any child runs, and an obsolete answer wins over
   a blocked one.
 - **A group that touches several histories** is one step on the lists of all of them.
-- **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own. When the
-  closed group had joined an outer one that is still open, the entry goes to that one. When the outer group ends before a
-  nested one, what comes later goes to the nested one, as a step of its own.
+- **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own, or into
+  the outer group that the closed one had joined, as long as that one is open. When the outer group ends before a nested
+  one, what comes later goes to the nested one, as a step of its own.
 - **Every handle is disposed,** also a nested one, because each holds what it took until its own end.
 - **An open group holds what it changed.** An undo or a redo from outside the group that would touch it is refused
   until the group closes. The history is dirty as soon as an open group changed it.

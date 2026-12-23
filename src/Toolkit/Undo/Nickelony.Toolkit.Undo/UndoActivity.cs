@@ -200,7 +200,7 @@ internal sealed class UndoActivity
 		foreach (UndoOpenChange open in _open)
 		{
 			if (open.Began < before && open.Holds(list, places))
-				open.CoveredBy ??= loss.ForOthers();
+				open.Cover(loss.ForOthers());
 		}
 	}
 
@@ -213,7 +213,7 @@ internal sealed class UndoActivity
 		foreach (UndoOpenChange open in _open)
 		{
 			if (IsReadBeside(open) && change.Lists.Any(list => open.Holds(list, change.Places)))
-				open.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, "another change of the same place came while it began");
+				open.Cover(new UndoLoss(UndoDropKind.Barrier, "another change of the same place came while it began"));
 		}
 	}
 

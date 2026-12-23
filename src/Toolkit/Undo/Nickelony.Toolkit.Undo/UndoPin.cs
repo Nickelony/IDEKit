@@ -16,15 +16,15 @@ internal sealed class UndoPin
 	internal UndoLoss? IfUndone { get; private set; }
 
 	/// <summary>
-	/// Notes a loss, of which the first one stays. The end of a redo says nothing about a step that is done, and a discard
-	/// says nothing about one that is undone.
+	/// Notes a loss, of which the first cause stays. The end of a redo says nothing about a step that is done, and a
+	/// discard says nothing about one that is undone.
 	/// </summary>
 	internal void Lose(UndoLoss loss)
 	{
 		if (loss.Kind != UndoDropKind.RedoEnded)
-			IfDone ??= loss;
+			IfDone = IfDone?.Then(loss) ?? loss;
 
 		if (loss.Kind != UndoDropKind.Discarded)
-			IfUndone ??= loss;
+			IfUndone = IfUndone?.Then(loss) ?? loss;
 	}
 }

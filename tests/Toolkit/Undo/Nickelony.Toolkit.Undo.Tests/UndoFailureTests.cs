@@ -525,6 +525,89 @@ public sealed class UndoFailureTests
 	}
 
 	[TestMethod]
+	[DataRow("applied", null, "delete on b")]
+	[DataRow("refused", null, "delete on b")]
+	[DataRow("failed", "the failed undo of \"move\"", "the failed undo of \"move\"")]
+	public async Task BarrierDescription_OfABarrierDuringASpanningRun_StaysInTheHistoryOfTheBarrier(string end, string? onA, string? onB)
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		RecordingUndoEntry move = new("move")
+		{
+			OnUndo = () => b.RecordBarrier("delete on b"),
+
+			UndoFailure = end switch
+			{
+				"refused" => new UndoRefusedException(UndoReadiness.Blocked("busy")),
+				"failed" => new IOException("The disk is full."),
+				_ => null,
+			},
+		};
+
+		tracker.RecordSpanning(move, [a, b]);
+		_ = await a.UndoAsync();
+
+		Assert.IsEmpty(a.UndoSteps);
+		Assert.IsEmpty(a.RedoSteps);
+
+		Assert.AreEqual(onA, a.BarrierDescription);
+		Assert.AreEqual(onB, b.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_OfSeveralBarriersDuringASpanningRun_IsTheLastOneOfEachHistory()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		RecordingUndoEntry move = new("move")
+		{
+			OnUndo = () =>
+			{
+				b.RecordBarrier("first delete on b");
+				a.RecordBarrier("delete on a");
+				b.RecordBarrier("last delete on b");
+			},
+
+			UndoFailure = new UndoRefusedException(UndoReadiness.Blocked("busy")),
+		};
+
+		tracker.RecordSpanning(move, [a, b]);
+		_ = await a.UndoAsync();
+
+		Assert.IsFalse(a.CanUndo, "The barriers took the step along once it was free.");
+		Assert.AreEqual("delete on a", a.BarrierDescription);
+		Assert.AreEqual("last delete on b", b.BarrierDescription);
+	}
+
+	[TestMethod]
+	public async Task BarrierDescription_OfABarrierDuringARevertThatFails_NamesTheRevertOnEveryHistory()
+	{
+		UndoTracker tracker = new();
+
+		UndoHistory a = tracker.CreateHistory("a.lua");
+		UndoHistory b = tracker.CreateHistory("b.lua");
+
+		RecordingUndoEntry move = new("move")
+		{
+			OnUndo = () => b.RecordBarrier("delete on b"),
+			UndoFailure = new IOException("The disk is full."),
+		};
+
+		using UndoGroup group = tracker.BeginGroup("Step");
+		tracker.RecordSpanning(move, [a, b]);
+
+		Assert.AreEqual(UndoOutcome.Failed, (await group.RevertAsync()).Outcome);
+		Assert.AreEqual("the failed revert of \"Step\"", a.BarrierDescription);
+		Assert.AreEqual("the failed revert of \"Step\"", b.BarrierDescription);
+	}
+
+	[TestMethod]
 	public async Task BarrierDescription_AfterClearOwnEntries_IsNullAndTheRunnerSaysNothingToUndo()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("document");
