@@ -182,7 +182,7 @@ capture.Commit();
   move is one step that returns to the state before the drag.
 - **The capture reads the state on the thread that begins and ends it,** where the host makes the change, and an undo
   and a redo run on the `Dispatcher` of the request. A host whose object belongs to one thread makes the whole capture
-  there.
+  there, the disposal included.
 - **`UndoCaptureRequest<TState>` takes a `Comparer`, a `Group` and an `EstimateBytes` function** for a state without an
   equality of its own, such as an array, a flow that the ambient group does not reach and a state that costs memory.
 - **An open capture refuses an undo at its `Places`,** which are everything by default, because its old state is

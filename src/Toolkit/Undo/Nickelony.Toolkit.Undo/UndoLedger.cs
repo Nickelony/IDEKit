@@ -42,7 +42,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 		}
 
 		changes.Report(node, UndoStepChangeKind.Extended);
-		KeepLimits(node.Lists, changes);
+		Settle(node, changes);
 	}
 
 	/// <summary>Puts steps in the place of others that hold the same changes, for which hosts keep the same steps.</summary>
@@ -68,7 +68,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 	/// <summary>
 	/// Ends the use of a step by a run or a merge, and does what the rules decided for the step meanwhile: it leaves, or it
-	/// joins the steps that came to lie over it and under it.
+	/// takes its place among the others.
 	/// </summary>
 	/// <param name="node">The step.</param>
 	/// <param name="changes">The changes that the caller completes.</param>
@@ -83,7 +83,18 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		if ((own ?? meanwhile) is { } loss)
 			Leave([node], loss, changes);
-		else if (node.IsDone && Join(node, changes) is { } joined && joined != node)
+
+		Settle(node, changes);
+	}
+
+	/// <summary>
+	/// Brings a step under the rules of the lists again, whatever changed it where it is: it joins the steps that lie over
+	/// it and under it by now, and its histories keep their limits.
+	/// </summary>
+	/// <remarks>Nothing happens to a step in use, which comes here at the end of the use.</remarks>
+	internal void Settle(UndoNode node, UndoChangeSet changes)
+	{
+		if (node is { IsListed: true, IsDone: true, Pin: null } && Join(node, changes) is { } joined && joined != node)
 			Put(joined, changes);
 
 		KeepLimits(node.Lists, changes);
@@ -105,12 +116,18 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 			foreach (UndoStepList list in node.Lists)
 			{
-				if (node.IsDone)
-					activity.Cover(list, node.StepIn(list).Places, before: node.Last, loss);
+				foreach (UndoChange change in node.Changes.Where(change => node.IsDone && change.IsOn(list)))
+					activity.Cover(list, change.Places, before: change.Last, loss);
 
 				if (loss.IsAlone)
 				{
+					IEnumerable<UndoChange> held = list.Done.SelectMany(other => other.Changes).Concat(activity.OpenChanges);
+
+					foreach (UndoChange under in held.Where(change => node.IsDone && node.LiesOver(change)))
+						under.IsCovered = true;
+
 					list.Seal();
+
 					continue;
 				}
 
@@ -196,7 +213,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <returns>The joined step, which is on no list yet, or the step itself when it joins none.</returns>
 	private static UndoNode Join(UndoNode node, UndoChangeSet changes)
 	{
-		HashSet<UndoNode> circle = UndoCircleDetector.Find(node);
+		HashSet<UndoNode> circle = UndoStepGraph.FindCircle(node);
 
 		if (circle.Count == 0)
 			return node;
@@ -238,7 +255,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 	/// <summary>
 	/// Drops the oldest steps of each author who has too many, and the oldest ones beyond the byte budget, once no run or
-	/// merge uses a step of the history.
+	/// merge uses a step of the history and as long as the newest steps stay.
 	/// </summary>
 	private void KeepLimits(IEnumerable<UndoStepList> lists, UndoChangeSet changes)
 	{

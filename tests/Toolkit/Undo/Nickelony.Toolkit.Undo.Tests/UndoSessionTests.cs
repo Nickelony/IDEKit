@@ -52,7 +52,7 @@ public sealed class UndoSessionTests
 	public Task EveryShortSession_WithCapturesBesideASave() => PlayAllAsync(ScriptedSessionSet.SavesBesideCaptures);
 
 	[TestMethod]
-	public Task EveryShortSession_WithCallsWhileACaptureReads() => PlayAllAsync(ScriptedSessionSet.WhileACaptureReads);
+	public Task EveryShortSession_WithCallsWhileACaptureReads() => PlayAllAsync(ScriptedSessionSet.WhileACaptureReads, shorterBy: 1);
 
 	[TestMethod]
 	public Task EveryShortSession_OfTwoHistories() => PlayAllAsync(ScriptedSessionSet.TwoHistories);

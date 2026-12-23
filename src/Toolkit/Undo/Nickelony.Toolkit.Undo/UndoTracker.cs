@@ -40,8 +40,8 @@ public sealed class UndoTracker
 	/// Receives the exception of an entry whose disposal or merge threw, and of a handler of
 	/// <see cref="RunCompleted"/>, <see cref="ActiveHistoryChanged"/>, <see cref="UndoHistory.Changed"/> or
 	/// <see cref="UndoHistory.StepChanged"/> that threw, on the thread that ran it; the tracker contains the fault and goes
-	/// on. A <see langword="null"/> action drops the fault. An action that itself throws is not contained, so its exception
-	/// reaches the caller of the operation that raised the fault.
+	/// on. A <see langword="null"/> action drops the fault. What the action throws itself is dropped as well, because nobody
+	/// is left to hear of it, and the change that raised the fault still has to reach the history.
 	/// </param>
 	public UndoTracker(UndoTrackerOptions? options = null, Action<Exception>? reportFault = null)
 	{
@@ -525,7 +525,7 @@ public sealed class UndoTracker
 			isEnded = ActiveRun is not null || !Timeline.IsTouched(capture);
 
 			if (isEnded)
-				Timeline.Close(capture, changes);
+				Timeline.EndEqual(capture, changes);
 		});
 
 		return isEnded;
@@ -587,7 +587,10 @@ public sealed class UndoTracker
 				question = Timeline.Record(change, open?.Content, capture, changes);
 		}
 
-		bool isHeld = (question is not null && Answer(question, changes)) || !changes.Disposes(change);
+		if (question is not null)
+			change = Answer(question, changes);
+
+		bool isHeld = !changes.Disposes(change);
 
 		changes.Complete(this);
 		return isHeld;
@@ -744,14 +747,12 @@ public sealed class UndoTracker
 
 	/// <summary>Asks the older entry whether it takes in a record, which is code of the host and runs outside the lock.</summary>
 	/// <returns>Whether the older entry stands for both changes now.</returns>
-	private bool Answer(UndoMergeQuestion question, UndoChangeSet changes)
+	private UndoChange Answer(UndoMergeQuestion question, UndoChangeSet changes)
 	{
 		UndoEntryFacts? merged = Host.AskToMerge(question.Older, question.Newer);
 
 		lock (Gate)
-			Timeline.Answer(question, merged, changes);
-
-		return merged is not null;
+			return Timeline.Answer(question, merged, changes);
 	}
 
 	private void CheckIsOwn(UndoGroup? group)

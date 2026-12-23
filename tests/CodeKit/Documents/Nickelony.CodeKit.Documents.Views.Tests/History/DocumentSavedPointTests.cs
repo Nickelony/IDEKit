@@ -1,0 +1,226 @@
+using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.FileSystem;
+using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.History;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
+using Nickelony.Toolkit.Undo;
+
+namespace Nickelony.CodeKit.Documents.Views.Tests;
+
+/// <summary>
+/// Covers what a document history says about the file when a person or another flow goes on while the file is written.
+/// </summary>
+[TestClass]
+public sealed class DocumentSavedPointTests
+{
+	private static readonly TimeSpan s_timeout = TimeSpan.FromSeconds(10);
+
+	public required TestContext TestContext { get; set; }
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task TypingThatTheViewHoldsBackDuringASave_IsUnsaved(bool isSaveAs)
+	{
+		var files = new GatedDocumentFileSystem(new LocalDocumentFileSystem());
+		await using var host = new CoordinatorTestHost(fileSystem: files);
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		DocumentSnapshot edited = await ReplaceAsync(host, history, opened, "first");
+
+		Task save = isSaveAs
+			? host.Coordinator.SaveAsAsync(
+				new DocumentSaveAsRequest(edited.Identity, edited.OnDiskStamp, Path.Combine(host.FolderPath, "copy.txt")),
+				TestContext.CancellationToken
+			)
+			: SaveAsync(host, edited);
+
+		await files.WriteEntered.WaitAsync(s_timeout, TestContext.CancellationToken);
+
+		history.Record(UndoEntryFactory.Create("second", () => { }, () => { }));
+		host.View.HasPendingEdits = true;
+
+		files.ReleaseWrite();
+		await save;
+
+		Assert.IsTrue(history.IsDirty, "The file holds \"first\" alone.");
+	}
+
+	[TestMethod]
+	public async Task ATextThatWasPublishedDuringASave_IsUnsaved_AndSoIsTheTextBefore()
+	{
+		var files = new GatedDocumentFileSystem(new LocalDocumentFileSystem());
+		await using var host = new CoordinatorTestHost(fileSystem: files);
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+
+		history.Record(histories.CreateTextEntry(opened.DocumentUri, "first", beforeText: "initial", afterText: "first"));
+		DocumentSnapshot edited = await ReplaceAsync(host, opened, "first");
+
+		Task save = SaveAsync(host, edited);
+		await files.WriteEntered.WaitAsync(s_timeout, TestContext.CancellationToken);
+
+		history.Record(histories.CreateTextEntry(opened.DocumentUri, "second", beforeText: "first", afterText: "second"));
+		_ = await ReplaceAsync(host, edited, "second");
+
+		files.ReleaseWrite();
+		await save;
+
+		Assert.IsTrue(history.IsDirty);
+
+		_ = await history.UndoAsync(TestContext.CancellationToken);
+		_ = await history.UndoAsync(TestContext.CancellationToken);
+
+		Assert.IsTrue(host.Store.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current));
+		Assert.AreEqual("initial", current.Content);
+		Assert.AreEqual("first", await File.ReadAllTextAsync(host.DocumentPath, TestContext.CancellationToken));
+		Assert.IsTrue(history.IsDirty, "The file does not hold the text that it held before the save.");
+	}
+
+	/// <param name="isDuringTheLook">
+	/// Whether the text is replaced while the tracker compares the store and the views, and not before.
+	/// </param>
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ATextThatIsReplacedAroundTheNoticeOfTheSave_IsUnsaved(bool isDuringTheLook)
+	{
+		await using var host = new CoordinatorTestHost();
+		UndoHistory? history = null;
+
+		host.Coordinator.AttachedDocumentChanged += (_, change) =>
+		{
+			if (change.Kind != AttachedDocumentChangeKind.Saved)
+				return;
+
+			if (isDuringTheLook)
+				host.View.OnStateProbe = Replace;
+			else
+				Replace();
+
+			void Replace()
+			{
+				host.View.OnStateProbe = null;
+				history!.Record(UndoEntryFactory.Create("second", () => { }, () => { }));
+
+				_ = host.Store.Replace(new DocumentReplaceRequest(change.Snapshot.Identity, "second", change.Snapshot.FileFormat));
+			}
+		};
+
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		history = histories.GetOrCreateHistory(opened.DocumentUri);
+
+		_ = await SaveAsync(host, await ReplaceAsync(host, history, opened, "first"));
+
+		Assert.IsTrue(history.IsDirty, "The file holds \"first\" alone.");
+	}
+
+	[TestMethod]
+	public async Task ADocumentThatOpensWithUnsavedText_HasNoSavedPoint()
+	{
+		await using var host = new CoordinatorTestHost();
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		_ = await ReplaceAsync(host, opened, "unsaved");
+
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		Assert.IsTrue(histories.GetOrCreateHistory(opened.DocumentUri).IsDirty);
+	}
+
+	[TestMethod]
+	public async Task AViewThatCannotBeAsked_LosesTheSavedPoint()
+	{
+		await using var host = new CoordinatorTestHost();
+		List<Exception> faults = [];
+		using var histories = new DocumentHistoryTracker(host.Coordinator, reportFault: faults.Add);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		DocumentSnapshot edited = await ReplaceAsync(host, history, opened, "first");
+
+		host.View.OnRefresh = () => host.View.ThrowOnStateProbe = true;
+
+		_ = await SaveAsync(host, edited);
+
+		Assert.IsTrue(history.IsDirty);
+		Assert.IsNotEmpty(faults);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task AViewInAnotherWindow_IsAskedOnItsOwnThread(bool isTyping)
+	{
+		using var coordinatorThread = new DedicatedThreadDispatcher("coordinator");
+		using var window = new DedicatedThreadDispatcher("window");
+
+		var files = new GatedDocumentFileSystem(new LocalDocumentFileSystem());
+		await using var host = new CoordinatorTestHost(fileSystem: files, customDispatch: action => coordinatorThread.InvokeAsync(action));
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+		var view = new GatedWindowView("window", window);
+		_ = await host.Coordinator.AttachViewAsync(opened.DocumentUri, view, TestContext.CancellationToken);
+
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		DocumentSnapshot edited = await ReplaceAsync(host, history, opened, "first");
+
+		Task save = SaveAsync(host, edited);
+		await files.WriteEntered.WaitAsync(s_timeout, TestContext.CancellationToken);
+
+		if (isTyping)
+			view.Type("typed");
+
+		files.ReleaseWrite();
+		await save;
+
+		// The answer of the window comes later, and the history is held until then.
+		await TestPolling.WaitForAsync(
+			() => Task.FromResult(IsFree(history)),
+			isSatisfied: isFree => isFree,
+			s_timeout,
+			failureMessage: "The window did not answer.",
+			describeLastResult: _ => $"The history has unsaved changes: {history.IsDirty}."
+		);
+
+		Assert.AreEqual(isTyping, history.IsDirty);
+
+		int windowThread = window.Invoke(() => Environment.CurrentManagedThreadId);
+		Assert.IsTrue(view.Touches.Where(touch => touch.What == nameof(IDocumentView.HasPendingEdits)).All(touch => touch.ThreadId == windowThread));
+	}
+
+	private Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> SaveAsync(CoordinatorTestHost host, DocumentSnapshot snapshot) =>
+		host.Coordinator.SaveAsync(new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp), TestContext.CancellationToken);
+
+	/// <summary>Records an edit that a person published.</summary>
+	private Task<DocumentSnapshot> ReplaceAsync(CoordinatorTestHost host, UndoHistory history, DocumentSnapshot snapshot, string text)
+	{
+		history.Record(UndoEntryFactory.Create(text, () => { }, () => { }));
+		return ReplaceAsync(host, snapshot, text);
+	}
+
+	private async Task<DocumentSnapshot> ReplaceAsync(CoordinatorTestHost host, DocumentSnapshot snapshot, string text)
+	{
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await host.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat),
+			TestContext.CancellationToken
+		);
+
+		return replaced.StoreResult!.Snapshot!;
+	}
+
+	private static bool IsFree(UndoHistory history)
+	{
+		if (!history.TryBeginGroup("look", UndoPlaces.Everything, out UndoGroup? group, out _))
+			return false;
+
+		group.Dispose();
+		return true;
+	}
+}

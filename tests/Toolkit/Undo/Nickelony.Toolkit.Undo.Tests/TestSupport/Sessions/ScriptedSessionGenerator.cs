@@ -156,7 +156,9 @@ internal static class ScriptedSessionGenerator
 		return random.Next(2) == 0 ? call with { Next = CreateChain(random, kinds) } : call;
 	}
 
-	/// <summary>Whether the call runs code of the host while others go on: a capture that reads, or an entry that merges.</summary>
+	/// <summary>
+	/// Whether the call runs code of the host while others go on: a capture that reads, or an entry that merges.
+	/// </summary>
 	private static bool IsAsking(ScriptedCall call) =>
 		call.Kind is ScriptedCallKind.BeginCapture or ScriptedCallKind.CommitCapture or ScriptedCallKind.DropCapture
 		|| (call.Kind == ScriptedCallKind.Record && call.MergeKey is not null);

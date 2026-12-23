@@ -66,8 +66,9 @@ An undo in another way publishes first too: `PublishAsync(history)` has the view
   barrier, because the engine clears the old stack when it replaces it, so the entries cannot play their
   groups.
 - **The history follows the document.** A rename moves it to the new URI. A save, a save-as, a reload from disk or a
-  discard marks its saved point, because the store reports the document clean with the text of its file. A text that an
-  undo puts back marks none, because the history knows whether that state is the saved one. The
+  discard marks its saved point, because the store reports the document clean with the text of its file. When a person
+  typed on while the file was written, the history has unsaved changes until the next save, because the file lacks that
+  typing. A text that an undo puts back marks none, because the history knows whether that state is the saved one. The
   `UndoHistory.DisplayName` is the name of the file, which the message of a refused undo then shows. The last view that
   closes drops the entries that sit on it alone. An entry that spans several histories stays, as a text entry, with its
   history. A document that opens again with other text than it closed with gets a barrier in its history.

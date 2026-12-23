@@ -136,8 +136,8 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>
-	/// Makes a call on another thread and waits for it, because a call that a capture makes from its own reading is a part of
-	/// the capture.
+	/// Makes a call on another thread and waits for it, because a call that a capture makes from its own reading is a
+	/// part of the capture.
 	/// </summary>
 	private static T OnAnotherThread<T>(Func<T> call)
 	{
@@ -569,12 +569,12 @@ internal sealed class SessionTestHost
 	}
 
 	/// <summary>Notes the places that a group or a capture took, and checks that nothing else holds one of them.</summary>
-	private void Hold(string slot, ScriptedCall call, string? author, bool asks)
+	private void Hold(string slot, ScriptedCall call, string? author, bool asks, HeldPlaces[]? heldBefore = null)
 	{
 		HeldPlaces? outer = call.Group is { } group ? _held.GetValueOrDefault(group) : null;
 		HeldPlaces held = new(call.History, asks || call.Kind == ScriptedCallKind.BeginCapture ? call.Places : null, author, outer);
 
-		if (asks && _held.Any(other => other.Value.Overlaps(held) && !held.IsInside(other.Value)))
+		if (asks && (heldBefore ?? [.. _held.Values]).Any(other => other.Overlaps(held) && !held.IsInside(other)))
 			Report("a place was given away while something else held it");
 
 		_held[slot] = held;
@@ -614,7 +614,10 @@ internal sealed class SessionTestHost
 			},
 		};
 
+		// What others take while the capture reads comes after it.
+		HeldPlaces[] heldBefore = [.. _held.Values];
 		UndoCaptureHandle<long[]>? handle;
+
 		_reading = slot;
 
 		if (call.IsAlternative)
@@ -636,7 +639,7 @@ internal sealed class SessionTestHost
 		Dictionary<FakeCell, long> before = _lastRead;
 
 		// A capture belongs to the group that it commits into, whoever makes it.
-		Hold(slot, call, request.Group is { } group ? group.Author : call.Author, asks: call.IsAlternative);
+		Hold(slot, call, request.Group is { } group ? group.Author : call.Author, asks: call.IsAlternative, heldBefore);
 		_captures[slot] = (handle, call, log, before);
 
 		// A drag changes the document all the time and not only when it ends.

@@ -111,6 +111,61 @@ public sealed class UndoDepthTests
 		Assert.AreEqual(UndoOutcome.Applied, (await history.RedoAsync(TestContext.CancellationToken)).Outcome);
 	}
 
+	// A step that another one of the same place lies over cannot leave without it, so the oldest step can hold on to the newest one.
+	[TestMethod]
+	public void ALimit_StaysExceeded_WhileTheOldestStepCannotLeaveWithoutTheNewestOne()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxEstimatedBytes = 100 });
+		UndoGroup batch = host.Open("batch", "grace");
+
+		_ = host.Write("grace", "r1/a", "begun", batch, bytes: 10);
+		_ = host.Write("ada", "r1/a", "typed", bytes: 10);
+		_ = host.Write("ada", "r1/b", "beside", bytes: 10);
+		_ = host.Write("grace", "r2/a", "ended", batch, bytes: 90);
+		batch.Dispose();
+
+		Assert.AreEqual("beside | typed | batch", UndoTestHost.Show(host.Level.UndoSteps), "\"typed\" was made over the begin of the group.");
+
+		_ = host.Write("ada", "r1/b", "newer", bytes: 10);
+		Assert.AreEqual("newer | beside", UndoTestHost.Show(host.Level.UndoSteps), "The two can leave now.");
+	}
+
+	[TestMethod]
+	public void MaxDepth_KeepsTheNewestStepOfTheAuthor_WhenAnOlderOneLiesOverIt()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxDepth = 1 });
+		UndoGroup batch = host.Open("batch", "ada");
+
+		_ = host.Write("ada", "r1/a", "begun", batch);
+		_ = host.Write("ada", "r1/a", "typed");
+		_ = host.Write("ada", "r2/a", "ended", batch);
+		_ = host.Write("grace", "r1/b", "beside");
+		batch.Dispose();
+
+		Assert.AreEqual("typed | batch", UndoTestHost.Show(host.Level.ForAuthor("ada").UndoSteps));
+
+		_ = host.Write("ada", "r1/b", "newer");
+		Assert.AreEqual("newer", UndoTestHost.Show(host.Level.ForAuthor("ada").UndoSteps));
+	}
+
+	[TestMethod]
+	public async Task MaxEstimatedBytes_DropsNoUndoneStep_ThatTheRedoOfTheNewestOneNeeds()
+	{
+		UndoTestHost host = new(new UndoHistoryOptions { MaxEstimatedBytes = 100 });
+		RecordingUndoEntry first = new("first") { Author = "ada", Places = UndoPlaces.Of("r1/a"), EstimatedBytes = 10 };
+
+		host.Level.Record(first);
+		_ = host.Write("ada", "r1", "second", bytes: 90);
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+
+		IUndoEntry beside = host.Write("grace", "r2/a", "beside");
+		_ = await host.Level.UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("beside | first | second", UndoTestHost.Show(host.Level.RedoSteps));
+		Assert.IsNotNull(beside);
+	}
+
 	[TestMethod]
 	public void Options_RejectInvalidValues()
 	{

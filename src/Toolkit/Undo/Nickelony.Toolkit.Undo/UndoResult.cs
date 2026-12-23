@@ -18,10 +18,13 @@ public sealed record UndoResult(UndoOutcome Outcome, string? Description, string
 	public UndoStep? Step { get; init; }
 
 	/// <summary>
-	/// The step or the change in progress that lies in the way of <see cref="Step"/>, when that is why the call was refused.
+	/// The step or the change in progress that has to go first, when something in the way of <see cref="Step"/> is why the
+	/// call was refused.
 	/// </summary>
 	/// <remarks>
-	/// <see cref="UndoStep.History"/> says where it lies, and a host undoes it first when its author agrees.
+	/// Nothing lies in the way of this step itself, so <see cref="UndoStep.History"/> can run it at once when its author
+	/// agrees, and a host that hands over what each refusal names always comes to <see cref="Step"/>.
+	/// <see cref="UndoStep.IsInProgress"/> tells the change that only its own end takes out of the way.
 	/// </remarks>
 	public UndoStep? BlockingStep { get; init; }
 

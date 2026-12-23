@@ -48,7 +48,13 @@ internal sealed class UndoTimeline
 
 	// ---- What lies in the way.
 
-	/// <summary>Finds the step or the change in progress that keeps a step from being undone or redone.</summary>
+	/// <summary>
+	/// Finds the step to undo or to redo first before a step can be undone or redone, or the change in progress to wait for.
+	/// </summary>
+	/// <remarks>
+	/// What lies in the way can wait for another step itself, also in another history, so the answer is the end of that way:
+	/// a step that nothing keeps from running, or something in progress.
+	/// </remarks>
 	/// <param name="node">The step, which is on the lists or stands for changes that no list holds yet.</param>
 	/// <param name="caller">What the call has open itself, whose places are free to it.</param>
 	/// <param name="whole">
@@ -56,6 +62,24 @@ internal sealed class UndoTimeline
 	/// <see langword="null"/> for none.
 	/// </param>
 	internal UndoStep? FindBlockingStep(UndoNode node, UndoCaller caller, object? whole = null)
+	{
+		UndoStep? blocking = FindNextBlockingStep(node, caller, whole);
+		HashSet<object> passed = [node, whole ?? node];
+
+		while (blocking?.Node is { } next && passed.Add(next) && FindNextBlockingStep(next, caller) is { } further)
+		{
+			// Two steps can lie over each other while the entries of one are in use, so the way can come around.
+			if (further.Node is { } reached && passed.Contains(reached))
+				break;
+
+			blocking = further;
+		}
+
+		return blocking;
+	}
+
+	/// <summary>Finds what lies directly in the way of a step.</summary>
+	private UndoStep? FindNextBlockingStep(UndoNode node, UndoCaller caller, object? whole = null)
 	{
 		foreach (UndoStepList list in node.Lists)
 		{
@@ -120,17 +144,24 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>
+	/// Ends a capture whose old state is in the document again. A save that read the document meanwhile can hold a half
+	/// of it.
+	/// </summary>
+	internal void EndEqual(UndoOpenChange capture, UndoChangeSet changes)
+	{
+		foreach ((UndoStepList list, _) in capture.Taken)
+			list.Touch();
+
+		Close(capture, changes);
+	}
+
+	/// <summary>
 	/// Ends the history at the places of a capture whose change is in the document and could not be recorded.
 	/// </summary>
 	internal void EndFailed(UndoOpenChange capture, UndoChangeSet changes)
 	{
-		UndoLoss loss = FindLoss(capture) ?? new UndoLoss(UndoDropKind.Barrier, $"\"{capture.Description}\" could not be recorded")
-		{
-			BarrierDescription = $"\"{capture.Description}\", which could not be recorded",
-		};
-
 		foreach ((UndoStepList list, UndoPlaces places) in capture.Taken)
-			Bar(list, places, capture.Description, loss, changes);
+			Bar(list, places, capture.Description, EndAt(capture, FindLoss(capture)), changes);
 
 		Close(capture, changes);
 	}
@@ -177,7 +208,7 @@ internal sealed class UndoTimeline
 
 		if (capture is not null)
 		{
-			loss = FindLoss(capture);
+			loss = FindLoss(capture) is { } covering ? EndAt(capture, covering) : null;
 			Close(capture, changes);
 		}
 
@@ -218,7 +249,8 @@ internal sealed class UndoTimeline
 	/// does not.
 	/// </param>
 	/// <param name="changes">The changes that the caller completes.</param>
-	internal void Answer(UndoMergeQuestion question, UndoEntryFacts? merged, UndoChangeSet changes)
+	/// <returns>The change that stands for the record now, which can have left with its step.</returns>
+	internal UndoChange Answer(UndoMergeQuestion question, UndoEntryFacts? merged, UndoChangeSet changes)
 	{
 		(UndoNode step, UndoChange newer, UndoPlaces places, UndoOpenChange open) = question;
 		UndoLoss? loss = open.Pin?.IfDone;
@@ -243,6 +275,7 @@ internal sealed class UndoTimeline
 			_ledger.Enter(new UndoNode(newer), changes);
 
 		_ledger.EndUse(step, changes);
+		return merged is null ? newer : question.Older;
 	}
 
 	/// <summary>
@@ -257,11 +290,11 @@ internal sealed class UndoTimeline
 
 		UndoChange change = step.Changes[^1];
 
-		if (list.IsSaved(change) || IsFollowed(change, change.Places, list))
+		if (!CanGrow(change, list))
 			return false;
 
 		_ledger.Extend(step, change, change.Places, NextNumber(), facts, changes);
-		list.Grow();
+		list.Touch();
 
 		return true;
 	}
@@ -269,12 +302,12 @@ internal sealed class UndoTimeline
 	/// <summary>Extends the last change that an open group holds for a history, under the terms of a step.</summary>
 	internal bool TryAmend(UndoChange change, UndoStepList list, UndoEntryFacts facts)
 	{
-		if (list.IsSaved(change) || IsFollowed(change, change.Places, list))
+		if (!CanGrow(change, list))
 			return false;
 
 		change.Last = NextNumber();
 		(change.Description, change.Bytes) = facts;
-		list.Grow();
+		list.Touch();
 
 		return true;
 	}
@@ -356,23 +389,14 @@ internal sealed class UndoTimeline
 
 		changes.Report(step, run.IsRedo ? UndoStepChangeKind.Redone : UndoStepChangeKind.Undone);
 
-		_activity.End(run);
-
-		_ledger.EndUse(
-			step,
-			changes,
-			own: step.IsDone || (canRedo && step.HasWayBack) ? null : new UndoLoss(UndoDropKind.RedoEnded, "a step under it cannot be done again")
-		);
+		End(run, changes, own: step.IsDone || (canRedo && step.HasWayBack) ? null : new UndoLoss(UndoDropKind.RedoEnded, "a step under it cannot be done again"));
 	}
 
 	/// <summary>Drops the step of a run whose entry answered that it can never run again, and nothing with it.</summary>
 	internal void Forget(UndoPlayback run, UndoChangeSet changes)
 	{
 		Cut(run, changes);
-		_activity.End(run);
-
-		if (run.Step is { } step)
-			_ledger.EndUse(step, changes, own: new UndoLoss(UndoDropKind.Obsolete, "its entry cannot run again") { IsAlone = true });
+		End(run, changes, own: new UndoLoss(UndoDropKind.Obsolete, "its entry cannot run again") { IsAlone = true });
 	}
 
 	/// <summary>Ends the places of a run that failed in each of its histories, because it may have damaged them.</summary>
@@ -383,10 +407,7 @@ internal sealed class UndoTimeline
 		foreach (UndoStepList list in run.Part.Lists)
 			Bar(list, run.Part.StepIn(list).Places, $"the failed {run.Name}", UndoDropKind.Failed, changes);
 
-		_activity.End(run);
-
-		if (run.Step is { } step)
-			_ledger.EndUse(step, changes, own: step.Pin?.IfDone);
+		End(run, changes, own: run.Step?.Pin?.IfDone);
 	}
 
 	/// <summary>
@@ -394,23 +415,18 @@ internal sealed class UndoTimeline
 	/// </summary>
 	internal void Abandon(UndoPlayback run, UndoChangeSet changes)
 	{
-		_activity.End(run);
-
 		foreach (UndoStepList list in run.Part.Lists)
 			changes.MarkChanged(list);
 
-		if (run.Step is not { } step)
-			return;
-
 		// The rest is a step again with the part only while nobody touched it, because another flow can have taken it back meanwhile.
-		if (run.Rest.Length > 0 && run.Rest.All(part => part is { IsListed: true, IsDone: true, Pin: null }))
+		if (run is { Step: { } step, Rest.Length: > 0 } && run.Rest.All(part => part is { IsListed: true, IsDone: true, Pin: null }))
 		{
-			UndoNode whole = UndoNode.Whole([step, .. run.Rest]);
-			_ledger.Exchange([step, .. run.Rest], [whole], changes);
-			step = whole;
+			run.Step = UndoNode.Whole([step, .. run.Rest]);
+			_ledger.Exchange([step, .. run.Rest], [run.Step], changes);
+			run.Rest = [];
 		}
 
-		_ledger.EndUse(step, changes);
+		End(run, changes);
 	}
 
 	/// <summary>Ends a group whose entries were taken back, or were not and stay as the step that a commit makes.</summary>
@@ -479,12 +495,19 @@ internal sealed class UndoTimeline
 		Bar(list, places, description, new UndoLoss(kind, $"a history ended at {description}") { BarrierDescription = description }, changes);
 	}
 
-	/// <summary>Drops every step of a history and what open groups hold of it.</summary>
+	/// <summary>
+	/// Drops every step of a history and what open groups hold of it. The document can be another one from now on, so no
+	/// open capture leads back, and a save that is on its way holds the old one.
+	/// </summary>
 	internal void Clear(UndoStepList list, UndoChangeSet changes)
 	{
 		UndoLoss loss = new(UndoDropKind.Cleared, "a history was cleared");
 
 		_ledger.Leave([.. list.Done, .. list.Undone, .. _activity.TakeOut(change => change.IsOn(list), loss)], loss, changes);
+		_activity.Cover(list, UndoPlaces.Everything, before: long.MaxValue, loss);
+
+		if (list.PendingSave is not null || _activity.IsChanging(list))
+			list.LoseSavedState();
 
 		list.BarrierDescription = null;
 		changes.MarkChanged(list);
@@ -552,6 +575,16 @@ internal sealed class UndoTimeline
 		list.PendingSave = null;
 		changes.MarkChanged(list);
 	}
+
+	/// <summary>
+	/// The loss of the steps that a capture lies over which leaves no step. It is the capture that ends the history there,
+	/// whatever ended over the capture before.
+	/// </summary>
+	private static UndoLoss EndAt(UndoOpenChange capture, UndoLoss? covering) =>
+		new(UndoDropKind.Barrier, covering?.Cause ?? $"\"{capture.Description}\" could not be recorded")
+		{
+			BarrierDescription = covering?.BarrierDescription ?? $"\"{capture.Description}\", which could not be recorded",
+		};
 
 	private static UndoLoss TurnLoss(UndoPlayback run) =>
 		new(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime") { BarrierDescription = $"the {run.Name}" };
@@ -645,9 +678,28 @@ internal sealed class UndoTimeline
 		return new UndoMergeQuestion(step, newer, places, open);
 	}
 
+	/// <summary>Whether a change can stand for one that continues it at the same places.</summary>
+	private bool CanGrow(UndoChange change, UndoStepList list) =>
+		!change.IsCovered && !list.IsSaved(change) && !IsFollowed(change, change.Places, list);
+
 	/// <summary>Whether another change of the places came after a change began, so the change can take in no more.</summary>
 	private bool IsFollowed(UndoChange change, UndoPlaces places, UndoStepList list) =>
 		_activity.IsCaptured(list, places) || ChangesSince(list.Since(change.First), list, places, change.First).Any(other => other != change);
+
+	/// <summary>Ends a run, and brings its step and what it cut off it under the rules of the lists again.</summary>
+	/// <param name="run">The run.</param>
+	/// <param name="changes">The changes that the caller completes.</param>
+	/// <param name="own">Why the run itself ends its step, or <see langword="null"/> when it does not.</param>
+	private void End(UndoPlayback run, UndoChangeSet changes, UndoLoss? own = null)
+	{
+		_activity.End(run);
+
+		if (run.Step is { } step)
+			_ledger.EndUse(step, changes, own);
+
+		foreach (UndoNode rest in run.Rest)
+			_ledger.Settle(rest, changes);
+	}
 
 	private void Bar(UndoStepList list, UndoPlaces places, string description, UndoLoss loss, UndoChangeSet changes)
 	{

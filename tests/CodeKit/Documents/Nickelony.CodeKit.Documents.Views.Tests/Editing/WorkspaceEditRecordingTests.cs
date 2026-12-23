@@ -63,17 +63,32 @@ public sealed class WorkspaceEditRecordingTests
 	}
 
 	[TestMethod]
-	public async Task AnEdit_BelongsToTheAuthorThatTheHostNames_AndInsideAGroupToTheAuthorOfTheGroup()
+	public async Task AnEdit_BelongsToTheAuthorThatTheHostNames_AndIsAStepOfItsOwnInTheGroupOfAnotherOne()
 	{
 		using var host = new TestHost(resolveAuthor: () => "ada");
 
-		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
+		using (host.Histories.UndoTracker.BeginGroup("Clean up", "ada"))
+			await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
 
 		using (host.Histories.UndoTracker.BeginGroup("Clean up", "grace"))
 			await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.Second, "-- b\n")]), TestContext.CancellationToken);
 
-		Assert.AreSequenceEqual(["ada"], host.HistoryOf(host.First).UndoSteps.Single().Authors);
-		Assert.AreSequenceEqual(["grace"], host.HistoryOf(host.Second).UndoSteps.Single().Authors);
+		UndoStep joined = host.HistoryOf(host.First).UndoSteps.Single();
+		UndoStep own = host.HistoryOf(host.Second).UndoSteps.Single();
+
+		Assert.AreEqual(("Clean up", "ada"), (joined.Description, joined.Authors.Single()));
+		Assert.AreEqual(("Rename symbol", "ada"), (own.Description, own.Authors.Single()));
+	}
+
+	[TestMethod]
+	public async Task AnEditWithoutAnAuthor_BelongsToTheAuthorOfTheGroupAroundIt()
+	{
+		using var host = new TestHost();
+
+		using (host.Histories.UndoTracker.BeginGroup("Clean up", "grace"))
+			await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
+
+		Assert.AreSequenceEqual(["grace"], host.HistoryOf(host.First).UndoSteps.Single().Authors);
 	}
 
 	[TestMethod]

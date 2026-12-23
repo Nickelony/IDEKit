@@ -131,10 +131,10 @@ A group, a capture and a run take time, and other authors work during it. Each o
   group changed at its places, and a revert of that group then answers `Incomplete`.
 - **Nothing waits for the end of a run.** A record, a barrier and a save count from their call, also while a run changes
   their history. Section 6 says what that means for the step that runs.
-- **A capture over which something ended adds no step.** A barrier, a step that is dropped or an undo of another flow
-  can change a place of an open capture for good. The old state of the capture is older than that change, so an undo to
-  it would take the change back. The history ends at the places of the capture instead, and `UndoCaptureOutcome.NoStep`
-  says so.
+- **A capture over which something ended adds no step.** A barrier, a `Clear`, a step that is dropped or an undo of
+  another flow can change a place of an open capture for good. The old state of the capture is older than that change,
+  so an undo to it would take the change back. The history ends at the places of the capture instead, and
+  `UndoCaptureOutcome.NoStep` says so.
 - **A record inside an open capture joins it.** When another author records at a place of the capture, the two are one
   step by rule 5. The undo ends at the state in which the capture began. It has no redo, because the capture
   knows the states at its two ends only and the entry between them knows neither.
@@ -254,9 +254,13 @@ noted in the pin and done when the use ends.
 
 **What a loss covers.**
 
-- A capture is covered when something ended over it, or when the turn of a run changed its places. A covered capture
-  ends the history at its places, and so does one whose state cannot be read at its end, because the document can hold a
-  change that no step knows. One whose host changed nothing ends without a loss.
+- A capture is covered when a change that is newer than its old state left for good, or when the turn of a run changed
+  its places. A `Clear` covers every capture of the history, because the document can be another one from then on.
+- A covered capture ends the history at its places, and so does one whose state cannot be read at its end, because the
+  document can hold a change that no step knows. The steps that leave there report `Barrier`, and the history names what
+  ended over the capture, or else the capture. One whose host changed nothing ends without a loss.
+- A capture reads its old state while others go on. What came to its places meanwhile, a capture that was put back
+  included, can be half in that state, so the capture is covered then.
 - A step that leaves for good ends the use of the steps that it lay over: a run that goes on there finds no step to move
   when it ends, and a merge that was asked there keeps nothing.
 - A step that left holds nothing. `UndoStep`, `StepChanged` and an execution context that a flow kept reach no entry of
@@ -269,7 +273,10 @@ done. From that moment to the end of the run, or while a capture is open in the 
   loses the point, because the file can hold a part of it. A host that forgets a call, or an exception that it did not
   think of, so makes a history dirty and never clean.
 - The state of the save is the one at the end of the reading. A record that comes while the document is read can be in
-  the file or not, so the save has no point then. What comes later is an ordinary change after it.
+  the file or not, so the save has no point then. The same holds for a capture that was put back meanwhile, because the
+  file can hold a half of it. What comes later is an ordinary change after it.
+- A `Clear` leaves the point where it was, for a host that closes a document. While a save or a change is in progress it
+  loses the point, because the file then holds the document before.
 - A history is dirty while a save is on its way, and one save at a time is on its way, because two writes can reach the
   file in any order.
 

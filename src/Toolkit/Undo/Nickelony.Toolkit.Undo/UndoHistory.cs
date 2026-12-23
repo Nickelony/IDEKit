@@ -450,6 +450,12 @@ public sealed class UndoHistory
 	/// Forgets every step and any barrier, as a host does when it closes the folder or replaces the level
 	/// that the history belongs to.
 	/// </summary>
+	/// <remarks>
+	/// The saved point stays where it was, so a host that shows another document marks it with <see cref="MarkSaved"/>
+	/// or <see cref="MarkUnsaved"/>. The point is lost when a change or a save is in progress, because the file can
+	/// then hold a part of the document before. A capture that is open leaves no step, because its old state belongs to
+	/// that document.
+	/// </remarks>
 	public void Clear() => Tracker.Change(changes => Timeline.Clear(List, changes));
 
 	/// <summary>

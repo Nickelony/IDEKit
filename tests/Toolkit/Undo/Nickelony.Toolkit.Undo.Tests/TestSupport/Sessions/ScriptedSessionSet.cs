@@ -93,9 +93,11 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 		]
 	);
 
-	/// <summary>Captures that begin and end while a save copies the document, and a document that is replaced meanwhile.</summary>
+	/// <summary>
+	/// Captures that begin and end while a save copies the document, and a document that is replaced meanwhile.
+	/// </summary>
 	public static ScriptedSessionSet SavesBesideCaptures { get; } = new(
-		[new(ScriptedCallKind.BeginSave)],
+		[new(ScriptedCallKind.BeginSave), new(ScriptedCallKind.BeginCapture) { Author = "grace", Places = s_wall, Slot = "C" }],
 		[
 			new(ScriptedCallKind.CopySave),
 			new(ScriptedCallKind.ReadSave) { IsAlternative = true },

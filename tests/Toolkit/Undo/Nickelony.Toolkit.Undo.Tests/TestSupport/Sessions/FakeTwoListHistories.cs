@@ -58,7 +58,9 @@ internal sealed class FakeTwoListHistories(int maxDepth)
 			case ScriptedCallKind.Clear:
 				_number++;
 				Forget([own]);
-				own.Save();
+
+				if (call.StepIndex % 2 == 0)
+					own.Save();
 
 				return null;
 

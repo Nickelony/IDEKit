@@ -89,8 +89,8 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 
 	/// <summary>
 	/// Whether a group or a capture asks who holds its places before it opens, an undo comes from inside the group, a
-	/// capture ends without a commit in the middle of its change, a save read the document earlier, or failed, or a history
-	/// is cleared while the document stays.
+	/// capture ends without a commit in the middle of its change, a save read the document earlier, or failed, or a
+	/// history is cleared while the document stays.
 	/// </summary>
 	public bool IsAlternative { get; init; }
 
