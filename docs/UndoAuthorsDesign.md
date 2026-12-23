@@ -123,8 +123,10 @@ A group, a capture and a run take time, and other authors work during it. Each o
   too, because a change under its old state would be lost.
 - **`UndoHistory.TryBeginGroup` and `TryBeginCapture` take their places at the start,** or answer who holds them. One
   call takes a place, so two authors cannot both hear that it is free. A host that starts a command for an author opens
-  its group this way, and waits or refuses while the place is taken. `Changed` is raised when a holder lets go of its
-  places without a step too, so a caller that waits asks again then.
+  its group this way, and refuses while the place is taken. `BeginGroupAsync` waits for the place instead. `Changed` is
+  raised when a holder lets go of its places without a step too, so a host that shows who works where reads it again.
+- **What was taken stays taken until the end of the one who took it,** whatever happens to a group around it. Section 6
+  has the rule for groups inside groups.
 - **A record and a barrier are never refused,** because the change has already happened. A barrier drops what an open
   group changed at its places, and a revert of that group then answers `Incomplete`.
 - **Nothing waits for the end of a run.** A record, a barrier and a save count from their call, also while a run changes
@@ -215,6 +217,24 @@ whoever subscribed is no better one, because an author can open the view that su
 along, so a handler that asks for an undo that would wait for itself is refused. What the caller asked for by the call
 runs in its own flow: the members that a record reads, and the checks, the undo and the redo of an entry.
 
+**A group ends with its own handle.** Every call that opens a group holds the places that it took until its own handle
+is disposed or reverted, so nobody loses a place in the middle of the work.
+
+- A nested call joins the group of its flow unless it names another author. What the nested group records goes to the
+  outermost group that is still open of those that it joined. Once they have ended, the nested one goes on as a group of
+  its own.
+- A call that names another author opens a group of that author. Work that a command of one author starts for another
+  one runs in the flow of the command, so the flow does not say whose work it is, and the name does. The flow is back in
+  the outer group when the inner one ends.
+- The places that the flow holds with groups of the same author are free to a nested call. Those of a group of another
+  author are not, and neither are those of a nested group in a flow beside this one.
+- A call from inside a run asks and holds like any other. Only the places of the runs that it comes from are free to it.
+  What its group records while the run lasts belongs to the running entry.
+- A single record joins the group of its flow whoever its entry names, because a step has the author of its group. An
+  author whose work starts inside the group of another one therefore opens a group.
+- A group that waits gets its places in the moment in which the last of them becomes free, under the lock. Whoever asks
+  a moment later finds them taken, so one who takes the same place again and again does not pass the one who waits.
+
 **What is in use stays.** A run and a question to `TryMerge` use the entries of a step outside the lock, so they pin it.
 A pinned step does not leave, join, merge or grow, and no limit drops it. What the rules decide about it meanwhile is
 noted in the pin and done when the use ends.
@@ -297,14 +317,15 @@ left. The history must answer as the model does.
 The normal run takes some thousand sessions from fixed seeds. `NICKELONY_UNDO_SESSIONS` sets another number, and a
 session that fails is shortened to the calls that matter before the test prints it.
 
-Five more tests play every session of a few calls: two authors at nested places, changes in progress, two histories, a
-history beside one that keeps no steps, and calls that other flows make at each moment of a run. The normal run takes
+Six more tests play every session of a few calls: two authors at nested places, changes in progress, groups inside
+groups, two histories, a history beside one that keeps no steps, and calls that other flows make at each moment of a
+run. The sessions also check that nobody gets a place that a group or a capture still holds. The normal run takes
 all sessions of four calls, and `NICKELONY_UNDO_SESSION_LENGTH` sets another length.
 
 The sessions play in one thread. A stress test runs several threads on several histories, with nested runs, spanning
-steps, saves, barriers and clears. It checks that no call hangs, that every entry is disposed once, that the events and
-the lists agree, and that everything can be undone and redone in the end. `NICKELONY_UNDO_STRESS_MINUTES` lets it run
-for longer than its fixed seeds.
+steps, saves, barriers and clears, whose authors wait for places and start each other's work. It checks that no call
+hangs, that every entry is disposed once, that the events and the lists agree, and that everything can be undone and
+redone in the end. `NICKELONY_UNDO_STRESS_MINUTES` lets it run for longer than its fixed seeds.
 
 ## 9. Editing one document from several computers
 

@@ -89,6 +89,9 @@ internal sealed class UndoRun(UndoTracker tracker)
 		ReleaseLanes(except: []);
 	}
 
+	/// <summary>Whether this run is another one, or an entry of that one started it.</summary>
+	internal bool IsInside(UndoRun other) => this == other || OuterRuns().Contains(other);
+
 	private bool Holds(UndoHistory history) => Volatile.Read(ref _held).Contains(history);
 
 	private bool IsBefore(UndoHistory history) => Volatile.Read(ref _held).All(held => held.List.Sequence < history.List.Sequence);

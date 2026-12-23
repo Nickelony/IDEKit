@@ -247,7 +247,11 @@ internal sealed class StressTestHost : IDisposable
 		int cell = random.Next(FakeStressDocument.CellCount);
 		string name = CreateName("typing");
 
-		if (!Histories[history].TryBeginGroup(name, PlaceOf(cell), out UndoGroup? holder, out _, author))
+		UndoGroup? holder;
+
+		if (random.Next(2) == 0)
+			holder = await Histories[history].BeginGroupAsync(name, PlaceOf(cell), author);
+		else if (!Histories[history].TryBeginGroup(name, PlaceOf(cell), out holder, out _, author))
 			return;
 
 		using (holder)
@@ -269,27 +273,45 @@ internal sealed class StressTestHost : IDisposable
 
 		string name = CreateName("batch");
 		List<(int History, int[] Cells)> held = [];
-		UndoGroup? outer = null;
+		List<UndoGroup> groups = [];
 
 		foreach (int history in ChooseHistories(random))
 		{
 			int[] cells = [.. Enumerable.Range(0, FakeStressDocument.CellCount).OrderBy(_ => random.Next()).Take(random.Next(12) == 0 ? FakeStressDocument.CellCount : 1 + random.Next(2))];
 			UndoPlaces places = cells.Length == FakeStressDocument.CellCount ? UndoPlaces.Everything : UndoPlaces.Union([.. cells.Select(PlaceOf)]);
 
-			if (!Histories[history].TryBeginGroup(name, places, out UndoGroup? group, out UndoStep? holder, author))
+			if (random.Next(3) == 0)
+			{
+				// Two workers can wait for each other here, so the wait has an end.
+				using CancellationTokenSource source = new(TimeSpan.FromMilliseconds(random.Next(4)));
+
+				try
+				{
+					groups.Add(await Histories[history].BeginGroupAsync(name, places, author, source.Token));
+				}
+				catch (OperationCanceledException)
+				{
+					continue;
+				}
+			}
+			else if (Histories[history].TryBeginGroup(name, places, out UndoGroup? group, out UndoStep? holder, author))
+				groups.Add(group);
+			else
 			{
 				Expect(holder is not null, "A refused group names no holder.");
 				continue;
 			}
 
-			outer ??= group;
 			held.Add((history, cells));
 		}
 
-		if (outer is null)
+		if (groups is not [UndoGroup outer, ..])
 			return;
 
 		bool isNamed = random.Next(2) == 0;
+
+		// Another author starts inside the group, as work does that a command of a person starts, and waits for a place that the group can hold.
+		Task started = random.Next(4) == 0 ? Task.Run(() => RecordPlainAsync(CreateRandom(), "started")) : Task.CompletedTask;
 
 		foreach ((int history, int[] cells) in held)
 			await RecordCellsAsync(random, author, name, history, cells, isNamed ? outer : null);
@@ -312,7 +334,10 @@ internal sealed class StressTestHost : IDisposable
 		else if (random.Next(7) == 0)
 			await Task.Run(outer.Dispose);
 
-		outer.Dispose();
+		foreach (UndoGroup group in random.Next(2) == 0 ? groups : Enumerable.Reverse(groups))
+			group.Dispose();
+
+		await started;
 	}
 
 	private async Task RecordCellsAsync(Random random, string? author, string name, int history, int[] cells, UndoGroup? group)

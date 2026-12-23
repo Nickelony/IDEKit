@@ -71,8 +71,7 @@ ends as a refusal and sets no barrier.
 ## Groups
 
 `UndoTracker.BeginGroup` opens an `UndoGroup` for the async flow of the caller. A nested call joins the open
-group and returns a handle whose disposal does nothing, so a command that calls another command makes one
-step, and only the outermost call names it.
+group, so a command that calls another command makes one step, and only the outermost call names it.
 
 - **A group commits when it is disposed**, whatever happened inside, because the changes that were made are
   made.
@@ -82,7 +81,9 @@ step, and only the outermost call names it.
   made finds it. A group asks each child for its check before any child runs, and an obsolete answer wins over
   a blocked one.
 - **A group that touches several histories** is one step on the lists of all of them.
-- **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own.
+- **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own. When the
+  outer group ends before a nested one, what comes later goes to the nested one, as a step of its own.
+- **Every handle is disposed,** also a nested one, because each holds what it took until its own end.
 - **An open group holds what it changed.** An undo or a redo from outside the group that would touch it is refused
   until the group closes. The history is dirty as soon as an open group changed it.
 
@@ -92,6 +93,17 @@ before the group opened, code that suppressed the flow of the execution context,
 dispatcher frame handles. A recorder that can be in one of these cases takes the `UndoGroup` that `BeginGroup`
 returned from the code that started the work and passes it to `UndoHistory.Record(entry, group)`, or to
 `UndoTracker.RecordSpanning(entry, histories, group)` for an entry over several histories.
+
+`UndoGroup.Enter` puts the calling flow into a group until its handle is disposed, for code that records without naming
+the group. The caller of an `async` method that opens a group and returns it needs this too, because what such a method
+sets in its flow does not reach the caller:
+
+```csharp
+using UndoGroup group = await OpenImportGroupAsync();
+
+using (group.Enter())
+    ImportRooms();
+```
 
 ### Taking a group back
 
@@ -136,8 +148,8 @@ else
   document keeps what they did. When it runs the entries, the revert takes back those that remain and answers
   `Incomplete`, never `Applied` or `NothingToApply`, and the message says that the document still holds part of the
   change. A drop followed by a refusal or a failure answers `Refused` or `Failed`.
-- **Only the outermost handle reverts.** A nested handle (`UndoGroup.IsNested`) throws, because an outer call owns the
-  step.
+- **Only the outermost group reverts.** One that joined another (`UndoGroup.IsNested`) throws, because an outer call
+  owns the step.
 
 ## Capture
 
@@ -214,6 +226,9 @@ if (undone.BlockingStep is { } blocking)         // someone changed the same flo
   name is `null`, and a call throws for a blank name.
 - **A group has the author that opened it,** and a step without a group has `IUndoEntry.Author`. The authors of the
   children of a group are not read.
+- **A nested group that names another author is a step of its own.** A command of a person can so start an assistant,
+  whose groups name it and stay separate from the step of the command. A nested call without a name works for the author
+  of the open group.
 
 `UndoHistory.UndoAsync` takes back the newest step of all, and `UndoAuthorHistory.UndoAsync` the newest step of
 one author. The history refuses a step while a later step or an open group changed one of its places, and it never
@@ -284,11 +299,30 @@ using (group)
     LightRoom(3);
 ```
 
-The group holds the places until it closes, also those that it has not changed yet. `TryBeginCapture` does so for a
-drag. A record of someone else is not refused there, because it says what already happened. An author who wants to wait
-asks again after `UndoHistory.Changed`, which is also raised when a holder ends without a step.
+The group holds the places until it closes, also those that it has not changed yet, and also when a group around it
+closes first. `TryBeginCapture` does so for a drag. A record of someone else is not refused there, because it says what
+already happened.
 
-These two calls are also what protects a change against a run. A history takes in a plain record at any time, and while
+An author who would rather wait calls `BeginGroupAsync`, which opens the group once the places are free:
+
+```csharp
+using UndoGroup group = await level.BeginGroupAsync("Light room 3", UndoPlaces.Of("rooms/3"), "grace", token);
+
+LightRoom(3);
+```
+
+- **Those who wait for a place get it in their order,** before one who asks for it once it is free. One who still waits
+  for another place as well is passed over.
+- **Name all places in one call,** or pass a token with a time limit. Two authors who each hold a place and wait for the
+  place of the other wait forever, and so does a command that waits for the work of another author who needs a place
+  that the group of the command holds.
+- **A method that passes the call on returns its task** and is not `async`, or its caller enters the group with
+  `UndoGroup.Enter`.
+
+A host that shows who works where reads the places again after `UndoHistory.Changed`, which is also raised when a holder
+ends without a step.
+
+These calls are also what protects a change against a run. A history takes in a plain record at any time, and while
 an entry works at the same place, it cannot tell which of the two came first, so it counts the record as the later one.
 What is recorded over a later entry of the same step, while an earlier one works, is written over and leaves the history
 together with the step.

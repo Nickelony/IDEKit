@@ -50,14 +50,12 @@ internal sealed class UndoTimeline
 
 	/// <summary>Finds the step or the change in progress that keeps a step from being undone or redone.</summary>
 	/// <param name="node">The step, which is on the lists or stands for changes that no list holds yet.</param>
-	/// <param name="own">
-	/// The open group that the call comes from, whose places are free to it, or <see langword="null"/> for none.
-	/// </param>
+	/// <param name="caller">What the call has open itself, whose places are free to it.</param>
 	/// <param name="whole">
 	/// The step or the group that <paramref name="node"/> is a part of, which is not in its own way, or
 	/// <see langword="null"/> for none.
 	/// </param>
-	internal UndoStep? FindBlockingStep(UndoNode node, UndoOpenChange? own, object? whole = null)
+	internal UndoStep? FindBlockingStep(UndoNode node, UndoCaller caller, object? whole = null)
 	{
 		foreach (UndoStepList list in node.Lists)
 		{
@@ -69,7 +67,7 @@ internal sealed class UndoTimeline
 			if (blocking is not null)
 				return blocking.ShownNear(list);
 
-			if (_activity.FindHolder(node, list, own, whole) is { } holder)
+			if (_activity.FindHolder(node, list, caller, whole) is { } holder)
 				return holder.StepIn(list);
 		}
 
@@ -79,7 +77,13 @@ internal sealed class UndoTimeline
 	// ---- Changes in progress.
 
 	/// <inheritdoc cref="UndoActivity.Take"/>
-	internal UndoStep? Take(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoOpenChange? own) => _activity.Take(open, list, places, own);
+	internal UndoStep? Take(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoCaller caller) => _activity.Take(open, list, places, caller);
+
+	/// <inheritdoc cref="UndoActivity.Await"/>
+	internal void Await(UndoPendingGroup pending) => _activity.Await(pending);
+
+	/// <inheritdoc cref="UndoActivity.StopWaiting"/>
+	internal bool StopWaiting(UndoPendingGroup pending) => _activity.StopWaiting(pending);
 
 	/// <inheritdoc cref="UndoActivity.Hold"/>
 	internal void Hold(UndoOpenChange open, UndoStepList list, UndoPlaces places) => _activity.Hold(open, list, places);

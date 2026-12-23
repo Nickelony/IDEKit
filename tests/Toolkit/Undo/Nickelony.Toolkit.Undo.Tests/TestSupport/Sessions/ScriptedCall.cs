@@ -66,7 +66,10 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 	/// </summary>
 	public string? Slot { get; init; }
 
-	/// <summary>The name of the group that a capture commits into, or <see langword="null"/> for a step of its own.</summary>
+	/// <summary>
+	/// The name of the group that a capture commits into or that a group opens inside of, or <see langword="null"/> for
+	/// none.
+	/// </summary>
 	public string? Group { get; init; }
 
 	/// <summary>The key by which a record merges into the step before it.</summary>
@@ -125,7 +128,7 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 			ScriptedCallKind.RedoStep => $"redo of step {StepIndex} {where}{during}",
 			ScriptedCallKind.UndoHereOnly => $"undo of step {StepIndex} here only {where}{during}",
 			ScriptedCallKind.Discard => $"step {StepIndex} is discarded {where}",
-			ScriptedCallKind.BeginGroup => $"{who} opens the group {Slot}{(IsAlternative ? $" at {Places} {where}" : string.Empty)}",
+			ScriptedCallKind.BeginGroup => $"{who} opens the group {Slot}{(IsAlternative ? $" at {Places} {where}" : string.Empty)}{(Group is null ? string.Empty : $" inside {Group}")}",
 			ScriptedCallKind.BeginCapture => $"{who} begins the capture {Slot} at {Places} {where}{(Group is null ? string.Empty : $" for {Group}")}",
 			ScriptedCallKind.CloseGroup or ScriptedCallKind.RevertGroup or ScriptedCallKind.CommitCapture => $"{Kind} {Slot}{during}",
 			ScriptedCallKind.DropCapture => $"the capture {Slot} is given up{(IsAlternative ? " and committed" : string.Empty)}",

@@ -147,8 +147,9 @@ step:
 
 - **A group is ambient.** `BeginGroup(description)` opens it for the async flow of the caller, and every entry
   recorded in that flow joins it.
-- **A nested `BeginGroup` joins the open group.** It returns a handle whose disposal does nothing, so a
-  command that calls another command makes one step, and only the outermost call names it.
+- **A nested `BeginGroup` joins the open group,** so a command that calls another command makes one step, and only the
+  outermost call names it. A nested group that outlives the outer one goes on alone, and one that names another author
+  joins nothing ([section 6 of the design for several authors](UndoAuthorsDesign.md#6-how-the-engine-keeps-the-order)).
 - **A group commits when it is disposed**, whatever happened inside, because the changes that were made are
   made. The command runner disposes the group it opened once the handler ends, so a handler that failed or was
   canceled still leaves the step that undoes what it changed.
@@ -179,9 +180,9 @@ edit are ([section 6 of the integration design](UndoHistoryIntegrationDesign.md#
 These rules govern the ambient value, because the command runner starts a run in one synchronous call and
 disposes its group in another execution context:
 
-- **The slot holds the group object.** The runner calls the group factory and then starts the handler in one
-  synchronous method, so the handler inherits the slot.
-- **A closed group in the slot counts as none.** The disposal runs in the context that finished the run, where
+- **The slot holds the groups of the flow, the inner one first.** The runner calls the group factory and then starts the
+  handler in one synchronous method, so the handler inherits the slot.
+- **A closed group in the slot is passed over.** The disposal runs in the context that finished the run, where
   clearing the slot has no effect on the context that started it, so nothing relies on the disposal restoring
   the slot.
 - **The ambient value does reach work that a dispatcher runs after a post.** Both the WPF and the Avalonia
@@ -189,12 +190,14 @@ disposes its group in another execution context:
   the group.
 - **The ambient value misses some cases.** It misses work queued before the group opened, such as a debounce
   timer that started earlier, and code that suppressed the flow of the execution context.
+- **An `async` method keeps its slot to itself.** What it opens does not reach its caller, so `BeginGroupAsync` sets the
+  slot before it waits, and `UndoGroup.Enter` puts a flow into a group that another method opened.
 - **A nested dispatcher frame is a miss too.** Input that a nested dispatcher frame handles, such as a modal
   dialog opened inside the run, inherits the group of the code that opened the frame.
 
-A recorder that can be in one of these cases takes the group from the code that started the work and passes it
-to `Record`, as in `history.Record(entry, group)`. The capture request of section 2.4 carries the group the
-same way.
+A recorder that can be in one of these cases takes the group from the code that started the work and passes it to
+`Record`, as in `history.Record(entry, group)`, or enters the group. The capture request of section 2.4 carries the
+group the same way.
 
 ### 2.4 Capture and the swap entry
 

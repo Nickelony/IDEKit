@@ -55,6 +55,26 @@ internal sealed record ScriptedSessionSet(IReadOnlyList<ScriptedCall> Start, IRe
 		]
 	);
 
+	/// <summary>
+	/// Groups that open inside another one, for its author and for another author, and end before it or after it.
+	/// </summary>
+	public static ScriptedSessionSet NestedGroups { get; } = new(
+		[new(ScriptedCallKind.BeginGroup) { Slot = "G" }],
+		[
+			new(ScriptedCallKind.BeginGroup) { Slot = "H", Group = "G", Places = s_wall, IsAlternative = true },
+			new(ScriptedCallKind.BeginGroup) { Slot = "H", Group = "G", Places = s_wall, IsAlternative = true, Author = "grace" },
+			new(ScriptedCallKind.BeginGroup) { Slot = "K", Places = s_wall, IsAlternative = true },
+			Record("ada", s_wall) with { Slot = "G" },
+			Record("ada", s_wall) with { Slot = "H" },
+			new(ScriptedCallKind.CloseGroup) { Slot = "G" },
+			new(ScriptedCallKind.CloseGroup) { Slot = "H" },
+			new(ScriptedCallKind.RevertGroup) { Slot = "G" },
+			new(ScriptedCallKind.RevertGroup) { Slot = "H" },
+			s_undo,
+			s_save,
+		]
+	);
+
 	/// <summary>Steps of two histories and of each of them.</summary>
 	public static ScriptedSessionSet TwoHistories { get; } = new(
 		[],

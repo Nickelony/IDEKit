@@ -13,23 +13,24 @@ internal sealed class UndoActivity
 	private readonly List<UndoOpenChange> _open = [];
 	private readonly List<UndoPlayback> _runs = [];
 	private readonly List<UndoNode> _pinned = [];
+	private readonly List<UndoPendingGroup> _pending = [];
 
 	// ---- Places.
 
 	/// <summary>Finds the open change that lies in the way of a step in one of its histories.</summary>
 	/// <param name="node">The step.</param>
 	/// <param name="list">The history.</param>
-	/// <param name="own">
-	/// The open group that the call comes from, or <see langword="null"/> for none. The call does not wait for it, but what the
-	/// group changed over the step lies in the way like a step.
+	/// <param name="caller">
+	/// What the call has open itself. It does not wait for its own groups, but what they changed over the step lies in
+	/// the way like a step.
 	/// </param>
 	/// <param name="whole">The group that the step stands for, or anything else for none.</param>
-	internal UndoOpenChange? FindHolder(UndoNode node, UndoStepList list, UndoOpenChange? own, object? whole)
+	internal UndoOpenChange? FindHolder(UndoNode node, UndoStepList list, UndoCaller caller, object? whole)
 	{
 		UndoPlaces places = node.StepIn(list).Places;
 
 		return _open.Find(open =>
-			open != whole && (open == own ? open.Changes.Any(change => node.LiesUnder(change, list)) : open.Holds(list, places))
+			open != whole && (caller.Owns(open) ? open.Changes.Any(change => node.LiesUnder(change, list)) : open.Holds(list, places))
 		);
 	}
 
@@ -39,16 +40,15 @@ internal sealed class UndoActivity
 	/// <param name="open">The change, which is open already or opens with this call.</param>
 	/// <param name="list">The history that the places count for.</param>
 	/// <param name="places">The places to hold.</param>
-	/// <param name="own">
-	/// The open group that the call comes from, whose places are free to it, or <see langword="null"/> for none.
-	/// </param>
+	/// <param name="caller">What the call has open itself and the run that it comes from, whose places are free to
+	/// it.</param>
 	/// <returns>What holds a place already, or <see langword="null"/> when the change holds the places now.</returns>
-	internal UndoStep? Take(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoOpenChange? own)
+	internal UndoStep? Take(UndoOpenChange open, UndoStepList list, UndoPlaces places, UndoCaller caller)
 	{
-		if (_open.Find(other => other != open && other != own && other.Holds(list, places)) is { } holder)
+		if (_open.Find(other => other != open && !caller.Owns(other) && other.Holds(list, places)) is { } holder)
 			return holder.StepIn(list);
 
-		if (_runs.Find(run => run.Part.IsOn(list) && run.Part.StepIn(list).Places.Overlaps(places)) is { } run)
+		if (_runs.Find(run => !caller.IsInside(run) && run.Part.IsOn(list) && run.Part.StepIn(list).Places.Overlaps(places)) is { } run)
 			return (run.Step ?? run.Part).ShownNear(list);
 
 		Hold(open, list, places);
@@ -68,7 +68,25 @@ internal sealed class UndoActivity
 
 	/// <summary>Frees the places of a change that ended.</summary>
 	/// <returns>Whether the change was open until now.</returns>
-	internal bool Close(UndoOpenChange open) => _open.Remove(open);
+	internal bool Close(UndoOpenChange open)
+	{
+		if (!_open.Remove(open))
+			return false;
+
+		GrantPending();
+		return true;
+	}
+
+	/// <summary>Opens a group once its places are free, which can be now.</summary>
+	internal void Await(UndoPendingGroup pending)
+	{
+		_pending.Add(pending);
+		GrantPending();
+	}
+
+	/// <summary>Ends the wait of a group.</summary>
+	/// <returns>Whether the group was still waiting.</returns>
+	internal bool StopWaiting(UndoPendingGroup pending) => _pending.Remove(pending);
 
 	/// <summary>The changes that open groups and undecided merges hold, which no list holds yet.</summary>
 	internal IEnumerable<UndoChange> OpenChanges => _open.SelectMany(open => open.Changes);
@@ -80,7 +98,11 @@ internal sealed class UndoActivity
 
 	internal void Begin(UndoPlayback run) => _runs.Add(run);
 
-	internal void End(UndoPlayback run) => _ = _runs.Remove(run);
+	internal void End(UndoPlayback run)
+	{
+		_ = _runs.Remove(run);
+		GrantPending();
+	}
 
 	/// <summary>
 	/// Whether the entries of a run or a capture change the document of a history, which can then hold a half of a change.
@@ -152,8 +174,16 @@ internal sealed class UndoActivity
 	/// <param name="loss">Why.</param>
 	/// <param name="except">A group that keeps its changes, or <see langword="null"/> for none.</param>
 	/// <returns>What each group lost, as a step that leaves at once.</returns>
-	internal UndoNode[] TakeOut(Func<UndoChange, bool> isLost, UndoLoss loss, UndoOpenChange? except = null) =>
-		[.. _open.Where(open => open != except).Select(open => open.TakeOut(isLost, loss)).OfType<UndoNode>()];
+	internal UndoNode[] TakeOut(Func<UndoChange, bool> isLost, UndoLoss loss, UndoOpenChange? except = null)
+	{
+		UndoNode[] lost = [.. _open.Where(open => open != except).Select(open => open.TakeOut(isLost, loss)).OfType<UndoNode>()];
+
+		// A change that left its group holds no place any more.
+		if (lost.Length > 0)
+			GrantPending();
+
+		return lost;
+	}
 
 	/// <summary>
 	/// Marks the open captures at some places whose old state is older than a change that stays there for good.
@@ -196,6 +226,22 @@ internal sealed class UndoActivity
 		{
 			if (open.IsReading && open.ReadingThread != Environment.CurrentManagedThreadId && change.Lists.Any(list => open.Holds(list, change.Places)))
 				open.CoveredBy ??= new UndoLoss(UndoDropKind.Barrier, "another change of the same place came while it began");
+		}
+	}
+
+	/// <summary>
+	/// Opens the waiting groups whose places are free, in the order in which they came, so who takes a place again at
+	/// once does not pass the one who waits for it.
+	/// </summary>
+	private void GrantPending()
+	{
+		foreach (UndoPendingGroup pending in _pending.ToArray())
+		{
+			if (Take(pending.Content, pending.List, pending.Places, pending.Caller) is not null)
+				continue;
+
+			_ = _pending.Remove(pending);
+			pending.Grant();
 		}
 	}
 }

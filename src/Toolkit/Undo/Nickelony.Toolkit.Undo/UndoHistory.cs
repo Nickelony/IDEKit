@@ -255,12 +255,18 @@ public sealed class UndoHistory
 	/// <para>
 	/// The question and the claim are one call, so two authors never both hear that a place is free. The group holds the
 	/// places until it closes: an undo or a redo of others there is refused, and a record is not, because it reports what
-	/// already happened. A caller that was kept out asks again after <see cref="Changed"/>.
+	/// already happened. A caller that was kept out waits with <see cref="BeginGroupAsync"/>, or asks again after
+	/// <see cref="Changed"/>.
 	/// </para>
 	/// <para>
-	/// A nested call joins the open group, as a nested <see cref="UndoTracker.BeginGroup"/> does, which keeps its description
-	/// and its author, and adds the places to it, so one action takes places in several histories. A call made while an undo
-	/// or a redo runs in the same flow holds nothing, because the running step holds its places.
+	/// A nested call joins the open group, or opens one of its own, as a nested <see cref="UndoTracker.BeginGroup"/>
+	/// does. It holds its places until its own group is disposed, whatever becomes of the outer one, so an action takes
+	/// places in several histories with a call for each. The places of the outer group are free to it when it joins,
+	/// and those of another nested group are not.
+	/// </para>
+	/// <para>
+	/// An <c>async</c> method that opens the group and returns it leaves its caller outside, so the caller enters it with
+	/// <see cref="UndoGroup.Enter"/>.
 	/// </para>
 	/// </remarks>
 	public bool TryBeginGroup(
@@ -277,6 +283,50 @@ public sealed class UndoHistory
 
 		holder = Tracker.TakeGroup(this, description, author, places, out group);
 		return group is not null;
+	}
+
+	/// <summary>
+	/// Opens a group that takes the places it is about to change, as <see cref="TryBeginGroup"/> does, once no other
+	/// change in progress holds one of them.
+	/// </summary>
+	/// <param name="description">The name of the step, such as "Light room 3".</param>
+	/// <param name="places">What the group is about to change in this history.</param>
+	/// <param name="author">
+	/// Who makes the step, as <see cref="IUndoEntry.Author"/> describes, or <see langword="null"/> for the author that has
+	/// no name.
+	/// </param>
+	/// <param name="cancellationToken">A token that ends the wait.</param>
+	/// <returns>
+	/// The open group, which the flow that awaits the call is in; or a canceled task when the token ended the wait.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="places"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only, or <paramref name="author"/> is
+	/// empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The group takes all of its places at once, in the moment in which the last of them becomes free, and the first
+	/// of those who wait for the same places gets them first. A caller that gives up cancels the token and does not
+	/// drop the task, because a group that nobody disposes keeps its places.
+	/// </para>
+	/// <para>
+	/// Two callers can wait for each other for good when each of them holds a place already, and so can a group and the
+	/// work that it waits for when another author does that work. An action therefore names all of its places in one
+	/// call, or it passes a token with a time limit.
+	/// </para>
+	/// <para>
+	/// A method of the host that passes the call on returns the task and is not <c>async</c> itself. The caller of an
+	/// <c>async</c> method enters the group that it gets with <see cref="UndoGroup.Enter"/>.
+	/// </para>
+	/// </remarks>
+	public Task<UndoGroup> BeginGroupAsync(string description, UndoPlaces places, string? author = null, CancellationToken cancellationToken = default)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+		ArgumentNullException.ThrowIfNull(places);
+		UndoAuthorKey.ThrowIfBlank(author);
+
+		return Tracker.AwaitGroup(this, description, author, places, cancellationToken);
 	}
 
 	/// <summary>Reads the state before a change, so the change can record one entry that swaps the states.</summary>

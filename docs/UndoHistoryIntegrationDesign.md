@@ -175,6 +175,7 @@ public sealed class UndoGroup : IDisposable
     public string? Author { get; }
     public bool IsClosed { get; }
     public bool IsNested { get; }
+    public IDisposable Enter();
     public ValueTask<UndoResult> RevertAsync(CancellationToken cancellationToken = default);
 }
 
@@ -201,6 +202,9 @@ public sealed class UndoHistory
     // Each answers a group or a capture, or the step that holds one of the places.
     public bool TryBeginGroup(string description, UndoPlaces places, out UndoGroup? group, out UndoStep? holder, string? author = null);
     public bool TryBeginCapture<TState>(UndoCaptureRequest<TState> request, out UndoCaptureHandle<TState>? capture, out UndoStep? holder);
+
+    // Waits until nothing holds one of the places. public Task<UndoGroup> BeginGroupAsync(string description,
+    UndoPlaces places, string? author = null, CancellationToken cancellationToken = default);
 
     public void RecordBarrier(string description);
     public void RecordBarrier(string description, UndoPlaces places);

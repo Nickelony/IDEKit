@@ -314,21 +314,6 @@ public sealed class UndoChangeInProgressTests
 	}
 
 	[TestMethod]
-	public void TryBeginGroup_InsideAnOpenGroup_JoinsItAndTakesThePlacesForIt()
-	{
-		using UndoGroup outer = _host.Tracker.BeginGroup("outer", "ada");
-
-		Assert.IsTrue(Level.TryBeginGroup("inner", UndoPlaces.Of("r1/a"), out UndoGroup? inner, out UndoStep? holder, "linus"));
-		Assert.IsNull(holder);
-		Assert.IsTrue(inner.IsNested);
-		Assert.AreEqual("ada", inner.Author, "The outer call named the author of the step.");
-
-		inner.Dispose();
-
-		Assert.AreEqual("outer", Take("grace", "r1").Holder?.Description, "The place stays with the outer group until it ends.");
-	}
-
-	[TestMethod]
 	public void TryBeginCapture_BeginsOnlyWhereNoOtherChangeIsInProgress()
 	{
 		Assert.IsTrue(Level.TryBeginCapture(_host.CreateRequest("drag", "ada", "r1/a"), out UndoCaptureHandle<string[]>? first, out UndoStep? none));

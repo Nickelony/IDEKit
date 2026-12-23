@@ -13,8 +13,8 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 {
 	private readonly UndoRun _run = new(tracker);
 
-	// The group of the caller, which the thread of an entry does not see.
-	private readonly UndoOpenChange? _own = tracker.OpenGroupContent;
+	// Read here, because the thread of an entry does not see the groups of the caller.
+	private readonly UndoCaller _caller = tracker.FindCaller();
 
 	private UndoPlayback? _playback;
 
@@ -101,7 +101,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 		if (RefuseLocked(node, part) is { } blocked)
 			return blocked;
 
-		_playback = new UndoPlayback(part, IsRedo) { Step = node };
+		_playback = new UndoPlayback(_run, part, IsRedo) { Step = node };
 		Timeline.Begin(_playback);
 
 		return null;
@@ -128,7 +128,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 	/// <summary>Asks the rules whether a step, or the part of it that the call wants, may run now.</summary>
 	private UndoResult? RefuseLocked(UndoNode node, UndoNode part)
 	{
-		if (Timeline.FindBlockingStep(part, _own, whole: node) is { } blocking)
+		if (Timeline.FindBlockingStep(part, _caller, whole: node) is { } blocking)
 			return Refused(node, Explain(node, blocking)) with { BlockingStep = blocking };
 
 		return (node.IsDone ? node.Pin?.IfDone : node.Pin?.IfUndone) is null
