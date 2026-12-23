@@ -367,8 +367,8 @@ A document can be right while an undo is refused without need, so a second test 
 this page. A model keeps every change with the time at which it was made. From all of them it works out what the lists
 show and in which order, what a refusal may name, who gets a place and when, where a list says that it ends, and
 whether anything is unsaved. The history must say the same after each call. The sessions have two authors and few
-places, so the calls meet each other all the time. The model knows no merges, no bytes and no calls during a run, and
-who changes a rule changes the model with it.
+places, so the calls meet each other all the time. The model leaves out merges, amends, bytes, changes outside the
+history and calls during a run. Who changes a rule changes the model with it.
 
 A third test plays sessions of one author without places beside a model of two plain lists. The model runs only the
 newest step, empties the redo list at each record, and drops the steps that no call can reach once a spanning step has

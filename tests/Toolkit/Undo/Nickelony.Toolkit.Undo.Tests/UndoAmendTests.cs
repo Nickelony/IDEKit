@@ -251,6 +251,24 @@ public sealed class UndoAmendTests
 		Assert.IsFalse(b.TryAmendNewest(spanning));
 	}
 
+	// The entry stands for its places in both histories, so it is not the newest there when somebody changed one of them.
+	[TestMethod]
+	public void TryAmendNewest_OfASpanningEntryOfAGroup_AsksEachOfItsHistories()
+	{
+		UndoTestHost host = new();
+		UndoGroup batch = host.Open("batch", "ada");
+		RecordingUndoEntry spanning = new("rename") { Author = "ada", Places = UndoPlaces.Of("r1/a") };
+
+		host.Tracker.RecordSpanning(spanning, [host.Level, host.Tree], batch);
+		Assert.IsTrue(host.Tree.TryAmendNewest(spanning, batch));
+
+		_ = host.Write("grace", "r1/a", "over");
+		Assert.IsFalse(host.Tree.TryAmendNewest(spanning, batch));
+
+		batch.Dispose();
+		Assert.AreEqual("over | batch", UndoTestHost.Show(host.Level.UndoSteps), "Two steps, which can be undone one after the other.");
+	}
+
 	[TestMethod]
 	public void TryAmendNewest_AtTheSavedPoint_AnswersFalseSoTheSavedStateStaysOneUndoAway()
 	{

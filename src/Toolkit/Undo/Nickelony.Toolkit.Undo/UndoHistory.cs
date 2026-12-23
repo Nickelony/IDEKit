@@ -568,7 +568,7 @@ public sealed class UndoHistory
 	/// <para>
 	/// A call made while an undo or a redo runs in the calling flow returns <see langword="false"/>,
 	/// because the change belongs to the running entry. When the open group holds a child for this history, only the last of
-	/// them can be extended. The call declines in these cases:
+	/// them can be extended, and each history of that child is asked. The call declines in these cases:
 	/// </para>
 	/// <list type="bullet">
 	/// <item>

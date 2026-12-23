@@ -296,7 +296,7 @@ internal sealed class UndoTimeline
 
 		UndoChange change = step.Changes[^1];
 
-		if (!CanGrow(change, list))
+		if (!CanGrow(change))
 			return false;
 
 		_ledger.Extend(step, change, change.Places, NextNumber(), descriptor, changes);
@@ -308,7 +308,7 @@ internal sealed class UndoTimeline
 	/// <summary>Extends the last change that an open group holds for a history, under the terms of a step.</summary>
 	internal bool TryAmend(UndoChange change, UndoStepList list, UndoEntryDescriptor descriptor)
 	{
-		if (!CanGrow(change, list))
+		if (!CanGrow(change))
 			return false;
 
 		change.Last = NextNumber();
@@ -699,8 +699,8 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>Whether a change can stand for one that continues it at the same places.</summary>
-	private bool CanGrow(UndoChange change, UndoStepList list) =>
-		!change.IsCovered && !list.IsSaved(change) && !IsFollowed(change, change.Places, list);
+	private bool CanGrow(UndoChange change) =>
+		!change.IsCovered && change.Lists.All(list => !list.IsSaved(change) && !IsFollowed(change, change.Places, list));
 
 	/// <summary>Whether another change of the places came after a change began, so the change can take in no more.</summary>
 	private bool IsFollowed(UndoChange change, UndoPlaces places, UndoStepList list) =>
