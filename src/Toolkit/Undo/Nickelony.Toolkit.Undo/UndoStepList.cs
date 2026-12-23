@@ -142,25 +142,31 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	}
 
 	/// <summary>
-	/// Finds the oldest step of an author who has too many, or the oldest step of all beyond the byte budget.
+	/// Finds the oldest step of an author who has too many, or the oldest step of all beyond the byte budget, as long as the
+	/// newest steps stay without it.
 	/// </summary>
-	/// <returns>The step that leaves next, or <see langword="null"/> while the list keeps to its options.</returns>
+	/// <returns>
+	/// The step that leaves next, or <see langword="null"/> while the list keeps to its options and while the oldest step
+	/// would take one of the newest along.
+	/// </returns>
 	internal UndoNode? FindStepBeyondLimits()
 	{
 		// The steps here are those of another history, whose limits count them.
 		if (!KeepsSteps)
 			return null;
 
-		foreach (UndoAuthorKey author in Authors)
+		foreach (UndoAuthorKey author in Authors.Where(author => DepthOf(author) > Options.MaxDepth))
 		{
-			if (DepthOf(author) > Options.MaxDepth)
-				return _done.Find(node => node.IsBy(author));
+			if (_done.Find(node => node.IsBy(author)) is { } oldest && IsApart(oldest, _done[^1], _done.FindLast(node => node.IsBy(author))))
+				return oldest;
 		}
 
 		// The step with the last change stays, done or undone, even when it alone is larger than the budget.
-		return Bytes > Options.MaxEstimatedBytes && _done.Count + _undone.Count > 1
-			? _done.Take(1).Concat(_undone).MinBy(node => node.Last)
-			: null;
+		return Bytes > Options.MaxEstimatedBytes
+			&& _done.Take(1).Concat(_undone).MinBy(node => node.Last) is { } first
+			&& IsApart(first, _done.LastOrDefault(), _done.TakeLast(1).Concat(_undone).MaxBy(node => node.Last))
+				? first
+				: null;
 	}
 
 	/// <summary>
@@ -229,6 +235,10 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		Insert(node);
 		Bytes += node.Bytes - bytesBefore;
 	}
+
+	/// <summary>Whether a step is none of the newest ones and takes none of them along when it leaves.</summary>
+	private static bool IsApart(UndoNode oldest, params UndoNode?[] newest) =>
+		newest.OfType<UndoNode>().All(node => node != oldest && !UndoStepGraph.FindHolders(node).Contains(oldest));
 
 	private void Insert(UndoNode node)
 	{
