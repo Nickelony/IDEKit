@@ -625,8 +625,7 @@ internal sealed class UndoTimeline
 	}
 
 	private static UndoLoss TurnLoss(UndoPlayback run) =>
-		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime") { IsWrittenOver = true }
-			.At(run.Part.Lists, $"the {run.Name}");
+		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime").At(run.Part.Lists, $"the {run.Name}");
 
 	/// <summary>Notes in the histories of a change that the document holds it now.</summary>
 	private static void Note(UndoChange change, UndoChangeSet changes)
@@ -767,9 +766,11 @@ internal sealed class UndoTimeline
 		UndoNode[] over =
 		[
 			.. change.Lists.SelectMany(list => list.Done).Distinct().Where(node => node != run.Step && node.LiesOver(change)),
+			.. _activity.TakeOut(other => other.LiesOver(change) && change.Covers(other), loss with { IsWrittenOver = true }, except: run.Group),
 			.. _activity.TakeOut(other => other.LiesOver(change), loss, except: run.Group),
 		];
 
-		_ledger.Leave(over, loss, changes);
+		// What only goes along is still in the document, because the entry changes none of its places.
+		_ledger.Leave(over, loss with { Cause = $"the {run.Name} wrote over a change that came after it" }, changes);
 	}
 }

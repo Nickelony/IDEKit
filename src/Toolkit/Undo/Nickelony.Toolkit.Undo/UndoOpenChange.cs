@@ -72,8 +72,11 @@ internal sealed class UndoOpenChange(string description, string? author)
 		return new UndoStep(list, node: null, Description, [Author], UndoPlaces.Union([.. held]));
 	}
 
-	/// <summary>Notes that a change of the group left it for good, of which the first cause stays.</summary>
-	internal void Lose(UndoLoss loss) => Loss ??= loss;
+	/// <summary>
+	/// Notes that a change of the group left it for good. The first cause stays, but one whose change the document still
+	/// holds comes before one that a run wrote over, because only the former leaves something to repair.
+	/// </summary>
+	internal void Lose(UndoLoss loss) => Loss = Loss is null || (Loss.IsWrittenOver && !loss.IsWrittenOver) ? loss : Loss;
 
 	/// <summary>Notes that the old state of a capture does not lead back any more, of which the first cause stays.</summary>
 	internal void Cover(UndoLoss loss) => CoveredBy = CoveredBy?.Then(loss) ?? loss;

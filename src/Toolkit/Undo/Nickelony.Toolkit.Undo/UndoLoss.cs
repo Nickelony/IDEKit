@@ -43,7 +43,8 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 
 	/// <summary>
 	/// The loss for a change that goes along with the step. It ends whatever becomes of that change later, and it takes along
-	/// what the change lies over, even when the step itself left alone.
+	/// what the change lies over, even when the step itself left alone. The document still holds that change, also where a run
+	/// wrote over the step.
 	/// </summary>
-	internal UndoLoss ForOthers() => this with { IsAlone = false, IsOwn = false };
+	internal UndoLoss ForOthers() => this with { IsAlone = false, IsOwn = false, IsWrittenOver = false };
 }

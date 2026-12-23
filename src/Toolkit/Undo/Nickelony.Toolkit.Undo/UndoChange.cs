@@ -97,4 +97,7 @@ internal sealed class UndoChange
 
 	/// <summary>Whether the change came later than another one that touched the same place in the same history.</summary>
 	internal bool LiesOver(UndoChange other) => Last > other.First && Lists.Any(other.IsOn) && Places.Overlaps(other.Places);
+
+	/// <summary>Whether the entry changes every place that another change touched.</summary>
+	internal bool Covers(UndoChange other) => other.Lists.All(IsOn) && Places.Covers(other.Places);
 }
