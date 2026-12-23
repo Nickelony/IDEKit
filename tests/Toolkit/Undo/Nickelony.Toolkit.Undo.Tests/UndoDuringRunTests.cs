@@ -274,6 +274,31 @@ public sealed class UndoDuringRunTests
 		Assert.AreEqual("a reload", Level.BarrierDescription);
 	}
 
+	// The discard drops another step than the one that is checked, and the change of the group between the two stays with it.
+	[TestMethod]
+	public async Task ARedoUnderAChangeThatADiscardKeeps_IsRefused_WhileItsEntriesAreChecked()
+	{
+		bool isArmed = false;
+		_ = _host.Write("ada", "r1/a", "painted", onCheck: () => _ = isArmed && _host.InOwnFlow(ChangeAndDiscard));
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		isArmed = true;
+
+		UndoResult redo = await Level.RedoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, redo.Outcome);
+		Assert.AreEqual("imported imported -", _host.Values, "The document keeps the change of the group.");
+		Assert.IsEmpty(Level.RedoSteps);
+
+		bool ChangeAndDiscard()
+		{
+			_ = _host.Write("linus", "r1", "imported", _host.Open("batch", "linus"));
+			_ = _host.Write("grace", "r1/b", "imported");
+			Level.Discard(Level.UndoSteps[0], "a reload");
+			return true;
+		}
+	}
+
 	// ---- While an entry runs.
 
 	// A record that comes while an entry runs counts as made after it, so it stays and ends the redo of what it overlaps.
@@ -355,6 +380,24 @@ public sealed class UndoDuringRunTests
 		Assert.AreEqual(UndoOutcome.Applied, (await run).Outcome);
 		Assert.AreEqual("running", UndoTestHost.Show(Level.RedoSteps));
 		Assert.IsNull(Level.BarrierDescription);
+	}
+
+	// The change over the place of the undo stays with the discarded step, and a redo would write over it.
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ADiscardOfAStepOverAChangeAtThePlaceOfARunningUndo_EndsItsRedo(bool isInGroup)
+	{
+		(GatedUndoEntry running, ValueTask<UndoResult> run) = await StartUndoAsync("r1/a");
+
+		_ = _host.Write("linus", "r1", "imported", isInGroup ? _host.Open("batch", "linus") : null);
+		_ = _host.Write("grace", "r1/b", "over");
+		Level.Discard(Level.UndoSteps[0], "a reload");
+
+		running.ReleaseUndo();
+
+		Assert.AreEqual(UndoOutcome.Applied, (await run).Outcome);
+		Assert.IsEmpty(Level.RedoSteps);
 	}
 
 	[TestMethod]

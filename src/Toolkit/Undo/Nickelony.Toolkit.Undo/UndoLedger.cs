@@ -108,7 +108,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	{
 		Queue<UndoNode> leaving = new();
 
-		Drop(nodes);
+		Drop(nodes, loss);
 
 		while (leaving.TryDequeue(out UndoNode? node))
 		{
@@ -129,7 +129,8 @@ internal sealed class UndoLedger(UndoActivity activity)
 				Drop(
 					node.IsDone
 						? list.Done.Concat(list.Undone).Where(other => node.LiesOver(other, list))
-						: list.Undone.Where(other => other.LiesOver(node, list))
+						: list.Undone.Where(other => other.LiesOver(node, list)),
+					loss.ForOthers()
 				);
 			}
 
@@ -139,7 +140,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 			activity.EndUsesUnder(node, loss);
 
 			if (!loss.IsAlone)
-				Drop(activity.TakeOut(node.LiesOver, loss));
+				Drop(activity.TakeOut(node.LiesOver, loss.ForOthers()), loss.ForOthers());
 		}
 
 		foreach (UndoStepList list in nodes.Where(node => node.Pin is null).SelectMany(node => node.Lists))
@@ -148,17 +149,17 @@ internal sealed class UndoLedger(UndoActivity activity)
 				EndAt(list, description);
 		}
 
-		void Drop(IEnumerable<UndoNode> steps)
+		void Drop(IEnumerable<UndoNode> steps, UndoLoss cause)
 		{
 			foreach (UndoNode step in steps.Distinct().ToArray())
 			{
 				if (step.Pin is { } pin)
 				{
-					pin.Lose(loss);
+					pin.Lose(cause);
 					continue;
 				}
 
-				Remove(step, loss, changes);
+				Remove(step, cause, changes);
 				leaving.Enqueue(step);
 			}
 		}
