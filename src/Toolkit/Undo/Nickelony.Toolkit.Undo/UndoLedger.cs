@@ -145,7 +145,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 		foreach (UndoStepList list in nodes.Where(node => node.Pin is null).SelectMany(node => node.Lists))
 		{
 			if (loss.BarrierDescriptions.TryGetValue(list, out string? description))
-				list.BarrierDescription = description;
+				EndAt(list, description);
 		}
 
 		void Drop(IEnumerable<UndoNode> steps)
@@ -176,14 +176,27 @@ internal sealed class UndoLedger(UndoActivity activity)
 		list.Seal();
 	}
 
-	private static void Remove(UndoNode node, UndoDropKind kind, UndoChangeSet changes)
+	/// <summary>Lets a history name what its undo list ends at, whatever ended a step in use there before.</summary>
+	private void EndAt(UndoStepList list, string? description)
+	{
+		list.BarrierDescription = description;
+		activity.EndAt(list, description);
+	}
+
+	private void Remove(UndoNode node, UndoDropKind kind, UndoChangeSet changes)
 	{
 		if (node.IsListed)
 		{
 			node.IsListed = false;
 
 			foreach (UndoStepList list in node.Lists)
-				list.Drop(node);
+			{
+				// A step that leaves the oldest end without running ends the list at a loss that the barrier did not cause.
+				if (list.Done is [{ } oldest, ..] && oldest == node)
+					EndAt(list, description: null);
+
+				list.Remove(node);
+			}
 
 			changes.Report(node, UndoStepChangeKind.Dropped, kind);
 		}

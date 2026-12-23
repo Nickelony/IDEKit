@@ -69,23 +69,13 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		Bytes += node.Bytes;
 	}
 
-	/// <summary>Takes a step off the list, which another one can replace.</summary>
+	/// <summary>Takes a step off the list.</summary>
 	internal void Remove(UndoNode node)
 	{
 		if (!TakeDone(node))
 			_ = _undone.Remove(node);
 
 		Bytes -= node.Bytes;
-	}
-
-	/// <summary>Takes a step off the list for good.</summary>
-	internal void Drop(UndoNode node)
-	{
-		// A step that leaves the oldest end without running ends the list at a loss that the barrier did not cause.
-		if (_done.Count > 0 && _done[0] == node)
-			_barrierDescription = null;
-
-		Remove(node);
 	}
 
 	/// <summary>Moves a step that ran to the steps of its new state.</summary>

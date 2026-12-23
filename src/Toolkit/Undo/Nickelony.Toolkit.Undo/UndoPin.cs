@@ -27,4 +27,13 @@ internal sealed class UndoPin
 		if (loss.Kind != UndoDropKind.Discarded)
 			IfUndone = IfUndone?.Then(loss) ?? loss;
 	}
+
+	/// <summary>
+	/// Notes that something else ended a history since, so a loss from before does not bring its own text back.
+	/// </summary>
+	internal void EndAt(UndoStepList list, string? description)
+	{
+		IfDone = IfDone?.At([list], description);
+		IfUndone = IfUndone?.At([list], description);
+	}
 }
