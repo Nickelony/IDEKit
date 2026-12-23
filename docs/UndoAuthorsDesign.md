@@ -255,7 +255,8 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
 - The places that the flow holds with groups of the same author are free to a nested call, also when a group of another
   author lies between them. Those of a group of another author are not free, and neither are those of a nested group in
   a flow beside this one. A save changes nothing and the flow stands still around it, so no group of the flow keeps it
-  out, whoever opened the group.
+  out, whoever opened the group. A revert takes back only what its own group did, so a group around it keeps it out only
+  where that one changed the place since.
 - A call from inside a run asks and holds like any other. Only the places of the runs that it comes from are free to it.
   What its group records while the run lasts belongs to the running entry.
 - A single record joins the group of its flow whoever its entry names, because a step has the author of its group. An
