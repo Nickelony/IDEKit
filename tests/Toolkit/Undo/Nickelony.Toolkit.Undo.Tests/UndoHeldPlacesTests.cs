@@ -107,7 +107,7 @@ public sealed class UndoHeldPlacesTests
 	{
 		UndoCaptureHandle<string[]> capture = _host.Capture("capture", "ada", "r1/a");
 
-		_ = _host.InOwnFlow(() => _host.Write("bob", "r1/a", "inside"));
+		WriteOnAnotherThread("r1/a", "inside");
 		_host.Set("r1/a", "end");
 
 		Assert.AreEqual(UndoCaptureOutcome.Recorded, capture.Commit());
@@ -128,7 +128,7 @@ public sealed class UndoHeldPlacesTests
 			if (isFirst)
 			{
 				isFirst = false;
-				_ = _host.InOwnFlow(() => _host.Write("bob", "r2/a", "beside"));
+				WriteOnAnotherThread("r2/a", "beside");
 			}
 
 			return request.CaptureState();
@@ -156,6 +156,14 @@ public sealed class UndoHeldPlacesTests
 		_host.Set("r1/b", "new");
 
 		Assert.AreEqual(UndoCaptureOutcome.Recorded, capture.Commit());
+	}
+
+	private void WriteOnAnotherThread(string place, string value)
+	{
+		Thread thread = new(() => _host.Write("bob", place, value));
+
+		thread.UnsafeStart();
+		thread.Join();
 	}
 
 	private string? FindHolder(UndoHistory history, string place) => FindStep(history, place)?.Description;

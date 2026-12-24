@@ -1032,6 +1032,26 @@ public sealed class UndoGroupRevertTests
 	}
 
 	[TestMethod]
+	public async Task ARevertOfAGroupThatAnEntryOpenedInItsUndo_IsRefused_BecauseWhatItRecordedBelongsToTheEntry()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		UndoResult? revert = null;
+
+		async ValueTask OpenAndRevertAsync(CancellationToken cancellationToken)
+		{
+			UndoGroup group = tracker.BeginGroup("group");
+			history.Record(new RecordingUndoEntry("inside"));
+			revert = await group.RevertAsync(cancellationToken);
+		}
+
+		history.Record(UndoEntryFactory.Create("move", OpenAndRevertAsync, _ => ValueTask.CompletedTask));
+
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Refused, revert?.Outcome);
+	}
+
+	[TestMethod]
 	public async Task ADisposalWhileTheRevertRuns_CommitsNothing()
 	{
 		UndoTracker tracker = new();

@@ -286,6 +286,45 @@ public sealed class UndoCheckTests
 	}
 
 	[TestMethod]
+	public async Task ARefusalOfAGroup_GivesTheReasonOfTheFirstEntryThatIsBlocked()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+
+		using (tracker.BeginGroup("group"))
+		{
+			history.Record(new RecordingUndoEntry("older") { UndoReadiness = UndoReadiness.Blocked("The file is open.") });
+			history.Record(new RecordingUndoEntry("newer") { UndoReadiness = UndoReadiness.Blocked("The disk is away.") });
+		}
+
+		Assert.Contains("The disk is away.", (await history.UndoAsync()).Message!);
+	}
+
+	[TestMethod]
+	public async Task AnUndoThatIsChecked_GoesOnAndKeepsItsRedo_WhenTheUndoneStepOverItLeaves()
+	{
+		UndoTestHost host = new();
+		bool isUndone = false;
+
+		void RecordBeside()
+		{
+			if (isUndone)
+				_ = host.InOwnFlow(() => host.Write("bob", "r2/a", "beside"));
+
+			isUndone = false;
+		}
+
+		_ = host.Write("ada", "r1/a", "under", onCheck: RecordBeside);
+		_ = host.Write("bob", "r1/a", "over");
+		_ = await host.Level.ForAuthor("bob").UndoAsync();
+		isUndone = true;
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.ForAuthor("ada").UndoAsync()).Outcome);
+		Assert.AreEqual("- - beside", host.Values);
+		Assert.AreEqual("under", UndoTestHost.Show(host.Level.RedoSteps));
+	}
+
+	[TestMethod]
 	public async Task ARedoThatARecordEndsWhileItIsChecked_IsRefusedAndRunsNothing()
 	{
 		UndoTestHost host = new();

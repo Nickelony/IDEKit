@@ -120,12 +120,10 @@ internal sealed class UndoChange
 	/// <returns>Whether nothing told what the document held before that, or nothing tells what it holds now.</returns>
 	internal bool Settle(UndoStepList list)
 	{
-		bool isUnsure = UnsureIn.Contains(list);
+		bool isUnknown = UnsureIn.Contains(list) || BlindIn.Contains(list);
+		UnsureIn = [.. UnsureIn.Where(other => other != list)];
 
-		if (isUnsure)
-			UnsureIn = [.. UnsureIn.Where(other => other != list)];
-
-		return isUnsure || BlindIn.Contains(list);
+		return isUnknown;
 	}
 
 	internal bool IsOn(UndoStepList list) => Array.IndexOf(Lists, list) >= 0;
