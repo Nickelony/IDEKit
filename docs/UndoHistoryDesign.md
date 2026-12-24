@@ -103,7 +103,8 @@ because a redo of only some children would reach a state that never was.
 The history disposes an entry when its step leaves for good or an older entry absorbs it in a merge: the step is
 beyond a limit, a barrier ends it, a record ends its redo, a failure or an `Obsolete` answer drops it, its undo has no
 redo, or its history is removed. An entry is disposed once, whichever of these comes first, also when its step joined
-with others. An entry that holds a detached object releases it there ([section 5 of the integration
+with others, and never while an undo, a merge or an amend works with it. An entry that holds a detached object
+releases it there ([section 5 of the integration
 design](UndoHistoryIntegrationDesign.md#5-undoing-a-deletion-in-an-object-graph)).
 
 Entries that leave together are disposed from the far end of their list, the oldest done one first. An entry that
@@ -298,7 +299,7 @@ changes nothing in these cases:
 - A later change touched a place of the entry, also one of a group that is open or one whose step was dropped alone, or an
   open capture holds a place.
 - The history is removed, or its `MaxDepth` is zero.
-- A run or a merge of another flow uses the entry.
+- A run, a merge or another amend uses the entry.
 - The step of the entry spans several histories, or no step ends with it.
 
 ### 2.6 Spanning steps

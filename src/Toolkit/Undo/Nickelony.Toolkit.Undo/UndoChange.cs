@@ -63,6 +63,14 @@ internal sealed class UndoChange
 	/// </summary>
 	internal bool IsCovered { get; set; }
 
+	/// <summary>
+	/// Whether code of the host extends the entry at this moment. An entry that leaves meanwhile is disposed after that.
+	/// </summary>
+	internal bool IsExtending { get; set; }
+
+	/// <summary>Whether the entry left while the host extended it, so it is still to be disposed.</summary>
+	internal bool OwesDisposal { get; set; }
+
 	internal long First { get; set; }
 
 	internal long Last { get; set; }
