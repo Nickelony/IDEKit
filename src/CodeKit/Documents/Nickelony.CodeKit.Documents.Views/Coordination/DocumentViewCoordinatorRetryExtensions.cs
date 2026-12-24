@@ -1,3 +1,6 @@
+using Nickelony.CodeKit.Documents.Failures;
+using Nickelony.Toolkit.TextFiles;
+
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
@@ -26,10 +29,9 @@ internal static class DocumentViewCoordinatorRetryExtensions
 		return DocumentOperationRetry.WhileInProgressAsync(
 			token =>
 			{
-				DocumentSnapshot latest =
-					coordinator.Documents.GetSnapshots().FirstOrDefault(snapshot => snapshot.DocumentKey == document.DocumentKey) ?? document;
+				DocumentSnapshot current = coordinator.Documents.TryGetSnapshot(document.DocumentKey, out DocumentSnapshot? latest) ? latest : document;
 
-				return coordinator.CloseAsync(new DocumentCloseRequest(latest.Identity), token);
+				return coordinator.CloseAsync(new DocumentCloseRequest(current.Identity), token);
 			},
 
 			result => result.StoreResult is { Outcome: DocumentCloseOutcome.OperationInProgress or DocumentCloseOutcome.StaleVersion },
@@ -131,6 +133,67 @@ internal static class DocumentViewCoordinatorRetryExtensions
 
 			result => result.StoreResult is { Outcome: DocumentSaveOutcome.OperationInProgress },
 			cancellationToken: cancellationToken
+		);
+	}
+
+	/// <summary>Replaces the text of a document and writes it to its file.</summary>
+	/// <remarks>
+	/// The document gets its text back when the file could not be written, so a write that failed left both as they were and
+	/// no document keeps a text that neither the file nor a view shows.
+	/// </remarks>
+	internal static async Task<DocumentWriteResult> WriteWhenFreeAsync(
+		this IDocumentViewCoordinator coordinator,
+		DocumentSnapshot document,
+		string content,
+		TextFileFormat fileFormat,
+		CancellationToken cancellationToken
+	)
+	{
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await coordinator
+			.ReplaceWhenFreeAsync(new DocumentReplaceRequest(document.Identity, content, fileFormat), cancellationToken)
+			.ConfigureAwait(false);
+
+		if (replaced.StoreResult is not { Applied: true, Snapshot: { } changed })
+			return new DocumentWriteResult(Written: null, DescribeFailure(document, replaced, replaced.StoreResult?.Outcome), HasChanged: false);
+
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await coordinator
+			.SaveWhenFreeAsync(changed, cancellationToken)
+			.ConfigureAwait(false);
+
+		if (saved.StoreResult is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { ExistsOnDisk: true } written })
+			return new DocumentWriteResult(written, Failure: null, HasChanged: true);
+
+		DocumentOperationFailure failure = saved.StoreResult?.Failure ?? DescribeFailure(document, saved, saved.StoreResult?.Outcome);
+
+		// The file can hold the new text already, and then the document that has it too tells the truth.
+		if (saved.StoreResult is { Outcome: DocumentSaveOutcome.Saved or DocumentSaveOutcome.ReplacementStateUnknown })
+			return new DocumentWriteResult(Written: null, failure, HasChanged: true);
+
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> restored = await coordinator
+			.ReplaceWhenFreeAsync(new DocumentReplaceRequest(changed.Identity, document.Content, document.FileFormat), CancellationToken.None)
+			.ConfigureAwait(false);
+
+		return new DocumentWriteResult(Written: null, failure, HasChanged: restored.StoreResult is not { Applied: true });
+	}
+
+	// A result with no store result was blocked by views that hold edits the store does not have.
+	private static DocumentOperationFailure DescribeFailure<T>(DocumentSnapshot document, DocumentViewCoordinatorResult<T> result, Enum? outcome)
+		where T : class
+	{
+		return outcome is null
+			? DescribeBlockingViews(result, verb: "written")
+			: new DocumentOperationFailure(outcome.ToString(), $"'{document.DisplayName}' was not written.");
+	}
+
+	/// <summary>Describes an operation that the views of its document kept from the store.</summary>
+	internal static DocumentOperationFailure DescribeBlockingViews<T>(DocumentViewCoordinatorResult<T> blocked, string verb)
+		where T : class
+	{
+		string viewIds = string.Join(", ", blocked.ViewSynchronization.Issues.Select(static issue => issue.ViewId));
+
+		return new DocumentOperationFailure(
+			DocumentViewOperationFailureCodes.ViewHoldsPendingEdits,
+			$"The views {viewIds} hold edits the store does not have, so the file was not {verb}."
 		);
 	}
 }

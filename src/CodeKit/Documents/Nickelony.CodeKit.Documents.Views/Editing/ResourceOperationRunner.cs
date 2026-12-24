@@ -21,9 +21,9 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// <item><description>A folder rename or delete moves every tracked document below it with it.</description></item>
 /// </list>
 /// <para>
-/// A document that the operation opened because the store did not track it is closed when the operation ends
-/// and the document is clean and unviewed, because the file already holds its text. Each operation reports how it ended
-/// and never throws for a refusal; a canceled token ends the operation as a failure with the canceled code.
+/// A document that the operation opened because the store did not track it is closed when the operation ends, as
+/// <see cref="OpenedDocumentTracker"/> does. Each operation reports how it ended and never throws for a refusal; a canceled
+/// token ends the operation as a failure with the canceled code.
 /// </para>
 /// </remarks>
 internal sealed class ResourceOperationRunner
@@ -33,8 +33,8 @@ internal sealed class ResourceOperationRunner
 	private readonly DocumentOpenOptions _existingOnly;
 	private readonly DocumentOpenOptions _creating;
 
-	// The documents the running operation opened because the store did not track them, which the runner runs one operation at a time.
-	private readonly List<DocumentKey> _opened = [];
+	// The documents of the running operation, which the runner runs one operation at a time.
+	private readonly OpenedDocumentTracker _documents;
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow them.</param>
 	/// <param name="openOptions">
@@ -46,6 +46,7 @@ internal sealed class ResourceOperationRunner
 		DocumentOpenOptions options = openOptions ?? DocumentOpenOptions.Default;
 
 		_coordinator = coordinator;
+		_documents = new OpenedDocumentTracker(coordinator);
 		_existingOnly = options with { CreateIfMissing = false };
 		_creating = options with { CreateIfMissing = true };
 	}
@@ -74,28 +75,7 @@ internal sealed class ResourceOperationRunner
 		}
 		finally
 		{
-			await CloseOpenedAsync().ConfigureAwait(false);
-		}
-	}
-
-	// A file operation leaves its files written or moved, so a document it opened holds nothing the store must keep. Left
-	// tracked, the document would answer a later open of the file with its old text, and the host would never learn it was
-	// opened, because no result lists it. The document of a rename is found by its key, which the rename keeps.
-	private async Task CloseOpenedAsync()
-	{
-		if (_opened.Count == 0)
-			return;
-
-		DocumentKey[] opened = [.. _opened];
-
-		_opened.Clear();
-
-		foreach (DocumentKey documentKey in opened)
-		{
-			DocumentSnapshot? current = _coordinator.Documents.GetSnapshots().FirstOrDefault(snapshot => snapshot.DocumentKey == documentKey);
-
-			if (current is { IsDirty: false } && _coordinator.GetAttachedViews(current.DocumentUri).Count == 0)
-				_ = await _coordinator.CloseWhenFreeAsync(current, CancellationToken.None).ConfigureAwait(false);
+			await _documents.CloseAsync().ConfigureAwait(false);
 		}
 	}
 
@@ -111,9 +91,7 @@ internal sealed class ResourceOperationRunner
 			if (create.Overwrite)
 				return await WriteEmptyAsync(create, existing, cancellationToken).ConfigureAwait(false);
 
-			return create.IgnoreIfExists
-				? new ResourceOperationResult(create, ResourceOperationOutcome.Ignored)
-				: Failed(create, DocumentViewOperationFailureCodes.ResourceExists, $"'{path}' exists.");
+			return Exists(create, path);
 		}
 
 		if (probe.Kind == ProbeKind.Folder)
@@ -125,46 +103,33 @@ internal sealed class ResourceOperationRunner
 		if (EnsureFolderAbove(path) is { } notCreated)
 			return Failed(create, notCreated);
 
-		DocumentViewCoordinatorOpenResult opened = await _coordinator.OpenAsync(path, _creating, cancellationToken).ConfigureAwait(false);
+		DocumentViewCoordinatorOpenResult opened = await _documents.OpenAsync(path, _creating, cancellationToken).ConfigureAwait(false);
 
-		RememberOpened(opened);
+		if (opened is not { Succeeded: true, Snapshot: { } created })
+			return Failed(create, opened.Failure ?? new DocumentOperationFailure(opened.Outcome.ToString(), $"'{path}' could not be created."));
 
-		return
-			opened is { Succeeded: true, Snapshot: { } created }
-			? await WriteEmptyAsync(create, created, cancellationToken).ConfigureAwait(false)
-			: Failed(create, opened.Failure ?? new DocumentOperationFailure(opened.Outcome.ToString(), $"'{path}' could not be created."));
+		// Another program can have made the file since the probe, and only an overwrite may empty it.
+		return created.ExistsOnDisk && !create.Overwrite
+			? Exists(create, path)
+			: await WriteEmptyAsync(create, created, cancellationToken).ConfigureAwait(false);
 	}
 
-	// The document starts empty and clean, so a save with nothing to write would leave a new file unwritten; the replace makes the empty text a
-	// change the save persists, and an existing file is emptied the same way.
-	private async Task<ResourceOperationResult> WriteEmptyAsync(CreateFile create, DocumentSnapshot snapshot, CancellationToken cancellationToken)
+	private static ResourceOperationResult Exists(CreateFile create, string path)
 	{
-		DocumentSnapshot current = snapshot;
+		return create.IgnoreIfExists
+			? new ResourceOperationResult(create, ResourceOperationOutcome.Ignored)
+			: Failed(create, DocumentViewOperationFailureCodes.ResourceExists, $"'{path}' exists.");
+	}
 
-		if (current.Content.Length > 0)
-		{
-			DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator
-				.ReplaceWhenFreeAsync(new DocumentReplaceRequest(current.Identity, string.Empty, current.FileFormat), cancellationToken)
-				.ConfigureAwait(false);
-
-			if (replaced.StoreResult is not { Applied: true, Snapshot: { } emptied })
-				return Refused(create, replaced, "emptied");
-
-			current = emptied;
-		}
-
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await _coordinator
-			.SaveWhenFreeAsync(current, cancellationToken)
+	private async Task<ResourceOperationResult> WriteEmptyAsync(CreateFile create, DocumentSnapshot document, CancellationToken cancellationToken)
+	{
+		DocumentWriteResult write = await _coordinator
+			.WriteWhenFreeAsync(document, string.Empty, document.FileFormat, cancellationToken)
 			.ConfigureAwait(false);
 
-		return saved.StoreResult is { Outcome: DocumentSaveOutcome.Saved } && saved.StoreResult.Snapshot is { ExistsOnDisk: true }
-				? new ResourceOperationResult(create, ResourceOperationOutcome.Applied) { Previous = snapshot }
-			: saved.StoreResult is { } rejected
-				? Failed(
-					create,
-					rejected.Failure ?? new DocumentOperationFailure(rejected.Outcome.ToString(), $"'{current.DisplayName}' was not written.")
-				)
-			: Refused(create, saved, "written");
+		return write.Failure is { } failure
+			? Failed(create, failure)
+			: new ResourceOperationResult(create, ResourceOperationOutcome.Applied) { Previous = document };
 	}
 
 	private async Task<ResourceOperationResult> RenameAsync(RenameFile rename, CancellationToken cancellationToken)
@@ -366,9 +331,7 @@ internal sealed class ResourceOperationRunner
 
 	private async Task<Probe> ProbeAsync(string path, CancellationToken cancellationToken)
 	{
-		DocumentViewCoordinatorOpenResult open = await _coordinator.OpenAsync(path, _existingOnly, cancellationToken).ConfigureAwait(false);
-
-		RememberOpened(open);
+		DocumentViewCoordinatorOpenResult open = await _documents.OpenAsync(path, _existingOnly, cancellationToken).ConfigureAwait(false);
 
 		return open switch
 		{
@@ -383,12 +346,6 @@ internal sealed class ResourceOperationRunner
 				open.Failure ?? new DocumentOperationFailure(open.Outcome.ToString(), $"'{path}' could not be opened.")
 			),
 		};
-	}
-
-	private void RememberOpened(DocumentViewCoordinatorOpenResult open)
-	{
-		if (open is { Snapshot: { } snapshot, StoreResult.Outcome: DocumentOpenOutcome.Opened })
-			_opened.Add(snapshot.DocumentKey);
 	}
 
 	// The store moves and writes files but never makes the folders above them, which a language server takes for granted when it moves a file into
@@ -415,13 +372,7 @@ internal sealed class ResourceOperationRunner
 	private static ResourceOperationResult Refused<T>(ResourceOperation operation, DocumentViewCoordinatorResult<T> blocked, string verb)
 		where T : class
 	{
-		string viewIds = string.Join(", ", blocked.ViewSynchronization.Issues.Select(static issue => issue.ViewId));
-
-		return Failed(
-			operation,
-			DocumentViewOperationFailureCodes.ViewHoldsPendingEdits,
-			$"The views {viewIds} hold edits the store does not have, so the file was not {verb}."
-		);
+		return Failed(operation, DocumentViewCoordinatorRetryExtensions.DescribeBlockingViews(blocked, verb));
 	}
 
 	private static ResourceOperationResult Failed(ResourceOperation operation, string code, string message) =>

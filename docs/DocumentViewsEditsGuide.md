@@ -208,6 +208,8 @@ to a server. The provider returns such an edit only when
 
 A step reads the files through the store, so it opens them first, with `OpenOptions` when it is set. A file
 the store cannot load as text fails its step, and so does a file whose view holds edits the store lacks. A
+file that another program creates while a create without `Overwrite` runs counts as an existing one and keeps its
+text, and a file that an overwrite cannot write keeps its text in the document too. A
 create or a rename makes the missing folders above its target. A text edit after a rename names the new URI,
 as the server sends it. A step closes the documents it opened once its file is written or moved. So
 `OpenedDocuments` lists the documents of the text steps alone, and a later open of a file the edit touched
@@ -311,7 +313,8 @@ authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives 
 - **Each change expects the text that the one before it left.** An edit can change, rename and delete one
   file, and its undo and its redo compare the file with the first text that they will find. Each change looks
   again when it runs, so a text that another program wrote meanwhile stays: the run is refused when it changed
-  nothing yet, and it fails with a barrier afterwards.
+  nothing yet, and it fails with a barrier afterwards. A document gets its text back when its file could not be written,
+  so a step that is refused for a full disk runs once there is space again.
 - **A failure after the first change sets a barrier.** The files are then in no state that an entry describes.
 - **A cancellation counts before the first change only.** The entry checks the token once, and the changes
   after it run to their end, because files that a canceled run left half changed match no step.

@@ -638,9 +638,98 @@ public sealed class WorkspaceEditRecordingTests
 			newText: "newer text"
 		);
 
-		// The reload lets the document take a text, whose save then finds the newer file.
-		Assert.AreEqual(isDeletion ? UndoOutcome.Refused : UndoOutcome.Failed, result.Outcome, result.Message);
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome, result.Message);
 		Assert.AreEqual("newer text", File.ReadAllText(host.First));
+	}
+
+	[TestMethod]
+	[DataRow("text")]
+	[DataRow("deletion")]
+	[DataRow("creation")]
+	public async Task AStepThatCannotWriteItsFirstFile_IsRefusedAndRunsOnceItCan(string change)
+	{
+		var fileSystem = new ScriptedDocumentFileSystem(new LocalDocumentFileSystem());
+		using var host = new TestHost(fileSystem: fileSystem);
+		string created = host.PathOf("created.lua");
+
+		WorkspaceChange operation = change switch
+		{
+			"text" => InsertInto(host.First, "-- a\n"),
+			"deletion" => new DeleteFile(TestDocumentUris.Of(host.First)),
+			_ => new CreateFile(TestDocumentUris.Of(created)),
+		};
+
+		await host.ApplyAsync(new WorkspaceEdit([operation]), TestContext.CancellationToken);
+		await host.CloseAsync(host.First);
+
+		UndoHistory history = host.HistoryOf(change == "creation" ? created : host.First);
+
+		// The undo of a creation deletes the file, so the redo is what writes it.
+		if (change == "creation")
+			await history.UndoAsync(TestContext.CancellationToken);
+
+		string before = ReadFiles();
+
+		fileSystem.BeforeWrite = _ => throw new IOException("The disk is full.");
+
+		UndoResult refused = await RunAsync();
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome, refused.Message);
+		Assert.AreEqual(before, ReadFiles());
+		Assert.IsEmpty(host.Store.GetSnapshots());
+
+		fileSystem.BeforeWrite = null;
+
+		UndoResult applied = await RunAsync();
+
+		Assert.AreEqual(UndoOutcome.Applied, applied.Outcome, applied.Message);
+		Assert.AreEqual(change == "creation" ? string.Empty : FirstText, File.ReadAllText(change == "creation" ? created : host.First));
+
+		ValueTask<UndoResult> RunAsync() =>
+			change == "creation" ? history.RedoAsync(TestContext.CancellationToken) : history.UndoAsync(TestContext.CancellationToken);
+
+		string ReadFiles() =>
+			string.Join('\n', new[] { host.First, created }.Select(path => File.Exists(path) ? File.ReadAllText(path) : "none"));
+	}
+
+	[TestMethod]
+	public async Task AnUndo_WhoseFileAnotherProgramWritesBeforeTheSave_IsRefusedAndLeavesNoDocumentWithTheOldText()
+	{
+		var fileSystem = new ScriptedDocumentFileSystem(new LocalDocumentFileSystem());
+		using var host = new TestHost(fileSystem: fileSystem);
+
+		await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- a\n")]), TestContext.CancellationToken);
+		await host.CloseAsync(host.First);
+
+		fileSystem.BeforeWrite = path => File.WriteAllTextAsync(path, "newer text", TestContext.CancellationToken);
+
+		UndoResult undone = await host.HistoryOf(host.First).UndoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, undone.Outcome, undone.Message);
+		Assert.AreEqual("newer text", File.ReadAllText(host.First));
+
+		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenAsync(host.First, s_openOptions, TestContext.CancellationToken);
+		Assert.AreEqual("newer text", opened.Snapshot?.Content);
+	}
+
+	[TestMethod]
+	public async Task TheUndoAndTheRedoOfARename_LeaveNoDocumentTracked()
+	{
+		using var host = new TestHost();
+		string moved = host.PathOf("moved.lua");
+
+		await host.ApplyAsync(
+			new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.First), TestDocumentUris.Of(moved))]),
+			TestContext.CancellationToken
+		);
+
+		UndoHistory history = host.HistoryOf(moved);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.IsEmpty(host.Store.GetSnapshots());
+
+		Assert.AreEqual(UndoOutcome.Applied, (await history.RedoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.IsEmpty(host.Store.GetSnapshots());
 	}
 
 	[TestMethod]
