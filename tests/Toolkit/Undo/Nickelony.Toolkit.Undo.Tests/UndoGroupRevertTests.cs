@@ -60,6 +60,50 @@ public sealed class UndoGroupRevertTests
 	}
 
 	[TestMethod]
+	[DataRow("alone")]
+	[DataRow("with an entry that is taken back")]
+	[DataRow("obsolete as it runs")]
+	public async Task RevertAsync_ThatLeavesAChangeInTheDocument_EndsTheRedoUnderIt(string kind)
+	{
+		UndoTestHost host = new();
+		List<string> dropped = [];
+
+		_ = host.Write("bob", "r1/a", "bob");
+		_ = host.Write("bob", "r1", "over it");
+		_ = host.Write("ada", "r2/a", "of ada");
+		_ = await host.Level.ForAuthor("bob").UndoAsync(TestContext.CancellationToken);
+		_ = await host.Level.ForAuthor("bob").UndoAsync(TestContext.CancellationToken);
+		_ = await host.Level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken);
+
+		host.Level.StepChanged += (_, change) => dropped.Add($"{change.Kind} {change.Step.Description} {change.DropKind}");
+
+		UndoGroup group = host.Open("Ada works", "ada");
+
+		var lost = new RecordingUndoEntry("lost") { Author = "ada", Places = UndoPlaces.Of("r1/a") };
+
+		if (kind == "obsolete as it runs")
+			lost.UndoFailure = new UndoRefusedException(UndoReadiness.Obsolete("The brush is gone."));
+		else
+			lost.UndoReadiness = UndoReadiness.Obsolete("The brush is gone.");
+
+		host.Set("r1/a", "ada");
+		host.Level.Record(lost, group);
+
+		if (kind == "with an entry that is taken back")
+			_ = host.Write("ada", "r1/b", "taken back", group);
+
+		UndoResult reverted = await group.RevertAsync(TestContext.CancellationToken);
+		Assert.AreNotEqual(UndoOutcome.Applied, reverted.Outcome);
+
+		Assert.AreEqual("of ada", UndoTestHost.Show(host.Level.RedoSteps), "A revert keeps the redo that lies elsewhere.");
+		Assert.Contains("Dropped bob RedoEnded", dropped);
+		Assert.Contains("Dropped over it RedoEnded", dropped);
+
+		Assert.AreEqual(UndoOutcome.NothingToApply, (await host.Level.ForAuthor("bob").RedoAsync(TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual("ada", host["r1/a"]);
+	}
+
+	[TestMethod]
 	public async Task RevertAsync_UndoesTheEntriesOfEveryHistoryTheGroupTouched()
 	{
 		UndoTracker tracker = new();

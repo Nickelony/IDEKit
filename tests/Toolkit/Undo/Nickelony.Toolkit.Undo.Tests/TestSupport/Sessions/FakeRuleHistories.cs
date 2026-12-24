@@ -630,8 +630,9 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		[.. changes.Where(change => change.Fault == (isRedo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo))];
 
 	/// <summary>
-	/// Lets changes leave that nothing takes back or makes again, while everything around them stays. Nobody knows what the
-	/// document holds at their places once a change next to them was turned.
+	/// Lets changes leave that nothing takes back or makes again, while the steps around them stay, except undone ones under a
+	/// change that the document keeps. Nobody knows what the document holds at their places once a change next to them was
+	/// turned.
 	/// </summary>
 	private void LeaveAlone(IReadOnlyList<RuleChange> gone, bool isDone)
 	{
@@ -648,6 +649,9 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 			foreach (RuleOpenChange capture in _captures.Values.Where(capture => isDone && change.LiesOver(capture.Change)))
 				capture.Cover(capture.CoveringText);
 		}
+
+		if (isDone)
+			Leave([.. _steps.Where(step => !step.IsDone && step.Changes.Any(under => gone.Any(change => change.LiesOver(under))))], []);
 	}
 
 	private void Turn(IEnumerable<RuleChange> changes)

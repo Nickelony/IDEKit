@@ -233,7 +233,12 @@ internal sealed class UndoLedger(UndoActivity activity)
 				if (loss.IsAlone)
 				{
 					if (node.IsDone)
+					{
 						LeaveBehind(node, list, loss.IsForgotten, changes);
+
+						// Only a change of an open group has undone steps under it, because no commit ended their redo. It would write over the change.
+						Drop(list.Undone.Where(other => node.LiesOver(other, list)), loss.ForOthers() with { Kind = UndoDropKind.RedoEnded });
+					}
 					else
 						TakeAway(node, list);
 

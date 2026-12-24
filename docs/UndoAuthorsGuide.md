@@ -258,8 +258,9 @@ group of the flow.
 
 `UndoGroup.RevertAsync` undoes what the group collected, newest first, and closes it without adding a step, so
 an action that must apply whole or not at all takes back its first changes when a later one fails. The user
-keeps the redo list that a commit would have ended, except the steps that were undone while the group was open
-and that were made over its changes.
+keeps the redo list that a commit would have ended, except two kinds of steps: those made over the changes of
+the group and undone while it was open, and those under a change that the revert has to leave in the document,
+because their redo would write over it.
 
 ```csharp
 using UndoGroup group = tracker.BeginGroup("Raise floors");
@@ -460,7 +461,7 @@ one](UndoGuide.md#what-ends-a-step):
 | An undo whose entry has `CanRedo` `false` | That step, and the undone steps over it | Every done step |
 | A barrier, a failed run or a capture that could not be recorded | The steps that overlap its places, the older steps that a dropped done step lies over, and the undone steps over a dropped undone one | The steps in other places, and those that came after it |
 | `Clear` or `RemoveHistory` | Every step of the history, also one that it shares with others, and the older steps that this one lies over there | The other steps of the other histories |
-| An entry that answers `Obsolete` | That entry, and the step when it has no other | The steps over and under it, and the [rest of the step](UndoGuide.md#groups) |
+| An entry that answers `Obsolete` | That entry, the step when it has no other, and the undone steps under an entry that a revert leaves in the document | The other steps over and under it, and the [rest of the step](UndoGuide.md#groups) |
 | `ClearOwnEntries` | Those steps, and the undone steps over an undone one | The steps over and under a done one. Those under it run only when their entries [compare the content](#several-histories), and with such entries an undone step over an undone one stays too |
 
 - **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step
