@@ -56,6 +56,18 @@ public sealed class UndoTrackerTests
 	}
 
 	[TestMethod]
+	public void Rekey_ToAnotherSpellingOfItsOwnKey_KeepsTheHistory()
+	{
+		UndoTracker tracker = new(new UndoTrackerOptions { KeyComparer = new CaseInsensitiveKeyComparer() });
+		UndoHistory history = tracker.CreateHistory("main.lua");
+
+		tracker.Rekey("main.lua", "Main.lua");
+
+		Assert.AreEqual("Main.lua", history.Key);
+		Assert.AreSame(history, tracker.GetOrCreateHistory("MAIN.LUA"));
+	}
+
+	[TestMethod]
 	public void Rekey_OntoAKeyInUse_Throws()
 	{
 		UndoTracker tracker = new();

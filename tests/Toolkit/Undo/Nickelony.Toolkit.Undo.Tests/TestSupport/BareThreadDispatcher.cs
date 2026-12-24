@@ -3,8 +3,8 @@ using System.Collections.Concurrent;
 namespace Nickelony.Toolkit.Undo.Tests;
 
 /// <summary>
-/// The dispatcher of a host whose pump runs each callback as it comes, in the execution context of its own thread and not in
-/// that of the caller.
+/// The dispatcher of a host whose pump runs each callback as it comes, in the execution context of its own thread and
+/// not in that of the caller.
 /// </summary>
 internal sealed class BareThreadDispatcher : IUiDispatcher, IDisposable
 {

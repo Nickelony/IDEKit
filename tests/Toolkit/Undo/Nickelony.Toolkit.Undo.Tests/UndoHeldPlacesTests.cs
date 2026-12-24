@@ -47,6 +47,17 @@ public sealed class UndoHeldPlacesTests
 	}
 
 	[TestMethod]
+	public void AGroupThatWasRefused_TakesNothingOfTheFlowThatAskedForIt()
+	{
+		using UndoCaptureHandle<string[]> capture = _host.InOwnFlow(() => _host.Capture("capture", "bob", "r1/a"));
+
+		Assert.IsFalse(Level.TryBeginGroup("refused", UndoPlaces.Of("r1/a"), out _, out _, "ada"));
+
+		_ = _host.Write("ada", "r2/a", "own");
+		Assert.AreEqual("own", UndoTestHost.Show(Level.UndoSteps));
+	}
+
+	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]
 	public async Task ACaptureThatEndsInsideARun_FreesItsPlaces(bool isCommitted)
