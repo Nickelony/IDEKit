@@ -398,9 +398,9 @@ that runs the pump. A console program has no pump, so the example throws `Invali
 
 The step covers failure and cancellation. The changes a handler made before it failed or was canceled belong
 to the step, so the user can undo them. A host that wants a command to be atomic rolls back inside the
-handler, as [taking a group back](UndoGuide.md#taking-a-group-back) shows for the undo histories. A group that
-throws from `Dispose` turns the run into `Failed`, because the step cannot be trusted, and when the result
-already carries an exception, the exception is an `AggregateException` of both faults.
+handler, as [taking a group back](UndoAuthorsGuide.md#taking-a-group-back) shows for the undo histories. A
+group that throws from `Dispose` turns the run into `Failed`, because the step cannot be trusted, and when the
+result already carries an exception, the exception is an `AggregateException` of both faults.
 
 A host that keeps [undo histories](UndoGuide.md) passes `UndoCommandSet.BeginGroup` of
 [`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) here, or `BeginGroup` of its `UndoTracker`, so one
@@ -482,8 +482,8 @@ Console.WriteLine($"{preview.Outcome} {preview.Revert} {preview.Runs[1].Value}")
   refuses the revert and takes nothing back throws `CommandUndoRefusedException`, and a step that takes back only the
   changes it still holds throws `CommandUndoIncompleteException`.
 - **The step takes no places when it begins,** because the runner knows only the title. A command in a batch
-  takes the [places](UndoGuide.md#taking-places-before-a-change) that it changes with `TryBeginGroup` and
-  throws when someone holds one, which takes the batch back. A command that waits with `BeginGroupAsync`
+  takes the [places](UndoAuthorsGuide.md#taking-places-before-a-change) that it changes with `TryBeginGroup`
+  and throws when someone holds one, which takes the batch back. A command that waits with `BeginGroupAsync`
   passes a token with a time limit, or two batches that each wait for a place of the other never end.
 - **Nothing runs when a request is wrong.** Every request must name a command whose arguments bind before the first run starts.
 - **Each run is a run.** It raises `CommandRunStarted` and `CommandRunCompleted`, with `CommandRunCompletedEventArgs.Batch`

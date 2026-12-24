@@ -1617,7 +1617,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.Undo: UndoDropKind",
-			"scenario: A host that keeps a journal of the steps writes why a step can no longer be undone (UndoGuide)."
+			"scenario: A host that keeps a journal of the steps writes why a step can no longer be undone (UndoAuthorsGuide)."
 		),
 
 		(

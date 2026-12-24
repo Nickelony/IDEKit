@@ -33,9 +33,9 @@ give the plain undo list and redo list, and no host chooses a mode.
 
 ## 2. The places of a step
 
-`IUndoEntry.Places` names what a step changes. A place is a path of names, such as `rooms/3/geometry`, and a path
-covers everything below it. The [undo guide](UndoGuide.md#choosing-places) shows how a host chooses the places of its
-changes, and these are the reasons behind them:
+`IUndoEntry.Places` names what a step changes. A place is a path of names, such as `rooms/3/geometry`, and a
+path covers everything below it. The [guide for several authors](UndoAuthorsGuide.md#choosing-places) shows
+how a host chooses the places of its changes, and these are the reasons behind them:
 
 - **The places are a promise.** The undo, the redo and the checks of an entry read and write only what its places
   name. Two steps whose places do not overlap can then run in either order with the same result, and the rules in

@@ -61,10 +61,10 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
 - **The gesture goes to the history.** The recorder replaces the undo and redo bindings of the editor, so a
   key, a menu item and `TextEditor.Undo()` reach `DocumentHistoryTracker.UndoAsync`. The routed command
   returns before the run ends, and the result reaches the host through `UndoTracker.RunCompleted`.
-- **The recorder can follow one author.** `EditorUndoRecorderOptions.ResolveAuthor` names whoever works in the editor.
-  The changes of the editor then belong to that author, and the gesture undoes and redoes the steps of that author. A
-  host with [several authors](UndoGuide.md#several-authors) passes the function that it gives to `UndoCommandOptions`,
-  so a key and a menu item act on the same step.
+- **The recorder can follow one author.** `EditorUndoRecorderOptions.ResolveAuthor` names whoever works in the
+  editor. The changes of the editor then belong to that author, and the gesture undoes and redoes the steps of
+  that author. A host with [several authors](UndoAuthorsGuide.md#several-authors) passes the function that it
+  gives to `UndoCommandOptions`, so a key and a menu item act on the same step.
 - **Typing belongs to whoever typed it.** A view that holds text back notes the author and the open group as
   the text changes, whoever publishes it later. A save, a workspace edit or another command that publishes
   inside its own group therefore leaves that typing a step of its own.

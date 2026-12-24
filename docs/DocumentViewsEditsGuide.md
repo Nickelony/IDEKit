@@ -280,9 +280,9 @@ UndoResult undone = await histories.UndoAsync(histories.GetOrCreateHistory(Docum
 
 A command run opens a group through the `BeginUndoGroup` of its `CommandRunnerOptions`, and the apply joins
 that group. An apply with no group open in its flow opens one named `UndoDescription`, which is
-`Workspace edit` by default. The step belongs to the author that `WorkspaceEditApplierOptions.ResolveAuthor` names, so
-an apply inside the group of another author is a step of its own.
-A host with [several authors](UndoGuide.md#several-authors) passes the function that it gives to its undo commands.
+`Workspace edit` by default. The step belongs to the author that `WorkspaceEditApplierOptions.ResolveAuthor`
+names, so an apply inside the group of another author is a step of its own. A host with [several
+authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives to its undo commands.
 
 - **A recorder carries the document of a view.** The replacement refreshes the view, so the recorder of the
   view records the change as a mirror entry of the group. An undo of that entry plays the engine groups back

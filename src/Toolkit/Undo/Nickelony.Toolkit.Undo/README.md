@@ -49,7 +49,7 @@ Console.WriteLine($"{undo.Outcome}: {level.NextRedo?.Description}");  // Applied
 - **A failure sets a barrier** for the places of its step, because the other entries there were made for a state that is gone, and a run reports its result through `UndoTracker.RunCompleted`.
 - **Recording and reading are safe from any thread**, and an entry that touches a thread-affine object names its dispatcher.
 
-The [undo guide](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoGuide.md) owns the entry contract, the groups, the spanning rules and the saved point, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoHistoryDesign.md) owns the reasons.
+The [undo guide](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoGuide.md) owns the entry contract, the groups and the saved point, the [guide for several authors](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoAuthorsGuide.md) the places and the steps over several histories, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/UndoHistoryDesign.md) owns the reasons.
 
 ## License
 

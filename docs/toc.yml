@@ -122,6 +122,9 @@
       href: LocalizationGuide.md
     - name: Undo and redo
       href: UndoGuide.md
+      items:
+        - name: Undo with several authors and documents
+          href: UndoAuthorsGuide.md
     - name: Operations and progress
       href: OperationTrackingGuide.md
     - name: Tasks and problem matchers
