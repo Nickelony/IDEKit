@@ -154,7 +154,7 @@ internal sealed class ResourceOperationRunner
 		}
 
 		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await _coordinator
-			.SaveWhenFreeAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), cancellationToken)
+			.SaveWhenFreeAsync(current, cancellationToken)
 			.ConfigureAwait(false);
 
 		return saved.StoreResult is { Outcome: DocumentSaveOutcome.Saved } && saved.StoreResult.Snapshot is { ExistsOnDisk: true }

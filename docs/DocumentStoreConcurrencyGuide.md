@@ -109,6 +109,8 @@ A check that the host made before the call can be untrue after the wait, because
   and the stamp of the moment that it was asked for, in each attempt, and the store refuses it when they are out of
   date. A host that reads the latest version for the next attempt agrees to lose a text that nobody saw. The delete of
   a folder names its documents in `ExpectedDocuments` for the same reason.
+- **Another save of the same version is no newer text.** It gives the file a new stamp, so a save that waited for it
+  passes the stamp that the store tracks by then, as long as the identity is still the one of the request.
 - **What the store does not know is checked in each attempt**, such as whether a file is empty, or the files of a folder
   that no document tracks.
 - **A call that loses no text reads the latest version**: a rename takes the newer text along, and a close without

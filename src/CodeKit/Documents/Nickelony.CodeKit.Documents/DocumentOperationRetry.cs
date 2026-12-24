@@ -18,7 +18,8 @@ namespace Nickelony.CodeKit.Documents;
 /// the version and the stamp of the moment that it was asked for, and the store refuses it when they are out of date. A
 /// host does not read the latest version for the next attempt: it would agree to lose a text that nobody saw. What the
 /// store does not know, such as whether a file is empty or a file that it does not track, the call checks again in each
-/// attempt. Only a call that loses no text reads the latest version, as a rename that takes the newer text along and a
+/// attempt. A save of the host that ran in front of another one is no newer text: when the version is still the same, the
+/// next attempt expects the stamp that the store tracks for it. Only a call that loses no text reads the latest version, as a rename that takes the newer text along and a
 /// close of a document without unsaved changes do.
 /// </para>
 /// <para>

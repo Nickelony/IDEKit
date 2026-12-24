@@ -341,7 +341,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	private async Task<DocumentOperationFailure?> SaveAsync(DocumentSnapshot snapshot)
 	{
 		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await _coordinator
-			.SaveWhenFreeAsync(new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp), CancellationToken.None)
+			.SaveWhenFreeAsync(snapshot, CancellationToken.None)
 			.ConfigureAwait(false);
 
 		return saved.StoreResult is { Outcome: DocumentSaveOutcome.Saved }

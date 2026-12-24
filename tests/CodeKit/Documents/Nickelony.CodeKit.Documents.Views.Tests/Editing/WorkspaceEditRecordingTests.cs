@@ -583,6 +583,33 @@ public sealed class WorkspaceEditRecordingTests
 		Assert.IsEmpty(host.Store.GetSnapshots());
 	}
 
+	// The save that it waited for wrote the same text, so the file is not the one of the request any more and is no other one either.
+	[TestMethod]
+	public async Task ASaveThatWaitsForAnotherSave_IsNoConflictWithTheFileThatItWrote()
+	{
+		ScriptedDocumentFileSystem fileSystem = new(new LocalDocumentFileSystem());
+
+		using var host = new TestHost(fileSystem: fileSystem);
+
+		DocumentSnapshot opened = (await host.Coordinator.OpenAsync(host.First, s_openOptions, TestContext.CancellationToken)).Snapshot!;
+		DocumentSnapshot typed = host.Store.Replace(new DocumentReplaceRequest(opened.Identity, "typed", opened.FileFormat)).Snapshot!;
+
+		TaskCompletionSource release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		fileSystem.BeforeWrite = _ => release.Task;
+
+		Task<DocumentSaveResult> other = host.Store.SaveAsync(new DocumentSaveRequest(typed.Identity, typed.OnDiskStamp), TestContext.CancellationToken);
+		fileSystem.BeforeWrite = null;
+
+		Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> waiting = host.Coordinator.SaveWhenFreeAsync(typed, TestContext.CancellationToken);
+
+		await Task.Delay(millisecondsDelay: 100, TestContext.CancellationToken);
+		release.SetResult();
+
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await other).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await waiting).StoreResult?.Outcome);
+		Assert.AreEqual("typed", File.ReadAllText(host.First));
+	}
+
 	// The check of the step is old once the run waited, whether the change writes a text or deletes the file.
 	[TestMethod]
 	[DataRow(false)]

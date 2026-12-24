@@ -529,7 +529,7 @@ public sealed class WorkspaceEditApplier
 			}
 
 			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> result = await _coordinator
-				.SaveWhenFreeAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), cancellationToken)
+				.SaveWhenFreeAsync(current, cancellationToken)
 				.ConfigureAwait(false);
 
 			if (result.StoreResult is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written })

@@ -107,15 +107,28 @@ internal static class DocumentViewCoordinatorRetryExtensions
 		);
 	}
 
-	/// <inheritdoc cref="IDocumentViewCoordinator.SaveAsync"/>
+	/// <summary>Writes a version of a document to its file.</summary>
+	/// <remarks>
+	/// A save that this one waited for can have written the same version, which is no conflict, so each attempt expects the
+	/// file that the store knows for the version.
+	/// </remarks>
 	internal static Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> SaveWhenFreeAsync(
 		this IDocumentViewCoordinator coordinator,
-		DocumentSaveRequest request,
+		DocumentSnapshot document,
 		CancellationToken cancellationToken
 	)
 	{
 		return DocumentOperationRetry.WhileInProgressAsync(
-			token => coordinator.SaveAsync(request, token),
+			token =>
+			{
+				DocumentSnapshot known =
+					coordinator.Documents.TryGetSnapshot(document.DocumentUri, out DocumentSnapshot? latest) && latest.Identity == document.Identity
+						? latest
+						: document;
+
+				return coordinator.SaveAsync(new DocumentSaveRequest(document.Identity, known.OnDiskStamp), token);
+			},
+
 			result => result.StoreResult is { Outcome: DocumentSaveOutcome.OperationInProgress },
 			cancellationToken: cancellationToken
 		);
