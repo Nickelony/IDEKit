@@ -94,7 +94,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 
 		try
 		{
-			if (await run.TakeLanesAsync(new UndoLaneRequest(run, histories), cancellationToken).ConfigureAwait(true) is { } refusal)
+			if (await run.TakeLanesAsync(new UndoLaneRequest(run, histories, findAll: null, begin: null, cancellationToken)).ConfigureAwait(true) is { } refusal)
 				return Commit(UndoOutcome.Refused, refusal);
 
 			if (tracker.Change(() => BeginLocked(run)) is { } early)

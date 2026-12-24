@@ -30,9 +30,15 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 	{
 		try
 		{
-			UndoLaneRequest lanes = new(_run, [request.History], () => request.ChooseLocked()?.Histories ?? [request.History], BeginLocked);
+			UndoLaneRequest lanes = new(
+				_run,
+				[request.History],
+				() => request.ChooseLocked()?.Histories ?? [request.History],
+				BeginLocked,
+				cancellationToken
+			);
 
-			if (await _run.TakeLanesAsync(lanes, cancellationToken).ConfigureAwait(true) is { } refusal)
+			if (await _run.TakeLanesAsync(lanes).ConfigureAwait(true) is { } refusal)
 				return Reentry(refusal);
 
 			if (_early is { } early)
