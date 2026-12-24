@@ -291,9 +291,11 @@ authors](UndoAuthorsGuide.md#several-authors) passes the function that it gives 
   and restores the caret and the selection.
 - **One entry carries the other files.** The text of a file that no recording view shows, a created file, a
   renamed file or folder, and a deleted text file are kept in one entry. Its check answers blocked when a file is not
-  as the edit left it: typed in, saved with other text, deleted or created again since. The text of a document that was renamed or saved as another file since then changes under its new name. A
-  file that the edit itself created or renamed has to have the name that the edit gave it, so the undo is blocked while
-  it has another one.
+  as the edit left it: typed in, saved with other text, deleted or created again since. The text of a document that was
+  renamed or saved as another file since then changes under its new name. A file that the edit itself created or renamed
+  has to have the name that the edit gave it, so the undo is blocked while it has another one.
+- **A folder that the edit made for a file goes with it.** The undo deletes such a folder when nothing is left in it. A
+  folder that holds something else stays and blocks nothing, and the redo uses it.
 - **A command can edit files and move them in one step.** The checks of a step all run before its first change does, so
   each one takes the files as the changes before it will leave them, whether another edit or an operation of
   [`FileOperationService`](FileOperationsGuide.md#undo) makes those changes.

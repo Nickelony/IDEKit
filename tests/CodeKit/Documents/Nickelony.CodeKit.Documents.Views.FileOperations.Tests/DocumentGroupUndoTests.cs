@@ -27,6 +27,8 @@ public sealed class DocumentGroupUndoTests
 		new("edit that creates b", run => run.EditAsync(new CreateFile(run.UriOf("b.txt")))),
 		new("edit that deletes a", run => run.EditAsync(new DeleteFile(run.UriOf("a.txt")))),
 		new("edit that renames a to b", run => run.EditAsync(new RenameFile(run.UriOf("a.txt"), run.UriOf("b.txt")))),
+		new("edit that renames a to d/a", run => run.EditAsync(new RenameFile(run.UriOf("a.txt"), run.UriOf("d/a.txt")))),
+		new("edit that creates e/a", run => run.EditAsync(new CreateFile(run.UriOf("e/a.txt")) { Overwrite = true })),
 		new("edit that renames d to e", run => run.EditAsync(new RenameFile(run.UriOf("d"), run.UriOf("e")))),
 		new("create b", run => run.RunAsync(files => files.CreateAsync(run.Folder, "b.txt", isFolder: false))),
 		new("rename a to b", run => run.RunAsync(files => files.RenameAsync(run.PathOf("a.txt"), "b.txt"))),

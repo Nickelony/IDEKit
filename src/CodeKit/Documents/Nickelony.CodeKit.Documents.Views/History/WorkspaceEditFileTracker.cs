@@ -115,6 +115,8 @@ internal sealed class WorkspaceEditFileTracker
 			FileCreationAction created => created.FilePath,
 			FileRenameAction renamed => renamed.OldPath,
 			FileDeletionAction deleted => deleted.FilePath,
+			FolderCreationAction folder => folder.FolderPath,
+			FolderDeletionAction folder => folder.FolderPath,
 			_ => throw new ArgumentOutOfRangeException(nameof(action), action, "The action is of no known kind."),
 		};
 	}

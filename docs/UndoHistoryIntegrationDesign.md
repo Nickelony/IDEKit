@@ -140,6 +140,9 @@ open. The records are:
   this file only" is refused for any of them, and it still cuts the view of a document out of the step.
 - **The content of a deleted text file is kept** under `MaxKeptContentBytes` of the options of the applier,
   which is 1 MB for each file by default. The undo writes the file again through the store.
+- **A folder that the edit made is a change of the entry too.** A create and a rename make the missing folders above
+  their target. The undo deletes them when they are empty, because a folder that stays can hold a name that an earlier
+  change of the edit needs back. It never deletes a folder with something in it and refuses nothing for one.
 - **A deleted folder and a deleted file above the cap are barriers.** The group records the barrier when the
   apply makes the change, and it ends the histories of the files that the change deleted. A file that a rename
   replaced is a deleted one, and a file that an overwriting create emptied is a text change, so their content

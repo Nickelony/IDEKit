@@ -13,12 +13,17 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 
 /// <summary>
 /// Runs every short sequence of changes that a workspace edit can make to one file, undoes and redoes it, and compares
-/// the files on disk after each call with what they held at that point.
+/// the files and the folders on disk after each call with what they were at that point.
 /// </summary>
 [TestClass]
 public sealed class WorkspaceEditSequenceTests
 {
 	private const int Length = 3;
+
+	// The edit makes the folder of this file.
+	private const string NameInNewFolder = "new/m.lua";
+
+	private static readonly string[] s_names = ["a.lua", "m.lua", NameInNewFolder];
 
 	private static readonly DocumentOpenOptions s_openOptions = new()
 	{
@@ -32,10 +37,12 @@ public sealed class WorkspaceEditSequenceTests
 	{
 		Text,
 		Create,
+		CreateOver,
 		Empty,
 		Delete,
 		Rename,
 		RenameOver,
+		RenameIntoNewFolder,
 		RenameFolder,
 	}
 
@@ -163,7 +170,7 @@ public sealed class WorkspaceEditSequenceTests
 			UndoHistory[] known =
 			[
 				.. folders
-					.SelectMany(path => new[] { path, Path.Combine(path, "a.lua"), Path.Combine(path, "m.lua") })
+					.SelectMany(path => s_names.Select(name => Path.Combine(path, name)).Prepend(path))
 					.Select(path => histories.TryGetHistory(DocumentUri.FromLocalPath(path), out UndoHistory? history) ? history : null)
 					.OfType<UndoHistory>()
 					.Distinct(),
@@ -201,7 +208,7 @@ public sealed class WorkspaceEditSequenceTests
 				case ChangeKind.Create:
 					return new CreateFile(Of(step.Name));
 
-				case ChangeKind.Empty:
+				case ChangeKind.CreateOver or ChangeKind.Empty:
 					return new CreateFile(Of(step.Name)) { Overwrite = true };
 
 				case ChangeKind.Delete:
@@ -209,6 +216,9 @@ public sealed class WorkspaceEditSequenceTests
 
 				case ChangeKind.Rename:
 					return new RenameFile(Of(step.Name), Of(step.Name == "a.lua" ? "m.lua" : "a.lua"));
+
+				case ChangeKind.RenameIntoNewFolder:
+					return new RenameFile(Of(step.Name), Of(NameInNewFolder));
 
 				case ChangeKind.RenameOver:
 					return new RenameFile(Of(step.Name), Of(step.Name == "a.lua" ? "m.lua" : "a.lua")) { Overwrite = true };
@@ -233,23 +243,32 @@ public sealed class WorkspaceEditSequenceTests
 			if (sequence.Length == Length)
 				yield break;
 
-			foreach (string name in new[] { "a.lua", "m.lua" })
+			foreach (string name in s_names)
 			{
+				bool isInNewFolder = name == NameInNewFolder;
 				string other = name == "a.lua" ? "m.lua" : "a.lua";
+				string[] others = [.. present.Except([name])];
+				List<(ChangeKind Kind, string[] After)> changes = [];
 
-				(ChangeKind Kind, HashSet<string> After)[] changes = present.Contains(name)
-					?
-					[
-						(ChangeKind.Text, present),
-						(ChangeKind.Empty, present),
-						(ChangeKind.Delete, [.. present.Except([name])]),
-						(present.Contains(other) ? ChangeKind.RenameOver : ChangeKind.Rename, [other]),
-					]
-					: [(ChangeKind.Create, [.. present, name])];
-
-				foreach ((ChangeKind kind, HashSet<string> after) in changes)
+				if (present.Contains(name))
 				{
-					foreach (Step[] longer in Extend([.. sequence, new Step(kind, name)], after))
+					changes.Add((ChangeKind.Delete, others));
+					changes.Add((present.Contains(other) ? ChangeKind.RenameOver : ChangeKind.Rename, [.. others.Union([other])]));
+
+					if (!isInNewFolder)
+						changes.AddRange([(ChangeKind.Text, [.. present]), (ChangeKind.Empty, [.. present])]);
+
+					if (!present.Contains(NameInNewFolder))
+						changes.Add((ChangeKind.RenameIntoNewFolder, [.. others, NameInNewFolder]));
+				}
+				else
+				{
+					changes.Add((isInNewFolder ? ChangeKind.CreateOver : ChangeKind.Create, [.. present, name]));
+				}
+
+				foreach ((ChangeKind kind, string[] after) in changes)
+				{
+					foreach (Step[] longer in Extend([.. sequence, new Step(kind, name)], [.. after]))
 						yield return longer;
 				}
 			}

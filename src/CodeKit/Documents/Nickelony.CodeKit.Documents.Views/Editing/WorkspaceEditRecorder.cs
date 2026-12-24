@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 
 /// <summary>
 /// Turns the steps of one apply into the entries of its undo group: the text that no recorder carries,
-/// created and renamed files, and barriers.
+/// created and renamed files, new folders, and barriers.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -70,7 +70,9 @@ internal sealed class WorkspaceEditRecorder(
 	/// <inheritdoc/>
 	public void ResourceOperationRan(ResourceOperationResult result)
 	{
-		// The file at the new name goes before the move, so it is gone also when the move then fails.
+		// A folder and the file at the new name change before the move, so they have changed also when the move then fails.
+		_actions.AddRange(result.MadeFolders.Select(folder => new FolderCreationAction(folder)));
+
 		if (result is { Operation: RenameFile { NewDocumentUri: { LocalPath: { } replacedPath } replacedUri }, Previous: { } replaced })
 			RecordDeletion(replacedUri, replacedPath, replaced, "a file that a rename of the edit replaced");
 
@@ -79,7 +81,7 @@ internal sealed class WorkspaceEditRecorder(
 
 		switch (result.Operation)
 		{
-			case CreateFile { Overwrite: true, DocumentUri: { LocalPath: { } emptiedPath } emptiedUri } when result.Previous is { } previous:
+			case CreateFile { DocumentUri: { LocalPath: { } emptiedPath } emptiedUri } when result.Previous is { } previous:
 				if (previous.Content.Length > 0 && !histories.IsRecorded(histories.GetOrCreateHistory(emptiedUri)))
 				{
 					Add(
@@ -97,31 +99,23 @@ internal sealed class WorkspaceEditRecorder(
 
 				break;
 
-			case CreateFile { Overwrite: true, DocumentUri: var overwritten }:
-				histories.GetOrCreateHistory(overwritten).RecordBarrier("a file that the edit overwrote");
-				break;
-
 			case CreateFile { DocumentUri: { LocalPath: { } createdPath } createdUri }:
 				_actions.Add(new FileCreationAction(createdPath, Content: string.Empty, Format: null));
 				histories.NoteText(createdUri, string.Empty);
 				break;
 
 			case RenameFile { OldDocumentUri.LocalPath: { } oldPath, NewDocumentUri.LocalPath: { } newPath }:
-				_actions.Add(new FileRenameAction(oldPath, newPath, IsFolder: Directory.Exists(newPath)));
+				_actions.Add(new FileRenameAction(oldPath, newPath, result.IsFolder));
 				break;
 
 			case DeleteFile { DocumentUri: { LocalPath: { } deletedPath } deletedUri } when result.Previous is { } kept:
 				RecordDeletion(deletedUri, deletedPath, kept, "a file that the edit deleted");
 				break;
 
-			case DeleteFile { DocumentUri: { LocalPath: { } deletedFolder } deleted } when result.Previous is null && !File.Exists(deletedFolder):
+			case DeleteFile { DocumentUri: { LocalPath: { } deletedFolder } deleted } when result.IsFolder:
 				RecordFolderBarrier(deletedFolder, "a folder that the edit deleted");
 				histories.GetOrCreateHistory(deleted).RecordBarrier("a file that the edit deleted");
 
-				break;
-
-			case DeleteFile { DocumentUri: var deletedLarge }:
-				histories.GetOrCreateHistory(deletedLarge).RecordBarrier("a file that the edit deleted");
 				break;
 		}
 	}

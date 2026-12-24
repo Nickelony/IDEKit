@@ -214,6 +214,59 @@ public sealed class WorkspaceEditRecordingTests
 	}
 
 	[TestMethod]
+	public async Task AFolderThatTheEditMade_GoesWithTheUndoOnceNothingIsLeftInIt()
+	{
+		using var host = new TestHost();
+
+		string folder = host.PathOf("new");
+		string inside = Path.Combine(folder, "deep");
+		string created = Path.Combine(inside, "created.lua");
+		string foreign = Path.Combine(folder, "foreign.lua");
+
+		await host.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(created))]), TestContext.CancellationToken);
+
+		UndoHistory history = host.HistoryOf(created);
+		File.WriteAllText(foreign, "return 1");
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.IsFalse(Directory.Exists(inside));
+		Assert.AreEqual("return 1", File.ReadAllText(foreign));
+
+		UndoResult redone = await host.Histories.RedoAsync(history, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, redone.Outcome, redone.Message);
+		Assert.IsTrue(File.Exists(created));
+
+		File.Delete(foreign);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.IsFalse(Directory.Exists(folder));
+	}
+
+	[TestMethod]
+	public async Task AFolderThatSomebodyElseMadeAfterTheUndo_StaysWhenTheEditIsUndoneAgain()
+	{
+		using var host = new TestHost();
+
+		string folder = host.PathOf("new");
+		string created = Path.Combine(folder, "created.lua");
+
+		await host.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(created))]), TestContext.CancellationToken);
+
+		UndoHistory history = host.HistoryOf(created);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.IsFalse(Directory.Exists(folder));
+
+		_ = Directory.CreateDirectory(folder);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.RedoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(history, TestContext.CancellationToken)).Outcome);
+		Assert.IsFalse(File.Exists(created));
+		Assert.IsTrue(Directory.Exists(folder));
+	}
+
+	[TestMethod]
 	public async Task AFolderRename_MovesTheFolderBackAndAgain()
 	{
 		using var host = new TestHost();

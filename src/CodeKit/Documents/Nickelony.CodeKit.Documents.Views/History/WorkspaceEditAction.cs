@@ -48,6 +48,18 @@ internal sealed record FileRenameAction(string OldPath, string NewPath, bool IsF
 	internal override WorkspaceEditAction Invert() => new FileRenameAction(NewPath, OldPath, IsFolder);
 }
 
+/// <summary>A folder that the edit made for a file, unless there is one.</summary>
+internal sealed record FolderCreationAction(string FolderPath) : WorkspaceEditAction
+{
+	internal override WorkspaceEditAction Invert() => new FolderDeletionAction(FolderPath);
+}
+
+/// <summary>A folder that goes when nothing is left in it, and that stays otherwise.</summary>
+internal sealed record FolderDeletionAction(string FolderPath) : WorkspaceEditAction
+{
+	internal override WorkspaceEditAction Invert() => new FolderCreationAction(FolderPath);
+}
+
 /// <summary>A text file that a change deleted, with the text and the format it held, so it can be written again.</summary>
 internal sealed record FileDeletionAction(string FilePath, string Content, TextFileFormat? Format) : WorkspaceEditAction
 {

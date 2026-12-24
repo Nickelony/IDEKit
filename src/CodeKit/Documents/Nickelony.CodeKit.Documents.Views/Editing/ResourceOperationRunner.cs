@@ -33,8 +33,9 @@ internal sealed class ResourceOperationRunner
 	private readonly DocumentOpenOptions _existingOnly;
 	private readonly DocumentOpenOptions _creating;
 
-	// The documents of the running operation, which the runner runs one operation at a time.
+	// The documents and the new folders of the running operation, which the runner runs one operation at a time.
 	private readonly OpenedDocumentTracker _documents;
+	private readonly List<string> _madeFolders = [];
 
 	/// <param name="coordinator">The coordinator whose store holds the documents and whose views follow them.</param>
 	/// <param name="openOptions">
@@ -56,6 +57,14 @@ internal sealed class ResourceOperationRunner
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
 	/// <returns>How the operation ended.</returns>
 	internal async Task<ResourceOperationResult> RunAsync(ResourceOperation operation, CancellationToken cancellationToken)
+	{
+		_madeFolders.Clear();
+
+		ResourceOperationResult result = await RunOperationAsync(operation, cancellationToken).ConfigureAwait(false);
+		return result with { MadeFolders = [.. _madeFolders] };
+	}
+
+	private async Task<ResourceOperationResult> RunOperationAsync(ResourceOperation operation, CancellationToken cancellationToken)
 	{
 		try
 		{
@@ -89,7 +98,7 @@ internal sealed class ResourceOperationRunner
 		if (probe.Snapshot is { } existing)
 		{
 			if (create.Overwrite)
-				return await WriteEmptyAsync(create, existing, cancellationToken).ConfigureAwait(false);
+				return await WriteEmptyAsync(create, existing, wasThere: true, cancellationToken).ConfigureAwait(false);
 
 			return Exists(create, path);
 		}
@@ -100,7 +109,7 @@ internal sealed class ResourceOperationRunner
 		if (probe.Kind == ProbeKind.Unreadable)
 			return Failed(create, probe.FailureOrUnknown(path));
 
-		if (EnsureFolderAbove(path) is { } notCreated)
+		if (LocalFolder.CreateAbove(path, _madeFolders) is { } notCreated)
 			return Failed(create, notCreated);
 
 		DocumentViewCoordinatorOpenResult opened = await _documents.OpenAsync(path, _creating, cancellationToken).ConfigureAwait(false);
@@ -111,7 +120,7 @@ internal sealed class ResourceOperationRunner
 		// Another program can have made the file since the probe, and only an overwrite may empty it.
 		return created.ExistsOnDisk && !create.Overwrite
 			? Exists(create, path)
-			: await WriteEmptyAsync(create, created, cancellationToken).ConfigureAwait(false);
+			: await WriteEmptyAsync(create, created, wasThere: created.ExistsOnDisk, cancellationToken).ConfigureAwait(false);
 	}
 
 	private static ResourceOperationResult Exists(CreateFile create, string path)
@@ -121,7 +130,12 @@ internal sealed class ResourceOperationRunner
 			: Failed(create, DocumentViewOperationFailureCodes.ResourceExists, $"'{path}' exists.");
 	}
 
-	private async Task<ResourceOperationResult> WriteEmptyAsync(CreateFile create, DocumentSnapshot document, CancellationToken cancellationToken)
+	private async Task<ResourceOperationResult> WriteEmptyAsync(
+		CreateFile create,
+		DocumentSnapshot document,
+		bool wasThere,
+		CancellationToken cancellationToken
+	)
 	{
 		DocumentWriteResult write = await _coordinator
 			.WriteWhenFreeAsync(document, string.Empty, document.FileFormat, cancellationToken)
@@ -129,7 +143,7 @@ internal sealed class ResourceOperationRunner
 
 		return write.Failure is { } failure
 			? Failed(create, failure)
-			: new ResourceOperationResult(create, ResourceOperationOutcome.Applied) { Previous = document };
+			: new ResourceOperationResult(create, ResourceOperationOutcome.Applied) { Previous = wasThere ? document : null };
 	}
 
 	private async Task<ResourceOperationResult> RenameAsync(RenameFile rename, CancellationToken cancellationToken)
@@ -152,7 +166,7 @@ internal sealed class ResourceOperationRunner
 			};
 		}
 
-		if (EnsureFolderAbove(destinationPath) is { } notCreated)
+		if (LocalFolder.CreateAbove(destinationPath, _madeFolders) is { } notCreated)
 			return Failed(rename, notCreated);
 
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> moved = await MoveAsync(snapshot, destinationPath, cancellationToken)
@@ -243,7 +257,7 @@ internal sealed class ResourceOperationRunner
 		CancellationToken cancellationToken
 	)
 	{
-		if (EnsureFolderAbove(destinationPath) is { } notCreated)
+		if (LocalFolder.CreateAbove(destinationPath, _madeFolders) is { } notCreated)
 			return Failed(rename, notCreated);
 
 		DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult> moved = await _coordinator
@@ -258,7 +272,10 @@ internal sealed class ResourceOperationRunner
 			DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.Unchanged => new ResourceOperationResult(
 				rename,
 				ResourceOperationOutcome.Applied
-			),
+			)
+			{
+				IsFolder = true,
+			},
 
 			DocumentFolderRenameOutcome.DestinationExists
 			or DocumentFolderRenameOutcome.DestinationTracked when rename.IgnoreIfExists && !rename.Overwrite => new ResourceOperationResult(
@@ -325,7 +342,7 @@ internal sealed class ResourceOperationRunner
 			return Failed(delete, DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, $"A view below '{path}' blocked the delete.");
 
 		return result.Succeeded
-			? new ResourceOperationResult(delete, ResourceOperationOutcome.Applied)
+			? new ResourceOperationResult(delete, ResourceOperationOutcome.Applied) { IsFolder = true }
 			: Failed(delete, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{path}' was not deleted."));
 	}
 
@@ -346,23 +363,6 @@ internal sealed class ResourceOperationRunner
 				open.Failure ?? new DocumentOperationFailure(open.Outcome.ToString(), $"'{path}' could not be opened.")
 			),
 		};
-	}
-
-	// The store moves and writes files but never makes the folders above them, which a language server takes for granted when it moves a file into
-	// a new folder or creates one there. The folders are made with the local file system, because the targets are local paths.
-	private static DocumentOperationFailure? EnsureFolderAbove(string path)
-	{
-		try
-		{
-			if (Path.GetDirectoryName(path) is { Length: > 0 } folder)
-				Directory.CreateDirectory(folder);
-
-			return null;
-		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
-		{
-			return DocumentOperationFailure.FromException(exception, DocumentOperationFailureCodes.CreateDirectoryFailed);
-		}
 	}
 
 	private static ResourceOperationResult NotLocal(ResourceOperation operation, DocumentUri documentUri) =>

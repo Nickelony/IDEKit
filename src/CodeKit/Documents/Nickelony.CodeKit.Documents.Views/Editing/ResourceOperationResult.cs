@@ -13,9 +13,17 @@ public sealed record ResourceOperationResult(ResourceOperation Operation, Resour
 {
 	/// <summary>
 	/// The snapshot of the file before a delete or an overwriting rename removed it, or an overwriting create emptied it,
-	/// which the undo of the edit writes back.
+	/// which the undo of the edit writes back; <see langword="null"/> when there was no file.
 	/// </summary>
 	internal DocumentSnapshot? Previous { get; init; }
+
+	/// <summary>Whether a rename or a delete found a folder.</summary>
+	internal bool IsFolder { get; init; }
+
+	/// <summary>
+	/// The folders that the operation made above its target, the outermost first, which stay when the operation then fails.
+	/// </summary>
+	internal IReadOnlyList<string> MadeFolders { get; init; } = [];
 }
 
 /// <summary>Describes how one file operation of a workspace edit ended.</summary>

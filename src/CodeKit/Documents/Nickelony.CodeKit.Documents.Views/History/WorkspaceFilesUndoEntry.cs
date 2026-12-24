@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Views.Coordination;
+using Nickelony.CodeKit.Documents.Views.Editing;
 using Nickelony.Toolkit.LocalPaths;
 using Nickelony.Toolkit.TextFiles;
 using Nickelony.Toolkit.Undo;
@@ -24,6 +25,10 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// a document answers blocked until the document has its name back.
 /// </para>
 /// <para>
+/// A folder that the edit made for a file goes with the undo when nothing is left in it. What somebody else brought there
+/// keeps the folder and blocks no step, and so does a folder that somebody else made again after an undo.
+/// </para>
+/// <para>
 /// The entry reads and changes files through the store, and it closes the documents its run opened when it left
 /// them clean and shown by no view, so no result carries a list of opened documents. A failure after the first
 /// change sets a barrier, because the files are then in no state that an entry describes, and a cancellation counts
@@ -41,6 +46,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 	private readonly IReadOnlyList<WorkspaceEditAction> _actions;
 	private readonly WorkspaceEditFileTracker _files;
 	private readonly DocumentHistoryTracker _histories;
+
+	// The actions whose folder an undo deleted, so one that is there again before the redo is not the folder of the edit.
+	private readonly HashSet<int> _deletedFolders = [];
 
 	internal WorkspaceFilesUndoEntry(
 		IDocumentViewCoordinator coordinator,
@@ -123,6 +131,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 						FileCreationAction created => CreateFileAsync(created, run),
 						FileRenameAction renamed => RenameAsync(renamed, run),
 						FileDeletionAction deleted => DeleteFileAsync(deleted, run),
+						FolderCreationAction or FolderDeletionAction => Task.FromResult(ChangeFolder(located, run)),
 						_ => throw new InvalidOperationException("The action is of no known kind."),
 					}
 				).ConfigureAwait(false);
@@ -130,8 +139,12 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 				if (failure is null)
 					continue;
 
+				if (run.HasChanged)
+					throw new IOException(failure.Message);
+
 				// The step stays while the files are as the check found them.
-				throw run.HasChanged ? new IOException(failure.Message) : new UndoRefusedException(UndoReadiness.Blocked(failure.Message));
+				TakeFoldersBack(run);
+				throw new UndoRefusedException(UndoReadiness.Blocked(failure.Message));
 			}
 		}
 		finally
@@ -140,7 +153,8 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 		}
 	}
 
-	// The changes in the order in which a run makes them. A text goes to its document, which can have moved to another name after the edit.
+	// The changes in the order in which a run makes them. A text goes to its document, which can have moved to another name after the edit, and a
+	// folder that is not the one of the edit stays.
 	private List<LocatedAction> ListActions(bool redo, FileForecast files)
 	{
 		List<LocatedAction> actions = [];
@@ -150,6 +164,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 			int index = redo ? step : _actions.Count - 1 - step;
 			string? laterPath = _files.FindLaterPath(index, files);
 			WorkspaceEditAction action = redo ? _actions[index] : _actions[index].Invert();
+
+			if (action is FolderDeletionAction && (laterPath is not null || _deletedFolders.Contains(index)))
+				continue;
 
 			actions.Add(new LocatedAction(action is TextChangeAction text && laterPath is not null ? text with { FilePath = laterPath } : action, index, laterPath));
 		}
@@ -170,6 +187,8 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 			FileCreationAction created => files.AfterCreate(created.FilePath, created.Content),
 			FileRenameAction renamed => files.AfterMove(renamed.OldPath, renamed.NewPath),
 			FileDeletionAction deleted => files.AfterDelete(deleted.FilePath),
+			FolderCreationAction made when !WillBeFolder(files, made.FolderPath) => files.AfterCreate(made.FolderPath, text: null),
+			FolderDeletionAction left when WillBeEmptyFolder(files, left.FolderPath) => files.AfterDelete(left.FolderPath),
 			_ => files,
 		};
 	}
@@ -184,8 +203,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			// A text follows its document to any name, but a file that the edit created, renamed or deleted has to be where the edit or its undo left it.
-			if (laterPath is not null && (action is not TextChangeAction || _files.IsRenamedByTheEdit(index)))
+			// A text follows its document to any name and a folder is made where there is none, but a file that the edit created, renamed or deleted has
+			// to be where the edit or its undo left it.
+			if (laterPath is not null && action is not FolderCreationAction && (action is not TextChangeAction || _files.IsRenamedByTheEdit(index)))
 				return $"A file of the edit was renamed or saved as '{Path.GetFileName(laterPath)}' later.";
 
 			string? refusal = action switch
@@ -194,6 +214,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 					?? (SavesText(text, text.FilePath) ? await FindHeldAsync(text.FilePath, isRewritten: true).ConfigureAwait(false) : null),
 
 				FileCreationAction created => FindPlaceRefusal(created.FilePath),
+				FolderCreationAction made when !WillBeFolder(files, made.FolderPath) => FindPlaceRefusal(made.FolderPath),
 
 				FileRenameAction renamed => await FindRenameRefusalAsync(renamed, index).ConfigureAwait(false),
 
@@ -273,6 +294,23 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 	}
 
 	private static bool Exists(string path) => File.Exists(path) || Directory.Exists(path);
+
+	private static bool WillBeFolder(FileForecast files, string path) =>
+		files.Find(path) is { Text: null } item && (item.DiskPath is not { } diskPath || Directory.Exists(diskPath));
+
+	private static bool WillBeEmptyFolder(FileForecast files, string path)
+	{
+		try
+		{
+			return WillBeFolder(files, path)
+				&& files.Find(path) is { IsUnknown: false }
+				&& files.ListEntries(path, Directory.GetFileSystemEntries).Count == 0;
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			return false;
+		}
+	}
 
 	// A Unix-like system asks for the right to change the folder only, which the probe looked at.
 	private static bool IsWriteProtected(string path) =>
@@ -396,6 +434,37 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 			: moved.StoreResult.Failure ?? Failure($"'{current.DisplayName}' could not be moved.");
 	}
 
+	private DocumentOperationFailure? ChangeFolder(LocatedAction change, RunState run)
+	{
+		if (change.Action is FolderDeletionAction { FolderPath: var left })
+		{
+			if (LocalFolder.DeleteIfEmpty(left))
+			{
+				_ = _deletedFolders.Add(change.Index);
+				run.Folders.Add(change);
+			}
+
+			return null;
+		}
+
+		if (change.Action is not FolderCreationAction { FolderPath: var made } || Directory.Exists(made))
+			return null;
+
+		if (LocalFolder.Create(made) is { } failure)
+			return failure;
+
+		_ = _deletedFolders.Remove(change.Index);
+		run.Folders.Add(change);
+
+		return null;
+	}
+
+	private void TakeFoldersBack(RunState run)
+	{
+		foreach (LocatedAction change in Enumerable.Reverse(run.Folders).ToArray())
+			_ = ChangeFolder(change with { Action = change.Action.Invert() }, run);
+	}
+
 	// The snapshot of a file as it is now: the tracked document after its views published, or the file opened from disk. A file that is gone gives null.
 	private async Task<DocumentSnapshot?> ReadCurrentAsync(string path, OpenedDocumentTracker documents, CancellationToken cancellationToken)
 	{
@@ -431,6 +500,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry, IForeseeableFileChan
 	{
 		/// <summary>The documents that the run opened, which it closes at its end.</summary>
 		internal OpenedDocumentTracker Documents { get; } = documents;
+
+		/// <summary>The folders that the run made or deleted, which go back when it is refused.</summary>
+		internal List<LocatedAction> Folders { get; } = [];
 
 		/// <summary>Whether a file or a document can be another one than at the begin of the run.</summary>
 		internal bool HasChanged { get; set; }
