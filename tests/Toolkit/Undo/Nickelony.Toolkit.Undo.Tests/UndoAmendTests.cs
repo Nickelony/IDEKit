@@ -545,6 +545,57 @@ public sealed class UndoAmendTests
 		Assert.AreEqual("Reload", host.Level.BarrierDescription);
 	}
 
+	// The callback of the host works with the entry, which can hold a detached object that the disposal releases.
+	[TestMethod]
+	[DataRow("a barrier", false)]
+	[DataRow("a barrier", true)]
+	[DataRow("the group ends before a barrier", true)]
+	[DataRow("the history is removed", false)]
+	[DataRow("the history is removed", true)]
+	public void AnEntryThatLeavesWhileItIsExtended_IsDisposedOnceAfterwards(string cause, bool isInGroup)
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		UndoGroup? batch = isInGroup ? tracker.BeginGroup("batch") : null;
+		RecordingUndoEntry drag = new("drag");
+		int disposeCount = -1;
+
+		history.Record(drag);
+
+		void Extend()
+		{
+			if (cause.StartsWith("the group ends", StringComparison.Ordinal))
+				batch?.Dispose();
+
+			if (cause.EndsWith("removed", StringComparison.Ordinal))
+				tracker.RemoveHistory("level");
+			else
+				history.RecordBarrier("Reload");
+
+			disposeCount = drag.DisposeCount;
+		}
+
+		Assert.IsTrue(history.TryAmendNewest(drag, Extend, batch));
+		batch?.Dispose();
+
+		Assert.AreEqual(0, disposeCount);
+		Assert.AreEqual(1, drag.DisposeCount);
+		Assert.IsEmpty(history.UndoSteps);
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_InsideAnotherAmendOfTheEntry_AnswersFalse()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		RecordingUndoEntry drag = new("drag");
+
+		using UndoGroup batch = tracker.BeginGroup("batch");
+		history.Record(drag);
+
+		Assert.IsTrue(history.TryAmendNewest(drag, () => Assert.IsFalse(history.TryAmendNewest(drag, static () => { }, batch)), batch));
+	}
+
 	[TestMethod]
 	public async Task AnExtensionThatThrows_ReachesTheCaller_AndLeavesTheStepUsable()
 	{

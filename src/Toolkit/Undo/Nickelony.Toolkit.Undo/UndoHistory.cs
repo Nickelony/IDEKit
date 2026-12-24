@@ -602,7 +602,7 @@ public sealed class UndoHistory
 	/// <item>
 	/// <description>The history is removed, or its <see cref="UndoHistoryOptions.MaxDepth"/> is <c>0</c>.</description>
 	/// </item>
-	/// <item><description>An undo or a merge of another flow uses the entry at this moment.</description></item>
+	/// <item><description>An undo, a merge or another amend uses the entry at this moment.</description></item>
 	/// <item>
 	/// <description>The step of the entry spans several histories, or no step ends with the entry.</description>
 	/// </item>

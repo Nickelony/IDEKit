@@ -324,7 +324,7 @@ internal sealed class UndoTimeline
 
 		change ??= step?.Changes[^1];
 
-		if (change is null || !ReferenceEquals(change.Entry, entry) || step?.Pin is not null || !CanGrow(change))
+		if (change is null || !ReferenceEquals(change.Entry, entry) || change.IsExtending || step?.Pin is not null || !CanGrow(change))
 			return null;
 
 		UndoOpenChange open = new(change.Description, change.Author);
@@ -338,7 +338,9 @@ internal sealed class UndoTimeline
 			_ledger.EndRedo(step, change, changes);
 		}
 
+		change.IsExtending = true;
 		Touch(change);
+
 		return new UndoAmendment(change, NextNumber(), step, open);
 	}
 
@@ -347,12 +349,16 @@ internal sealed class UndoTimeline
 	{
 		(UndoChange change, long last, UndoNode? step, UndoOpenChange open) = amendment;
 		_ = _activity.Close(open);
+		change.IsExtending = false;
 
 		// The group of the change can have become a step meanwhile, and a barrier can have taken the change out of it.
 		if ((step ?? change.Lists.SelectMany(list => list.Done).FirstOrDefault(node => node.Changes.Contains(change))) is { } holder)
 			_ledger.Extend(holder, change, change.Places, last, descriptor, changes);
 		else
 			change.Extend(change.Places, last, descriptor);
+
+		if (change.OwesDisposal)
+			changes.Dispose(change);
 
 		if (step is not null)
 			_ledger.EndUse(step, changes);

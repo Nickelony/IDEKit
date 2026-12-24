@@ -33,8 +33,13 @@ internal sealed class UndoChangeSet
 	/// An entry that mirrors a stack of its own, as the one of an editor does, then never finds one below it that is about
 	/// to leave as well.
 	/// </remarks>
-	internal void Dispose(UndoChange change, bool isDone = true) =>
-		_disposals.Add((change.Entry, change.FallbackDispatcher, isDone ? change.First : -change.First));
+	internal void Dispose(UndoChange change, bool isDone = true)
+	{
+		change.OwesDisposal = change.IsExtending;
+
+		if (!change.IsExtending)
+			_disposals.Add((change.Entry, change.FallbackDispatcher, isDone ? change.First : -change.First));
+	}
 
 	/// <summary>Whether the entry of a change is among those that left.</summary>
 	internal bool Disposes(UndoChange change) => _disposals.Exists(disposal => ReferenceEquals(disposal.Entry, change.Entry));
