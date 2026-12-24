@@ -79,7 +79,8 @@ internal sealed class SampleExplorer : IDisposable
 			ConflictResolver,
 			history,
 			trash,
-			nesting: s_nesting
+			nesting: s_nesting,
+			reportFault: reportFault
 		);
 
 		// The source starts no watcher of its own: the workbench reloads the tree when its workspace watcher reports a change, so the source

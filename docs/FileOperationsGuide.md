@@ -67,6 +67,10 @@ cancel the operation without a word. A host that answers each conflict on its ow
 
 ## When a step fails
 
+A step fails with any exception that the file system or the trash throws. The operation stops there, and the steps
+before it stay in the result and in the undo history, so a delete of three items whose third fails can be undone for the
+first two.
+
 `LocalWritableFileTreeFileSystem` handles a failed step by its kind:
 
 - **A copy removes what it started.** A failed copy of a folder deletes the partial copy and puts a replaced folder
@@ -221,6 +225,11 @@ records the reasons.
 that appeared and disappeared, and the steps that ran. It is raised on the thread that ran the operation, a pool thread,
 so a host that updates a window from it marshals to its UI thread. A file tree reloads the folders from it, and a second
 view of a folder does the same.
+
+A handler that throws changes no outcome, because the change is made and recorded by then, and the handlers after it
+still run. The exception goes to the `reportFault` that the host passes to the constructor, together with the other
+faults that no result carries: the rollback of a participant, and a file system or a trash that failed with an
+exception of another type than `IOException`, `UnauthorizedAccessException` or `NotSupportedException`.
 
 ## Translating the texts
 

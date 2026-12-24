@@ -10,6 +10,11 @@ internal sealed class RecordingParticipant(string name, List<string> journal) : 
 	/// </summary>
 	public Action<FileOperationStep> OnComplete { get; set; } = _ => { };
 
+	/// <summary>
+	/// Runs inside <see cref="RollbackAsync"/> after it recorded the step, so a test can throw.
+	/// </summary>
+	public Action<FileOperationStep> OnRollback { get; set; } = _ => { };
+
 	public ValueTask<string?> PrepareAsync(FileOperationStep operationStep, CancellationToken cancellationToken)
 	{
 		journal.Add($"{name} prepare {operationStep.Kind} {Path.GetFileName(operationStep.TargetPath)}");
@@ -27,6 +32,8 @@ internal sealed class RecordingParticipant(string name, List<string> journal) : 
 	public ValueTask RollbackAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken)
 	{
 		journal.Add($"{name} rollback {operationStep.Kind} {Path.GetFileName(operationStep.TargetPath)}");
+		OnRollback(operationStep);
+
 		return ValueTask.CompletedTask;
 	}
 }

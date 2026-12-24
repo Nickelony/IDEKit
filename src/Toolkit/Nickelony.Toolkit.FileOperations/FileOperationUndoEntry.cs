@@ -296,7 +296,7 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 					FileOperationMessages.Format(isFolder ? _messages.FolderNotEmptyFormat : _messages.FileNotEmptyFormat, Path.GetFileName(path))
 				);
 		}
-		catch (Exception exception) when (exception is not OutOfMemoryException)
+		catch (Exception exception)
 		{
 			return UndoReadiness.Blocked(exception.Message);
 		}

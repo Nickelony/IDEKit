@@ -27,6 +27,7 @@ internal sealed class FileOperationRunner
 	private readonly IReadOnlyList<IFileOperationParticipant> _participants;
 	private readonly IFileTrash? _trash;
 	private readonly FileOperationMessages _messages;
+	private readonly Action<Exception> _reportFault;
 	private readonly ReentryMark<RunSession> _currentRun = new();
 
 	// A semaphore that no wait handle exposes needs no disposal, so the runner, which nothing disposes, holds it as a property.
@@ -55,17 +56,23 @@ internal sealed class FileOperationRunner
 	/// <param name="messages">
 	/// The text of a cancellation, or <see langword="null"/> for <see cref="FileOperationMessages.Default"/>.
 	/// </param>
+	/// <param name="reportFault">
+	/// Receives a failed rollback and an exception that no file system or trash should throw, or <see langword="null"/> to
+	/// drop them.
+	/// </param>
 	internal FileOperationRunner(
 		IWritableFileTreeFileSystem fileSystem,
 		IReadOnlyList<IFileOperationParticipant>? participants = null,
 		IFileTrash? trash = null,
-		FileOperationMessages? messages = null
+		FileOperationMessages? messages = null,
+		Action<Exception>? reportFault = null
 	)
 	{
 		_fileSystem = fileSystem;
 		_participants = participants ?? [];
 		_trash = trash;
 		_messages = messages ?? FileOperationMessages.Default;
+		_reportFault = reportFault ?? (_ => { });
 	}
 
 	/// <summary>Runs a plan once the run in progress, if any, has ended.</summary>
@@ -217,8 +224,13 @@ internal sealed class FileOperationRunner
 			{
 				applied = Apply(step);
 			}
-			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
+			catch (Exception exception)
 			{
+				// The steps before this one ran, so whatever ends the run, their result has to reach the history. The type of an exception outside
+				// the contract is all that tells the host what went wrong, and a message does not carry it.
+				if (exception is not (IOException or UnauthorizedAccessException or NotSupportedException))
+					_reportFault(exception);
+
 				await NotifyRollbackAsync(step, exception, _participants.Count).ConfigureAwait(false);
 
 				return Finish(
@@ -300,7 +312,7 @@ internal sealed class FileOperationRunner
 		return first;
 	}
 
-	// The rollback of a participant must not fail the others or replace the failure that is being reported, so its own failure ends here.
+	// The rollback of a participant must not fail the others or replace the failure that the result reports, so its own failure is only reported.
 	private async Task NotifyRollbackAsync(FileOperationStep step, Exception failure, int participantCount)
 	{
 		foreach (IFileOperationParticipant participant in _participants.Take(participantCount))
@@ -309,9 +321,9 @@ internal sealed class FileOperationRunner
 			{
 				await participant.RollbackAsync(step, failure, CancellationToken.None).ConfigureAwait(false);
 			}
-			catch (Exception)
+			catch (Exception exception)
 			{
-				// The failure of the step is the one the result reports.
+				_reportFault(exception);
 			}
 		}
 	}

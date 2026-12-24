@@ -32,7 +32,7 @@ internal sealed class CreatedItemSnapshot
 				copies[step.TargetPath] = snapshot;
 			}
 		}
-		catch (Exception exception) when (exception is not OutOfMemoryException)
+		catch (Exception)
 		{
 			return null;
 		}
@@ -55,7 +55,7 @@ internal sealed class CreatedItemSnapshot
 			else
 				return null;
 		}
-		catch (Exception exception) when (exception is not OutOfMemoryException)
+		catch (Exception)
 		{
 			return null;
 		}
@@ -84,7 +84,7 @@ internal sealed class CreatedItemSnapshot
 					return path;
 			}
 		}
-		catch (Exception exception) when (exception is not OutOfMemoryException)
+		catch (Exception)
 		{
 			return _rootPath;
 		}

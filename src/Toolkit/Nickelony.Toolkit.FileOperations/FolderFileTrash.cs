@@ -52,7 +52,7 @@ public sealed class FolderFileTrash : IFileTrash
 		{
 			_fileSystem.Move(path, trashed, overwrite: false);
 		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
+		catch (Exception)
 		{
 			RemoveHolder(holder);
 			throw;
@@ -87,7 +87,7 @@ public sealed class FolderFileTrash : IFileTrash
 		{
 			_fileSystem.Delete(holder, onlyIfEmpty: true);
 		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		catch (Exception)
 		{
 			// The item reached its place or never left it, so an empty folder that stays is only clutter.
 		}
