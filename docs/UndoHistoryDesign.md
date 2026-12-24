@@ -177,9 +177,10 @@ step:
   run. The first `Blocked` refuses the group, and the reason names the child.
 - **A child that is `Obsolete` leaves the group, and the others run.** The run answers `Incomplete` and names
   the child. After an undo, `UndoStep.PartWithoutUndo` names it too, as a barrier of the group, because
-  nothing takes back its change any more. A group whose children are all obsolete is refused and dropped. To
-  drop the whole group for one child would leave the changes of the others in the document without a step, and
-  the next undo would take back what lies under them.
+  nothing takes back its change any more. A redo also leaves out the children that were made over it, unless
+  their checks compare the content, because their undo would bring its change back. A group whose children are
+  all obsolete is refused and dropped. To drop the whole group for one child would leave the changes of the
+  others in the document without a step, and the next undo would take back what lies under them.
 - **An open group holds what it changed.** An undo from outside the group that would touch it is refused, because it
   would run under a change that is not finished ([section 4 of the design for several
   authors](UndoAuthorsDesign.md#4-a-change-in-progress-holds-its-places)).
@@ -496,8 +497,8 @@ never throws for it.
   history.
 - **A dropped step takes the older steps along that it lies over**, by [rule
   4](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes). Only an obsolete step and `ClearOwnEntries`
-  leave them. Those that lie under a change that `ClearOwnEntries` left in the document then run only when
-  their entries compare the content.
+  leave the done ones. Those that lie under a change that `ClearOwnEntries` left in the document then run only
+  when their entries compare the content.
 
 ### 2.9 Depth and what a host reads
 

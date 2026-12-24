@@ -111,6 +111,117 @@ public sealed class UndoObsoleteEntryTests
 		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
 	}
 
+	/// <summary>The tint would bring the import back with its undo, so it goes with it, unless its check finds out.</summary>
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ARedo_LeavesOutWhatWasMadeOverAnEntryThatIsGone(bool isGoneAsItRuns)
+	{
+		using (_tracker.BeginGroup("Import and tint"))
+		{
+			_a.Record(Import(isGoneAsItRuns));
+			_a.Record(Write("room3", "tint"));
+			_a.Record(new RecordingUndoEntry("glaze") { Places = UndoPlaces.Of("room3/floor") });
+			_a.Record(Write("room4", "stairs"));
+			_a.Record(new RecordingUndoEntry("compare") { Places = UndoPlaces.Of("room3"), ChecksContent = true });
+		}
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
+
+		UndoResult result = await _a.RedoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual(
+			"Part of \"Import and tint\" could not be done again, because nothing redoes import, tint, glaze. The rest was done again. "
+				+ "import: The file is gone.",
+			result.Message
+		);
+
+		Assert.AreEqual("flat", _document["room3"]);
+		Assert.AreEqual("stairs", _document["room4"]);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
+		Assert.AreEqual("flat", _document["room3"], "No undo does what the redo could not do.");
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.RedoAsync(Token)).Outcome);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ARedo_RunsWhatLiesUnderAnEntryThatIsGone(bool isGoneAsItRuns)
+	{
+		using (_tracker.BeginGroup("Paint and import"))
+		{
+			_a.Record(Write("room3", "paint"));
+			_a.Record(Import(isGoneAsItRuns));
+			_a.Record(Write("room3", "tint"));
+		}
+
+		_ = await _a.UndoAsync(Token);
+		UndoResult result = await _a.RedoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome);
+		Assert.AreEqual("paint", _document["room3"]);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await _a.UndoAsync(Token)).Outcome);
+		Assert.AreEqual("flat", _document["room3"]);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task ARedoOfWhichNothingIsLeft_IsRefusedAndDropsTheStep(bool isGoneAsItRuns)
+	{
+		using (_tracker.BeginGroup("Import and tint"))
+		{
+			_a.Record(Import(isGoneAsItRuns));
+			_a.Record(Write("room3", "tint"));
+		}
+
+		_ = await _a.UndoAsync(Token);
+		UndoResult result = await _a.RedoAsync(Token);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.AreEqual("import: The file is gone.", result.Message);
+		Assert.AreEqual("flat", _document["room3"]);
+		Assert.IsFalse(_a.CanRedo);
+	}
+
+	[TestMethod]
+	public async Task ARedoOfAStepThatIsGone_EndsTheRedoOfTheStepsOverIt()
+	{
+		_a.Record(Import(isGoneAsItRuns: false));
+		_a.Record(Write("room4", "stairs"));
+		_a.Record(Write("room3", "tint"));
+		_a.Record(Write("room3", "glaze"));
+		_a.Record(new RecordingUndoEntry("compare") { Places = UndoPlaces.Of("room3"), ChecksContent = true });
+
+		for (int count = 0; count < 5; count++)
+			_ = await _a.UndoAsync(Token);
+
+		_events.Clear();
+
+		Assert.AreEqual(UndoOutcome.Refused, (await _a.RedoAsync(Token)).Outcome);
+		Assert.AreSequenceEqual(["a: Dropped import Obsolete", "a: Dropped glaze RedoEnded", "a: Dropped tint RedoEnded"], _events);
+		Assert.AreEqual("stairs | compare", UndoTestHost.Show(_a.RedoSteps));
+	}
+
+	private RecordingUndoEntry Import(bool isGoneAsItRuns)
+	{
+		UndoReadiness gone = UndoReadiness.Obsolete("The file is gone.");
+		string before = _document["room3"];
+
+		_document["room3"] = "import";
+
+		return new RecordingUndoEntry("import")
+		{
+			Places = UndoPlaces.Of("room3"),
+			RedoReadiness = isGoneAsItRuns ? UndoReadiness.Ready : gone,
+			RedoFailure = isGoneAsItRuns ? new UndoRefusedException(gone) : null,
+			OnUndo = () => _document["room3"] = before,
+		};
+	}
+
 	/// <summary>
 	/// The stairs were built on what the older step made. Taking that back first would lose them, and no step would hold them.
 	/// </summary>

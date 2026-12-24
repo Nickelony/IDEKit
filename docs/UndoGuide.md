@@ -127,9 +127,12 @@ group, so a command that calls another command makes one step, and only the oute
   made finds it. A child that is blocked refuses the whole group.
 - **A child that is obsolete is left out, and the others run.** The deletion of a door also cut its link to a
   lever, and the lever is gone for good. The undo then brings the door back without the link. It answers
-  `Incomplete` and names the link, and so does each later undo of the step. A redo that leaves a child out
-  answers `Incomplete` once. The child has left the step then, so the next undo and redo answer `Applied`. A
-  step with no other child is refused and dropped.
+  `Incomplete` and names the link, and so does each later undo of the step. A step with no other child is
+  refused and dropped.
+- **A redo also leaves out what was made over the obsolete child,** such as a tint over an import that nothing
+  brings back, because the undo of the tint would restore the import. Only a child that [compares the
+  content](UndoAuthorsGuide.md#several-histories) is asked itself. The redo answers `Incomplete` once. These
+  children have left the step then, so the next undo and redo answer `Applied`.
 - **A host that wants both or none says so in the entry.** The entry of the door asks for the link too and
   answers `Obsolete` or `Blocked`, or the host records the two changes as one entry.
 - **An open group holds what it changed.** An undo or a redo from outside the group that would touch it is
@@ -302,7 +305,7 @@ A step that leaves the history is gone for good:
 | A step beyond the byte budget | The oldest step, done or undone, and with an undone one the undone steps that were made after it |
 | An undo whose entry has `CanRedo` `false` | That step and the redo list |
 | A barrier, a failed run or a capture that could not be recorded | Both lists |
-| An entry that answers `Obsolete` | That entry, and the step when it has no other |
+| An entry that answers `Obsolete` | That entry, and the step when it has no other. At a redo also the redo list over it, unless its entries [compare the content](UndoAuthorsGuide.md#several-histories) |
 | `Discard` of a done step | That step and the older done ones. The `Discard` of an undone step does nothing |
 | `Clear` or `RemoveHistory` | Every step |
 

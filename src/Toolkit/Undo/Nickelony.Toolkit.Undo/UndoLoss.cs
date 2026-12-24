@@ -58,9 +58,18 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	/// <summary>
 	/// The loss for a change that goes along with the step. It ends whatever becomes of that change later, and it takes along
 	/// what the change lies over, even when the step itself left alone. The document still holds that change, also where a
-	/// run wrote over the step or a history forgot it.
+	/// run wrote over the step or a history forgot it. Only undone steps go along with an obsolete one, and their own entries
+	/// answered nothing, so what they lost is their redo.
 	/// </summary>
-	internal UndoLoss ForOthers() => this with { IsAlone = false, IsForgotten = false, IsOwn = false, IsWrittenOver = false, IsCleared = false };
+	internal UndoLoss ForOthers() => this with
+	{
+		Kind = Kind == UndoDropKind.Obsolete ? UndoDropKind.RedoEnded : Kind,
+		IsAlone = false,
+		IsForgotten = false,
+		IsOwn = false,
+		IsWrittenOver = false,
+		IsCleared = false,
+	};
 
 	/// <summary>The loss without the histories that it holds, for a message that is given once they can be gone.</summary>
 	internal UndoLoss WithoutHistories() => this with { BarrierDescriptions = ImmutableDictionary<UndoStepList, string?>.Empty };

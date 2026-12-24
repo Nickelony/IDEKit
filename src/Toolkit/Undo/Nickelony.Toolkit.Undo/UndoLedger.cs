@@ -232,20 +232,24 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 				if (loss.IsAlone)
 				{
+					IEnumerable<UndoNode> ended;
+
 					if (node.IsDone)
 					{
 						LeaveBehind(node, list, loss.IsForgotten, changes);
 
 						// Only a change of an open group has undone steps under it, because no commit ended their redo. It would write over the change.
-						Drop(list.Undone.Where(other => node.LiesOver(other, list)), loss.ForOthers() with { Kind = UndoDropKind.RedoEnded });
+						ended = list.Undone.Where(other => node.LiesOver(other, list));
 					}
 					else
+					{
 						TakeAway(node, list);
 
-					// Nothing brings back the state for which these were made, so no redo of them could ever run.
-					if (!node.IsDone && loss.IsForgotten)
-						Drop(list.Undone.Where(other => other.Changes.Any(change => !change.ChecksContent && node.LiesUnder(change, list))), loss.ForOthers());
+						// Nothing brings back the state for which these were made, so their undo would write a state that nobody made.
+						ended = list.Undone.Where(other => other.Changes.Any(change => !change.ChecksContent && node.LiesUnder(change, list)));
+					}
 
+					Drop(ended, loss.ForOthers());
 					continue;
 				}
 

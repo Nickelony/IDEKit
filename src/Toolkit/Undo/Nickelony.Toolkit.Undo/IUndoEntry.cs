@@ -88,8 +88,9 @@ public interface IUndoEntry
 	/// </summary>
 	/// <remarks>
 	/// <see cref="UndoHistory.ClearOwnEntries"/> leaves such a change behind. The history then refuses to undo a step that was
-	/// made before the forgotten change at the same places, and drops an undone one that was made after it, unless the entry
-	/// says <see langword="true"/> here. The history reads it once, at the record.
+	/// made before the forgotten change at the same places, and drops an undone one that was made over a forgotten undone one,
+	/// unless the entry says <see langword="true"/> here. A redo in which an entry is <see cref="UndoReadiness.Obsolete"/>
+	/// leaves out the entries that were made over it in the same way. The history reads the value once, at the record.
 	/// </remarks>
 	bool ChecksContent => false;
 

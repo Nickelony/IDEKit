@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <para>
 /// The changes undo in reverse order and redo in the order they were made. The check asks each entry in the order in which
 /// they would run. The first blocked answer refuses the run. An entry that is obsolete counts as gone, so the others run
-/// without it, and only a step with no other entry is refused.
+/// without it, and only a step with no other entry is refused. In a redo, what was made over such an entry is gone as well.
 /// </para>
 /// <para>
 /// The rules are asked again right before the first entry, on the thread of that entry, so nothing that was recorded while
@@ -32,12 +32,15 @@ internal sealed class UndoStepRunner(
 
 	private readonly HashSet<UndoChange> _gone = [];
 
+	// What a redo will never bring back, in each history, up to the change that is asked or run at this moment.
+	private readonly Dictionary<UndoStepList, UndoPlaceSet> _missing = [];
+
 	// Why the first entry that is gone cannot run, which speaks for the others: a step can have thousands.
 	private string? _reason;
 
 	/// <summary>
-	/// The changes whose entries answered that they can never run again. They leave at the end of the run, which
-	/// <see cref="ReviewLocked"/> decides.
+	/// The changes whose entries can never run again, because they answered so or because a redo leaves out what they were made
+	/// over. They leave at the end of the run, which <see cref="ReviewLocked"/> decides.
 	/// </summary>
 	internal IReadOnlySet<UndoChange> Gone => _gone;
 
@@ -58,13 +61,30 @@ internal sealed class UndoStepRunner(
 			if (await CheckAsync(cancellationToken).ConfigureAwait(true) is { } blocked)
 				return Refuse(blocked.Reason);
 
-			UndoChange[] turns = [.. _changes.Except(_gone)];
-
 			lock (tracker.Gate)
-				Array.ForEach(turns, playback.Ahead.Enqueue);
+				Array.ForEach([.. _changes.Except(_gone)], playback.Ahead.Enqueue);
 
-			foreach (UndoChange change in turns)
+			// The check noted all of them, and only those from before a change count in its turn.
+			_missing.Clear();
+
+			foreach (UndoChange change in _changes)
 			{
+				if (_gone.Contains(change))
+				{
+					NoteMissing(change);
+					continue;
+				}
+
+				// An entry before it can have answered only as it ran.
+				if (IsMadeOverMissing(change))
+				{
+					lock (tracker.Gate)
+						_ = playback.Ahead.Dequeue();
+
+					AddGone(change);
+					continue;
+				}
+
 				try
 				{
 					if (await TurnAsync(change, isChanged ? CancellationToken.None : cancellationToken).ConfigureAwait(true) is { } refusal)
@@ -134,6 +154,12 @@ internal sealed class UndoStepRunner(
 
 		foreach (UndoChange change in _changes)
 		{
+			if (IsMadeOverMissing(change))
+			{
+				AddGone(change);
+				continue;
+			}
+
 			run.EntriesAhead = [.. _changes.TakeWhile(other => other != change).Except(_gone).Select(other => other.Entry)];
 
 			UndoReadiness readiness = await AskAsync(change, cancellationToken).ConfigureAwait(true);
@@ -236,9 +262,38 @@ internal sealed class UndoStepRunner(
 
 	private void AddGone(UndoChange change, UndoReadiness readiness)
 	{
-		_ = _gone.Add(change);
 		_reason ??= Explain(change, readiness);
+		AddGone(change);
 	}
+
+	private void AddGone(UndoChange change)
+	{
+		_ = _gone.Add(change);
+		NoteMissing(change);
+	}
+
+	private void NoteMissing(UndoChange change)
+	{
+		if (!playback.IsRedo)
+			return;
+
+		foreach (UndoStepList list in change.Lists)
+		{
+			if (!_missing.TryGetValue(list, out UndoPlaceSet? places))
+				_missing.Add(list, places = new UndoPlaceSet());
+
+			places.Add(change.Places);
+		}
+	}
+
+	/// <summary>
+	/// Whether a redo leaves out what the change was made over. Its undo would then bring back a state that the redo did not
+	/// make, and only an entry whose checks compare the content finds that out itself.
+	/// </summary>
+	/// <remarks>The entries are redone in the order they were made, so what is left out by now came before the change.</remarks>
+	private bool IsMadeOverMissing(UndoChange change) =>
+		!change.ChecksContent
+		&& change.Lists.Any(list => _missing.TryGetValue(list, out UndoPlaceSet? places) && places.Overlaps(change.Places));
 
 	private string? Explain(UndoChange change, UndoReadiness readiness) =>
 		playback.Part.IsGroup ? $"{change.Description}: {readiness.Reason}" : readiness.Reason;

@@ -94,15 +94,18 @@ others behind that still look ready, and running them gives a state that nobody 
   the answer names it ([section 2.3 of the history design](UndoHistoryDesign.md#23-groups)). A step with
   nothing else leaves, and the steps next to it stay, because their own checks know best what still holds.
   A change of an open group can have undone steps under it, because no commit ended their redo yet. When a
-  revert leaves such a change in the document, these steps leave, as the commit would have ended them.
+  revert leaves such a change in the document, these steps leave, as the commit would have ended them. When a
+  redo finds the entry gone, the document never holds its change again. What was made over that change, in the
+  same step or in a later undone one, leaves with it, because its undo would write the lost change. Only
+  entries that compare the content stay.
 - **The done steps that `ClearOwnEntries` drops leave alone,** or a document that closes would take the undo
   of a shared rename from the other documents. Their changes stay, so the done steps under them no longer know
   the state that they would write over. The history refuses to undo these, unless the entry says that its
   checks compare the content (`IUndoEntry.ChecksContent`). The refusal is the default, because an entry
   without such a check would write over the text without a word. The step stays on the lists, so the host can
   still undo its part in another history with `UndoHereOnlyAsync`, or give it up with `Discard`. An undone
-  step that `ClearOwnEntries` drops takes the undone ones over it along, as rule 4 says, because no redo of
-  them could ever run and they would hold up the redo key. Only those whose entries compare the content stay.
+  step that `ClearOwnEntries` drops takes the undone ones over it along by the same rule. They
+  could never run, and they would hold up the redo key.
 
 The call chooses the step, and the rules only allow or refuse it:
 
