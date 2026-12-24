@@ -85,7 +85,7 @@ public sealed class UndoSavedPointTests
 	public async Task ASaveBehindAStepThatLeftAlone_IsNoStateThatTheStepUnderItReturnsTo(string end)
 	{
 		UndoTestHost host = new();
-		host.Tracker.RecordSpanning(new RecordingUndoEntry("shared") { Places = UndoPlaces.Of("r1") }, [host.Level, host.Tree]);
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("shared") { Places = UndoPlaces.Of("r1"), ChecksContent = true }, [host.Level, host.Tree]);
 		host.Level.Record(new RecordingUndoEntry("own") { Places = UndoPlaces.Of("r1"), UndoReadiness = UndoReadiness.Obsolete("The room is gone.") });
 
 		if (end == "obsolete")
@@ -125,7 +125,7 @@ public sealed class UndoSavedPointTests
 			own.OnUndo = host.Level.ClearOwnEntries;
 
 		host.Level.Record(own);
-		host.Tracker.RecordSpanning(new RecordingUndoEntry("shared") { Places = UndoPlaces.Of("r1") }, [host.Level, host.Tree]);
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("shared") { Places = UndoPlaces.Of("r1"), ChecksContent = true }, [host.Level, host.Tree]);
 
 		_ = await host.Level.UndoAsync();
 		_ = await host.Level.UndoAsync();

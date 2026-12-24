@@ -146,7 +146,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 	{
 		UndoStep? blocking = Timeline.FindBlockingStep(playback.Part, _caller, whole: Content);
 
-		if (blocking is null && Content.Pin?.IfDone is null)
+		if (blocking is null && Content.Pin?.IfDone is null && playback.Part.ForgottenIn is null)
 			return null;
 
 		return new UndoResult(

@@ -38,6 +38,9 @@ internal sealed class DocumentTextUndoEntry(
 	public string? Author { get; } = author;
 
 	/// <inheritdoc/>
+	public bool ChecksContent => true;
+
+	/// <inheritdoc/>
 	public async ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)
 	{
 		DocumentUri documentUri = histories.LocateDocument(history);

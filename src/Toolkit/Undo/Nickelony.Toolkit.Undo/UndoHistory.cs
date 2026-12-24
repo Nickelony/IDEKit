@@ -483,11 +483,18 @@ public sealed class UndoHistory
 	/// view of a document closes.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// The steps of the undo list and the redo list that no other history shares are disposed, and no other step leaves with
-	/// them, so the steps that stay rely on the checks of their entries.
+	/// them. Their changes stay in the document without a step, so an undo of an older step at the same places would write
+	/// over them. It is refused with a message, and so is the redo of a newer one, unless its entries compare the content
+	/// themselves (<see cref="IUndoEntry.ChecksContent"/>). The part of such a step in another history is still undone with
+	/// <see cref="UndoHereOnlyAsync"/>.
+	/// </para>
+	/// <para>
 	/// The document keeps its state, so a history that is at its saved point stays there, and one that dropped a change
 	/// which the file does not hold loses the point. Nothing merges into a step that stays. A capture during
 	/// which a step was recorded that left commits no step, because its old state is older than that step.
+	/// </para>
 	/// </remarks>
 	public void ClearOwnEntries() => Tracker.Change(changes => Timeline.ClearOwnEntries(List, changes));
 

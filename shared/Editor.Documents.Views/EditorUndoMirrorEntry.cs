@@ -106,6 +106,11 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 	public IUiDispatcher? Dispatcher { get; }
 
 	/// <summary>
+	/// The engine plays the entry only while no group lies over its groups, and the text entry compares the text.
+	/// </summary>
+	public bool ChecksContent => true;
+
+	/// <summary>
 	/// The markers of the engine groups that this entry plays, which are none for an entry that another entry absorbed.
 	/// </summary>
 	internal IReadOnlyList<EditorUndoStep> Markers

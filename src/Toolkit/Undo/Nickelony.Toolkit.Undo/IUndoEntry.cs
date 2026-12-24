@@ -83,6 +83,17 @@ public interface IUndoEntry
 	bool CanRedo => true;
 
 	/// <summary>
+	/// Whether the two checks compare what the places hold with what the entry left there, so they refuse a run that would
+	/// write over a change that no step describes.
+	/// </summary>
+	/// <remarks>
+	/// Only <see cref="UndoHistory.ClearOwnEntries"/> leaves such a change behind. The history then refuses to undo a step
+	/// that was made before the forgotten one at the same places, and to redo one that was made after it, unless the entry
+	/// says <see langword="true"/> here. The history reads it once, at the record.
+	/// </remarks>
+	bool ChecksContent => false;
+
+	/// <summary>
 	/// The number of bytes the entry holds, which <see cref="UndoHistoryOptions.MaxEstimatedBytes"/> counts. A negative
 	/// number counts as nothing.
 	/// </summary>

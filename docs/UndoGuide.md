@@ -469,6 +469,37 @@ step any more. A step that the document shares with others then stays on their l
 closed document through its entry. `RemoveHistory` alone drops such a step from the others as well. It is
 right when the content is gone, as for a document that closes without a save.
 
+The forgotten changes are still in the document, so an undo of the shared step could write over them. **The
+history refuses that undo with a message,** unless the entry says that its checks compare the content. A redo
+of a shared step that was made after a forgotten one is refused in the same way. `UndoHereOnlyAsync` still
+undoes the part of another document, and `Discard` drops the step.
+
+An entry of `UndoEntryFactory` compares the content when it is given both checks, and an entry class says it
+with `ChecksContent`:
+
+```csharp
+string before = file.Text;
+file.Text = before.Replace("door", "gate");
+string after = file.Text;
+
+UndoReadiness Expect(string text) =>
+    file.Text == text ? UndoReadiness.Ready : UndoReadiness.Blocked($"{file.Name} changed meanwhile.");
+
+history.Record(
+    UndoEntryFactory.Create(
+        "Rename door",
+        undo: () => file.Text = before,
+        redo: () => file.Text = after,
+        checkUndo: () => Expect(after),
+        checkRedo: () => Expect(before)
+    )
+);
+```
+
+The entries of the text editors, the workspace edits and the file operations do this already. A capture holds
+only the state that it puts back, so a capture next to a forgotten step is refused. A host that never calls
+`ClearOwnEntries` needs none of this.
+
 ## The saved point
 
 A save records the state that the file holds, and `IsDirty` tells whether the history is anywhere else. The
@@ -566,7 +597,8 @@ means that the later step changed a place of the earlier one:
 | An undo whose entry has `CanRedo` `false` | That step, and the undone steps over it | Every done step |
 | A barrier, a failed run or a capture that could not be recorded | The steps that overlap its places, the older steps that a dropped done step lies over, and the undone steps over a dropped undone one | The steps in other places, and those that came after it |
 | `Clear` or `RemoveHistory` | Every step of the history, also one that it shares with others, and the older steps that this one lies over there | The other steps of the other histories |
-| An entry that answers `Obsolete`, or `ClearOwnEntries` | Those steps alone | The steps over and under them, which their own checks answer for |
+| An entry that answers `Obsolete` | That step alone | The steps over and under it, because its change is gone |
+| `ClearOwnEntries` | Those steps alone | The steps over and under them, which run only when their entries [compare the content](#several-histories) |
 
 - **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step
   with all of its children, and a spanning step leaves every history that it is on.

@@ -16,6 +16,12 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	internal bool IsAlone { get; init; }
 
 	/// <summary>
+	/// Whether the document can hold what the steps changed although no step says so any more. An entry that answered that it
+	/// cannot run again says the opposite: what it changed is gone.
+	/// </summary>
+	internal bool IsForgotten => IsAlone && Kind == UndoDropKind.Cleared;
+
+	/// <summary>
 	/// Whether the loss is for the steps that something chose to end, and not for one that only goes along with them.
 	/// </summary>
 	internal bool IsOwn { get; init; } = true;

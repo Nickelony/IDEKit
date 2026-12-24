@@ -501,6 +501,55 @@ public sealed class WorkspaceEditRecordingTests
 		Assert.IsTrue(host.HistoryOf(host.First).CanUndo);
 	}
 
+	// The close forgets the typing, whose step alone lay over the edit, so only the text can tell whether the edit is still the last change.
+	[TestMethod]
+	public async Task ACloseThatForgetsTyping_LeavesTheUndoOfTheEditToTheTextOfTheFile()
+	{
+		using var host = new TestHost();
+
+		await host.ApplyAsync(
+			new WorkspaceEdit([InsertInto(host.First, "-- a\n"), InsertInto(host.Second, "-- b\n")]),
+			TestContext.CancellationToken
+		);
+
+		string edited = File.ReadAllText(host.First);
+		string typed = edited + "typed after the edit";
+
+		UndoHistory first = host.HistoryOf(host.First);
+		UndoHistory second = host.HistoryOf(host.Second);
+
+		var view = new FakePublishingView("editor");
+
+		await host.Coordinator.OpenWithViewAsync(
+			filePath: host.First,
+			view,
+			options: s_openOptions,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		await host.TypeAsync(host.First, typed);
+		first.Record(host.Histories.CreateTextEntry(first, "Typing", edited, typed));
+
+		host.Coordinator.DetachView(view);
+		await host.CloseAsync(host.First);
+
+		Assert.AreEqual("Rename symbol", first.UndoSteps.Single().Description);
+
+		UndoResult refused = await host.Histories.UndoAsync(second, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused.Outcome);
+		Assert.Contains("'first.lua' changed after the edit.", refused.Message);
+		Assert.AreEqual(typed, File.ReadAllText(host.First));
+
+		File.WriteAllText(host.First, edited);
+
+		UndoResult undone = await host.Histories.UndoAsync(second, TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Applied, undone.Outcome, undone.Message);
+		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
+		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
+	}
+
 	private sealed class TestHost : IDisposable
 	{
 		private readonly TemporaryFolder _directory = new();

@@ -1,6 +1,7 @@
 #nullable enable
 Nickelony.Toolkit.Undo.IUndoEntry
 Nickelony.Toolkit.Undo.IUndoEntry.CanRedo.get -> bool
+Nickelony.Toolkit.Undo.IUndoEntry.ChecksContent.get -> bool
 Nickelony.Toolkit.Undo.IUndoEntry.CheckRedoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoReadiness>
 Nickelony.Toolkit.Undo.IUndoEntry.CheckUndoAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Nickelony.Toolkit.Undo.UndoReadiness>
 Nickelony.Toolkit.Undo.IUndoEntry.Description.get -> string!
@@ -247,9 +248,9 @@ Nickelony.Toolkit.Undo.UndoStepChangeKind.Recorded = 0 -> Nickelony.Toolkit.Undo
 Nickelony.Toolkit.Undo.UndoStepChangeKind.Redone = 3 -> Nickelony.Toolkit.Undo.UndoStepChangeKind
 Nickelony.Toolkit.Undo.UndoStepChangeKind.Undone = 2 -> Nickelony.Toolkit.Undo.UndoStepChangeKind
 override Nickelony.Toolkit.Undo.UndoPlaces.ToString() -> string!
-static Nickelony.Toolkit.Undo.UndoEntryFactory.Create(string! description, System.Action! undo, System.Action! redo, Nickelony.Toolkit.Undo.UndoPlaces? places = null, string? author = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
-static Nickelony.Toolkit.Undo.UndoEntryFactory.Create(string! description, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! undoAsync, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! redoAsync, Nickelony.Toolkit.Undo.UndoPlaces? places = null, string? author = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
-static Nickelony.Toolkit.Undo.UndoEntryFactory.CreateWithoutRedo(string! description, System.Action! undo, Nickelony.Toolkit.Undo.UndoPlaces? places = null, string? author = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
-static Nickelony.Toolkit.Undo.UndoEntryFactory.CreateWithoutRedo(string! description, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! undoAsync, Nickelony.Toolkit.Undo.UndoPlaces? places = null, string? author = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
+static Nickelony.Toolkit.Undo.UndoEntryFactory.Create(string! description, System.Action! undo, System.Action! redo, Nickelony.Toolkit.Undo.UndoPlaces? places = null, string? author = null, System.Func<Nickelony.Toolkit.Undo.UndoReadiness>? checkUndo = null, System.Func<Nickelony.Toolkit.Undo.UndoReadiness>? checkRedo = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
+static Nickelony.Toolkit.Undo.UndoEntryFactory.Create(string! description, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! undoAsync, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! redoAsync, Nickelony.Toolkit.Undo.UndoPlaces? places = null, string? author = null, System.Func<Nickelony.Toolkit.Undo.UndoReadiness>? checkUndo = null, System.Func<Nickelony.Toolkit.Undo.UndoReadiness>? checkRedo = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
+static Nickelony.Toolkit.Undo.UndoEntryFactory.CreateWithoutRedo(string! description, System.Action! undo, Nickelony.Toolkit.Undo.UndoPlaces? places = null, string? author = null, System.Func<Nickelony.Toolkit.Undo.UndoReadiness>? checkUndo = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
+static Nickelony.Toolkit.Undo.UndoEntryFactory.CreateWithoutRedo(string! description, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! undoAsync, Nickelony.Toolkit.Undo.UndoPlaces? places = null, string? author = null, System.Func<Nickelony.Toolkit.Undo.UndoReadiness>? checkUndo = null) -> Nickelony.Toolkit.Undo.IUndoEntry!
 static Nickelony.Toolkit.Undo.UndoPlaces.Everything.get -> Nickelony.Toolkit.Undo.UndoPlaces!
 static Nickelony.Toolkit.Undo.UndoPlaces.Of(params string![]! paths) -> Nickelony.Toolkit.Undo.UndoPlaces!

@@ -281,6 +281,7 @@ public interface IUndoEntry
     UndoPlaces Places => UndoPlaces.Everything;
     IUiDispatcher? Dispatcher => null;
     bool CanRedo => true;
+    bool ChecksContent => false;                     // read only next to a step that ClearOwnEntries dropped
     long EstimatedBytes => 0;
     ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(UndoReadiness.Ready);
     ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(UndoReadiness.Ready);
@@ -306,8 +307,23 @@ public sealed class UndoRefusedException : Exception
 
 public static class UndoEntryFactory
 {
-    public static IUndoEntry Create(string description, Action undo, Action redo, UndoPlaces? places = null, string? author = null);
-    public static IUndoEntry CreateWithoutRedo(string description, Action undo, UndoPlaces? places = null, string? author = null);
+    public static IUndoEntry Create(
+        string description,
+        Action undo,
+        Action redo,
+        UndoPlaces? places = null,
+        string? author = null,
+        Func<UndoReadiness>? checkUndo = null,
+        Func<UndoReadiness>? checkRedo = null
+    );
+
+    public static IUndoEntry CreateWithoutRedo(
+        string description,
+        Action undo,
+        UndoPlaces? places = null,
+        string? author = null,
+        Func<UndoReadiness>? checkUndo = null
+    );
 
     // Each has an overload whose delegates are Func<CancellationToken, ValueTask>.
 }

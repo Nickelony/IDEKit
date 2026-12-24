@@ -106,9 +106,20 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 		if (Timeline.FindBlockingStep(part, _run.Caller, whole: node) is { } blocking)
 			return Refused(node, blocking.ExplainWay(node, request.History)) with { BlockingStep = blocking };
 
-		return (node.IsDone ? node.Pin?.IfDone : node.Pin?.IfUndone) is null
-			? null
-			: Refused(node, $"'{node.Description}' left the history while its entries were asked.");
+		if ((node.IsDone ? node.Pin?.IfDone : node.Pin?.IfUndone) is not null)
+			return Refused(node, $"'{node.Description}' left the history while its entries were asked.");
+
+		return part.ForgottenIn is { } forgetful ? Refused(node, ExplainForgotten(node, forgetful)) : null;
+	}
+
+	/// <summary>Says why a step next to a forgotten one does not run, for the user who asked for it.</summary>
+	private string ExplainForgotten(UndoNode node, UndoHistory forgetful)
+	{
+		string there = UndoStep.NameHistory(forgetful, from: request.History);
+
+		return node.IsDone
+			? $"'{node.Description}' cannot be undone, because it would write over a later change{there} that has no step any more."
+			: $"'{node.Description}' cannot be redone, because it was made after a change{there} that has no step any more.";
 	}
 
 	/// <summary>Asks the rules again for a run, whose step is the part alone once the part was cut off.</summary>

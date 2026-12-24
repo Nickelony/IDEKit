@@ -99,6 +99,8 @@ internal sealed class FileOperationUndoEntry : IUndoEntry, IDisposable
 
 	public UndoPlaces Places { get; }
 
+	public bool ChecksContent => true;
+
 	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckUndoBesideRuns, cancellationToken));
 
 	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckRedo, cancellationToken));

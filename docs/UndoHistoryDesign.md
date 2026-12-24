@@ -363,9 +363,11 @@ which two authors who undo beside each other do not have.
 - **A save has a begin and an end.** `TryBeginSave()` gives a handle, and the save counts as failed until the host says
   that the file was written, so no exception leaves a clean history beside a broken file. `MarkSaved()` is for a history
   that follows a document store, which saves on its own.
-- **Clearing the entries of one history keeps the point where the file holds them.** `ClearOwnEntries()` changes no
-  text, so dropping steps that are in the state of the file changes nothing. The point is lost when a dropped step
-  is in another state than in the file.
+- **Clearing the entries of one history keeps the point where the file holds them.** `ClearOwnEntries()`
+  changes no text, so dropping steps that are in the state of the file changes nothing. The point is lost when
+  a dropped step is in another state than in the file. A step that stays next to a dropped one was made for a
+  state with that change or without it, so its next undo or redo leaves a state that the file need not hold,
+  and the history is dirty then.
 - **A history is dirty while an entry of a run works in it,** because the document is between two states, of
   which the file holds one at the most. The run moves its step at its end, and the set of the done changes
   answers again.
@@ -473,7 +475,7 @@ never throws for it.
   history.
 - **A dropped step takes the older steps along that it lies over**, by [rule
   4](UndoAuthorsDesign.md#3-one-list-in-the-order-of-the-changes). Only an obsolete step and `ClearOwnEntries` leave
-  them, and those entries check themselves.
+  them, and after `ClearOwnEntries` those run only when their entries compare the content.
 
 ### 2.9 Depth and what a host reads
 

@@ -85,10 +85,16 @@ A list that follows rule 3 never holds a done step over an undone one, because t
 undone one. Rule 2 names the case all the same, so that a redo is safe on its own.
 
 Rule 4 is the one that is easy to miss. Without it, a step that was dropped for its age or by a new record leaves
-others behind that still look ready, and running them gives a state that nobody made. It has two exceptions, a step
-whose check answers that it is obsolete and the steps that `ClearOwnEntries` drops. They leave alone, because the
-document has changed outside the history there, and only the checks of the remaining entries can tell what still
-holds.
+others behind that still look ready, and running them gives a state that nobody made. It has two exceptions:
+
+- **A step whose check answers that it is obsolete leaves alone.** What it changed is gone, so nothing of it
+  lies over the older steps any more.
+- **The steps that `ClearOwnEntries` drops leave alone,** or a document that closes would take the undo of a
+  shared rename from the other documents. Their changes stay, so the steps next to them, the done ones under
+  them and the undone ones over them, no longer know the state that they would write over. The history refuses
+  to run these, unless the entry says that its checks compare the content (`IUndoEntry.ChecksContent`). The
+  refusal is the default, because an entry without such a check would write over the text without a word. The
+  step stays on the lists, so the host can still undo its part in another history.
 
 The call chooses the step, and the rules only allow or refuse it:
 

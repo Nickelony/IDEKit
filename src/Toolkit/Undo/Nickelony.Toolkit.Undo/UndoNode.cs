@@ -63,6 +63,12 @@ internal sealed class UndoNode
 	internal bool HasWayBack =>
 		!Changes.Where(change => change.IsCapture).Any(capture => Changes.Any(inner => !inner.IsCapture && inner.LiesOver(capture) && capture.LiesOver(inner)));
 
+	/// <summary>
+	/// The history that forgot a step next to this one, whose entries do not look at what they would write over, or
+	/// <see langword="null"/> for none.
+	/// </summary>
+	internal UndoHistory? ForgottenIn => Changes.Select(change => change.ForgottenIn).FirstOrDefault(list => list is not null)?.History;
+
 	/// <summary>Whether the document holds the changes of the step.</summary>
 	internal bool IsDone { get; set; } = true;
 

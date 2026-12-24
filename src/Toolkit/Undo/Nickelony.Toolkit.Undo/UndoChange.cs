@@ -17,6 +17,8 @@ internal sealed class UndoChange
 	// One TiB, far beyond what an entry can hold, so no sum over the steps of a history leaves the range of a long.
 	private const long MaxBytes = 1L << 40;
 
+	private readonly bool _checksContent;
+
 	/// <param name="entry">The entry of the change.</param>
 	/// <param name="lists">The lists of every history that the change touched.</param>
 	/// <param name="reportFault">
@@ -33,6 +35,7 @@ internal sealed class UndoChange
 		// A record is never refused, so an entry of code without nullable annotations that names no places changes everything.
 		Places = entry.Places ?? UndoPlaces.Everything;
 		Bytes = EstimateBytes(entry, fallback: 0, reportFault);
+		_checksContent = entry.ChecksContent;
 	}
 
 	internal IUndoEntry Entry { get; }
@@ -79,6 +82,12 @@ internal sealed class UndoChange
 	internal IReadOnlyCollection<UndoStepList> UnsureIn { get; private set; } = [];
 
 	/// <summary>
+	/// The history that forgot a step over the change, or under it while it was undone, when the entry would write over what
+	/// is there without a look; <see langword="null"/> while the entry may run.
+	/// </summary>
+	internal UndoStepList? ForgottenIn { get; private set; }
+
+	/// <summary>
 	/// Whether code of the host extends the entry at this moment. An entry that leaves meanwhile is disposed after that.
 	/// </summary>
 	internal bool IsExtending { get; set; }
@@ -115,6 +124,13 @@ internal sealed class UndoChange
 
 	/// <summary>Notes that some histories may hold something else at the places of the change than what it wrote.</summary>
 	internal void DoubtIn(IEnumerable<UndoStepList> lists) => UnsureIn = [.. UnsureIn.Union(lists)];
+
+	/// <summary>Notes that a history forgot a step that the change lies next to.</summary>
+	internal void ForgetIn(UndoStepList list)
+	{
+		if (!_checksContent)
+			ForgottenIn ??= list;
+	}
 
 	/// <summary>Notes that the entry of the change wrote its places in a history.</summary>
 	/// <returns>Whether nothing told what the document held before that, or nothing tells what it holds now.</returns>

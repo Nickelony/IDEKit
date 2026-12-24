@@ -12,6 +12,17 @@ internal sealed class UndoDelegateEntry(string description, Func<CancellationTok
 
 	public bool CanRedo => redoAsync is not null;
 
+	// A check of one direction says nothing about the other one.
+	public bool ChecksContent => CheckUndo is not null && (CheckRedo is not null || !CanRedo);
+
+	public Func<UndoReadiness>? CheckUndo { get; init; }
+
+	public Func<UndoReadiness>? CheckRedo { get; init; }
+
+	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(CheckUndo?.Invoke() ?? UndoReadiness.Ready);
+
+	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(CheckRedo?.Invoke() ?? UndoReadiness.Ready);
+
 	public ValueTask UndoAsync(CancellationToken cancellationToken) => undoAsync(cancellationToken);
 
 	public ValueTask RedoAsync(CancellationToken cancellationToken) =>

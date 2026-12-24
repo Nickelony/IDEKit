@@ -23,6 +23,8 @@ internal sealed class RecordingUndoEntry(string description, List<string>? log =
 
 	public bool CanRedo { get; init; } = true;
 
+	public bool ChecksContent { get; init; }
+
 	public long EstimatedBytes { get; set; }
 
 	/// <summary>The answer of the next undo check.</summary>

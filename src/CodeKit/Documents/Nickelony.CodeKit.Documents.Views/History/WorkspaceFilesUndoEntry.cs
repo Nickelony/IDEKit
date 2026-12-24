@@ -65,6 +65,9 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	/// <inheritdoc/>
 	public string Description { get; }
 
+	/// <inheritdoc/>
+	public bool ChecksContent => true;
+
 	/// <summary>The histories of the files that the entry changes, which the entry spans.</summary>
 	internal IReadOnlyList<UndoHistory> Histories => _files.Histories;
 

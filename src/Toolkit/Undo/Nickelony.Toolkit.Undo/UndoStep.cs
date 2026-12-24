@@ -105,9 +105,7 @@ public sealed class UndoStep
 		string by = Authors is [null] ? string.Empty : $" by {NameAuthors(Authors)}";
 
 		string there =
-			History == from ? string.Empty
-			: History.DisplayName is { } name ? $" in '{name}'"
-			: from is not null ? " in another history"
+			from is not null || History.DisplayName is not null ? NameHistory(History, from)
 			: node.IsSpanning ? " in one of its histories"
 			: string.Empty;
 
@@ -123,6 +121,12 @@ public sealed class UndoStep
 			_ => $"Undo {step} first; it came after '{node.Description}'.",
 		};
 	}
+
+	/// <summary>Names where something is for a message, which is nothing for the history that the user looks at.</summary>
+	internal static string NameHistory(UndoHistory history, UndoHistory? from) =>
+		history == from ? string.Empty
+		: history.DisplayName is { } name ? $" in '{name}'"
+		: " in another history";
 
 	/// <summary>Names authors for a message, also the one who has no name.</summary>
 	internal static string NameAuthors(IEnumerable<string?> authors) =>

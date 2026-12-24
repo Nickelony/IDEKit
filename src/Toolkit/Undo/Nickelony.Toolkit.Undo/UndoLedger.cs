@@ -135,9 +135,9 @@ internal sealed class UndoLedger(UndoActivity activity)
 				if (loss.IsAlone)
 				{
 					if (node.IsDone)
-						StayAlone(node, list);
+						LeaveBehind(node, list, loss);
 					else
-						StayAwayAlone(node, list);
+						TakeAway(node, list, loss);
 
 					continue;
 				}
@@ -202,12 +202,15 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// Notes in a history that the changes of a step stay in the document without the step: no entry under them can cover
 	/// more, and none that is left takes in a newer one.
 	/// </summary>
-	private void StayAlone(UndoNode node, UndoStepList list)
+	private void LeaveBehind(UndoNode node, UndoStepList list, UndoLoss loss)
 	{
 		foreach (UndoChange under in list.Done.SelectMany(other => other.Changes).Concat(activity.OpenChanges).Where(node.LiesOver))
 		{
 			under.IsCovered = true;
 			under.DoubtIn([list]);
+
+			if (loss.IsForgotten)
+				under.ForgetIn(list);
 		}
 
 		list.Seal();
@@ -220,10 +223,15 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <remarks>
 	/// Nothing stays in the document that a later merge would reach under, so the merges of the done steps go on.
 	/// </remarks>
-	private static void StayAwayAlone(UndoNode node, UndoStepList list)
+	private static void TakeAway(UndoNode node, UndoStepList list, UndoLoss loss)
 	{
 		foreach (UndoChange over in list.Undone.SelectMany(other => other.Changes).Where(change => node.LiesUnder(change, list)))
+		{
 			over.DoubtIn([list]);
+
+			if (loss.IsForgotten)
+				over.ForgetIn(list);
+		}
 	}
 
 	/// <summary>Lets a history name what its undo list ends at, whatever ended a step in use there before.</summary>

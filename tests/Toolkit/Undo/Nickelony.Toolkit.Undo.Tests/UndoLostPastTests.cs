@@ -52,9 +52,8 @@ public sealed class UndoLostPastTests
 	};
 
 	/// <summary>
-	/// The pairs without this promise. A history runs one undo at a time, and nothing runs while a save reads, so five pairs
-	/// cannot meet. What <see cref="UndoHistory.ClearOwnEntries"/> leaves relies on the checks of the entries, and the ones
-	/// here have none.
+	/// The pairs without this promise. A history runs one undo at a time, and nothing runs while a save reads, so they
+	/// cannot meet.
 	/// </summary>
 	private static readonly (string Loss, string Activity)[] s_exceptions =
 	[
@@ -63,7 +62,6 @@ public sealed class UndoLostPastTests
 		(FailedUndo, "redo that asks"),
 		(FailedUndo, "redo in its entry"),
 		(FailedUndo, "save that reads"),
-		(ClearedOwnEntries, "group that commits"),
 	];
 
 	public static IEnumerable<object[]> Pairs => s_losses.Keys
@@ -106,6 +104,14 @@ public sealed class UndoLostPastTests
 			while (redo ? host.Level.CanRedo : host.Level.CanUndo)
 			{
 				UndoResult result = redo ? await host.Level.RedoAsync() : await host.Level.UndoAsync();
+
+				// The entries here do not compare what they find, so none runs next to a forgotten step.
+				if (loss == ClearedOwnEntries && result is { Outcome: UndoOutcome.Refused, BlockingStep: null })
+				{
+					Assert.AreEqual(end, host[Cell]);
+					return;
+				}
+
 				Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
 
 				string now = host[Cell];

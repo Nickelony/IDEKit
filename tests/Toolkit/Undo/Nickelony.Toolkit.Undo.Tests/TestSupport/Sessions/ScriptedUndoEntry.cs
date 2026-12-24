@@ -18,6 +18,8 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 
 	public long EstimatedBytes => 1;
 
+	public bool ChecksContent => true;
+
 	public bool CanRedo => call.Fault != ScriptedFault.HasNoRedo;
 
 	/// <summary>Who has to be named by the step of the change, which is the author of its group when it has one.</summary>
