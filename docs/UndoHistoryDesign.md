@@ -432,6 +432,8 @@ never throws for it.
   calls that wait, because they can wait for the run around it.
 - **Two trackers share these rules.** An entry of one tracker can undo in another one, whose entry can come
   back, so the mark of a run and the order of the histories count for the trackers of the process together.
+  What such an entry records in the first tracker belongs to the entry that runs there, unless a handler
+  started the undo between them.
 - **A run never waits for itself.** A call of `UndoAsync`, `RedoAsync` or `UndoHereOnlyAsync` from the flow of
   a run, for a history that the run holds, would wait for the lane of the run that waits for it. The run marks
   its flow, as it does for the running entry, and a call that finds the mark of a run that holds its history

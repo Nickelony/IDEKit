@@ -36,6 +36,9 @@ internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 	internal const string BusyMessage =
 		"Another undo or redo runs on the history, and a call from inside a run does not wait for it, because the two could wait for each other.";
 
+	// The run whose flow started this one, and whether code of the host beside the entry of that run did.
+	private readonly (UndoRun? Run, bool IsHostCall) _outer = FindOuter(OfFlow.Value);
+
 	private UndoHistory[] _held = [];
 	private IUndoEntry? _currentEntry;
 	private bool _isEnded;
@@ -53,7 +56,7 @@ internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 	/// A flow that an inner run left behind carries the mark of that run, so the run that started the inner one is the outer
 	/// run while it lasts.
 	/// </remarks>
-	internal UndoRun? Outer { get; } = OfFlow.Value?.Run.FirstLiveRun();
+	internal UndoRun? Outer => _outer.Run;
 
 	internal UndoCallContext Caller => caller;
 
@@ -131,13 +134,19 @@ internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 		ReleaseLanes(except: []);
 	}
 
-	/// <summary>Finds the first run of a tracker among this one and those that started it, whether it ended or not.</summary>
+	/// <summary>
+	/// Finds the first run of a tracker among this one and those whose entries started it, whether it ended or not.
+	/// </summary>
+	/// <remarks>
+	/// A run that a handler started is no part of the entry around it, so what it changes in the tracker of that entry is a
+	/// change of its own. Its flow still waits inside the outer run, which <see cref="Outer"/> names.
+	/// </remarks>
 	internal UndoRun? FindOf(UndoTracker owner)
 	{
 		UndoRun? run = this;
 
 		while (run is not null && run.Tracker != owner)
-			run = run.Outer;
+			run = run._outer.IsHostCall ? null : run.Outer;
 
 		return run;
 	}
@@ -156,15 +165,17 @@ internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 			yield return run;
 	}
 
-	/// <summary>Returns this run while it lasts, otherwise the first run that started it and has not ended.</summary>
-	private UndoRun? FirstLiveRun()
+	/// <summary>
+	/// Finds the run of a mark while it lasts, otherwise the first one around it that has not ended, and whether code of the
+	/// host lies anywhere between that run and the call.
+	/// </summary>
+	private static (UndoRun? Run, bool IsHostCall) FindOuter(UndoRunMark? mark)
 	{
-		for (UndoRun? run = this; run is not null; run = run.Outer)
-		{
-			if (!run.IsEnded)
-				return run;
-		}
+		(UndoRun? Run, bool IsHostCall) outer = (mark?.Run, mark?.IsHostCall == true);
 
-		return null;
+		while (outer.Run is { IsEnded: true } ended)
+			outer = (ended.Outer, outer.IsHostCall || ended._outer.IsHostCall);
+
+		return outer;
 	}
 }
