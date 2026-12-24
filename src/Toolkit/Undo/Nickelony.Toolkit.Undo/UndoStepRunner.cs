@@ -134,6 +134,8 @@ internal sealed class UndoStepRunner(
 
 		foreach (UndoChange change in _changes)
 		{
+			run.EntriesAhead = [.. _changes.TakeWhile(other => other != change).Except(_gone).Select(other => other.Entry)];
+
 			UndoReadiness readiness = await AskAsync(change, cancellationToken).ConfigureAwait(true);
 
 			if (readiness.Kind == UndoReadinessKind.Obsolete)
@@ -142,6 +144,7 @@ internal sealed class UndoStepRunner(
 				blocked ??= readiness with { Reason = Explain(change, readiness) };
 		}
 
+		run.EntriesAhead = [];
 		return blocked;
 	}
 

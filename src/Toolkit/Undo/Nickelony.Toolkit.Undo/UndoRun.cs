@@ -41,6 +41,7 @@ internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 
 	private UndoHistory[] _held = [];
 	private IUndoEntry? _currentEntry;
+	private IReadOnlyList<IUndoEntry> _entriesAhead = [];
 	private bool _isEnded;
 
 	/// <summary>
@@ -62,6 +63,13 @@ internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 
 	/// <summary>The entry that is checked or runs now, which for a group is one of its children.</summary>
 	internal IUndoEntry? CurrentEntry => Volatile.Read(ref _currentEntry);
+
+	/// <summary>The entries that will run before the one that is checked now, or none outside a check.</summary>
+	internal IReadOnlyList<IUndoEntry> EntriesAhead
+	{
+		get => Volatile.Read(ref _entriesAhead);
+		set => Volatile.Write(ref _entriesAhead, value);
+	}
 
 	/// <summary>Whether the run ended, after which a flow that inherited its marker no longer belongs to it.</summary>
 	internal bool IsEnded => Volatile.Read(ref _isEnded);

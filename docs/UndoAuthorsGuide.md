@@ -386,10 +386,11 @@ finds or creates, `Rekey` moves a history to a new key as a document does when i
 `RemoveHistory` disposes its entries. `UndoTrackerOptions.KeyComparer` makes two spellings of one path one
 key. `ActiveHistory` is the history that the focus selects, which the host sets.
 
-**A host that closes one document calls `ClearOwnEntries`,** and `RemoveHistory` once the history holds no
-step any more. A step that the document shares with others then stays on their lists, and its undo reaches the
-closed document through its entry. `RemoveHistory` alone drops such a step from the others as well. It is
-right when the content is gone, as for a document that closes without a save.
+**A host that closes one document calls `ClearOwnEntries` and then `TryRemoveEmptyHistory`,** which keeps a
+history that still holds a step or that an open group has changed. A step that the document shares with others
+then stays on their lists, and its undo reaches the closed document through its entry. `RemoveHistory` alone
+drops such a step from the others as well. It is right when the content is gone, as for a document that closes
+without a save.
 
 The forgotten changes are still in the document, so an undo of the shared step could write over them. **The
 history refuses that undo with a message,** unless the entry says that its checks compare the content. An

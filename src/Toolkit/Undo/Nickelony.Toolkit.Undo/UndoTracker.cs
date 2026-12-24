@@ -112,6 +112,16 @@ public sealed class UndoTracker
 	public IUndoEntry? RunningEntry => ActiveRun?.CurrentEntry;
 
 	/// <summary>
+	/// The entries of the same step that will run before <see cref="RunningEntry"/>, in the order they run, while that entry is
+	/// checked, and none at any other time.
+	/// </summary>
+	/// <remarks>
+	/// The checks of a step all run before its first entry does. An entry that compares what it finds with what it left asks
+	/// here whether another entry will change the same thing first, and then judges by what that entry will leave.
+	/// </remarks>
+	public IReadOnlyList<IUndoEntry> EntriesAhead => ActiveRun?.EntriesAhead ?? [];
+
+	/// <summary>
 	/// The innermost open group of the calling async flow, which a change that is recorded now joins, or
 	/// <see langword="null"/> when none is open.
 	/// </summary>
@@ -231,24 +241,55 @@ public sealed class UndoTracker
 	public void RemoveHistory(object key)
 	{
 		ArgumentNullException.ThrowIfNull(key);
+		_ = TryRemoveHistory(key, onlyEmpty: false);
+	}
 
+	/// <summary>
+	/// Removes the history under a key when nothing would be lost, as a host does after the last view of a document closed.
+	/// </summary>
+	/// <param name="key">What the host knows the context by.</param>
+	/// <returns>
+	/// <see langword="true"/> when no history is under the key any more; <see langword="false"/> when the history stays, because
+	/// it has a step, or a group, a capture, a save or a run in progress has a part in it.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A host that reads the lists and then calls <see cref="RemoveHistory"/> loses what an open group did in the history,
+	/// because no list shows that yet.
+	/// </remarks>
+	public bool TryRemoveEmptyHistory(object key)
+	{
+		ArgumentNullException.ThrowIfNull(key);
+		return TryRemoveHistory(key, onlyEmpty: true);
+	}
+
+	private bool TryRemoveHistory(object key, bool onlyEmpty)
+	{
 		UndoChangeSet changes = new();
 		UndoHistory? history;
 		ImmutableDictionary<object, UndoHistory> before;
 		bool wasActive = false;
+		bool isKept = false;
 
 		do
 		{
 			before = Volatile.Read(ref _histories);
 
 			if (!before.TryGetValue(key, out history))
-				return;
-		} while (!TryReplace(before, before.Remove(key), RemoveLocked));
+				return true;
+		} while (!TryReplace(before, before.Remove(key), RemoveLocked, unless: IsKeptLocked) && !isKept);
+
+		if (isKept)
+			return false;
 
 		changes.Complete(this);
 
 		if (wasActive)
 			RaiseActiveHistoryChanged();
+
+		return true;
+
+		bool IsKeptLocked() => isKept = onlyEmpty && Timeline.IsInUse(history.List);
 
 		void RemoveLocked()
 		{
@@ -815,11 +856,17 @@ public sealed class UndoTracker
 	/// <param name="before">The set that the caller read.</param>
 	/// <param name="after">The set that takes its place.</param>
 	/// <param name="changeLocked">What changes together with the set.</param>
-	private bool TryReplace(ImmutableDictionary<object, UndoHistory> before, ImmutableDictionary<object, UndoHistory> after, Action changeLocked)
+	/// <param name="unless">Whether the set stays as it is after all, or <see langword="null"/> to replace it always.</param>
+	private bool TryReplace(
+		ImmutableDictionary<object, UndoHistory> before,
+		ImmutableDictionary<object, UndoHistory> after,
+		Action changeLocked,
+		Func<bool>? unless = null
+	)
 	{
 		return Change(() =>
 		{
-			if (!ReferenceEquals(_histories, before))
+			if (!ReferenceEquals(_histories, before) || unless?.Invoke() == true)
 				return false;
 
 			Volatile.Write(ref _histories, after);

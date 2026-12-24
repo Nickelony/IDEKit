@@ -702,6 +702,9 @@ internal sealed class UndoTimeline
 	/// </summary>
 	internal bool IsDirty(UndoStepList list) => list.IsDirty || Activity.IsRunning(list);
 
+	/// <summary>Whether a history holds a step, or something in progress has a part in it.</summary>
+	internal bool IsInUse(UndoStepList list) => list.Done.Count > 0 || list.Undone.Count > 0 || Activity.IsInUse(list);
+
 	/// <summary>Begins a save, which holds everything while the host reads the document.</summary>
 	/// <returns>What is in progress in the history, or <see langword="null"/> when the save began.</returns>
 	internal UndoStep? BeginSave(UndoSaveState save, UndoCallContext caller, UndoChangeSet changes)

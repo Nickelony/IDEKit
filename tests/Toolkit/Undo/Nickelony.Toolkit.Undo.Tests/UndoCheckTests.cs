@@ -44,6 +44,44 @@ public sealed class UndoCheckTests
 		Assert.IsFalse(history.CanRedo);
 	}
 
+	// An entry that compares what it finds needs to know who changes the same thing before it.
+	[TestMethod]
+	public async Task EntriesAhead_AreThoseThatRunBeforeTheCheckedOne_AndNoneWhileOneRuns()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		List<string> seen = [];
+
+		using (tracker.BeginGroup("Rename"))
+		{
+			foreach (string name in new[] { "first", "gone", "second", "third" })
+			{
+				history.Record(
+					new RecordingUndoEntry(name)
+					{
+						UndoCheck = () =>
+						{
+							Note(name);
+							return Task.FromResult(name == "gone" ? UndoReadiness.Obsolete("It is gone.") : UndoReadiness.Ready);
+						},
+
+						OnUndo = () => Note($"run {name}"),
+					}
+				);
+			}
+		}
+
+		_ = await history.UndoAsync();
+
+		Assert.AreSequenceEqual(
+			["third: ", "second: third", "gone: third, second", "first: third, second", "run third: ", "run second: ", "run first: "],
+			seen
+		);
+		Assert.IsEmpty(tracker.EntriesAhead);
+
+		void Note(string name) => seen.Add($"{name}: {string.Join(", ", tracker.EntriesAhead.Select(entry => entry.Description))}");
+	}
+
 	[TestMethod]
 	public async Task RedoAsync_OfABlockedEntry_RefusesAndKeepsItOnTheRedoList()
 	{

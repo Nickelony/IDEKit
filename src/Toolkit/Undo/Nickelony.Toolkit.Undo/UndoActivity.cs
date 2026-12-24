@@ -137,6 +137,11 @@ internal sealed class UndoActivity
 	/// <summary>The changes that open groups and undecided merges hold, which no list holds yet.</summary>
 	internal IEnumerable<UndoChange> OpenChanges => _open.SelectMany(open => open.Changes);
 
+	/// <summary>Whether a run or a change in progress has a part in a history.</summary>
+	internal bool IsInUse(UndoStepList list) =>
+		_runs.Exists(run => run.Part.IsOn(list))
+		|| _open.Exists(open => open.Taken.Any(taken => taken.List == list) || open.Changes.Any(change => change.IsOn(list)));
+
 	/// <summary>Those of <see cref="OpenChanges"/> that came after a number.</summary>
 	internal IEnumerable<UndoChange> OpenChangesSince(long number) => _open.SelectMany(open => open.ChangesSince(number));
 
