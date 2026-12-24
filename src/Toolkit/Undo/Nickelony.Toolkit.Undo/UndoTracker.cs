@@ -314,7 +314,7 @@ public sealed class UndoTracker
 		{
 			UndoGroup group = CreateGroup(description, author);
 
-			Timeline.Open(group.Content);
+			Timeline.Activity.Open(group.Content);
 			EnterFlow(group);
 
 			return group;
@@ -387,7 +387,7 @@ public sealed class UndoTracker
 		lock (Gate)
 		{
 			UndoGroup opened = CreateGroup(description, author);
-			UndoStep? holder = Timeline.Take(opened.Content, history.List, places, FindCallerBy(opened.Author));
+			UndoStep? holder = Timeline.Activity.Take(opened.Content, history.List, places, FindCallerBy(opened.Author));
 
 			group = holder is null ? opened : null;
 
@@ -417,7 +417,7 @@ public sealed class UndoTracker
 
 			group.MarkPending();
 			EnterFlow(group);
-			Timeline.Await(waiting);
+			Timeline.Activity.Await(waiting);
 
 			return waiting;
 		});
@@ -434,7 +434,7 @@ public sealed class UndoTracker
 		{
 			lock (Gate)
 			{
-				if (Timeline.StopWaiting(pending))
+				if (Timeline.Activity.StopWaiting(pending))
 					pending.Cancel(cancellationToken);
 			}
 		}
@@ -491,7 +491,7 @@ public sealed class UndoTracker
 		lock (Gate)
 		{
 			UndoOpenChange open = OpenCaptureLocked(request);
-			Timeline.Hold(open, history.List, request.Places);
+			Timeline.Activity.Hold(open, history.List, request.Places);
 
 			return open;
 		}
@@ -504,7 +504,7 @@ public sealed class UndoTracker
 		lock (Gate)
 		{
 			open = OpenCaptureLocked(request);
-			return Timeline.Take(open, history.List, request.Places, FindCaller(request.Group));
+			return Timeline.Activity.Take(open, history.List, request.Places, FindCaller(request.Group));
 		}
 	}
 
@@ -700,7 +700,7 @@ public sealed class UndoTracker
 		{
 			TAnswer answer = change();
 
-			Timeline.OpenPending();
+			Timeline.Activity.OpenPending();
 			Lanes.Advance();
 
 			return answer;

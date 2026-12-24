@@ -33,7 +33,7 @@ public sealed class UndoTimelineTests
 	private UndoOpenChange OpenGroup(string description, string author)
 	{
 		UndoOpenChange group = new(description, author);
-		_timeline.Open(group);
+		_timeline.Activity.Open(group);
 
 		return group;
 	}
