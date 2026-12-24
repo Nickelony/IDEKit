@@ -87,8 +87,9 @@ undone one. Rule 2 names the case all the same, so that a redo is safe on its ow
 Rule 4 is the one that is easy to miss. Without it, a step that was dropped for its age or by a new record leaves
 others behind that still look ready, and running them gives a state that nobody made. It has two exceptions:
 
-- **A step whose check answers that it is obsolete leaves alone.** What it changed is gone, so nothing of it
-  lies over the older steps any more.
+- **A step whose check answers that it is obsolete leaves alone.** The document changed outside the history
+  there, and the refused run gave the reason. One lost object must not end the whole list, so the older steps
+  still run, and only their own checks can tell what still holds.
 - **The steps that `ClearOwnEntries` drops leave alone,** or a document that closes would take the undo of a
   shared rename from the other documents. Their changes stay, so the steps next to them, the done ones under
   them and the undone ones over them, no longer know the state that they would write over. The history refuses

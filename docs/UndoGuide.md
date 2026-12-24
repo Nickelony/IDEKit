@@ -598,7 +598,7 @@ means that the later step changed a place of the earlier one:
 | An undo whose entry has `CanRedo` `false` | That step, and the undone steps over it | Every done step |
 | A barrier, a failed run or a capture that could not be recorded | The steps that overlap its places, the older steps that a dropped done step lies over, and the undone steps over a dropped undone one | The steps in other places, and those that came after it |
 | `Clear` or `RemoveHistory` | Every step of the history, also one that it shares with others, and the older steps that this one lies over there | The other steps of the other histories |
-| An entry that answers `Obsolete` | That step alone | The steps over and under it, because its change is gone |
+| An entry that answers `Obsolete` | That step alone | The steps over and under it, which their own checks answer for |
 | `ClearOwnEntries` | Those steps alone | The steps over and under them, which run only when their entries [compare the content](#several-histories) |
 
 - **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step

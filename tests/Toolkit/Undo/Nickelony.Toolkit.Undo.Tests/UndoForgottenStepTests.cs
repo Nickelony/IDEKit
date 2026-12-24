@@ -149,7 +149,7 @@ public sealed class UndoForgottenStepTests
 		Assert.AreEqual(UndoOutcome.Applied, (await _b.UndoAsync(Token)).Outcome);
 	}
 
-	// The entry answered that its change is gone, so nothing of it is in the document that an older entry could write over.
+	// The refusal gave the reason, and one lost object must not end every step under it.
 	[TestMethod]
 	public async Task AStepUnderAnObsoleteOne_RunsAsBefore()
 	{
