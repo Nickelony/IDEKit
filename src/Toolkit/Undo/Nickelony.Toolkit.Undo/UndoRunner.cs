@@ -132,7 +132,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 	private async ValueTask<UndoResult> PlayAsync(UndoNode node, UndoPlayback playback, CancellationToken cancellationToken)
 	{
 		UndoStep? step = StepOf(node);
-		UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback), changes);
+		UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback), request.Author?.Name);
 		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
 		return tracker.Change(() => EndLocked(runner, playback, result)) with { Step = step };

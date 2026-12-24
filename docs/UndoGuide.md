@@ -590,6 +590,8 @@ history without depth cannot be taken back, so it ends such a step where it chan
   tracker run in the execution context that the tracker was made in. They read no `AsyncLocal` of the flow that changed
   the history, such as the name of its author, they join no group of it, and what they open stays out of it. The checks,
   the undo and the redo of an entry run in the flow of the call that asked for them.
+- **An event can come in the middle of a run,** before an entry that writes over a later step or that makes a
+  saved history unsaved. A handler that waits there for an undo of the same history waits forever.
 - **A handler of `Changed` records nothing.** An undo raises it too, so a handler that records what it derives
   from the document, such as the light of a level, adds a step after each undo. The undo key then takes back
   that step forever, and each record ends the redo. The entry of the change brings what is derived up to date

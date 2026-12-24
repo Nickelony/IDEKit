@@ -383,16 +383,15 @@ internal sealed class UndoTimeline
 	/// </remarks>
 	/// <param name="run">The run.</param>
 	/// <param name="change">The change whose entry is called.</param>
-	/// <param name="changes">The changes that the caller completes at the end of the run.</param>
-	/// <param name="atOnce">The changes that the caller completes before it calls the entry.</param>
-	internal void BeginTurn(UndoPlayback run, UndoChange change, UndoChangeSet changes, UndoChangeSet atOnce)
+	/// <param name="changes">The changes, which the caller completes before it calls the entry.</param>
+	internal void BeginTurn(UndoPlayback run, UndoChange change, UndoChangeSet changes)
 	{
 		if (run.HasTurned)
 			Overrun(run, change, changes);
 		else
 		{
 			foreach (UndoStepList list in run.Part.Lists.Where(list => !IsDirty(list)))
-				atOnce.MarkChanged(list);
+				changes.MarkChanged(list);
 
 			Cut(run, changes);
 		}

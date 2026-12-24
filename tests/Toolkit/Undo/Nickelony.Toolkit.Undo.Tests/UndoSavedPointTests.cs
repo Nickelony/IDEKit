@@ -475,7 +475,6 @@ public sealed class UndoSavedPointTests
 		log.Clear();
 
 		level.Changed += (_, _) => log.Add($"told: {Read()}");
-		tree.Changed += (_, _) => log.Add("told the tree");
 
 		UndoResult result = call switch
 		{

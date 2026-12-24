@@ -168,6 +168,9 @@ A group, a capture and a run take time, and other authors work during it. Each o
   neither the state before the run nor the one after, so a window that closes then asks about it. `Changed`
   tells it before the first entry when the history was clean, because an entry can take long. The other
   histories of a step that is undone here only stay as they are.
+- **The events come before the next entry of a run.** What the start of an entry changes on the lists, such as
+  a step that it writes over or a part that is cut off, is told before the entry is called. The lists and the
+  events so agree while the entry works, however long that takes.
 - **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry of a run
   works or a capture is open, so `MarkSaved` then loses the saved point, and the history stays dirty until the next
   save. `TryBeginSave` holds everything while the host reads the document, and answers who keeps it out.
