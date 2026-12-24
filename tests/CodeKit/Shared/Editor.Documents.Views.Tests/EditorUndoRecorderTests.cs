@@ -487,6 +487,21 @@ public sealed class EditorUndoRecorderTests
 	}
 
 	[TestMethod]
+	public async Task AClearOfTheEngineStack_WhileTheHostBlocksTheUndo_StillEndsTheHistory()
+	{
+		await using EditorUndoTestHost host = new("one");
+		EditorUndoTestHost.Pane pane = await host.OpenAsync();
+
+		pane.Editor.Document.Replace(0, 3, "two");
+
+		using (pane.History.BlockUndo("Edit in a window"))
+			pane.Editor.Document.UndoStack.ClearAll();
+
+		Assert.IsEmpty(pane.History.UndoSteps);
+		Assert.Contains("cleared its undo stack", pane.History.BarrierDescription!);
+	}
+
+	[TestMethod]
 	public async Task AReplacedEngineStack_EndsTheHistoryWithABarrier()
 	{
 		await using EditorUndoTestHost host = new("one");

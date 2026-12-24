@@ -85,6 +85,10 @@ internal sealed class UndoTimeline
 	/// <summary>Finds what lies directly in the way of a step.</summary>
 	private UndoStep? FindNextBlockingStep(UndoNode node, UndoCallContext caller, object? whole)
 	{
+		// Nothing that somebody runs first helps while the host lets nothing run there.
+		if (Activity.FindBlock(node, caller) is { } block)
+			return block.ToStep();
+
 		foreach (UndoStepList list in node.Lists)
 		{
 			UndoNode? blocking = Choose(list.DoneSince(node.First).Where(other => other != node && other != whole && other.LiesOver(node, list)));
@@ -119,6 +123,32 @@ internal sealed class UndoTimeline
 	}
 
 	// ---- Changes in progress.
+
+	/// <summary>Begins a block, which a removed history needs no more.</summary>
+	internal void Begin(UndoBlock block, UndoChangeSet changes)
+	{
+		if (block.List.IsRemoved)
+			return;
+
+		Activity.Begin(block);
+		MarkBlocked(block, changes);
+	}
+
+	/// <summary>Ends a block, unless it ended already.</summary>
+	internal void End(UndoBlock block, UndoChangeSet changes)
+	{
+		if (Activity.End(block))
+			MarkBlocked(block, changes);
+	}
+
+	/// <summary>Tells every history that shows a step of the block that the step can run now, or that it cannot.</summary>
+	private static void MarkBlocked(UndoBlock block, UndoChangeSet changes)
+	{
+		changes.MarkChanged(block.List);
+
+		foreach (UndoNode node in block.List.Done.Concat(block.List.Undone).Where(block.Holds))
+			Array.ForEach(node.Lists, changes.MarkChanged);
+	}
 
 	/// <summary>Begins a capture, whose old state is read next.</summary>
 	internal void BeginCapture(UndoOpenChange capture)

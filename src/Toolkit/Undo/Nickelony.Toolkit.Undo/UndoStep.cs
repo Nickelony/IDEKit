@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.Undo;
 /// object of its own in each of them, whose <see cref="History"/> names that history.
 /// </para>
 /// <para>
-/// A group or a capture that is still open is no step of a list yet, and <see cref="IsInProgress"/> tells it apart where
+/// A group, a capture or a block that is still open is no step of a list, and <see cref="IsInProgress"/> tells it apart where
 /// it stands in the way of a call. The members are safe to call from any thread.
 /// </para>
 /// </remarks>
@@ -96,8 +96,8 @@ public sealed class UndoStep
 	public bool CanRedo => History.Tracker.CanRedo(this);
 
 	/// <summary>
-	/// Whether the change is still going on, as an open group or an open capture is, so it ends by itself and cannot be
-	/// undone yet.
+	/// Whether the change is still going on, as an open group, an open capture and a <see cref="UndoHistory.BlockUndo"/> are,
+	/// so it ends by itself and cannot be undone yet.
 	/// </summary>
 	public bool IsInProgress { get; }
 

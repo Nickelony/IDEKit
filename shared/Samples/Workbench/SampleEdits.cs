@@ -293,7 +293,7 @@ internal sealed class SampleEdits
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
 		UndoHistory history = _documents.Undo.GetOrCreateHistory(SampleDocuments.UriOf(pane.FilePath));
 
-		if (!history.CanUndo)
+		if (history.NextUndo is null)
 			throw new CommandUnavailableException($"{pane.Title} has nothing to undo.");
 
 		UndoResult undone = await _documents.Undo.UndoAsync(history);

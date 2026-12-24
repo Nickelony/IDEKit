@@ -113,6 +113,29 @@ public sealed class DocumentHistoryTrackerTests
 	}
 
 	[TestMethod]
+	public async Task ClosingTheLastView_WhileTheHostBlocksTheUndo_KeepsTheSharedStepOfTheOtherHistory()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		DocumentSnapshot opened = await host.OpenViewAsync();
+
+		UndoHistory history = histories.GetOrCreateHistory(opened.DocumentUri);
+		UndoHistory other = histories.UndoTracker.CreateHistory("other");
+
+		using (histories.UndoTracker.BeginGroup("Rename"))
+		{
+			history.Record(Entry("Rename here"));
+			other.Record(Entry("Rename there"));
+		}
+
+		using (history.BlockUndo("Edit in a window"))
+			host.Coordinator.DetachView(host.View);
+
+		Assert.AreEqual("Rename", other.NextUndo?.Description);
+	}
+
+	[TestMethod]
 	public async Task OpeningAgainAfterTheFileChanged_EndsTheHistoryWithABarrier()
 	{
 		await using var host = new CoordinatorTestHost();

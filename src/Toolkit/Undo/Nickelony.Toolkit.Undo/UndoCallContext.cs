@@ -13,6 +13,12 @@ internal sealed record UndoCallContext(IReadOnlyCollection<UndoOpenChange> Open,
 	/// <summary>A caller that has nothing open.</summary>
 	internal static UndoCallContext Outsider { get; } = new([], Run: null);
 
+	/// <summary>
+	/// The blocks that were there when the call was made. One that began later does not hold the call up, so a call that waits
+	/// for its turn ends as if it had it at once. A call from inside a run has the blocks of the call that started the run.
+	/// </summary>
+	internal IReadOnlyList<UndoBlock> Blocks { get; init; } = [];
+
 	/// <summary>The same call, to which more is free.</summary>
 	internal UndoCallContext With(IEnumerable<UndoOpenChange> open) => this with { Open = [.. Open, .. open] };
 

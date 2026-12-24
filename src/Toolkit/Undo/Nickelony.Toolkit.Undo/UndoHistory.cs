@@ -141,15 +141,16 @@ public sealed class UndoHistory
 	/// <summary>The steps that can be done again, in the order in which repeated redo calls take them.</summary>
 	public IReadOnlyList<UndoStep> RedoSteps => Steps(redo: true, author: null);
 
-	/// <summary>Whether a step waits for an undo.</summary>
+	/// <summary>Whether a step waits for an undo, and no <see cref="BlockUndo"/> holds it.</summary>
 	/// <remarks>
-	/// The step can still have something in its way, which <see cref="UndoStep.FindBlockingStep"/> of <see cref="NextUndo"/>
-	/// answers, so a menu stays enabled and explains the refusal.
+	/// The step can still have something else in its way, which can go at any moment, so a menu stays enabled and explains the
+	/// refusal. <see cref="UndoStep.FindBlockingStep"/> of <see cref="NextUndo"/> answers what it is, and which block holds the
+	/// step.
 	/// </remarks>
-	public bool CanUndo => NextUndo is not null;
+	public bool CanUndo => Tracker.CanRun(List, redo: false, author: null);
 
-	/// <summary>Whether a step waits for a redo.</summary>
-	public bool CanRedo => NextRedo is not null;
+	/// <summary>Whether a step waits for a redo, and no <see cref="BlockUndo"/> holds it.</summary>
+	public bool CanRedo => Tracker.CanRun(List, redo: true, author: null);
 
 	/// <summary>
 	/// Whether the history has unsaved changes: other steps are done than at the last save.
@@ -370,6 +371,47 @@ public sealed class UndoHistory
 		UndoAuthorKey.ThrowIfBlank(author);
 
 		return Tracker.AwaitGroupAsync(this, description, author, places, cancellationToken);
+	}
+
+	/// <summary>
+	/// Refuses every undo, redo and revert at some places until the returned value is disposed, as for a window that works on
+	/// what it read and stays open while the user goes on.
+	/// </summary>
+	/// <param name="description">
+	/// What the host does meanwhile, such as "Edit trigger 7", which a refusal names.
+	/// </param>
+	/// <param name="places">The places, or <see langword="null"/> for the whole history.</param>
+	/// <returns>The value whose disposal ends the block, from any thread; a second disposal does nothing.</returns>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// It holds back the calls of every flow, also of the one that made it. <see cref="CanUndo"/> and <see cref="CanRedo"/> are
+	/// <see langword="false"/> meanwhile when it holds the next step, <see cref="NextUndo"/> still names that step, and
+	/// <see cref="UndoResult.BlockingStep"/> and <see cref="UndoStep.FindBlockingStep"/> name the block as a change in progress
+	/// that nobody made. Several blocks can hold one place, and the step runs once all of them ended.
+	/// </para>
+	/// <para>
+	/// Only what would run a step meets it. Records, groups, captures, barriers and saves go on, and the block makes no step and
+	/// leaves <see cref="IsDirty"/> as it is. Its begin and its end raise <see cref="Changed"/>, also of the histories that share
+	/// a step with it.
+	/// </para>
+	/// <para>
+	/// An undo or a redo that was called before the block ends as if there were none, also one that still waits for its turn.
+	/// So a host that reads the document right after this call and has slow undos reads it again when <see cref="StepChanged"/>
+	/// reports such a step. A call made while the block is there is refused when it has its turn and the block did not end by
+	/// then.
+	/// </para>
+	/// <para>
+	/// <see cref="Clear"/> and <see cref="ClearOwnEntries"/> leave the block, because the window is still open, and
+	/// <see cref="UndoTracker.RemoveHistory"/> ends it.
+	/// </para>
+	/// </remarks>
+	public IDisposable BlockUndo(string description, UndoPlaces? places = null)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(description);
+		return Tracker.Block(this, description, places ?? UndoPlaces.Everything);
 	}
 
 	/// <summary>Reads the state before a change, so the change can record one entry that swaps the states.</summary>

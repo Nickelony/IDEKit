@@ -142,12 +142,19 @@ A group, a capture and a run take time, and other authors work during it. Each o
 | An open capture | The places it was opened with, because its old state is already taken |
 | An undo or a redo that runs | The places of its step |
 | A group that is taken back | What the group held, until the revert ends |
+| A `BlockUndo` of the host | The places it was made with, against an undo, a redo and a revert alone |
 
 - **An undo, a redo and a revert are refused** while a change in progress holds one of their places. The author does
   not matter, because one author can have two flows.
 - **Calls from inside a group are free where the group holds a place.** They are refused only where the group itself
   changed the place after the step, because that change would lie under the undo. An open capture refuses its own flow
   too, because a change under its old state would be lost.
+- **A block of the host holds nobody but a run.** A window that stays open works on what it read, so nothing
+  may be undone below it, but it has changed nothing, so others record there, save and begin groups of their
+  own. It refuses the calls of every flow, also of its own, because it has none: it begins and ends in the
+  events of a window. A call that was made before it ends as if it were not there. A refusal would come for an
+  undo that the user asked for before the window opened, and halfway through a step whose entry undoes in
+  another history.
 - **`UndoHistory.TryBeginGroup` and `TryBeginCapture` take their places at the start,** or answer who holds them. One
   call takes a place, so two authors cannot both hear that it is free. A host that starts a command for an author opens
   its group this way, and refuses while the place is taken. `BeginGroupAsync` waits for the place instead. `Changed` is
@@ -386,8 +393,10 @@ In the code, `UndoTimeline` says what each event means, `UndoLedger` puts steps 
   Without a `DisplayName` the message says "in another history", and for the revert of a group over several
   histories "in one of its histories". The key is often an object that says nothing to a person. The document
   history uses the name of the file.
-- **`CanUndo` says that a step exists.** Whether something lies in its way can change from one moment to the next,
-  so `UndoStep.FindBlockingStep` answers it, and a menu can stay enabled and explain the refusal.
+- **`CanUndo` says that a step exists and that no block holds it.** Whether something else lies in its way can
+  change from one moment to the next, so `UndoStep.FindBlockingStep` answers it, and a menu can stay enabled
+  and explain the refusal. A block lasts as long as a window is open, so a menu that stayed enabled would
+  offer all that time what is refused.
 - **`StepChanged`** reports each step that was recorded, extended, undone, redone, joined or dropped, who asked for it
   when the call names an author, and why a step was dropped. A journal, a list of activity and a program that shares the
   document all follow it. A merge extends a step and records none, so a drag is one line of a journal.

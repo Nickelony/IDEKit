@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
-/// What is in progress in the histories of a tracker: open groups and captures, runs, and the steps whose entries code of
-/// the host uses at this moment.
+/// What is in progress in the histories of a tracker: open groups and captures, runs, the blocks of the host, and the steps
+/// whose entries code of the host uses at this moment.
 /// </summary>
 /// <remarks>
 /// It answers who holds a place, and it notes for everything in progress what happened to the changes under it. The owner of
@@ -15,7 +15,30 @@ internal sealed class UndoActivity
 	private readonly List<UndoNode> _pinned = [];
 	private readonly List<UndoPendingGroup> _pending = [];
 
+	/// <summary>
+	/// The blocks that the host has open. The list itself never changes, so a call reads it without the lock.
+	/// </summary>
+	internal IReadOnlyList<UndoBlock> Blocks { get; private set; } = [];
+
 	// ---- Places.
+
+	internal void Begin(UndoBlock block) => Blocks = [.. Blocks, block];
+
+	/// <returns>Whether the block was there until now.</returns>
+	internal bool End(UndoBlock block)
+	{
+		int before = Blocks.Count;
+		Blocks = [.. Blocks.Where(other => other != block)];
+
+		return Blocks.Count < before;
+	}
+
+	/// <summary>Ends every block of a history that is removed.</summary>
+	internal void EndBlocks(UndoStepList list) => Blocks = [.. Blocks.Where(block => block.List != list)];
+
+	/// <summary>Finds the block that keeps a call from running a step, whatever else lies in the way of the step.</summary>
+	internal UndoBlock? FindBlock(UndoNode node, UndoCallContext caller) =>
+		Blocks.FirstOrDefault(block => block.Holds(node) && caller.Blocks.Contains(block));
 
 	/// <summary>Finds the open change that lies in the way of a step in one of its histories.</summary>
 	/// <param name="node">The step.</param>

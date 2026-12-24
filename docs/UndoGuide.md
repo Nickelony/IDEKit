@@ -452,6 +452,37 @@ while an entry works at the same place, it cannot tell which of the two came fir
 the later one and [loses the saved point](#the-saved-point). What is recorded over a later entry of the same
 step, while an earlier one works, is written over and leaves the history together with the step.
 
+### Blocking undo while a window is open
+
+A modeless window reads something, lets the user edit a copy of it, and writes it back, while the main window
+still takes the undo key. An undo below the window would change what it shows. `BlockUndo` refuses it until
+the window closes:
+
+```csharp
+IDisposable block = level.BlockUndo($"Edit trigger {trigger.Id}", UndoPlaces.Of($"triggers/{trigger.Id}"));
+
+var window = new TriggerWindow(trigger);
+window.Closed += (_, _) => block.Dispose();
+window.Show();
+```
+
+- **It only holds back undo, redo and revert,** also those of the window itself. Records, groups, captures and
+  saves go on, so the window records each "Apply" as usual, and an agent goes on working in the same place.
+  The block makes no step.
+- **`CanUndo` is `false` while a block holds the next step,** so the menu item is dimmed, and the commands
+  name the block as the reason: "'Edit trigger 7' is still going on." `Changed` tells when that begins and
+  ends.
+- **Without places, the whole history is blocked.** With them, the undo key takes the next step all the same
+  and does not skip to another one, so it is refused while that step is at the place.
+- **Several windows block on their own.** A step runs once the last block that holds it ended.
+- **An undo that was called before the block still ends as usual,** also one that waits for its turn. A host
+  with slow undos reads the document again when `StepChanged` reports one.
+- **The window may close on any thread, and twice.** `Clear` leaves the block, and `RemoveHistory` ends it.
+
+A group is the wrong tool here, because it lives in the flow that opened it, takes in every record of that
+flow and refuses other authors. An open capture says that the window already changed something, so a save
+beside it stays unsaved.
+
 ### Following the steps
 
 `UndoHistory.StepChanged` reports what happened to each step as an `UndoStepChangeKind`: it was recorded,
@@ -649,9 +680,10 @@ means that the later step changed a place of the earlier one:
 - **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step
   with all of its children, and a spanning step leaves every history that it is on. A group that is still open
   leaves [when it commits](#a-group-that-lost-a-part).
-- **A done step lies in the way of an undo,** and so do an open group, a capture and a run that hold one of
-  the places. A step of several authors is held up for the calls of one author, as [several
-  authors](#several-authors) describes. An entry that answers `Blocked` holds up its step alone.
+- **A done step lies in the way of an undo,** and so do an open group, a capture, a run and a
+  [block](#blocking-undo-while-a-window-is-open) that hold one of the places. A step of several authors is
+  held up for the calls of one author, as [several authors](#several-authors) describes. An entry that answers
+  `Blocked` holds up its step alone.
 
 A step beside a change that no step describes any more can be refused for good. An agent made one step that
 deletes a texture into the trash and builds stairs on the floor of the user, and the trash is emptied. The

@@ -14,8 +14,9 @@ namespace Nickelony.Toolkit.Undo.Commands;
 /// follows the steps of whoever runs the command.
 /// </para>
 /// <para>
-/// The availability is for the surfaces, which dim a menu item with nothing to undo. A run always starts and answers
-/// <see cref="UndoOutcome.NothingToApply"/> then.
+/// The availability is for the surfaces, which dim a menu item with nothing to undo or with a step that
+/// <see cref="UndoHistory.BlockUndo"/> holds, and show the reason. A run always starts and answers
+/// <see cref="UndoOutcome.NothingToApply"/> or <see cref="UndoOutcome.Refused"/> then.
 /// </para>
 /// <para>
 /// A history raises <see cref="UndoHistory.Changed"/> for every keystroke, so the set tells the runner once for each turn
@@ -194,15 +195,40 @@ public sealed class UndoCommandSet : IDisposable
 					+ "the way, or NothingToApply. When the change in the way is still in progress, the same call can succeed once it ended. "
 					+ "When the answer is permanent, it never does."
 			)
-			.WithAvailability(() => (HasPendingChanges() ? !redo : FindNext(redo) is not null) ? null : DescribeNothing(redo))
+			.WithAvailability(() => ExplainUnavailable(redo))
 			.WithAnswerWhenUnavailable()
 			.WithContextTitle(() => !HasPendingChanges() && FindNext(redo) is { } next ? $"{verb} {next.Description}" : null);
+	}
+
+	private string? ExplainUnavailable(bool redo)
+	{
+		if (HasPendingChanges())
+			return redo ? DescribeNothing(redo) : null;
+
+		if (FindNext(redo) is not { } next)
+			return DescribeNothing(redo);
+
+		// A step can lose its block between the two questions, and then nothing holds it any more.
+		return CanRun(redo) || next.FindBlockingStep() is not { IsInProgress: true } blocking ? null : $"'{blocking.Description}' is still going on.";
 	}
 
 	private static string DescribeNothing(bool redo) => redo ? "Nothing to redo." : "Nothing to undo.";
 
 	// What the host holds back is recorded before the run, where it is the next step to undo and ends the redo list.
 	private bool HasPendingChanges() => _tracker.ActiveHistory is { } history && _options.HasPendingChanges?.Invoke(history) == true;
+
+	// A history answers no while the host blocks its next step, which a menu shows for as long as that takes.
+	private bool CanRun(bool redo)
+	{
+		if (_tracker.ActiveHistory is not { } history)
+			return false;
+
+		if (_options.ResolveAuthor is not { } resolveAuthor)
+			return redo ? history.CanRedo : history.CanUndo;
+
+		UndoAuthorHistory own = history.ForAuthor(resolveAuthor());
+		return redo ? own.CanRedo : own.CanUndo;
+	}
 
 	private UndoStep? FindNext(bool redo)
 	{

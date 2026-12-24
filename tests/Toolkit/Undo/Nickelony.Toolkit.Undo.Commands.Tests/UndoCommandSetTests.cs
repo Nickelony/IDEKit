@@ -437,6 +437,39 @@ public sealed class UndoCommandSetTests
 	}
 
 	[TestMethod]
+	public async Task ABlock_DisablesTheUndo_AndTheReasonNamesIt()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		List<string> log = [];
+
+		using var undoCommands = new UndoCommandSet(tracker);
+		CommandRunner runner = CreateRunner(undoCommands);
+
+		history.Record(Entry("raise", log));
+		tracker.ActiveHistory = history;
+
+		int notifications = 0;
+		runner.CommandStateChanged += (_, _) => notifications++;
+
+		IDisposable block = history.BlockUndo("Edit trigger 7");
+
+		Assert.AreEqual(2, notifications, "Each command tells its surfaces once.");
+		Assert.AreEqual("'Edit trigger 7' is still going on.", runner.GetUnavailableReason(UndoCommandSet.UndoCommandId));
+
+		UndoCommandResult? refused = await RunUndoAsync(runner);
+
+		Assert.AreEqual(UndoOutcome.Refused, refused?.Outcome);
+		Assert.AreEqual("Edit trigger 7", refused?.BlockingDescription);
+		Assert.IsTrue(refused?.IsBlockingInProgress);
+
+		block.Dispose();
+
+		Assert.IsNull(runner.GetUnavailableReason(UndoCommandSet.UndoCommandId));
+		Assert.AreEqual(UndoOutcome.Applied, (await RunUndoAsync(runner))?.Outcome);
+	}
+
+	[TestMethod]
 	public void TheDescriptions_SayWhoseStepTheCommandsTake()
 	{
 		using var ofAll = new UndoCommandSet(new UndoTracker());

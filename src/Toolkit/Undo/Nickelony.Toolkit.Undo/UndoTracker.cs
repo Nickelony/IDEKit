@@ -252,6 +252,7 @@ public sealed class UndoTracker
 		{
 			history.List.IsRemoved = true;
 			Timeline.Clear(history.List, changes);
+			Timeline.Activity.EndBlocks(history.List);
 
 			wasActive = ReferenceEquals(_active, history);
 
@@ -683,6 +684,23 @@ public sealed class UndoTracker
 			return step.Node is { IsListed: true, ForgottenIn: not null };
 	}
 
+	/// <summary>Whether a step waits for an undo or a redo that no block of the host keeps from it.</summary>
+	internal bool CanRun(UndoStepList list, bool redo, UndoAuthorKey? author)
+	{
+		lock (Gate)
+			return list.Choose(redo, author) is { } node && Timeline.Activity.FindBlock(node, FindCaller()) is null;
+	}
+
+	internal UndoBlock Block(UndoHistory history, string description, UndoPlaces places)
+	{
+		UndoBlock block = new(history.List, places, description);
+		Change(changes => Timeline.Begin(block, changes));
+
+		return block;
+	}
+
+	internal void Unblock(UndoBlock block) => Change(changes => Timeline.End(block, changes));
+
 	internal bool CanRedo(UndoStep step)
 	{
 		UndoChange[] changes;
@@ -879,7 +897,11 @@ public sealed class UndoTracker
 	private UndoCallContext FindContext(UndoAuthorKey? author)
 	{
 		UndoRun? run = ActiveRun;
-		return new UndoCallContext([.. _frames.Value?.OpenContents(author) ?? [], .. run?.Caller.Open ?? []], run);
+
+		return new UndoCallContext([.. _frames.Value?.OpenContents(author) ?? [], .. run?.Caller.Open ?? []], run)
+		{
+			Blocks = run?.Caller.Blocks ?? Timeline.Activity.Blocks,
+		};
 	}
 
 	private UndoGroupFrame EnterFlow(UndoGroup group, object? entry = null) =>

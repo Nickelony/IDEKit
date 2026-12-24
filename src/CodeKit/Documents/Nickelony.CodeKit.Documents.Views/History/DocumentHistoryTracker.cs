@@ -734,7 +734,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 		history.ClearOwnEntries();
 
-		if (history.CanUndo || history.CanRedo)
+		if (history.NextUndo is not null || history.NextRedo is not null)
 			return;
 
 		Forget(history);

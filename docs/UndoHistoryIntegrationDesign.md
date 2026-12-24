@@ -15,10 +15,10 @@ command runner can use the undo package alone:
   adapters](UndoHistoryAdaptersDesign.md#33-routing-the-engines-own-gesture)), and a tree list keeps its own
   key handler.
 - **Their availability reads `CanUndo` and `CanRedo`.** The reason is "Nothing to undo." or "Nothing to
-  redo.", and the titles come from `WithContextTitle`, such as "Undo Rename symbol". The availability is for
-  the surfaces alone. A run starts whatever it says (`WithAnswerWhenUnavailable`), because `PrepareAsync` can
-  bring the step to undo, and an agent that runs the command reads `NothingToApply` in place of a refusal of
-  the runner.
+  redo.", or names the block of the host that holds the step, and the titles come from `WithContextTitle`,
+  such as "Undo Rename symbol". The availability is for the surfaces alone. A run starts whatever it says
+  (`WithAnswerWhenUnavailable`), because `PrepareAsync` can bring the step to undo, and an agent that runs the
+  command reads `NothingToApply` in place of a refusal of the runner.
 - **It forwards changes in a coalesced form.** A history raises `Changed` for every keystroke, and
   `RaiseCommandStateChanged` of the runner would then run for every key. The set posts one notification per turn of
   the dispatcher of its options, and that notification raises the state change for both commands. Coalescing
@@ -215,6 +215,9 @@ public sealed class UndoHistory
     // Each answers a group or a capture, or the step that holds one of the places.
     public bool TryBeginGroup(string description, UndoPlaces places, out UndoGroup? group, out UndoStep? holder, string? author = null);
     public bool TryBeginCapture<TState>(UndoCaptureRequest<TState> request, out UndoCaptureHandle<TState>? capture, out UndoStep? holder);
+
+    // Refuses every undo, redo and revert at the places until the disposal.
+    public IDisposable BlockUndo(string description, UndoPlaces? places = null);
 
     // Waits until nothing holds one of the places.
     public Task<UndoGroup> BeginGroupAsync(string description, UndoPlaces places, string? author = null, CancellationToken cancellationToken = default);

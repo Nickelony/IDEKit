@@ -143,10 +143,14 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 		if (blocking is null && Content.Pin?.IfDone is null && playback.Part.ForgottenIn is null)
 			return null;
 
+		string reason = blocking is { IsInProgress: true }
+			? string.Empty
+			: $"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. ";
+
 		return new UndoResult(
 			UndoOutcome.Refused,
 			group.Description,
-			$"Another change reached the history after \"{group.Description}\" began, so taking it back would undo over that change. "
+			reason
 				+ (blocking is null ? string.Empty : $"{blocking.ExplainWay(playback.Part, from: null)} ")
 				+ "Nothing was taken back, and the group commits as its disposal would."
 		)

@@ -545,7 +545,7 @@ public sealed class EditorUndoRecorder : IDisposable
 
 	private void HandleStackPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 	{
-		if (_isPlayback || e.PropertyName != "CanUndo" || _stack is not { CanUndo: false } || !(History.CanUndo || History.CanRedo))
+		if (_isPlayback || e.PropertyName != "CanUndo" || _stack is not { CanUndo: false } || (History.NextUndo ?? History.NextRedo) is null)
 			return;
 
 		// The undo list went empty with no playback: the editor cleared its stack, as a diff editor does when it loads a text.
