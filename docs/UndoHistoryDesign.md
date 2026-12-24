@@ -140,8 +140,8 @@ level. The tracker holds the histories, so a spanning entry can find its members
 - **`RunCompleted` reports every undo and redo with its result**, so a key press that reaches a history
   without a command run still tells the host about a refusal.
 
-A history holds the two lists, the saved point, its options and its run lane, and it raises `Changed` when the lists or
-`IsDirty` change. `StepChanged` says what happened to each step.
+A history holds the two lists, the saved point, its options and its run lane, and it raises `Changed` when the
+lists or `IsDirty` change. `StepChanged` says what happened to each step.
 
 ### 2.3 Groups
 
@@ -286,11 +286,11 @@ point stays where it was. The change has to stay at the places of the entry. `gr
 
 A call made while an undo or a redo runs in the calling flow returns `false`, because the change belongs to
 the running entry, and so does a call that names a group which a running entry opened. Otherwise, the explicit
-`group`, or the group that the calling flow has open, answers before every other check when it holds a child for
-this history. The answer is `true` when the entry is the last child for this history, because the group commits
-the entry with the state after the change. It is `false` for another child, for one that the last save holds and
-for one whose places a later change touched. A child of several histories stands for its places in all of them,
-so each is asked.
+`group`, or the group that the calling flow has open, answers before every other check when it holds a child
+for this history. The answer is `true` when the entry is the last child for this history, because the group
+commits the entry with the state after the change. It is `false` for another child, for one that the last save
+holds and for one whose places a later change touched. A child of several histories stands for its places in
+all of them, so each is asked.
 
 Without such a group, the call succeeds when a step of this history alone ends with the entry. It returns `false` and
 changes nothing in these cases:
@@ -337,12 +337,12 @@ The two `Rename symbol` rows are one step. The rules follow from that:
     the description when its list ends there. The older steps that it was made over are dropped too, because the
     change under which they lie stays. The later steps stay.
 
-  The host can also undo the step that the result names and try again, until the result names no other one. The part that
-  `UndoHereOnlyAsync` cuts is checked first, and the cut comes with the start of its first entry, so a part that is
-  blocked, canceled or refused before leaves the step whole. When that entry then refuses, the parts are one step again,
-  unless another flow used the rest or a history dropped its own part meanwhile. An obsolete part is cut and dropped, as
-  any obsolete step is. The rest of the group stays as a step of each other set of tied histories, at the place in the
-  order that the whole had.
+  The host can also undo the step that the result names and try again, until the result names no other one.
+  The part that `UndoHereOnlyAsync` cuts is checked first, and the cut comes with the start of its first
+  entry, so a part that is blocked, canceled or refused before leaves the step whole. When that entry then
+  refuses, the parts are one step again, unless another flow used the rest or a history dropped its own part
+  meanwhile. An obsolete part is cut and dropped, as any obsolete step is. The rest of the group stays as a
+  step of each other set of tied histories, at the place in the order that the whole had.
 
 ### 2.7 The saved point
 
@@ -359,8 +359,9 @@ which two authors who undo beside each other do not have.
 - **Clearing the entries of one history keeps the point where the file holds them.** `ClearOwnEntries()` changes no
   text, so dropping steps that are in the state of the file changes nothing. The point is lost when a dropped step
   is in another state than in the file.
-- **A history is dirty while an entry of a run works in it,** because the document is between two states, of which the
-  file holds one at the most. The run moves its step at its end, and the set of the done changes answers again.
+- **A history is dirty while an entry of a run works in it,** because the document is between two states, of
+  which the file holds one at the most. The run moves its step at its end, and the set of the done changes
+  answers again.
 - **A barrier loses the point,** because the document holds a change that no step describes.
 - **A change can leave the saved state without a path.** A step that is dropped while it is done and the file does
   not hold it, or a record that ends the redo of a step that the file holds, leaves the state unreachable, so `IsDirty`

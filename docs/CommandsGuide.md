@@ -476,6 +476,10 @@ Console.WriteLine($"{preview.Outcome} {preview.Revert} {preview.Runs[1].Value}")
   [`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) is the function for an undo tracker. A step that
   refuses the revert and takes nothing back throws `CommandUndoRefusedException`, and a step that takes back only the
   changes it still holds throws `CommandUndoIncompleteException`.
+- **The step takes no places when it begins,** because the runner knows only the title. A command in a batch
+  takes the [places](UndoGuide.md#taking-places-before-a-change) that it changes with `TryBeginGroup` and
+  throws when someone holds one, which takes the batch back. A command that waits with `BeginGroupAsync`
+  passes a token with a time limit, or two batches that each wait for a place of the other never end.
 - **Nothing runs when a request is wrong.** Every request must name a command whose arguments bind before the first run starts.
 - **Each run is a run.** It raises `CommandRunStarted` and `CommandRunCompleted`, with `CommandRunCompletedEventArgs.Batch`
   set. A completed run of a batch is not final: the `CommandBatchResult` says whether the batch was kept or taken back.

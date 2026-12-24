@@ -18,7 +18,7 @@ public sealed class UndoCommandSetBatchTests
 	{
 		public int Volume { get; private set; }
 
-		public CommandDescriptor CreateSet() =>
+		public CommandDescriptor CreateSet(UndoPlaces? places = null) =>
 			CommandDescriptor
 				.Create<SetArguments, int>(
 					"level.setVolume",
@@ -35,7 +35,7 @@ public sealed class UndoCommandSetBatchTests
 						int after = arguments.Value;
 
 						Volume = after;
-						history.Record(UndoEntryFactory.Create("Set volume", () => Volume = before, () => Volume = after));
+						history.Record(UndoEntryFactory.Create("Set volume", () => Volume = before, () => Volume = after, places));
 
 						return after;
 					}
@@ -220,6 +220,65 @@ public sealed class UndoCommandSetBatchTests
 			Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);
 			Assert.AreEqual(0, level.Volume);
 		}
+	}
+
+	[TestMethod]
+	public async Task ABatchInsideAGroupOfSomeoneElse_IsAStepOfItsOwn()
+	{
+		(CommandRunner runner, UndoHistory history, _, UndoCommandSet undoCommands) = Create(author: "agent");
+		Assert.IsTrue(history.TryBeginGroup("Dialog", UndoPlaces.Of("rooms/3"), out UndoGroup? dialog, out _, "ada"));
+
+		using (undoCommands)
+		using (dialog)
+		{
+			CommandBatchResult result = await runner.RunBatchAsync(new CommandBatchRequest([Set(2)]), TestContext.CancellationToken);
+
+			Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, result.Message);
+			Assert.AreSequenceEqual(["agent"], history.NextUndo?.Authors ?? []);
+		}
+	}
+
+	// A batch names no places when it begins, so each command takes its own and throws when somebody holds one.
+	[TestMethod]
+	public async Task ABatchWhoseCommandFindsItsPlaceTaken_IsTakenBack()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		var level = new Level(history);
+		using var undoCommands = new UndoCommandSet(tracker);
+
+		var light = CommandDescriptor.CreateWithoutResult(
+			"level.light",
+			CommandKind.Action,
+
+			(_, _) =>
+			{
+				if (!history.TryBeginGroup("Light", UndoPlaces.Of("rooms/3"), out UndoGroup? group, out UndoStep? holder))
+					throw new CommandUnavailableException($"Room 3 is in use: '{holder.Description}'.");
+
+				group.Dispose();
+				return Task.CompletedTask;
+			}
+		);
+
+		var runner = new CommandRunner(
+			new CommandCatalog([level.CreateSet(UndoPlaces.Of("volume")), light, .. undoCommands.Commands]),
+			new CommandRunnerOptions { BeginUndoGroup = undoCommands.BeginGroup, BeginBatchUndo = undoCommands.BeginBatch }
+		);
+
+		UndoGroup? drag = null;
+		await Task.Run(() => history.TryBeginGroup("Drag", UndoPlaces.Of("rooms/3"), out drag, out _), TestContext.CancellationToken);
+
+		CommandBatchResult result = await runner.RunBatchAsync(
+			new CommandBatchRequest([Set(5), new CommandRunRequest("level.light")]),
+			TestContext.CancellationToken
+		);
+
+		drag?.Dispose();
+
+		Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome, result.Message);
+		Assert.AreEqual(CommandBatchRevertOutcome.Reverted, result.Revert);
+		Assert.AreEqual(0, level.Volume);
 	}
 
 	[TestMethod]
