@@ -617,6 +617,19 @@ public sealed class UndoAmendTests
 		_ = Assert.ThrowsExactly<ArgumentNullException>(() => history.TryAmendNewest(new RecordingUndoEntry("entry"), null!));
 	}
 
+	[TestMethod]
+	public void TryAmendNewest_ExtendsTheStepOfTheEntryThatItNames_NotThatOfANewerOneElsewhere()
+	{
+		UndoHistory history = new UndoTracker().CreateHistory("level");
+		RecordingUndoEntry entry = new("move") { Places = UndoPlaces.Of("r1") };
+
+		history.Record(entry);
+		history.Record(new RecordingUndoEntry("paint") { Places = UndoPlaces.Of("r2") });
+
+		Assert.IsTrue(history.TryAmendNewest(entry, () => entry.Description = "move twice"));
+		Assert.AreSequenceEqual(["move twice", "paint"], history.UndoSteps.Select(step => step.Description).Order());
+	}
+
 	private static Task<bool> AmendWithoutTheContextAsync(UndoHistory history, IUndoEntry entry, UndoGroup? group)
 	{
 		Task<bool> amending;

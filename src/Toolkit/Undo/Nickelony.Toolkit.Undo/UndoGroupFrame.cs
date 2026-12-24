@@ -23,15 +23,12 @@ internal sealed record UndoGroupFrame(UndoGroup Group, UndoGroupFrame? Outer, ob
 		[.. OpenGroups().Where(group => author is not { } one || group.Author == one.Name).SelectMany(group => group.OpenContents()).Distinct()];
 
 	/// <summary>Leaves out the groups that ended, so a flow that opens one after the other keeps none of them.</summary>
-	/// <remarks>
-	/// A flow that entered a nested group is in the outer one only by way of it, so the nested one stays here as long as
-	/// the outer one is open. A frame that a handle removes stays until then.
-	/// </remarks>
+	/// <remarks>A frame that a handle removes stays until then.</remarks>
 	internal UndoGroupFrame? SkipClosed()
 	{
 		UndoGroupFrame? frame = this;
 
-		while (frame is { Group.IsClosed: true, Entry: null } && (frame.Group.FindOpen() is not { } joined || joined == frame.Outer?.FindOpen()))
+		while (frame is { Group.IsClosed: true, Entry: null })
 			frame = frame.Outer;
 
 		return frame;

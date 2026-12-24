@@ -193,8 +193,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <remarks>
 	/// <see cref="UndoAsync"/> and <see cref="RedoAsync"/> call it themselves. A host calls it before it undoes in another way,
 	/// such as for one author through <see cref="UndoHistory.ForAuthor"/>, and passes it to the undo commands of
-	/// <c>Nickelony.Toolkit.Undo.Commands</c> as <c>UndoCommandOptions.PrepareAsync</c>. A fault of the publication is
-	/// reported and not thrown, so the undo goes on.
+	/// <c>Nickelony.Toolkit.Undo.Commands</c> as <c>UndoCommandOptions.PrepareAsync</c>, beside
+	/// <see cref="HasPendingChanges"/>. A fault of the publication is reported and not thrown, so the undo goes on.
 	/// </remarks>
 	public async ValueTask PublishAsync(UndoHistory history, CancellationToken cancellationToken = default)
 	{
@@ -215,6 +215,26 @@ public sealed class DocumentHistoryTracker : IDisposable
 		{
 			_reportFault?.Invoke(exception);
 		}
+	}
+
+	/// <summary>
+	/// Tells whether a view of the document of a history holds typing back, which <see cref="PublishAsync"/> would publish.
+	/// </summary>
+	/// <param name="history">The history; one that belongs to no document has nothing to publish.</param>
+	/// <returns>
+	/// <see langword="true"/> when a view holds typing back, or when a view belongs to the thread of another window, which
+	/// this call cannot ask; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="history"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A host passes it to the undo commands of <c>Nickelony.Toolkit.Undo.Commands</c> as
+	/// <c>UndoCommandOptions.HasPendingChanges</c>, so a menu offers the undo of the first typing in a document at once.
+	/// Call it on the thread of the views.
+	/// </remarks>
+	public bool HasPendingChanges(UndoHistory history)
+	{
+		ArgumentNullException.ThrowIfNull(history);
+		return history.Key is DocumentUri documentUri && _savedPoints.HasPendingEdits(documentUri);
 	}
 
 	/// <summary>Puts a recorder of an editor in the line of the recorders of a document.</summary>

@@ -5,8 +5,9 @@ namespace Nickelony.Toolkit.Undo;
 /// <para>
 /// An entry is reusable: the same object undoes, redoes and undoes again. The history disposes an entry that implements
 /// <see cref="IDisposable"/> when the entry leaves it without a further run. An entry leaves when it is beyond a limit,
-/// cleared by a barrier or by a later record, dropped after a failure or an obsolete answer, dropped with a step that
-/// was made over it and stays in the document, absorbed by a merge, or left behind by the removal of its history.
+/// cleared by a barrier or by a later record, undone with no redo, dropped by the host or after a failure or an obsolete
+/// answer, dropped with a step that was made over it and stays in the document, absorbed by a merge, or left behind by
+/// the removal of its history.
 /// </para>
 /// <para>
 /// An entry that throws <see cref="UndoRefusedException"/> before its first change leaves the history as it was, and so

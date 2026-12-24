@@ -26,7 +26,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <param name="changes">The changes that the caller completes.</param>
 	internal void EndRedo(UndoNode node, UndoChange? extended, UndoChangeSet changes)
 	{
-		IEnumerable<UndoNode> ended = (extended?.Lists ?? node.Lists).SelectMany(list =>
+		IEnumerable<UndoNode> ended = node.Lists.SelectMany(list =>
 		{
 			UndoPlaces places = extended?.Places ?? node.StepIn(list).Places;
 
@@ -121,7 +121,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	internal void Leave(IReadOnlyCollection<UndoNode> nodes, UndoLoss loss, UndoChangeSet changes)
 	{
 		Queue<UndoNode> leaving = new();
-		Dictionary<UndoStepList, (UndoNode? Oldest, UndoPin[] Beside)> ends = [];
+		Dictionary<UndoStepList, UndoNode?> oldest = [];
 
 		Drop(nodes, loss);
 
@@ -182,37 +182,20 @@ internal sealed class UndoLedger(UndoActivity activity)
 			}
 		}
 
-		// A list ends at this loss once its oldest step leaves, and no longer at the last barrier. A loss that did not happen in
-		// this history has no text for it. Which step is the oldest one is asked before the first of them leaves.
+		// A list no longer ends at its last barrier once its oldest step leaves, which is asked before the first step does. What
+		// this loss itself says there follows when all of them left.
 		void EndLists(UndoNode step)
 		{
-			foreach (UndoStepList list in step.Lists.Where(list => list.KeepsSteps))
+			foreach (UndoStepList list in step.Lists)
 			{
-				if (!ends.TryGetValue(list, out (UndoNode? Oldest, UndoPin[] Beside) end))
-					ends.Add(list, end = FindEnd(list));
+				if (!oldest.TryGetValue(list, out UndoNode? last))
+					oldest.Add(list, last = list.List(redo: false, author: null).LastOrDefault());
 
-				if (end.Oldest != step)
-					continue;
-
-				if (loss.BarrierDescriptions.TryGetValue(list, out string? description))
-				{
-					EndAt(list, description);
-					continue;
-				}
-
-				list.BarrierDescription = null;
-
-				foreach (UndoPin pin in end.Beside)
-					pin.EndAt(list, description: null);
+				if (last == step)
+					list.BarrierDescription = null;
 			}
 		}
 	}
-
-	/// <summary>
-	/// Finds the oldest step of a history and, among what is in use, everything that would not take the step along.
-	/// </summary>
-	private (UndoNode? Oldest, UndoPin[] Beside) FindEnd(UndoStepList list) =>
-		list.List(redo: false, author: null).LastOrDefault() is { } oldest ? (oldest, activity.FindPinsBeside(oldest, list)) : (null, []);
 
 	/// <summary>
 	/// Notes in a history that the changes of a step stay in the document without the step: no entry under them can cover

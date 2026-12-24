@@ -157,6 +157,28 @@ public sealed class UndoTrackerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => tracker.TryGetHistory(null!, out _));
 	}
 
+	[TestMethod]
+	public void ActiveHistory_StaysWhenAnotherHistoryIsRemoved_AndCanBeCleared()
+	{
+		UndoTracker tracker = new();
+		UndoHistory active = tracker.CreateHistory("a.lua");
+		UndoHistory removed = tracker.CreateHistory("b.lua");
+
+		tracker.ActiveHistory = active;
+
+		int raised = 0;
+		tracker.ActiveHistoryChanged += (_, _) => raised++;
+
+		tracker.RemoveHistory("b.lua");
+
+		Assert.AreSame(active, tracker.ActiveHistory);
+		Assert.AreEqual(0, raised);
+		Assert.ThrowsExactly<ArgumentException>(() => tracker.ActiveHistory = removed);
+
+		tracker.ActiveHistory = null;
+		Assert.IsNull(tracker.ActiveHistory);
+	}
+
 	private sealed class CaseInsensitiveKeyComparer : IEqualityComparer<object>
 	{
 		public new bool Equals(object? x, object? y) => string.Equals(x as string, y as string, StringComparison.OrdinalIgnoreCase);

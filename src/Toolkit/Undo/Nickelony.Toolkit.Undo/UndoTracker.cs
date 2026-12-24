@@ -464,10 +464,10 @@ public sealed class UndoTracker
 	/// <summary>Puts the calling flow into a group until the handle is disposed.</summary>
 	internal IDisposable EnterGroup(UndoGroup group)
 	{
-		object entry = new();
+		FlowEntry entry = new(this);
 		_ = EnterFlow(group, entry);
 
-		return new ActionSubscription(() => _frames.Value = _frames.Value?.Leave(entry)?.SkipClosed());
+		return entry;
 	}
 
 	/// <summary>Finds what the calling flow has open, whose places are free to it.</summary>
@@ -489,6 +489,8 @@ public sealed class UndoTracker
 	/// <summary>Holds the places of a capture that begins, whoever else holds them.</summary>
 	internal UndoOpenChange BeginCapture<TState>(UndoHistory history, UndoCaptureRequest<TState> request)
 	{
+		CheckIsOwn(request.Group, nameof(request));
+
 		lock (Gate)
 		{
 			UndoOpenChange open = OpenCaptureLocked(request);
@@ -502,6 +504,8 @@ public sealed class UndoTracker
 	/// <returns>What holds a place, or <see langword="null"/> when the capture may begin.</returns>
 	internal UndoStep? TakeCapture<TState>(UndoHistory history, UndoCaptureRequest<TState> request, out UndoOpenChange open)
 	{
+		CheckIsOwn(request.Group, nameof(request));
+
 		lock (Gate)
 		{
 			open = OpenCaptureLocked(request);
@@ -816,10 +820,10 @@ public sealed class UndoTracker
 	/// <param name="open">The group that would collect the change, or <see langword="null"/> for none.</param>
 	private bool BelongsToRun(UndoGroup? open) => ActiveRun is not null || open is { ActiveRun: not null };
 
-	private void CheckIsOwn(UndoGroup? group)
+	private void CheckIsOwn(UndoGroup? group, string argument = "group")
 	{
 		if (group is not null && group.Tracker != this)
-			throw new ArgumentException("The group belongs to another tracker.", nameof(group));
+			throw new ArgumentException("The group belongs to another tracker.", argument);
 	}
 
 	/// <summary>
@@ -872,4 +876,11 @@ public sealed class UndoTracker
 	}
 
 	private void RaiseActiveHistoryChanged() => Host.Raise(ActiveHistoryChanged, sender: this);
+
+	/// <summary>Takes the calling flow out of the group that it entered.</summary>
+	/// <remarks>A disposal in another flow finds nothing to leave there, and does not use the handle up.</remarks>
+	private sealed class FlowEntry(UndoTracker tracker) : IDisposable
+	{
+		public void Dispose() => tracker._frames.Value = tracker._frames.Value?.Leave(this)?.SkipClosed();
+	}
 }

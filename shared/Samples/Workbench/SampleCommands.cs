@@ -149,6 +149,7 @@ internal sealed partial class SampleCommands : IDisposable
 			{
 				Dispatcher = dispatcher,
 				PrepareAsync = documents.Undo.PublishAsync,
+				HasPendingChanges = documents.Undo.HasPendingChanges,
 			}
 		);
 

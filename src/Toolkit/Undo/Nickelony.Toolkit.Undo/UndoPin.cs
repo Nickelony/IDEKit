@@ -29,10 +29,6 @@ internal sealed class UndoPin
 			IfUndone = IfUndone?.Then(loss) ?? loss;
 	}
 
-	/// <summary>Whether a history will name what ended the step, once the use ends.</summary>
-	internal bool Names(UndoStepList list) =>
-		IfDone?.BarrierDescriptions.GetValueOrDefault(list) is not null || IfUndone?.BarrierDescriptions.GetValueOrDefault(list) is not null;
-
 	/// <summary>
 	/// Notes that something else ended a history since, so a loss from before does not bring its own text back.
 	/// </summary>

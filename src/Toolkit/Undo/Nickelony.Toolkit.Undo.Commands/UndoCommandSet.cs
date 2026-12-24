@@ -14,6 +14,10 @@ namespace Nickelony.Toolkit.Undo.Commands;
 /// follows the steps of whoever runs the command.
 /// </para>
 /// <para>
+/// The availability is for the surfaces, which dim a menu item with nothing to undo. A run always starts and answers
+/// <see cref="UndoOutcome.NothingToApply"/> then.
+/// </para>
+/// <para>
 /// A history raises <see cref="UndoHistory.Changed"/> for every keystroke, so the set tells the runner once for each turn
 /// of the dispatcher of the options, and the runner then reads the titles and the availability again.
 /// <see cref="BeginGroup"/> is the function to pass as <see cref="CommandRunnerOptions.BeginUndoGroup"/>,
@@ -178,9 +182,14 @@ public sealed class UndoCommandSet : IDisposable
 					+ "rename across files, and answers how it ended: Applied, Refused with the reason when the files moved on or another change lies in "
 					+ "the way, or NothingToApply. When the change in the way is still in progress, the same call can succeed once it ended."
 			)
-			.WithAvailability(() => FindNext(redo) is not null ? null : $"Nothing to {verb.ToLowerInvariant()}")
+			.WithAvailability(() => FindNext(redo) is not null || (!redo && HasPendingChanges()) ? null : DescribeNothing(redo))
+			.WithAnswerWhenUnavailable()
 			.WithContextTitle(() => FindNext(redo) is { } next ? $"{verb} {next.Description}" : null);
 	}
+
+	private static string DescribeNothing(bool redo) => redo ? "Nothing to redo." : "Nothing to undo.";
+
+	private bool HasPendingChanges() => _tracker.ActiveHistory is { } history && _options.HasPendingChanges?.Invoke(history) == true;
 
 	private UndoStep? FindNext(bool redo)
 	{
@@ -196,7 +205,8 @@ public sealed class UndoCommandSet : IDisposable
 
 	private async Task<UndoCommandResult> RunAsync(bool redo, CancellationToken cancellationToken)
 	{
-		UndoHistory history = _tracker.ActiveHistory ?? throw new CommandUnavailableException($"Nothing to {(redo ? "redo" : "undo")}");
+		if (_tracker.ActiveHistory is not { } history)
+			return new UndoCommandResult(UndoOutcome.NothingToApply, Description: null, DescribeNothing(redo));
 
 		// The author is the one of the call, whoever is the current one once the preparation ended.
 		Func<CancellationToken, ValueTask<UndoResult>> runNextAsync = ChooseRun(history, redo);

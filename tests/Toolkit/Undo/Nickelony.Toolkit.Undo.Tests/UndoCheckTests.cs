@@ -285,6 +285,28 @@ public sealed class UndoCheckTests
 		Assert.IsTrue(history.CanUndo, "No entry ran, so nothing is damaged.");
 	}
 
+	[TestMethod]
+	public async Task ARedoThatARecordEndsWhileItIsChecked_IsRefusedAndRunsNothing()
+	{
+		UndoTestHost host = new();
+		bool isRedo = false;
+
+		void RecordBeside()
+		{
+			if (isRedo)
+				_ = host.InOwnFlow(() => host.Write("ada", "r2/a", "new"));
+		}
+
+		_ = host.Write("ada", "r1/a", "move", onCheck: RecordBeside);
+		_ = await host.Level.UndoAsync();
+		isRedo = true;
+
+		Assert.AreEqual(UndoOutcome.Refused, (await host.Level.RedoAsync()).Outcome);
+		Assert.AreEqual("- - new", host.Values);
+		Assert.AreEqual("new", UndoTestHost.Show(host.Level.UndoSteps));
+		Assert.IsFalse(host.Level.CanRedo);
+	}
+
 	private sealed class AwaitingCheckEntry : IUndoEntry
 	{
 		public string Description => "awaiting";

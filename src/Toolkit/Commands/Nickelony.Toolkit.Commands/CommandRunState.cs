@@ -139,6 +139,9 @@ internal sealed class CommandRunState(
 			return Failed($"The support check of the command failed: {exception.Message}", exception);
 		}
 
+		if (descriptor.AnswersWhenUnavailable)
+			return null;
+
 		try
 		{
 			return descriptor.GetUnavailableReason() is { } reason ? new CommandRunResult(CommandRunOutcome.Unavailable, message: reason) : null;

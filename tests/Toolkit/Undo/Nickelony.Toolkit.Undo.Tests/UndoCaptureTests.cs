@@ -213,34 +213,20 @@ public sealed class UndoCaptureTests
 		Assert.AreSequenceEqual(["Step"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
+	// The change of the host would follow the call, and nothing could record it then.
 	[TestMethod]
-	public void Commit_WithAGroupOfAnotherTracker_ThrowsAndFinishesTheCapture()
+	public async Task ACaptureForAGroupOfAnotherTracker_IsRefusedBeforeTheHostChangesAnything()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("level");
 		using UndoGroup foreign = new UndoTracker().BeginGroup("Step");
-		Slider slider = new() { Value = 1 };
+		UndoCaptureRequest<int> request = new Slider().Request("Move") with { Group = foreign };
 
-		using UndoCaptureHandle<int> capture = history.BeginCapture(slider.Request("Move") with { Group = foreign });
+		history.Record(new RecordingUndoEntry("earlier"));
 
-		slider.Value = 2;
+		_ = Assert.ThrowsExactly<ArgumentException>(() => history.BeginCapture(request));
+		_ = Assert.ThrowsExactly<ArgumentException>(() => history.TryBeginCapture(request, out _, out _));
 
-		Assert.ThrowsExactly<ArgumentException>(() => capture.Commit());
-		Assert.ThrowsExactly<InvalidOperationException>(() => capture.Commit());
-
-		Assert.IsFalse(history.CanUndo);
-	}
-
-	[TestMethod]
-	public void Commit_WithAGroupOfAnotherTrackerAndAnUnchangedState_DoesNotThrow()
-	{
-		UndoHistory history = new UndoTracker().CreateHistory("level");
-		using UndoGroup foreign = new UndoTracker().BeginGroup("Step");
-		Slider slider = new() { Value = 1 };
-
-		using UndoCaptureHandle<int> capture = history.BeginCapture(slider.Request("Move") with { Group = foreign });
-
-		Assert.AreEqual(UndoCaptureOutcome.Unchanged, capture.Commit());
-		Assert.IsFalse(history.CanUndo);
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome, "The call held no place.");
 	}
 
 	[TestMethod]
@@ -586,6 +572,67 @@ public sealed class UndoCaptureTests
 
 		_ = await host.Level.UndoAsync();
 		Assert.AreEqual("painted twice - -", host.Values);
+	}
+
+	// Only a change inside the capture is lost to the redo of the capture, which writes the last state at once.
+	[TestMethod]
+	[DataRow("before", true)]
+	[DataRow("inside", false)]
+	[DataRow("after", true)]
+	public async Task AGroupWithACaptureAndAChangeAtOnePlace_HasARedo_UnlessTheChangeLiesInsideTheCapture(string moment, bool hasRedo)
+	{
+		UndoTestHost host = new();
+
+		void Write(string now)
+		{
+			if (now == moment)
+				_ = host.Write(null, "r1/a", now);
+		}
+
+		using (host.Tracker.BeginGroup("group"))
+		{
+			Write("before");
+
+			UndoCaptureHandle<string[]> capture = host.Capture("capture", null, "r1/a");
+			Write("inside");
+			host.Set("r1/a", "captured");
+			_ = capture.Commit();
+
+			Write("after");
+		}
+
+		string end = host.Values;
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync()).Outcome);
+		Assert.AreEqual("- - -", host.Values);
+		Assert.AreEqual(hasRedo, host.Level.CanRedo);
+
+		if (hasRedo)
+		{
+			_ = await host.Level.RedoAsync();
+			Assert.AreEqual(end, host.Values);
+		}
+	}
+
+	[TestMethod]
+	[DataRow(null, "r1/a", true)]
+	[DataRow(null, null, true)]
+	[DataRow("r1", "r1/a", true)]
+	[DataRow("r1/a", "r1", false)]
+	[DataRow("r1/a", null, false)]
+	public void MergeKey_JoinsACaptureToOneThatCoversItsPlaces(string? older, string? newer, bool isJoined)
+	{
+		UndoTestHost host = new();
+
+		foreach (string? place in new[] { older, newer })
+		{
+			using UndoCaptureHandle<string[]> stroke = host.Level.BeginCapture(host.CreateRequest("stroke", "ada", place) with { MergeKey = "stroke" });
+
+			host.Set("r1/a", $"{host["r1/a"]}x");
+			Assert.AreEqual(UndoCaptureOutcome.Recorded, stroke.Commit());
+		}
+
+		Assert.HasCount(isJoined ? 1 : 2, host.Level.UndoSteps);
 	}
 
 	private sealed class Slider

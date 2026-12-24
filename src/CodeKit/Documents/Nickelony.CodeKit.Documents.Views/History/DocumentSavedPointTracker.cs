@@ -65,6 +65,12 @@ internal sealed class DocumentSavedPointTracker(IDocumentViewCoordinator coordin
 	/// <summary>Forgets a history that the tracker removed.</summary>
 	internal void Forget(UndoHistory history) => _files.TryRemove(history, out _);
 
+	/// <summary>
+	/// Whether a view of the document holds edits back, or belongs to another thread and cannot be asked.
+	/// </summary>
+	internal bool HasPendingEdits(DocumentUri documentUri) =>
+		coordinator.GetAttachedViews(documentUri).Any(view => IsElsewhere(view) || HasPendingEdits(view));
+
 	private static (DocumentKey Document, long SavedVersion) FileOf(DocumentSnapshot snapshot) => (snapshot.DocumentKey, snapshot.SavedVersion);
 
 	private static bool IsElsewhere(IDocumentView view) => view is IDocumentDispatcherView { Dispatcher: { } dispatcher } && !dispatcher.CheckAccess();

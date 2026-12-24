@@ -912,17 +912,27 @@ public sealed class UndoGroupRevertTests
 	}
 
 	[TestMethod]
-	public async Task RevertAsync_ThatIsRefused_NamesTheStepItsAuthorAndItsHistory()
+	[DataRow("Files", true, " in 'Files'")]
+	[DataRow("Files", false, " in 'Files'")]
+	[DataRow(null, true, " in one of its histories")]
+	[DataRow(null, false, "")]
+	public async Task RevertAsync_ThatIsRefused_NamesTheStepItsAuthorAndItsHistory(string? displayName, bool hasOtherHistory, string there)
 	{
 		UndoTestHost host = new();
 		using UndoGroup group = host.Tracker.BeginGroup("Batch", "ada");
 
-		host.Tree.DisplayName = "Files";
-		_ = host.Write("ada", "r1/a", "1");
+		host.Tree.DisplayName = displayName;
+
+		if (hasOtherHistory)
+			_ = host.Write("ada", "r1/a", "1");
+
 		host.Tree.Record(new RecordingUndoEntry("Rename") { Places = UndoPlaces.Of("r1/a") });
 		_ = host.InOwnFlow(() => host.Write("grace", "r1/a", "Type", history: host.Tree));
 
-		Assert.Contains("Undo 'Type' by 'grace' in 'Files' first; it came after 'Batch'.", (await group.RevertAsync(TestContext.CancellationToken)).Message!);
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.Contains($"Undo 'Type' by 'grace'{there} first; it came after 'Batch'.", result.Message!);
+		Assert.AreSame(host.Tree, result.BlockingStep?.History);
 	}
 
 	// Between its two entries, the undo of 'S' lets the group change something. Its second entry then writes over r1/a.
@@ -992,6 +1002,54 @@ public sealed class UndoGroupRevertTests
 		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, result.Message);
 		Assert.AreEqual(!isGone, host.Values.Contains("held", StringComparison.Ordinal) || host["r1/b"] == "both", host.Values);
 		Assert.Contains(isGone ? "which wrote over its changes" : "so the document still holds its changes", result.Message!);
+	}
+
+	[TestMethod]
+	public async Task RevertAsync_RefusedAfterARunWroteOverPartOfTheGroup_SaysWhatBecameOfThatPart()
+	{
+		UndoTestHost host = new();
+		UndoGroup group = host.Open("G", "ada");
+
+		using (host.Tracker.BeginGroup("S", "linus"))
+		{
+			_ = host.Write("linus", "r1/a", "first");
+			_ = host.Write("linus", "r1/b", "second", onUndo: () => _ = host.InOwnFlow(() => host.Write("ada", "r1/a", "held", group)));
+		}
+
+		_ = await host.Level.ForAuthor("linus").UndoAsync(TestContext.CancellationToken);
+
+		_ = host.Write("ada", "r2/a", "kept", group);
+		_ = host.InOwnFlow(() => host.Write("grace", "r2/a", "over"));
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
+		Assert.EndsWith(
+			"Some or all of \"G\" was written over with no step to undo, because the undo of \"S\" changed the same place in the meantime.",
+			result.Message!
+		);
+		Assert.AreEqual("- - over", host.Values);
+	}
+
+	[TestMethod]
+	public async Task ADisposalWhileTheRevertRuns_CommitsNothing()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		GatedUndoEntry gated = new("move");
+
+		UndoGroup group = tracker.BeginGroup("group");
+		history.Record(gated);
+
+		Task<UndoResult> revert = group.RevertAsync(TestContext.CancellationToken).AsTask();
+		await gated.UndoStarted.WaitAsync(s_timeout, TestContext.CancellationToken);
+
+		group.Dispose();
+		Assert.IsEmpty(history.UndoSteps);
+
+		gated.ReleaseUndo();
+		Assert.AreEqual(UndoOutcome.Applied, (await revert.WaitAsync(s_timeout, TestContext.CancellationToken)).Outcome);
+		Assert.IsFalse(history.CanUndo || history.CanRedo);
 	}
 
 	/// <summary>Changes <c>r1/b</c> in the group of the flow, and then in another flow over it.</summary>

@@ -53,6 +53,7 @@ Nickelony.Toolkit.Commands.CommandDescriptor.SearchAliases.get -> System.Collect
 Nickelony.Toolkit.Commands.CommandDescriptor.Title.get -> string?
 Nickelony.Toolkit.Commands.CommandDescriptor.ToolbarPlacement.get -> Nickelony.Toolkit.Commands.CommandPlacement?
 Nickelony.Toolkit.Commands.CommandDescriptor.WithAccessKey(char accessKey) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+Nickelony.Toolkit.Commands.CommandDescriptor.WithAnswerWhenUnavailable() -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithAvailability(System.Func<string?>! getUnavailableReason) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithCategory(string! category) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Commands.CommandDescriptor.WithChecked(System.Func<bool>! isChecked) -> Nickelony.Toolkit.Commands.CommandDescriptor!

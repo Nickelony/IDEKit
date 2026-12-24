@@ -159,4 +159,36 @@ public sealed class UndoRefusalTests
 		Assert.IsNull(result.Step);
 		Assert.IsTrue(history.CanUndo);
 	}
+
+	[TestMethod]
+	public async Task ARefusalForAChangeInProgress_SaysWhetherTheStepWouldBeUndoneOrRedone()
+	{
+		_ = _host.Write(null, "r1/a", "first");
+		_ = _host.Write(null, "r1/a", "second");
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+
+		using UndoCaptureHandle<string[]> capture = _host.Capture("capture", null, "r1/a");
+
+		Assert.Contains("cannot be undone yet", (await Level.UndoAsync(TestContext.CancellationToken)).Message!);
+		Assert.Contains("cannot be redone yet", (await Level.RedoAsync(TestContext.CancellationToken)).Message!);
+	}
+
+	[TestMethod]
+	public async Task ARefusalOfAJoinedStep_NamesTheOtherAuthors_AndTheOneWithoutAName()
+	{
+		UndoGroup ofAda = _host.Open("of ada", "ada");
+		UndoGroup unnamed = _host.InOwnFlow(() => _host.Tracker.BeginGroup("unnamed"));
+
+		_ = _host.Write(null, "r1/a", "1", ofAda);
+		_ = _host.Write(null, "r1/a", "2", unnamed);
+		_ = _host.Write(null, "r1/a", "3", ofAda);
+
+		ofAda.Dispose();
+		unnamed.Dispose();
+
+		string message = (await Level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken)).Message!;
+
+		Assert.Contains("the author without a name", message);
+		Assert.DoesNotContain("'ada'", message);
+	}
 }

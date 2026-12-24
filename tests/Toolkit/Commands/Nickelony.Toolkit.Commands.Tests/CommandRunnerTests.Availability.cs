@@ -228,6 +228,28 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task RunAsync_ACommandThatAnswersWhenUnavailable_RunsItsHandler_AndASurfaceStillReadsTheReason(bool isPreset)
+	{
+		int handlerRuns = 0;
+		CommandDescriptor command = Margin(() => "Nothing to change.", () => handlerRuns++).WithAnswerWhenUnavailable().WithTitle("Margin");
+
+		if (isPreset)
+			command = CommandDescriptor.Preset("view.margin", command, new TestCommands.AllOptionalArguments());
+
+		CommandRunner runner = CreateRunner(null, command);
+
+		Assert.IsFalse(runner.CanRun("view.margin"));
+		Assert.AreEqual("Nothing to change.", runner.GetUnavailableReason("view.margin"));
+
+		CommandRunResult result = await runner.RunAsync(TestCommands.Request("view.margin"));
+
+		Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome);
+		Assert.AreEqual(1, handlerRuns);
+	}
+
+	[TestMethod]
 	public async Task RunAsync_TheCheck_RunsOnTheDispatcherThreadBeforeTheUndoStepOpens()
 	{
 		using var dispatcher = new FakeThreadDispatcher();

@@ -14,8 +14,11 @@ command runner can use the undo package alone:
   own gesture through the recorder ([section 3.3 of the editor
   adapters](UndoHistoryAdaptersDesign.md#33-routing-the-engines-own-gesture)), and a tree list keeps its own
   key handler.
-- **Their availability reads `CanUndo` and `CanRedo`.** The reason is "Nothing to undo" or "Nothing to redo",
-  and the titles come from `WithContextTitle`, such as "Undo Rename symbol".
+- **Their availability reads `CanUndo` and `CanRedo`.** The reason is "Nothing to undo." or "Nothing to
+  redo.", and the titles come from `WithContextTitle`, such as "Undo Rename symbol". The availability is for
+  the surfaces alone. A run starts whatever it says (`WithAnswerWhenUnavailable`), because `PrepareAsync` can
+  bring the step to undo, and an agent that runs the command reads `NothingToApply` in place of a refusal of
+  the runner.
 - **It forwards changes in a coalesced form.** A history raises `Changed` for every keystroke, and
   `RaiseCommandStateChanged` of the runner would then run for every key. The set posts one notification per turn of
   the dispatcher of its options, and that notification raises the state change for both commands. Coalescing
@@ -36,9 +39,11 @@ command runner can use the undo package alone:
   `UndoCommandResult` of the command. It names what blocks a refused step, with its authors and places, and says
   whether that is still in progress, so an agent knows whether to wait. `Canceled` ends the run as
   `Canceled`, and `Failed` throws, so the run ends as `Failed` and `CommandRunCompleted` reports it.
-- **A host can prepare the run, and the set chooses the step.** `UndoCommandOptions.PrepareAsync` runs before an undo or
-  a redo, such as `DocumentHistoryTracker.PublishAsync`, which has the views of a document publish the typing they hold
-  back. A function that replaced the whole run could undo another step than the title of the command names.
+- **A host can prepare the run, and the set chooses the step.** `UndoCommandOptions.PrepareAsync` runs before
+  an undo or a redo, such as `DocumentHistoryTracker.PublishAsync`, which has the views of a document publish
+  the typing they hold back. A function that replaced the whole run could undo another step than the title of
+  the command names. The history knows nothing of what is held back, so `HasPendingChanges` lets the
+  availability count it.
 - **The escapes of a refusal belong to the host.** The set answers a refusal as data and offers no command
   that cuts the step. A host that wants "undo in this file only" or "discard the blocked step" calls
   `UndoHereOnlyAsync` and `Discard` from commands of its own, because it decides whether the choice is a menu item, a
@@ -203,8 +208,8 @@ public sealed class UndoHistory
     public bool TryBeginGroup(string description, UndoPlaces places, out UndoGroup? group, out UndoStep? holder, string? author = null);
     public bool TryBeginCapture<TState>(UndoCaptureRequest<TState> request, out UndoCaptureHandle<TState>? capture, out UndoStep? holder);
 
-    // Waits until nothing holds one of the places. public Task<UndoGroup> BeginGroupAsync(string description,
-    UndoPlaces places, string? author = null, CancellationToken cancellationToken = default);
+    // Waits until nothing holds one of the places.
+    public Task<UndoGroup> BeginGroupAsync(string description, UndoPlaces places, string? author = null, CancellationToken cancellationToken = default);
 
     public void RecordBarrier(string description);
     public void RecordBarrier(string description, UndoPlaces places);
@@ -314,6 +319,12 @@ public sealed record UndoCaptureRequest<TState>
     public UndoGroup? Group { get; init; }
     public IUiDispatcher? Dispatcher { get; init; }
     public Func<TState, long>? EstimateBytes { get; init; }
+}
+
+public sealed class UndoCaptureHandle<TState> : IDisposable
+{
+    public UndoCaptureOutcome Commit();
+    public void EndUnchanged();
 }
 
 public enum UndoCaptureOutcome { Unknown = 0, Unchanged = 1, Recorded = 2, NoStep = 3 }

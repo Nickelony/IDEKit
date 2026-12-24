@@ -24,8 +24,8 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 /// <param name="tracker">The tracker of the histories.</param>
 /// <param name="caller">
-/// What the call has open that started the run, with the group that the run takes back. Its places are free to the entries
-/// too, because the flow stands still until the run ends.
+/// What the call has open that started the run, with the group that the run takes back. Its places are free to the
+/// entries too, because the flow stands still until the run ends.
 /// </param>
 internal sealed class UndoRun(UndoTracker tracker, UndoCallContext caller)
 {

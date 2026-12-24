@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <para>
 /// The object stands for the step as long as a list holds it, so a host compares two steps by reference and hands one
 /// back to <see cref="UndoHistory.UndoAsync(UndoStep, CancellationToken)"/> or
-/// <see cref="UndoHistory.RedoAsync(UndoStep, CancellationToken)"/>. A step that sits on several histories is one object
-/// in each of them.
+/// <see cref="UndoHistory.RedoAsync(UndoStep, CancellationToken)"/>. A step that sits on several histories has an
+/// object of its own in each of them, whose <see cref="History"/> names that history.
 /// </para>
 /// <para>
 /// A group or a capture that is still open is no step of a list yet, and <see cref="IsInProgress"/> tells it apart where
@@ -38,7 +38,7 @@ public sealed class UndoStep
 
 	/// <summary>
 	/// The text of the step, such as "Rename symbol", which a host shows as "Undo Rename symbol"; for steps that joined,
-	/// their texts with a comma between them.
+	/// their texts with a comma between them, each text once.
 	/// </summary>
 	/// <remarks>An entry that merges into the step can change the text of the older one.</remarks>
 	public string Description
@@ -96,7 +96,8 @@ public sealed class UndoStep
 	/// <summary>Says what a user does first about this step, which lies in the way of another one.</summary>
 	/// <param name="node">The step that is to run.</param>
 	/// <param name="from">
-	/// The history that the user looks at, whose name says nothing new, or <see langword="null"/> when nobody knows it.
+	/// The history that the user looks at, whose name says nothing new, or <see langword="null"/> for a group that is taken
+	/// back, which is asked for in no history.
 	/// </param>
 	internal string ExplainWay(UndoNode node, UndoHistory? from)
 	{
@@ -106,8 +107,9 @@ public sealed class UndoStep
 		string there =
 			History == from ? string.Empty
 			: History.DisplayName is { } name ? $" in '{name}'"
-			: from is null ? string.Empty
-			: " in another history";
+			: from is not null ? " in another history"
+			: node.IsSpanning ? " in one of its histories"
+			: string.Empty;
 
 		string step = $"'{Description}'{by}{there}";
 

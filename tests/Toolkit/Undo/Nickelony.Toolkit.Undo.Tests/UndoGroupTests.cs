@@ -484,4 +484,21 @@ public sealed class UndoGroupTests
 		Assert.IsTrue(tracker.CreateHistory("level").TryBeginSave("Save", out UndoSaveHandle? save, out _));
 		save.Dispose();
 	}
+
+	[TestMethod]
+	[DataRow(true, false)]
+	[DataRow(false, true)]
+	public async Task AGroup_HasNoRedoWhenOneOfItsEntriesHasNone(bool firstHasRedo, bool secondHasRedo)
+	{
+		UndoTestHost host = new();
+
+		using (host.Tracker.BeginGroup("group"))
+		{
+			_ = host.Write(null, "r1/a", "first", hasRedo: firstHasRedo);
+			_ = host.Write(null, "r1/b", "second", hasRedo: secondHasRedo);
+		}
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.UndoAsync()).Outcome);
+		Assert.IsFalse(host.Level.CanRedo);
+	}
 }

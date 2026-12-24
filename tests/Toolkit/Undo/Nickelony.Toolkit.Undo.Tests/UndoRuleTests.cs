@@ -491,4 +491,39 @@ public sealed class UndoRuleTests
 		Assert.IsEmpty(history.RedoSteps, "The undone step of ada was the oldest.");
 		Assert.AreEqual("3 | 2", UndoTestHost.Show(history.UndoSteps));
 	}
+
+	[TestMethod]
+	[DataRow("Zoom", "Align", "Zoom, Align")]
+	[DataRow("Paint", "Paint", "Paint")]
+	public void AJoinedStep_ShowsItsTextsAndAuthorsInTheOrderOfTheChanges_AndAnEqualTextOnce(string first, string second, string joined)
+	{
+		UndoGroup ofZoe = _host.Open(first, "zoe");
+		UndoGroup ofAda = _host.Open(second, "ada");
+
+		_ = _host.Write("zoe", "r1/a", "1", ofZoe);
+		_ = _host.Write("ada", "r1/a", "2", ofAda);
+		_ = _host.Write("zoe", "r1/a", "3", ofZoe);
+
+		ofZoe.Dispose();
+		ofAda.Dispose();
+
+		Assert.AreEqual(joined, UndoTestHost.Show(Level.UndoSteps));
+		Assert.AreSequenceEqual(["zoe", "ada"], Level.UndoSteps[0].Authors);
+	}
+
+	[TestMethod]
+	public async Task AStepOverAnOpenGroupThatFoundItsChangeGone_LeavesTheGroupWhole()
+	{
+		UndoHistory history = _host.Tracker.CreateHistory("other");
+		UndoGroup group = _host.Open("group", "ada");
+
+		history.Record(new RecordingUndoEntry("in the group") { Places = UndoPlaces.Of("r1/a") }, group);
+		history.Record(new RecordingUndoEntry("over it") { Places = UndoPlaces.Of("r1/a"), Author = "bob", UndoReadiness = UndoReadiness.Obsolete("It is gone.") });
+
+		using (group.Enter())
+			_ = await history.UndoAsync(TestContext.CancellationToken);
+
+		group.Dispose();
+		Assert.AreEqual("group", UndoTestHost.Show(history.UndoSteps));
+	}
 }
