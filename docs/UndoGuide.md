@@ -418,10 +418,15 @@ step, while an earlier one works, is written over and leaves the history togethe
 `UndoHistory.StepChanged` reports what happened to each step as an `UndoStepChangeKind`: it was recorded,
 extended by a later entry that merged into it, undone, redone, joined with others or dropped. The
 `StepChangedEventArgs` name the author whose undo or redo it was, and an `UndoDropKind` says why a step was
-dropped, so a journal or a list of activity needs nothing else. The events of one call come in the order in
-which the steps changed. Two threads that change a history raise theirs in any order, so a journal gives its
-lines a time of its own, and a view of the steps reads `UndoSteps` and `RedoSteps`. `Changed` says only that
-the lists or `IsDirty` changed, or that a place became free.
+dropped, so a journal or a list of activity needs nothing else. The events come in the order in which
+the steps changed. Two threads that change a history raise theirs in any order, so a journal gives its lines a
+time of its own, and a view of the steps reads `UndoSteps` and `RedoSteps`. `Changed` says only that the lists
+or `IsDirty` changed, or that a place became free.
+
+A handler can call the history itself, such as a validator that undoes a bad step when it is recorded. The
+lists change in that call, and it returns before its own events are raised. They come after those of the
+change that the handler hears of, so a journal writes "Recorded" before "Undone", whichever handler comes
+first. A handler that shows a dialog keeps back the events of the calls that its thread makes meanwhile.
 
 ## Several histories
 

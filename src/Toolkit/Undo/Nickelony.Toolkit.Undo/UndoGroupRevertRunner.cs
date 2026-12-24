@@ -43,10 +43,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			];
 		}
 
-		UndoResult result = await RunAsync(touched, cancellationToken).ConfigureAwait(true);
-		_changes.Complete(tracker);
-
-		return Answer(result);
+		return Answer(await RunAsync(touched, cancellationToken).ConfigureAwait(true));
 	}
 
 	/// <summary>
@@ -100,9 +97,14 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			if (tracker.Change(() => BeginLocked(run)) is { } early)
 				return early;
 
-			return _playback is { } playback
-				? await PlayAsync(run, playback, cancellationToken).ConfigureAwait(true)
-				: throw new InvalidOperationException("The revert holds its histories without a playback.");
+			if (_playback is not { } playback)
+				throw new InvalidOperationException("The revert holds its histories without a playback.");
+
+			UndoStepRunner runner = new(tracker, run, playback, () => RefuseLocked(playback), requestedBy: null);
+			UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
+
+			tracker.Change(() => Timeline.EndRevert(playback, result.Outcome, _changes));
+			return result;
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -110,7 +112,9 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 		}
 		finally
 		{
+			// No await comes between the change of the lists and this, so no other work of the thread finds the change before its events.
 			run.End();
+			_changes.Complete(tracker);
 		}
 	}
 
@@ -136,17 +140,6 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 		Timeline.Begin(playback);
 
 		return null;
-	}
-
-	private async ValueTask<UndoResult> PlayAsync(UndoRun run, UndoPlayback playback, CancellationToken cancellationToken)
-	{
-		UndoResult result = await new UndoStepRunner(tracker, run, playback, () => RefuseLocked(playback), requestedBy: null)
-			.RunAsync(cancellationToken)
-			.ConfigureAwait(true);
-
-		tracker.Change(() => Timeline.EndRevert(playback, result.Outcome, _changes));
-
-		return result;
 	}
 
 	private UndoResult? RefuseLocked(UndoPlayback playback)

@@ -10,8 +10,9 @@ namespace Nickelony.Toolkit.Undo;
 /// take time in which others record. An entry that fails after it changed state, a check that throws, and a child that
 /// throws after an earlier child changed state each end the run as a failure with a barrier.
 /// </remarks>
-internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, UndoChangeSet changes)
+internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 {
+	private readonly UndoChangeSet _changes = new() { RequestedBy = request.Author?.Name };
 	private readonly UndoRun _run = new(tracker, tracker.FindCaller());
 
 	private UndoPlayback? _playback;
@@ -41,9 +42,14 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 			if (_early is { } early)
 				return early;
 
-			return _playback is { Step: { } node } playback
-				? await PlayAsync(node, playback, cancellationToken).ConfigureAwait(true)
-				: throw new InvalidOperationException("The run holds its histories without a step.");
+			if (_playback is not { Step: { } node } playback)
+				throw new InvalidOperationException("The run holds its histories without a step.");
+
+			UndoStep? step = StepOf(node);
+			UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback), request.Author?.Name);
+			UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
+
+			return tracker.Change(() => EndLocked(runner, playback, result)) with { Step = step };
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -51,7 +57,9 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 		}
 		finally
 		{
+			// No await comes between the change of the lists and this, so no other work of the thread finds the change before its events.
 			_run.End();
+			_changes.Complete(tracker);
 		}
 	}
 
@@ -128,16 +136,6 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 		return new UndoResult(UndoOutcome.NothingToApply, Description: null, message);
 	}
 
-	/// <summary>Runs the entries, and brings the lists to what they came to.</summary>
-	private async ValueTask<UndoResult> PlayAsync(UndoNode node, UndoPlayback playback, CancellationToken cancellationToken)
-	{
-		UndoStep? step = StepOf(node);
-		UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback), request.Author?.Name);
-		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
-
-		return tracker.Change(() => EndLocked(runner, playback, result)) with { Step = step };
-	}
-
 	/// <summary>Does to the lists what the entries of a run came to.</summary>
 	/// <returns>The result of the run.</returns>
 	private UndoResult EndLocked(UndoStepRunner runner, UndoPlayback playback, UndoResult result)
@@ -149,13 +147,13 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request, Un
 			(result, isObsolete) = (covered with { Message = $"{result.Message} {covered.Message}" }, false);
 
 		if (result.Outcome == UndoOutcome.Applied)
-			Timeline.Move(playback, runner.CanRedo, changes);
+			Timeline.Move(playback, runner.CanRedo, _changes);
 		else if (result.Outcome == UndoOutcome.Failed)
-			Timeline.Fail(playback, changes);
+			Timeline.Fail(playback, _changes);
 		else if (isObsolete)
-			Timeline.Forget(playback, changes);
+			Timeline.Forget(playback, _changes);
 		else
-			Timeline.Abandon(playback, changes);
+			Timeline.Abandon(playback, _changes);
 
 		return result;
 	}

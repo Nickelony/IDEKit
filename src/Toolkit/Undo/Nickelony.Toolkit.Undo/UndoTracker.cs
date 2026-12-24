@@ -628,6 +628,10 @@ public sealed class UndoTracker
 		if (Change(BeginLocked) is not { } amendment)
 			return false;
 
+		// The host can change the lists while it extends the entry, and what the begin ended came before that.
+		changes.Complete(this);
+		changes = new UndoChangeSet();
+
 		try
 		{
 			extend();
@@ -731,13 +735,9 @@ public sealed class UndoTracker
 
 	internal async ValueTask<UndoResult> RunAsync(UndoRunRequest request, CancellationToken cancellationToken)
 	{
-		UndoChangeSet changes = new() { RequestedBy = request.Author?.Name };
-		UndoRunner runner = new(tracker: this, request, changes);
+		UndoResult result = await new UndoRunner(tracker: this, request).RunAsync(cancellationToken).ConfigureAwait(true);
 
-		UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
-
-		changes.Complete(this);
-		Host.Raise(RunCompleted, sender: this, new RunCompletedEventArgs(request.History, request.IsRedo, result));
+		Host.Announce(() => Host.Raise(RunCompleted, sender: this, new RunCompletedEventArgs(request.History, request.IsRedo, result)));
 
 		return result;
 	}
@@ -885,7 +885,7 @@ public sealed class UndoTracker
 		Record([.. histories.Distinct().OrderBy(history => history.List.Sequence)], entry, group, canMerge: false);
 	}
 
-	private void RaiseActiveHistoryChanged() => Host.Raise(ActiveHistoryChanged, sender: this);
+	private void RaiseActiveHistoryChanged() => Host.Announce(() => Host.Raise(ActiveHistoryChanged, sender: this));
 
 	/// <summary>Takes the calling flow out of the group that it entered.</summary>
 	/// <remarks>A disposal in another flow finds nothing to leave there, and does not use the handle up.</remarks>

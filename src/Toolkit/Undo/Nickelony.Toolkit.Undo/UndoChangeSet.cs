@@ -48,21 +48,25 @@ internal sealed class UndoChangeSet
 	/// Disposes the entries that left, then raises <c>StepChanged</c> for each step and <c>Changed</c> of each history that
 	/// changed; the caller holds no lock.
 	/// </summary>
+	/// <remarks>
+	/// In code of the host that an earlier change called, all of it comes after what that change still owes, so nobody adds
+	/// to a set that was completed.
+	/// </remarks>
 	internal void Complete(UndoTracker tracker)
+	{
+		if (_disposals.Count + _steps.Count + _changed.Count > 0)
+			tracker.Host.Announce(() => CallHost(tracker));
+	}
+
+	private void CallHost(UndoTracker tracker)
 	{
 		foreach ((IUndoEntry entry, IUiDispatcher? fallback, _) in _disposals.OrderBy(disposal => disposal.Order))
 			tracker.Host.Dispose(entry, fallback);
 
-		_disposals.Clear();
-
 		foreach ((UndoStepList list, StepChangedEventArgs args) in _steps)
 			list.History.RaiseStepChanged(args);
 
-		_steps.Clear();
-
 		foreach (UndoStepList list in _changed)
 			list.History.RaiseChanged();
-
-		_changed.Clear();
 	}
 }

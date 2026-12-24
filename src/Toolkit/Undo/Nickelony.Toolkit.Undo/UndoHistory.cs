@@ -65,9 +65,14 @@ public sealed class UndoHistory
 	/// <remarks>
 	/// <para>
 	/// It is raised before <see cref="Changed"/>, on the same thread and in the same context, and a handler that throws is
-	/// contained in the same way. The events of one call come in the order in which the steps changed. Two threads that
-	/// change the history raise it at the same time and in any order, and the lists can already show a later state than the
-	/// event tells about, so a journal says what happened and <see cref="UndoSteps"/> says what is so now.
+	/// contained in the same way. The events come in the order in which the steps changed. Two threads that change the
+	/// history raise it at the same time and in any order, and the lists can already show a later state than the event tells
+	/// about, so a journal says what happened and <see cref="UndoSteps"/> says what is so now.
+	/// </para>
+	/// <para>
+	/// A handler or the disposal of an entry can change a history of the tracker itself, such as a validator that undoes a
+	/// bad step. That call changes the lists at once and returns before its own events and disposals, which come on the same
+	/// thread after those of the change that the handler hears of. So every handler hears of the bad step before its undo.
 	/// </para>
 	/// <para>
 	/// A step that left holds nothing of its entries any more, so a journal can keep it.

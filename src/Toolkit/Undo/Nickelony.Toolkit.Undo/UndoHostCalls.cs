@@ -21,7 +21,41 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 internal sealed class UndoHostCalls(Action<Exception>? reportFault)
 {
+	// What the thread still has to do for a tracker, while code of the host that it called for that tracker runs.
+	[ThreadStatic]
+	private static Dictionary<UndoHostCalls, Queue<Action>>? s_owed;
+
 	private readonly CallbackContext _context = CallbackContext.Capture();
+
+	/// <summary>Does what a change owes to the host, after everything that earlier changes on the thread still owe.</summary>
+	/// <remarks>
+	/// A handler or a disposal can change the lists itself. That call returns with its own calls to the host queued, and the
+	/// outermost one makes them, so every handler hears of the changes in their order. Another thread waits for none of it.
+	/// </remarks>
+	/// <param name="call">Calls the host, where each call is contained.</param>
+	internal void Announce(Action call)
+	{
+		Dictionary<UndoHostCalls, Queue<Action>> owed = s_owed ??= [];
+
+		if (owed.TryGetValue(this, out Queue<Action>? outer))
+		{
+			outer.Enqueue(call);
+			return;
+		}
+
+		Queue<Action> queue = new([call]);
+		owed.Add(this, queue);
+
+		try
+		{
+			while (queue.TryDequeue(out Action? next))
+				next();
+		}
+		finally
+		{
+			_ = owed.Remove(this);
+		}
+	}
 
 	internal void Raise(EventHandler? handlers, object sender)
 	{
