@@ -454,12 +454,12 @@ are done before and after, because the document is between two states. A run tha
 leaves it as it was.
 
 A barrier loses the point, and so do a record that ends the redo of a saved step, a change that is recorded at
-the places of an entry while it works, and a [revert](#taking-a-group-back) of a group that was saved while it
-was open. `IsDirty` then stays `true` until the next save. `ClearOwnEntries` keeps the point while the steps
-that it drops are those the file holds, because it changes no text. A save seals the newest step of every
-author, so nothing merges into a step that the file holds. The step stays sealed when that save failed or its
-point is lost. A history with a `MaxDepth` of zero is dirty after a record of its own, and an undo cannot
-bring it back.
+the places of an entry while it works, each undo and redo of such a change, and a
+[revert](#taking-a-group-back) of a group that was saved while it was open. `IsDirty` then stays `true` until
+the next save. `ClearOwnEntries` keeps the point while the steps that it drops are those the file holds,
+because it changes no text. A save seals the newest step of every author, so nothing merges into a step that
+the file holds. The step stays sealed when that save failed or its point is lost. A history with a `MaxDepth`
+of zero is dirty after a record of its own, and an undo cannot bring it back.
 
 `TryBeginSave` is the call for a host that writes the file itself:
 
