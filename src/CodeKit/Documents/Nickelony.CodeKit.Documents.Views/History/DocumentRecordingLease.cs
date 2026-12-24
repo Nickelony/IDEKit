@@ -51,7 +51,9 @@ public sealed class DocumentRecordingLease : IDisposable
 			textView.ConflictChanged += HandleConflictChanged;
 		}
 		else if (view is IDocumentPublishingView publishingView)
+		{
 			publishingView.Edited += HandleEdited;
+		}
 	}
 
 	/// <summary>The history of the document that the recorder records when it holds the recording.</summary>
@@ -82,7 +84,7 @@ public sealed class DocumentRecordingLease : IDisposable
 	{
 		ArgumentNullException.ThrowIfNull(createEntry);
 
-		if ((_isGranting ? _lastTyping : DocumentTypingContext.Current) is not { } typing)
+		if (FindTyping() is not { } typing)
 			History.Record(createEntry(_resolveAuthor?.Invoke()));
 		else
 			typing.Flow.Run(() => History.Record(createEntry(typing.Author)));
@@ -118,7 +120,6 @@ public sealed class DocumentRecordingLease : IDisposable
 	/// <summary>The view whose recorder joined.</summary>
 	internal IDocumentView View { get; }
 
-	// The text that the recorder finds beyond the expected one is what its view typed and held back.
 	internal void Grant(string? expectedText)
 	{
 		_isGranting = true;
@@ -131,6 +132,16 @@ public sealed class DocumentRecordingLease : IDisposable
 		{
 			_isGranting = false;
 		}
+	}
+
+	// At a hand-over, the text beyond the expected one is what the view typed and held back. A view that held nothing back has the text of the
+	// document, and the difference is typing that the closing view took with it.
+	private DocumentTypingContext? FindTyping()
+	{
+		if (!_isGranting)
+			return DocumentTypingContext.Current;
+
+		return View.HasPendingEdits ? _lastTyping : null;
 	}
 
 	private DocumentTypingContext NoteTyping()

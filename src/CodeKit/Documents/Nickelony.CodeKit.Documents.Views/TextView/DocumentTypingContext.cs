@@ -17,13 +17,13 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <param name="Group">The undo group that was open, or <see langword="null"/> outside a group.</param>
 internal sealed record DocumentTypingContext(CallbackContext Flow, string? Author, UndoGroup? Group)
 {
-	private static readonly AsyncLocal<DocumentTypingContext?> s_current = new();
+	private static readonly AsyncLocal<FollowState?> s_current = new();
 	private static readonly ConditionalWeakTable<IDocumentView, DocumentTypingContext> s_lastOfView = [];
 
 	/// <summary>
 	/// Whose text the view of the calling flow takes over, or <see langword="null"/> when no typing made the text.
 	/// </summary>
-	internal static DocumentTypingContext? Current => s_current.Value;
+	internal static DocumentTypingContext? Current => s_current.Value?.Typing;
 
 	/// <summary>Whether a text of the other context belongs to the same step as one of this context.</summary>
 	internal bool IsOneStepWith(DocumentTypingContext other) =>
@@ -37,9 +37,27 @@ internal sealed record DocumentTypingContext(CallbackContext Flow, string? Autho
 		s_lastOfView.TryGetValue(view, out DocumentTypingContext? typing) ? typing : null;
 
 	/// <summary>Calls a view that takes a text over, with <see cref="Current"/> set to whose typing the text holds.</summary>
+	/// <remarks>
+	/// Work that a handler of the host starts meanwhile keeps the flow of the call, so <see cref="Current"/> is
+	/// <see langword="null"/> in it once the call ended.
+	/// </remarks>
 	internal static async ValueTask<TResult> FollowAsync<TResult>(DocumentTypingContext? typing, Func<ValueTask<TResult>> callAsync)
 	{
-		s_current.Value = typing;
-		return await callAsync().ConfigureAwait(false);
+		var state = new FollowState { Typing = typing };
+		s_current.Value = state;
+
+		try
+		{
+			return await callAsync().ConfigureAwait(false);
+		}
+		finally
+		{
+			state.Typing = null;
+		}
+	}
+
+	private sealed class FollowState
+	{
+		internal DocumentTypingContext? Typing { get; set; }
 	}
 }

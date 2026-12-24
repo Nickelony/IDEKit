@@ -95,6 +95,71 @@ public sealed class DocumentRecordingLeaseTests
 		Assert.AreSequenceEqual(["Edit by agent", "Edit by ada"], Steps(history));
 	}
 
+	// A handler starts work while the view takes the typing over, and that work carries the flow of the refresh.
+	[TestMethod]
+	public async Task Record_InWorkThatARefreshStarted_IsTheStepOfWhoeverIsTheCurrentAuthor()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		var recorder = new RecordingWindowView("recorder", host.Dispatcher);
+		var typist = new RecordingWindowView("typist", host.Dispatcher);
+
+		UndoHistory history = await OpenAsync(host, histories, recorder, typist);
+
+		recorder.Join(histories, () => _author);
+		typist.Join(histories, () => _author);
+
+		var isPublished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		Task formatted = Task.CompletedTask;
+
+		async Task FormatAsync()
+		{
+			await isPublished.Task;
+			recorder.Type("formatted");
+		}
+
+		recorder.OnReplaced = () => formatted = FormatAsync();
+
+		_author = "ada";
+		typist.Type("typed");
+		_author = "agent";
+		await histories.PublishAsync(history, TestContext.CancellationToken);
+
+		isPublished.SetResult();
+		await formatted;
+
+		Assert.AreSequenceEqual(["Edit by agent", "Edit by ada"], Steps(history));
+	}
+
+	[TestMethod]
+	public async Task Record_AtAHandOverToAViewThatHeldNothingBack_IsTheStepOfWhoeverClosed()
+	{
+		await using var host = new CoordinatorTestHost();
+		using var histories = new DocumentHistoryTracker(host.Coordinator);
+
+		var recorder = new RecordingWindowView("recorder", host.Dispatcher);
+		var typist = new RecordingWindowView("typist", host.Dispatcher);
+
+		UndoHistory history = await OpenAsync(host, histories, recorder, typist);
+
+		recorder.Join(histories, () => _author);
+		typist.Join(histories, () => _author);
+
+		_author = "grace";
+		typist.Type("typed");
+		await histories.PublishAsync(history, TestContext.CancellationToken);
+
+		_author = "ada";
+		recorder.Type("typed and lost");
+
+		// The closing view takes the typing with it that it had not published, so the document goes back to the text of the other view.
+		_author = "agent";
+		recorder.Leave();
+
+		Assert.AreSequenceEqual(["Edit by agent", "Edit by ada", "Edit by grace"], Steps(history));
+	}
+
 	[TestMethod]
 	public async Task ABlankAuthor_IsRefusedWhereTheResolverIsAsked()
 	{

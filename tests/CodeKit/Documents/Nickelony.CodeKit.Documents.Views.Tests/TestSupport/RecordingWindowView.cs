@@ -15,6 +15,9 @@ internal sealed class RecordingWindowView(string viewId, IUiDispatcher dispatche
 
 	internal string Text { get; private set; } = string.Empty;
 
+	/// <summary>Runs after the view replaced its text, as a handler of the host does.</summary>
+	internal Action? OnReplaced { get; set; }
+
 	protected override bool IsReadOnly { get; set; }
 
 	/// <summary>Joins the recorders of the document that the view shows.</summary>
@@ -36,7 +39,11 @@ internal sealed class RecordingWindowView(string viewId, IUiDispatcher dispatche
 
 	protected override string ReadText() => Text;
 
-	protected override void ReplaceText(string text) => Change(text);
+	protected override void ReplaceText(string text)
+	{
+		Change(text);
+		OnReplaced?.Invoke();
+	}
 
 	private void Take(string? expectedText)
 	{
