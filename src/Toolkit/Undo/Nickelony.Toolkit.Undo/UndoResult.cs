@@ -50,4 +50,9 @@ public sealed record UndoResult(UndoOutcome Outcome, string? Description, string
 
 	/// <summary>The exception that ended the run, when the outcome is <see cref="UndoOutcome.Failed"/>.</summary>
 	public Exception? Exception { get; init; }
+
+	/// <summary>Makes the result of a run that left a part of the step as it was.</summary>
+	/// <param name="message">Which part, before what the entries said about it.</param>
+	internal UndoResult ToIncomplete(string message) =>
+		this with { Outcome = UndoOutcome.Incomplete, Message = Message is { } why ? $"{message} {why}" : message };
 }

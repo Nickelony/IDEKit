@@ -10,10 +10,16 @@ namespace Nickelony.Toolkit.Undo;
 internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 {
 	/// <summary>
-	/// Whether the steps leave without those that depend on them, because the document changed outside the history and only
-	/// the checks of the remaining entries can tell what still holds.
+	/// Whether the steps leave without those that depend on them: a history forgot its own steps, or something outside the
+	/// history put an end to their changes.
 	/// </summary>
 	internal bool IsAlone { get; init; }
+
+	/// <summary>
+	/// Whether the document keeps changes that no step describes any more, although the steps next to them stay. An entry next
+	/// to one would write over what it does not know.
+	/// </summary>
+	internal bool IsForgotten { get; init; }
 
 	/// <summary>
 	/// Whether the loss is for the steps that something chose to end, and not for one that only goes along with them.
@@ -54,17 +60,23 @@ internal sealed record UndoLoss(UndoDropKind Kind, string Cause)
 	/// what the change lies over, even when the step itself left alone. The document still holds that change, also where a
 	/// run wrote over the step or a history forgot it.
 	/// </summary>
-	internal UndoLoss ForOthers() => this with { IsAlone = false, IsOwn = false, IsWrittenOver = false, IsCleared = false };
+	internal UndoLoss ForOthers() => this with { IsAlone = false, IsForgotten = false, IsOwn = false, IsWrittenOver = false, IsCleared = false };
 
 	/// <summary>The loss without the histories that it holds, for a message that is given once they can be gone.</summary>
 	internal UndoLoss WithoutHistories() => this with { BarrierDescriptions = ImmutableDictionary<UndoStepList, string?>.Empty };
 
-	/// <summary>Creates the result of an undo that took back everything but the part that was lost.</summary>
-	internal UndoResult ToIncomplete(string description) => new(
-		UndoOutcome.Incomplete,
-		description,
-		$"Part of \"{description}\" could not be taken back, because {Cause}, "
-			+ (IsWrittenOver ? "which wrote over that part. " : IsCleared ? "which forgot that part. " : "so the document still holds that part. ")
-			+ "The rest was taken back."
-	);
+	/// <summary>The loss of changes whose entries answered that they can never run again.</summary>
+	internal static UndoLoss OfGone(IEnumerable<UndoChange> gone) =>
+		new(UndoDropKind.Obsolete, $"nothing undoes {UndoStep.NameParts(gone.Select(change => change.Description))}") { IsAlone = true };
+
+	/// <summary>Says that an undo took back everything but the part that was lost.</summary>
+	internal string ExplainIncomplete(string description) =>
+		$"Part of \"{description}\" could not be taken back, because {Cause}"
+			+ (
+				Kind == UndoDropKind.Obsolete ? ". "
+				: IsWrittenOver ? ", which wrote over that part. "
+				: IsCleared ? ", which forgot that part. "
+				: ", so the document still holds that part. "
+			)
+			+ "The rest was taken back.";
 }

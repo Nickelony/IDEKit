@@ -78,9 +78,14 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 		set => _barrierDescription = value;
 	}
 
+	/// <summary>Puts a step on the list, where an undone one counts as undone last.</summary>
 	internal void Add(UndoNode node)
 	{
-		Insert(node);
+		if (node.IsDone)
+			Insert(node);
+		else
+			_undone.Add(node);
+
 		Bytes += node.Bytes;
 	}
 

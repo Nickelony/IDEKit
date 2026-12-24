@@ -49,10 +49,7 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 			UndoStepRunner runner = new(tracker, _run, playback, () => RefuseLocked(playback), request.Author?.Name);
 			UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
-			UndoResult ended = tracker.Change(() => EndLocked(runner, playback, result));
-
-			if (ended.Outcome == UndoOutcome.Applied && !IsRedo && playback.Part.PartWithoutUndo is { } kept)
-				ended = Incomplete(playback.Part, kept);
+			UndoResult ended = tracker.Change(() => EndLocked(runner, playback, runner.ReviewLocked(result)));
 
 			return Complete(ended with { Step = step });
 		}
@@ -176,27 +173,43 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 	/// <returns>The result of the run.</returns>
 	private UndoResult EndLocked(UndoStepRunner runner, UndoPlayback playback, UndoResult result)
 	{
-		bool isObsolete = runner.Obsolete.Count > 0;
+		switch (result.Outcome)
+		{
+			case UndoOutcome.Applied:
+				Timeline.Move(playback, runner.Gone, runner.CanRedo, _changes);
+				return FindPartThatStays(runner, playback) is { } part ? Incomplete(result, part) : result;
 
-		// What came over the step meanwhile can be the reason, and its undo then brings back what the entry needs.
-		if (isObsolete && RefuseLocked(playback) is { } covered)
-			(result, isObsolete) = (covered with { Message = $"{result.Message} {covered.Message}" }, false);
+			case UndoOutcome.Failed:
+				Timeline.Fail(playback, _changes);
+				return result;
 
-		if (result.Outcome == UndoOutcome.Applied)
-			Timeline.Move(playback, runner.CanRedo, _changes);
-		else if (result.Outcome == UndoOutcome.Failed)
-			Timeline.Fail(playback, _changes);
-		else if (isObsolete)
-			Timeline.Forget(playback, runner.Obsolete, _changes);
-		else
-			Timeline.Abandon(playback, _changes);
+			default:
+				if (runner.IsAllGone)
+					Timeline.Drop(playback, _changes);
+				else
+					Timeline.Abandon(playback, _changes);
 
-		return result;
+				return result;
+		}
 	}
 
-	/// <summary>Says that an undo took back everything but what a barrier inside the group of the step said has none.</summary>
-	private static UndoResult Incomplete(UndoNode part, string kept) =>
-		new UndoLoss(UndoDropKind.Barrier, $"nothing undoes {kept}").ToIncomplete(part.Description);
+	/// <summary>
+	/// Names what the run left as it was: what nothing undoes, as the step says after an undo, and what nothing redoes.
+	/// </summary>
+	private string? FindPartThatStays(UndoStepRunner runner, UndoPlayback playback) =>
+		!IsRedo ? playback.Step?.PartWithoutUndo
+		: runner.Gone.Count > 0 ? UndoStep.NameParts(runner.Gone.Select(change => change.Description))
+		: null;
+
+	/// <summary>Says that a run left a part of the step as it was, and why when its entries told it.</summary>
+	private UndoResult Incomplete(UndoResult result, string part)
+	{
+		string message = IsRedo
+			? $"Part of \"{result.Description}\" could not be done again, because nothing redoes {part}. The rest was done again."
+			: $"Part of \"{result.Description}\" could not be taken back, because nothing undoes {part}. The rest was taken back.";
+
+		return result.ToIncomplete(message);
+	}
 
 	/// <summary>The step as the history that received the call shows it.</summary>
 	private UndoStep? StepOf(UndoNode? node) => node?.StepIn(request.History.List);

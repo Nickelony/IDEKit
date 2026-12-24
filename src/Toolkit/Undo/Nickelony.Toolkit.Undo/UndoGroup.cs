@@ -140,14 +140,14 @@ public sealed class UndoGroup : IDisposable
 	/// <see cref="UndoOutcome.Incomplete"/> means a part of the group left it for good, of which the message says why, and
 	/// the revert ran the entries that remained. A barrier, such as a failed undo of another flow, or a clear dropped
 	/// an entry. A step over an entry left for good, by <see cref="UndoHistory.Discard"/> or beyond a limit, or a run of
-	/// another flow wrote over the place. A capture could not be recorded, or the flow of the group recorded a barrier
-	/// itself. When the revert is then refused or fails, it answers
+	/// another flow wrote over the place. A capture could not be recorded, the flow of the group recorded a barrier itself, or
+	/// an entry answered that it is obsolete. When the revert is then refused or fails, it answers
 	/// <see cref="UndoOutcome.Refused"/> or <see cref="UndoOutcome.Failed"/> instead.
 	/// </description>
 	/// </item>
 	/// <item>
 	/// <description>
-	/// <see cref="UndoOutcome.Refused"/> means no entry ran, because a check answered blocked or obsolete, an undo
+	/// <see cref="UndoOutcome.Refused"/> means no entry ran, because a check answered blocked, every entry is obsolete, an undo
 	/// or a redo opened the group, the call came from inside a run that holds a history of the group, or another flow
 	/// changed a place of the group after the group did, such as a step of the user that an undo of the group would
 	/// overwrite. A change in progress that holds such a place refuses the revert too, except a group around the call
@@ -160,7 +160,7 @@ public sealed class UndoGroup : IDisposable
 	/// </item>
 	/// <item>
 	/// <description>
-	/// <see cref="UndoOutcome.Failed"/> means a check or an entry threw, so the entries are dropped and every history
+	/// <see cref="UndoOutcome.Failed"/> means an entry threw, so the entries are dropped and every history
 	/// they touch gets a barrier at their places, as a failed undo leaves it.
 	/// </description>
 	/// </item>

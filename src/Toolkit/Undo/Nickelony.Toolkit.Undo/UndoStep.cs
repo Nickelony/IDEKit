@@ -17,6 +17,8 @@ namespace Nickelony.Toolkit.Undo;
 /// </remarks>
 public sealed class UndoStep
 {
+	private const int MaxNamedParts = 3;
+
 	private readonly UndoStepList _list;
 	private string _description;
 	private UndoPlaces _places;
@@ -70,12 +72,14 @@ public sealed class UndoStep
 	}
 
 	/// <summary>
-	/// What the action of the step also did that no undo takes back, as <see cref="UndoHistory.RecordBarrier(string)"/> in
-	/// its group described it, such as "a permanent delete"; <see langword="null"/> when the undo takes back everything.
+	/// What the action of the step also did that no undo takes back, such as "a permanent delete", or <see langword="null"/>
+	/// when the undo takes back everything.
 	/// </summary>
 	/// <remarks>
-	/// The undo of such a step ends as <see cref="UndoOutcome.Incomplete"/>. A host can say so before it, next to the text of
-	/// the step. Several barriers have a comma between their texts.
+	/// It names each <see cref="UndoHistory.RecordBarrier(string)"/> of the group of the step, and each entry that answered at
+	/// an undo that it is <see cref="UndoReadiness.Obsolete"/>, with commas between them, and only counts those after the
+	/// third. The undo of such a step ends as <see cref="UndoOutcome.Incomplete"/>. A host can say so before it, next to the
+	/// text of the step.
 	/// </remarks>
 	public string? PartWithoutUndo
 	{
@@ -106,11 +110,11 @@ public sealed class UndoStep
 	/// it, which its entries would write over without a look.
 	/// </summary>
 	/// <remarks>
-	/// <see cref="UndoHistory.ClearOwnEntries"/> and an obsolete step leave such a change, as
-	/// <see cref="IUndoEntry.ChecksContent"/> describes. The step stays <see cref="UndoHistory.NextUndo"/> and holds up the
-	/// steps under it, so a host offers <see cref="UndoHistory.UndoHereOnlyAsync"/> for its part in another history, or
-	/// <see cref="UndoHistory.Discard"/>. An undone step can be refused so too, and the next record of its author ends it. It is
-	/// <see langword="false"/> once the step left its history.
+	/// <see cref="UndoHistory.ClearOwnEntries"/> leaves such a change, as <see cref="IUndoEntry.ChecksContent"/> describes.
+	/// The step stays <see cref="UndoHistory.NextUndo"/> and holds up the steps under it, so a host offers
+	/// <see cref="UndoHistory.UndoHereOnlyAsync"/> for its part in another history, or <see cref="UndoHistory.Discard"/>. An
+	/// undone step can be refused so too, and the next record of its author ends it. It is <see langword="false"/> once the
+	/// step left its history.
 	/// </remarks>
 	public bool IsPermanentlyRefused => History.Tracker.IsPermanentlyRefused(this);
 
@@ -168,6 +172,15 @@ public sealed class UndoStep
 		history == from ? string.Empty
 		: history.DisplayName is { } name ? $" in '{name}'"
 		: " in another history";
+
+	/// <summary>Names parts of an action for a message, each text once and no more than a user reads.</summary>
+	internal static string NameParts(IEnumerable<string> descriptions)
+	{
+		string[] names = [.. descriptions.Distinct()];
+		string shown = string.Join(", ", names.Take(MaxNamedParts));
+
+		return names.Length > MaxNamedParts ? $"{shown} and {names.Length - MaxNamedParts} more" : shown;
+	}
 
 	/// <summary>Names authors for a message, also the one who has no name.</summary>
 	internal static string NameAuthors(IEnumerable<string?> authors) =>

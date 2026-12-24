@@ -59,7 +59,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 
 		return result.Outcome switch
 		{
-			UndoOutcome.Applied => loss.ToIncomplete(group.Description),
+			UndoOutcome.Applied => result.ToIncomplete(loss.ExplainIncomplete(group.Description)),
 			UndoOutcome.NothingToApply => new UndoResult(
 				UndoOutcome.Incomplete,
 				group.Description,
@@ -97,8 +97,13 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			UndoStepRunner runner = new(tracker, run, playback, () => RefuseLocked(playback), requestedBy: null);
 			UndoResult result = await runner.RunAsync(cancellationToken).ConfigureAwait(true);
 
-			tracker.Change(() => Timeline.EndRevert(playback, result.Outcome, _changes));
-			return result;
+			return tracker.Change(() =>
+			{
+				UndoResult ended = runner.ReviewLocked(result);
+				Timeline.EndRevert(playback, ended.Outcome, runner.Gone, _changes);
+
+				return ended;
+			});
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{

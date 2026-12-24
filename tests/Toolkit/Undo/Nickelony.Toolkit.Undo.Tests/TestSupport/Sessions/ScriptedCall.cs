@@ -42,6 +42,12 @@ internal enum ScriptedFault
 	FailsRedo,
 	RefusesUndo,
 	HasNoRedo,
+
+	/// <summary>The entry is obsolete once it is asked for its undo. It writes nothing, so the document does not tell.</summary>
+	IsGoneAtUndo,
+
+	/// <summary>The same for its redo.</summary>
+	IsGoneAtRedo,
 }
 
 /// <summary>A moment of a call at which other flows make their calls.</summary>
@@ -89,6 +95,9 @@ internal sealed record ScriptedCall(ScriptedCallKind Kind)
 	public string? MergeKey { get; init; }
 
 	public ScriptedFault Fault { get; init; }
+
+	/// <summary>Whether the entry of a record writes nothing, because it will be obsolete.</summary>
+	public bool IsEmpty => Fault is ScriptedFault.IsGoneAtUndo or ScriptedFault.IsGoneAtRedo;
 
 	/// <summary>
 	/// Whether a group or a capture asks who holds its places before it opens, an undo or a barrier comes from inside the group, a

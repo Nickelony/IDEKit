@@ -53,8 +53,8 @@ a further run.
   history drops it.
 - **The checks of a group all run before its first child does,** so a check sees what the siblings left and
   not what their undo will bring back. An entry that compares an exact position, such as a line that a later
-  sibling moved, would answer `Obsolete` and lose the whole step. Compare only what no sibling changes, or
-  leave the check out.
+  sibling moved, would answer `Obsolete`, and the step would be undone without it. Compare only what no
+  sibling changes, or leave the check out.
 - **`CanRedo` is `false`** for a change that cannot be done again, such as the creation of an object that its
   undo deletes. The undo drops such an entry and every undone step that was made over it, because the undo
   changed the state for them without a way back. `UndoStep.CanRedo` tells a host before the undo, which can
@@ -91,8 +91,13 @@ group, so a command that calls another command makes one step, and only the oute
 - **A group with no entry adds nothing**, and a group with one entry is that entry under the name of the
   group.
 - **Children undo in reverse order and redo in recorded order**, so a child that needs what an earlier child
-  made finds it. A group asks each child for its check before any child runs, and an obsolete answer wins over
-  a blocked one.
+  made finds it. A group asks each child for its check before any child runs, and a blocked one refuses the
+  group.
+- **A child that is obsolete is left out, and the others run.** The deletion of a door also cut its link to a
+  lever, and the lever is gone for good. The undo then brings the door back without the link. It answers
+  `Incomplete` and names the link, and so does each later undo of the step. A step with no other child is
+  refused and dropped. A host that wants both or none lets the entry of the door ask for the link too and
+  answer `Obsolete` or `Blocked`, or it records the two changes as one entry.
 - **A group that touches several histories** is one step on the lists of all of them.
 - **A closed group collects nothing.** A recorder that arrives after the disposal records an entry of its own, or into
   the outer group that the closed one had joined, as long as that one is open. When the outer group ends before a nested
@@ -154,7 +159,7 @@ if (!TryRaiseEveryFloor())
   group is closed once `RevertAsync` returns, whatever the outcome, so the disposal does nothing after it.
 - **A refusal takes nothing back.** These cases run no entry, and the group commits what it holds as its disposal
   would:
-  - A check answers blocked or obsolete, or the token was canceled before any entry ran.
+  - A check answers blocked, every entry is obsolete, or the token was canceled before any entry ran.
   - The call comes from inside a run that holds a history of the group, or an undo opened the group.
   - Another flow changed a place of the group after the group did, such as an edit of the user. A step in
     another place does not refuse the revert. The message says which step to undo first, who made it and in
@@ -172,6 +177,7 @@ if (!TryRaiseEveryFloor())
   - An entry whose place an undo or a redo of another flow wrote over.
   - A change in a capture that could not be recorded.
   - A barrier that the flow of the group recorded itself, such as one for a permanent delete.
+  - An entry that answers `Obsolete`.
 
   The revert then takes back the entries that remain and answers `Incomplete`, never `Applied` or
   `NothingToApply`, and the message says what became of the rest: a run wrote over all of it, a cleared
@@ -656,10 +662,10 @@ An undo or a redo returns an `UndoResult`, and a canceled token never throws:
 | --- | --- | --- |
 | `Applied` | The entry ran in the asked direction. | The entry moved to the opposite list. |
 | `NothingToApply` | No entry waited. | Unchanged. |
-| `Refused` | A check said blocked or obsolete, an entry refused before it changed anything, a later step or a change in progress is in the way, one author asked for a step that is the work of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except an obsolete one, which is dropped. A call from inside a run changes nothing. |
+| `Refused` | A check said blocked, every entry is obsolete, an entry refused before it changed anything, a later step or a change in progress is in the way, one author asked for a step that is the work of several, or the call came from inside a run that holds the history or a history that its next step spans. | The step stays, except one whose entries are all obsolete, which is dropped. A call from inside a run changes nothing. |
 | `Failed` | An entry threw, or a child threw after an earlier child changed state. | The step is dropped, and every history it was on gets a barrier at its places. |
 | `Canceled` | The token was canceled before any change. | Unchanged. |
-| `Incomplete` | An undo or a group revert took back only a part of the action: the group recorded a [barrier itself](#a-group-that-lost-a-part), or a part [left the group](#taking-a-group-back) before its revert. The message names the part. | The entries ran, and the step of an undo moved to the redo list. No step takes back the other part. |
+| `Incomplete` | The run left a part of the action as it was: an [entry is obsolete](#groups), the group recorded a [barrier itself](#a-group-that-lost-a-part), or a part [left the group](#taking-a-group-back) before its revert. The message names the part. | The other entries ran, and the step moved to the other list. No step takes back that part or does it again. |
 
 A run that changed state is never canceled halfway: once a child of a group has completed, the later children
 receive a token that is never canceled. `UndoTracker.RunCompleted` reports the result of every undo and redo
@@ -678,7 +684,7 @@ means that the later step changed a place of the earlier one:
 | An undo whose entry has `CanRedo` `false` | That step, and the undone steps over it | Every done step |
 | A barrier, a failed run or a capture that could not be recorded | The steps that overlap its places, the older steps that a dropped done step lies over, and the undone steps over a dropped undone one | The steps in other places, and those that came after it |
 | `Clear` or `RemoveHistory` | Every step of the history, also one that it shares with others, and the older steps that this one lies over there | The other steps of the other histories |
-| An entry that answers `Obsolete` | That step alone | The steps over and under it. A step under what its other entries left in the document runs only when its own entries [compare the content](#several-histories) |
+| An entry that answers `Obsolete` | That entry, and the step when it has no other | The steps over and under it, and the [rest of the step](#groups) |
 | `ClearOwnEntries` | Those steps alone | The steps over and under them, which run only when their entries [compare the content](#several-histories) |
 
 - **A step leaves as a whole.** A `Discard` of a step that lies over one child of a group drops the group step
@@ -689,10 +695,9 @@ means that the later step changed a place of the earlier one:
   held up for the calls of one author, as [several authors](#several-authors) describes. An entry that answers
   `Blocked` holds up its step alone.
 
-A step beside a change that no step describes any more can be refused for good. An agent made one step that
-deletes a texture into the trash and builds stairs on the floor of the user, and the trash is emptied. The
-step of the agent leaves, the stairs stay, and an undo of the floor would take them away without a word.
-A host whose single author names no places never sees this after an `Obsolete` answer.
+A step beside a change that no step describes any more can be refused for good. A document closed with
+`ClearOwnEntries`, so its typing has no step, and the undo of a rename that it shares with another document
+would write over that typing without a word. A host that never calls `ClearOwnEntries` never sees this.
 
 `UndoStep.IsPermanentlyRefused` tells such a step, which stays the next one of the list, and
 `UndoResult.IsPermanent` tells it after a call. No later call helps, so the host offers another way:

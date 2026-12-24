@@ -104,7 +104,40 @@ internal sealed class UndoLedger(UndoActivity activity)
 		Settle(node, changes);
 	}
 
-	/// <summary>Puts steps in the place of others that hold the same changes, for which hosts keep the same steps.</summary>
+	/// <summary>Takes changes out of a step that is in use, because their entries can never run again.</summary>
+	/// <param name="node">The step, which keeps at least one change.</param>
+	/// <param name="gone">The changes.</param>
+	/// <param name="loss">Why they leave.</param>
+	/// <param name="changes">The changes that the caller completes.</param>
+	/// <returns>The step without them, which leaves the histories that it has no change in any more.</returns>
+	internal UndoNode Reduce(UndoNode node, IReadOnlySet<UndoChange> gone, UndoLoss loss, UndoChangeSet changes)
+	{
+		UndoNode rest = node.Without(gone);
+
+		foreach (UndoStepList list in node.Lists.Except(rest.Lists))
+		{
+			node.StepIn(list).Node = null;
+
+			// A list no longer ends at its last barrier once its oldest step leaves.
+			if (FindOldest(list) == node)
+				list.BarrierDescription = null;
+
+			if (list.KeepsSteps)
+				changes.Report(node, list, UndoStepChangeKind.Dropped, loss.Kind);
+		}
+
+		Exchange([node], [rest], changes);
+
+		if (node.PartOf(gone.Contains) is { } left)
+			Leave([left], loss, changes);
+
+		return rest;
+	}
+
+	/// <summary>Finds the done step that the undo calls of a history come to last.</summary>
+	private static UndoNode? FindOldest(UndoStepList list) => list.List(redo: false, author: null).LastOrDefault();
+
+	/// <summary>Puts steps in the place of others whose changes they hold, for which hosts keep the same steps.</summary>
 	/// <remarks>The first step of each side is the one in use.</remarks>
 	internal void Exchange(UndoNode[] before, UndoNode[] after, UndoChangeSet changes)
 	{
@@ -176,19 +209,17 @@ internal sealed class UndoLedger(UndoActivity activity)
 
 		while (leaving.TryDequeue(out UndoNode? node))
 		{
-			UndoForgottenSet? forgotten = loss.IsAlone ? new UndoForgottenSet(node, loss) : null;
-
 			foreach (UndoStepList list in node.Lists)
 			{
 				foreach (UndoChange change in node.Changes.Where(change => node.IsDone && change.IsOn(list)))
 					activity.Cover(list, change.Places, before: change.Last, loss);
 
-				if (forgotten is not null)
+				if (loss.IsAlone)
 				{
 					if (node.IsDone)
-						LeaveBehind(node, list, forgotten, changes);
+						LeaveBehind(node, list, loss.IsForgotten, changes);
 					else
-						TakeAway(node, list, forgotten, changes);
+						TakeAway(node, list, loss.IsForgotten, changes);
 
 					continue;
 				}
@@ -204,7 +235,9 @@ internal sealed class UndoLedger(UndoActivity activity)
 			if (!node.IsDone)
 				continue;
 
-			activity.EndUsesUnder(node, loss);
+			// What a run found gone can lie over the rest of the same step, which the run still uses.
+			if (!loss.IsAlone || loss.IsForgotten)
+				activity.EndUsesUnder(node, loss);
 
 			if (!loss.IsAlone)
 				Drop(activity.TakeOut(node.LiesOver, loss.ForOthers()), loss.ForOthers());
@@ -241,7 +274,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 			foreach (UndoStepList list in step.Lists)
 			{
 				if (!oldest.TryGetValue(list, out UndoNode? last))
-					oldest.Add(list, last = list.List(redo: false, author: null).LastOrDefault());
+					oldest.Add(list, last = FindOldest(list));
 
 				if (last == step)
 					list.BarrierDescription = null;
@@ -250,24 +283,24 @@ internal sealed class UndoLedger(UndoActivity activity)
 	}
 
 	/// <summary>
-	/// Notes in a history that the changes of a step stay in the document without the step: no entry under them can cover
-	/// more, and none that is left takes in a newer one.
+	/// Notes in a history that the changes of a step can stay in the document without the step: no entry under them can cover
+	/// more, and none that is left takes in a newer one. Under forgotten changes, no entry runs without a look either.
 	/// </summary>
-	private void LeaveBehind(UndoNode node, UndoStepList list, UndoForgottenSet forgotten, UndoChangeSet changes)
+	private void LeaveBehind(UndoNode node, UndoStepList list, bool isForgotten, UndoChangeSet changes)
 	{
 		foreach (UndoNode other in list.Done)
 		{
-			if (Mark(other.Changes, other.Authors))
+			if (Mark(other.Changes))
 				Array.ForEach(other.Lists, changes.MarkChanged);
 		}
 
 		foreach (UndoOpenChange open in activity.OpenGroups)
-			_ = Mark(open.Changes, [open.Author]);
+			_ = Mark(open.Changes);
 
 		list.Seal();
 
 		// Returns whether an entry that could run before cannot run any more.
-		bool Mark(IEnumerable<UndoChange> others, IReadOnlyList<string?> authors)
+		bool Mark(IEnumerable<UndoChange> others)
 		{
 			bool isRefused = false;
 
@@ -276,7 +309,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 				under.IsCovered = true;
 				under.DoubtIn([list]);
 
-				isRefused |= forgotten.LieOver(under, authors) && under.ForgetIn(list);
+				isRefused |= isForgotten && under.ForgetIn(list);
 			}
 
 			return isRefused;
@@ -290,7 +323,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 	/// <remarks>
 	/// Nothing stays in the document that a later merge would reach under, so the merges of the done steps go on.
 	/// </remarks>
-	private static void TakeAway(UndoNode node, UndoStepList list, UndoForgottenSet forgotten, UndoChangeSet changes)
+	private static void TakeAway(UndoNode node, UndoStepList list, bool isForgotten, UndoChangeSet changes)
 	{
 		foreach (UndoNode other in list.Undone)
 		{
@@ -298,7 +331,7 @@ internal sealed class UndoLedger(UndoActivity activity)
 			{
 				over.DoubtIn([list]);
 
-				if (forgotten.LieUnder(over, list, other.Authors) && over.ForgetIn(list))
+				if (isForgotten && over.ForgetIn(list))
 					Array.ForEach(other.Lists, changes.MarkChanged);
 			}
 		}

@@ -22,6 +22,9 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 
 	public bool CanRedo => call.Fault != ScriptedFault.HasNoRedo;
 
+	/// <summary>Whether the entry writes nothing.</summary>
+	public bool IsEmpty => call.IsEmpty;
+
 	/// <summary>Who has to be named by the step of the change, which is the author of its group when it has one.</summary>
 	public string? StepAuthor { get; init; } = call.Author;
 
@@ -30,9 +33,9 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 
 	public int DisposeCount { get; private set; }
 
-	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Check(_after));
+	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Check(_after, ScriptedFault.IsGoneAtUndo));
 
-	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(Check(_before));
+	public ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken) => new(Check(_before, ScriptedFault.IsGoneAtRedo));
 
 	public ValueTask UndoAsync(CancellationToken cancellationToken)
 	{
@@ -57,7 +60,7 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 
 	public bool TryMerge(IUndoEntry newer)
 	{
-		if (call.MergeKey is null || newer is not ScriptedUndoEntry other || other.MergeKeyOfCall != call.MergeKey)
+		if (MergeKeyOfCall is null || newer is not ScriptedUndoEntry other || other.MergeKeyOfCall != MergeKeyOfCall)
 			return false;
 
 		world.Pass(ScriptedMoment.Merge);
@@ -72,7 +75,7 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 		return true;
 	}
 
-	private string? MergeKeyOfCall => call.MergeKey;
+	private string? MergeKeyOfCall => call.IsEmpty ? null : call.MergeKey;
 
 	/// <summary>Takes in a change that the history let the entry go on with.</summary>
 	public void Extend(FakeWrite further)
@@ -99,11 +102,11 @@ internal sealed class ScriptedUndoEntry(SessionTestHost world, ScriptedCall call
 
 	public void Dispose() => DisposeCount++;
 
-	private UndoReadiness Check(Dictionary<FakeCell, long> expected)
+	private UndoReadiness Check(Dictionary<FakeCell, long> expected, ScriptedFault gone)
 	{
 		// The rules have to hold without the help of the entries, so these look at the document only once something outside the rules touched it.
 		UndoReadiness readiness =
-			IsOutdated ? UndoReadiness.Obsolete("Something else took the change back.")
+			IsOutdated || call.Fault == gone ? UndoReadiness.Obsolete("Something else took the change back.")
 			: !world.AreEntriesChecking || Fits(expected) ? UndoReadiness.Ready
 			: UndoReadiness.Blocked("The document moved on.");
 

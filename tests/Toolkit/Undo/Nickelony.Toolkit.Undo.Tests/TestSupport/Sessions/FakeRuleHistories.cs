@@ -570,13 +570,14 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		if (_inTheWay.Count > 0)
 			return UndoOutcome.Refused;
 
-		UndoOutcome outcome = Play(changes, redo: !step.IsDone);
+		bool isRedo = !step.IsDone;
+		RuleChange[] gone = FindGone(changes, isRedo);
+		UndoOutcome outcome = Play(changes.Except(gone), isRedo);
 
-		if (outcome == UndoOutcome.Refused)
+		if (outcome == UndoOutcome.Refused && gone.Length < changes.Length)
 			return outcome;
 
 		int[] histories = [.. step.Histories];
-		bool isRedo = !step.IsDone;
 
 		// A step that is undone in one history only is two steps from then on.
 		if (changes.Length < step.Changes.Count)
@@ -592,23 +593,81 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 			return outcome;
 		}
 
+		if (gone.Length > 0)
+		{
+			// A list no longer ends at its last barrier once its oldest step left.
+			foreach (int history in gone.SelectMany(change => change.Histories).Except(step.Changes.Except(gone).SelectMany(change => change.Histories)))
+			{
+				if (_steps.Where(other => other.IsDone && other.Histories.Contains(history)).MinBy(other => other.Last) == step)
+					_histories[history].Barrier = null;
+			}
+
+			_ = _steps.Remove(step);
+
+			if (outcome != UndoOutcome.Refused)
+				_steps.Add(step = step.Without(gone));
+
+			LeaveAlone(gone, !isRedo);
+		}
+
+		if (outcome == UndoOutcome.Refused)
+		{
+			KeepDepth(histories, step.Authors);
+			return outcome;
+		}
+
 		step.UndoneAt = step.IsDone ? ++_time : null;
+		Turn(step.Changes);
 
 		if (!step.IsDone && !step.HasRedo)
 			Leave([step], []);
 
 		KeepDepth(histories, step.Authors);
-		return !isRedo && step.Barriers.Count > 0 ? UndoOutcome.Incomplete : outcome;
+		return (isRedo ? gone.Length : step.Barriers.Count) > 0 ? UndoOutcome.Incomplete : outcome;
 	}
 
-	/// <summary>Runs changes one after another, up to the first that ends the run.</summary>
+	private static RuleChange[] FindGone(IEnumerable<RuleChange> changes, bool isRedo) =>
+		[.. changes.Where(change => change.Fault == (isRedo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo))];
+
+	/// <summary>
+	/// Lets changes leave that nothing takes back or makes again, while everything around them stays. Nobody knows what the
+	/// document holds at their places once a change next to them was turned.
+	/// </summary>
+	private void LeaveAlone(IReadOnlyList<RuleChange> gone, bool isDone)
+	{
+		RuleChange[] left = [.. _steps.Where(step => step.IsDone == isDone).SelectMany(step => step.Changes), .. isDone ? Collected : []];
+
+		foreach (RuleChange change in gone)
+		{
+			foreach (int history in change.Histories)
+			{
+				_histories[history].Forget(change, isDone);
+				_histories[history].Unsure.UnionWith(left.Where(other => other.Histories.Contains(history) && (isDone ? change.LiesOver(other) : other.LiesOver(change))));
+			}
+
+			foreach (RuleOpenChange capture in _captures.Values.Where(capture => isDone && change.LiesOver(capture.Change)))
+				capture.Cover(capture.CoveringText);
+		}
+	}
+
+	private void Turn(IEnumerable<RuleChange> changes)
+	{
+		foreach (RuleChange change in changes)
+		{
+			foreach (int history in change.Histories.Where(history => _histories[history].Unsure.Remove(change)))
+				_histories[history].LoseSaved();
+		}
+	}
+
+	/// <summary>Runs changes one after another, up to the first that ends the run, and refuses to run none.</summary>
 	private static UndoOutcome Play(IEnumerable<RuleChange> changes, bool redo)
 	{
 		RuleChange[] ordered = [.. redo ? changes.OrderBy(change => change.First) : changes.OrderByDescending(change => change.First)];
 		ScriptedFault[] faults = redo ? [ScriptedFault.FailsRedo] : [ScriptedFault.FailsUndo, ScriptedFault.RefusesUndo];
 		RuleChange? ending = ordered.FirstOrDefault(change => faults.Contains(change.Fault));
 
-		return ending is null ? UndoOutcome.Applied
+		return ordered.Length == 0 ? UndoOutcome.Refused
+			: ending is null ? UndoOutcome.Applied
 			: ending.Fault == ScriptedFault.RefusesUndo && ending == ordered[0] ? UndoOutcome.Refused
 			: UndoOutcome.Failed;
 	}
@@ -742,7 +801,20 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 		}
 
 		_inTheWay = FindWay(group.Changes, step: null, own, group);
-		UndoOutcome outcome = _inTheWay.Count > 0 ? UndoOutcome.Refused : Play(group.Changes, redo: false);
+		RuleChange[] gone = FindGone(group.Changes, isRedo: false);
+
+		UndoOutcome outcome =
+			_inTheWay.Count > 0 ? UndoOutcome.Refused
+			: group.Changes.Count == 0 ? UndoOutcome.NothingToApply
+			: Play(group.Changes.Except(gone), redo: false);
+
+		if (_inTheWay.Count == 0 && gone.Length > 0 && (outcome == UndoOutcome.Applied || gone.Length == group.Changes.Count))
+		{
+			_ = group.Changes.RemoveAll(gone.Contains);
+			group.Lost.Add(new RuleLoss([.. gone.SelectMany(change => change.Histories)]));
+
+			LeaveAlone(gone, isDone: true);
+		}
 
 		if (outcome != UndoOutcome.Refused)
 		{
@@ -752,14 +824,13 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 				EndAt(taken.Changes, $"the failed revert of \"{group.Name}\"");
 			else if (group.HasLost)
 				outcome = UndoOutcome.Incomplete;
-			else if (group.Changes.Count == 0)
-				outcome = UndoOutcome.NothingToApply;
 
 			group.Changes.Clear();
 
 			// Nobody can make the changes again, so they leave as an undone step does.
 			if (outcome != UndoOutcome.Failed)
 			{
+				Turn(taken.Changes);
 				_steps.Add(taken);
 				Leave([taken], []);
 			}
@@ -869,6 +940,13 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 			RuleStep cut = new(name, Authors, part);
 			return new RuleStep(name, Authors, cut.Changes) { Barriers = [.. Barriers.Where(history => cut.Histories.Contains(history) || !Histories.Contains(history))] };
 		}
+
+		/// <summary>The step without changes that nothing takes back or makes again.</summary>
+		public RuleStep Without(IReadOnlyList<RuleChange> gone) => new(name, Authors, Changes.Except(gone))
+		{
+			Barriers = [.. Barriers, .. IsDone ? gone.SelectMany(change => change.Histories) : []],
+			UndoneAt = UndoneAt,
+		};
 
 		/// <summary>The histories of the step, in the order in which their limits count.</summary>
 		public IEnumerable<int> Histories => Changes.SelectMany(change => change.Histories).Distinct().Order();
@@ -992,6 +1070,9 @@ internal sealed class FakeRuleHistories(int maxDepth) : FakeHistories
 
 		/// <summary>The save that is on its way.</summary>
 		public RuleSave? Save { get; set; }
+
+		/// <summary>The changes next to one that left alone.</summary>
+		public HashSet<RuleChange> Unsure { get; } = [];
 
 		/// <summary>What the history says of the end of its list.</summary>
 		public string? Barrier { get; set; }

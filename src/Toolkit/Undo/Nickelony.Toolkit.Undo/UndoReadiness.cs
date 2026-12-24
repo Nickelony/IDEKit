@@ -7,7 +7,8 @@ namespace Nickelony.Toolkit.Undo;
 /// The entry decides which of the two
 /// refusals a condition is. <see cref="Blocked"/> says the entry cannot run now and may later, as a path
 /// that another program occupies does, so the history keeps it. <see cref="Obsolete"/> says it cannot run again, as an item
-/// that the trash lost does, so the history drops it. The default value is <see cref="Ready"/>.
+/// that the trash lost does, so the history drops it. In a step of several entries, one that is blocked keeps the whole
+/// step from running, and the others run without one that is obsolete. The default value is <see cref="Ready"/>.
 /// </remarks>
 public readonly record struct UndoReadiness(UndoReadinessKind Kind, string? Reason)
 {

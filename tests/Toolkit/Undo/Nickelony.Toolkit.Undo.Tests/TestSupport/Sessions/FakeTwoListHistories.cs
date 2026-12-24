@@ -170,8 +170,10 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 		if (isHeld || step.Histories.Any(lists => choose(lists).From[^1] != step))
 			return UndoOutcome.Refused;
 
-		// The entries of a step run one after another, the newest first in an undo, up to the first that ends the run.
-		IReadOnlyList<PlainStep> parts = redo ? step.Parts : [.. step.Parts.Reverse()];
+		// The entries of a step run one after another, the newest first in an undo, up to the first that ends the run. One that is gone runs in none.
+		PlainStep[] gone = [.. step.Parts.Where(part => part.Call?.Fault == (redo ? ScriptedFault.IsGoneAtRedo : ScriptedFault.IsGoneAtUndo))];
+		PlainStep[] rest = [.. step.Parts.Except(gone)];
+		PlainStep[] parts = redo ? rest : [.. rest.Reverse()];
 
 		foreach (PlainStep part in parts)
 		{
@@ -188,12 +190,23 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 		}
 
 		foreach (PlainLists lists in step.Histories)
+			choose(lists).From.RemoveAt(choose(lists).From.Count - 1);
+
+		foreach (PlainStep part in gone)
 		{
-			(List<PlainStep> from, List<PlainStep> to) = choose(lists);
+			foreach (PlainLists lists in part.Histories)
+				lists.LeaveAlone(part, choose(lists).From.Append(step), isDone: !redo);
+		}
 
-			from.RemoveAt(from.Count - 1);
-			to.Add(step);
+		if (rest.Length == 0)
+			return UndoOutcome.Refused;
 
+		if (gone.Length > 0)
+			step = new PlainStep(step.Name, [.. rest.SelectMany(part => part.Histories).Distinct()]) { Parts = rest, IsIncomplete = step.IsIncomplete || !redo };
+
+		foreach (PlainLists lists in step.Histories)
+		{
+			choose(lists).To.Add(step);
 			lists.Seal();
 		}
 
@@ -202,7 +215,7 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 		if (!redo && step.Parts.Any(part => part.Call?.Fault == ScriptedFault.HasNoRedo))
 			Drop(step);
 
-		return UndoOutcome.Applied;
+		return (redo ? gone.Length > 0 : step.IsIncomplete) ? UndoOutcome.Incomplete : UndoOutcome.Applied;
 	}
 
 	/// <summary>Notes where the open group has a part without a way back, once a barrier took it with all under it.</summary>
@@ -301,7 +314,10 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 
 		public bool IsDropped { get; set; }
 
-		public bool TakesIn(PlainStep newer) => !IsSealed && Histories.Count == 1 && Call?.MergeKey is { } key && key == newer.Call?.MergeKey;
+		/// <summary>Whether nothing takes back a part of the action.</summary>
+		public bool IsIncomplete { get; init; }
+
+		public bool TakesIn(PlainStep newer) => !IsSealed && Call?.IsEmpty == false && newer.Call?.IsEmpty == false && Histories.Count == 1 && Call?.MergeKey is { } key && key == newer.Call?.MergeKey;
 	}
 
 	/// <summary>The two lists of one history, with the newest done step and the step that was undone last at their ends.</summary>
@@ -310,6 +326,9 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 		// The changes that the document and the file do not agree on.
 		private readonly HashSet<PlainStep> _unsaved = [];
 		private bool _isSavedStateLost;
+
+		// The changes next to one that left alone, whose turn leaves a state that nobody knows.
+		private readonly HashSet<PlainStep> _unsure = [];
 
 		public List<PlainStep> Done { get; } = [];
 
@@ -321,6 +340,28 @@ internal sealed class FakeTwoListHistories(int maxDepth) : FakeHistories
 		{
 			if (!_unsaved.Remove(change))
 				_ = _unsaved.Add(change);
+
+			_isSavedStateLost |= _unsure.Remove(change);
+		}
+
+		/// <summary>Lets a part of the newest step of a list leave, while everything around it stays.</summary>
+		public void LeaveAlone(PlainStep gone, IEnumerable<PlainStep> list, bool isDone)
+		{
+			Leave(gone);
+
+			foreach (PlainStep step in list)
+			{
+				bool isBeside = !step.Parts.Contains(gone);
+
+				_unsure.UnionWith(step.Parts
+					.Where((_, index) => isBeside || (isDone ? index < IndexOf(step, gone) : index > IndexOf(step, gone)))
+					.SelectMany(part => part.Merged.Prepend(part))
+					.Where(part => part.Histories.Contains(this)));
+
+				step.IsSealed |= isDone;
+			}
+
+			static int IndexOf(PlainStep step, PlainStep part) => step.Parts.TakeWhile(other => other != part).Count();
 		}
 
 		public void Save()

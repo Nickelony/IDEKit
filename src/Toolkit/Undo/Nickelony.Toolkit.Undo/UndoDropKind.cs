@@ -19,7 +19,7 @@ public enum UndoDropKind
 	/// </summary>
 	RedoEnded = 1,
 
-	/// <summary>The entry of the step answered that it cannot run again.</summary>
+	/// <summary>Every entry of the step, or of its part in the history, answered that it cannot run again.</summary>
 	Obsolete = 2,
 
 	/// <summary>An undo or a redo failed after it may have changed the places of the step.</summary>

@@ -6,7 +6,8 @@ namespace Nickelony.Toolkit.Undo;
 /// <remarks>
 /// <para>
 /// The changes undo in reverse order and redo in the order they were made. The check asks each entry in the order in which
-/// they would run. The first obsolete answer decides, or else the first blocked one.
+/// they would run. The first blocked answer refuses the run. An entry that is obsolete counts as gone, so the others run
+/// without it, and only a step with no other entry is refused.
 /// </para>
 /// <para>
 /// The rules are asked again right before the first entry, on the thread of that entry, so nothing that was recorded while
@@ -31,48 +32,61 @@ internal sealed class UndoStepRunner(
 {
 	private readonly UndoChange[] _changes = playback.IsRedo ? [.. playback.Part.Changes] : [.. playback.Part.Changes.Reverse()];
 
+	private readonly HashSet<UndoChange> _gone = [];
+
+	// Why the first entry that is gone cannot run, which speaks for the others: a step can have thousands.
+	private string? _reason;
+
 	/// <summary>
-	/// The changes whose entries answered that they can never run again, so something else put an end to what they did.
+	/// The changes whose entries answered that they can never run again. They leave at the end of the run, which
+	/// <see cref="ReviewLocked"/> decides.
 	/// </summary>
-	internal IReadOnlyCollection<UndoChange> Obsolete => _obsolete;
+	internal IReadOnlySet<UndoChange> Gone => _gone;
+
+	/// <summary>Whether no change is left that could run, so the whole step is gone.</summary>
+	internal bool IsAllGone => _gone.Count == _changes.Length;
 
 	/// <summary>Whether every entry that was undone can be done again.</summary>
 	internal bool CanRedo { get; private set; } = true;
-
-	private readonly List<UndoChange> _obsolete = [];
 
 	private string Description => playback.Part.Description;
 
 	internal async ValueTask<UndoResult> RunAsync(CancellationToken cancellationToken)
 	{
 		bool isChanged = false;
-		UndoChange? turning = null;
 
 		try
 		{
-			UndoReadiness readiness = await CheckAsync(cancellationToken).ConfigureAwait(true);
-
-			if (readiness.Kind != UndoReadinessKind.Ready)
-				return Refuse(readiness);
+			if (await CheckAsync(cancellationToken).ConfigureAwait(true) is { } blocked)
+				return Refuse(blocked.Reason);
 
 			foreach (UndoChange change in _changes)
 			{
-				turning = change;
+				if (_gone.Contains(change))
+					continue;
 
-				if (await TurnAsync(change, isChanged ? CancellationToken.None : cancellationToken).ConfigureAwait(true) is { } refusal)
-					return refusal;
+				try
+				{
+					if (await TurnAsync(change, isChanged ? CancellationToken.None : cancellationToken).ConfigureAwait(true) is { } refusal)
+						return refusal;
 
-				isChanged = true;
+					isChanged = true;
+				}
+				catch (UndoRefusedException refused) when (refused.Readiness.Kind == UndoReadinessKind.Obsolete)
+				{
+					// It changed nothing, so the step is not half applied, whatever ran before it.
+					lock (tracker.Gate)
+						playback.Turning = null;
+
+					AddGone(change, refused.Readiness);
+				}
 			}
 
-			return new UndoResult(UndoOutcome.Applied, Description, Message: null);
+			return IsAllGone ? Refuse(_reason) : new UndoResult(UndoOutcome.Applied, Description, _reason);
 		}
 		catch (UndoRefusedException refused) when (!isChanged)
 		{
-			if (refused.Readiness.Kind == UndoReadinessKind.Obsolete && turning is not null)
-				_obsolete.Add(turning);
-
-			return Refuse(refused.Readiness);
+			return Refuse(refused.Readiness.Reason);
 		}
 		catch (OperationCanceledException) when (!isChanged && cancellationToken.IsCancellationRequested)
 		{
@@ -92,26 +106,43 @@ internal sealed class UndoStepRunner(
 		}
 	}
 
-	/// <summary>Asks every entry whether it can run, so the history also knows which ones never can again.</summary>
-	private async ValueTask<UndoReadiness> CheckAsync(CancellationToken cancellationToken)
+	/// <summary>
+	/// Decides under the lock which entries leave: those that are gone from a step that ran, and a step of which all are gone.
+	/// </summary>
+	/// <remarks>
+	/// What came over such a step meanwhile can be the reason why its entries find nothing, and its undo then brings back
+	/// what they need. So the step stays, and the refusal names what is in the way.
+	/// </remarks>
+	/// <param name="result">What the run answered.</param>
+	/// <returns>What the run answers after all.</returns>
+	internal UndoResult ReviewLocked(UndoResult result)
+	{
+		if (IsAllGone && refuseLocked() is { } covered)
+			result = covered with { Message = $"{result.Message} {covered.Message}" };
+		else if (IsAllGone || result.Outcome == UndoOutcome.Applied)
+			return result;
+
+		_gone.Clear();
+		return result;
+	}
+
+	/// <summary>Asks every entry whether it can run, so the run knows all that are gone before the first one runs.</summary>
+	/// <returns>The first answer that keeps the step from running now, or <see langword="null"/> for none.</returns>
+	private async ValueTask<UndoReadiness?> CheckAsync(CancellationToken cancellationToken)
 	{
 		UndoReadiness? blocked = null;
-		UndoReadiness? obsolete = null;
 
 		foreach (UndoChange change in _changes)
 		{
 			UndoReadiness readiness = await AskAsync(change, cancellationToken).ConfigureAwait(true);
 
 			if (readiness.Kind == UndoReadinessKind.Obsolete)
-			{
-				_obsolete.Add(change);
-				obsolete ??= Describe(change, readiness);
-			}
+				AddGone(change, readiness);
 			else if (readiness.Kind == UndoReadinessKind.Blocked)
-				blocked ??= Describe(change, readiness);
+				blocked ??= readiness with { Reason = Explain(change, readiness) };
 		}
 
-		return obsolete ?? blocked ?? UndoReadiness.Ready;
+		return blocked;
 	}
 
 	/// <summary>Asks one entry, where one that throws cannot run now: nothing ran, so nothing is damaged.</summary>
@@ -196,10 +227,16 @@ internal sealed class UndoStepRunner(
 		return null;
 	}
 
-	private UndoResult Refuse(UndoReadiness readiness) => new(UndoOutcome.Refused, Description, readiness.Reason);
+	private UndoResult Refuse(string? reason) => new(UndoOutcome.Refused, Description, reason);
 
 	private UndoResult Cancel() => new(UndoOutcome.Canceled, Description, "The operation was canceled.");
 
-	private UndoReadiness Describe(UndoChange change, UndoReadiness readiness) =>
-		playback.Part.IsGroup ? readiness with { Reason = $"{change.Description}: {readiness.Reason}" } : readiness;
+	private void AddGone(UndoChange change, UndoReadiness readiness)
+	{
+		_ = _gone.Add(change);
+		_reason ??= Explain(change, readiness);
+	}
+
+	private string? Explain(UndoChange change, UndoReadiness readiness) =>
+		playback.Part.IsGroup ? $"{change.Description}: {readiness.Reason}" : readiness.Reason;
 }

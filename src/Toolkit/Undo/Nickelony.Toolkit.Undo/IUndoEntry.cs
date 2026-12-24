@@ -10,11 +10,11 @@ namespace Nickelony.Toolkit.Undo;
 /// the removal of its history.
 /// </para>
 /// <para>
-/// An entry that throws <see cref="UndoRefusedException"/> before its first change leaves the history as it was, and so
-/// does one that throws <see cref="OperationCanceledException"/> there because the token of the call was canceled. Any
-/// other exception ends the run as a failure with a barrier, because the entry may have changed part of the state. A
-/// cancellation that the caller did not ask for is one of them, such as the end of a time limit that the entry has
-/// itself, so an entry that gives up before its first change refuses.
+/// An entry that throws <see cref="UndoRefusedException"/> before its first change leaves the history as it was, unless it
+/// says that it is obsolete, and so does one that throws <see cref="OperationCanceledException"/> there because the token
+/// of the call was canceled. Any other exception ends the run as a failure with a barrier, because the entry may have
+/// changed part of the state. A cancellation that the caller did not ask for is one of them, such as the end of a time
+/// limit that the entry has itself, so an entry that gives up before its first change refuses.
 /// </para>
 /// <para>
 /// Members added after 1.0 arrive as default interface members, so an entry that the host wrote keeps compiling.
@@ -87,9 +87,8 @@ public interface IUndoEntry
 	/// write over a change that no step describes.
 	/// </summary>
 	/// <remarks>
-	/// <see cref="UndoHistory.ClearOwnEntries"/> leaves such a change behind, and so does a step that leaves because one of its
-	/// entries is obsolete, whose other entries stay in the document. The history then refuses to undo a step that was made
-	/// before the forgotten change at the same places, and to redo one that was made after it, unless the entry says
+	/// <see cref="UndoHistory.ClearOwnEntries"/> leaves such a change behind. The history then refuses to undo a step that was
+	/// made before the forgotten change at the same places, and to redo one that was made after it, unless the entry says
 	/// <see langword="true"/> here. The history reads it once, at the record.
 	/// </remarks>
 	bool ChecksContent => false;

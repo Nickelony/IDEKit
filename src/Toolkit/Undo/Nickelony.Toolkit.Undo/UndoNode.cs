@@ -48,14 +48,13 @@ internal sealed class UndoNode
 	internal bool IsGroup { get; }
 
 	/// <summary>
-	/// The changes without an undo that belong to the action of the step, which so takes back only a part of it.
+	/// The changes without an undo that belong to the action of the step, which so takes back only a part of it: the barriers
+	/// of its group, and the changes whose entries can never run again.
 	/// </summary>
 	internal IReadOnlyList<UndoBarrierDescriptor> Barriers { get; }
 
-	/// <summary>
-	/// The texts of <see cref="Barriers"/> with a comma between them, each once, or <see langword="null"/> for none.
-	/// </summary>
-	internal string? PartWithoutUndo => Barriers.Count == 0 ? null : string.Join(", ", Barriers.Select(barrier => barrier.Description).Distinct());
+	/// <summary>The texts of <see cref="Barriers"/>, or <see langword="null"/> for none.</summary>
+	internal string? PartWithoutUndo => Barriers.Count == 0 ? null : UndoStep.NameParts(Barriers.Select(barrier => barrier.Description));
 
 	/// <summary>The changes of the step in the order they began.</summary>
 	internal IReadOnlyList<UndoChange> Changes { get; }
@@ -226,6 +225,27 @@ internal sealed class UndoNode
 		return changes.Length == 0 ? null : new UndoNode(Description, Authors, changes, IsGroup) { IsDone = IsDone };
 	}
 
+	/// <summary>Makes the step without changes whose entries can never run again.</summary>
+	/// <remarks>
+	/// Nothing takes back the done ones, as nothing takes back a barrier, so the step names them in the same way. The undone
+	/// ones stay out of the document, where nothing is left to take back.
+	/// </remarks>
+	internal UndoNode Without(IReadOnlySet<UndoChange> gone) => new(
+		Description,
+		Authors,
+		Changes.Where(change => !gone.Contains(change)),
+		IsGroup,
+		[
+			.. Barriers,
+			.. Changes
+				.Where(change => IsDone && gone.Contains(change))
+				.SelectMany(change => change.Lists, (change, list) => new UndoBarrierDescriptor(list, change.Description)),
+		]
+	)
+	{
+		IsDone = IsDone,
+	};
+
 	/// <summary>Makes the step whose parts were cut from it.</summary>
 	internal static UndoNode Whole(IReadOnlyList<UndoNode> parts)
 	{
@@ -250,9 +270,13 @@ internal sealed class UndoNode
 	{
 		foreach (UndoStepList list in Lists.Where(other.IsOn))
 		{
-			_steps[list] = other.StepIn(list);
-			_steps[list].Node = this;
-			_steps[list].PartWithoutUndo = PartWithoutUndo;
+			UndoStep step = other.StepIn(list);
+
+			step.Node = this;
+			step.Places = StepIn(list).Places;
+			step.PartWithoutUndo = PartWithoutUndo;
+
+			_steps[list] = step;
 		}
 	}
 

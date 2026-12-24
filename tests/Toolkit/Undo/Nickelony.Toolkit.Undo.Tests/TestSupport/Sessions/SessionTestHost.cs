@@ -84,6 +84,7 @@ internal sealed class SessionTestHost
 	public SessionTestHost(UndoHistoryOptions options, UndoHistoryOptions? otherOptions = null)
 	{
 		_tracker = new UndoTracker(reportFault: exception => Report($"a fault was contained: {exception.Message}"));
+		_tracker.RunCompleted += (_, run) => _hasCut |= run.Result.Outcome == UndoOutcome.Incomplete;
 		_histories = [_tracker.CreateHistory("x", options), _tracker.CreateHistory("y", otherOptions ?? options)];
 		_saved = [ReadHistory(0), ReadHistory(1)];
 
@@ -252,7 +253,7 @@ internal sealed class SessionTestHost
 			.Concat(_reverted)
 			.FirstOrDefault(changes => changes.Any(change => change.Entry == entry)) ?? [];
 
-		if (!step.Any(change => change.IsCapture) || (isRefusal && step.MaxBy(change => change.First)?.Entry == entry))
+		if (!step.Any(change => change.IsCapture) || (isRefusal && step.Where(change => change.Entry is not ScriptedUndoEntry { IsEmpty: true }).MaxBy(change => change.First)?.Entry == entry))
 			return;
 
 		foreach (UndoChange change in step)
@@ -505,14 +506,23 @@ internal sealed class SessionTestHost
 			return;
 
 		// The change comes first and the history then says whether the entry may cover it, as for a view that goes on typing.
-		FakeCell[] cells = FakeCellDocument.CellsOf(call.History, newest.Places);
+		bool isEmpty = newest.IsEmpty || call.IsEmpty;
+		FakeCell[] cells = isEmpty ? [] : FakeCellDocument.CellsOf(call.History, newest.Places);
 		Dictionary<FakeCell, long> before = Document.Read(cells);
 		FakeWrite write = Document.Write(cells);
 
 		if (history.TryAmendNewest(newest, () => newest.Extend(write), group))
 			return;
 
-		ScriptedUndoEntry own = new(this, call with { Kind = ScriptedCallKind.Record, Places = newest.Places, MergeKey = null }, write, before)
+		ScriptedCall recorded = call with
+		{
+			Kind = ScriptedCallKind.Record,
+			Places = newest.Places,
+			MergeKey = null,
+			Fault = isEmpty ? ScriptedFault.IsGoneAtUndo : call.Fault,
+		};
+
+		ScriptedUndoEntry own = new(this, recorded, write, before)
 		{
 			Description = NameNextEntry(),
 			StepAuthor = FindAuthor(call),
@@ -569,7 +579,7 @@ internal sealed class SessionTestHost
 				Report("what a refusal names was refused for another step");
 
 			// An entry that refuses is no matter of the order.
-			if (result.Outcome != UndoOutcome.Applied)
+			if (result.Outcome is not (UndoOutcome.Applied or UndoOutcome.Incomplete))
 				return;
 
 			if (refusals > _entries.Count * 2)
@@ -670,10 +680,10 @@ internal sealed class SessionTestHost
 		if (_groups.Count > 0 || _captures.Count > 0 || _saves.Any(save => save is not null) || HasCapture(isSpanning: false) || history.NextUndo is not { Node: { } node } step || step.FindBlockingStep() is not null)
 			return;
 
-		if (node.Changes is not [{ Entry: ScriptedUndoEntry entry }] || !entry.TryTakeBackOutside())
+		if (node.Changes.Reverse().FirstOrDefault(change => change.Entry is ScriptedUndoEntry entry && entry.TryTakeBackOutside()) is not { } gone)
 			return;
 
-		foreach (UndoStepList list in node.Lists)
+		foreach (UndoStepList list in gone.Lists)
 			_isOutsideUnsaved[Array.IndexOf(_histories, list.History)] = true;
 
 		AreEntriesChecking = true;
@@ -1026,7 +1036,7 @@ internal sealed class SessionTestHost
 		if (entries.Select(entry => entry.StepAuthor).Except(step.Authors).Any())
 			Report($"{step.Description} does not name everybody who made it");
 
-		// The parts of a step that was cut are still the work of everybody who made the whole.
+		// What is left of a step that was cut, or that lost an entry, is still the work of everybody who made the whole.
 		if (!_hasCut && entries.Length == step.Node?.Changes.Count && step.Authors.Except(entries.Select(entry => entry.StepAuthor)).Any())
 			Report($"{step.Description} names somebody who made nothing of it");
 	}
@@ -1164,6 +1174,9 @@ internal sealed class SessionTestHost
 
 	private static FakeCell[] CellsOf(ScriptedCall call)
 	{
+		if (call.IsEmpty)
+			return [];
+
 		FakeCell[] cells = FakeCellDocument.CellsOf(call.History, call.Places);
 		return call.Kind == ScriptedCallKind.RecordSpanning ? [.. cells, .. FakeCellDocument.CellsOf(1 - call.History, call.Places)] : cells;
 	}

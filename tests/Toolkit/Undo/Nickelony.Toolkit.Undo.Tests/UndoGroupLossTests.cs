@@ -176,8 +176,7 @@ public sealed class UndoGroupLossTests
 
 		Assert.AreEqual(UndoOutcome.Incomplete, undone.Outcome);
 		Assert.AreEqual(
-			"Part of \"Clean up\" could not be taken back, because nothing undoes a permanent delete, "
-				+ "so the document still holds that part. The rest was taken back.",
+			"Part of \"Clean up\" could not be taken back, because nothing undoes a permanent delete. The rest was taken back.",
 			undone.Message
 		);
 

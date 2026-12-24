@@ -17,13 +17,13 @@ public enum UndoOutcome
 	NothingToApply = 2,
 
 	/// <summary>
-	/// The step did not run: another step or a change in progress lies in its way, a check said it is blocked or obsolete,
-	/// the entry reported that it changed nothing, the call names one author of a step that several made, or the call came
-	/// from inside a run that holds the history or a history that the step spans.
+	/// The step did not run: another step or a change in progress lies in its way, a check said that an entry is blocked or
+	/// that all of them are obsolete, the entry reported that it changed nothing, the call names one author of a step that
+	/// several made, or the call came from inside a run that holds the history or a history that the step spans.
 	/// </summary>
 	/// <remarks>
-	/// An obsolete step is dropped, and in every other case the step stays. <see cref="UndoResult.BlockingStep"/> names what
-	/// lies in the way.
+	/// A step whose entries are all obsolete is dropped, and in every other case the step stays.
+	/// <see cref="UndoResult.BlockingStep"/> names what lies in the way.
 	/// </remarks>
 	Refused = 3,
 
@@ -37,12 +37,13 @@ public enum UndoOutcome
 	Canceled = 5,
 
 	/// <summary>
-	/// An undo or a group revert took back only a part of the action, or a revert nothing, and no step undoes the rest.
+	/// The run left a part of the action as it was, or a revert all of it, and no step undoes or redoes that part.
 	/// </summary>
 	/// <remarks>
-	/// An undo returns it for a step with a <see cref="UndoStep.PartWithoutUndo"/>. The step ran and moved to the redo list as
-	/// with <see cref="Applied"/>, and the message names the part that the document keeps. A redo never returns it. The
-	/// remarks of <see cref="UndoGroup.RevertAsync"/> say when a revert does.
+	/// An undo returns it for a step with a <see cref="UndoStep.PartWithoutUndo"/>, and an undo or a redo for one in which an
+	/// entry answered that it is <see cref="UndoReadiness.Obsolete"/>. The step ran and moved to the other list as with
+	/// <see cref="Applied"/>, and the message names the part. The remarks of <see cref="UndoGroup.RevertAsync"/> say when a
+	/// revert returns it.
 	/// </remarks>
 	Incomplete = 6,
 }

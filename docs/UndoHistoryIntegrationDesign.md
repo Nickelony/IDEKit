@@ -78,7 +78,8 @@ the opposite portal of the neighboring room.
   cuts them later records the entries from the list it computed, so no link is missed by a second query that
   finds fewer of them.
 - **An entry reports `Obsolete` when its owner is gone.** A link whose owner left the graph cannot return, and
-  the check says so, which drops that entry.
+  the check says so, which drops that entry. The object then comes back without that link, and the result of
+  the undo names the link. A host that wants both or none lets the entry of the object ask for its links too.
 - **Disposal waits for the entry.** The code that releases what the object holds, such as a buffer on the GPU,
   runs when the entry is disposed, which is when the history lets go of the group, and not when the delete
   runs.

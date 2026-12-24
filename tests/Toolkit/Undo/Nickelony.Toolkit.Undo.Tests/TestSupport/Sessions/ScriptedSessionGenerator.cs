@@ -289,7 +289,7 @@ internal static class ScriptedSessionGenerator
 			Slot = isCapture ? Pick(random, "C", "D") : isGroup || (isRecord && random.Next(3) == 0) || (IsRun(kind) && random.Next(8) == 0) ? Pick(random, "G", "H", "K") : null,
 			Group = canBeInside && random.Next(3) == 0 ? Pick(random, "G", "H") : null,
 			MergeKey = isRecord && random.Next(3) == 0 ? "k" : null,
-			Fault = isRecord && random.Next(5) == 0 ? (ScriptedFault)random.Next(1, 5) : ScriptedFault.None,
+			Fault = isRecord && random.Next(5) == 0 ? (ScriptedFault)random.Next(1, 7) : ScriptedFault.None,
 			IsAlternative = random.Next(2) == 0,
 			StepIndex = random.Next(4),
 		};

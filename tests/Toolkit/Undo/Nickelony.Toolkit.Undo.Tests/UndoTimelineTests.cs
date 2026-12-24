@@ -45,7 +45,7 @@ public sealed class UndoTimelineTests
 		UndoPlayback run = new(new UndoRun(new UndoTracker(), UndoCallContext.Outsider), step, isRedo: !step.IsDone) { Step = step };
 
 		_timeline.Begin(run);
-		_timeline.Move(run, canRedo: true, _changes);
+		_timeline.Move(run, gone: new HashSet<UndoChange>(), canRedo: true, _changes);
 	}
 
 	[TestMethod]

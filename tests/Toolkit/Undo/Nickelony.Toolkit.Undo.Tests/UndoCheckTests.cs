@@ -60,30 +60,6 @@ public sealed class UndoCheckTests
 	}
 
 	[TestMethod]
-	public async Task Group_CombiningBlockedAndObsoleteAnswers_IsObsolete()
-	{
-		UndoTracker tracker = new();
-		UndoHistory history = tracker.CreateHistory("document");
-
-		RecordingUndoEntry blocked = new("blocked child") { UndoReadiness = UndoReadiness.Blocked("busy") };
-		RecordingUndoEntry obsolete = new("obsolete child") { UndoReadiness = UndoReadiness.Obsolete("gone") };
-
-		using (tracker.BeginGroup("Step"))
-		{
-			history.Record(obsolete);
-			history.Record(blocked);
-		}
-
-		UndoResult result = await history.UndoAsync();
-
-		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
-		Assert.AreEqual("obsolete child: gone", result.Message, "Obsolete wins over blocked, and the reason names the child.");
-		Assert.IsFalse(history.CanUndo, "A group that can never run again is dropped.");
-		Assert.AreEqual(1, blocked.DisposeCount);
-		Assert.AreEqual(1, obsolete.DisposeCount);
-	}
-
-	[TestMethod]
 	public async Task Group_WithOnlyABlockedChild_IsBlockedAndStays()
 	{
 		UndoTracker tracker = new();

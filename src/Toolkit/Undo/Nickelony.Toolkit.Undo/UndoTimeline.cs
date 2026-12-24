@@ -482,12 +482,16 @@ internal sealed class UndoTimeline
 
 	/// <summary>Moves a step whose entries ran to the steps of its new state.</summary>
 	/// <param name="run">The run, which ends here.</param>
+	/// <param name="gone">The changes that did not run, because their entries can never run again.</param>
 	/// <param name="canRedo">Whether each entry that was undone can be done again.</param>
 	/// <param name="changes">The changes that the caller completes.</param>
-	internal void Move(UndoPlayback run, bool canRedo, UndoChangeSet changes)
+	internal void Move(UndoPlayback run, IReadOnlySet<UndoChange> gone, bool canRedo, UndoChangeSet changes)
 	{
 		if (run.Step is not { } step)
 			return;
+
+		if (gone.Count > 0)
+			run.Step = step = _ledger.Reduce(step, gone, UndoLoss.OfGone(gone), changes);
 
 		step.IsDone = run.IsRedo;
 		step.IsSealed = true;
@@ -511,17 +515,11 @@ internal sealed class UndoTimeline
 		End(run, changes, own: step.IsDone || (canRedo && step.HasWayBack) ? null : new UndoLoss(UndoDropKind.RedoEnded, "a step under it cannot be done again"));
 	}
 
-	/// <summary>Drops the step of a run whose entries answered that they can never run again, and nothing with it.</summary>
-	/// <param name="run">The run.</param>
-	/// <param name="obsolete">The changes of these entries.</param>
-	/// <param name="changes">The changes that the caller completes.</param>
-	internal void Forget(UndoPlayback run, IEnumerable<UndoChange> obsolete, UndoChangeSet changes)
+	/// <summary>Drops the step of a run whose entries can all never run again, and nothing with it.</summary>
+	internal void Drop(UndoPlayback run, UndoChangeSet changes)
 	{
-		foreach (UndoChange change in obsolete)
-			change.IsObsolete = true;
-
 		Cut(run, changes);
-		End(run, changes, own: new UndoLoss(UndoDropKind.Obsolete, "its entry cannot run again") { IsAlone = true });
+		End(run, changes, own: UndoLoss.OfGone(run.Part.Changes));
 	}
 
 	/// <summary>Ends the places of a run that failed in each of its histories, because it may have damaged them.</summary>
@@ -562,7 +560,11 @@ internal sealed class UndoTimeline
 	}
 
 	/// <summary>Ends a group whose entries were taken back, or were not and stay as the step that a commit makes.</summary>
-	internal void EndRevert(UndoPlayback run, UndoOutcome outcome, UndoChangeSet changes)
+	/// <param name="run">The run.</param>
+	/// <param name="outcome">How it ended.</param>
+	/// <param name="gone">The changes that leave the group, because their entries can never run again.</param>
+	/// <param name="changes">The changes that the caller completes.</param>
+	internal void EndRevert(UndoPlayback run, UndoOutcome outcome, IReadOnlySet<UndoChange> gone, UndoChangeSet changes)
 	{
 		if (run.Group is not { } group)
 			return;
@@ -575,6 +577,14 @@ internal sealed class UndoTimeline
 
 		group.Pin = null;
 
+		if (gone.Count > 0)
+		{
+			UndoLoss end = UndoLoss.OfGone(gone);
+
+			if (group.TakeOut(gone.Contains, end, since: 0) is { } left)
+				_ledger.Leave([left], end, changes);
+		}
+
 		if (loss is null)
 		{
 			Commit(group, changes);
@@ -583,15 +593,17 @@ internal sealed class UndoTimeline
 
 		Close(group, changes);
 
+		UndoNode part = run.Part.Without(gone);
+
 		if (outcome == UndoOutcome.Applied)
 		{
-			run.Part.IsDone = false;
-			TurnChanges(run.Part, changes);
+			part.IsDone = false;
+			TurnChanges(part, changes);
 		}
 		else
-			group.Lose(loss, run.Part.Lists);
+			group.Lose(loss, part.Lists);
 
-		_ledger.Leave([run.Part], loss, changes);
+		_ledger.Leave([part], loss, changes);
 		group.Release();
 	}
 
@@ -613,7 +625,7 @@ internal sealed class UndoTimeline
 	/// <summary>Drops the steps that a history shares with no other, and nothing with them.</summary>
 	internal void ClearOwnEntries(UndoStepList list, UndoChangeSet changes)
 	{
-		UndoLoss loss = new(UndoDropKind.Cleared, "a history forgot its own steps") { IsAlone = true };
+		UndoLoss loss = new(UndoDropKind.Cleared, "a history forgot its own steps") { IsAlone = true, IsForgotten = true };
 
 		_ledger.Leave([.. list.Done.Concat(list.Undone).Where(node => !node.IsSpanning)], loss, changes);
 		changes.MarkChanged(list);

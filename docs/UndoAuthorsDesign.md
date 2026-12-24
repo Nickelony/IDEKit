@@ -89,13 +89,10 @@ undone one. Rule 2 names the case all the same, so that a redo is safe on its ow
 Rule 4 is the one that is easy to miss. Without it, a step that was dropped for its age or by a new record leaves
 others behind that still look ready, and running them gives a state that nobody made. It has two exceptions:
 
-- **A step with an obsolete entry leaves alone.** Something outside the history ended the change of that
-  entry, such as a trash that was emptied, and the refused run gave the reason. The change counts as gone, so
-  the older steps at its places still run. The other entries of the step are another case: the document still
-  holds what they changed, and no step says so. A step under them is refused as one next to a forgotten step
-  is, or the undo of one author takes the work of another one away without a word. An overlap says nothing
-  about two steps of one author when one of them names no places, so there every older step runs. A host that
-  names none would otherwise lose the whole list to one lost object.
+- **What is gone leaves alone.** An entry that answers `Obsolete` says that something outside the history
+  ended its change, such as a trash that was emptied. The change leaves its step, the other entries run, and
+  the answer names it ([section 2.3 of the history design](UndoHistoryDesign.md#23-groups)). A step with
+  nothing else leaves, and the steps next to it stay, because their own checks know best what still holds.
 - **The steps that `ClearOwnEntries` drops leave alone,** or a document that closes would take the undo of a
   shared rename from the other documents. Their changes stay, so the steps next to them, the done ones under
   them and the undone ones over them, no longer know the state that they would write over. The history refuses
