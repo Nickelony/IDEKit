@@ -445,8 +445,12 @@ internal sealed class UndoTimeline
 		foreach (UndoStepList list in run.Part.Lists)
 			changes.MarkChanged(list);
 
-		// The rest is a step again with the part only while nobody touched it, because another flow can have taken it back meanwhile.
-		if (run is { Step: { } step, Rest.Length: > 0 } && run.Rest.All(part => part is { IsListed: true, IsDone: true, Pin: null }))
+		// The parts are one step again only while nobody touched one of them. Another flow can have taken the rest back meanwhile, and a
+		// history that forgot its own steps forgot the part alone, which must not take the rest along.
+		if (
+			run is { Step: { Pin.IfDone: not { IsAlone: true } } step, Rest.Length: > 0 }
+			&& run.Rest.All(part => part is { IsListed: true, IsDone: true, Pin: null })
+		)
 		{
 			run.Step = UndoNode.Whole([step, .. run.Rest]);
 			_ledger.Exchange([step, .. run.Rest], [run.Step], changes);
