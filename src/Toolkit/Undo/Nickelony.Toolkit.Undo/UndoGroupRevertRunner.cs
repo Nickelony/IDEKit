@@ -72,9 +72,11 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 			// undoable.
 			_ => result with
 			{
-				Message = $"{result.Message} Some or all of {name} "
-					+ (loss.IsWrittenOver ? "was written over with" : loss.IsCleared ? "has" : "stays in the document with")
-					+ $" no step to undo, because {loss.Cause}.",
+				Message = result.MessageWith(
+					$"Some or all of {name} "
+						+ (loss.IsWrittenOver ? "was written over with" : loss.IsCleared ? "has" : "stays in the document with")
+						+ $" no step to undo, because {loss.Cause}."
+				),
 			},
 		};
 	}

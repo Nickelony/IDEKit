@@ -123,15 +123,18 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 	{
 		// What lies over such a step can go, and the step still does not run.
 		if (part.ForgottenIn is { } forgetful)
-			return Refused(node, ExplainForgotten(node, forgetful)) with { IsPermanent = true };
+		{
+			string there = UndoStep.NameHistory(forgetful, from: request.History);
+			return Refused(node, $"'{node.Description}' {UndoStep.ExplainForgotten(there)}") with { IsPermanent = true };
+		}
 
 		if (Timeline.FindBlockingStep(part, _run.Caller, whole: node) is { } blocking)
 		{
-			UndoResult refusal = Refused(node, blocking.ExplainWay(node, request.History)) with { BlockingStep = blocking };
-
-			return blocking.Node is { ForgottenIn: { } there } over
-				? refusal with { Message = $"{refusal.Message} {ExplainForgotten(over, there)}", IsPermanent = true }
-				: refusal;
+			return Refused(node, blocking.ExplainWay(node, request.History)) with
+			{
+				BlockingStep = blocking,
+				IsPermanent = blocking.Node?.ForgottenIn is not null,
+			};
 		}
 
 		if ((node.IsDone ? node.Pin?.IfDone : node.Pin?.IfUndone) is not null)
@@ -139,11 +142,6 @@ internal sealed class UndoRunner(UndoTracker tracker, UndoRunRequest request)
 
 		return null;
 	}
-
-	/// <summary>Says why a step under a forgotten one cannot be undone, for the user who asked for it.</summary>
-	private string ExplainForgotten(UndoNode node, UndoHistory forgetful) =>
-		$"'{node.Description}' cannot be undone, because it would write over a later change"
-			+ $"{UndoStep.NameHistory(forgetful, from: request.History)} that has no step any more.";
 
 	/// <summary>Asks the rules again for a run, whose step is the part alone once the part was cut off.</summary>
 	private UndoResult? RefuseLocked(UndoPlayback playback) => playback.Step is { } step ? RefuseLocked(step, playback.Part) : null;

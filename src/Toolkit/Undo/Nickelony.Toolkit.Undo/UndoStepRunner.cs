@@ -138,7 +138,7 @@ internal sealed class UndoStepRunner(
 	internal UndoResult ReviewLocked(UndoResult result)
 	{
 		if (IsAllGone && refuseLocked() is { } covered)
-			result = covered with { Message = $"{result.Message} {covered.Message}" };
+			result = covered with { Message = result.MessageWith(covered.Message) };
 		else if (IsAllGone || result.Outcome == UndoOutcome.Applied)
 			return result;
 

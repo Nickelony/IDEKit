@@ -160,15 +160,14 @@ public sealed class UndoStep
 		// A host with one author names none, so its message has none either.
 		string by = Authors is [null] ? string.Empty : $" by {NameAuthors(Authors)}";
 
-		string there =
-			from is not null || History.DisplayName is not null ? NameHistory(History, from)
-			: node.IsSpanning ? " in one of its histories"
-			: string.Empty;
-
-		string step = $"'{Description}'{by}{there}";
+		string step = $"'{Description}'{by}{NamePlaceOf(History)}";
 
 		if (IsInProgress)
 			return $"{step} is still going on, so '{node.Description}' cannot be {(node.IsDone ? "undone" : "redone")} yet.";
+
+		// Nobody can undo that one first, so the message says why instead of sending the user there.
+		if (Node?.ForgottenIn is { } forgetful)
+			return $"{step} came after '{node.Description}' and {ExplainForgotten(NamePlaceOf(forgetful))}";
 
 		return Node switch
 		{
@@ -176,7 +175,17 @@ public sealed class UndoStep
 			{ } over when !over.LiesOver(node) => $"Undo {step} first; it came after others that came after '{node.Description}'.",
 			_ => $"Undo {step} first; it came after '{node.Description}'.",
 		};
+
+		string NamePlaceOf(UndoHistory history) =>
+			from is not null || history.DisplayName is not null ? NameHistory(history, from)
+			: node.IsSpanning ? " in one of its histories"
+			: string.Empty;
 	}
+
+	/// <summary>Says why a step under a forgotten one cannot be undone, as the end of a sentence about the step.</summary>
+	/// <param name="there">Where the forgotten change is, as <see cref="NameHistory"/> says it.</param>
+	internal static string ExplainForgotten(string there) =>
+		$"cannot be undone, because it would write over a later change{there} that has no step any more.";
 
 	/// <summary>Names where something is for a message, which is nothing for the history that the user looks at.</summary>
 	internal static string NameHistory(UndoHistory history, UndoHistory? from) =>

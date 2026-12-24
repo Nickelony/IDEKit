@@ -55,4 +55,12 @@ public sealed record UndoResult(UndoOutcome Outcome, string? Description, string
 	/// <param name="message">Which part, before what the entries said about it.</param>
 	internal UndoResult ToIncomplete(string message) =>
 		this with { Outcome = UndoOutcome.Incomplete, Message = Message is { } why ? $"{message} {why}" : message };
+
+	/// <summary>
+	/// Adds a sentence to the message, which can be the reason of a host that does not end as a sentence.
+	/// </summary>
+	internal string? MessageWith(string? further) =>
+		Message is not { Length: > 0 } message ? further
+		: message[^1] is '.' or '!' or '?' or '…' or '。' ? $"{message} {further}"
+		: $"{message}. {further}";
 }

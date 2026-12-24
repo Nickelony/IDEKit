@@ -186,7 +186,7 @@ public sealed class UndoForgottenStepTests
 		Assert.IsTrue(older.IsPermanent);
 		Assert.AreSame(_b.UndoSteps[0], older.BlockingStep);
 		Assert.AreEqual(
-			"Undo 'Rename' first; it came after 'older'. 'Rename' cannot be undone, because it would write over a later change in 'a.lua' that has no step any more.",
+			"'Rename' came after 'older' and cannot be undone, because it would write over a later change in 'a.lua' that has no step any more.",
 			older.Message
 		);
 
@@ -301,6 +301,29 @@ public sealed class UndoForgottenStepTests
 			Assert.StartsWith("Another change reached the history after \"agent\" began", result.Message);
 
 		Assert.AreEqual(UndoOutcome.Refused, (await _a.UndoAsync(Token)).Outcome, "The group is a step now, and the typing still lies over it.");
+	}
+
+	/// <summary>The step over the group never runs, so the message sends nobody there.</summary>
+	[TestMethod]
+	public async Task ARevertOfAGroupUnderAStepThatIsRefusedForGood_SaysSo()
+	{
+		UndoTestHost host = new();
+		UndoGroup group = host.Open("agent", "agent");
+
+		_ = host.Write("agent", "r1/a", "1", group);
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("move") { Author = "bob", Places = UndoPlaces.Of("r1") }, [host.Level, host.Tree]);
+		_ = host.Write("bob", "r1/b", "typed");
+		host.Level.ClearOwnEntries();
+
+		UndoResult result = await group.RevertAsync(Token);
+
+		Assert.IsTrue(result.IsPermanent);
+		Assert.AreEqual(
+			"Another change reached the history after \"agent\" began, so taking it back would undo over that change. 'move' by 'bob' came after "
+				+ "'agent' and cannot be undone, because it would write over a later change that has no step any more. "
+				+ "Nothing was taken back, and the group commits as its disposal would.",
+			result.Message
+		);
 	}
 
 	[TestMethod]

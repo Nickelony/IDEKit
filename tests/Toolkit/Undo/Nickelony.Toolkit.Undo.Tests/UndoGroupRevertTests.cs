@@ -104,6 +104,22 @@ public sealed class UndoGroupRevertTests
 	}
 
 	[TestMethod]
+	[DataRow("The asset is gone", "The asset is gone. Some")]
+	[DataRow("The asset is gone.", "The asset is gone. Some")]
+	[DataRow("Is the asset gone?", "Is the asset gone? Some")]
+	public async Task RevertAsync_EndsTheSentenceOfTheHost_BeforeItsOwn(string reason, string expected)
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("document");
+		UndoGroup group = tracker.BeginGroup("Import");
+
+		history.Record(new RecordingUndoEntry("import") { UndoReadiness = UndoReadiness.Obsolete(reason) });
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.StartsWith($"import: {expected}", result.Message);
+	}
+
+	[TestMethod]
 	public async Task RevertAsync_UndoesTheEntriesOfEveryHistoryTheGroupTouched()
 	{
 		UndoTracker tracker = new();
