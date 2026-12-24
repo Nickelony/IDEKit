@@ -1,5 +1,3 @@
-using System.Runtime.ExceptionServices;
-
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
@@ -7,50 +5,37 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// queued them.
 /// </summary>
 /// <remarks>
-/// <para>
 /// One raise runs at a time. A raise that starts while another runs, such as one from a handler
 /// that calls the coordinator, leaves its changes to the running one, which takes changes until the queue is empty.
-/// </para>
-/// <para>
-/// Each handler of the invocation list runs on its own, so a handler that throws costs no other handler
-/// a change and no operation its outcome. The fault is posted to the dispatcher and rethrown there, where the toolkit's
-/// unhandled-exception handler sees it; a dispatcher that rejects the post or runs it inline drops it.
-/// </para>
 /// </remarks>
 internal sealed class AttachedDocumentChangeForwarder
 {
 	private readonly object _syncRoot;
 	private readonly ViewTracker _views;
 	private readonly ViewDispatcher _dispatch;
-	private readonly object _sender;
+	private readonly ContainedEventForwarder _events;
 	private readonly Func<EventHandler<AttachedDocumentChangedEventArgs>?> _readHandlers;
-	private readonly Action<Action> _post;
 
 	private bool _isRaising;
 
 	/// <param name="syncRoot">The coordinator's lock, which the tracker queues its changes under.</param>
 	/// <param name="views">The tracker that queues the changes.</param>
 	/// <param name="dispatch">The dispatch that runs actions on the coordinator's dispatcher.</param>
-	/// <param name="sender">The coordinator, which each handler receives as the sender.</param>
+	/// <param name="events">The forwarder that calls the handlers.</param>
 	/// <param name="readHandlers">Reads the coordinator's current handlers.</param>
-	/// <param name="post">
-	/// Queues an action on the dispatcher without waiting for it, which rethrows a handler fault there.
-	/// </param>
 	internal AttachedDocumentChangeForwarder(
 		object syncRoot,
 		ViewTracker views,
 		ViewDispatcher dispatch,
-		object sender,
-		Func<EventHandler<AttachedDocumentChangedEventArgs>?> readHandlers,
-		Action<Action> post
+		ContainedEventForwarder events,
+		Func<EventHandler<AttachedDocumentChangedEventArgs>?> readHandlers
 	)
 	{
 		_syncRoot = syncRoot;
 		_views = views;
 		_dispatch = dispatch;
-		_sender = sender;
+		_events = events;
 		_readHandlers = readHandlers;
-		_post = post;
 	}
 
 	/// <summary>
@@ -88,11 +73,7 @@ internal sealed class AttachedDocumentChangeForwarder
 					}
 				}
 
-				if (_readHandlers() is not { } handlers)
-					continue;
-
-				foreach (Delegate handler in handlers.GetInvocationList())
-					Raise((EventHandler<AttachedDocumentChangedEventArgs>)handler, change);
+				_events.Raise(_readHandlers(), change);
 			}
 		}
 		finally
@@ -103,31 +84,6 @@ internal sealed class AttachedDocumentChangeForwarder
 				lock (_syncRoot)
 					_isRaising = false;
 			}
-		}
-	}
-
-	private void Raise(EventHandler<AttachedDocumentChangedEventArgs> handler, AttachedDocumentChangedEventArgs change)
-	{
-		try
-		{
-			handler(_sender, change);
-		}
-		catch (Exception exception)
-		{
-			Surface(ExceptionDispatchInfo.Capture(exception));
-		}
-	}
-
-	private void Surface(ExceptionDispatchInfo fault)
-	{
-		try
-		{
-			_post(fault.Throw);
-		}
-		catch
-		{
-			// A dispatcher that is shutting down rejects the post, and one that runs it inline throws the fault back here; the operation keeps its
-			// outcome either way.
 		}
 	}
 }

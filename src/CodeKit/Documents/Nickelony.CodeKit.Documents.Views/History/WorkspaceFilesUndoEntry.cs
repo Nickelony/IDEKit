@@ -382,9 +382,6 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 			run.HasChanged |= movedFolder.StoreResult is { Outcome: DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.MoveStateUnknown };
 
-			if (movedFolder.StoreResult is { Outcome: DocumentFolderRenameOutcome.Renamed })
-				_histories.FollowMove(rename, [.. _files.Histories]);
-
 			return movedFolder.StoreResult is { Outcome: DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.Unchanged }
 				? null
 				: movedFolder.StoreResult?.Failure ?? Failure($"The folder '{Path.GetFileName(from)}' could not be moved.");
@@ -400,9 +397,6 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			.ConfigureAwait(false);
 
 		run.HasChanged |= moved.StoreResult.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.MoveStateUnknown;
-
-		if (moved.StoreResult.Outcome == DocumentRenameOutcome.Renamed)
-			_histories.FollowMove(rename, [.. _files.Histories]);
 
 		return moved.StoreResult.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.Unchanged
 			? null

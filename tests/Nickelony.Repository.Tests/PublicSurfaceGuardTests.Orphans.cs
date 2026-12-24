@@ -1358,6 +1358,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: PathMovedEventArgs",
+			"scenario: A host that keeps something under the path of a file, such as a bookmark, reads it to move that along (DocumentViewsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: IDocumentDeleteLeaseView",
 			"scenario: A host view that implements IDocumentView without DocumentTextViewBase implements it and reports its delete lease with the outcome and the result (DocumentViewsLifecycleGuide)."
 		),

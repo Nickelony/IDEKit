@@ -26,7 +26,7 @@ namespace Nickelony.CodeKit.Documents.Views.FileOperations;
 /// <item>
 /// <description>
 /// Everything else, such as a file no document tracks and the creation and the copy of a file, is plain work
-/// of the inner file system.
+/// of the inner file system. The coordinator is told of a move among them, so an undo history follows the file.
 /// </description>
 /// </item>
 /// </list>
@@ -146,9 +146,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 	{
 		if (!_coordinator.Documents.TryGetSnapshot(DocumentUri.FromLocalPath(sourcePath), out DocumentSnapshot? snapshot))
 		{
-			ThrowWhenItReplacesADocument(sourcePath, destinationPath, overwrite);
-			_inner.Move(sourcePath, destinationPath, overwrite);
-
+			MoveUntracked(sourcePath, destinationPath, overwrite, isFolder: false);
 			return;
 		}
 
@@ -174,9 +172,9 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			throw new IOException(DescribeFailure(_messages.MoveFailedFormat, sourcePath, result.Outcome, result.Failure));
 	}
 
-	// An item that no document tracks is moved by the inner file system, which would replace the item at the destination under a
-	// document that shows it. The store refuses that for a moved document, so the plain move refuses it too.
-	private void ThrowWhenItReplacesADocument(string sourcePath, string destinationPath, bool overwrite)
+	// The inner file system would replace the item at the destination under a document that shows it. The store refuses that for a moved document, so
+	// the plain move refuses it too. The coordinator knows nothing of the move, so it is told, and the undo histories follow the item.
+	private void MoveUntracked(string sourcePath, string destinationPath, bool overwrite, bool isFolder)
 	{
 		if (
 			overwrite
@@ -190,15 +188,16 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 				string.Format(CultureInfo.CurrentCulture, _messages.MoveReplacesDocumentFormat, Path.GetFileName(sourcePath), Path.GetFileName(destinationPath))
 			);
 		}
+
+		_inner.Move(sourcePath, destinationPath, overwrite);
+		_coordinator.ReportMove(sourcePath, destinationPath, isFolder);
 	}
 
 	private void MoveFolder(string sourcePath, string destinationPath, bool overwrite)
 	{
 		if (_coordinator.Documents.GetSnapshotsUnderFolder(sourcePath).Count == 0)
 		{
-			ThrowWhenItReplacesADocument(sourcePath, destinationPath, overwrite);
-			_inner.Move(sourcePath, destinationPath, overwrite);
-
+			MoveUntracked(sourcePath, destinationPath, overwrite, isFolder: true);
 			return;
 		}
 

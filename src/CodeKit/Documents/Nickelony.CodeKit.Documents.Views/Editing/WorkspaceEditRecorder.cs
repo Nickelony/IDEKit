@@ -107,10 +107,7 @@ internal sealed class WorkspaceEditRecorder(
 				break;
 
 			case RenameFile { OldDocumentUri.LocalPath: { } oldPath, NewDocumentUri.LocalPath: { } newPath }:
-				var rename = new FileRenameAction(oldPath, newPath, IsFolder: Directory.Exists(newPath));
-
-				_actions.Add(rename);
-				histories.FollowMove(rename);
+				_actions.Add(new FileRenameAction(oldPath, newPath, IsFolder: Directory.Exists(newPath)));
 				break;
 
 			case DeleteFile { DocumentUri: { LocalPath: { } deletedPath } deletedUri } when result.Previous is { } kept:

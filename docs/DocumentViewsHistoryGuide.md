@@ -99,13 +99,17 @@ dispatcher runs on the thread that asked for the undo, also when a view belongs 
   groups.
 - **The history follows the document.** A rename and a save-as move it to the new URI, and its entries with it: an undo
   changes the document under the name that it has now, and never the file that a save-as left behind or another file
-  that took the old name. That holds for a document that no view shows too, as long as the store tracks it. A save, a save-as, a reload from disk or a
-  discard marks its saved point, because the store reports the document clean with the text of its file. When a person
-  typed on while the file was written, the history has unsaved changes until the next save, because the file lacks that
-  typing. A text that an undo puts back marks none, because the history knows whether that state is the saved one. The
-  `UndoHistory.DisplayName` is the name of the file, which the message of a refused undo then shows. The last view that
-  closes drops the entries that sit on it alone. An entry that spans several histories stays, as a text entry, with its
-  history. A document that opens again with other text than it closed with gets a barrier in its history.
+  that took the old name. A file that no document is open for moves with its history too, whether the coordinator or
+  `DocumentWritableFileTreeFileSystem` renames it or a folder above it. A host that moves such a file itself calls
+  `ReportMove` of the coordinator right after the move, because nobody can tell a move of another program from a delete
+  and a new file. A history whose file is gone when another file moves to its place changes nothing there.
+- **The saved point follows the store.** A save, a save-as, a reload from disk or a discard marks the saved point of
+  the history, because the store reports the document clean with the text of its file. When a person typed on while
+  the file was written, the history has unsaved changes until the next save, because the file lacks that typing. A
+  text that an undo puts back marks none, because the history knows whether that state is the saved one. The
+  `UndoHistory.DisplayName` is the name of the file, which the message of a refused undo then shows. The last view
+  that closes drops the entries that sit on it alone. An entry that spans several histories stays, as a text entry,
+  with its history. A document that opens again with other text than it closed with gets a barrier in its history.
 
 ## Reviewing a change
 

@@ -56,6 +56,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	private readonly Dictionary<UndoHistory, List<DocumentRecordingLease>> _recordings = [];
 	private readonly HashSet<UndoHistory> _known = [];
 	private readonly Dictionary<UndoHistory, DocumentKey> _documents = [];
+	private readonly Dictionary<DocumentKey, UndoHistory> _historiesByDocument = [];
 	private readonly HashSet<UndoHistory> _pending = [];
 	private readonly DocumentSavedPointTracker _savedPoints;
 
@@ -102,6 +103,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		);
 
 		coordinator.AttachedDocumentChanged += HandleAttachedDocumentChanged;
+		coordinator.PathMoved += HandlePathMoved;
 
 		foreach (DocumentSnapshot snapshot in coordinator.AttachedDocuments)
 			_savedPoints.FollowOpen(GetOrCreateHistory(snapshot.DocumentUri), snapshot, isRunning: false);
@@ -153,16 +155,10 @@ public sealed class DocumentHistoryTracker : IDisposable
 				history.MarkUnsaved();
 		}
 
-		_ = _coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot);
-
 		lock (_syncRoot)
-		{
 			_ = _known.Add(history);
 
-			if (snapshot is not null)
-				_documents[history] = snapshot.DocumentKey;
-		}
-
+		NoteDocument(documentUri);
 		return history;
 	}
 
@@ -566,63 +562,16 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// </summary>
 	internal bool IsDisplaced(UndoHistory history) => history.Key is not DocumentUri;
 
-	/// <summary>Follows a file that a rename moved, whether or not the coordinator told of it.</summary>
-	/// <remarks>
-	/// The coordinator tells of the documents that a view shows. Any other one can close and open again with a new key, so a
-	/// caller that moved the file says so itself.
-	/// </remarks>
-	/// <param name="oldDocumentUri">Where the file was.</param>
-	/// <param name="newDocumentUri">Where it is now.</param>
-	/// <param name="own">
-	/// The histories of the entry that moved the file, which stand for every file of the edit at their places, so one of them
-	/// takes in a file that has no history.
-	/// </param>
-	internal void FollowMove(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, UndoHistory[]? own = null)
-	{
-		if (UndoTracker.TryGetHistory(oldDocumentUri, out UndoHistory? present))
-			_ = LocateDocument(present);
-
-		_ = _coordinator.Documents.TryGetSnapshot(newDocumentUri, out DocumentSnapshot? moved);
-
-		if (moved is null || !IsHistoryOf(newDocumentUri, moved.DocumentKey))
-			FollowRename(oldDocumentUri, newDocumentUri, own);
-
-		NoteDocument(newDocumentUri);
-	}
-
-	/// <summary>Follows the file, or every file of the folder, that a change of a workspace edit moved.</summary>
-	internal void FollowMove(FileRenameAction rename, UndoHistory[]? own = null)
-	{
-		if (!rename.IsFolder)
-		{
-			FollowMove(DocumentUri.FromLocalPath(rename.OldPath), DocumentUri.FromLocalPath(rename.NewPath), own);
-			return;
-		}
-
-		LocalPathComparisonPolicy pathComparison = _coordinator.Documents.Options.IdentityPolicy.DefaultPathComparison;
-
-		foreach (UndoHistory history in GetHistoriesUnder(rename.OldPath))
-		{
-			if (history.Key is not DocumentUri { LocalPath: { } path } place)
-				continue;
-
-			FollowMove(place, DocumentUri.FromLocalPath(LocalPath.Rebase(path, rename.OldPath, rename.NewPath, pathComparison)), own);
-		}
-	}
-
 	/// <summary>Notes which document has the place of a history now, so a later move of it is followed.</summary>
 	internal void NoteDocument(DocumentUri documentUri)
 	{
 		if (
-			!UndoTracker.TryGetHistory(documentUri, out UndoHistory? history)
-			|| !_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot)
+			UndoTracker.TryGetHistory(documentUri, out UndoHistory? history)
+			&& _coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot)
 		)
 		{
-			return;
+			Note(history, snapshot.DocumentKey);
 		}
-
-		lock (_syncRoot)
-			_documents[history] = snapshot.DocumentKey;
 	}
 
 	internal bool IsTracked(DocumentUri documentUri) => _coordinator.Documents.TryGetSnapshot(documentUri, out _);
@@ -660,6 +609,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 		_isDisposed = true;
 		_coordinator.AttachedDocumentChanged -= HandleAttachedDocumentChanged;
+		_coordinator.PathMoved -= HandlePathMoved;
 	}
 
 	private async ValueTask<UndoResult> RunAfterPublicationAsync(
@@ -700,8 +650,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 				FollowStore(documentUri, e.Snapshot);
 				break;
 
-			case AttachedDocumentChangeKind.Renamed when e.OldDocumentUri is { } oldDocumentUri:
-				FollowMove(oldDocumentUri, documentUri);
+			case AttachedDocumentChangeKind.Renamed:
+				FollowDocument(e.Snapshot);
 				FollowStore(documentUri, e.Snapshot);
 				break;
 
@@ -751,8 +701,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 		{
 			_ = _lastTexts.TryGetValue(history, out expected);
 			_lastTexts[history] = content;
-			_documents[history] = snapshot.DocumentKey;
 		}
+
+		Note(history, snapshot.DocumentKey);
 
 		// A history that outlived the last view holds only spanning entries, and they restore text that the file does not hold.
 		if (expected is not null && !string.Equals(expected, content, StringComparison.Ordinal) && (history.CanUndo || history.CanRedo))
@@ -770,43 +721,127 @@ public sealed class DocumentHistoryTracker : IDisposable
 			_lastTexts[history] = content;
 	}
 
-	// Whether the document already has its history under a URI, because a lookup followed the move before the event of it came.
-	private bool IsHistoryOf(DocumentUri documentUri, DocumentKey document)
+	private void HandlePathMoved(object? sender, PathMovedEventArgs e)
 	{
-		if (!UndoTracker.TryGetHistory(documentUri, out UndoHistory? history))
-			return false;
+		if (_isDisposed)
+			return;
 
-		lock (_syncRoot)
-			return _documents.TryGetValue(history, out DocumentKey known) && known == document;
+		if (!e.IsFolder)
+		{
+			FollowFile(DocumentUri.FromLocalPath(e.OldPath), DocumentUri.FromLocalPath(e.NewPath));
+			return;
+		}
+
+		LocalPathComparisonPolicy pathComparison = _coordinator.Documents.Options.IdentityPolicy.DefaultPathComparison;
+		string oldFolder = LocalPath.Normalize(e.OldPath);
+		string newFolder = LocalPath.Normalize(e.NewPath);
+
+		// A history below the new path is the one of a file that is gone, so the file that came to its place with the folder counts too.
+		IEnumerable<string> oldPaths = ListPlacesUnder(oldFolder)
+			.Concat(ListPlacesUnder(newFolder).Select(path => LocalPath.Rebase(path, newFolder, oldFolder, pathComparison)))
+			.Distinct(pathComparison.Comparer);
+
+		foreach (string oldPath in oldPaths.ToList())
+		{
+			FollowFile(
+				DocumentUri.FromLocalPath(oldPath),
+				DocumentUri.FromLocalPath(LocalPath.Rebase(oldPath, oldFolder, newFolder, pathComparison))
+			);
+		}
 	}
 
-	// A document that no view shows moves without an event of the coordinator. The store keeps the key of a document through a rename and a save-as,
-	// so the key tells which history belongs to the document at a URI, and that the document of the history there went elsewhere.
+	// The paths at or below a folder that a history has or waits for.
+	private IReadOnlyList<string> ListPlacesUnder(string folderPath)
+	{
+		LocalPathComparisonPolicy pathComparison = _coordinator.Documents.Options.IdentityPolicy.DefaultPathComparison;
+
+		lock (_syncRoot)
+		{
+			return
+			[
+				.. _known
+					.Select(static history => (history.Key as DocumentUri ?? (history.Key as DisplacedKey)?.Place)?.LocalPath)
+					.OfType<string>()
+					.Where(path => LocalPath.IsFolderOrDescendant(path, folderPath, pathComparison)),
+			];
+		}
+	}
+
+	private void FollowFile(DocumentUri oldDocumentUri, DocumentUri newDocumentUri)
+	{
+		// The document of the history there may have left the file with a save-as.
+		if (UndoTracker.TryGetHistory(oldDocumentUri, out UndoHistory? present))
+			_ = LocateDocument(present);
+
+		// The lookup followed the move already when the store tracks the document.
+		if (
+			!_coordinator.Documents.TryGetSnapshot(newDocumentUri, out DocumentSnapshot? moved)
+			|| !UndoTracker.TryGetHistory(newDocumentUri, out UndoHistory? history)
+			|| FindHistory(moved.DocumentKey) != history
+		)
+		{
+			FollowRename(oldDocumentUri, newDocumentUri);
+		}
+
+		NoteDocument(newDocumentUri);
+	}
+
+	// A save-as gives a document another file, and the event of it can come after later moves, so the document counts where it is now.
+	private void FollowDocument(DocumentSnapshot snapshot)
+	{
+		if (FindHistory(snapshot.DocumentKey) is not { Key: DocumentUri known })
+			return;
+
+		DocumentUri current = _coordinator.Documents.TryGetSnapshot(snapshot.DocumentKey, out DocumentSnapshot? latest)
+			? latest.DocumentUri
+			: snapshot.DocumentUri;
+
+		if (!_coordinator.Documents.Options.IdentityPolicy.Comparer.Equals(known, current))
+			FollowRename(known, current);
+	}
+
+	// A document that no view shows changes its file with a save-as without an event of the coordinator. The store keeps the key of a document through
+	// it, so the key tells which history belongs to the document at a URI, and that the document of the history there went elsewhere.
 	private void FollowUnseenMoves(DocumentUri documentUri)
 	{
 		if (UndoTracker.TryGetHistory(documentUri, out UndoHistory? present))
 			_ = LocateDocument(present);
 
-		if (!_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
-			return;
-
-		UndoHistory? moved;
-
-		lock (_syncRoot)
-			moved = _documents.FirstOrDefault(pair => pair.Value == snapshot.DocumentKey).Key;
-
-		if (moved is not null)
-			FollowRename((DocumentUri)moved.Key, documentUri);
+		if (_coordinator.Documents.TryGetSnapshot(documentUri, out DocumentSnapshot? snapshot))
+			FollowDocument(snapshot);
 	}
 
-	private void FollowRename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri, UndoHistory[]? own = null)
+	private UndoHistory? FindHistory(DocumentKey document)
+	{
+		lock (_syncRoot)
+			return _historiesByDocument.GetValueOrDefault(document);
+	}
+
+	private void Note(UndoHistory history, DocumentKey document)
+	{
+		lock (_syncRoot)
+		{
+			ForgetDocument(history);
+
+			_documents[history] = document;
+			_historiesByDocument[document] = history;
+		}
+	}
+
+	private void ForgetDocument(UndoHistory history)
+	{
+		if (_documents.Remove(history, out DocumentKey document) && _historiesByDocument.GetValueOrDefault(document) == history)
+			_ = _historiesByDocument.Remove(document);
+	}
+
+	private void FollowRename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri)
 	{
 		_ = UndoTracker.TryGetHistory(oldDocumentUri, out UndoHistory? history);
 
 		if (
 			UndoTracker.TryGetHistory(newDocumentUri, out UndoHistory? present)
 			&& !ReferenceEquals(present, history)
-			&& (history is not null || own?.Contains(present) != true)
+			&& (history is not null || !IsOfRunningEdit(present))
 		)
 		{
 			Displace(present, newDocumentUri);
@@ -824,6 +859,9 @@ public sealed class DocumentHistoryTracker : IDisposable
 			GiveBack(oldDocumentUri);
 	}
 
+	// The histories of an edit stand for each of its files at their places, so one of them takes in a file that has no history.
+	private bool IsOfRunningEdit(UndoHistory history) => UndoTracker.RunningEntry is WorkspaceFilesUndoEntry files && files.Histories.Contains(history);
+
 	// The store moves a document only to a free place, so the file of the history there is gone. Its steps can still bring the file back once the place
 	// is free again, such as after the undo of the move, so the history waits for that beside the keys of the documents.
 	private void Displace(UndoHistory history, DocumentUri place)
@@ -834,7 +872,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 		lock (_syncRoot)
 		{
 			_displaced.Add((history, place));
-			_ = _documents.Remove(history);
+			ForgetDocument(history);
 		}
 
 		UndoTracker.Rekey(place, new DisplacedKey(place));
@@ -894,7 +932,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 			_ = _lastTexts.Remove(history);
 			_ = _recordings.Remove(history);
 			_ = _known.Remove(history);
-			_ = _documents.Remove(history);
+			ForgetDocument(history);
 			_ = _pending.Remove(history);
 		}
 
