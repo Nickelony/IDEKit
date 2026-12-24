@@ -298,6 +298,9 @@ if (undone.BlockingStep is { } blocking)         // someone changed the same flo
 - **A nested group that names another author is a step of its own.** A command of a person can so start an assistant,
   whose groups name it and stay separate from the step of the command. A nested call without a name works for the author
   of the open group.
+- **A host with agents names its user too.** A command of the user that starts inside the open group of an
+  agent, as from a handler of an event that the work of the agent raises, is such a nested call. Without a
+  name, its change joins the step of the agent, and the undo of the user does not find it.
 
 `UndoHistory.UndoAsync` takes back the newest step of all, and `UndoAuthorHistory.UndoAsync` the newest step of
 one author. The history refuses a step while a later step or an open group changed one of its places, and it never
