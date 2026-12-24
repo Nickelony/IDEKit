@@ -567,6 +567,46 @@ public sealed class UndoCaptureEndTests
 	}
 
 	// The run took back or did again a part of what the capture holds, and nothing tells which part.
+	// What reaches the group of a running entry belongs to that entry, whichever flow brings it.
+	[TestMethod]
+	public async Task ACaptureForTheGroupThatAnEntryOpened_LosesNothing_WhenItsStateCannotBeRead()
+	{
+		UndoTestHost host = new();
+		_ = host.Write("ada", "r1/a", "typed");
+
+		host.Tree.Record(
+			new RecordingUndoEntry("move")
+			{
+				OnUndo = () =>
+				{
+					using UndoGroup group = host.Tracker.BeginGroup("replacement");
+
+					_ = host.InOwnFlow(() =>
+					{
+						bool canRead = true;
+						UndoCaptureRequest<string[]> request = host.CreateRequest("drag", "ada", "r1/a");
+
+						using (
+							host.Level.BeginCapture(
+								request with
+								{
+									Group = group,
+									CaptureState = () => canRead ? request.CaptureState() : throw new IOException("The level cannot be read."),
+								}
+							)
+						)
+							canRead = false;
+
+						return true;
+					});
+				},
+			}
+		);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Tree.UndoAsync()).Outcome);
+		Assert.AreEqual("typed", UndoTestHost.Show(host.Level.UndoSteps));
+	}
+
 	[TestMethod]
 	public async Task ACaptureThatAnEntryBegins_LeavesNoStep_WhenItEndsAfterTheRun()
 	{
