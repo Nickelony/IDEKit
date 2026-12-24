@@ -620,13 +620,20 @@ public sealed class UndoCaptureTests
 	[DataRow("r1", "r1/a", true)]
 	[DataRow("r1/a", "r1", false)]
 	[DataRow("r1/a", null, false)]
+	[DataRow("r1/a r1/b", "r1/b", true)]
+	[DataRow("r1/a r1/b", "r1/a r2/a", false)]
 	public void MergeKey_JoinsACaptureToOneThatCoversItsPlaces(string? older, string? newer, bool isJoined)
 	{
 		UndoTestHost host = new();
 
 		foreach (string? place in new[] { older, newer })
 		{
-			UndoCaptureRequest<string[]> request = host.CreateRequest("stroke", "ada", place) with { MergeKey = "stroke" };
+			UndoCaptureRequest<string[]> request = host.CreateRequest("stroke", "ada", place: null) with
+			{
+				MergeKey = "stroke",
+				Places = place is null ? UndoPlaces.Everything : UndoPlaces.Of(place.Split(' ')),
+			};
+
 			using UndoCaptureHandle<string[]> stroke = host.Level.BeginCapture(request);
 
 			host.Set("r1/a", $"{host["r1/a"]}x");

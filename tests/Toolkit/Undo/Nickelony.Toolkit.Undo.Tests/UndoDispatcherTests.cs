@@ -45,8 +45,8 @@ public sealed class UndoDispatcherTests
 		ScriptedDispatcher here = new() { HasAccess = true, OnCall = _ => Assert.Fail("The call is there already.") };
 
 		RecordingUndoEntry entry = new("move") { Dispatcher = here };
-		RecordingUndoEntry other = new("paint") { Dispatcher = window };
-		UndoHistory history = new UndoTracker().CreateHistory("level");
+		RecordingUndoEntry other = new("paint");
+		UndoHistory history = new UndoTracker().CreateHistory("level", new UndoHistoryOptions { Dispatcher = window });
 
 		history.Record(entry);
 		_ = await history.UndoAsync(Token);

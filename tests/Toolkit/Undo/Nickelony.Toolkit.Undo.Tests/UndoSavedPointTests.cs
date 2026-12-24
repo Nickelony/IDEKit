@@ -103,6 +103,12 @@ public sealed class UndoSavedPointTests
 
 		Assert.IsTrue(host.Level.IsDirty);
 		Assert.IsFalse(host.Tree.IsDirty, "Nothing came over the change there.");
+
+		host.Level.MarkSaved();
+		_ = await host.Level.UndoAsync();
+		_ = await host.Level.RedoAsync();
+
+		Assert.IsFalse(host.Level.IsDirty, "The step wrote both states itself by now.");
 	}
 
 	[TestMethod]
