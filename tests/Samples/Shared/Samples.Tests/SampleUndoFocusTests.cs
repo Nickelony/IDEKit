@@ -154,4 +154,35 @@ public sealed class SampleUndoFocusTests
 			}
 		);
 	}
+
+	// The window loses the focus of the explorer as it closes, when the workbench is gone already.
+	[TestMethod]
+	public async Task AWindowThatClosesWithTheFocusInTheExplorer_LeavesTheHistoriesAlone()
+	{
+		using var directory = new TemporaryFolder("sample-");
+
+		await SampleTestHost.RunWindowAsync(
+			directory,
+
+			async window =>
+			{
+				SampleWorkbench workbench = window.Workbench;
+
+				await SampleTestHost.WaitUntilAsync(() => window.ExplorerView.IsVisible, "The explorer is not shown.");
+
+#if AVALONIA
+				Assert.IsTrue(window.ExplorerView.Focus(NavigationMethod.Tab));
+#else
+				Assert.IsNotNull(Keyboard.Focus(window.ExplorerView));
+#endif
+
+				await SampleTestHost.WaitUntilAsync(() => workbench.Tabs.IsExplorerFocused, "The explorer did not take the focus.");
+
+				window.Close();
+
+				await SampleTestHost.WaitUntilAsync(() => !window.IsVisible, "The window did not close.");
+				await SampleTestHost.WaitUntilAsync(() => !workbench.Tabs.IsExplorerFocused, "The explorer kept the focus.");
+			}
+		);
+	}
 }
