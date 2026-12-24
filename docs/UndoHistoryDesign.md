@@ -140,8 +140,8 @@ level. The tracker holds the histories, so a spanning entry can find its members
 - **`RunCompleted` reports every undo and redo with its result**, so a key press that reaches a history
   without a command run still tells the host about a refusal.
 
-A history holds the two lists, the saved point, its options and its run lane, and it raises `Changed` when
-they change. `StepChanged` says what happened to each step.
+A history holds the two lists, the saved point, its options and its run lane, and it raises `Changed` when the lists or
+`IsDirty` change. `StepChanged` says what happened to each step.
 
 ### 2.3 Groups
 
@@ -359,6 +359,8 @@ which two authors who undo beside each other do not have.
 - **Clearing the entries of one history keeps the point where the file holds them.** `ClearOwnEntries()` changes no
   text, so dropping steps that are in the state of the file changes nothing. The point is lost when a dropped step
   is in another state than in the file.
+- **A history is dirty while an entry of a run works in it,** because the document is between two states, of which the
+  file holds one at the most. The run moves its step at its end, and the set of the done changes answers again.
 - **A barrier loses the point,** because the document holds a change that no step describes.
 - **A change can leave the saved state without a path.** A step that is dropped while it is done and the file does
   not hold it, or a record that ends the redo of a step that the file holds, leaves the state unreachable, so `IsDirty`

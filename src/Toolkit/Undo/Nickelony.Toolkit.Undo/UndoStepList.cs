@@ -48,6 +48,9 @@ internal sealed class UndoStepList(UndoHistoryOptions options, long sequence, Un
 	/// <summary>What the done and the undone steps hold together, as their entries estimate it.</summary>
 	internal long Bytes { get; private set; }
 
+	/// <summary>
+	/// Whether the lists are away from the saved point. <see cref="UndoTimeline.IsDirty"/> also knows what runs.
+	/// </summary>
 	internal bool IsDirty => PendingSave is not null || _isSavedStateLost || _unsaved.Count > 0;
 
 	/// <summary>The save that is in progress, or <see langword="null"/> for none.</summary>

@@ -142,15 +142,20 @@ internal sealed class UndoStepRunner(
 
 	private UndoResult? BeginTurn(UndoChange change, CancellationToken cancellationToken)
 	{
-		if (tracker.Change(() => BeginTurnLocked(change, cancellationToken)) is { } refusal)
+		UndoChangeSet atOnce = new();
+
+		if (tracker.Change(() => BeginTurnLocked(change, atOnce, cancellationToken)) is { } refusal)
 			return refusal;
 
 		// A part that was cut off its step, and a group that lost all it had in a history, leave the lanes of the others to them.
 		run.ReleaseLanes(except: playback.Part.Histories);
+
+		// The entry can take long, and a host shows meanwhile whether anything is unsaved.
+		atOnce.Complete(tracker);
 		return null;
 	}
 
-	private UndoResult? BeginTurnLocked(UndoChange change, CancellationToken cancellationToken)
+	private UndoResult? BeginTurnLocked(UndoChange change, UndoChangeSet atOnce, CancellationToken cancellationToken)
 	{
 		if (!playback.HasTurned)
 		{
@@ -161,7 +166,7 @@ internal sealed class UndoStepRunner(
 				return refusal;
 		}
 
-		tracker.Timeline.BeginTurn(playback, change, changes);
+		tracker.Timeline.BeginTurn(playback, change, changes, atOnce);
 		return null;
 	}
 

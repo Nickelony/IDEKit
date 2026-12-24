@@ -384,14 +384,23 @@ internal sealed class UndoTimeline
 	/// </summary>
 	/// <remarks>
 	/// The first turn cuts the part of the run off its step, so the rest is a step of the other histories that they can undo
-	/// meanwhile.
+	/// meanwhile. The histories of the run have unsaved changes from there on.
 	/// </remarks>
-	internal void BeginTurn(UndoPlayback run, UndoChange change, UndoChangeSet changes)
+	/// <param name="run">The run.</param>
+	/// <param name="change">The change whose entry is called.</param>
+	/// <param name="changes">The changes that the caller completes at the end of the run.</param>
+	/// <param name="atOnce">The changes that the caller completes before it calls the entry.</param>
+	internal void BeginTurn(UndoPlayback run, UndoChange change, UndoChangeSet changes, UndoChangeSet atOnce)
 	{
 		if (run.HasTurned)
 			Overrun(run, change, changes);
 		else
+		{
+			foreach (UndoStepList list in run.Part.Lists.Where(list => !IsDirty(list)))
+				atOnce.MarkChanged(list);
+
 			Cut(run, changes);
+		}
 
 		run.HasTurned = true;
 		run.Turning = change;
@@ -585,6 +594,12 @@ internal sealed class UndoTimeline
 		changes.MarkChanged(list);
 	}
 
+	/// <summary>
+	/// Whether the document of a history can hold anything else than the file: other changes are done, a save is on its way
+	/// or the entries of a run work.
+	/// </summary>
+	internal bool IsDirty(UndoStepList list) => list.IsDirty || _activity.IsRunning(list);
+
 	/// <summary>Begins a save, which holds everything while the host reads the document.</summary>
 	/// <returns>What is in progress in the history, or <see langword="null"/> when the save began.</returns>
 	internal UndoStep? BeginSave(UndoSaveState save, UndoCallContext caller, UndoChangeSet changes)
@@ -597,7 +612,7 @@ internal sealed class UndoTimeline
 		if (Take(save.Content, list, UndoPlaces.Everything, caller) is { } holder)
 			return holder;
 
-		if (!list.IsDirty)
+		if (!IsDirty(list))
 			changes.MarkChanged(list);
 
 		list.PendingSave = save;
