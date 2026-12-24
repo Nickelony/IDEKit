@@ -542,6 +542,7 @@ public sealed class UndoCaptureEndTests
 		};
 
 		_ = outer.Commit();
+		afterRead = () => { };
 
 		Assert.HasCount(steps, host.Level.UndoSteps);
 		Assert.AreEqual(host.Values != host.File, host.Level.IsDirty, "A close of the document asks before it drops a change.");

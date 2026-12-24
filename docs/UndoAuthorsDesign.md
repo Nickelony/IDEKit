@@ -154,11 +154,12 @@ A group, a capture and a run take time, and other authors work during it. Each o
   knows the states at its two ends only and the entry between them knows neither.
 - **A capture that ends without a commit counts as one,** as a group does. An exception in the middle of a change leaves
   a step that takes the change back, and not a changed document that nobody can tell from the saved one.
-- **Equal states say that nothing changed only when nothing came over the places.** The host can have put back a value
-  on which a change of another author was built, and an undo of that change alone would bring a half of the capture
-  back. So the capture is recorded with equal states then, and the two are one step. Another capture that began inside
-  and is still open counts as well, because its old state can hold that half. An inner capture that ended without a step
-  does not count.
+- **Equal states say that nothing changed only when nothing came over the places.** The host can have put back
+  a value on which a change of another author was built, and an undo of that change alone would bring a half
+  of the capture back. So the capture is recorded with equal states then, and the two are one step. Another
+  capture that began inside and is still open counts as well, because its old state can hold that half, and so
+  does one that reads the state of its end on another thread at this moment. An inner capture that ended
+  without a step does not count.
 - **A host that changed nothing says so with `EndUnchanged`,** and then nothing is recorded, whatever others did
   meanwhile.
 - **A history with a change in progress is dirty** when a child of a group changed it after the save. A capture says
@@ -167,6 +168,9 @@ A group, a capture and a run take time, and other authors work during it. Each o
   neither the state before the run nor the one after, so a window that closes then asks about it. `Changed`
   tells it before the first entry when the history was clean, because an entry can take long. The other
   histories of a step that is undone here only stay as they are.
+- **The events come before the next entry of a run.** What the start of an entry changes on the lists, such as
+  a step that it writes over or a part that is cut off, is told before the entry is called. The lists and the
+  events so agree while the entry works, however long that takes.
 - **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry of a run
   works or a capture is open, so `MarkSaved` then loses the saved point, and the history stays dirty until the next
   save. `TryBeginSave` holds everything while the host reads the document, and answers who keeps it out.
@@ -266,10 +270,10 @@ is disposed or reverted, so nobody loses a place in the middle of the work.
   nothing and the flow stands still around it, so no group of the flow keeps it out, whoever opened the group.
   A revert takes back only what its own group did, so a group around it keeps it out only where that one
   changed the place since.
-- A call from inside an undo, a redo or a revert asks and holds like any other. Free to it are the places of the runs
-  that it comes from, those of a group that such a run takes back, and what was free to the call that started the run,
-  because that call waits for the entry. This holds on whichever thread the entry goes on. What its group records while
-  the run lasts belongs to the running entry.
+- A call from inside an undo, a redo or a revert asks and holds like any other. Free to it are the places of
+  the runs that it comes from, those of a group that such a run takes back, and what was free to the call that
+  started the run, because that call waits for the entry. This holds on whichever thread the entry goes on.
+  What its group records while the run lasts belongs to the running entry.
 - A single record joins the group of its flow whoever its entry names, because a step has the author of its group. An
   author whose work starts inside the group of another one therefore opens a group.
 - A group that waits gets its places in the moment in which the last of them becomes free, under the lock. Whoever asks
@@ -291,9 +295,12 @@ them can be undone alone.
   that came to lie over the run while its entries were checked refuses it, and so does a capture that began there.
 - An entry that answers "obsolete" is dropped alone only when the rules still allow the run. When a step came over it
   meanwhile, the run is refused and names that step, because the answer may be about the new state.
-- A change that is recorded at the places of an entry in its turn counts as made after the turn. No history can tell
-  which of the two came first, so a host whose flows work at the same time takes the places before it changes them.
-  For the same reason the history loses its saved point: the undo of that change leads to a state that nobody knows.
+- A change that is recorded at the places of an entry in its turn counts as made after the turn. No history
+  can tell which of the two came first, so a host whose flows work at the same time takes the places before it
+  changes them. For the same reason the history loses its saved point, and each undo and redo of that change
+  loses it again: the change can have been made on what the entry had not taken back yet, so its undo leads to
+  a state that no list describes. A save in between holds such a state, and the older steps at the place do
+  not return to it either.
 - A step can have several entries, and what other flows recorded over a later one while the first ones worked is written
   over by it. That change leaves for good, and the step with it, so no step is left that would take the change back
   wrongly.
@@ -314,8 +321,9 @@ them can be undone alone.
   step to move when it ends, and a merge that was asked there keeps nothing. That holds for an undo and a redo
   alike, because a redo would write over the change that stays. Only a step that the host discards during its
   own undo can still be done again, because the undo took its change back.
-- A step that is dropped alone stays in the document. The entries under it can cover no more, neither by a merge nor by
-  an amend, because their undo would take the change over them back.
+- A step that is dropped alone stays in the document. The entries under it can cover no more, neither by a
+  merge nor by an amend, because their undo would take the change over them back. Their next undo loses the
+  saved point, because their redo does not bring back the change that stayed.
 - A limit drops the oldest step with what it lies over, and drops nothing while a newest step is among them. The history
   asks again with the next step that is recorded, extended or run there.
 - A step that left holds nothing. `UndoStep`, `StepChanged` and an execution context that a flow kept reach no entry of

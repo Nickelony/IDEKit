@@ -283,6 +283,8 @@ internal sealed class UndoTimeline
 			foreach (UndoStepList list in newer.Lists)
 				list.Fold(newer);
 
+			question.Older.DoubtIn(newer.BlindIn);
+
 			// The entry holds both changes, so what ended one of them ends the other.
 			if (loss is not null)
 				step.Pin?.Lose(loss);
@@ -383,16 +385,15 @@ internal sealed class UndoTimeline
 	/// </remarks>
 	/// <param name="run">The run.</param>
 	/// <param name="change">The change whose entry is called.</param>
-	/// <param name="changes">The changes that the caller completes at the end of the run.</param>
-	/// <param name="atOnce">The changes that the caller completes before it calls the entry.</param>
-	internal void BeginTurn(UndoPlayback run, UndoChange change, UndoChangeSet changes, UndoChangeSet atOnce)
+	/// <param name="changes">The changes, which the caller completes before it calls the entry.</param>
+	internal void BeginTurn(UndoPlayback run, UndoChange change, UndoChangeSet changes)
 	{
 		if (run.HasTurned)
 			Overrun(run, change, changes);
 		else
 		{
 			foreach (UndoStepList list in run.Part.Lists.Where(list => !IsDirty(list)))
-				atOnce.MarkChanged(list);
+				changes.MarkChanged(list);
 
 			Cut(run, changes);
 		}
@@ -671,7 +672,7 @@ internal sealed class UndoTimeline
 
 	/// <summary>
 	/// Notes in the histories of a change that the document holds it now. An entry that works at its places can write before
-	/// or after it, so no undo of the change is known to bring the saved state back.
+	/// or after it, so nothing tells what the document holds there.
 	/// </summary>
 	private void Note(UndoChange change, UndoChangeSet changes)
 	{
@@ -681,7 +682,10 @@ internal sealed class UndoTimeline
 			list.Turn(change);
 
 			if (Activity.IsWorkedOn(list, change.Places))
+			{
+				change.BlindTo(list);
 				list.LoseSavedState();
+			}
 
 			if (list.IsDirty != wasDirty)
 				changes.MarkChanged(list);
@@ -695,7 +699,8 @@ internal sealed class UndoTimeline
 			list.Touch();
 	}
 
-	private static void TurnChanges(UndoNode node, UndoChangeSet changes)
+	/// <summary>Notes that the entries of a step ran, whose state says in which direction.</summary>
+	private void TurnChanges(UndoNode node, UndoChangeSet changes)
 	{
 		foreach (UndoChange change in node.Changes)
 		{
@@ -703,8 +708,24 @@ internal sealed class UndoTimeline
 			{
 				list.Turn(change);
 				changes.MarkChanged(list);
+
+				// The file can hold what the document held there before, and the lists describe another state.
+				if (change.Settle(list))
+					list.LoseSavedState();
+
+				if (!node.IsDone && change.BlindIn.Contains(list))
+					DoubtUnder(change, list);
 			}
 		}
+	}
+
+	/// <summary>
+	/// Notes that the undo of a change wrote a state that may not be the one which the changes under it had left.
+	/// </summary>
+	private void DoubtUnder(UndoChange change, UndoStepList list)
+	{
+		foreach (UndoChange under in list.Done.SelectMany(node => node.Changes).Concat(Activity.OpenChanges).Where(change.LiesOver))
+			under.DoubtIn([list]);
 	}
 
 	private long NextNumber() => ++_number;

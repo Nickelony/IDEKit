@@ -140,7 +140,7 @@ internal sealed class UndoGroupRevertRunner(UndoTracker tracker, UndoGroup group
 
 	private async ValueTask<UndoResult> PlayAsync(UndoRun run, UndoPlayback playback, CancellationToken cancellationToken)
 	{
-		UndoResult result = await new UndoStepRunner(tracker, run, playback, () => RefuseLocked(playback), _changes)
+		UndoResult result = await new UndoStepRunner(tracker, run, playback, () => RefuseLocked(playback), requestedBy: null)
 			.RunAsync(cancellationToken)
 			.ConfigureAwait(true);
 

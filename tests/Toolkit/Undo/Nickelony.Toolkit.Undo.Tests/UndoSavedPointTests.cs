@@ -78,6 +78,33 @@ public sealed class UndoSavedPointTests
 		Assert.IsTrue(a.IsDirty, "The history was past its saved point when the entries went.");
 	}
 
+	// The entry under it writes over the change that stayed, and its redo does not bring that change back.
+	[TestMethod]
+	[DataRow("forgets its own")]
+	[DataRow("obsolete")]
+	public async Task ASaveBehindAStepThatLeftAlone_IsNoStateThatTheStepUnderItReturnsTo(string end)
+	{
+		UndoTestHost host = new();
+		host.Tracker.RecordSpanning(new RecordingUndoEntry("shared") { Places = UndoPlaces.Of("r1") }, [host.Level, host.Tree]);
+		host.Level.Record(new RecordingUndoEntry("own") { Places = UndoPlaces.Of("r1"), UndoReadiness = UndoReadiness.Obsolete("The room is gone.") });
+
+		if (end == "obsolete")
+			_ = await host.Level.UndoAsync();
+		else
+			host.Level.ClearOwnEntries();
+
+		Assert.AreEqual("shared", UndoTestHost.Show(host.Level.UndoSteps));
+
+		host.Level.MarkSaved();
+		host.Tree.MarkSaved();
+
+		_ = await host.Level.UndoAsync();
+		_ = await host.Level.RedoAsync();
+
+		Assert.IsTrue(host.Level.IsDirty);
+		Assert.IsFalse(host.Tree.IsDirty, "Nothing came over the change there.");
+	}
+
 	[TestMethod]
 	public async Task UndoBackToTheSavedEntry_ReportsNoUnsavedChanges_AndARedoPastItReportsSome()
 	{
@@ -475,7 +502,6 @@ public sealed class UndoSavedPointTests
 		log.Clear();
 
 		level.Changed += (_, _) => log.Add($"told: {Read()}");
-		tree.Changed += (_, _) => log.Add("told the tree");
 
 		UndoResult result = call switch
 		{

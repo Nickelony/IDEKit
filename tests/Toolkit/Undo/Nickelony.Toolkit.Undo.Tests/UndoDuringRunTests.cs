@@ -660,6 +660,78 @@ public sealed class UndoDuringRunTests
 		Assert.IsFalse(Level.IsDirty);
 	}
 
+	// The document held what the entry wrote when it was saved, and the redo brings what the change wrote.
+	[TestMethod]
+	[DataRow("record")]
+	[DataRow("merge")]
+	[DataRow("amend")]
+	[DataRow("spanning")]
+	[DataRow("group")]
+	public async Task ASaveBehindAChangeAtThePlaceOfARunningEntry_IsNoStateThatTheRedoOfTheChangeReturnsTo(string change)
+	{
+		(GatedUndoEntry running, ValueTask<UndoResult> run) = await StartUndoAsync("r1/a");
+
+		RecordOver("r1", change);
+		running.ReleaseUndo();
+		_ = await run;
+
+		Level.MarkSaved();
+		Assert.IsFalse(Level.IsDirty, "The file holds the document, whichever of the two wrote last.");
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		Assert.AreEqual(UndoOutcome.Applied, (await Level.RedoAsync(TestContext.CancellationToken)).Outcome);
+
+		Assert.IsTrue(Level.IsDirty);
+		Assert.AreEqual(change == "spanning", Tree.IsDirty, "Nobody saved the tree, which holds the change of a spanning entry again.");
+	}
+
+	// The change was made on what the entry had not taken back yet, so its undo brings that back under the older steps.
+	[TestMethod]
+	public async Task ASaveBehindTheUndoOfAChangeAtThePlaceOfARunningEntry_IsNoStateThatTheStepsUnderItReturnTo()
+	{
+		_ = _host.Write("ada", "r1/a", "older");
+		_ = _host.Write("ada", "r1/a", "running", onUndo: () => _host.InOwnFlow(() => _host.Write("grace", "r1/a", "typed")));
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		Assert.AreEqual("typed | older", UndoTestHost.Show(Level.UndoSteps));
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		Assert.AreEqual("running - -", _host.Values);
+		_host.Save();
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		_ = await Level.RedoAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual("older - -", _host.Values);
+		Assert.IsTrue(Level.IsDirty);
+	}
+
+
+	// The older entry stands for the newer change as well, so what is not known about the one is not known about the other.
+	[TestMethod]
+	public async Task AChangeThatMergesIntoAnOlderOne_AtThePlaceOfARunningEntry_LeavesTheOlderOneInAnUnknownState()
+	{
+		RecordingUndoEntry older = new("older") { Author = "ada", Places = UndoPlaces.Of("r1"), MergesWith = _ => true };
+		GatedUndoEntry running = new("running") { Author = "grace", Places = UndoPlaces.Of("r2") };
+
+		Level.Record(running);
+		Level.Record(older);
+
+		ValueTask<UndoResult> run = Level.ForAuthor("grace").UndoAsync(TestContext.CancellationToken);
+		await running.UndoStarted;
+
+		Level.Record(new RecordingUndoEntry("newer") { Author = "ada", Places = UndoPlaces.Of("r2"), MergesWith = _ => true });
+		running.ReleaseUndo();
+		_ = await run;
+
+		Assert.AreEqual("older", UndoTestHost.Show(Level.UndoSteps));
+		Level.MarkSaved();
+
+		_ = await Level.UndoAsync(TestContext.CancellationToken);
+		_ = await Level.RedoAsync(TestContext.CancellationToken);
+		Assert.IsTrue(Level.IsDirty);
+	}
+
 	[TestMethod]
 	[DataRow("record")]
 	[DataRow("merge")]

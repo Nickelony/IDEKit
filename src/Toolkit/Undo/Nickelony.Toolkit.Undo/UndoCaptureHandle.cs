@@ -41,10 +41,10 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 	/// </para>
 	/// <para>
 	/// A state that equals the one before the change records nothing, and the history stays as it is. When another change was
-	/// recorded in the places meanwhile, or another capture began there and is still open, equal states do not show that the
-	/// host changed nothing: it can have put a value back that the other change is built on. The entry is recorded all the
-	/// same then, and becomes one step with the other change. A host that changed nothing calls <see cref="EndUnchanged"/>
-	/// instead.
+	/// recorded in the places meanwhile, or another capture began there and is still open or ends at the same moment, equal
+	/// states do not show that the host changed nothing: it can have put a value back that the other change is built on. The
+	/// entry is recorded all the same then, and becomes one step with the other change. A host that changed nothing calls
+	/// <see cref="EndUnchanged"/> instead.
 	/// </para>
 	/// <para>
 	/// The state from before the capture leads nowhere when it does not hold what the document held there since: when such a

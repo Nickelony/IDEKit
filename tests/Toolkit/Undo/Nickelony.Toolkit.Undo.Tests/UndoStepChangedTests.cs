@@ -183,4 +183,48 @@ public sealed class UndoStepChangedTests
 		Assert.AreEqual(1, callCount);
 		Assert.HasCount(1, faults);
 	}
+
+	// The entry that writes over it can take long, and a list of activity that follows the events shows the step meanwhile.
+	[TestMethod]
+	public async Task AStepThatARunWritesOver_IsReportedAsDropped_BeforeTheEntryStarts()
+	{
+		List<string> seen = [];
+		int changes = 0;
+
+		using (_host.Tracker.BeginGroup("two", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "first", onUndo: () => seen = [.. _log, UndoTestHost.Show(Level.UndoSteps), $"{changes} changed"]);
+
+			_ = _host.Write("ada", "r1/b", "second", onUndo: () =>
+			{
+				_ = _host.InOwnFlow(() => _host.Write("grace", "r1/a", "typed"));
+				_log.Clear();
+				Level.Changed += (_, _) => changes++;
+			});
+		}
+
+		Assert.AreEqual(UndoOutcome.Applied, (await Level.ForAuthor("ada").UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		Assert.AreSequenceEqual(["Dropped typed (Barrier) for ada", "two", "1 changed"], seen);
+		AssertLog("Dropped typed (Barrier) for ada", "Undone two for ada", "Dropped two (RedoEnded)");
+	}
+
+	// The part of the other history is a step of its own from the first entry on, which that history shows at once.
+	[TestMethod]
+	public async Task AStepThatIsCut_ChangesTheOtherHistory_BeforeTheEntryStarts()
+	{
+		int before = 0;
+		int changes = 0;
+
+		using (_host.Tracker.BeginGroup("two", "ada"))
+		{
+			_ = _host.Write("ada", "r1/a", "here", onUndo: () => before = changes);
+			_ = _host.Write("ada", "r1/b", "there", history: _host.Tree);
+		}
+
+		_host.Tree.Changed += (_, _) => changes++;
+
+		Assert.AreEqual(UndoOutcome.Applied, (await Level.UndoHereOnlyAsync(Level.UndoSteps[0], TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual((1, 1), (before, changes));
+	}
 }

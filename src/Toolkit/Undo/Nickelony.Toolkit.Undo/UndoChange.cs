@@ -67,6 +67,18 @@ internal sealed class UndoChange
 	internal bool IsCovered { get; set; }
 
 	/// <summary>
+	/// The histories in which an entry worked at the places when the change was recorded. Nothing tells whether the entry
+	/// wrote before or after the change, so nothing tells what the document held before it.
+	/// </summary>
+	internal IReadOnlyCollection<UndoStepList> BlindIn { get; private set; } = [];
+
+	/// <summary>
+	/// The histories whose document may hold something else at the places than what the change wrote, although no step lies
+	/// over it, until an undo of it writes a known state there.
+	/// </summary>
+	internal IReadOnlyCollection<UndoStepList> UnsureIn { get; private set; } = [];
+
+	/// <summary>
 	/// Whether code of the host extends the entry at this moment. An entry that leaves meanwhile is disposed after that.
 	/// </summary>
 	internal bool IsExtending { get; set; }
@@ -97,6 +109,24 @@ internal sealed class UndoChange
 	/// </summary>
 	internal static long EstimateBytes(IUndoEntry entry, long fallback, Action<Exception> reportFault) =>
 		CallbackContainment.RunOrDefault(() => Math.Clamp(entry.EstimatedBytes, 0, MaxBytes), fallback, reportFault);
+
+	/// <summary>Notes that an entry worked at the places in a history when the change was recorded.</summary>
+	internal void BlindTo(UndoStepList list) => BlindIn = [.. BlindIn, list];
+
+	/// <summary>Notes that some histories may hold something else at the places of the change than what it wrote.</summary>
+	internal void DoubtIn(IEnumerable<UndoStepList> lists) => UnsureIn = [.. UnsureIn.Union(lists)];
+
+	/// <summary>Notes that the entry of the change wrote its places in a history.</summary>
+	/// <returns>Whether nothing told what the document held before that, or nothing tells what it holds now.</returns>
+	internal bool Settle(UndoStepList list)
+	{
+		bool isUnsure = UnsureIn.Contains(list);
+
+		if (isUnsure)
+			UnsureIn = [.. UnsureIn.Where(other => other != list)];
+
+		return isUnsure || BlindIn.Contains(list);
+	}
 
 	internal bool IsOn(UndoStepList list) => Array.IndexOf(Lists, list) >= 0;
 

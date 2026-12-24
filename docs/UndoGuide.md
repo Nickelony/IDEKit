@@ -197,9 +197,10 @@ capture.Commit();
   step that can be undone. A host that cancels a drag puts the old state back first, and nothing is recorded.
 - **`EndUnchanged` is for a host that changed nothing,** such as a text box that got the focus and lost it. It records
   nothing and costs no step, whatever others did meanwhile.
-- **`Commit` of a state that equals the state before records nothing,** unless another change was recorded at the places
-  meanwhile, or another capture began there and is still open. Equal states do not show then that the host changed
-  nothing, so the change is recorded, and it becomes one step with the other one.
+- **`Commit` of a state that equals the state before records nothing,** unless another change was recorded at
+  the places meanwhile, or another capture began there and is still open or ends at the same moment. Equal
+  states do not show then that the host changed nothing, so the change is recorded, and it becomes one step
+  with the other one.
 - **`Commit` answers an `UndoCaptureOutcome`.** `NoStep` says that no step takes the change back, which the document can
   hold.
 - **`CaptureState` returns a copy.** A function that returns the live object, such as a list that the change
@@ -385,11 +386,10 @@ LightRoom(3);
 A host that shows who works where reads the places again after `UndoHistory.Changed`, which is also raised when a holder
 ends without a step.
 
-These calls are also what protects a change against a run. A history takes in a plain record at any time, and while
-an entry works at the same place, it cannot tell which of the two came first, so it counts the record as the later one
-and [loses the saved point](#the-saved-point).
-What is recorded over a later entry of the same step, while an earlier one works, is written over and leaves the history
-together with the step.
+These calls are also what protects a change against a run. A history takes in a plain record at any time, and
+while an entry works at the same place, it cannot tell which of the two came first, so it counts the record as
+the later one and [loses the saved point](#the-saved-point). What is recorded over a later entry of the same
+step, while an earlier one works, is written over and leaves the history together with the step.
 
 ### Following the steps
 
@@ -453,9 +453,10 @@ While an undo, a redo or a revert runs, `IsDirty` is `true` from its first entry
 are done before and after, because the document is between two states. A run that is refused or canceled
 leaves it as it was.
 
-A barrier loses the point, and so do a record that ends the redo of a saved step, a change that is recorded at the
-places of an entry while it works, and a [revert](#taking-a-group-back) of a group that was saved while it was open.
-`IsDirty` then stays `true` until the next save. `ClearOwnEntries` keeps the point while the steps that it drops are those the file holds,
+A barrier loses the point, and so do a record that ends the redo of a saved step, a change that is recorded at
+the places of an entry while it works, each undo and redo of such a change, and a
+[revert](#taking-a-group-back) of a group that was saved while it was open. `IsDirty` then stays `true` until
+the next save. `ClearOwnEntries` keeps the point while the steps that it drops are those the file holds,
 because it changes no text. A save seals the newest step of every author, so nothing merges into a step that
 the file holds. The step stays sealed when that save failed or its point is lost. A history with a `MaxDepth`
 of zero is dirty after a record of its own, and an undo cannot bring it back.
@@ -589,6 +590,8 @@ history without depth cannot be taken back, so it ends such a step where it chan
   tracker run in the execution context that the tracker was made in. They read no `AsyncLocal` of the flow that changed
   the history, such as the name of its author, they join no group of it, and what they open stays out of it. The checks,
   the undo and the redo of an entry run in the flow of the call that asked for them.
+- **An event can come in the middle of a run,** before an entry that writes over a later step or that makes a
+  saved history unsaved. A handler that waits there for an undo of the same history waits forever.
 - **A handler of `Changed` records nothing.** An undo raises it too, so a handler that records what it derives
   from the document, such as the light of a level, adds a step after each undo. The undo key then takes back
   that step forever, and each record ends the redo. The entry of the change brings what is derived up to date

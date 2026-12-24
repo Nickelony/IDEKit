@@ -20,13 +20,13 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="refuseLocked">
 /// Asks the rules under the lock whether the first entry may run, and answers why not or <see langword="null"/>.
 /// </param>
-/// <param name="changes">Collects what the turns of the entries change on the lists.</param>
+/// <param name="requestedBy">Whose undo or redo it is, which the steps that the entries write over report.</param>
 internal sealed class UndoStepRunner(
 	UndoTracker tracker,
 	UndoRun run,
 	UndoPlayback playback,
 	Func<UndoResult?> refuseLocked,
-	UndoChangeSet changes
+	string? requestedBy
 )
 {
 	private readonly UndoChange[] _changes = playback.IsRedo ? [.. playback.Part.Changes] : [.. playback.Part.Changes.Reverse()];
@@ -142,20 +142,20 @@ internal sealed class UndoStepRunner(
 
 	private UndoResult? BeginTurn(UndoChange change, CancellationToken cancellationToken)
 	{
-		UndoChangeSet atOnce = new();
+		UndoChangeSet changes = new() { RequestedBy = requestedBy };
 
-		if (tracker.Change(() => BeginTurnLocked(change, atOnce, cancellationToken)) is { } refusal)
+		if (tracker.Change(() => BeginTurnLocked(change, changes, cancellationToken)) is { } refusal)
 			return refusal;
 
 		// A part that was cut off its step, and a group that lost all it had in a history, leave the lanes of the others to them.
 		run.ReleaseLanes(except: playback.Part.Histories);
 
-		// The entry can take long, and a host shows meanwhile whether anything is unsaved.
-		atOnce.Complete(tracker);
+		// The entry can take long, and a host shows the lists and whether anything is unsaved meanwhile.
+		changes.Complete(tracker);
 		return null;
 	}
 
-	private UndoResult? BeginTurnLocked(UndoChange change, UndoChangeSet atOnce, CancellationToken cancellationToken)
+	private UndoResult? BeginTurnLocked(UndoChange change, UndoChangeSet changes, CancellationToken cancellationToken)
 	{
 		if (!playback.HasTurned)
 		{
@@ -166,7 +166,7 @@ internal sealed class UndoStepRunner(
 				return refusal;
 		}
 
-		tracker.Timeline.BeginTurn(playback, change, changes, atOnce);
+		tracker.Timeline.BeginTurn(playback, change, changes);
 		return null;
 	}
 

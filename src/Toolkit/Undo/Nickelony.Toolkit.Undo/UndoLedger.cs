@@ -221,7 +221,10 @@ internal sealed class UndoLedger(UndoActivity activity)
 	private void StayAlone(UndoNode node, UndoStepList list)
 	{
 		foreach (UndoChange under in list.Done.SelectMany(other => other.Changes).Concat(activity.OpenChanges).Where(node.LiesOver))
+		{
 			under.IsCovered = true;
+			under.DoubtIn([list]);
+		}
 
 		list.Seal();
 	}
