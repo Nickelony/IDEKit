@@ -1616,16 +1616,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Undo: StepChangedEventArgs",
-			"scenario: A host that keeps a journal, shows a list of activity or shares its document reads from it which step was recorded, undone, redone, joined or dropped (UndoGuide)."
-		),
-
-		(
-			"Toolkit.Undo: UndoStepChangeKind",
-			"scenario: A host that keeps a journal of the steps tells a record from an undo and a drop (UndoGuide)."
-		),
-
-		(
 			"Toolkit.Undo: UndoDropKind",
 			"scenario: A host that keeps a journal of the steps writes why a step can no longer be undone (UndoGuide)."
 		),

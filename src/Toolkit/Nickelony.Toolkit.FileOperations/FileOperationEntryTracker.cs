@@ -16,7 +16,7 @@ internal sealed class FileOperationEntryTracker
 	/// <param name="history">The history that the entries are recorded in.</param>
 	internal FileOperationEntryTracker(UndoHistory history) => history.StepChanged += HandleStepChanged;
 
-	/// <summary>Adds an entry that was just made, undone or redone.</summary>
+	/// <summary>Adds an entry that an operation, an undo or a redo ran.</summary>
 	internal void Add(FileOperationUndoEntry entry)
 	{
 		lock (_syncRoot)
