@@ -164,8 +164,8 @@ if (!TryRaiseEveryFloor())
   - A barrier that the flow of the group recorded itself, such as one for a permanent delete.
 
   The revert then takes back the entries that remain and answers `Incomplete`, never `Applied` or
-  `NothingToApply`, and the message says what became of the rest: the document still holds it, or a run wrote
-  over it. One that is refused or fails answers `Refused` or `Failed`.
+  `NothingToApply`, and the message says what became of the rest: a run wrote over all of it, or the document
+  still holds some of it. One that is refused or fails answers `Refused` or `Failed`.
 - **A capture belongs to the group once it ended.** One that is still open makes a step of its own later, so end it
   before the revert.
 - **Only the outermost group reverts.** One that joined another (`UndoGroup.IsNested`) throws, because an
@@ -340,6 +340,8 @@ LightRoom(3);
 
 - **Those who wait for a place get it in their order,** before one who asks for it once it is free. One who still waits
   for another place as well is passed over.
+- **An undo that waits for another undo has no place in that order.** A group that waits for the same place can open
+  first, also when it asked later. The undo is then refused, and `UndoResult.BlockingStep` names the group.
 - **Name all places in one call,** or pass a token with a time limit. Two authors who each hold a place and wait for the
   place of the other wait forever, and so does a command that waits for the work of another author who needs a place
   that the group of the command holds.
@@ -361,7 +363,7 @@ later entry that merged into it, undone, redone, joined with others or dropped. 
 author whose undo or redo it was, and an `UndoDropKind` says why a step was dropped, so a journal or a list of activity
 needs nothing else. The events of one call come in the order in which the steps changed. Two threads that change a
 history raise theirs in any order, so a journal gives its lines a time of its own, and a view of the steps reads
-`UndoSteps` and `RedoSteps`. `Changed` says only that the lists or the saved point changed, or that a place became free.
+`UndoSteps` and `RedoSteps`. `Changed` says only that the lists or `IsDirty` changed, or that a place became free.
 
 ## Several histories
 
@@ -405,6 +407,9 @@ A save records the state that the file holds, and `IsDirty` tells whether the hi
 saved point is the set of the steps that are done, so an undo back to the saved step reports no unsaved changes, and a
 redo past it reports some. A new history starts at its saved point, and `MarkUnsaved` is for a document that has no
 file yet.
+
+While an undo, a redo or a revert runs, `IsDirty` is `true` from its first entry to its end, whichever steps are done
+before and after, because the document is between two states. A run that is refused or canceled leaves it as it was.
 
 A barrier loses the point, and so do a record that ends the redo of a saved step and a
 [revert](#taking-a-group-back) of a group that was saved while it was open. `IsDirty` then stays `true` until

@@ -119,14 +119,15 @@ public sealed class UndoHistoryTests
 		_ = await history.UndoAsync();
 		Assert.AreEqual(2, raised);
 
+		// The history was clean, so it also tells that it is dirty while the entry works.
 		_ = await history.RedoAsync();
-		Assert.AreEqual(3, raised);
-
-		history.RecordBarrier("a delete");
 		Assert.AreEqual(4, raised);
 
-		history.Clear();
+		history.RecordBarrier("a delete");
 		Assert.AreEqual(5, raised);
+
+		history.Clear();
+		Assert.AreEqual(6, raised);
 	}
 
 	[TestMethod]

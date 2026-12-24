@@ -88,6 +88,28 @@ public sealed class UndoDepthTests
 		Assert.AreSequenceEqual([1, 1, 0, 0], [.. entries.Select(entry => entry.DisposeCount)]);
 	}
 
+	// The size is a number of the host, and no number may keep a step or a group from being recorded.
+	[TestMethod]
+	[DataRow(long.MaxValue, "after")]
+	[DataRow(long.MinValue, "after | batch | before")]
+	public void ASizeThatNoEntryCanHave_StillRecordsTheGroup(long bytes, string expected)
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level", new UndoHistoryOptions { MaxEstimatedBytes = 100 });
+
+		history.Record(new RecordingUndoEntry("before") { EstimatedBytes = 40 });
+
+		using (tracker.BeginGroup("batch"))
+		{
+			history.Record(new RecordingUndoEntry("first") { EstimatedBytes = bytes });
+			history.Record(new RecordingUndoEntry("second") { EstimatedBytes = bytes });
+		}
+
+		history.Record(new RecordingUndoEntry("after") { EstimatedBytes = 40 });
+
+		Assert.AreEqual(expected, UndoTestHost.Show(history.UndoSteps));
+	}
+
 	[TestMethod]
 	public void MaxEstimatedBytes_KeepsTheNewestEntryEvenWhenItAloneIsLarger()
 	{

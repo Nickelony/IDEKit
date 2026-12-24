@@ -162,6 +162,10 @@ A group, a capture and a run take time, and other authors work during it. Each o
   meanwhile.
 - **A history with a change in progress is dirty** when a child of a group changed it after the save. A capture says
   what it changed only when it ends, so an open one does not count yet.
+- **A history is dirty while the entries of a run work in it.** From the first entry on, the document holds neither the
+  state before the run nor the one after, so a window that closes then asks about it. `Changed` tells it before the
+  first entry when the history was clean, because an entry can take long. The other histories of a step that is undone
+  here only stay as they are.
 - **A save in the middle of a change saves nothing for sure.** The file can hold a half of it while an entry of a run
   works or a capture is open, so `MarkSaved` then loses the saved point, and the history stays dirty until the next
   save. `TryBeginSave` holds everything while the host reads the document, and answers who keeps it out.
@@ -195,8 +199,9 @@ A group, a capture and a run take time, and other authors work during it. Each o
 - **An undo in one history only cuts the step.** `UndoHereOnlyAsync` runs the changes of a group in one history, and
   the rest stays a step of the other histories at its place in the order. The host hands the step over, as it does to
   `Discard`, because the refused step of an author need not be the newest one of the history. The step is cut when the
-  first entry starts, and the parts are one step again when no entry changed anything and no other flow used the rest
-  meanwhile. Every part names all authors of the whole.
+  first entry starts, and the parts are one step again when no entry changed anything and nobody touched one of them
+  meanwhile. Another flow can have used the rest, and `ClearOwnEntries` can have dropped the part alone, which leaves the
+  rest to the other histories. Every part names all authors of the whole.
 - **A merge reaches past the steps of others.** A drag records many entries, and another author can record
   between two of them. The entry merges into the newest step of its own author when no later step overlaps the
   old or the new entry, so the drag stays one step, whose places are those of both. Nothing merges into a step
@@ -313,6 +318,8 @@ them can be undone alone.
 
 **The saved point is exact or lost.** A save before the first entry of a run starts holds exactly the steps that are
 done. From that moment to the end of the run, or while a capture is open in the history, it loses the point at once.
+The run itself does not touch the point, so one that is refused or canceled by its first entry leaves a clean history
+clean, and `Changed` says so.
 
 - A save that the host has begun is a failed one until the host says that the file was written. Whatever else ends it
   loses the point, because the file can hold a part of it. A host that forgets a call, or an exception that it did not

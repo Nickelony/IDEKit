@@ -925,6 +925,75 @@ public sealed class UndoGroupRevertTests
 		Assert.Contains("Undo 'Type' by 'grace' in 'Files' first; it came after 'Batch'.", (await group.RevertAsync(TestContext.CancellationToken)).Message!);
 	}
 
+	// Between its two entries, the undo of 'S' lets the group change something. Its second entry then writes over r1/a.
+	[TestMethod]
+	[DataRow("all of it is gone", true)]
+	[DataRow("a step over it goes with what the undo changes", false)]
+	[DataRow("the same entry changes another place too", false)]
+	[DataRow("a barrier ends another part later", false)]
+	[DataRow("a barrier ended another part before", false)]
+	public async Task RevertAsync_SaysThatARunWroteOverTheGroup_OnlyWhenTheDocumentHoldsNothingOfIt(string change, bool isGone)
+	{
+		UndoTestHost host = new();
+		UndoGroup group = host.Open("G", "ada");
+
+		void Change()
+		{
+			if (change.StartsWith("a step over it", StringComparison.Ordinal))
+			{
+				_ = host.Write("ada", "r1/b", "held", group);
+				_ = host.InOwnFlow(() => host.Write("grace", "r1", "both"));
+				return;
+			}
+
+			if (change.EndsWith("before", StringComparison.Ordinal))
+				EndTree();
+
+			_ = host.Write("ada", change.StartsWith("the same entry", StringComparison.Ordinal) ? "r1" : "r1/a", "held", group);
+
+			if (change.EndsWith("later", StringComparison.Ordinal))
+				_ = host.Write("ada", "r2/a", "held", group, host.Tree);
+		}
+
+		void ChangeInOwnFlow()
+		{
+			_ = host.InOwnFlow(() =>
+			{
+				Change();
+				return true;
+			});
+		}
+
+		void EndTree()
+		{
+			if (!change.EndsWith("later", StringComparison.Ordinal))
+				_ = host.Write("ada", "r2/a", "held", group, host.Tree);
+
+			_ = host.InOwnFlow(() =>
+			{
+				host.Tree.RecordBarrier("a permanent delete");
+				return true;
+			});
+		}
+
+		using (host.Tracker.BeginGroup("S", "linus"))
+		{
+			_ = host.Write("linus", "r1/a", "first");
+			host.Level.Record(new RecordingUndoEntry("second") { Places = UndoPlaces.Of("elsewhere"), OnUndo = ChangeInOwnFlow });
+		}
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Level.ForAuthor("linus").UndoAsync(TestContext.CancellationToken)).Outcome);
+
+		if (change.EndsWith("later", StringComparison.Ordinal))
+			EndTree();
+
+		UndoResult result = await group.RevertAsync(TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Incomplete, result.Outcome, result.Message);
+		Assert.AreEqual(!isGone, host.Values.Contains("held", StringComparison.Ordinal) || host["r1/b"] == "both", host.Values);
+		Assert.Contains(isGone ? "which wrote over its changes" : "so the document still holds its changes", result.Message!);
+	}
+
 	/// <summary>Changes <c>r1/b</c> in the group of the flow, and then in another flow over it.</summary>
 	private static void WriteBothOver(UndoTestHost host)
 	{

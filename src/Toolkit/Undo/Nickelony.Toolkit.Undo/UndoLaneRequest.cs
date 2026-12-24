@@ -10,6 +10,7 @@ namespace Nickelony.Toolkit.Undo;
 /// <param name="begin">
 /// What happens in the same moment in which the run gets the histories, or <see langword="null"/> for nothing.
 /// </param>
+/// <param name="cancellationToken">A token that can cancel the call until the run holds the histories.</param>
 /// <remarks>
 /// The caller of its members holds the lock of the tracker, except the one that awaits <see cref="Answered"/>, which goes on
 /// through <see cref="UndoHostCalls.LeaveLockAsync{TResult}"/>.
@@ -17,8 +18,9 @@ namespace Nickelony.Toolkit.Undo;
 internal sealed class UndoLaneRequest(
 	UndoRun run,
 	IReadOnlyList<UndoHistory> first,
-	Func<IReadOnlyList<UndoHistory>>? findAll = null,
-	Action? begin = null
+	Func<IReadOnlyList<UndoHistory>>? findAll,
+	Action? begin,
+	CancellationToken cancellationToken
 )
 {
 	private readonly TaskCompletionSource<string?> _answered = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -31,10 +33,11 @@ internal sealed class UndoLaneRequest(
 	/// </summary>
 	internal Task<string?> Answered => _answered.Task;
 
-	/// <summary>The histories that the call names itself.</summary>
-	internal IReadOnlyList<UndoHistory> First => first;
+	internal CancellationToken CancellationToken => cancellationToken;
 
-	/// <summary>Gives the run its histories when they are free, or refuses the call when it may not wait for them.</summary>
+	/// <summary>
+	/// Gives the run its histories when they are free, or ends the call when it may not wait for them or was canceled.
+	/// </summary>
 	/// <param name="passed">The calls that came before this one and still wait.</param>
 	/// <returns>Whether the call has its answer; <see langword="false"/> when it goes on waiting.</returns>
 	internal bool TryAnswer(IReadOnlyList<UndoLaneRequest> passed)
@@ -44,8 +47,12 @@ internal sealed class UndoLaneRequest(
 		if (IsFree(passed) && findAll is not null)
 			_wanted = findAll();
 
+		// A call that can never go on is told so, whatever became of its token. One that needs no history has nothing to wait for and
+		// answers as it is.
 		if (run.WouldWaitForItself(_wanted))
 			_answered.SetResult(UndoRun.ReentryMessage);
+		else if (first.Count > 0 && cancellationToken.IsCancellationRequested)
+			_answered.SetCanceled(cancellationToken);
 		else if (IsFree(passed))
 		{
 			run.Hold(_wanted);
@@ -58,8 +65,6 @@ internal sealed class UndoLaneRequest(
 
 		return _answered.Task.IsCompleted;
 	}
-
-	internal void Cancel(CancellationToken cancellationToken) => _answered.SetCanceled(cancellationToken);
 
 	/// <summary>Whether no run holds one of the histories, and no call waits for one that this call has to let pass.</summary>
 	private bool IsFree(IReadOnlyList<UndoLaneRequest> passed) =>

@@ -169,6 +169,32 @@ public sealed class UndoCutTests
 		Assert.IsEmpty(Tree.UndoSteps);
 	}
 
+	// The other history asked for nothing, so it keeps the undo of its own part.
+	[TestMethod]
+	[DataRow("part", "", "move")]
+	[DataRow("rest", "move", "")]
+	public async Task APartThatItsHistoryForgetsMeanwhile_LeavesTheOtherOneAlone_WhenTheEntryRefuses(string cleared, string inLevel, string inTree)
+	{
+		using (_host.Tracker.BeginGroup("move", "ada"))
+		{
+			Level.Record(
+				new RecordingUndoEntry("part")
+				{
+					OnUndo = (cleared == "part" ? Level : Tree).ClearOwnEntries,
+					UndoFailure = new UndoRefusedException(UndoReadiness.Blocked("The view is busy.")),
+				}
+			);
+
+			Tree.Record(new RecordingUndoEntry("rest"));
+		}
+
+		UndoResult here = await Level.UndoHereOnlyAsync(Level.UndoSteps[0], TestContext.CancellationToken);
+
+		Assert.AreEqual(UndoOutcome.Refused, here.Outcome);
+		Assert.AreEqual(inLevel, UndoTestHost.Show(Level.UndoSteps));
+		Assert.AreEqual(inTree, UndoTestHost.Show(Tree.UndoSteps));
+	}
+
 	[TestMethod]
 	public async Task APartThatABarrierEndsInItsTurn_TakesTheStepsUnderItAlong_WhenItsEntryCannotRunAgain()
 	{

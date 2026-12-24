@@ -486,6 +486,53 @@ public sealed class UndoAmendTests
 		Assert.IsNull(host.Level.NextUndo?.FindBlockingStep());
 	}
 
+	// What reaches the group of a running entry belongs to that entry, as a record does.
+	[TestMethod]
+	public async Task TryAmendNewest_ForTheGroupThatARunningEntryOpened_AnswersFalseInAnyFlow()
+	{
+		UndoTestHost host = new();
+		IUndoEntry typing = host.Write("ada", "r1/a", "typing");
+		bool? isAmended = null;
+
+		host.Tree.Record(
+			new RecordingUndoEntry("move")
+			{
+				OnUndo = () =>
+				{
+					using UndoGroup group = host.Tracker.BeginGroup("replacement");
+					isAmended = host.InOwnFlow(() => host.Level.TryAmendNewest(typing, static () => Assert.Fail("The entry was extended."), group));
+				},
+			}
+		);
+
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Tree.UndoAsync()).Outcome);
+		Assert.IsFalse(isAmended);
+	}
+
+	[TestMethod]
+	public async Task AStepThatIsUndoneWhileTheEntryIsExtended_KeepsItsRedo()
+	{
+		UndoTestHost host = new();
+
+		_ = host.Write("ada", "r2/a", "before");
+		_ = await host.Level.UndoAsync();
+		IUndoEntry drag = host.Write("grace", "r1/a", "drag");
+		Task<UndoResult>? undo = null;
+
+		Assert.AreEqual("before", UndoTestHost.Show(host.Level.RedoSteps));
+
+		void Extend()
+		{
+			_ = host.InOwnFlow(() => host.Write("grace", "r1/b", "beside"));
+			undo = host.InOwnFlow(() => host.Level.UndoAsync().AsTask());
+		}
+
+		Assert.IsTrue(host.Level.TryAmendNewest(drag, Extend));
+		Assert.IsNotNull(undo);
+		Assert.AreEqual(UndoOutcome.Applied, (await undo).Outcome);
+		Assert.AreEqual("beside | before", UndoTestHost.Show(host.Level.RedoSteps));
+	}
+
 	// The document holds the change by then, so the barrier came after it.
 	[TestMethod]
 	public void ABarrierWhileTheEntryIsExtended_TakesTheStep()
@@ -496,6 +543,57 @@ public sealed class UndoAmendTests
 		Assert.IsTrue(host.Level.TryAmendNewest(drag, () => host.Level.RecordBarrier("Reload", UndoPlaces.Of("r1"))));
 		Assert.IsEmpty(host.Level.UndoSteps);
 		Assert.AreEqual("Reload", host.Level.BarrierDescription);
+	}
+
+	// The callback of the host works with the entry, which can hold a detached object that the disposal releases.
+	[TestMethod]
+	[DataRow("a barrier", false)]
+	[DataRow("a barrier", true)]
+	[DataRow("the group ends before a barrier", true)]
+	[DataRow("the history is removed", false)]
+	[DataRow("the history is removed", true)]
+	public void AnEntryThatLeavesWhileItIsExtended_IsDisposedOnceAfterwards(string cause, bool isInGroup)
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		UndoGroup? batch = isInGroup ? tracker.BeginGroup("batch") : null;
+		RecordingUndoEntry drag = new("drag");
+		int disposeCount = -1;
+
+		history.Record(drag);
+
+		void Extend()
+		{
+			if (cause.StartsWith("the group ends", StringComparison.Ordinal))
+				batch?.Dispose();
+
+			if (cause.EndsWith("removed", StringComparison.Ordinal))
+				tracker.RemoveHistory("level");
+			else
+				history.RecordBarrier("Reload");
+
+			disposeCount = drag.DisposeCount;
+		}
+
+		Assert.IsTrue(history.TryAmendNewest(drag, Extend, batch));
+		batch?.Dispose();
+
+		Assert.AreEqual(0, disposeCount);
+		Assert.AreEqual(1, drag.DisposeCount);
+		Assert.IsEmpty(history.UndoSteps);
+	}
+
+	[TestMethod]
+	public void TryAmendNewest_InsideAnotherAmendOfTheEntry_AnswersFalse()
+	{
+		UndoTracker tracker = new();
+		UndoHistory history = tracker.CreateHistory("level");
+		RecordingUndoEntry drag = new("drag");
+
+		using UndoGroup batch = tracker.BeginGroup("batch");
+		history.Record(drag);
+
+		Assert.IsTrue(history.TryAmendNewest(drag, () => Assert.IsFalse(history.TryAmendNewest(drag, static () => { }, batch)), batch));
 	}
 
 	[TestMethod]

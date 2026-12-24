@@ -193,7 +193,12 @@ internal sealed class UndoTimeline
 		Close(group, changes);
 
 		if (group.Changes.Count > 0)
-			_ledger.Enter(group.ToNode(), changes);
+		{
+			UndoNode step = group.ToNode();
+
+			_ledger.EndRedo(step, extended: null, changes);
+			_ledger.Enter(step, changes);
+		}
 
 		group.Release();
 	}
@@ -236,17 +241,30 @@ internal sealed class UndoTimeline
 		if (!lists.Any(list => list.KeepsSteps))
 		{
 			UndoLoss loss = new(UndoDropKind.Barrier, "a history of it keeps no steps");
+			UndoNode lost = new(change.Description, [group is null ? change.Author : group.Author], [change], isGroup: false);
 
 			group?.Lose(loss);
-			_ledger.DropAtOnce(new UndoNode(change.Description, [group is null ? change.Author : group.Author], [change], isGroup: false), loss, changes);
-		}
-		else if (group is not null)
-			group.Changes.Add(change);
-		else if (FindMergeTarget(change, out UndoPlaces? places) is { } target)
-			return Ask(target, change, places);
-		else
-			_ledger.Enter(new UndoNode(change), changes);
+			_ledger.EndRedo(lost, extended: null, changes);
+			_ledger.Leave([lost], loss, changes);
 
+			return null;
+		}
+
+		if (group is not null)
+		{
+			group.Changes.Add(change);
+			return null;
+		}
+
+		UndoNode step = new(change);
+		UndoNode? target = FindMergeTarget(change, out UndoPlaces places);
+
+		_ledger.EndRedo(step, extended: null, changes);
+
+		if (target is not null)
+			return Ask(target, change, places);
+
+		_ledger.Enter(step, changes);
 		return null;
 	}
 
@@ -278,7 +296,7 @@ internal sealed class UndoTimeline
 			changes.Dispose(newer);
 		}
 		else if (loss is not null)
-			_ledger.DropAtOnce(new UndoNode(newer), loss, changes);
+			_ledger.Leave([new UndoNode(newer)], loss, changes);
 		else
 			_ledger.Enter(new UndoNode(newer), changes);
 
@@ -293,10 +311,11 @@ internal sealed class UndoTimeline
 	/// <param name="list">The history that the change went on in.</param>
 	/// <param name="group">The group that would collect it, or <see langword="null"/> for a step of its own.</param>
 	/// <param name="entry">The entry that takes it in.</param>
+	/// <param name="changes">The changes that the caller completes after <see cref="EndAmend"/>.</param>
 	/// <returns>
 	/// The change in progress, which <see cref="EndAmend"/> ends, or <see langword="null"/> when everything stays as it was.
 	/// </returns>
-	internal UndoAmendment? BeginAmend(UndoStepList list, UndoOpenChange? group, IUndoEntry entry)
+	internal UndoAmendment? BeginAmend(UndoStepList list, UndoOpenChange? group, IUndoEntry entry, UndoChangeSet changes)
 	{
 		// A group that holds nothing of this history leaves its steps as they are, and commits later with a later change. A
 		// removed history and one with no depth hold no step, so nothing is found there.
@@ -305,7 +324,7 @@ internal sealed class UndoTimeline
 
 		change ??= step?.Changes[^1];
 
-		if (change is null || !ReferenceEquals(change.Entry, entry) || step?.Pin is not null || !CanGrow(change))
+		if (change is null || !ReferenceEquals(change.Entry, entry) || change.IsExtending || step?.Pin is not null || !CanGrow(change))
 			return null;
 
 		UndoOpenChange open = new(change.Description, change.Author);
@@ -314,9 +333,14 @@ internal sealed class UndoTimeline
 			_activity.Hold(open, one, change.Places);
 
 		if (step is not null)
+		{
 			_activity.Pin(step);
+			_ledger.EndRedo(step, change, changes);
+		}
 
+		change.IsExtending = true;
 		Touch(change);
+
 		return new UndoAmendment(change, NextNumber(), step, open);
 	}
 
@@ -325,12 +349,16 @@ internal sealed class UndoTimeline
 	{
 		(UndoChange change, long last, UndoNode? step, UndoOpenChange open) = amendment;
 		_ = _activity.Close(open);
+		change.IsExtending = false;
 
 		// The group of the change can have become a step meanwhile, and a barrier can have taken the change out of it.
 		if ((step ?? change.Lists.SelectMany(list => list.Done).FirstOrDefault(node => node.Changes.Contains(change))) is { } holder)
 			_ledger.Extend(holder, change, change.Places, last, descriptor, changes);
 		else
 			change.Extend(change.Places, last, descriptor);
+
+		if (change.OwesDisposal)
+			changes.Dispose(change);
 
 		if (step is not null)
 			_ledger.EndUse(step, changes);
@@ -356,14 +384,23 @@ internal sealed class UndoTimeline
 	/// </summary>
 	/// <remarks>
 	/// The first turn cuts the part of the run off its step, so the rest is a step of the other histories that they can undo
-	/// meanwhile.
+	/// meanwhile. The histories of the run have unsaved changes from there on.
 	/// </remarks>
-	internal void BeginTurn(UndoPlayback run, UndoChange change, UndoChangeSet changes)
+	/// <param name="run">The run.</param>
+	/// <param name="change">The change whose entry is called.</param>
+	/// <param name="changes">The changes that the caller completes at the end of the run.</param>
+	/// <param name="atOnce">The changes that the caller completes before it calls the entry.</param>
+	internal void BeginTurn(UndoPlayback run, UndoChange change, UndoChangeSet changes, UndoChangeSet atOnce)
 	{
 		if (run.HasTurned)
 			Overrun(run, change, changes);
 		else
+		{
+			foreach (UndoStepList list in run.Part.Lists.Where(list => !IsDirty(list)))
+				atOnce.MarkChanged(list);
+
 			Cut(run, changes);
+		}
 
 		run.HasTurned = true;
 		run.Turning = change;
@@ -445,8 +482,12 @@ internal sealed class UndoTimeline
 		foreach (UndoStepList list in run.Part.Lists)
 			changes.MarkChanged(list);
 
-		// The rest is a step again with the part only while nobody touched it, because another flow can have taken it back meanwhile.
-		if (run is { Step: { } step, Rest.Length: > 0 } && run.Rest.All(part => part is { IsListed: true, IsDone: true, Pin: null }))
+		// The parts are one step again only while nobody touched one of them. Another flow can have taken the rest back meanwhile, and a
+		// history that forgot its own steps forgot the part alone, which must not take the rest along.
+		if (
+			run is { Step: { Pin.IfDone: not { IsAlone: true } } step, Rest.Length: > 0 }
+			&& run.Rest.All(part => part is { IsListed: true, IsDone: true, Pin: null })
+		)
 		{
 			run.Step = UndoNode.Whole([step, .. run.Rest]);
 			_ledger.Exchange([step, .. run.Rest], [run.Step], changes);
@@ -553,6 +594,12 @@ internal sealed class UndoTimeline
 		changes.MarkChanged(list);
 	}
 
+	/// <summary>
+	/// Whether the document of a history can hold anything else than the file: other changes are done, a save is on its way
+	/// or the entries of a run work.
+	/// </summary>
+	internal bool IsDirty(UndoStepList list) => list.IsDirty || _activity.IsRunning(list);
+
 	/// <summary>Begins a save, which holds everything while the host reads the document.</summary>
 	/// <returns>What is in progress in the history, or <see langword="null"/> when the save began.</returns>
 	internal UndoStep? BeginSave(UndoSaveState save, UndoCallContext caller, UndoChangeSet changes)
@@ -565,7 +612,7 @@ internal sealed class UndoTimeline
 		if (Take(save.Content, list, UndoPlaces.Everything, caller) is { } holder)
 			return holder;
 
-		if (!list.IsDirty)
+		if (!IsDirty(list))
 			changes.MarkChanged(list);
 
 		list.PendingSave = save;
@@ -625,8 +672,7 @@ internal sealed class UndoTimeline
 	}
 
 	private static UndoLoss TurnLoss(UndoPlayback run) =>
-		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime") { IsWrittenOver = true }
-			.At(run.Part.Lists, $"the {run.Name}");
+		new UndoLoss(UndoDropKind.Barrier, $"the {run.Name} changed the same place in the meantime").At(run.Part.Lists, $"the {run.Name}");
 
 	/// <summary>Notes in the histories of a change that the document holds it now.</summary>
 	private static void Note(UndoChange change, UndoChangeSet changes)
@@ -767,9 +813,11 @@ internal sealed class UndoTimeline
 		UndoNode[] over =
 		[
 			.. change.Lists.SelectMany(list => list.Done).Distinct().Where(node => node != run.Step && node.LiesOver(change)),
+			.. _activity.TakeOut(other => other.LiesOver(change) && change.Covers(other), loss with { IsWrittenOver = true }, except: run.Group),
 			.. _activity.TakeOut(other => other.LiesOver(change), loss, except: run.Group),
 		];
 
-		_ledger.Leave(over, loss, changes);
+		// What only goes along is still in the document, because the entry changes none of its places.
+		_ledger.Leave(over, loss with { Cause = $"the {run.Name} wrote over a change that came after it" }, changes);
 	}
 }
