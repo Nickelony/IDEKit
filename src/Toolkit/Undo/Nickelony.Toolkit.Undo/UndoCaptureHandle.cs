@@ -29,10 +29,6 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 	/// <summary>Records one entry for the change that was made since the capture began.</summary>
 	/// <returns>Whether a step holds the change now, or why none does.</returns>
 	/// <exception cref="InvalidOperationException">The capture ended already.</exception>
-	/// <exception cref="ArgumentException">
-	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker and there is an entry to record.
-	/// Nothing is recorded, and the capture is finished.
-	/// </exception>
 	/// <remarks>
 	/// <para>
 	/// The history takes the entry as <see cref="UndoHistory.Record"/> does, so a commit made while an undo or a redo
@@ -42,9 +38,9 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 	/// <para>
 	/// A state that equals the one before the change records nothing, and the history stays as it is. When another change was
 	/// recorded in the places meanwhile, or another capture began there and is still open or ends at the same moment, equal
-	/// states do not show that the host changed nothing: it can have put a value back that the other change is built on. The
-	/// entry is recorded all the same then, and becomes one step with the other change. A host that changed nothing calls
-	/// <see cref="EndUnchanged"/> instead.
+	/// states do not show that the host changed nothing: it can have put a value back that the other change is built on.
+	/// The entry is recorded all the same then, and becomes one step with the other change. A host that changed nothing
+	/// calls <see cref="EndUnchanged"/> instead.
 	/// </para>
 	/// <para>
 	/// The state from before the capture leads nowhere when it does not hold what the document held there since: when such a

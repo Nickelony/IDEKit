@@ -213,34 +213,20 @@ public sealed class UndoCaptureTests
 		Assert.AreSequenceEqual(["Step"], [.. history.UndoSteps.Select(step => step.Description)]);
 	}
 
+	// The change of the host would follow the call, and nothing could record it then.
 	[TestMethod]
-	public void Commit_WithAGroupOfAnotherTracker_ThrowsAndFinishesTheCapture()
+	public async Task ACaptureForAGroupOfAnotherTracker_IsRefusedBeforeTheHostChangesAnything()
 	{
 		UndoHistory history = new UndoTracker().CreateHistory("level");
 		using UndoGroup foreign = new UndoTracker().BeginGroup("Step");
-		Slider slider = new() { Value = 1 };
+		UndoCaptureRequest<int> request = new Slider().Request("Move") with { Group = foreign };
 
-		using UndoCaptureHandle<int> capture = history.BeginCapture(slider.Request("Move") with { Group = foreign });
+		history.Record(new RecordingUndoEntry("earlier"));
 
-		slider.Value = 2;
+		_ = Assert.ThrowsExactly<ArgumentException>(() => history.BeginCapture(request));
+		_ = Assert.ThrowsExactly<ArgumentException>(() => history.TryBeginCapture(request, out _, out _));
 
-		Assert.ThrowsExactly<ArgumentException>(() => capture.Commit());
-		Assert.ThrowsExactly<InvalidOperationException>(() => capture.Commit());
-
-		Assert.IsFalse(history.CanUndo);
-	}
-
-	[TestMethod]
-	public void Commit_WithAGroupOfAnotherTrackerAndAnUnchangedState_DoesNotThrow()
-	{
-		UndoHistory history = new UndoTracker().CreateHistory("level");
-		using UndoGroup foreign = new UndoTracker().BeginGroup("Step");
-		Slider slider = new() { Value = 1 };
-
-		using UndoCaptureHandle<int> capture = history.BeginCapture(slider.Request("Move") with { Group = foreign });
-
-		Assert.AreEqual(UndoCaptureOutcome.Unchanged, capture.Commit());
-		Assert.IsFalse(history.CanUndo);
+		Assert.AreEqual(UndoOutcome.Applied, (await history.UndoAsync()).Outcome, "The call held no place.");
 	}
 
 	[TestMethod]

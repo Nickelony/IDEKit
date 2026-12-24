@@ -489,6 +489,8 @@ public sealed class UndoTracker
 	/// <summary>Holds the places of a capture that begins, whoever else holds them.</summary>
 	internal UndoOpenChange BeginCapture<TState>(UndoHistory history, UndoCaptureRequest<TState> request)
 	{
+		CheckIsOwn(request.Group, nameof(request));
+
 		lock (Gate)
 		{
 			UndoOpenChange open = OpenCaptureLocked(request);
@@ -502,6 +504,8 @@ public sealed class UndoTracker
 	/// <returns>What holds a place, or <see langword="null"/> when the capture may begin.</returns>
 	internal UndoStep? TakeCapture<TState>(UndoHistory history, UndoCaptureRequest<TState> request, out UndoOpenChange open)
 	{
+		CheckIsOwn(request.Group, nameof(request));
+
 		lock (Gate)
 		{
 			open = OpenCaptureLocked(request);
@@ -816,10 +820,10 @@ public sealed class UndoTracker
 	/// <param name="open">The group that would collect the change, or <see langword="null"/> for none.</param>
 	private bool BelongsToRun(UndoGroup? open) => ActiveRun is not null || open is { ActiveRun: not null };
 
-	private void CheckIsOwn(UndoGroup? group)
+	private void CheckIsOwn(UndoGroup? group, string argument = "group")
 	{
 		if (group is not null && group.Tracker != this)
-			throw new ArgumentException("The group belongs to another tracker.", nameof(group));
+			throw new ArgumentException("The group belongs to another tracker.", argument);
 	}
 
 	/// <summary>

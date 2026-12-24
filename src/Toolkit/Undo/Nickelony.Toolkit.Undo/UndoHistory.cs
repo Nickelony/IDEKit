@@ -348,8 +348,9 @@ public sealed class UndoHistory
 	/// <paramref name="request"/>, a required delegate or the places of it are <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only, or
-	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only.
+	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only,
+	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only, or
+	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker.
 	/// </exception>
 	/// <remarks>
 	/// The capture holds its places until it is committed or disposed, because its old state is already taken: an undo or a
@@ -390,8 +391,9 @@ public sealed class UndoHistory
 	/// <paramref name="request"/>, a required delegate or the places of it are <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only, or
-	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only.
+	/// <see cref="UndoCaptureRequest{TState}.Description"/> is <see langword="null"/>, empty or whitespace-only,
+	/// <see cref="UndoCaptureRequest{TState}.Author"/> is empty or whitespace-only, or
+	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker.
 	/// </exception>
 	/// <remarks>
 	/// The question and the claim are one call, as for <see cref="TryBeginGroup"/>.
@@ -478,8 +480,8 @@ public sealed class UndoHistory
 	/// The steps of the undo list and the redo list that no other history shares are disposed, and no other step leaves with
 	/// them, so the steps that stay rely on the checks of their entries.
 	/// The document keeps its state, so a history that is at its saved point stays there, and one that dropped a change
-	/// which the file does not hold loses the point. Nothing merges into a step that stays. A capture that is open over a
-	/// step that left commits no step, because its old state is older than that step.
+	/// which the file does not hold loses the point. Nothing merges into a step that stays. A capture during
+	/// which a step was recorded that left commits no step, because its old state is older than that step.
 	/// </remarks>
 	public void ClearOwnEntries() => Tracker.Change(changes => Timeline.ClearOwnEntries(List, changes));
 
